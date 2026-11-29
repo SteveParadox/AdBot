@@ -1,11 +1,13 @@
 """Native collaboration regression tests without a separate database."""
 from types import SimpleNamespace
 
+import pytest
+
 from app.config import settings
 from app.db import AgentTask, Job, Session
 from sqlalchemy import func, select
 
-from app.cognition.orchestration.workspace import KEY, assemble_report, dependency_state
+from app.cognition.orchestration.workspace import KEY, assemble_report, dependency_state, runtime_allocation
 
 
 def manifest():
@@ -13,20 +15,23 @@ def manifest():
         "id": "r", "objective": "Compare published facts",
         "budget": {"tokens": 5000, "steps": 30, "pages": 10, "seconds": 300},
         "members": [
-            {"job_id": "r", "role": "researcher", "dependencies": []},
-            {"job_id": "v", "role": "verifier", "dependencies": ["r"]},
+            {"job_id": "r", "role": "researcher", "dependencies": [],
+             "allocation": {"tokens": 2500, "steps": 15, "pages": 5, "seconds": 150}},
+            {"job_id": "v", "role": "verifier", "dependencies": ["r"],
+             "allocation": {"tokens": 2500, "steps": 15, "pages": 5, "seconds": 150}},
         ],
     }
 
 
 def record(identifier, plan, status="completed", host="example.com", text="Figure is 42"):
     job = SimpleNamespace(
-        id=identifier, owner="owner", website_id="site", snapshot={KEY: plan},
+        id=identifier, owner="owner", website_id="site", snapshot={KEY: plan, "configuration": {"max_pages": 5, "max_duration_seconds": 150}},
         status=status, cancel_requested=False, retry_count=0, pages_visited=2,
         action_index=3, started_at=10, completed_at=20,
     )
     task = SimpleNamespace(
         prompt_tokens=100, completion_tokens=50,
+        options={"max_tokens": 2500, "max_steps": 15},
         result={
             "verification": {"complete": True, "checks": [{"criterion": "Published figure", "met": True,
                                                                   "evidence_ids": ["e"]}]},
@@ -50,8 +55,8 @@ def test_native_dependency_states(monkeypatch):
     monkeypatch.setattr(settings(), "agent_collaboration_enabled", True)
     plan = manifest()
     parent, task = record("r", plan, "queued")
-    child, _ = record("v", plan, "queued")
-    session = FakeSession({"r": parent}, {"r": task})
+    child, child_task = record("v", plan, "queued")
+    session = FakeSession({"r": parent}, {"r": task, "v": child_task})
     assert dependency_state(session, child) == "waiting"
     parent.status = "completed"
     assert dependency_state(session, child) == "ready"
@@ -102,7 +107,7 @@ def test_invalid_completed_member_blocks_dependents(monkeypatch):
     parent, task = record("r", plan)
     child, _ = record("v", plan, "queued")
     task.result["evidence"] = []
-    assert dependency_state(FakeSession({"r": parent}, {"r": task}), child) == "blocked"
+    assert dependency_state(FakeSession({"r": parent}, {"r": task, "v": child_task}), child) == "blocked"
 
 
 def test_report_incomplete_when_citation_is_missing_or_budget_exceeded():
@@ -170,3 +175,72 @@ def test_disabled_collaboration_creates_no_jobs(client, target, monkeypatch):
     assert response.status_code == 403
     with Session() as session:
         assert session.scalar(select(func.count()).select_from(Job)) == 0
+
+
+def test_budget_partitions_cannot_be_borrowed_or_expanded():
+    plan = manifest()
+    job, task = record("r", plan)
+    assert runtime_allocation(job, task)["tokens"] == 2500
+    task.options["max_tokens"] = 2501
+    with pytest.raises(ValueError, match="differ"):
+        runtime_allocation(job, task)
+    task.options["max_tokens"] = 2500
+    plan["members"][1]["allocation"]["tokens"] = 2501
+    with pytest.raises(ValueError, match="aggregate"):
+        runtime_allocation(job, task)
+
+
+def test_handoff_keeps_upstream_evidence_separate(monkeypatch):
+    from app.cognition.orchestration import analysis
+
+    plan = manifest()
+    parent, task = record("r", plan)
+    child, child_task = record("v", plan, "queued")
+    monkeypatch.setattr(analysis, "_member", lambda session, owner, identifier: (parent, task))
+    packet = analysis.handoff(None, child)
+    assert packet["role"] == "verifier"
+    assert len(packet["findings"]) == 1
+    assert packet["findings"][0]["job_id"] == "r"
+    assert packet["findings"][0]["evidence"][0]["id"] == "e"
+    assert child_task.result["claims"][0]["evidence_ids"] == ["e"]
+    parent.owner = "other"
+    # The native _member query is responsible for owner filtering; mismatched
+    # site/manifest is additionally rejected inside the handoff.
+    parent.website_id = "other-site"
+    with pytest.raises(ValueError, match="scope"):
+        analysis.handoff(None, child)
+
+
+def test_semantic_review_rejects_fabricated_citations_and_duplicate_pairs():
+    from app.cognition.orchestration.analysis import Review, validate_review
+
+    packet = {"findings": [{"id": "a", "job_id": "r"}, {"id": "b", "job_id": "v"}],
+              "truncated": False, "total_findings": 2}
+    review = Review.model_validate({
+        "comparisons": [{"left": "a", "right": "b", "relation": "contradiction",
+                         "explanation": "Same subject, different value"}],
+        "sections": [{"text": "Sources disagree.", "finding_ids": ["a", "b"]}],
+    })
+    assert validate_review(review, packet)["comparisons"][0]["relation"] == "contradiction"
+    review.sections[0].finding_ids = ["invented"]
+    with pytest.raises(ValueError, match="citation"):
+        validate_review(review, packet)
+    review.sections[0].finding_ids = ["a"]
+    review.comparisons.append(review.comparisons[0])
+    with pytest.raises(ValueError, match="comparison"):
+        validate_review(review, packet)
+
+
+def test_narrative_requires_independent_evidence_verification():
+    from app.agent.contracts import Verification
+    from app.cognition.orchestration.analysis import verification_payload, verified_sections
+
+    assessment = {"sections": [{"text": "Figure is 42", "finding_ids": ["a"]}],
+                  "findings": [{"id": "a", "evidence": [{"id": "e", "url": "https://example.com",
+                                                         "quote": "Figure is 42"}]}]}
+    payload = verification_payload(assessment)
+    verification = Verification.model_validate({"complete": True, "explanation": "Supported",
+        "checks": [{"criterion": "Section 1: Figure is 42", "met": True, "evidence_ids": ["a-0"]}]})
+    assert verified_sections(assessment, verification, payload)
+    verification.checks[0].evidence_ids = ["unrelated"]
+    assert not verified_sections(assessment, verification, payload)
