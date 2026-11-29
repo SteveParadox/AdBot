@@ -1,7 +1,11 @@
 import hashlib
 import json
 import time
-from typing import Annotated
+from typing import Annotated, Literal
+
+from pydantic import Field
+
+from ..schemas import Strict
 
 from fastapi import APIRouter, Header, HTTPException, Query
 from sqlalchemy import func, select, update
@@ -89,6 +93,54 @@ def task_output(job, task):
             "remaining_tokens": max(0, task.options["max_tokens"] - task.prompt_tokens - task.completion_tokens),
         },
     }
+
+
+class CollaborationMemberInput(Strict):
+    job_id: str = Field(min_length=1, max_length=36)
+    role: Literal["researcher", "extractor", "analyst", "verifier", "writer"]
+    objective: str = Field(min_length=8, max_length=4000)
+    dependencies: list[str] = Field(default_factory=list, max_length=20)
+
+
+class CollaborationBudgetInput(Strict):
+    tokens: int = Field(gt=0)
+    steps: int = Field(gt=0)
+    pages: int = Field(gt=0)
+    seconds: int = Field(gt=0)
+
+
+class CollaborationInput(Strict):
+    objective: str = Field(min_length=8, max_length=4000)
+    members: list[CollaborationMemberInput] = Field(min_length=2, max_length=20)
+    budget: CollaborationBudgetInput
+
+
+@router.post("/collaborations", status_code=201)
+def create_collaboration(data: CollaborationInput, owner: Owner):
+    from ..cognition.orchestration.workspace import register
+
+    try:
+        with transaction() as session:
+            return register(session, owner, data.objective,
+                            [member.model_dump() for member in data.members],
+                            data.budget.model_dump())
+    except LookupError:
+        raise HTTPException(404, "Collaboration member not found") from None
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from None
+
+
+@router.get("/collaborations/{identifier}")
+def collaboration_report(identifier: str, owner: Owner):
+    from ..cognition.orchestration.workspace import report
+
+    try:
+        with Session() as session:
+            return report(session, owner, identifier)
+    except LookupError:
+        raise HTTPException(404, "Research collaboration not found") from None
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from None
 
 
 @router.get("/config")
