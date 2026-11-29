@@ -186,6 +186,22 @@ def create_collaboration(
         raise HTTPException(409, "Concurrent collaboration creation conflict") from None
 
 
+@router.get("/collaborations")
+def list_collaborations(owner: Owner, offset: Offset = 0, limit: Limit = 25):
+    from ..cognition.orchestration.workspace import KEY
+
+    with Session() as session:
+        # Only anchor jobs carry the namespaced collaboration idempotency key.
+        query = select(Job).where(Job.owner == owner, Job.job_type == "agent",
+                                  Job.idempotency_key.like("collaboration:%"))
+        rows = session.scalars(query.order_by(Job.created_at.desc()).offset(offset).limit(limit)).all()
+        return {"items": [
+            {"id": job.id, "objective": job.snapshot[KEY]["objective"], "created_at": job.created_at}
+            for job in rows if isinstance(job.snapshot.get(KEY), dict)
+            and job.snapshot[KEY].get("id") == job.id
+        ]}
+
+
 @router.get("/collaborations/{identifier}")
 def collaboration_report(identifier: str, owner: Owner):
     from ..cognition.orchestration.workspace import report
@@ -203,6 +219,7 @@ def collaboration_report(identifier: str, owner: Owner):
 def configuration(owner: Owner):
     cfg = settings()
     return {
+        "collaboration_enabled": cfg.agent_collaboration_enabled,
         "provider": cfg.ai_provider,
         "model": cfg.ai_model,
         "fallback_provider": cfg.ai_fallback_provider,
