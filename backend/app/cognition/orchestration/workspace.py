@@ -1,258 +1,229 @@
-"""Durable, opt-in coordination of submitted read-only research artifacts.
+"""Native collaboration over existing authorized agent jobs.
 
-This module is not a dispatcher. Only authenticated, policy-checked server
-callers may use it. Source IDs and source groups must come from the existing
-retrieval/provenance layer, never from model output.
+The normal job queue, worker leases, policy and AgentTask records remain the
+only execution and persistence authority. No second database or dispatcher.
 """
-import json
-import sqlite3
-from contextlib import contextmanager
-from pathlib import Path
+import time
+from urllib.parse import urlsplit
 
-from .contracts import AgentRole, CollaborationPlan, dependency_order
+from sqlalchemy import select
 
-_SCHEMA = """
-CREATE TABLE IF NOT EXISTS research_plan (
- workspace TEXT NOT NULL, id TEXT NOT NULL, objective TEXT NOT NULL,
- sources TEXT NOT NULL, budget INTEGER NOT NULL, spent INTEGER NOT NULL DEFAULT 0,
- cancelled INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(workspace,id)
-);
-CREATE TABLE IF NOT EXISTS research_item (
- workspace TEXT NOT NULL, plan TEXT NOT NULL, id TEXT NOT NULL,
- role TEXT NOT NULL, objective TEXT NOT NULL, deps TEXT NOT NULL,
- state TEXT NOT NULL DEFAULT 'pending', attempt INTEGER NOT NULL DEFAULT 0,
- allocation INTEGER NOT NULL DEFAULT 0, result TEXT,
- PRIMARY KEY(workspace,plan,id),
- FOREIGN KEY(workspace,plan) REFERENCES research_plan(workspace,id)
-);
-CREATE TABLE IF NOT EXISTS research_evidence (
- workspace TEXT NOT NULL, plan TEXT NOT NULL, id TEXT NOT NULL,
- item TEXT NOT NULL, source TEXT NOT NULL, claim TEXT NOT NULL, value TEXT NOT NULL,
- excerpt TEXT NOT NULL,
- PRIMARY KEY(workspace,plan,id),
- FOREIGN KEY(workspace,plan,item) REFERENCES research_item(workspace,plan,id)
-);
-"""
+from ...db import AgentTask, Job, emit
+from .contracts import AgentRole, CollaborationPlan, WorkItem, dependency_order
+
+KEY = "research_collaboration"
+TERMINAL = {"completed", "failed", "cancelled"}
 
 
-def _string(value: str, limit: int = 4096) -> str:
-    if not isinstance(value, str) or not value.strip() or len(value) > limit:
-        raise ValueError("Invalid text")
+def _positive(value):
+    if type(value) is not int or value <= 0:
+        raise ValueError("Budget must be a positive integer")
     return value
 
 
-def _positive(value: int) -> int:
-    if type(value) is not int or not 0 < value <= 10**9:
-        raise ValueError("Invalid resource units")
-    return value
+def _member(session, owner, job_id, *, lock=False):
+    query = select(Job).where(Job.id == job_id, Job.owner == owner, Job.job_type == "agent")
+    job = session.scalar(query.with_for_update() if lock else query)
+    task = session.get(AgentTask, job_id) if job else None
+    if not job or not task:
+        raise LookupError("Collaboration member not found")
+    return job, task
 
 
-class ResearchWorkspace:
-    """File-backed SQLite reference adapter; one transaction per mutation.
+def _allocation(job, task):
+    cfg = job.snapshot["configuration"]
+    return {
+        "tokens": _positive(task.options["max_tokens"]),
+        "steps": _positive(task.options["max_steps"]),
+        "pages": _positive(cfg["max_pages"]),
+        "seconds": _positive(cfg["max_duration_seconds"]),
+    }
 
-    Workspace identifiers must be resolved by the authenticated caller.
-    Budget units are caller-defined, immutable within a plan; reservations
-    are charged conservatively and never refunded after a failure.
+
+def _read_only_profile(job, task):
+    # The existing supervised runner and destination checks remain authoritative.
+    # Do not turn on any new browser capability or inherit authenticated sessions.
+    options = task.options
+    return (
+        task.mode == "supervised"
+        and not job.snapshot.get("extraction")
+        and not any(options.get(k) for k in (
+            "allow_form_input", "allow_downloads", "session_persistence",
+            "allow_search_input", "approved_post_search", "memory_enabled",
+        ))
+        and options.get("output_format") in (None, "answer")
+    )
+
+
+def register(session, owner, objective, members, budget):
+    """Atomically associate existing queued jobs with an explicitly approved DAG.
+
+    The caller owns the transaction. Lock the same policy row as claim() before
+    reading jobs, so membership cannot be changed while the queue claims them.
     """
+    from ...automation import get_policy
+    from ...config import settings
 
-    def __init__(self, path: str | Path):
-        if str(path) == ":memory:":
-            raise ValueError("A durable database path is required")
-        self.path = str(path)
-        with self._transaction() as db:
-            db.executescript(_SCHEMA)
+    get_policy(session, lock=True)
+    if not isinstance(members, list) or not 2 <= len(members) <= 20:
+        raise ValueError("Collaboration requires 2–20 existing jobs")
+    if set(budget) != {"tokens", "steps", "pages", "seconds"}:
+        raise ValueError("All aggregate budget dimensions are required")
+    for value in budget.values():
+        _positive(value)
+    cfg = settings()
+    if budget["tokens"] > cfg.agent_max_tokens or budget["steps"] > cfg.agent_max_steps:
+        raise ValueError("Collaboration exceeds operator token or step ceiling")
+    items = tuple(WorkItem(m["job_id"], AgentRole(m["role"]), m["objective"],
+                           tuple(m["dependencies"])) for m in members)
+    plan = CollaborationPlan(owner, objective, items)
+    records = {}
+    total = dict.fromkeys(budget, 0)
+    for item_id in sorted(dependency_order(items)):
+        job, task = _member(session, owner, item_id, lock=True)
+        item = next(i for i in items if i.item_id == item_id)
+        if (job.status != "queued" or job.cancel_requested or job.started_at is not None
+                or job.depends_on or KEY in job.snapshot):
+            raise ValueError("Members must be unstarted, unassigned queued agent jobs")
+        if task.objective != item.objective or not _read_only_profile(job, task):
+            raise ValueError("Member must match the objective and restricted research profile")
+        allocation = _allocation(job, task)
+        for key, value in allocation.items():
+            total[key] += value
+        records[item_id] = (job, task, allocation)
+    first = records[items[0].item_id][0]
+    for job, _, _ in records.values():
+        if (job.website_id != first.website_id
+                or job.snapshot["base_url"] != first.snapshot["base_url"]
+                or job.snapshot["allowed_domains"] != first.snapshot["allowed_domains"]):
+            raise ValueError("Members must share an existing authorized site scope")
+    if any(total[k] > budget[k] for k in total):
+        raise ValueError("Aggregate allocations exceed collaboration budget")
+    # Page/time limits are inherited from the existing site configuration, not
+    # enlarged for individual members. The caller explicitly approves the sum.
+    plan_id = items[0].item_id
+    manifest = {
+        "id": plan_id, "objective": plan.objective, "budget": dict(budget),
+        "members": [
+            {"job_id": i.item_id, "role": i.role.value, "dependencies": list(i.dependencies),
+             "allocation": records[i.item_id][2]}
+            for i in items
+        ],
+    }
+    for item in items:
+        job = records[item.item_id][0]
+        job.snapshot = {**job.snapshot, KEY: manifest}
+        emit(session, job.id, "collaboration_registered", "Authorized research group registered",
+             collaboration_id=plan_id, role=item.role.value)
+    return manifest
 
-    @contextmanager
-    def _transaction(self):
-        db = sqlite3.connect(self.path, timeout=10, isolation_level=None)
-        db.row_factory = sqlite3.Row
-        try:
-            db.execute("PRAGMA foreign_keys=ON")
-            db.execute("BEGIN IMMEDIATE")
-            yield db
-            db.commit()
-        except BaseException:
-            db.rollback()
-            raise
-        finally:
-            db.close()
 
-    @staticmethod
-    def _plan(db, workspace, plan):
-        row = db.execute(
-            "SELECT * FROM research_plan WHERE workspace=? AND id=?", (workspace, plan)
-        ).fetchone()
-        if row is None:
-            raise LookupError("Unknown research plan")
-        return row
+def dependency_state(session, job):
+    """Called by the existing queue before acquiring worker/domain leases."""
+    manifest = job.snapshot.get(KEY)
+    if manifest is None:
+        return "ready"
+    members = manifest["members"]
+    current = next((m for m in members if m["job_id"] == job.id), None)
+    if current is None:
+        return "blocked"
+    waiting = False
+    for identifier in current["dependencies"]:
+        parent = session.get(Job, identifier)
+        if (not parent or parent.owner != job.owner or parent.website_id != job.website_id
+                or parent.snapshot.get(KEY) != manifest or parent.cancel_requested
+                or parent.status in {"failed", "cancelled"}):
+            return "blocked"
+        if parent.status != "completed":
+            waiting = True
+    return "waiting" if waiting else "ready"
 
-    @staticmethod
-    def _item(db, workspace, plan, item):
-        row = db.execute(
-            "SELECT * FROM research_item WHERE workspace=? AND plan=? AND id=?",
-            (workspace, plan, item),
-        ).fetchone()
-        if row is None:
-            raise LookupError("Unknown research item")
-        return row
 
-    def create(self, plan_id: str, plan: CollaborationPlan,
-               sources: dict[str, str], budget: int) -> None:
-        """Sources map previously authorized evidence source IDs to independent groups."""
-        _string(plan_id, 256)
-        _positive(budget)
-        if not isinstance(plan, CollaborationPlan):
-            raise ValueError("Invalid plan")
-        _string(plan.workspace_id, 256)
-        _string(plan.objective)
-        if not isinstance(sources, dict) or not 1 <= len(sources) <= 1000:
-            raise ValueError("Explicit authorized sources required")
-        for source, group in sources.items():
-            _string(source, 256)
-            _string(group, 256)
-        for item in plan.items:
-            _string(item.item_id, 256)
-            _string(item.objective)
-        dependency_order(plan.items)
-        with self._transaction() as db:
-            db.execute(
-                "INSERT INTO research_plan(workspace,id,objective,sources,budget) VALUES(?,?,?,?,?)",
-                (plan.workspace_id, plan_id, plan.objective, json.dumps(sources), budget),
-            )
-            db.executemany(
-                "INSERT INTO research_item(workspace,plan,id,role,objective,deps) VALUES(?,?,?,?,?,?)",
-                [(plan.workspace_id, plan_id, i.item_id, i.role.value, i.objective,
-                  json.dumps(i.dependencies)) for i in plan.items],
-            )
+def _source_group(url):
+    # A conservative hostname heuristic, not proof of publisher independence.
+    try:
+        host = urlsplit(url).hostname or ""
+    except (TypeError, ValueError):
+        return ""
+    return host.lower().removeprefix("www.")
 
-    def reserve(self, workspace: str, plan: str, item: str, units: int) -> int:
-        """Record an externally authorized attempt; no work is launched here."""
-        _positive(units)
-        with self._transaction() as db:
-            p = self._plan(db, workspace, plan)
-            row = self._item(db, workspace, plan, item)
-            if p["cancelled"] or row["state"] not in ("pending", "failed"):
-                raise ValueError("Attempt not allowed")
-            if row["attempt"] >= 3:
-                raise ValueError("Attempt limit reached")
-            if any(self._item(db, workspace, plan, d)["state"] != "complete"
-                   for d in json.loads(row["deps"])):
-                raise ValueError("Dependencies incomplete")
-            if p["spent"] + units > p["budget"]:
-                raise ValueError("Plan budget exhausted")
-            attempt = row["attempt"] + 1
-            db.execute("UPDATE research_plan SET spent=spent+? WHERE workspace=? AND id=?",
-                       (units, workspace, plan))
-            db.execute(
-                "UPDATE research_item SET state='active',attempt=?,allocation=? "
-                "WHERE workspace=? AND plan=? AND id=?",
-                (attempt, units, workspace, plan, item),
-            )
-            return attempt
 
-    def finish(self, workspace: str, plan: str, item: str, attempt: int,
-               evidence: list[dict[str, str]], summary: str) -> None:
-        """Atomically commit source-bound findings from the current attempt."""
-        _positive(attempt)
-        _string(summary, 16000)
-        if not isinstance(evidence, list) or not 1 <= len(evidence) <= 100:
-            raise ValueError("Evidence required")
-        with self._transaction() as db:
-            p = self._plan(db, workspace, plan)
-            row = self._item(db, workspace, plan, item)
-            if p["cancelled"] or row["state"] != "active" or row["attempt"] != attempt:
-                raise ValueError("Stale or cancelled attempt")
-            sources = json.loads(p["sources"])
-            for entry in evidence:
-                if not isinstance(entry, dict) or set(entry) != {
-                    "id", "source", "claim", "value", "excerpt"
-                }:
-                    raise ValueError("Invalid evidence structure")
-                for key, limit in (("id", 256), ("source", 256), ("claim", 256),
-                                   ("value", 4096), ("excerpt", 16000)):
-                    _string(entry[key], limit)
-                if entry["source"] not in sources:
-                    raise ValueError("Source outside authorized scope")
-                db.execute(
-                    "INSERT INTO research_evidence VALUES(?,?,?,?,?,?,?,?)",
-                    (workspace, plan, entry["id"], item, entry["source"], entry["claim"],
-                     entry["value"], entry["excerpt"]),
+def assemble_report(manifest, records):
+    """Render native verified claims, preserving uncertainty and provenance."""
+    claims = {}
+    checks = {}
+    coverage = []
+    spent = dict.fromkeys(manifest["budget"], 0)
+    for member in manifest["members"]:
+        job, task = records[member["job_id"]]
+        result = task.result or {}
+        verification = result.get("verification") or {}
+        verified = job.status == "completed" and verification.get("complete") is True
+        evidence = {e["id"]: e for e in result.get("evidence", [])
+                    if isinstance(e, dict) and isinstance(e.get("id"), str)}
+        coverage.append({"job_id": job.id, "role": member["role"], "status": job.status,
+                         "verified": verified, "retry_count": job.retry_count})
+        spent["tokens"] += task.prompt_tokens + task.completion_tokens
+        spent["pages"] += job.pages_visited
+        spent["steps"] += job.action_index
+        if job.started_at is not None:
+            spent["seconds"] += max(0, int((job.completed_at or time.time()) - job.started_at))
+        if not verified:
+            continue
+        for claim in result.get("claims", []):
+            if not isinstance(claim, dict) or not isinstance(claim.get("text"), str):
+                continue
+            refs = claim.get("evidence_ids") or []
+            if not refs or any(ref not in evidence for ref in refs):
+                continue
+            key = " ".join(claim["text"].casefold().split())
+            entries = claims.setdefault(key, {"text": claim["text"], "findings": []})["findings"]
+            entries.append({
+                "job_id": job.id, "role": member["role"],
+                "evidence": [dict(evidence[ref]) for ref in refs],
+            })
+        for check in verification.get("checks", []):
+            if (isinstance(check, dict) and isinstance(check.get("criterion"), str)
+                    and type(check.get("met")) is bool):
+                checks.setdefault(check["criterion"], []).append(
+                    {"job_id": job.id, "met": check["met"]}
                 )
-            db.execute(
-                "UPDATE research_item SET state='complete',result=? "
-                "WHERE workspace=? AND plan=? AND id=?", (summary, workspace, plan, item),
-            )
+    for claim in claims.values():
+        entries = claim["findings"]
+        candidate = any(
+            a["role"] == AgentRole.VERIFIER.value and b["role"] in {
+                AgentRole.RESEARCHER.value, AgentRole.EXTRACTOR.value
+            } and a["job_id"] != b["job_id"]
+            and any(
+                x and y and x != y and not x.endswith("." + y) and not y.endswith("." + x)
+                for x in {_source_group(e.get("url")) for e in a["evidence"]}
+                for y in {_source_group(e.get("url")) for e in b["evidence"]}
+            ) for a in entries for b in entries
+        )
+        claim["status"] = "cross_source_candidate" if candidate else "single_agent_verified"
+    disagreements = [
+        {"criterion": criterion, "checks": findings}
+        for criterion, findings in checks.items()
+        if len({f["met"] for f in findings}) > 1
+    ]
+    return {
+        "id": manifest["id"], "objective": manifest["objective"], "tasks": coverage,
+        "claims": list(claims.values()), "criterion_disagreements": disagreements,
+        "budget": manifest["budget"], "usage": spent,
+        "complete": all(t["verified"] for t in coverage) and not disagreements,
+        "terminal": all(t["status"] in TERMINAL for t in coverage),
+    }
 
-    def fail(self, workspace: str, plan: str, item: str, attempt: int) -> None:
-        """Trusted caller reconciles failed/interrupted work; stale attempts cannot write."""
-        _positive(attempt)
-        with self._transaction() as db:
-            self._plan(db, workspace, plan)
-            row = self._item(db, workspace, plan, item)
-            if row["state"] != "active" or row["attempt"] != attempt:
-                raise ValueError("Stale attempt")
-            db.execute(
-                "UPDATE research_item SET state='failed' WHERE workspace=? AND plan=? AND id=?",
-                (workspace, plan, item),
-            )
 
-    def cancel(self, workspace: str, plan: str) -> None:
-        with self._transaction() as db:
-            self._plan(db, workspace, plan)
-            db.execute("UPDATE research_plan SET cancelled=1 WHERE workspace=? AND id=?",
-                       (workspace, plan))
-            db.execute(
-                "UPDATE research_item SET state='cancelled' WHERE workspace=? AND plan=? "
-                "AND state IN ('active','pending','failed')", (workspace, plan),
-            )
-
-    def report(self, workspace: str, plan: str) -> dict:
-        """Deterministic report with provenance, conflicts and verification status.
-
-        Matching normalized claim values from independent groups are corroboration,
-        not a proof of factual truth. Raw summaries never become verified claims.
-        """
-        with self._transaction() as db:
-            p = self._plan(db, workspace, plan)
-            items = db.execute(
-                "SELECT * FROM research_item WHERE workspace=? AND plan=? ORDER BY id",
-                (workspace, plan),
-            ).fetchall()
-            rows = db.execute(
-                "SELECT e.*, i.role FROM research_evidence e JOIN research_item i "
-                "ON e.workspace=i.workspace AND e.plan=i.plan AND e.item=i.id "
-                "WHERE e.workspace=? AND e.plan=? AND i.state='complete' ORDER BY e.id",
-                (workspace, plan),
-            ).fetchall()
-            sources = json.loads(p["sources"])
-            claims = {}
-            for row in rows:
-                claims.setdefault(row["claim"], []).append({
-                    "id": row["id"], "item": row["item"], "role": row["role"],
-                    "source": row["source"], "group": sources[row["source"]],
-                    "value": row["value"], "excerpt": row["excerpt"],
-                })
-            sections = []
-            for claim, entries in sorted(claims.items()):
-                values = {e["value"] for e in entries}
-                independent = any(
-                    a["role"] == AgentRole.VERIFIER.value
-                    and b["role"] in (AgentRole.RESEARCHER.value, AgentRole.EXTRACTOR.value)
-                    and a["item"] != b["item"] and a["group"] != b["group"]
-                    for a in entries for b in entries
-                )
-                status = ("conflict" if len(values) > 1 else
-                          "corroborated" if independent else "unverified")
-                sections.append({"claim": claim, "status": status, "evidence": entries})
-            states = {i["id"]: i["state"] for i in items}
-            tasks = [{"id": i["id"], "role": i["role"], "state": i["state"],
-                      "attempt": i["attempt"], "allocation": i["allocation"],
-                      "unresolved_dependencies": [d for d in json.loads(i["deps"])
-                                                  if states[d] != "complete"]}
-                     for i in items]
-            return {"objective": p["objective"], "cancelled": bool(p["cancelled"]),
-                    "budget": p["budget"], "spent": p["spent"], "tasks": tasks,
-                    "claims": sections,
-                    "complete": not p["cancelled"] and all(
-                        i["state"] == "complete" for i in items
-                    )}
+def report(session, owner, plan_id):
+    anchor, _ = _member(session, owner, plan_id)
+    manifest = anchor.snapshot.get(KEY)
+    if not manifest or manifest["id"] != plan_id:
+        raise LookupError("Research collaboration not found")
+    records = {}
+    for member in manifest["members"]:
+        job, task = _member(session, owner, member["job_id"])
+        if job.snapshot.get(KEY) != manifest:
+            raise ValueError("Collaboration membership inconsistent")
+        records[job.id] = (job, task)
+    return assemble_report(manifest, records)
