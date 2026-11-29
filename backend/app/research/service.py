@@ -312,9 +312,13 @@ class Research:
     def recovery_needed(self):
         facts = [claim for claim in self.claims if claim["kind"] not in {"excerpt", "conflict"}]
         cited = {i for c in facts for i in c["evidence"] if i in self.evidence}
-        return (not facts or any(c["kind"] == "conflict" for c in self.claims)) or bool(self.missing_schedule_observations(facts)) or (self.gap_plan is not None and bool(self.gap_plan.unanswered(facts))) or (
-            self.result_quality == "partial" and (len(supporting_groups(cited, self.evidence, self.sources)) < 2
-                                                  or self.metrics.get("synthesis_evidence_remaining", 0) > 0))
+        stale = self.freshness and any(c.get("freshness") != "fresh" for c in facts)
+        return (not facts or bool(stale) or any(c["kind"] == "conflict" for c in self.claims)
+                or bool(self.missing_schedule_observations(facts))
+                or (self.gap_plan is not None and bool(self.gap_plan.unanswered(facts)))
+                or (self.result_quality == "partial"
+                    and (len(supporting_groups(cited, self.evidence, self.sources)) < 2
+                         or self.metrics.get("synthesis_evidence_remaining", 0) > 0)))
 
     async def reserve_search(self):
         limit = self.budget.requests if self.phase_search_limit is None else min(self.budget.requests, self.phase_search_limit)
