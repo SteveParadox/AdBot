@@ -1,125 +1,89 @@
-"""Offline coordination tests; no network, model calls or browser access."""
-import sqlite3
-from concurrent.futures import ThreadPoolExecutor
+"""Native collaboration regression tests without a separate database."""
+from types import SimpleNamespace
 
-import pytest
-
-from app.cognition.orchestration.contracts import AgentRole, CollaborationPlan, WorkItem
-from app.cognition.orchestration.workspace import ResearchWorkspace
+from app.cognition.orchestration.workspace import KEY, assemble_report, dependency_state
 
 
-def setup_workspace(tmp_path, budget=10):
-    path = tmp_path / "research.sqlite"
-    store = ResearchWorkspace(path)
-    plan = CollaborationPlan("w", "Compare published facts", (
-        WorkItem("research", AgentRole.RESEARCHER, "Collect facts"),
-        WorkItem("other", AgentRole.RESEARCHER, "Collect other facts"),
-        WorkItem("verify", AgentRole.VERIFIER, "Check facts", ("research",)),
-    ))
-    store.create("p", plan, {"a": "publisher-a", "b": "publisher-b",
-                             "mirror": "publisher-a"}, budget)
-    return path, store
+def manifest():
+    return {
+        "id": "r", "objective": "Compare published facts",
+        "budget": {"tokens": 5000, "steps": 30, "pages": 10, "seconds": 300},
+        "members": [
+            {"job_id": "r", "role": "researcher", "dependencies": []},
+            {"job_id": "v", "role": "verifier", "dependencies": ["r"]},
+        ],
+    }
 
 
-def evidence(identity="e1", source="a", value="42"):
-    return {"id": identity, "source": source, "claim": "published figure",
-            "value": value, "excerpt": f"The reported figure is {value}."}
+def record(identifier, plan, status="completed", host="example.com", text="Figure is 42"):
+    job = SimpleNamespace(
+        id=identifier, owner="owner", website_id="site", snapshot={KEY: plan},
+        status=status, cancel_requested=False, retry_count=0, pages_visited=2,
+        action_index=3, started_at=10, completed_at=20,
+    )
+    task = SimpleNamespace(
+        prompt_tokens=100, completion_tokens=50,
+        result={
+            "verification": {"complete": True, "checks": []},
+            "claims": [{"text": text, "evidence_ids": ["e"]}],
+            "evidence": [{"id": "e", "url": "https://" + host, "quote": text}],
+        },
+    )
+    return job, task
 
 
-def finish_research(store):
-    attempt = store.reserve("w", "p", "research", 2)
-    store.finish("w", "p", "research", attempt, [evidence()], "Research notes")
+class FakeSession:
+    def __init__(self, jobs):
+        self.jobs = jobs
+
+    def get(self, model, key):
+        return self.jobs.get(key)
 
 
-def test_restart_dependencies_and_independent_verification(tmp_path):
-    path, store = setup_workspace(tmp_path)
-    with pytest.raises(ValueError, match="Dependencies"):
-        store.reserve("w", "p", "verify", 1)
-    finish_research(store)
-    store = ResearchWorkspace(path)
-    assert store.report("w", "p")["claims"][0]["status"] == "unverified"
-    attempt = store.reserve("w", "p", "verify", 2)
-    store.finish("w", "p", "verify", attempt, [evidence("e2", "b")], "Checked")
-    report = store.report("w", "p")
-    assert report["claims"][0]["status"] == "corroborated"
-    assert report["spent"] == 4
-    assert not report["complete"]
+def test_native_dependency_states():
+    plan = manifest()
+    parent, _ = record("r", plan, "queued")
+    child, _ = record("v", plan, "queued")
+    session = FakeSession({"r": parent})
+    assert dependency_state(session, child) == "waiting"
+    parent.status = "completed"
+    assert dependency_state(session, child) == "ready"
+    parent.status = "failed"
+    assert dependency_state(session, child) == "blocked"
+    parent.status = "completed"
+    parent.owner = "another-workspace"
+    assert dependency_state(session, child) == "blocked"
 
 
-@pytest.mark.parametrize(("source", "value", "expected"), [
-    ("mirror", "42", "unverified"),
-    ("b", "43", "conflict"),
-])
-def test_mirrors_and_disagreements(tmp_path, source, value, expected):
-    _, store = setup_workspace(tmp_path)
-    finish_research(store)
-    attempt = store.reserve("w", "p", "verify", 2)
-    store.finish("w", "p", "verify", attempt, [evidence("e2", source, value)], "Checked")
-    assert store.report("w", "p")["claims"][0]["status"] == expected
+def test_native_report_and_usage():
+    plan = manifest()
+    rows = {"r": record("r", plan), "v": record("v", plan, host="example.org")}
+    result = assemble_report(plan, rows)
+    assert result["complete"]
+    assert result["usage"] == {"tokens": 300, "pages": 4, "steps": 6, "seconds": 20}
+    assert result["claims"][0]["status"] == "cross_source_candidate"
+    assert len(result["claims"][0]["findings"]) == 2
 
 
-def test_failed_attempt_isolation_recovery_and_stale_write(tmp_path):
-    path, store = setup_workspace(tmp_path)
-    first = store.reserve("w", "p", "research", 2)
-    store = ResearchWorkspace(path)
-    store.fail("w", "p", "research", first)
-    other = store.reserve("w", "p", "other", 1)
-    store.finish("w", "p", "other", other, [evidence("other")], "Other result")
-    retry = store.reserve("w", "p", "research", 2)
-    with pytest.raises(ValueError, match="Stale"):
-        store.finish("w", "p", "research", first, [evidence()], "Old result")
-    store.finish("w", "p", "research", retry, [evidence()], "New result")
-    assert store.report("w", "p")["spent"] == 5
+def test_same_host_does_not_count_as_cross_source():
+    plan = manifest()
+    result = assemble_report(plan, {"r": record("r", plan),
+                                    "v": record("v", plan, host="www.example.com")})
+    assert result["claims"][0]["status"] == "single_agent_verified"
 
 
-def test_atomic_evidence_and_workspace_isolation(tmp_path):
-    _, store = setup_workspace(tmp_path)
-    attempt = store.reserve("w", "p", "research", 2)
-    with pytest.raises(ValueError, match="scope"):
-        store.finish("w", "p", "research", attempt,
-                     [evidence(), evidence("bad", "unknown")], "Mixed sources")
-    assert store.report("w", "p")["claims"] == []
-    with pytest.raises(LookupError):
-        store.report("another-workspace", "p")
-    store.finish("w", "p", "research", attempt, [evidence()], "Valid")
-    with pytest.raises(ValueError, match="Stale"):
-        store.finish("w", "p", "research", attempt, [evidence()], "Duplicate")
+def test_incomplete_members_do_not_publish_verified_claims():
+    plan = manifest()
+    result = assemble_report(plan, {"r": record("r", plan),
+                                    "v": record("v", plan, status="failed")})
+    assert not result["complete"]
+    assert result["terminal"]
+    assert len(result["claims"][0]["findings"]) == 1
 
 
-def test_duplicate_evidence_rolls_back(tmp_path):
-    _, store = setup_workspace(tmp_path)
-    attempt = store.reserve("w", "p", "research", 2)
-    with pytest.raises(sqlite3.IntegrityError):
-        store.finish("w", "p", "research", attempt, [evidence(), evidence()], "Duplicate")
-    assert store.report("w", "p")["claims"] == []
-    store.finish("w", "p", "research", attempt, [evidence()], "Corrected")
-
-
-def test_budget_race_and_cancellation(tmp_path):
-    _, store = setup_workspace(tmp_path, budget=3)
-
-    def reserve(item):
-        try:
-            return store.reserve("w", "p", item, 2)
-        except ValueError:
-            return None
-
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        attempts = list(pool.map(reserve, ("research", "other")))
-    assert attempts.count(1) == 1
-    assert store.report("w", "p")["spent"] == 2
-    active = ("research", "other")[attempts.index(1)]
-    store.cancel("w", "p")
-    with pytest.raises(ValueError):
-        store.finish("w", "p", active, 1, [evidence()], "Late result")
-    assert store.report("w", "p")["cancelled"]
-
-
-def test_attempt_limit(tmp_path):
-    _, store = setup_workspace(tmp_path)
-    for i in range(1, 4):
-        assert store.reserve("w", "p", "research", 1) == i
-        store.fail("w", "p", "research", i)
-    with pytest.raises(ValueError, match="limit"):
-        store.reserve("w", "p", "research", 1)
-    assert store.report("w", "p")["spent"] == 3
+def test_missing_evidence_is_not_published():
+    plan = manifest()
+    job, task = record("r", plan)
+    task.result["evidence"] = []
+    result = assemble_report(plan, {"r": (job, task), "v": record("v", plan, status="failed")})
+    assert result["claims"] == []
