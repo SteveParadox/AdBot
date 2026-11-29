@@ -128,9 +128,15 @@ class Runner:
     async def visit(self, page, url, frontier_id=None, navigate=True):
         await self.gate.wait()
         url = await self.permitted(url)
+        collaboration = self.snapshot.get("research_collaboration") is not None
         with transaction() as session:
-            if owned_job(session, self.id, self.token).pages_visited >= self.cfg["max_pages"]:
+            job = owned_job(session, self.id, self.token)
+            if job.pages_visited >= self.cfg["max_pages"]:
                 raise ValueError("Session page limit reached")
+            if collaboration:
+                # Charge before navigation; a crash or cancelled visit cannot
+                # refund a potentially dispatched page.
+                job.pages_visited += 1
         self.log("navigation_started", "Opening permitted page", url=url)
         start, response, error, screenshot, title, content_hash = time.monotonic(), None, None, None, "", ""
         links = []
@@ -199,7 +205,8 @@ class Runner:
             )
             session.add(visit)
             session.flush()
-            job.pages_visited += 1
+            if not collaboration:
+                job.pages_visited += 1
             if frontier_id:
                 session.get(Frontier, frontier_id).crawl_status = "failed" if error else "visited"
             emit(
