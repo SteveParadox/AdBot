@@ -16,8 +16,8 @@ from ..config import settings
 from .contracts import AnswerLayout, Direct, Mode, Plan, RelevanceRatings, SemanticRoute, Summary, Verification
 from .checkpoint import freeze, restore
 from .shared_cache import SharedCache
-from .evidence import (product_evidence, rank_products, select_evidence, valid_reference,
-                       source_record, text_evidence, verified_claims)
+from .evidence import (assess_claim_confidence, product_evidence, rank_products, select_evidence,
+                       source_record, text_evidence, valid_reference, verified_claims)
 from .gaps import Coverage, GapPlan, normalize
 from .integrity import WINDOWS, claim_freshness, offer_is_current
 from .memory import build_context
@@ -305,14 +305,14 @@ class Research:
             return 0
         observed = {row["event_observation"]["key"] for row in self.evidence.values()
                     if row.get("event_observation", {}).get("key")}
-        cited = {self.evidence[i]["event_observation"]["key"] for c in claims if c["kind"] != "excerpt"
+        cited = {self.evidence[i]["event_observation"]["key"] for c in claims if c["kind"] not in {"excerpt", "conflict"}
                  for i in c["evidence"] if i in self.evidence and self.evidence[i].get("event_observation", {}).get("key")}
         return len(observed - cited)
 
     def recovery_needed(self):
-        facts = [claim for claim in self.claims if claim["kind"] != "excerpt"]
+        facts = [claim for claim in self.claims if claim["kind"] not in {"excerpt", "conflict"}]
         cited = {i for c in facts for i in c["evidence"] if i in self.evidence}
-        return not facts or bool(self.missing_schedule_observations(facts)) or (self.gap_plan is not None and bool(self.gap_plan.unanswered(facts))) or (
+        return (not facts or any(c["kind"] == "conflict" for c in self.claims)) or bool(self.missing_schedule_observations(facts)) or (self.gap_plan is not None and bool(self.gap_plan.unanswered(facts))) or (
             self.result_quality == "partial" and (len(supporting_groups(cited, self.evidence, self.sources)) < 2
                                                   or self.metrics.get("synthesis_evidence_remaining", 0) > 0))
 
@@ -956,14 +956,17 @@ class Research:
         # Recheck recovered claims at the actual answer boundary. Evidence may
         # have aged during a lease interruption. Never trust a saved label.
         valid = []
+        now = datetime.now(timezone.utc)
         for claim in self.claims:
             ids = claim.get("evidence", [])
-            if not ids or len(ids) != len(set(ids)) or any(not valid_reference(i, self.evidence, self.sources) for i in ids):
+            if (claim.get("kind") not in {"fact", "inference", "recommendation", "conflict", "excerpt"}
+                    or not ids or len(ids) != len(set(ids))
+                    or any(not valid_reference(i, self.evidence, self.sources) for i in ids)):
                 self.metrics["invalid_citation_claims"] += 1
                 self.result_quality = "partial"
                 continue
             offers = [self.evidence[i].get("offer_observation", {}) for i in ids]
-            if any(o.get("volatile_fields") and not offer_is_current(o.get("observed_at"), o.get("valid_until")) for o in offers):
+            if any(o.get("volatile_fields") and not offer_is_current(o.get("observed_at"), o.get("valid_until"), now=now) for o in offers):
                 self.notes = list(dict.fromkeys([*self.notes, "Claims using expired retailer observations were omitted."]))
                 self.result_quality = "partial"
                 continue
@@ -976,11 +979,13 @@ class Research:
             if claim["kind"] == "conflict" and len(groups) < 2:
                 self.result_quality = "partial"
                 continue
+            confidence = assess_claim_confidence(claim, self.evidence, self.sources,
+                                                 freshness=self.freshness, now=now)
+            claim["confidence"] = confidence
             if self.freshness:
-                claim["freshness"] = claim_freshness(ids, self.evidence, self.sources, self.freshness)
-            from .evidence import assess_claim_confidence
-            claim["confidence"] = assess_claim_confidence(claim, self.evidence, self.sources,
-                                                               freshness=self.freshness)
+                claim["freshness"] = confidence["factors"]["publication_freshness"]
+            else:
+                claim.pop("freshness", None)
             valid.append(claim)
         self.claims = valid
         if self.metrics["invalid_citation_claims"]:
@@ -997,8 +1002,12 @@ class Research:
                 self.notes = list(dict.fromkeys([*self.notes, "Publication freshness could not be established for some claims."]))
             if counts["stale"] or counts["mixed"] or counts["unknown"] or not valid:
                 self.result_quality = "partial"
-        self.metrics["claims_verified"] = sum(c["kind"] != "excerpt" for c in valid)
-        cited = {i for c in valid if c["kind"] != "excerpt" for i in c["evidence"]}
+        self.metrics["claims_verified"] = sum(c["kind"] not in {"excerpt", "conflict"} for c in valid)
+        self.metrics["claims_disputed"] = sum(c["kind"] == "conflict" for c in valid)
+        if self.metrics["claims_disputed"]:
+            self.result_quality = "partial"
+            self.notes.append("The retrieved sources disagree. Disputed claims remain unresolved.")
+        cited = {i for c in valid if c["kind"] not in {"excerpt", "conflict"} for i in c["evidence"]}
         if self.mode != Mode.DIRECT:
             note = "The answer relies on fewer than two potentially independent source groups."
             groups = supporting_groups(cited, self.evidence, self.sources) if cited else set()
@@ -1121,7 +1130,13 @@ class Research:
             await self.save_checkpoint()
         await self.recover_after_synthesis()
         await self.cross_source_synthesis()
+        # The layout call can take long enough for volatile retailer evidence
+        # or freshness windows to expire. Validate at the final render boundary.
+        await self.arrange_answer()
+        count_before_audit = len(self.claims)
         self.audit_final_claims()
+        if len(self.claims) != count_before_audit:
+            self.layout = None
         if self.schedule_mode:
             missing = self.missing_schedule_observations(self.claims)
             self.metrics["schedule_observations_unrepresented"] = missing
@@ -1164,7 +1179,6 @@ class Research:
         if self.model_failed:
             self.notes.append("The configured model did not finish every research stage.")
             self.result_quality = "partial"
-        await self.arrange_answer()
         self.notes = list(dict.fromkeys(self.notes))
         return await self.finish(arranged_report(self.claims, self.evidence, self.sources, self.mode, self.layout))
 
@@ -1173,8 +1187,15 @@ class Research:
             if not self.recovery_done:
                 progress = self.synthesis_state or {}
                 self.claims = unique_claims([*self.recovery_base_claims, *self.claims, *progress.get("accepted", [])])
-                self.notes.append("Recovery was interrupted; retained the verified findings already available.")
+                if any(c["kind"] != "excerpt" for c in self.claims):
+                    self.claims = [c for c in self.claims if c["kind"] != "excerpt"]
+                self.notes.append("Recovery was interrupted; retained the checked findings already available.")
                 self.result_quality = "partial"
+                self.recovery_done = True
+                self.recovery_base_claims = []
+                self.pending_ranked = None
+                self.layout = None
+                await self.save_checkpoint()
             return
         if not self.recovery_needed() or not self.can_recover():
             return
@@ -1199,8 +1220,9 @@ class Research:
                                                self.reserve_browser, shared=shared, conversation=self.conversation) as fetcher:
                                 if self.gap_plan:
                                     for q in self.gap_plan.unanswered(old_claims):
-                                        q.status = "missing"
-                                        q.evidence = []
+                                        if q.status != "conflicting":
+                                            q.status = "missing"
+                                            q.evidence = []
                                 queries = await self.plan(self.next_round)
                                 if queries:
                                     await self.search_round(pool, fetcher, queries, first=False)
