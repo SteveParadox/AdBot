@@ -27,7 +27,8 @@ def record(identifier, plan, status="completed", host="example.com", text="Figur
     job = SimpleNamespace(
         id=identifier, owner="owner", website_id="site", snapshot={KEY: plan, "configuration": {"max_pages": 5, "max_duration_seconds": 150}},
         status=status, cancel_requested=False, retry_count=0, pages_visited=2,
-        action_index=3, started_at=10, completed_at=20,
+        action_index=3, started_at=None if status == "queued" else 10,
+        completed_at=None if status == "queued" else 20,
     )
     task = SimpleNamespace(
         prompt_tokens=100, completion_tokens=50,
@@ -244,3 +245,48 @@ def test_narrative_requires_independent_evidence_verification():
     assert verified_sections(assessment, verification, payload)
     verification.checks[0].evidence_ids = ["unrelated"]
     assert not verified_sections(assessment, verification, payload)
+
+
+def test_live_token_reservations_cannot_cross_allocations(client, target, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from types import SimpleNamespace
+    import time
+    from app.agent.model import ModelBudgetExceeded
+    from app.agent.runner import AgentRunner
+    from app.db import transaction
+
+    monkeypatch.setattr(settings(), "agent_collaboration_enabled", True)
+    monkeypatch.setattr(settings(), "ai_provider", "local")
+    response = client.post("/api/agent/collaborations", json=payload(target),
+                           headers={"Idempotency-Key": "live-reservations"})
+    assert response.status_code == 201, response.text
+    identifiers = [m["job_id"] for m in response.json()["members"]]
+    with transaction() as session:
+        for identifier in identifiers:
+            job = session.get(Job, identifier)
+            job.status = "running"
+            job.lease_token = "lease-" + identifier
+            job.lease_until = time.time() + 120
+            job.started_at = time.time()
+
+    def reserve(identifier):
+        runner = SimpleNamespace(id=identifier, token="lease-" + identifier,
+                                 options={"max_tokens": 2000}, fallback_notified=0)
+        with transaction() as session:
+            AgentRunner.account(runner, 1000, 1000, 0, True, {"purpose": "verify"}, session=session)
+        with pytest.raises(ModelBudgetExceeded):
+            with transaction() as session:
+                AgentRunner.account(runner, 1, 1, 0, True, {"purpose": "verify"}, session=session)
+
+    # SQLite has no SELECT FOR UPDATE row locks; serialize this assertion there.
+    # PostgreSQL fixtures exercise both independently allocated members concurrently.
+    from app.db import engine
+    if engine.dialect.name == "postgresql":
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            list(executor.map(reserve, identifiers))
+    else:
+        for identifier in identifiers:
+            reserve(identifier)
+    with Session() as session:
+        tasks = [session.get(AgentTask, identifier) for identifier in identifiers]
+        assert sum(t.prompt_tokens + t.completion_tokens for t in tasks) == 4000
