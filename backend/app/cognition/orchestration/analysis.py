@@ -116,7 +116,10 @@ def validate_review(review, packet):
         if any(identifier not in by_id for identifier in section.finding_ids):
             raise ValueError("Unknown collaboration narrative citation")
         sections.append(section.model_dump())
+    possible = sum(a["job_id"] != b["job_id"] for index, a in enumerate(packet["findings"])
+                   for b in packet["findings"][index + 1:])
     return {"comparisons": comparisons, "sections": sections,
+            "possible_pairs": possible, "comparison_complete": len(seen) == possible and not packet["truncated"],
             "findings": packet["findings"], "truncated": packet["truncated"],
             "total_findings": packet["total_findings"],
             "compared_pairs": len(seen), "status": "model_assessed"}
