@@ -3,7 +3,7 @@ import asyncio
 import functools
 import time
 import logging
-from contextvars import ContextVar
+from contextvars import ContextVar, copy_context
 from concurrent.futures import ThreadPoolExecutor
 
 
@@ -30,7 +30,7 @@ class IOExecutor:
             raise RuntimeError("I/O executor is closed")
         try:
             future = asyncio.get_running_loop().run_in_executor(
-                self.pool, functools.partial(self._measure, function, args, kwargs)
+                self.pool, functools.partial(copy_context().run, self._measure, function, args, kwargs)
             )
         except BaseException:
             self.slots.release()

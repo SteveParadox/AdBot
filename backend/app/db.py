@@ -43,7 +43,7 @@ class Job(Base):
     __table_args__ = (
         UniqueConstraint("owner", "idempotency_key"),
         CheckConstraint(
-            "(job_type = 'research' AND website_id IS NULL) OR (job_type != 'research' AND website_id IS NOT NULL)",
+            "(job_type IN ('research', 'document') AND website_id IS NULL) OR (job_type NOT IN ('research', 'document') AND website_id IS NOT NULL)",
             name="ck_job_website_scope",
         ),
     )
@@ -476,3 +476,7 @@ def publish_transaction_notice(session):
         from sqlalchemy import delete
         _notice_cleanup_at = time.monotonic() + 60
         session.execute(delete(ResourceChange).where(ResourceChange.created_at < time.time() - 86400))
+
+# Register extension tables and server-owned job identity provenance.
+from .ai_infrastructure import tables as _ai_tables  # noqa: E402,F401
+from .ai_infrastructure import identity as _ai_identity  # noqa: E402,F401

@@ -18,9 +18,32 @@ rate_windows = defaultdict(deque)
 
 async def authenticate(request: Request, authorization: Annotated[str | None, Header()] = None):
     token = (authorization or "").removeprefix("Bearer ")
-    if not any(hmac.compare_digest(token, k.strip()) for k in settings().api_keys.split(",")):
+    from dataclasses import replace
+    from .ai_infrastructure.contracts import AuthorizationDenied, ExecutionIdentity
+    from .ai_infrastructure.governance import authorize, identity_context
+    from .ai_infrastructure.observability import trace_id
+    if any(k.strip() and hmac.compare_digest(token, k.strip()) for k in settings().api_keys.split(",")):
+        owner = hashlib.sha256(token.encode()).hexdigest()
+        identity = ExecutionIdentity(owner)
+    elif settings().ai_infrastructure_enabled and settings().ai_oidc_issuers:
+        from .ai_infrastructure.identity import validate
+        try:
+            identity = validate(token)
+            owner = identity.owner
+        except AuthorizationDenied:
+            raise HTTPException(401, "Valid Bearer identity required", headers={"WWW-Authenticate": "Bearer"}) from None
+        if identity.role == 'reader' and request.method not in {'GET', 'HEAD', 'OPTIONS'}:
+            raise HTTPException(403, "Read-only identity cannot modify workspace resources")
+    else:
         raise HTTPException(401, "Valid Bearer API key required", headers={"WWW-Authenticate": "Bearer"})
-    owner = hashlib.sha256(token.encode()).hexdigest()
+    current = replace(identity, trace_id=trace_id(getattr(request.state, 'request_id', '')))
+    identity_context.set(current)
+    if settings().ai_infrastructure_enabled:
+        from .concurrency import database_call
+        try:
+            await database_call(authorize, current, allow_revoked=request.url.path in {'/api/ai/v1/policy', '/api/ai/v1/status'})
+        except AuthorizationDenied:
+            raise HTTPException(403, 'Workspace access revoked or expired') from None
     request.state.owner = owner
     from .traffic import request_counters
     counters = request_counters.get()

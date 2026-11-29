@@ -15,6 +15,7 @@ from .privacy import install_redaction
 from .outbound import manager
 from .db import Session, AgentStep, AgentTask, Frontier, Job, Lease, emit, transaction
 from .jobs import acquire, claim, heartbeat, owned_job, recover_expired
+from .ai_infrastructure.contracts import AuthorizationDenied
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 install_redaction()
@@ -26,9 +27,23 @@ async def execute(job_id, token, io=None):
         async with IOExecutor(settings().max_io_threads) as owned_io:
             return await execute(job_id, token, owned_io)
     binding = active_io.set(io)
+    from .ai_infrastructure.governance import identity_context
+    from .ai_infrastructure.contracts import ExecutionIdentity
+    from dataclasses import replace
+    def identity():
+        with Session() as session:
+            job = owned_job(session, job_id, token)
+            previous = job.snapshot.get('ai_identity')
+            origin = ExecutionIdentity(**previous) if previous else ExecutionIdentity(job.owner)
+            return replace(origin, owner=job.owner, task_id=job_id,
+                           trace_id=origin.trace_id or job_id.replace('-', ''), lease_token=token)
+    context = None
     try:
+        context = identity_context.set(await io.run(identity))
         return await _execute(job_id, token)
     finally:
+        if context is not None:
+            identity_context.reset(context)
         active_io.reset(binding)
 
 
@@ -40,8 +55,23 @@ async def _execute(job_id, token):
             # Duplicate delivery of the same token must not launch two browsers.
             if not acquire(session, "execution:" + job_id, token, time.time()):
                 return None
+            if settings().ai_infrastructure_enabled:
+                from .ai_infrastructure.governance import authorize, identity_context
+                try:
+                    authorize(identity_context.get(), session)
+                except AuthorizationDenied:
+                    job = owned_job(session, job_id, token)
+                    job.status, job.completed_at = "cancelled", time.time()
+                    job.error_message = "Execution authorization revoked or expired"
+                    job.lease_until = 0
+                    session.execute(update(Lease).where(Lease.token == token).values(expires_at=0))
+                    emit(session, job_id, "cancelled", job.error_message)
+                    return None
         try:
-            if kind == 'export':
+            if kind == 'document':
+                from .ai_infrastructure.documents import DocumentRunner
+                runner = DocumentRunner(job_id, token)
+            elif kind == 'export':
                 from .extraction.exporter import ExportRunner
                 runner = ExportRunner(job_id,token)
             elif kind == "research":
@@ -85,6 +115,12 @@ async def _execute(job_id, token):
             def control_state():
                 with Session() as session:
                     job = owned_job(session, job_id, token)
+                    if settings().ai_infrastructure_enabled:
+                        from .ai_infrastructure.governance import authorize, identity_context
+                        try:
+                            authorize(identity_context.get(), session)
+                        except AuthorizationDenied:
+                            return "cancel", job.status
                     from .automation import get_policy
                     control = get_policy(session)
                     if job.cancel_requested or control.emergency_stop or kind in control.disabled or job.website_id in control.disabled_websites:
@@ -122,6 +158,8 @@ async def _execute(job_id, token):
                 task.result()
     except asyncio.CancelledError:
         status = "cancelled"
+    except AuthorizationDenied:
+        status, error = "cancelled", "Execution authorization revoked or expired"
     except InterruptedError:
         status = None
     except TimeoutError:
@@ -202,6 +240,12 @@ async def _execute(job_id, token):
                                  claims=len(result["claims"]))
                     if kind == "research" and job.status == "completed":
                         runner.persist(session)
+                    if kind == "document" and job.status == "completed":
+                        try:
+                            runner.persist(session)
+                        except (ValueError, AuthorizationDenied):
+                            job.status = "failed"
+                            status, error = "failed", "Document expired, was revoked, or could not be indexed"
                     if kind == "research" and job.status in {"completed", "failed", "cancelled"}:
                         job.execution_state = {k: v for k, v in job.execution_state.items() if k != "research_checkpoint"}
                     if kind == "agent" and job.status in {"failed", "cancelled"}:

@@ -32,6 +32,7 @@ from .network_api import router as network_router
 from .user_agents import router as user_agent_router
 from .automation_api import router as automation_router
 from .extraction.api import router as extraction_router
+from .ai_infrastructure.api import router as ai_infrastructure_router
 
 logger = logging.getLogger("adbot.api")
 _stream_epoch = uuid.uuid4().hex
@@ -72,7 +73,7 @@ app = FastAPI(title="AdBot — Authorized Website Automation", version="1.0.0", 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings().cors_origins.split(","),
-    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "Last-Event-ID", "X-Resource-Cursor", "If-Match"],
 )
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=[h.strip() for h in settings().allowed_hosts.split(",")])
@@ -90,6 +91,7 @@ app.include_router(network_router)
 app.include_router(content_router)
 app.include_router(agent_router)
 app.include_router(research_router)
+app.include_router(ai_infrastructure_router)
 
 
 @app.middleware("http")
@@ -106,7 +108,9 @@ async def headers(request, call_next):
         body = bytearray()
         async for chunk in request.stream():
             body.extend(chunk)
-            if len(body) > 262144:
+            limit = (settings().ai_document_max_bytes if settings().ai_infrastructure_enabled
+                     and request.method == "POST" and request.url.path == "/api/ai/v1/documents" else 262144)
+            if len(body) > limit:
                 return JSONResponse({"detail": "Request body too large"}, status_code=413)
         request._body = bytes(body)
     response = await call_next(request)
@@ -419,6 +423,9 @@ async def workspace_events(request: Request, owner: Owner,
         # Persistent connections; heartbeats and client watchdogs detect failures.
         # Compatibility endpoint below retains its existing 55-second behavior.
         while not await request.is_disconnected():
+            from .ai_infrastructure.governance import stream_authorized
+            if not await asyncio.to_thread(stream_authorized, owner):
+                return
             # PostgreSQL sequence allocation precedes commit. A slow transaction
             # can commit an older ID after a newer cursor was sent. Repair active
             # snapshots over this same socket; SQLite's single writer orders commits.
@@ -472,6 +479,9 @@ async def events(
         nonlocal cursor
         deadline = time.monotonic() + 55
         while time.monotonic() < deadline and not await request.is_disconnected():
+            from .ai_infrastructure.governance import stream_authorized
+            if not await asyncio.to_thread(stream_authorized, owner):
+                return
             with Session() as session:
                 job = session.get(Job, identifier)
                 if job is None or job.owner != owner:

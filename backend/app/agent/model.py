@@ -386,11 +386,24 @@ class ModelClient:
         self.authentication_rejections = {}
 
     async def request(self, kind, payload, schema, account, image_path: Path | None = None, timeout_cap_seconds=None, *, system_prompt=None):
+        from ..ai_infrastructure.runtime import execute
+        return await execute(self, kind, payload, schema, account, image_path, timeout_cap_seconds,
+                             system_prompt=system_prompt)
+
+    async def _request(self, kind, payload, schema, account, image_path: Path | None = None, timeout_cap_seconds=None,
+                       *, system_prompt=None, _provider_indices=None, _descriptors=None, _timeouts=None):
         async def charge(*args):
             result = account(*args)
             return await result if inspect.isawaitable(result) else result
 
         cfg = settings()
+        max_request_chars = cfg.ai_max_request_chars
+        if cfg.ai_infrastructure_enabled:
+            from ..ai_infrastructure.governance import authorize, identity_context
+            from ..ai_infrastructure.profiles import profile
+            from ..concurrency import database_call
+            _, policy = await database_call(authorize, identity_context.get())
+            max_request_chars = min(max_request_chars, profile(policy).get('context_chars', max_request_chars))
         deadline = time.monotonic() + timeout_cap_seconds if timeout_cap_seconds is not None else None
 
         async def backoff(value, attempt):
@@ -410,6 +423,9 @@ class ModelClient:
                           if cloud_chain else [cfg.ai_provider, "local"])
 
         async def record_unavailable(reason, delay=None, **details):
+            if _provider_indices is not None:
+                from ..ai_infrastructure.runtime import model_outcome
+                await model_outcome(provider_index, "failure")
             failure = {"provider": provider_names[provider_index], "model": model, "purpose": kind,
                        "reason": reason, **details}
             failures.append(failure)
@@ -499,10 +515,13 @@ class ModelClient:
                 "Set complete true only when all required criteria are met with supporting evidence. "
                 "Retain the original task constraints and requested artifact requirements."
             )
+        if cfg.ai_infrastructure_enabled:
+            from ..ai_infrastructure.prompts import selected_prompt
+            system = await database_call(selected_prompt, identity_context.get(), kind, system)
         try:
-            request_text = bounded_request_text(system, kind, payload, schema, cfg.ai_max_request_chars)
+            request_text = bounded_request_text(system, kind, payload, schema, max_request_chars)
         except ModelError:
-            request_text = bounded_request_text(system, kind, payload, schema, cfg.ai_max_request_chars, reduced=True)
+            request_text = bounded_request_text(system, kind, payload, schema, max_request_chars, reduced=True)
         content = request_text
         if image_path and cfg.vision_available():
             from PIL import Image
@@ -534,6 +553,8 @@ class ModelClient:
 
         def request_timeout(provider_index):
             configured = cfg.ai_fallback_timeout_seconds if provider_index else cfg.ai_timeout_seconds
+            if _timeouts is not None:
+                configured = min(configured, _timeouts[provider_index])
             if cloud_chain or provider_index + 1 < len(providers):
                 configured = min(configured, cfg.ai_primary_fallback_timeout_seconds)
             if chain_deadline is not None:
@@ -558,6 +579,8 @@ class ModelClient:
             provider_indices = list(range(start, len(providers)))
             if cloud_chain:
                 provider_indices += list(range(start))
+            if _provider_indices is not None:
+                provider_indices = _provider_indices
             for position, provider_index in enumerate(provider_indices):
                 if chain_deadline is not None and time.monotonic() >= chain_deadline:
                     failures.append({"provider": provider_names[provider_index], "purpose": kind,
@@ -709,7 +732,7 @@ class ModelClient:
                 def rebuild(limit, *, aggressive=False, text_limit=None, drop_image=False):
                     original = provider_body["messages"][1]["content"]
                     old_text = original[0]["text"] if isinstance(original, list) else original
-                    ceiling = min(cfg.ai_max_request_chars, len(old_text) * (1 if aggressive else 3) // (2 if aggressive else 4))
+                    ceiling = min(max_request_chars, len(old_text) * (1 if aggressive else 3) // (2 if aggressive else 4))
                     if text_limit is not None:
                         ceiling = min(ceiling, text_limit)
                     while ceiling > 0:
@@ -739,10 +762,15 @@ class ModelClient:
                 next_provider_index = provider_indices[position + 1] if has_fallback else 0
                 attempts = 1 if has_fallback or cfg.ai_provider_order else cfg.ai_retries + 1
                 context_limit = cfg.ai_context_windows.get(provider_name, cfg.ai_context_windows.get(model))
+                if _descriptors is not None:
+                    declared_limit = _descriptors[provider_index].context_tokens
+                    context_limit = min(context_limit, declared_limit) if context_limit else declared_limit
                 if uses_gpt_oss and context_limit is None:
                     context_limit = 131072
                 if native:
                     context_limit = cfg.ollama_context_for(model)
+                    if _descriptors is not None:
+                        context_limit = min(context_limit, _descriptors[provider_index].context_tokens)
                     provider_body["options"] = {**provider_body["options"], "num_ctx": context_limit}
                 size_key = (provider_index, model, kind)
                 learned_limit = self.request_text_limits.get(size_key)
@@ -816,7 +844,8 @@ class ModelClient:
                             output_limit,
                             0,
                             True,
-                            {"provider_index": provider_index},
+                            {"provider_index": provider_index,
+                             **({"input_upper_bound": request_estimate(provider_body)} if _provider_indices is not None else {})},
                         )
                     except ModelBudgetExceeded as exc:
                         await database_call(release, quota_key, quota_receipt)
@@ -844,6 +873,10 @@ class ModelClient:
                             self.active_provider_index = next_provider_index
                             unavailable = True
                             break
+                        raise
+                    except BaseException:
+                        # Accounting failed before transport dispatch.
+                        await database_call(release, quota_key, quota_receipt)
                         raise
                     # A later provider was able to reserve this request. Do not
                     # report an earlier provider's stale budget rejection.
@@ -1008,6 +1041,9 @@ class ModelClient:
                             validate_assessments(payload, result)
                         self.provider_cooldowns.pop(provider_index, None)
                         self.models_used.add(model)
+                        if _provider_indices is not None:
+                            from ..ai_infrastructure.runtime import model_outcome
+                            await model_outcome(provider_index, "success", (time.monotonic() - started) * 1000)
                         return result
                     except ModelDeadlineExceeded:
                         if not settled:
