@@ -546,16 +546,20 @@ class AgentRunner(Runner):
                 "coverage_truncated": packet["truncated"],
             }, Review, wait_for_provider=False)
             assessment = validate_review(review, packet)
-            payload = verification_payload(assessment)
-            assessment["narrative_verified"] = False
+        except (ModelError, ModelBudgetExceeded, ModelDeadlineExceeded, ModelProvidersUnavailable, ValueError, TimeoutError):
+            return {"status": "unavailable", "narrative_verified": False}
+        payload = verification_payload(assessment)
+        assessment["narrative_verified"] = False
+        try:
             if payload["claims"]:
                 verification = await self.ask_model("verify", payload, Verification, wait_for_provider=False)
                 assessment["narrative_verified"] = verified_sections(assessment, verification, payload)
-            if not assessment["narrative_verified"]:
-                assessment["sections"] = []
-            return assessment
-        except (ModelError, ValueError, TimeoutError):
-            return {"status": "unavailable", "narrative_verified": False}
+        except (ModelError, ModelBudgetExceeded, ModelDeadlineExceeded, ModelProvidersUnavailable, ValueError, TimeoutError):
+            # Preserve semantic conflicts when narrative verification exhausts its budget.
+            pass
+        if not assessment["narrative_verified"]:
+            assessment["sections"] = []
+        return assessment
 
     async def classify_structured(self, capture):
         from .classification import AssessmentBatch, validate_assessments
