@@ -19,7 +19,7 @@ def collect_terminal(session, owner, job_id, *, retention_days):
         return False
     if type(retention_days) is not int or retention_days < 1:
         raise ValueError("Invalid retention")
-    _lock(session)
+    _lock(session, owner)
     if session.execute(select(consent.c.owner).where(consent.c.owner == owner)).scalar_one_or_none() is None:
         return False
     job = session.scalar(select(Job).where(Job.id == job_id, Job.owner == owner))
