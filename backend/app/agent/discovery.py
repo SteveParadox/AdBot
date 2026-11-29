@@ -106,6 +106,13 @@ def navigation_candidate(observation, objective, policy, *, excluded=(), minimum
                     confidence=0.75, expected_result="New candidate records or source evidence")
 
 
+def title_navigation_candidate(observation, objective, policy, excluded):
+    required = concepts(objective)
+    matching = [element for element in observation.get("elements", [])
+                if required <= concepts(element.get("name") or "")]
+    return navigation_candidate({**observation, "elements": matching}, objective, policy, excluded=excluded)
+
+
 def _field_label(segment):
     return " ".join(words(segment.get("label", "")))
 
@@ -229,12 +236,14 @@ def ranked_excerpt(objective, text, *, limit=1400):
     """Return literal bounded excerpts rather than synthetic summaries."""
     if not isinstance(text, str):
         return ""
-    chunks = []
+    chunks, seen = [], set()
     for block in re.split(r"\n{1,}|(?<=[.!?])\s+", text[:160000]):
         block = block.strip()
         for offset in range(0, len(block), 500):
             chunk = block[offset:offset + 500].strip()
-            if chunk:
+            signature = " ".join(chunk.casefold().split())
+            if chunk and signature not in seen:
+                seen.add(signature)
                 chunks.append((relevance(objective, chunk), len(chunks), chunk))
     selected, used = [], 0
     for score, index, chunk in sorted(chunks, key=lambda item: (-item[0], item[1])):
@@ -257,7 +266,8 @@ def compact_page(observation, objective, *, elements, groups, actions=(), form_i
                      if (read_search and search_control(element, approved_posts)) or (
                          element.get("role") not in {"textbox", "searchbox", "combobox", "spinbutton", "checkbox",
                                                      "radio", "switch", "option"} and not element.get("form"))]
-    available.sort(key=lambda element: (not (read_search and search_control(element, approved_posts)), -source_score(objective, element)))
+    available.sort(key=lambda element: (not (read_search and search_control(element, approved_posts)),
+                                         not element.get("focused"), -source_score(objective, element)))
     fields = {"element_id", "role", "name", "href", "tag", "type", "actionable", "visible",
               "disabled", "readonly", "form", "focused", "context", "expanded", "selected", "blocked_by_modal",
               "search_interface", "controls", "active_descendant", "placeholder", "ambiguous", "sensitive"}
@@ -293,17 +303,19 @@ def compact_page(observation, objective, *, elements, groups, actions=(), form_i
     return page
 
 
-def task_token_allowance(maximum, spent, *, fallback_reserve, primary, purpose=None, handoff=False):
-    """Never reserve already spent tokens; preserve a small finalization reserve."""
+def task_token_allowance(maximum, spent, *, fallback_reserve, primary, purpose=None, handoff=False,
+                         finalization_estimate=None):
+    """Reserve remaining tokens for verification and, when needed, provider handoff."""
     remaining = max(0, maximum - spent)
     final = (min(4000, maximum // 10, remaining // 2) if purpose == "decide" else
              min(2000, maximum // 20, remaining // 3) if purpose == "classify" else 0)
+    if purpose == "decide" and finalization_estimate is not None:
+        final = min(finalization_estimate, maximum // 3, remaining // 2)
     available = remaining - final
     fallback = min(fallback_reserve, maximum // 3, available // 3) if primary and not handoff else 0
     return max(0, available - fallback), fallback, final
 
 
-_READ_INTENTS = {"structured_extraction", "research", "comparison", "search"}
 _NO_SEARCH = re.compile(
     r"\b(?:do\s+not|must\s+not|never|without|no|don['’]t|avoid)\s+"
     r"(?:(?:use|using|perform|performing|fill|filling)\s+)?(?:(?:the|a|any|site|website|read.only)\s+)*"
@@ -311,12 +323,20 @@ _NO_SEARCH = re.compile(
     re.I,
 )
 MAX_SEARCH_ATTEMPTS = 8
+_SEARCH_OPENER = re.compile(
+    r"(?:open |show |site )?search"
+    r"(?: (?:this|the|site|dialog|prompts|tools|documentation|docs|articles|catalog|content|resources|ctrl|k))*"
+)
 
 
-def read_search_permission(objective, options, intent, criteria=()):
+def read_search_permission(objective, options, intent=None, criteria=()):
+    """Derive search permission from task options. Intent remains advisory."""
     return (options.get("mode") == "autonomous" and options.get("allow_search_input") is True
-            and intent in _READ_INTENTS
-            and not any(_NO_SEARCH.search(text) for text in [objective, *criteria]))
+            and not search_forbidden(objective, criteria))
+
+
+def search_forbidden(objective, criteria):
+    return any(_NO_SEARCH.search(text) for text in (objective, *criteria))
 
 
 def search_control(element, approved_posts=()):
@@ -327,6 +347,16 @@ def search_control(element, approved_posts=()):
 
 def objective_query(objective):
     query = re.sub(r"^\s*(?:please\s+)?(?:list|find|search(?:\s+for)?|look\s+up|show(?:\s+me)?|identify|recommend)\s+(?:all\s+)?", "", objective, flags=re.I)
+    text = " ".join(objective.split()).rstrip(" .?!")
+    for pattern in (
+        r"(?:tell me about|what are the features of|what is|what are|who developed|who created|where can I find) (.+)",
+        r"how (?:does|do) (.+?) work",
+        r"how much (?:does|do) (.+?) cost",
+        r"is (.+?) (?:suitable|right|good)\b.*",
+    ):
+        if match := re.fullmatch(r"(?:please\s+)?" + pattern, text, re.I):
+            query = match[1]
+            break
     normalized = " ".join(query.split()).strip(" .?!,")
     if len(normalized) > 200:
         normalized = normalized[:201].rsplit(" ", 1)[0]
@@ -345,25 +375,52 @@ def search_attempt_key(element, query, page_url=""):
     return action._replace(query="", fragment="").geturl() + identity + "\n" + " ".join(words(query))
 
 
-def search_candidate(observation, objective, policy, attempts, approved_posts=()):
+def search_candidate(observation, objective, policy, attempts, approved_posts=(), *, short_title=False):
     query = objective_query(objective)
-    if (len(attempts) >= MAX_SEARCH_ATTEMPTS or not search_query_allowed(objective, query)
-            or any(d.get("visible") for d in observation.get("dialogs", []))):
+    if len(attempts) >= MAX_SEARCH_ATTEMPTS or not search_query_allowed(objective, query):
         return None
+    queries = [query]
+    if short_title:
+        parts = query.split()
+        queries.extend(" ".join(parts[:length]) for length in (4, 2) if len(parts) > length)
     for element in observation.get("elements", []):
         if not search_control(element, approved_posts):
             continue
         try:
             policy.check((element.get("form") or {}).get("action") or observation["url"])
-            if search_attempt_key(element, query, observation["url"]) in attempts:
-                continue
+            untried = [text for text in queries if search_attempt_key(element, text, observation["url"]) not in attempts]
         except ValueError:
             continue
-        return Decision(decision="SEARCH", target={"element_id": element["element_id"]}, text=query,
-                        observation="An eligible observed site search field is visible",
-                        reason="Search for the requested entities before exploring more pages",
-                        confidence=0.85, expected_result="Relevant search results to inspect and qualify")
+        if untried:
+            return Decision(decision="SEARCH", target={"element_id": element["element_id"]}, text=untried[0],
+                            observation="An eligible observed site search field is visible",
+                            reason="Search for the requested entities before exploring more pages",
+                            confidence=0.85, expected_result="Relevant search results to inspect and qualify")
     return None
+
+
+def search_opener(observation, policy, attempts):
+    """Return a visible search affordance and a stable key for bounded discovery."""
+    for element in observation.get("elements", []):
+        name = " ".join(words(element.get("name") or ""))
+        if (element.get("role") not in {"link", "button"} or not element.get("actionable")
+                or element.get("visible") is False or element.get("form") or element.get("expanded")
+                or any(element.get(key) for key in ("disabled", "blocked_by_modal", "ambiguous", "sensitive"))
+                or not _SEARCH_OPENER.fullmatch(name)):
+            continue
+        href = element.get("href")
+        try:
+            if href:
+                policy.check(href)
+            key = [destination_key(observation["url"]), element["role"], name, href]
+        except ValueError:
+            continue
+        if key not in attempts:
+            return Decision(decision="CLICK", target={"element_id": element["element_id"]},
+                            observation="A visible site search control is available",
+                            reason="Open the observed search interface for this lookup",
+                            confidence=0.85, expected_result="An eligible search field or search page"), key
+    return None, None
 
 
 def update_frontier(frontier, observation, objective, policy, excluded):

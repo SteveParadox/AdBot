@@ -2,7 +2,7 @@ import time
 import uuid
 from contextlib import contextmanager
 
-from sqlalchemy import Index, CheckConstraint, JSON, Boolean, Float, ForeignKey, Integer, String, Text, UniqueConstraint, create_engine, event
+from sqlalchemy import Index, CheckConstraint, JSON, Boolean, Float, ForeignKey, Integer, String, Text, UniqueConstraint, create_engine, event, func, text
 from sqlalchemy.orm import Session as OrmSession, DeclarativeBase, Mapped, mapped_column, sessionmaker
 
 from .config import settings
@@ -40,10 +40,16 @@ class Workflow(Base):
 
 class Job(Base):
     __tablename__ = "automation_jobs"
-    __table_args__ = (UniqueConstraint("owner", "idempotency_key"),)
+    __table_args__ = (
+        UniqueConstraint("owner", "idempotency_key"),
+        CheckConstraint(
+            "(job_type = 'research' AND website_id IS NULL) OR (job_type != 'research' AND website_id IS NOT NULL)",
+            name="ck_job_website_scope",
+        ),
+    )
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
     owner: Mapped[str] = mapped_column(String(64), index=True)
-    website_id: Mapped[str] = mapped_column(ForeignKey("websites.id", ondelete="CASCADE"), index=True)
+    website_id: Mapped[str | None] = mapped_column(ForeignKey("websites.id", ondelete="CASCADE"), index=True)
     priority: Mapped[int] = mapped_column(Integer, default=0)
     depends_on: Mapped[str | None] = mapped_column(ForeignKey("automation_jobs.id"), nullable=True)
     manual_release: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -64,6 +70,30 @@ class Job(Base):
     pause_requested: Mapped[bool] = mapped_column(Boolean, default=False)
     lease_token: Mapped[str | None] = mapped_column(String(36), nullable=True)
     lease_until: Mapped[float] = mapped_column(Float, default=0, index=True)
+
+
+class ResearchConversation(Base):
+    __tablename__ = "research_conversations"
+    __table_args__ = (Index("ix_research_conversations_owner_activity", "owner", "updated_at"),)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    owner: Mapped[str] = mapped_column(String(64))
+    title: Mapped[str] = mapped_column(String(160), default="")
+    created_at: Mapped[float] = mapped_column(Float, default=time.time)
+    updated_at: Mapped[float] = mapped_column(Float, default=time.time)
+
+
+class ResearchTask(Base):
+    __tablename__ = "research_tasks"
+    __table_args__ = (Index("ix_research_tasks_conversation_created", "conversation_id", "created_at"),)
+    job_id: Mapped[str] = mapped_column(ForeignKey("automation_jobs.id", ondelete="CASCADE"), primary_key=True)
+    conversation_id: Mapped[str] = mapped_column(ForeignKey("research_conversations.id", ondelete="RESTRICT"))
+    created_at: Mapped[float] = mapped_column(Float, default=time.time)
+    question: Mapped[dict] = mapped_column(JSON)
+    mode: Mapped[str] = mapped_column(String(20))
+    intent: Mapped[str] = mapped_column(String(24))
+    budget: Mapped[dict] = mapped_column(JSON)
+    usage: Mapped[dict] = mapped_column(JSON, default=dict)
+    result: Mapped[dict] = mapped_column(JSON, default=dict)
 
 
 class Frontier(Base):
@@ -446,3 +476,95 @@ def publish_transaction_notice(session):
         from sqlalchemy import delete
         _notice_cleanup_at = time.monotonic() + 60
         session.execute(delete(ResourceChange).where(ResourceChange.created_at < time.time() - 86400))
+
+# Unified cognition memory uses the same database metadata and lifecycle.
+class MemoryPolicy(Base):
+    __tablename__ = "memory_policies"
+    owner: Mapped[str] = mapped_column(String(64), primary_key=True)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    retention_days: Mapped[int] = mapped_column(Integer, default=30)
+    revision: Mapped[int] = mapped_column(Integer, default=1)
+    updated_at: Mapped[float] = mapped_column(Float, default=time.time)
+
+
+class MemoryEntry(Base):
+    __tablename__ = "knowledge_memories"
+    __table_args__ = (
+        UniqueConstraint("owner", "dedupe_key"),
+        Index("ix_memory_scope_state_time", "owner", "namespace", "state", "created_at", "id"),
+        Index("ix_memory_entity", "owner", "namespace", "subject", "predicate"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    owner: Mapped[str] = mapped_column(String(64), index=True)
+    namespace: Mapped[str] = mapped_column(String(36), default="workspace")
+    access: Mapped[str] = mapped_column(String(16), default="workspace")
+    agent_id: Mapped[str] = mapped_column(String(80), default="")
+    task_id: Mapped[str | None] = mapped_column(ForeignKey("automation_jobs.id", ondelete="CASCADE"), nullable=True)
+    source_job_id: Mapped[str | None] = mapped_column(ForeignKey("automation_jobs.id", ondelete="CASCADE"), nullable=True)
+    conversation_id: Mapped[str | None] = mapped_column(ForeignKey("research_conversations.id", ondelete="CASCADE"), nullable=True)
+    category: Mapped[str] = mapped_column(String(16))
+    kind: Mapped[str] = mapped_column(String(16))
+    state: Mapped[str] = mapped_column(String(16), default="active", index=True)
+    sensitivity: Mapped[str] = mapped_column(String(16), default="internal")
+    content: Mapped[str] = mapped_column(Text)
+    search_text: Mapped[str] = mapped_column(Text)
+    provenance: Mapped[list] = mapped_column(JSON)
+    properties: Mapped[dict] = mapped_column(JSON, default=dict)
+    subject: Mapped[str] = mapped_column(String(200), default="")
+    predicate: Mapped[str] = mapped_column(String(80), default="")
+    object: Mapped[str] = mapped_column(String(400), default="")
+    confidence: Mapped[float] = mapped_column(Float, default=0.5)
+    importance: Mapped[float] = mapped_column(Float, default=0.5)
+    reliability: Mapped[float] = mapped_column(Float, default=0.5)
+    created_at: Mapped[float] = mapped_column(Float, default=time.time)
+    updated_at: Mapped[float] = mapped_column(Float, default=time.time)
+    last_accessed_at: Mapped[float | None] = mapped_column(Float, nullable=True)
+    valid_from: Mapped[float] = mapped_column(Float, default=time.time)
+    valid_until: Mapped[float | None] = mapped_column(Float, nullable=True)
+    expires_at: Mapped[float] = mapped_column(Float, index=True)
+    retrieval_count: Mapped[int] = mapped_column(Integer, default=0)
+    revision: Mapped[int] = mapped_column(Integer, default=1)
+    dedupe_key: Mapped[str] = mapped_column(String(64))
+    size_bytes: Mapped[int] = mapped_column(Integer)
+
+
+class MemoryVersion(Base):
+    __tablename__ = "memory_versions"
+    __table_args__ = (UniqueConstraint("memory_id", "revision"),)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    memory_id: Mapped[str] = mapped_column(ForeignKey("knowledge_memories.id", ondelete="CASCADE"), index=True)
+    revision: Mapped[int] = mapped_column(Integer)
+    recorded_at: Mapped[float] = mapped_column(Float, default=time.time)
+    snapshot: Mapped[dict] = mapped_column(JSON)
+    reason: Mapped[str] = mapped_column(String(240))
+
+
+class MemoryLink(Base):
+    __tablename__ = "memory_links"
+    __table_args__ = (UniqueConstraint("source_id", "target_id", "relation"),)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    source_id: Mapped[str] = mapped_column(ForeignKey("knowledge_memories.id", ondelete="CASCADE"), index=True)
+    target_id: Mapped[str] = mapped_column(ForeignKey("knowledge_memories.id", ondelete="CASCADE"), index=True)
+    relation: Mapped[str] = mapped_column(String(20))
+    created_at: Mapped[float] = mapped_column(Float, default=time.time)
+
+
+class MemoryTombstone(Base):
+    __tablename__ = "memory_deletions"
+    owner: Mapped[str] = mapped_column(String(64), primary_key=True)
+    dedupe_key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    memory_id: Mapped[str] = mapped_column(String(36))
+    deleted_at: Mapped[float] = mapped_column(Float, default=time.time)
+
+
+class MemoryEmbedding(Base):
+    __tablename__ = "memory_embeddings"
+    memory_id: Mapped[str] = mapped_column(ForeignKey("knowledge_memories.id", ondelete="CASCADE"), primary_key=True)
+    model: Mapped[str] = mapped_column(String(200), primary_key=True)
+    dimensions: Mapped[int] = mapped_column(Integer)
+    revision: Mapped[int] = mapped_column(Integer)
+    vector_text: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[float] = mapped_column(Float, default=time.time)
+
+
+Index("ix_memory_fts", func.to_tsvector(text("'simple'"), MemoryEntry.search_text), postgresql_using="gin").ddl_if(dialect="postgresql")

@@ -1,0 +1,11 @@
+.memory-panel { display: grid; gap: 1rem; }
+.memory-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.memory-toolbar form { display: flex; gap: .5rem; align-items: end; }
+.memory-list { display: grid; gap: .75rem; }
+.memory-panel article { padding: 1rem; overflow-wrap: anywhere; }
+.memory-panel textarea { width: 100%; min-height: 90px; }
+.memory-panel details { padding: 1rem; }
+.memory-panel details summary { cursor: pointer; }
+.memory-panel article label { display: flex; gap: .5rem; align-items: center; }
+.memory-panel article label input { width: auto; }
+.memory-panel article > div { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }

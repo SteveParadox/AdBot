@@ -25,6 +25,8 @@ from .security import Policy
 from .api_support import Limit, Offset, Owner, collection, output, owned, workflow_for
 from .api_support import rate_windows as rate_windows
 from .agent.api import router as agent_router
+from .research.api import router as research_router
+from .cognition.memory.api import router as memory_router
 from .content import router as content_router
 from .outbound import manager
 from .network_api import router as network_router
@@ -71,7 +73,7 @@ app = FastAPI(title="AdBot — Authorized Website Automation", version="1.0.0", 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings().cors_origins.split(","),
-    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "Last-Event-ID", "X-Resource-Cursor", "If-Match"],
 )
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=[h.strip() for h in settings().allowed_hosts.split(",")])
@@ -88,6 +90,8 @@ app.include_router(user_agent_router)
 app.include_router(network_router)
 app.include_router(content_router)
 app.include_router(agent_router)
+app.include_router(research_router)
+app.include_router(memory_router)
 
 
 @app.middleware("http")
@@ -100,7 +104,7 @@ async def headers(request, call_next):
     started = time.monotonic()
     # Bound JSON input independently of Pydantic validation. Streaming requests
     # cannot bypass this check by omitting Content-Length.
-    if request.method in {"POST", "PATCH"}:
+    if request.method in {"POST", "PUT", "PATCH"}:
         body = bytearray()
         async for chunk in request.stream():
             body.extend(chunk)
@@ -112,7 +116,7 @@ async def headers(request, call_next):
     owner = getattr(request.state, "owner", None)
     route = getattr(request.scope.get("route"), "path", "unmatched")
     from .traffic import record
-    if owner and not counters.get("change_published") and request.method in {"POST", "PATCH", "PUT", "DELETE"} and response.status_code < 300:
+    if owner and request.url.path != "/api/memory/v1/search" and not counters.get("change_published") and request.method in {"POST", "PATCH", "PUT", "DELETE"} and response.status_code < 300:
         from .realtime import publish_change
         try:
             await asyncio.to_thread(publish_change, owner, request.url.path, request_id, request.method)
@@ -217,6 +221,11 @@ def delete_website(identifier: str, owner: Owner):
         for schedule in session.scalars(select(Schedule).where(Schedule.website_id == identifier)):
             session.delete(schedule)
         session.flush()
+        from .cognition.memory.service import Scope, forget
+        from .db import MemoryEntry
+        for memory in session.scalars(select(MemoryEntry).where(MemoryEntry.owner == owner, MemoryEntry.namespace == identifier)).all():
+            if session.get(MemoryEntry, memory.id):
+                forget(session, Scope(owner, identifier, memory.task_id, memory.agent_id), [memory.id])
         session.delete(site)
 
 
@@ -257,7 +266,7 @@ async def start_job(
 @app.get("/api/jobs")
 def jobs(owner: Owner, offset: Offset = 0, limit: Limit = 100, status: str | None = None):
     with Session() as session:
-        query = select(Job).where(Job.owner == owner).order_by(Job.created_at.desc())
+        query = select(Job).where(Job.owner == owner, Job.job_type != "research").order_by(Job.created_at.desc())
         if status:
             query = query.where(Job.status == status)
         return collection(session, query, offset, limit)
@@ -288,6 +297,8 @@ def cancel_job(identifier: str, owner: Owner):
         if changed:
             emit(session, identifier, "cancellation_requested", "Cancellation requested")
         session.refresh(item)
+        if item.job_type == "research" and item.status == "cancelled":
+            item.execution_state = {k: v for k, v in item.execution_state.items() if k != "research_checkpoint"}
         return output(item)
 
 
@@ -319,6 +330,8 @@ def retry_job(identifier: str, owner: Owner):
             raise HTTPException(409,'Create a new dataset export after reviewing the failure')
         if item.job_type == "agent":
             raise HTTPException(409, "Create a new agent task explicitly after reviewing its outcomes")
+        if item.job_type == "research":
+            raise HTTPException(409, "Retry from the research workspace")
         if item.status not in {"failed", "cancelled"}:
             raise HTTPException(409, "Only failed or cancelled jobs can be retried")
         if "workflow" in item.snapshot and any(s["action"] == "CLICK" for s in item.snapshot["workflow"]["steps"]):
@@ -456,16 +469,20 @@ async def events(
     with Session() as session:
         owned(session, Job, identifier, owner)
     try:
-        cursor = max(after, int(last_event_id or "0"))
+        cursor = max(0, after, int(last_event_id or "0"))
+        if cursor > 2**63 - 1:
+            raise ValueError
     except ValueError:
-        raise HTTPException(422, "Last-Event-ID must be an integer") from None
+        raise HTTPException(422, "Event cursor must fit in a signed 64-bit integer") from None
 
     async def stream():
         nonlocal cursor
         deadline = time.monotonic() + 55
         while time.monotonic() < deadline and not await request.is_disconnected():
             with Session() as session:
-                job = owned(session, Job, identifier, owner)
+                job = session.get(Job, identifier)
+                if job is None or job.owner != owner:
+                    return
                 batch = session.scalars(
                     select(AutomationEvent)
                     .where(AutomationEvent.job_id == identifier, AutomationEvent.id > cursor)

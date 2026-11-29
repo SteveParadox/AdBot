@@ -56,7 +56,8 @@ function mutationFamilies(path: string, token?: string): readonly QueryKey[] {
   if (root === "jobs") return [["jobs"], ["recent-jobs"], ["automation"], ["agent-tasks"], ...["job", "pages", "logs", "agent-task", "agent-steps"].map(key => [key, id])];
   if (root === "agent" && id === "tasks") return [["agent-tasks"], ["recent-jobs"], ["jobs"], ...(action ? [["agent-task", action], ["agent-steps", action]] : [])];
   if (root === "agent" && id === "config") return [["agent-config"]];
-  if (root === "agent" && id === "memories") return [["agent-memories"]];
+  if (root === "agent" && id === "memories") return [["agent-memories"], ["memory"], ["memory-stats"], ["memory-history"], ["memory-graph"]];
+  if (root === "memory" && id === "v1") return action === "search" ? [] : [["memory"], ["memory-policy"], ["memory-stats"], ["memory-history"], ["memory-graph"], ["agent-memories"]];
   if (root === "extraction" && id === "schemas") return action === "validate" ? [] : [extraction("schemas")];
   if (root === "extraction" && id === "datasets") {
     if (operation === "deleted") return [extraction("datasets"), ["agent-datasets"], ["websites"], ...["records", "changes", "runs", "exports"].map(kind => extraction(kind, action))];

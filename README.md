@@ -2,6 +2,8 @@
 
 Open **`/docs` on the frontend** for searchable, clickable user documentation, including feature guides, administration, setup and troubleshooting. Guides have shareable `/docs/<guide>` URLs and are accessible before login. This is separate from the backend development Swagger endpoints.
 
+Web Research discovers public sources from a natural-language question. Open `/research` after configuring a search provider and model. See the [research deployment guide](docs/research-engine/CONFIGURATION.md).
+
 Worker responsiveness, shared provider quotas, job diagnostics and deterministic dataset exports: [Reliability guide](docs/automation/RELIABILITY.md).
 
 Structured datasets, versioned extraction schemas, scheduled monitoring and queued
@@ -11,6 +13,8 @@ AdBot is a workspace for **authorized website monitoring and browser automation*
 schedules, AI-assisted research, screenshots and live execution events. Administrators also manage public
 content, outbound proxy routing and User-Agent identities. It does not generate artificial advertising
 engagement or authorize bypassing destination access controls, quotas or service policies.
+
+Integrated long-term memory: [implementation and operations](docs/memory/IMPLEMENTATION.md).
 
 ## Architecture
 

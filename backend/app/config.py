@@ -3,8 +3,19 @@ from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
 
-from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class ResearchBudget(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    seconds: int = Field(ge=5, le=600)
+    requests: int = Field(ge=0, le=30)
+    pages: int = Field(ge=0, le=40)
+    rounds: int = Field(ge=0, le=5)
+    calls: int = Field(ge=1, le=18)
+    tokens: int = Field(ge=1000, le=150000)
+    browsers: int = Field(ge=0, le=6)
 
 
 class Settings(BaseSettings):
@@ -40,6 +51,43 @@ class Settings(BaseSettings):
     max_proxy_connections: int = Field(64, ge=1, le=1024)
     extraction_max_export_bytes: int = Field(52428800, ge=1024, le=209715200)
     extraction_export_ttl_seconds: int = Field(86400, ge=60, le=604800)
+    memory_enabled: bool = False
+    memory_vector_enabled: bool = False
+    memory_semantic_threshold: float = Field(.25, ge=-1, le=1)
+    memory_embedding_model: str = ""
+    memory_embedding_provider: Literal["disabled", "local", "openai_compatible"] = "disabled"
+    memory_embedding_revision: str = "1"
+    memory_embedding_batch_size: int = Field(8, ge=1, le=16)
+    memory_embedding_timeout: float = Field(5, ge=.1, le=30)
+    memory_embedding_dimensions: int = Field(384, ge=2, le=2000)
+    memory_max_records: int = Field(10000, ge=1, le=1000000)
+    memory_max_bytes: int = Field(20000000, ge=4096, le=1000000000)
+    memory_ingestion_threshold: float = Field(.35, ge=0, le=1)
+    memory_candidates: int = Field(100, ge=10, le=1000)
+    memory_context_tokens: int = Field(600, ge=0, le=4000)
+    memory_batch_size: int = Field(50, ge=1, le=200)
+    memory_graph_depth: int = Field(2, ge=1, le=4)
+    memory_graph_budget: int = Field(100, ge=1, le=500)
+    memory_maintenance_seconds: int = Field(300, ge=10, le=86400)
+    memory_maintenance_timeout: float = Field(2, ge=.1, le=30)
+    memory_freshness_days: dict[str, float] = Field(default_factory=lambda: {"price": 1, "schedule": 1, "configuration": 30, "procedure": 30, "default": 365})
+    memory_weights: dict[str, float] = Field(default_factory=lambda: {"fusion": .6, "importance": .1, "confidence": .1, "freshness": .1, "reliability": .1})
+    research_enabled: bool = False
+    research_browser_enabled: bool = False
+    research_semantic_ranking_enabled: bool = False
+    research_searxng_url: str = ""
+    research_brave_key: SecretStr = SecretStr("")
+    research_tavily_key: SecretStr = SecretStr("")
+    research_exa_key: SecretStr = SecretStr("")
+    research_serper_key: SecretStr = SecretStr("")
+    research_provider_order: str = "searxng,brave,tavily,exa,serper"
+    research_provider_timeout: float = Field(8, ge=1, le=30)
+    research_provider_rpm: int = Field(60, ge=1, le=600)
+    research_fetch_timeout: float = Field(8, ge=1, le=30)
+    research_parallelism: int = Field(4, ge=1, le=8)
+    research_cache_seconds: int = Field(300, ge=0, le=3600)
+    research_excluded_domains: str = ""
+    research_budgets: dict[Literal["direct", "quick", "deep", "shopping", "fact_check", "technical"], ResearchBudget] = Field(default_factory=dict)
     max_concurrent_agents: int = Field(2, ge=1, le=8)
     max_browser_sessions: int = Field(2, ge=1, le=8)
     priority_aging_seconds: int = Field(300, ge=1, le=86400)
@@ -175,6 +223,21 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def secure(self):
         from ipaddress import ip_network
+        if self.research_searxng_url:
+            endpoint = urlsplit(self.research_searxng_url)
+            if (endpoint.scheme not in {"http", "https"} or not endpoint.hostname or endpoint.username is not None
+                    or endpoint.query or endpoint.fragment or (endpoint.port is not None and endpoint.port < 1)):
+                raise ValueError("Configure an explicit SearXNG HTTP(S) base URL without credentials")
+        research_providers = self.research_provider_order.split(",")
+        if (len(set(research_providers)) != len(research_providers)
+                or set(research_providers) - {"searxng", "brave", "tavily", "exa", "serper"}):
+            raise ValueError("Invalid research provider order")
+        direct = self.research_budgets.get("direct")
+        if direct and (direct.requests or direct.pages or direct.rounds or direct.browsers):
+            raise ValueError("Direct mode cannot be assigned network budgets")
+        for mode, budget in self.research_budgets.items():
+            if mode != "direct" and (not budget.requests or not budget.pages or not budget.rounds):
+                raise ValueError("Web research modes require positive search and retrieval budgets")
         for value in filter(None, (v.strip() for v in self.trusted_proxy_cidrs.split(","))):
             if ip_network(value).prefixlen == 0:
                 raise ValueError("Trust explicit proxy networks, never all addresses")
