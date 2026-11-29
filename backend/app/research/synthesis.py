@@ -106,10 +106,23 @@ def offered_evidence(rows, records):
 
 
 def unique_claims(claims):
+    # Preserve independently verified citation sets when identical claims
+    # recur across batches. Do not case-fold potentially meaningful symbols
+    # (e.g. US/us, MB/Mb), or splice incomplete supporting citation sets.
     result = {}
     for claim in claims:
-        key = (claim["kind"], " ".join(claim["text"].casefold().split()))
-        result.setdefault(key, claim)
+        key = (claim["kind"], " ".join(claim["text"].split()))
+        previous = result.get(key)
+        if previous is None:
+            result[key] = claim
+            continue
+        merged = list(dict.fromkeys([*previous["evidence"], *claim["evidence"]]))
+        if len(merged) <= 4 and merged != previous["evidence"]:
+            combined = {**previous, "evidence": merged}
+            # These derived values must be recomputed at the final audit.
+            for field in ("confidence", "freshness", "independent_sources"):
+                combined.pop(field, None)
+            result[key] = combined
     return list(result.values())
 
 
