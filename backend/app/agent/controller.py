@@ -122,7 +122,7 @@ class Controller:
         try:
             self.runner.policy.check(request.url, navigation=request.is_navigation_request())
             if request.method not in {"GET", "HEAD"}:
-                if self.runner.snapshot.get("research_collaboration") is not None:
+                if getattr(self.runner, "snapshot", {}).get("research_collaboration") is not None:
                     raise PolicyError("Collaborative research prohibits non-read HTTP methods")
                 scope = getattr(self, "search_scope", None)
                 if scope is not None:
@@ -185,6 +185,8 @@ class Controller:
                 self.egress_grant = None
 
     def allow_proxy_method(self, method, url):
+        if getattr(self.runner, "snapshot", {}).get("research_collaboration") is not None:
+            return False
         grant = self.egress_grant
         if grant and grant[0] == method and grant[1] == url and grant[2] > time.monotonic():
             self.egress_grant = None
@@ -204,7 +206,7 @@ class Controller:
         self.check_page()
         self.prune_tabs()
         action = decision.decision
-        if self.runner.snapshot.get("research_collaboration") is not None:
+        if getattr(self.runner, "snapshot", {}).get("research_collaboration") is not None:
             if action not in {"NAVIGATE", "OBSERVE", "SCROLL", "SCROLL_BACK", "OPEN_TAB",
                               "SWITCH_TAB", "CLOSE_TAB", "GO_BACK", "WAIT"}:
                 raise ValueError("Browser action is unavailable in read-only collaborative research")
