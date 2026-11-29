@@ -1,5 +1,6 @@
 """Native SQLAlchemy learning registry. Internal services only; no public write API."""
 import time
+from hashlib import sha256
 from dataclasses import asdict
 
 from sqlalchemy import (
@@ -44,12 +45,16 @@ records = Table(
 TABLES = (datasets, consent, observations, records)
 
 
-def _lock(session):
+def _lock(session, owner=None):
     # Serialize publication across owners; avoid cross-workspace split leakage.
     if session.get_bind().dialect.name != "postgresql":
         raise RuntimeError("Learning registry requires PostgreSQL")
     from sqlalchemy import text
-    session.execute(text("SELECT pg_advisory_xact_lock(73278119)"))
+    session.execute(text("SET LOCAL lock_timeout = '1000ms'"))
+    session.execute(text("SET LOCAL statement_timeout = '3000ms'"))
+    key = 73278119 if owner is None else int.from_bytes(
+        sha256(owner.encode()).digest()[:8], "big", signed=True)
+    session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": key})
 
 
 def _decode(raw):
@@ -62,9 +67,9 @@ def publish_dataset(session, owner, manifest):
     rows = session.execute(select(datasets.c.owner, datasets.c.manifest)).all()
     # Names are workspace-local, but fixture provenance may not cross partitions.
     existing = tuple(_decode({**row.manifest,
-                              "dataset_id": row.owner + ":" + row.manifest["dataset_id"]})
+                              "dataset_id": sha256((row.owner + "\0" + row.manifest["dataset_id"]).encode()).hexdigest()})
                      for row in rows)
-    scoped = _decode({**asdict(manifest), "dataset_id": owner + ":" + manifest.dataset_id})
+    scoped = _decode({**asdict(manifest), "dataset_id": sha256((owner + "\0" + manifest.dataset_id).encode()).hexdigest()})
     validate_partitions((*existing, scoped))
     previous = session.execute(select(datasets.c.checksum).where(
         datasets.c.owner == owner, datasets.c.dataset_id == manifest.dataset_id,
@@ -94,7 +99,7 @@ def get_dataset(session, owner, dataset_id, version, *, evaluator=False):
 
 
 def set_participation(session, owner, enabled):
-    _lock(session)
+    _lock(session, owner)
     if type(enabled) is not bool:
         raise ValueError("Explicit consent required")
     if enabled:
@@ -107,7 +112,7 @@ def set_participation(session, owner, enabled):
                         records.c.kind == "feedback"))
 
 
-def append_record(session, owner, kind, record_id, payload):
+def _append_record(session, owner, kind, record_id, payload):
     """Internal immutable persistence; callers must enforce review permissions and schema."""
     if kind not in {"feedback", "prompt", "model", "evaluation", "candidate"}:
         raise ValueError("Unknown record type")
