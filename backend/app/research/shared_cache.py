@@ -43,6 +43,7 @@ class SharedCache:
         self.owner, self.conversation, self.metrics = owner, conversation, metrics
         self.client = None
         self.disabled = False
+        self.coordinator = None
         self.enabled = bool(conversation and settings().redis_url and settings().research_cache_seconds)
 
     async def __aenter__(self):
@@ -51,6 +52,9 @@ class SharedCache:
                 self.client = AsyncRedis.from_url(settings().redis_url, **client_options())
             except (RedisError, OSError, ValueError):
                 self.error()
+        if settings().ai_infrastructure_enabled and self.conversation and settings().research_cache_seconds:
+            from ..ai_infrastructure.cache import Cache
+            self.coordinator = Cache(self.owner, self.conversation, self.metrics, self.client)
         return self
 
     async def __aexit__(self, *exc):
@@ -69,6 +73,8 @@ class SharedCache:
         self.metrics["shared_cache_errors"] = self.metrics.get("shared_cache_errors", 0) + 1
 
     async def get(self, kind, key, max_age):
+        if self.coordinator:
+            return await self.coordinator.get(kind, key, max_age)
         if not self.client or self.disabled or max_age <= 0:
             return None
         address, fingerprint = self.address(kind, key)
@@ -90,6 +96,8 @@ class SharedCache:
             return None
 
     async def put(self, kind, key, value, ttl):
+        if self.coordinator:
+            return await self.coordinator.put(kind, key, value, ttl)
         if not self.client or self.disabled or ttl <= 0:
             return
         address, fingerprint = self.address(kind, key)
@@ -105,6 +113,8 @@ class SharedCache:
             return
 
     async def discard(self, kind, key):
+        if self.coordinator:
+            return await self.coordinator.discard(kind, key)
         if not self.client or self.disabled:
             return
         address, _ = self.address(kind, key)
@@ -118,6 +128,12 @@ class SharedCache:
 
 def purge_conversation(owner, conversation):
     """Best-effort bounded invalidation; TTL remains the outage backstop."""
+    if settings().ai_infrastructure_enabled:
+        from ..ai_infrastructure.cache import invalidate
+        from ..ai_infrastructure.contracts import ExecutionIdentity
+        from ..ai_infrastructure.governance import identity_context
+        current = identity_context.get()
+        invalidate(current if current and current.owner == owner else ExecutionIdentity(owner))
     if not settings().redis_url:
         return True
     base = prefix(owner, conversation)

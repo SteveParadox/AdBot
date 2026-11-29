@@ -23,6 +23,7 @@ class Redact(logging.Filter):
     def filter(self, record):
         cfg = settings()
         secrets = [*cfg.api_keys.split(","), *cfg.content_admin_keys.split(","),
+                   *cfg.ai_infrastructure_admin_keys.get_secret_value().split(','),
                    cfg.ai_api_key.get_secret_value(), cfg.groq_api_key.get_secret_value(),
                    cfg.groq_secondary_api_key.get_secret_value(), cfg.openrouter_api_key.get_secret_value(),
                    cfg.google_api_key.get_secret_value(), cfg.nvidia_api_key.get_secret_value(),

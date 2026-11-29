@@ -139,6 +139,8 @@ class Runner:
             if navigate:
                 for attempt in range(self.cfg["retries"] + 1):
                     try:
+                        from .ai_infrastructure.governance import admit_current
+                        await admit_current('browser_operations')
                         response = await page.goto(
                             url, wait_until=("domcontentloaded" if research and self.cfg["wait_until"] == "networkidle"
                                              else self.cfg["wait_until"]), timeout=self.cfg["navigation_timeout_ms"]

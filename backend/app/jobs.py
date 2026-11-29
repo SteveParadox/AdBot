@@ -121,7 +121,7 @@ def claim():
         jobs = session.scalars(
             select(Job)
             .where(Job.status == "queued", Job.cancel_requested.is_(False),Job.job_type.not_in(control.disabled),
-                   or_(Job.job_type == "research", Job.website_id.not_in(control.disabled_websites)),
+                   or_(Job.job_type.in_(["research", "document"]), Job.website_id.not_in(control.disabled_websites)),
                    or_(control.enabled,Job.manual_release.is_(True)),
                    or_(Job.depends_on.is_(None),select(parent.id).where(parent.id==Job.depends_on,parent.status=='completed').exists()))
             .order_by((Job.priority + (now - Job.created_at) / settings().priority_aging_seconds).desc(),Job.created_at)
@@ -329,6 +329,8 @@ def tick(now=None):
 def cleanup():
     cutoff = time.time() - settings().retention_days * 86400
     with transaction() as session:
+        from .ai_infrastructure.maintenance import cleanup as ai_cleanup
+        ai_cleanup(session, cutoff)
         from .extraction.exporter import cleanup as extraction_cleanup
         extraction_cleanup(session)
         session.execute(delete(WorkerHeartbeat).where(WorkerHeartbeat.expires_at<time.time()-86400))

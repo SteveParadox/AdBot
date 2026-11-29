@@ -209,11 +209,15 @@ class Research:
     async def reserve_search(self):
         if self.search_count >= self.budget.requests:
             return False
+        from ..ai_infrastructure.governance import admit_current
+        await admit_current('search_requests')
         self.search_count += 1
         await self.charge_usage(search_requests=1)
         return True
 
     async def reserve_browser(self):
+        from ..ai_infrastructure.governance import admit_current
+        await admit_current('browser_operations')
         if self.browser_count >= self.budget.browsers:
             return False
         self.browser_count += 1

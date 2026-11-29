@@ -204,6 +204,8 @@ class Controller:
 
     async def act(self, decision, options, approved=False, *, read_only=False, prefer_navigation=False,
                   open_search=False):
+        from ..ai_infrastructure.governance import admit_current
+        await admit_current('tool_calls')
         self.check_page()
         self.prune_tabs()
         action = decision.decision

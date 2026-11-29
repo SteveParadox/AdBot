@@ -65,6 +65,25 @@ class Settings(BaseSettings):
     research_fetch_timeout: float = Field(8, ge=1, le=30)
     research_parallelism: int = Field(4, ge=1, le=8)
     research_cache_seconds: int = Field(300, ge=0, le=3600)
+    ai_infrastructure_enabled: bool = False
+    ai_infrastructure_admin_keys: SecretStr = SecretStr("")
+    ai_model_catalog: list[dict] = Field(default_factory=list)
+    ai_infrastructure_limits: dict[str, int] = Field(default_factory=lambda: {
+        "tokens": 1000000, "model_requests": 1000, "search_requests": 1000,
+        "browser_operations": 1000, "tool_calls": 1000, "document_bytes": 32000000,
+        "cost_microusd": 10000000,
+    })
+    ai_infrastructure_concurrency: int = Field(4, ge=1, le=64)
+    ai_document_max_bytes: int = Field(8000000, ge=1024, le=8000000)
+    ai_document_max_per_workspace: int = Field(200, ge=1, le=2000)
+    ai_mcp_servers: dict[str, dict] = Field(default_factory=dict)
+    ai_embedding_provider_index: int | None = Field(None, ge=0, le=30)
+    ai_embedding_model: str = ""
+    ai_embedding_dimensions: int = Field(384, ge=8, le=2048)
+    ai_embedding_microusd_per_token: int | None = Field(None, ge=0, le=1000000)
+    ai_embedding_revision: str = "1"
+    ai_oidc_issuers: dict[str, dict] = Field(default_factory=dict)
+    ai_oidc_max_session_seconds: int = Field(3600, ge=60, le=86400)
     research_excluded_domains: str = ""
     research_budgets: dict[Literal["direct", "quick", "deep", "shopping", "fact_check", "technical"], ResearchBudget] = Field(default_factory=dict)
     max_concurrent_agents: int = Field(2, ge=1, le=8)
