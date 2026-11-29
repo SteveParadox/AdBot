@@ -19,7 +19,7 @@ from .shared_cache import SharedCache
 from .evidence import (assess_claim_confidence, product_evidence, rank_products, select_evidence,
                        source_record, text_evidence, valid_reference, verified_claims)
 from .gaps import Coverage, GapPlan, normalize
-from .integrity import WINDOWS, claim_freshness, offer_is_current
+from .integrity import WINDOWS, offer_is_current
 from .memory import build_context
 from .navigation import rank_links, safe_link
 from .objectives import comparison_request, comparison_subjects, dated_query, relative_date
@@ -1242,7 +1242,7 @@ class Research:
             new_claims = [c for c in self.claims if c["kind"] != "excerpt"]
             if new_claims or old_claims:
                 self.claims = unique_claims([*old_claims, *new_claims])
-            self.metrics["recovery_verified_claims"] = len(new_claims)
+            self.metrics["recovery_verified_claims"] = sum(c["kind"] != "conflict" for c in new_claims)
             if new_claims:
                 self.notes = [note for note in self.notes if not note.startswith("The available evidence did not support a verified synthesis.")
                               and not note.startswith("No accessible sources provided relevant evidence")]
