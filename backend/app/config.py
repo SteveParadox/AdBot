@@ -49,6 +49,7 @@ class Settings(BaseSettings):
     lease_seconds: int = Field(90, ge=30)
     artifact_dir: Path = Path("./data/screenshots")
     retention_days: int = Field(30, ge=1)
+    learning_enabled: bool = False
     rate_per_minute: int = Field(120, ge=1)
     ai_provider: Literal["disabled", "groq", "groq_secondary", "openrouter", "google", "nvidia", "openai_compatible", "local"] = "disabled"
     ai_base_url: str = "https://api.openai.com/v1"
