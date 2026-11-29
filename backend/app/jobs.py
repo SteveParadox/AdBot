@@ -146,6 +146,18 @@ def claim():
                     continue
                 if parent.status!='completed':
                     continue
+            if job.job_type == "agent":
+                from .cognition.orchestration.workspace import dependency_state
+
+                collaboration_state = dependency_state(session, job)
+                if collaboration_state == "blocked":
+                    job.status = "failed"
+                    job.completed_at = now
+                    job.error_message = "Research collaboration dependency did not complete"
+                    emit(session, job.id, "dependency_failed", job.error_message)
+                    continue
+                if collaboration_state == "waiting":
+                    continue
             # Conservatively lock every allowed domain for the whole job. Wildcard
             # targets share the registrable suffix lock with explicit subdomains.
             domains = job.snapshot["allowed_domains"]
