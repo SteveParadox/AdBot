@@ -3,6 +3,7 @@
 No raw objective, prompt, browser trace, model response, cookie or error text.
 """
 import time
+from math import isfinite
 
 from sqlalchemy import select, delete
 from sqlalchemy.dialects.postgresql import insert
@@ -36,12 +37,21 @@ def collect_terminal(session, owner, job_id, *, retention_days):
     cutoff = now - retention_days * 86400
     session.execute(delete(observations).where(observations.c.owner == owner,
                     observations.c.created_at < cutoff))
-    if job.completed_at < cutoff:
+    timestamps = (granted_at, job.started_at, job.completed_at, now)
+    if (any(type(value) not in (int, float) or not isfinite(value)
+            for value in timestamps)
+            or not granted_at <= job.started_at <= job.completed_at <= now
+            or job.completed_at < cutoff):
         return False
-    metrics = {"status": job.status, "input_tokens": max(0, task.prompt_tokens),
-               "output_tokens": max(0, task.completion_tokens),
-               "model_calls": max(0, task.model_calls),
-               "latency_ms": max(0, (job.completed_at - (job.started_at or job.created_at)) * 1000)}
+    counters = (task.prompt_tokens, task.completion_tokens, task.model_calls)
+    if any(type(value) is not int or value < 0 for value in counters):
+        return False
+    latency_ms = (job.completed_at - job.started_at) * 1000
+    if not isfinite(latency_ms):
+        return False
+    metrics = {"status": job.status, "input_tokens": task.prompt_tokens,
+               "output_tokens": task.completion_tokens,
+               "model_calls": task.model_calls, "latency_ms": latency_ms}
     session.execute(insert(observations).values(owner=owner, job_id=job_id, metrics=metrics,
                     created_at=job.completed_at).on_conflict_do_nothing())
     return True
