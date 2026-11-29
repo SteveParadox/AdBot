@@ -96,38 +96,94 @@ def task_output(job, task):
 
 
 class CollaborationMemberInput(Strict):
-    job_id: str = Field(min_length=1, max_length=36)
+    item_id: str = Field(min_length=1, max_length=64)
     role: Literal["researcher", "extractor", "analyst", "verifier", "writer"]
     objective: str = Field(min_length=8, max_length=4000)
     dependencies: list[str] = Field(default_factory=list, max_length=20)
+    max_steps: int = Field(ge=1, le=500, strict=True)
+    max_tokens: int = Field(ge=2000, le=1000000, strict=True)
 
 
 class CollaborationBudgetInput(Strict):
-    tokens: int = Field(gt=0)
-    steps: int = Field(gt=0)
-    pages: int = Field(gt=0)
-    seconds: int = Field(gt=0)
+    tokens: int = Field(gt=0, strict=True)
+    steps: int = Field(gt=0, strict=True)
+    pages: int = Field(gt=0, strict=True)
+    seconds: int = Field(gt=0, strict=True)
 
 
 class CollaborationInput(Strict):
+    website_id: str = Field(min_length=1, max_length=36)
     objective: str = Field(min_length=8, max_length=4000)
     members: list[CollaborationMemberInput] = Field(min_length=2, max_length=20)
     budget: CollaborationBudgetInput
 
 
 @router.post("/collaborations", status_code=201)
-def create_collaboration(data: CollaborationInput, owner: Owner):
-    from ..cognition.orchestration.workspace import register
+def create_collaboration(
+    data: CollaborationInput, owner: Owner,
+    idempotency_key: Annotated[str, Header(min_length=1, max_length=160)],
+):
+    from ..automation import get_policy
+    from ..cognition.orchestration.contracts import AgentRole, CollaborationPlan, WorkItem
+    from ..cognition.orchestration.workspace import KEY, register
+
+    cfg = settings()
+    if not cfg.agent_collaboration_enabled:
+        raise HTTPException(403, "Collaborative research is disabled")
+    digest = hashlib.sha256(json.dumps(data.model_dump(), sort_keys=True).encode()).hexdigest()
+    key = "collaboration:" + hashlib.sha256(idempotency_key.encode()).hexdigest()
+
+    def replay(session):
+        previous = session.scalar(select(Job).where(Job.owner == owner, Job.idempotency_key == key))
+        if previous is None:
+            return None
+        manifest = previous.snapshot.get(KEY)
+        if (previous.payload_hash != digest or not manifest or manifest["id"] != previous.id):
+            raise HTTPException(409, "Idempotency key was used for a different collaboration")
+        return manifest
 
     try:
+        CollaborationPlan(owner, data.objective, tuple(
+            WorkItem(m.item_id, AgentRole(m.role), m.objective, tuple(m.dependencies))
+            for m in data.members
+        ))
         with transaction() as session:
-            return register(session, owner, data.objective,
-                            [member.model_dump() for member in data.members],
-                            data.budget.model_dump())
-    except LookupError:
-        raise HTTPException(404, "Collaboration member not found") from None
+            get_policy(session, lock=True)
+            existing = replay(session)
+            if existing is not None:
+                return existing
+            website = owned(session, Website, data.website_id, owner)
+            if website.configuration.get("extraction_dataset_id"):
+                raise ValueError("Collaborations do not support dataset extraction")
+            if cfg.ai_provider == "disabled":
+                raise HTTPException(503, "Collaborative research requires a configured AI provider")
+            ids = {}
+            for index, member in enumerate(data.members):
+                task_input = TaskInput(
+                    website_id=website.id, objective=member.objective, mode="supervised",
+                    max_steps=member.max_steps, max_tokens=member.max_tokens,
+                    allow_form_input=False, allow_search_input=False, allow_downloads=False,
+                    session_persistence=False, memory_enabled=False, visual_reasoning=False,
+                    output_format="answer",
+                )
+                job, _ = enqueue_agent_task(
+                    session, website, task_input, cfg, key if index == 0 else None, digest,
+                )
+                ids[member.item_id] = job.id
+            members = [
+                {"job_id": ids[m.item_id], "role": m.role, "objective": m.objective,
+                 "dependencies": [ids[d] for d in m.dependencies]}
+                for m in data.members
+            ]
+            return register(session, owner, data.objective, members, data.budget.model_dump())
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from None
+    except IntegrityError:
+        with Session() as session:
+            existing = replay(session)
+            if existing is not None:
+                return existing
+        raise HTTPException(409, "Concurrent collaboration creation conflict") from None
 
 
 @router.get("/collaborations/{identifier}")
@@ -189,6 +245,50 @@ def resolved_task_options(data: TaskInput, cfg):
     return options
 
 
+def enqueue_agent_task(session, website, data, cfg, idempotency_key, digest):
+    """Create a native agent job inside the caller's transaction."""
+    options = resolved_task_options(data, cfg)
+    options["max_steps"] = min(data.max_steps, cfg.agent_max_steps)
+    options["memory_enabled"] = data.memory_enabled and cfg.agent_memory_enabled
+    try:
+        validate_post_endpoints(options["approved_post_search"], Policy(website.allowed_domains, website.configuration))
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from None
+    from .planning import specification, initial_plan
+    from .routing import directory_intent
+
+    if cfg.ai_provider == "disabled" and not directory_intent(
+        data.objective, options, bool(data.dataset_id or website.configuration.get("extraction_dataset_id"))
+    ):
+        raise HTTPException(503, "This task requires a configured AI provider")
+    job = make_job(
+        session, website, priority=data.priority, depends_on=data.depends_on, dataset_id=data.dataset_id
+    )
+    extraction = job.snapshot.get("extraction")
+    if data.dataset_query is not None and not extraction:
+        raise HTTPException(422, "Dataset queries require a configured extraction dataset")
+    if extraction:
+        from ..extraction.query import resolve_query
+        try:
+            options["dataset_query"] = resolve_query(data.objective, extraction["definition"], options.get("dataset_query"))
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
+    spec = specification(data.objective, data.success_criteria, options, website.allowed_domains)
+    job.job_type = "agent"
+    job.idempotency_key, job.payload_hash = idempotency_key, digest
+    task = AgentTask(
+        job_id=job.id,
+        objective=data.objective,
+        mode=data.mode,
+        options=options,
+        memory={"planning": initial_plan(spec, options["max_steps"], bool(job.snapshot.get("extraction")))},
+    )
+    session.add(task)
+    session.flush()
+    emit(session, job.id, "agent_queued", "Goal-driven task queued", objective=data.objective)
+    return job, task
+
+
 @router.post("/tasks", status_code=201)
 def create_task(data: TaskInput, owner: Owner, idempotency_key: Annotated[str | None, Header(max_length=160)] = None):
     cfg = settings()
@@ -227,45 +327,7 @@ def create_task(data: TaskInput, owner: Owner, idempotency_key: Annotated[str | 
                     if previous.job_type != "agent" or previous.payload_hash not in accepted_digests:
                         raise HTTPException(409, "Idempotency key was used for a different request")
                     return task_output(previous, session.get(AgentTask, previous.id))
-            options = resolved_task_options(data, cfg)
-            options["max_steps"] = min(data.max_steps, cfg.agent_max_steps)
-            options["memory_enabled"] = data.memory_enabled and cfg.agent_memory_enabled
-            try:
-                validate_post_endpoints(options["approved_post_search"], Policy(website.allowed_domains, website.configuration))
-            except ValueError as exc:
-                raise HTTPException(422, str(exc)) from None
-            from .planning import specification, initial_plan
-            from .routing import directory_intent
-
-            if cfg.ai_provider == "disabled" and not directory_intent(
-                data.objective, options, bool(data.dataset_id or website.configuration.get("extraction_dataset_id"))
-            ):
-                raise HTTPException(503, "This task requires a configured AI provider")
-            job = make_job(
-                session, website, priority=data.priority, depends_on=data.depends_on, dataset_id=data.dataset_id
-            )
-            extraction = job.snapshot.get("extraction")
-            if data.dataset_query is not None and not extraction:
-                raise HTTPException(422, "Dataset queries require a configured extraction dataset")
-            if extraction:
-                from ..extraction.query import resolve_query
-                try:
-                    options["dataset_query"] = resolve_query(data.objective, extraction["definition"], options.get("dataset_query"))
-                except ValueError as exc:
-                    raise HTTPException(422, str(exc)) from None
-            spec = specification(data.objective, data.success_criteria, options, website.allowed_domains)
-            job.job_type = "agent"
-            job.idempotency_key, job.payload_hash = idempotency_key, digest
-            task = AgentTask(
-                job_id=job.id,
-                objective=data.objective,
-                mode=data.mode,
-                options=options,
-                memory={"planning": initial_plan(spec, options["max_steps"], bool(job.snapshot.get("extraction")))},
-            )
-            session.add(task)
-            session.flush()
-            emit(session, job.id, "agent_queued", "Goal-driven task queued", objective=data.objective)
+            job, task = enqueue_agent_task(session, website, data, cfg, idempotency_key, digest)
             return task_output(job, task)
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from None
