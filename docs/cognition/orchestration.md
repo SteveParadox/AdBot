@@ -31,23 +31,48 @@ model proposes them; no mutation proxy grants are issued. Existing navigation
 and destination controls remain in force. GET endpoints may have server-side
 effects; this is not proof that every authorized website is read-only.
 
-## Resource accounting and evidence
+## Evidence handoffs and writer review
 
-The plan budget must cover all member allocations. Native per-task token,
-page, step and time limits remain authoritative. Reports aggregate native token,
-page and elapsed counters, and the maximum persisted AgentStep number for
-each member. Over-budget reports cannot claim completion. This is not a
-real-time cross-worker resource meter; provider accounting and retry semantics
-remain those of the native worker.
+On worker initialization the native agent runner reads verified completed
+ancestors in the same workspace, site and immutable collaboration manifest.
+It supplies a bounded round-robin handoff to downstream model decisions.
+Upstream excerpts are untrusted data and do not become local citation IDs.
+Verifiers must still retrieve and cite their own evidence.
 
-Only completed nonpartial native results with valid checks and cited claims
-count as verified. Missing, malformed or duplicate evidence IDs cannot support
-claims; invalid results cannot unblock dependencies. Exact normalized claims
-from a researcher/extractor and verifier with distinct source hostnames are
-cross-source candidates, not proof of publisher independence. Conflicting
-verification booleans for identical criteria are retained, including from
-failed terminal jobs when available. No semantic contradiction detector or
-automatic narrative synthesis is claimed.
+A writer that reaches normal native verification additionally uses the existing
+model provider for bounded semantic comparisons and cited narrative sections.
+The model distinguishes contradiction, agreement, different scope and uncertainty.
+Pair IDs must refer to distinct agents and every narrative citation must resolve
+to a supplied finding. A second native verification call checks each section
+against its cited excerpts. Unverified narratives are withheld. Comparisons are
+provisional model judgments, and truncated or incomplete pair coverage is explicit.
+The report exposes writer assessments alongside native verified findings.
+No claim is made that different hostnames establish publisher independence.
+
+## Aggregate budget enforcement
+
+Registration reserves fixed, non-borrowable allocations for all members whose
+sum cannot exceed the group budget. The native queue validates the partition
+before claim or recovery. Native token accounting validates the allocation under
+the existing job lease lock before provider requests; the next reservation is
+denied once its allocation is exhausted. Page visits reserve before navigation,
+including interrupted attempts; this counts logical page visits, not every HTTP
+request or internal navigation retry. Native persisted step numbers and elapsed
+deadlines bound steps and time. Worker completion rejects token/page overruns.
+Provider-reported actual tokens may exceed an estimate; the excess is recorded,
+not hidden, and subsequent reservations are denied. These constraints do not
+establish a strict upper bound on provider-reported tokens for an in-flight
+request, nor dynamically redistribute unused allocations. Disabled collaboration
+cancels active workers through the existing control loop.
+
+## Frontend
+
+The existing AI Agent panel contains a collaboration workspace for creating a
+researcher/verifier/writer group, inspecting owner-scoped history, polling
+progress, displaying aggregate resource usage, and reviewing citations,
+provisional semantic conflicts and verified narrative sections. All requests use
+the native authenticated API; the operator opt-in remains required to create
+groups.
 
 ## Validation and remaining integration
 
@@ -55,11 +80,11 @@ Run the backend suite and Ruff, particularly:
 ```sh
 python -m pytest tests/test_cognition_orchestration_scaffold.py tests/test_cognition_orchestration_diagnostics.py tests/test_cognition_research_workspace.py -q
 ```
-
-Tests cover atomic creation and rollback, replay, feature gating, dependency
-fencing, evidence rejection and budget reporting. They were authored but not
-executed in the connector session. PostgreSQL concurrency and full browser
-policy regression testing are still required. The branch predates the newer
+Run the frontend type check and build using the repository scripts.
+New regression tests exercise scoped handoff, semantic references, narrative
+verification and native lease-owned token reservation denial. The reservation
+test uses concurrent workers when configured with PostgreSQL, and sequential
+reservations with SQLite. Tests and builds were authored but not executed in
+the connector session. PostgreSQL concurrency, live provider behavior, browser
+policy and UI regressions remain unverified. The branch predates the newer
 research-service API on main: synchronize and validate before merging.
-Upstream evidence injection, semantic contradiction detection, independent
-publisher provenance and narrative report synthesis are still pending.
