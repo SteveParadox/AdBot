@@ -400,6 +400,49 @@ def verified_claims(proposals, checked, evidence, sources, freshness=None):
     return result
 
 
+
+def assess_claim_confidence(claim, evidence, sources, *, freshness=None):
+    """Versioned evidence-strength heuristic, not a calibrated probability.
+
+    Call after final citation validation. A conflict is never counted as
+    corroboration, and excerpts are never promoted into verified facts.
+    """
+    ids = list(dict.fromkeys(claim.get("evidence", [])))
+    valid = [i for i in ids if valid_reference(i, evidence, sources)]
+    groups = supporting_groups(valid, evidence, sources) if valid else set()
+    kind = claim.get("kind")
+    incomplete = any(sources[evidence[i]["source_id"]].get("metadata", {}).get(
+        "extraction_truncated") for i in valid)
+    current = claim_freshness(valid, evidence, sources, freshness) if freshness and valid else None
+    role_hints = sorted({sources[evidence[i]["source_id"]].get("credibility", {}).get(
+        "role_hint", "unclassified") for i in valid})
+    # Source roles are observations, not proof of authority. Do not add
+    # authority points merely because a publisher uses a government domain.
+    factors = {"independent_groups": len(groups), "valid_citations": len(valid),
+               "claim_kind": kind, "publication_freshness": current,
+               "extraction_truncated": incomplete, "source_role_hints": role_hints}
+    if not valid or len(valid) != len(ids):
+        label, score = "insufficient_evidence", 0
+    elif kind == "excerpt":
+        label, score = "unverified", 0
+    elif kind == "conflict":
+        label, score = "disputed", 0
+    elif incomplete or (freshness and current != "fresh"):
+        label, score = "low", 25
+    elif kind != "fact":
+        label, score = "moderate", 50
+    elif len(groups) >= 2:
+        # Conservative ceiling until independent contradiction detection and
+        # empirical calibration are available.
+        label, score = "moderate", 70
+    else:
+        label, score = "low", 40
+    return {"version": "evidence-strength-v1", "label": label, "score": score,
+            "assessment": "heuristic_not_probability", "factors": factors,
+            "supporting_evidence": [] if kind == "conflict" else valid,
+            "conflicting_evidence": valid if kind == "conflict" else []}
+
+
 def citation_markdown(claims, evidence, sources):
     numbers = {source: i for i, source in enumerate(sources, 1)}
     lines = []
