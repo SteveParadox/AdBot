@@ -232,3 +232,20 @@ async def test_interrupted_recovery_is_finalized_once():
     notes = list(instance.notes)
     await instance.recover_after_synthesis()
     assert instance.notes == notes
+
+
+def test_stale_evidence_requests_recovery_even_with_independent_sources():
+    instance = engine(Question(question="Latest research results", freshness="day"), semantic=False)
+    instance.sources = {
+        "s1": {"id": "s1", "independence_group": "one"},
+        "s2": {"id": "s2", "independence_group": "two"},
+    }
+    instance.evidence = {
+        "a": {"id": "a", "source_id": "s1", "quote": "First source."},
+        "b": {"id": "b", "source_id": "s2", "quote": "Second source."},
+    }
+    instance.claims = [{"kind": "fact", "text": "Finding.", "evidence": ["a", "b"], "freshness": "stale"}]
+    instance.result_quality = "partial"
+    assert instance.recovery_needed()
+    instance.claims[0]["freshness"] = "fresh"
+    assert not instance.recovery_needed()
