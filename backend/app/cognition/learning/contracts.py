@@ -51,8 +51,8 @@ class OfflineEvaluator(Protocol):
 
 def eligible_for_review(report: EvaluationReport, minimum_cases: int = 20) -> bool:
     """Only nominates a candidate for human review; never deploys it."""
-    if type(minimum_cases) is not int or minimum_cases < 1:
-        raise ValueError("Invalid minimum case count")
+    if type(minimum_cases) is not int or minimum_cases < 20:
+        raise ValueError("Review requires at least twenty cases")
     return (
         report.held_out
         and report.cases >= minimum_cases
