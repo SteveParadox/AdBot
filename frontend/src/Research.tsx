@@ -32,7 +32,8 @@ type Product = {
   extraction_method?: string; comparison_group?: string | null; comparable_sources?: number; budget_requested?: boolean;
   suitability?: { status: "met" | "not_met" | "unknown" | "not_requested"; requirements: SuitabilityCheck[]; workload_hints: SuitabilityCheck[]; score: number };
 };
-type Claim = { text: string; kind: string; evidence: string[] };
+type ClaimConfidence = { label: string; version: string; assessment: string; factors: { independent_groups: number; valid_citations: number } };
+type Claim = { text: string; kind: string; evidence: string[]; confidence?: ClaimConfidence };
 type ResearchSubquestion = {
   id: string; question: string; status: "covered" | "partial" | "missing" | "conflicting";
   evidence: string[]; searches: number; used_in_answer: boolean;
@@ -188,6 +189,14 @@ function Answer({ task, token, onRetry, retryDisabled }: {task: Task; token: str
         <p>{q.status === "covered" ? (q.used_in_answer ? "Covered and cited" : "Evidence collected, not cited in answer") :
           q.status === "partial" ? "Partial evidence" : q.status === "conflicting" ? "Conflicting evidence" : "Missing evidence"}
           {" · "}{q.searches} targeted {q.searches === 1 ? "query" : "queries"}</p>
+      </li>)}</ul>
+    </details>}
+    {task.result.claims?.some(claim => claim.confidence) && <details className="research-sources">
+      <summary>Claim evidence strength</summary>
+      <p>Heuristic assessments of available evidence, not probabilities of correctness.</p>
+      <ul>{task.result.claims.filter(claim => claim.confidence).map((claim, index) => <li key={index}>
+        <p>{claim.text}</p>
+        <small>{claim.confidence!.label.replace(/_/g, " ")} · {claim.confidence!.factors.independent_groups} potential independent source groups · {claim.confidence!.factors.valid_citations} valid citations</small>
       </li>)}</ul>
     </details>}
     <ProductResults products={products} sources={sources} />
