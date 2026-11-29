@@ -198,3 +198,37 @@ def test_structured_events_preserve_explicit_rescheduling_information():
         "eventStatus": "https://schema.org/EventRescheduled",
     }]
     assert event_day("2026-11-29T16:00:00Z", "invalid") is None
+
+
+def test_final_claim_audit_distinguishes_disputes_and_verified_facts():
+    instance = engine(Question(question="What was the result?"), semantic=False)
+    instance.sources = {
+        "s1": {"id": "s1", "independence_group": "source-one", "metadata": {}},
+        "s2": {"id": "s2", "independence_group": "source-two", "metadata": {}},
+    }
+    instance.evidence = {
+        "a": {"id": "a", "source_id": "s1", "quote": "The result was 42."},
+        "b": {"id": "b", "source_id": "s2", "quote": "The result was 43."},
+    }
+    instance.claims = [{"kind": "conflict", "text": "Sources disagree: 42 or 43.", "evidence": ["a", "b"]}]
+    instance.audit_final_claims()
+    assert instance.claims[0]["confidence"]["label"] == "disputed"
+    assert instance.metrics["claims_verified"] == 0
+    assert instance.metrics["claims_disputed"] == 1
+    assert instance.result_quality == "partial"
+    assert instance.recovery_needed()
+
+
+async def test_interrupted_recovery_is_finalized_once():
+    instance = engine(Question(question="Research test"), semantic=False)
+    instance.recovery_started = True
+    instance.recovery_base_claims = [{"kind": "fact", "text": "Finding.", "evidence": ["a"]}]
+    instance.claims = [{"kind": "excerpt", "text": "Finding.", "evidence": ["a"]}]
+    await instance.recover_after_synthesis()
+    assert instance.recovery_done
+    assert not instance.recovery_base_claims
+    assert instance.pending_ranked is None
+    assert [claim["kind"] for claim in instance.claims] == ["fact"]
+    notes = list(instance.notes)
+    await instance.recover_after_synthesis()
+    assert instance.notes == notes
