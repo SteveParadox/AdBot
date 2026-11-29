@@ -118,6 +118,40 @@ def register(session, owner, objective, members, budget):
     return manifest
 
 
+def runtime_allocation(job, task):
+    """Validate immutable partitions of the aggregate budget before execution.
+
+    Disjoint per-agent reservations avoid a shared hot lock and cannot be
+    borrowed by another member. Native lease-locked counters enforce each
+    partition; the sum of partitions is bounded by the manifest ceiling.
+    """
+    manifest = job.snapshot.get(KEY)
+    if manifest is None:
+        return None
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("members"), list):
+        raise ValueError("Invalid collaboration budget manifest")
+    budget = manifest["budget"]
+    if set(budget) != {"tokens", "steps", "pages", "seconds"}:
+        raise ValueError("Invalid collaboration budget dimensions")
+    total = dict.fromkeys(budget, 0)
+    found = None
+    seen = set()
+    for member in manifest["members"]:
+        identifier = member["job_id"]
+        if identifier in seen or set(member["allocation"]) != set(budget):
+            raise ValueError("Invalid collaboration allocation")
+        seen.add(identifier)
+        for key, value in member["allocation"].items():
+            total[key] += _positive(value)
+        if identifier == job.id:
+            found = member["allocation"]
+    if found is None or any(total[k] > _positive(budget[k]) for k in budget):
+        raise ValueError("Collaboration allocation exceeds aggregate budget")
+    if found != _allocation(job, task):
+        raise ValueError("Native task limits differ from reserved collaboration allocation")
+    return found
+
+
 def dependency_state(session, job):
     """Called by the existing queue before acquiring worker/domain leases."""
     manifest = job.snapshot.get(KEY)
@@ -132,6 +166,13 @@ def dependency_state(session, job):
     members = manifest["members"]
     current = next((m for m in members if isinstance(m, dict) and m.get("job_id") == job.id), None)
     if current is None or not isinstance(current.get("dependencies"), list):
+        return "blocked"
+    try:
+        task = session.get(AgentTask, job.id)
+        if task is None:
+            return "blocked"
+        runtime_allocation(job, task)
+    except (KeyError, TypeError, ValueError):
         return "blocked"
     waiting = False
     for identifier in current["dependencies"]:
@@ -213,6 +254,7 @@ def assemble_report(manifest, records, *, step_counts=None):
     coverage = []
     spent = dict.fromkeys(manifest["budget"], 0)
     now = time.time()
+    assessments = []
     for member in manifest["members"]:
         job, task = records[member["job_id"]]
         complete, findings, native_checks = _verified_claims(task.result)
@@ -231,6 +273,9 @@ def assemble_report(manifest, records, *, step_counts=None):
                 )
         if not verified:
             continue
+        analysis = task.result.get("collaboration_analysis")
+        if member["role"] == AgentRole.WRITER.value and isinstance(analysis, dict):
+            assessments.append({"job_id": job.id, **analysis})
         for text, evidence in findings:
             key = " ".join(text.casefold().split())
             entries = claims.setdefault(key, {"text": text, "findings": []})["findings"]
@@ -259,7 +304,13 @@ def assemble_report(manifest, records, *, step_counts=None):
         "claims": list(claims.values()), "criterion_disagreements": disagreements,
         "budget": manifest["budget"], "usage": spent,
         "over_budget": over_budget,
-        "complete": bool(claims) and all(t["verified"] for t in coverage) and not disagreements and not over_budget,
+        "analyses": assessments,
+        "semantic_conflicts": sum(c.get("relation") == "contradiction"
+                                  for a in assessments for c in a.get("comparisons", [])),
+        "complete": bool(claims) and all(t["verified"] for t in coverage) and not disagreements and not over_budget
+                    and not any(c.get("relation") == "contradiction" for a in assessments
+                                for c in a.get("comparisons", []))
+                    and all(a.get("narrative_verified") is True for a in assessments),
         "terminal": all(t["status"] in TERMINAL for t in coverage),
     }
 
