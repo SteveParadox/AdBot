@@ -171,7 +171,10 @@ def dependency_state(session, job):
         task = session.get(AgentTask, job.id)
         if task is None:
             return "blocked"
-        runtime_allocation(job, task)
+        allocation = runtime_allocation(job, task)
+        if (task.prompt_tokens + task.completion_tokens >= allocation["tokens"]
+                or (job.started_at is not None and time.time() - job.started_at >= allocation["seconds"])):
+            return "blocked"
     except (KeyError, TypeError, ValueError):
         return "blocked"
     waiting = False
@@ -255,6 +258,7 @@ def assemble_report(manifest, records, *, step_counts=None):
     spent = dict.fromkeys(manifest["budget"], 0)
     now = time.time()
     assessments = []
+    writer_ids = {m["job_id"] for m in manifest["members"] if m["role"] == AgentRole.WRITER.value}
     for member in manifest["members"]:
         job, task = records[member["job_id"]]
         complete, findings, native_checks = _verified_claims(task.result)
@@ -299,18 +303,21 @@ def assemble_report(manifest, records, *, step_counts=None):
         if len({f["met"] for f in findings}) > 1
     ]
     over_budget = [key for key, amount in spent.items() if amount > manifest["budget"][key]]
+    review_complete = (bool(writer_ids) and {a["job_id"] for a in assessments} == writer_ids
+                       and all(a.get("comparison_complete") and a.get("narrative_verified") for a in assessments))
     return {
         "id": manifest["id"], "objective": manifest["objective"], "tasks": coverage,
         "claims": list(claims.values()), "criterion_disagreements": disagreements,
         "budget": manifest["budget"], "usage": spent,
         "over_budget": over_budget,
         "analyses": assessments,
+        "collaboration_review_complete": review_complete,
         "semantic_conflicts": sum(c.get("relation") == "contradiction"
                                   for a in assessments for c in a.get("comparisons", [])),
         "complete": bool(claims) and all(t["verified"] for t in coverage) and not disagreements and not over_budget
                     and not any(c.get("relation") == "contradiction" for a in assessments
                                 for c in a.get("comparisons", []))
-                    and all(a.get("narrative_verified") is True for a in assessments),
+                    and (not writer_ids or review_complete),
         "terminal": all(t["status"] in TERMINAL for t in coverage),
     }
 
