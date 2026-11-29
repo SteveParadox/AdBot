@@ -56,3 +56,18 @@ def test_repeated_seed_statistics_and_mixed_cohorts():
     assert compare_history((row, row))["success_rate"] == 1
     with pytest.raises(ValueError):
         compare_history((row, {**row, "config_digest": c.config_digest}))
+
+
+def test_conflicting_feedback_decisions_rejected():
+    row = VerifiedFeedback("owner", "task1", "incorrect_citation", digest(1), "user", "reviewer", True)
+    with pytest.raises(ValueError, match="Conflicting feedback"):
+        identify_opportunities((row, replace(row, accepted=False)))
+
+
+def test_malformed_history_cohorts_rejected():
+    row = {"dataset_checksum": digest(1), "config_digest": digest(2),
+           "passed": True, "tokens": 50, "latency_ms": 100}
+    with pytest.raises(ValueError):
+        compare_history(({**row, "dataset_checksum": "invalid"},))
+    with pytest.raises(ValueError):
+        compare_history(({"passed": True},))
