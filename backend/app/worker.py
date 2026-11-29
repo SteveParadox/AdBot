@@ -84,6 +84,9 @@ async def _execute(job_id, token):
                     job = owned_job(session, job_id, token)
                     from .automation import get_policy
                     control = get_policy(session)
+                    if (job.snapshot.get("research_collaboration") is not None
+                            and not settings().agent_collaboration_enabled):
+                        return "cancel", job.status
                     if job.cancel_requested or control.emergency_stop or kind in control.disabled or job.website_id in control.disabled_websites:
                         return "cancel", job.status
                     if job.pause_requested or control.paused:
@@ -178,6 +181,17 @@ async def _execute(job_id, token):
                     job.status = "cancelled" if job.cancel_requested else status
                     if kind == "agent" and job.status == "completed":
                         result = getattr(runner, "verified_result", None)
+                        if job.snapshot.get("research_collaboration") is not None:
+                            from .cognition.orchestration.workspace import runtime_allocation
+
+                            task = session.get(AgentTask, job_id)
+                            try:
+                                allocation = runtime_allocation(job, task)
+                                if (task.prompt_tokens + task.completion_tokens > allocation["tokens"]
+                                        or job.pages_visited > allocation["pages"]):
+                                    result = None
+                            except (ValueError, KeyError, TypeError):
+                                result = None
                         if result is None:
                             job.status = "failed"
                             status, error = "failed", "Agent stopped without a durable verified result"
