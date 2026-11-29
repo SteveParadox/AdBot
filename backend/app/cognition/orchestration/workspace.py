@@ -1,0 +1,229 @@
+"""Native collaboration over existing authorized agent jobs.
+
+The normal job queue, worker leases, policy and AgentTask records remain the
+only execution and persistence authority. No second database or dispatcher.
+"""
+import time
+from urllib.parse import urlsplit
+
+from sqlalchemy import select
+
+from ...db import AgentTask, Job, emit
+from .contracts import AgentRole, CollaborationPlan, WorkItem, dependency_order
+
+KEY = "research_collaboration"
+TERMINAL = {"completed", "failed", "cancelled"}
+
+
+def _positive(value):
+    if type(value) is not int or value <= 0:
+        raise ValueError("Budget must be a positive integer")
+    return value
+
+
+def _member(session, owner, job_id, *, lock=False):
+    query = select(Job).where(Job.id == job_id, Job.owner == owner, Job.job_type == "agent")
+    job = session.scalar(query.with_for_update() if lock else query)
+    task = session.get(AgentTask, job_id) if job else None
+    if not job or not task:
+        raise LookupError("Collaboration member not found")
+    return job, task
+
+
+def _allocation(job, task):
+    cfg = job.snapshot["configuration"]
+    return {
+        "tokens": _positive(task.options["max_tokens"]),
+        "steps": _positive(task.options["max_steps"]),
+        "pages": _positive(cfg["max_pages"]),
+        "seconds": _positive(cfg["max_duration_seconds"]),
+    }
+
+
+def _read_only_profile(job, task):
+    # The existing supervised runner and destination checks remain authoritative.
+    # Do not turn on any new browser capability or inherit authenticated sessions.
+    options = task.options
+    return (
+        task.mode == "supervised"
+        and not job.snapshot.get("extraction")
+        and not any(options.get(k) for k in (
+            "allow_form_input", "allow_downloads", "session_persistence",
+            "allow_search_input", "approved_post_search", "memory_enabled",
+        ))
+        and options.get("output_format") in (None, "answer")
+    )
+
+
+def register(session, owner, objective, members, budget):
+    """Atomically associate existing queued jobs with an explicitly approved DAG.
+
+    The caller owns the transaction. Lock the same policy row as claim() before
+    reading jobs, so membership cannot be changed while the queue claims them.
+    """
+    from ...automation import get_policy
+    from ...config import settings
+
+    get_policy(session, lock=True)
+    if not isinstance(members, list) or not 2 <= len(members) <= 20:
+        raise ValueError("Collaboration requires 2–20 existing jobs")
+    if set(budget) != {"tokens", "steps", "pages", "seconds"}:
+        raise ValueError("All aggregate budget dimensions are required")
+    for value in budget.values():
+        _positive(value)
+    cfg = settings()
+    if budget["tokens"] > cfg.agent_max_tokens or budget["steps"] > cfg.agent_max_steps:
+        raise ValueError("Collaboration exceeds operator token or step ceiling")
+    items = tuple(WorkItem(m["job_id"], AgentRole(m["role"]), m["objective"],
+                           tuple(m["dependencies"])) for m in members)
+    plan = CollaborationPlan(owner, objective, items)
+    records = {}
+    total = dict.fromkeys(budget, 0)
+    for item_id in sorted(dependency_order(items)):
+        job, task = _member(session, owner, item_id, lock=True)
+        item = next(i for i in items if i.item_id == item_id)
+        if (job.status != "queued" or job.cancel_requested or job.started_at is not None
+                or job.depends_on or KEY in job.snapshot):
+            raise ValueError("Members must be unstarted, unassigned queued agent jobs")
+        if task.objective != item.objective or not _read_only_profile(job, task):
+            raise ValueError("Member must match the objective and restricted research profile")
+        allocation = _allocation(job, task)
+        for key, value in allocation.items():
+            total[key] += value
+        records[item_id] = (job, task, allocation)
+    first = records[items[0].item_id][0]
+    for job, _, _ in records.values():
+        if (job.website_id != first.website_id
+                or job.snapshot["base_url"] != first.snapshot["base_url"]
+                or job.snapshot["allowed_domains"] != first.snapshot["allowed_domains"]):
+            raise ValueError("Members must share an existing authorized site scope")
+    if any(total[k] > budget[k] for k in total):
+        raise ValueError("Aggregate allocations exceed collaboration budget")
+    # Page/time limits are inherited from the existing site configuration, not
+    # enlarged for individual members. The caller explicitly approves the sum.
+    plan_id = items[0].item_id
+    manifest = {
+        "id": plan_id, "objective": plan.objective, "budget": dict(budget),
+        "members": [
+            {"job_id": i.item_id, "role": i.role.value, "dependencies": list(i.dependencies),
+             "allocation": records[i.item_id][2]}
+            for i in items
+        ],
+    }
+    for item in items:
+        job = records[item.item_id][0]
+        job.snapshot = {**job.snapshot, KEY: manifest}
+        emit(session, job.id, "collaboration_registered", "Authorized research group registered",
+             collaboration_id=plan_id, role=item.role.value)
+    return manifest
+
+
+def dependency_state(session, job):
+    """Called by the existing queue before acquiring worker/domain leases."""
+    manifest = job.snapshot.get(KEY)
+    if manifest is None:
+        return "ready"
+    members = manifest["members"]
+    current = next((m for m in members if m["job_id"] == job.id), None)
+    if current is None:
+        return "blocked"
+    waiting = False
+    for identifier in current["dependencies"]:
+        parent = session.get(Job, identifier)
+        if (not parent or parent.owner != job.owner or parent.website_id != job.website_id
+                or parent.snapshot.get(KEY) != manifest or parent.cancel_requested
+                or parent.status in {"failed", "cancelled"}):
+            return "blocked"
+        if parent.status != "completed":
+            waiting = True
+    return "waiting" if waiting else "ready"
+
+
+def _source_group(url):
+    # A conservative hostname heuristic, not proof of publisher independence.
+    try:
+        host = urlsplit(url).hostname or ""
+    except (TypeError, ValueError):
+        return ""
+    return host.lower().removeprefix("www.")
+
+
+def assemble_report(manifest, records):
+    """Render native verified claims, preserving uncertainty and provenance."""
+    claims = {}
+    checks = {}
+    coverage = []
+    spent = dict.fromkeys(manifest["budget"], 0)
+    for member in manifest["members"]:
+        job, task = records[member["job_id"]]
+        result = task.result or {}
+        verification = result.get("verification") or {}
+        verified = job.status == "completed" and verification.get("complete") is True
+        evidence = {e["id"]: e for e in result.get("evidence", [])
+                    if isinstance(e, dict) and isinstance(e.get("id"), str)}
+        coverage.append({"job_id": job.id, "role": member["role"], "status": job.status,
+                         "verified": verified, "retry_count": job.retry_count})
+        spent["tokens"] += task.prompt_tokens + task.completion_tokens
+        spent["pages"] += job.pages_visited
+        spent["steps"] += job.action_index
+        if job.started_at is not None:
+            spent["seconds"] += max(0, int((job.completed_at or time.time()) - job.started_at))
+        if not verified:
+            continue
+        for claim in result.get("claims", []):
+            if not isinstance(claim, dict) or not isinstance(claim.get("text"), str):
+                continue
+            refs = claim.get("evidence_ids") or []
+            if not refs or any(ref not in evidence for ref in refs):
+                continue
+            key = " ".join(claim["text"].casefold().split())
+            entries = claims.setdefault(key, {"text": claim["text"], "findings": []})["findings"]
+            entries.append({
+                "job_id": job.id, "role": member["role"],
+                "evidence": [dict(evidence[ref]) for ref in refs],
+            })
+        for check in verification.get("checks", []):
+            if (isinstance(check, dict) and isinstance(check.get("criterion"), str)
+                    and type(check.get("met")) is bool):
+                checks.setdefault(check["criterion"], []).append(
+                    {"job_id": job.id, "met": check["met"]}
+                )
+    for claim in claims.values():
+        entries = claim["findings"]
+        candidate = any(
+            a["role"] == AgentRole.VERIFIER.value and b["role"] in {
+                AgentRole.RESEARCHER.value, AgentRole.EXTRACTOR.value
+            } and a["job_id"] != b["job_id"]
+            and any(
+                x and y and x != y and not x.endswith("." + y) and not y.endswith("." + x)
+                for x in {_source_group(e.get("url")) for e in a["evidence"]}
+                for y in {_source_group(e.get("url")) for e in b["evidence"]}
+            ) for a in entries for b in entries
+        )
+        claim["status"] = "cross_source_candidate" if candidate else "single_agent_verified"
+    disagreements = [
+        {"criterion": criterion, "checks": findings}
+        for criterion, findings in checks.items()
+        if len({f["met"] for f in findings}) > 1
+    ]
+    return {
+        "id": manifest["id"], "objective": manifest["objective"], "tasks": coverage,
+        "claims": list(claims.values()), "criterion_disagreements": disagreements,
+        "budget": manifest["budget"], "usage": spent,
+        "complete": all(t["verified"] for t in coverage) and not disagreements,
+        "terminal": all(t["status"] in TERMINAL for t in coverage),
+    }
+
+
+def report(session, owner, plan_id):
+    anchor, _ = _member(session, owner, plan_id)
+    manifest = anchor.snapshot.get(KEY)
+    if not manifest or manifest["id"] != plan_id:
+        raise LookupError("Research collaboration not found")
+    records = {}
+    for member in manifest["members"]:
+        job, task = _member(session, owner, member["job_id"])
+        if job.snapshot.get(KEY) != manifest:
+            raise ValueError("Collaboration membership inconsistent")
+        records[job.id] = (job, task)
+    return assemble_report(manifest, records)
