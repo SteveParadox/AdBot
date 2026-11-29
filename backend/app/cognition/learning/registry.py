@@ -64,7 +64,9 @@ def _decode(raw):
 def publish_dataset(session, owner, manifest):
     """Called only by authorized dataset publishers after independent artifact checks."""
     _lock(session)
-    rows = session.execute(select(datasets.c.owner, datasets.c.manifest)).all()
+    rows = session.execute(select(datasets.c.owner, datasets.c.manifest).limit(501)).all()
+    if len(rows) > 500:
+        raise RuntimeError("Registry capacity reached; indexed partition registry required")
     # Names are workspace-local, but fixture provenance may not cross partitions.
     existing = tuple(_decode({**row.manifest,
                               "dataset_id": sha256((row.owner + "\0" + row.manifest["dataset_id"]).encode()).hexdigest()})
@@ -109,7 +111,7 @@ def set_participation(session, owner, enabled):
         session.execute(delete(consent).where(consent.c.owner == owner))
         session.execute(delete(observations).where(observations.c.owner == owner))
         session.execute(delete(records).where(records.c.owner == owner,
-                        records.c.kind == "feedback"))
+                        records.c.kind.in_(("feedback", "candidate"))))
 
 
 def _append_record(session, owner, kind, record_id, payload):
