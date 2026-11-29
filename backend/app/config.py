@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     max_proxy_connections: int = Field(64, ge=1, le=1024)
     extraction_max_export_bytes: int = Field(52428800, ge=1024, le=209715200)
     extraction_export_ttl_seconds: int = Field(86400, ge=60, le=604800)
+    agent_collaboration_enabled: bool = False
     max_concurrent_agents: int = Field(2, ge=1, le=8)
     max_browser_sessions: int = Field(2, ge=1, le=8)
     priority_aging_seconds: int = Field(300, ge=1, le=86400)
