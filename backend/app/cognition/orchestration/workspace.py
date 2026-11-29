@@ -6,9 +6,9 @@ only execution and persistence authority. No second database or dispatcher.
 import time
 from urllib.parse import urlsplit
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 
-from ...db import AgentTask, Job, emit
+from ...db import AgentStep, AgentTask, Job, emit
 from .contracts import AgentRole, CollaborationPlan, WorkItem, dependency_order
 
 KEY = "research_collaboration"
@@ -123,9 +123,15 @@ def dependency_state(session, job):
     manifest = job.snapshot.get(KEY)
     if manifest is None:
         return "ready"
+    from ...config import settings
+
+    if not settings().agent_collaboration_enabled:
+        return "waiting"
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("members"), list):
+        return "blocked"
     members = manifest["members"]
-    current = next((m for m in members if m["job_id"] == job.id), None)
-    if current is None:
+    current = next((m for m in members if isinstance(m, dict) and m.get("job_id") == job.id), None)
+    if current is None or not isinstance(current.get("dependencies"), list):
         return "blocked"
     waiting = False
     for identifier in current["dependencies"]:
@@ -136,58 +142,99 @@ def dependency_state(session, job):
             return "blocked"
         if parent.status != "completed":
             waiting = True
+        else:
+            task = session.get(AgentTask, identifier)
+            if not task or not _verified_claims(task.result)[0]:
+                return "blocked"
     return "waiting" if waiting else "ready"
 
 
 def _source_group(url):
     # A conservative hostname heuristic, not proof of publisher independence.
     try:
-        host = urlsplit(url).hostname or ""
+        parsed = urlsplit(url)
+        host = parsed.hostname or ""
+        if parsed.scheme not in {"http", "https"} or parsed.username or parsed.password:
+            return ""
     except (TypeError, ValueError):
         return ""
-    return host.lower().removeprefix("www.")
+    return host.lower().rstrip(".").removeprefix("www.")
 
 
-def assemble_report(manifest, records):
+def _verified_claims(result):
+    """Fail closed on malformed, incomplete, or uncited native results."""
+    if not isinstance(result, dict) or result.get("partial"):
+        return False, [], []
+    verification = result.get("verification")
+    if not isinstance(verification, dict):
+        return False, [], []
+    raw_checks = verification.get("checks")
+    checks = [c for c in raw_checks if isinstance(c, dict)
+              and isinstance(c.get("criterion"), str) and type(c.get("met")) is bool] if isinstance(raw_checks, list) else []
+    raw_evidence = result.get("evidence")
+    raw_claims = result.get("claims")
+    if not isinstance(raw_evidence, list) or not isinstance(raw_claims, list) or not raw_claims:
+        return False, [], checks
+    evidence = {}
+    duplicates = set()
+    for entry in raw_evidence:
+        if (isinstance(entry, dict) and isinstance(entry.get("id"), str)
+                and isinstance(entry.get("quote"), str) and entry["quote"].strip()
+                and isinstance(entry.get("url"), str) and _source_group(entry["url"])):
+            if entry["id"] in evidence:
+                duplicates.add(entry["id"])
+            evidence[entry["id"]] = entry
+    for identifier in duplicates:
+        evidence.pop(identifier, None)
+    findings = []
+    for claim in raw_claims:
+        if not isinstance(claim, dict) or not isinstance(claim.get("text"), str) or not claim["text"].strip():
+            continue
+        refs = claim.get("evidence_ids")
+        if (not isinstance(refs, list) or not refs
+                or any(not isinstance(ref, str) or ref not in evidence for ref in refs)):
+            continue
+        findings.append((claim["text"], [dict(evidence[ref]) for ref in dict.fromkeys(refs)]))
+    complete = (
+        verification.get("complete") is True and bool(checks)
+        and len(checks) == len(raw_checks) and all(c["met"] for c in checks)
+        and all(isinstance(c.get("evidence_ids"), list) and c["evidence_ids"]
+                and all(isinstance(ref, str) and ref in evidence for ref in c["evidence_ids"])
+                for c in checks)
+        and len(findings) == len(raw_claims)
+    )
+    return complete, findings, checks
+
+
+def assemble_report(manifest, records, *, step_counts=None):
     """Render native verified claims, preserving uncertainty and provenance."""
     claims = {}
     checks = {}
     coverage = []
     spent = dict.fromkeys(manifest["budget"], 0)
+    now = time.time()
     for member in manifest["members"]:
         job, task = records[member["job_id"]]
-        result = task.result or {}
-        verification = result.get("verification") or {}
-        verified = job.status == "completed" and verification.get("complete") is True
-        evidence = {e["id"]: e for e in result.get("evidence", [])
-                    if isinstance(e, dict) and isinstance(e.get("id"), str)}
+        complete, findings, native_checks = _verified_claims(task.result)
+        verified = job.status == "completed" and complete and not job.cancel_requested
         coverage.append({"job_id": job.id, "role": member["role"], "status": job.status,
                          "verified": verified, "retry_count": job.retry_count})
         spent["tokens"] += task.prompt_tokens + task.completion_tokens
         spent["pages"] += job.pages_visited
-        spent["steps"] += job.action_index
+        spent["steps"] += (step_counts.get(job.id, 0) if step_counts is not None else job.action_index)
         if job.started_at is not None:
-            spent["seconds"] += max(0, int((job.completed_at or time.time()) - job.started_at))
-        if not verified:
-            continue
-        for claim in result.get("claims", []):
-            if not isinstance(claim, dict) or not isinstance(claim.get("text"), str):
-                continue
-            refs = claim.get("evidence_ids") or []
-            if not refs or any(ref not in evidence for ref in refs):
-                continue
-            key = " ".join(claim["text"].casefold().split())
-            entries = claims.setdefault(key, {"text": claim["text"], "findings": []})["findings"]
-            entries.append({
-                "job_id": job.id, "role": member["role"],
-                "evidence": [dict(evidence[ref]) for ref in refs],
-            })
-        for check in verification.get("checks", []):
-            if (isinstance(check, dict) and isinstance(check.get("criterion"), str)
-                    and type(check.get("met")) is bool):
+            spent["seconds"] += max(0, int((job.completed_at or now) - job.started_at))
+        if job.status in TERMINAL:
+            for check in native_checks:
                 checks.setdefault(check["criterion"], []).append(
                     {"job_id": job.id, "met": check["met"]}
                 )
+        if not verified:
+            continue
+        for text, evidence in findings:
+            key = " ".join(text.casefold().split())
+            entries = claims.setdefault(key, {"text": text, "findings": []})["findings"]
+            entries.append({"job_id": job.id, "role": member["role"], "evidence": evidence})
     for claim in claims.values():
         entries = claim["findings"]
         candidate = any(
@@ -206,11 +253,13 @@ def assemble_report(manifest, records):
         for criterion, findings in checks.items()
         if len({f["met"] for f in findings}) > 1
     ]
+    over_budget = [key for key, amount in spent.items() if amount > manifest["budget"][key]]
     return {
         "id": manifest["id"], "objective": manifest["objective"], "tasks": coverage,
         "claims": list(claims.values()), "criterion_disagreements": disagreements,
         "budget": manifest["budget"], "usage": spent,
-        "complete": all(t["verified"] for t in coverage) and not disagreements,
+        "over_budget": over_budget,
+        "complete": bool(claims) and all(t["verified"] for t in coverage) and not disagreements and not over_budget,
         "terminal": all(t["status"] in TERMINAL for t in coverage),
     }
 
@@ -226,4 +275,7 @@ def report(session, owner, plan_id):
         if job.snapshot.get(KEY) != manifest:
             raise ValueError("Collaboration membership inconsistent")
         records[job.id] = (job, task)
-    return assemble_report(manifest, records)
+    step_counts = dict(session.execute(select(AgentStep.job_id, func.max(AgentStep.number))
+                                       .where(AgentStep.job_id.in_(records))
+                                       .group_by(AgentStep.job_id)).all())
+    return assemble_report(manifest, records, step_counts=step_counts)
