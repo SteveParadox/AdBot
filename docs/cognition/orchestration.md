@@ -1,68 +1,65 @@
 # Native collaborative research jobs
 
-Collaboration extends AdBot's existing agent API and SQLAlchemy job queue. It does
-not create another database, worker pool, scheduler, browser manager or provider
-client.
+Collaboration extends AdBot's existing agent API and SQLAlchemy job queue. No
+second database, worker pool, scheduler, browser manager or provider is needed.
 
-## API and lifecycle
+## Lifecycle and configuration
 
-- Create existing supervised agent jobs with their normal authenticated task API.
-  Use explicit restricted research settings: disable form input, search input,
-  downloads, session persistence, memory, approved POST searches and dataset
-  extraction. These settings do not replace existing destination policies or
-  supervised review.
-- Before any member starts, register the group with
-  `POST /api/agent/collaborations`. The authenticated owner supplies an objective,
-  two to twenty member job IDs, their roles, exact objectives, dependencies and
-  aggregate budget (tokens, steps, pages, seconds).
-- Registration locks the existing automation policy row and validates ownership,
-  queued state, site scope, member allocations and an acyclic dependency graph.
-  No additional jobs are created. Registration persists the manifest in each
-  member's existing job snapshot.
-- The existing queue checks collaboration dependencies before acquiring leases.
-  Failed or cancelled prerequisites block dependent jobs; independent branches
-  remain eligible. The normal worker lease, heartbeat, recovery, cancellation,
-  policy and domain concurrency behavior remains in force.
-- Read the structured report with
-  `GET /api/agent/collaborations/{identifier}`, using the first member's job ID.
-  The report is assembled from the native Job and AgentTask records, not from a
-  second persistence system.
+Enable explicitly with `ADBOT_AGENT_COLLABORATION_ENABLED=true` (default false).
+Use the authenticated `POST /api/agent/collaborations` endpoint and a required
+Idempotency-Key header. Submit a single existing authorized website ID, objective,
+2–20 members with caller-defined item IDs, roles, objectives, explicit token and
+step limits, dependency item IDs, and a total tokens/steps/pages/seconds budget.
+The API validates the DAG and creates all native jobs, tasks and manifests in a
+single database transaction. Failed registration rolls back all jobs; matching
+idempotency replays return the same manifest; conflicting payloads return 409.
+The manifest ID is the first job's ID. The GET endpoint at
+`/api/agent/collaborations/{identifier}` returns the owner-scoped report.
 
-## Resource accounting
+The existing queue enforces the DAG and native worker leases. A completed
+prerequisite without a valid evidence-backed result blocks its dependents.
+A disabled collaboration feature prevents new groups and queued members from
+starting. Ordinary agent tasks retain their existing behavior.
 
-Aggregate reservations are the sum of each existing member's configured limits.
-Registration rejects plans exceeding the submitted budget or operator token/step
-ceilings. The normal worker remains responsible for individual limits. Reports
-aggregate existing token, page, action and elapsed-time counters. These are not
-a new real-time cross-worker usage meter; retry and step-counter semantics
-remain those of the existing worker.
+## Restricted research boundary
 
-## Evidence and verification
+Members inherit one existing site scope and its page/time limits. Form input,
+search input, approved POST searches, downloads, persisted browser sessions,
+memory, visual reasoning and dataset extraction are disabled. The controller
+rejects non-read HTTP methods and non-allowlisted browser actions even if a
+model proposes them; no mutation proxy grants are issued. Existing navigation
+and destination controls remain in force. GET endpoints may have server-side
+effects; this is not proof that every authorized website is read-only.
 
-Completed members must have a native verification result marked complete. Claims
-are only published when their evidence references exist in that member's native
-result. Exact normalized claims can be grouped across members, and matching
-researcher/extractor and verifier claims with distinct source hostnames are
-identified as cross-source candidates. A hostname is not an independent publisher
-identity or proof of factual correctness. Conflicting boolean outcomes for the
-same verification criterion are exposed when available. This is not semantic
-contradiction detection.
+## Resource accounting and evidence
 
-The report provides a shared read model for evidence, coverage and budgets.
-Members do not yet receive upstream evidence as model context, and the writer
-role does not automatically synthesize a narrative. Existing research execution
-and verification are not bypassed.
+The plan budget must cover all member allocations. Native per-task token,
+page, step and time limits remain authoritative. Reports aggregate native token,
+page and elapsed counters, and the maximum persisted AgentStep number for
+each member. Over-budget reports cannot claim completion. This is not a
+real-time cross-worker resource meter; provider accounting and retry semantics
+remain those of the native worker.
 
-## Integration constraints and next validation
+Only completed nonpartial native results with valid checks and cited claims
+count as verified. Missing, malformed or duplicate evidence IDs cannot support
+claims; invalid results cannot unblock dependencies. Exact normalized claims
+from a researcher/extractor and verifier with distinct source hostnames are
+cross-source candidates, not proof of publisher independence. Conflicting
+verification booleans for identical criteria are retained, including from
+failed terminal jobs when available. No semantic contradiction detector or
+automatic narrative synthesis is claimed.
 
-PR #27 predates the newer /api/research implementation on main. This change
-targets the existing agent job and API architecture available on the branch.
-After synchronizing the branch with main, verify compatibility with the current
-research service and connect its task/evidence interfaces where appropriate,
-rather than introducing an independent scheduler.
+## Validation and remaining integration
 
-Run the repository's backend tests, including
-`tests/test_cognition_research_workspace.py` and
-`tests/test_cognition_orchestration.py` if present. Add end-to-end coverage of
-transactional registration, concurrent queue claims, authorization, cancellation,
-worker restart and real evidence payloads before enabling in production.
+Run the backend suite and Ruff, particularly:
+```sh
+python -m pytest tests/test_cognition_orchestration_scaffold.py tests/test_cognition_orchestration_diagnostics.py tests/test_cognition_research_workspace.py -q
+```
+
+Tests cover atomic creation and rollback, replay, feature gating, dependency
+fencing, evidence rejection and budget reporting. They were authored but not
+executed in the connector session. PostgreSQL concurrency and full browser
+policy regression testing are still required. The branch predates the newer
+research-service API on main: synchronize and validate before merging.
+Upstream evidence injection, semantic contradiction detection, independent
+publisher provenance and narrative report synthesis are still pending.
