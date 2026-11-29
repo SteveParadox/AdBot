@@ -60,3 +60,12 @@ Use the existing project environment and dependency setup; run the project's con
 5. Measure context savings and retention against exact evidence, including qualifications and numerical facts.
 6. Extend isolated PDF processing with explicit failure statuses and layout/table/OCR fallbacks under existing network and process limits.
 7. Review all budgets, update diagnostics and exercise API, UI, persistence, cancellation and retry end to end. Keep draft until verified.
+
+
+## Increment 1 hardening review
+
+- Confidence contract v2 rejects duplicate IDs, unknown claim kinds and one-group disputes; distinguishes cited provenance from actual support. One-group inferences remain low confidence. Publication freshness and volatile offer expiry are evaluated against one audit timestamp.
+- Exact repeated verified claims retain complete citation sets when their union fits the existing four-citation ceiling; case-sensitive distinctions are preserved. Derived confidence is recalculated, not copied from an earlier batch. Evidence beyond the ceiling remains in the evidence store.
+- Disputed claims remain visible but do not count as settled findings or resolved subquestions. Stale evidence cannot close a current-information gap. Both can trigger existing budgeted recovery; no new search loops or resources were introduced.
+- Interrupted recovery is finalized idempotently, preserving previously checked findings and clearing obsolete layout and queued retrieval state. Final citation and expiry validation happens after optional layout generation.
+- Added targeted regression tests for the above. The full checkout remains blocked by GitHub DNS resolution; tests and build have not been executed. Confidence is still heuristic; independent extraction of contradictory claims, calibrated weights, and broader benchmark coverage remain pending. This review does not establish production or merge readiness.
