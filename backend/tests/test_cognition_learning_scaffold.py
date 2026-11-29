@@ -34,3 +34,9 @@ def test_feedback_rejects_mutable_or_duplicate_evidence():
         FeedbackRecord("workspace", "task", "v1", ("e1",), "false", "lesson")
     with pytest.raises(ValueError):
         eligible_for_review(EvaluationReport("heldout", .5, .7, 20, 0, True), True)
+
+
+def test_review_cannot_lower_minimum_sample_size():
+    report = EvaluationReport("heldout", 0.0, 1.0, 1, 0, True)
+    with pytest.raises(ValueError):
+        eligible_for_review(report, minimum_cases=1)
