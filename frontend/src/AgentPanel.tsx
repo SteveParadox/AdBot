@@ -1,3 +1,4 @@
+import CollaborationWorkspace from "./CollaborationWorkspace";
 import { useJobEvents } from "./useJobEvents";
 import { JobFailure } from "./JobFailure";
 import { useEffect, useState, type FormEvent } from "react";
@@ -84,6 +85,7 @@ export function InteractionOutcome({ interaction }: { interaction: Step["outcome
   </p>;
 }
 type Config = {
+  collaboration_enabled?: boolean;
   provider: string;
   model: string;
   fallback_provider: string;
@@ -323,6 +325,9 @@ export default function AgentPanel({
     );
   return (
     <>
+      {config.data && <CollaborationWorkspace token={token} sites={sites}
+        enabled={Boolean(config.data.collaboration_enabled)}
+        maxTokens={config.data.max_tokens} maxSteps={config.data.max_steps} />}
       <section className="panel form-panel">
         <div className="panel-heading">
           <div>
