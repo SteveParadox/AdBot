@@ -24,7 +24,7 @@ def store_feedback(session, feedback, *, owner, reviewer):
         raise PermissionError("Learning participation required")
     job = session.scalar(select(Job).where(Job.id == feedback.task_id, Job.owner == owner))
     if (job is None or job.status not in {"completed", "failed", "cancelled"}
-            or job.completed_at is None or job.completed_at < grant):
+            or job.completed_at is None or job.started_at is None or job.started_at < grant):
         raise LookupError("Eligible task not found")
     _append_record(session, owner, "feedback", feedback.record_id, asdict(feedback))
     return feedback.record_id
@@ -40,6 +40,10 @@ def store_prompt(session, owner, prompt, *, author):
     if not isinstance(prompt, PromptVersion) or prompt.author != author:
         raise PermissionError("Prompt author mismatch")
     _lock(session, owner)
+    if prompt.parent_digest != "0" * 64:
+        parent = read_record(session, owner, "prompt", prompt.parent_digest)
+        if parent is None or parent["prompt_id"] != prompt.prompt_id or parent["area"] != prompt.area:
+            raise LookupError("Compatible parent prompt not found")
     _append_record(session, owner, "prompt", prompt.digest, asdict(prompt))
     return prompt.digest
 
@@ -92,7 +96,10 @@ def purge_expired(session, owner, *, retention_days):
     cutoff = time.time() - retention_days * 86400
     session.execute(delete(observations).where(observations.c.owner == owner,
                     observations.c.created_at < cutoff))
-    # Derived candidate records may refer to feedback; remove those drafts as well.
+    # Conservatively delete candidate drafts when their feedback retention expires.
+    expired = session.execute(select(records.c.record_id).where(records.c.owner == owner,
+        records.c.kind == "feedback", records.c.created_at < cutoff).limit(1)).first()
+    if expired:
+        session.execute(delete(records).where(records.c.owner == owner, records.c.kind == "candidate"))
     session.execute(delete(records).where(records.c.owner == owner,
-                    records.c.kind.in_(("feedback", "candidate")),
-                    records.c.created_at < cutoff))
+                    records.c.kind.in_(("feedback", "candidate")), records.c.created_at < cutoff))
