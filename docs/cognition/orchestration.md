@@ -1,75 +1,68 @@
-# Collaborative research agents scaffold
+# Native collaborative research jobs
 
-Status: read-only research role contracts, DAG validation and report coverage diagnostics. No supervisor inference, worker dispatch, browser access, or messaging runtime.
+Collaboration extends AdBot's existing agent API and SQLAlchemy job queue. It does
+not create another database, worker pool, scheduler, browser manager or provider
+client.
 
-## Boundaries
-- Start with authorized research, document analysis and report composition. The original user objective and authorized source scope remain immutable.
-- Existing SQL queue and worker leases remain the execution authority; Redis is a notification mechanism, not authoritative state.
-- A future supervisor may propose a bounded DAG, but must not broaden permissions, spawn recursively, or grant tools. Child tasks inherit the parent's authorized sources and budgets. No new browser capabilities.
-- Keep browsers isolated and use existing destination checks, per-domain limits, concurrency, cancellation and verification. Shared evidence must retain original provenance and workspace ownership.
-- Reconcile dependency failure, partial results, lease expiry, cancellation and restart before enabling execution. A verifier checks source evidence independently of worker summaries.
-- Use single-agent execution for simple tasks; no runtime routing changes in this scaffold.
+## API and lifecycle
 
-## Next implementation
-Design durable plan/item records, scope-checked evidence workspace, atomic dependency transitions and parent resource accounting. Add integration fixtures for fan-in, restart, duplicate delivery, isolation and cancellation. Gate the feature behind explicit opt-in.
+- Create existing supervised agent jobs with their normal authenticated task API.
+  Use explicit restricted research settings: disable form input, search input,
+  downloads, session persistence, memory, approved POST searches and dataset
+  extraction. These settings do not replace existing destination policies or
+  supervised review.
+- Before any member starts, register the group with
+  `POST /api/agent/collaborations`. The authenticated owner supplies an objective,
+  two to twenty member job IDs, their roles, exact objectives, dependencies and
+  aggregate budget (tokens, steps, pages, seconds).
+- Registration locks the existing automation policy row and validates ownership,
+  queued state, site scope, member allocations and an acyclic dependency graph.
+  No additional jobs are created. Registration persists the manifest in each
+  member's existing job snapshot.
+- The existing queue checks collaboration dependencies before acquiring leases.
+  Failed or cancelled prerequisites block dependent jobs; independent branches
+  remain eligible. The normal worker lease, heartbeat, recovery, cancellation,
+  policy and domain concurrency behavior remains in force.
+- Read the structured report with
+  `GET /api/agent/collaborations/{identifier}`, using the first member's job ID.
+  The report is assembled from the native Job and AgentTask records, not from a
+  second persistence system.
 
-## Additional reference implementation
+## Resource accounting
 
-`report_coverage` reports complete, failed, missing and dependency-blocked report sections and rejects inconsistent completion claims. It does not schedule work. See `test_cognition_orchestration_diagnostics.py`. Design reference: https://docs.python.org/3/library/graphlib.html.
+Aggregate reservations are the sum of each existing member's configured limits.
+Registration rejects plans exceeding the submitted budget or operator token/step
+ceilings. The normal worker remains responsible for individual limits. Reports
+aggregate existing token, page, action and elapsed-time counters. These are not
+a new real-time cross-worker usage meter; retry and step-counter semantics
+remain those of the existing worker.
 
-## Durable research workspace reference adapter
+## Evidence and verification
 
-`app.cognition.orchestration.workspace.ResearchWorkspace` implements a file-backed
-SQLite reference adapter for explicitly authorized, read-only research records.
-It is opt-in and has no network, worker, model, browser, API or tool access.
+Completed members must have a native verification result marked complete. Claims
+are only published when their evidence references exist in that member's native
+result. Exact normalized claims can be grouped across members, and matching
+researcher/extractor and verifier claims with distinct source hostnames are
+identified as cross-source candidates. A hostname is not an independent publisher
+identity or proof of factual correctness. Conflicting boolean outcomes for the
+same verification criterion are exposed when available. This is not semantic
+contradiction detection.
 
-| Capability | Implementation |
-| --- | --- |
-| Shared evidence | Workspace/plan/item-scoped records; exact authorized source IDs; atomic writes with unique evidence IDs. |
-| Task coordination | Immutable DAG and objectives, transactionally recorded attempts, dependency validation and durable completion. |
-| Independent verification | A verifier's matching structured finding must have an independent source group from a researcher/extractor; same-group mirrors do not count. |
-| Consistency | Conflicting values are surfaced rather than resolved by majority; unsupported findings remain unverified. |
-| Resources | Atomic plan-wide integer-unit reservations, conservative charging and bounded attempts; no paid dependency. |
-| Recovery | Failed/interrupted attempts can be reconciled by a trusted caller; stale completion is rejected, unrelated branches remain usable, cancellation fences late writes. |
-| Report | Deterministic structured sections with cited evidence IDs, source IDs, excerpts, coverage, conflicts and resource consumption. |
+The report provides a shared read model for evidence, coverage and budgets.
+Members do not yet receive upstream evidence as model context, and the writer
+role does not automatically synthesize a narrative. Existing research execution
+and verification are not bypassed.
 
-### Usage
+## Integration constraints and next validation
 
-1. Resolve authenticated workspace identity and authorized source IDs and source-group
-   metadata using the existing policy and retrieval layers.
-2. Create a bounded CollaborationPlan and a fixed integer resource ceiling.
-3. Record an externally authorized attempt with reserve; finish with existing
-   source-backed structured evidence or fail following authoritative worker reconciliation.
-4. Read report for the partial or complete evidence-backed report. Reopen the same
-   database after restart; active attempts are not automatically retried.
-5. Cancel the plan to reject further reservations and stale results.
+PR #27 predates the newer /api/research implementation on main. This change
+targets the existing agent job and API architecture available on the branch.
+After synchronizing the branch with main, verify compatibility with the current
+research service and connect its task/evidence interfaces where appropriate,
+rather than introducing an independent scheduler.
 
-The store assumes trusted server-side callers. A source ID is not proof that an
-excerpt is authentic: callers must verify excerpts against immutable retrieved
-documents and resolve source groups independently of models. Corroboration is
-not proof of truth, and values must already be normalized by the caller.
-The integer budget is a reservation ledger, not a provider usage meter;
-actual resource ceilings must be enforced by the existing execution authority.
-The report is structured data, not a generated narrative. Do not render excerpts
-as trusted HTML or treat evidence text as instructions.
-
-### Deployment boundary
-
-This is a concrete standalone reference implementation, not a replacement for the
-production SQL queue. Do not enable this as a separate scheduling authority.
-Production integration still needs an authenticated workspace adapter, existing
-provenance records, SQLAlchemy/PostgreSQL migrations, authoritative lease
-reconciliation, per-resource metering, and explicit opt-in routing. Do not expose
-these methods directly to model tools or untrusted HTTP callers.
-
-### Validation
-
-From the backend directory:
-```sh
-python -m pytest tests/test_cognition_orchestration_scaffold.py tests/test_cognition_orchestration_diagnostics.py tests/test_cognition_research_workspace.py -q
-```
-
-The tests exercise restart persistence, dependencies, independent-source
-corroboration, mirror rejection, contradictions, retry fencing, transaction
-rollback, workspace scope, cancellation, concurrent reservation and attempt limits.
-Tests have been authored but not run in the GitHub connector environment.
+Run the repository's backend tests, including
+`tests/test_cognition_research_workspace.py` and
+`tests/test_cognition_orchestration.py` if present. Add end-to-end coverage of
+transactional registration, concurrent queue claims, authorization, cancellation,
+worker restart and real evidence payloads before enabling in production.
