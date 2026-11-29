@@ -978,6 +978,9 @@ class Research:
                 continue
             if self.freshness:
                 claim["freshness"] = claim_freshness(ids, self.evidence, self.sources, self.freshness)
+            from .evidence import assess_claim_confidence
+            claim["confidence"] = assess_claim_confidence(claim, self.evidence, self.sources,
+                                                               freshness=self.freshness)
             valid.append(claim)
         self.claims = valid
         if self.metrics["invalid_citation_claims"]:
