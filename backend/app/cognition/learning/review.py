@@ -57,6 +57,11 @@ def identify_opportunities(feedback, *, minimum_tasks=3, limit=20):
         raise ValueError("Invalid feedback type")
     if len({row.owner for row in feedback}) > 1:
         raise PermissionError("Cross-workspace feedback")
+    decisions = {}
+    for row in feedback:
+        previous = decisions.setdefault(row.record_id, row.accepted)
+        if previous != row.accepted:
+            raise ValueError("Conflicting feedback decisions")
     grouped = {}
     for row in feedback:
         if row.accepted and row.category in OBJECTIVE and row.category != "correct_answer":
@@ -124,6 +129,12 @@ def compare_history(rows):
     """Summarize bounded observations from one configuration/suite cohort."""
     if not isinstance(rows, tuple) or not 1 <= len(rows) <= 10000:
         raise ValueError("Invalid history")
+    required = {"dataset_checksum", "config_digest", "passed", "tokens", "latency_ms"}
+    for row in rows:
+        if type(row) is not dict or not required.issubset(row):
+            raise ValueError("Invalid historical observation")
+        _digest(row["dataset_checksum"])
+        _digest(row["config_digest"])
     if len({(row["dataset_checksum"], row["config_digest"]) for row in rows}) != 1:
         raise ValueError("Incompatible historical cohorts")
     for row in rows:
