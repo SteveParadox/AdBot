@@ -122,6 +122,8 @@ class Controller:
         try:
             self.runner.policy.check(request.url, navigation=request.is_navigation_request())
             if request.method not in {"GET", "HEAD"}:
+                if self.runner.snapshot.get("research_collaboration") is not None:
+                    raise PolicyError("Collaborative research prohibits non-read HTTP methods")
                 scope = getattr(self, "search_scope", None)
                 if scope is not None:
                     from .search import approved_post_payload
@@ -202,6 +204,10 @@ class Controller:
         self.check_page()
         self.prune_tabs()
         action = decision.decision
+        if self.runner.snapshot.get("research_collaboration") is not None:
+            if action not in {"NAVIGATE", "OBSERVE", "SCROLL", "SCROLL_BACK", "OPEN_TAB",
+                              "SWITCH_TAB", "CLOSE_TAB", "GO_BACK", "WAIT"}:
+                raise ValueError("Browser action is unavailable in read-only collaborative research")
         result = {}
         before_url = self.page.url
         if action == "DOWNLOAD":
