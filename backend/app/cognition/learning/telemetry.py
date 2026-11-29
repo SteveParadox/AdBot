@@ -20,12 +20,14 @@ def collect_terminal(session, owner, job_id, *, retention_days):
     if type(retention_days) is not int or retention_days < 1:
         raise ValueError("Invalid retention")
     _lock(session, owner)
-    if session.execute(select(consent.c.owner).where(consent.c.owner == owner)).scalar_one_or_none() is None:
+    granted_at = session.execute(select(consent.c.granted_at).where(
+        consent.c.owner == owner)).scalar_one_or_none()
+    if granted_at is None:
         return False
     job = session.scalar(select(Job).where(Job.id == job_id, Job.owner == owner))
     if job is None or job.status not in TERMINAL or job.completed_at is None:
         return False
-    if job.job_type != "agent":
+    if job.job_type != "agent" or job.started_at is None or job.started_at < granted_at:
         return False
     task = session.get(AgentTask, job_id)
     if task is None:
