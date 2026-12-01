@@ -423,7 +423,9 @@ class ModelClient:
         self.active_provider_index = 0
         self.on_provider_event = None
         self.provider_cooldowns = {}
-        self.request_adaptations = {}
+        from .capability_registry import RequestAdaptations
+
+        self.request_adaptations = RequestAdaptations()
         self.request_text_limits = {}
         self.contract_cooldowns = {}
         self.authentication_rejections = {}
@@ -655,7 +657,7 @@ class ModelClient:
                 if output_field != "max_tokens":
                     provider_body.pop("max_tokens", None)
                 contract_key = (provider_index, model, schema)
-                adaptations = self.request_adaptations.get(contract_key, set())
+                adaptations = self.request_adaptations.get(capability_scope)
                 if self.contract_cooldowns.get(contract_key, 0) > time.monotonic():
                     failures.append({"provider": provider_name, "model": model, "purpose": kind,
                                      "reason": "Response contract temporarily unavailable"})
@@ -995,7 +997,7 @@ class ModelClient:
                                     else:
                                         provider_body.pop("reasoning_effort", None)
                                         provider_body.pop("reasoning", None)
-                                    self.request_adaptations.setdefault(contract_key, set()).add(category)
+                                    self.request_adaptations.record(capability_scope, category)
                                     await charge(0, 0, (time.monotonic() - started) * 1000, False, reservation)
                                     settled = True
                                     context_retry = True

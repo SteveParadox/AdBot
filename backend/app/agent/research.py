@@ -113,6 +113,13 @@ def comparison_entities(objective, declared=()):
     text = (match[1] or match[2]) if match else (
         objective if literal & {"vs", "versus"} else ""
     )
+    if not text:
+        conversational = re.fullmatch(
+            r"\s*(?:please\s+)?how (?:does|do) (.+?) (?:compare (?:to|with)|stack up against|differ from) (.+)",
+            objective, re.I,
+        )
+        if conversational:
+            text = conversational[1] + " versus " + conversational[2]
     if text and len(names) < 2:
         prefix = re.match(r".+?\s+for\s+(.+\s+(?:versus|vs\.?|against)\s+.+)", text, re.I)
         if prefix:

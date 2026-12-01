@@ -14,13 +14,14 @@ def adaptive_budget(objective, route, options, *, started_at, duration, previous
     """
     hard = {"max_tokens": options["max_tokens"], "max_steps": options["max_steps"],
             "deadline": started_at + duration, "max_model_calls": None}
+    criteria = options.get("success_criteria") or [objective]
     eligible = (options.get("mode") == "autonomous" and not options.get("allow_form_input")
                 and options.get("output_format") in (None, "answer")
                 and route.name in {"informational", "research", "comparison"} and not route.entity
-                and read_only_candidate(objective))
+                and read_only_candidate(objective)
+                and all(read_only_candidate(criterion) for criterion in criteria))
     tier = "configured"
     if eligible:
-        criteria = options.get("success_criteria") or [objective]
         terms = len(objective.split())
         complex_request = (len(criteria) > 3 or terms > 45 or
                            re.search(r"\b(?:exhaustive|every|all|comprehensive|systematic)\b", objective, re.I))
@@ -36,7 +37,9 @@ def adaptive_budget(objective, route, options, *, started_at, duration, previous
     if previous is not None:
         # Fail closed on malformed internal checkpoint state. Do not silently
         # expand a partially consumed execution envelope.
-        if not isinstance(previous, dict) or previous.get("version") != 1:
+        if (not isinstance(previous, dict) or type(previous.get("version")) is not int
+                or previous["version"] != 1 or not {"max_tokens", "max_steps", "deadline", "max_model_calls", "tier"} <= previous.keys()
+                or previous["tier"] not in {"configured", "simple", "moderate", "complex"}):
             raise ValueError("Invalid adaptive budget checkpoint")
         for name in ("max_tokens", "max_steps", "deadline", "max_model_calls"):
             old = previous.get(name)
@@ -56,5 +59,5 @@ def model_call_available(envelope, admitted, purpose):
     if maximum is None:
         return True
     # Leave two admissions for synthesis/verification where possible.
-    limit = maximum if purpose in {"synthesize", "verify"} else max(0, maximum - 2)
+    limit = maximum if purpose == "verify" else max(0, maximum - (1 if purpose == "synthesize" else 2))
     return admitted < limit

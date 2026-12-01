@@ -32,3 +32,22 @@ provider metadata adapters with cross-worker invalidation; broader capability
 coverage and upstream-specific OpenRouter metadata; real-provider integration
 tests; benchmark-driven budget tuning; cross-PR compatibility/rebase testing
 against #26–29, #32 and #33. The new tests are unexecuted at this writing.
+
+
+## Follow-up correctness audit
+
+The final resolved route now tightens the existing absolute budget before
+research actions, including model-assisted lookups. The persisted envelope is
+authoritative for token admission. Criteria containing potential side effects
+are excluded from adaptive read-only budgeting. Synthesis cannot consume the
+last verification admission. Malformed/incomplete checkpoints fail closed.
+
+Runtime compatibility adaptations are scoped to the credential/endpoint,
+model and contract and expire independently of the capability evidence cache.
+A positive response cannot overwrite an active explicit rejection from a
+concurrent request. Conversational comparisons use literal subject extraction
+rather than inferring subject names. New regression cases cover these edges.
+
+The catalog refresh and distributed capability work are still pending.
+The previous hosted jobs reported failure with no executed steps and missing
+logs; local GitHub checkout fails DNS. The new tests are not yet run in full.

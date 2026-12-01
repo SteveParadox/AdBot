@@ -29,6 +29,12 @@ class CapabilityRegistry:
         ttl = 900 if supported else 300
         key = (scope, feature)
         with self._lock:
+            existing = self._entries.get(key)
+            # A concurrent validated reply cannot erase an active explicit
+            # rejection (especially when upstream routing is nondeterministic).
+            if (supported and existing and existing.state == "unsupported"
+                    and existing.expires_at > self.clock()):
+                return
             self._entries[key] = CapabilityFact(
                 "supported" if supported else "unsupported",
                 "validated_response" if supported else "explicit_request_rejection", self.clock() + ttl)
@@ -62,6 +68,32 @@ def rejected_feature(status, diagnostic, body):
     ):
         return "reasoning_parameter"
     return None
+
+
+class RequestAdaptations:
+    """Short-lived compatibility retries, distinct from capability facts."""
+    def __init__(self, maximum=128, *, clock=monotonic):
+        self.maximum = maximum
+        self.clock = clock
+        self._entries = OrderedDict()
+
+    def get(self, scope):
+        now = self.clock()
+        entry = self._entries.get(scope, {})
+        active = {feature: expiry for feature, expiry in entry.items() if expiry > now}
+        if active:
+            self._entries[scope] = active
+            self._entries.move_to_end(scope)
+        else:
+            self._entries.pop(scope, None)
+        return set(active)
+
+    def record(self, scope, feature):
+        self.get(scope)
+        self._entries.setdefault(scope, {})[feature] = self.clock() + 300
+        self._entries.move_to_end(scope)
+        while len(self._entries) > self.maximum:
+            self._entries.popitem(last=False)
 
 
 registry = CapabilityRegistry()

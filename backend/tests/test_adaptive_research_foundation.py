@@ -53,9 +53,10 @@ def test_call_admission_reserves_finalization_and_blocks_all_purposes_at_ceiling
     assert model_call_available(envelope, 9, "classify")
     for purpose in ("route", "plan", "decide", "classify"):
         assert not model_call_available(envelope, 10, purpose)
-    for purpose in ("synthesize", "verify"):
-        assert model_call_available(envelope, 11, purpose)
-        assert not model_call_available(envelope, 12, purpose)
+    assert model_call_available(envelope, 10, "synthesize")
+    assert not model_call_available(envelope, 11, "synthesize")
+    assert model_call_available(envelope, 11, "verify")
+    assert not model_call_available(envelope, 12, "verify")
 
 
 def test_complex_and_nonresearch_limits_are_not_increased():
@@ -107,6 +108,8 @@ def test_runner_reservation_persists_and_enforces_call_limit(client, target, age
     with pytest.raises(ModelCallBudgetExceeded):
         runner.account(0, 0, 0, True, {"purpose": "classify"})
     runner.account(0, 0, 0, True, {"purpose": "synthesize"})
+    with pytest.raises(ModelCallBudgetExceeded):
+        runner.account(0, 0, 0, True, {"purpose": "synthesize"})
     runner.account(0, 0, 0, True, {"purpose": "verify"})
     with pytest.raises(ModelCallBudgetExceeded):
         runner.account(0, 0, 0, True, {"purpose": "verify"})
@@ -114,3 +117,75 @@ def test_runner_reservation_persists_and_enforces_call_limit(client, target, age
         saved = session.get(AgentTask, task["id"])
         assert saved.model_calls == maximum
         assert saved.memory["adaptive_budget"]["deadline"] == runner.deadline
+
+
+def test_success_criteria_with_side_effects_do_not_receive_read_only_budget():
+    route = SimpleNamespace(name="informational", entity=None)
+    options = {**OPTIONS, "success_criteria": ["Explain the document", "Download the document"]}
+    result = adaptive_budget("Explain the document", route, options, started_at=100, duration=600)
+    assert result["tier"] == "configured"
+    assert result["max_model_calls"] is None
+
+
+def test_checkpoint_cannot_silently_drop_call_ceiling():
+    route = SimpleNamespace(name="research", entity=None)
+    result = adaptive_budget("What tools are good for students?", route, OPTIONS,
+                             started_at=100, duration=600)
+    del result["max_model_calls"]
+    with pytest.raises(ValueError, match="Invalid adaptive budget checkpoint"):
+        adaptive_budget("What tools are good for students?", route, OPTIONS,
+                        started_at=100, duration=600, previous=result)
+
+
+def test_explicit_negative_observation_survives_concurrent_positive():
+    now = [0]
+    registry = CapabilityRegistry(clock=lambda: now[0])
+    registry.observe("scope", "json_schema", supported=False)
+    registry.observe("scope", "json_schema", supported=True)
+    assert registry.get("scope", "json_schema").state == "unsupported"
+    now[0] = 301
+    registry.observe("scope", "json_schema", supported=True)
+    assert registry.get("scope", "json_schema").state == "supported"
+
+
+def test_request_adaptations_expire_and_are_bounded():
+    from app.agent.capability_registry import RequestAdaptations
+
+    now = [0]
+    adaptations = RequestAdaptations(maximum=2, clock=lambda: now[0])
+    adaptations.record("a", "structured output")
+    assert adaptations.get("a") == {"structured output"}
+    assert adaptations.get("b") == set()
+    now[0] = 301
+    assert adaptations.get("a") == set()
+    for key in ("a", "b", "c"):
+        adaptations.record(key, "structured output")
+    assert adaptations.get("a") == set()
+
+
+def test_resolved_read_only_route_tightens_existing_configured_budget(client, target, agent_config):  # noqa: F811
+    from app.agent.routing import ExecutionRoute
+    from app.agent.runner import AgentRunner
+    from app.db import AgentTask, transaction
+    from app.jobs import claim
+
+    task = new_task(client, target, objective="Reference managers", mode="autonomous")
+    runner = AgentRunner(*claim())
+    assert runner.memory["adaptive_budget"]["max_model_calls"] is None
+    initial_deadline = runner.deadline
+    route = ExecutionRoute("informational", "Inspect authorized source passages")
+    runner.persist_resolved_budget(route)
+    assert runner.memory["adaptive_budget"]["max_model_calls"] == 12
+    assert runner.deadline <= initial_deadline
+    with transaction() as session:
+        saved = session.get(AgentTask, task["id"])
+        assert saved.memory["execution_route"]["name"] == "informational"
+        assert saved.memory["adaptive_budget"]["deadline"] == runner.deadline
+
+
+def test_conversational_comparison_has_literal_subjects():
+    from app.agent.research import comparison_entities
+
+    objective = "How does Orion compare with Harbor on pricing?"
+    assert select_route(objective, OPTIONS).name == "comparison"
+    assert comparison_entities(objective) == ["Orion", "Harbor"]

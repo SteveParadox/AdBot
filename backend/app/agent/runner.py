@@ -63,6 +63,9 @@ class AgentRunner(Runner):
                 **(task.memory or {}),
             }
             route = select_route(self.objective, self.options, bool(self.snapshot.get("extraction")))
+            cached_route = self.memory.get("execution_route")
+            if cached_route and route.name == "general" and not self.snapshot.get("extraction"):
+                route = ExecutionRoute(**cached_route)
             envelope = adaptive_budget(
                 self.objective, route, {**self.options, "mode": self.mode},
                 started_at=job.started_at, duration=self.cfg["max_duration_seconds"],
@@ -120,7 +123,7 @@ class AgentRunner(Runner):
             if not model_call_available(envelope, task.model_calls, (reservation or {}).get("purpose")):
                 raise ModelCallBudgetExceeded("Task model-call budget exhausted before provider dispatch")
             provider_index = (reservation or {}).get("provider_index", 0)
-            maximum = self.options["max_tokens"]
+            maximum = min(self.options["max_tokens"], envelope["max_tokens"]) if envelope else self.options["max_tokens"]
             spent = task.prompt_tokens + task.completion_tokens
             finalization_estimate = None
             if (reservation or {}).get("purpose") == "decide" and getattr(self, "research_mode", False):
@@ -904,20 +907,7 @@ class AgentRunner(Runner):
 
     async def execute_page(self, page, context):
         try:
-            envelope = self.memory.get("adaptive_budget") or {}
-            if envelope.get("max_model_calls") is None:
-                await self.execute_steps(page, context)
-            else:
-                # Only the read-only research envelope uses this additional
-                # timeout. Existing browser authorization and cancellation apply.
-                timeout = asyncio.timeout(max(0, self.deadline - time.time()))
-                try:
-                    async with timeout:
-                        await self.execute_steps(page, context)
-                except TimeoutError:
-                    if not timeout.expired():
-                        raise
-                    raise ModelDeadlineExceeded("Adaptive research deadline exhausted") from None
+            await self.execute_steps(page, context)
         except (RuntimeError, ValueError) as exc:
             recent = self.memory.get("recent_actions", [])
             if (getattr(self, "research_mode", False) and self.memory["evidence"]
@@ -943,6 +933,38 @@ class AgentRunner(Runner):
         route = await self.execution_route()
         research = route.name in {"comparison", "research", "informational"} and not route.entity and not self.snapshot.get("extraction")
         self.research_mode = research
+        # A model-assisted route may become informational after initialization.
+        # Tighten and commit before any browser/model execution for that route.
+        await database_call(self.persist_resolved_budget, route)
+        envelope = self.memory["adaptive_budget"]
+        if envelope["max_model_calls"] is None:
+            await self.execute_routed_steps(controller, route, research)
+            return
+        timeout = asyncio.timeout(max(0, self.deadline - time.time()))
+        try:
+            async with timeout:
+                await self.execute_routed_steps(controller, route, research)
+        except TimeoutError:
+            if not timeout.expired():
+                raise
+            raise ModelDeadlineExceeded("Adaptive research deadline exhausted") from None
+
+    def persist_resolved_budget(self, route):
+        with transaction() as session:
+            job = owned_job(session, self.id, self.token, write=True)
+            task = session.get(AgentTask, self.id)
+            envelope = adaptive_budget(
+                self.objective, route, {**task.options, "mode": self.mode},
+                started_at=job.started_at, duration=self.cfg["max_duration_seconds"],
+                previous=task.memory.get("adaptive_budget"),
+            )
+            task.memory = {**task.memory, "adaptive_budget": envelope, "execution_route": asdict(route)}
+        self.memory["adaptive_budget"] = envelope
+        self.deadline = envelope["deadline"]
+        self.options["max_tokens"] = envelope["max_tokens"]
+        self.options["max_steps"] = envelope["max_steps"]
+
+    async def execute_routed_steps(self, controller, route, research):
         self.informational_mode = route.name == "informational"
         self.title_lookup_mode = self.informational_mode and title_lookup(self.objective)
         self.comparison_mode = route.name == "comparison"
