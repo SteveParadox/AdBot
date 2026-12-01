@@ -893,7 +893,9 @@ class AgentRunner(Runner):
                     and not self.memory.get("research_partial") and not isinstance(exc, BrowserCrashed)
                     and not (recent and recent[-1]["action"] == "COMPLETE")
                     and "may have modified external state" not in str(exc)):
-                if self.deadline - time.time() > 8:
+                # Do not spend another model request after a terminal model or
+                # budget failure. Literal excerpts remain explicitly unverified.
+                if not isinstance(exc, (ModelError, ModelBudgetExceeded)) and self.deadline - time.time() > 8:
                     await self.verify_research_partial()
                 if not self.memory.get("research_partial"):
                     from .progress import source_partial
@@ -1453,18 +1455,17 @@ class AgentRunner(Runner):
                     # Browser movement alone is not research progress. Keep the
                     # counter in checkpointed task state, including deterministic
                     # actions, so scrolling and navigation cannot reset it.
-                    count = len(self.memory["evidence"])
-                    state = self.memory.setdefault("evidence_progress", {"count": count, "stagnant_actions": 0})
-                    if count > state["count"]:
-                        state.update(count=count, stagnant_actions=0)
-                    else:
-                        state["stagnant_actions"] += 1
-                    await self.checkpoint(controller)
-                    if state["stagnant_actions"] == 6:
+                    from .progress import record_evidence_progress
+
+                    stagnant_actions = record_evidence_progress(self.memory, len_before, len(self.memory["evidence"]))
+                    if stagnant_actions == 6:
                         self.memory["recover_with_navigation"] = True
-                        await self.checkpoint(controller)
-                    if state["stagnant_actions"] >= 10:
+                    await self.checkpoint(controller)
+                    if stagnant_actions >= 10:
                         raise RuntimeError("Research stopped after repeated actions without new evidence")
+                    # Research has its own durable counter. The generic local
+                    # five-action counter otherwise terminates before recovery.
+                    continue
                 if deterministic:
                     continue
                 from .planning import track_progress
@@ -1567,6 +1568,7 @@ class AgentRunner(Runner):
                     category == "requires_authorization" or decision.decision == "EXTRACT"
                     or safe_error.startswith("Completion already failed")
                     or safe_error.startswith("Comparison evidence is missing")
+                    or safe_error.startswith("Semantic navigation loop:")
                     or isinstance(exc, NavigationFailed)
                 ):
                     self.memory["recover_with_navigation"] = True

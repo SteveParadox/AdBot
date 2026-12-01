@@ -7,7 +7,8 @@ from test_agent import agent_config, new_task  # noqa: F401
 from app.agent.contracts import Decision
 from app.agent.discovery import objective_query, search_query_allowed
 from app.agent.planning import guard, initial_plan, specification
-from app.agent.progress import assess_page, canonical_url, guard_strategy, source_partial
+from app.agent.progress import (action_signature, assess_page, canonical_url, guard_strategy,
+                                record_evidence_progress, source_partial)
 from app.agent.research import capture_evidence, coverage
 from app.agent.routing import select_route
 
@@ -127,3 +128,65 @@ def test_duplicate_source_retains_observation_location_without_double_counting()
     assert len(store) == 1
     assert store[0]["duplicate_sources"][0]["url"] == "https://example.test/second"
     assert store[0]["duplicate_sources"][0]["step_id"] == 2
+
+
+def test_canonical_url_preserves_repeated_parameter_order():
+    assert canonical_url("https://example.test/?b=1&a=x&a=y") == canonical_url(
+        "https://example.test/?a=x&a=y&b=1")
+    assert canonical_url("https://example.test/?a=x&a=y") != canonical_url(
+        "https://example.test/?a=y&a=x")
+
+
+def test_search_signatures_preserve_meaningful_query_order():
+    current = page(elements=[{"element_id": "search", "role": "textbox"}])
+
+    def signature(query):
+        return action_signature(action("SEARCH", target={"element_id": "search"}, text=query), current)
+
+    assert signature("dog bites man") != signature("man bites dog")
+    assert signature("very good") != signature("very very good")
+    assert signature("very  good") == signature("very good")
+
+
+def test_click_signature_uses_observed_href_not_model_supplied_url():
+    current = page(elements=[{"element_id": "a", "href": "https://example.test/source"}])
+    assert action_signature(action("CLICK", target={"element_id": "a"},
+                                   url="https://example.test/other"), current) == [
+        "navigate", "https://example.test/source"]
+
+
+def test_evidence_progress_counts_first_action_and_recovers_after_checkpoint():
+    memory = {}
+    assert record_evidence_progress(memory, 0, 1) == 0
+    for expected in range(1, 7):
+        assert record_evidence_progress(memory, 1, 1) == expected
+    restored = json.loads(json.dumps(memory))
+    assert record_evidence_progress(restored, 1, 2) == 0
+    assert record_evidence_progress(restored, 2, 2) == 1
+    assert record_evidence_progress(restored, 3, 3) == 0
+
+
+@pytest.mark.asyncio
+async def test_model_failure_preserves_excerpts_without_retrying_provider():
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock, Mock
+    from app.agent.model import ModelProvidersUnavailable
+    from app.agent.runner import AgentRunner
+
+    error = ModelProvidersUnavailable([{"provider": "fixture", "reason": "timeout"}])
+    evidence = [{"id": "a", "url": page()["url"], "quote": QUOTE}]
+    runner = SimpleNamespace(
+        execute_steps=AsyncMock(side_effect=error), research_mode=True,
+        memory={"evidence": evidence}, deadline=float("inf"), controller=None,
+        verify_research_partial=AsyncMock(),
+        verification_evidence=Mock(return_value=evidence),
+        research_criteria=Mock(return_value=[OBJECTIVE]), checkpoint=AsyncMock(),
+    )
+    with pytest.raises(ModelProvidersUnavailable) as caught:
+        await AgentRunner.execute_page(runner, None, None)
+    assert caught.value is error
+    runner.verify_research_partial.assert_not_awaited()
+    runner.checkpoint.assert_awaited_once()
+    partial = runner.memory["research_partial"]
+    assert not partial["verification"]["complete"] and not partial["claims"]
+    assert partial["source_excerpts"][0]["text"] == QUOTE

@@ -42,3 +42,22 @@ verified in every browser/provider combination. In particular, no real-provider
 outage test, production restart experiment, PostgreSQL service test, or native
 AdBotGym run is implied by fixture-only results. No site-specific rule or selector
 is introduced. No production task/database is mutated during incident inspection.
+
+
+## Follow-up review (December 1, 2026)
+
+A targeted static review found that the generic in-process stagnation limit
+could terminate research before its durable six-action recovery threshold;
+the first successful evidence acquisition could also be counted as stagnant.
+Research now uses one checkpointed progress counter. Search signatures preserve
+word order, repetition and case; canonical URL normalization preserves the
+relative ordering of repeated parameters. The loop guard uses the observed
+link destination and routes a rejected research loop into bounded recovery.
+Terminal model/budget errors retain literal unverified excerpts without
+starting another model verification call.
+
+Added focused regression tests in `test_execution_intelligence.py`.
+The prior hosted checks reported failure with no job steps; log retrieval
+returned 404. The exact infrastructure cause is not established. Local
+checkout was blocked by DNS in the follow-up environment; these new tests
+have not yet been executed here. Existing benchmark receipts are unchanged.

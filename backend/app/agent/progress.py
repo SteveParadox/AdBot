@@ -9,7 +9,9 @@ from .research import topic_terms, research_terms
 def canonical_url(url):
     parsed = urlsplit(url)
     # Keep all application parameters (including pagination and authentication).
-    query = urlencode(sorted(parse_qsl(parsed.query, keep_blank_values=True)))
+    # Repeated parameter values can be order-sensitive (e.g. sort priorities).
+    # Python's stable sort preserves their relative ordering.
+    query = urlencode(sorted(parse_qsl(parsed.query, keep_blank_values=True), key=lambda pair: pair[0]))
     return urlunsplit((parsed.scheme.lower(), parsed.netloc.lower(), parsed.path or "/", query, ""))
 
 
@@ -50,10 +52,14 @@ def action_signature(decision, page):
     target = next((e for e in page.get("elements", [])
                    if decision.target and e.get("element_id") == decision.target.element_id), {})
     if action in {"NAVIGATE", "OPEN_TAB"} or action == "CLICK" and target.get("href"):
-        return ["navigate", canonical_url(decision.url or target["href"])]
+        destination = decision.url if action in {"NAVIGATE", "OPEN_TAB"} else target.get("href")
+        return ["navigate", canonical_url(destination)] if destination else None
     if action == "SEARCH":
         endpoint = (target.get("form") or {}).get("action") or page["url"]
-        return ["search", canonical_url(endpoint).split("?", 1)[0], " ".join(sorted(set((decision.text or "").casefold().split()))) ]
+        # Preserve phrase order, repeated terms and case: some search engines
+        # distinguish these. Do not equate distinct queries with a retry.
+        return ["search", canonical_url(endpoint).split("?", 1)[0],
+                " ".join((decision.text or "").split())]
     if action == "CLICK":
         return ["click", canonical_url(page["url"]), target.get("role"), target.get("name")]
     return None
@@ -82,6 +88,16 @@ def guard_strategy(memory, decision, page):
         counts.pop(next(iter(counts)))
     state["seen"] = list(dict.fromkeys([*state["seen"], fingerprint]))[-100:]
     state["edges"] = [*state["edges"], [canonical_url(page["url"]), signature]][-100:]
+
+
+def record_evidence_progress(memory, before, after):
+    """Count successful research actions against one durable progress counter."""
+    state = memory.setdefault("evidence_progress", {"count": before, "stagnant_actions": 0})
+    if after > max(state["count"], before) or before > state["count"]:
+        state.update(count=after, stagnant_actions=0)
+    else:
+        state.update(count=after, stagnant_actions=state["stagnant_actions"] + 1)
+    return state["stagnant_actions"]
 
 
 def source_partial(evidence, criteria):
