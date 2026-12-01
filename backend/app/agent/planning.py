@@ -52,6 +52,7 @@ class Subtask(Strict):
     step_budget: int = Field(20, ge=1, le=500)
     status: Literal["pending", "active", "completed", "blocked", "failed"] = "pending"
     attempts: int = Field(0, ge=0, le=500)
+    actions: int = Field(0, ge=0, le=500)
     evidence_ids: list[str] = Field(default_factory=list, max_length=40)
     outcome: str = Field("", max_length=500)
 
@@ -295,7 +296,7 @@ def accept_model_plan(state, draft, max_steps):
     if not needed <= kinds:
         raise ValueError("Plan omits required execution phases")
     for node in draft.subtasks:
-        if node.status != "pending" or node.attempts or node.evidence_ids or node.outcome:
+        if node.status != "pending" or node.attempts or node.actions or node.evidence_ids or node.outcome:
             raise ValueError("A model cannot invent completed work or evidence")
         if node.step_budget > max_steps:
             raise ValueError("Subtask budget exceeds task ceiling")
@@ -401,7 +402,7 @@ def guard(state, decision, observation):
     if decision.subtask_id and decision.subtask_id not in {n["id"] for n in nodes}:
         raise ValueError("Requested subtask has unfinished dependencies or is no longer active")
     active = next((n for n in nodes if n["id"] == decision.subtask_id), nodes[0] if nodes else None)
-    if active and active["attempts"] >= active["step_budget"]:
+    if active and active.get("actions", active["attempts"]) >= active["step_budget"]:
         raise ValueError("Active subtask step budget exhausted")
     restrictions = " ".join(state["specification"]["constraints"]).lower()
     target = next(
@@ -444,7 +445,9 @@ def guard(state, decision, observation):
     if decision.decision == "DOWNLOAD" and not state["specification"]["permissions"]["downloads"]:
         raise PermissionError("Task does not authorize downloads")
     if active:
-        active["attempts"] += 1
+        # Migrate legacy checkpoints whose attempts counted individual actions.
+        active["actions"] = active.get("actions", active["attempts"]) + 1
+        active["attempts"] = min(active["max_attempts"], 1 + state.get("retry_counts", {}).get(active["id"], 0))
     state["active_subtask"] = active["id"] if active else None
     return active
 
@@ -480,6 +483,7 @@ def replan(state, reason, observation, *, action_only=False):
     if active and not action_only:
         retries = state.setdefault("retry_counts", {})
         retries[active["id"]] = retries.get(active["id"], 0) + 1
+        active["attempts"] = min(active["max_attempts"], 1 + retries[active["id"]])
         active["status"] = (
             "blocked"
             if category == "requires_authorization"

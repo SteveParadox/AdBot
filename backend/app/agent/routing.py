@@ -59,6 +59,9 @@ def requested_operation(objective):
     ):
         return "enumeration"
     if leading in {"rank", "recommend"} or (
+        leading in {"what", "which"} and set(tokens) & {"good", "suitable", "recommended", "best"}
+        and not set(tokens) & {"submit", "send", "buy", "purchase", "delete", "register"}
+    ) or (
         re.match(r"\s*(?:what|which)\s+(?:are|is)\b", objective, re.I)
         and set(tokens) & {"best", "top", "recommended"}
     ):
@@ -225,6 +228,13 @@ def execution_intent(objective):
         r"\b(?:all|every|first|latest|cheapest|highest rated|at least \d+|exactly \d+|between \d+ and \d+)\b",
         objective, re.I,
     )
+    from .semantic_routing import semantic_hint
+
+    semantic = semantic_hint(objective)
+    if strategy == "general" and semantic["category"]:
+        strategy = semantic["category"]
+    elif strategy == "informational" and semantic["category"] == "comparison":
+        strategy = "comparison"
     return {"category": strategy, "quantifiers": list(dict.fromkeys(word.casefold() for word in quantifiers))}
 
 
@@ -251,6 +261,11 @@ def select_route(objective, options, has_dataset=False):
     if operation == "recommendation":
         return ExecutionRoute("research", "Gather relevant options and compare their observed merits against the requested ranking or recommendation criteria.")
     intent = execution_intent(objective)["category"]
+    if intent == "comparison":
+        from .research import comparison_entities
+
+        if len(comparison_entities(objective)) >= 2:
+            return ExecutionRoute("comparison", "Gather independent sources for each entity and requested criterion. Identify missing evidence for either side.")
     if intent == "informational":
         return ExecutionRoute("informational", "Find a relevant authorized source and answer with verified passages.")
     if intent == "document_retrieval":

@@ -42,6 +42,8 @@ class Observer:
         self.secrets = []
         self.directory_cache = None
         self.structural_groups = {}
+        self.research_cache = None
+        self.previous_research = set()
 
     def safe_text(self, text):
         for secret in self.secrets:
@@ -69,21 +71,56 @@ class Observer:
                 pass
         if not same_document:
             if self.document is not None:
-                if self.directory_cache is not None and self.page is not None and not self.page.is_closed():
+                if (self.directory_cache is not None or self.research_cache is not None) and self.page is not None and not self.page.is_closed():
                     try:
-                        await self.document.evaluate("s=>{s.watch?.disconnect();s.events?.abort()}")
+                        await self.document.evaluate("s=>{s.watch?.disconnect();s.researchWatch?.disconnect();s.events?.abort()}")
                     except BrowserError:
                         pass
                 await self.document.dispose()
             self.directory_cache = None
+            self.research_cache = None
+            self.previous_research = set()
             self.document = await page.evaluate_handle("({document,nodes:new WeakMap(),next:0})")
             self.generation += 1
         self.page, self.tab_id = page, tab_id
         data = await page.evaluate(DOM)
         if research:
             from .research import READ_RESEARCH, terms
-
-            data["research_chunks"] = await page.evaluate(READ_RESEARCH, sorted(terms(goal))[:100])
+            revision = await self.document.evaluate("""s => {
+                if (!s.researchWatch) {
+                    s.researchRevision = 0;
+                    s.researchRoots = new WeakSet();
+                    s.researchWatch = new MutationObserver(() => s.researchRevision++);
+                    s.researchWatch.observe(document, {subtree:true, childList:true, characterData:true, attributes:true});
+                }
+                const roots=[document];
+                for (let i=0; i<roots.length && i<64; i++) {
+                    for (const node of [...roots[i].querySelectorAll('*')].slice(0,6000)) {
+                        if (!node.shadowRoot) continue;
+                        roots.push(node.shadowRoot);
+                        if (!s.researchRoots.has(node.shadowRoot)) {
+                            s.researchRoots.add(node.shadowRoot);
+                            s.researchRevision++;
+                            s.researchWatch.observe(node.shadowRoot, {subtree:true, childList:true, characterData:true, attributes:true});
+                        }
+                    }
+                }
+                if (s.researchWatch.takeRecords().length) s.researchRevision++;
+                return s.researchRevision;
+            }""")
+            key = (self.generation, revision, goal, page.url)
+            cached = self.research_cache
+            hit = cached is not None and cached[0] == key and time.monotonic() - cached[1] < .75
+            chunks = cached[2] if hit else await page.evaluate(READ_RESEARCH, sorted(terms(goal))[:100])
+            self.research_cache = (key, time.monotonic(), chunks)
+            # Ranking changes public chunks; retain the immutable cached scan.
+            data["research_chunks"] = [dict(row) for row in chunks]
+            data["research_cache_hit"] = hit
+            signatures = {hashlib.sha256(row["quote"].encode()).hexdigest() for row in chunks}
+            data["evidence_delta"] = {"added": len(signatures - self.previous_research),
+                                      "removed": len(self.previous_research - signatures),
+                                      "unchanged": signatures == self.previous_research}
+            self.previous_research = signatures
         if structure:
             from ..config import settings
             from .structure import READ_STRUCTURE
@@ -283,6 +320,7 @@ class Observer:
             if e["live"]
         ][:10]
         data["observation_metrics"] = {
+            "evidence_cache_hit": data.pop("research_cache_hit", False),
             "candidates": len(all_elements),
             "included": len(data["elements"]),
             "truncated": data.pop("candidate_limit") or sum(not e["sensitive"] for e in all_elements) > limit,

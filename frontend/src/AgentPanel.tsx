@@ -26,7 +26,9 @@ type Task = Job & {
   execution?: { strategy: string; unique_records: number; matched_records: number; advertised_total: number | null;
     directory_pages: number; prevented_repetitions: number; evidence_count: number; recovery_actions?: number;
     entity?: string | null; collection_kind?: string | null;
-    classification_calls?: number };
+    classification_calls?: number; verified_evidence_count?: number; requirement_coverage?: Record<string, boolean>;
+    coverage_verified?: boolean; provider?: string; provider_failures?: number;
+    page_relevance?: { category?: string }; time_to_first_evidence?: number | null; phase?: string };
   mode: string;
   options: {
     success_criteria: string[];
@@ -781,6 +783,17 @@ function AgentDetail({
             Strategy {t.execution.strategy.replaceAll("_", " ")}
             {t.execution.entity && ` · ${t.execution.entity.replace(/^semantic:/, "")}`}
             {t.execution.collection_kind && ` · Source catalog ${t.execution.collection_kind}`}
+          </p>
+        )}
+        {t.execution && ["research", "informational", "comparison"].includes(t.execution.strategy) && (
+          <p className="hint" aria-live="polite">
+            {t.execution.phase && `${t.execution.phase.replaceAll("_", " ")} · `}
+            {t.execution.evidence_count} source excerpts · {t.execution.verified_evidence_count ?? 0} verified
+            {t.execution.requirement_coverage && ` · ${Object.values(t.execution.requirement_coverage).filter(Boolean).length}/${Object.keys(t.execution.requirement_coverage).length} requirements with candidate evidence`}
+            {t.execution.coverage_verified ? " · Completion verified" : " · Answer verification pending"}
+            {t.execution.provider && ` · Provider ${t.execution.provider}`}
+            {Boolean(t.execution.provider_failures) && ` · ${t.execution.provider_failures} provider recovery events`}
+            {t.execution.page_relevance?.category && ` · ${t.execution.page_relevance.category.replaceAll("_", " ")}`}
           </p>
         )}
         {t.execution && ["directory_collection", "table_extraction"].includes(t.execution.strategy) && (

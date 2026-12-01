@@ -289,7 +289,7 @@ def compact_page(observation, objective, *, elements, groups, actions=(), form_i
         -relevance(objective, str(group.get("label", "")) + " " + str(group.get("examples", []))),
     ))
     page = {key: observation[key] for key in (
-        "url", "title", "tab_id", "http_status", "scroll", "dialogs", "fingerprint", "directory_candidates",
+        "url", "title", "tab_id", "http_status", "scroll", "dialogs", "fingerprint", "directory_candidates", "relevance", "evidence_delta",
     ) if key in observation}
     page.update(text=ranked_excerpt(objective, observation.get("text", "")),
                 viewport_text=ranked_excerpt(objective, observation.get("viewport_text", ""), limit=350),
@@ -348,6 +348,13 @@ def search_control(element, approved_posts=()):
 def objective_query(objective):
     query = re.sub(r"^\s*(?:please\s+)?(?:list|find|search(?:\s+for)?|look\s+up|show(?:\s+me)?|identify|recommend)\s+(?:all\s+)?", "", objective, flags=re.I)
     text = " ".join(objective.split()).rstrip(" .?!")
+    # Remove conversational framing using only literal objective words. The
+    # authorization check below still rejects invented entities or constraints.
+    conversational = re.fullmatch(
+        r"(?:what|which)\s+(.+?)\s+(?:would|could)\s+be\s+(?:good|suitable|best)\s+for\s+(.+?)(?:\s+to\s+use)?", text, re.I,
+    )
+    if conversational:
+        query = " ".join((conversational[1], "for", conversational[2]))
     for pattern in (
         r"(?:tell me about|what are the features of|what is|what are|who developed|who created|where can I find) (.+)",
         r"how (?:does|do) (.+?) work",

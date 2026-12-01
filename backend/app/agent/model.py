@@ -8,6 +8,7 @@ import logging
 import inspect
 import re
 import time
+import uuid
 from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -55,7 +56,36 @@ class ModelBudgetExceeded(RuntimeError):
         self.available_tokens = available_tokens
 
 
+class ModelCallBudgetExceeded(ModelBudgetExceeded):
+    """A hard admission limit; shrinking payloads or switching providers cannot help."""
+
+
 logger = logging.getLogger("adbot.agent.model")
+
+
+def failure_category(reason):
+    text = reason.casefold()
+    if "401" in text or "403" in text or "authentication" in text:
+        return "credentials"
+    if "429" in text or "quota" in text or "rate limit" in text:
+        return "rate_limit"
+    if "context" in text or "413" in text:
+        return "context"
+    if "schema" in text or "json" in text or "contract" in text or "envelope" in text:
+        return "response_contract"
+    if "connecttimeout" in text:
+        return "connection_timeout"
+    if "readtimeout" in text:
+        return "read_timeout"
+    if "timeout" in text or "time slice" in text:
+        return "timeout"
+    if any(code in text for code in ("400", "404", "422")):
+        return "configuration"
+    if re.search(r"\b5\d\d\b", text):
+        return "provider_outage"
+    if any(word in text for word in ("connect", "protocol", "network")):
+        return "network"
+    return "provider_error"
 
 
 @lru_cache(maxsize=32)
@@ -102,7 +132,20 @@ def structured_response_format(schema):
 
 def validate_response(message, schema):
     """Treat null optional collections as omitted, without relaxing required fields."""
-    value = json.loads(message)
+    # Only a complete standalone JSON fence is formatting; never invent fields.
+    if isinstance(message, str):
+        fenced = re.fullmatch(r"\s*```(?:json)?\s*\n([\s\S]*?)\n```\s*", message, re.I)
+        if fenced:
+            message = fenced[1]
+    def unique_fields(pairs):
+        result = {}
+        for field, value in pairs:
+            if field in result:
+                raise ValueError("Duplicate JSON response fields are ambiguous")
+            result[field] = value
+        return result
+
+    value = json.loads(message, object_pairs_hook=unique_fields)
     if isinstance(value, dict):
         for name, field in schema.model_fields.items():
             if name in value and value[name] is None and not field.is_required():
@@ -380,10 +423,15 @@ class ModelClient:
         self.active_provider_index = 0
         self.on_provider_event = None
         self.provider_cooldowns = {}
-        self.request_adaptations = {}
+        from .capability_registry import RequestAdaptations
+
+        self.request_adaptations = RequestAdaptations()
         self.request_text_limits = {}
         self.contract_cooldowns = {}
         self.authentication_rejections = {}
+        self.usage_totals = {"reported_input": 0, "reported_output": 0, "estimated_input": 0,
+                             "estimated_output": 0, "reasoning_tokens": 0, "cached_tokens": 0}
+        self.usage_id = uuid.uuid4().hex
 
     async def request(self, kind, payload, schema, account, image_path: Path | None = None, timeout_cap_seconds=None, *, system_prompt=None):
         async def charge(*args):
@@ -402,6 +450,8 @@ class ModelClient:
         if cfg.ai_provider == "disabled":
             raise ModelError("AI provider is disabled")
         providers = cfg.model_providers()
+        from ..concurrency import database_call
+        from ..provider_quota import identity, cooldown, cooldown_remaining
         cloud_chain = bool(cfg.ai_provider_order)
         chain_deadline = (time.monotonic() + (24 if kind == "decide" else 48)) if cloud_chain else None
         failures, retry_at = [], []
@@ -410,6 +460,7 @@ class ModelClient:
                           if cloud_chain else [cfg.ai_provider, "local"])
 
         async def record_unavailable(reason, delay=None, **details):
+            details.setdefault("failure_category", failure_category(reason))
             failure = {"provider": provider_names[provider_index], "model": model, "purpose": kind,
                        "reason": reason, **details}
             failures.append(failure)
@@ -543,8 +594,9 @@ class ModelClient:
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
                     raise ModelDeadlineExceeded("Task time budget exhausted before model request")
-                return min(configured, remaining)
-            return configured
+                configured = min(configured, remaining)
+            # Compatibility corrections share a provider slice, leaving fallback time.
+            return min(configured, max(.01, provider_deadline - time.monotonic()))
 
         async with model_clients(
             providers,
@@ -559,11 +611,22 @@ class ModelClient:
             if cloud_chain:
                 provider_indices += list(range(start))
             for position, provider_index in enumerate(provider_indices):
+                remaining_deadlines = [end - time.monotonic() for end in (deadline, chain_deadline) if end is not None]
+                remaining_chain = min(remaining_deadlines) if remaining_deadlines else cfg.ai_timeout_seconds
+                remaining_providers = len(provider_indices) - position
+                provider_deadline = time.monotonic() + max(.01, remaining_chain / min(3, remaining_providers))
                 if chain_deadline is not None and time.monotonic() >= chain_deadline:
                     failures.append({"provider": provider_names[provider_index], "purpose": kind,
                                      "reason": "Model failover time budget exhausted"})
                     raise ModelProvidersUnavailable(failures)
                 base, key, model = providers[provider_index]
+                health_key = identity(base + "|model:" + model + "|contract:" + schema.__name__, key.get_secret_value())
+                health_delay = await database_call(cooldown_remaining, health_key)
+                if health_delay > 0:
+                    retry_at.append(time.monotonic() + health_delay)
+                    failures.append({"provider": provider_names[provider_index], "model": model, "purpose": kind,
+                                     "reason": "Model response contract cooling down", "failure_category": "response_contract"})
+                    continue
                 if provider_index in self.authentication_rejections:
                     failures.append({"provider": provider_names[provider_index], "model": model, "purpose": kind,
                                      "reason": f"Provider authentication rejected (HTTP {self.authentication_rejections[provider_index]})"})
@@ -581,12 +644,20 @@ class ModelClient:
                 endpoint = base.rstrip("/") + "/chat/completions"
                 provider_body = {**body, "model": model}
                 provider_name = provider_names[provider_index]
+                from .capabilities import capabilities
+                from .capability_registry import registry, rejected_feature
+                # Credential/endpoint and exact schema scope: no raw endpoint or
+                # secret enters the registry. Different routed models and schemas
+                # cannot inherit an unrelated rejection.
+                capability_scope = (provider_name, identity(base, key.get_secret_value()), model,
+                                    schema, native)
+                capability = capabilities(cfg, provider_name, model, native=native)
                 output_field = ("max_completion_tokens" if provider_name in {"groq", "groq_secondary"}
                                 and model.startswith("openai/gpt-oss-") else "max_tokens")
                 if output_field != "max_tokens":
                     provider_body.pop("max_tokens", None)
                 contract_key = (provider_index, model, schema)
-                adaptations = self.request_adaptations.get(contract_key, set())
+                adaptations = self.request_adaptations.get(capability_scope)
                 if self.contract_cooldowns.get(contract_key, 0) > time.monotonic():
                     failures.append({"provider": provider_name, "model": model, "purpose": kind,
                                      "reason": "Response contract temporarily unavailable"})
@@ -600,18 +671,20 @@ class ModelClient:
                     # Fallback providers may be text-only; do not forward screenshots to them.
                     provider_body["messages"] = [{"role": "system", "content": system},
                                                  {"role": "user", "content": request_text}]
-                strict_output = (
-                    provider_name in {"groq", "groq_secondary", "openrouter"} and "/gpt-oss-" in model
-                ) or (provider_name == "nvidia" and model.startswith("nvidia/nemotron-3.5-lightning-"))
+                strict_output = (capability.json_schema and
+                                 registry.get(capability_scope, "json_schema").state != "unsupported")
                 if cfg.ai_json_mode and strict_output and "structured output" not in adaptations:
                     provider_body["response_format"] = structured_response_format(schema)
                     if provider_name == "openrouter" and provider_body["response_format"]["type"] == "json_schema":
                         provider_body["provider"] = {"require_parameters": True}
-                if "json object" in adaptations:
+                if (provider_body.get("response_format", {}).get("type") == "json_object"
+                        and ("json object" in adaptations
+                             or registry.get(capability_scope, "json_mode").state == "unsupported")):
                     provider_body.pop("response_format", None)
                 if provider_name == "nvidia" and model.startswith("nvidia/nemotron-3.5-lightning-"):
                     provider_body["chat_template_kwargs"] = {"enable_thinking": cfg.nvidia_thinking_enabled}
-                if not native and "/gpt-oss-" in model and "reasoning parameter" not in adaptations:
+                if (not native and "/gpt-oss-" in model and "reasoning parameter" not in adaptations
+                        and registry.get(capability_scope, "reasoning_parameter").state != "unsupported"):
                     if provider_names[provider_index] == "openrouter":
                         provider_body["reasoning"] = {"effort": reasoning_effort}
                     else:
@@ -774,6 +847,10 @@ class ModelClient:
                 context_retry = False
                 size_retry = False
                 for attempt in range(attempts + 1):
+                    if time.monotonic() >= provider_deadline:
+                        await record_unavailable("Provider time slice exhausted", failure_category="timeout")
+                        unavailable = True
+                        break
                     if chain_deadline is not None and time.monotonic() >= chain_deadline:
                         failures.append({"provider": provider_name, "model": model, "purpose": kind,
                                          "reason": "Model failover time budget exhausted"})
@@ -816,8 +893,14 @@ class ModelClient:
                             output_limit,
                             0,
                             True,
-                            {"provider_index": provider_index},
+                            {"provider_index": provider_index,
+                             "provider": provider_name, "model": model,
+                             "request_chars": len(json.dumps(provider_body, ensure_ascii=False, separators=(",", ":"))),
+                             "estimated_input_tokens": provider_estimate},
                         )
+                    except (ModelCallBudgetExceeded, ModelDeadlineExceeded):
+                        await database_call(release, quota_key, quota_receipt)
+                        raise
                     except ModelBudgetExceeded as exc:
                         await database_call(release, quota_key, quota_receipt)
                         remaining_limit = exc.available_tokens
@@ -853,6 +936,7 @@ class ModelClient:
                     shared_reset = None
                     provider_retry_after = cfg.ai_failure_cooldown_seconds
                     retryable = True
+                    response_received = False
                     try:
                         headers = (
                             {"Authorization": "Bearer " + key.get_secret_value()} if key.get_secret_value() else {}
@@ -864,6 +948,7 @@ class ModelClient:
                             headers=headers,
                             timeout=httpx.Timeout(request_timeout(provider_index), connect=min(3, request_timeout(provider_index))),
                         ) as response:
+                            response_received = response.status_code == 200
                             if response.status_code == 429 or (
                                 response.status_code >= 500 and response.headers.get("retry-after")
                             ):
@@ -886,13 +971,19 @@ class ModelClient:
                                     if context_rejection(response.status_code, diagnostic):
                                         raise ModelContextExceeded("Provider rejected the request context size")
                                     category = provider_rejection_category(diagnostic)
+                                    feature = rejected_feature(response.status_code, diagnostic, provider_body)
+                                    if feature:
+                                        registry.observe(capability_scope, feature, supported=False)
                                 if (response.status_code == 400 and not context_retry and attempt + 1 <= attempts
                                         and (category == "structured output" and "response_format" in provider_body
                                              or category == "reasoning parameter"
                                              and ("reasoning" in provider_body or "reasoning_effort" in provider_body))):
                                     if category == "structured output":
                                         if provider_body["response_format"]["type"] == "json_schema":
-                                            provider_body["response_format"] = {"type": "json_object"}
+                                            if registry.get(capability_scope, "json_mode").state == "unsupported":
+                                                provider_body.pop("response_format")
+                                            else:
+                                                provider_body["response_format"] = {"type": "json_object"}
                                         else:
                                             provider_body.pop("response_format")
                                             category = "json object"
@@ -906,7 +997,7 @@ class ModelClient:
                                     else:
                                         provider_body.pop("reasoning_effort", None)
                                         provider_body.pop("reasoning", None)
-                                    self.request_adaptations.setdefault(contract_key, set()).add(category)
+                                    self.request_adaptations.record(capability_scope, category)
                                     await charge(0, 0, (time.monotonic() - started) * 1000, False, reservation)
                                     settled = True
                                     context_retry = True
@@ -980,6 +1071,14 @@ class ModelClient:
                             "prompt_eval_count" in data and "eval_count" in data if native
                             else "prompt_tokens" in usage and "completion_tokens" in usage
                         )
+                        prefix = "reported" if usage_present else "estimated"
+                        self.usage_totals[prefix + "_input"] += prompt
+                        self.usage_totals[prefix + "_output"] += completion
+                        for detail, field, usage_key in (("completion_tokens_details", "reasoning_tokens", "reasoning_tokens"),
+                                                   ("prompt_tokens_details", "cached_tokens", "cached_tokens")):
+                            value = (usage.get(detail) or {}).get(field, 0) if isinstance(usage.get(detail), dict) else 0
+                            if isinstance(value, int) and value >= 0:
+                                self.usage_totals[usage_key] += value
                         if usage_present:
                             await database_call(settle, quota_key, quota_receipt, prompt + completion)
                         await charge(prompt, completion, (time.monotonic() - started) * 1000, False, reservation)
@@ -999,13 +1098,20 @@ class ModelClient:
                                 continue
                             retryable = False
                             self.contract_cooldowns[contract_key] = time.monotonic() + cfg.ai_failure_cooldown_seconds
+                            await database_call(cooldown, health_key, cfg.ai_failure_cooldown_seconds)
                             raise ModelError("Model response truncated at output token limit")
                         message = data["message"]["content"] if native else data["choices"][0]["message"]["content"]
-                        # Parse JSON only; never repair fences, invent fields or evaluate content.
+                        # Parse complete JSON; formatting recovery never supplies semantics.
                         result = validate_response(message, schema)
                         if kind == "classify":
                             from .classification import validate_assessments
                             validate_assessments(payload, result)
+                        # Only record positive evidence after local contract
+                        # validation (and any purpose-specific validation).
+                        format_type = provider_body.get("response_format", {}).get("type")
+                        observed_feature = {"json_schema": "json_schema", "json_object": "json_mode"}.get(format_type)
+                        if observed_feature:
+                            registry.observe(capability_scope, observed_feature, supported=True)
                         self.provider_cooldowns.pop(provider_index, None)
                         self.models_used.add(model)
                         return result
@@ -1038,9 +1144,14 @@ class ModelClient:
                             await database_call(cooldown, quota_key, max(provider_retry_after, cfg.ai_failure_cooldown_seconds))
                         elif not retryable:
                             self.contract_cooldowns[contract_key] = time.monotonic() + cfg.ai_failure_cooldown_seconds
+                            await database_call(cooldown, health_key, cfg.ai_failure_cooldown_seconds)
                         await record_unavailable(str(exc), max(provider_retry_after, cfg.ai_failure_cooldown_seconds) if retryable else None)
                         if not settled:
-                            await charge(0, 0, (time.monotonic() - started) * 1000, False, reservation)
+                            if response_received:
+                                self.usage_totals["estimated_input"] += provider_estimate
+                                self.usage_totals["estimated_output"] += output_limit
+                            await charge(provider_estimate if response_received else 0, output_limit if response_received else 0,
+                                         (time.monotonic() - started) * 1000, False, reservation)
                         if has_fallback or cloud_chain:
                             self.fallback_active = True
                             self.active_provider_index = next_provider_index
@@ -1048,13 +1159,21 @@ class ModelClient:
                             unavailable = True
                             break
                         raise
+                    except asyncio.CancelledError:
+                        if not settled:
+                            self.usage_totals["estimated_input"] += provider_estimate
+                            self.usage_totals["estimated_output"] += output_limit
+                            await charge(provider_estimate, output_limit, (time.monotonic() - started) * 1000, False, reservation)
+                        raise
                     except (httpx.TransportError, TimeoutError) as exc:
                         if has_fallback or cloud_chain:
                             await database_call(cooldown, quota_key, cfg.ai_failure_cooldown_seconds)
                         await record_unavailable(exc.__class__.__name__, cfg.ai_failure_cooldown_seconds)
-                        # No response was received, so reserve nothing and hand off
-                        # immediately when a fallback is configured.
-                        await charge(0, 0, (time.monotonic() - started) * 1000, False, reservation)
+                        # Dispatch may incur usage even without a response.
+                        # Retain its admitted estimate instead of claiming zero.
+                        self.usage_totals["estimated_input"] += provider_estimate
+                        self.usage_totals["estimated_output"] += output_limit
+                        await charge(provider_estimate, output_limit, (time.monotonic() - started) * 1000, False, reservation)
                         if deadline is not None and time.monotonic() >= deadline:
                             raise ModelDeadlineExceeded("Task time budget exhausted during model request") from exc
                         if has_fallback or cloud_chain:
@@ -1085,9 +1204,11 @@ class ModelClient:
                             reason = "Invalid provider response envelope"
                         await record_unavailable(reason, validation_errors=validation_errors, failure_category="response_contract")
                         if not settled:
-                            await charge(0, 0, (time.monotonic() - started) * 1000, False, reservation)
+                            self.usage_totals["estimated_input"] += provider_estimate
+                            self.usage_totals["estimated_output"] += output_limit
+                            await charge(provider_estimate, output_limit, (time.monotonic() - started) * 1000, False, reservation)
                         malformed_reply = isinstance(exc, (ValidationError, json.JSONDecodeError, KeyError, IndexError, TypeError))
-                        if malformed_reply and not context_retry and (has_fallback or cloud_chain or attempt + 1 < attempts):
+                        if malformed_reply and not context_retry and not cloud_chain and (has_fallback or attempt + 1 < attempts):
                             correction = "Return one JSON object matching the response schema. Use the required keys and types."
                             if validation_errors:
                                 correction += " Validation errors: " + ", ".join(
@@ -1104,6 +1225,7 @@ class ModelClient:
                             context_retry = True
                             continue
                         self.contract_cooldowns[contract_key] = time.monotonic() + cfg.ai_failure_cooldown_seconds
+                        await database_call(cooldown, health_key, cfg.ai_failure_cooldown_seconds)
                         if has_fallback or cloud_chain:
                             self.fallback_active = True
                             self.active_provider_index = next_provider_index
