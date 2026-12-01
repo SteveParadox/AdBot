@@ -23,7 +23,9 @@ from .routing import (ExecutionRoute, InformationalAssessment, RouteAssessment, 
                       collection_kinds, exhaustive_request, inventory_route, requested_operation, select_route,
                       task_text_only, title_lookup, words)
 from .memory import action_key, decrypt_session, encrypt_session, relevant_memories, semantic_action_key
-from .model import ModelDeadlineExceeded, ModelBudgetExceeded, ModelClient, ModelContextExceeded, ModelError, ModelProvidersUnavailable
+from .model import (ModelDeadlineExceeded, ModelBudgetExceeded, ModelCallBudgetExceeded, ModelClient,
+                    ModelContextExceeded, ModelError, ModelProvidersUnavailable)
+from .budgeting import adaptive_budget, model_call_available
 from .structure import add_capture, classification_request
 from .discovery import (
     MAX_SEARCH_ATTEMPTS, automatic_capture, compact_page, concepts, frontier_candidate, navigation_candidate, relevant_group_signatures,
@@ -43,7 +45,7 @@ class AgentRunner(Runner):
         self.model.on_provider_event = self.report_provider_failure
         self.classification_account_lock = Lock()
         with transaction() as session:
-            job = owned_job(session, self.id, self.token)
+            job = owned_job(session, self.id, self.token, write=True)
             task = session.get(AgentTask, self.id)
             self.options = {
                 **task.options,
@@ -60,6 +62,18 @@ class AgentRunner(Runner):
                 "recent_actions": [],
                 **(task.memory or {}),
             }
+            route = select_route(self.objective, self.options, bool(self.snapshot.get("extraction")))
+            envelope = adaptive_budget(
+                self.objective, route, {**self.options, "mode": self.mode},
+                started_at=job.started_at, duration=self.cfg["max_duration_seconds"],
+                previous=self.memory.get("adaptive_budget"),
+            )
+            self.memory["adaptive_budget"] = envelope
+            self.deadline = envelope["deadline"]
+            self.options["max_tokens"] = envelope["max_tokens"]
+            self.options["max_steps"] = envelope["max_steps"]
+            # Commit the absolute deadline before any model call or browser work.
+            task.memory = {**task.memory, "adaptive_budget": envelope}
             self.restored_session = (
                 decrypt_session(task.encrypted_session) if self.options["session_persistence"] else None
             )
@@ -97,9 +111,14 @@ class AgentRunner(Runner):
         if session is None:
             with transaction() as current:
                 return self.account(prompt, completion, latency, reserve, reservation, session=current)
-        owned_job(session, self.id, self.token)
+        owned_job(session, self.id, self.token, write=True)
         task = session.get(AgentTask, self.id)
         if reserve:
+            envelope = task.memory.get("adaptive_budget")
+            if envelope and envelope["deadline"] <= time.time():
+                raise ModelDeadlineExceeded("Task time budget exhausted before provider dispatch")
+            if not model_call_available(envelope, task.model_calls, (reservation or {}).get("purpose")):
+                raise ModelCallBudgetExceeded("Task model-call budget exhausted before provider dispatch")
             provider_index = (reservation or {}).get("provider_index", 0)
             maximum = self.options["max_tokens"]
             spent = task.prompt_tokens + task.completion_tokens
@@ -182,10 +201,9 @@ class AgentRunner(Runner):
         async def account_async(*args):
             if len(args) >= 5 and args[3] and isinstance(args[4], dict):
                 args = (*args[:4], {**args[4], "purpose": kind})
-            if client is not None:
-                async with self.classification_account_lock:
-                    return await database_call(self.account, *args)
-            return await database_call(self.account, *args)
+            # All model purposes share one serialized admission/accounting path.
+            async with self.classification_account_lock:
+                return await database_call(self.account, *args)
 
         provider_waits = 0
         while True:
@@ -886,7 +904,20 @@ class AgentRunner(Runner):
 
     async def execute_page(self, page, context):
         try:
-            await self.execute_steps(page, context)
+            envelope = self.memory.get("adaptive_budget") or {}
+            if envelope.get("max_model_calls") is None:
+                await self.execute_steps(page, context)
+            else:
+                # Only the read-only research envelope uses this additional
+                # timeout. Existing browser authorization and cancellation apply.
+                timeout = asyncio.timeout(max(0, self.deadline - time.time()))
+                try:
+                    async with timeout:
+                        await self.execute_steps(page, context)
+                except TimeoutError:
+                    if not timeout.expired():
+                        raise
+                    raise ModelDeadlineExceeded("Adaptive research deadline exhausted") from None
         except (RuntimeError, ValueError) as exc:
             recent = self.memory.get("recent_actions", [])
             if (getattr(self, "research_mode", False) and self.memory["evidence"]

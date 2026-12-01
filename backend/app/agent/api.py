@@ -27,7 +27,10 @@ def task_for(session, identifier, owner):
 
 
 def task_output(job, task):
-    elapsed = max(0, (job.completed_at or time.time()) - job.started_at) if job.started_at else 0
+    now = job.completed_at or time.time()
+    elapsed = max(0, now - job.started_at) if job.started_at else 0
+    adaptive = task.memory.get("adaptive_budget") or {}
+    maximum_calls = adaptive.get("max_model_calls")
     directory = task.memory.get("directory") or {}
     structured = task.memory.get("structured_capture") or {}
     records = directory.get("records", {})
@@ -102,9 +105,13 @@ def task_output(job, task):
         },
         "budget": {
             "elapsed_seconds": elapsed,
-            "remaining_seconds": max(0, job.snapshot["configuration"]["max_duration_seconds"] - elapsed),
+            "remaining_seconds": max(0, min(job.snapshot["configuration"]["max_duration_seconds"] - elapsed,
+                                            adaptive.get("deadline", float("inf")) - now)),
             "remaining_pages": max(0, job.snapshot["configuration"]["max_pages"] - job.pages_visited),
-            "remaining_tokens": max(0, task.options["max_tokens"] - task.prompt_tokens - task.completion_tokens),
+            "remaining_tokens": max(0, min(task.options["max_tokens"], adaptive.get("max_tokens", task.options["max_tokens"]))
+                                    - task.prompt_tokens - task.completion_tokens),
+            "remaining_model_calls": max(0, maximum_calls - task.model_calls) if maximum_calls is not None else None,
+            "adaptive_tier": adaptive.get("tier"),
         },
     }
 

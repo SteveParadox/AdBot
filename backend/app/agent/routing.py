@@ -228,6 +228,11 @@ def execution_intent(objective):
         r"\b(?:all|every|first|latest|cheapest|highest rated|at least \d+|exactly \d+|between \d+ and \d+)\b",
         objective, re.I,
     )
+    from .semantic_routing import semantic_hint
+
+    semantic = semantic_hint(objective)
+    if strategy == "general" and semantic["category"]:
+        strategy = semantic["category"]
     return {"category": strategy, "quantifiers": list(dict.fromkeys(word.casefold() for word in quantifiers))}
 
 

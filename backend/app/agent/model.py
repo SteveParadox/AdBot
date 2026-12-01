@@ -56,6 +56,10 @@ class ModelBudgetExceeded(RuntimeError):
         self.available_tokens = available_tokens
 
 
+class ModelCallBudgetExceeded(ModelBudgetExceeded):
+    """A hard admission limit; shrinking payloads or switching providers cannot help."""
+
+
 logger = logging.getLogger("adbot.agent.model")
 
 
@@ -639,6 +643,12 @@ class ModelClient:
                 provider_body = {**body, "model": model}
                 provider_name = provider_names[provider_index]
                 from .capabilities import capabilities
+                from .capability_registry import registry, rejected_feature
+                # Credential/endpoint and exact schema scope: no raw endpoint or
+                # secret enters the registry. Different routed models and schemas
+                # cannot inherit an unrelated rejection.
+                capability_scope = (provider_name, identity(base, key.get_secret_value()), model,
+                                    schema, native)
                 capability = capabilities(cfg, provider_name, model, native=native)
                 output_field = ("max_completion_tokens" if provider_name in {"groq", "groq_secondary"}
                                 and model.startswith("openai/gpt-oss-") else "max_tokens")
@@ -659,16 +669,20 @@ class ModelClient:
                     # Fallback providers may be text-only; do not forward screenshots to them.
                     provider_body["messages"] = [{"role": "system", "content": system},
                                                  {"role": "user", "content": request_text}]
-                strict_output = capability.json_schema
+                strict_output = (capability.json_schema and
+                                 registry.get(capability_scope, "json_schema").state != "unsupported")
                 if cfg.ai_json_mode and strict_output and "structured output" not in adaptations:
                     provider_body["response_format"] = structured_response_format(schema)
                     if provider_name == "openrouter" and provider_body["response_format"]["type"] == "json_schema":
                         provider_body["provider"] = {"require_parameters": True}
-                if "json object" in adaptations:
+                if (provider_body.get("response_format", {}).get("type") == "json_object"
+                        and ("json object" in adaptations
+                             or registry.get(capability_scope, "json_mode").state == "unsupported")):
                     provider_body.pop("response_format", None)
                 if provider_name == "nvidia" and model.startswith("nvidia/nemotron-3.5-lightning-"):
                     provider_body["chat_template_kwargs"] = {"enable_thinking": cfg.nvidia_thinking_enabled}
-                if not native and "/gpt-oss-" in model and "reasoning parameter" not in adaptations:
+                if (not native and "/gpt-oss-" in model and "reasoning parameter" not in adaptations
+                        and registry.get(capability_scope, "reasoning_parameter").state != "unsupported"):
                     if provider_names[provider_index] == "openrouter":
                         provider_body["reasoning"] = {"effort": reasoning_effort}
                     else:
@@ -882,6 +896,9 @@ class ModelClient:
                              "request_chars": len(json.dumps(provider_body, ensure_ascii=False, separators=(",", ":"))),
                              "estimated_input_tokens": provider_estimate},
                         )
+                    except (ModelCallBudgetExceeded, ModelDeadlineExceeded):
+                        await database_call(release, quota_key, quota_receipt)
+                        raise
                     except ModelBudgetExceeded as exc:
                         await database_call(release, quota_key, quota_receipt)
                         remaining_limit = exc.available_tokens
@@ -952,13 +969,19 @@ class ModelClient:
                                     if context_rejection(response.status_code, diagnostic):
                                         raise ModelContextExceeded("Provider rejected the request context size")
                                     category = provider_rejection_category(diagnostic)
+                                    feature = rejected_feature(response.status_code, diagnostic, provider_body)
+                                    if feature:
+                                        registry.observe(capability_scope, feature, supported=False)
                                 if (response.status_code == 400 and not context_retry and attempt + 1 <= attempts
                                         and (category == "structured output" and "response_format" in provider_body
                                              or category == "reasoning parameter"
                                              and ("reasoning" in provider_body or "reasoning_effort" in provider_body))):
                                     if category == "structured output":
                                         if provider_body["response_format"]["type"] == "json_schema":
-                                            provider_body["response_format"] = {"type": "json_object"}
+                                            if registry.get(capability_scope, "json_mode").state == "unsupported":
+                                                provider_body.pop("response_format")
+                                            else:
+                                                provider_body["response_format"] = {"type": "json_object"}
                                         else:
                                             provider_body.pop("response_format")
                                             category = "json object"
@@ -1081,6 +1104,12 @@ class ModelClient:
                         if kind == "classify":
                             from .classification import validate_assessments
                             validate_assessments(payload, result)
+                        # Only record positive evidence after local contract
+                        # validation (and any purpose-specific validation).
+                        format_type = provider_body.get("response_format", {}).get("type")
+                        observed_feature = {"json_schema": "json_schema", "json_object": "json_mode"}.get(format_type)
+                        if observed_feature:
+                            registry.observe(capability_scope, observed_feature, supported=True)
                         self.provider_cooldowns.pop(provider_index, None)
                         self.models_used.add(model)
                         return result
