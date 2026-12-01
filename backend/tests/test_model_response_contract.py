@@ -61,10 +61,19 @@ def test_null_compatibility_does_not_relax_required_parameters(values):
         validate_response(json.dumps(decision(**values)), Decision)
 
 
-def test_markdown_and_arbitrary_code_are_never_repaired_or_evaluated():
-    for response in ["```json\n" + json.dumps(decision()) + "\n```", "__import__('os').getcwd()"]:
+def test_complete_json_fence_is_formatting_but_code_and_ambiguous_content_are_rejected():
+    assert validate_response("```json\n" + json.dumps(decision()) + "\n```", Decision).decision == "SCROLL"
+    for response in ["__import__('os').getcwd()", "prefix " + json.dumps(decision()),
+                     "```json\n{\"decision\":\"CLICK\"}\n```", "```json\n{\"decision\":"]:
         with pytest.raises(ValueError):
             validate_response(response, Decision)
+
+
+def test_duplicate_decision_fields_are_ambiguous_and_never_executable():
+    raw = json.dumps(decision())
+    ambiguous = raw[:-1] + ', "decision":"NAVIGATE", "url":"https://example.test/"}'
+    with pytest.raises(ValueError, match="ambiguous"):
+        validate_response(ambiguous, Decision)
 
 
 def test_nested_plan_wire_schema_has_closed_required_object_shapes():

@@ -1,0 +1,4 @@
+{"variant": "initial", "seconds": 3.563, "calls": 2, "tokens": 1546, "steps": 1, "status": "completed", "evidence": 1, "payload_chars": [2146, 3613]}
+{"variant": "navigation", "seconds": 6.25, "calls": 2, "tokens": 1545, "steps": 2, "status": "completed", "evidence": 1, "payload_chars": [2145, 3612]}
+{"variant": "search", "seconds": 7.828, "calls": 2, "tokens": 1558, "steps": 2, "status": "completed", "evidence": 1, "payload_chars": [2170, 3637]}
+{"variant": "dynamic", "seconds": 3.578, "calls": 2, "tokens": 1547, "steps": 1, "status": "completed", "evidence": 1, "payload_chars": [2147, 3614]}

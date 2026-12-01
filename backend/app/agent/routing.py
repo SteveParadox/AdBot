@@ -59,6 +59,9 @@ def requested_operation(objective):
     ):
         return "enumeration"
     if leading in {"rank", "recommend"} or (
+        leading in {"what", "which"} and set(tokens) & {"good", "suitable", "recommended", "best"}
+        and not set(tokens) & {"submit", "send", "buy", "purchase", "delete", "register"}
+    ) or (
         re.match(r"\s*(?:what|which)\s+(?:are|is)\b", objective, re.I)
         and set(tokens) & {"best", "top", "recommended"}
     ):

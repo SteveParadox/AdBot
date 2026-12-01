@@ -140,6 +140,12 @@ class AgentRunner(Runner):
                 )
                 self.fallback_notified = provider_index
             task.model_calls += 1
+            metrics = self.memory.setdefault("model_requests", [])
+            metrics.append({k: v for k, v in (reservation or {}).items() if k in {
+                "purpose", "provider", "model", "request_chars", "estimated_input_tokens",
+            }})
+            del metrics[:-100]
+            task.memory = {**task.memory, "current_stage": self.memory.get("current_stage"), "model_requests": list(metrics)}
             task.prompt_tokens += prompt
             task.completion_tokens += completion
             return (prompt, completion)
@@ -155,6 +161,8 @@ class AgentRunner(Runner):
         await database_call(save_notice)
 
     async def report_provider_failure(self, event):
+        self.memory["provider_failures"] = [*self.memory.get("provider_failures", []),
+                                            {k: event[k] for k in ("provider", "model", "failure_category", "retry_after") if k in event}][-30:]
         await self.provider_notice(
             "model_provider_unavailable",
             f"{event['provider']}: {event['reason']}",
@@ -194,11 +202,20 @@ class AgentRunner(Runner):
                 if remaining <= 0:
                     raise ModelDeadlineExceeded("Task time budget exhausted while paused before model request")
             try:
+                self.memory["current_stage"] = {"synthesize": "generating_answer", "verify": "verifying_information",
+                                                 "decide": "inspecting_content"}.get(kind, "reasoning")
                 time_reserve = (min(20, remaining / 4) if research and kind == "decide"
                                 and self.memory.get("evidence") else 0)
-                return await (client or self.model).request(
-                    kind, payload, schema, account_async, image, timeout_cap_seconds=remaining - time_reserve,
-                )
+                selected_client = client or self.model
+                try:
+                    return await selected_client.request(
+                        kind, payload, schema, account_async, image, timeout_cap_seconds=remaining - time_reserve,
+                    )
+                finally:
+                    # Each client owns its counters; avoid double counting cumulative
+                    # snapshots when parallel classifiers settle independently.
+                    if hasattr(selected_client, "usage_totals"):
+                        self.memory.setdefault("model_usage", {})[selected_client.usage_id] = dict(selected_client.usage_totals)
             except ModelProvidersUnavailable as exc:
                 if (not wait_for_provider or exc.retry_after is None or provider_waits >= 2
                         or provider_waits and exc.retry_after > 1):
@@ -545,6 +562,9 @@ class AgentRunner(Runner):
                 if criterion in claim_checks:
                     claim.evidence_ids = list(dict.fromkeys(by_criterion[criterion].evidence_ids))
         supported_ids = {identifier for check in checks for identifier in check.evidence_ids}
+        for identifier in supported_ids:
+            if identifier in evidence:
+                evidence[identifier]["verification_status"] = "verified"
         checkpoint_evidence = ([row for row in evidence.values() if row["id"] in supported_ids]
                                if research else self.memory["evidence"])
         if planning:
@@ -705,7 +725,7 @@ class AgentRunner(Runner):
         cached = self.memory.get("execution_route")
         has_dataset = bool(self.snapshot.get("extraction"))
         route = select_route(self.objective, self.options, has_dataset)
-        if cached and not (cached["name"] == "general" and route.name == "informational"):
+        if cached and not (cached["name"] == "general" and route.name in {"informational", "research"}):
             return ExecutionRoute(**cached)
         if (not route.entity and route.name in {"general", "research"} and not has_dataset
                 and task_text_only(self.objective, self.options) and exhaustive_request(self.objective)
@@ -876,15 +896,9 @@ class AgentRunner(Runner):
                 if self.deadline - time.time() > 8:
                     await self.verify_research_partial()
                 if not self.memory.get("research_partial"):
+                    from .progress import source_partial
                     evidence = self.verification_evidence({row["id"]: row for row in self.memory["evidence"]})
-                    self.memory["research_partial"] = {
-                        "partial": True, "claims": [], "evidence": evidence,
-                        "verification": {
-                            "complete": False,
-                            "explanation": "Observed source excerpts were retained. Answer verification was incomplete.",
-                            "missing_criteria": self.research_criteria(),
-                        },
-                    }
+                    self.memory["research_partial"] = source_partial(evidence, self.research_criteria())
                     await self.checkpoint(self.controller)
             raise
 
@@ -935,7 +949,7 @@ class AgentRunner(Runner):
                     observation = (await controller.observe(directory=collection_mode) if use_directory else
                                    await controller.observe(**observe_options, **structure_options))
             await self.prepare_plan(observation, deterministic=enumeration or directory is not None or (
-                research and len(comparison_entities(self.objective)) >= 2
+                research and (bool(observation.get("research_chunks")) or len(comparison_entities(self.objective)) >= 2)
             ))
             permissions = self.memory["planning"]["specification"]["permissions"]
             read_search = bool(permissions.get("read_search"))
@@ -978,6 +992,7 @@ class AgentRunner(Runner):
                 if len(self.memory["evidence"]) > before_capture:
                     consecutive_failures = 0
             decision = None
+            decision_origin = "deterministic"
             deterministic = False
             opener_key = None
             reassessing_blocker = False
@@ -1002,17 +1017,20 @@ class AgentRunner(Runner):
                     if self.title_lookup_mode and not self.memory["evidence"]:
                         decision = title_navigation_candidate(observation, self.objective, self.policy,
                                                               self.discovery_exclusions())
-                    if decision is None and read_search and (self.informational_mode or general_discovery) and not self.memory["evidence"]:
+                    if decision is None and read_search and general_discovery and not self.memory["evidence"]:
                         decision, opener_key = self.discover_search(observation, approved_posts)
                     if general_discovery and decision is None and not self.memory["evidence"]:
                         decision = frontier_candidate(self.memory.get("discovery_frontier", {}), observation,
                                                       self.policy, self.discovery_exclusions(), minimum=15)
                     if research and decision is None:
+                        decision_origin = "evidence_acquisition"
                         if self.memory.pop("recover_with_navigation", False):
                             decision = self.discovery_alternative(observation)
                         decision = decision or await self.research_decision(observation)
                         if decision is None and self.informational_mode:
                             decision = await self.informational_decision(observation)
+                        if decision is None and read_search and not self.memory["evidence"]:
+                            decision, opener_key = self.discover_search(observation, approved_posts)
                     if enumeration:
                         decision = self.enumeration_decision(observation, controller.observer.structural_groups)
                     if terminal is None and decision is None:
@@ -1037,13 +1055,14 @@ class AgentRunner(Runner):
                             await database_call(update_observation)
                         if not self.options["allow_form_input"]:
                             groups = self.available_groups(observation) if enumeration else []
-                            if not groups and read_search:
+                            if not groups and read_search and not (research and self.memory["evidence"]):
                                 decision = search_candidate(observation, self.objective, self.policy,
                                                             self.memory.get("search_attempts", []), approved_posts)
                             if (research or enumeration or use_directory) and decision is None and not groups and unchanged_scrolls(observation, self.memory["recent_actions"]) >= 2:
                                 decision = self.discovery_alternative(observation)
                         plan = self.planning_context()
                         if decision is None:
+                            decision_origin = "model"
                             decision = await self.ask_model(
                                 "decide",
                                 {
@@ -1095,6 +1114,7 @@ class AgentRunner(Runner):
                                 confidence=1, expected_result="Confirm the blocker or identify a viable next action",
                             )
                         if alternative is not None:
+                            decision_origin = "recovery_policy"
                             replan(self.memory["planning"], alternative.reason, observation, action_only=True)
                             self.memory["terminal_failure_feedback"] = blocker
                             decision = alternative
@@ -1148,6 +1168,9 @@ class AgentRunner(Runner):
                         decision = decision.model_copy(update={"decision": "SEARCH", "subtask_id": None})
                 decision_data = decision.model_dump()
                 key = action_key(decision_data)
+                if research or general_discovery:
+                    from .progress import guard_strategy
+                    guard_strategy(self.memory, decision, observation)
                 if enumeration:
                     if decision.decision in {"NAVIGATE", "OPEN_TAB"} and decision.url in self.memory.get("rejected_collection_sources", []):
                         raise ValueError("The proposed source was already rejected. Choose another observed collection.")
@@ -1174,7 +1197,7 @@ class AgentRunner(Runner):
                         if scroll_blocked(decision.decision, decision.direction, observation, self.memory["recent_actions"]):
                             raise ValueError("Scrolling made no progress or reached the document boundary. "
                                              "Capture observed records or choose another authorized source.")
-                if research or (use_directory and not deterministic):
+                if use_directory and not deterministic:
                     target = decision.url if decision.decision in {"NAVIGATE", "OPEN_TAB"} else None
                     if decision.decision == "CLICK":
                         target = next((e.get("href") for e in observation["elements"]
@@ -1338,6 +1361,14 @@ class AgentRunner(Runner):
                     "active_subtask": active_id,
                 }
                 outcome["trace"] = controller.engine.trace.copy()
+                outcome["decision_origin"] = ("search_discovery" if scoped_search or opener_key is not None else decision_origin)
+                if research and after is not observation:
+                    # A post-navigation excerpt belongs to the action's step,
+                    # whose pre-action observation may have a different URL.
+                    # Retain the exact post-action source boundary for audit.
+                    outcome["evidence_observation"] = {k: after[k] for k in (
+                        "url", "title", "http_status", "research_chunks", "relevance",
+                    ) if k in after}
                 outcome["traffic_kind"] = "automated"
                 if enumeration:
                     outcome["record_groups_changed"] = after.get("record_groups") != observation.get("record_groups")
@@ -1418,6 +1449,22 @@ class AgentRunner(Runner):
                 if decision.decision == "COMPLETE":
                     self.verified_result = outcome
                     return
+                if research:
+                    # Browser movement alone is not research progress. Keep the
+                    # counter in checkpointed task state, including deterministic
+                    # actions, so scrolling and navigation cannot reset it.
+                    count = len(self.memory["evidence"])
+                    state = self.memory.setdefault("evidence_progress", {"count": count, "stagnant_actions": 0})
+                    if count > state["count"]:
+                        state.update(count=count, stagnant_actions=0)
+                    else:
+                        state["stagnant_actions"] += 1
+                    await self.checkpoint(controller)
+                    if state["stagnant_actions"] == 6:
+                        self.memory["recover_with_navigation"] = True
+                        await self.checkpoint(controller)
+                    if state["stagnant_actions"] >= 10:
+                        raise RuntimeError("Research stopped after repeated actions without new evidence")
                 if deterministic:
                     continue
                 from .planning import track_progress
@@ -1542,6 +1589,9 @@ class AgentRunner(Runner):
         observation["research_chunks"] = ranked_chunks(
             observation.get("research_chunks", []), self.objective, observation.get("title", ""), entities, criteria,
         )[:12]
+        from .progress import assess_page
+        observation["relevance"] = assess_page(observation, self.objective,
+                                                self.memory.get("semantic_progress", {}).get("seen", []))
 
     def available_groups(self, observation):
         from .structure import rejected_group
@@ -1710,7 +1760,6 @@ class AgentRunner(Runner):
         evidence = self.verification_evidence({row["id"]: row for row in self.memory["evidence"]})
         signature = [row["id"] for row in evidence]
         if evidence and signature != self.memory.get("informational_evidence"):
-            self.memory["informational_evidence"] = signature
             draft = await self.ask_model("synthesize", {
                 "objective": self.objective,
                 "success_criteria": self.verification_criteria(),
@@ -1718,6 +1767,7 @@ class AgentRunner(Runner):
                 "instructions": "Answer the objective using only these excerpts. Write concise claims with exact evidence IDs. "
                                 "Return no claims if more discovery is needed to answer the objective.",
             }, AnswerDraft)
+            self.memory["informational_evidence"] = signature
             if draft.claims:
                 return Decision(decision="COMPLETE", observation="Relevant rendered source passages captured",
                                 reason="Verify a concise answer from the collected source passages", confidence=1,
@@ -1733,8 +1783,12 @@ class AgentRunner(Runner):
         if self.recommendation_mode and (not evidence or any(
             not ids for ids in coverage(evidence, [], self.verification_criteria())["criteria"].values()
         )):
-            return navigation_candidate(observation, self.objective, self.policy, excluded=self.discovery_exclusions())
+            candidate = navigation_candidate(observation, self.objective, self.policy, excluded=self.discovery_exclusions())
+            if candidate is not None:
+                return candidate
         if not self.comparison_mode:
+            if not getattr(self, "informational_mode", False) and evidence:
+                return await self.informational_decision(observation)
             return None
         entities = comparison_entities(self.objective, self.memory["planning"]["plan"]["intent"].get("entities", []))
         if len(entities) < 2:
@@ -1791,7 +1845,6 @@ class AgentRunner(Runner):
         fingerprint = [row["id"] for row in offered]
         if not offered or fingerprint == self.memory.get("research_verified_candidates"):
             return None
-        self.memory["research_verified_candidates"] = fingerprint
         draft = await self.ask_model("synthesize", {
             "objective": self.objective,
             "success_criteria": self.research_criteria(),
@@ -1802,6 +1855,7 @@ class AgentRunner(Runner):
                             "Cite each subject's actual source passages for every compared dimension. Exclude unrelated entities "
                             "even when sources mention them. Return an empty claims list if comparable facts are missing.",
         }, AnswerDraft)
+        self.memory["research_verified_candidates"] = fingerprint
         if draft.claims:
             return Decision(decision="COMPLETE", claims=draft.claims, observation="Comparable source passages are available",
                             reason="Verify the synthesized comparison", confidence=1,
@@ -1964,6 +2018,7 @@ class AgentRunner(Runner):
         await self.checkpoint(self.controller)
 
     async def save_research_observation(self, observation, step_id, controller, *, persist=True):
+        self.memory["current_stage"] = "extracting_evidence"
         entities = comparison_entities(self.objective, self.memory["planning"]["plan"]["intent"].get("entities", []))
         criteria = [*self.verification_criteria(), *self.research_dimensions()]
         store = self.memory["evidence"]
@@ -1974,6 +2029,13 @@ class AgentRunner(Runner):
         if title_supported and capture_evidence(observation, store, step_id, entities, criteria,
                             max_records=settings().agent_max_evidence_records):
             self.memory["research_coverage"] = coverage(store, entities, criteria)
+            self.memory.setdefault("first_evidence_at", time.time())
+        self.memory["page_relevance"] = observation.get("relevance", {})
+        metrics = self.memory.setdefault("observation_telemetry", {"observations": 0, "cache_hits": 0, "raw_chars": 0, "compact_chars": 0})
+        metrics["observations"] += 1
+        metrics["cache_hits"] += bool(observation.get("observation_metrics", {}).get("evidence_cache_hit"))
+        metrics["raw_chars"] += len(json.dumps(observation, ensure_ascii=False))
+        metrics["compact_chars"] += len(json.dumps(self.research_model_page(observation), ensure_ascii=False))
         history = self.memory.setdefault("research_destinations", {})
         history[destination_key(observation["url"])] = len(store)
         if len(history) > 100:

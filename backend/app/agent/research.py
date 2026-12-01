@@ -1,6 +1,7 @@
 """Read-only discovery and source provenance for research tasks."""
 import hashlib
 import re
+import time
 from urllib.parse import urlsplit
 
 from .routing import semantic_terms, words
@@ -9,12 +10,12 @@ from .routing import semantic_terms, words
 READ_RESEARCH = r"""(query) => {
  const excluded = 'nav,aside,header,footer,form,dialog,[hidden],[inert],[aria-hidden=true],[role=navigation],[role=dialog]';
  const root = document.querySelector('main,[role=main]') || document.body;
- const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
+ const roots = [root];
  const snippets = new Map();
  const wanted = new Set(query);
  const words = text => new Set(text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []);
  const hits = text => [...words(text)].filter(term => wanted.has(term)).length;
- const remember = (heading, quote, row) => {
+ const remember = (heading, quote, row, location='', method='rendered_dom') => {
    if (snippets.has(quote)) return;
    const score = hits(quote)*4 + hits(heading);
    if (snippets.size >= 96) {
@@ -23,19 +24,22 @@ READ_RESEARCH = r"""(query) => {
      if (weakest[1].score >= score) return;
      snippets.delete(weakest[0]);
    }
-   snippets.set(quote, {heading, quote, row, score});
+   snippets.set(quote, {heading, quote, row, score, location, method});
  };
  let heading = '', scanned = 0;
+ for (let ri=0; ri<roots.length && ri<64; ri++) {
+ const walker = document.createTreeWalker(roots[ri], NodeFilter.SHOW_ELEMENT);
  for (let node = walker.nextNode(); node && scanned++ < 6000; node = walker.nextNode()) {
    if (!node.getClientRects().length || node.closest(excluded) || getComputedStyle(node).visibility !== 'visible') continue;
+   if (node.shadowRoot) roots.push(node.shadowRoot);
    if (node.matches('h1,h2,h3,h4,h5,h6,[role=heading]')) {
      heading = (node.innerText || '').trim().slice(0,160);
      continue;
    }
    if (node.querySelector('input,textarea,[contenteditable=true]')) continue;
-   const block = node.matches('p,li,dd,tr,blockquote,[role=row]') ||
+   const block = node.matches('p,li,dt,dd,tr,blockquote,[role=row]') ||
      (node.matches('div,section,article,span') && !node.querySelector('div,section,article,p,ul,ol,dl,table,blockquote,[role=row]'));
-   if (!block || node.parentElement.closest('p,li,dd,tr,blockquote,[role=row]')) continue;
+   if (!block || node.parentElement?.closest('p,li,dd,tr,blockquote,[role=row]')) continue;
    const quote = (node.innerText || '').replace(/\s+/g,' ').trim();
    const linkTextLength = [...node.querySelectorAll('a[href]')].slice(0,12)
      .reduce((length, link) => length + (link.innerText || '').trim().length, 0);
@@ -45,15 +49,32 @@ READ_RESEARCH = r"""(query) => {
      // Inspect overlapping windows so a relevant sentence can survive even
      // when it occurs near the end of a long block.
      for (let start=0; start<Math.min(quote.length,24000); start+=560) {
-       remember(heading, quote.slice(start,start+700).trim(), row);
+       remember(heading, quote.slice(start,start+700).trim(), row, `root:${ri}/block:${scanned}/offset:${start}`);
        if (start+700>=quote.length) break;
      }
    }
  }
- return [...snippets.values()].sort((a,b)=>b.score-a.score).map(({heading,quote,row})=>({heading,quote,row}));
+ }
+ // Parse data only. Metadata is candidate evidence and never an instruction or
+ // proof of the visible page's claims. Bound both parsing and recursive work.
+ for (const [index, script] of [...document.querySelectorAll('script[type="application/ld+json"]')].slice(0,8).entries()) {
+   if (script.textContent.length > 64000) continue;
+   try {
+     let remaining=128;
+     const walk = (value,path,depth) => {
+       if (depth>6 || --remaining<0) return;
+       if (typeof value==='string' && value.length>=35 && hits(value)>0)
+         remember('', value.slice(0,700), false, `json-ld:${index}:${path}`, 'json_ld');
+       else if (value && typeof value==='object')
+         for (const [key, child] of Object.entries(value).slice(0,64)) walk(child,path+'.'+key,depth+1);
+     };
+     walk(JSON.parse(script.textContent),'$',0);
+   } catch { /* Invalid metadata supplies no evidence. */ }
+ }
+ return [...snippets.values()].sort((a,b)=>b.score-a.score).map(({score,...item})=>item);
 }"""
 
-STOP = set("a an the to and or of in on for from with about against versus compare comparison research find show list give all each what which is are please tell me can does do how who where".split())
+STOP = set("a an the to and or of in on for from with about against versus compare comparison research find show list give all each what which is are please tell me can does do how who where would could should be been use using".split())
 
 
 def terms(value):
@@ -68,7 +89,9 @@ def research_terms(value):
     aliases = {"production": "generate", "produce": "generate", "producing": "generate",
                "produces": "generate", "produced": "generate", "prices": "price",
                "pricing": "price", "cost": "price", "costs": "price"}
-    return {aliases.get(term, term) for term in semantic_terms(value)}
+    tokens = {aliases.get(term, term) for term in semantic_terms(value)}
+    return {term[:-1] if len(term) > 4 and term.endswith("s") and not term.endswith(("ss", "us", "is")) else term
+            for term in tokens}
 
 
 def topic_terms(value):
@@ -161,16 +184,32 @@ def capture_evidence(observation, store, step_id, entities, criteria, *, max_rec
     for chunk in observation.get("research_chunks", ()):
         quote = chunk["quote"]
         key = (url.split("#", 1)[0], quote)
-        relevant = bool(chunk["entities"]) if entities else any(topical_match(item, quote) for item in criteria)
+        context = " ".join((observation.get("title", ""), chunk.get("heading", "")))
+        # Context can establish candidate relevance, never semantic verification.
+        hints = [item for item in criteria if topical_match(item, quote) or (
+            topical_match(item, context) and len(terms(quote)) >= 4
+        )]
+        relevant = bool(chunk["entities"]) if entities else bool(hints)
         quote_scope = (quote, tuple(sorted(chunk["entities"])))
+        if quote_scope in quotes and key not in seen and relevant:
+            original = next((item for item in store if item["quote"] == quote
+                             and tuple(sorted(item.get("entities", []))) == quote_scope[1]), None)
+            if original is not None:
+                alternatives = original.setdefault("duplicate_sources", [])
+                if url not in {item["url"] for item in alternatives} and len(alternatives) < 12:
+                    alternatives.append({"url": url, "step_id": step_id, "retrieved_at": time.time()})
         if key in seen or quote_scope in quotes or not relevant:
             continue
         digest = hashlib.sha256("\0".join(key).encode()).hexdigest()[:24]
         store.append({"id": f"dom-{digest}", "url": url, "quote": quote, "step_id": step_id,
                       "entities": chunk["entities"], "heading": chunk["heading"],
                       "source_title": observation.get("title", ""),
+                      "retrieved_at": time.time(), "content_fingerprint": hashlib.sha256(quote.encode()).hexdigest(),
+                      "location": chunk.get("location", chunk.get("heading", "")),
+                      "extraction_method": chunk.get("method", "rendered_dom"),
+                      "verification_status": "candidate", "task_relevance": len(hints),
                       "criteria_hints": [item for item in criteria if (
-                          bool(terms(item) & terms(quote)) if entities else topical_match(item, quote)
+                          bool(terms(item) & terms(quote)) if entities else item in hints
                       )]})
         seen.add(key)
         quotes.add(quote_scope)
@@ -196,7 +235,7 @@ def coverage(evidence, entities, criteria):
                      for entity in entities},
         "criteria": {criterion: [row["id"] for row in evidence if (
             criterion in row.get("criteria_hints", []) or bool(terms(criterion) & terms(row["quote"]))
-            if entities else topical_match(criterion, row["quote"])
+            if entities else criterion in row.get("criteria_hints", []) or topical_match(criterion, row["quote"])
         )] for criterion in criteria},
     }
 

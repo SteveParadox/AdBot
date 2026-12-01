@@ -1,6 +1,6 @@
 export type Planning = {
   specification: { dataset_query?: unknown; objective: string; instruction_clauses: string[]; constraints: string[]; success_criteria: string[]; output_format: string; ambiguities: { detail: string; category: string }[] };
-  plan: { intent: { secondary_objectives: string[]; entities: string[]; optional_outcomes: string[]; ambiguities: { detail: string; category: string }[] }; subtasks: { id: string; description: string; kind: string; dependencies: string[]; status: string; attempts: number; step_budget: number; outcome: string }[] };
+  plan: { intent: { secondary_objectives: string[]; entities: string[]; optional_outcomes: string[]; ambiguities: { detail: string; category: string }[] }; subtasks: { id: string; description: string; kind: string; dependencies: string[]; status: string; attempts: number; actions?: number; max_attempts?: number; step_budget: number; outcome: string }[] };
   active_subtask: string | null;
   generation: number;
   warnings: string[];
@@ -27,7 +27,8 @@ export function AgentPlan({ planning }: { planning?: Planning | null }) {
       {planning.warnings.map((warning, i) => <p role="status" key={i}>{warning}</p>)}
       <ol>{planning.plan.subtasks.map(node => <li key={node.id}>
         <strong>{node.description}</strong> — {node.status}{node.id === planning.active_subtask ? " (current)" : ""}
-        <p className="hint">{node.id} · Depends on: {node.dependencies.join(", ") || "None"} · Actions {node.attempts}/{node.step_budget}</p>
+        <p className="hint">{node.id} · Depends on: {node.dependencies.join(", ") || "None"} · Actions {node.actions ?? node.attempts}/{node.step_budget}
+          {node.actions !== undefined && node.max_attempts !== undefined ? ` · Attempts ${node.attempts}/${node.max_attempts}` : ""}</p>
         {node.outcome && <p className="hint">{node.outcome}</p>}
       </li>)}</ol>
       {!!planning.replans.length && <details open><summary>Replanning history</summary><ol>{planning.replans.map(r => <li key={r.generation}>

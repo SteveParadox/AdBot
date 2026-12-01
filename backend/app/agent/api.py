@@ -47,6 +47,14 @@ def task_output(job, task):
                 if node["kind"] == "verify" else node for node in planning["plan"].get("subtasks", [])
             ]
             planning = {**planning, "plan": {**planning["plan"], "subtasks": nodes}}
+    verification = result.get("verification") or {}
+    supported = {key for check in verification.get("checks", []) if check.get("met") for key in check.get("evidence_ids", [])}
+    supported.update(key for ids in verification.get("supported_criteria", {}).values() for key in ids)
+    if verification.get("historical_unverified"):
+        supported.clear()
+    available_ids = {row["id"] for row in result.get("evidence", task.memory.get("evidence", []))}
+    phase = ("partially_completed" if result.get("partial") else "completed" if job.status == "completed" else
+             "failed" if job.status == "failed" else task.memory.get("current_stage", "inspecting_content"))
     return output(job) | {
         "traffic_kind": "automated",
         "automation_session_id": job.id,
@@ -81,6 +89,16 @@ def task_output(job, task):
             "prevented_repetitions": task.memory.get("prevented_repetitions", 0) + directory.get("repeated_pages", 0),
             "evidence_count": (len(task.result.get("evidence", [])) if task.result else
                                len(task.memory.get("evidence", [])) + sum(row.get("classification") == "match" for row in records.values())),
+            "verified_evidence_count": len(supported & available_ids),
+            "phase": phase,
+            "requirement_coverage": {key: bool(ids) for key, ids in task.memory.get("research_coverage", {}).get("criteria", {}).items()},
+            "coverage_verified": bool(verification.get("complete")),
+            "page_relevance": task.memory.get("page_relevance"),
+            "provider": (task.memory.get("model_requests") or [{}])[-1].get("provider"),
+            "provider_failures": len(task.memory.get("provider_failures", [])),
+            "observation_telemetry": task.memory.get("observation_telemetry"),
+            "time_to_first_evidence": max(0, task.memory["first_evidence_at"] - job.started_at)
+                if task.memory.get("first_evidence_at") and job.started_at else None,
         },
         "budget": {
             "elapsed_seconds": elapsed,

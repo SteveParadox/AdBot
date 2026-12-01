@@ -62,6 +62,13 @@ def cooldown(key, seconds):
         row.cooldown_until = max(row.cooldown_until, time.time() + max(1, min(seconds, 86400)))
 
 
+def cooldown_remaining(key):
+    """Read persistent model health without consuming quota admission."""
+    with transaction() as session:
+        row = session.get(ProviderQuota, key)
+        return max(0, row.cooldown_until - time.time()) if row else 0
+
+
 
 def release(key, receipt):
     """Refund admission only when task budgeting prevents dispatch entirely."""
