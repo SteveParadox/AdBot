@@ -514,7 +514,7 @@ async def test_provider_wait_remains_cancellable(monkeypatch):
 
 @pytest.mark.parametrize("provider,reasoning_field", [("groq", "reasoning_effort"), ("openrouter", "reasoning")])
 @pytest.mark.parametrize("configured,purpose,effort", [
-    ("auto", "decide", "medium"), ("auto", "verify", "high"), ("low", "verify", "low"),
+    ("auto", "decide", "medium"), ("auto", "verify", "low"), ("low", "verify", "low"),
 ])
 async def test_gpt_oss_uses_configured_reasoning_budget(cloud, monkeypatch, provider, reasoning_field,
                                                        configured, purpose, effort):

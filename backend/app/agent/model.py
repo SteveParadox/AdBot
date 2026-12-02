@@ -90,7 +90,22 @@ def failure_category(reason):
 
 @lru_cache(maxsize=32)
 def response_schema(schema):
-    return schema.model_json_schema()
+    document = schema.model_json_schema()
+
+    def compact(node):
+        if isinstance(node, dict):
+            # Display labels repeat property names and consume context without
+            # changing validation. Preserve properties actually named "title".
+            if isinstance(node.get("title"), str):
+                node.pop("title")
+            for value in node.values():
+                compact(value)
+        elif isinstance(node, list):
+            for value in node:
+                compact(value)
+
+    compact(document)
+    return document
 
 
 @lru_cache(maxsize=32)
@@ -395,7 +410,7 @@ def provider_rejection_category(body):
 def cloud_output_limit(kind, payload, maximum):
     if kind == "verify":
         criteria = payload.get("success_criteria", [])
-        target = 640 + sum(75 + len(item) // 3 for item in criteria)
+        target = 2048 + sum(96 + len(item) // 3 for item in criteria)
     elif kind == "classify":
         target = 384 + 90 * len(payload.get("records", []))
     else:
@@ -663,6 +678,13 @@ class ModelClient:
                                      "reason": "Response contract temporarily unavailable"})
                     continue
                 reasoning_effort = cfg.reasoning_effort_for(kind)
+                if (cfg.ai_reasoning_effort == "auto" and kind == "verify"
+                        and len(payload.get("success_criteria", [])) <= 12
+                        and len(payload.get("evidence", [])) <= 12):
+                    # Small citation checks must leave output room for the
+                    # required verdicts; high reasoning can consume the entire
+                    # completion allowance before any JSON is emitted.
+                    reasoning_effort = "low"
                 if (cfg.ai_reasoning_effort == "auto" and kind == "decide"
                         and payload.get("execution_route", {}).get("name") == "informational"
                         and not payload.get("task_plan", {}).get("complex_plan")):
@@ -782,7 +804,10 @@ class ModelClient:
                 def rebuild(limit, *, aggressive=False, text_limit=None, drop_image=False):
                     original = provider_body["messages"][1]["content"]
                     old_text = original[0]["text"] if isinstance(original, list) else original
-                    ceiling = min(cfg.ai_max_request_chars, len(old_text) * (1 if aggressive else 3) // (2 if aggressive else 4))
+                    # Start near the current size: halving immediately can put
+                    # the ceiling below the immutable schema/requirements and
+                    # reject a request that only needs modest compaction.
+                    ceiling = min(cfg.ai_max_request_chars, len(old_text) * (9 if aggressive else 3) // (10 if aggressive else 4))
                     if text_limit is not None:
                         ceiling = min(ceiling, text_limit)
                     while ceiling > 0:
@@ -844,9 +869,11 @@ class ModelClient:
                         self.fallback_active = True
                         self.active_provider_index = next_provider_index
                     continue
+                format_retries = 0
+                budget_retry = False
                 context_retry = False
                 size_retry = False
-                for attempt in range(attempts + 1):
+                for attempt in range(attempts + 3):
                     if time.monotonic() >= provider_deadline:
                         await record_unavailable("Provider time slice exhausted", failure_category="timeout")
                         unavailable = True
@@ -906,7 +933,8 @@ class ModelClient:
                         remaining_limit = exc.available_tokens
                         if context_limit is not None:
                             remaining_limit = min(context_limit, remaining_limit) if remaining_limit is not None else context_limit
-                        if not context_retry:
+                        if not budget_retry:
+                            budget_retry = True
                             if kind == "decide" and remaining_limit is not None and remaining_limit >= 1024:
                                 # Fit the actual request first; if input must shrink,
                                 # leave at least 512 tokens for the decision schema.
@@ -974,7 +1002,7 @@ class ModelClient:
                                     feature = rejected_feature(response.status_code, diagnostic, provider_body)
                                     if feature:
                                         registry.observe(capability_scope, feature, supported=False)
-                                if (response.status_code == 400 and not context_retry and attempt + 1 <= attempts
+                                if (response.status_code == 400 and format_retries < 2
                                         and (category == "structured output" and "response_format" in provider_body
                                              or category == "reasoning parameter"
                                              and ("reasoning" in provider_body or "reasoning_effort" in provider_body))):
@@ -1000,6 +1028,7 @@ class ModelClient:
                                     self.request_adaptations.record(capability_scope, category)
                                     await charge(0, 0, (time.monotonic() - started) * 1000, False, reservation)
                                     settled = True
+                                    format_retries += 1
                                     context_retry = True
                                     await record_unavailable("Provider rejected a request feature; retrying with compatible JSON settings",
                                                              failure_category=category)
