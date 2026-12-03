@@ -15,8 +15,9 @@ READ_RESEARCH = r"""(query) => {
  const wanted = new Set(query);
  const words = text => new Set(text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []);
  const hits = text => [...words(text)].filter(term => wanted.has(term)).length;
- const remember = (heading, quote, row, location='', method='rendered_dom') => {
-   if (snippets.has(quote)) return;
+ const remember = (heading, quote, row, location='', method='rendered_dom', item=null) => {
+   const key = (item?.item_name || heading) + '\0' + quote;
+   if (snippets.has(key)) return;
    const score = hits(quote)*4 + hits(heading);
    if (snippets.size >= 96) {
      let weakest;
@@ -24,9 +25,9 @@ READ_RESEARCH = r"""(query) => {
      if (weakest[1].score >= score) return;
      snippets.delete(weakest[0]);
    }
-   snippets.set(quote, {heading, quote, row, score, location, method});
+   snippets.set(key, {heading, quote, row, score, location, method, ...(item || {})});
  };
- let heading = '', scanned = 0;
+ let heading = '', rankedHeading = null, rankedLevel = 7, scanned = 0;
  for (let ri=0; ri<roots.length && ri<64; ri++) {
  const walker = document.createTreeWalker(roots[ri], NodeFilter.SHOW_ELEMENT);
  for (let node = walker.nextNode(); node && scanned++ < 6000; node = walker.nextNode()) {
@@ -34,22 +35,40 @@ READ_RESEARCH = r"""(query) => {
    if (node.shadowRoot) roots.push(node.shadowRoot);
    if (node.matches('h1,h2,h3,h4,h5,h6,[role=heading]')) {
      heading = (node.innerText || '').trim().slice(0,160);
+     const numbered = heading.match(/^\s*(?:#\s*)?(\d{1,3})[.)\-:\s]+\S/);
+     const level = Number(node.tagName.slice(1)) || Number(node.getAttribute('aria-level')) || 2;
+     const card = node.closest('article,li,[role=listitem]');
+     const repeated = card && card.querySelector('h1,h2,h3,h4,h5,h6,[role=heading]') === node &&
+       card.parentElement && [...card.parentElement.children].filter(e=>e.tagName===card.tagName).length >= 2;
+     const rankNode = node.closest('[data-rank],[aria-posinset]');
+     const explicitRank = Number(rankNode?.getAttribute('data-rank') || rankNode?.getAttribute('aria-posinset'));
+     if (numbered) {
+       rankedHeading = {ranked_item:true, item_name:heading, rank:Number(numbered[1])};
+       rankedLevel = level;
+     } else if (explicitRank > 0 || repeated) {
+       rankedHeading = {collection_item:true, item_name:heading,
+         ...(explicitRank > 0 ? {ranked_item:true, rank:explicitRank} : {})};
+       rankedLevel = level;
+     } else if (level <= rankedLevel) rankedHeading = null;
      continue;
    }
    if (node.querySelector('input,textarea,[contenteditable=true]')) continue;
-   const block = node.matches('p,li,dt,dd,tr,blockquote,[role=row]') ||
+   const block = node.matches('p,li,dt,dd,tr,blockquote,pre,code,[role=row]') ||
      (node.matches('div,section,article,span') && !node.querySelector('div,section,article,p,ul,ol,dl,table,blockquote,[role=row]'));
-   if (!block || node.parentElement?.closest('p,li,dd,tr,blockquote,[role=row]')) continue;
+   if (!block || node.parentElement?.closest('p,li,dd,tr,blockquote,pre,code,[role=row]')) continue;
    const quote = (node.innerText || '').replace(/\s+/g,' ').trim();
    const linkTextLength = [...node.querySelectorAll('a[href]')].slice(0,12)
      .reduce((length, link) => length + (link.innerText || '').trim().length, 0);
-   if (linkTextLength > 0 && linkTextLength >= quote.length * 0.8) continue;
+   if (linkTextLength > 0 && linkTextLength >= quote.length * 0.8 && quote.length < 100) continue;
    const row = node.matches('tr,[role=row]') && node.children.length >= 2;
+   const listItem = node.closest('ol > li');
+   const item = listItem ? {ranked_item:true, item_name:(listItem.querySelector('h2,h3,h4,strong,b')?.innerText || '').trim().slice(0,160),
+       rank:[...listItem.parentElement.children].indexOf(listItem)+1} : rankedHeading;
    if (quote.length >= 35 || (row && quote.length >= 10)) {
      // Inspect overlapping windows so a relevant sentence can survive even
      // when it occurs near the end of a long block.
      for (let start=0; start<Math.min(quote.length,24000); start+=560) {
-       remember(heading, quote.slice(start,start+700).trim(), row, `root:${ri}/block:${scanned}/offset:${start}`);
+       remember(heading, quote.slice(start,start+700).trim(), row, `root:${ri}/block:${scanned}/offset:${start}`, 'rendered_dom', item);
        if (start+700>=quote.length) break;
      }
    }
@@ -63,7 +82,7 @@ READ_RESEARCH = r"""(query) => {
      let remaining=128;
      const walk = (value,path,depth) => {
        if (depth>6 || --remaining<0) return;
-       if (typeof value==='string' && value.length>=35 && hits(value)>0)
+       if (typeof value==='string' && value.length>=35 && !/^https?:\/\//i.test(value) && hits(value)>0)
          remember('', value.slice(0,700), false, `json-ld:${index}:${path}`, 'json_ld');
        else if (value && typeof value==='object')
          for (const [key, child] of Object.entries(value).slice(0,64)) walk(child,path+'.'+key,depth+1);
@@ -74,7 +93,7 @@ READ_RESEARCH = r"""(query) => {
  return [...snippets.values()].sort((a,b)=>b.score-a.score).map(({score,...item})=>item);
 }"""
 
-STOP = set("a an the to and or of in on for from with about against versus compare comparison research find show list give all each what which is are please tell me can does do how who where would could should be been use using".split())
+STOP = set("a an the to and or of in on for from with about against versus compare comparison research find show list give all each what which is are please tell me my our your can does do how who where would could should be been use using".split())
 
 
 def terms(value):
@@ -88,6 +107,7 @@ _GENERIC_RESEARCH = {"best", "top", "recommended", "recommend", "rank", "ranking
 def research_terms(value):
     aliases = {"production": "generate", "produce": "generate", "producing": "generate",
                "produces": "generate", "produced": "generate", "prices": "price",
+               "promptto": "prompt", "promptfor": "prompt", "texting": "text",
                "pricing": "price", "cost": "price", "costs": "price"}
     tokens = {aliases.get(term, term) for term in semantic_terms(value)}
     return {term[:-1] if len(term) > 4 and term.endswith("s") and not term.endswith(("ss", "us", "is")) else term
@@ -150,7 +170,7 @@ def comparison_dimensions(objective, criteria=()):
 
 
 def ranked_chunks(chunks, objective, title, entities=(), criteria=()):
-    target = terms(" ".join((objective, *criteria)))
+    target = research_terms(" ".join((objective, *criteria))) - STOP
     title_terms = terms(title)
     title_entities = [entity for entity in entities if terms(entity) <= title_terms]
     output = []
@@ -161,17 +181,26 @@ def ranked_chunks(chunks, objective, title, entities=(), criteria=()):
             continue
         heading = chunk["heading"]
         section = terms(heading)
-        context = title_terms | section
-        matched = [entity for entity in entities if terms(entity) <= body or terms(entity) <= section]
+        matched = [entity for entity in entities if terms(entity) <= body or terms(entity) <= section
+                   or terms(entity) <= terms(chunk.get("item_name", ""))]
         if not matched and len(title_entities) == 1:
             matched = title_entities
-        hits = target & body
+        query_context = research_terms(title + " " + heading) - STOP
+        hits = target & research_terms(quote)
         topical_hits = topic_terms(objective) & research_terms(quote)
-        score = 3 * len(hits) + 8 * len(topical_hits) + len(target & context) + 3 * len(matched)
-        if hits or matched or topical_hits or len(target & context) >= 2:
+        score = 3 * len(hits) + 8 * len(topical_hits) + len(target & query_context) + 3 * len(matched)
+        if hits or matched or topical_hits or len(target & query_context) >= 2:
             output.append((score, {**chunk, "entities": matched}))
     ranked = [item for _, item in sorted(output, key=lambda pair: pair[0], reverse=True)]
     leaders = []
+    # Preserve each observed ranked entry before repeated introductory passages.
+    # This is extraction coverage, not a claim that the items satisfy the task.
+    ranked_items = set()
+    for item in ranked:
+        key = (item.get("rank"), item.get("item_name"))
+        if (item.get("ranked_item") or item.get("collection_item")) and key not in ranked_items:
+            ranked_items.add(key)
+            leaders.append(item)
     for entity in entities:
         best = next((item for item in ranked if entity in item["entities"]), None)
         if best and best not in leaders:
@@ -185,22 +214,24 @@ def capture_evidence(observation, store, step_id, entities, criteria, *, max_rec
     if (observation.get("http_status") or 0) >= 400:
         return 0
     url = observation["url"]
-    seen = {(source["url"].split("#", 1)[0], source["quote"]) for source in store}
-    quotes = {(source["quote"], tuple(sorted(source.get("entities", [])))) for source in store}
+    seen = {(source["url"].split("#", 1)[0], source["quote"], source.get("item_name", "")) for source in store}
+    quotes = {(source["quote"], tuple(sorted(source.get("entities", []))), source.get("item_name", "")) for source in store}
     added = 0
+    batch_limit = max(8, sum(bool(chunk.get("ranked_item") or chunk.get("collection_item")) for chunk in observation.get("research_chunks", ())))
     for chunk in observation.get("research_chunks", ()):
         quote = chunk["quote"]
-        key = (url.split("#", 1)[0], quote)
-        context = " ".join((observation.get("title", ""), chunk.get("heading", "")))
+        key = (url.split("#", 1)[0], quote, chunk.get("item_name", ""))
+        context = " ".join((observation.get("title", ""), chunk.get("heading", ""), urlsplit(url).path))
         # Context can establish candidate relevance, never semantic verification.
         hints = [item for item in criteria if topical_match(item, quote) or (
             topical_match(item, context) and len(terms(quote)) >= 4
         )]
         relevant = bool(chunk["entities"]) if entities else bool(hints)
-        quote_scope = (quote, tuple(sorted(chunk["entities"])))
+        quote_scope = (quote, tuple(sorted(chunk["entities"])), chunk.get("item_name", ""))
         if quote_scope in quotes and key not in seen and relevant:
             original = next((item for item in store if item["quote"] == quote
-                             and tuple(sorted(item.get("entities", []))) == quote_scope[1]), None)
+                             and tuple(sorted(item.get("entities", []))) == quote_scope[1]
+                             and item.get("item_name", "") == quote_scope[2]), None)
             if original is not None:
                 alternatives = original.setdefault("duplicate_sources", [])
                 if url not in {item["url"] for item in alternatives} and len(alternatives) < 12:
@@ -211,6 +242,7 @@ def capture_evidence(observation, store, step_id, entities, criteria, *, max_rec
         store.append({"id": f"dom-{digest}", "url": url, "quote": quote, "step_id": step_id,
                       "entities": chunk["entities"], "heading": chunk["heading"],
                       "source_title": observation.get("title", ""),
+                      **{key: chunk[key] for key in ("ranked_item", "collection_item", "item_name", "rank") if key in chunk},
                       "retrieved_at": time.time(), "content_fingerprint": hashlib.sha256(quote.encode()).hexdigest(),
                       "location": chunk.get("location", chunk.get("heading", "")),
                       "extraction_method": chunk.get("method", "rendered_dom"),
@@ -221,7 +253,7 @@ def capture_evidence(observation, store, step_id, entities, criteria, *, max_rec
         seen.add(key)
         quotes.add(quote_scope)
         added += 1
-        if added == 4 or len(store) >= max_records:
+        if added >= batch_limit or len(store) >= max_records:
             break
     return added
 
@@ -231,7 +263,7 @@ def evidence_subjects(evidence, entities):
     explicit = [name for name in entities if name in evidence.get("entities", []) or terms(name) <= quote]
     if explicit:
         return explicit
-    title = terms(evidence.get("source_title", "") + " " + evidence.get("heading", ""))
+    title = terms(evidence.get("source_title", "") + " " + evidence.get("heading", "") + " " + evidence.get("item_name", ""))
     contextual = [name for name in entities if terms(name) <= title]
     return contextual if len(contextual) == 1 else []
 

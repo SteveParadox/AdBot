@@ -17,6 +17,7 @@ _PATTERNS = {
         (r"\b(?:trade.offs|differences|pros and cons)\b", 2),
     ),
     "informational": (
+        (r"^\s*(?:please\s+)?(?:give|show|find|get|write|draft)\s+(?:me\s+)?(?:a\s+|an\s+)?(?:prompt(?:s|to|for)?|template|example)\b", 4),
         (r"^\s*(?:please\s+)?(?:i want to know|i would like to know|could you explain|can you explain|help me understand)\b", 4),
         (r"\b(?:meaning of|definition of|overview of)\b", 2),
     ),

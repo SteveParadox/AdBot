@@ -446,7 +446,16 @@ class AgentRunner(Runner):
                         "instruction": "Gather observed evidence for the missing comparison cells before completing.",
                     }
                     raise ValueError("Comparison evidence is missing for a requested subject and dimension")
-            claim_checks = claim_verification_criteria(decision.claims, evidence, verify_excerpts=comparison)
+            claim_checks = claim_verification_criteria(decision.claims, evidence, verify_excerpts=True)
+            if getattr(self, "recommendation_mode", False):
+                criteria.append("The answer identifies concrete named options and explains their evidenced suitability, limitations and trade-offs for the user's objective; category descriptions or introductory text alone are insufficient.")
+            if comparison:
+                from .research import evidence_subjects
+                if not any(len({subject for identifier in claim.evidence_ids
+                                for subject in evidence_subjects(evidence[identifier], subjects)}) >= 2
+                           for claim in decision.claims):
+                    raise ValueError("Comparison requires a comparative claim citing evidence for at least two requested subjects")
+                criteria.append("The answer explains supported similarities, differences or trade-offs between the requested subjects, rather than merely listing separate facts; every relative conclusion is supported by evidence for the compared subjects.")
             if comparison and all(
                 any(" ".join(claim.text.split()) == " ".join(evidence[key]["quote"].split())
                     for key in claim.evidence_ids) for claim in decision.claims
@@ -1643,7 +1652,7 @@ class AgentRunner(Runner):
         criteria = [*self.verification_criteria(), *self.research_dimensions()]
         observation["research_chunks"] = ranked_chunks(
             observation.get("research_chunks", []), self.objective, observation.get("title", ""), entities, criteria,
-        )[:12]
+        )[:settings().agent_max_evidence_records]
         from .progress import assess_page
         observation["relevance"] = assess_page(observation, self.objective,
                                                 self.memory.get("semantic_progress", {}).get("seen", []))
@@ -1820,6 +1829,8 @@ class AgentRunner(Runner):
                 "success_criteria": self.verification_criteria(),
                 "evidence": evidence,
                 "instructions": "Answer the objective using only these excerpts. Write concise claims with exact evidence IDs. "
+                                "For recommendations, name concrete options and explain their task-specific strengths and limitations. "
+                                "For ranked sources, inspect distinct item descriptions rather than treating introductory category text as an answer. "
                                 "Return no claims if more discovery is needed to answer the objective.",
             }, AnswerDraft)
             self.memory["informational_evidence"] = signature
@@ -1827,7 +1838,7 @@ class AgentRunner(Runner):
                 return Decision(decision="COMPLETE", observation="Relevant rendered source passages captured",
                                 reason="Verify a concise answer from the collected source passages", confidence=1,
                                 expected_result="Verified answer or identified evidence gaps", claims=draft.claims)
-        if not evidence:
+        if not evidence or signature == self.memory.get("informational_evidence"):
             return navigation_candidate(observation, self.objective, self.policy, excluded=self.discovery_exclusions())
         return None
 
@@ -1835,7 +1846,8 @@ class AgentRunner(Runner):
         if any(dialog.get("visible") for dialog in observation.get("dialogs", [])):
             return None
         evidence = self.memory["evidence"]
-        if self.recommendation_mode and (not evidence or any(
+        if self.recommendation_mode and (not evidence or
+            len(evidence) == 1 and len(evidence[0].get("quote", "")) < 160 or any(
             not ids for ids in coverage(evidence, [], self.verification_criteria())["criteria"].values()
         )):
             candidate = navigation_candidate(observation, self.objective, self.policy, excluded=self.discovery_exclusions())
