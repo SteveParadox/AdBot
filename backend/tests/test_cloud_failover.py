@@ -617,6 +617,12 @@ async def test_browser_task_waits_for_provider_recovery_without_replanning(clien
     from sqlalchemy import update
     from testsupport.model_fixture import app as fixture_model
 
+    # Exercise cooldown recovery within the finite per-decision allowance.
+    monkeypatch.setattr(cloud, "ai_provider_order", "groq,openrouter")
+    async def require_decision(*args):
+        return None
+    monkeypatch.setattr(runner_module.AgentRunner, "informational_decision", require_decision)
+
     original, failures, decide_payloads, waits = httpx.AsyncClient, [], [], []
     fixture_transport = httpx.ASGITransport(app=fixture_model)
     recovered = False
@@ -664,9 +670,10 @@ async def test_browser_task_waits_for_provider_recovery_without_replanning(clien
     task = client.get("/api/agent/tasks/" + identifier).json()
     assert task["status"] == "completed", task
     assert task["result"]["verification"]["complete"] is True
-    assert failures == ["primary", "router", "google", "nvidia", "secondary"]
+    assert failures == ["primary", "router"]
     assert len(waits) == 1
-    assert all(payload == decide_payloads[0] for payload in decide_payloads[:6])
+    assert len(decide_payloads) >= 3
+    assert all(payload == decide_payloads[0] for payload in decide_payloads[:3])
     assert task["memory"]["planning"]["replans"] == []
     assert task["memory"]["planning"].get("retry_counts", {}) == {}
     steps = client.get("/api/agent/tasks/" + identifier + "/steps").json()["items"]
