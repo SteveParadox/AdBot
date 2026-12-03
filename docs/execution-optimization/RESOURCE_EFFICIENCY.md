@@ -35,8 +35,9 @@ durable envelopes can only tighten and deadlines remain anchored to job start.
 No budget expansion is introduced. The user's proposed 8k/4-call defaults are
 not claimed optimal or adopted without representative live measurements.
 
-One logical inference has at most three admitted provider attempts, including
-format repair and fallback. Cooldown waits carry the remaining allowance rather
+One logical inference has at most three admitted provider attempts for adaptive
+tasks and four for configured workflows, including format repair and fallback.
+Cooldown waits carry the remaining allowance rather
 than resetting it. SQL task admission still atomically bounds aggregate calls and
 tokens. Existing reported-versus-estimated usage accounting remains unchanged;
 unknown failed transport usage is not presented as a reconciled provider bill.

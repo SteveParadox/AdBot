@@ -202,6 +202,8 @@ class AgentRunner(Runner):
             else None
         )
         inference_admissions = 0
+        tier = self.memory.get("adaptive_budget", {}).get("tier")
+        attempt_limit = 4 if tier == "configured" else 3
         async def account_async(*args):
             nonlocal inference_admissions
             if len(args) >= 5 and args[3] and isinstance(args[4], dict):
@@ -233,7 +235,7 @@ class AgentRunner(Runner):
                 time_reserve = (min(20, remaining / 4) if research and kind == "decide"
                                 and self.memory.get("evidence") else 0)
                 selected_client = client or self.model
-                selected_client.provider_attempt_limit = max(0, 3 - inference_admissions)
+                selected_client.provider_attempt_limit = max(0, attempt_limit - inference_admissions)
                 try:
                     return await selected_client.request(
                         kind, payload, schema, account_async, image, timeout_cap_seconds=remaining - time_reserve,
