@@ -49,11 +49,13 @@ import { queryApi,
 } from "./api";
 import { Badge, Button, Empty, Field, Pager } from "./ui";
 import AgentPanel from "./AgentPanel";
+import MemoryPanel from "./MemoryPanel";
 import AutomationCenter from "./AutomationCenter";
 import DataExtraction from "./DataExtraction";
 import { useContent, ContentAdmin, ContentBlock } from "./Content";
 
 type Tab =
+  | "Memory"
   | "Data Extraction"
   | "Automation"
   | "Content"
@@ -251,6 +253,7 @@ export default function App() {
             [
               ["Overview", LayoutDashboard],
               ["AI Agent", Radar],
+              ["Memory", BookOpen],
               ["Data Extraction", LayoutDashboard],
               ["Websites", Globe2],
               ["Jobs", Activity],
@@ -297,7 +300,7 @@ export default function App() {
           <div className="header-actions">
             <WorkspaceSearch destinations={[
               { id: "add-website", label: "Add website", description: "Register an authorized target", choose: addWebsite },
-              ...(["Overview", "AI Agent", "Data Extraction", "Websites", "Jobs", "Workflows", "Schedules", "Content", "Automation"] as Tab[]).map(destination => ({ id: destination, label: copy[destination]?.navigation_label || destination, description: `Open ${destination.toLowerCase()}`, choose: () => navigate(destination) })),
+              ...(["Overview", "AI Agent", "Memory", "Data Extraction", "Websites", "Jobs", "Workflows", "Schedules", "Content", "Automation"] as Tab[]).map(destination => ({ id: destination, label: copy[destination]?.navigation_label || destination, description: `Open ${destination.toLowerCase()}`, choose: () => navigate(destination) })),
             ]}/>
             <Button variant="ghost" className="density-toggle icon-button" aria-label="Compact view" aria-pressed={compact} title="Toggle compact view" onClick={() => { setCompact(value => !value); localStorage.setItem("adbot-density-v1", compact ? "comfortable" : "compact"); }}><Rows3 size={18}/></Button>
             <Button variant="ghost" className="icon-button" aria-label="Refresh workspace" title="Refresh workspace" disabled={refreshing || busy} aria-busy={refreshing} onClick={() => void refreshWorkspace()}><RefreshCw size={17} className={refreshing ? "spin" : ""}/></Button>
@@ -315,6 +318,7 @@ export default function App() {
               <p>
                 {copy[tab]?.description ??
                   {
+                    Memory: "Inspect, correct and remove saved knowledge.",
                     Content: "Manage website content and publications.",
                     Automation: "Monitor and control approved automatic execution.",
                     Overview: "Monitor every run. Understand every result.",
@@ -364,6 +368,7 @@ export default function App() {
           )}
           {tab === "Automation" && <AutomationCenter key={token} token={token} />}
           {tab === "Data Extraction" && <DataExtraction key={token} token={token} sites={items} />}
+          {tab === "Memory" && <MemoryPanel key={token} token={token} sites={items} />}
           {tab === "Content" && <ContentAdmin token={token} />}
           {tab === "AI Agent" && (
             <AgentPanel token={token} sites={items} run={run} busy={busy} />

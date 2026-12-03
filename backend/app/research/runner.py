@@ -107,6 +107,9 @@ class ResearchRunner:
         if self.result is None:
             raise RuntimeError("Research ended without a durable result")
         task.result = self.result
+        from ..cognition.memory.integration import task_outcome
+        from ..cognition.memory.service import best_effort
+        best_effort(task_outcome, session, session.get(Job, self.id), self.question.question, self.result, self.conversation)
         job = session.get(Job, self.id)
         job.execution_state = {key: value for key, value in job.execution_state.items() if key != "research_checkpoint"}
         for index, paragraph in enumerate(self.result["answer"].split("\n\n")[:30]):

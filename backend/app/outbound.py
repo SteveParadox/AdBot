@@ -411,15 +411,18 @@ class ProviderPolicy:
 
 
 @asynccontextmanager
-async def model_clients(providers, user_agent_override=None, authorized_override=False, **kwargs):
+async def model_clients(providers, user_agent_override=None, authorized_override=False, provider_locality=None, **kwargs):
     from contextlib import AsyncExitStack
     from .egress import egress_proxy
     cfg = settings()
     async with AsyncExitStack() as stack:
         clients = []
+        if provider_locality is not None and (len(provider_locality) != len(providers) or any(type(value) is not bool for value in provider_locality)):
+            raise ValueError('Invalid explicit model provider locality')
         for i,(base,_,_) in enumerate(providers):
             from .user_agents import resolve
-            service = 'ai_local' if cfg.model_provider_is_local(i) else 'ai'
+            local = cfg.model_provider_is_local(i) if provider_locality is None else provider_locality[i]
+            service = 'ai_local' if local else 'ai'
             options = dict(kwargs)
             headers = httpx.Headers(options.pop('headers', None))
             headers['User-Agent'] = resolve(service,override=user_agent_override,authorized=authorized_override,client='httpx')
@@ -427,7 +430,6 @@ async def model_clients(providers, user_agent_override=None, authorized_override
             if not manager().enabled:
                 clients.append(await stack.enter_async_context(httpx.AsyncClient(**options)))
                 continue
-            local = cfg.model_provider_is_local(i)
             service = 'ai_local' if local else 'ai'
             token = uuid.uuid4().hex
             # Server-configured local providers may use approved private addresses, but cannot

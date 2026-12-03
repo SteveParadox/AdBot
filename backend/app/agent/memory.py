@@ -72,6 +72,10 @@ def semantic_action_key(decision, observation):
 
 
 def relevant_memories(session, owner, website_id, objective):
+    if settings().memory_enabled:
+        from ..cognition.memory.service import Scope, best_effort, context
+        return (best_effort(context, session, Scope(owner, website_id), objective) or {}).get("items", [])
+
     words = set(re.findall(r"\w{3,}", objective.lower()))
     records = session.scalars(
         select(AgentMemory)
@@ -96,6 +100,12 @@ def relevant_memories(session, owner, website_id, objective):
 
 
 def save_memory(session, job, task):
+    if settings().memory_enabled:
+        from ..cognition.memory.integration import task_outcome
+        from ..cognition.memory.service import best_effort
+        best_effort(task_outcome, session, job, task.objective, task.result)
+        return
+
     session.add(
         AgentMemory(
             owner=job.owner,

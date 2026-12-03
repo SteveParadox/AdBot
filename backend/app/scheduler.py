@@ -30,6 +30,7 @@ async def run(io):
             signal.signal(sig,lambda *_:loop.call_soon_threadsafe(stop.set))
     last_cleanup = 0
     last_supervision = 0
+    last_memory = 0
     identifier=uid()
     failures=0
     while not stop.is_set():
@@ -42,6 +43,15 @@ async def run(io):
             if (await io.run(get_policy)).maintenance_enabled and time.time() - last_cleanup > 3600:
                 await io.run(cleanup)
                 last_cleanup = time.time()
+            if settings().memory_enabled and time.time() - last_memory > settings().memory_maintenance_seconds:
+                from .cognition.memory.maintenance import run_maintenance
+                await io.run(run_maintenance)
+                from .cognition.memory.embeddings import index_batch
+                try:
+                    await index_batch()
+                except Exception:
+                    logging.warning("memory_indexing_retry_deferred")
+                last_memory = time.time()
             if count:
                 logging.warning(json.dumps({"event": "scheduled_jobs", "count": count}))
             failures=0

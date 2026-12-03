@@ -273,6 +273,9 @@ def delete_conversation(identifier: str, owner: Owner):
         if session.scalar(select(Job.id).where(Job.id.in_(identifiers), Job.owner == owner,
                                               Job.status.not_in(TERMINAL)).limit(1)):
             raise HTTPException(409, "Stop active research before deleting this conversation")
+        if settings().memory_enabled:
+            from ..cognition.memory.integration import remove_sources
+            remove_sources(session, owner, conversation_id=item.id)
         session.execute(delete(Job).where(Job.id.in_(identifiers), Job.owner == owner))
         session.delete(item)
     # SQL deletion is authoritative. If Redis is unavailable, its bounded TTL

@@ -54,6 +54,7 @@ class AgentRunner(Runner):
             }
             self.deadline = job.started_at + self.cfg["max_duration_seconds"]
             self.objective, self.mode = task.objective, task.mode
+            self.memory_owner, self.memory_namespace = job.owner, job.website_id
             self.memory = {
                 "visited_urls": [],
                 "evidence": [],
@@ -1074,6 +1075,10 @@ class AgentRunner(Runner):
             semantic_key = None
             prevented = False
             rejected_source = False
+            if self.options.get("memory_enabled") and settings().memory_enabled:
+                from ..cognition.memory.embeddings import recall
+                recalled = await recall(self.memory_owner, self.memory_namespace, self.objective, self.id)
+                self.hints = recalled["items"]
             len_before = len(self.memory["evidence"])
             try:
                 with controller.engine.phase("decision"):

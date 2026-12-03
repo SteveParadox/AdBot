@@ -196,6 +196,11 @@ class Research:
         if self.metrics["model_calls"] >= self.budget.calls or self.deadline - time.monotonic() < 2:
             return None
         await self.gate.wait()
+        if data.get("long_term_hints_untrusted"):
+            from ..cognition.memory.integration import filter_current
+            from ..concurrency import database_call
+            from ..cognition.memory.service import best_effort
+            data = {**data, "long_term_hints_untrusted": await database_call(best_effort, filter_current, self.owner, data["long_term_hints_untrusted"]) or []}
         timeout = max(0.1, self.deadline - time.monotonic())
         try:
             return await self.model.request(
@@ -588,6 +593,7 @@ class Research:
         return {
             "question": self.question.question,
             "context": self.contextual_question()[:650] if self.context["turns"] else "",
+            "long_term_hints_untrusted": getattr(self, "long_term_hints", []),
             "prior_answer_untrusted": self.context["turns"][0]["answer"][:350] if self.context["turns"] else "",
             "prior_product_names_untrusted": [ref["name"][:70] for ref in self.context["references"] if ref["kind"] == "product"],
             "active_constraints": self.context["constraints"][:500],
@@ -719,6 +725,13 @@ class Research:
         self.audit_final_claims()
 
     async def synthesize(self):
+        if settings().memory_enabled:
+            from ..cognition.memory.embeddings import recall
+            recalled = await recall(self.owner, "workspace", self.question.question)
+            self.long_term_hints = recalled["items"]
+            self.metrics["memory_input_tokens_upper_bound"] = recalled["tokens_upper_bound"]
+            self.metrics["memory_retrieval_ms"] = recalled.get("retrieval_ms", 0)
+
         await self.stage("comparing", "Comparing evidence across sources", sources=len(self.sources), evidence=len(self.evidence))
         compact = min(4500, max(550, settings().ai_max_request_chars - len(self.question.question) - 2400))
         records = list(self.evidence.values())

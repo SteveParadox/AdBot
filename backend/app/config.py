@@ -51,6 +51,27 @@ class Settings(BaseSettings):
     max_proxy_connections: int = Field(64, ge=1, le=1024)
     extraction_max_export_bytes: int = Field(52428800, ge=1024, le=209715200)
     extraction_export_ttl_seconds: int = Field(86400, ge=60, le=604800)
+    memory_enabled: bool = False
+    memory_vector_enabled: bool = False
+    memory_semantic_threshold: float = Field(.25, ge=-1, le=1)
+    memory_embedding_model: str = ""
+    memory_embedding_provider: Literal["disabled", "local", "openai_compatible"] = "disabled"
+    memory_embedding_revision: str = "1"
+    memory_embedding_batch_size: int = Field(8, ge=1, le=16)
+    memory_embedding_timeout: float = Field(5, ge=.1, le=30)
+    memory_embedding_dimensions: int = Field(384, ge=2, le=2000)
+    memory_max_records: int = Field(10000, ge=1, le=1000000)
+    memory_max_bytes: int = Field(20000000, ge=4096, le=1000000000)
+    memory_ingestion_threshold: float = Field(.35, ge=0, le=1)
+    memory_candidates: int = Field(100, ge=10, le=1000)
+    memory_context_tokens: int = Field(600, ge=0, le=4000)
+    memory_batch_size: int = Field(50, ge=1, le=200)
+    memory_graph_depth: int = Field(2, ge=1, le=4)
+    memory_graph_budget: int = Field(100, ge=1, le=500)
+    memory_maintenance_seconds: int = Field(300, ge=10, le=86400)
+    memory_maintenance_timeout: float = Field(2, ge=.1, le=30)
+    memory_freshness_days: dict[str, float] = Field(default_factory=lambda: {"price": 1, "schedule": 1, "configuration": 30, "procedure": 30, "default": 365})
+    memory_weights: dict[str, float] = Field(default_factory=lambda: {"fusion": .6, "importance": .1, "confidence": .1, "freshness": .1, "reliability": .1})
     research_enabled: bool = False
     research_browser_enabled: bool = False
     research_semantic_ranking_enabled: bool = False

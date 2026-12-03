@@ -336,6 +336,10 @@ def cleanup():
         session.execute(delete(AgentMemory).where(AgentMemory.expires_at < time.time()))
         child=aliased(Job)
         retained=select(child.depends_on).where(child.depends_on.is_not(None))
+        from .cognition.memory.integration import remove_sources
+        old_jobs = session.execute(select(Job.id, Job.owner).where(Job.status.in_(TERMINAL), Job.completed_at < cutoff, Job.id.not_in(retained))).all()
+        for owner in sorted({owner for _, owner in old_jobs}):
+            remove_sources(session, owner, jobs=[identifier for identifier, actual in old_jobs if actual == owner])
         session.execute(delete(Job).where(Job.status.in_(TERMINAL), Job.completed_at < cutoff,Job.id.not_in(retained)))
         from .db import ResearchConversation, ResearchTask
         session.execute(delete(ResearchConversation).where(

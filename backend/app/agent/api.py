@@ -350,6 +350,12 @@ def review(identifier: str, data: ReviewInput, owner: Owner):
 @router.get("/memories")
 def memories(owner: Owner, offset: Offset = 0, limit: Limit = 25):
     with Session() as session:
+        if settings().memory_enabled:
+            from ..db import MemoryEntry
+            from ..cognition.memory.service import public
+            query = select(MemoryEntry).where(MemoryEntry.owner == owner, MemoryEntry.expires_at > time.time()).order_by(MemoryEntry.created_at.desc(), MemoryEntry.id)
+            total = session.scalar(select(func.count()).select_from(query.subquery()))
+            return {"items": [{**public(row), "objective": row.content[:160], "content": {"summary": row.content, "provenance": row.provenance}} for row in session.scalars(query.offset(offset).limit(limit))], "total": total}
         return collection(
             session,
             select(AgentMemory)
@@ -364,7 +370,15 @@ def memories(owner: Owner, offset: Offset = 0, limit: Limit = 25):
 def delete_memory(identifier: str, owner: Owner):
     with transaction() as session:
         item = session.get(AgentMemory, identifier)
-        if not item or item.owner != owner:
+        if not item:
+            from ..db import MemoryEntry
+            from ..cognition.memory.service import Scope, forget
+            row = session.scalar(select(MemoryEntry).where(MemoryEntry.id == identifier, MemoryEntry.owner == owner))
+            if not row:
+                raise HTTPException(404, "Memory not found")
+            forget(session, Scope(owner, row.namespace, row.task_id, row.agent_id), [identifier])
+            return
+        if item.owner != owner:
             raise HTTPException(404, "Memory not found")
         session.delete(item)
 

@@ -26,6 +26,7 @@ from .api_support import Limit, Offset, Owner, collection, output, owned, workfl
 from .api_support import rate_windows as rate_windows
 from .agent.api import router as agent_router
 from .research.api import router as research_router
+from .cognition.memory.api import router as memory_router
 from .content import router as content_router
 from .outbound import manager
 from .network_api import router as network_router
@@ -72,7 +73,7 @@ app = FastAPI(title="AdBot — Authorized Website Automation", version="1.0.0", 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings().cors_origins.split(","),
-    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "Last-Event-ID", "X-Resource-Cursor", "If-Match"],
 )
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=[h.strip() for h in settings().allowed_hosts.split(",")])
@@ -90,6 +91,7 @@ app.include_router(network_router)
 app.include_router(content_router)
 app.include_router(agent_router)
 app.include_router(research_router)
+app.include_router(memory_router)
 
 
 @app.middleware("http")
@@ -102,7 +104,7 @@ async def headers(request, call_next):
     started = time.monotonic()
     # Bound JSON input independently of Pydantic validation. Streaming requests
     # cannot bypass this check by omitting Content-Length.
-    if request.method in {"POST", "PATCH"}:
+    if request.method in {"POST", "PUT", "PATCH"}:
         body = bytearray()
         async for chunk in request.stream():
             body.extend(chunk)
@@ -114,7 +116,7 @@ async def headers(request, call_next):
     owner = getattr(request.state, "owner", None)
     route = getattr(request.scope.get("route"), "path", "unmatched")
     from .traffic import record
-    if owner and not counters.get("change_published") and request.method in {"POST", "PATCH", "PUT", "DELETE"} and response.status_code < 300:
+    if owner and request.url.path != "/api/memory/v1/search" and not counters.get("change_published") and request.method in {"POST", "PATCH", "PUT", "DELETE"} and response.status_code < 300:
         from .realtime import publish_change
         try:
             await asyncio.to_thread(publish_change, owner, request.url.path, request_id, request.method)
@@ -219,6 +221,11 @@ def delete_website(identifier: str, owner: Owner):
         for schedule in session.scalars(select(Schedule).where(Schedule.website_id == identifier)):
             session.delete(schedule)
         session.flush()
+        from .cognition.memory.service import Scope, forget
+        from .db import MemoryEntry
+        for memory in session.scalars(select(MemoryEntry).where(MemoryEntry.owner == owner, MemoryEntry.namespace == identifier)).all():
+            if session.get(MemoryEntry, memory.id):
+                forget(session, Scope(owner, identifier, memory.task_id, memory.agent_id), [memory.id])
         session.delete(site)
 
 

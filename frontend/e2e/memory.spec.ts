@@ -1,0 +1,31 @@
+import { expect, test } from "@playwright/test";
+
+test("memory management persists, searches, corrects and removes knowledge", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Workspace API key").fill("e2e-local-key-000000000000000000000000");
+  await page.getByRole("button", { name: "Connect workspace" }).click();
+  await page.getByRole("button", { name: "Memory", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Memory", exact: true })).toBeVisible();
+  await page.getByText("Save a preference or project fact", {exact: true}).click();
+  await page.getByLabel("Information to remember").fill("AdBot E2E memory preference is concise explanations.");
+  await page.getByRole("button", {name: "Save memory", exact: true}).click();
+  await expect(page.locator("article").filter({hasText: "AdBot E2E memory preference is concise explanations."})).toBeVisible();
+  await page.getByLabel("Search memories").fill("E2E concise explanations");
+  await page.getByRole("button", {name: "Search", exact: true}).click();
+  const article = page.locator("article").filter({hasText: "AdBot E2E memory preference is concise explanations."});
+  await article.getByRole("button", {name: "Sources and history"}).click();
+  await expect(article.getByText("Memory management: explicit user input", {exact: false})).toBeVisible();
+  await article.getByRole("button", {name: "Correct", exact: true}).click();
+  await page.getByLabel("Correct saved information").fill("AdBot E2E memory preference is detailed explanations.");
+  await page.getByRole("button", {name: "Save correction"}).click();
+  await page.getByLabel("Search memories").fill("E2E detailed explanations");
+  await page.getByRole("button", {name: "Search", exact: true}).click();
+  const corrected = page.locator("article").filter({hasText: "AdBot E2E memory preference is detailed explanations."});
+  await expect(corrected).toBeVisible();
+  await corrected.getByRole("button", {name: "Delete", exact: true}).click();
+  await expect(corrected).toHaveCount(0);
+  await page.getByText("Retention and enablement", {exact: true}).click();
+  await page.getByLabel("Retention days").fill("14");
+  await page.getByRole("button", {name: "Save settings", exact: true}).click();
+  await expect(page.getByLabel("Retention days")).toHaveValue("14");
+});
