@@ -196,6 +196,15 @@ def automatic_capture(observation, groups, objective, *, rejected=(), max_rows=4
                 continue
             relevant = sum(bool(relevance(objective, fields["Description"])) for fields, _ in mapped.values())
             heading_score = relevance(objective, group.get("label", ""))
+            # A shared type noun alone (e.g. "model") does not justify
+            # classifying unrelated homepage cards for a narrower subject.
+            specific = concepts(objective) - {"model", "models"}
+            if specific and not any(
+                specific & concepts(" ".join([group.get("label", ""), fields["Name"], fields["Description"]]))
+                for fields, _ in mapped.values()
+            ):
+                reject("missing_subject_context")
+                continue
             # Unrelated cards remain available to the model, but don't spend a
             # classification batch on them purely because they are repeated.
             generic_catalog = not concepts(objective) and bool(

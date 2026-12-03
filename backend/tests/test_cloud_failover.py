@@ -19,6 +19,55 @@ class Reply(BaseModel):
     status: str
 
 
+async def test_impossible_learned_payload_limit_is_not_ignored(cloud, monkeypatch):
+    cloud.ai_provider_order = "groq"
+    calls = []
+    original = httpx.AsyncClient
+    def respond(request):
+        calls.append(request)
+        return success()
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: original(transport=httpx.MockTransport(respond), **kw))
+    model = ModelClient()
+    model.request_text_limits[(0, cloud.ai_model, "decide")] = 1
+    with pytest.raises(ModelError, match="learned request payload limit"):
+        await model.request("decide", {"objective": "List audio models"}, Reply, lambda *args: (1, 1))
+    assert calls == []
+
+
+async def test_schema_negotiation_preserves_413_compaction_and_reconciles_estimates(cloud, monkeypatch):
+    cloud.ai_provider_order = "groq"
+    cloud.ai_model = "openai/gpt-oss-20b-compaction-fixture"
+    original, requests, admissions = httpx.AsyncClient, [], []
+    def respond(request):
+        requests.append(json.loads(request.content))
+        if len(requests) == 1:
+            return httpx.Response(413)
+        if len(requests) == 2:
+            return httpx.Response(400, json={"error": {"message": "unsupported response_format json_schema"}})
+        return success()
+    def account(*args):
+        if args[3]:
+            admissions.append(args)
+        return (1, 1)
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: original(transport=httpx.MockTransport(respond), **kw))
+    model = ModelClient()
+    model.provider_attempt_limit = 3
+    objective = "list audio models"
+    result = await model.request("decide", {"objective": objective, "current_page": {
+        "url": "https://example.test/", "text": "An unrelated model announcement. " * 1500,
+    }}, Reply, account)
+    assert result.status == "ok" and len(requests) == 3
+    texts = [request["messages"][1]["content"] for request in requests]
+    assert len(texts[1]) < len(texts[0])
+    assert len(json.dumps(requests[2])) <= len(json.dumps(requests[1]))
+    assert len(json.loads(texts[2])["current_page"]["text"]) <= len(json.loads(texts[1])["current_page"]["text"])
+    assert json.loads(texts[2])["objective"] == objective
+    assert "schema" in json.loads(texts[2])
+    from app.agent.model import request_estimate
+    assert all(admission[0] == request_estimate(request, compact_tokenizer=True)
+               for admission, request in zip(admissions, requests, strict=True))
+
+
 async def test_schema_rejection_retries_once_with_local_validation(cloud, monkeypatch):
     cloud.ai_model = "openai/gpt-oss-20b"
     original = httpx.AsyncClient

@@ -1104,6 +1104,10 @@ class AgentRunner(Runner):
                             decision, opener_key = self.discover_search(observation, approved_posts)
                     if enumeration:
                         decision = self.enumeration_decision(observation, controller.observer.structural_groups)
+                        needs_discovery = (self.memory.pop("enumeration_recovery_pending", False)
+                                           or observation.get("discovery", {}).get("mapping_rejections", {}).get("missing_subject_context"))
+                        if needs_discovery and decision is None:
+                            decision = self.discovery_alternative(observation)
                     if terminal is None and decision is None:
                         if use_directory:
                             # Retain bounded candidate excerpts from the read-only
@@ -1822,6 +1826,7 @@ class AgentRunner(Runner):
         del groups[:-100]
         self.memory.pop("structured_capture", None)
         self.memory.pop("enumeration_verified_capture", None)
+        self.memory["enumeration_recovery_pending"] = True
         retained = {row["id"] for row in self.memory.get("research_partial", {}).get("evidence", [])}
         self.memory["evidence"] = [row for row in self.memory["evidence"]
                                    if not row["id"].startswith("capture-") or row["id"] in retained]

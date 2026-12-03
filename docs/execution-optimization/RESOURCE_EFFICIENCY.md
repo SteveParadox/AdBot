@@ -94,3 +94,48 @@ learning and production-level benchmark acceptance remain outstanding.
 No dependencies, database migration or paid service is added. Restart the backend
 worker/API after deployment. The original main checkout and its uncommitted
 research/UI changes are preserved; this work is on a separate feature branch.
+
+## Audio listing incident follow-up
+
+The supplied `66e5ca18-ffc5-4b3b-b5ac-9e43687c800b` trace records an older,
+configured/unlimited call envelope, three browser steps, 11 model admissions and
+49,646 displayed tokens. Those displayed tokens are not independently reconciled
+billed usage. Classification correctly rejected homepage section cards, but the
+next decision spent inference resources despite an observed discovery frontier.
+After HTTP 413 compaction, JSON-schema negotiation restored the original larger
+request text. This amplification is separate from the provider-attempt ceiling.
+
+Follow-up changes:
+
+- Automatic capture requires subject context beyond a shared type noun, avoiding
+  classification solely because a generic release card mentions a model. This is
+  an automatic-mapping heuristic; lexical absence is not proof of exclusion, and
+  model-assisted inspection remains available.
+- Rejected collection scopes schedule one bounded observed-frontier recovery
+  after checking for another deterministic capture, before requesting a model
+  decision. The destination still passes all existing policy checks. The pending
+  recovery is checkpointed in native memory. When automatic mapping detects
+  missing subject context, an observed ranked alternative also precedes model
+  inference; unrelated section cards need not be captured first.
+- Schema negotiation starts from the currently compacted observation, preserves
+  immutable requirements/schema, and recalculates input estimates. After a size
+  rejection it cannot increase the previous serialized wire payload; inability
+  to fit produces a context failure and existing bounded fallback rather than
+  resending the original large observation.
+  A previously learned limit that cannot fit the required contract is not
+  silently ignored on a subsequent request.
+
+The new local worker regression exercises capture, semantic rejection and
+navigation to an observed alternative with zero decision-model calls. Its
+classification is a test double and its intentionally three-step job does not
+claim successful completion. A mocked 413 -> schema rejection -> valid response
+regression verifies bounded payload size, retained objective/schema and exact
+agreement between request estimates and admission metadata. A selected suite of
+118 tests passed (two browser cases deselected), and the new browser regression
+passed separately. These results do not replay the live site or production
+provider failures and do not prove that the requested audio models exist there.
+
+Additional checks: agent/provider-handoff/browser suite 82 passed before the
+final learned-limit guard and direct subject-link case; final cloud failover and
+provider handoff suite 112 passed, two browser cases deselected. Groups overlap.
+The final local execution-intelligence browser suite passed all eight cases.

@@ -850,7 +850,15 @@ class ModelClient:
                 current_content = provider_body["messages"][1]["content"]
                 current_text = current_content[0]["text"] if isinstance(current_content, list) else current_content
                 if learned_limit is not None and len(current_text) > learned_limit:
-                    rebuild(context_limit, text_limit=learned_limit)
+                    if not rebuild(context_limit, text_limit=learned_limit):
+                        reason = "Required response contract cannot fit the learned request payload limit"
+                        if not cloud_chain and not has_fallback:
+                            raise ModelContextExceeded(reason)
+                        await record_unavailable(reason, failure_category="context")
+                        if has_fallback:
+                            self.fallback_active = True
+                            self.active_provider_index = next_provider_index
+                        continue
                 if context_limit is not None:
                     # Reserve at most a quarter of constrained context for output; retain
                     # the provider-specific upper bound and never exceed the configured cap.
@@ -1015,6 +1023,7 @@ class ModelClient:
                                              or category == "reasoning parameter"
                                              and ("reasoning" in provider_body or "reasoning_effort" in provider_body))):
                                     if category == "structured output":
+                                        previous_wire_chars = len(json.dumps(provider_body, ensure_ascii=False, separators=(",", ":")))
                                         if provider_body["response_format"]["type"] == "json_schema":
                                             if registry.get(capability_scope, "json_mode").state == "unsupported":
                                                 provider_body.pop("response_format")
@@ -1026,13 +1035,39 @@ class ModelClient:
                                         provider_body.pop("provider", None)
                                         messages = copy.deepcopy(provider_body["messages"])
                                         value = messages[1]["content"]
-                                        messages[1]["content"] = ([{"type": "text", "text": request_text}, *value[1:]]
-                                                                  if isinstance(value, list) else request_text)
-                                        provider_body["messages"] = messages
                                         include_schema = True
+                                        # Negotiate from the compact observation; moving the
+                                        # schema out of response_format may reuse its space,
+                                        # but must not restore the pre-413 observation.
+                                        current_text = value[0]["text"] if isinstance(value, list) else value
+                                        compact_payload = json.loads(current_text)
+                                        compact_payload.pop("purpose", None)
+                                        compact_payload.pop("schema", None)
+                                        recovered_chars = max(0, previous_wire_chars - len(json.dumps(
+                                            provider_body, ensure_ascii=False, separators=(",", ":"))))
+                                        bounded_wire = size_retry or learned_limit is not None
+                                        ceiling = min(cfg.ai_max_request_chars - len(system),
+                                                      len(current_text) + recovered_chars if bounded_wire else len(request_text))
+                                        try:
+                                            compatible_text = bounded_request_text(
+                                                system, kind, compact_payload, schema, ceiling + len(system),
+                                                reduced=True, include_schema=True,
+                                            )
+                                        except ModelError as exc:
+                                            raise ModelContextExceeded("Response schema cannot fit the learned request limit") from exc
+                                        messages[1]["content"] = ([{"type": "text", "text": compatible_text}, *value[1:]]
+                                                                  if isinstance(value, list) else compatible_text)
+                                        provider_body["messages"] = messages
+                                        if bounded_wire and len(json.dumps(provider_body, ensure_ascii=False, separators=(",", ":"))) > previous_wire_chars:
+                                            raise ModelContextExceeded("Compatible response contract exceeds the learned wire payload limit")
                                     else:
                                         provider_body.pop("reasoning_effort", None)
                                         provider_body.pop("reasoning", None)
+                                    provider_estimate = estimate()
+                                    if context_limit is not None and provider_estimate + output_limit > context_limit:
+                                        if not rebuild(context_limit):
+                                            raise ModelContextExceeded("Compatible response contract exceeds the provider context limit")
+                                        provider_estimate = estimate()
                                     self.request_adaptations.record(capability_scope, category)
                                     await charge(0, 0, (time.monotonic() - started) * 1000, False, reservation)
                                     settled = True
