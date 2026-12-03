@@ -1528,7 +1528,7 @@ class AgentRunner(Runner):
                     # Research has its own durable counter. The generic local
                     # five-action counter otherwise terminates before recovery.
                     continue
-                if deterministic:
+                if deterministic and not general_discovery:
                     continue
                 from .planning import track_progress
 

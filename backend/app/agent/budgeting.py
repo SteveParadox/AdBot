@@ -3,6 +3,7 @@ from math import isfinite
 import re
 
 from .semantic_routing import read_only_candidate
+from .routing import prompt_lookup
 
 
 def adaptive_budget(objective, route, options, *, started_at, duration, previous=None):
@@ -10,10 +11,10 @@ def adaptive_budget(objective, route, options, *, started_at, duration, previous
 
     The absolute deadline is anchored to the durable job start, never to resume
     time. Unclassified, side-effecting and structured collection tasks retain
-    existing server/user limits rather than receiving speculative restrictions.
+    existing server/user token and step limits, with a finite model-call ceiling.
     """
     hard = {"max_tokens": options["max_tokens"], "max_steps": options["max_steps"],
-            "deadline": started_at + duration, "max_model_calls": None}
+            "deadline": started_at + duration, "max_model_calls": 50}
     criteria = options.get("success_criteria") or [objective]
     eligible = (options.get("mode") == "autonomous" and not options.get("allow_form_input")
                 and options.get("output_format") in (None, "answer")
@@ -27,6 +28,8 @@ def adaptive_budget(objective, route, options, *, started_at, duration, previous
                            re.search(r"\b(?:exhaustive|every|all|comprehensive|systematic)\b", objective, re.I))
         if complex_request:
             tier, limits = "complex", (90000, 80, 600, 48)
+        elif route.name == "informational" and prompt_lookup(objective) and len(criteria) == 1 and terms <= 20:
+            tier, limits = "simple", (12000, 8, 120, 6)
         elif route.name == "comparison" or len(criteria) > 1 or terms > 20:
             tier, limits = "moderate", (45000, 40, 240, 24)
         else:
@@ -58,6 +61,9 @@ def model_call_available(envelope, admitted, purpose):
     maximum = envelope.get("max_model_calls") if envelope else None
     if maximum is None:
         return True
+    # Configured workflows do not necessarily have separate synthesis or verification calls.
+    if envelope.get("tier") == "configured":
+        return admitted < maximum
     # Leave two admissions for synthesis/verification where possible.
     limit = maximum if purpose == "verify" else max(0, maximum - (1 if purpose == "synthesize" else 2))
     return admitted < limit
