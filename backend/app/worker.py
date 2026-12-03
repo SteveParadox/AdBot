@@ -263,6 +263,19 @@ async def _execute(job_id, token):
                         event(session,"job_"+job.status,"warning" if job.status=="failed" else "info",job_id=job.id)
                 session.execute(update(Lease).where(Lease.token == token).values(expires_at=0))
         await database_call(finalize)
+        if settings().learning_enabled and status in {"completed", "failed", "cancelled"}:
+            def observe_terminal():
+                from .cognition.learning.telemetry import collect_terminal
+
+                with transaction() as session:
+                    job = session.get(Job, job_id)
+                    if job is not None:
+                        collect_terminal(session, job.owner, job.id,
+                                         retention_days=settings().retention_days)
+            try:
+                await database_call(observe_terminal)
+            except Exception:
+                logger.warning("Learning observation unavailable")
         logger.info(json.dumps({"event": "job_finished", "job_id": job_id, "status": status, "error": "job_failed" if error else None}))
 
 
