@@ -80,5 +80,11 @@ class GapPlan:
 
     def unanswered(self, claims):
         """A covered research question must also have support used in the final answer."""
-        cited = {i for claim in claims if claim["kind"] != "excerpt" for i in claim["evidence"]}
+        # A dispute documents uncertainty, not a resolved subquestion.
+        # Stale or unestablished publication freshness likewise cannot close
+        # a subquestion when a freshness window was explicitly requested.
+        cited = {i for claim in claims
+                 if claim["kind"] not in {"excerpt", "conflict"}
+                 and claim.get("freshness", "fresh") == "fresh"
+                 for i in claim["evidence"]}
         return [q for q in self.questions if q.status != "covered" or not cited.intersection(q.evidence)]

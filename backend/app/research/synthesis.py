@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 from ..agent.model import ModelError, bounded_request_text
-from .contracts import Mode, Summary, Verification
+from .contracts import AnswerLayout, Mode, Summary, Verification
 from .evidence import citation_markdown
 from .integrity import freshness_status
 from .ranking import lexical_scores
@@ -106,10 +106,23 @@ def offered_evidence(rows, records):
 
 
 def unique_claims(claims):
+    # Preserve independently verified citation sets when identical claims
+    # recur across batches. Do not case-fold potentially meaningful symbols
+    # (e.g. US/us, MB/Mb), or splice incomplete supporting citation sets.
     result = {}
     for claim in claims:
-        key = (claim["kind"], " ".join(claim["text"].casefold().split()))
-        result.setdefault(key, claim)
+        key = (claim["kind"], " ".join(claim["text"].split()))
+        previous = result.get(key)
+        if previous is None:
+            result[key] = claim
+            continue
+        merged = list(dict.fromkeys([*previous["evidence"], *claim["evidence"]]))
+        if len(merged) <= 4 and merged != previous["evidence"]:
+            combined = {**previous, "evidence": merged}
+            # These derived values must be recomputed at the final audit.
+            for field in ("confidence", "freshness", "independent_sources"):
+                combined.pop(field, None)
+            result[key] = combined
     return list(result.values())
 
 
@@ -130,3 +143,26 @@ def report_markdown(claims, evidence, sources, mode):
         for title, kinds in sections
         if (selected := [claim for claim in claims if claim["kind"] in kinds])
     )
+
+ 
+def arranged_report(claims, evidence, sources, mode, layout):
+    """Validate a complete permutation; only server-owned headings and verified text."""
+    if not layout:
+        return report_markdown(claims, evidence, sources, mode)
+    try:
+        groups = AnswerLayout.model_validate(layout).groups
+    except ValueError:
+        return report_markdown(claims, evidence, sources, mode)
+    indexes = [i for group in groups for i in group.claims]
+    if sorted(indexes) != list(range(len(claims))):
+        return report_markdown(claims, evidence, sources, mode)
+    headings = {"answer": "Answer", "findings": "Key findings", "comparison": "Comparison",
+                "implications": "Implications", "recommendations": "Recommendations", "caveats": "Caveats"}
+    result = []
+    for group in groups:
+        # Adjacent verified facts become a readable paragraph, while each
+        # claim retains its own citation, qualifiers and labels.
+        selected = [claims[i] for i in group.claims]
+        paragraphs = citation_markdown(selected, evidence, sources).split("\n\n")
+        result.append("## " + headings[group.heading] + "\n\n" + " ".join(paragraphs))
+    return "\n\n".join(result)
