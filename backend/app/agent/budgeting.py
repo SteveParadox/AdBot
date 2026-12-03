@@ -30,6 +30,8 @@ def adaptive_budget(objective, route, options, *, started_at, duration, previous
             tier, limits = "simple", (12000, 8, 120, 6)
         elif complex_request:
             tier, limits = "complex", (90000, 80, 600, 48)
+        elif route.name == "informational" and prompt_lookup(objective) and len(criteria) == 1 and terms <= 20:
+            tier, limits = "simple", (12000, 8, 120, 6)
         elif route.name == "comparison" or len(criteria) > 1 or terms > 20:
             tier, limits = "moderate", (45000, 40, 240, 24)
         else:

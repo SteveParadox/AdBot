@@ -60,3 +60,11 @@ def test_retrieval_reserves_finalization_admissions():
     assert model_call_available(result, 4, "synthesize")
     assert model_call_available(result, 5, "verify")
     assert not model_call_available(result, 6, "verify")
+
+
+def test_comprehensive_prompt_lookup_keeps_complex_budget():
+    objective = "Find a prompt for comprehensive study planning"
+    route = select_route(objective, OPTIONS)
+    envelope = adaptive_budget(objective, route, OPTIONS, started_at=100, duration=900)
+    assert envelope["tier"] == "complex"
+    assert envelope["max_model_calls"] == 48
