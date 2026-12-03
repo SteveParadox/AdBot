@@ -62,7 +62,7 @@ def test_call_admission_reserves_finalization_and_blocks_all_purposes_at_ceiling
 def test_complex_and_nonresearch_limits_are_not_increased():
     route = SimpleNamespace(name="workflow", entity=None)
     result = adaptive_budget("Submit a form", route, OPTIONS, started_at=1, duration=50)
-    assert result["tier"] == "configured" and result["max_model_calls"] is None
+    assert result["tier"] == "configured" and result["max_model_calls"] == 50
     assert result["deadline"] == 51
     with pytest.raises(ValueError):
         adaptive_budget("Submit a form", route, OPTIONS, started_at=1, duration=50, previous={"version": 0})
@@ -124,7 +124,7 @@ def test_success_criteria_with_side_effects_do_not_receive_read_only_budget():
     options = {**OPTIONS, "success_criteria": ["Explain the document", "Download the document"]}
     result = adaptive_budget("Explain the document", route, options, started_at=100, duration=600)
     assert result["tier"] == "configured"
-    assert result["max_model_calls"] is None
+    assert result["max_model_calls"] == 50
 
 
 def test_checkpoint_cannot_silently_drop_call_ceiling():
@@ -171,7 +171,7 @@ def test_resolved_read_only_route_tightens_existing_configured_budget(client, ta
 
     task = new_task(client, target, objective="Reference managers", mode="autonomous")
     runner = AgentRunner(*claim())
-    assert runner.memory["adaptive_budget"]["max_model_calls"] is None
+    assert runner.memory["adaptive_budget"]["max_model_calls"] == 12
     initial_deadline = runner.deadline
     route = ExecutionRoute("informational", "Inspect authorized source passages")
     runner.persist_resolved_budget(route)

@@ -453,9 +453,18 @@ def guard(state, decision, observation):
 
 
 def classify_failure(exc):
-    from .model import ModelError
+    from .policy_memory import category
+    if restricted := category(exc):
+        return restricted
+    from .model import ModelError, ModelQuotaExceeded
 
     message = str(exc).lower()
+    if isinstance(exc, ModelQuotaExceeded):
+        return "temporarily_unavailable"
+    if isinstance(exc, ModelError) and any(term in message for term in ("json schema", "response contract", "invalid json")):
+        return "contract_failure"
+    if "no available authorized sources" in message:
+        return "task_blocker"
     if isinstance(exc, PermissionError) or any(
         s in message for s in ("authorization", "permission", "enable form", "policy", "denied", "captcha")
     ):

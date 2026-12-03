@@ -18,7 +18,7 @@ def adaptive_budget(objective, route, options, *, started_at, duration, previous
     criteria = options.get("success_criteria") or [objective]
     eligible = (options.get("mode") == "autonomous" and not options.get("allow_form_input")
                 and options.get("output_format") in (None, "answer")
-                and route.name in {"informational", "research", "comparison"} and not route.entity
+                and route.name in {"informational", "research", "comparison", "enumeration", "general"} and not route.entity
                 and read_only_candidate(objective)
                 and all(read_only_candidate(criterion) for criterion in criteria))
     tier = "configured"

@@ -444,6 +444,7 @@ class ModelClient:
         self.request_text_limits = {}
         self.contract_cooldowns = {}
         self.authentication_rejections = {}
+        self.provider_attempt_limit = None
         self.usage_totals = {"reported_input": 0, "reported_output": 0, "estimated_input": 0,
                              "estimated_output": 0, "reasoning_tokens": 0, "cached_tokens": 0}
         self.usage_id = uuid.uuid4().hex
@@ -465,6 +466,8 @@ class ModelClient:
         if cfg.ai_provider == "disabled":
             raise ModelError("AI provider is disabled")
         providers = cfg.model_providers()
+        attempt_limit = self.provider_attempt_limit
+        dispatched_attempts = 0
         from ..concurrency import database_call
         from ..provider_quota import identity, cooldown, cooldown_remaining
         cloud_chain = bool(cfg.ai_provider_order)
@@ -915,6 +918,10 @@ class ModelClient:
                             break
                         raise
                     try:
+                        if attempt_limit is not None and dispatched_attempts >= attempt_limit:
+                            await database_call(release, quota_key, quota_receipt)
+                            raise ModelProvidersUnavailable([*failures, {"provider": provider_name, "purpose": kind,
+                                "reason": "Per-inference provider attempt budget exhausted", "failure_category": "budget"}])
                         reservation = await charge(
                             provider_estimate,
                             output_limit,
@@ -959,6 +966,7 @@ class ModelClient:
                     # A later provider was able to reserve this request. Do not
                     # report an earlier provider's stale budget rejection.
                     budget_failure = None
+                    dispatched_attempts += 1
                     started = time.monotonic()
                     settled = False
                     shared_reset = None
