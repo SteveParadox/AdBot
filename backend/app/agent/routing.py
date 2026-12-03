@@ -59,6 +59,9 @@ def requested_operation(objective):
     ):
         return "enumeration"
     if leading in {"rank", "recommend"} or (
+        leading in {"what", "which"} and set(tokens) & {"good", "suitable", "recommended", "best"}
+        and not set(tokens) & {"submit", "send", "buy", "purchase", "delete", "register"}
+    ) or (
         re.match(r"\s*(?:what|which)\s+(?:are|is)\b", objective, re.I)
         and set(tokens) & {"best", "top", "recommended"}
     ):
@@ -205,6 +208,23 @@ def informational_question(objective):
     ))
 
 
+def prompt_lookup(objective):
+    """Recognize retrieval in the website-agent context without granting permissions."""
+    from .semantic_routing import read_only_candidate
+
+    text = " ".join(objective.split())
+    return bool(
+        len(text) <= 300 and read_only_candidate(text)
+        and not exhaustive_request(text)
+        and not re.search(r"\b(?:then|afterwards|compare|write|compose|draft|generate|create)\b", text, re.I)
+        and re.match(
+            r"^(?:please )?(?:(?:find|show|give|recommend|suggest|look up) (?:me )?"
+            r"|i (?:need|want|am looking for) |looking for )"
+            r"(?:(?:a|an|the|some|one|good|suitable|best|relevant) +)*"
+            r"(?:ai )?prompts?\b", text, re.I)
+    )
+
+
 def execution_intent(objective):
     """Advisory routing metadata. The original specification remains authoritative."""
     hints = (
@@ -217,7 +237,7 @@ def execution_intent(objective):
         ("navigation", r"\b(?:navigate|open|visit|go to)\b"),
     )
     operation = requested_operation(objective)
-    strategy = {"enumeration": "structured_extraction", "comparison": "comparison",
+    strategy = ("search" if prompt_lookup(objective) else None) or {"enumeration": "structured_extraction", "comparison": "comparison",
                 "recommendation": "research"}.get(operation) or ("informational" if informational_question(objective) else None) or next(
         (name for name, pattern in hints if re.search(pattern, objective, re.I)), "general",
     )
@@ -225,6 +245,13 @@ def execution_intent(objective):
         r"\b(?:all|every|first|latest|cheapest|highest rated|at least \d+|exactly \d+|between \d+ and \d+)\b",
         objective, re.I,
     )
+    from .semantic_routing import semantic_hint
+
+    semantic = semantic_hint(objective)
+    if strategy == "general" and semantic["category"]:
+        strategy = semantic["category"]
+    elif strategy == "informational" and semantic["category"] == "comparison":
+        strategy = "comparison"
     return {"category": strategy, "quantifiers": list(dict.fromkeys(word.casefold() for word in quantifiers))}
 
 
@@ -239,6 +266,10 @@ def select_route(objective, options, has_dataset=False):
     if (terms & {"then", "afterwards"} or ("workflow" in terms and not operation)
             or re.search(r"\band\s+(?:submit|send|register|sign up|purchase|delete|upload)\b", objective, re.I)):
         return ExecutionRoute("workflow", "Execute the ready step and preserve its dependencies. Verify each requested outcome.")
+    if (not options.get("allow_form_input") and task_text_only(objective, options)
+            and prompt_lookup(objective)):
+        return ExecutionRoute("informational", "Retrieve the requested prompt from authorized sources. "
+                              "Capture actual prompt text before further navigation; distinguish a prompt from a prompt-writing tool.")
     if operation == "enumeration":
         if exhaustive_request(objective):
             return ExecutionRoute("general", "Discover the requested record structure and establish exhaustive source coverage before completion.")
@@ -251,6 +282,11 @@ def select_route(objective, options, has_dataset=False):
     if operation == "recommendation":
         return ExecutionRoute("research", "Gather relevant options and compare their observed merits against the requested ranking or recommendation criteria.")
     intent = execution_intent(objective)["category"]
+    if intent == "comparison":
+        from .research import comparison_entities
+
+        if len(comparison_entities(objective)) >= 2:
+            return ExecutionRoute("comparison", "Gather independent sources for each entity and requested criterion. Identify missing evidence for either side.")
     if intent == "informational":
         return ExecutionRoute("informational", "Find a relevant authorized source and answer with verified passages.")
     if intent == "document_retrieval":

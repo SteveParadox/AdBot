@@ -15,6 +15,106 @@ content, outbound proxy routing and User-Agent identities. It does not generate 
 engagement or authorize bypassing destination access controls, quotas or service policies.
 
 Integrated long-term memory: [implementation and operations](docs/memory/IMPLEMENTATION.md).
+## Vision and development roadmap
+
+AdBot's long-term vision is to evolve from an authorized browser automation and web research workspace into a **model-independent, adaptive AI operating platform for a coordinated digital workforce**. An operator should be able to define legitimate objectives, delegate work to specialized agents, monitor execution, and continuously improve outcomes without replacing the underlying infrastructure whenever new models or tools become available.
+
+The following roadmap describes **target capabilities, not a claim that they are implemented, enabled or production-ready on main**. Individual features may exist in development branches or in partial form. Release status requires code review, tests and deployment evidence.
+
+| Intelligence pillar | Target capabilities |
+|---|---|
+| Intelligent web research | Hybrid semantic/keyword retrieval, iterative gap detection, cross-source contradiction analysis, claim-level confidence, temporal and geographic reasoning, primary-source prioritization, reliable PDF/table extraction, evidence-grounded synthesis and research benchmarks |
+| Intelligent long-term memory | Durable PostgreSQL memory, optional pgvector, semantic retrieval, consolidation, temporal knowledge graphs, contradiction resolution, relevance scoring, tenant isolation, retention and deletion |
+| Collaborative multi-agent intelligence | Shared authorized evidence, durable coordination, independent verification, consistency checks, failure isolation, collaborative reports and aggregate resource accounting |
+| Continuous learning and AdBotGym | Versioned datasets and prompts, isolated benchmark workers, independent graders, verified feedback, historical performance, failure analysis, controlled candidate generation, offline evaluation, regression detection and reviewed promotion |
+| Autonomous skill acquisition | Discover, propose, version, sandbox, test and register reusable skills; enforce permissions, provenance, review, rollback and compatibility before production use |
+| Intelligent execution orchestration | Dependency-aware planning, bounded parallelism, adaptive budgets, checkpoints, recovery, idempotency, capability-aware routing and observable execution |
+| Next-generation AI infrastructure | Model-independent provider adapters, capability discovery, multimodal and reasoning interfaces, tool interoperability, context compression, distributed execution, cost-aware routing and evaluated model upgrades |
+| Autonomous social media intelligence | Authorized account management, editorial strategy, original content, scheduling, publishing, routine engagement, analytics, reputation monitoring and evaluated optimization |
+| Hierarchical agent swarm | Operator-directed missions, specialized divisions, elastic agent provisioning, delegated tasks, shared intelligence, independent oversight and distributed execution |
+
+These pillars should extend the existing API, worker, scheduler, browser, research, memory, model-provider, database and frontend components. Avoid redundant orchestration engines or unnecessary microservices. Prefer local and self-hosted options where practical, with explicit budgets for paid providers.
+
+### Autonomous social media and digital brand intelligence
+
+The proposed social media subsystem manages accounts that the operator owns or is explicitly authorized to manage. Target integrations include X, LinkedIn, Instagram, Facebook, YouTube and TikTok, subject to official API availability, permissions, platform policies and account capabilities. No connector or publishing capability is implied to be available today.
+
+- **Editorial intelligence:** maintain brand voice, audience context and a dynamic editorial calendar; research relevant trends and public competitor strategies; produce original evidence-backed posts, threads, captions, articles and approved multimedia assets; adapt content across platforms and languages.
+- **Publishing and engagement:** schedule and publish within account-specific authorization, deduplicate operations, reconcile uncertain publishing outcomes, categorize inbound messages and comments, draft or send routine approved responses, and escalate sensitive conversations.
+- **Analytics and strategy:** measure organic reach, engagement, conversions and attribution; monitor reputation and sentiment; analyze audience segments, run compliant experiments, forecast performance with uncertainty, and improve strategies using verified results.
+- **Professional brand workflows:** detect verified project milestones or releases, prepare announcements and technical articles, coordinate campaigns and identify legitimate inbound opportunities without exposing private repositories or confidential information.
+- **Governance:** use scoped account credentials, encrypted token storage, revocation, rate limits, spending caps, account-specific policies, audit logs and emergency pause. Require explicit approval for sensitive communications, paid campaigns, financial commitments, account security changes and destructive actions. Exclude fabricated engagement, coordinated inauthentic activity, impersonation, unsolicited bulk messaging, access-control bypass and platform restriction evasion.
+
+| Autonomy level | Target behavior |
+|---|---|
+| 1 | Recommend content and strategies |
+| 2 | Generate drafts for review |
+| 3 | Schedule approved content |
+| 4 | Publish and handle routine interactions within preauthorized policies |
+| 5 | Plan, execute and evaluate an authorized strategy with ongoing oversight and escalation |
+
+The long-term target is Level 5 within explicit operator-defined boundaries, not unrestricted control of accounts. A proposed implementation branch is `feature/autonomous-social-media-intelligence`.
+
+### Hierarchical autonomous agent swarm
+
+The proposed swarm is a general-purpose digital workforce, not a collection of permanently running chatbots. It should dynamically assemble teams for legitimate missions and release resources when tasks finish.
+
+```mermaid
+flowchart TD
+    O["Operator: objectives, authorization and oversight"] --> C["Central intelligence / mission coordinator"]
+    C --> P["Policy, capability and resource enforcement"]
+    P --> R["Research division"]
+    P --> E["Engineering division"]
+    P --> B["Business division"]
+    P --> M["Media division"]
+    P --> X["Operations division"]
+    P --> L["Learning division"]
+    R <--> S["Shared authorized intelligence: evidence, memory, skills"]
+    E <--> S
+    B <--> S
+    M <--> S
+    X <--> S
+    L <--> S
+    S --> V["Independent verification and evaluation"]
+    V --> C
+    P --> W["Existing workers, model providers, browsers and approved APIs"]
+```
+
+| Division | Example roles and authorized responsibilities |
+|---|---|
+| Research | Researchers, fact-checkers and analysts; gather and verify public evidence |
+| Engineering | Coding, architecture and testing agents; implement and evaluate approved changes in isolated workspaces |
+| Business | Market analysts, opportunity researchers and strategy agents; evaluate legitimate business opportunities |
+| Media | Content, brand and social account agents; plan and manage authorized communications |
+| Operations | Execution, monitoring and recovery agents; coordinate approved workflows and operational health |
+| Learning | Memory, evaluation and optimization agents; benchmark outcomes and propose reviewed improvements |
+
+**Mission lifecycle:** operator objective and scope → feasibility and risk checks → dependency plan → scoped task delegation → bounded parallel execution → shared evidence and independent verification → consolidated result → authorized follow-up → evaluation and resource release.
+
+Target swarm capabilities include:
+
+- Durable mission state, task graphs, commander/supervisor/worker roles, capability-aware assignment and structured inter-agent messages.
+- Elastic worker provisioning, bounded agent creation and delegation depth, dormancy, cancellation, checkpoints, reassignment and recovery after failures.
+- Workspace-scoped shared memory and evidence, provenance, access control, conflicting-result detection and evidence-based resolution. Agent consensus is not a substitute for independent verification.
+- Atomic aggregate limits across all descendants for tokens, model calls, time, browser sessions, concurrency, external actions and spending. Child agents inherit or narrow permissions; they cannot grant themselves new access or bypass approval.
+- Model-independent local/cloud routing, isolated execution, fair scheduling, backpressure and observable resource consumption. Scale targets such as 100+ agents are aspirational and require load testing; more agents do not inherently improve quality.
+- Persistent, explicitly authorized missions with deadlines, renewal rules and safe stopping conditions; no uncontrolled recursive expansion, permission escalation or unbounded self-modification.
+- Independent audit and verification, traceable decisions, side-effect reconciliation, per-agent/division/mission/global pause and cancellation, and reviewed improvements through AdBotGym.
+
+A proposed **Swarm Command Center** in the existing frontend should display mission graphs, agent roles and status, task dependencies, evidence, communications, permissions, costs, budgets, errors, verification outcomes and emergency controls. It should distinguish simulated from live telemetry.
+
+A representative mission is to identify legitimate AI business opportunities, verify market demand, assess technical feasibility, challenge assumptions and produce a ranked plan. Execution of subsequent external actions remains subject to operator authorization.
+
+Proposed implementation branch: `feature/hierarchical-agent-swarm`. Extend the existing collaborative multi-agent and execution orchestration foundations rather than introducing a second independent runtime.
+
+### Delivery principles and verification gates
+
+- Build incrementally on the existing architecture; review overlapping changes and preserve backward compatibility.
+- Establish single-agent baselines before measuring whether multi-agent collaboration improves accuracy, completion rate, latency or cost.
+- Evaluate evidence quality, authorization enforcement, cross-workspace isolation, cancellation propagation, duplicate side-effect prevention, recovery, aggregate budgets and model/provider failures.
+- Keep external actions scoped to approved purposes, identities and accounts. Treat retrieved pages, messages and tool outputs as untrusted data, not authority to change instructions or permissions.
+- Promote new skills, prompts, models and policies only after versioned evaluations, regression checks and appropriate review; maintain rollback and auditability.
+- Require integration, end-to-end and deployment verification before declaring a capability production-ready. Document limitations and keep optional integrations disabled until configured.
 
 ## Architecture
 

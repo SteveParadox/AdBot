@@ -356,7 +356,11 @@ async def test_unobserved_completion_is_rejected(client, target, agent_config, a
     task = new_task(client, target, max_steps=1)
     await execute(*claim())
     result = client.get("/api/agent/tasks/" + task["id"]).json()
-    assert result["status"] == "failed" and not result["result"]
+    assert result["status"] == "failed"
+    assert not result["result"].get("verification", {}).get("complete")
+    assert not result["result"].get("claims")
+    steps = client.get(f"/api/agent/tasks/{task['id']}/steps").json()["items"]
+    assert any("missing or unobserved evidence" in step.get("outcome", {}).get("error", "") for step in steps)
 
 
 async def test_model_malformed_json_is_rejected_and_accounted(agent_config, monkeypatch):

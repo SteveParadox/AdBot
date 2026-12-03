@@ -45,6 +45,11 @@ def words(text):
 def decide(payload):
     if payload["purpose"] == "plan":
         return payload["seed_plan"]
+    if payload["purpose"] == "synthesize":
+        # Match the canonical draft contract for the new evidence-first path;
+        # retain literal quotes instead of inventing semantic conclusions.
+        return {"claims": [{"text": row["quote"], "evidence_ids": [row["id"]]}
+                           for row in payload.get("evidence", []) if row.get("quote")]}
     goal = payload["objective"]
     memory = payload.get("session_memory", {})
     observation = payload.get("current_page", {})

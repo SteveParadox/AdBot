@@ -17,3 +17,16 @@ it("renders actual progress, constraints and recovery without treating checkpoin
 it("displays pending planning state", () => {
   expect(renderToStaticMarkup(<AgentPlan />)).toContain("Waiting for a saved plan.");
 });
+
+it("shows action count independently from bounded recovery attempts", () => {
+  const planning: Planning = {
+    specification: { objective: "Find verified facts", instruction_clauses: [], constraints: [], success_criteria: [], output_format: "answer", ambiguities: [] },
+    plan: { intent: { entities: [], secondary_objectives: [], optional_outcomes: [], ambiguities: [] }, subtasks: [
+      { id: "research", description: "Inspect sources", kind: "research", dependencies: [], status: "active", actions: 12, attempts: 1, max_attempts: 3, step_budget: 20, outcome: "" },
+    ] },
+    generation: 1, active_subtask: "research", warnings: [], replans: [],
+  };
+  const html = renderToStaticMarkup(<AgentPlan planning={planning} />);
+  expect(html).toContain("Actions 12/20");
+  expect(html).toContain("Attempts 1/3");
+});

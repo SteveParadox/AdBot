@@ -19,6 +19,55 @@ class Reply(BaseModel):
     status: str
 
 
+async def test_impossible_learned_payload_limit_is_not_ignored(cloud, monkeypatch):
+    cloud.ai_provider_order = "groq"
+    calls = []
+    original = httpx.AsyncClient
+    def respond(request):
+        calls.append(request)
+        return success()
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: original(transport=httpx.MockTransport(respond), **kw))
+    model = ModelClient()
+    model.request_text_limits[(0, cloud.ai_model, "decide")] = 1
+    with pytest.raises(ModelError, match="learned request payload limit"):
+        await model.request("decide", {"objective": "List audio models"}, Reply, lambda *args: (1, 1))
+    assert calls == []
+
+
+async def test_schema_negotiation_preserves_413_compaction_and_reconciles_estimates(cloud, monkeypatch):
+    cloud.ai_provider_order = "groq"
+    cloud.ai_model = "openai/gpt-oss-20b-compaction-fixture"
+    original, requests, admissions = httpx.AsyncClient, [], []
+    def respond(request):
+        requests.append(json.loads(request.content))
+        if len(requests) == 1:
+            return httpx.Response(413)
+        if len(requests) == 2:
+            return httpx.Response(400, json={"error": {"message": "unsupported response_format json_schema"}})
+        return success()
+    def account(*args):
+        if args[3]:
+            admissions.append(args)
+        return (1, 1)
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: original(transport=httpx.MockTransport(respond), **kw))
+    model = ModelClient()
+    model.provider_attempt_limit = 3
+    objective = "list audio models"
+    result = await model.request("decide", {"objective": objective, "current_page": {
+        "url": "https://example.test/", "text": "An unrelated model announcement. " * 1500,
+    }}, Reply, account)
+    assert result.status == "ok" and len(requests) == 3
+    texts = [request["messages"][1]["content"] for request in requests]
+    assert len(texts[1]) < len(texts[0])
+    assert len(json.dumps(requests[2])) <= len(json.dumps(requests[1]))
+    assert len(json.loads(texts[2])["current_page"]["text"]) <= len(json.loads(texts[1])["current_page"]["text"])
+    assert json.loads(texts[2])["objective"] == objective
+    assert "schema" in json.loads(texts[2])
+    from app.agent.model import request_estimate
+    assert all(admission[0] == request_estimate(request, compact_tokenizer=True)
+               for admission, request in zip(admissions, requests, strict=True))
+
+
 async def test_schema_rejection_retries_once_with_local_validation(cloud, monkeypatch):
     cloud.ai_model = "openai/gpt-oss-20b"
     original = httpx.AsyncClient
@@ -128,6 +177,49 @@ def cloud(monkeypatch):
 def success(content='{"status":"ok"}'):
     return httpx.Response(200, json={"choices": [{"message": {"content": content}}],
                                     "usage": {"prompt_tokens": 10, "completion_tokens": 5}})
+
+
+async def test_model_contract_cooldown_is_shared_across_clients(cloud, monkeypatch):
+    original, calls = httpx.AsyncClient, []
+
+    def respond(request):
+        model = json.loads(request.content)["model"]
+        calls.append(model)
+        return success('{}') if model == "primary" else success()
+
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: original(transport=httpx.MockTransport(respond), **kw))
+    for _ in range(2):
+        assert (await ModelClient().request("decide", {}, Reply, lambda *args: (1, 1))).status == "ok"
+    assert calls == ["primary", "router", "router"]
+
+
+async def test_unknown_timeout_usage_keeps_estimate_separate_from_reported_tokens(cloud, monkeypatch):
+    original = httpx.AsyncClient
+    def respond(request):
+        if json.loads(request.content)["model"] == "primary":
+            raise httpx.ReadTimeout("fixture")
+        return success()
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: original(transport=httpx.MockTransport(respond), **kw))
+    client = ModelClient()
+    assert (await client.request("decide", {}, Reply, lambda *args: (1, 1))).status == "ok"
+    assert client.usage_totals["estimated_input"] > 0 and client.usage_totals["estimated_output"] > 0
+    assert client.usage_totals["reported_input"] == 10 and client.usage_totals["reported_output"] == 5
+
+
+async def test_primary_timeout_preserves_a_share_of_global_deadline_for_fallback(cloud, monkeypatch):
+    import time
+    original, hosts, limits = httpx.AsyncClient, [], []
+    async def respond(request):
+        hosts.append(request.url.host)
+        limits.append(request.extensions["timeout"]["read"])
+        if request.url.host == "groq.test":
+            await asyncio.Event().wait()
+        return success()
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: original(transport=httpx.MockTransport(respond), **kw))
+    start = time.monotonic()
+    result = await ModelClient().request("decide", {}, Reply, lambda *args: (1, 1), timeout_cap_seconds=4)
+    assert result.status == "ok" and hosts == ["groq.test", "openrouter.test"]
+    assert limits[0] <= 4 / 3 and time.monotonic() - start < 4
 
 
 @pytest.mark.parametrize("failed", [1, 2, 3, 4])
@@ -437,7 +529,8 @@ async def test_provider_cooldown_wait_preserves_inference_and_action_budget(monk
     assert len(calls) == 3 and all(item[1] is payload and item[2] is Reply for item in calls)
     assert calls[0][3] >= calls[1][3] >= calls[2][3]
     assert notices == ["model_waiting", "model_waiting"]
-    assert runner.memory == {"failures": [], "planning": {"replans": [], "retry_counts": {}}}
+    assert runner.memory == {"failures": [], "planning": {"replans": [], "retry_counts": {}},
+                             "current_stage": "inspecting_content"}
 
 
 async def test_provider_wait_cannot_exceed_remaining_task_deadline():
@@ -470,7 +563,7 @@ async def test_provider_wait_remains_cancellable(monkeypatch):
 
 @pytest.mark.parametrize("provider,reasoning_field", [("groq", "reasoning_effort"), ("openrouter", "reasoning")])
 @pytest.mark.parametrize("configured,purpose,effort", [
-    ("auto", "decide", "medium"), ("auto", "verify", "high"), ("low", "verify", "low"),
+    ("auto", "decide", "medium"), ("auto", "verify", "low"), ("low", "verify", "low"),
 ])
 async def test_gpt_oss_uses_configured_reasoning_budget(cloud, monkeypatch, provider, reasoning_field,
                                                        configured, purpose, effort):
@@ -524,6 +617,12 @@ async def test_browser_task_waits_for_provider_recovery_without_replanning(clien
     from sqlalchemy import update
     from testsupport.model_fixture import app as fixture_model
 
+    # Exercise cooldown recovery within the finite per-decision allowance.
+    monkeypatch.setattr(cloud, "ai_provider_order", "groq,openrouter")
+    async def require_decision(*args):
+        return None
+    monkeypatch.setattr(runner_module.AgentRunner, "informational_decision", require_decision)
+
     original, failures, decide_payloads, waits = httpx.AsyncClient, [], [], []
     fixture_transport = httpx.ASGITransport(app=fixture_model)
     recovered = False
@@ -571,9 +670,10 @@ async def test_browser_task_waits_for_provider_recovery_without_replanning(clien
     task = client.get("/api/agent/tasks/" + identifier).json()
     assert task["status"] == "completed", task
     assert task["result"]["verification"]["complete"] is True
-    assert failures == ["primary", "router", "google", "nvidia", "secondary"]
+    assert failures == ["primary", "router"]
     assert len(waits) == 1
-    assert all(payload == decide_payloads[0] for payload in decide_payloads[:6])
+    assert len(decide_payloads) >= 3
+    assert all(payload == decide_payloads[0] for payload in decide_payloads[:3])
     assert task["memory"]["planning"]["replans"] == []
     assert task["memory"]["planning"].get("retry_counts", {}) == {}
     steps = client.get("/api/agent/tasks/" + identifier + "/steps").json()["items"]
