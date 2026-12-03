@@ -201,12 +201,17 @@ class AgentRunner(Runner):
                  or set(words(self.objective)) & {"layout", "appearance", "color", "colour", "screenshot"})
             else None
         )
+        inference_admissions = 0
         async def account_async(*args):
+            nonlocal inference_admissions
             if len(args) >= 5 and args[3] and isinstance(args[4], dict):
                 args = (*args[:4], {**args[4], "purpose": kind})
             # All model purposes share one serialized admission/accounting path.
             async with self.classification_account_lock:
-                return await database_call(self.account, *args)
+                result = await database_call(self.account, *args)
+                if args[3]:
+                    inference_admissions += 1
+                return result
 
         provider_waits = 0
         while True:
@@ -228,6 +233,9 @@ class AgentRunner(Runner):
                 time_reserve = (min(20, remaining / 4) if research and kind == "decide"
                                 and self.memory.get("evidence") else 0)
                 selected_client = client or self.model
+                tier = self.memory.get("adaptive_budget", {}).get("tier")
+                attempt_limit = 4 if tier == "configured" else 3
+                selected_client.provider_attempt_limit = max(0, attempt_limit - inference_admissions)
                 try:
                     return await selected_client.request(
                         kind, payload, schema, account_async, image, timeout_cap_seconds=remaining - time_reserve,
@@ -1056,6 +1064,8 @@ class AgentRunner(Runner):
                 if len(self.memory["evidence"]) > before_capture:
                     consecutive_failures = 0
             decision = None
+            destination = None
+            checked_destination = None
             decision_origin = "deterministic"
             deterministic = False
             opener_key = None
@@ -1097,6 +1107,10 @@ class AgentRunner(Runner):
                             decision, opener_key = self.discover_search(observation, approved_posts)
                     if enumeration:
                         decision = self.enumeration_decision(observation, controller.observer.structural_groups)
+                        needs_discovery = (self.memory.pop("enumeration_recovery_pending", False)
+                                           or observation.get("discovery", {}).get("mapping_rejections", {}).get("missing_subject_context"))
+                        if needs_discovery and decision is None:
+                            decision = self.discovery_alternative(observation)
                     if terminal is None and decision is None:
                         if use_directory:
                             # Retain bounded candidate excerpts from the read-only
@@ -1207,7 +1221,10 @@ class AgentRunner(Runner):
                          if decision.target and e["element_id"] == decision.target.element_id), None)
                     if target_url:
                         # A policy-denied action is not silently substituted.
-                        allowed_url = self.policy.check(target_url)
+                        from .policy_memory import preflight
+                        destination = target_url
+                        allowed_url = await preflight(self.memory, target_url, self.permitted)
+                        checked_destination = target_url
                         target_key = destination_key(allowed_url)
                         history = self.memory.get("research_destinations", {})
                         if (target_key == destination_key(observation["url"])
@@ -1231,6 +1248,13 @@ class AgentRunner(Runner):
                     if search_control(target, approved_posts) and search_query_allowed(self.objective, decision.text):
                         decision = decision.model_copy(update={"decision": "SEARCH", "subtask_id": None})
                 decision_data = decision.model_dump()
+                destination = decision.url if decision.decision in {"NAVIGATE", "OPEN_TAB"} else None
+                if decision.decision == "CLICK" and decision.target:
+                    destination = next((element.get("href") for element in observation.get("elements", [])
+                                        if element.get("element_id") == decision.target.element_id), None)
+                if destination and destination != checked_destination:
+                    from .policy_memory import preflight
+                    await preflight(self.memory, destination, self.permitted)
                 key = action_key(decision_data)
                 if research or general_discovery:
                     from .progress import guard_strategy
@@ -1584,11 +1608,17 @@ class AgentRunner(Runner):
                 # either can fail when the dispatch destroyed the page.
                 if ambiguous_write:
                     category = "uncertain_submission"
+                elif classify_failure(exc) in {"robots_restriction", "authorization_restriction", "policy_restriction"}:
+                    category = replan(self.memory["planning"], exc, observation, action_only=True)
+                    self.memory["planning"]["stagnant"] += 1
+                    counts = self.memory["planning"]["action_counts"]
+                    failed_key = "restricted:" + str(destination or observation["url"])
+                    counts[failed_key] = counts.get(failed_key, 0) + 1
                 elif research or enumeration or use_directory:
                     # A one-step synthetic research checkpoint can deadlock a
                     # multi-hop source search. The current phase and job bounds
                     # already limit recovery.
-                    category = classify_failure(exc)
+                    category = replan(self.memory["planning"], exc, observation, action_only=True)
                 else:
                     category = replan(self.memory["planning"], safe_reason, observation,
                                       action_only=general_discovery or safe_error == "Task does not authorize form input")
@@ -1627,7 +1657,7 @@ class AgentRunner(Runner):
                 except (BrowserError, BrowserCrashed) as recovery_error:
                     raise BrowserCrashed("Agent browser unavailable during recovery") from recovery_error
                 if research and decision and not controller.engine.dispatch_started and (
-                    category == "requires_authorization" or decision.decision == "EXTRACT"
+                    category in {"requires_authorization", "robots_restriction", "authorization_restriction", "policy_restriction"} or decision.decision == "EXTRACT"
                     or safe_error.startswith("Completion already failed")
                     or safe_error.startswith("Comparison evidence is missing")
                     or safe_error.startswith("Semantic navigation loop:")
@@ -1703,7 +1733,7 @@ class AgentRunner(Runner):
     def discovery_exclusions(self):
         return {destination_key(url) for url in self.memory.get("visited_urls", [])} | set(
             self.memory.get("rejected_collection_sources", [])
-        )
+        ) | set(self.memory.get("policy_restrictions", {}))
 
     def enumeration_decision(self, observation, structural_groups=None):
         capture = self.memory.get("structured_capture")
@@ -1802,6 +1832,7 @@ class AgentRunner(Runner):
         del groups[:-100]
         self.memory.pop("structured_capture", None)
         self.memory.pop("enumeration_verified_capture", None)
+        self.memory["enumeration_recovery_pending"] = True
         retained = {row["id"] for row in self.memory.get("research_partial", {}).get("evidence", [])}
         self.memory["evidence"] = [row for row in self.memory["evidence"]
                                    if not row["id"].startswith("capture-") or row["id"] in retained]
@@ -1944,7 +1975,8 @@ class AgentRunner(Runner):
                 return False
             return (history.get(key) != count and key not in self.memory.get("rejected_collection_sources", []))
 
-        available = [element for element in observation["elements"] if available_control(element)]
+        from .policy_memory import available_elements
+        available = [element for element in available_elements(self.memory, observation["elements"]) if available_control(element)]
         groups = observation.get("record_groups", [])
         if getattr(self, "enumeration_mode", False):
             from .structure import rejected_group
@@ -2122,6 +2154,7 @@ class AgentRunner(Runner):
         phase = next((step["description"] for step in plan.get("subtasks", [])
                       if step["id"] == plan.get("active_subtask")), "")
         return {
+            "policy_restriction_count": len(self.memory.get("policy_restrictions", {})),
             "visited_urls": self.memory["visited_urls"][-30:],
             "evidence": retrieve_evidence(self.memory["evidence"], self.objective, observation, phase=phase,
                                           exact=getattr(self, "research_mode", False)),

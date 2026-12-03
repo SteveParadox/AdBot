@@ -171,7 +171,7 @@ def test_resolved_read_only_route_tightens_existing_configured_budget(client, ta
 
     task = new_task(client, target, objective="Reference managers", mode="autonomous")
     runner = AgentRunner(*claim())
-    assert runner.memory["adaptive_budget"]["max_model_calls"] == 50
+    assert runner.memory["adaptive_budget"]["max_model_calls"] == 12
     initial_deadline = runner.deadline
     route = ExecutionRoute("informational", "Inspect authorized source passages")
     runner.persist_resolved_budget(route)

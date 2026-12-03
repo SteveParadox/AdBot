@@ -16,6 +16,12 @@ def diagnose(session, job, message, exception=None):
     category, stage, recovery = "execution", "execution", "Inspect the job events and correct the failed operation before retrying."
     if uncertain:
         category, stage, recovery = "uncertain_submission", "interaction", "Check the destination for the action result before starting another task; do not replay automatically."
+    elif "model-call budget" in text or "provider attempt budget" in text:
+        category, stage, recovery = "model_call_budget", "model_request", "Inference admission limit reached; inspect provider failures and available partial evidence."
+    elif "robots.txt unavailable" in text:
+        category, stage, recovery = "navigation", "action_preflight", "Retry once the destination's robots.txt is reachable."
+    elif "robots" in text or "allowlist" in text or "deterministic policy restriction" in text:
+        category, stage, recovery = "policy_restriction", "action_preflight", "Choose another authorized source; do not retry the prohibited destination under unchanged policy."
     elif "token budget exhausted" in text:
         category, stage, recovery = "model_token_budget", "model_request", "Inspect estimated input, reserved output and the remaining task token budget."
     elif isinstance(exception, ModelContextExceeded) or "context window too small" in text:
@@ -45,7 +51,7 @@ def diagnose(session, job, message, exception=None):
         last_success = {"action": (successful.decision or {}).get("decision"), "step": successful.number}
     else:
         visit = session.scalar(select(PageVisit).where(PageVisit.job_id == job.id, PageVisit.error.is_(None)).order_by(PageVisit.id.desc()).limit(1))
-        last_success = {"action": "NAVIGATE", "step": None} if visit else None
+        last_success = {"action": "NAVIGATE", "step": None} if visit and job.job_type != "agent" else None
     diagnostics = ({"request_component_bytes": exception.components}
                    if category == "model_context_limit" and isinstance(exception, ModelContextExceeded)
                    and exception.components else {})

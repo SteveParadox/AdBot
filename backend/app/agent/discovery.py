@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 from .contracts import Decision
 from .routing import words, semantic_terms
 from .research import destination_key
+from .progress import canonical_url
 from .structure import RecordCapture, group_signature, map_group, rejected_group
 
 _GENERIC = set("a an the list show find collect identify give provide please of for to and or all every best top ai software tool tools product products option options".split())
@@ -70,7 +71,7 @@ def source_eligible(objective, element, *, catalog_only=False):
 def observed_links(observation, objective, policy, *, excluded=(), catalog_only=False):
     if any(dialog.get("visible") for dialog in observation.get("dialogs", [])):
         return []
-    excluded = set(excluded) | {destination_key(observation["url"])}
+    excluded = {canonical_url(url) for url in excluded} | {canonical_url(observation["url"])}
     candidates = {}
     for element in observation.get("elements", []):
         href = element.get("href")
@@ -86,7 +87,7 @@ def observed_links(observation, objective, policy, *, excluded=(), catalog_only=
             href = policy.check(href)
         except ValueError:
             continue
-        if urlsplit(href).scheme not in {"http", "https"} or destination_key(href) in excluded:
+        if urlsplit(href).scheme not in {"http", "https"} or canonical_url(href) in excluded:
             continue
         if not source_eligible(objective, {**element, "href": href}, catalog_only=catalog_only):
             continue
@@ -195,6 +196,15 @@ def automatic_capture(observation, groups, objective, *, rejected=(), max_rows=4
                 continue
             relevant = sum(bool(relevance(objective, fields["Description"])) for fields, _ in mapped.values())
             heading_score = relevance(objective, group.get("label", ""))
+            # A shared type noun alone (e.g. "model") does not justify
+            # classifying unrelated homepage cards for a narrower subject.
+            specific = concepts(objective) - {"model", "models"}
+            if specific and not any(
+                specific & concepts(" ".join([group.get("label", ""), fields["Name"], fields["Description"]]))
+                for fields, _ in mapped.values()
+            ):
+                reject("missing_subject_context")
+                continue
             # Unrelated cards remain available to the model, but don't spend a
             # classification batch on them purely because they are repeated.
             generic_catalog = not concepts(objective) and bool(
@@ -431,8 +441,8 @@ def search_opener(observation, policy, attempts):
 
 
 def update_frontier(frontier, observation, objective, policy, excluded):
-    excluded = set(excluded) | {destination_key(observation["url"])}
-    candidates = {key: value for key, value in frontier.items() if key not in excluded}
+    excluded = {canonical_url(url) for url in excluded} | {canonical_url(observation["url"])}
+    candidates = {key: value for key, value in frontier.items() if canonical_url(key) not in excluded}
     for score, url in observed_links(observation, objective, policy, excluded=excluded):
         key = destination_key(url)
         if score > candidates.get(key, {}).get("score", 0):
@@ -443,9 +453,9 @@ def update_frontier(frontier, observation, objective, policy, excluded):
 def frontier_candidate(frontier, observation, policy, excluded, *, minimum=5):
     if any(dialog.get("visible") for dialog in observation.get("dialogs", [])):
         return None
-    excluded = set(excluded) | {destination_key(observation["url"])}
+    excluded = {canonical_url(url) for url in excluded} | {canonical_url(observation["url"])}
     for key, item in sorted(frontier.items(), key=lambda pair: (-pair[1]["score"], pair[0])):
-        if key in excluded or item["score"] < minimum:
+        if canonical_url(key) in excluded or item["score"] < minimum:
             continue
         try:
             url = policy.check(item["url"])

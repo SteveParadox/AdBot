@@ -11,6 +11,20 @@ def record(name, description):
     ]}
 
 
+def test_generic_model_mention_does_not_trigger_narrow_subject_capture():
+    group = {"id": 2, "kind": "repeated", "label": "What changed today?", "records": [
+        record("Rankings", "Find popular tools with honest assessments of their limitations."),
+        record("Comparisons", "Side-by-side breakdowns of popular software tools and tradeoffs."),
+        record("Updates", "Browse new model and tool announcements with verified release links."),
+    ]}
+    page = {"url": "https://example.test/", "record_groups": [{"id": 2}], "elements": []}
+    diagnostics = {}
+    assert automatic_capture(page, {2: group}, "list audio model", diagnostics=diagnostics) is None
+    assert diagnostics["mapping_rejections"]["missing_subject_context"]
+    group["label"] = "Audio models"
+    assert automatic_capture(page, {2: group}, "list audio model") is not None
+
+
 def test_capture_repeated_records_before_navigation():
     url = "https://example.test/"
     group = {"id": 2, "kind": "repeated", "label": "Buyer utilities",

@@ -60,6 +60,72 @@ async def intelligence_outage():
     return JSONResponse({"error": "fixture outage"}, status_code=503)
 
 
+@fixture_app.get("/rejected-audio-list", response_class=HTMLResponse)
+def rejected_audio_list():
+    return '''<main><h1>Audio examples</h1>
+    <table><thead><tr><th>Name</th><th>Description</th></tr></thead><tbody>
+    <tr><td>Echo</td><td>An audio player demonstration for listening to uploaded recordings.</td></tr>
+    <tr><td>Wave</td><td>An audio tutorial explaining how to edit recordings in a browser.</td></tr>
+    </tbody></table><a href="/intelligence/source">Audio model releases</a></main>'''
+
+
+@fixture_app.get("/generic-sections", response_class=HTMLResponse)
+def generic_sections():
+    return '''<main><h1>Daily news</h1>
+    <table><thead><tr><th>Name</th><th>Description</th></tr></thead><tbody>
+    <tr><td>Rankings</td><td>Find popular software tools with honest assessments of their limitations.</td></tr>
+    <tr><td>Updates</td><td>Browse new model and tool announcements with verified release links.</td></tr>
+    </tbody></table><a href="/intelligence/source">Audio model releases</a></main>'''
+
+
+@pytest.mark.browser
+async def test_unrelated_section_cards_yield_to_observed_subject_link(
+    client, target, agent_config, agent_servers, monkeypatch,  # noqa: F811
+):
+    from app.agent.runner import AgentRunner
+    async def unexpected_inference(*args, **kwargs):
+        raise AssertionError("Observed subject link must precede decision inference")
+    monkeypatch.setattr(AgentRunner, "ask_model", unexpected_inference)
+    set_url(client, target, "/generic-sections")
+    task = new_task(client, target, objective="list audio models", mode="autonomous",
+                    max_steps=1, allow_search_input=True, allow_form_input=False)
+    await execute(*claim())
+    steps = client.get("/api/agent/tasks/" + task["id"] + "/steps").json()["items"]
+    assert steps[0]["decision"]["decision"] == "NAVIGATE"
+    assert steps[0]["decision"]["url"].endswith("/intelligence/source")
+    saved = client.get("/api/agent/tasks/" + task["id"]).json()
+    assert saved["model_calls"] == 0
+    assert saved["status"] != "completed"
+
+
+@pytest.mark.browser
+async def test_rejected_capture_recovers_through_observed_frontier_without_decision_inference(
+    client, target, agent_config, agent_servers, monkeypatch,  # noqa: F811
+):
+    from app.agent.runner import AgentRunner
+    async def reject(self, capture):
+        for row in capture["records"].values():
+            row["classification"] = "excluded"
+    async def unexpected_inference(*args, **kwargs):
+        raise AssertionError("Observed recovery must precede another model decision")
+    monkeypatch.setattr(AgentRunner, "classify_structured", reject)
+    monkeypatch.setattr(AgentRunner, "ask_model", unexpected_inference)
+    set_url(client, target, "/rejected-audio-list")
+    task = new_task(client, target, objective="list audio models", mode="autonomous",
+                    max_steps=3, allow_search_input=True, allow_form_input=False)
+    await execute(*claim())
+    steps = client.get("/api/agent/tasks/" + task["id"] + "/steps").json()["items"]
+    actions = {step["number"]: step for step in steps}
+    assert actions[1]["decision"]["decision"] == "CAPTURE_RECORDS"
+    assert "no qualifying records" in actions[2]["outcome"]["error"]
+    assert actions[3]["decision"]["decision"] == "NAVIGATE"
+    assert actions[3]["decision"]["url"].endswith("/intelligence/source")
+    saved = client.get("/api/agent/tasks/" + task["id"]).json()
+    assert saved["model_calls"] == 0
+    assert saved["status"] != "completed"
+    assert saved["memory"]["planning"]["replans"]
+
+
 @pytest.mark.browser
 @pytest.mark.parametrize("variant", ["initial", "navigation", "search", "dynamic"])
 async def test_evidence_driven_worker_flow(client, target, agent_config, agent_servers, variant):  # noqa: F811
