@@ -26,9 +26,7 @@ def adaptive_budget(objective, route, options, *, started_at, duration, previous
         terms = len(objective.split())
         complex_request = (len(criteria) > 3 or terms > 45 or
                            re.search(r"\b(?:exhaustive|every|all|comprehensive|systematic)\b", objective, re.I))
-        if prompt_lookup(objective) and len(criteria) == 1 and terms <= 20:
-            tier, limits = "simple", (12000, 8, 120, 6)
-        elif complex_request:
+        if complex_request:
             tier, limits = "complex", (90000, 80, 600, 48)
         elif route.name == "informational" and prompt_lookup(objective) and len(criteria) == 1 and terms <= 20:
             tier, limits = "simple", (12000, 8, 120, 6)

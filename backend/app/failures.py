@@ -18,6 +18,8 @@ def diagnose(session, job, message, exception=None):
         category, stage, recovery = "uncertain_submission", "interaction", "Check the destination for the action result before starting another task; do not replay automatically."
     elif "model-call budget" in text or "provider attempt budget" in text:
         category, stage, recovery = "model_call_budget", "model_request", "Inference admission limit reached; inspect provider failures and available partial evidence."
+    elif "robots.txt unavailable" in text:
+        category, stage, recovery = "navigation", "action_preflight", "Retry once the destination's robots.txt is reachable."
     elif "robots" in text or "allowlist" in text or "deterministic policy restriction" in text:
         category, stage, recovery = "policy_restriction", "action_preflight", "Choose another authorized source; do not retry the prohibited destination under unchanged policy."
     elif "token budget exhausted" in text:

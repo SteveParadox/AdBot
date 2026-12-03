@@ -459,6 +459,8 @@ def classify_failure(exc):
     from .model import ModelError, ModelQuotaExceeded
 
     message = str(exc).lower()
+    if "robots.txt unavailable" in message:
+        return "transient"
     if isinstance(exc, ModelQuotaExceeded):
         return "temporarily_unavailable"
     if isinstance(exc, ModelError) and any(term in message for term in ("json schema", "response contract", "invalid json")):
@@ -477,7 +479,7 @@ def classify_failure(exc):
         return "evidence_deficiency"
     if any(s in message for s in ("subtasks have not completed", "unfinished dependencies", "completion already failed")):
         return "requires_replanning"
-    if any(s in message for s in ("timeout", "network", "connection", "robots.txt unavailable")):
+    if any(s in message for s in ("timeout", "network", "connection")):
         return "transient"
     if any(s in message for s in ("detached", "changed", "stale", "not visible", "disabled")):
         return "requires_replanning"

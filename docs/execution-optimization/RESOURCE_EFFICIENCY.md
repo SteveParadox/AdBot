@@ -11,7 +11,9 @@ dispatch. Robots/allowlist failures enter a task-scoped, checkpointed registry.
 Canonical URL identities ignore fragments/query ordering without discarding
 application query parameters. Equivalent known restrictions fail before repeating
 network checks. Blocked links are excluded from model-facing controls/frontiers;
-the planner also receives restriction categories. Existing live controller,
+the planner receives a restriction count without the denied URLs. A temporary
+robots.txt outage still blocks navigation but does not populate the denial cache.
+Existing live controller,
 redirect, DNS, mutation and network checks remain authoritative for every action.
 The registry is bounded and fails closed on overflow. It lasts for the immutable
 task/policy snapshot; a new authorized task starts a new registry.
