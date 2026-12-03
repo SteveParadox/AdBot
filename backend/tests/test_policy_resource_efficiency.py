@@ -37,6 +37,20 @@ async def test_cached_authorization_denial_retains_its_failure_category():
         assert classify_failure(failure.value) == "authorization_restriction"
 
 
+async def test_temporary_robots_outage_does_not_poison_destination():
+    memory = {}
+    url = "https://example.test/article"
+    async def unavailable(url):
+        raise PolicyError("robots.txt unavailable; crawl denied")
+    with pytest.raises(PolicyError) as failure:
+        await preflight(memory, url, unavailable)
+    assert classify_failure(failure.value) == "transient"
+    async def available(url):
+        return url
+    assert await preflight(memory, url, available) == url
+    assert memory["policy_restrictions"] == {}
+
+
 def test_discovery_frontier_excludes_equivalent_restricted_destinations():
     from types import SimpleNamespace
     from app.agent.discovery import observed_links, frontier_candidate, update_frontier

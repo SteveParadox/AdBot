@@ -1063,6 +1063,7 @@ class AgentRunner(Runner):
                     consecutive_failures = 0
             decision = None
             destination = None
+            checked_destination = None
             decision_origin = "deterministic"
             deterministic = False
             opener_key = None
@@ -1218,7 +1219,10 @@ class AgentRunner(Runner):
                          if decision.target and e["element_id"] == decision.target.element_id), None)
                     if target_url:
                         # A policy-denied action is not silently substituted.
-                        allowed_url = self.policy.check(target_url)
+                        from .policy_memory import preflight
+                        destination = target_url
+                        allowed_url = await preflight(self.memory, target_url, self.permitted)
+                        checked_destination = target_url
                         target_key = destination_key(allowed_url)
                         history = self.memory.get("research_destinations", {})
                         if (target_key == destination_key(observation["url"])
@@ -1246,7 +1250,7 @@ class AgentRunner(Runner):
                 if decision.decision == "CLICK" and decision.target:
                     destination = next((element.get("href") for element in observation.get("elements", [])
                                         if element.get("element_id") == decision.target.element_id), None)
-                if destination:
+                if destination and destination != checked_destination:
                     from .policy_memory import preflight
                     await preflight(self.memory, destination, self.permitted)
                 key = action_key(decision_data)
@@ -2148,7 +2152,7 @@ class AgentRunner(Runner):
         phase = next((step["description"] for step in plan.get("subtasks", [])
                       if step["id"] == plan.get("active_subtask")), "")
         return {
-            "policy_restrictions": self.memory.get("policy_restrictions", {}),
+            "policy_restriction_count": len(self.memory.get("policy_restrictions", {})),
             "visited_urls": self.memory["visited_urls"][-30:],
             "evidence": retrieve_evidence(self.memory["evidence"], self.objective, observation, phase=phase,
                                           exact=getattr(self, "research_mode", False)),

@@ -1199,7 +1199,9 @@ class ModelClient:
                             context_retry = True
                             provider_estimate = estimate()
                             if size_retry:
-                                self.request_text_limits[size_key] = len(provider_body["messages"][1]["content"])
+                                compact_content = provider_body["messages"][1]["content"]
+                                compact_text = compact_content[0]["text"] if isinstance(compact_content, list) else compact_content
+                                self.request_text_limits[size_key] = len(compact_text)
                             await record_unavailable(
                                 "Provider returned HTTP 413; retrying with a smaller payload" if size_retry else
                                 "Provider context limit reached; retrying a smaller request"

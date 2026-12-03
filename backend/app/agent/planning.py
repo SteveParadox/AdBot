@@ -477,7 +477,7 @@ def classify_failure(exc):
         return "evidence_deficiency"
     if any(s in message for s in ("subtasks have not completed", "unfinished dependencies", "completion already failed")):
         return "requires_replanning"
-    if any(s in message for s in ("timeout", "network", "connection")):
+    if any(s in message for s in ("timeout", "network", "connection", "robots.txt unavailable")):
         return "transient"
     if any(s in message for s in ("detached", "changed", "stale", "not visible", "disabled")):
         return "requires_replanning"

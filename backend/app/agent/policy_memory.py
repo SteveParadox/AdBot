@@ -7,6 +7,8 @@ def category(exc):
     if not isinstance(exc, PolicyError):
         return None
     message = str(exc).casefold()
+    if "robots.txt unavailable" in message:
+        return None
     if "robots" in message:
         return "robots_restriction"
     if any(term in message for term in ("allowlist", "authorized", "authorization", "scope")):
@@ -15,18 +17,24 @@ def category(exc):
 
 
 async def preflight(memory, url, permitted):
-    key = canonical_url(url)
+    try:
+        key = canonical_url(url)
+    except ValueError as exc:
+        raise PolicyError("Invalid URL") from exc
     restrictions = memory.setdefault("policy_restrictions", {})
     if key in restrictions:
         memory["policy_denial_attempts"] = memory.get("policy_denial_attempts", 0) + 1
         raise PolicyError("Known deterministic policy restriction: " + restrictions[key])
     try:
-        await permitted(url)
+        return await permitted(url)
     except PolicyError as exc:
+        restriction = category(exc)
+        if restriction is None:
+            raise
         memory["policy_denial_attempts"] = memory.get("policy_denial_attempts", 0) + 1
         if len(restrictions) >= 128:
             raise PolicyError("Policy restriction registry exhausted; no safe repeated discovery") from exc
-        restrictions[key] = category(exc)
+        restrictions[key] = restriction
         raise
 
 
