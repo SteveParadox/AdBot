@@ -1,0 +1,40 @@
+{
+  "status": "pending_authorization_and_independent_reference",
+  "historical": {
+    "date": "2026-11-25",
+    "source": "docs/execution-engine/VERIFICATION.md",
+    "inventory": 119,
+    "batches": 8,
+    "names": [
+      "Kimi",
+      "Perplexity",
+      "ChatGPT",
+      "Claude",
+      "Gemini"
+    ],
+    "warning": "Historical names and counts, not current verified gold records; do not score."
+  },
+  "targets": [
+    {
+      "id": "xavkit-chatbots",
+      "target": "https://xavkit.com/",
+      "objective": "List all AI chatbots in the complete public tools catalog, with title and source URL.",
+      "scope": "All unfiltered Tools pages; include standalone conversational assistants and answer engines; exclude unrelated products mentioning chat as a feature. Verify every match and exclusion independently. No login or write action.",
+      "status": "pending"
+    },
+    {
+      "id": "catalog-pagination",
+      "target": "https://books.toscrape.com/",
+      "objective": "Extract title, price and availability across all pages of a separately approved category.",
+      "scope": "Read-only; establish exact category and full reference first.",
+      "status": "candidate_not_authorized"
+    },
+    {
+      "id": "demo-controls",
+      "target": "https://the-internet.herokuapp.com/",
+      "objective": "Inspect authorized demo routes for common and custom controls, ambiguous labels and dynamic loading.",
+      "scope": "Read-only; interactive state changes require separate approval and task configuration.",
+      "status": "candidate_not_authorized"
+    }
+  ]
+}

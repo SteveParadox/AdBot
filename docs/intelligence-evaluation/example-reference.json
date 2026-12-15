@@ -1,0 +1,42 @@
+[
+  {
+    "id": "synthetic-price",
+    "mode": "fixture",
+    "expectComplete": true,
+    "records": [
+      {
+        "key": "cedar",
+        "fields": {
+          "title": "Cedar",
+          "price": 10.25
+        }
+      },
+      {
+        "key": "maple",
+        "fields": {
+          "title": "Maple",
+          "price": 16
+        }
+      }
+    ],
+    "claims": [
+      {
+        "key": "difference",
+        "text": "Maple costs €5.75 more than Cedar.",
+        "minSources": 2,
+        "sources": [
+          {
+            "url": "https://cedar.example/",
+            "quote": "Cedar costs 10.25 euros.",
+            "group": "cedar.example"
+          },
+          {
+            "url": "https://maple.example/",
+            "quote": "Maple costs 16 euros.",
+            "group": "maple.example"
+          }
+        ]
+      }
+    ]
+  }
+]
