@@ -276,6 +276,7 @@ def finish(session, job):
         and run.pages > 0
         and not run.truncated
         and not options.get("max_scrolls")
+        and not options.get("pagination_button")
         and run.invalid_count == 0
         and not unresolved
         and job.pages_visited < job.snapshot["configuration"]["max_pages"]

@@ -217,7 +217,7 @@ def recover_expired():
                 unsafe = bool(
                     last
                     and (last.status == "executing" or (last.outcome or {}).get("uncertain_submission"))
-                    and last.decision.get("decision") in {"CLICK", "TYPE", "SEARCH", "PRESS_KEY", "SET_CHECKED", "SELECT_OPTION"}
+                    and last.decision.get("decision") in {"CLICK", "TYPE", "SEARCH", "PRESS_KEY", "SET_SLIDER", "SET_CHECKED", "SELECT_OPTION"}
                 )
                 task = session.get(AgentTask, job.id)
                 task.pending_step_id = None

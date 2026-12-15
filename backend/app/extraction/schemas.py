@@ -116,6 +116,8 @@ class DatasetOptions(Strict):
     ready_selector: str | None = Field(None, max_length=500)
     empty_state_selector: str | None = Field(None, max_length=500)
     pagination_selector: str | None = Field(None, max_length=500)
+    pagination_button: str | None = Field(None, min_length=1, max_length=500)
+    max_button_clicks: int = Field(5, ge=1, le=10)
     ai_fallback: bool = False
     ai_max_tokens: int = Field(20000, ge=2000, le=100000)
 

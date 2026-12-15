@@ -110,7 +110,7 @@ async def enrich(runner, definition, raw, text, options):
     return raw
 
 
-async def end_marker_in_view(page, selector):
+async def selector_in_view(page, selector):
     # Playwright visibility includes off-screen elements. IntersectionObserver
     # also accounts for clipping by a nested scroll container.
     return await page.locator(selector).filter(visible=True).evaluate_all("""nodes => {
@@ -127,15 +127,100 @@ async def end_marker_in_view(page, selector):
 
 async def capture_windows(runner, page, definition, options, required):
     """Commit visible windows before scrolling can recycle their DOM nodes."""
+    button = options.get("pagination_button")
+    if not button:
+        return await _capture_windows(runner, page, definition, options, required)
+    limited = asyncio.Event()
+
+    def response_received(response):
+        if response.status in {429, 503}:
+            limited.set()
+
+    page.on("response", response_received)
+    try:
+        return await _capture_windows(runner, page, definition, options, required, limited)
+    finally:
+        page.remove_listener("response", response_received)
+
+
+def pagination_authorized(job_id, token):
+    with transaction() as session:
+        job = owned_job(session, job_id, token, write=True)
+        if job.cancel_requested:
+            raise InterruptedError("Pagination cancelled")
+        return job.job_type == "crawl" and not job.pause_requested
+
+
+async def advance_button(runner, page, selector, source, limited):
+    from ..agent.interaction import InteractionEngine
+    from ..agent.semantics import METADATA
+
+    if not await database_call(pagination_authorized, runner.id, runner.token):
+        return "pagination_not_authorized"
+    locator = page.locator(selector).filter(visible=True)
+    if await locator.count() != 1:
+        return "missing_or_ambiguous_button"
+    handle = await locator.element_handle(timeout=1000)
+    if not handle:
+        return "button_changed"
+    try:
+        meta = await handle.evaluate(METADATA)
+        if (meta["role"] != "button" or meta["form"] or meta["href"] or meta["tag"] not in {"button", "div", "span"}
+                or not meta["actionable"] or not meta["name"]):
+            return "unavailable_button"
+        await runner.permitted(source)
+        await asyncio.sleep(max(runner.cfg["delay_seconds"], runner.crawl_delay))
+        await runner.gate.wait()
+        await InteractionEngine(runner.cfg["navigation_timeout_ms"]).actionable(locator, pointer=True)
+        if not await database_call(pagination_authorized, runner.id, runner.token):
+            return "pagination_not_authorized"
+        if page.url != source or not await locator.evaluate_all(
+            "(nodes,e)=>nodes.length===1 && nodes[0]===e && e.isConnected", handle
+        ):
+            return "button_changed"
+        current = await handle.evaluate(METADATA)
+        if any(current[k] != meta[k] for k in ("role", "name", "form", "href", "actionable")):
+            return "button_changed"
+        if limited.is_set():
+            return "rate_limited"
+        await handle.click(timeout=min(3000, runner.cfg["navigation_timeout_ms"]))
+    finally:
+        await handle.dispose()
+
+
+async def _capture_windows(runner, page, definition, options, required, limited=None):
     limit, scrolls = options["max_records_per_page"], options["max_scrolls"]
+    button = options.get("pagination_button")
+    steps = scrolls + (options.get("max_button_clicks", 5) if button else 0)
+    clicks = moves = 0
     source = page.url
     container = options.get("scroll_container")
     surface = page.locator(container) if container and scrolls else None
     seen = set()
     ai = options["ai_fallback"] or any(rule["method"] == "ai" for rule in definition["fields"].values())
-    for index in range(scrolls + 1):
+    for index in range(steps + 1):
         await runner.gate.wait()
-        if index:
+        clicked = False
+        # A trial click scrolls the button into view. On a virtual list that
+        # can recycle unseen cards, even after the scroll budget is exhausted.
+        if index and button and (not scrolls or await selector_in_view(page, button)):
+            try:
+                reason = ("button_limit" if clicks >= options.get("max_button_clicks", 5)
+                          else await advance_button(runner, page, button, source, limited))
+            except (BrowserError, TimeoutError, ValueError):
+                reason = "button_interrupted"
+            if reason:
+                await database_call(save_page, runner.id, runner.token, source, [], True, scroll_stop=reason)
+                return True
+            clicks += 1
+            clicked = True
+            await asyncio.sleep(.5)
+            await runner.gate.wait()
+        elif index:
+            if moves >= scrolls:
+                await database_call(save_page, runner.id, runner.token, source, [], True, scroll_stop="scroll_limit")
+                return True
+            moves += 1
             if surface is not None:
                 await surface.hover()
                 before, distance = await surface.evaluate(
@@ -149,14 +234,30 @@ async def capture_windows(runner, page, definition, options, required):
             await asyncio.sleep(.5)
             await runner.gate.wait()
         if page.url != source:
+            if clicked:
+                await database_call(save_page, runner.id, runner.token, source, [], True, scroll_stop="button_navigation")
+                return True
             raise ValueError("Page changed during structured capture")
         captured = await capture(page, definition, limit)
+        if clicked:
+            # Allow delayed replacement without dispatching another click.
+            for _ in range(4):
+                if limited.is_set() or any(digest([{k: v for k, v in row.items() if k != "_observed_text"},
+                    row.get("_observed_text", captured["text"]) if ai else None]) not in seen
+                    for row in captured["records"]):
+                    break
+                await asyncio.sleep(.25)
+                await runner.gate.wait()
+                captured = await capture(page, definition, limit)
         if page.url != source:
+            if clicked:
+                await database_call(save_page, runner.id, runner.token, source, [], True, scroll_stop="button_navigation")
+                return True
             raise ValueError("Page changed during structured capture")
         empty = options.get("empty_state_selector")
         confirmed = bool(not seen and not captured["records"] and empty
                          and await page.locator(empty).filter(visible=True).count())
-        if not captured["records"] and not required and not seen and not confirmed and index == scrolls:
+        if not captured["records"] and not required and not seen and not confirmed and index == steps:
             return False
         if captured.get("metadataErrors") and (
             definition["record_method"] == "jsonld"
@@ -166,7 +267,7 @@ async def capture_windows(runner, page, definition, options, required):
         results = []
         for raw in captured["records"]:
             observed_text = raw.pop("_observed_text", captured["text"])
-            if scrolls:
+            if steps:
                 key = digest([raw, observed_text if ai else None])
                 if key in seen:
                     continue
@@ -183,35 +284,39 @@ async def capture_windows(runner, page, definition, options, required):
                 raw = await enrich(runner, definition, raw, observed_text, options)
             results.append(process_record(raw, definition, source))
         reason = None
-        if scrolls:
+        if steps:
             end = options.get("scroll_end_selector")
-            if captured["truncated"]:
+            if limited and limited.is_set():
+                reason = "rate_limited"
+            elif captured["truncated"]:
                 reason = "record_limit"
-            elif seen and end and await end_marker_in_view(page, end):
+            elif seen and end and await selector_in_view(page, end):
                 reason = "observed_end"
             elif len(seen) >= limit:
                 reason = "record_limit"
-            elif confirmed or (not seen and index == scrolls):
+            elif clicked and not results:
+                reason = "no_new_records"
+            elif confirmed or (not seen and index == steps):
                 reason = "empty"
             elif index and seen and not results:
                 # A row can span multiple viewports. Keep the original step
                 # ceiling, but allow forward motion through an unchanged batch.
-                if index < scrolls:
+                if index < steps:
                     after = (await surface.evaluate("e=>e.scrollTop") if surface is not None
                              else await page.evaluate("scrollY"))
                     if after > before:
                         continue
                 reason = "no_new_records"
-            elif index == scrolls:
-                reason = "scroll_limit"
+            elif index == steps:
+                reason = "button_limit" if clicked else "scroll_limit"
             elif not results:
                 continue
         # No new rows within the observation interval is not proof of an
         # exhaustive inventory, even when the scrollbar appears to be at the end.
-        truncated = captured["truncated"] or reason in {"record_limit", "scroll_limit", "no_new_records"}
+        truncated = captured["truncated"] or reason in {"record_limit", "scroll_limit", "button_limit", "rate_limited", "no_new_records"}
         await database_call(save_page, runner.id, runner.token, source, results, truncated,
                             empty_confirmed=confirmed, scroll_stop=reason)
-        if reason or not scrolls:
+        if reason or not steps:
             return True
     return False
 

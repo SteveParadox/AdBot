@@ -34,10 +34,22 @@ test("register target, launch crawl, inspect real persisted pages and screenshot
   await page
     .getByRole("combobox", { name: "Website", exact: true })
     .selectOption({ label: "E2E fixture" });
+  let pageReads = 0;
+  page.on("request", req => {
+    if (req.method() === "GET" && /\/jobs\/[^/]+\/pages$/.test(new URL(req.url()).pathname)) pageReads++;
+  });
   await page.getByRole("button", { name: "Start job" }).click();
   await expect(
     page.getByText("Job completed", { exact: true }).first(),
   ).toBeVisible({ timeout: 30000 });
+  await expect(
+    page.getByRole("heading", { name: /E2E fixture.*completed/i }),
+  ).toBeVisible();
+  const counter = page.locator(".run-metrics > div").filter({hasText:"Pages recorded"}).locator("strong");
+  await expect(counter).toHaveText("5");
+  await expect(page.getByRole("table").filter({hasText:"About fixture"}).locator("tbody tr")).toHaveCount(5);
+  expect(pageReads).toBeGreaterThan(0);
+  expect(pageReads).toBeLessThanOrEqual(7); // initial, at most once per visit and terminal reconciliation
   await expect(
     page.getByText("About fixture", { exact: true }).first(),
   ).toBeVisible();
