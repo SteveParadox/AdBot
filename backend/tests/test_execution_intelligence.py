@@ -205,3 +205,12 @@ def test_different_search_scopes_and_button_contexts_are_alternatives():
         attempts = [action_signature(action(kind, target={"element_id": name}, text="notes"), current)
                     for name in ["Archive", "News"]]
         assert attempts[0] != attempts[1]
+
+
+def test_field_requests_do_not_become_title_lookups():
+    from app.agent.routing import title_lookup
+
+    for objective in ("Report District and Capacity for Harbour Sites", "Show altitude and region of Alpine Stations"):
+        assert not title_lookup(objective)
+        assert select_route(objective, {}).name == "general"
+    assert title_lookup("Harbour Sites and Alpine Stations")

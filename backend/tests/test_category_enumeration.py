@@ -168,6 +168,10 @@ async def test_other_read_side_tasks_retain_evidence_verification(client, target
     async def respond(self, kind, payload, schema, *_args, **_kwargs):
         if kind == "plan":
             return schema.model_validate(payload["seed_plan"])
+        if kind == "synthesize":
+            # Exercise decision fallback after a real evidence-first draft.
+            assert payload["evidence"] and all(item["id"].startswith("dom-") for item in payload["evidence"])
+            return schema(claims=[])
         if kind == "verify":
             assert expected == payload["claims"][0]["text"]
             return Verification(complete=True, explanation="Observed source evidence supports the result", checks=[

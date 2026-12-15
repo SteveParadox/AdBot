@@ -196,6 +196,11 @@ async def test_browser_task_accepts_unused_null_claims_and_still_verifies_comple
         await response.aread()
         body = response.json()
         value = json.loads(body["choices"][0]["message"]["content"])
+        # An evidence-first draft can complete without ever testing the
+        # intermediate Decision schema. Require a subsequent decision here.
+        if "claims" in value and "decision" not in value and not null_responses:
+            assert value["claims"]
+            body["choices"][0]["message"]["content"] = json.dumps({"claims": []})
         if value.get("decision") == "COMPLETE" and not null_responses:
             # Research already has DOM evidence. Exercise an intermediate response
             # explicitly so the nullable-claims transport regression still runs.
