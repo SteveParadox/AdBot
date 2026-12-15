@@ -99,14 +99,26 @@ async def index_batch():
     return {"attempted": len(rows)}
 
 
-async def recall(owner, namespace, objective, task_id=None, budget=None):
+async def recall(owner, namespace, objective, task_id=None, budget=None, *, cache=None):
     cfg = settings()
+    if budget is not None and budget <= 0:
+        return {"items": [], "tokens_upper_bound": 0}
     values, model = None, None
     from ...research.ranking import tokens
     if cfg.memory_enabled and cfg.memory_vector_enabled and provider() and len(tokens(objective)) >= 3:
         try:
-            result = await embed([objective[:2000]])
-            values, model = result[0] if result else None, space()
+            # Runner-local and never checkpointed. Refresh the eligible rows on
+            # every decision, including after a correction or retention change.
+            model = space()
+            key = (owner, namespace, task_id, model, objective[:2000])
+            values = cache.get(key) if cache is not None else None
+            if values is None:
+                result = await embed([objective[:2000]])
+                if result and model == space():
+                    values = result[0]
+                    if cache is not None:
+                        cache.clear()
+                        cache[key] = values
         except Exception:
             # Embedding failures must never block a native task. No user content
             # or provider response is written to logs.

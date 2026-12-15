@@ -109,7 +109,13 @@ def unique_claims(claims):
     result = {}
     for claim in claims:
         key = (claim["kind"], " ".join(claim["text"].casefold().split()))
-        result.setdefault(key, claim)
+        if key not in result:
+            result[key] = dict(claim)
+        else:
+            # Each batch independently checked the same statement. Keep its
+            # corroborating citations for the final independence/freshness audit.
+            previous = result[key]
+            previous["evidence"] = list(dict.fromkeys([*previous["evidence"], *claim["evidence"]]))[:4]
     return list(result.values())
 
 

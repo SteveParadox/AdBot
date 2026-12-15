@@ -407,8 +407,9 @@ def retrieve(session, scope, query, *, embedding=None, model=None):
 
 def context(session, scope, objective, budget=None, *, embedding=None, model=None):
     cfg = settings()
-    if not cfg.memory_enabled or len(tokens(objective)) < 3:
+    if not cfg.memory_enabled or (budget is not None and budget <= 0) or len(tokens(objective)) < 3:
         return {"items": [], "tokens_upper_bound": 0}
+    objective = objective[:2000]
     result = retrieve(session, scope, Search(query=objective, namespace=scope.namespace, task_id=scope.task_id, limit=8), embedding=embedding, model=model)
     if scope.namespace != "workspace":
         shared = retrieve(session, Scope(scope.owner, "workspace", scope.task_id, scope.agent_id),

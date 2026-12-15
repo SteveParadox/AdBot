@@ -12,9 +12,11 @@ def task_outcome(session, job, objective, result, conversation_id=None):
         return
     namespace = job.website_id or "workspace"
     # An observation about a completed task is not a verified external fact.
+    partial = result.get("quality") == "partial" or result.get("partial") or result.get("verification", {}).get("complete") is False
+    label = "Partial result for task" if partial else "Completed authorized task"
     candidate = Candidate(category="episodic", kind="observation", namespace=namespace,
         source_job_id=job.id, conversation_id=conversation_id,
-        content=f"Completed authorized task: {objective[:900]}", importance=.6,
+        content=f"{label}: {objective[:900]}", importance=.6,
         provenance=[{"type": "observation", "reference": f"task:{job.id}"}])
     ingest(session, job.owner, candidate, trusted=True)
     evidence = {e["id"]: e for e in result.get("evidence", []) if isinstance(e, dict) and e.get("id")}
@@ -23,9 +25,15 @@ def task_outcome(session, job, objective, result, conversation_id=None):
         # Inference, conflicts, recommendations and unbound model output are not facts.
         if claim.get("kind", "fact") != "fact" or not ids or not set(ids) <= evidence.keys():
             continue
+        if claim.get("freshness") in {"stale", "mixed"} or any(
+            evidence[i].get("offer_observation", {}).get("volatile_fields") for i in ids
+        ):
+            continue
         content = claim.get("text", "")
         if not 10 <= len(content) <= 4000:
             continue
+        if claim.get("freshness") == "unknown":
+            content = "Undated finding, recheck before use: " + content[:3950]
         refs = [{"type": "research", "reference": f"task:{job.id}", "evidence_ids": list(ids)}]
         item = Candidate(category="semantic", kind="research", namespace=namespace,
             source_job_id=job.id, conversation_id=conversation_id, content=content,

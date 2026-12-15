@@ -336,3 +336,12 @@ def test_memory_survives_a_new_python_process(client):
     code = 'from app.db import Session,MemoryEntry; import sys; s=Session(); print(s.get(MemoryEntry, sys.argv[1]).id); s.close()'
     result = subprocess.run([sys.executable, '-c', code, row['id']], env=os.environ.copy(), capture_output=True, text=True, timeout=15, check=True)
     assert result.stdout.strip() == row['id']
+
+
+def test_long_objective_and_zero_context_budget(client):
+    row = create(client)
+    with transaction() as session:
+        objective = "AdBot PostgreSQL durable storage " + "additional requirement " * 110
+        assert service.context(session, service.Scope(OWNER), objective)["items"][0]["id"] == row["id"]
+        assert service.context(session, service.Scope(OWNER), objective, budget=0)["items"] == []
+        assert session.get(MemoryEntry, row["id"]).retrieval_count == 1

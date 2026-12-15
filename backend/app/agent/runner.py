@@ -81,9 +81,10 @@ class AgentRunner(Runner):
             self.restored_session = (
                 decrypt_session(task.encrypted_session) if self.options["session_persistence"] else None
             )
+            self.embedding_cache = {}
             self.hints = (
                 relevant_memories(session, job.owner, job.website_id, self.objective)
-                if self.options["memory_enabled"]
+                if self.options["memory_enabled"] and not settings().memory_enabled
                 else []
             )
 
@@ -538,6 +539,17 @@ class AgentRunner(Runner):
 
         problems = verification_failures(verification, criteria, verification_ids, claim_checks)
         if research:
+            from ..research.integrity import numerical_support, quoted_support
+
+            # Check the verifier's final subset, never the union of unrelated citations.
+            for check in checks:
+                if check.criterion not in claim_checks or not check.met:
+                    continue
+                text = check.criterion.partition(": ")[2]
+                quotes = [evidence[i]["quote"] for i in check.evidence_ids if i in verification_ids]
+                if not numerical_support(text, quotes) or not quoted_support(text, quotes):
+                    check.met = False
+                    problems.append("Unsupported number or quotation: " + check.criterion[:160])
             problems.extend("Insufficient subject coverage: " + check.criterion[:160]
                             for check in checks if check.criterion not in claim_checks
                             and not self.research_check_supported(check, verification_ids))
@@ -1075,10 +1087,6 @@ class AgentRunner(Runner):
             semantic_key = None
             prevented = False
             rejected_source = False
-            if self.options.get("memory_enabled") and settings().memory_enabled:
-                from ..cognition.memory.embeddings import recall
-                recalled = await recall(self.memory_owner, self.memory_namespace, self.objective, self.id)
-                self.hints = recalled["items"]
             len_before = len(self.memory["evidence"])
             try:
                 with controller.engine.phase("decision"):
@@ -1146,6 +1154,11 @@ class AgentRunner(Runner):
                         plan = self.planning_context()
                         if decision is None:
                             decision_origin = "model"
+                            if self.options.get("memory_enabled") and settings().memory_enabled:
+                                from ..cognition.memory.embeddings import recall
+                                recalled = await recall(self.memory_owner, self.memory_namespace, self.objective,
+                                                        self.id, cache=self.embedding_cache)
+                                self.hints = recalled["items"]
                             decision = await self.ask_model(
                                 "decide",
                                 {

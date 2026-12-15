@@ -27,6 +27,8 @@ async def test_research_reads_compact_memory_and_persists_evidence_linked_findin
         rows = session.scalars(select(MemoryEntry).where(MemoryEntry.source_job_id == created['id'])).all()
         assert any(r.category == 'episodic' for r in rows)
         facts = [r for r in rows if r.category == 'semantic']
+        assert any(r.content.startswith("Partial result") for r in rows)
+        assert any(r.content.startswith("Undated finding") for r in facts)
         assert facts and all(r.kind == 'research' and r.provenance[0]['evidence_ids'] for r in facts)
     assert client.delete(API + '/conversations/' + created['conversation_id']).status_code == 204
     with Session() as session:
