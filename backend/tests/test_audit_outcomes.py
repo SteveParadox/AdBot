@@ -149,3 +149,18 @@ def test_recovered_empty_or_excerpt_only_answer_stays_partial(has_excerpt):
     assert research.result_quality == "partial"
     assert len(research.claims) == int(has_excerpt)
     assert research.metrics["claims_verified"] == 0
+
+
+def test_directional_arithmetic_requires_compatible_attributed_operands():
+    from app.agent.research import comparison_number_supported
+    from app.research.integrity import numerical_support
+
+    quotes = ["Cedar costs 10.25 euros.", "Maple costs 16 euros."]
+    assert comparison_number_supported("Maple costs €5.75 more than Cedar.", quotes)
+    assert comparison_number_supported("Cedar costs €5.75 less than Maple.", quotes[::-1])
+    assert not comparison_number_supported("Maple costs €5.75 less than Cedar.", quotes)
+    assert not comparison_number_supported("Cedar costs €10.25 more than Maple.", quotes)
+    assert not comparison_number_supported("Birch costs €5.75 more than Cedar.", quotes)
+    assert not comparison_number_supported("Maple costs €5.75 more than Cedar.", [quotes[0], "Maple costs $16."])
+    assert not comparison_number_supported("Maple costs €5.75.", quotes)
+    assert not numerical_support("Power is 1 MW.", ["Power is 1 mW."])

@@ -465,7 +465,8 @@ class AgentRunner(Runner):
                                 for subject in evidence_subjects(evidence[identifier], subjects)}) >= 2
                            for claim in decision.claims):
                     raise ValueError("Comparison requires a comparative claim citing evidence for at least two requested subjects")
-                criteria.append("The answer explains supported similarities, differences or trade-offs between the requested subjects, rather than merely listing separate facts; every relative conclusion is supported by evidence for the compared subjects.")
+                criteria.append("The answer explains supported similarities, differences or trade-offs between "
+                                + ", ".join(subjects) + ". Every relative conclusion must cite the compared subjects.")
             if comparison and all(
                 any(" ".join(claim.text.split()) == " ".join(evidence[key]["quote"].split())
                     for key in claim.evidence_ids) for claim in decision.claims
@@ -540,14 +541,16 @@ class AgentRunner(Runner):
         problems = verification_failures(verification, criteria, verification_ids, claim_checks)
         if research:
             from ..research.integrity import numerical_support, quoted_support
+            from .research import comparison_number_supported
 
+            number_check = comparison_number_supported if comparison else numerical_support
             # Check the verifier's final subset, never the union of unrelated citations.
             for check in checks:
                 if check.criterion not in claim_checks or not check.met:
                     continue
                 text = check.criterion.partition(": ")[2]
                 quotes = [evidence[i]["quote"] for i in check.evidence_ids if i in verification_ids]
-                if not numerical_support(text, quotes) or not quoted_support(text, quotes):
+                if not number_check(text, quotes) or not quoted_support(text, quotes):
                     check.met = False
                     problems.append("Unsupported number or quotation: " + check.criterion[:160])
             problems.extend("Insufficient subject coverage: " + check.criterion[:160]
@@ -1274,6 +1277,9 @@ class AgentRunner(Runner):
                     from .policy_memory import preflight
                     await preflight(self.memory, destination, self.permitted)
                 key = action_key(decision_data)
+                if research and destination and decision.decision in {"NAVIGATE", "OPEN_TAB"}:
+                    guard_navigation(self.memory.get("research_destinations", {}), destination,
+                                     observation["url"], len(self.memory["evidence"]))
                 if research or general_discovery:
                     from .progress import guard_strategy
                     guard_strategy(self.memory, decision, observation)
