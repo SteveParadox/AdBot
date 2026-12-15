@@ -401,3 +401,24 @@ def test_maintenance_rotates_past_first_scope_and_first_candidate_batch(monkeypa
         for owner in ("a", "b", "c"):
             assert session.scalar(select(func.count()).select_from(MemoryEntry).where(
                 MemoryEntry.owner == owner, MemoryEntry.state == "archived")) == 2
+
+
+def test_operator_zero_context_budget_skips_retrieval(client, monkeypatch):
+    row = create(client)
+    monkeypatch.setattr(settings(), "memory_context_tokens", 0)
+    with transaction() as session:
+        assert not service.context(session, service.Scope(OWNER), "AdBot PostgreSQL durable storage", 900)["items"]
+        assert session.get(MemoryEntry, row["id"]).retrieval_count == 0
+
+
+def test_consolidation_does_not_backdate_pending_sources(client):
+    now = time.time()
+    with transaction() as session:
+        for when in (now - 3600, now + 3600):
+            service.ingest(session, OWNER, Candidate(category="semantic", kind="user", valid_from=when,
+                content="PostgreSQL is the destination store.",
+                provenance=[{"type": "user", "reference": f"declaration {when}"}]))
+        assert service.consolidate(session, service.Scope(OWNER))["groups_merged"] == 0
+        result = service.retrieve(session, service.Scope(OWNER), Search(query="PostgreSQL", at=now))
+        assert len(result["items"]) == 1
+        assert result["items"][0]["valid_from"] < now

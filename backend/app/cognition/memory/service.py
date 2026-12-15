@@ -407,7 +407,8 @@ def retrieve(session, scope, query, *, embedding=None, model=None):
 
 def context(session, scope, objective, budget=None, *, embedding=None, model=None):
     cfg = settings()
-    if not cfg.memory_enabled or (budget is not None and budget <= 0) or len(tokens(objective)) < 3:
+    if (not cfg.memory_enabled or not cfg.memory_context_tokens
+            or (budget is not None and budget <= 0) or len(tokens(objective[:2000])) < 3):
         return {"items": [], "tokens_upper_bound": 0}
     objective = objective[:2000]
     result = retrieve(session, scope, Search(query=objective, namespace=scope.namespace, task_id=scope.task_id, limit=8), embedding=embedding, model=model)
@@ -509,8 +510,10 @@ def consolidate(session, scope, *, turn=0):
     policy(session, scope.owner, lock=True)
     guard(session, scope)
     # Keep identical findings adjacent even when their UUIDs are far apart.
+    now = time.time()
     query = select(MemoryEntry).where(visible(scope), MemoryEntry.state == "active",
-        MemoryEntry.expires_at > time.time()).order_by(
+        MemoryEntry.expires_at > now, MemoryEntry.valid_from <= now,
+        or_(MemoryEntry.valid_until.is_(None), MemoryEntry.valid_until > now)).order_by(
             MemoryEntry.content, MemoryEntry.kind, MemoryEntry.source_job_id, MemoryEntry.id)
     batch, _ = maintenance_window(session, query, turn)
     rows = [row for (row,) in batch]

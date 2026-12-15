@@ -101,11 +101,11 @@ async def index_batch():
 
 async def recall(owner, namespace, objective, task_id=None, budget=None, *, cache=None):
     cfg = settings()
-    if budget is not None and budget <= 0:
+    if not cfg.memory_enabled or not cfg.memory_context_tokens or (budget is not None and budget <= 0):
         return {"items": [], "tokens_upper_bound": 0}
     values, model = None, None
     from ...research.ranking import tokens
-    if cfg.memory_enabled and cfg.memory_vector_enabled and provider() and len(tokens(objective)) >= 3:
+    if cfg.memory_vector_enabled and provider() and len(tokens(objective[:2000])) >= 3:
         try:
             # Runner-local and never checkpointed. Refresh the eligible rows on
             # every decision, including after a correction or retention change.

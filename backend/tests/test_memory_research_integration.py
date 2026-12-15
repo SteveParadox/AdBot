@@ -33,3 +33,27 @@ async def test_research_reads_compact_memory_and_persists_evidence_linked_findin
     assert client.delete(API + '/conversations/' + created['conversation_id']).status_code == 204
     with Session() as session:
         assert not session.scalar(select(MemoryEntry.id).where(MemoryEntry.source_job_id == created['id']))
+
+
+async def test_single_source_fact_check_remains_partial_without_semantic_promotion(
+    client, research, monkeypatch,  # noqa: F811
+):
+    monkeypatch.setattr(settings(), "memory_enabled", True)
+    import test_research
+
+    # Two hosts publish the same report. Only one independent origin exists.
+    monkeypatch.setattr(test_research, "TEXT_A", "The laboratory recorded a 12 percent error reduction in a controlled test of a quantum processor. ")
+    monkeypatch.setattr(test_research, "TEXT_B", test_research.TEXT_A)
+    mock_network(monkeypatch, research)
+    created = client.post(API + "/query", json={
+        "question": "Verify quantum processor error reduction in the laboratory.", "mode": "fact_check",
+    }).json()
+    await run_job(created["id"])
+    task = client.get(API + "/tasks/" + created["id"]).json()
+    assert task["status"] == "completed", task
+    result = task["result"]
+    assert result["quality"] == "partial" and result["metrics"]["uncorroborated_facts"] > 0
+    assert any("12 percent" in claim["text"] for claim in result["claims"])
+    with Session() as session:
+        entries = session.scalars(select(MemoryEntry).where(MemoryEntry.source_job_id == created["id"])).all()
+        assert [entry.category for entry in entries] == ["episodic"]
