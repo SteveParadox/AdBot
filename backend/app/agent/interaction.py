@@ -19,7 +19,7 @@ STATE = """() => JSON.stringify({url:location.href,ready:document.readyState,
  text:VISIBLE_TEXT,y:Math.round(scrollY),height:document.documentElement.scrollHeight,
  focus:[document.activeElement?.tagName,document.activeElement?.id,document.activeElement?.getAttribute('aria-label')],
  controls:[...document.querySelectorAll('input,textarea,select,button,[role],[aria-expanded],[aria-busy]')].slice(0,250).map(e=>
- [e.tagName,e.type==='password'||e.type==='file'?'':e.value,e.checked,e.disabled,e===document.activeElement,e.getAttribute('aria-expanded'),e.getAttribute('aria-checked'),e.getAttribute('aria-selected'),e.getAttribute('aria-valuenow'),e.getAttribute('aria-activedescendant'),e.getAttribute('aria-busy'),!!e.getClientRects().length])})""".replace("VISIBLE_TEXT", VISIBLE_TEXT)
+ [e.tagName,e.type==='password'||e.type==='file'?'':e.value,e.checked,e.disabled,e===e.getRootNode().activeElement,e.getAttribute('aria-expanded'),e.getAttribute('aria-checked'),e.getAttribute('aria-selected'),e.getAttribute('aria-valuenow'),e.getAttribute('aria-activedescendant'),e.getAttribute('aria-busy'),!!e.getClientRects().length])})""".replace("VISIBLE_TEXT", VISIBLE_TEXT)
 
 
 class ActionabilityTimeout(PlaywrightTimeout):
@@ -195,7 +195,7 @@ class InteractionEngine:
                 await asyncio.sleep(polymorph.get_random_wait_time(0.01, 0.05))
                 await target.hover(timeout=self.timeout_ms)
             elif action == "FOCUS":
-                idempotent = await target.evaluate("e=>e===document.activeElement")
+                idempotent = await target.evaluate("e=>e===e.getRootNode().activeElement")
                 if binding is not None:
                     await asyncio.wait_for(binding.focus(), self.timeout_ms / 1000)
                 else:
@@ -336,7 +336,7 @@ class InteractionEngine:
             data = json.loads(after)
             verified = changed
             if action == "FOCUS":
-                verified = await target.evaluate("e => document.activeElement===e")
+                verified = await target.evaluate("e => e.getRootNode().activeElement===e")
             elif action == "TYPE":
                 verified = await target.evaluate(
                     "(e,value)=>(e.isContentEditable?e.textContent:e.value)===value", decision.text

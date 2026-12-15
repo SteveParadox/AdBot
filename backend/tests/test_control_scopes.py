@@ -113,3 +113,93 @@ async def test_expansion_preserves_ambiguity_and_stale_rejection(control):
     assert all(e["ambiguous"] for e in result["elements"])
     with pytest.raises(ValueError, match="Ambiguous"):
         await control.act(choose(result["elements"][0]), {})
+
+
+@pytest.mark.browser
+async def test_nested_frames_open_shadow_and_replacements(control):
+    page = control.page
+    docs = {
+        "https://site.test/": """
+            <button>Apply</button>
+            <iframe src="/child" title="Catalog"></iframe>
+            <iframe src="https://else.test/"></iframe>
+            <div id=host></div><script>
+            const root = host.attachShadow({mode:'open'});
+            root.innerHTML='<button onclick="this.textContent=String(42)">Shadow</button>';
+            </script>""",
+        "https://site.test/child": '<button>Apply</button><iframe src="https://partner.test/"></iframe>',
+        "https://partner.test/": '<button onclick="document.body.dataset.used=1">Apply</button><input type=password value=private>',
+        "https://partner.test/next": '<button>Apply</button>',
+        "https://else.test/": '<button>Excluded</button>',
+    }
+
+    def check(url):
+        if url.startswith("https://else.test/"):
+            raise ValueError("Outside permitted scope")
+        return url
+
+    await page.route("**/*", lambda r: r.fulfill(content_type="text/html", body=docs.get(r.request.url, "")))
+    await page.goto("https://site.test/")
+    control.observer.frame_policy = SimpleNamespace(check=check)
+
+    async def observe():
+        return await control.observer.observe(page, "t1")
+
+    first = await observe()
+    assert "Excluded" not in str(first) and "private" not in str(first)
+    assert first["observation_metrics"]["blocked_frames"] == 1
+    assert first["observation_metrics"]["open_shadow_roots"] == 1
+    buttons = [e for e in first["elements"] if e["name"] == "Apply"]
+    assert len(buttons) == 3 and len({e["node_token"] for e in buttons}) == 3
+    target = next(e for e in buttons if e.get("frame", {}).get("depth") == 2)
+    await control.act(choose(target), {})
+    frame = page.frame(url="https://partner.test/")
+    assert await frame.evaluate("document.body.dataset.used") == "1"
+    await frame.goto("https://partner.test/next")
+    with pytest.raises(ValueError, match="changed|detached"):
+        await control.act(choose(target), {})
+    second = await observe()
+    new = next(e for e in second["elements"] if e.get("frame", {}).get("depth") == 2)
+    assert new["node_token"] != target["node_token"]
+    await page.locator("iframe").first.evaluate("e=>e.remove()")
+    with pytest.raises(ValueError, match="changed|detached"):
+        await control.act(choose(new), {})
+    shadow = next(e for e in (await observe())["elements"] if e["name"] == "Shadow")
+    await control.act(choose(shadow), {})
+    assert await page.locator("#host button").inner_text() == "42"
+
+
+@pytest.mark.browser
+async def test_modal_blocks_descendant_frame_after_observation(control):
+    page = control.page
+    await page.set_content('<iframe srcdoc="<button>Inside</button>"></iframe><dialog><button>Close</button></dialog>')
+    first = await control.observer.observe(page, "t1")
+    target = next(e for e in first["elements"] if e["name"] == "Inside")
+    await page.locator("dialog").evaluate("e=>e.showModal()")
+    with pytest.raises(ValueError, match="changed|modal"):
+        await control.act(choose(target), {})
+    latest = await control.observer.observe(page, "t1")
+    assert not any(e["name"] == "Inside" for e in latest["elements"])
+
+
+@pytest.mark.browser
+async def test_shadow_depth_budget_and_physical_binding(control):
+    page = control.page
+    await page.set_content("<div id=outer></div><button>Sibling</button>")
+    await page.evaluate("""() => {
+        let host=document.querySelector('#outer');
+        for(let i=1;i<=5;i++) {
+            const root=host.attachShadow({mode:'open'});
+            root.innerHTML='<button>Depth '+i+'</button><div></div>';
+            host=root.querySelector('div');
+        }
+    }""")
+    observation = await control.observer.observe(page, "t1")
+    assert observation["observation_metrics"]["truncated"]
+    assert observation["observation_metrics"]["open_shadow_roots"] == 4
+    assert not any(e["name"] == "Depth 5" for e in observation["elements"])
+    deepest = next(e for e in observation["elements"] if e["name"] == "Depth 4")
+    assert deepest["shadow_depth"] == 4
+    await page.get_by_role("button", name="Depth 4").evaluate("e=>e.replaceWith(e.cloneNode(true))")
+    with pytest.raises(ValueError, match="detached|changed"):
+        await control.act(choose(deepest), {})

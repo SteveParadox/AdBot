@@ -23,6 +23,7 @@ class Controller:
     def __init__(self, runner, context, page, memory):
         self.runner, self.context, self.page = runner, context, page
         self.observer = Observer()
+        self.observer.frame_policy = getattr(runner, "policy", None)
         self.engine = InteractionEngine(min(runner.cfg["navigation_timeout_ms"], 3000))
         self.tabs = {"t1": {"page": page, "purpose": "Initial task page", "history": []}}
         self.active = "t1"
@@ -241,7 +242,7 @@ class Controller:
                 raise ValueError("Target changed since observation; inspect and replan")
             if element["disabled"]:
                 raise ValueError("Element is disabled")
-            if (prefer_navigation and read_only and action == "CLICK" and live.get("href")
+            if (not element.get("frame") and prefer_navigation and read_only and action == "CLICK" and live.get("href")
                     and element.get("role") == "link" and not live.get("form")
                     and decision.input_method == "auto" and not decision.expected_text
                     and not urlsplit(live["href"]).fragment
@@ -346,7 +347,7 @@ class Controller:
                     self.mutation = {"method": None, "destination": None, "until": time.monotonic() + 5}
             try:
                 result = await self.engine.perform(
-                    self.page, decision, locator, self.active, binding=binding,
+                    self.observer.scope_for(element, self.page), decision, locator, self.active, binding=binding,
                     require_content=read_only and action == "CLICK" and not open_search,
                 )
                 result["semantic"] = {
@@ -362,6 +363,7 @@ class Controller:
                 # can recover through the normal authorized navigation path.
                 if (
                     action != "CLICK"
+                    or element.get("frame")
                     or not live.get("href")
                     or live.get("form")
                     or self.needs_review(decision, "autonomous")

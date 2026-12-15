@@ -247,6 +247,8 @@ def bounded_request_text(system, kind, payload, schema, max_chars, *, reduced=Fa
                 "search_interface",
                 "options",
                 "slider",
+                "frame",
+                "shadow_depth",
                 "locator_strategy",
                 "safe",
             }
