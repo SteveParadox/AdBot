@@ -486,16 +486,41 @@ def forget(session, scope, identifiers, *, suppress=True):
     return len(removed)
 
 
-def consolidate(session, scope):
+def maintenance_window(session, query, turn):
+    """Rotate a bounded ordered batch. Count only when the first batch overflows."""
+    limit = settings().memory_batch_size
+    first = session.execute(query.limit(limit + 1)).all()
+    if not first:
+        return [], turn
+    if len(first) <= limit:
+        # Even one batch may hit its time budget before its final scope.
+        start = turn % len(first)
+        return first[start:] + first[:start], turn
+    total = session.scalar(select(func.count()).select_from(query.order_by(None).subquery()))
+    if not total:
+        return [], turn
+    cycle, offset = divmod(turn, total)
+    batch = session.execute(query.offset(offset).limit(limit)).all()
+    return batch + first[:limit - len(batch)], cycle
+
+
+def consolidate(session, scope, *, turn=0):
     """Lossless exact-content consolidation; no unsupported generated facts."""
     policy(session, scope.owner, lock=True)
     guard(session, scope)
-    rows = session.scalars(select(MemoryEntry).where(visible(scope), MemoryEntry.state == "active",
-        MemoryEntry.expires_at > time.time()).order_by(MemoryEntry.id).limit(settings().memory_batch_size)).all()
+    # Keep identical findings adjacent even when their UUIDs are far apart.
+    query = select(MemoryEntry).where(visible(scope), MemoryEntry.state == "active",
+        MemoryEntry.expires_at > time.time()).order_by(
+            MemoryEntry.content, MemoryEntry.kind, MemoryEntry.source_job_id, MemoryEntry.id)
+    batch, _ = maintenance_window(session, query, turn)
+    rows = [row for (row,) in batch]
     groups = {}
     for row in rows:
         # Exact numeric/case content and identical contexts; preserve all evidence.
+        # A task reference and its evidence IDs are meaningful only within
+        # that job. Keep deletion and retention tied to the same source.
         key = (row.content, row.kind, row.category, row.access, row.agent_id, row.task_id,
+               row.source_job_id, row.conversation_id,
                row.subject, row.predicate, row.object, row.valid_until, json.dumps(row.properties, sort_keys=True))
         groups.setdefault(key, []).append(row)
     merged = 0
@@ -508,6 +533,7 @@ def consolidate(session, scope):
             continue
         candidate = Candidate(category=first.category, kind=first.kind, content=first.content,
             namespace=scope.namespace, access=first.access, agent_id=first.agent_id, task_id=first.task_id,
+            source_job_id=first.source_job_id, conversation_id=first.conversation_id,
             subject=first.subject, predicate=first.predicate, object=first.object, properties=first.properties,
             valid_from=min(r.valid_from for r in group), valid_until=first.valid_until, provenance=refs,
             confidence=min(r.confidence for r in group), importance=max(r.importance for r in group))
