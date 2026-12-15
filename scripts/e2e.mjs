@@ -23,6 +23,8 @@ const env = {
   ADBOT_CONTENT_ADMIN_KEYS: "e2e-local-key-000000000000000000000000",
   ADBOT_DATABASE_URL: "sqlite:///" + join(temp, "e2e.db").replaceAll("\\", "/"),
   ADBOT_FIXTURE_MODE: "true",
+  ADBOT_MEMORY_ENABLED: "true",
+  ADBOT_MEMORY_VECTOR_ENABLED: "false",
   ADBOT_ARTIFACT_DIR: join(temp, "screenshots"),
   ADBOT_REDIS_URL: "",
   ADBOT_ENVIRONMENT: "development",
