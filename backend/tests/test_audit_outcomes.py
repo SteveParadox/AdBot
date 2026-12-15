@@ -129,3 +129,23 @@ def test_independent_batch_corroboration_survives_deduplication():
     assert claim["evidence"] == ["e"]
     assert research.claims == [{**claim, "evidence": ["e", "b"], "independent_sources": 2}]
     assert research.result_quality == "complete"
+
+
+def test_distinct_units_do_not_share_corroboration():
+    from app.research.synthesis import unique_claims
+
+    claims = [{"kind": "fact", "text": f"The rating is 1 {unit}.", "evidence": [unit]}
+              for unit in ("MW", "mW")]
+    assert unique_claims(claims) == claims
+
+
+@pytest.mark.parametrize("has_excerpt", [False, True])
+def test_recovered_empty_or_excerpt_only_answer_stays_partial(has_excerpt):
+    research = engine()
+    seed(research)
+    research.claims = [{"text": research.evidence["e"]["quote"], "kind": "excerpt",
+                        "evidence": ["e"]}] if has_excerpt else []
+    research.audit_final_claims()
+    assert research.result_quality == "partial"
+    assert len(research.claims) == int(has_excerpt)
+    assert research.metrics["claims_verified"] == 0

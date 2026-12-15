@@ -859,6 +859,8 @@ class Research:
             if counts["stale"] or counts["mixed"] or counts["unknown"] or not valid:
                 self.result_quality = "partial"
         self.metrics["claims_verified"] = sum(c["kind"] != "excerpt" for c in valid)
+        if not self.metrics["claims_verified"]:
+            self.result_quality = "partial"
 
     async def finish(self, answer):
         await self.stage("answering", "Generating the answer from checked findings")

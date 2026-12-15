@@ -108,7 +108,8 @@ def offered_evidence(rows, records):
 def unique_claims(claims):
     result = {}
     for claim in claims:
-        key = (claim["kind"], " ".join(claim["text"].casefold().split()))
+        # Case and spacing can distinguish units, identifiers and quoted literals.
+        key = (claim["kind"], claim["text"].strip())
         if key not in result:
             result[key] = dict(claim)
         else:
