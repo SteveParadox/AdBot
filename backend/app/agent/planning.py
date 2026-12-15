@@ -304,10 +304,13 @@ def accept_model_plan(state, draft, max_steps):
             raise ValueError("Exports depend on extracted data")
     nodes = {node.id: node for node in draft.subtasks}
 
-    def ancestors(node):
-        return set(node.dependencies).union(*(ancestors(nodes[key]) for key in node.dependencies))
-
-    for node in draft.subtasks:
+    # Each prerequisite may feed many descendants. Propagate the five phase
+    # kinds once per edge instead of traversing every path through a dense DAG.
+    phases = {}
+    for key in TopologicalSorter({n.id: n.dependencies for n in draft.subtasks}).static_order():
+        node = nodes[key]
+        prior = set().union(*(phases[parent] for parent in node.dependencies))
+        phases[key] = prior | {node.kind}
         required = (
             {"research"}
             if node.kind == "collect"
@@ -317,7 +320,7 @@ def accept_model_plan(state, draft, max_steps):
             if node.kind == "verify"
             else set()
         )
-        if not required <= {nodes[key].kind for key in ancestors(node)}:
+        if not required <= prior:
             raise ValueError("Plan phases must follow their required dependencies")
     state["plan"] = draft.model_dump()
 
@@ -536,6 +539,11 @@ def replan(state, reason, observation, *, action_only=False):
 
 def track_progress(state, decision, observation, evidence_count):
     progress = [observation["fingerprint"], evidence_count]
+    previous = state.get("previous_progress")
+    if previous and evidence_count > previous[1]:
+        # A fresh observation may yield several distinct evidence records.
+        # Only count repeated attempts since the last measurable gain.
+        state["action_counts"].clear()
     state["stagnant"] = state["stagnant"] + 1 if state["previous_progress"] == progress else 0
     state["previous_progress"] = progress
     key = hashlib.sha256(

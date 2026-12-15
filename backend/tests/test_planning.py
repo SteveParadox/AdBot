@@ -216,3 +216,27 @@ def test_task_record_scope_survives_other_read_but_rejects_changed_content(clien
         row.content_hash = "changed-by-another-task"
     with pytest.raises(ValueError, match="concurrent run"):
         runner.dataset_count()
+
+
+def test_dense_out_of_order_plan_preserves_phase_dependency_checks():
+    saved = state("Find product information.")
+    nodes = [dict(id=f"n{i}", description="Gather evidence", expected_result="Supported observations",
+                  kind="research" if i < 18 else "collect" if i == 18 else "verify",
+                  dependencies=[f"n{j}" for j in range(i)]) for i in range(20)]
+    draft = TaskPlan(intent=saved["plan"]["intent"], subtasks=list(reversed(nodes)))
+    accept_model_plan(saved, draft, 50)
+    assert [n["id"] for n in ready(saved)] == ["n0"]
+    nodes[-1]["dependencies"].remove("n18")
+    with pytest.raises(ValueError, match="dependencies"):
+        accept_model_plan(saved, TaskPlan(intent=draft.intent, subtasks=nodes), 50)
+
+
+def test_stagnation_counts_only_actions_without_new_evidence():
+    saved = state()
+    observed = {"fingerprint": "same page"}
+    for count in range(1, 6):
+        track_progress(saved, decision(), observed, count)
+        saved = json.loads(json.dumps(saved))
+    track_progress(saved, decision(), observed, 5)
+    with pytest.raises(ValueError, match="Stagnation"):
+        track_progress(saved, decision(), observed, 5)

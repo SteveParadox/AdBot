@@ -190,3 +190,18 @@ async def test_model_failure_preserves_excerpts_without_retrying_provider():
     partial = runner.memory["research_partial"]
     assert not partial["verification"]["complete"] and not partial["claims"]
     assert partial["source_excerpts"][0]["text"] == QUOTE
+
+
+def test_page_relevance_keeps_visible_text_when_no_chunks_were_extracted():
+    current = page(title="", headings=[], research_chunks=[], text=QUOTE)
+    assert assess_page(current, "Find lecture notes and revision flashcards")["score"] > 0
+
+
+def test_different_search_scopes_and_button_contexts_are_alternatives():
+    current = page(elements=[{"element_id": name, "name": "Details", "role": "button",
+                              "form": {"action": f"https://example.test/search?collection={name}"},
+                              "context": {"heading": name}} for name in ["Archive", "News"]])
+    for kind in ("SEARCH", "CLICK"):
+        attempts = [action_signature(action(kind, target={"element_id": name}, text="notes"), current)
+                    for name in ["Archive", "News"]]
+        assert attempts[0] != attempts[1]

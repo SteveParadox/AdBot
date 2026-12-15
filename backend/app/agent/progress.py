@@ -27,7 +27,7 @@ def assess_page(page, objective, known=()):
     fingerprint = content_fingerprint(page)
     wanted = topic_terms(objective)
     heading = " ".join([page.get("title", ""), *page.get("headings", [])[:12]])
-    content = " ".join(row["quote"] for row in page.get("research_chunks", []))
+    content = " ".join(row["quote"] for row in page.get("research_chunks", [])) or page.get("text", "")
     score = len(wanted & research_terms(heading + " " + content)) / max(1, len(wanted))
     if (page.get("http_status") or 0) >= 400:
         category = "inaccessible_source"
@@ -58,10 +58,12 @@ def action_signature(decision, page):
         endpoint = (target.get("form") or {}).get("action") or page["url"]
         # Preserve phrase order, repeated terms and case: some search engines
         # distinguish these. Do not equate distinct queries with a retry.
-        return ["search", canonical_url(endpoint).split("?", 1)[0],
+        return ["search", canonical_url(endpoint),
                 " ".join((decision.text or "").split())]
     if action == "CLICK":
-        return ["click", canonical_url(page["url"]), target.get("role"), target.get("name")]
+        context = target.get("context") or {}
+        return ["click", canonical_url(page["url"]), target.get("role"), target.get("name"),
+                context.get("name"), context.get("heading")]
     return None
 
 
