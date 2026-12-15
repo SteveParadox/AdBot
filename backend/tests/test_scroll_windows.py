@@ -148,3 +148,58 @@ async def test_scroll_continues_through_unchanged_windows_to_visible_end(client,
         assert sorted(row.data["name"] for row in session.scalars(select(ExtractedRecord))) == ["Alpha", "Beta"]
         assert run.truncated is not marker
         assert run.usage["last_scroll_stop"] == ("observed_end" if marker else "no_new_records")
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("mode,reason,expected", [
+    ("delayed", "observed_end", ["Alpha", "Beta"]),
+    ("loop", "no_new_records", ["Alpha", "Beta"]),
+    ("cap", "button_limit", ["Alpha", "Beta"]),
+    ("limited", "rate_limited", ["Alpha"]),
+    ("form", "unavailable_button", ["Alpha"]),
+])
+async def test_observed_pagination_button(client, target, mode, reason, expected):
+    from unittest.mock import AsyncMock
+
+    options = {"pagination_button": "#more", "max_button_clicks": 1 if mode == "cap" else 4,
+               "scroll_end_selector": ".end"}
+    _, dataset = setup_dataset(client, target, options)
+    client.post(f"/api/extraction/datasets/{dataset['id']}/run").raise_for_status()
+    identifier, token = claim()
+    runner = SimpleNamespace(id=identifier, token=token, gate=asyncio.Event(), permitted=AsyncMock(),
+                             cfg={"navigation_timeout_ms": 3000, "delay_seconds": 0}, crawl_delay=0)
+    runner.gate.set()
+    async with async_playwright() as pw:
+        browser = await pw.chromium.launch()
+        try:
+            page = await browser.new_page()
+            await page.route("https://example.org/retry", lambda route: route.fulfill(status=429))
+            await page.set_content("""
+                <div class="product"><span class="name">Alpha</span><span class="price">$12</span>
+                <a class="product-url" href="https://example.org/first">View</a></div>
+                <button id="more" type="button">Load more</button>
+                <script>
+                window.count = 0;
+                document.querySelector('#more').onclick=()=>{
+                    window.count++;
+                    if(mode==='limited'){fetch('https://example.org/retry').catch(()=>{});return}
+                    setTimeout(()=>{
+                       const odd = window.count%2;
+                       document.querySelector('.name').textContent=odd?'Beta':'Alpha';
+                       document.querySelector('a').href='https://example.org/'+(odd?'second':'first');
+                       if(mode==='delayed')document.body.insertAdjacentHTML('beforeend','<p class=end>Done</p>');
+                    },mode==='delayed'?820:30)
+                };
+                </script>""")
+            await page.evaluate("value=>window.mode=value", mode)
+            if mode == "form":
+                await page.evaluate("()=>document.body.appendChild(document.createElement('form')).appendChild(document.querySelector('button'))")
+            assert await capture_windows(runner, page, definition(), dataset["options"], True)
+            assert await page.evaluate("window.count") == {"form": 0, "loop": 2}.get(mode, 1)
+        finally:
+            await browser.close()
+    with Session() as session:
+        run = session.get(ExtractionRun, identifier)
+        assert sorted(row.data["name"] for row in session.scalars(select(ExtractedRecord))) == expected
+        assert run.usage["last_scroll_stop"] == reason
+        assert run.truncated == (reason != "observed_end")
