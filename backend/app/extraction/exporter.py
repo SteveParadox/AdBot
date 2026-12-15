@@ -56,6 +56,8 @@ def export(job_id, token, stop=None):
         partial = options.get("partial")
         scope = options.get("source_record_hashes")
         if partial:
+            if dataset.schema_id != partial["schema_id"]:
+                raise ValueError("Dataset schema changed before partial export")
             scope = job.snapshot.get("partial_record_scope")
             if not scope:
                 raise ValueError("Missing partial record scope")

@@ -84,3 +84,20 @@ async def test_changed_record_cannot_replace_task_capture(client, target, monkey
         session.scalar(select(ExtractedRecord)).content_hash = "0" * 64
     await execute(*claim())
     assert client.get(f"/api/extraction/exports/{delivery}/download").status_code == 409
+
+
+async def test_changed_dataset_schema_hides_unavailable_partial_export(client, target, monkeypatch):
+    from app.db import Dataset
+    from test_extraction import definition
+
+    base, source = interrupted(client, target, monkeypatch)
+    queued = client.post(base + "/exports", json={"partial_job_id": source}).json()["job_id"]
+    with transaction() as session:
+        version = session.get(Dataset, base.split("/")[-1]).version
+    schema = client.post("/api/extraction/schemas", json={"definition": definition()}).json()
+    client.patch(base, json={"name": "Catalog", "website_id": target["id"], "schema_id": schema["id"],
+                             "options": {}, "expected_version": version}).raise_for_status()
+    assert client.post(base + "/exports", json={"partial_job_id": source}).status_code == 409
+    assert not client.get(base + "/runs").json()["items"][0]["partial_export_available"]
+    await execute(*claim())
+    assert client.get(f"/api/extraction/exports/{queued}/download").status_code == 409

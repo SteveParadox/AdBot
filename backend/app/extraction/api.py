@@ -279,7 +279,7 @@ def changes(identifier: str, owner: Owner, offset: Offset = 0, limit: Limit = 10
 @router.get("/datasets/{identifier}/runs")
 def runs(identifier: str, owner: Owner, offset: Offset = 0, limit: Limit = 100):
     with Session() as session:
-        owned(session, Dataset, identifier, owner)
+        dataset = owned(session, Dataset, identifier, owner)
         values = collection(
             session,
             select(ExtractionRun)
@@ -295,6 +295,7 @@ def runs(identifier: str, owner: Owner, offset: Offset = 0, limit: Limit = 100):
             row["partial_export_available"] = bool(
                 job.job_type == "agent" and job.status == "failed" and not job.cancel_requested
                 and job.execution_state.get("agent_record_scope") and row["finalized"]
+                and dataset.schema_id == row["schema_id"] and dataset.website_id == job.website_id
             )
             row["status"] = (
                 "partial"
@@ -333,7 +334,7 @@ def partial_options(session, owner, dataset, data):
         raise HTTPException(409, "No committed task records or the dataset schema has changed")
     failure = source.execution_state.get("failure") or {}
     metadata = {
-        "status": "partial", "source_job_id": source.id,
+        "status": "partial", "source_job_id": source.id, "schema_id": run.schema_id,
         "captured": len(scope), "invalid": run.invalid_count, "observations": run.pages,
         "truncated": run.truncated, "termination": failure.get("category") or "failed",
         "pages_visited": source.pages_visited, "scroll_stop": run.usage.get("last_scroll_stop"),
