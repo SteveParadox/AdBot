@@ -1050,3 +1050,27 @@ def test_research_evidence_budget_is_configurable():
     assert capture_evidence(observation, store, 1, ["Orion"], [], max_records=41) == 1
     assert len(store) == 41
     assert capture_evidence(observation, store, 2, ["Orion"], [], max_records=41) == 0
+
+
+@pytest.mark.parametrize("malformed", [
+    {"choices": [None], "usage": {"prompt_tokens": 12, "completion_tokens": 3}},
+    {"choices": [{"message": {"content": "{}"}}], "usage": {"prompt_tokens": True, "completion_tokens": False}},
+])
+async def test_malformed_envelope_is_accounted_once(agent_config, monkeypatch, malformed):
+    original = httpx.AsyncClient
+    charges = []
+
+    async def response(request):
+        return httpx.Response(200, json=malformed)
+
+    def account(prompt, completion, latency, reserve, reservation=None):
+        charges.append((prompt, completion, reserve))
+        return prompt, completion
+
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: original(transport=httpx.MockTransport(response), **kw))
+    with pytest.raises(ModelError):
+        await ModelClient().request("decide", {"objective": "Read docs"}, Decision, account)
+    assert len(charges) == 2
+    assert charges[0][2] and not charges[1][2]
+    expected = (12, 3) if malformed["choices"] == [None] else charges[0][:2]
+    assert charges[1][:2] == expected

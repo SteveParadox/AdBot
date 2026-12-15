@@ -336,3 +336,89 @@ def test_memory_survives_a_new_python_process(client):
     code = 'from app.db import Session,MemoryEntry; import sys; s=Session(); print(s.get(MemoryEntry, sys.argv[1]).id); s.close()'
     result = subprocess.run([sys.executable, '-c', code, row['id']], env=os.environ.copy(), capture_output=True, text=True, timeout=15, check=True)
     assert result.stdout.strip() == row['id']
+
+
+def test_long_objective_and_zero_context_budget(client):
+    row = create(client)
+    with transaction() as session:
+        objective = "AdBot PostgreSQL durable storage " + "additional requirement " * 110
+        assert service.context(session, service.Scope(OWNER), objective)["items"][0]["id"] == row["id"]
+        assert service.context(session, service.Scope(OWNER), objective, budget=0)["items"] == []
+        assert session.get(MemoryEntry, row["id"]).retrieval_count == 1
+
+
+def test_maintenance_preserves_task_bindings_for_repeated_findings(client, target):
+    from app.cognition.memory.integration import task_outcome
+    from app.cognition.memory.maintenance import run_maintenance
+    from app.db import Job
+
+    content = "Lithium cell capacity is specified at 12 amp hours."
+    with transaction() as session:
+        jobs = [Job(owner=OWNER, website_id=target["id"], job_type="agent", status="completed", snapshot={})
+                for _ in range(2)]
+        session.add_all(jobs)
+        session.flush()
+        for job in jobs:
+            task_outcome(session, job, "Research the lithium cell capacity", {
+                "claims": [{"text": content, "evidence_ids": ["e1"]}], "evidence": [{"id": "e1"}]})
+        extra = Candidate(category="semantic", kind="research", namespace=target["id"],
+                          source_job_id=jobs[0].id, content=content,
+                          provenance=[{"type": "research", "reference": f"task:{jobs[0].id}", "evidence_ids": ["e2"]}])
+        service.ingest(session, OWNER, extra, trusted=True)
+        ids = [job.id for job in jobs]
+
+    assert run_maintenance()["expired_removed"] == 0
+    with Session() as session:
+        active = list(session.scalars(select(MemoryEntry).where(MemoryEntry.state == "active",
+                                                               MemoryEntry.content == content)))
+        assert len(active) == 2
+        assert {row.source_job_id: len(row.provenance) for row in active} == {ids[0]: 2, ids[1]: 1}
+        for row in active:
+            assert all(ref["reference"] == f"task:{row.source_job_id}" for ref in row.provenance)
+
+
+def test_maintenance_rotates_past_first_scope_and_first_candidate_batch(monkeypatch):
+    from app.cognition.memory import maintenance
+    from app.db import Lease
+
+    monkeypatch.setattr(settings(), "memory_batch_size", 2)
+    monkeypatch.setattr(settings(), "memory_maintenance_seconds", 300)
+    now = time.time()
+    monkeypatch.setattr(time, "time", lambda: now)
+    with transaction() as session:
+        for owner in ("a", "b", "c"):
+            for label in ("Apple", "Berry"):
+                service.ingest(session, owner, candidate(f"{label} is a unique field description."))
+            for i in range(2):
+                service.ingest(session, owner, Candidate(category="semantic", kind="user",
+                    content="Citrus supplied by the wholesale market.",
+                    provenance=[{"type": "user", "reference": f"source {i}"}]))
+    for _ in range(12):
+        now += 300
+        maintenance.run_maintenance()
+    with Session() as session:
+        assert session.get(Lease, "memory-maintenance")
+        for owner in ("a", "b", "c"):
+            assert session.scalar(select(func.count()).select_from(MemoryEntry).where(
+                MemoryEntry.owner == owner, MemoryEntry.state == "archived")) == 2
+
+
+def test_operator_zero_context_budget_skips_retrieval(client, monkeypatch):
+    row = create(client)
+    monkeypatch.setattr(settings(), "memory_context_tokens", 0)
+    with transaction() as session:
+        assert not service.context(session, service.Scope(OWNER), "AdBot PostgreSQL durable storage", 900)["items"]
+        assert session.get(MemoryEntry, row["id"]).retrieval_count == 0
+
+
+def test_consolidation_does_not_backdate_pending_sources(client):
+    now = time.time()
+    with transaction() as session:
+        for when in (now - 3600, now + 3600):
+            service.ingest(session, OWNER, Candidate(category="semantic", kind="user", valid_from=when,
+                content="PostgreSQL is the destination store.",
+                provenance=[{"type": "user", "reference": f"declaration {when}"}]))
+        assert service.consolidate(session, service.Scope(OWNER))["groups_merged"] == 0
+        result = service.retrieve(session, service.Scope(OWNER), Search(query="PostgreSQL", at=now))
+        assert len(result["items"]) == 1
+        assert result["items"][0]["valid_from"] < now

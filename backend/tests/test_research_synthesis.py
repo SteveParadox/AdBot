@@ -171,3 +171,39 @@ async def test_no_remaining_model_pair_returns_only_labeled_excerpts(monkeypatch
     assert instance.result_quality == "partial"
     assert instance.claims and all(c["kind"] == "excerpt" for c in instance.claims)
     assert instance.metrics["claims_verified"] == 0
+
+
+async def test_batch_recovery_keeps_independent_citation_after_four_same_source(monkeypatch):
+    instance, _ = engine(monkeypatch, count=5)
+    instance.mode = Mode.FACT_CHECK
+    for index, row in enumerate(instance.evidence.values()):
+        row["source_id"] = "s0" if index < 4 else "s1"
+    text = "A recorded experiment supports the battery finding."
+    instance.synthesis_state = {
+        "batches": 2, "proposed_total": 2, "verified_total": 2,
+        "presented": list(instance.evidence.values()),
+        "accepted": [{"kind": "fact", "text": text, "evidence": ids}
+                     for ids in (["e00", "e01", "e02", "e03"], ["e04"])],
+    }
+    await instance.synthesize()
+    assert instance.result_quality == "complete"
+    assert len(instance.claims) == 1
+    claim = instance.claims[0]
+    assert claim["independent_sources"] == 2
+    assert len(claim["evidence"]) == 4 and "e04" in claim["evidence"]
+
+
+async def test_invalid_recovered_batch_cannot_disappear_under_citation_cap(monkeypatch):
+    instance, _ = engine(monkeypatch, count=4)
+    text = "A recorded experiment supports the battery finding."
+    instance.synthesis_state = {
+        "batches": 2, "proposed_total": 2, "verified_total": 2,
+        "presented": list(instance.evidence.values()),
+        "accepted": [{"kind": "fact", "text": text, "evidence": ids}
+                     for ids in (list(instance.evidence), ["missing"])],
+    }
+    await instance.synthesize()
+    assert instance.result_quality == "partial"
+    assert instance.metrics["invalid_citation_claims"] == 1
+    assert instance.metrics["citation_coverage"] == .5
+    assert instance.claims[0]["evidence"] == list(instance.evidence)

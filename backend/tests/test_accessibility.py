@@ -185,3 +185,31 @@ async def test_semantic_controls_keyboard_dialogs_forms_and_stale_nodes(engine, 
             )
         finally:
             await browser.close()
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("engine", ["chromium", "firefox", "webkit"])
+async def test_same_label_rerender_does_not_rebind_stale_action(engine):
+    from app.agent.semantic_observer import Observer
+
+    async with async_playwright() as pw:
+        browser = await getattr(pw, engine).launch()
+        try:
+            page = await browser.new_page()
+            await page.set_content('<section aria-label="Archive"><button>Show details</button></section>'
+                                   '<section aria-label="Current"><button>Show details</button></section>')
+            observer = Observer()
+            snapshot = await observer.observe(page, "tab")
+            assert len(snapshot["elements"]) == 2
+            control = next(row for row in snapshot["elements"] if row["context"]["name"] == "Current")
+            assert not control["ambiguous"]
+            action = decision("CLICK", target={"element_id": control["element_id"]})
+            await observer.resolve(action, page, "tab")
+            await page.locator("button").last.evaluate("button => button.replaceWith(button.cloneNode(true))")
+            with pytest.raises(ValueError, match="changed or detached"):
+                await observer.resolve(action, page, "tab")
+            refreshed = await observer.observe(page, "tab")
+            replacement = next(row for row in refreshed["elements"] if row["context"]["name"] == "Current")
+            assert replacement["node_token"] != control["node_token"]
+        finally:
+            await browser.close()

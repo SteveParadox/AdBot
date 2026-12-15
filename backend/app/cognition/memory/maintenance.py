@@ -2,7 +2,7 @@
 from sqlalchemy import select
 
 from ...db import Job, MemoryEntry, transaction
-from .service import Scope, consolidate, maintenance
+from .service import Scope, consolidate, maintenance, maintenance_window
 
 
 def run_maintenance():
@@ -23,10 +23,15 @@ def run_maintenance():
             return {"skipped": "active workload"}
         result = maintenance(session)
         deadline = time.monotonic() + settings().memory_maintenance_timeout
-        scopes = session.execute(select(MemoryEntry.owner, MemoryEntry.namespace).where(MemoryEntry.state == "active")
-            .distinct().order_by(MemoryEntry.owner, MemoryEntry.namespace).limit(settings().memory_batch_size)).all()
+        # The lease spans at least a minute. Advance the per-scope row
+        # window after a scope cycle so the two rotations cannot lock together.
+        turn = int(now // max(60, settings().memory_maintenance_seconds))
+        query = select(MemoryEntry.owner, MemoryEntry.namespace).where(
+            MemoryEntry.state == "active", MemoryEntry.access == "workspace",
+            MemoryEntry.expires_at > now).distinct().order_by(MemoryEntry.owner, MemoryEntry.namespace)
+        scopes, cycle = maintenance_window(session, query, turn)
         for owner, namespace in scopes:
             if time.monotonic() >= deadline:
                 break
-            consolidate(session, Scope(owner, namespace))
+            consolidate(session, Scope(owner, namespace), turn=cycle)
         return result

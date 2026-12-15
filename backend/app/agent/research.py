@@ -372,3 +372,47 @@ def citation_candidates(claims, evidence):
                            for row in ranked[:2] if subject & semantic_terms(row["quote"])],
         })
     return output
+
+
+def comparison_number_supported(claim, quotes, subjects=()):
+    """Check a simple directional difference against two unambiguous operands."""
+    from ..research.integrity import numerical_support, quantities
+
+    relation = re.search(r"\b(more|higher|less|lower|cheaper|fewer)\s+than\b", claim, re.I)
+    expected = quantities(claim)
+    if not relation or len(expected) != 1 or not quantities(claim[:relation.start()]):
+        return numerical_support(claim, quotes)
+    unit, delta = next(iter(expected))
+    # A quoted difference is directly supported. Otherwise, finding the
+    # claimed delta as a standalone price is not proof of a comparison.
+    literal = " ".join(claim.split()).rstrip(".")
+    if any(literal == " ".join(quote.split()).rstrip(".") for quote in quotes):
+        return True
+    if not unit or unit in {"version", "date", "ambiguous_currency", "%"} or len(quotes) != 2:
+        return False
+
+    left, right = terms(claim[:relation.start()]), terms(claim[relation.end():])
+    if subjects:
+        names = set().union(*(terms(name) for name in subjects))
+        left, right = left & names, right & names
+    else:
+        # With no declared entities, only accept a subject prefix from
+        # the cited sentence, never a shared predicate or a price token.
+        def subject_prefix(phrase):
+            return {next((word for word in words(phrase) if word not in STOP), "")}
+        left, right = subject_prefix(claim[:relation.start()]), subject_prefix(claim[relation.end():])
+    operands = []
+    for quote in quotes:
+        values = quantities(quote)
+        if len(values) != 1 or next(iter(values))[0] != unit:
+            return False
+        operands.append((terms(quote), next(iter(values))[1]))
+    for (a, x), (b, y) in (operands, operands[::-1]):
+        # Each side needs a distinguishing subject in its own passage.
+        if not ((left - right) & (a - b)) or not ((right - left) & (b - a)):
+            continue
+        if (left - right) & (b - a) or (right - left) & (a - b):
+            continue
+        change = x - y if relation[1].casefold() in {"more", "higher"} else y - x
+        return delta > 0 and change == delta
+    return False

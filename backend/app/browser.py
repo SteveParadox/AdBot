@@ -18,7 +18,7 @@ from .egress import egress_proxy
 from .jobs import owned_job
 from .security import Policy, PolicyError
 from . import polymorph
-from .browser_ownership import exclusive_owner
+from .browser_ownership import exclusive_owner, managed_driver
 
 
 USER_AGENT = "Adbot/1.0.0"  # Legacy import compatibility; live requests use the session identity.
@@ -432,7 +432,7 @@ class Runner:
         self.crawl_delay = 0
         async with (
             egress_proxy(self.policy, self.proxy_method_allowed, session=self.id) as proxy,
-            async_playwright() as playwright,
+            managed_driver(async_playwright()) as playwright,
         ):
             from .outbound import manager
             from .coordination import assign

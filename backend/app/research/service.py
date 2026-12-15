@@ -18,7 +18,7 @@ from .shared_cache import SharedCache
 from .evidence import (product_evidence, rank_products, select_evidence, valid_reference,
                        source_record, text_evidence, verified_claims)
 from .gaps import Coverage, GapPlan, normalize
-from .integrity import WINDOWS, claim_freshness, offer_is_current
+from .integrity import WINDOWS, claim_freshness, numerical_support, offer_is_current, quoted_support
 from .memory import build_context
 from .navigation import rank_links, safe_link
 from .policy import PublicPolicy, canonical_key
@@ -619,9 +619,18 @@ class Research:
         profile = profile_for(self.mode, cfg.ai_max_output_tokens)
         remaining = evidence_rows(records, self.sources, self.contextual_question(), preferred, profile.quote_chars, freshness=self.freshness)
         progress = self.synthesis_state or {}
-        accepted = list(progress.get("accepted", []))
-        presented = list(progress.get("presented", []))
+        # Validate recovered batches before combining identical statements.
+        # The citation cap must never hide missing or inconsistent references.
+        presented = [row for row in progress.get("presented", [])
+                     if valid_reference(row["id"], self.evidence, self.sources)]
         processed = {row["id"] for row in presented}
+        accepted = []
+        for claim in progress.get("accepted", []):
+            ids = claim.get("evidence", [])
+            if ids and len(ids) == len(set(ids)) and set(ids) <= processed:
+                accepted.append(claim)
+        invalid = len(progress.get("accepted", [])) - len(accepted)
+        self.metrics["invalid_citation_claims"] += invalid
         remaining = [row for row in remaining if row["id"] not in processed]
         batches = progress.get("batches", 0)
         max_batches = min(max(0, profile.batches - batches),
@@ -631,10 +640,12 @@ class Research:
             "Only propose claims supported by this batch. Prefer complementary findings, preserve "
             "qualifications, and do not declare the overall research complete."
         )
+        if self.mode == Mode.FACT_CHECK:
+            batch_prompt += " Cite two independent sources for each fact when available. State conflicting findings explicitly."
         verify_prompt = VERIFY + " Evaluate claims against the question and supplied shopping constraints, if any. Unknown requirement or budget fit is not a verified match."
         proposed_total = progress.get("proposed_total", 0)
-        rejected = progress.get("rejected", 0)
-        verified_total = progress.get("verified_total", 0)
+        rejected = progress.get("rejected", 0) + invalid
+        verified_total = max(0, progress.get("verified_total", 0) - invalid)
         verification_ms = progress.get("verification_ms", 0)
         limitations = list(progress.get("limitations", []))
 
@@ -703,7 +714,7 @@ class Research:
             verified_total += len(verified)
             accepted.extend(verified)
             await save_batch()
-        self.claims = unique_claims(accepted)
+        self.claims = unique_claims(accepted, evidence=self.evidence, sources=self.sources)
         self.metrics["synthesis_batches"] = batches
         self.metrics["synthesis_evidence_presented"] = len(presented)
         oversized = sum(r["kind"] == "structured" and len(r["quote"]) > profile.quote_chars for r in records)
@@ -815,6 +826,16 @@ class Research:
                 self.metrics["invalid_citation_claims"] += 1
                 self.result_quality = "partial"
                 continue
+            quotes = [self.evidence[i]["quote"] for i in ids]
+            groups = supporting_groups(ids, self.evidence, self.sources)
+            if ((claim["kind"] == "conflict" and len(groups) < 2)
+                    or (claim["kind"] == "excerpt" and not any(claim["text"] in quote for quote in quotes))
+                    or (claim["kind"] != "excerpt" and
+                        (not numerical_support(claim["text"], quotes) or not quoted_support(claim["text"], quotes)))):
+                self.metrics["invalid_citation_claims"] += 1
+                self.result_quality = "partial"
+                continue
+            claim["independent_sources"] = len(groups)
             offers = [self.evidence[i].get("offer_observation", {}) for i in ids]
             if any(o.get("volatile_fields") and not offer_is_current(o.get("observed_at"), o.get("valid_until")) for o in offers):
                 self.notes = list(dict.fromkeys([*self.notes, "Claims using expired retailer observations were omitted."]))
@@ -824,8 +845,16 @@ class Research:
                 claim["freshness"] = claim_freshness(ids, self.evidence, self.sources, self.freshness)
             valid.append(claim)
         self.claims = valid
+        facts = [c for c in valid if c["kind"] == "fact"]
+        self.metrics["uncorroborated_facts"] = sum(c["independent_sources"] < 2 for c in facts)
+        if self.mode == Mode.FACT_CHECK:
+            if not facts or self.metrics["uncorroborated_facts"] or any(c["kind"] == "conflict" for c in valid):
+                self.result_quality = "partial"
+                note = "The fact check lacks two independent sources for each factual finding or has unresolved disagreements."
+                if note not in self.notes:
+                    self.notes.append(note)
         if self.metrics["invalid_citation_claims"]:
-            self.notes = list(dict.fromkeys([*self.notes, "Claims with inconsistent citation provenance were omitted."]))
+            self.notes = list(dict.fromkeys([*self.notes, "Claims with inconsistent citation provenance or unsupported details were omitted."]))
         if self.freshness:
             counts = Counter(c["freshness"] for c in valid)
             self.metrics.update(fresh_claims=counts["fresh"], stale_claims=counts["stale"],
@@ -839,6 +868,8 @@ class Research:
             if counts["stale"] or counts["mixed"] or counts["unknown"] or not valid:
                 self.result_quality = "partial"
         self.metrics["claims_verified"] = sum(c["kind"] != "excerpt" for c in valid)
+        if not self.metrics["claims_verified"]:
+            self.result_quality = "partial"
 
     async def finish(self, answer):
         await self.stage("answering", "Generating the answer from checked findings")

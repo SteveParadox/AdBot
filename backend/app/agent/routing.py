@@ -174,6 +174,10 @@ def ambiguous_subject(objective):
 def title_lookup(objective):
     """Recognize a short heading while leaving commands to their normal routes."""
     tokens = words(objective)
+    # Capitalized field names in a request are not a bare page title.
+    if len(tokens) >= 5 and tokens[0] in {"report", "return", "give", "show", "provide", "retrieve"}:
+        if "and" in tokens and set(tokens[tokens.index("and") + 2:]) & {"for", "from", "of", "in"}:
+            return False
     return (bool(re.fullmatch(r"[\w][\w .+-]{0,159}", objective.strip()))
             and 2 <= len(tokens) <= 8
             and sum(word[:1].isupper() for word in objective.split()) >= 2

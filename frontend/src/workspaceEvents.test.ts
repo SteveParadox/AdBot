@@ -20,10 +20,12 @@ it("patches a burst of task/step progress without fetching collections or unrela
   client.setQueryData(["agent-tasks","a",0], {items:[job],total:1});
   client.setQueryData(["logs","one","a"], {items:[],total:0});
   const invalidate = vi.spyOn(client,"invalidateQueries");
+  const write = vi.spyOn(client, "setQueryData");
   const handler = createWorkspaceEventHandler(client,"a");
   handler.receive(Array.from({length:300},(_,index)=>event(index+1)));
   await vi.advanceTimersByTimeAsync(2000);
   expect(invalidate).not.toHaveBeenCalled();
+  expect(write.mock.calls.filter(([key]) => key[0] === "logs")).toHaveLength(1);
   expect(client.getQueryData(["agent-task","one","a"])).toMatchObject({model_calls:300});
   expect(client.getQueryData(["agent-task","one","b"])).toMatchObject({model_calls:0});
   expect(client.getQueryData<{items:unknown[]}>(["logs","one","a"])!.items).toHaveLength(200);
@@ -190,4 +192,25 @@ it("routes oversized terminal snapshots using their small job and dataset hints"
   expect(keys).toContainEqual(["extraction","a","records","dataset"]);
   expect(keys).not.toContainEqual(["extraction","a","schemas"]);
   handler.dispose();client.clear();
+});
+
+it("reconciles visited pages on a terminal crawl snapshot without a navigation event", () => {
+  const client = createQueryClient();
+  const invalidate = vi.spyOn(client, "invalidateQueries");
+  const handler = createWorkspaceEventHandler(client, "a");
+  handler.receive([event(42, "completed", {resource:{job:{...job, job_type:"crawl", status:"completed"}}})]);
+  expect(invalidate).toHaveBeenCalledWith({queryKey:["pages","one"]}, {cancelRefetch:false});
+  handler.dispose();
+  client.clear();
+});
+
+it("drops pre-reset log rows even when replay shares the same batch", () => {
+  const client = createQueryClient();
+  const key = ["logs","one","a"];
+  client.setQueryData(key, {items:[],total:0});
+  const handler = createWorkspaceEventHandler(client, "a");
+  handler.receive([event(900), event(0, "sync", {details:{reconcile:true, reset:true}}), event(1), event(1)]);
+  expect(client.getQueryData<{items:Event[]}>(key)!.items.map(row => row.id)).toEqual([1]);
+  handler.dispose();
+  client.clear();
 });

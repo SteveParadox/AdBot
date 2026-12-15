@@ -4,7 +4,9 @@ Inspired by Browser Use's Agent.run ownership guard; independently implemented
 for Playwright runners. Database leases remain the cross-process job authority.
 """
 
-from contextlib import contextmanager
+import asyncio
+import logging
+from contextlib import AsyncExitStack, asynccontextmanager, contextmanager
 from threading import Lock
 
 
@@ -25,3 +27,23 @@ def exclusive_owner(resource, owner, label):
     finally:
         with _lock:
             del _active[key]
+
+
+@asynccontextmanager
+async def managed_driver(manager):
+    """Keep ownership if cancellation races Playwright's driver handshake."""
+    async with AsyncExitStack() as stack:
+        # Playwright starts a child process before __aenter__ returns. Its
+        # __aexit__ must be registered even when the caller is cancelled.
+        startup = asyncio.create_task(stack.enter_async_context(manager))
+        try:
+            driver = await asyncio.shield(startup)
+        except asyncio.CancelledError:
+            # Allow only the local handshake to finish, never browser launch
+            # or navigation. Bound shutdown if the driver is unresponsive.
+            try:
+                await asyncio.wait_for(startup, timeout=3)
+            except Exception:
+                logging.getLogger(__name__).exception("Driver startup failed during cancellation")
+            raise
+        yield driver

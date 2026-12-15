@@ -71,12 +71,6 @@ export function createWorkspaceEventHandler(client: QueryClient, token: string) 
     const datasetId = data?.dataset_id || (typeof event.details.dataset_id === "string" ? event.details.dataset_id : undefined);
     const id = event.job_id;
     if (!id) return;
-    // Log appends wait for a pending initial snapshot and merge by durable ID.
-    void patch(["logs", id, token], event.id, old => {
-      const previous = old as Collection<Event> | undefined;
-      const items = mergeEvents(previous?.items || [], [event], 200);
-      return {items, total: Math.max(previous?.total || 0, items.length)};
-    }, false);
     if (data?.job) {
       void patch(["job", id, token], event.id, old => old ? {...old, ...data.job} : old);
       patchCollections("jobs", event, data.job);
@@ -108,7 +102,8 @@ export function createWorkspaceEventHandler(client: QueryClient, token: string) 
       enqueue(["jobs", token]); enqueue(["recent-jobs", token]);
       if (data?.job?.job_type === "agent" || event.event_type === "agent_queued") enqueue(["agent-tasks", token]);
     }
-    if (event.event_type === "navigation_completed" || event.event_type === "navigation_failure") enqueue(["pages", id]);
+    if (event.event_type === "navigation_completed" || event.event_type === "navigation_failure"
+        || (terminal(event.event_type) && jobType === "crawl")) enqueue(["pages", id]);
     if (!datasetId && !event.snapshot_batch && (event.event_type === "records_extracted" || terminal(event.event_type))) {
       // Legacy servers cannot identify the dataset; reconcile only mounted results.
       for (const query of client.getQueryCache().findAll({queryKey: ["extraction", token]}))
@@ -134,6 +129,9 @@ export function createWorkspaceEventHandler(client: QueryClient, token: string) 
       if (disposed) return;
       const started = performance.now();
       count("event_batches");
+      // A replay can contain hundreds of rows for one job. Merge each log once
+      // while retaining the per-event ordering of state and step updates.
+      const logs = new Map<string, Event[]>();
       for (const event of events) {
         if (event.event_type === "resources_changed") {
           const changes = event.details.changes as {path: string; request_id?: string}[] | undefined;
@@ -142,7 +140,7 @@ export function createWorkspaceEventHandler(client: QueryClient, token: string) 
         } else if (event.event_type === "sync") {
           if (event.details.reconcile) {
             if (event.details.reset) {
-              generation++; versions.clear(); acknowledged.clear();
+              generation++; versions.clear(); acknowledged.clear(); logs.clear();
               discardSessionReads(token);
               void client.cancelQueries({predicate: query => query.queryKey.includes(token)});
               for (const query of client.getQueryCache().findAll({queryKey: ["logs"]})) if (query.queryKey.includes(token)) client.setQueryData(query.queryKey, {items: [], total: 0});
@@ -155,7 +153,21 @@ export function createWorkspaceEventHandler(client: QueryClient, token: string) 
             }
             flush();
           }
-        } else resource(event);
+        } else {
+          if (event.job_id) {
+            const rows = logs.get(event.job_id) ?? [];
+            rows.push(event);
+            logs.set(event.job_id, rows);
+          }
+          resource(event);
+        }
+      }
+      for (const [id, rows] of logs) {
+        void patch(["logs", id, token], rows[rows.length - 1].id, old => {
+          const previous = old as Collection<Event> | undefined;
+          const items = mergeEvents(previous?.items || [], rows, 200);
+          return {items, total: Math.max(previous?.total || 0, items.length)};
+        }, false);
       }
       count("event_processing_ms_total", performance.now() - started);
     },

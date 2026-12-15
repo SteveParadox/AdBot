@@ -162,7 +162,9 @@ def quantities(text):
             value *= SCALE.get((match["scale"] or "").casefold(), 1)
         except InvalidOperation:
             continue
-        unit = (match["unit"] or "").casefold()
+        raw_unit = match["unit"] or ""
+        # A lowercase milli prefix is distinct from uppercase mega.
+        unit = raw_unit if raw_unit in {"mW", "mWh", "mHz"} else raw_unit.casefold()
         if unit in SCALE:
             value *= SCALE[unit]
             unit = ""

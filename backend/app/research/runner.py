@@ -9,7 +9,7 @@ from ..concurrency import database_call
 from ..config import ResearchBudget, settings
 from ..db import Job, ResearchConversation, ResearchTask, Session, emit, transaction
 from ..jobs import owned_job
-from .contracts import Question
+from .contracts import Mode, Question
 from .memory import MAX_ENTITIES, MAX_SOURCES, MAX_TURNS, build_context
 from .service import Research
 
@@ -109,7 +109,8 @@ class ResearchRunner:
         task.result = self.result
         from ..cognition.memory.integration import task_outcome
         from ..cognition.memory.service import best_effort
-        best_effort(task_outcome, session, session.get(Job, self.id), self.question.question, self.result, self.conversation)
+        best_effort(task_outcome, session, session.get(Job, self.id), self.question.question, self.result,
+                    self.conversation, require_corroboration=self.mode == Mode.FACT_CHECK)
         job = session.get(Job, self.id)
         job.execution_state = {key: value for key, value in job.execution_state.items() if key != "research_checkpoint"}
         for index, paragraph in enumerate(self.result["answer"].split("\n\n")[:30]):

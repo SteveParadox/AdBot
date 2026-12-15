@@ -114,6 +114,11 @@ def route(question, history):
 
     followup = is_followup(text, history)
     intent = next((name for name, regex in INTENTS if re.search(regex, text)), "general")
+    # A supplied URL is a source constraint, not the requested research method.
+    if intent == "website_specific":
+        instructions = re.sub(r"https?://\S+|\bsite:\S+", " ", text)
+        intent = next((name for name, regex in INTENTS if name in {"deep_research", "fact_check"}
+                       and re.search(regex, instructions)), intent)
     if followup:
         intent = "follow_up"
     if question.mode != Mode.AUTO:

@@ -6,7 +6,7 @@ from ..agent.model import ModelError, bounded_request_text
 from .contracts import Mode, Summary, Verification
 from .evidence import citation_markdown
 from .integrity import freshness_status
-from .ranking import lexical_scores
+from .ranking import lexical_scores, supporting_groups
 
 
 @dataclass(frozen=True)
@@ -105,11 +105,30 @@ def offered_evidence(rows, records):
     return {row["id"]: {**records[row["id"]], "quote": row["quote"]} for row in rows}
 
 
-def unique_claims(claims):
+def unique_claims(claims, *, evidence=None, sources=None):
     result = {}
     for claim in claims:
-        key = (claim["kind"], " ".join(claim["text"].casefold().split()))
-        result.setdefault(key, claim)
+        # Case and spacing can distinguish units, identifiers and quoted literals.
+        key = (claim["kind"], claim["text"].strip())
+        if key not in result:
+            result[key] = dict(claim)
+        else:
+            # Each batch independently checked the same statement. Keep its
+            # corroborating citations for the final independence/freshness audit.
+            previous = result[key]
+            ids = list(dict.fromkeys([*previous["evidence"], *claim["evidence"]]))
+            if len(ids) > 4 and evidence is not None and sources is not None:
+                # Preserve independent support before filling spare slots with
+                # redundant citations.
+                distinct, extra = [], []
+                for identifier in ids:
+                    groups = supporting_groups([*distinct, identifier], evidence, sources)
+                    if len(groups) > len(distinct):
+                        distinct.append(identifier)
+                    else:
+                        extra.append(identifier)
+                ids = distinct + extra
+            previous["evidence"] = ids[:4]
     return list(result.values())
 
 
