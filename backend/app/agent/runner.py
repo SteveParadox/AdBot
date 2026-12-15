@@ -84,7 +84,7 @@ class AgentRunner(Runner):
             self.embedding_cache = {}
             self.hints = (
                 relevant_memories(session, job.owner, job.website_id, self.objective)
-                if self.options["memory_enabled"] and not settings().memory_enabled
+                if self.options["memory_enabled"]
                 else []
             )
 
