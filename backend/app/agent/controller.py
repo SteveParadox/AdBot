@@ -113,7 +113,7 @@ class Controller:
             "TYPE",
             "SEARCH",
             "PRESS_KEY",
-            "SET_CHECKED",
+            "SET_SLIDER", "SET_CHECKED",
             "SELECT_OPTION",
             "OPEN_TAB",
             "GO_BACK",
@@ -214,7 +214,7 @@ class Controller:
         elif action == "NAVIGATE":
             await self.navigate(decision.url)
         elif (
-            action in {"CLICK", "TYPE", "SEARCH", "HOVER", "FOCUS", "SET_CHECKED", "SELECT_OPTION"}
+            action in {"CLICK", "TYPE", "SEARCH", "HOVER", "FOCUS", "SET_SLIDER", "SET_CHECKED", "SELECT_OPTION"}
             or action == "PRESS_KEY"
             and decision.target
         ):
@@ -260,7 +260,7 @@ class Controller:
                         "changed": self.page.url != before_url, "verified": self.page.url != before_url,
                         "verification": "Authorized ordinary hyperlink navigated directly",
                     }}
-            if action == "CLICK" and element["role"] in {"checkbox", "radio", "switch", "option"}:
+            if action == "CLICK" and element["role"] in {"checkbox", "radio", "switch", "option", "slider"}:
                 if not options.get("allow_form_input", False):
                     raise ValueError("Enable form input before changing a selection control")
                 if element["readonly"]:
@@ -274,7 +274,7 @@ class Controller:
                     await self.runner.visit(self.page, self.page.url, navigate=False)
                     self.tabs[self.active]["history"].append(self.page.url)
                 return result
-            if action in {"TYPE", "SEARCH", "SET_CHECKED", "SELECT_OPTION"}:
+            if action in {"TYPE", "SEARCH", "SET_SLIDER", "SET_CHECKED", "SELECT_OPTION"}:
                 if not options["allow_form_input"]:
                     raise ValueError("Enable form input when creating the task")
                 if element["type"] in {"password", "file"} or any(
@@ -294,6 +294,8 @@ class Controller:
                     or element["tag"] == "select"
                 ):
                     raise ValueError("TYPE/SEARCH requires an observed editable text or numeric input")
+                if action == "SET_SLIDER" and (element["role"] != "slider" or not element.get("slider")):
+                    raise ValueError("SET_SLIDER requires an observed slider")
                 if action == "SELECT_OPTION" and element["tag"] != "select":
                     raise ValueError(
                         "Custom selection requires observed options and native keyboard or click interaction"

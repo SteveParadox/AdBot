@@ -3,6 +3,7 @@
 import asyncio
 import hashlib
 import json
+from decimal import Decimal, InvalidOperation
 import random
 import time
 from contextlib import contextmanager
@@ -18,7 +19,7 @@ STATE = """() => JSON.stringify({url:location.href,ready:document.readyState,
  text:VISIBLE_TEXT,y:Math.round(scrollY),height:document.documentElement.scrollHeight,
  focus:[document.activeElement?.tagName,document.activeElement?.id,document.activeElement?.getAttribute('aria-label')],
  controls:[...document.querySelectorAll('input,textarea,select,button,[role],[aria-expanded],[aria-busy]')].slice(0,250).map(e=>
- [e.tagName,e.type==='password'||e.type==='file'?'':e.value,e.checked,e.disabled,e===document.activeElement,e.getAttribute('aria-expanded'),e.getAttribute('aria-checked'),e.getAttribute('aria-selected'),e.getAttribute('aria-activedescendant'),e.getAttribute('aria-busy'),!!e.getClientRects().length])})""".replace("VISIBLE_TEXT", VISIBLE_TEXT)
+ [e.tagName,e.type==='password'||e.type==='file'?'':e.value,e.checked,e.disabled,e===document.activeElement,e.getAttribute('aria-expanded'),e.getAttribute('aria-checked'),e.getAttribute('aria-selected'),e.getAttribute('aria-valuenow'),e.getAttribute('aria-activedescendant'),e.getAttribute('aria-busy'),!!e.getClientRects().length])})""".replace("VISIBLE_TEXT", VISIBLE_TEXT)
 
 
 class ActionabilityTimeout(PlaywrightTimeout):
@@ -79,6 +80,58 @@ class InteractionEngine:
             except PlaywrightTimeout as exc:
                 raise ActionabilityTimeout("Target could not receive pointer input before the action deadline") from exc
 
+    async def slider_state(self, target):
+        meta = await target.evaluate(METADATA)
+        slider = meta.get("slider")
+        if not slider or not meta["actionable"] or meta["readonly"] or not await target.evaluate("e=>e.isConnected"):
+            raise ValueError("Slider unavailable or read-only")
+        try:
+            current = Decimal(slider["current"])
+            if not current.is_finite():
+                raise ValueError("Invalid slider value")
+            return slider, current
+        except InvalidOperation as exc:
+            raise ValueError("Slider has no readable numeric value") from exc
+
+    async def set_slider(self, target, value):
+        slider, current = await self.slider_state(target)
+        desired = Decimal(str(value))
+        try:
+            low, high = Decimal(slider["min"]), Decimal(slider["max"])
+            if not low.is_finite() or not high.is_finite() or not low <= current <= high or not low <= desired <= high:
+                raise ValueError("Slider value outside observed range")
+            if slider["step"] not in (None, "any"):
+                step = Decimal(slider["step"])
+                base = Decimal(slider["base"]) if slider["native"] else low
+                if not step.is_finite() or step <= 0 or (desired - base) % step:
+                    raise ValueError("Slider value does not match observed step")
+        except InvalidOperation as exc:
+            raise ValueError("Invalid slider limits or step") from exc
+        if desired == current:
+            return True
+        if slider["native"]:
+            self.dispatch_started = True
+            await target.fill(str(value), timeout=self.timeout_ms)
+            return False
+        if not await target.evaluate("e=>e.tabIndex>=0"):
+            raise ValueError("Custom slider requires keyboard focus")
+        # ARIA has no standard step attribute. Check each key against the
+        # same physical control and stop immediately on unexpected movement.
+        async with asyncio.timeout(self.timeout_ms / 1000):
+            for _ in range(24):
+                key = "ArrowUp" if desired > current else "ArrowDown"
+                self.dispatch_started = True
+                await target.press(key, timeout=self.timeout_ms)
+                updated, actual = await self.slider_state(target)
+                if any(updated[k] != slider[k] for k in ("min", "max", "step", "native")):
+                    raise ValueError("Slider changed during adjustment")
+                if actual == desired:
+                    return False
+                if not (current < actual < desired or desired < actual < current):
+                    raise ValueError("Slider did not move toward the intended value")
+                current = actual
+        raise ValueError("Slider adjustment exceeded the keyboard budget")
+
     async def perform(self, page, decision, locator=None, tab_id="t1", binding=None, *, require_content=False):
         self.dispatch_started = False
         action = decision.decision
@@ -119,7 +172,7 @@ class InteractionEngine:
                 + json.dumps(
                     {
                         k: decision.model_dump()[k]
-                        for k in ("decision", "target", "direction", "key", "text", "input_method", "checked", "option")
+                        for k in ("decision", "target", "direction", "key", "text", "input_method", "checked", "option", "slider_value")
                     },
                     sort_keys=True,
                 )
@@ -177,6 +230,8 @@ class InteractionEngine:
                 if not idempotent:
                     self.dispatch_started = True
                     await target.select_option(value=matches[0]["value"], timeout=self.timeout_ms)
+            elif action == "SET_SLIDER":
+                idempotent = await self.set_slider(target, decision.slider_value)
             elif action == "SET_CHECKED":
                 native = await target.evaluate("e=>e.matches('input[type=checkbox],input[type=radio]')")
                 if native:
@@ -286,6 +341,9 @@ class InteractionEngine:
                 verified = await target.evaluate(
                     "(e,value)=>(e.isContentEditable?e.textContent:e.value)===value", decision.text
                 )
+            elif action == "SET_SLIDER":
+                _, actual = await self.slider_state(target)
+                verified = actual == Decimal(str(decision.slider_value))
             elif action == "SET_CHECKED":
                 verified = await target.evaluate(
                     "(e,value)=>e.matches('input[type=checkbox],input[type=radio]')?e.checked===value:e.getAttribute('aria-checked')===String(value)",
@@ -314,7 +372,7 @@ class InteractionEngine:
             if decision.expected_text:
                 verified = decision.expected_text in data["text"] and (
                     verified
-                    if action in {"TYPE", "FOCUS", "SET_CHECKED", "SELECT_OPTION"} or expected_control
+                    if action in {"TYPE", "FOCUS", "SET_SLIDER", "SET_CHECKED", "SELECT_OPTION"} or expected_control
                     else True
                 )
             if action == "SCROLL" and not changed:
@@ -329,6 +387,8 @@ class InteractionEngine:
                 if action == "TYPE"
                 else "focus"
                 if action == "FOCUS"
+                else "slider value"
+                if action == "SET_SLIDER"
                 else "checked state"
                 if action == "SET_CHECKED"
                 else "selected option"
@@ -365,7 +425,7 @@ class InteractionEngine:
             }
         if decision.expected_text and not verified:
             raise ValueError("Expected UI text did not appear; inspect and replan")
-        if action in {"SET_CHECKED", "SELECT_OPTION", "TYPE", "FOCUS"} and not verified:
+        if action in {"SET_SLIDER", "SET_CHECKED", "SELECT_OPTION", "TYPE", "FOCUS"} and not verified:
             raise ValueError("Control state did not match the intended outcome; inspect and replan")
         if expected_control and not verified:
             raise ValueError("Expected semantic control state or controlled content did not appear")

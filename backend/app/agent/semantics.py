@@ -36,7 +36,15 @@ METADATA = r"""e => {
  const disabled=!!e.matches(':disabled')||!!e.closest('[aria-disabled=true],[inert]');
  const readonly=!!e.readOnly||e.getAttribute('aria-readonly')==='true';
  const value=sensitive?'[redacted]':text(e.value??e.getAttribute('aria-valuenow')??(e.isContentEditable?e.textContent:''));
- return {role,name:fallback_name,accessible_name:fallback_name,text:['status','alert','dialog','alertdialog','tabpanel','progressbar'].includes(role)||e.hasAttribute('aria-live')?text(e.innerText):'',description:text(refs('aria-describedby').map(id=>document.getElementById(id)?.textContent||'').join(' ')||e.getAttribute('aria-description')),labels,placeholder:text(e.getAttribute('placeholder')),tag,type,visible,disabled,enabled:!disabled,readonly,sensitive,
+ const nativeRange=tag==='input'&&type==='range';
+ const slider=role==='slider'&&!sensitive?{
+   native:nativeRange,min:text(nativeRange?e.min:e.getAttribute('aria-valuemin'))||'0',
+   max:text(nativeRange?e.max:e.getAttribute('aria-valuemax'))||'100',
+   step:text(nativeRange?(e.step||'1'):e.getAttribute('step')||e.dataset.step)||null,
+   base:nativeRange?text(e.min||e.defaultValue||'0'):null,
+   current:nativeRange?e.value:text(e.getAttribute('aria-valuenow')),
+   value_text:text(e.getAttribute('aria-valuetext'))}:null;
+ return {...(slider?{slider}:{}),role,name:fallback_name,accessible_name:fallback_name,text:['status','alert','dialog','alertdialog','tabpanel','progressbar'].includes(role)||e.hasAttribute('aria-live')?text(e.innerText):'',description:text(refs('aria-describedby').map(id=>document.getElementById(id)?.textContent||'').join(' ')||e.getAttribute('aria-description')),labels,placeholder:text(e.getAttribute('placeholder')),tag,type,visible,disabled,enabled:!disabled,readonly,sensitive,
  focusable:(e.tabIndex>=0||e.hasAttribute('tabindex')||e.isContentEditable)&&!disabled,tabbable:e.tabIndex>=0&&!disabled,focused:document.activeElement===e,expanded:bool('aria-expanded'),pressed:e.getAttribute('aria-pressed'),checked:e.hasAttribute('aria-checked')?e.getAttribute('aria-checked'):['checkbox','radio'].includes(type)?e.checked:null,selected:e.hasAttribute('aria-selected')?bool('aria-selected'):tag==='option'?e.selected:null,
  required:!!e.required||e.getAttribute('aria-required')==='true',invalid:e.getAttribute('aria-invalid')==='true'||!!(e.willValidate&&!e.validity.valid),validation_message:sensitive?'':text(e.validationMessage),value,
  controls:refs('aria-controls'),labelledby:refs('aria-labelledby'),describedby:refs('aria-describedby'),active_descendant:e.getAttribute('aria-activedescendant'),busy:bool('aria-busy'),live:e.getAttribute('aria-live')||(['status','alert'].includes(role)?role:null),

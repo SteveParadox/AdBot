@@ -399,6 +399,8 @@ class Observer:
         current = await handle.evaluate(METADATA)
         role, name, _ = native_semantics(await locator.aria_snapshot(timeout=1500), current)
         keys = ("disabled", "readonly", "href", "form", "expanded", "checked", "selected", "value", "blocked_by_modal")
+        if decision.decision == "SET_SLIDER" and current.get("slider") != element.get("slider"):
+            raise ValueError("Slider limits changed since observation; reobserve")
         if decision.decision == "SEARCH":
             keys = (*keys, "search_interface", "controls", "active_descendant")
         if role != element["role"] or name != element["name"] or any(current[k] != element[k] for k in keys):

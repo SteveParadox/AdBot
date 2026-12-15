@@ -32,7 +32,7 @@ class Decision(Strict):
         "FOCUS",
         "PRESS_KEY",
         "SELECT_OPTION",
-        "SET_CHECKED",
+        "SET_SLIDER", "SET_CHECKED",
         "SCROLL_BACK",
         "TYPE",
         "SCROLL",
@@ -93,6 +93,7 @@ class Decision(Strict):
     ) = None
     input_method: Literal["auto", "keyboard"] = "auto"
     expected_text: str | None = Field(None, min_length=1, max_length=1000)
+    slider_value: float | None = Field(None, strict=True, allow_inf_nan=False)
     checked: bool | None = None
     option: str | None = Field(
         None, min_length=1, max_length=200, description="Exact observed native option label or value; never invented."
@@ -106,7 +107,7 @@ class Decision(Strict):
         if (self.decision == "CAPTURE_RECORDS") != (self.capture is not None):
             raise ValueError("Only CAPTURE_RECORDS accepts an observed group and field mapping")
         if (
-            self.decision in {"CLICK", "TYPE", "SEARCH", "DOWNLOAD", "HOVER", "FOCUS", "SELECT_OPTION", "SET_CHECKED"}
+            self.decision in {"CLICK", "TYPE", "SEARCH", "DOWNLOAD", "HOVER", "FOCUS", "SELECT_OPTION", "SET_SLIDER", "SET_CHECKED"}
             and self.target is None
         ):
             raise ValueError("This action requires an observed element_id")
@@ -120,6 +121,8 @@ class Decision(Strict):
             raise ValueError("PRESS_KEY requires a permitted navigation key")
         if self.decision == "SELECT_OPTION" and self.option is None:
             raise ValueError("SELECT_OPTION requires an observed option")
+        if (self.decision == "SET_SLIDER") != (self.slider_value is not None):
+            raise ValueError("SET_SLIDER requires a numeric slider_value only for that action")
         if self.decision == "SET_CHECKED" and self.checked is None:
             raise ValueError("SET_CHECKED requires the intended checked state")
         if self.decision == "COMPLETE" and not self.claims:

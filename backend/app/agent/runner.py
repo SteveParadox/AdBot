@@ -1616,7 +1616,7 @@ class AgentRunner(Runner):
                 ambiguous_write = bool(
                     controller.engine.dispatch_started
                     and decision
-                    and decision.decision in {"CLICK", "TYPE", "SEARCH", "PRESS_KEY", "SET_CHECKED", "SELECT_OPTION"}
+                    and decision.decision in {"CLICK", "TYPE", "SEARCH", "PRESS_KEY", "SET_SLIDER", "SET_CHECKED", "SELECT_OPTION"}
                     and not scoped_search
                     and opener_key is None
                 )

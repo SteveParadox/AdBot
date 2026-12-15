@@ -165,7 +165,7 @@ async def _execute(job_id, token):
                             safe = not (
                                 last
                                 and (last.status == "executing" or (last.outcome or {}).get("uncertain_submission"))
-                                and last.decision.get("decision") in {"CLICK", "TYPE", "SEARCH", "PRESS_KEY", "SET_CHECKED", "SELECT_OPTION"}
+                                and last.decision.get("decision") in {"CLICK", "TYPE", "SEARCH", "PRESS_KEY", "SET_SLIDER", "SET_CHECKED", "SELECT_OPTION"}
                             )
                             if safe and last and last.status in {"observed", "executing"}:
                                 last.status, last.outcome = (
@@ -236,7 +236,7 @@ async def _execute(job_id, token):
                         )
                         if step and step.status in {"observed", "waiting_user", "executing"}:
                             uncertain = step.status == "executing" and (step.decision or {}).get("decision") in {
-                                "CLICK", "TYPE", "SEARCH", "PRESS_KEY", "SET_CHECKED", "SELECT_OPTION"
+                                "CLICK", "TYPE", "SEARCH", "PRESS_KEY", "SET_SLIDER", "SET_CHECKED", "SELECT_OPTION"
                             }
                             step.status = job.status if job.status != "completed" else "failed"
                             step.outcome = {"error": error or "Task stopped before a durable step outcome",

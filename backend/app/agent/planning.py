@@ -438,7 +438,7 @@ def guard(state, decision, observation):
         if (activation and not target.get("href") or decision.decision in {"EXPORT_DATASET", "COMPLETE", "SEARCH"}):
             raise PermissionError("Critical task ambiguity requires clarification before this action")
     if (
-        decision.decision in {"TYPE", "SEARCH", "SET_CHECKED", "SELECT_OPTION"}
+        decision.decision in {"TYPE", "SEARCH", "SET_SLIDER", "SET_CHECKED", "SELECT_OPTION"}
         and not state["specification"]["permissions"]["form_input"]
     ):
         if not (decision.decision == "SEARCH" and state["specification"]["permissions"].get("read_search")

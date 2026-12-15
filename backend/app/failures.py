@@ -12,7 +12,7 @@ def diagnose(session, job, message, exception=None):
     outcome = (last.outcome or {}) if last else {}
     # Match error text only. Trace timing fields are present for successful actions too.
     text = (message + " " + str(outcome.get("error") or "")).lower()
-    uncertain = bool(last and action in {"CLICK", "TYPE", "SEARCH", "PRESS_KEY", "SET_CHECKED", "SELECT_OPTION"} and (last.status == "executing" or "uncertain" in text or bool(outcome.get("uncertain_submission"))))
+    uncertain = bool(last and action in {"CLICK", "TYPE", "SEARCH", "PRESS_KEY", "SET_SLIDER", "SET_CHECKED", "SELECT_OPTION"} and (last.status == "executing" or "uncertain" in text or bool(outcome.get("uncertain_submission"))))
     category, stage, recovery = "execution", "execution", "Inspect the job events and correct the failed operation before retrying."
     if uncertain:
         category, stage, recovery = "uncertain_submission", "interaction", "Check the destination for the action result before starting another task; do not replay automatically."

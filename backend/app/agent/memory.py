@@ -36,6 +36,7 @@ def action_key(decision):
                     "input_method",
                     "expected_text",
                     "checked",
+                    "slider_value",
                     "option",
                     "capture",
                 )
