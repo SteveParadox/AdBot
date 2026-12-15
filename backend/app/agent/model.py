@@ -168,7 +168,7 @@ def validate_response(message, schema):
                 if isinstance(default, (list, dict)):
                     value.pop(name)
     # Keep JSON-mode validation and all semantic/citation/permission validators.
-    return schema.model_validate_json(json.dumps(value))
+    return schema.model_validate_json(json.dumps(value, allow_nan=False))
 
 
 def _clip(value, limit):
@@ -1134,8 +1134,8 @@ class ModelClient:
                         prompt = usage.get("prompt_tokens", provider_estimate)
                         completion = usage.get("completion_tokens", output_limit)
                         if (
-                            not isinstance(prompt, int)
-                            or not isinstance(completion, int)
+                            type(prompt) is not int
+                            or type(completion) is not int
                             or min(prompt, completion) < 0
                         ):
                             raise ModelError("Invalid model usage metadata")
@@ -1149,13 +1149,17 @@ class ModelClient:
                         for detail, field, usage_key in (("completion_tokens_details", "reasoning_tokens", "reasoning_tokens"),
                                                    ("prompt_tokens_details", "cached_tokens", "cached_tokens")):
                             value = (usage.get(detail) or {}).get(field, 0) if isinstance(usage.get(detail), dict) else 0
-                            if isinstance(value, int) and value >= 0:
+                            if type(value) is int and value >= 0:
                                 self.usage_totals[usage_key] += value
                         if usage_present:
                             await database_call(settle, quota_key, quota_receipt, prompt + completion)
                         await charge(prompt, completion, (time.monotonic() - started) * 1000, False, reservation)
                         settled = True
-                        stop_reason = data.get("done_reason") if native else data["choices"][0].get("finish_reason")
+                        if not native:
+                            choices = data.get("choices")
+                            if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+                                raise TypeError("Expected a nonempty list of model choices")
+                        stop_reason = data.get("done_reason") if native else choices[0].get("finish_reason")
                         if stop_reason == "length":
                             ceiling = min(cfg.ai_max_output_tokens, context_limit - provider_estimate) if context_limit else cfg.ai_max_output_tokens
                             if not context_retry and attempt + 1 <= attempts and ceiling >= output_limit + 128:
@@ -1261,7 +1265,7 @@ class ModelClient:
                             continue
                         unavailable = True
                         break
-                    except (ValueError, KeyError, IndexError, TypeError) as exc:
+                    except (ValueError, KeyError, IndexError, TypeError, RecursionError) as exc:
                         validation_errors = []
                         if isinstance(exc, ValidationError):
                             validation_errors = [
