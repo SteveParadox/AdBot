@@ -543,14 +543,15 @@ class AgentRunner(Runner):
             from ..research.integrity import numerical_support, quoted_support
             from .research import comparison_number_supported
 
-            number_check = comparison_number_supported if comparison else numerical_support
             # Check the verifier's final subset, never the union of unrelated citations.
             for check in checks:
                 if check.criterion not in claim_checks or not check.met:
                     continue
                 text = check.criterion.partition(": ")[2]
                 quotes = [evidence[i]["quote"] for i in check.evidence_ids if i in verification_ids]
-                if not number_check(text, quotes) or not quoted_support(text, quotes):
+                supported = (comparison_number_supported(text, quotes, subjects) if comparison
+                             else numerical_support(text, quotes))
+                if not supported or not quoted_support(text, quotes):
                     check.met = False
                     problems.append("Unsupported number or quotation: " + check.criterion[:160])
             problems.extend("Insufficient subject coverage: " + check.criterion[:160]

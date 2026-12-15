@@ -374,7 +374,7 @@ def citation_candidates(claims, evidence):
     return output
 
 
-def comparison_number_supported(claim, quotes):
+def comparison_number_supported(claim, quotes, subjects=()):
     """Check a simple directional difference against two unambiguous operands."""
     from ..research.integrity import numerical_support, quantities
 
@@ -383,10 +383,24 @@ def comparison_number_supported(claim, quotes):
     if not relation or len(expected) != 1 or not quantities(claim[:relation.start()]):
         return numerical_support(claim, quotes)
     unit, delta = next(iter(expected))
+    # A quoted difference is directly supported. Otherwise, finding the
+    # claimed delta as a standalone price is not proof of a comparison.
+    literal = " ".join(claim.split()).rstrip(".")
+    if any(literal == " ".join(quote.split()).rstrip(".") for quote in quotes):
+        return True
     if not unit or unit in {"version", "date", "ambiguous_currency", "%"} or len(quotes) != 2:
-        return numerical_support(claim, quotes)
+        return False
 
     left, right = terms(claim[:relation.start()]), terms(claim[relation.end():])
+    if subjects:
+        names = set().union(*(terms(name) for name in subjects))
+        left, right = left & names, right & names
+    else:
+        # With no declared entities, only accept a subject prefix from
+        # the cited sentence, never a shared predicate or a price token.
+        def subject_prefix(phrase):
+            return {next((word for word in words(phrase) if word not in STOP), "")}
+        left, right = subject_prefix(claim[:relation.start()]), subject_prefix(claim[relation.end():])
     operands = []
     for quote in quotes:
         values = quantities(quote)

@@ -619,9 +619,18 @@ class Research:
         profile = profile_for(self.mode, cfg.ai_max_output_tokens)
         remaining = evidence_rows(records, self.sources, self.contextual_question(), preferred, profile.quote_chars, freshness=self.freshness)
         progress = self.synthesis_state or {}
-        accepted = list(progress.get("accepted", []))
-        presented = list(progress.get("presented", []))
+        # Validate recovered batches before combining identical statements.
+        # The citation cap must never hide missing or inconsistent references.
+        presented = [row for row in progress.get("presented", [])
+                     if valid_reference(row["id"], self.evidence, self.sources)]
         processed = {row["id"] for row in presented}
+        accepted = []
+        for claim in progress.get("accepted", []):
+            ids = claim.get("evidence", [])
+            if ids and len(ids) == len(set(ids)) and set(ids) <= processed:
+                accepted.append(claim)
+        invalid = len(progress.get("accepted", [])) - len(accepted)
+        self.metrics["invalid_citation_claims"] += invalid
         remaining = [row for row in remaining if row["id"] not in processed]
         batches = progress.get("batches", 0)
         max_batches = min(max(0, profile.batches - batches),
@@ -635,8 +644,8 @@ class Research:
             batch_prompt += " Cite two independent sources for each fact when available. State conflicting findings explicitly."
         verify_prompt = VERIFY + " Evaluate claims against the question and supplied shopping constraints, if any. Unknown requirement or budget fit is not a verified match."
         proposed_total = progress.get("proposed_total", 0)
-        rejected = progress.get("rejected", 0)
-        verified_total = progress.get("verified_total", 0)
+        rejected = progress.get("rejected", 0) + invalid
+        verified_total = max(0, progress.get("verified_total", 0) - invalid)
         verification_ms = progress.get("verification_ms", 0)
         limitations = list(progress.get("limitations", []))
 
@@ -705,7 +714,7 @@ class Research:
             verified_total += len(verified)
             accepted.extend(verified)
             await save_batch()
-        self.claims = unique_claims(accepted)
+        self.claims = unique_claims(accepted, evidence=self.evidence, sources=self.sources)
         self.metrics["synthesis_batches"] = batches
         self.metrics["synthesis_evidence_presented"] = len(presented)
         oversized = sum(r["kind"] == "structured" and len(r["quote"]) > profile.quote_chars for r in records)

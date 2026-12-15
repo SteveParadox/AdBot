@@ -164,3 +164,32 @@ def test_directional_arithmetic_requires_compatible_attributed_operands():
     assert not comparison_number_supported("Maple costs €5.75 more than Cedar.", [quotes[0], "Maple costs $16."])
     assert not comparison_number_supported("Maple costs €5.75.", quotes)
     assert not numerical_support("Power is 1 MW.", ["Power is 1 mW."])
+
+
+async def test_no_embedding_without_context_capacity(monkeypatch):
+    cfg = settings()
+    for key, value in {"memory_enabled": True, "memory_vector_enabled": True, "memory_context_tokens": 0,
+                       "memory_embedding_provider": "openai_compatible", "memory_embedding_model": "fixture",
+                       "memory_embedding_dimensions": 3}.items():
+        monkeypatch.setattr(cfg, key, value)
+    calls = []
+
+    async def embed(values):
+        calls.append(values)
+        return [[1., 0., 0.]]
+
+    monkeypatch.setattr(embeddings, "embed", embed)
+    result = await embeddings.recall("owner", "workspace", "Find battery cell materials", budget=600)
+    assert not calls and not result["items"]
+
+
+def test_comparison_requires_subjects_and_direction_even_when_delta_is_a_price():
+    from app.agent.research import comparison_number_supported
+
+    assert not comparison_number_supported("Birch costs €5 more than Cedar.",
+                                           ["Maple costs €15.", "Cedar is €10."])
+    assert not comparison_number_supported("Cedar costs €5 more than Maple.", ["Cedar costs €5."])
+    assert not comparison_number_supported("Cedar costs €5 more than Maple.",
+                                           ["Cedar costs €5.", "Maple costs €10.", "Maple offers free support."])
+    assert not comparison_number_supported("Birch costs €5 more than Cedar.",
+                                           ["Maple costs €15.", "Cedar is €10."], ["Maple", "Cedar"])
