@@ -33,9 +33,11 @@ def issue(job_id, token, source_url, kind, details):
         run.invalid_count += 1
 
 
-def save_page(job_id, token, source_url, records, truncated=False, *, empty_confirmed=False):
+def save_page(job_id, token, source_url, records, truncated=False, *, empty_confirmed=False, scroll_stop=None):
     with transaction() as session:
-        job = owned_job(session, job_id, token)
+        job = owned_job(session, job_id, token, write=True)
+        if job.cancel_requested:
+            raise InterruptedError("Capture cancelled before commit")
         snap = job.snapshot["extraction"]
         dataset_id = snap["dataset_id"]
         # First write serializes same-dataset pages on SQLite as well as PostgreSQL.
@@ -53,6 +55,10 @@ def save_page(job_id, token, source_url, records, truncated=False, *, empty_conf
             )
         )
         run.truncated = run.truncated or truncated
+        if scroll_stop:
+            run.usage = {**run.usage, "last_scroll_stop": scroll_stop}
+            if not records and not empty_confirmed and scroll_stop != "empty":
+                return
         if observed:
             # A previously observed page can reappear after another page/job
             # changed the same identities. Dedupe against current state too.
@@ -269,6 +275,7 @@ def finish(session, job):
         and job.status == "completed"
         and run.pages > 0
         and not run.truncated
+        and not options.get("max_scrolls")
         and run.invalid_count == 0
         and not unresolved
         and job.pages_visited < job.snapshot["configuration"]["max_pages"]

@@ -5,9 +5,10 @@ from playwright.async_api import Error as BrowserError
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 
+from ..concurrency import database_call
 from ..db import Dataset, ExtractionSchema, ExtractionRun, transaction
 from ..jobs import owned_job
-from .engine import capture, process_record
+from .engine import capture, digest, process_record
 from .persistence import issue, save_page
 
 
@@ -76,7 +77,6 @@ async def enrich(runner, definition, raw, text, options):
     with transaction() as session:
         job = owned_job(session, runner.id, runner.token)
         remaining = runner.cfg["max_duration_seconds"] - (time.time() - job.started_at)
-    from ..concurrency import database_call
 
     async def account_async(*args):
         return await database_call(account, *args)
@@ -110,6 +110,88 @@ async def enrich(runner, definition, raw, text, options):
     return raw
 
 
+async def capture_windows(runner, page, definition, options, required):
+    """Commit visible windows before scrolling can recycle their DOM nodes."""
+    limit, scrolls = options["max_records_per_page"], options["max_scrolls"]
+    source = page.url
+    container = options.get("scroll_container")
+    surface = page.locator(container) if container and scrolls else None
+    seen = set()
+    ai = options["ai_fallback"] or any(rule["method"] == "ai" for rule in definition["fields"].values())
+    for index in range(scrolls + 1):
+        await runner.gate.wait()
+        if index:
+            if surface is not None:
+                await surface.hover()
+                distance = await surface.evaluate("e=>Math.max(1, Math.floor(e.clientHeight * .8))")
+            else:
+                distance = await page.evaluate("Math.max(1, Math.min(800, Math.floor(innerHeight * .8)))")
+            await page.mouse.wheel(0, distance)
+            # Wheel dispatch can return before the scroll handler or a delayed
+            # replacement. Wait once per bounded step, without polling the DOM.
+            await asyncio.sleep(.5)
+            await runner.gate.wait()
+        if page.url != source:
+            raise ValueError("Page changed during structured capture")
+        captured = await capture(page, definition, limit)
+        if page.url != source:
+            raise ValueError("Page changed during structured capture")
+        empty = options.get("empty_state_selector")
+        confirmed = bool(not seen and not captured["records"] and empty
+                         and await page.locator(empty).filter(visible=True).count())
+        if not captured["records"] and not required and not seen and not confirmed and index == scrolls:
+            return False
+        if captured.get("metadataErrors") and (
+            definition["record_method"] == "jsonld"
+            or any(r["method"] == "jsonld" for r in definition["fields"].values())
+        ):
+            await database_call(issue, runner.id, runner.token, source, "metadata", {"errors": captured["metadataErrors"]})
+        results = []
+        for raw in captured["records"]:
+            observed_text = raw.pop("_observed_text", captured["text"])
+            if scrolls:
+                key = digest([raw, observed_text if ai else None])
+                if key in seen:
+                    continue
+                if len(seen) >= limit:
+                    captured["truncated"] = True
+                    break
+                seen.add(key)
+            if raw.pop("_record_error", None):
+                await database_call(issue, runner.id, runner.token, source, "validation",
+                                    {"error": "Record exceeds transfer budget"})
+                continue
+            if any(raw.get(k) in (None, "") and (options["ai_fallback"] or rule["method"] == "ai")
+                   for k, rule in definition["fields"].items()):
+                raw = await enrich(runner, definition, raw, observed_text, options)
+            results.append(process_record(raw, definition, source))
+        reason = None
+        if scrolls:
+            end = options.get("scroll_end_selector")
+            if captured["truncated"]:
+                reason = "record_limit"
+            elif seen and end and await page.locator(end).filter(visible=True).count():
+                reason = "observed_end"
+            elif len(seen) >= limit:
+                reason = "record_limit"
+            elif confirmed or (not seen and index == scrolls):
+                reason = "empty"
+            elif index and seen and not results:
+                reason = "no_new_records"
+            elif index == scrolls:
+                reason = "scroll_limit"
+            elif not results:
+                continue
+        # No new rows within the observation interval is not proof of an
+        # exhaustive inventory, even when the scrollbar appears to be at the end.
+        truncated = captured["truncated"] or reason in {"record_limit", "scroll_limit", "no_new_records"}
+        await database_call(save_page, runner.id, runner.token, source, results, truncated,
+                            empty_confirmed=confirmed, scroll_stop=reason)
+        if reason or not scrolls:
+            return True
+    return False
+
+
 async def extract_page(runner, page, *, required=True):
     snap = runner.snapshot.get("extraction")
     if not snap:
@@ -125,57 +207,8 @@ async def extract_page(runner, page, *, required=True):
                 if not required and await ready.count() == 0:
                     return
                 await ready.first.wait_for(state="visible")
-            scroll_capped = False
-            for _ in range(options["max_scrolls"]):
-                await runner.gate.wait()
-                before = await page.evaluate("document.body.scrollHeight")
-                await page.mouse.wheel(0, 800)
-                try:
-                    await page.wait_for_function("h=>document.body.scrollHeight>h", arg=before, timeout=500)
-                except Exception as exc:
-                    from playwright.async_api import TimeoutError as BrowserTimeout
-
-                    if not isinstance(exc, BrowserTimeout):
-                        raise
-                    break
-            else:
-                scroll_capped = options["max_scrolls"] > 0
-            captured = await capture(page, definition, options["max_records_per_page"])
-            empty_selector = options.get("empty_state_selector")
-            empty_confirmed = bool(
-                not captured["records"]
-                and empty_selector
-                and await page.locator(empty_selector).filter(visible=True).count() > 0
-            )
-            # Indexes and unopened panels are optional observations during
-            # agent/workflow discovery, not requested data captures.
-            if not captured["records"] and not required and not empty_confirmed:
+            if not await capture_windows(runner, page, definition, options, required):
                 return
-            if captured.get("metadataErrors") and (
-                definition["record_method"] == "jsonld"
-                or any(r["method"] == "jsonld" for r in definition["fields"].values())
-            ):
-                issue(runner.id, runner.token, page.url, "metadata", {"errors": captured["metadataErrors"]})
-            results = []
-            for raw in captured["records"]:
-                if raw.pop("_record_error", None):
-                    issue(runner.id, runner.token, page.url, "validation", {"error": "Record exceeds transfer budget"})
-                    continue
-                observed_text = raw.pop("_observed_text", captured["text"])
-                if any(
-                    raw.get(k) in (None, "") and (options["ai_fallback"] or rule["method"] == "ai")
-                    for k, rule in definition["fields"].items()
-                ):
-                    raw = await enrich(runner, definition, raw, observed_text, options)
-                results.append(process_record(raw, definition, page.url))
-            save_page(
-                runner.id,
-                runner.token,
-                page.url,
-                results,
-                captured["truncated"] or scroll_capped,
-                empty_confirmed=empty_confirmed,
-            )
             if options["pagination_selector"]:
                 links = await page.locator(options["pagination_selector"]).evaluate_all(
                     "els=>els.slice(0,50).map(e=>e.href).filter(Boolean)"
@@ -213,7 +246,7 @@ async def extract_page(runner, page, *, required=True):
                             )
                             seen.add(url)
     except (ValueError, RuntimeError, TimeoutError, BrowserError) as exc:
-        issue(runner.id, runner.token, page.url, "extraction", {"error": type(exc).__name__})
+        await database_call(issue, runner.id, runner.token, runner.extraction_source, "extraction", {"error": type(exc).__name__})
         runner.log("extraction_failed", "Page extraction failed; inspect dataset diagnostics")
 
 
