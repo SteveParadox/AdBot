@@ -17,6 +17,7 @@ from playwright.async_api import Error as PlaywrightError, async_playwright
 from protego import Protego
 
 from ..agent.semantics import METADATA
+from ..browser_ownership import managed_driver
 from ..concurrency import database_call
 from ..config import settings
 from ..egress import egress_proxy
@@ -559,7 +560,7 @@ class Fetcher:
             try:
                 async with asyncio.timeout(settings().research_fetch_timeout + 5):
                     if self.browser is None:
-                        playwright = await self.stack.enter_async_context(async_playwright())
+                        playwright = await self.stack.enter_async_context(managed_driver(async_playwright()))
                         self.browser = await playwright.chromium.launch(
                             headless=True, chromium_sandbox=True,
                             env={name: value for name, value in os.environ.items() if name.upper() in CHROMIUM_ENV},
