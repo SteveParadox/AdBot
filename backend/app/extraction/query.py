@@ -86,11 +86,14 @@ def validate_query(query, definition):
 
 def select_records(session, dataset_id, definition, query, scope=None):
     validate_query(query, definition)
-    rows = session.scalars(select(ExtractedRecord).where(ExtractedRecord.dataset_id == dataset_id, ExtractedRecord.status == "active").order_by(ExtractedRecord.id).limit(10001)).all()
+    candidates = select(ExtractedRecord).where(ExtractedRecord.dataset_id == dataset_id,
+                                               ExtractedRecord.status == "active")
+    if scope is not None:
+        candidates = candidates.where(ExtractedRecord.id.in_(scope))
+    rows = session.scalars(candidates.order_by(ExtractedRecord.id).limit(10001)).all()
     if len(rows) > 10000:
         raise ValueError("Dataset query exceeds 10000-record bound; use a smaller dataset")
     if scope is not None:
-        rows = [r for r in rows if r.id in scope]
         if len(rows) != len(scope) or any(scope[r.id] != r.content_hash for r in rows):
             raise ValueError("Task records changed during query selection")
     def value(row, field):

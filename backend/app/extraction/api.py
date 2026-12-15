@@ -9,6 +9,7 @@ from sqlalchemy.exc import IntegrityError
 from ..api_support import Owner, Offset, Limit, collection, owned, output
 from ..config import settings
 from ..db import (
+    AgentTask,
     Dataset,
     ExtractionSchema,
     ExtractionRun,
@@ -291,6 +292,10 @@ def runs(identifier: str, owner: Owner, offset: Offset = 0, limit: Limit = 100):
         for row in values["items"]:
             job = jobs[row["job_id"]]
             row["job_status"] = job.status
+            row["partial_export_available"] = bool(
+                job.job_type == "agent" and job.status == "failed" and not job.cancel_requested
+                and job.execution_state.get("agent_record_scope") and row["finalized"]
+            )
             row["status"] = (
                 "partial"
                 if job.status == "completed" and (row["invalid_count"] or row["truncated"] or not row["pages"])
@@ -312,6 +317,31 @@ def issues(job_id: str, owner: Owner, offset: Offset = 0, limit: Limit = 100):
         )
 
 
+def partial_options(session, owner, dataset, data):
+    """Bind a new export job to the failed task's committed scope and selection."""
+    source = owned(session, Job, data.partial_job_id, owner)
+    run = session.get(ExtractionRun, source.id)
+    task = session.get(AgentTask, source.id)
+    if not task or not run or run.dataset_id != dataset.id or source.website_id != dataset.website_id:
+        raise HTTPException(404, "Task capture not found for this dataset")
+    if source.job_type != "agent" or source.status != "failed" or source.cancel_requested or not run.finalized:
+        raise HTTPException(409, "Partial export requires a finalized failed agent task")
+    if data.query is not None or data.include_revisions or data.columns:
+        raise HTTPException(422, "Partial exports preserve the original selection without revisions")
+    scope = source.execution_state.get("agent_record_scope")
+    if not scope or dataset.schema_id != run.schema_id:
+        raise HTTPException(409, "No committed task records or the dataset schema has changed")
+    failure = source.execution_state.get("failure") or {}
+    metadata = {
+        "status": "partial", "source_job_id": source.id,
+        "captured": len(scope), "invalid": run.invalid_count, "observations": run.pages,
+        "truncated": run.truncated, "termination": failure.get("category") or "failed",
+        "pages_visited": source.pages_visited, "scroll_stop": run.usage.get("last_scroll_stop"),
+        "missing_coverage": "Remaining pages and task requirements were not verified.",
+    }
+    return scope, {"partial": metadata, "query": task.options.get("dataset_query")}
+
+
 @router.post("/datasets/{identifier}/exports", status_code=201)
 def start_export(identifier: str, data: ExportInput, owner: Owner):
     with transaction() as session:
@@ -329,16 +359,22 @@ def start_export(identifier: str, data: ExportInput, owner: Owner):
                 validate_query(data.query, schema.definition)
             except ValueError as exc:
                 raise HTTPException(422, str(exc)) from None
+        options = data.model_dump(exclude={"partial_job_id"})
+        snapshot = {}
+        if data.partial_job_id:
+            scope, extra = partial_options(session, owner, row, data)
+            options.update(extra)
+            snapshot["partial_record_scope"] = scope
         site = owned(session, Website, row.website_id, owner)
         job = make_job(session, site, extract=False)
         # Export uses the existing job queue and worker, without crawling again.
-        job.snapshot = {**job.snapshot, "export_schema": schema.definition}
+        job.snapshot = {**job.snapshot, **snapshot, "export_schema": schema.definition}
         job.job_type = "export"
         artifact = DatasetExport(
             job_id=job.id,
             dataset_id=row.id,
             format=data.format,
-            options=data.model_dump(),
+            options=options,
             expires_at=time.time() + settings().extraction_export_ttl_seconds,
         )
         session.add(artifact)
@@ -377,7 +413,7 @@ def download(job_id: str, owner: Owner):
             raise HTTPException(404, "Export artifact unavailable")
         return FileResponse(
             path,
-            filename="dataset-" + row.dataset_id + "." + row.format,
+            filename=("partial-" if row.options.get("partial") else "") + "dataset-" + row.dataset_id + "." + row.format,
             media_type="application/json" if row.format == "json" else "text/csv; charset=utf-8",
         )
 

@@ -111,6 +111,8 @@ class DatasetOptions(Strict):
     fuzzy_fields: list[str] = Field(default_factory=list, max_length=5)
     fuzzy_threshold: float = Field(0.95, ge=0.85, le=1)
     max_scrolls: int = Field(0, ge=0, le=10)
+    scroll_container: str | None = Field(None, min_length=1, max_length=500)
+    scroll_end_selector: str | None = Field(None, min_length=1, max_length=500)
     ready_selector: str | None = Field(None, max_length=500)
     empty_state_selector: str | None = Field(None, max_length=500)
     pagination_selector: str | None = Field(None, max_length=500)
@@ -138,6 +140,7 @@ from .query import DatasetQuery  # noqa: E402
 
 
 class ExportInput(Strict):
+    partial_job_id: str | None = Field(None, min_length=1, max_length=36)
     format: Literal["json", "csv"] = "json"
     columns: list[str] = Field(default_factory=list, max_length=50)
     include_revisions: bool = False

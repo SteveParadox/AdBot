@@ -53,12 +53,22 @@ def export(job_id, token, stop=None):
         batch_size = 1 if options["include_revisions"] else 100
         selected_ids = None
         selected_hashes = None
-        if options.get("query") is not None:
+        partial = options.get("partial")
+        scope = options.get("source_record_hashes")
+        if partial:
+            scope = job.snapshot.get("partial_record_scope")
+            if not scope:
+                raise ValueError("Missing partial record scope")
+        if options.get("query") is not None or partial:
             from .query import DatasetQuery, select_records
-            selected = select_records(session, dataset.id, definition, DatasetQuery.model_validate(options["query"]), options.get("source_record_hashes"))
+            selection = DatasetQuery.model_validate(options.get("query") or {})
+            selected = select_records(session, dataset.id, definition, selection, scope)
+            if partial and not selected:
+                raise ValueError("No valid task records match the original selection")
             selected_ids = [row.id for row in selected]
             selected_hashes = {row.id: row.content_hash for row in selected}
-            artifact.options = {**options, "selected_record_hashes": selected_hashes, "selected_record_ids": selected_ids}
+            if not partial:
+                artifact.options = {**options, "selected_record_hashes": selected_hashes, "selected_record_ids": selected_ids}
 
     filename = uid() + "." + kind
     path = root / filename
@@ -78,14 +88,16 @@ def export(job_id, token, stop=None):
     try:
         with path.open("xb") as file:
             if kind == "json":
-                write(
-                    file,
-                    json.dumps({"schema": definition, "dataset_version": version, **({"query": options["query"]} if options.get("query") is not None else {})}, ensure_ascii=False)[:-1]
-                    + ',"records":[',
-                )
+                header = {"schema": definition, "dataset_version": version}
+                if partial:
+                    header["partial"] = partial
+                if options.get("query") is not None:
+                    header["query"] = options["query"]
+                write(file, json.dumps(header, ensure_ascii=False)[:-1] + ',"records":[')
             else:
                 buffer = io.StringIO(newline="")
-                csv.writer(buffer).writerow(columns)
+                metadata_columns = ["__adbot_partial", "__adbot_provenance"] if partial else []
+                csv.writer(buffer).writerow([*columns, *metadata_columns])
                 write(file, buffer.getvalue())
             cursor = ""
             selected_offset = 0
@@ -102,22 +114,22 @@ def export(job_id, token, stop=None):
                     if paused:
                         batch = None
                     else:
-                        query = select(ExtractedRecord).where(
-                            ExtractedRecord.dataset_id == dataset_id, ExtractedRecord.id > cursor
-                        )
-                        batch = session.scalars(query.order_by(ExtractedRecord.id).limit(batch_size)).all()
                         if selected_ids is not None:
                             ids = selected_ids[selected_offset:selected_offset + batch_size]
                             found = {r.id: r for r in session.scalars(select(ExtractedRecord).where(ExtractedRecord.dataset_id == dataset_id, ExtractedRecord.id.in_(ids)))}
                             if len(found) != len(ids) or any(found[i].content_hash != selected_hashes[i] for i in ids):
                                 raise ValueError("Query records changed during export")
                             batch = [found[i] for i in ids]
+                        else:
+                            query = select(ExtractedRecord).where(
+                                ExtractedRecord.dataset_id == dataset_id, ExtractedRecord.id > cursor
+                            )
+                            batch = session.scalars(query.order_by(ExtractedRecord.id).limit(batch_size)).all()
 
                     if session.get(Dataset, dataset_id).version != version:
                         raise ValueError("Dataset changed during export; retry to obtain a consistent version")
                     values = []
                     for row in batch or []:
-                        scope = options.get("source_record_hashes")
                         if scope is not None:
                             if row.id not in scope:
                                 continue
@@ -158,6 +170,7 @@ def export(job_id, token, stop=None):
                         values_flat = flatten(value["data"])
                         csv.writer(buffer).writerow(
                             [csv_value(values_flat.get(column, value["data"].get(column))) for column in columns]
+                            + ([csv_value(partial), csv_value(value["provenance"])] if partial else [])
                         )
                         write(file, buffer.getvalue())
                     rows += 1
@@ -170,11 +183,13 @@ def export(job_id, token, stop=None):
             if kind == "json":
                 write(file, "]}")
         with transaction() as session:
-            owned_job(session, job_id, token)
+            job = owned_job(session, job_id, token, write=True)
+            if job.cancel_requested or (stop is not None and stop.is_set()):
+                raise InterruptedError("Export cancelled before publication")
             if session.get(Dataset, dataset_id).version != version:
                 raise ValueError("Dataset changed during export; retry")
             artifact = session.get(DatasetExport, job_id)
-            if options.get("source_record_hashes") is not None and rows != len(selected_ids if selected_ids is not None else options["source_record_hashes"]):
+            if scope is not None and rows != len(selected_ids if selected_ids is not None else scope):
                 raise ValueError("Task record scope changed during export")
             artifact.filename, artifact.rows, artifact.bytes = filename, rows, written
             artifact.expires_at = time.time() + settings().extraction_export_ttl_seconds
