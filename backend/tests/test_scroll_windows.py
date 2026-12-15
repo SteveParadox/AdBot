@@ -97,8 +97,9 @@ async def test_visible_end_marker_is_distinct_from_scroll_budget(client, target,
             assert visible
             return self
 
-        async def count(self):
-            return 1
+        async def evaluate_all(self, script):
+            assert "IntersectionObserver" in script
+            return True
 
     monkeypatch.setattr("app.extraction.service.capture", capture)
     page = SimpleNamespace(url="https://example.org/", locator=lambda selector: Marker())
@@ -107,3 +108,43 @@ async def test_visible_end_marker_is_distinct_from_scroll_budget(client, target,
         run = session.get(ExtractionRun, identifier)
         assert run.valid_count == 1 and not run.truncated
         assert run.usage["last_scroll_stop"] == "observed_end"
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("marker", [False, True])
+async def test_scroll_continues_through_unchanged_windows_to_visible_end(client, target, marker):
+    options = {"max_scrolls": 6, "scroll_container": "#list", "scroll_end_selector": ".end" if marker else None}
+    _, dataset = setup_dataset(client, target, options)
+    client.post(f"/api/extraction/datasets/{dataset['id']}/run").raise_for_status()
+    identifier, token = claim()
+    runner = SimpleNamespace(id=identifier, token=token, gate=asyncio.Event())
+    runner.gate.set()
+    async with async_playwright() as pw:
+        browser = await pw.chromium.launch()
+        try:
+            page = await browser.new_page()
+            await page.set_content("""
+              <div id="list" style="height:100px;overflow:auto">
+                <div style="height:320px">
+                  <div class="product"><span class="name">Alpha</span><span class="price">$12</span>
+                    <a class="product-url" href="https://example.org/first">View</a></div>
+                </div>
+                <div class="end" style="height:20px">End of inventory</div>
+              </div>
+              <script>
+                const list = document.getElementById('list');
+                list.addEventListener('scroll', () => {
+                  if (list.scrollTop >= 150) {
+                    document.querySelector('.name').textContent = 'Beta';
+                    document.querySelector('a').href = 'https://example.org/second';
+                  }
+                });
+              </script>""")
+            assert await capture_windows(runner, page, definition(), dataset["options"], True)
+        finally:
+            await browser.close()
+    with Session() as session:
+        run = session.get(ExtractionRun, identifier)
+        assert sorted(row.data["name"] for row in session.scalars(select(ExtractedRecord))) == ["Alpha", "Beta"]
+        assert run.truncated is not marker
+        assert run.usage["last_scroll_stop"] == ("observed_end" if marker else "no_new_records")

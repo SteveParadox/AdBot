@@ -110,6 +110,21 @@ async def enrich(runner, definition, raw, text, options):
     return raw
 
 
+async def end_marker_in_view(page, selector):
+    # Playwright visibility includes off-screen elements. IntersectionObserver
+    # also accounts for clipping by a nested scroll container.
+    return await page.locator(selector).filter(visible=True).evaluate_all("""nodes => {
+        if (!nodes.length) return false;
+        return new Promise(resolve => {
+            const observer = new IntersectionObserver(entries => {
+                observer.disconnect();
+                resolve(entries.some(e => e.isIntersecting && e.intersectionRatio > 0));
+            });
+            for (const node of nodes) observer.observe(node);
+        });
+    }""")
+
+
 async def capture_windows(runner, page, definition, options, required):
     """Commit visible windows before scrolling can recycle their DOM nodes."""
     limit, scrolls = options["max_records_per_page"], options["max_scrolls"]
@@ -123,9 +138,11 @@ async def capture_windows(runner, page, definition, options, required):
         if index:
             if surface is not None:
                 await surface.hover()
-                distance = await surface.evaluate("e=>Math.max(1, Math.floor(e.clientHeight * .8))")
+                before, distance = await surface.evaluate(
+                    "e=>[e.scrollTop, Math.max(1, Math.floor(e.clientHeight * .8))]")
             else:
-                distance = await page.evaluate("Math.max(1, Math.min(800, Math.floor(innerHeight * .8)))")
+                before, distance = await page.evaluate(
+                    "[scrollY, Math.max(1, Math.min(800, Math.floor(innerHeight * .8)))]")
             await page.mouse.wheel(0, distance)
             # Wheel dispatch can return before the scroll handler or a delayed
             # replacement. Wait once per bounded step, without polling the DOM.
@@ -170,13 +187,20 @@ async def capture_windows(runner, page, definition, options, required):
             end = options.get("scroll_end_selector")
             if captured["truncated"]:
                 reason = "record_limit"
-            elif seen and end and await page.locator(end).filter(visible=True).count():
+            elif seen and end and await end_marker_in_view(page, end):
                 reason = "observed_end"
             elif len(seen) >= limit:
                 reason = "record_limit"
             elif confirmed or (not seen and index == scrolls):
                 reason = "empty"
             elif index and seen and not results:
+                # A row can span multiple viewports. Keep the original step
+                # ceiling, but allow forward motion through an unchanged batch.
+                if index < scrolls:
+                    after = (await surface.evaluate("e=>e.scrollTop") if surface is not None
+                             else await page.evaluate("scrollY"))
+                    if after > before:
+                        continue
                 reason = "no_new_records"
             elif index == scrolls:
                 reason = "scroll_limit"
