@@ -44,7 +44,7 @@ const identityTest = test.extend<{ restoreIdentity: void }>({
   }, { auto: true }],
 });
 
-identityTest.use({ trace: "retain-on-failure" });
+identityTest.use({ trace: process.env.ADBOT_EDITOR_TRACE === "1" ? "on" : "retain-on-failure" });
 identityTest("weighted identity editor preserves partial JSON and comma-separated typing", async ({page, request}) => {
   const key = "e2e-local-key-000000000000000000000000";
   const headers = {Authorization: "Bearer " + key};
