@@ -46,11 +46,23 @@ class Observer:
         self.private_targets = {}
         self.document = self.page = self.tab_id = None
         self.generation = 0
+        self.pending_query = None
+        self.expanded_nodes = set()
+        self.expansions = 0
+        self.observed_url = None
         self.secrets = []
         self.directory_cache = None
         self.structural_groups = {}
         self.research_cache = None
         self.previous_research = set()
+
+    def request_controls(self, page, tab_id, query):
+        if self.page != page or self.tab_id != tab_id or self.observed_url != page.url:
+            raise ValueError("Page changed before expansion; reobserve")
+        terms = frozenset(re.findall(r"\w+", query.casefold()))
+        if not terms or self.expansions >= 6:
+            raise ValueError("Empty control query or observation expansion budget exhausted")
+        self.pending_query = terms
 
     def safe_text(self, text):
         for secret in self.secrets:
@@ -90,7 +102,16 @@ class Observer:
             self.document = await page.evaluate_handle("({document,nodes:new WeakMap(),next:0})")
             self.generation += 1
         self.page, self.tab_id = page, tab_id
-        data = await page.evaluate(DOM)
+        query, self.pending_query = self.pending_query, None
+        expansion = {}
+        if not same_document or page.url != self.observed_url:
+            self.expanded_nodes.clear()
+            self.expansions = 0
+            if query:
+                expansion["expansion"] = "document_changed"
+                query = None
+        self.observed_url = page.url
+        data = await self.document.evaluate(DOM)
         if research:
             from .research import READ_RESEARCH, terms
             revision = await self.document.evaluate("""s => {
@@ -202,14 +223,26 @@ class Observer:
         compact_directory = bool(directory and data.get("directory"))
         limit = 12 if compact_directory else 80
         eligible = [element for element in all_elements if not element["sensitive"]]
-        if compact_directory:
+        if compact_directory and not query:
             # Bind forward controls and directory routes. Record extraction reads
             # the visible cards directly, so their individual links need no handles.
             entity = directory if isinstance(directory, str) else None
             eligible = [element for element in eligible if element["role"] in {"dialog", "alertdialog"} or (
                 element["visible"] and (pagination_element(element) or directory_link(element, entity))
             )]
-        candidates = sorted(eligible, key=priority)[:limit]
+        if query:
+            # Match only visible semantic labels, never executable selectors.
+            def score(e):
+                context = e.get("context") or {}
+                label = " ".join((e["name"], e["role"], context.get("heading") or "", context.get("name") or ""))
+                return len(query.intersection(re.findall(r"\w+", label.casefold())))
+
+            eligible = [e for e in eligible if e["visible"] and not e["blocked_by_modal"]
+                        and e["identity"] not in self.expanded_nodes and score(e)]
+            limit = 12
+            candidates = sorted(eligible, key=lambda e: (-score(e), priority(e)))[:limit]
+        else:
+            candidates = sorted(eligible, key=priority)[:limit]
         semaphore = asyncio.Semaphore(8)
 
         async def inspect(element):
@@ -225,9 +258,12 @@ class Observer:
                     return None
                 try:
                     current, token = await handle.evaluate(BOUND_METADATA, self.document)
-                    if current != {k: v for k, v in element.items() if k != "index"}:
+                    if token != element["identity"] or current != {
+                        k: v for k, v in element.items() if k not in {"index", "identity"}
+                    }:
                         await handle.dispose()
                         return None
+                    element = {k: v for k, v in element.items() if k != "identity"}
                     snapshot = await locator.aria_snapshot(timeout=1500) if element["visible"] else ""
                     role, name, source = native_semantics(snapshot, element)
                     element = {
@@ -264,10 +300,16 @@ class Observer:
             raise ValueError("Page changed repeatedly during semantic observation; no coherent evidence available")
         if len(inspected) < len(candidates) and _retry < 1:
             await asyncio.gather(*(item[2].dispose() for item in inspected), return_exceptions=True)
+            self.pending_query = query
             retried = await self.observe(page, tab_id, goal, _retry=1, directory=directory, structure=structure, research=research)
             retried["observation_metrics"]["read_attempts"] = 2
             retried["observation_metrics"]["duration_ms"] = round((time.perf_counter() - start) * 1000, 2)
             return retried
+        if query:
+            self.expansions += 1
+            self.expanded_nodes.update(int(item[0]["node_token"].split(":")[-1]) for item in inspected)
+            expansion.update(expansion="matched" if inspected else "exhausted",
+                             matching_remaining=len(eligible) - len(inspected))
         data["elements"] = [item[0] for item in inspected]
         data["url"], data["tab_id"] = source_url, tab_id
         data["form_state"] = hashlib.sha256(
@@ -325,6 +367,7 @@ class Observer:
         ][:10]
         data["observation_metrics"] = {
             "evidence_cache_hit": data.pop("research_cache_hit", False),
+            **expansion, "expansions_remaining": 6 - self.expansions,
             "candidates": len(all_elements),
             "included": len(data["elements"]),
             "truncated": data.pop("candidate_limit") or sum(not e["sensitive"] for e in all_elements) > limit,

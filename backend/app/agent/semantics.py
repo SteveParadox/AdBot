@@ -58,11 +58,14 @@ METADATA = r"""e => {
  options:tag==='select'?[...e.options].slice(0,40).map(o=>({label:text(o.label),value:sensitive?'[redacted]':text(o.value),selected:o.selected,disabled:o.disabled||!!o.closest('optgroup[disabled]')})):[]};
 }"""
 
-DOM = r"""() => {
+DOM = r"""state => {
  const metadata=METADATA_FUNCTION;
  const scope=document.querySelector('main,article,[role=main]')||document.body;
  const all=[...document.querySelectorAll(CONTROL_QUERY)].slice(0,2000);
- const elements=all.map((e,index)=>({...metadata(e),index}));
+ const elements=all.map((e,index)=>{
+   if(!state.nodes.has(e)) state.nodes.set(e,++state.next);
+   return {...metadata(e),index,identity:state.nodes.get(e)};
+ });
  const sensitive_values=[...document.querySelectorAll('input,textarea')].filter(e=>e.type!=='hidden'&&metadata(e).sensitive).map(e=>e.value).filter(Boolean);
  return {source_url:location.href,title:document.title,text:(scope.innerText||'').slice(0,12000),viewport_text:(scope.innerText||'').slice(0,6000),
  headings:[...document.querySelectorAll('h1,h2,h3,[role=heading]')].slice(0,30).map(e=>e.textContent.slice(0,200)),elements,

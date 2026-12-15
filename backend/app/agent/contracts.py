@@ -93,6 +93,7 @@ class Decision(Strict):
     ) = None
     input_method: Literal["auto", "keyboard"] = "auto"
     expected_text: str | None = Field(None, min_length=1, max_length=1000)
+    control_query: str | None = Field(None, min_length=1, max_length=120)
     slider_value: float | None = Field(None, strict=True, allow_inf_nan=False)
     checked: bool | None = None
     option: str | None = Field(
@@ -102,6 +103,8 @@ class Decision(Strict):
 
     @model_validator(mode="after")
     def parameters(self):
+        if self.control_query is not None and (self.decision != "OBSERVE" or not self.control_query.strip()):
+            raise ValueError("Only OBSERVE accepts control_query")
         if self.source_quote is not None and self.decision != "EXTRACT":
             raise ValueError("source_quote is only supported for EXTRACT")
         if (self.decision == "CAPTURE_RECORDS") != (self.capture is not None):

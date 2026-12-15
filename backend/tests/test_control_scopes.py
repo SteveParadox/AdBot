@@ -72,3 +72,44 @@ async def test_verified_sliders(control):
     with pytest.raises(ValueError, match="did not move"):
         await control.act(await slider("Frozen", 6), options)
     assert control.engine.dispatch_started
+
+
+@pytest.mark.browser
+async def test_control_query_scoped_windows_and_navigation(control):
+    page = control.page
+    await page.set_content("<main>" + "".join(f"<button>Button {i}</button>" for i in range(87))
+                           + '<input type=password value="not-public"><section aria-label="Packing">'
+                           + "".join(f"<button>Box {i}</button>" for i in range(30)) + "</section></main>")
+    observer = control.observer
+    first = await observer.observe(page, "t1")
+    assert len(first["elements"]) == 80 and first["observation_metrics"]["truncated"]
+    assert not any(e["name"].startswith("Box") for e in first["elements"])
+    seen = set()
+    for count in (12, 12, 6, 0):
+        await control.act(decision("OBSERVE", control_query="Packing"), {})
+        more = await observer.observe(page, "t1")
+        ids = {e["node_token"] for e in more["elements"]}
+        metrics = more["observation_metrics"]
+        print("window", len(ids), metrics["duration_ms"], metrics["characters"])
+        assert len(ids) == count and ids.isdisjoint(seen)
+        assert metrics["characters"] < 45000 and "not-public" not in str(more)
+        seen |= ids
+        assert metrics["matching_remaining"] == 30 - len(seen)
+    await control.act(decision("OBSERVE", control_query="Packing"), {})
+    await page.goto("data:text/html,<button>Continue</button>")
+    result = await observer.observe(page, "t1")
+    assert result["observation_metrics"]["expansion"] == "document_changed"
+    assert result["elements"][0]["name"] == "Continue"
+
+
+@pytest.mark.browser
+async def test_expansion_preserves_ambiguity_and_stale_rejection(control):
+    page = control.page
+    await page.set_content('<section aria-label="Support"><button>Apply</button></section>' * 2)
+    await control.observer.observe(page, "t1")
+    await control.act(decision("OBSERVE", control_query="Support"), {})
+    result = await control.observer.observe(page, "t1")
+    assert len(result["elements"]) == 2
+    assert all(e["ambiguous"] for e in result["elements"])
+    with pytest.raises(ValueError, match="Ambiguous"):
+        await control.act(choose(result["elements"][0]), {})

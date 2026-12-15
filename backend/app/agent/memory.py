@@ -37,6 +37,7 @@ def action_key(decision):
                     "expected_text",
                     "checked",
                     "slider_value",
+                    "control_query",
                     "option",
                     "capture",
                 )

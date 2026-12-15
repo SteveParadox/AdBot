@@ -448,6 +448,8 @@ class Controller:
             previous = history[-2]
             await self.navigate(previous)
             self.tabs[self.active]["history"] = history[:-2] + [previous]
+        elif action == "OBSERVE" and decision.control_query:
+            self.observer.request_controls(self.page, self.active, decision.control_query)
         elif action not in {"OBSERVE", "SUMMARIZE", "EXTRACT", "ASK_USER", "COMPLETE", "FAIL"}:
             raise ValueError("Unsupported action")
         self.mutation = None

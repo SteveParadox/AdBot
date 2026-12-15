@@ -1223,7 +1223,7 @@ class AgentRunner(Runner):
                         decision = decision.model_copy(update={
                             "text": blocker, "reason": blocker, "observation": "The task has an unresolved blocker",
                         })
-                if decision.decision == "OBSERVE" and not reassessing_blocker and self.memory["recent_actions"]:
+                if decision.decision == "OBSERVE" and not decision.control_query and not reassessing_blocker and self.memory["recent_actions"]:
                     previous = self.memory["recent_actions"][-1]
                     if previous["action"] == "OBSERVE" and not previous.get("outcome", {}).get("page_changed", False):
                         raise ValueError(
@@ -1444,7 +1444,7 @@ class AgentRunner(Runner):
                     self.rank_research(after)
                     await self.save_research_observation(after, step_id, controller, persist=False)
                     next_observation = after
-                elif (enumeration or general_discovery) and not no_browser_action:
+                elif (enumeration or general_discovery or decision.control_query) and not no_browser_action:
                     next_observation = after
                 if (
                     self.snapshot.get("extraction")
