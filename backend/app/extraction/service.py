@@ -110,7 +110,7 @@ async def enrich(runner, definition, raw, text, options):
     return raw
 
 
-async def end_marker_in_view(page, selector):
+async def selector_in_view(page, selector):
     # Playwright visibility includes off-screen elements. IntersectionObserver
     # also accounts for clipping by a nested scroll container.
     return await page.locator(selector).filter(visible=True).evaluate_all("""nodes => {
@@ -201,7 +201,9 @@ async def _capture_windows(runner, page, definition, options, required, limited=
     for index in range(steps + 1):
         await runner.gate.wait()
         clicked = False
-        if index and button and (moves >= scrolls or await page.locator(button).filter(visible=True).count()):
+        # A trial click scrolls the button into view. On a virtual list that
+        # can recycle unseen cards, even after the scroll budget is exhausted.
+        if index and button and (not scrolls or await selector_in_view(page, button)):
             try:
                 reason = ("button_limit" if clicks >= options.get("max_button_clicks", 5)
                           else await advance_button(runner, page, button, source, limited))
@@ -215,6 +217,9 @@ async def _capture_windows(runner, page, definition, options, required, limited=
             await asyncio.sleep(.5)
             await runner.gate.wait()
         elif index:
+            if moves >= scrolls:
+                await database_call(save_page, runner.id, runner.token, source, [], True, scroll_stop="scroll_limit")
+                return True
             moves += 1
             if surface is not None:
                 await surface.hover()
@@ -285,7 +290,7 @@ async def _capture_windows(runner, page, definition, options, required, limited=
                 reason = "rate_limited"
             elif captured["truncated"]:
                 reason = "record_limit"
-            elif seen and end and await end_marker_in_view(page, end):
+            elif seen and end and await selector_in_view(page, end):
                 reason = "observed_end"
             elif len(seen) >= limit:
                 reason = "record_limit"

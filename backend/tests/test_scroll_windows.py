@@ -203,3 +203,53 @@ async def test_observed_pagination_button(client, target, mode, reason, expected
         assert sorted(row.data["name"] for row in session.scalars(select(ExtractedRecord))) == expected
         assert run.usage["last_scroll_stop"] == reason
         assert run.truncated == (reason != "observed_end")
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("scrolls,expected,reason", [
+    (1, ["Alpha"], "scroll_limit"),
+    (5, ["Alpha", "Beta", "Gamma"], "observed_end"),
+])
+async def test_button_below_recycled_list_does_not_skip_intermediate_window(
+        client, target, scrolls, expected, reason):
+    from unittest.mock import AsyncMock
+
+    options = {"pagination_button": "#more", "max_button_clicks": 1, "max_scrolls": scrolls,
+               "scroll_container": "#list", "scroll_end_selector": ".end"}
+    _, dataset = setup_dataset(client, target, options)
+    client.post(f"/api/extraction/datasets/{dataset['id']}/run").raise_for_status()
+    identifier, token = claim()
+    runner = SimpleNamespace(id=identifier, token=token, gate=asyncio.Event(), permitted=AsyncMock(),
+                             cfg={"navigation_timeout_ms": 3000, "delay_seconds": 0}, crawl_delay=0)
+    runner.gate.set()
+    async with async_playwright() as pw:
+        browser = await pw.chromium.launch()
+        try:
+            page = await browser.new_page()
+            await page.set_content("""
+                <div id="list" style="height:100px;overflow:auto">
+                  <div style="height:320px">
+                    <div class="product"><span class="name">Alpha</span><span class="price">$12</span>
+                      <a class="product-url" href="https://example.org/Alpha">View</a></div>
+                  </div>
+                  <button id="more" type="button">Load more</button>
+                </div>
+                <script>
+                  function update(name) {
+                    document.querySelector('.name').textContent=name;
+                    document.querySelector('a').href='https://example.org/'+name;
+                  }
+                  list.onscroll=()=>{ if (list.scrollTop>=150 && !document.querySelector('.end')) update('Beta') };
+                  more.onclick=()=>{
+                    update('Gamma');
+                    more.outerHTML='<p class="end" style="margin:0;height:24px">Done</p>';
+                  };
+                </script>""")
+            assert await capture_windows(runner, page, definition(), dataset["options"], True)
+        finally:
+            await browser.close()
+    with Session() as session:
+        run = session.get(ExtractionRun, identifier)
+        assert sorted(row.data["name"] for row in session.scalars(select(ExtractedRecord))) == expected
+        assert run.usage["last_scroll_stop"] == reason
+        assert run.truncated == (reason != "observed_end")
