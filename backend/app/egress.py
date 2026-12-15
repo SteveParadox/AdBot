@@ -144,9 +144,13 @@ async def egress_proxy(policy: Policy, allow_method=None, service="browser", ses
     finally:
         closing = True
         server.close()
-        await server.wait_closed()
+        # wait_closed can wait for accepted transports too. Their handlers
+        # own the writers, so cancel and drain them before waiting on the server.
         tasks = list(clients)
-        for task in tasks:
-            task.cancel()
-        await asyncio.gather(*tasks, return_exceptions=True)
-        routing.release(service, session)
+        try:
+            for task in tasks:
+                task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+            await server.wait_closed()
+        finally:
+            routing.release(service, session)

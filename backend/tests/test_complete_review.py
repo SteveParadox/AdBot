@@ -88,16 +88,19 @@ async def test_connect_shutdown_does_not_inject_http_into_tls_stream():
             return url
         async def resolve(self,url):
             return ['127.0.0.1']
+    writer = None
     try:
-        async with egress_proxy(Policy()) as proxy:
+        # Exiting must close idle streams without waiting for their idle timer.
+        async with asyncio.timeout(5), egress_proxy(Policy()) as proxy:
             reader,writer=await asyncio.open_connection('127.0.0.1',urlsplit(proxy).port)
             writer.write(f'CONNECT 127.0.0.1:{port} HTTP/1.1\r\nHost: test\r\n\r\n'.encode())
             await writer.drain()
             assert (await reader.readuntil(b'\r\n\r\n')).startswith(b'HTTP/1.1 200')
         assert await asyncio.wait_for(reader.read(),2) == b''
-        writer.close()
-        await writer.wait_closed()
     finally:
+        if writer:
+            writer.close()
+            await writer.wait_closed()
         server.close()
         await server.wait_closed()
 
