@@ -11,6 +11,13 @@ from playwright.async_api import Error as BrowserError
 from .memory import fingerprint
 from .semantics import CONTROL_SELECTOR, DOM, METADATA
 
+# Read the metadata and persistent document-local node identity in the same
+# browser turn so a dynamic rerender cannot separate those observations.
+BOUND_METADATA = """(element, state) => {
+    if (!state.nodes.has(element)) state.nodes.set(element, ++state.next);
+    return [metadata(element), state.nodes.get(element)];
+}""".replace("metadata(element)", "(" + METADATA + ")(element)")
+
 ARIA_ROLES = set(
     "alert alertdialog application article banner blockquote button caption cell checkbox code columnheader combobox complementary contentinfo definition deletion dialog directory document emphasis feed figure form generic grid gridcell group heading img insertion link list listbox listitem log main marquee math menu menubar menuitem menuitemcheckbox menuitemradio meter navigation none note option paragraph presentation progressbar radio radiogroup region row rowgroup rowheader scrollbar search searchbox separator slider spinbutton status strong subscript superscript switch tab table tablist tabpanel term textbox time timer toolbar tooltip tree treegrid treeitem".split()
 )
@@ -217,13 +224,10 @@ class Observer:
                 if handle is None:
                     return None
                 try:
-                    current = await handle.evaluate(METADATA)
+                    current, token = await handle.evaluate(BOUND_METADATA, self.document)
                     if current != {k: v for k, v in element.items() if k != "index"}:
                         await handle.dispose()
                         return None
-                    token = await handle.evaluate(
-                        "(e,s)=>{if(!s.nodes.has(e))s.nodes.set(e,++s.next);return s.nodes.get(e)}", self.document
-                    )
                     snapshot = await locator.aria_snapshot(timeout=1500) if element["visible"] else ""
                     role, name, source = native_semantics(snapshot, element)
                     element = {
@@ -372,7 +376,7 @@ class Observer:
                 )
             )
         for locator, strategy in attempts:
-            if await locator.count() == 1 and await locator.evaluate("(e,original)=>e===original", handle):
+            if await locator.evaluate_all("(nodes, original) => nodes.length === 1 && nodes[0] === original", handle):
                 return locator, strategy, False
         count = await page.get_by_role(role, name=name, exact=True).count() if role != "generic" else 0
         return fallback, "bound DOM fallback", count > 1

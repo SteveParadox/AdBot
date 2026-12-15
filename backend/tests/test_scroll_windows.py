@@ -80,3 +80,30 @@ async def test_pause_then_cancel_preserves_committed_window(client, target, monk
             await task
     with Session() as session:
         assert session.get(ExtractionRun, identifier).valid_count == 1
+
+
+async def test_visible_end_marker_is_distinct_from_scroll_budget(client, target, monkeypatch):
+    _, dataset = setup_dataset(client, target, {"max_scrolls": 2, "scroll_end_selector": ".end"})
+    client.post(f"/api/extraction/datasets/{dataset['id']}/run").raise_for_status()
+    identifier, token = claim()
+    runner = SimpleNamespace(id=identifier, token=token, gate=asyncio.Event())
+    runner.gate.set()
+
+    async def capture(*args):
+        return {"text": "", "records": [{"name": "A", "price": "$2", "product_url": "/a"}], "truncated": False}
+
+    class Marker:
+        def filter(self, *, visible):
+            assert visible
+            return self
+
+        async def count(self):
+            return 1
+
+    monkeypatch.setattr("app.extraction.service.capture", capture)
+    page = SimpleNamespace(url="https://example.org/", locator=lambda selector: Marker())
+    await capture_windows(runner, page, definition(), dataset["options"], True)
+    with Session() as session:
+        run = session.get(ExtractionRun, identifier)
+        assert run.valid_count == 1 and not run.truncated
+        assert run.usage["last_scroll_stop"] == "observed_end"
