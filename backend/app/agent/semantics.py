@@ -24,8 +24,9 @@ METADATA = r"""e => {
  const searchName=[fallback_name,e.getAttribute('placeholder'),e.getAttribute('name')].filter(Boolean).join(' ');
  const searchSemantics=role==='searchbox'||type==='search'||!!searchScope||
    (/\b(search|find|lookup|look up|query)\b/i.test(searchName)&&! /\b(password|login|register|email|payment|address)\b/i.test(searchName));
- const landmark=e.closest('dialog,[role=dialog],[role=alertdialog],form,section[aria-label],section[aria-labelledby],[role=region],article,nav,main');
- const heading=landmark?.querySelector('h1,h2,h3,h4,[role=heading]');
+ const landmark=e.closest('dialog,[role=dialog],[role=alertdialog],form,section[aria-label],section[aria-labelledby],section:has(> :is(h1,h2,h3,h4,h5,h6,[role=heading])),[role=region],article,nav,main');
+ const heading=landmark?.querySelector(':scope > :is(h1,h2,h3,h4,h5,h6,[role=heading])')||
+   landmark?.querySelector('h1,h2,h3,h4,h5,h6,[role=heading]');
  const context=landmark?{tag:landmark.tagName.toLowerCase(),id:landmark.id||null,role:landmark.getAttribute('role')||({form:'form',dialog:'dialog',nav:'navigation',main:'main',article:'article'}[landmark.tagName.toLowerCase()])||'region',name:text((landmark.getAttribute('aria-labelledby')||'').split(/\s+/).map(id=>e.getRootNode().getElementById(id)?.textContent||'').join(' ')||landmark.getAttribute('aria-label')),heading:text(heading?.textContent)}:null;
  let modalBlocked=false,hostBlocked=false;
  for(let node=e;node;node=node.getRootNode().host){

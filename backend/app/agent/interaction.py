@@ -27,6 +27,8 @@ class ActionabilityTimeout(PlaywrightTimeout):
 
 
 class InteractionEngine:
+    MAX_SLIDER_KEYS = 24
+
     def __init__(self, timeout_ms=2000):
         self.timeout_ms = min(max(timeout_ms, 100), 5000)
         self.trace = []
@@ -105,6 +107,8 @@ class InteractionEngine:
                 base = Decimal(slider["base"]) if slider["native"] else low
                 if not step.is_finite() or step <= 0 or (desired - base) % step:
                     raise ValueError("Slider value does not match observed step")
+                if not slider["native"] and abs(desired - current) > self.MAX_SLIDER_KEYS * step:
+                    raise ValueError("Slider adjustment exceeds the keyboard budget")
         except InvalidOperation as exc:
             raise ValueError("Invalid slider limits or step") from exc
         if desired == current:
@@ -118,7 +122,7 @@ class InteractionEngine:
         # ARIA has no standard step attribute. Check each key against the
         # same physical control and stop immediately on unexpected movement.
         async with asyncio.timeout(self.timeout_ms / 1000):
-            for _ in range(24):
+            for _ in range(self.MAX_SLIDER_KEYS):
                 key = "ArrowUp" if desired > current else "ArrowDown"
                 self.dispatch_started = True
                 await target.press(key, timeout=self.timeout_ms)
@@ -231,7 +235,11 @@ class InteractionEngine:
                     self.dispatch_started = True
                     await target.select_option(value=matches[0]["value"], timeout=self.timeout_ms)
             elif action == "SET_SLIDER":
-                idempotent = await self.set_slider(target, decision.slider_value)
+                try:
+                    idempotent = await self.set_slider(target, decision.slider_value)
+                except TimeoutError as exc:
+                    # Keep post-dispatch timeouts on the runner's uncertain-write path.
+                    raise ValueError("Slider verification timed out") from exc
             elif action == "SET_CHECKED":
                 native = await target.evaluate("e=>e.matches('input[type=checkbox],input[type=radio]')")
                 if native:

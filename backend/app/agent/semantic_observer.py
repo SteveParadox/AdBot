@@ -103,7 +103,15 @@ class Observer:
                         blocked += 1
                         continue
                     previous = next((k for k, (f, _, url) in old.items() if f == frame and url == frame.url), None)
-                    if previous and await old[previous][1].evaluate("s=>s.document===document"):
+                    # Reloading an iframe preserves both its Frame and its URL
+                    # while invalidating the old document's execution context.
+                    if previous:
+                        try:
+                            if not await old[previous][1].evaluate("s=>s.document===document"):
+                                previous = None
+                        except BrowserError:
+                            previous = None
+                    if previous:
                         key = previous
                         _, doc, _ = old.pop(key)
                     else:
@@ -111,7 +119,7 @@ class Observer:
                         key = f"f{self.frame_seq}"
                         doc = await frame.evaluate_handle("({document,nodes:new WeakMap(),next:0})")
                     extra = await doc.evaluate(DOM, {"nodes": 6000 - nodes, "controls": 2000 - len(data["elements"])})
-                    if frame.url != extra["source_url"] or frame.is_detached():
+                    if frame.url != extra["source_url"] or not await self.frame_allowed(frame):
                         blocked += 1
                         continue
                     info = {"id": key, "depth": depth, "name": frame.name[:100], "title": extra["title"][:100]}
@@ -316,7 +324,9 @@ class Observer:
             # Match only visible semantic labels, never executable selectors.
             def score(e):
                 context = e.get("context") or {}
-                label = " ".join((e["name"], e["role"], context.get("heading") or "", context.get("name") or ""))
+                frame = e.get("frame") or {}
+                label = " ".join((e["name"], e["role"], context.get("heading") or "", context.get("name") or "",
+                                  frame.get("name") or "", frame.get("title") or ""))
                 return len(query.intersection(re.findall(r"\w+", label.casefold())))
 
             eligible = [e for e in eligible if e["visible"] and not e["blocked_by_modal"]

@@ -203,3 +203,63 @@ async def test_shadow_depth_budget_and_physical_binding(control):
     await page.get_by_role("button", name="Depth 4").evaluate("e=>e.replaceWith(e.cloneNode(true))")
     with pytest.raises(ValueError, match="detached|changed"):
         await control.act(choose(deepest), {})
+
+
+@pytest.mark.browser
+async def test_same_url_frame_reload_rebinds_immediately(control):
+    page = control.page
+    await page.route("https://example.org/**", lambda route: route.fulfill(
+        content_type="text/html", body="<button>Continue</button>"))
+    control.observer.frame_policy = SimpleNamespace(check=lambda url: url)
+    await page.set_content('<iframe src="https://example.org/options"></iframe>')
+    first = await control.observer.observe(page, "t1")
+    old = first["elements"][0]
+    await page.frames[1].goto("https://example.org/options")
+    with pytest.raises(ValueError, match="changed|detached"):
+        await control.act(choose(old), {})
+    fresh = await control.observer.observe(page, "t1")
+    assert fresh["observation_metrics"]["blocked_frames"] == 0
+    assert fresh["elements"][0]["node_token"] != old["node_token"]
+
+
+@pytest.mark.browser
+async def test_control_query_matches_nearest_section_heading(control):
+    await control.page.set_content("""<main><h1>Preferences</h1>
+        <section><h2>Invoices</h2><button>Open</button></section>
+        <section><h2>Receipts</h2><button>Open</button></section></main>""")
+    await control.observer.observe(control.page, "t1")
+    await control.act(decision("OBSERVE", control_query="Receipts"), {})
+    obs = await control.observer.observe(control.page, "t1")
+    assert len(obs["elements"]) == 1
+    assert obs["elements"][0]["context"]["heading"] == "Receipts"
+    assert obs["elements"][0]["actionable"]
+
+
+@pytest.mark.browser
+async def test_explicit_step_cannot_exceed_keyboard_budget_before_dispatch(control):
+    page = control.page
+    await page.set_content("""<div role=slider tabindex=0 aria-label=Quantity aria-valuenow=0 data-step=1
+        onkeydown="this.ariaValueNow=Number(this.ariaValueNow)+1">Quantity</div>""")
+    obs = await control.observer.observe(page, "t1")
+    with pytest.raises(ValueError, match="keyboard budget"):
+        await control.act(choose(obs["elements"][0], "SET_SLIDER", slider_value=50), {"allow_form_input": True})
+    assert not control.engine.dispatch_started
+    assert await page.get_by_role("slider").get_attribute("aria-valuenow") == "0"
+
+
+@pytest.mark.browser
+async def test_slider_timeout_preserves_dispatch_uncertainty(control, monkeypatch):
+    page = control.page
+    await page.set_content('<div role=slider tabindex=0 aria-label="Level" aria-valuenow=0>Level</div>')
+    obs = await control.observer.observe(page, "t1")
+    original = control.engine.slider_state
+
+    async def timeout_after_press(target):
+        if control.engine.dispatch_started:
+            raise TimeoutError
+        return await original(target)
+
+    monkeypatch.setattr(control.engine, "slider_state", timeout_after_press)
+    with pytest.raises(ValueError, match="Slider verification timed out"):
+        await control.act(choose(obs["elements"][0], "SET_SLIDER", slider_value=1), {"allow_form_input": True})
+    assert control.engine.dispatch_started
