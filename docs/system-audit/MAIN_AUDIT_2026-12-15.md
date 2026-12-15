@@ -1,8 +1,8 @@
 # AdBot main audit and remediation, 15 December 2026
 
-[Draft PR #37](https://github.com/SteveParadox/AdBot/pull/37) targets `main`. The clean single-branch checkout and the new branch `audit/verified-outcomes-79271df` started at [79271df3929a4cc7dd77cd64cfd16ae5620d0ad6](https://github.com/SteveParadox/AdBot/commit/79271df3929a4cc7dd77cd64cfd16ae5620d0ad6). The base stayed untouched. No other branches or pending changes were imported. The last implementation commit is `3d0ca39fcaaf9d290a8655e0a8b09f6e2105ea91`. The PR records the final SHA including this report. The review used local test runs and the ten open issue descriptions. GitHub Actions and CI history were excluded by request.
+[PR #37](https://github.com/SteveParadox/AdBot/pull/37) targets `main`. The clean single-branch checkout and the new branch `audit/verified-outcomes-79271df` started at [79271df3929a4cc7dd77cd64cfd16ae5620d0ad6](https://github.com/SteveParadox/AdBot/commit/79271df3929a4cc7dd77cd64cfd16ae5620d0ad6). All implementation work took place on the audit branch. No other branches or pending changes were imported. The implementation reviewed for merge ends at `4450678f84083bcf02894ea62cf5c7cda709c530`. The PR records the final SHA including this report. The review used local test runs and the ten open issue descriptions. GitHub Actions and CI history were excluded by request.
 
-**Keep this in review.** The branch corrects failures in the meaning of completion, including under recovery. Local results support testing in an isolated staging environment. They cannot establish live-model quality, real-site coverage or production recovery.
+The branch corrects failures in the meaning of completion, including under recovery. Local results support testing in an isolated staging environment. They cannot establish live-model quality, real-site coverage or production recovery.
 
 ## What changed for users
 
@@ -66,16 +66,35 @@ The same benchmark script ran against each checkout via `PYTHONPATH=<checkout>/b
 
 `python scripts/memory_benchmark.py` compared two retrieval modes on one codebase. With 240 synthetic SQLite records, 24 queries and vectors off, legacy versus unified precision@3 was 0.167 versus 0.333, recall@3 was 0.50 versus 1.00 and MRR was 0.50 versus 1.00. Median lookup rose from 2.03 to 17.41 ms. The unified context occupied at most 390 of 600 budgeted tokens using the fixture's byte bound. The modes differ in eligibility checks, writes and storage. The retrieval scores measure the difference between modes only.
 
-## Verification record
+## Pre-merge review
+
+The second pass started at `ace21bf8a879d11802af031c15b0044f8970fb03`. Ten new regression cases cover the following failures. The measurements in the accompanying JSON describe the original audit run.
+
+| Severity | Reproduction and impact | Correction and regression coverage |
+|---|---|---|
+| High | A standalone price could satisfy a claimed price difference. A shared verb could also match an unrelated product. | Agent verification binds both operands to the named subjects and checks the direction of a computed difference. A literal comparison remains admissible. See `test_audit_outcomes.py`. |
+| High | A fifth citation from another source could disappear behind four redundant ones. The same cap could hide an invalid reference in a resumed batch and leave the result complete. | Validate recovered batches against the evidence actually presented before merging. Give independent citations priority. Retain the supported answer with partial status when a recovered citation fails. See `test_research_synthesis.py`. |
+| High | Repeated copies of one report produced a partial fact check but the finding still entered long-term memory as a fact. | The research runner passes the fact-check requirement through to memory ingestion. Keep the episode and require corroboration before storing a fact. See `test_memory_research_integration.py`. |
+| High | An off-screen end marker could end a virtualized capture early, and a large row could hide the next record across multiple scrolls. | Require marker intersection and follow forward scroll movement within the existing step budget. Two real Chromium cases verify the retained rows with and without a marker in `test_scroll_windows.py`. |
+| Medium | A zero operator context budget still allowed embedding and retrieval work. Consolidation could associate a future source with a current memory. | Short-circuit recall and context construction before provider or database work. Consolidate only within the current validity window. See `test_audit_outcomes.py` and `test_intelligent_memory.py`. |
+| Medium | Cancelling during Playwright startup could leave a driver connection running after the worker finished. | Browser execution and research rendering now keep ownership through driver startup. The new `test_browser_launch.py` case verifies cancellation, one cleanup and no browser launch. |
+
+An asyncio cleanup warning appeared once in the browser suite. An isolated rerun of 17 cases passed with the warning treated as an error. A separate local check cancelled startup after 20 ms and reproduced a pending Playwright connection. With the correction, cancelling at 5, 20 and 80 ms left no pending connection tasks. The cancellation path gives a stalled local driver up to three seconds to finish startup and logs handshake failures. These tests do not simulate a hung operating system process.
+
+### Pre-merge verification
+
+On implementation commit 4450678f84083bcf02894ea62cf5c7cda709c530, the non-browser backend run passed 797 tests and skipped four service-specific cases. The isolated PostgreSQL, pgvector and Redis subset passed 37 tests, including those four. These counts overlap. All 137 browser cases passed across four groups with `-W error::pytest.PytestUnraisableExceptionWarning`. Their combined test IDs matched the full browser collection with no duplicates. Frontend unit tests passed 75/75 and TypeScript and the production build passed on the unchanged frontend. The dashboard end-to-end run passed 28/28 against the updated backend. Ruff, Python compilation and diff checks passed. The test commands below still apply. No changes to database schemas, deployment settings or provider budgets were needed in this pass.
+
+## Original verification record
 
 Tests used isolated storage, Python 3.12.16, npm lockfile, local model doubles, fixture servers and real Playwright engines. The backend environment used the dependencies in `backend/requirements-dev.txt`. The frontend used `npm ci --no-audit --no-fund`. A bare pytest launcher initially failed to import `app`. Invocations below use `python -m pytest` inside `backend`. Firefox and WebKit required local installation. The WebKit bundle required additional Debian runtime libraries in a temporary test directory. No production browser dependencies or browser policies changed.
 
 | Check | Observed result |
 |---|---|
-| `python -m pytest -m 'not browser'` | Pinned main 758 passed, 4 skipped. Final run 789 passed, 4 skipped. Three pgvector cases and a real Redis case require separate service settings. |
+| `python -m pytest -m 'not browser'` | Pinned main 758 passed, 4 skipped. Initial PR run 789 passed, 4 skipped. Three pgvector cases and a real Redis case require separate service settings. |
 | `python -m pytest -m browser` on pinned main | 114 passed, 16 failed. Three cross-engine semantic cases, one agent timeout, three read-side cases, one nullable-response test, one WebKit launch, three comparison cases and four unfamiliar layouts. Includes runtime setup failures. |
 | Browser regression pass on the branch | 135 unique cases passed across two runs (23 + 112). Compared with pytest collection, zero omitted or duplicated. Coverage includes controls, long sessions, ambiguous writes, dynamic content, interruption, provider recovery, real worker workflows and browser observation caching. |
-| PostgreSQL, Redis and pgvector | 13 baseline checks passed. 30 checks passed in the final service subset, including all four otherwise skipped tests. Local single-host services, isolated database and loopback Redis. |
+| PostgreSQL, Redis and pgvector | 13 baseline checks passed. 30 checks passed in the initial PR service subset, including all four otherwise skipped tests. Local single-host services, isolated database and loopback Redis. |
 | `python -m alembic upgrade head`, `python -m alembic current`, `python -m alembic check` | Fresh SQLite and PostgreSQL both reached `2143c02248f7` with no pending operations. SQLite warned that expression index `ix_memory_fts` cannot be reflected. No new migration required. |
 | Frontend `npm test`, then `npm test -- --maxWorkers=1` | 73 baseline and 75 final passes across 13 files. An intermediate replay test exceeded its time limit under load. The batched update regression checks actual cache writes. |
 | Frontend `npm run build` | TypeScript project build and Vite production build passed on both versions. |
@@ -125,4 +144,4 @@ Routing still relies on English lexical rules and optional model assessment. Exp
 
 Bounded memory selection can delay maintenance under sustained active work. Rotation is time-based, with no worst-case latency guarantee if invocations are skipped. Ordering by content and counting overflowing batches need workload-scale measurements. Lexical matching and optional embeddings can miss relevant history. The fixture results do not demonstrate long-horizon memory quality.
 
-Before production rollout, verify the deployment and rollback on staging, exercise host failure and restart with realistic data and lease timing, review the remaining browser controls and run an explicitly budgeted live benchmark. Track verified completions, source-level factual support, unanswered requirements, false success, calls and cost per successful objective separately by provider. The changeset does not establish that every path is defect-free. No issue was closed and no merge was performed.
+Before production rollout, verify the deployment and rollback on staging, exercise host failure and restart with realistic data and lease timing, review the remaining browser controls and run an explicitly budgeted live benchmark. Track verified completions, source-level factual support, unanswered requirements, false success, calls and cost per successful objective separately by provider. The changeset does not establish that every path is defect-free. The PR does not automatically close any issues.
