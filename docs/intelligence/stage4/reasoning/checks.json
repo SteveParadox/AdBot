@@ -1,0 +1,45 @@
+[
+  {
+    "slug": "reasoning4-direct-main",
+    "sha": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+    "at": "2026-12-17T21:52:49+00:00",
+    "rc": 0,
+    "elapsed_s": 4.847,
+    "max_rss_kib": 108376,
+    "user_s": 3.835,
+    "system_s": 0.722,
+    "pytest_summary": "27 passed, 3 warnings in 1.65s",
+    "passed": 27,
+    "deselected": 0,
+    "warnings": 3
+  },
+  {
+    "slug": "reasoning4-final-selection",
+    "sha": "5c6f0d079569335f740de377f84f5e53a8c139eb",
+    "at": "2026-12-17T22:10:49+00:00",
+    "rc": 0,
+    "elapsed_s": 40.618,
+    "max_rss_kib": 183064,
+    "user_s": 24.309,
+    "system_s": 2.298,
+    "pytest_summary": "308 passed, 9 deselected, 3 warnings in 37.10s",
+    "passed": 308,
+    "deselected": 9,
+    "warnings": 3
+  },
+  {
+    "slug": "reasoning4-final-overlay",
+    "sha": "5c6f0d079569335f740de377f84f5e53a8c139eb",
+    "at": "2026-12-17T22:11:04+00:00",
+    "rc": 0,
+    "elapsed_s": 64.468,
+    "max_rss_kib": 184956,
+    "user_s": 35.764,
+    "system_s": 3.257,
+    "research_overlay_sha": "947b8d625757f900e235614172c17d04c02e8c05",
+    "pytest_summary": "487 passed, 11 deselected, 3 warnings in 58.48s",
+    "passed": 487,
+    "deselected": 11,
+    "warnings": 3
+  }
+]

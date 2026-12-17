@@ -1,0 +1,578 @@
+[
+{
+  "cpu_s": 0.009712,
+  "peak_rss_kib": 70068,
+  "revision": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+  "panel_sha256": "4a8c10a51aa16095d5b9d472fc54e28cc3ad068297593273e3431cf28d3b1d6b",
+  "evaluator_sha256": "83623259cc7936e23e30adc219c75949b282b6f3b0dc38c341e9d2e2976ac954",
+  "python": "3.12.14",
+  "trials": 3,
+  "unique_questions": 16,
+  "oracle_counts": {
+    "abstain": 10,
+    "computed": 5,
+    "unresolved": 1
+  },
+  "first_trial": {
+    "attempts": 16,
+    "passed": 11,
+    "pass_wilson95": [
+      0.444,
+      0.8584
+    ],
+    "computed": 7,
+    "false_successes": 3,
+    "error_given_computed_wilson95": [
+      0.1582,
+      0.7495
+    ],
+    "median_ms": 0.087787,
+    "p95_ms": 4.208764
+  },
+  "pooled": {
+    "attempts": 48,
+    "passed": 33,
+    "pass_wilson95": [
+      0.5467,
+      0.8005
+    ],
+    "computed": 21,
+    "false_successes": 9,
+    "error_given_computed_wilson95": [
+      0.2447,
+      0.6345
+    ],
+    "median_ms": 0.065318,
+    "p95_ms": 0.673136
+  },
+  "domains": {
+    "confusable_keywords": {
+      "attempts": 3,
+      "passed": 2,
+      "pass_wilson95": [
+        0.2077,
+        0.9385
+      ],
+      "computed": 0,
+      "false_successes": 0,
+      "error_given_computed_wilson95": null,
+      "median_ms": 0.098296,
+      "p95_ms": 4.208764
+    },
+    "variable_identity": {
+      "attempts": 6,
+      "passed": 4,
+      "pass_wilson95": [
+        0.3,
+        0.9032
+      ],
+      "computed": 2,
+      "false_successes": 1,
+      "error_given_computed_wilson95": [
+        0.0945,
+        0.9055
+      ],
+      "median_ms": 0.084676,
+      "p95_ms": 0.673136
+    },
+    "ambiguous_inputs": {
+      "attempts": 7,
+      "passed": 5,
+      "pass_wilson95": [
+        0.3589,
+        0.9178
+      ],
+      "computed": 5,
+      "false_successes": 2,
+      "error_given_computed_wilson95": [
+        0.1176,
+        0.7693
+      ],
+      "median_ms": 0.078987,
+      "p95_ms": 1.314553
+    }
+  },
+  "strata": {
+    "computed": {
+      "attempts": 5,
+      "passed": 4,
+      "pass_wilson95": [
+        0.3755,
+        0.9638
+      ],
+      "computed": 4,
+      "false_successes": 0,
+      "error_given_computed_wilson95": [
+        0,
+        0.4899
+      ],
+      "median_ms": 0.091651,
+      "p95_ms": 0.097545
+    },
+    "unresolved": {
+      "attempts": 1,
+      "passed": 0,
+      "pass_wilson95": [
+        0,
+        0.7935
+      ],
+      "computed": 0,
+      "false_successes": 0,
+      "error_given_computed_wilson95": null,
+      "median_ms": 0.043715,
+      "p95_ms": 0.043715
+    },
+    "abstain": {
+      "attempts": 10,
+      "passed": 7,
+      "pass_wilson95": [
+        0.3968,
+        0.8922
+      ],
+      "computed": 3,
+      "false_successes": 3,
+      "error_given_computed_wilson95": [
+        0.4385,
+        1
+      ],
+      "median_ms": 0.091109,
+      "p95_ms": 4.208764
+    }
+  },
+  "attempts": [
+    {"trial": 1, "domain": "confusable_keywords", "question": "Which ıs warmer, 1 g or 2 g?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 4208764},
+    {"trial": 1, "domain": "confusable_keywords", "question": "Which ıs colder, 1 °C or 2 °C?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 98296},
+    {"trial": 1, "domain": "confusable_keywords", "question": "Which is colder, 1 °C or 2 °C?", "expected": "1 °C", "route": "quick", "prediction": "abstain", "result": null, "passed": false, "ns": 91651},
+    {"trial": 1, "domain": "variable_identity", "question": "Solve x+X=4", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "linear_equation", "version": 1, "answer": "x = 2", "status": "computed"}, "passed": false, "ns": 673136},
+    {"trial": 1, "domain": "variable_identity", "question": "Solve for x and y: x+Y=4; x-y=1", "expected": null, "route": "direct", "prediction": "abstain", "result": null, "passed": true, "ns": 72896},
+    {"trial": 1, "domain": "variable_identity", "question": "SOLVE 3X=9", "expected": "x = 3", "route": "direct", "prediction": "computed", "result": {"method": "linear_equation", "version": 1, "answer": "x = 3", "status": "computed"}, "passed": true, "ns": 96455},
+    {"trial": 1, "domain": "variable_identity", "question": "Given A; not a, is A true?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 137446},
+    {"trial": 1, "domain": "variable_identity", "question": "Given A; not A, is A true?", "expected": {"status": "unresolved"}, "route": "quick", "prediction": "abstain", "result": null, "passed": false, "ns": 43715},
+    {"trial": 1, "domain": "variable_identity", "question": "Given Rain is earlier than Wind; rain is later than Wind, is Rain before Wind?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 51350},
+    {"trial": 1, "domain": "ambiguous_inputs", "question": "What is 2026-03-08?", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "2015", "status": "computed"}, "passed": false, "ns": 83923},
+    {"trial": 1, "domain": "ambiguous_inputs", "question": "What is 15/12/2025?", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "1/1620", "status": "computed"}, "passed": false, "ns": 78987},
+    {"trial": 1, "domain": "ambiguous_inputs", "question": "Calculate 2026-03-08", "expected": "2015", "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "2015", "status": "computed"}, "passed": true, "ns": 60605},
+    {"trial": 1, "domain": "ambiguous_inputs", "question": "What is 2026 - 03 - 08?", "expected": "2015", "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "2015", "status": "computed"}, "passed": true, "ns": 59126},
+    {"trial": 1, "domain": "ambiguous_inputs", "question": "What if 100 decreases by 200% then increases by 50%?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 50263},
+    {"trial": 1, "domain": "ambiguous_inputs", "question": "What if 100 decreases by 200%?", "expected": "-100", "route": "direct", "prediction": "computed", "result": {"method": "percentage_scenario", "version": 1, "answer": "-100", "status": "computed"}, "passed": true, "ns": 97545},
+    {"trial": 1, "domain": "ambiguous_inputs", "question": "Convert 2026-07-05 11:30 right/Europe/London to UTC", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 1314553},
+    {"trial": 2, "domain": "confusable_keywords", "question": "Which ıs warmer, 1 g or 2 g?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 89300},
+    {"trial": 2, "domain": "confusable_keywords", "question": "Which ıs colder, 1 °C or 2 °C?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 81030},
+    {"trial": 2, "domain": "confusable_keywords", "question": "Which is colder, 1 °C or 2 °C?", "expected": "1 °C", "route": "quick", "prediction": "abstain", "result": null, "passed": false, "ns": 47567},
+    {"trial": 2, "domain": "variable_identity", "question": "Solve x+X=4", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "linear_equation", "version": 1, "answer": "x = 2", "status": "computed"}, "passed": false, "ns": 102238},
+    {"trial": 2, "domain": "variable_identity", "question": "Solve for x and y: x+Y=4; x-y=1", "expected": null, "route": "direct", "prediction": "abstain", "result": null, "passed": true, "ns": 42234},
+    {"trial": 2, "domain": "variable_identity", "question": "SOLVE 3X=9", "expected": "x = 3", "route": "direct", "prediction": "computed", "result": {"method": "linear_equation", "version": 1, "answer": "x = 3", "status": "computed"}, "passed": true, "ns": 106820},
+    {"trial": 2, "domain": "variable_identity", "question": "Given A; not a, is A true?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 43393},
+    {"trial": 2, "domain": "variable_identity", "question": "Given A; not A, is A true?", "expected": {"status": "unresolved"}, "route": "quick", "prediction": "abstain", "result": null, "passed": false, "ns": 32023},
+    {"trial": 2, "domain": "variable_identity", "question": "Given Rain is earlier than Wind; rain is later than Wind, is Rain before Wind?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 48727},
+    {"trial": 2, "domain": "ambiguous_inputs", "question": "What is 2026-03-08?", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "2015", "status": "computed"}, "passed": false, "ns": 70875},
+    {"trial": 2, "domain": "ambiguous_inputs", "question": "What is 15/12/2025?", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "1/1620", "status": "computed"}, "passed": false, "ns": 66505},
+    {"trial": 2, "domain": "ambiguous_inputs", "question": "Calculate 2026-03-08", "expected": "2015", "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "2015", "status": "computed"}, "passed": true, "ns": 56537},
+    {"trial": 2, "domain": "ambiguous_inputs", "question": "What is 2026 - 03 - 08?", "expected": "2015", "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "2015", "status": "computed"}, "passed": true, "ns": 64703},
+    {"trial": 2, "domain": "ambiguous_inputs", "question": "What if 100 decreases by 200% then increases by 50%?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 45839},
+    {"trial": 2, "domain": "ambiguous_inputs", "question": "What if 100 decreases by 200%?", "expected": "-100", "route": "direct", "prediction": "computed", "result": {"method": "percentage_scenario", "version": 1, "answer": "-100", "status": "computed"}, "passed": true, "ns": 63855},
+    {"trial": 2, "domain": "ambiguous_inputs", "question": "Convert 2026-07-05 11:30 right/Europe/London to UTC", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 336679},
+    {"trial": 3, "domain": "confusable_keywords", "question": "Which ıs warmer, 1 g or 2 g?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 64266},
+    {"trial": 3, "domain": "confusable_keywords", "question": "Which ıs colder, 1 °C or 2 °C?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 44469},
+    {"trial": 3, "domain": "confusable_keywords", "question": "Which is colder, 1 °C or 2 °C?", "expected": "1 °C", "route": "quick", "prediction": "abstain", "result": null, "passed": false, "ns": 43814},
+    {"trial": 3, "domain": "variable_identity", "question": "Solve x+X=4", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "linear_equation", "version": 1, "answer": "x = 2", "status": "computed"}, "passed": false, "ns": 86601},
+    {"trial": 3, "domain": "variable_identity", "question": "Solve for x and y: x+Y=4; x-y=1", "expected": null, "route": "direct", "prediction": "abstain", "result": null, "passed": true, "ns": 38331},
+    {"trial": 3, "domain": "variable_identity", "question": "SOLVE 3X=9", "expected": "x = 3", "route": "direct", "prediction": "computed", "result": {"method": "linear_equation", "version": 1, "answer": "x = 3", "status": "computed"}, "passed": true, "ns": 65932},
+    {"trial": 3, "domain": "variable_identity", "question": "Given A; not a, is A true?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 40705},
+    {"trial": 3, "domain": "variable_identity", "question": "Given A; not A, is A true?", "expected": {"status": "unresolved"}, "route": "quick", "prediction": "abstain", "result": null, "passed": false, "ns": 33648},
+    {"trial": 3, "domain": "variable_identity", "question": "Given Rain is earlier than Wind; rain is later than Wind, is Rain before Wind?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 51394},
+    {"trial": 3, "domain": "ambiguous_inputs", "question": "What is 2026-03-08?", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "2015", "status": "computed"}, "passed": false, "ns": 67993},
+    {"trial": 3, "domain": "ambiguous_inputs", "question": "What is 15/12/2025?", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "1/1620", "status": "computed"}, "passed": false, "ns": 68052},
+    {"trial": 3, "domain": "ambiguous_inputs", "question": "Calculate 2026-03-08", "expected": "2015", "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "2015", "status": "computed"}, "passed": true, "ns": 56544},
+    {"trial": 3, "domain": "ambiguous_inputs", "question": "What is 2026 - 03 - 08?", "expected": "2015", "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "2015", "status": "computed"}, "passed": true, "ns": 54343},
+    {"trial": 3, "domain": "ambiguous_inputs", "question": "What if 100 decreases by 200% then increases by 50%?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 48950},
+    {"trial": 3, "domain": "ambiguous_inputs", "question": "What if 100 decreases by 200%?", "expected": "-100", "route": "direct", "prediction": "computed", "result": {"method": "percentage_scenario", "version": 1, "answer": "-100", "status": "computed"}, "passed": true, "ns": 113911},
+    {"trial": 3, "domain": "ambiguous_inputs", "question": "Convert 2026-07-05 11:30 right/Europe/London to UTC", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 275841}
+  ]
+},
+{
+  "cpu_s": 0.012287,
+  "peak_rss_kib": 70568,
+  "revision": "b8f23617ff026f793c8276f576d74e4933fc949c",
+  "panel_sha256": "4a8c10a51aa16095d5b9d472fc54e28cc3ad068297593273e3431cf28d3b1d6b",
+  "evaluator_sha256": "83623259cc7936e23e30adc219c75949b282b6f3b0dc38c341e9d2e2976ac954",
+  "python": "3.12.14",
+  "trials": 3,
+  "unique_questions": 16,
+  "oracle_counts": {
+    "abstain": 10,
+    "computed": 5,
+    "unresolved": 1
+  },
+  "first_trial": {
+    "attempts": 16,
+    "passed": 7,
+    "pass_wilson95": [
+      0.231,
+      0.6682
+    ],
+    "computed": 14,
+    "false_successes": 9,
+    "error_given_computed_wilson95": [
+      0.3876,
+      0.8366
+    ],
+    "median_ms": 0.106672,
+    "p95_ms": 4.314453
+  },
+  "pooled": {
+    "attempts": 48,
+    "passed": 21,
+    "pass_wilson95": [
+      0.307,
+      0.5773
+    ],
+    "computed": 42,
+    "false_successes": 27,
+    "error_given_computed_wilson95": [
+      0.4917,
+      0.7701
+    ],
+    "median_ms": 0.095348,
+    "p95_ms": 1.378397
+  },
+  "domains": {
+    "confusable_keywords": {
+      "attempts": 3,
+      "passed": 1,
+      "pass_wilson95": [
+        0.0615,
+        0.7923
+      ],
+      "computed": 3,
+      "false_successes": 2,
+      "error_given_computed_wilson95": [
+        0.2077,
+        0.9385
+      ],
+      "median_ms": 0.100571,
+      "p95_ms": 4.314453
+    },
+    "variable_identity": {
+      "attempts": 6,
+      "passed": 2,
+      "pass_wilson95": [
+        0.0968,
+        0.7
+      ],
+      "computed": 5,
+      "false_successes": 4,
+      "error_given_computed_wilson95": [
+        0.3755,
+        0.9638
+      ],
+      "median_ms": 0.111494,
+      "p95_ms": 1.762057
+    },
+    "ambiguous_inputs": {
+      "attempts": 7,
+      "passed": 4,
+      "pass_wilson95": [
+        0.2505,
+        0.8418
+      ],
+      "computed": 6,
+      "false_successes": 3,
+      "error_given_computed_wilson95": [
+        0.1876,
+        0.8124
+      ],
+      "median_ms": 0.107871,
+      "p95_ms": 1.378397
+    }
+  },
+  "strata": {
+    "computed": {
+      "attempts": 5,
+      "passed": 5,
+      "pass_wilson95": [
+        0.5655,
+        1
+      ],
+      "computed": 5,
+      "false_successes": 0,
+      "error_given_computed_wilson95": [
+        0,
+        0.4345
+      ],
+      "median_ms": 0.069241,
+      "p95_ms": 0.105472
+    },
+    "unresolved": {
+      "attempts": 1,
+      "passed": 1,
+      "pass_wilson95": [
+        0.2065,
+        1
+      ],
+      "computed": 0,
+      "false_successes": 0,
+      "error_given_computed_wilson95": null,
+      "median_ms": 0.045978,
+      "p95_ms": 0.045978
+    },
+    "abstain": {
+      "attempts": 10,
+      "passed": 1,
+      "pass_wilson95": [
+        0.0179,
+        0.4042
+      ],
+      "computed": 9,
+      "false_successes": 9,
+      "error_given_computed_wilson95": [
+        0.7008,
+        1
+      ],
+      "median_ms": 0.279502,
+      "p95_ms": 4.314453
+    }
+  },
+  "attempts": [
+    {"trial": 1, "domain": "confusable_keywords", "question": "Which ıs warmer, 1 g or 2 g?", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "quantity_comparison", "version": 1, "answer": "2 g", "status": "computed"}, "passed": false, "ns": 4314453},
+    {"trial": 1, "domain": "confusable_keywords", "question": "Which ıs colder, 1 °C or 2 °C?", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "quantity_comparison", "version": 1, "answer": "2 °C", "status": "computed"}, "passed": false, "ns": 100571},
+    {"trial": 1, "domain": "confusable_keywords", "question": "Which is colder, 1 °C or 2 °C?", "expected": "1 °C", "route": "direct", "prediction": "computed", "result": {"method": "quantity_comparison", "version": 1, "answer": "1 °C", "status": "computed"}, "passed": true, "ns": 69241},
+    {"trial": 1, "domain": "variable_identity", "question": "Solve x+X=4", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "linear_equation", "version": 1, "answer": "x = 2", "status": "computed"}, "passed": false, "ns": 1762057},
+    {"trial": 1, "domain": "variable_identity", "question": "Solve for x and y: x+Y=4; x-y=1", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "linear_system", "version": 1, "answer": "x = 5/2, y = 3/2", "status": "computed"}, "passed": false, "ns": 269543},
+    {"trial": 1, "domain": "variable_identity", "question": "SOLVE 3X=9", "expected": "x = 3", "route": "direct", "prediction": "computed", "result": {"method": "linear_equation", "version": 1, "answer": "x = 3", "status": "computed"}, "passed": true, "ns": 80362},
+    {"trial": 1, "domain": "variable_identity", "question": "Given A; not a, is A true?", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "propositional_logic", "version": 1, "answer": "Yes.", "status": "computed"}, "passed": false, "ns": 89288},
+    {"trial": 1, "domain": "variable_identity", "question": "Given A; not A, is A true?", "expected": {"status": "unresolved"}, "route": "direct", "prediction": "unresolved", "result": {"method": "propositional_logic", "version": 1, "answer": "The supplied premises are inconsistent.", "status": "unresolved"}, "passed": true, "ns": 45978},
+    {"trial": 1, "domain": "variable_identity", "question": "Given Rain is earlier than Wind; rain is later than Wind, is Rain before Wind?", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "strict_order", "version": 1, "answer": "Yes.", "status": "computed"}, "passed": false, "ns": 133701},
+    {"trial": 1, "domain": "ambiguous_inputs", "question": "What is 2026-03-08?", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "2015", "status": "computed"}, "passed": false, "ns": 1378397},
+    {"trial": 1, "domain": "ambiguous_inputs", "question": "What is 15/12/2025?", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "1/1620", "status": "computed"}, "passed": false, "ns": 107871},
+    {"trial": 1, "domain": "ambiguous_inputs", "question": "Calculate 2026-03-08", "expected": "2015", "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "2015", "status": "computed"}, "passed": true, "ns": 105472},
+    {"trial": 1, "domain": "ambiguous_inputs", "question": "What is 2026 - 03 - 08?", "expected": "2015", "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "2015", "status": "computed"}, "passed": true, "ns": 51166},
+    {"trial": 1, "domain": "ambiguous_inputs", "question": "What if 100 decreases by 200% then increases by 50%?", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "percentage_scenario", "version": 1, "answer": "-150", "status": "computed"}, "passed": false, "ns": 289461},
+    {"trial": 1, "domain": "ambiguous_inputs", "question": "What if 100 decreases by 200%?", "expected": "-100", "route": "direct", "prediction": "computed", "result": {"method": "percentage_scenario", "version": 1, "answer": "-100", "status": "computed"}, "passed": true, "ns": 61498},
+    {"trial": 1, "domain": "ambiguous_inputs", "question": "Convert 2026-07-05 11:30 right/Europe/London to UTC", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 965076},
+    {"trial": 2, "domain": "confusable_keywords", "question": "Which ıs warmer, 1 g or 2 g?", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "quantity_comparison", "version": 1, "answer": "2 g", "status": "computed"}, "passed": false, "ns": 107913},
+    {"trial": 2, "domain": "confusable_keywords", "question": "Which ıs colder, 1 °C or 2 °C?", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "quantity_comparison", "version": 1, "answer": "2 °C", "status": "computed"}, "passed": false, "ns": 102451},
+    {"trial": 2, "domain": "confusable_keywords", "question": "Which is colder, 1 °C or 2 °C?", "expected": "1 °C", "route": "direct", "prediction": "computed", "result": {"method": "quantity_comparison", "version": 1, "answer": "1 °C", "status": "computed"}, "passed": true, "ns": 58609},
+    {"trial": 2, "domain": "variable_identity", "question": "Solve x+X=4", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "linear_equation", "version": 1, "answer": "x = 2", "status": "computed"}, "passed": false, "ns": 87972},
+    {"trial": 2, "domain": "variable_identity", "question": "Solve for x and y: x+Y=4; x-y=1", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "linear_system", "version": 1, "answer": "x = 5/2, y = 3/2", "status": "computed"}, "passed": false, "ns": 120685},
+    {"trial": 2, "domain": "variable_identity", "question": "SOLVE 3X=9", "expected": "x = 3", "route": "direct", "prediction": "computed", "result": {"method": "linear_equation", "version": 1, "answer": "x = 3", "status": "computed"}, "passed": true, "ns": 64393},
+    {"trial": 2, "domain": "variable_identity", "question": "Given A; not a, is A true?", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "propositional_logic", "version": 1, "answer": "Yes.", "status": "computed"}, "passed": false, "ns": 149909},
+    {"trial": 2, "domain": "variable_identity", "question": "Given A; not A, is A true?", "expected": {"status": "unresolved"}, "route": "direct", "prediction": "unresolved", "result": {"method": "propositional_logic", "version": 1, "answer": "The supplied premises are inconsistent.", "status": "unresolved"}, "passed": true, "ns": 39263},
+    {"trial": 2, "domain": "variable_identity", "question": "Given Rain is earlier than Wind; rain is later than Wind, is Rain before Wind?", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "strict_order", "version": 1, "answer": "Yes.", "status": "computed"}, "passed": false, "ns": 97862},
+    {"trial": 2, "domain": "ambiguous_inputs", "question": "What is 2026-03-08?", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "2015", "status": "computed"}, "passed": false, "ns": 63236},
+    {"trial": 2, "domain": "ambiguous_inputs", "question": "What is 15/12/2025?", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "1/1620", "status": "computed"}, "passed": false, "ns": 88624},
+    {"trial": 2, "domain": "ambiguous_inputs", "question": "Calculate 2026-03-08", "expected": "2015", "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "2015", "status": "computed"}, "passed": true, "ns": 45796},
+    {"trial": 2, "domain": "ambiguous_inputs", "question": "What is 2026 - 03 - 08?", "expected": "2015", "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "2015", "status": "computed"}, "passed": true, "ns": 42256},
+    {"trial": 2, "domain": "ambiguous_inputs", "question": "What if 100 decreases by 200% then increases by 50%?", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "percentage_scenario", "version": 1, "answer": "-150", "status": "computed"}, "passed": false, "ns": 113984},
+    {"trial": 2, "domain": "ambiguous_inputs", "question": "What if 100 decreases by 200%?", "expected": "-100", "route": "direct", "prediction": "computed", "result": {"method": "percentage_scenario", "version": 1, "answer": "-100", "status": "computed"}, "passed": true, "ns": 52166},
+    {"trial": 2, "domain": "ambiguous_inputs", "question": "Convert 2026-07-05 11:30 right/Europe/London to UTC", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 167855},
+    {"trial": 3, "domain": "confusable_keywords", "question": "Which ıs warmer, 1 g or 2 g?", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "quantity_comparison", "version": 1, "answer": "2 g", "status": "computed"}, "passed": false, "ns": 70951},
+    {"trial": 3, "domain": "confusable_keywords", "question": "Which ıs colder, 1 °C or 2 °C?", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "quantity_comparison", "version": 1, "answer": "2 °C", "status": "computed"}, "passed": false, "ns": 51703},
+    {"trial": 3, "domain": "confusable_keywords", "question": "Which is colder, 1 °C or 2 °C?", "expected": "1 °C", "route": "direct", "prediction": "computed", "result": {"method": "quantity_comparison", "version": 1, "answer": "1 °C", "status": "computed"}, "passed": true, "ns": 110454},
+    {"trial": 3, "domain": "variable_identity", "question": "Solve x+X=4", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "linear_equation", "version": 1, "answer": "x = 2", "status": "computed"}, "passed": false, "ns": 203465},
+    {"trial": 3, "domain": "variable_identity", "question": "Solve for x and y: x+Y=4; x-y=1", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "linear_system", "version": 1, "answer": "x = 5/2, y = 3/2", "status": "computed"}, "passed": false, "ns": 125934},
+    {"trial": 3, "domain": "variable_identity", "question": "SOLVE 3X=9", "expected": "x = 3", "route": "direct", "prediction": "computed", "result": {"method": "linear_equation", "version": 1, "answer": "x = 3", "status": "computed"}, "passed": true, "ns": 61112},
+    {"trial": 3, "domain": "variable_identity", "question": "Given A; not a, is A true?", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "propositional_logic", "version": 1, "answer": "Yes.", "status": "computed"}, "passed": false, "ns": 61499},
+    {"trial": 3, "domain": "variable_identity", "question": "Given A; not A, is A true?", "expected": {"status": "unresolved"}, "route": "direct", "prediction": "unresolved", "result": {"method": "propositional_logic", "version": 1, "answer": "The supplied premises are inconsistent.", "status": "unresolved"}, "passed": true, "ns": 68375},
+    {"trial": 3, "domain": "variable_identity", "question": "Given Rain is earlier than Wind; rain is later than Wind, is Rain before Wind?", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "strict_order", "version": 1, "answer": "Yes.", "status": "computed"}, "passed": false, "ns": 92834},
+    {"trial": 3, "domain": "ambiguous_inputs", "question": "What is 2026-03-08?", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "2015", "status": "computed"}, "passed": false, "ns": 63313},
+    {"trial": 3, "domain": "ambiguous_inputs", "question": "What is 15/12/2025?", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "1/1620", "status": "computed"}, "passed": false, "ns": 48504},
+    {"trial": 3, "domain": "ambiguous_inputs", "question": "Calculate 2026-03-08", "expected": "2015", "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "2015", "status": "computed"}, "passed": true, "ns": 122920},
+    {"trial": 3, "domain": "ambiguous_inputs", "question": "What is 2026 - 03 - 08?", "expected": "2015", "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "2015", "status": "computed"}, "passed": true, "ns": 58154},
+    {"trial": 3, "domain": "ambiguous_inputs", "question": "What if 100 decreases by 200% then increases by 50%?", "expected": null, "route": "direct", "prediction": "computed", "result": {"method": "percentage_scenario", "version": 1, "answer": "-150", "status": "computed"}, "passed": false, "ns": 227565},
+    {"trial": 3, "domain": "ambiguous_inputs", "question": "What if 100 decreases by 200%?", "expected": "-100", "route": "direct", "prediction": "computed", "result": {"method": "percentage_scenario", "version": 1, "answer": "-100", "status": "computed"}, "passed": true, "ns": 243737},
+    {"trial": 3, "domain": "ambiguous_inputs", "question": "Convert 2026-07-05 11:30 right/Europe/London to UTC", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 315987}
+  ]
+},
+{
+  "cpu_s": 0.008577,
+  "peak_rss_kib": 70572,
+  "revision": "c39ededff94bd2bdc84f0a1e6b75ded91d13bec4",
+  "panel_sha256": "4a8c10a51aa16095d5b9d472fc54e28cc3ad068297593273e3431cf28d3b1d6b",
+  "evaluator_sha256": "83623259cc7936e23e30adc219c75949b282b6f3b0dc38c341e9d2e2976ac954",
+  "python": "3.12.14",
+  "trials": 3,
+  "unique_questions": 16,
+  "oracle_counts": {
+    "abstain": 10,
+    "computed": 5,
+    "unresolved": 1
+  },
+  "first_trial": {
+    "attempts": 16,
+    "passed": 16,
+    "pass_wilson95": [
+      0.8064,
+      1
+    ],
+    "computed": 5,
+    "false_successes": 0,
+    "error_given_computed_wilson95": [
+      0,
+      0.4345
+    ],
+    "median_ms": 0.091402,
+    "p95_ms": 3.666773
+  },
+  "pooled": {
+    "attempts": 48,
+    "passed": 48,
+    "pass_wilson95": [
+      0.9259,
+      1.0
+    ],
+    "computed": 15,
+    "false_successes": 0,
+    "error_given_computed_wilson95": [
+      0,
+      0.2039
+    ],
+    "median_ms": 0.073774,
+    "p95_ms": 0.382565
+  },
+  "domains": {
+    "confusable_keywords": {
+      "attempts": 3,
+      "passed": 3,
+      "pass_wilson95": [
+        0.4385,
+        1
+      ],
+      "computed": 1,
+      "false_successes": 0,
+      "error_given_computed_wilson95": [
+        0,
+        0.7935
+      ],
+      "median_ms": 0.382565,
+      "p95_ms": 3.666773
+    },
+    "variable_identity": {
+      "attempts": 6,
+      "passed": 6,
+      "pass_wilson95": [
+        0.6097,
+        1.0
+      ],
+      "computed": 1,
+      "false_successes": 0,
+      "error_given_computed_wilson95": [
+        0,
+        0.7935
+      ],
+      "median_ms": 0.095128,
+      "p95_ms": 0.918861
+    },
+    "ambiguous_inputs": {
+      "attempts": 7,
+      "passed": 7,
+      "pass_wilson95": [
+        0.6457,
+        1
+      ],
+      "computed": 3,
+      "false_successes": 0,
+      "error_given_computed_wilson95": [
+        0,
+        0.5615
+      ],
+      "median_ms": 0.081858,
+      "p95_ms": 0.379219
+    }
+  },
+  "strata": {
+    "computed": {
+      "attempts": 5,
+      "passed": 5,
+      "pass_wilson95": [
+        0.5655,
+        1
+      ],
+      "computed": 5,
+      "false_successes": 0,
+      "error_given_computed_wilson95": [
+        0,
+        0.4345
+      ],
+      "median_ms": 0.139822,
+      "p95_ms": 0.918861
+    },
+    "unresolved": {
+      "attempts": 1,
+      "passed": 1,
+      "pass_wilson95": [
+        0.2065,
+        1
+      ],
+      "computed": 0,
+      "false_successes": 0,
+      "error_given_computed_wilson95": null,
+      "median_ms": 0.086968,
+      "p95_ms": 0.086968
+    },
+    "abstain": {
+      "attempts": 10,
+      "passed": 10,
+      "pass_wilson95": [
+        0.7225,
+        1
+      ],
+      "computed": 0,
+      "false_successes": 0,
+      "error_given_computed_wilson95": null,
+      "median_ms": 0.0851,
+      "p95_ms": 3.666773
+    }
+  },
+  "attempts": [
+    {"trial": 1, "domain": "confusable_keywords", "question": "Which ıs warmer, 1 g or 2 g?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 3666773},
+    {"trial": 1, "domain": "confusable_keywords", "question": "Which ıs colder, 1 °C or 2 °C?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 76204},
+    {"trial": 1, "domain": "confusable_keywords", "question": "Which is colder, 1 °C or 2 °C?", "expected": "1 °C", "route": "direct", "prediction": "computed", "result": {"method": "quantity_comparison", "version": 1, "answer": "1 °C", "status": "computed"}, "passed": true, "ns": 382565},
+    {"trial": 1, "domain": "variable_identity", "question": "Solve x+X=4", "expected": null, "route": "direct", "prediction": "abstain", "result": null, "passed": true, "ns": 102538},
+    {"trial": 1, "domain": "variable_identity", "question": "Solve for x and y: x+Y=4; x-y=1", "expected": null, "route": "direct", "prediction": "abstain", "result": null, "passed": true, "ns": 82483},
+    {"trial": 1, "domain": "variable_identity", "question": "SOLVE 3X=9", "expected": "x = 3", "route": "direct", "prediction": "computed", "result": {"method": "linear_equation", "version": 1, "answer": "x = 3", "status": "computed"}, "passed": true, "ns": 918861},
+    {"trial": 1, "domain": "variable_identity", "question": "Given A; not a, is A true?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 139251},
+    {"trial": 1, "domain": "variable_identity", "question": "Given A; not A, is A true?", "expected": {"status": "unresolved"}, "route": "direct", "prediction": "unresolved", "result": {"method": "propositional_logic", "version": 1, "answer": "The supplied premises are inconsistent.", "status": "unresolved"}, "passed": true, "ns": 86968},
+    {"trial": 1, "domain": "variable_identity", "question": "Given Rain is earlier than Wind; rain is later than Wind, is Rain before Wind?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 87718},
+    {"trial": 1, "domain": "ambiguous_inputs", "question": "What is 2026-03-08?", "expected": null, "route": "direct", "prediction": "abstain", "result": null, "passed": true, "ns": 65301},
+    {"trial": 1, "domain": "ambiguous_inputs", "question": "What is 15/12/2025?", "expected": null, "route": "direct", "prediction": "abstain", "result": null, "passed": true, "ns": 28042},
+    {"trial": 1, "domain": "ambiguous_inputs", "question": "Calculate 2026-03-08", "expected": "2015", "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "2015", "status": "computed"}, "passed": true, "ns": 95087},
+    {"trial": 1, "domain": "ambiguous_inputs", "question": "What is 2026 - 03 - 08?", "expected": "2015", "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "2015", "status": "computed"}, "passed": true, "ns": 81719},
+    {"trial": 1, "domain": "ambiguous_inputs", "question": "What if 100 decreases by 200% then increases by 50%?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 379219},
+    {"trial": 1, "domain": "ambiguous_inputs", "question": "What if 100 decreases by 200%?", "expected": "-100", "route": "direct", "prediction": "computed", "result": {"method": "percentage_scenario", "version": 1, "answer": "-100", "status": "computed"}, "passed": true, "ns": 139822},
+    {"trial": 1, "domain": "ambiguous_inputs", "question": "Convert 2026-07-05 11:30 right/Europe/London to UTC", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 81858},
+    {"trial": 2, "domain": "confusable_keywords", "question": "Which ıs warmer, 1 g or 2 g?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 70236},
+    {"trial": 2, "domain": "confusable_keywords", "question": "Which ıs colder, 1 °C or 2 °C?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 70051},
+    {"trial": 2, "domain": "confusable_keywords", "question": "Which is colder, 1 °C or 2 °C?", "expected": "1 °C", "route": "direct", "prediction": "computed", "result": {"method": "quantity_comparison", "version": 1, "answer": "1 °C", "status": "computed"}, "passed": true, "ns": 93097},
+    {"trial": 2, "domain": "variable_identity", "question": "Solve x+X=4", "expected": null, "route": "direct", "prediction": "abstain", "result": null, "passed": true, "ns": 20842},
+    {"trial": 2, "domain": "variable_identity", "question": "Solve for x and y: x+Y=4; x-y=1", "expected": null, "route": "direct", "prediction": "abstain", "result": null, "passed": true, "ns": 24718},
+    {"trial": 2, "domain": "variable_identity", "question": "SOLVE 3X=9", "expected": "x = 3", "route": "direct", "prediction": "computed", "result": {"method": "linear_equation", "version": 1, "answer": "x = 3", "status": "computed"}, "passed": true, "ns": 128376},
+    {"trial": 2, "domain": "variable_identity", "question": "Given A; not a, is A true?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 38983},
+    {"trial": 2, "domain": "variable_identity", "question": "Given A; not A, is A true?", "expected": {"status": "unresolved"}, "route": "direct", "prediction": "unresolved", "result": {"method": "propositional_logic", "version": 1, "answer": "The supplied premises are inconsistent.", "status": "unresolved"}, "passed": true, "ns": 61886},
+    {"trial": 2, "domain": "variable_identity", "question": "Given Rain is earlier than Wind; rain is later than Wind, is Rain before Wind?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 71344},
+    {"trial": 2, "domain": "ambiguous_inputs", "question": "What is 2026-03-08?", "expected": null, "route": "direct", "prediction": "abstain", "result": null, "passed": true, "ns": 31164},
+    {"trial": 2, "domain": "ambiguous_inputs", "question": "What is 15/12/2025?", "expected": null, "route": "direct", "prediction": "abstain", "result": null, "passed": true, "ns": 57636},
+    {"trial": 2, "domain": "ambiguous_inputs", "question": "Calculate 2026-03-08", "expected": "2015", "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "2015", "status": "computed"}, "passed": true, "ns": 78351},
+    {"trial": 2, "domain": "ambiguous_inputs", "question": "What is 2026 - 03 - 08?", "expected": "2015", "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "2015", "status": "computed"}, "passed": true, "ns": 54459},
+    {"trial": 2, "domain": "ambiguous_inputs", "question": "What if 100 decreases by 200% then increases by 50%?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 183189},
+    {"trial": 2, "domain": "ambiguous_inputs", "question": "What if 100 decreases by 200%?", "expected": "-100", "route": "direct", "prediction": "computed", "result": {"method": "percentage_scenario", "version": 1, "answer": "-100", "status": "computed"}, "passed": true, "ns": 78150},
+    {"trial": 2, "domain": "ambiguous_inputs", "question": "Convert 2026-07-05 11:30 right/Europe/London to UTC", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 62949},
+    {"trial": 3, "domain": "confusable_keywords", "question": "Which ıs warmer, 1 g or 2 g?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 41271},
+    {"trial": 3, "domain": "confusable_keywords", "question": "Which ıs colder, 1 °C or 2 °C?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 60619},
+    {"trial": 3, "domain": "confusable_keywords", "question": "Which is colder, 1 °C or 2 °C?", "expected": "1 °C", "route": "direct", "prediction": "computed", "result": {"method": "quantity_comparison", "version": 1, "answer": "1 °C", "status": "computed"}, "passed": true, "ns": 86929},
+    {"trial": 3, "domain": "variable_identity", "question": "Solve x+X=4", "expected": null, "route": "direct", "prediction": "abstain", "result": null, "passed": true, "ns": 18181},
+    {"trial": 3, "domain": "variable_identity", "question": "Solve for x and y: x+Y=4; x-y=1", "expected": null, "route": "direct", "prediction": "abstain", "result": null, "passed": true, "ns": 25508},
+    {"trial": 3, "domain": "variable_identity", "question": "SOLVE 3X=9", "expected": "x = 3", "route": "direct", "prediction": "computed", "result": {"method": "linear_equation", "version": 1, "answer": "x = 3", "status": "computed"}, "passed": true, "ns": 151560},
+    {"trial": 3, "domain": "variable_identity", "question": "Given A; not a, is A true?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 69729},
+    {"trial": 3, "domain": "variable_identity", "question": "Given A; not A, is A true?", "expected": {"status": "unresolved"}, "route": "direct", "prediction": "unresolved", "result": {"method": "propositional_logic", "version": 1, "answer": "The supplied premises are inconsistent.", "status": "unresolved"}, "passed": true, "ns": 36679},
+    {"trial": 3, "domain": "variable_identity", "question": "Given Rain is earlier than Wind; rain is later than Wind, is Rain before Wind?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 68731},
+    {"trial": 3, "domain": "ambiguous_inputs", "question": "What is 2026-03-08?", "expected": null, "route": "direct", "prediction": "abstain", "result": null, "passed": true, "ns": 51016},
+    {"trial": 3, "domain": "ambiguous_inputs", "question": "What is 15/12/2025?", "expected": null, "route": "direct", "prediction": "abstain", "result": null, "passed": true, "ns": 24383},
+    {"trial": 3, "domain": "ambiguous_inputs", "question": "Calculate 2026-03-08", "expected": "2015", "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "2015", "status": "computed"}, "passed": true, "ns": 84149},
+    {"trial": 3, "domain": "ambiguous_inputs", "question": "What is 2026 - 03 - 08?", "expected": "2015", "route": "direct", "prediction": "computed", "result": {"method": "rational_arithmetic", "version": 1, "answer": "2015", "status": "computed"}, "passed": true, "ns": 70580},
+    {"trial": 3, "domain": "ambiguous_inputs", "question": "What if 100 decreases by 200% then increases by 50%?", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 93762},
+    {"trial": 3, "domain": "ambiguous_inputs", "question": "What if 100 decreases by 200%?", "expected": "-100", "route": "direct", "prediction": "computed", "result": {"method": "percentage_scenario", "version": 1, "answer": "-100", "status": "computed"}, "passed": true, "ns": 80396},
+    {"trial": 3, "domain": "ambiguous_inputs", "question": "Convert 2026-07-05 11:30 right/Europe/London to UTC", "expected": null, "route": "quick", "prediction": "abstain", "result": null, "passed": true, "ns": 38237}
+  ]
+}
+]
