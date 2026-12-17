@@ -6,7 +6,7 @@ its own. The separate verifier still has to inspect the source and claim.
 
 import re
 
-from .integrity import NUMBER, PERIOD, qualifiers, quantities, rate_periods, same_measure_role
+from .integrity import NUMBER, PERIOD, _AMOUNT_START, counted_labels, qualifiers, quantities, rate_periods, same_measure_role
 from .ranking import tokens
 
 
@@ -36,8 +36,9 @@ _COORDINATION = re.compile(r"\s+and\s+", re.I)
 _OBJECT = re.compile(r"\b(?:for|to)\s+(?:the\s+)?([^\W\d_]{3,})\b", re.I)
 _PRESENT = re.compile(r"\b(?:is|are|currently)\b", re.I)
 _PAST = re.compile(r"\b(?:was|were)\b", re.I)
-_LABEL = re.compile(r"\b([^\W\d_]+)\s+(?:is|was|are|were|of)\s+(?=" + NUMBER.pattern + ")", re.I)
-_COUNTED = re.compile(r"\s+([^\W\d_]+)(?:\s+([^\W\d_]+))?")
+_STATUS = re.compile(r"\b(is|are|was|were)\s+(?:currently\s+)?([^\W\d_]+)\b", re.I)
+_RELATIVE = re.compile(r"\b(?:this|next|last|previous|current|following) (?:hour|day|week|month|quarter|year)\b", re.I)
+_LABEL = re.compile(r"\b([^\W\d_]+)\s+(?:is|was|are|were|of)\s+" + _AMOUNT_START, re.I)
 _BREAKS = {"as", "at", "by", "for", "from", "in", "into", "is", "of", "on", "or",
            "per", "to", "was", "with", "and", "are", "were", "each", "every"}
 
@@ -75,19 +76,6 @@ def _outcomes(text):
             yield family, positive != bool(NEGATION.search(sentence))
 
 
-def _count_labels(text):
-    """Keep the counted item attached to an otherwise unitless amount."""
-    for number in NUMBER.finditer(text):
-        if (number["currency"] or number["symbol"] or number["unit"] or number["per"]
-                or PERIOD.fullmatch(number["value"])):
-            continue
-        if descriptor := _COUNTED.match(text, number.end()):
-            for word in descriptor.groups():
-                if not word or word.casefold() in _BREAKS:
-                    break
-                yield word.casefold()
-
-
 def _metric_labels(text):
     return {match[1].casefold() for match in _LABEL.finditer(text)}
 
@@ -105,10 +93,12 @@ def _substituted(words, other, missing, observed, values, snippet):
     """Check an otherwise identical frame, including a source introduction."""
     if len(words) < 2 or len(words) > len(other) or not missing:
         return False
-    frames = [other] if len(words) == len(other) else [other[-len(words):], other[:len(words)]]
+    width = len(words)
+    frames = [other] if width == len(other) else (
+        other[start:start + width] for start in range(len(other) - width + 1)
+        if other[start] == words[0] and other[start + width - 1] == words[-1]
+    )
     for frame in frames:
-        if len(words) != len(other) and (words[0] != frame[0] or words[-1] != frame[-1]):
-            continue
         changed = [(a, b) for a, b in zip(words, frame) if a != b]
         if len(changed) != 1:
             continue
@@ -116,6 +106,17 @@ def _substituted(words, other, missing, observed, values, snippet):
         if a in missing and (len(words) == len(other) or (b in observed and b not in _BREAKS)):
             if not values or not same_measure_role(a, b, values & quantities(snippet)):
                 return True
+    return False
+
+
+def _outdated(present, snippet):
+    if not present or not _PAST.search(snippet):
+        return False
+    if PERIOD.search(snippet) and not _PRESENT.search(snippet):
+        return True
+    for verb, state in _STATUS.findall(snippet):
+        if _PAST.fullmatch(verb) and state.casefold() in present:
+            return True
     return False
 
 
@@ -128,8 +129,9 @@ def _statement_supported(claim, excerpts, subjects):
     values = quantities(claim)
     numeric = bool(values)
     intervals = rate_periods(claim) if numeric else set()
-    present = _PRESENT.search(claim)
-    counted = set(_count_labels(claim)) & expected if numeric else set()
+    present = {state.casefold() for verb, state in _STATUS.findall(claim) if _PRESENT.fullmatch(verb)}
+    when = set(_RELATIVE.findall(claim.casefold()))
+    counted = set(counted_labels(claim)) & expected if numeric else set()
     metrics = (_metric_labels(claim) & expected) - names if numeric else set()
     clauses = [anchors(clause) for clause in _COORDINATION.split(claim)] if _COORDINATION.search(claim) else []
     objects = {word.casefold() for word in _OBJECT.findall(claim)} & expected
@@ -148,7 +150,7 @@ def _statement_supported(claim, excerpts, subjects):
         observed = anchors(snippet)
         if not names <= observed or scope != qualifiers(snippet):
             continue
-        if present and _PAST.search(snippet) and PERIOD.search(snippet) and not _PRESENT.search(snippet):
+        if _outdated(present, snippet) or (when and not when <= set(_RELATIVE.findall(snippet.casefold()))):
             continue
         if numeric and intervals != rate_periods(snippet):
             continue
