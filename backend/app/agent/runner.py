@@ -342,7 +342,7 @@ class AgentRunner(Runner):
             self.memory["answers"].append(answer)
         if not approved:
             raise ValueError("User declined the proposed action")
-        current = await controller.observe()
+        current = await controller.observe_for_review(observation)
         if current["fingerprint"] != observation["fingerprint"]:
             raise ValueError("Page changed while awaiting review; replanning required")
         return True

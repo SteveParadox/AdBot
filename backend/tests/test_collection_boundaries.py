@@ -236,6 +236,49 @@ async def test_an_assisted_typed_name_survives_verified_reobservation(catalog_pa
 
 
 @pytest.mark.browser
+async def test_assisted_review_replays_the_same_projection_after_route_fallback(catalog_page, monkeypatch):  # noqa: F811
+    import asyncio
+    from unittest.mock import AsyncMock
+
+    from app.agent import runner as core
+    from app.agent.controller import Controller
+    from app.security import Policy
+
+    async def approved(fn):
+        if fn.__name__ == "read_review":
+            return True, None
+
+    monkeypatch.setattr(core, "database_call", approved)
+    runner = SimpleNamespace(cfg={"navigation_timeout_ms": 2500}, objective="List all torque wrenches",
+                             policy=Policy(["example.test"]), options={}, response_for=lambda _: None,
+                             screenshot=AsyncMock(return_value=None), mode="assisted", gate=asyncio.Event())
+    runner.gate.set()
+    page = catalog_page
+    await page.set_content(markup('<form><label>Find<input type=search value=private></label>'
+                                  '<input name=revision type=hidden value=1></form>'
+                                  '<a rel=next href="?page=2">Next</a>'))
+    controller = Controller(runner, page.context, page, {})
+    nav = decision("NAVIGATE", url=URL + "?page=2")
+
+    async def review(data):
+        return await core.AgentRunner.review(runner, 1, nav, controller, data)
+
+    fallback = await controller.observe(directory=ENTITY)
+    current = await controller.observe(structure=True)
+    with pytest.raises(ValueError, match="changed|superseded"):
+        await review(fallback)
+    assert await review(current)
+    for options in ({"directory": ENTITY}, {"structure": True}, {"structure": "enumeration"},
+                    {"structure": "interactive"}, {"research": True}, {}):
+        observation = await controller.observe(**options)
+        assert await review(observation)
+        data = await controller.observe(**options)
+        await page.locator("[type=hidden]").evaluate("e=>e.value+='1'")
+        with pytest.raises(ValueError, match="changed"):
+            await review(data)
+
+
+@pytest.mark.browser
 async def test_action_receipts_never_republish_private_resolution_metadata(catalog_page):  # noqa: F811
     from app.agent.controller import Controller
 
