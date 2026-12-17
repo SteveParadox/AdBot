@@ -124,10 +124,13 @@ RENDERED_EVIDENCE = r"""
 COLLECTION_STATE = RENDERED_EVIDENCE + r"""
  // Microdata and link relations are token lists. A wrapper or an extra
  // itemprop must not silently demote a tag into ordinary descriptive prose.
- const categorySelector='[itemprop~="category" i],[data-category-label],.category';
- const topicSelector='a[href],[rel~="tag" i],[itemprop~="keywords" i],[data-tag-label]';
- const titleSelector='h2,h3,h4,[role=heading],[itemprop~="name" i]';
- const topicLink=e=>e.matches('[rel~="tag" i],[itemprop~="keywords" i],[data-tag-label]') ||
+ const ariaLabels=(...labels)=>labels.map(label=>'[aria-label="'+label+'" i]').join(',');
+ const categorySelector='[itemprop~="category" i],[data-category-label],.category,'+ariaLabels('category','categories');
+ const topicMetadata='[rel~="tag" i],[itemprop~="keywords" i],[data-tag-label],'+
+   ariaLabels('tag','tags','topic','topics','keyword','keywords');
+ const topicSelector='a[href],'+topicMetadata;
+ const titleSelector='h2,h3,h4,[role=heading],[itemprop~="name" i],'+ariaLabels('title','name');
+ const topicLink=e=>e.matches(topicMetadata) ||
    /\/(?:tags?|topics?|categor(?:y|ies))\/[^/]+\/?$/i.test(e.pathname || '');
  const collectionFiltered = scope => {
    const controls=document.querySelectorAll('select,input,textarea,[role=searchbox],[aria-checked=true],'+
