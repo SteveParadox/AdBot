@@ -110,8 +110,22 @@ def parse_envelope(raw):
     return data
 
 
+def explicit_refusal(data, *, native):
+    choices = [data] if native else data.get("choices")
+    if isinstance(choices, list):
+        for choice in choices:
+            if isinstance(choice, dict):
+                message = choice.get("message")
+                stop = choice.get("done_reason" if native else "finish_reason")
+                if stop == "content_filter" or (isinstance(message, dict) and message.get("refusal")):
+                    return True
+    return False
+
+
 def completion_text(data, *, native):
     """Return a single terminal answer, never a tool request or a streamed fragment."""
+    if explicit_refusal(data, native=native):
+        raise ModelRefusal("Model declined to return a usable response")
     if native:
         if data.get("done", True) is not True:
             raise ValueError("Incomplete native response")
@@ -122,8 +136,6 @@ def completion_text(data, *, native):
             raise TypeError("Expected one model choice")
         choice, stop = choices[0], choices[0].get("finish_reason")
     message = choice.get("message")
-    if stop == "content_filter" or (isinstance(message, dict) and message.get("refusal")):
-        raise ModelRefusal("Model declined to return a usable response")
     if stop == "length":
         # The transport may retry within the existing output ceiling.
         return None

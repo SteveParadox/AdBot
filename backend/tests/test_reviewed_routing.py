@@ -243,3 +243,33 @@ async def test_accounting_failure_cannot_trigger_another_dispatch(chain, monkeyp
     with transaction() as session:
         quota = session.get(ProviderQuota, identity(chain.groq_base_url, chain.groq_api_key.get_secret_value()))
         assert (quota.requests, quota.tokens) == ((0, 0) if reject_admission else (1, 15))
+
+
+async def test_refusal_with_invalid_usage_keeps_estimate_without_retry(chain, monkeypatch):
+    response = httpx.Response(200, json={
+        "choices": [{"message": {"refusal": "private diagnostic"}}],
+        "usage": {"prompt_tokens": -1},
+    })
+    calls = transport(monkeypatch, response, success())
+    model = ModelClient()
+    with pytest.raises(ModelRefusal):
+        await model.request("verify", {}, Reply, lambda *args: (1, 1))
+    assert calls == ["groq.test"]
+    assert model.usage_totals["estimated_input"] > 0
+    assert model.usage_totals["estimated_output"] > 0
+
+
+@pytest.mark.parametrize("failure", [TimeoutError, ValueError])
+async def test_quota_settlement_failure_cannot_trigger_another_dispatch(chain, monkeypatch, failure):
+    from app.agent.model import ModelAccountingError
+    calls = transport(monkeypatch, success(), success())
+
+    def fail(*args):
+        raise failure("quota ledger failed")
+
+    monkeypatch.setattr("app.provider_quota.settle", fail)
+    model = ModelClient()
+    with pytest.raises(ModelAccountingError):
+        await model.request("verify", {}, Reply, lambda *args: (1, 1))
+    assert calls == ["groq.test"]
+    assert model.usage_totals["estimated_input"] == model.usage_totals["estimated_output"] == 0

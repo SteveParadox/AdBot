@@ -61,3 +61,13 @@ The broader isolated snapshot check passed 393 tests. One real Redis test skippe
 ## Remaining boundaries
 
 Deployment capabilities are declared or adapted to explicit rejection. Availability is checked during dispatch. Complexity is a coarse stratum. External calibration, vendor billing reconciliation, dedicated reranker adapters and asynchronous remote reasoning jobs remain outside this dispatch path. Existing embedding and research ranking components keep separate contracts. Fallible provider accounting cannot prove actual billing or independently prove a correct answer.
+
+## Second review
+
+Three additional fault injections failed after the first comparison. A malformed token count could mask a refusal and a timeout or value error settling shared SQL quota could be misclassified as a failed provider. The client now retains the estimated charge on malformed refusal metadata and treats an uncertain quota update as a terminal local accounting error. The three new cases assert a single dispatched HTTP request apiece. They are separate from the original nine-case comparison.
+
+Run the focused regression command from the current backend directory. It passed 188 tests with mocked providers and local browser fixtures during the second review.
+
+```bash
+python -m pytest -q tests/{test_provider_reliability,test_reviewed_routing,test_cloud_failover,test_model_response_contract,test_provider_handoff}.py --tb=short
+```

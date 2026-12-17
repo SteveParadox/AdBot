@@ -21,7 +21,7 @@ from ..retry import retry_delay
 from .model_context import bounded_request_text, request_estimate, request_system
 from .provider_routing import reviewed_order
 from .model_contract import (
-    ModelContextExceeded, ModelError, ModelRefusal, completion_text, parse_envelope,
+    ModelContextExceeded, ModelError, ModelRefusal, completion_text, explicit_refusal, parse_envelope,
     record_usage, response_schema, structured_response_format, validate_response,
 )
 
@@ -175,6 +175,15 @@ class ModelClient:
         dispatched_attempts = 0
         from ..concurrency import database_call
         from ..provider_quota import identity, cooldown, cooldown_remaining
+
+        async def quota_update(action, *args):
+            # SQL timeouts and invalid receipts are local failures. Treating
+            # either as a transport error can duplicate an admitted dispatch.
+            try:
+                await database_call(action, *args)
+            except Exception as exc:
+                raise ModelAccountingError("Provider quota update interrupted") from exc
+
         cloud_chain = bool(cfg.ai_provider_order)
         chain_deadline = (time.monotonic() + (24 if kind == "decide" else 48)) if cloud_chain else None
         failures, retry_at = [], []
@@ -644,7 +653,7 @@ class ModelClient:
                                 response.status_code >= 500 and response.headers.get("retry-after")
                             ):
                                 provider_retry_after = retry_delay(response.headers.get("retry-after"), 0)
-                                await database_call(cooldown, quota_key, provider_retry_after)
+                                await quota_update(cooldown, quota_key, provider_retry_after)
                             if response.status_code != 200:
                                 category = feature = None
                                 if response.status_code in {401, 403}:
@@ -719,7 +728,7 @@ class ModelClient:
                                             raise ModelContextExceeded("Compatible response contract exceeds the provider context limit")
                                         provider_estimate = estimate()
                                     self.request_adaptations.record(capability_scope, category)
-                                    await database_call(settle, quota_key, quota_receipt, 0)
+                                    await quota_update(settle, quota_key, quota_receipt, 0)
                                     await charge(0, 0, (time.monotonic() - started) * 1000, False, reservation)
                                     settled = True
                                     format_retries += 1
@@ -768,17 +777,25 @@ class ModelClient:
                                     raise ModelError("Model response exceeds size limit")
                                 raw.extend(chunk)
                         if shared_reset:
-                            await database_call(cooldown, quota_key, shared_reset)
+                            await quota_update(cooldown, quota_key, shared_reset)
                         data = parse_envelope(raw)
-                        prompt, completion = record_usage(
-                            data, self.usage_totals, native=native,
-                            estimated_input=provider_estimate, estimated_output=output_limit,
-                        )
+                        try:
+                            prompt, completion = record_usage(
+                                data, self.usage_totals, native=native,
+                                estimated_input=provider_estimate, estimated_output=output_limit,
+                            )
+                        except ModelError:
+                            if not explicit_refusal(data, native=native):
+                                raise
+                            # Bad metadata cannot turn a refusal into a retry.
+                            prompt, completion = provider_estimate, output_limit
+                            self.usage_totals["estimated_input"] += prompt
+                            self.usage_totals["estimated_output"] += completion
                         # The provider already reported usage. Cancellation during
                         # settlement must not add a second estimated response.
                         settled = True
                         if prompt + completion != quota_receipt[1]:
-                            await database_call(settle, quota_key, quota_receipt, prompt + completion)
+                            await quota_update(settle, quota_key, quota_receipt, prompt + completion)
                         await charge(prompt, completion, (time.monotonic() - started) * 1000, False, reservation)
                         message = completion_text(data, native=native)
                         if message is None:
@@ -795,7 +812,7 @@ class ModelClient:
                                 continue
                             retryable = False
                             self.contract_cooldowns[contract_key] = time.monotonic() + cfg.ai_failure_cooldown_seconds
-                            await database_call(cooldown, health_key, cfg.ai_failure_cooldown_seconds)
+                            await quota_update(cooldown, health_key, cfg.ai_failure_cooldown_seconds)
                             raise ModelError("Model response truncated at output token limit")
                         # Parse complete JSON; formatting recovery never supplies semantics.
                         result = validate_response(message, schema)
@@ -820,7 +837,7 @@ class ModelClient:
                     except ModelContextExceeded as exc:
                         # A rejected payload used one request. Release only the token
                         # estimate so a smaller retry still respects the RPM ceiling.
-                        await database_call(settle, quota_key, quota_receipt, 0)
+                        await quota_update(settle, quota_key, quota_receipt, 0)
                         if not settled:
                             await charge(0, 0, (time.monotonic() - started) * 1000, False, reservation)
                         if not context_retry and rebuild(context_limit, aggressive=True, drop_image=size_retry):
@@ -843,10 +860,10 @@ class ModelClient:
                         raise
                     except ModelError as exc:
                         if retryable and (has_fallback or cloud_chain):
-                            await database_call(cooldown, quota_key, max(provider_retry_after, cfg.ai_failure_cooldown_seconds))
+                            await quota_update(cooldown, quota_key, max(provider_retry_after, cfg.ai_failure_cooldown_seconds))
                         elif not retryable:
                             self.contract_cooldowns[contract_key] = time.monotonic() + cfg.ai_failure_cooldown_seconds
-                            await database_call(cooldown, health_key, cfg.ai_failure_cooldown_seconds)
+                            await quota_update(cooldown, health_key, cfg.ai_failure_cooldown_seconds)
                         await record_unavailable(str(exc), max(provider_retry_after, cfg.ai_failure_cooldown_seconds) if retryable else None)
                         if not settled:
                             if response_received:
@@ -869,7 +886,7 @@ class ModelClient:
                         raise
                     except (httpx.TransportError, TimeoutError) as exc:
                         if has_fallback or cloud_chain:
-                            await database_call(cooldown, quota_key, cfg.ai_failure_cooldown_seconds)
+                            await quota_update(cooldown, quota_key, cfg.ai_failure_cooldown_seconds)
                         await record_unavailable(exc.__class__.__name__, cfg.ai_failure_cooldown_seconds)
                         # Dispatch may incur usage even without a response.
                         # Retain its admitted estimate instead of claiming zero.
@@ -927,7 +944,7 @@ class ModelClient:
                             context_retry = True
                             continue
                         self.contract_cooldowns[contract_key] = time.monotonic() + cfg.ai_failure_cooldown_seconds
-                        await database_call(cooldown, health_key, cfg.ai_failure_cooldown_seconds)
+                        await quota_update(cooldown, health_key, cfg.ai_failure_cooldown_seconds)
                         if has_fallback or cloud_chain:
                             self.fallback_active = True
                             self.active_provider_index = next_provider_index
