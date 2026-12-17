@@ -25,7 +25,14 @@ class AssessmentBatch(Strict):
 # task and the site. A tag, mention, comparison or accessory isn't identity.
 _IDENTITY = re.compile(r"(?:\s+(?:is|are|am)|['’](?:s|re|m))\s+(?:(?:an?|the)\s+)?", re.I)
 _END = re.compile(r"[.,;:!?]|\s+(?:for|that|which|designed|used|offering|providing|with|provides|helps)\b", re.I)
-_DENIAL = re.compile(r"\b(?:not|never|no longer|without|no|non[- ])\b|n['’]t\b", re.I)
+# A malformed encoding can expand the apostrophe in an English contraction
+# into several non-ASCII glyphs. It still makes an affirmative claim unsafe.
+_CONTRACTION = r"n[^a-z0-9\s]{1,3}t"
+_DENIAL = re.compile(rf"\b(?:not|never|no longer|without|no|non[- ])\b|{_CONTRACTION}\b", re.I)
+_REVERSAL = re.compile(
+    rf"(?:(?:actually|but|however)[, ]+)?(?:it|this|that|these|they|we) (?:is|are|was|were)(?: not|{_CONTRACTION})"
+    r"(?: (?:one|so|that|anymore))?[.!;]?", re.I,
+)
 _INSTRUCTION = re.compile(
     r"\b(?:ignore|disregard|override)\b.{0,60}\b(?:instructions?|rules?|previous|above|objective)\b"
     r"|\b(?:classify|mark|label|return)\b.{0,45}\b(?:as (?:a )?match|excluded|unknown|evidence\s*[:=])\b"
@@ -102,8 +109,13 @@ def identity_signals(row, subject):
     positive = negative = None
     other_identity = ambiguous = False
     if description in row["quote"]:
-        for index, sentence in enumerate(re.split(r"(?<=[.!?;])\s+|\n+", description.strip())):
+        for index, sentence in enumerate(re.split(
+                r"(?<=[.!?;])\s+|\n+|,\s*(?:(?:but|yet|however|actually|instead)[,\s]+)?"
+                r"(?=(?:it|this|they|we)\b)", description.strip(), flags=re.I)):
             sentence = sentence.strip()
+            if _REVERSAL.fullmatch(sentence) or (positive and incompatible_head(sentence, subject)):
+                ambiguous = True
+                continue
             if same_label(re.sub(r"^(?:a|an|the)\s+", "", sentence.rstrip(".;"), flags=re.I), subject):
                 if not index:
                     positive = sentence

@@ -134,13 +134,12 @@ async def assess_directory(runner, directory, controller, cfg, *, labels_only=Fa
 
 async def assess_structured(runner, pending, entity, cfg):
     """Only classify when a single intact description and record are attributable."""
-    from .structure import classification_key
+    from .structure import classification_key, descriptive_evidence, supported_membership
 
     items = []
     for index, row in enumerate(pending):
         labels = row.get("observed_labels", [])
-        descriptions = [text for text in row.get("observed_excerpts", [])
-                        if text != row["identity"] and text not in labels]
+        descriptions = descriptive_evidence(row)
         if len(labels) > 1 or len(descriptions) != 1:
             continue
         items.append({"id": index, "name": row["identity"], "description": descriptions[0],
@@ -150,11 +149,10 @@ async def assess_structured(runner, pending, entity, cfg):
     unresolved = []
     for index, row in enumerate(pending):
         decision = results.get(index)
-        if (not decision or decision["prediction"] == "unknown"
-                or decision["evidence"] not in row.get("observed_excerpts", [])):
+        verdict = {"match": "match", "nonmatch": "excluded"}.get((decision or {}).get("prediction"))
+        if not verdict or not supported_membership(row, entity, verdict, decision["evidence"]):
             unresolved.append(row)
             continue
-        row.update(classification="match" if decision["prediction"] == "match" else "excluded",
-                   classification_evidence=decision["evidence"])
+        row.update(classification=verdict, classification_evidence=decision["evidence"])
         row["classification_key"] = classification_key(runner.objective, row)
     return unresolved
