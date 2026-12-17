@@ -185,3 +185,68 @@ def test_goal_level_citation_cannot_launder_a_claim_into_semantic_memory(target)
                 provenance=[{"type": "research", "reference": f"task:{job.id}", "evidence_ids": ids}])
             with pytest.raises(ValueError, match="unambiguous"):
                 service.ingest(session, OWNER, invalid, trusted=True)
+
+
+def test_legacy_adapter_respects_opt_out_and_shorter_retention_after_toggle(client, target, monkeypatch):
+    from app.agent.memory import relevant_memories, save_memory
+    from app.db import AgentMemory
+    site = target["id"]
+    with transaction() as session:
+        job = Job(owner=OWNER, website_id=site, job_type="agent", status="completed", snapshot={})
+        session.add(job)
+        session.flush()
+        task = AgentTask(job_id=job.id, objective="Review blue listings", mode="assisted",
+                         options={"memory_enabled": True}, result={"claims": []})
+        session.add(task)
+        session.add(AgentMemory(owner=OWNER, website_id=site, objective=task.objective, content=task.result,
+                                expires_at=time.time() + 10 * 86400))
+    policy = client.get(API + "/retention").json()
+    changed = client.put(API + "/retention", json={**policy, "enabled": False, "retention_days": 1}).json()
+    monkeypatch.setattr(settings(), "memory_enabled", False)
+    with transaction() as session:
+        assert not relevant_memories(session, OWNER, site, task.objective)
+        save_memory(session, job, task)
+        entries = list(session.scalars(select(AgentMemory)))
+        assert len(entries) == 1 and entries[0].expires_at <= entries[0].created_at + 86400
+    assert client.put(API + "/retention", json={**changed, "enabled": True}).status_code == 200
+    with transaction() as session:
+        assert relevant_memories(session, OWNER, site, task.objective)
+        save_memory(session, job, task)
+        added = session.scalar(select(AgentMemory).where(AgentMemory.source_job_id == job.id))
+        assert added and added.expires_at <= added.created_at + 86400
+
+
+def test_compatibility_listing_and_deletion_cannot_impersonate_agent_or_task(client, target):
+    with transaction() as session:
+        job = Job(owner=OWNER, website_id=target["id"], job_type="agent", status="completed", snapshot={})
+        session.add(job)
+        session.flush()
+        private = add(session, "Private color palette.", access="private", agent_id="artist")
+        scoped = add(session, "Task-specific project color.", access="task", task_id=job.id)
+        common = add(session, "Shared font settings.")
+    path = "/api/agent/memories"
+    assert [row["id"] for row in client.get(path).json()["items"]] == [common.id]
+    for row in (private, scoped):
+        assert client.delete(path + "/" + row.id).status_code == 404
+        with Session() as session:
+            assert session.get(MemoryEntry, row.id)
+    assert client.delete(path + "/" + common.id).status_code == 204
+
+
+def test_conversation_deletion_preserves_tombstones_with_feature_turned_off(client, monkeypatch):
+    from app.db import MemoryTombstone, ResearchConversation, ResearchTask
+    with transaction() as session:
+        job = Job(owner=OWNER, job_type="research", status="completed", snapshot={})
+        conversation = ResearchConversation(owner=OWNER, title="Catalog research")
+        session.add_all([job, conversation])
+        session.flush()
+        session.add(ResearchTask(job_id=job.id, conversation_id=conversation.id, question={},
+                                 mode="quick", intent="fact", budget={}))
+        integration.task_outcome(session, job, "Collect catalog records", {"claims": []}, conversation.id)
+        original = session.scalar(select(MemoryEntry))
+        assert original
+    monkeypatch.setattr(settings(), "memory_enabled", False)
+    assert client.delete("/api/research/v1/conversations/" + conversation.id).status_code == 204
+    with Session() as session:
+        assert not session.get(MemoryEntry, original.id)
+        assert session.get(MemoryTombstone, (OWNER, service.source_key(OWNER, job.id)))

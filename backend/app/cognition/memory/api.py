@@ -143,9 +143,11 @@ def configure(data: Retention, owner: Owner):
         import time
         row.updated_at = time.time()
         # Shortening retention applies to existing memories, not only new writes.
-        session.execute(update(MemoryEntry).where(MemoryEntry.owner == owner).values(
-            expires_at=func.min(MemoryEntry.expires_at, MemoryEntry.created_at + data.retention_days * 86400)
-            if session.get_bind().dialect.name == "sqlite" else func.least(MemoryEntry.expires_at, MemoryEntry.created_at + data.retention_days * 86400)))
+        from ...db import AgentMemory
+        earliest = func.min if session.get_bind().dialect.name == "sqlite" else func.least
+        for model in (MemoryEntry, AgentMemory):
+            session.execute(update(model).where(model.owner == owner).values(
+                expires_at=earliest(model.expires_at, model.created_at + data.retention_days * 86400)))
         return {"revision": row.revision, "enabled": row.enabled, "retention_days": row.retention_days}
 
 

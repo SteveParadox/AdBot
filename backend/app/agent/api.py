@@ -367,7 +367,9 @@ def memories(owner: Owner, offset: Offset = 0, limit: Limit = 25):
         if settings().memory_enabled:
             from ..db import MemoryEntry
             from ..cognition.memory.service import public
-            query = select(MemoryEntry).where(MemoryEntry.owner == owner, MemoryEntry.expires_at > time.time()).order_by(MemoryEntry.created_at.desc(), MemoryEntry.id)
+            query = select(MemoryEntry).where(
+                MemoryEntry.owner == owner, MemoryEntry.access == "workspace", MemoryEntry.expires_at > time.time()
+            ).order_by(MemoryEntry.created_at.desc(), MemoryEntry.id)
             total = session.scalar(select(func.count()).select_from(query.subquery()))
             return {"items": [{**public(row), "objective": row.content[:160], "content": {"summary": row.content, "provenance": row.provenance}} for row in session.scalars(query.offset(offset).limit(limit))], "total": total}
         return collection(
@@ -387,7 +389,8 @@ def delete_memory(identifier: str, owner: Owner):
         if not item:
             from ..db import MemoryEntry
             from ..cognition.memory.service import Scope, forget
-            row = session.scalar(select(MemoryEntry).where(MemoryEntry.id == identifier, MemoryEntry.owner == owner))
+            row = session.scalar(select(MemoryEntry).where(
+                MemoryEntry.id == identifier, MemoryEntry.owner == owner, MemoryEntry.access == "workspace"))
             if not row:
                 raise HTTPException(404, "Memory not found")
             forget(session, Scope(owner, row.namespace, row.task_id, row.agent_id), [identifier])

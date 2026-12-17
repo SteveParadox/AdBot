@@ -63,3 +63,9 @@ The first test command passed 101 cases with three PostgreSQL skips and two brow
 ## Remaining limits
 
 English suffix rules can retrieve weak matches and do not solve multilingual entity resolution. Feedback is a bounded user preference with no population calibration. Durable consolidation still preserves exact facts and source lineage. There is no generated hierarchical summary, automatic strategy promotion, causal estimate of model quality or autonomous executable extension. Wider evaluation needs independent withheld labels, representative authorized environments and separately approved provider runs.
+
+## Compatibility review
+
+Switching off the unified memory feature previously allowed legacy recall and writes without checking an existing workspace opt-out. The legacy adapter now checks the workspace policy and serializes writes with workspace deletion. Shorter retention applies to both tables. The compatibility agent memory API requires workspace-visible entries for listing and removal. A conversation deletion records source tombstones even when the feature is disabled.
+
+The follow-up SQLite run passed 14 tests with `python -m pytest -q tests/test_memory_experience.py tests/test_memory_research_integration.py tests/test_agent.py::test_encrypted_sessions_and_memory_isolation` from `backend`. It includes three new tests beyond the pinned measurement revision.
