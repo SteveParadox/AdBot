@@ -11,13 +11,33 @@ CONTROL_SELECTOR = (
     "[role],[tabindex],[aria-live]"
 )
 
-ACTIVE_MODAL = r"""root => {
- const dialogs=[...root.querySelectorAll('dialog[open],[role=dialog][aria-modal=true],[role=alertdialog][aria-modal=true]')]
-   .filter(d=>d.getClientRects().length&&getComputedStyle(d).visibility!=='hidden'&&
-     (d.tagName!=='DIALOG'||d.matches(':modal')||d.getAttribute('aria-modal')==='true'));
- // DOM order alone does not establish top-layer authority.
- const active=dialogs.reverse().find(d=>d.contains(root.activeElement))||(dialogs.length===1?dialogs[0]:null);
- return {present:dialogs.length>0,active};
+ACTIVE_MODAL = r"""doc => {
+ // An open shadow dialog can block the entire document, including sibling
+ // frames. Use the same bounded open roots as the control observer.
+ const roots=[[doc,0]],dialogs=[];
+ const selector='dialog[open],[role=dialog][aria-modal=true],[role=alertdialog][aria-modal=true]';
+ let visited=0;
+ for(let i=0;i<roots.length;i++){
+   const [root,depth]=roots[i];
+   for(const d of root.querySelectorAll(selector)){
+     if(d.getClientRects().length && getComputedStyle(d).visibility==='visible' &&
+        (d.tagName!=='DIALOG'||d.matches(':modal')||d.getAttribute('aria-modal')==='true'))dialogs.push(d);
+     if(dialogs.length>32)return {present:true,active:null};
+   }
+   if(depth>=4 || roots.length>=33)continue;
+   const walker=doc.createTreeWalker(root,NodeFilter.SHOW_ELEMENT);
+   for(let n;visited<6000 && roots.length<33 && (n=walker.nextNode());){
+     visited++;
+     if(n.shadowRoot)roots.push([n.shadowRoot,depth+1]);
+   }
+ }
+ let focus=doc.activeElement;
+ for(let i=0;i<4&&focus?.shadowRoot?.activeElement;i++)focus=focus.shadowRoot.activeElement;
+ for(let n=focus;n;n=n.getRootNode().host){
+   const dialog=n.closest?.(selector);
+   if(dialogs.includes(dialog))return {present:true,active:dialog};
+ }
+ return {present:dialogs.length>0,active:dialogs.length===1?dialogs[0]:null};
 }"""
 
 COHERENT_SCOPE = """s => {
@@ -81,14 +101,11 @@ METADATA = r"""(e,scan) => {
  }
  if(readable(legend))local.legend=text(legend.innerText);
  if(Object.keys(local).length)context={name:'',heading:'',...context,...local};
- let modalBlocked=false,hostBlocked=false;
+ const modal=scan?.modal || (ACTIVE_MODAL)(document);
+ let modalBlocked=modal.present,hostBlocked=false;
  for(let node=e;node;node=node.getRootNode().host){
- const root=node.getRootNode();
- if(!root.querySelectorAll){modalBlocked=true;break;}
- if(node!==e && node.closest('[hidden],[aria-hidden=true],[inert],[aria-disabled=true]'))hostBlocked=true;
- const modal=scan?.modals?.get(root)||(ACTIVE_MODAL)(root);
- scan?.modals?.set(root,modal);
- if(modal.present&&!modal.active?.contains(node))modalBlocked=true;
+   if(node!==e && node.closest('[hidden],[aria-hidden=true],[inert],[aria-disabled=true]'))hostBlocked=true;
+   if(modal.active?.contains(node))modalBlocked=false;
  }
  const credentialHint=[fallback_name,e.name,e.autocomplete,e.id].join(' ').replace(/[_-]+/g,' ');
  // A generic accessible name must not suppress a more specific field hint.
@@ -170,18 +187,18 @@ DOM = r"""(state,budget) => {
 """ + RENDERED_EVIDENCE + r"""
  const metadata=METADATA_FUNCTION;
  const visibleLabel=(node,field)=>{
-   if(!shown(node))return '';
+   if(!shownIn(node,modal.active))return '';
    const children=node.querySelectorAll('*');
    if(children.length>64)return '';
    for(const n of children){
-     if(n!==field&&(!shown(n)||n.matches('input,textarea,select,[contenteditable]')))return '';
+     if(n!==field&&(!shownIn(n,modal.active)||n.matches('input,textarea,select,[contenteditable]')))return '';
    }
    return node.innerText||'';
  };
  const modal=state.modal=(ACTIVE_MODAL)(document);
  const scope=modal.present?modal.active:document.querySelector('main,article,[role=main]')||document.body||document.documentElement;
  const roots=[[document,0]],elements=[],sensitive_values=[];
- const scan={forms:new WeakMap(),modals:new WeakMap([[document,modal]])};
+ const scan={forms:new WeakMap(),modal};
  const end=performance.now()+500;
  let visited=0,limited=false,privateEditor=false;
  for(let i=0;i<roots.length;i++){
@@ -212,7 +229,7 @@ DOM = r"""(state,budget) => {
        const nested=e.querySelector('input,textarea,select,[contenteditable]:not([contenteditable=false])');
        const privateReference=item.labelledby.some(id=>{
          const n=e.getRootNode().getElementById(id);
-         return !n||!readable(n);
+         return !n||!readableIn(n,modal.active);
        });
        const profile={value:'',description:'',validation_message:'',labels:[],options:[]};
        if(item.context?.name && item.context.tag){
@@ -221,7 +238,7 @@ DOM = r"""(state,budget) => {
            profile.context={...item.context,name:''};
          }
        }
-       if(editable||nested||privateReference||!readable(e)){
+       if(editable||nested||privateReference||!readableIn(e,modal.active)){
          const labels=[...(e.labels||[])].slice(0,8).map(l=>visibleLabel(l,e));
          const name=e.getAttribute('aria-label') || (!privateReference&&item.labelledby.length ?
            item.name : labels.join(' ')) || item.placeholder ||

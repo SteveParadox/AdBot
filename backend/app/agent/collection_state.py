@@ -143,8 +143,14 @@ RENDER_REVISION = """s=>{
 
 
 RENDERED_EVIDENCE = PAINTED_EVIDENCE + r"""
- const shownIn = (e,dialog) => !e.closest('[hidden],[inert],[aria-hidden=true]') &&
-   e.closest('dialog,[role=dialog],[role=alertdialog]')===dialog && painted(e);
+ const shownIn = (e,dialog) => {
+   let owner=null;
+   for(let n=e;n;n=n.getRootNode().host){
+     if(n.closest('[hidden],[inert],[aria-hidden=true]'))return false;
+     owner ||= n.closest('dialog,[role=dialog],[role=alertdialog]');
+   }
+   return owner===dialog && painted(e);
+ };
  const shown = e => shownIn(e,null);
  const readableIn = (e,dialog) => {
    const privateRegion = 'form,input,select,textarea,[contenteditable]:not([contenteditable=false])';
