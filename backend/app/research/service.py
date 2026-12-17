@@ -15,20 +15,21 @@ from ..config import settings
 from .contracts import Direct, Mode, Plan, RelevanceRatings, Summary, Verification
 from .checkpoint import freeze, restore
 from .shared_cache import SharedCache
-from .evidence import (product_evidence, rank_products, select_evidence, valid_reference,
+from .evidence import (product_evidence, rank_products, select_evidence, source_id, valid_reference,
                        source_record, text_evidence, verified_claims)
 from .gaps import Coverage, GapPlan, normalize
 from .graph import reconcile, subject_supported
 from .comparison import comparison_number_supported
 from .integrity import WINDOWS, claim_freshness, offer_is_current, quoted_support
 from .memory import build_context
-from .navigation import rank_links, safe_link
+from .navigation import possible_continuation, rank_links, safe_link, table_continuation
 from .policy import PublicPolicy, canonical_key
 from .ranking import Independence, source_signals, supporting_groups
 from .retrieval import Fetcher
 from .scope import checks as scope_checks
 from .search import Hit, ProviderPool, rank_hits, terms
 from .synthesis import batch_rows, evidence_rows, fits, offered_evidence, profile_for, report_markdown, unique_claims
+from .tables import coverage as table_coverage
 
 INSTRUCTIONS = (
     "Return only one compact JSON object matching the schema. The user question defines the task. "
@@ -146,7 +147,7 @@ class Research:
             self.result_quality = "partial"
         self.semaphore = asyncio.Semaphore(settings().research_parallelism)
         self.conversation, self.checkpoint = conversation, checkpoint
-        self.next_round, self.round_page_start, self.round_page_limit = 0, 0, 0
+        self.next_round = self.round_page_start = self.round_page_limit = self.round_link_attempts = 0
         self.pending_ranked = None
         self.search_done = self.synthesis_done = False
         self.synthesis_state = None
@@ -467,6 +468,7 @@ class Research:
             self.pending_ranked = [asdict(hit) for hit in ranked]
             self.round_page_start = self.page_count
             self.round_page_limit = pages_left
+            self.round_link_attempts = 0
             await self.save_checkpoint()
         else:
             ranked = [Hit(**row) for row in self.pending_ranked]
@@ -478,7 +480,16 @@ class Research:
         navigate = (settings().research_browser_enabled
                     and self.mode in {Mode.DEEP, Mode.TECHNICAL, Mode.FACT_CHECK, Mode.SHOPPING})
         reserved = min(2, max(0, pages_left // 3)) if navigate else 0
-        available = [hit for hit in ranked if hit.canonical_url not in self.attempted]
+        available = []
+        allowance = max(0, 2 - self.round_link_attempts) if navigate else 0
+        for hit in ranked:
+            if hit.canonical_url in self.attempted:
+                continue
+            if hit.provider == "observed_link":
+                if not allowance:
+                    continue
+                allowance -= 1
+            available.append(hit)
         initial = available[:pages_left - reserved]
         await self.stage("retrieving", "Retrieving public sources", candidates=len(initial))
         documents = await self.retrieve_batch(fetcher, initial)
@@ -493,19 +504,40 @@ class Research:
             return
         candidates = self.navigation_hits(documents)
         self.metrics["observed_link_candidates"] += len(candidates)
-        selected = candidates[:min(2, remaining)]
-        self.metrics["observed_link_attempts"] += len(selected)
+        # A resumed round may already have spent one or both navigation
+        # slots. Never allocate another pair after an interruption.
+        limit = max(0, min(2 - self.round_link_attempts, remaining))
+        selected = candidates[:limit]
         if selected:
             await self.stage("navigating", "Following relevant public source links", candidates=len(selected))
+        if limit == 2 and len(selected) == 1 and selected[0].source_metadata.get("table_continuation"):
+            # A sole next page can reveal one further adjacent page within
+            # the existing two-link allowance. No URL is manufactured.
+            page = selected[0]
+            self.hits.setdefault(page.canonical_url, asdict(page))
+            linked = await self.retrieve_batch(fetcher, [page])
+            remaining -= 1
+            selected = [candidate for hit, doc in linked if doc
+                        and (candidate := self.next_table_page(hit, doc)) and candidate.url not in self.attempted]
+            self.metrics["observed_link_candidates"] += len(selected)
         # Spend any unused slots on the original search results, not more links.
         keys = {hit.canonical_url for hit in selected}
-        selected += [hit for hit in available if hit.canonical_url not in self.attempted
+        selected += [hit for hit in available if hit.provider != "observed_link" and hit.canonical_url not in self.attempted
                      and hit.canonical_url not in keys][:remaining - len(selected)]
         for hit in selected:
             self.hits.setdefault(hit.canonical_url, asdict(hit))
         await self.retrieve_batch(fetcher, selected)
         if not self.checkpoint:
             self.pending_ranked = None
+
+    def next_table_page(self, hit, doc):
+        link = table_continuation(doc, self.question.question)
+        if not link:
+            return None
+        url = link["url"]
+        return Hit(link["label"], url, url, link["label"], "observed_link", urlsplit(url).hostname,
+                   None, time.time(), 1, "web", {"parent_url": doc.url, "link_label": link["label"],
+                                                "table_continuation": True}, hit.query)
 
     def navigation_hits(self, documents):
         candidates = {}
@@ -514,6 +546,8 @@ class Research:
                 continue
             # A source page or one of its aliases must not be followed again.
             self.attempted.update((canonical_key(doc.url), canonical_key(doc.canonical)))
+            if (next_page := self.next_table_page(hit, doc)) and next_page.url not in self.attempted:
+                candidates.setdefault(next_page.url, next_page)
             ranked = rank_links(getattr(doc, "links", []), self.contextual_question() + " " + hit.query,
                                 self.mode == Mode.SHOPPING)
             for rank, row in enumerate(ranked[:4], 1):
@@ -521,6 +555,11 @@ class Research:
                 if not link or link["url"] in self.attempted:
                     continue
                 url = link["url"]
+                if (getattr(doc, "table_rows", None) and urlsplit(url).query
+                        and urlsplit(url).path == urlsplit(doc.url).path):
+                    # A generic keyword match cannot override the stricter
+                    # adjacency or ambiguity checks for table pagination.
+                    continue
                 candidates.setdefault(url, Hit(
                     link["label"], url, url, link["label"], "observed_link",
                     urlsplit(url).hostname, None, time.time(), rank, "web",
@@ -537,6 +576,9 @@ class Research:
                 return await fetcher.retrieve(hit, self.mode == Mode.SHOPPING, self.freshness)
         self.attempted.update(hit.canonical_url for hit in queued)
         self.page_count += len(queued)
+        linked = sum(hit.provider == "observed_link" for hit in queued)
+        self.round_link_attempts += linked
+        self.metrics["observed_link_attempts"] += linked
         if queued:
             await self.charge_usage(pages_attempted=len(queued))
         retrievals = []
@@ -561,11 +603,24 @@ class Research:
             return
         self.content_hashes.add(doc.digest)
         source = source_record(doc, hit.query, hit.provider)
+        next_page = self.next_table_page(hit, doc)
+        if next_page:
+            source["metadata"] = {**source["metadata"], "next_table_source": source_id(next_page.url)}
+        elif possible_continuation(doc):
+            source["metadata"] = {**source["metadata"], "unresolved_next_table": True}
         if hit.provider == "observed_link":
             source["metadata"] = {**source["metadata"], "discovered_from": hit.source_metadata["parent_url"],
                                   "observed_link_label": hit.source_metadata["link_label"]}
         source["credibility"] = source_signals(doc.url, doc.metadata, self.mode == Mode.TECHNICAL)
         self.sources[source["id"]] = source
+        # Preserve the observed forward link in the same checkpoint as its
+        # parent. The normal fetch path rechecks origin, robots and policy.
+        if (self.checkpoint and self.pending_ranked is not None and settings().research_browser_enabled
+                and self.mode in {Mode.DEEP, Mode.TECHNICAL, Mode.FACT_CHECK, Mode.SHOPPING}
+                and sum(r["provider"] == "observed_link" for r in self.pending_ranked) < 2
+                and next_page and next_page.url not in self.attempted
+                and all(r["canonical_url"] != next_page.url for r in self.pending_ranked)):
+            self.pending_ranked.insert(0, asdict(next_page))
         # Identical retail specifications are expected across retailers and
         # should not collapse independently observed offers.
         self.independence.add(source, doc.blocks, compare_content=self.mode != Mode.SHOPPING)
@@ -895,6 +950,13 @@ class Research:
         facts = [c for c in valid if c["kind"] == "fact"]
         if self.mode != Mode.SHOPPING:
             observed = {i: retained[i] for fact in facts for i in fact["evidence"]}
+            tables = table_coverage(self.question.question, self.sources, retained, observed)
+            if tables:
+                self.evidence_graph["table_coverage"] = tables
+                if not tables["complete"]:
+                    self.result_quality = "partial"
+                    note = "Some table pages or rows lack complete, cited evidence."
+                    self.notes = list(dict.fromkeys([*self.notes, note]))
             scope = scope_checks(self.question.question, observed)
             if scope:
                 self.evidence_graph["objective_scope"] = scope
@@ -1049,7 +1111,7 @@ class Research:
         if self.metrics["shared_origin_sources"]:
             self.notes.append("Some sources share text or publisher declarations and were grouped as a possible common origin.")
         if any(source.get("metadata", {}).get("extraction_truncated") for source in self.sources.values()):
-            self.notes.append("One or more PDF sources exceeded extraction limits; only examined pages and rows were considered.")
+            self.notes.append("One or more sources exceeded extraction limits. Only complete observations within those limits were considered.")
             self.result_quality = "partial"
         if self.metrics.get("pdf_parse_failures"):
             self.notes.append("One or more PDF sources could not be parsed within the document limits or extraction policy.")

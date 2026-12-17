@@ -7,8 +7,9 @@ import json
 from collections import Counter
 
 from ..config import settings
-from .evidence import valid_reference
+from .evidence import source_id, valid_reference
 from .gaps import GapPlan, Subquestion
+from .navigation import safe_link
 from .policy import PublicPolicy
 from .ranking import Independence
 from .shared_cache import digest
@@ -34,7 +35,7 @@ def capture(engine):
         "version": VERSION, "policy": policy_stamp(), "scope": scope_stamp(engine),
         "next_round": engine.next_round, "search_done": engine.search_done,
         "pending_ranked": engine.pending_ranked, "round_page_limit": engine.round_page_limit,
-        "round_page_start": engine.round_page_start,
+        "round_page_start": engine.round_page_start, "round_link_attempts": engine.round_link_attempts,
         "queries": engine.queries, "hits": engine.hits,
         "sources": engine.sources, "evidence": engine.evidence, "products": engine.products,
         "attempted": sorted(engine.attempted), "content_hashes": sorted(engine.content_hashes),
@@ -81,6 +82,22 @@ def restore(engine, state):
         if any(key != source["id"] or PublicPolicy().check(source["url"]) != source["url"]
                for key, source in state["sources"].items()):
             return False
+        attempts = state.get("round_link_attempts", 0)
+        if type(attempts) is not int or not 0 <= attempts <= 2:
+            return False
+        # Only observed forward table links enter the durable candidate
+        # queue. Bind them to their actual parent page and child digest.
+        pending_links = [row for row in state["pending_ranked"] or [] if row["provider"] == "observed_link"]
+        if len(pending_links) > 2:
+            return False
+        for row in pending_links:
+            meta = row["source_metadata"]
+            parent, child = meta["parent_url"], row["url"]
+            source = state["sources"][source_id(parent)]
+            if (source["url"] != parent or row["canonical_url"] != child
+                    or source["metadata"]["next_table_source"] != source_id(child)
+                    or meta["table_continuation"] is not True or not safe_link(parent, child, meta["link_label"])):
+                return False
         if len(state["evidence"]) > engine.budget.pages * 24:
             return False
         if any(key != row["id"] or not isinstance(row["quote"], str)
@@ -133,7 +150,8 @@ def restore(engine, state):
         restored = {
             "next_round": state["next_round"], "search_done": state["search_done"],
             "pending_ranked": state["pending_ranked"], "round_page_limit": state["round_page_limit"],
-            "round_page_start": state["round_page_start"], "queries": state["queries"], "hits": state["hits"],
+            "round_page_start": state["round_page_start"], "round_link_attempts": attempts,
+            "queries": state["queries"], "hits": state["hits"],
             "sources": sources, "evidence": state["evidence"], "products": state["products"],
             "attempted": set(state["attempted"]), "content_hashes": set(state["content_hashes"]),
             "independence": independence, "gap_plan": plan, "coverage_rounds": state["coverage_rounds"],

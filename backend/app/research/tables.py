@@ -73,3 +73,39 @@ def html_rows(tree, metadata):
         observed.extend({"table": index, "row": position, "cells": cells}
                         for position, cells in enumerate(rows[:remaining], 1))
     return observed
+
+
+def coverage(question, sources, evidence, factual_ids):
+    """An exhaustive request cannot finish on a known subset of the table."""
+    if not (re.search(r"\b(?:all|every|each|entire|complete|exhaustive|comprehensive)\b", question, re.I)
+            and re.search(r"\b(?:rows?|records?|entries|pages?|tables?)\b", question, re.I)):
+        return None
+    expected = set()
+    pending = set()
+    uncertain = False
+    observed_pages = set()
+    for identifier, source in sources.items():
+        meta = source.get("metadata", {})
+        if not isinstance(meta, dict) or not isinstance(meta.get("html_table_rows", {}), dict):
+            uncertain = True
+            continue
+        if not meta.get("html_table_rows") and not meta.get("unresolved_tables"):
+            continue
+        uncertain |= bool(meta.get("extraction_truncated") or meta.get("unresolved_tables") or meta.get("unresolved_next_table"))
+        if following := meta.get("next_table_source"):
+            if not isinstance(following, str):
+                uncertain = True
+            else:
+                pending.add(following)
+        for number, count in meta.get("html_table_rows", {}).items():
+            if not re.fullmatch(r"[1-8]", str(number)) or type(count) is not int or not 2 <= count <= MAX_ROWS:
+                uncertain = True
+                continue
+            observed_pages.add(identifier)
+            expected.update((identifier, f"html:table-{number}:row-{row}") for row in range(2, count + 1))
+    pending -= observed_pages
+    if not expected and not uncertain:
+        return None
+    covered = {(evidence[i]["source_id"], evidence[i].get("location")) for i in factual_ids}
+    return {"observed_rows": len(expected), "cited_rows": len(expected & covered), "pending_pages": len(pending),
+            "complete": not (uncertain or pending or expected - covered)}

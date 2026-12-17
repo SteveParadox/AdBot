@@ -29,9 +29,13 @@ def quote_id(source_id, location, quote):
     return hashlib.sha256(f"{source_id}:{location}:{quote}".encode()).hexdigest()[:16]
 
 
+def source_id(url):
+    return hashlib.sha256(url.encode()).hexdigest()[:16]
+
+
 def source_record(doc, query, provider):
     return {
-        "id": hashlib.sha256(doc.url.encode()).hexdigest()[:16],
+        "id": source_id(doc.url),
         "url": doc.url, "canonical_url": doc.canonical, "title": doc.title,
         "domain": urlsplit(doc.url).hostname, "independence_group": source_domain(doc.url),
         "published_at": doc.published, "modified_at": doc.modified,
@@ -357,6 +361,8 @@ def valid_reference(identifier, evidence, sources):
             return False
     if "id" in record and record["id"] != identifier:
         return False
+    if "location" in record and not isinstance(record["location"], str):
+        return False
     if "url" in source:
         try:
             if PublicPolicy().check(source["url"]) != source["url"]:
@@ -370,8 +376,6 @@ def valid_reference(identifier, evidence, sources):
                 or not 1 <= page <= metadata.get("pages_examined", 0)
                 or not record.get("location", "").startswith(f"pdf:page-{page}:")):
             return False
-    if "location" in record and not isinstance(record["location"], str):
-        return False
     if record.get("location", "").startswith("html:table-"):
         cell = re.fullmatch(r"html:table-([1-8]):row-([1-9]\d{0,2})", record["location"])
         limits = source.get("metadata", {}).get("html_table_rows", {})
