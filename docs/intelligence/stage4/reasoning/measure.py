@@ -3,6 +3,7 @@
 import argparse
 from collections import Counter
 from hashlib import sha256
+import io
 import json
 from math import ceil, sqrt
 import os
@@ -11,6 +12,7 @@ import platform
 from statistics import median
 import subprocess
 import sys
+import tarfile
 from tempfile import TemporaryDirectory
 
 
@@ -42,7 +44,7 @@ print(json.dumps(dict(rows=data, cpu_s=round(time.process_time()-start, 6),
 
 
 def git(*args):
-    return subprocess.check_output(["git", *args], cwd=HERE)
+    return subprocess.check_output(["git", *args], cwd=HERE.parents[3])
 
 
 def wilson(n, total):
@@ -88,7 +90,10 @@ def run(revision):
         raise ValueError("Duplicate input")
     offered = [text for _, text, _ in cases]
     with TemporaryDirectory() as folder:
-        subprocess.run(["tar", "xf", "-"], input=archive, cwd=folder, check=True)
+        with tarfile.open(fileobj=io.BytesIO(archive)) as files:
+            if any(item.islnk() or item.issym() for item in files):
+                raise ValueError("Links are not permitted in the application archive")
+            files.extractall(folder, filter="data")
         child = subprocess.run(
             [sys.executable, "-I", "-B", "-c", WORKER], cwd=folder, check=True, capture_output=True,
             input=json.dumps([offered] * REPEATS).encode(), timeout=60,
