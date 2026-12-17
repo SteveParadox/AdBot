@@ -50,7 +50,9 @@ _RATE = re.compile(r"\b(" + "|".join(_FREQUENCY) + r")\b|(?:/|\b(?:per|each|ever
 # A frequency may modify a publication or an observation used as the
 # source. Bind an amount only through a local measurement predicate.
 _MEASURE = r"(?:is|are|was|were|of|equals?|costs?|totals?|totalled|totaled|reaches|reached)"
-_PREFIX = re.compile(r"\s*(?:(?:[\w-]+\s+)?[\w-]+(?:\s+(?:for|of|on|at|from)"
+_INTRODUCTION = re.compile(r"\b(?:in|from|during|according to|based on|per)\s+"
+                           r"(?:(?:a|an|the|this|that|its|our|their|your)\s+)?$", re.I)
+_PREFIX = re.compile(r"\s*(?:(?:(?P<modifier>[\w-]+)\s+)?[\w-]+(?:\s+(?:for|of|on|at|from)"
                      r"(?:\s+[\w-]+){1,2})?\s*(?:\b" + _MEASURE + r"\b|[:=]))?\s*", re.I)
 _BILLING = r"(?:paid|payable|billed|charged)"
 _TAIL = re.compile(r"\s*,?\s*(?:" + _BILLING + r"\s+)?", re.I)
@@ -246,7 +248,11 @@ def _rate_bindings(text):
         if left and (end > marker.start() or _TAIL.fullmatch(text, end, marker.start()) or counted):
             bindings[left.start()] = period
             end = max(end, marker.end())
-        elif marker[1] and right and _PREFIX.fullmatch(text, marker.end(), right.start()):
+        elif marker[1] and right and (phrase := _PREFIX.fullmatch(text, marker.end(), right.start())):
+            # An introductory source phrase can end immediately before
+            # the measured subject. Do not bind across that boundary.
+            if phrase["modifier"] and _INTRODUCTION.search(text, max(0, marker.start() - 48), marker.start()):
+                continue
             bindings[right.start()] = period
         elif left or right:
             continue
