@@ -25,6 +25,15 @@ _NEEDS_DETAIL = _pattern(
     r"would be|subject to (?:approval|completion|conversion)|"
     r"under development|upcoming|pre-?order|(?:starts?|begins?|opens?|launch(?:es)?|available|due) next"
 )
+# The capability itself may depend on unverified work even when the
+# description never names the class. Distinguish this from a present
+# capability triggered by an event ("sounds if the level is low").
+_PREREQUISITE = _pattern(
+    r"(?:subject to|pending|(?:up)?on) (?:approval|authori[sz]ation|completion|funding|conversion|modification)|"
+    r"(?:if|after|when|once|unless|provided(?: that)?|subject to) [^.!?;]{0,96}\b"
+    r"(?:planned|proposed|future|pending|upcoming|(?:is|are|be|been|gets?) "
+    r"(?:completed?|approved|commissioned|funded|secured|converted|upgraded|installed|modified|authori[sz]ed))"
+)
 _PROMOTIONAL = _pattern(
     r"new|latest|best|modern|trusted|flexible|improve|upgrade|better|smarter|possibilit(?:y|ies)|"
     r"simplif\w*|(?:re)?discover|reimagin\w*|revolution\w*|future|enjoy|opportunities|approach|experience|"
@@ -201,7 +210,7 @@ def read(item, subject):
     if denied and not mention and not has_denial(subject):
         excluded = bool(_noun("non-" + subject).search(text))
     conditional = "if" in text and _conditional_identity(text, subject)
-    incomplete = bool(conditional or "?" in text or status_only(text) or _NEEDS_DETAIL.search(text)
+    incomplete = bool(conditional or _PREREQUISITE.search(text) or "?" in text or status_only(text) or _NEEDS_DETAIL.search(text)
                       or _topic_only(text, audience or subject.partition(" for ")[2]))
     conflict = retracted(text) or _conflicting(text, denied, mention)
     secondary = external or bool(role and not direct and not incomplete)
