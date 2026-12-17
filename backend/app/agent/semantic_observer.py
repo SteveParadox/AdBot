@@ -57,6 +57,7 @@ class Observer:
         self.frame_seq = 0
         self.generation = 0
         self.pending_query = None
+        self.control_scope = None
         self.expanded_nodes = set()
         self.expansions = 0
         self.observed_url = None
@@ -175,7 +176,8 @@ class Observer:
             return {k: self.sanitize(v) for k, v in value.items()}
         return value
 
-    async def observe(self, page, tab_id, goal="", _retry=0, *, directory=False, structure=False, research=False):
+    async def observe(self, page, tab_id, goal="", _retry=0, *, directory=False, structure=False, research=False,
+                      _review_controls=None):
         start = time.perf_counter()
         await asyncio.gather(*(h.dispose() for h in self.bindings.values()), return_exceptions=True)
         self.bindings, self.registry, self.private_targets = {}, {}, {}
@@ -201,7 +203,14 @@ class Observer:
             self.document = await page.evaluate_handle("({document,root:document.documentElement,nodes:new WeakMap(),next:0})")
             self.generation += 1
         self.page, self.tab_id = page, tab_id
-        query, self.pending_query = self.pending_query, None
+        if _review_controls is not None:
+            if self.pending_query or not same_document or page.url != self.observed_url:
+                raise ValueError("Control scope changed while awaiting review")
+            query, excluded = _review_controls
+        else:
+            query, self.pending_query = self.pending_query, None
+            excluded = self.expanded_nodes
+        self.control_scope = None
         expansion = {}
         if not same_document or page.url != self.observed_url:
             self.expanded_nodes.clear()
@@ -364,7 +373,7 @@ class Observer:
                 return len(query.intersection(re.findall(r"\w+", label.casefold())))
 
             eligible = [e for e in eligible if e["visible"] and not e["blocked_by_modal"]
-                        and node_key(e) not in self.expanded_nodes and score(e)]
+                        and node_key(e) not in excluded and score(e)]
             limit = 12
             candidates = sorted(eligible, key=lambda e: (-score(e), priority(e)))[:limit]
         else:
@@ -446,18 +455,25 @@ class Observer:
         if not coherent:
             await asyncio.gather(*(item[2].dispose() for item in inspected), return_exceptions=True)
             if _retry < 1:
-                return await self.observe(page, tab_id, goal, _retry=1, directory=directory, structure=structure, research=research)
+                return await self.observe(page, tab_id, goal, _retry=1, directory=directory, structure=structure,
+                                          research=research, _review_controls=_review_controls)
             raise ValueError("Page changed repeatedly during semantic observation; no coherent evidence available")
         if len(inspected) < len(candidates) and _retry < 1:
             await asyncio.gather(*(item[2].dispose() for item in inspected), return_exceptions=True)
-            self.pending_query = query
-            retried = await self.observe(page, tab_id, goal, _retry=1, directory=directory, structure=structure, research=research)
+            if _review_controls is None:
+                self.pending_query = query
+            retried = await self.observe(page, tab_id, goal, _retry=1, directory=directory, structure=structure,
+                                         research=research, _review_controls=_review_controls)
             retried["observation_metrics"]["read_attempts"] = 2
             retried["observation_metrics"]["duration_ms"] = round((time.perf_counter() - start) * 1000, 2)
             return retried
         if query:
-            self.expansions += 1
-            self.expanded_nodes.update(item[0]["node_token"] for item in inspected)
+            # Approval must inspect the same query window, without consuming
+            # another expansion or letting previously returned controls back in.
+            self.control_scope = (query, frozenset(excluded))
+            if _review_controls is None:
+                self.expansions += 1
+                self.expanded_nodes.update(item[0]["node_token"] for item in inspected)
             expansion.update(expansion="matched" if inspected else "exhausted",
                              matching_remaining=len(eligible) - len(inspected))
         data["elements"] = []

@@ -264,8 +264,7 @@ async def test_an_assisted_typed_name_survives_verified_reobservation(catalog_pa
     assert result["interaction"]["verified"]
 
 
-@pytest.mark.browser
-async def test_assisted_review_replays_the_same_projection_after_route_fallback(catalog_page, monkeypatch):  # noqa: F811
+def assisted_controller(page, monkeypatch):
     import asyncio
     from unittest.mock import AsyncMock
 
@@ -282,16 +281,22 @@ async def test_assisted_review_replays_the_same_projection_after_route_fallback(
                              policy=Policy(["example.test"]), options={}, response_for=lambda _: None,
                              screenshot=AsyncMock(return_value=None), mode="assisted", gate=asyncio.Event())
     runner.gate.set()
+    controller = Controller(runner, page.context, page, {})
+
+    async def review(data, href=URL + "?page=2"):
+        nav = decision("NAVIGATE", url=href)
+        return await core.AgentRunner.review(runner, 1, nav, controller, data)
+
+    return controller, review
+
+
+@pytest.mark.browser
+async def test_assisted_review_replays_the_same_projection_after_route_fallback(catalog_page, monkeypatch):  # noqa: F811
     page = catalog_page
     await page.set_content(markup('<form><label>Find<input type=search value=private></label>'
                                   '<input name=revision type=hidden value=1></form>'
                                   '<a rel=next href="?page=2">Next</a>'))
-    controller = Controller(runner, page.context, page, {})
-    nav = decision("NAVIGATE", url=URL + "?page=2")
-
-    async def review(data):
-        return await core.AgentRunner.review(runner, 1, nav, controller, data)
-
+    controller, review = assisted_controller(page, monkeypatch)
     fallback = await controller.observe(directory=ENTITY)
     current = await controller.observe(structure=True)
     with pytest.raises(ValueError, match="changed|superseded"):
@@ -305,6 +310,34 @@ async def test_assisted_review_replays_the_same_projection_after_route_fallback(
         await page.locator("[type=hidden]").evaluate("e=>e.value+='1'")
         with pytest.raises(ValueError, match="changed"):
             await review(data)
+
+
+@pytest.mark.browser
+async def test_scoped_approval_preserves_prior_exclusions_and_charges_no_extra_expansion(catalog_page, monkeypatch):  # noqa: F811
+    page = catalog_page
+    await page.set_content('<a href="?page=2">Next record</a><a href="?page=3">Another record</a>'
+                           '<a id=last href="?page=4">Last</a><button>Filter</button>')
+    controller, review = assisted_controller(page, monkeypatch)
+    await controller.observe(structure=True)
+    observer = controller.observer
+    for index, query in enumerate(("Next", "Record", "Last"), 1):
+        observer.request_controls(page, controller.active, query)
+        snapshot = await controller.observe(structure=True)
+        href = URL + f"?page={index + 1}"
+        assert [element["href"] for element in snapshot["elements"]] == [href]
+        seen = observer.expanded_nodes.copy()
+        if query == "Last":
+            await page.locator("#last").evaluate("e=>e.href='?page=5'")
+            with pytest.raises(ValueError, match="changed"):
+                await review(snapshot, href)
+        else:
+            assert await review(snapshot, href)
+        assert observer.expansions == index and observer.expanded_nodes == seen
+    for _ in range(3):
+        observer.request_controls(page, controller.active, "Record")
+        assert not (await controller.observe())["elements"]
+    with pytest.raises(ValueError, match="expansion budget exhausted"):
+        observer.request_controls(page, controller.active, "Filter")
 
 
 @pytest.mark.browser
