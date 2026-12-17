@@ -58,6 +58,7 @@ it("scopes cached skill reviews and experience to the current workspace", () => 
     expect(mutationKeys(path, "owner")).toContainEqual(["skills", "owner"]);
   }
   expect(mutationKeys("/memory/v1/memories/id/deleted", "owner")).toContainEqual(["experience", "owner"]);
+  expect(mutationKeys("/memory/v1/memories/id/feedback?namespace=site", "owner")).toContainEqual(["experience", "owner"]);
   expect(mutationKeys("/memory/v1/search", "owner")).toEqual([]);
 });
 

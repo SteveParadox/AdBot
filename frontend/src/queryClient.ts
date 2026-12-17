@@ -58,7 +58,7 @@ function mutationFamilies(path: string, token?: string): readonly QueryKey[] {
   if (root === "agent" && id === "config") return [["agent-config"]];
   if (root === "skills" && id === "v1") return [["skills"], ["memory-stats"]];
   if (root === "agent" && id === "memories") return [["skills"], ["experience"], ["agent-memories"], ["memory"], ["memory-stats"], ["memory-history"], ["memory-graph"]];
-  if (root === "memory" && id === "v1" && path.split("?")[0].endsWith("/feedback")) return [["memory"], ["memory-history"]];
+  if (root === "memory" && id === "v1" && path.split("?")[0].endsWith("/feedback")) return [["memory"], ["memory-history"], ["experience"]];
   if (root === "memory" && id === "v1") return action === "search" ? [] : [["skills"], ["experience"], ["memory"], ["memory-policy"], ["memory-stats"], ["memory-history"], ["memory-graph"], ["agent-memories"]];
   if (root === "extraction" && id === "schemas") return action === "validate" ? [] : [extraction("schemas")];
   if (root === "extraction" && id === "datasets") {
