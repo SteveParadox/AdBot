@@ -10,11 +10,13 @@ from ..schemas import Strict
 from .capture_review import column_role, satisfies_scope
 from .collection_state import COLLECTION_STATE, filtered_url, sensitive_url
 from .inventory_request import inventory_request
+from .table_coverage import TABLE_COVERAGE, interval_count, table_progress
 
 
-# A role omitted by an older observer cannot be recovered by reclassifying
-# the same text. Such records need a fresh observation before publication.
-SOURCE_GENERATION = "capture-v5"
+# Reclassifying an old capture cannot recover omitted roles or pagination
+# evidence. Require fresh observations before publication.
+SOURCE_GENERATION = "capture-v6"
+
 
 
 # Match browser semantics and repeated shapes. Site classes, IDs, field names,
@@ -22,7 +24,7 @@ SOURCE_GENERATION = "capture-v5"
 READ_STRUCTURE = r"""({rows, nodes, individual=false}) => {
  const hidden = '[hidden],[inert],[aria-hidden=true],form,dialog,[role=dialog],script,style,template';
  const clean = s => (s || '').replace(/\s+/g, ' ').trim();
-""" + COLLECTION_STATE + r"""
+""" + COLLECTION_STATE + TABLE_COVERAGE + r"""
  const scope = document.querySelector('main,[role=main]') || document.body;
  const filtered = !!scope && collectionFiltered(scope);
  const visible = e => shown(e) && !e.closest(hidden);
@@ -139,9 +141,13 @@ READ_STRUCTURE = r"""({rows, nodes, individual=false}) => {
    const first=elements[0];
    const missingPeers=[...schemaRoot.children].filter(e=>e.localName===first.localName && role(e)===role(first)).length>elements.length;
    const busy=!!location.closest('[aria-busy=true]') || !!location.querySelector('[aria-busy=true]');
+   const coverage=table && type==='row' ? tableCoverage(table,scope,elements.length) : null;
    groups.push({label:label.slice(0,220),context:[...context].slice(0,8),kind:type,location:role(location)||location.localName,
-     context_truncated:clippedContext || context.size>8,filtered,busy,declared_count:table?.getAttribute('aria-rowcount')??null,
-     static_table:!!table && !filtered && !missingPeers && table.tagName==='TABLE' && !table.hasAttribute('aria-rowcount') &&
+     context_truncated:clippedContext || context.size>8 || !!coverage?.conflict,filtered,busy,
+     ...(coverage?{table_coverage:coverage}:{}),declared_count:table?.getAttribute('aria-rowcount')??null,
+     static_table:!!coverage && !coverage.paged && !coverage.conflict &&
+       (coverage.total===null || coverage.total===elements.length) &&
+       !filtered && !missingPeers && table.tagName==='TABLE' && !table.hasAttribute('aria-rowcount') &&
        !table.querySelector('[aria-rowindex],[aria-busy=true]') && !table.closest('[aria-busy=true]') &&
        !table.closest('[data-virtualized]') && table.tBodies.length===1 && table.tBodies[0]===schemaRoot,
      truncated:elements.length>limit || missingPeers || label.length>220, observed_count:elements.length,
@@ -423,7 +429,14 @@ def observed_total(group, capture, previous_count=None):
     if capture.total_quote is not None and capture.total_quote not in group["context"]:
         raise ValueError("Collection count must cite exact context from the observed region")
     totals = {text: _inventory_count(text, group.get("label", "")) for text in group["context"]}
+    coverage = group.get("table_coverage")
+    if coverage:
+        for text, count in totals.items():
+            if count is None:
+                totals[text] = interval_count(text)
     counts = {count for count in totals.values() if count is not None}
+    if coverage and coverage["total"] is not None:
+        counts.add(coverage["total"])
     if previous_count is not None:
         counts.add(previous_count)
     declared = group.get("declared_count")
@@ -503,6 +516,14 @@ def add_capture(previous, group, capture, observation, step_id, *, max_rows, max
         "classification_calls": previous.get("classification_calls", 0),
         "records": records,
     }
+    if exhaustive and group.get("table_coverage"):
+        state["table_progress"], gap = table_progress(
+            previous, group["table_coverage"], group["observed_count"], len(records), state["expected_count"],
+        )
+        if gap:
+            raise ValueError("The table coverage contradicts the observed interval, paging or count")
+    elif previous.get("table_progress"):
+        raise ValueError("The collection no longer exposes its table coverage")
     if enumeration:
         scopes = list(previous.get("observed_scopes", []))
         observed = [observation["url"], group["label"], group_signature(group)]
@@ -542,7 +563,8 @@ def capture_digest(objective, capture, evidence):
         rows = records.values()
     ids = {f"capture-{row['step_id']}" for row in rows}
     proofs = [[e["id"], e["step_id"], e["url"], e["quote"]] for e in evidence if e["id"] in ids]
-    scope = [capture.get(k) for k in ("scope", "source_url", "expected_count", "count_quote", "projection_headers",
+    progress = ("table_progress",) if "table_progress" in capture else ()
+    scope = [capture.get(k) for k in (*progress, "scope", "source_url", "expected_count", "count_quote", "projection_headers",
                                       "exhaustive", "restrict_to_objective", "partial", "claims", "verification")]
     data = [capture.get("source_generation", "capture-v4"), objective, scope, records, sorted(proofs)]
     return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode()).hexdigest()

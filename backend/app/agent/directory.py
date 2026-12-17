@@ -11,6 +11,7 @@ from .contracts import Decision, Target
 from .offline_collection import METHOD as OFFLINE_METHOD
 from .progress import canonical_url
 from .routing import collection_kinds, collection_role, collection_topic, directory_intent, words  # noqa: F401
+from .table_coverage import TABLE_COVERAGE, table_progress
 
 _FORWARD = re.compile(r"(?:next(?: page| results| products| tools| articles| prompts)?(?:[ \u2192\u203a\u00bb]+)?|(?:load|show) more(?: results| tools| products| articles| prompts| entries)?)", re.I)
 _PAGE = re.compile(r"(?:page\s+)?(\d+)", re.I)
@@ -31,7 +32,7 @@ READ_DIRECTORY = r"""options => {
  const scope = document.querySelector('main,[role=main]') || document.body;
  if (!scope) return null;
  const clean = s => (s || '').replace(/\s+/g, ' ').trim();
-""" + COLLECTION_STATE + r"""
+""" + COLLECTION_STATE + TABLE_COVERAGE + r"""
  const visible = e => shown(e) && !e.closest('form,nav,aside,footer,[role=navigation]');
  const filtered = collectionFiltered(scope);
  const totalPattern = /^(?:showing\s+(?:\d+\s*[-\u2013]\s*)?\d+\s+(?:of|out of)\s+|total:\s*)?([\d,]+)\s+(?:matching\s+)?(tools|products|results?|entries|articles|items?|rows?|records?|listings?|rankings|guides|collections|reviews|prompts)(?:\s+found)?[.]?$/i;
@@ -102,14 +103,15 @@ READ_DIRECTORY = r"""options => {
      return {name:quote.slice(0,800),category:'',description:'',href:location.href,quote:quote.slice(0,1400),truncated,
              cells,headers:badHeaders?[]:headingValues,row_key:JSON.stringify(cells),row_index:index};
    }).filter(row=>row.quote);
-   const declared = /^\d+$/.test(t.getAttribute('aria-rowcount') || '') ? Number(t.getAttribute('aria-rowcount')) : null;
-   const countConflict = t.hasAttribute('aria-rowcount') && (!Number.isSafeInteger(declared) ||
-     reported!==null && declared!==reported);
-   const staticTable = !total && !incomplete && !filtered && !forward.length && !pagination.length && !busy &&
+   const coverage = tableCoverage(t,scope,members.length);
+   const countConflict = coverage.conflict || reported!==null && coverage.total!==null && reported!==coverage.total;
+   const staticTable = !countConflict && !coverage.paged && coverage.total===null &&
+     !total && !incomplete && !filtered && !forward.length && !pagination.length && !busy &&
      !t.querySelector('[aria-rowindex]') && !t.hasAttribute('aria-rowcount') && !t.closest('[data-virtualized]');
-   return {rows,total:incomplete || countConflict ? null : reported??declared??(staticTable?members.length:null),kind:'rows',
+   return {rows,total:incomplete || countConflict ? null : reported??coverage.total??(staticTable?members.length:null),kind:'rows',
      filtered,truncated:incomplete || countConflict || badHeaders || rows.length!==members.length || rows.some(row=>row.truncated),
-     current_page:current,forward_enabled:availableForward,busy,unpaginated:staticTable};
+     table_coverage:coverage,current_page:current??coverage.current,
+     forward_enabled:Math.max(availableForward,Number(coverage.control)),busy,unpaginated:staticTable};
  }
  const semanticSelector = 'article,[role=listitem],li,tbody tr,[itemscope]';
  const allCards = [...scope.querySelectorAll(semanticSelector)];
@@ -345,7 +347,7 @@ def _collection_path(path):
 # Change this whenever the reader changes which content counts as public
 # evidence or how it distinguishes metadata, prose and coverage. Re-running a
 # classifier cannot recover a lost role or determine if old text was visible.
-_SOURCE_GENERATION = "directory-v4"
+_SOURCE_GENERATION = "directory-v5"
 
 
 def _observation_digest(state):
@@ -358,6 +360,8 @@ def _observation_digest(state):
         "entity", "classification_scope", "scope", "source_relevance", "collection_kind",
         "collection_url", "pages", "totals", "truncated", "filtered", "resource_limit", "terminal",
     )]
+    if "table_progress" in state:
+        scope.append(state["table_progress"])
     inputs = ("name", "category", "description", "quote", "topics", "collection_kind", "cells", "headers",
               "source_url", "observed_url", "observed_at", "id", "step_id", "classification_conflict")
     rows = {key: [row.get(field) for field in inputs] for key, row in state["records"].items()}
@@ -558,6 +562,12 @@ class DirectoryCollection:
         state["repeat_at"] = signature if repeated else None
         if state.get("resource_limit"):
             return None, "Collection reached its configured record or storage budget"
+        if self.entity == "table rows" and batch.get("table_coverage"):
+            state["table_progress"], gap = table_progress(
+                state, batch["table_coverage"], len(batch["rows"]), len(state["records"]),
+                next(iter(state["totals"]), None), fresh=not repeated,
+            )
+            state["truncated"] |= gap
         return self.traverse(observation, batch, controls, signature, repeated, policy)
 
     def traverse(self, observation, batch, controls, signature, repeated, policy):
