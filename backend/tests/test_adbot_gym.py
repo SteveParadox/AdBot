@@ -7,6 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 try:
+    from scripts.benchmark_execution_intelligence import compare
     from scripts.adbot_gym.worker import reuse
     from scripts.adbot_gym.__main__ import dataset, inputs, summary, unique_keys, worker_summary
     from scripts.adbot_gym.grade import extract, fact, grade, paired, summarize
@@ -145,3 +146,20 @@ def test_receipt_rescore_checks_individual_outputs_and_metric_types():
         rescore(trial, [case])
     with pytest.raises(ValueError):
         rescore(trial, [case, case])
+
+
+def test_receipt_comparison_rejects_different_variants_and_impossible_measurements(tmp_path):
+    before, after = tmp_path / "before", tmp_path / "after"
+    row = dict(variant="initial", seconds=1, calls=1, tokens=7, steps=1, status="completed")
+    before.write_text(json.dumps(row))
+    for mismatch in ({"variant": "dynamic"}, {"seconds": float("nan")}, {"tokens": -1}):
+        after.write_text(json.dumps({**row, **mismatch}))
+        with pytest.raises(ValueError):
+            compare(before, after)
+    after.write_text((json.dumps(row) + "\n") * 2)
+    with pytest.raises(ValueError):
+        compare(before, after)
+    after.write_text(json.dumps(row))
+    result = compare(before, after)
+    assert result["before"]["total_estimated_tokens"] == 7
+    assert result["after"]["tasks_per_execution_second"] == 1
