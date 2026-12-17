@@ -60,9 +60,11 @@ def semantic_action_key(decision, observation):
     if target:
         context = target.get("context") or {}
         identity["heading"] = context.get("heading")
-        for key in ("row_header", "legend"):
+        for key in ("row_header", "legend", "item_label", "column_header"):
             if context.get(key):
                 identity[key] = context[key]
+        if (target.get("frame") or {}).get("path"):
+            identity["frame_path"] = target["frame"]["path"]
     material = {
         "url": observation.get("url"), "tab": observation.get("tab_id"), "action": action,
         "target": identity, "direction": decision.get("direction"),

@@ -66,6 +66,10 @@ def action_signature(decision, page):
                      context.get("name"), context.get("heading")]
         if context.get("row_header") or context.get("legend"):
             signature.extend([context.get("row_header"), context.get("legend")])
+        if context.get("item_label") or context.get("column_header"):
+            signature.append({"item_label": context.get("item_label"), "column_header": context.get("column_header")})
+        if (target.get("frame") or {}).get("path"):
+            signature.append({"frame_path": target["frame"]["path"]})
         return signature
     return None
 

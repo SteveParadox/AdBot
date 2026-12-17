@@ -10,7 +10,8 @@ from ..browser import BrowserCrashed
 from ..db import uid
 from ..security import PolicyError
 from .observe import Observer
-from .interaction import InteractionEngine, ActionabilityTimeout
+from .dom_context import FOCUSED_CONTROL
+from .interaction import InteractionEngine, ActionabilityTimeout, editing_identity
 from .navigation import Documents
 from .semantics import METADATA
 
@@ -297,7 +298,12 @@ class Controller:
                     "changed": self.page.url != before_url, "verified": self.page.url != before_url,
                     "verification": "Authorized ordinary hyperlink navigated directly",
                 }}
-            if action == "CLICK" and element["role"] in {"checkbox", "radio", "switch", "option", "slider"}:
+            if action == "CLICK" and (
+                element["role"] in {"checkbox", "radio", "switch", "option", "slider"}
+                or element["type"] in {"checkbox", "radio", "range"}
+            ):
+                if options.get("block_forms"):
+                    raise PermissionError("Explicit task prohibition blocks form input")
                 if not options.get("allow_form_input", False):
                     raise ValueError("Enable form input before changing a selection control")
                 if element["readonly"]:
@@ -361,7 +367,7 @@ class Controller:
                 form = element.get("form")
                 if (
                     form
-                    and (element["type"] == "submit" or action == "PRESS_KEY" and decision.key == "Enter")
+                    and (element["type"] in {"submit", "image"} or action == "PRESS_KEY" and decision.key == "Enter")
                     and form["invalid_count"]
                 ):
                     raise ValueError(
@@ -442,14 +448,10 @@ class Controller:
                 self.runner.policy.check(self.page.url)
                 await self.runner.visit(self.page, self.page.url, navigate=False)
                 self.tabs[self.active]["history"].append(self.page.url)
-        elif action in {"SCROLL", "SCROLL_BACK", "PRESS_KEY", "WAIT"}:
+        elif action == "PRESS_KEY":
+            result = await self.press_unbound_key(decision, options)
+        elif action in {"SCROLL", "SCROLL_BACK", "WAIT"}:
             binding = None
-            if action == "PRESS_KEY":
-                if decision.key in {"Enter", "Space"}:
-                    raise ValueError("Keyboard activation requires an observed focused target")
-                await self.keyboard_policy(
-                    decision, options, await self.page.evaluate("() => (" + METADATA + ")(document.activeElement)")
-                )
             if decision.target:
                 locator, _, binding = await self.observer.resolve(decision, self.page, self.active)
             else:
@@ -508,6 +510,41 @@ class Controller:
         self.mutation = None
         return result
 
+    async def press_unbound_key(self, decision, options):
+        if decision.key in {"Enter", "Space"}:
+            raise ValueError("Keyboard activation requires an observed focused target")
+        # document.activeElement stops at a shadow host or frame. Never send
+        # editing keys based on the apparent permissions of the outer host.
+        focused = await self.page.evaluate_handle(f"() => ({FOCUSED_CONTROL})(document)")
+        try:
+            async def inspect_focus():
+                current = await focused.evaluate(
+                    """e => {
+                        if (!e?.isConnected || e!==(FOCUSED_CONTROL)(document))return null;
+                        if (e.shadowRoot?.activeElement) return null;
+                        return (METADATA)(e);
+                    }""".replace("FOCUSED_CONTROL", FOCUSED_CONTROL).replace("METADATA", METADATA)
+                )
+                if not current:
+                    raise ValueError("Focus changed or unavailable; use an observed focused target")
+                unresolved = current["tag"] in {"iframe", "frame", "object", "embed"} or (
+                    current["role"] == "generic" and current["tag"] not in {"body", "html"}
+                )
+                if unresolved and decision.key not in {"Tab", "Shift+Tab", "Escape"}:
+                    raise ValueError("Keyboard input in an opaque scope requires an observed focused target")
+                await self.keyboard_policy(decision, options, current)
+                return editing_identity(current)
+
+            original = await inspect_focus()
+
+            async def check_focus():
+                if original != await inspect_focus():
+                    raise ValueError("Focused control changed; inspect before sending a key")
+
+            return await self.engine.perform(self.page, decision, tab_id=self.active, revalidate=check_focus)
+        finally:
+            await focused.dispose()
+
     async def keyboard_policy(self, decision, options, element):
         from .planning import check_input_restrictions
         check_input_restrictions(decision, element, options)
@@ -515,7 +552,10 @@ class Controller:
             raise ValueError("Secret, payment and file fields are unavailable")
         if element["blocked_by_modal"] and decision.key not in {"Tab", "Shift+Tab", "Escape"}:
             raise ValueError("Focus must remain inside the active modal")
-        editing = element["role"] in {
+        native_editing = element.get("tag") in {"textarea", "select"} or (
+            element.get("tag") == "input" and element.get("type") not in {"button", "submit", "reset", "image"}
+        )
+        editing = native_editing or (element.get("search_interface") or {}).get("editable") or element["role"] in {
             "textbox",
             "searchbox",
             "combobox",
@@ -528,6 +568,10 @@ class Controller:
             "option",
         }
         if editing and decision.key not in {"Tab", "Shift+Tab", "Escape"}:
+            if element.get("disabled") or element.get("visible") is False:
+                raise ValueError("Keyboard target is unavailable or disabled")
+            if options.get("block_forms"):
+                raise PermissionError("Explicit task prohibition blocks form input")
             if not options.get("allow_form_input", False):
                 raise ValueError("Enable form input before sending keys to an editable control")
             if element["readonly"]:
