@@ -75,3 +75,31 @@ def incompatible_head(description, subject):
     declared = re.fullmatch(r"\s*(?:a|an|the)\s+[\w '+#-]+\.?\s*", description, re.I)
     return bool((1 < len(observed) == len(target) and observed[:-1] != target[:-1] and same_head)
                 or (declared and len(observed) <= 7 and not same_head))
+
+
+# Availability and presentation alone say nothing about the function. A
+# separate description of what the item does can contradict its category,
+# even when it never uses an explicit negation or copula.
+_PRESENTATION = re.compile(
+    r"(?:(?:current|new|latest|standard|special|updated)\s+)?"
+    r"(?:(?:edition|version|model|variant)\s+)?"
+    r"(?:available|offered|sold|ships?|comes?)(?:\s+now)?"
+    r"(?:\s+(?:in|with)\s+(?:\w+\s+){0,3}(?:sizes?|colou?rs?|variants?|editions?|finishes?|formats?))?[.!]?",
+    re.I,
+)
+
+
+def label_needs_review(description: str, subject: str) -> bool:
+    """An exact semantic label cannot outweigh separate functional evidence.
+
+    Apply only to a category-only positive. Leave literal operations and
+    explicit self-identification to their own evidence checks.
+    """
+    text = " ".join(description.split())
+    if not text:
+        return False
+    if has_denial(text) or status_only(text) or relationship(text, subject) or "?" in text:
+        return True
+    if text.casefold().rstrip(".") == subject.casefold():
+        return False
+    return not _PRESENTATION.fullmatch(text)
