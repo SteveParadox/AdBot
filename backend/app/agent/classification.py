@@ -96,14 +96,19 @@ def excerpts(row, *, expanded=False):
     return [s[:240].rstrip() for s in sentences if len(s) >= 20 and s not in metadata][:5 if expanded else 3]
 
 
-def _identity(row, subject):
+def identity_signals(row, subject):
+    """Return positive, negative, competing and unresolved identity evidence."""
     description = row.get("description") or ("" if row.get("topics") else row["quote"])
     positive = negative = None
-    other_identity = False
+    other_identity = ambiguous = False
     if description in row["quote"]:
-        for index, sentence in enumerate(re.split(r"(?<=[.!?])\s+|\n+", description)):
-            if not index and same_label(re.sub(r"^(?:a|an|the)\s+", "", sentence.rstrip("."), flags=re.I), subject):
-                positive = sentence
+        for index, sentence in enumerate(re.split(r"(?<=[.!?;])\s+|\n+", description.strip())):
+            sentence = sentence.strip()
+            if same_label(re.sub(r"^(?:a|an|the)\s+", "", sentence.rstrip(".;"), flags=re.I), subject):
+                if not index:
+                    positive = sentence
+                elif not positive:
+                    ambiguous = True
                 continue
             name = re.escape(row["name"])
             anchor = rf"(?:{name}|this(?: (?:item|offering|product|model|service))?|it|we|I)"
@@ -112,23 +117,35 @@ def _identity(row, subject):
             if not predicate:
                 continue
             if "?" in sentence:
-                other_identity = True
+                ambiguous = True
                 continue
             value = _END.split(sentence[predicate.end():], 1)[0].strip()
             if predicate.end() + len(value) > 240:
+                ambiguous = True
                 continue
+            # A later pronoun may refer to a competitor. It can rebut an
+            # earlier assertion, but cannot independently prove either sign.
+            bound = not index or start[0].casefold() == row["name"].casefold()
             denial = re.match(r"^(?:not|never|no longer)\s+(?:an?\s+)?", value, re.I)
             if denial:
                 if same_label(value[denial.end():], subject):
-                    negative = sentence[:240]
+                    if bound:
+                        negative = sentence[:240]
+                    elif not negative:
+                        ambiguous = True
             elif same_label(value, subject):
-                # A pronoun after an unrelated first sentence may refer to
-                # a competitor. It cannot establish identity on its own.
-                if not index or start[0].casefold() == row["name"].casefold():
+                if bound:
                     positive = sentence[:240]
+                elif not positive:
+                    ambiguous = True
             else:
                 other_identity = True
-    return positive, negative, other_identity
+    return positive, negative, other_identity, ambiguous
+
+
+def _identity(row, subject):
+    positive, negative, other, ambiguous = identity_signals(row, subject)
+    return positive, negative, other or ambiguous
 
 
 def _label(row):
@@ -156,7 +173,7 @@ def explicit_topic(row, topic, *, subject=None):
                 or incompatible_head(description, subject)):
             return "unknown", None
         return "match", positive or category
-    if negative:
+    if negative and not other:
         return "excluded", negative
     return "unknown", None
 
@@ -195,6 +212,30 @@ def admissible_match(quote, observed, topic="", subject=""):
     return (safe_excerpt(quote, observed) and "?" not in quote and len(quote) >= 20 and len(set(words(quote))) >= 3
             and not relationship(observed, subject or topic) and not status_only(quote)
             and not _denied(observed, topic, subject))
+
+
+def grounded_assessment(verdict, quote, row, entity):
+    """Admit paired semantic decisions only against a record's own facts."""
+    from .membership_signals import read
+
+    subject = entity.removeprefix("semantic:")
+    topic = membership_topic(entity, row)
+    if (verdict not in {"match", "excluded"} or not safe_excerpt(quote, row["quote"])
+            or len(quote) < 20 or len(set(words(quote)) - set(words(row["name"]))) < 3
+            or status_only(quote) or "?" in quote or row.get("classification_conflict")):
+        return False
+    if subject:
+        positive, negative, other, ambiguous = identity_signals(row, subject)
+        description = row.get("description") or quote
+        reading = read({"description": description}, subject)
+        if (ambiguous or reading.conflict or reading.needs_detail or (positive and negative)
+                or (other and (positive or negative))):
+            return False
+        if verdict == "excluded":
+            return not (positive or same_label(_label(row), topic) or same_label(_label(row), subject))
+        if other or negative or reading.secondary or reading.excluded or incompatible_head(quote, subject):
+            return False
+    return verdict == "excluded" or admissible_match(quote, row["quote"], topic, subject)
 
 
 def reviewable(entity, row):
@@ -303,14 +344,7 @@ def apply_assessments(rows, payload, result, *, review=None):
         if record not in (_record(index + 1, row, False), _record(index + 1, row, True)):
             continue
         quote = record["excerpts"][assessment.evidence - 1]
-        if not safe_excerpt(quote, row["quote"]) or status_only(quote):
-            continue
-        topic = membership_topic(payload["entity"], row)
-        if assessment.classification == "match":
-            if (_identity(row, payload["entity"])[2] or len(set(words(quote)) - set(words(row["name"]))) < 3
-                    or not admissible_match(quote, row["quote"], topic, payload["entity"])):
-                continue
-        elif _identity(row, payload["entity"])[0] or same_label(_label(row), topic) or same_label(_label(row), payload["entity"]):
+        if not grounded_assessment(assessment.classification, quote, row, payload["entity"]):
             continue
         row.update(classification=assessment.classification, classification_quote=quote, method="semantic_directory")
         row["review_digest"] = verdict_digest(classification_scope(payload["entity"], payload["objective"]), row)
