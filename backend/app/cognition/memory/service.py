@@ -17,7 +17,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import aliased
 
 from ...config import settings
-from ...db import (Job, MemoryEmbedding, MemoryEntry, MemoryLink, MemoryPolicy,
+from ...db import (AgentTask, Job, MemoryEmbedding, MemoryEntry, MemoryLink, MemoryPolicy,
                    MemoryTombstone, MemoryVersion, ResearchConversation, SkillRevision, Website)
 from ...research.ranking import tokens
 from .relevance import WARNING, Terms, context_identity, pack, subjects
@@ -48,6 +48,20 @@ def guard(session, scope):
         job = session.scalar(select(Job).where(Job.id == scope.task_id, Job.owner == scope.owner))
         if not job or (scope.namespace != "workspace" and job.website_id != scope.namespace):
             raise HTTPException(404, "Memory task not found")
+
+
+def agent_recall_allowed(session, scope, lease_token=None):
+    """Only the current running agent can reuse an explicit task opt-in."""
+    if not scope.task_id or not settings().agent_memory_enabled:
+        return False
+    query = select(AgentTask.options).join(Job, Job.id == AgentTask.job_id).where(
+        Job.id == scope.task_id, Job.owner == scope.owner, Job.website_id == scope.namespace,
+        Job.job_type == "agent", Job.status == "running", Job.cancel_requested.is_(False),
+        Job.pause_requested.is_(False), Job.lease_until > time.time(), Job.lease_token.is_not(None))
+    if lease_token is not None:
+        query = query.where(Job.lease_token == lease_token)
+    options = session.scalar(query)
+    return isinstance(options, dict) and options.get("memory_enabled") is True
 
 
 def policy(session, owner, lock=False):
@@ -246,7 +260,10 @@ def ingest(session, owner, candidate, *, trusted=False, expiry_limit=None):
         raise ValueError("Invalid temporal interval")
     row = MemoryEntry(**{k: v for k, v in values.items() if k not in {"ttl_days", "valid_from", "provenance", "confidence"}},
                       owner=owner, provenance=[p.model_dump() for p in candidate.provenance],
-                      search_text=" ".join((candidate.content, candidate.subject, candidate.predicate, candidate.object)),
+                      # Match the tokenizer's Unicode casefold in the search-only
+                      # representation. Keep displayed content and units untouched.
+                      search_text=" ".join((candidate.content, candidate.subject,
+                                            candidate.predicate, candidate.object)).casefold(),
                       dedupe_key=key, size_bytes=size, valid_from=start,
                       expires_at=expires, state="candidate" if candidate.kind == "inference" else "active",
                       reliability={"user": .8, "research": .7, "observation": .6, "inference": .2}[candidate.kind],
@@ -277,23 +294,35 @@ def correct(session, scope, identifier, change):
         raise HTTPException(409, "External facts require new evidence; correction cannot verify them")
     if row.subject and change.object is None:
         raise ValueError("A graph correction requires the corrected object")
-    # Preserve a historical dated instance and record an explicitly derived replacement.
     now = time.time()
+    if row.state not in {"active", "disputed", "consolidated"} or row.expires_at <= now:
+        raise HTTPException(409, "Memory expired or was replaced; reload before correcting")
+    # Split a current interval at the correction. For a future or entirely
+    # historical assertion, replace that interval without moving it to today.
+    split = row.valid_from < now and (row.valid_until is None or now < row.valid_until)
     replacement = Candidate(category=row.category, kind="user", content=change.content,
                             namespace=row.namespace, access=row.access, agent_id=row.agent_id, task_id=row.task_id,
+                            source_job_id=row.source_job_id, conversation_id=row.conversation_id,
                             subject=row.subject, predicate=row.predicate, object=change.object or row.object,
                             properties=row.properties, confidence=row.confidence, importance=row.importance,
-                            provenance=[{"type": "user", "reference": "explicit correction"}], valid_from=now)
-    row.valid_until, row.state, row.updated_at = now, "superseded", now
-    new = ingest(session, scope.owner, replacement)
-    if new is None:
-        raise HTTPException(409, "Memory ingestion is disabled or correction was deleted")
-    row.revision += 1
-    version(session, row, change.reason)
-    session.add(MemoryLink(source_id=new.id, target_id=row.id, relation="supersedes"))
-    # Deleted old content must also remove the correction's downstream dependency.
-    session.add(MemoryLink(source_id=new.id, target_id=row.id, relation="derived_from"))
-    enforce_quota(session, scope.owner)
+                            provenance=[{"type": "user", "reference": f"explicit correction of {row.id}"}],
+                            valid_from=now if split else row.valid_from, valid_until=row.valid_until)
+    # A rejected replacement must leave the original intact even when the
+    # caller catches a validation error inside a larger transaction.
+    with session.begin_nested():
+        if split:
+            row.valid_until, row.state = now, "superseded"
+        else:
+            row.state = "archived"
+        row.updated_at = now
+        new = ingest(session, scope.owner, replacement, expiry_limit=row.expires_at)
+        if new is None:
+            raise HTTPException(409, "Memory ingestion is disabled or correction was deleted")
+        row.revision += 1
+        version(session, row, change.reason)
+        session.add(MemoryLink(source_id=new.id, target_id=row.id, relation="supersedes"))
+        session.add(MemoryLink(source_id=new.id, target_id=row.id, relation="derived_from"))
+        enforce_quota(session, scope.owner)
     return new
 
 
@@ -308,9 +337,18 @@ def eligible(scope, query, now):
             return select(value).where(MemoryVersion.memory_id == MemoryEntry.id,
                 MemoryVersion.recorded_at <= query.known_at).order_by(MemoryVersion.revision.desc()).limit(1).correlate(MemoryEntry).scalar_subquery()
         start, end, state = field("valid_from", True), field("valid_until", True), field("state")
+    states = state.in_(["active", "disputed", "consolidated"])
+    if query.at is not None:
+        # Before the last contributing source became valid, show the dated
+        # originals. Never attribute the earlier fact to the later source.
+        future_summary = select(MemoryLink.id).join(_Hint, _Hint.id == MemoryLink.source_id).where(
+            MemoryLink.target_id == MemoryEntry.id, MemoryLink.relation == "derived_from",
+            _Hint.owner == scope.owner, _Hint.namespace == scope.namespace, _Hint.valid_from > at)
+        if query.known_at is not None:
+            future_summary = future_summary.where(MemoryLink.created_at <= query.known_at)
+        states = or_(states, state == "superseded", and_(state == "archived", future_summary.exists()))
     return and_(visible(scope), MemoryEntry.expires_at > now, start <= at,
-                or_(end.is_(None), end > at),
-                state.in_(["active", "disputed", "consolidated", "superseded"] if query.at is not None else ["active", "disputed", "consolidated"]))
+                or_(end.is_(None), end > at), states)
 
 
 def pgvector_available(session):
@@ -363,18 +401,15 @@ def retrieve(session, scope, query, *, embedding=None, model=None, for_context=F
         return {"items": [], "metrics": {"retrieval_ms": 0}}
     cap = cfg.memory_candidates
     base = select(MemoryEntry).where(where)
-    # Filter in SQL before the candidate ceiling; old relevant records remain discoverable.
-    def matched(word):
-        predicate = func.lower(MemoryEntry.search_text).contains(word, autoescape=True)
-        if word in terms.aliases and word not in terms.aliases[word]:
-            predicate |= func.lower(MemoryEntry.search_text).contains(terms.aliases[word], autoescape=True)
-        return predicate
-    predicates = [matched(word) for word in q]
+    # Whole-token eligibility must precede the ceiling. Otherwise enough
+    # substring collisions can evict a genuine match before BM25 sees it.
+    dialect = session.get_bind().dialect.name
+    predicates = [MemoryEntry.search_text.regexp_match(terms.pattern(word, dialect)) for word in q]
     lexical_filter = or_(*predicates)
     lexical_order = sum(predicate.cast(Integer) for predicate in predicates)
     rows = list(session.scalars(base.where(lexical_filter).order_by(lexical_order.desc(), MemoryEntry.id).limit(cap)))
     lists = []
-    if session.get_bind().dialect.name == "postgresql":
+    if dialect == "postgresql":
         vector = func.to_tsvector(text("'simple'"), MemoryEntry.search_text)
         tsquery = func.websearch_to_tsquery(text("'simple'"), query.query)
         fts = list(session.scalars(base.where(vector.op("@@")(tsquery)).order_by(func.ts_rank_cd(vector, tsquery).desc(), MemoryEntry.id).limit(cap)))
@@ -608,12 +643,13 @@ def consolidate(session, scope, *, turn=0):
             namespace=scope.namespace, access=first.access, agent_id=first.agent_id, task_id=first.task_id,
             source_job_id=first.source_job_id, conversation_id=first.conversation_id,
             subject=first.subject, predicate=first.predicate, object=first.object, properties=first.properties,
-            valid_from=min(r.valid_from for r in group), valid_until=first.valid_until, provenance=refs,
+            valid_from=max(r.valid_from for r in group), valid_until=first.valid_until, provenance=refs,
             confidence=min(r.confidence for r in group), importance=max(r.importance for r in group))
-        new = ingest(session, scope.owner, candidate, trusted=True)
+        source_expiry = min(r.expires_at for r in group)
+        new = ingest(session, scope.owner, candidate, trusted=True, expiry_limit=source_expiry)
         if not new or new.id in {r.id for r in group}:
             continue
-        new.expires_at = min(r.expires_at for r in group)
+        new.expires_at = min(new.expires_at, source_expiry)
         new.revision += 1
         version(session, new, "Consolidated evidence with minimum source expiry")
         for old in group:

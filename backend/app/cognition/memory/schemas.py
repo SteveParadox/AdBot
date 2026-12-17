@@ -14,6 +14,12 @@ class Source(Strict):
     evidence_ids: list[str] = Field(default_factory=list, max_length=20)
 
 
+def episode_bound(provenance, job_id):
+    """Older native episodes can omit the empty evidence list."""
+    source = {"type": "observation", "reference": f"task:{job_id}"}
+    return provenance == [source] or provenance == [{**source, "evidence_ids": []}]
+
+
 class Candidate(Strict):
     category: Literal["working", "episodic", "semantic", "procedural", "user", "workspace"]
     kind: Literal["user", "observation", "research", "inference"]

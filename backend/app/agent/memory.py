@@ -115,7 +115,7 @@ def relevant_memories(session, owner, website_id, objective):
 
 
 def save_memory(session, job, task):
-    if not settings().agent_memory_enabled or not task.options.get("memory_enabled"):
+    if not settings().agent_memory_enabled or task.options.get("memory_enabled") is not True:
         return
     from ..cognition.memory.service import best_effort
     if settings().memory_enabled:

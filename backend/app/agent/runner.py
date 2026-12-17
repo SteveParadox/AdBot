@@ -50,6 +50,8 @@ class AgentRunner(Runner):
             task = session.get(AgentTask, self.id)
             self.options = {
                 **task.options,
+                "memory_enabled": (task.options.get("memory_enabled") is True and settings().agent_memory_enabled
+                                   and job.status == "running" and not job.cancel_requested and not job.pause_requested),
                 "session_persistence": bool(task.options.get("session_persistence")
                                             and settings().browser_session_persistence),
             }
@@ -90,7 +92,10 @@ class AgentRunner(Runner):
             )
 
     def _legacy_hints(self):
+        from ..cognition.memory.service import Scope, agent_recall_allowed
         with transaction() as session:
+            if not agent_recall_allowed(session, Scope(self.memory_owner, self.memory_namespace, self.id), self.token):
+                return []
             return relevant_memories(session, self.memory_owner, self.memory_namespace, self.objective)
 
     def context_options(self):
@@ -1345,7 +1350,7 @@ class AgentRunner(Runner):
                             if self.options.get("memory_enabled") and settings().memory_enabled:
                                 from ..cognition.memory.embeddings import recall
                                 recalled = await recall(self.memory_owner, self.memory_namespace, self.objective,
-                                                        self.id, cache=self.embedding_cache)
+                                                        self.id, cache=self.embedding_cache, lease_token=self.token)
                                 self.hints = recalled["items"]
                             elif self.options.get("memory_enabled") and self.hints:
                                 # A workspace may have revoked or erased history since the previous turn.

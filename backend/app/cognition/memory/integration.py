@@ -9,19 +9,28 @@ from .schemas import Candidate, NativeEpisode
 from .service import Scope, best_effort, context, forget, ingest
 
 
-def terminal_receipt_allows_learning(job):
-    """Older verified captures have no worker outcome. Never override a newer veto."""
-    from ...agent.effects import uncertain
+def terminal_receipt_allows_learning(session, job, task):
+    """Older captures have no worker outcome. Rebuild any modern receipt."""
+    from ...agent.effects import check_receipts, uncertain
+    from ...agent.outcomes import receipt_for
     state = getattr(job, "execution_state", {})
     if not isinstance(state, dict) or uncertain(state):
         return False
     if "objective_outcome" not in state:
-        return True
+        return not state.get("effect_ledger")
     receipt = state["objective_outcome"]
-    if not isinstance(receipt, dict) or receipt.get("outcome") != "verified_complete" or receipt.get("missing"):
+    if not task or task.job_id != job.id or not isinstance(receipt, dict) or receipt.get("outcome") != "verified_complete":
         return False
-    target, observed = receipt.get("required_count"), receipt.get("verified_count")
-    return target is None or (type(target) is int and type(observed) is int and 0 < target <= observed)
+    # The worker independently checks publishability. This cross-check covers
+    # the separate count, units, missing evidence and durable effect receipts.
+    try:
+        if not check_receipts(session, job, task):
+            return False
+        expected = receipt_for(task, job, task.result, publishable=True)
+    except (KeyError, AttributeError, TypeError, ValueError, IndexError):
+        return False
+    return all(key in receipt and type(receipt[key]) is type(value) and receipt[key] == value
+               for key, value in expected.items())
 
 
 def task_outcome(session, job, objective, result, conversation_id=None, *, require_corroboration=False, legacy_expiry=None):
@@ -34,7 +43,7 @@ def task_outcome(session, job, objective, result, conversation_id=None, *, requi
     state = getattr(job, "execution_state", None)
     modern = isinstance(state, dict) and "objective_outcome" in state
     if job.job_type == "agent" and (not settings().agent_memory_enabled or (
-            not task and (modern or not terminal_receipt_allows_learning(job)))):
+            not task and (modern or not terminal_receipt_allows_learning(session, job, task)))):
         return
     properties = {}
     if task:
@@ -42,7 +51,8 @@ def task_outcome(session, job, objective, result, conversation_id=None, *, requi
         if task.options.get("memory_enabled") is not True:
             return
         verification = result.get("verification", {})
-        partial = (partial or not terminal_receipt_allows_learning(job)
+        partial = (partial or not terminal_receipt_allows_learning(session, job, task)
+                   or (modern and (objective != task.objective or result != task.result))
                    or verification.get("complete") is not True or verification.get("historical_unverified")
                    or any(check.get("met") is not True for check in verification.get("checks", [])))
         # Never replay an invalid modern receipt as a legacy success.
