@@ -194,24 +194,41 @@ def publishable(result, memory, *, require_receipt=False):
         return False
 
 
+def _recheck_legacy(claims, stored, *, verbatim_only):
+    """Old receipts have no input digest. Check their present evidence anew."""
+    if (len(claims) > 30 or len(stored) > 200 or sum(len(row["quote"]) for row in stored.values()) > 1_000_000):
+        return False
+    assertions = []
+    for number, item in enumerate(claims, 1):
+        refs = tuple(item["evidence_ids"])
+        if not 1 <= len(refs) <= 20 or not set(refs) <= stored.keys() or not 1 <= len(item["text"]) <= 2000:
+            return False
+        if verbatim_only and (len(refs) != 1
+                              or " ".join(item["text"].split()) != " ".join(stored[refs[0]]["quote"].split())):
+            return False
+        assertions.append(Assertion(number, item["text"], refs))
+    counterevidence = _Counterevidence(tuple((key, row["quote"]) for key, row in stored.items()))
+    excerpts = {ref: stored[ref]["quote"] for item in assertions for ref in item.references}
+    return (not analyze(assertions, excerpts, ())
+            and not challenge(((item.number, item.text) for item in assertions), counterevidence)
+            and not investigate(assertions, excerpts, counterevidence))
+
+
 def _reviewed(claims, memory, stored):
     # Directory and structured-only submissions have distinct coverage gates.
     if not claims:
         return True
     review = memory.get("claim_review")
     if "review_stamp" not in memory and "claim_review" not in memory:
-        # Older quotation-only receipts can be checked directly against SQL.
-        for item in claims:
-            refs = item["evidence_ids"]
-            if len(refs) != 1 or " ".join(item["text"].split()) != " ".join(stored[refs[0]]["quote"].split()):
-                return False
-        return not challenge(enumerate((item["text"] for item in claims), 1),
-                             tuple((key, row["quote"]) for key, row in stored.items()))
+        return _recheck_legacy(claims, stored, verbatim_only=True)
     if (not isinstance(review, dict) or review.get("assertions") != len(claims) or review.get("vetoes") != 0
             or review.get("findings") != [] or review.get("disputed") or review.get("mode") not in {"paired", "inline"}):
         return False
-    if review.get("version") == 1 and "review_stamp" not in memory:
-        return True
+    if type(review.get("version")) is not int:
+        return False
+    if review["version"] == 1 and "review_stamp" not in memory:
+        return (review.get("observations") == len(stored)
+                and _recheck_legacy(claims, stored, verbatim_only=False))
     return (review.get("version") == 2 and memory.get("review_stamp") == digest(review)
             and review.get("publication") == publication(
                 ((claim["text"], claim["evidence_ids"]) for claim in claims), stored))

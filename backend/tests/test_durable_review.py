@@ -391,3 +391,18 @@ async def test_review_covers_uncited_observations_and_requires_its_original_rece
     else:
         runner.memory["claim_review"]["version"] = 1
     assert not claim_review.publishable(result, runner.memory, require_receipt=True)
+
+
+@pytest.mark.parametrize("text", ["Birch costs €39.", "Birch is priced at €39."])
+def test_legacy_receipts_recheck_the_whole_current_observation_set(runner, text):
+    claims, proof, _, _ = inputs(runner, text)
+    stored = runner.memory["evidence"]
+    stored[0]["verification_status"] = "verified"
+    result = {"claims": [claims[0].model_dump()], "verification": proof.model_dump(), "evidence": [dict(stored[0])]}
+    runner.memory["planning"] = {"plan": {"subtasks": [{"kind": "verify", "status": "completed"}]}}
+    runner.memory["completion_digest"] = claim_review.completion_digest(result)
+    runner.memory["claim_review"] = {"version": 1, "mode": "paired", "assertions": 1,
+                                     "observations": len(stored), "findings": [], "vetoes": 0}
+    assert claim_review.publishable(result, runner.memory, require_receipt=True)
+    stored[1]["quote"] = "Birch costs €48."
+    assert not claim_review.publishable(result, runner.memory, require_receipt=True)
