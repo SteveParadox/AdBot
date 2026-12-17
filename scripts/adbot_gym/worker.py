@@ -1,5 +1,6 @@
 """Perform bounded offline operations against the target app. No labels or scoring here."""
 import asyncio
+from copy import deepcopy
 import json
 import os
 from pathlib import Path
@@ -110,8 +111,9 @@ def reuse(data):
         session.flush()
         state = initial_plan(specification("List monthly prices", [], {}, ["fixture.org"]), 20)
         evaluate(state, {"url": site.base_url}, result["evidence"], verified=True, collection_complete=True)
-        memory = {"structured_capture": {"records": {str(i): r for i, r in enumerate(result["structured_records"])}},
-                  "planning": state, "evidence": result["evidence"]}
+        memory = {"structured_capture": {"records": {str(i): deepcopy(r)
+                                                     for i, r in enumerate(result["structured_records"])}},
+                  "planning": state, "evidence": deepcopy(result["evidence"])}
         task = AgentTask(job_id=job.id, objective="List monthly prices", mode="assisted", memory=memory,
                          options={"memory_enabled": True}, result=result)
         session.add(task)
