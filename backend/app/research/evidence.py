@@ -51,27 +51,33 @@ def quote_record(source, quote, location, kind="quote"):
     }
 
 
+def _table_candidates(rows, keywords):
+    """Keep the observed first row as context, never as a body measurement."""
+    headers = {(r.get("page"), r["table"]): r["cells"] for r in rows if r["row"] == 1}
+    for row in rows:
+        page, table, number = row.get("page"), row["table"], row["row"]
+        first = headers.get((page, table))
+        if number == 1 or not first or len(first) != len(row["cells"]):
+            continue
+        observed = {"cells": row["cells"], "first_row": first}
+        quote = json.dumps(observed, ensure_ascii=False, separators=(",", ":"))
+        score = len(terms(" ".join(first)) & keywords) + 2 * len(terms(" ".join(row["cells"])) & keywords)
+        if score and len(quote) <= 1400:
+            prefix = f"pdf:page-{page}" if page else "html"
+            yield score, page, quote, f"{prefix}:table-{table}:row-{number}", "structured"
+
+
 def pdf_evidence(doc, source, question):
     keywords = terms(question) | terms(source["query"])
     candidates = []
     for block, loc in zip(doc.blocks, doc.block_locations):
         for offset, quote in enumerate(re.split(r"(?<=[.!?])\s+", block), 1):
-            quote = quote[:460].strip()
+            quote = quote.strip()
             score = len(terms(quote) & keywords)
-            if score and len(quote) >= 25:
+            if score and 25 <= len(quote) <= 460:
                 candidates.append((score, loc["page"], quote,
                                    f"pdf:page-{loc['page']}:line-{loc['line']}:sentence-{offset}", "quote"))
-    # Keep the observed first row as context, not an inferred semantic header.
-    headers = {(row["page"], row["table"]): row["cells"] for row in doc.table_rows if row["row"] == 1}
-    for row in doc.table_rows:
-        page, table, number = row["page"], row["table"], row["row"]
-        observed = {"cells": row["cells"]}
-        if number != 1 and (page, table) in headers:
-            observed["first_row"] = headers[page, table]
-        quote = json.dumps(observed, ensure_ascii=False, separators=(",", ":"))
-        score = len(terms(quote) & keywords)
-        if score and len(quote) <= 1400:
-            candidates.append((score, page, quote, f"pdf:page-{page}:table-{table}:row-{number}", "structured"))
+    candidates.extend(_table_candidates(doc.table_rows, keywords))
     candidates.sort(key=lambda row: (-row[0], row[1], row[3]))
     unique = {}
     per_page = Counter()
@@ -95,9 +101,9 @@ def text_evidence(doc, source, question):
     for block_number, block in enumerate(doc.blocks, 1):
         context_score = int(bool(terms(block) & keywords))
         for offset, quote in enumerate(re.split(r"(?<=[.!?])\s+", block), 1):
-            quote = quote[:460].strip()
+            quote = quote.strip()
             score = len(terms(quote) & keywords) * 2 + context_score
-            if score and len(quote) >= 35:
+            if score and 35 <= len(quote) <= 460:
                 scored.append((score, block_number, offset, quote))
     relevance = lexical_scores(question, [row[3] for row in scored])
     scored = [row for _, row in sorted(zip(relevance, scored), key=lambda pair: (-pair[0], -pair[1][0], pair[1][1], pair[1][2]))]
@@ -106,6 +112,12 @@ def text_evidence(doc, source, question):
         if quote.casefold() not in unique:
             unique[quote.casefold()] = quote_record(source, quote, f"normalized-text:block-{block}:sentence-{offset}")
         if len(unique) == 4:
+            break
+    tables = sorted(_table_candidates(doc.table_rows, keywords), key=lambda row: -row[0])
+    for _, _, quote, location, kind in tables:
+        if quote not in unique:
+            unique[quote] = quote_record(source, quote, location, kind)
+        if len(unique) == 12:
             break
     return list(unique.values())
 
@@ -303,9 +315,9 @@ def select_evidence(evidence, sources, char_budget, freshness=None):
             continue
         seen.add(key)
         counts[group] += 1
-        if record["kind"] == "structured" and len(record["quote"]) > 1400:
+        if len(record["quote"]) > (1400 if record["kind"] == "structured" else 550):
             continue
-        quote = record["quote"] if record["kind"] == "structured" else record["quote"][:550]
+        quote = record["quote"]
         row = dict(id=record["id"], source=group, quote=quote,
                    date=record["published_at"], kind=record["kind"])
         if freshness:
@@ -357,6 +369,14 @@ def valid_reference(identifier, evidence, sources):
         if (metadata.get("document_type") != "pdf" or type(page) is not int
                 or not 1 <= page <= metadata.get("pages_examined", 0)
                 or not record.get("location", "").startswith(f"pdf:page-{page}:")):
+            return False
+    if "location" in record and not isinstance(record["location"], str):
+        return False
+    if record.get("location", "").startswith("html:table-"):
+        cell = re.fullmatch(r"html:table-([1-8]):row-([1-9]\d{0,2})", record["location"])
+        limits = source.get("metadata", {}).get("html_table_rows", {})
+        if (not cell or record.get("kind") != "structured" or not isinstance(limits, dict)
+                or type(limits.get(cell[1])) is not int or not 2 <= int(cell[2]) <= limits[cell[1]] <= 160):
             return False
     return True
 

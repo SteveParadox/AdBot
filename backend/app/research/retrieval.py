@@ -30,6 +30,7 @@ from .policy import PublicPolicy
 from .ranking import origin_id
 from .search import Cache, bounded_bytes
 from .shopping import price_value, visible_products
+from .tables import html_rows
 
 ROBOTS = Cache(512)
 DOCUMENTS = Cache(96)
@@ -182,11 +183,20 @@ def check_robots_directives(directives):
         raise PolicyError("Source excludes indexing or quotations")
 
 
+def _observed_line(line, metadata):
+    value = clean(line, 1801)
+    if len(value) > 1800:
+        metadata["extraction_truncated"] = True
+        end = max((m.end() for m in re.finditer(r"[.!?](?=\s)", value)), default=0)
+        value = value[:end]
+    return value
+
+
 def extract(response, shopping):
     if response.mime == "application/pdf":
         raise ValueError("PDF extraction requires the isolated asynchronous parser")
     text = response.body.decode(response.encoding, "replace")
-    metadata, products, links = {}, [], []
+    metadata, products, links, tables = {}, [], [], []
     published = modified = None
     directives = robots_directives(response.headers.get("x-robots-tag", ""))
     canonical = response.url
@@ -237,11 +247,17 @@ def extract(response, shopping):
                     # Keep each offer independently scoped; never transfer
                     # fields between a JSON-LD object and a DOM product.
                     products = fallback
-        text = trafilatura.extract(tree, include_comments=False, include_tables=True, favor_precision=True) or ""
+        tables = html_rows(tree, metadata)
+        # A flattened rendering can move a value to a different column or
+        # expose a hidden cell. Keep structured evidence and prose separate.
+        text = trafilatura.extract(tree, include_comments=False, include_tables=False, favor_precision=True) or ""
     check_robots_directives(directives)
     if "noarchive" in directives:
         metadata["robots_noarchive"] = True
-    blocks = [clean(line, 1800) for line in text.splitlines()[:300] if len(line.strip()) >= 25]
+    lines = text.splitlines()
+    if len(lines) > 300:
+        metadata["extraction_truncated"] = True
+    blocks = [value for line in lines[:300] if len(value := _observed_line(line, metadata)) >= 25]
     title = metadata.get("og:title") or metadata.get("title") or urlsplit(response.url).hostname
     return Document(
         response.url, canonical, title[:200],
@@ -249,7 +265,7 @@ def extract(response, shopping):
         time.time(), hashlib.sha256(response.body).hexdigest(), blocks, products, metadata,
         response.headers.get("etag"), response.headers.get("last-modified"),
         {name: response.headers[name] for name in ("cache-control", "vary", "age") if name in response.headers},
-        links=links,
+        links=links, table_rows=tables,
     )
 
 
@@ -299,11 +315,12 @@ async def extract_pdf(response):
     parsed = await parse_pdf(response.body)
     blocks, locations = [], []
     tables = []
+    limits = {}
     for page in parsed["pages"]:
         number = page["page"]
         # Preserve physical page boundaries and original row coordinates.
         for offset, line in enumerate(page["text"].splitlines(), 1):
-            text = clean(line, 1800)
+            text = _observed_line(line, limits)
             if len(text) >= 25:
                 blocks.append(text)
                 locations.append({"page": number, "line": offset})
@@ -315,7 +332,7 @@ async def extract_pdf(response):
         "pages_examined": len(parsed["pages"]), "extraction_truncated": parsed["truncated"],
         "pages_with_text": [p["page"] for p in parsed["pages"] if p["text"].strip()],
     }
-    if len(tables) > 160 or len(blocks) > 1200:
+    if limits or len(tables) > 160 or len(blocks) > 1200:
         metadata["extraction_truncated"] = True
     if "noarchive" in directives:
         metadata["robots_noarchive"] = True
@@ -521,7 +538,7 @@ class Fetcher:
             if (cfg.research_browser_enabled and response.status != 304 and response.mime == "text/html"
                     and ((shopping and not any(price_value(offer.get("price", ""), offer.get("priceCurrency", ""))
                                                   for product in doc.products for offer in product["offers"]))
-                         or (not shopping and not doc.products and sum(map(len, doc.blocks)) < 200))):
+                         or (not shopping and not doc.products and not doc.table_rows and sum(map(len, doc.blocks)) < 200))):
                 # Shell validators cannot refresh scripts or API data. Keep
                 # incomplete shells out of the cache even if rendering failed.
                 doc = replace(await self.render(response, doc, shopping), cacheable=False)
@@ -575,7 +592,7 @@ class Fetcher:
                         self.metrics["browser_launches"] += 1
                     rendered = await self.render_in_context(response)
                     document = await database_call(extract, rendered, shopping)
-                    return document if document.blocks or document.products or document.links else doc
+                    return document if document.blocks or document.products or document.links or document.table_rows else doc
             except PolicyError:
                 raise
             except (PlaywrightError, etree.LxmlError, TimeoutError, ValueError):

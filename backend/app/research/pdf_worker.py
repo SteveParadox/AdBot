@@ -55,6 +55,9 @@ def parse(body):
                 text = raw[:limit]
                 remaining -= len(text)
                 truncated |= len(raw) > limit
+                if len(raw) > limit:
+                    # A partial line can turn an amount into a smaller value.
+                    text = text.rpartition("\n")[0]
                 tables = []
                 # Only attempt ruled-table extraction on modest geometry.
                 # Never extract or execute annotations, embedded files or forms.

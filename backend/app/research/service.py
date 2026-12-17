@@ -735,7 +735,7 @@ class Research:
         self.claims = unique_claims(accepted, evidence=self.evidence, sources=self.sources)
         self.metrics["synthesis_batches"] = batches
         self.metrics["synthesis_evidence_presented"] = len(presented)
-        oversized = sum(r["kind"] == "structured" and len(r["quote"]) > profile.quote_chars for r in records)
+        oversized = sum(len(r["quote"]) > profile.quote_chars for r in records)
         self.metrics["synthesis_evidence_remaining"] = len(remaining) + oversized
         self.metrics["verification_ms"] = verification_ms
         self.metrics["claims_proposed"] = proposed_total
@@ -888,7 +888,7 @@ class Research:
         if conflicts:
             self.result_quality = "partial"
             if disputed:
-                self.notes.append("Conflicting observations were found. Disputed facts are shown as source excerpts.")
+                self.notes.append("Conflicting observations were found. The evidence graph identifies the disputed sources.")
         if self.freshness:
             for claim in valid:
                 claim["freshness"] = claim_freshness(claim["evidence"], retained, self.sources, self.freshness)

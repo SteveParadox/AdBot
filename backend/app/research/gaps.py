@@ -90,9 +90,7 @@ class GapPlan:
                 q.status = "partial"
             for identifier in ids:
                 row = evidence[identifier]
-                if row.get("kind") == "structured":
-                    continue
-                contrary = observations.contrary(row["quote"])
+                contrary = observations.contrary(row["quote"], table=row.get("kind") == "structured")
                 if contrary:
                     q.status = "conflicting"
                     q.evidence = list(dict.fromkeys([identifier, *contrary, *ids]))[:4]

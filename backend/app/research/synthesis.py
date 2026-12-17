@@ -42,12 +42,11 @@ def evidence_rows(records, sources, objective, preferred, quote_chars, freshness
     groups = {}
     seen = set()
     for record in ordered:
-        # Do not truncate structured observations into invalid or misleading
-        # fragments. Very large observations remain in the evidence panel.
+        # The ID and restored checkpoint both refer to this exact text.
+        # A clipped value or missing negation could change a conclusion.
         quote = record["quote"]
-        if record["kind"] == "structured" and len(quote) > quote_chars:
+        if len(quote) > quote_chars:
             continue
-        quote = quote[:quote_chars]
         key = quote.casefold()
         if key in seen:
             continue

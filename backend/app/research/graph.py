@@ -8,7 +8,7 @@ from collections import defaultdict
 import re
 
 from .comparison import comparison_number_supported
-from .integrity import NUMBER, PERIOD, quantities, quoted_support
+from .integrity import NUMBER, PERIOD, quantities, quoted_support, table_statements
 from .ranking import supporting_lineages
 from .statements import NEGATION, OUTCOMES, anchors, named, statements, subject_supported
 
@@ -66,18 +66,18 @@ class Observations:
     def __init__(self, evidence):
         self.index = defaultdict(dict)
         for identifier, row in evidence.items():
-            if row.get("kind") == "structured":
-                continue
-            for key, value in _statements(row["quote"]):
+            extract = table_statements if row.get("kind") == "structured" else _statements
+            for key, value in extract(row["quote"]):
                 # Two distinct observations suffice to find a counterexample
                 # to any single value, even with many repeated source copies.
                 values = self.index[key]
                 if len(values) < 2:
                     values.setdefault(value, identifier)
 
-    def contrary(self, text):
+    def contrary(self, text, *, table=False, claim=None):
         contrary = {}
-        for key, value in _statements(text):
+        candidates = table_statements(text, claim) if table else _statements(text)
+        for key, value in candidates:
             for observed, identifier in self.index.get(key, {}).items():
                 if observed != value:
                     contrary[identifier] = key[0]
@@ -149,18 +149,13 @@ def reconcile(claims, evidence, sources):
             # Only trim when the retained source(s) establish the full
             # claim. A composite claim may legitimately need all fragments.
             whole = [i for i in claim["evidence"] if evidence[i]["source_id"] in links["corroborating_sources"]]
-            literal_sources = {
-                evidence[i]["source_id"] for i in whole if evidence[i]["quote"].strip() == claim["text"].strip()
-            }
-            if literal_sources:
-                # When one passage in a source is an exact witness, other
-                # passages from that source must justify their own inclusion.
-                whole = [
-                    i
-                    for i in whole
-                    if evidence[i]["source_id"] not in literal_sources
-                    or claim_links({**claim, "evidence": [i]}, evidence, sources)["corroborating_sources"]
-                ]
+            # A paraphrased but self-contained witness also makes an
+            # unrelated same-source passage unnecessary.
+            if len(whole) > len(links["corroborating_sources"]):
+                sufficient = {i for i in whole if claim_links({**claim, "evidence": [i]}, evidence, sources)[
+                    "corroborating_sources"]}
+                covered = {evidence[i]["source_id"] for i in sufficient}
+                whole = [i for i in whole if i in sufficient or evidence[i]["source_id"] not in covered]
             if whole != claim["evidence"]:
                 context_only += len(claim["evidence"]) - len(whole)
                 claim = {**claim, "evidence": whole}
@@ -183,14 +178,15 @@ def reconcile(claims, evidence, sources):
             if expected and not opposing:
                 for i in ids:
                     row = evidence[i]
-                    if (
-                        row.get("kind") != "structured"
-                        and not re.search(r"(?<=[.!?])\s+", row["quote"])
+                    if row.get("kind") == "structured":
+                        opposing = observations.contrary(row["quote"], table=True, claim=claim["text"])
+                    elif (
+                        not re.search(r"(?<=[.!?])\s+", row["quote"])
                         and expected == quantities(row["quote"])
                     ):
                         opposing = observations.contrary(row["quote"])
-                        if opposing:
-                            break
+                    if opposing:
+                        break
         if opposing:
             disputed += 1
             for identifier, reason in opposing.items():

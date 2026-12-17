@@ -9,6 +9,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from time import time
+from typing import NamedTuple
 
 WINDOWS = {"day": 1, "week": 7, "month": 30, "year": 365}
 ISO = re.compile(r"^\d{4}-\d{2}-\d{2}(?:$|T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,6})?)?(?:Z|[+-]\d{2}:\d{2})?)$")
@@ -293,13 +294,34 @@ def _measurements(text):
         yield part, values, anchors
 
 
+class Witness(NamedTuple):
+    values: set
+    words: set
+    scope: frozenset
+    column: str = ""
+    item: str = ""
+
+    def matches_column(self, claim):
+        if not self.column:
+            return True
+        label = re.sub(r"\([^()]{1,20}\)\s*$", "", self.column)
+        keys = {term.removesuffix("s") for term in re.findall(r"[^\W\d_]{2,}", label)}
+        if keys:
+            stated = {term.removesuffix("s") for term in re.findall(r"[^\W\d_]{2,}", claim.casefold())}
+            return bool(keys & stated)
+        # A numeric period can label a column without being a body value.
+        return bool(set(PERIOD.findall(self.column)) & set(PERIOD.findall(claim)))
+
+
 def _table_observations(cells, header):
     """Use only aligned cells. Dates in the first row qualify body values."""
     if (not isinstance(cells, list) or not isinstance(header, list) or len(header) != len(cells)
             or not all(isinstance(v, str) for v in cells + header)
             or not all(v.strip() for v in header) or len({s.casefold().strip() for s in header}) != len(header)):
         return
-    item = " ".join(c for c in cells if not quantities(c))
+    dates = {i for i, (name, cell) in enumerate(zip(header, cells)) if PERIOD.fullmatch(cell)
+             and re.search(r"\b(?:year|period|date)\b", name, re.I)}
+    item = " ".join(c for i, c in enumerate(cells) if i in dates or not quantities(c))
     for name, cell in zip(header, cells):
         qualifier = re.search(r"\(([^()]{1,20})\)\s*$", name)
         column_unit = ""
@@ -313,7 +335,8 @@ def _table_observations(cells, header):
             anchors.update(re.findall(r"[^\W\d_]{2,}", f"{item} {name}".casefold()))
             anchors.update(_identifiers(item))
             anchors.update(PERIOD.findall(name))
-            yield values, anchors, qualifiers(part)
+            anchors.update(PERIOD.findall(item))
+            yield Witness(values, anchors, qualifiers(part), name.strip().casefold(), item.strip().casefold())
 
 
 def _observations(quote):
@@ -324,7 +347,7 @@ def _observations(quote):
     except (ValueError, RecursionError):
         data = None
     if not isinstance(data, dict):
-        yield from ((values, anchors, qualifiers(part)) for part, values, anchors in _measurements(quote))
+        yield from (Witness(values, anchors, qualifiers(part)) for part, values, anchors in _measurements(quote))
         return
     cells, header = data.get("cells"), data.get("first_row")
     if "cells" in data or "first_row" in data:
@@ -338,7 +361,7 @@ def _observations(quote):
                 anchors.add("price")
                 anchors.update(re.findall(r"[^\W\d_]{2,}", str(data.get("product", "")).casefold()))
                 anchors.update(_identifiers(str(data.get("product", ""))))
-                yield values, anchors, qualifiers(part)
+                yield Witness(values, anchors, qualifiers(part))
         data = {**data, "offer": {k: v for k, v in offer.items() if k not in {"price", "priceCurrency"}}}
     stack = [data]
     while stack:
@@ -348,7 +371,23 @@ def _observations(quote):
         elif isinstance(value, list):
             stack.extend(value)
         elif isinstance(value, (str, int, float)) and not isinstance(value, bool):
-            yield from ((values, anchors, qualifiers(part)) for part, values, anchors in _measurements(str(value)))
+            yield from (Witness(values, anchors, qualifiers(part)) for part, values, anchors in _measurements(str(value)))
+
+
+def table_statements(quote, claim=None):
+    """Index only comparable, explicitly aligned row and column coordinates."""
+    if not quote.startswith("{") or '"cells"' not in quote:
+        return
+    target = quantities(claim) if claim else None
+    for row in _observations(quote):
+        if not row.column or not row.item or len(row.values) != 1:
+            continue
+        unit, value = next(iter(row.values))
+        if unit.startswith("ambiguous_"):
+            continue
+        if target is not None and ((unit, value) not in target or not row.matches_column(claim)):
+            continue
+        yield ("different_value", "table", row.item, row.column, unit, row.scope), value
 
 
 def numerical_support(claim, quotes):
@@ -364,10 +403,10 @@ def numerical_support(claim, quotes):
     witnesses = defaultdict(list)
     context = defaultdict(set)
     for quote in quotes:
-        for amounts, words, scope in _observations(quote):
-            for amount in amounts:
-                witnesses[amount].append((words, scope))
-                context[amount[0]].update(words)
+        for row in _observations(quote):
+            for amount in row.values:
+                witnesses[amount].append(row)
+                context[amount[0]].update(row.words)
     for part, values, anchors in expected:
         # A simple subject and predicate cannot be supported by another
         # subject's amount, even when that is the only number retrieved.
@@ -389,7 +428,8 @@ def numerical_support(claim, quotes):
             if measured and value not in measured:
                 continue
             shared = names | (anchors & context[value[0]]) | {a for a in anchors if a[0].isdigit()}
-            if not any(shared <= words and observed in allowed_scopes for words, observed in witnesses[value]):
+            if not any(shared <= row.words and row.scope in allowed_scopes and row.matches_column(part)
+                       for row in witnesses[value]):
                 return False
     return True
 

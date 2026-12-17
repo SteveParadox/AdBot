@@ -258,7 +258,7 @@ def supporting_lineages(ids, evidence, sources):
         source = sources[row["source_id"]]
         group = source["independence_group"]
         groups[identifier] = group
-        if row.get("kind") == "structured":
+        if row.get("kind") == "structured" and '"cells"' not in row["quote"]:
             continue
         if digest := origin_id(source.get("url")):
             union.union(group, seen.setdefault(("reference", digest), group))
