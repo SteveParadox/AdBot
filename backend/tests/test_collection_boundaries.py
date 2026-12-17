@@ -6,10 +6,11 @@ import pytest
 
 from app.agent import semantic_observer
 from app.agent.collection_state import filtered_url
-from app.agent.directory import READ_DIRECTORY
+from app.agent.directory import READ_DIRECTORY, DirectoryCollection, directory_result
 from app.agent.structure import READ_STRUCTURE
 from test_accessibility import decision
 from test_collection_observation import ENTITY, TABLE, URL, cards, catalog_page  # noqa: F401
+from test_directory_strategy import Policy, observation, row as make_row
 
 
 @pytest.mark.parametrize("selector", [
@@ -23,6 +24,26 @@ def test_unverified_url_selectors_do_not_establish_an_entire_collection(selector
 @pytest.mark.parametrize("selector", ["", "?page=1", "?p=2", "?offset=0", "?offset=250", "#?page=2"])
 def test_plain_numeric_paging_is_preserved(selector):
     assert not filtered_url(URL + selector)
+
+
+@pytest.mark.parametrize("selector,expected", [
+    ("?page=2&region=north", 1), ("?region=south&page=2", 0), ("?page=2", 0),
+    ("?region=north&page=blue", 0), ("?region=north&page=2&page=3", 0),
+])
+def test_partial_collection_can_detect_cycles_without_mixing_filtered_views(selector, expected):
+    state = {}
+    collection = DirectoryCollection("semantic:tools", state)
+    stock = observation([make_row("Meter", "Tools")], total=2, forward=1)
+    base = stock["url"]
+    stock["url"] += "?region=north"
+    stock["elements"] = [{"role": "link", "name": "Next", "href": base + selector,
+                          "visible": True, "actionable": True}]
+    action, reason = collection.advance(stock, 1, Policy())
+    assert action and action.url == base + selector and not reason
+    stock.update(url=action.url, elements=[])
+    _, reason = collection.advance(stock, 2, Policy())
+    assert state.get("repeated_pages", 0) == expected
+    assert state["filtered"] and directory_result(state, reason)["partial"]
 
 
 def markup(extra="", *, more=""):

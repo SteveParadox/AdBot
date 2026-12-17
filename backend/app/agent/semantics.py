@@ -252,7 +252,7 @@ DOM = r"""(state,budget) => {
  }
  const headingScope=modal.present?modal.active:document;
  const headings=Array.from(headingScope?.querySelectorAll('h1,h2,h3,[role=heading]')||[]).slice(0,30)
-   .filter(e=>!budget.collection || readable(e));
+   .filter(e=>!budget.collection || readableIn(e,modal.active));
  return {source_url:location.href,title:document.title,text:(budget.collection?collectionText:(scope?.innerText||'')).slice(0,12000),viewport_text:viewport.slice(0,6000),
  viewport_limited:viewport_limited||viewport.length>6000,blocking_modal:modal.present,
  headings:headings.map(e=>((budget.collection?e.innerText:e.textContent)||'').slice(0,200)),elements,

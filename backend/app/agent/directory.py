@@ -6,7 +6,7 @@ import re
 from urllib.parse import urlsplit
 
 from .classification import classification_scope, direct_assessment, grounded_assessment, same_label, verdict_digest
-from .collection_state import COLLECTION_STATE, filtered_url, sensitive_url
+from .collection_state import COLLECTION_STATE, filtered_url, same_partial_view, sensitive_url
 from .contracts import Decision, Target
 from .offline_collection import METHOD as OFFLINE_METHOD
 from .routing import collection_kinds, collection_role, collection_topic, directory_intent, words  # noqa: F401
@@ -422,7 +422,14 @@ class DirectoryCollection:
             return None, "A dialog obstructs the directory" if state["pages"] else None
         wrong_kind = batch and not matching_collection(self.entity, batch)
         parsed = urlsplit(url)
-        filtered = batch and (batch["filtered"] or filtered_url(url))
+        # Opaque selectors prevent a completeness claim. If the initial view
+        # already had them, keep reading that same partial inventory across
+        # numeric pages to retain useful evidence and detect repeated pages.
+        if state.get("filtered") and state.get("collection_url"):
+            selector_changed = not same_partial_view(state["collection_url"], url)
+        else:
+            selector_changed = filtered_url(url)
+        filtered = batch and (batch["filtered"] or selector_changed)
         narrow = batch and narrower_heading(self.entity, batch)
         if not batch or wrong_kind or filtered or narrow:
             if state["pages"]:

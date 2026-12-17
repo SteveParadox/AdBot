@@ -36,6 +36,11 @@ def redact_url(url: str) -> str:
     return "[redacted]" if sensitive_url(url) else url
 
 
+def _paging(name, value):
+    return (name.casefold() in {"page", "p", "offset"} and re.fullmatch(r"[0-9]{1,10}", value)
+            and (name.casefold() == "offset" or int(value) > 0))
+
+
 def filtered_url(url):
     """An unrecognized selector cannot certify an unfiltered inventory."""
     # Bare query flags, blank values and opaque cursors can all select
@@ -46,13 +51,24 @@ def filtered_url(url):
         fields.extend(parse_qsl(page.fragment.removeprefix("?"), keep_blank_values=True))
     if not fields:
         return bool(page.query or page.fragment)
-    if len(fields) != 1:
-        return True
-    name, value = fields[0]
-    name = name.casefold()
-    if name not in {"page", "p", "offset"} or not re.fullmatch(r"[0-9]{1,10}", value):
-        return True
-    return name != "offset" and int(value) == 0
+    return len(fields) != 1 or not _paging(*fields[0])
+
+
+def same_partial_view(previous, current):
+    """Permit cycle detection in an already partial view, never prove coverage."""
+    def selectors(url):
+        page = urlsplit(url)
+        fields, paging = [], 0
+        for section, raw in enumerate((page.query, page.fragment.removeprefix("?"))):
+            for name, value in parse_qsl(raw, keep_blank_values=True):
+                if _paging(name, value):
+                    paging += 1
+                else:
+                    fields.append((section, name, value))
+        return fields if paging <= 1 else []
+
+    source = selectors(previous)
+    return bool(source) and source == selectors(current)
 
 
 # CSSOM changes do not necessarily mutate the tree or change innerText.
@@ -82,21 +98,24 @@ RENDER_REVISION = """s=>{
 
 
 RENDERED_EVIDENCE = r"""
- const shown = e => !e.closest('[hidden],[inert],[aria-hidden=true],dialog,[role=dialog]') &&
+ const shownIn = (e,dialog) => !e.closest('[hidden],[inert],[aria-hidden=true]') &&
+   e.closest('dialog,[role=dialog],[role=alertdialog]')===dialog &&
    e.getClientRects().length && e.checkVisibility({checkOpacity:true,opacityProperty:true,
       checkVisibilityCSS:true,visibilityProperty:true});
- const readable = e => {
+ const shown = e => shownIn(e,null);
+ const readableIn = (e,dialog) => {
    const privateRegion = 'form,input,select,textarea,[contenteditable]:not([contenteditable=false])';
-   if (!shown(e) || e.closest(privateRegion) || e.querySelector(privateRegion)) return false;
+   if (!shownIn(e,dialog) || e.closest(privateRegion) || e.querySelector(privateRegion)) return false;
    // innerText may contain rendered but aria-hidden, inert or transparent text.
    // Do not send such text to a classifier or emit it as public evidence.
    const descendants=e.querySelectorAll('*');
    if (descendants.length>256) return false;
    for (const n of descendants) {
-     if (n.getClientRects().length && !shown(n) && n.innerText?.trim()) return false;
+     if (n.getClientRects().length && !shownIn(n,dialog) && n.innerText?.trim()) return false;
    }
    return true;
  };
+ const readable = e => readableIn(e,null);
 """
 
 
