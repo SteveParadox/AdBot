@@ -5,6 +5,7 @@ All date observations are publisher declarations, not independent validation.
 """
 import json
 import re
+from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from time import time
@@ -12,7 +13,7 @@ from time import time
 WINDOWS = {"day": 1, "week": 7, "month": 30, "year": 365}
 ISO = re.compile(r"^\d{4}-\d{2}-\d{2}(?:$|T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,6})?)?(?:Z|[+-]\d{2}:\d{2})?)$")
 ISO_DATE = re.compile(r"(?<![\w\d])\d{4}-\d{2}-\d{2}(?![\d-])")
-VERSION = re.compile(r"(?<![\d.])\d+(?:\.\d+){2,}(?![\d.])")
+VERSION = re.compile(r"(?<![\d.])\d+(?:\.\d+){2,}(?!\d|\.\d)")
 UNITS = (
     r"percentage points?|percent(?:age)?|%|bps|basis points?|"
     r"usd|ngn|eur|gbp|cad|aud|jpy|inr|zar|naira|dollars?|euros?|pounds?|"
@@ -22,16 +23,16 @@ UNITS = (
     r"million|billion|trillion|thousand"
 )
 NUMBER = re.compile(
-    r"(?<![\w.,])(?P<sign>[+\-−])?\s*(?P<symbol>₦|€|£|\$)?\s*"
+    r"(?<![\w.,])(?=\S)(?P<sign>[+\-−])?\s*(?P<symbol>₦|€|£|\$)?\s*"
     r"(?P<currency>USD|NGN|EUR|GBP|CAD|AUD|JPY|INR|ZAR)?\s*"
-    r"(?P<value>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?![\d.,]\d)"
+    r"(?P<value>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+)(?![\d.,]\d)"
     r"(?:\s*(?P<scale>thousand|million|billion|trillion)\b)?"
     r"(?:\s*(?P<unit>" + UNITS + r")(?=\b|(?<=%)))?", re.I
 )
 CURRENCIES = {"₦": "NGN", "€": "EUR", "£": "GBP", "$": "$",
               "naira": "NGN", "dollar": "$", "dollars": "$", "euro": "EUR", "euros": "EUR",
               "pound": "GBP", "pounds": "GBP"}
-SCALE = {"thousand": 1000, "million": 1000000, "billion": 1000000000, "trillion": 1000000000000}
+SCALE_EXPONENTS = {"thousand": 3, "million": 6, "billion": 9, "trillion": 12}
 ALIASES = {"percent": "%", "percentage": "%", "percentage point": "pp", "percentage points": "pp",
            "basis point": "bps", "basis points": "bps", "watts": "w", "watt": "w",
            "milliseconds": "ms", "millisecond": "ms", "seconds": "second", "minutes": "minute",
@@ -156,18 +157,21 @@ def quantities(text):
     text = re.sub(r"(?<=\d)\s*[-–—]\s*(?=\d)", " to ", text)
     for match in NUMBER.finditer(text):
         try:
-            value = Decimal(match["value"].replace(",", ""))
+            # Build the exponent directly. Multiplying even by one under
+            # the default decimal context can round long identifiers.
+            exponent = SCALE_EXPONENTS.get((match["scale"] or "").casefold(), 0)
+            digits = match["value"].replace(",", "")
+            value = Decimal(f"{digits}e{exponent}")
             if match["sign"] in {"-", "−"}:
-                value = -value
-            value *= SCALE.get((match["scale"] or "").casefold(), 1)
+                value = value.copy_negate()
         except InvalidOperation:
             continue
         raw_unit = match["unit"] or ""
         # A lowercase milli prefix is distinct from uppercase mega.
         unit = raw_unit if raw_unit in {"mW", "mWh", "mHz"} else raw_unit.casefold()
-        if unit in SCALE:
-            value *= SCALE[unit]
-            unit = ""
+        if unit in SCALE_EXPONENTS:
+            found.add(("ambiguous_scale", value))
+            continue
         prefix = (match["currency"] or "").upper() or CURRENCIES.get(match["symbol"], "")
         suffix = CURRENCIES.get(unit, unit.upper() if unit.upper() in
                                 {"USD", "NGN", "EUR", "GBP", "CAD", "AUD", "JPY", "INR", "ZAR"}
@@ -180,42 +184,103 @@ def quantities(text):
     return found
 
 
+def _measurements(text):
+    """Keep distinguishable entity, date and column tokens beside their values."""
+    # Split independent observations before matching. Retain a date or year
+    # as a local anchor so it cannot migrate to a neighbouring observation.
+    for part in re.split(r"(?<=[.!?;,])\s+|\s+(?i:and|while|whereas|but)\s+", text):
+        values = quantities(part)
+        if not values:
+            continue
+        anchors = set(re.findall(r"[^\W\d_]{2,}", NUMBER.sub(" ", part).casefold()))
+        anchors -= {"the", "and", "was", "are", "is", "of", "in", "at", "by", "for", "as", "to",
+                    "on", "it", "its", "were", "has", "had", "with", "an", "from", "or", "this"}
+        if len(values) > 1:
+            anchors.update(re.findall(r"\b(?:19|20)\d\d\b", part))
+        yield part, values, anchors
+
+
+def _observations(quote):
+    # Structured evidence is parsed, not treated as arbitrary JSON
+    # punctuation. Bind a retailer price to its declared currency and item.
+    try:
+        data = json.loads(quote) if quote.startswith("{") else None
+    except (ValueError, RecursionError):
+        data = None
+    if not isinstance(data, dict):
+        yield from ((values, anchors) for _, values, anchors in _measurements(quote))
+        return
+    cells, header = data.get("cells"), data.get("first_row")
+    if isinstance(cells, list) and isinstance(header, list):
+        # A PDF first row gives positional context only. A number occurring
+        # solely in another column (or in the header) cannot support a value.
+        if len(cells) == len(header) and all(isinstance(v, str) for v in cells + header):
+            item = " ".join(c for c in cells if not quantities(c))
+            for name, cell in zip(header, cells):
+                for _, values, anchors in _measurements(cell):
+                    anchors.update(re.findall(r"[^\W\d_]{2,}", f"{item} {name}".casefold()))
+                    yield values, anchors
+        return
+    offer = data.get("offer")
+    if isinstance(offer, dict):
+        price, currency = offer.get("price"), offer.get("priceCurrency")
+        if isinstance(price, str) and isinstance(currency, str) and currency:
+            for _, values, anchors in _measurements(currency + " " + price):
+                anchors.add("price")
+                anchors.update(re.findall(r"[^\W\d_]{2,}", str(data.get("product", "")).casefold()))
+                yield values, anchors
+        data = {**data, "offer": {k: v for k, v in offer.items() if k not in {"price", "priceCurrency"}}}
+    stack = [data]
+    while stack:
+        value = stack.pop()
+        if isinstance(value, dict):
+            stack.extend(value.values())
+        elif isinstance(value, list):
+            stack.extend(value)
+        elif isinstance(value, (str, int, float)) and not isinstance(value, bool):
+            yield from ((values, anchors) for _, values, anchors in _measurements(str(value)))
+
+
 def numerical_support(claim, quotes):
-    expected = quantities(claim)
-    observed = set()
+    """Check exact amounts and local attribution, not pooled token presence.
+
+    If several observations have amounts in the same unit, a named context
+    from the claim must follow its amount. Unmatched words are left to the
+    semantic verifier. This deliberately does not infer new conversions.
+    """
+    expected = list(_measurements(claim))
+    if not expected:
+        return True
+    witnesses = defaultdict(list)
+    context = defaultdict(set)
     for quote in quotes:
-        # Structured evidence is parsed, not treated as arbitrary JSON
-        # punctuation. Bind retailer price to its declared currency.
-        try:
-            data = json.loads(quote) if quote.startswith("{") else None
-        except (ValueError, RecursionError):
-            data = None
-        if isinstance(data, dict):
-            offer = data.get("offer")
-            if isinstance(offer, dict):
-                price, currency = offer.get("price"), offer.get("priceCurrency")
-                if isinstance(price, str) and isinstance(currency, str) and currency:
-                    observed.update(quantities(currency + " " + price))
-                data = {**data, "offer": {k: v for k, v in offer.items()
-                                           if k not in {"price", "priceCurrency"}}}
-            stack = [data]
-            while stack:
-                value = stack.pop()
-                if isinstance(value, dict):
-                    stack.extend(value.values())
-                elif isinstance(value, list):
-                    stack.extend(value)
-                elif isinstance(value, (str, int, float)) and not isinstance(value, bool):
-                    observed.update(quantities(str(value)))
-        else:
-            observed.update(quantities(quote))
-    return expected <= observed
+        for amounts, words in _observations(quote):
+            for amount in amounts:
+                witnesses[amount].append(words)
+                context[amount[0]].update(words)
+    for part, values, anchors in expected:
+        # A simple subject and predicate cannot be supported by another
+        # subject's amount, even when that is the only number retrieved.
+        names = {w.casefold() for w in re.findall(r"\b[A-Z][^\W\d_]+", part)} & anchors
+        for value in values:
+            if value[0] in {"ambiguous_currency", "ambiguous_scale"}:
+                return False
+            shared = names | (anchors & context[value[0]])
+            if not any(shared <= words for words in witnesses[value]):
+                return False
+    return True
+
 
 def quoted_support(claim, quotes):
-    # Require literal support for explicitly quoted multiword phrases;
-    # single-word emphasis and apostrophes are not treated as quotations.
+    # Match entire words, including single-token status labels. Substrings
+    # like "approved" in "unapproved" must not verify the opposite status.
+    phrases = re.findall(r'["“]([^"”\n]+)["”]', claim)
+    if not phrases:
+        return True
     normalized = [" ".join(quote.casefold().split()) for quote in quotes]
-    phrases = re.findall(r'["“]([^"”\n]{3,240})["”]', claim)
-    return all(any(" ".join(phrase.casefold().split()) in quote for quote in normalized)
-               for phrase in phrases if len(phrase.split()) > 1)
-
+    for phrase in phrases:
+        literal = " ".join(phrase.casefold().split())
+        pattern = re.compile(r"(?<!\w)" + re.escape(literal) + r"(?!\w)")
+        if not literal or not any(pattern.search(quote) for quote in normalized):
+            return False
+    return True

@@ -115,4 +115,4 @@ class ResearchRunner:
         job.execution_state = {key: value for key, value in job.execution_state.items() if key != "research_checkpoint"}
         for index, paragraph in enumerate(self.result["answer"].split("\n\n")[:30]):
             if paragraph:
-                emit(session, self.id, "answer_chunk", "Verified answer segment", index=index, text=paragraph)
+                emit(session, self.id, "answer_chunk", "Answer segment", index=index, text=paragraph)

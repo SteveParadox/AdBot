@@ -376,6 +376,8 @@ def citation_candidates(claims, evidence):
 
 def comparison_number_supported(claim, quotes, subjects=()):
     """Check a simple directional difference against two unambiguous operands."""
+    from fractions import Fraction
+
     from ..research.integrity import numerical_support, quantities
 
     relation = re.search(r"\b(more|higher|less|lower|cheaper|fewer)\s+than\b", claim, re.I)
@@ -388,7 +390,7 @@ def comparison_number_supported(claim, quotes, subjects=()):
     literal = " ".join(claim.split()).rstrip(".")
     if any(literal == " ".join(quote.split()).rstrip(".") for quote in quotes):
         return True
-    if not unit or unit in {"version", "date", "ambiguous_currency", "%"} or len(quotes) != 2:
+    if not unit or unit in {"version", "date", "ambiguous_currency", "ambiguous_scale", "%"} or len(quotes) != 2:
         return False
 
     left, right = terms(claim[:relation.start()]), terms(claim[relation.end():])
@@ -406,7 +408,9 @@ def comparison_number_supported(claim, quotes, subjects=()):
         values = quantities(quote)
         if len(values) != 1 or next(iter(values))[0] != unit:
             return False
-        operands.append((terms(quote), next(iter(values))[1]))
+        # Exact arithmetic even when a long amount exceeds the process
+        # decimal precision. Inputs are already bounded observation strings.
+        operands.append((terms(quote), Fraction(next(iter(values))[1])))
     for (a, x), (b, y) in (operands, operands[::-1]):
         # Each side needs a distinguishing subject in its own passage.
         if not ((left - right) & (a - b)) or not ((right - left) & (b - a)):

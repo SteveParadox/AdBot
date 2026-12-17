@@ -9,6 +9,7 @@ from dataclasses import asdict, dataclass
 from urllib.parse import urlsplit
 
 import httpx
+import pycountry
 
 from ..concurrency import database_call
 from ..config import settings
@@ -16,6 +17,7 @@ from ..egress import egress_proxy
 from ..outbound import ProviderPolicy, manager
 from ..provider_quota import QuotaBlocked, cooldown, identity, release, reserve
 from ..retry import retry_delay
+from .integrity import freshness_status
 from .policy import PublicPolicy, canonical_key
 from .ranking import domain_group, lexical_scores, source_signals
 
@@ -316,7 +318,7 @@ def terms(text):
     return set(re.findall(r"[^\W_]{3,}", text.casefold())) - STOP_WORDS
 
 
-def rank_hits(groups, objective, technical=False, semantic=None):
+def rank_hits(groups, objective, technical=False, semantic=None, *, country=None, freshness=None):
     by_url = {}
     scores = Counter()
     for group in groups:
@@ -335,6 +337,7 @@ def rank_hits(groups, objective, technical=False, semantic=None):
     ])
     peak = max(scores.values(), default=1)
     semantic = semantic or {}
+    region = pycountry.countries.get(alpha_2=country) if country else None
     ranked = []
     for hit, rel in zip(candidates, relevance):
         authority = source_signals(hit.url, technical=technical)["ranking_adjustment"]
@@ -342,6 +345,17 @@ def rank_hits(groups, objective, technical=False, semantic=None):
         # result into a good match. Model scores have a bounded influence.
         score = .55 * rel + .35 * scores[hit.canonical_url] / peak
         score += authority * rel
+        # Geography and provider dates can break relevance ties. Neither
+        # establishes jurisdiction, publication time or editorial quality.
+        if region:
+            domain = "uk" if country == "GB" else country.lower()
+            name = getattr(region, "common_name", region.name)
+            if (hit.domain.endswith("." + domain)
+                    or terms(name) and terms(name) <= terms(hit.title + " " + hit.description)):
+                score += .08 * rel
+        if freshness:
+            status = freshness_status(hit.published, freshness)
+            score += {"fresh": .10, "stale": -.12}.get(status, 0) * rel
         # Missing model ratings are neutral, not implicitly irrelevant.
         score += .18 * (semantic.get(hit.canonical_url, .5) - .5)
         ranked.append((score, hit))
