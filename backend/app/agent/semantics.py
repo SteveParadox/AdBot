@@ -13,11 +13,44 @@ CONTROL_SELECTOR = (
 
 COHERENT_SCOPE = """s => {
  const modal=(ACTIVE_MODAL)(document);
- return s.document===document&&s.modal.present===modal.present&&s.modal.active===modal.active;
+ return s.document===document&&(!s.root||s.root===document.documentElement)&&
+   s.modal.present===modal.present&&s.modal.active===modal.active;
 }""".replace("ACTIVE_MODAL", ACTIVE_MODAL)
 
 ORDINARY_LINK = """e=>e.matches('a[href]:not([download]):not([onclick]):not([role=button])')
     && (!e.target || e.target==='_self') && !e.closest('form,dialog,[role=dialog],[role=alertdialog]')"""
+
+FIELD_INVALID = """x=>!!(x.willValidate&&!x.validity.valid)||
+   !['','false'].includes((x.getAttribute('aria-invalid')||'').trim().toLowerCase())"""
+
+FORM_INVALID_COUNT = """form=>{
+ const invalid=FIELD_INVALID;
+ const fields=new Set(form.elements);
+ for(const field of form.querySelectorAll('[aria-invalid]')){
+   if(!field.form||field.form===form)fields.add(field);
+ }
+ let count=0;
+ for(const field of fields){
+   if(invalid(field)&&!field.matches(':disabled')&&!field.closest('[aria-disabled=true]'))count++;
+ }
+ return count;
+}""".replace("FIELD_INVALID", FIELD_INVALID)
+
+# Pressing Enter in a text field can activate an entirely different node,
+# including an external submitter associated with the form by its ID.
+SAFE_IMPLICIT_SUBMIT = """e=>{
+ if(!e.form||!e.matches('input')||['button','submit','image','reset'].includes(e.type))return true;
+ const candidates=e.getRootNode().querySelectorAll('button,input[type=submit],input[type=image]');
+ if(candidates.length>1024)return false;
+ let count=0;
+ for(const b of candidates){
+   if(b.form!==e.form||!['submit','image'].includes(b.type))continue;
+   if(++count>1||b.type==='image'||b.matches(':disabled,[aria-disabled=true]')||
+      ['formaction','formmethod','formtarget','formenctype','formnovalidate'].some(a=>b.hasAttribute(a)))return false;
+ }
+ return true;
+}"""
+
 
 METADATA = r"""(e,scan) => {
  const text = v => String(v||'').trim().replace(/\s+/g,' ').slice(0,200);
@@ -36,19 +69,11 @@ METADATA = r"""(e,scan) => {
  const method=submitter && e.hasAttribute('formmethod') ? e.formMethod : form?.method;
  const action=submitter && e.hasAttribute('formaction') ? e.formAction : form?.action;
  const target=submitter && e.hasAttribute('formtarget') ? e.formTarget : form?.target;
- const invalid=x=>!!(x.willValidate&&!x.validity.valid)||
-   !['','false'].includes((x.getAttribute('aria-invalid')||'').trim().toLowerCase());
+ const invalid=FIELD_INVALID;
  // Share form summaries only within a single synchronous observation.
  let invalidCount=scan?.forms?.get(form);
  if(form&&invalidCount===undefined){
-   const fields=new Set(form.elements);
-   for(const field of form.querySelectorAll('[aria-invalid]')){
-     if(!field.form||field.form===form)fields.add(field);
-   }
-   invalidCount=0;
-   for(const field of fields){
-     if(invalid(field)&&!field.matches(':disabled')&&!field.closest('[aria-disabled=true]'))invalidCount++;
-   }
+   invalidCount=(FORM_INVALID_COUNT)(form);
    scan?.forms?.set(form,invalidCount);
  }
  const readable=node=>node&&node.getClientRects().length&&getComputedStyle(node).visibility==='visible'&&rendered(node)&&
@@ -105,7 +130,7 @@ METADATA = r"""(e,scan) => {
  options:tag==='select'?[...e.options].slice(0,40).map(o=>({label:text(o.label),value:sensitive?'[redacted]':text(o.value),selected:o.selected,disabled:o.disabled||!!o.closest('optgroup[disabled]')})):[]};
 }""".replace("ACTIVE_MODAL", ACTIVE_MODAL).replace("ORDINARY_LINK", ORDINARY_LINK).replace(
     "RECORD_CONTEXT", RECORD_CONTEXT
-)
+).replace("FIELD_INVALID", FIELD_INVALID).replace("FORM_INVALID_COUNT", FORM_INVALID_COUNT)
 
 DOM = r"""(state,budget) => {
  state ||= {nodes:new WeakMap(),next:0};

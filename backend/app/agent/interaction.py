@@ -12,7 +12,7 @@ from contextlib import contextmanager
 from playwright.async_api import TimeoutError as PlaywrightTimeout
 from .. import polymorph
 from .dom_context import ACTIVE_MODAL, FOCUSED_CONTROL, RENDERED_SURFACE
-from .semantics import METADATA
+from .semantics import FORM_INVALID_COUNT, METADATA, SAFE_IMPLICIT_SUBMIT
 
 VISIBLE_TEXT = "(" + RENDERED_SURFACE + ")()"
 FOCUS = """() => {
@@ -201,12 +201,32 @@ class InteractionEngine:
                       revalidate=None):
         self.dispatch_started = False
         action = decision.decision
-        idempotent = False
         target = binding if binding is not None else locator
         activation = action in {"CLICK", "SEARCH"} or action == "PRESS_KEY" and decision.key in {"Enter", "Space"}
         if decision.expected_text and not decision.expected_text.strip():
             raise ValueError("Expected UI text must be meaningful")
         control = await target.evaluate(METADATA) if activation and target is not None else None
+        submitted = control and control.get("form") and (
+            control["type"] in {"submit", "image"} or action == "SEARCH"
+            or action == "PRESS_KEY" and decision.key == "Enter"
+        )
+        # The submitter itself can disappear on validation failure. Retain
+        # only the live owner, never a selector that can retarget a new form.
+        owner = await target.evaluate_handle("e=>e.form||e.closest('form')") if submitted else None
+        try:
+            return await self._perform(
+                page, decision, locator, tab_id, binding, require_content=require_content,
+                revalidate=revalidate, activation=activation, control=control, owner=owner,
+            )
+        finally:
+            if owner is not None:
+                await owner.dispose()
+
+    async def _perform(self, page, decision, locator, tab_id, binding, *, require_content, revalidate,
+                       activation, control, owner):
+        action = decision.decision
+        target = binding if binding is not None else locator
+        idempotent = False
         expected_control = expected_state(control) if control and action != "SEARCH" and (
             action == "CLICK" or control["role"] in {"button", "tab", "option", "switch", "checkbox", "radio"}
         ) else None
@@ -262,6 +282,9 @@ class InteractionEngine:
             if revalidate is not None:
                 # Even the pre-dispatch state read can yield to a virtual list.
                 await revalidate()
+            if (owner is not None and action == "PRESS_KEY" and decision.key == "Enter"
+                    and not await target.evaluate(SAFE_IMPLICIT_SUBMIT)):
+                raise ValueError("Implicit form submitter is ambiguous or overrides the form; choose an observed submitter")
             # Trial checks above dispatch no input. From this point a failed write
             # may have reached the page even if its confirmation was not observed.
             self.dispatch_started = False
@@ -297,6 +320,7 @@ class InteractionEngine:
                             or any((updated["form"] or {}).get(k) != (control["form"] or {}).get(k)
                                    for k in ("action", "method"))
                             or (updated["form"] or {}).get("invalid_count")
+                            or not await target.evaluate(SAFE_IMPLICIT_SUBMIT)
                             or not await target.evaluate(CAN_SUBMIT_SEARCH)
                             or not await target.evaluate(
                                 "(e,q)=>e.isConnected&&(e.isContentEditable?e.textContent:e.value)===q", decision.text)):
@@ -466,16 +490,12 @@ class InteractionEngine:
                     if action in {"TYPE", "FOCUS", "SET_SLIDER", "SET_CHECKED", "SELECT_OPTION"} or expected_control
                     else True
                 )
-            if control and control.get("form") and initial["url"] == data["url"] and (
-                control["type"] in {"submit", "image"} or action == "SEARCH"
-                or action == "PRESS_KEY" and decision.key == "Enter"
-            ):
+            if owner is not None and initial["url"] == data["url"]:
                 # A same-document submit can update a success banner and
                 # signal a rejected field at the same time. Do not retry it.
-                if await target.evaluate("e=>e.isConnected"):
-                    current = await target.evaluate(METADATA)
-                    if (current.get("form") or {}).get("invalid_count", 0) > control["form"]["invalid_count"]:
-                        raise ValueError("Form validation conflicts with the observed result; inspect before retrying")
+                invalid = await owner.evaluate(f"f=>f?.isConnected ? ({FORM_INVALID_COUNT})(f) : 0")
+                if invalid > control["form"]["invalid_count"]:
+                    raise ValueError("Form validation conflicts with the observed result; inspect before retrying")
             if specific_wait:
                 changed = data["text"] != initial["text"] or data["url"] != initial["url"]
                 if expected_control or value_check:

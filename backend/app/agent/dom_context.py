@@ -106,15 +106,27 @@ RENDERED_SURFACE = r"""(mode='text') => {
 }""".replace("ACTIVE_MODAL", ACTIVE_MODAL).replace("FOCUSED_CONTROL", FOCUSED_CONTROL)
 
 
+RECORD_ANCHOR = """e => {
+ // A host can be part of a table row or card even though DOM ID
+ // references and form association never cross the shadow boundary.
+ for(let node=e,depth=0;node&&depth<=4;node=node.getRootNode().host,depth++){
+   if(node.closest('tr,[role=row],li,[role=listitem],article,[role=article]'))return node;
+ }
+ return e;
+}"""
+
+
 RECORD_CONTEXT = r"""(e, readable, text) => {
- const row=e.closest('tr,[role=row]'), item=e.closest('[aria-posinset]'), local={};
+ const anchor=(RECORD_ANCHOR)(e);
+ const row=anchor.closest('tr,[role=row]'), item=anchor.closest('[aria-posinset]'), local={};
  const legend=e.closest('fieldset')?.querySelector(':scope > legend');
  // A short passive cell or label is an aid to disambiguation, not a claim.
  // Do not borrow names from adjacent controls, editors or hidden markup.
- const eligible=n=>readable(n) && !n.contains(e) &&
+ const eligible=n=>readable(n) && !n.contains(anchor) &&
     !n.matches('button,a,[tabindex],[role=button],[role=link]') &&
     !n.querySelector('button,a,[tabindex],[role=button],[role=link]') &&
-    !!n.innerText?.trim() && n.innerText.trim().length<=180;
+    !!n.innerText?.trim() && n.innerText.trim().length<=180 &&
+    n.querySelectorAll('*').length<=32 && [...n.querySelectorAll('*')].every(readable);
  if(row){
    const headers=row.querySelectorAll(':scope > th[scope=row],:scope > [role=rowheader]');
    if(headers.length===1&&readable(headers[0]))local.row_header=text(headers[0].innerText);
@@ -123,7 +135,7 @@ RECORD_CONTEXT = r"""(e, readable, text) => {
      const title=row.querySelector(':scope > :is(td,th,[role=gridcell],[role=cell])');
      if(title && eligible(title))local.item_label=text(title.innerText);
    }
-   const cell=e.closest('td,th');
+   const cell=anchor.closest('td,th');
    const table=row.closest('table');
    // A simple, explicit column header supports a column-scoped locator.
    // Rowspans and grouped headers need a real grid model. Abstain there.
@@ -140,8 +152,8 @@ RECORD_CONTEXT = r"""(e, readable, text) => {
      }
    }
  } else {
-   const owner=e.closest('li,[role=listitem],article,[role=article]');
-   if(owner && owner!==e){
+   const owner=anchor.closest('li,[role=listitem],article,[role=article]');
+   if(owner && owner!==anchor){
      const title=owner.querySelector(':scope > :is(h1,h2,h3,h4,h5,h6,[role=heading],strong,span,p)');
      if(title && eligible(title))local.item_label=text(title.innerText);
    }
@@ -152,7 +164,7 @@ RECORD_CONTEXT = r"""(e, readable, text) => {
  }
  if(readable(legend))local.legend=text(legend.innerText);
  return local;
-}"""
+}""".replace("RECORD_ANCHOR", RECORD_ANCHOR)
 
 
 # The same e and all related nodes must still belong to the observed document.
@@ -165,8 +177,8 @@ RELATION_IDENTITY = r"""(e,state,cache) => {
  };
  const root=e.getRootNode(), keys=[];
  const form=e.form || e.closest('form');
- const owner=e.closest('tr,[role=row],li,[role=listitem],article,[role=article],fieldset,dialog,[role=dialog]');
- keys.push(token(owner),token(form),token(root.host),token(e.assignedSlot));
+ const owner=(RECORD_ANCHOR)(e).closest('tr,[role=row],li,[role=listitem],article,[role=article]');
+ keys.push(token(owner),token(e.closest('fieldset,dialog,[role=dialog]')),token(form),token(root.host),token(e.assignedSlot));
  for(const name of ['aria-labelledby','aria-describedby','aria-controls','aria-owns','aria-errormessage','aria-activedescendant']){
    const refs=e.getAttribute(name);
    if(!refs)continue;
@@ -210,4 +222,4 @@ RELATION_IDENTITY = r"""(e,state,cache) => {
    }
  }
  return keys;
-}"""
+}""".replace("RECORD_ANCHOR", RECORD_ANCHOR)
