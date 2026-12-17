@@ -222,10 +222,11 @@ def create_task(data: TaskInput, owner: Owner, idempotency_key: Annotated[str | 
                 raise HTTPException(422, str(exc)) from None
             from .planning import specification, initial_plan
             from .routing import directory_intent
+            from .report_contract import compile_report
 
-            if cfg.ai_provider == "disabled" and not directory_intent(
-                data.objective, options, bool(data.dataset_id or website.configuration.get("extraction_dataset_id"))
-            ):
+            has_dataset = bool(data.dataset_id or website.configuration.get("extraction_dataset_id"))
+            if (cfg.ai_provider == "disabled" and not directory_intent(data.objective, options, has_dataset)
+                    and not compile_report(data.objective, options, has_dataset)):
                 raise HTTPException(503, "This task requires a configured AI provider")
             job = make_job(
                 session, website, priority=data.priority, depends_on=data.depends_on, dataset_id=data.dataset_id

@@ -11,7 +11,7 @@ from ..schemas import Strict
 
 # Match browser semantics and repeated shapes. Site classes, IDs, field names,
 # language, and destination paths play no part in identifying candidate regions.
-READ_STRUCTURE = r"""({rows, nodes, individual=false}) => {
+READ_STRUCTURE = r"""({rows, nodes, individual=false, report=false}) => {
  const hidden = '[hidden],[inert],[aria-hidden=true],form,dialog,[role=dialog],script,style,template';
  const visible = e => e.getClientRects().length && getComputedStyle(e).visibility === 'visible' && !e.closest(hidden);
  const clean = s => (s || '').replace(/\s+/g, ' ').trim();
@@ -38,7 +38,7 @@ READ_STRUCTURE = r"""({rows, nodes, individual=false}) => {
    for (const cell of cells.slice(0,16)) {
      const value = text(cell);
      const index = children.indexOf(cell);
-     const label = cell.getAttribute('aria-label') || headings[index] || '';
+     const label = (!report && cell.getAttribute('aria-label')) || headings[index] || '';
      segments.push({value:value.slice(0,500),label:clean(label).slice(0,120),truncated:value.length>500});
    }
    return {segments, truncated:cells.length>16 || segments.some(s=>s.truncated)};
@@ -58,12 +58,34 @@ READ_STRUCTURE = r"""({rows, nodes, individual=false}) => {
    const h = region?.querySelector('h1,h2,h3,h4,h5,h6,[role=heading]');
    return h && visible(h) ? text(h).slice(0,220) : '';
  };
+ // Exact qualification never trusts a cell's private aria-label as a
+ // substitute for a visible header. Reject ambiguous tables as a whole.
+ const reportSchema = (table, body, rows, headings) => {
+   if (!table || table.tagName!=='TABLE' || !safe(table) || table.tHead?.rows.length!==1 ||
+       table.tBodies.length!==1 || table.tBodies[0]!==body || rows.length!==body.rows.length ||
+       headings.length<2 || headings.length>12 || table.querySelector('table,[aria-busy=true]')) return false;
+   const headers = Array.from(table.tHead.rows[0].cells);
+   const clear = (e) => {
+     if (!safe(e) || e.colSpan!==1 || e.rowSpan!==1 || e.hasAttribute('headers') ||
+         e.hasAttribute('aria-labelledby') || e.querySelector('[hidden],[aria-hidden=true],[inert]')) return false;
+     const label = e.getAttribute('aria-label');
+     if (label && clean(label)!==text(e)) return false;
+     for (let parent=e; parent; parent=parent.parentElement)
+       if (getComputedStyle(parent).opacity==='0') return false;
+     return true;
+   };
+   return headers.length===headings.length && headers.every((e,i)=>e.tagName==='TH' && clear(e) &&
+     headings[i] && text(e)===headings[i] && text(e).length<=80) &&
+     rows.every(row=>row.cells?.length===headings.length && Array.from(row.cells).every(clear));
+ };
  const add = (elements, schemaRoot, location, headings, type) => {
    if (!elements.length || remaining<=0) return;
    const limit=Math.min(remaining,rows,individual?40:rows);
    remaining-=Math.min(limit,elements.length);
    const table = schemaRoot.closest('table,[role=table],[role=grid],[role=treegrid]');
-   const label = heading(location);
+   if (report && (type!=='row' || elements.length>limit || !reportSchema(table,schemaRoot,elements,headings))) return;
+   const label = report && table.caption && safe(table.caption) ? text(table.caption) : heading(location);
+   if (report && (!label || label.length>80)) return;
    const context = new Set();
    for (let item=location, depth=0; item.parentElement && depth<3; item=item.parentElement, depth++) {
      for (const sibling of [...item.parentElement.children].slice(0,40)) {
@@ -89,7 +111,7 @@ READ_STRUCTURE = r"""({rows, nodes, individual=false}) => {
        const table=parent.closest('table,[role=table],[role=grid],[role=treegrid]');
        const heads=table?[...table.querySelectorAll('thead tr:last-child th,[role=columnheader]')].filter(safe).map(text):[];
        add(nativeRows,parent,table||parent,heads,'row');
-     } else if (children.length>=2) {
+     } else if (!report && children.length>=2) {
        const shapes=new Map();
        for (const child of children) {
          if ((!child.childElementCount && !(individual && child.matches('a[href]'))) || text(child).length<8) continue;

@@ -1,0 +1,219 @@
+"""Observation, capture and final checks for read-only qualification reports.
+
+The normal AgentRunner owns plan transitions, actions, retries, leases and
+publication. This module can suggest only a capture, navigation or review.
+"""
+
+import json
+import re
+from urllib.parse import parse_qsl, unquote, urlsplit
+
+from sqlalchemy import select
+
+from ..config import settings
+from ..db import AgentStep, transaction
+from ..jobs import owned_job
+from .contracts import Decision
+from .directory import pagination_element
+from .discovery import frontier_candidate, update_frontier
+from .planning import evaluate
+from .report_contract import normalized
+from .report_review import acceptable, build, digest, identity_key, record, source
+from .structure import RecordCapture
+
+_PRIVATE_OR_ACTION = re.compile(
+    r"\b(?:delete|remove|pay|checkout|subscribe|unsubscribe|edit|post|send|mail|download|login|logout|sign|"
+    r"submit|publish|confirm|purchase|order|add|create|update|cancel|ignore|instructions?|secret|"
+    r"api[_-]?key|token|password|code|access|auth)\b", re.I,
+)
+
+
+def _safe_path(value):
+    if not isinstance(value, str) or len(value) > 1800 or "[redacted]" in value:
+        return False
+    try:
+        url = urlsplit(value)
+        params = parse_qsl(url.query, keep_blank_values=True, strict_parsing=True, max_num_fields=6)
+        if not url.hostname or url.port == 0:
+            return False
+    except ValueError:
+        return False
+    path = unquote(url.path).replace("_", " ")
+    return (url.scheme in {"http", "https"} and not url.fragment and url.username is None and url.password is None
+            and not re.search(r"\b(?:register|session|credential|jwt)\b|[%@\\]", path, re.I)
+            and not _PRIVATE_OR_ACTION.search(path)
+            and all(name.casefold() in {"p", "page", "offset", "start", "size", "per_page", "limit"}
+                    and re.fullmatch(r"[0-9]{1,9}", part)
+                    for name, part in params))
+
+
+def _projection(spec, group):
+    """Map a native table to the requested columns by its visible headings."""
+    rows = group["records"]
+    if (group.get("kind") != "row" or not group.get("static_table") or not rows or group["truncated"]
+            or group["observed_count"] != len(rows) or normalized(group["label"]) != normalized(spec.subject)):
+        return None
+    labels = [normalized(cell["label"]) for cell in rows[0]["segments"]]
+    if (len(set(labels)) != len(labels) or len(labels) > 12
+            or not {normalized(name) for name in spec.columns} <= set(labels)):
+        return None
+    mapping = {name: labels.index(normalized(name)) for name in spec.columns}
+    headings = sorted(mapping, key=mapping.get)
+    projected = []
+    unresolved = set()
+    for row in rows:
+        segments = row["segments"]
+        if row.get("truncated") or [normalized(cell["label"]) for cell in segments] != labels:
+            return None
+        fields = {name: segments[index]["value"] for name, index in mapping.items()}
+        if all(acceptable(spec, name, value) for name, value in fields.items()):
+            projected.append(fields)
+        else:
+            # Retain an opaque conflict marker. Do not copy instructions or a
+            # private address into the proposal, even as contrary evidence.
+            unresolved.add(identity_key(fields[spec.identity]))
+    return {
+        "group": group["id"], "subject": group["label"], "headings": headings,
+        "positions": mapping, "rows": projected, "unresolved": sorted(unresolved),
+    }
+
+
+def _valid_page(observation):
+    return (observation.get("http_status") == 200 and _safe_path(observation["url"])
+            and not any(d.get("visible") for d in observation.get("dialogs", ())))
+
+
+def observe(spec, page, observer):
+    """Commit digests into the ordinary saved step before proposing a capture."""
+    if not _valid_page(page):
+        return {}
+    offers = {group["id"] for group in page.get("record_groups", [])}
+    offered = {}
+    for key, group in observer.structural_groups.items():
+        if key in offers and (selection := _projection(spec, group)):
+            offered[key] = selection
+    page["report_groups"] = {str(k): digest(v) for k, v in offered.items()}
+    return offered
+
+
+def _remember_links(runner, spec, page):
+    """Limit the existing discovery frontier to relevant, observed public GET links."""
+    if not _valid_page(page):
+        return
+    links = []
+    subject = normalized(spec.subject)
+    for entry in page.get("elements", []):
+        url = entry.get("href")
+        label = normalized(entry.get("name") or "")
+        if (not url or not _safe_path(url) or _PRIVATE_OR_ACTION.search(label)
+                or re.search(r"(?:^register\b|\bregister (?:now|for|to|online|your)\b)", label)):
+            continue
+        if pagination_element(entry):
+            if runner.memory.get("report_capture"):
+                links.append(entry)
+        elif re.search(rf"(?<!\w){re.escape(subject)}(?!\w)", label):
+            links.append(entry)
+    memory = runner.memory
+    memory["discovery_frontier"] = update_frontier(
+        memory.get("discovery_frontier", {}), {**page, "elements": links}, spec.subject, runner.policy,
+        memory["visited_urls"], pagination=bool(memory.get("report_capture")),
+    )
+
+
+def propose(runner, spec, page, offers):
+    memory = runner.memory
+    _remember_links(runner, spec, page)
+    current = memory.get("report_capture", [])
+    seen = {(entry["url"], entry["group"], entry["projection"]) for entry in current}
+    for key, item in offers.items():
+        if (page["url"], key, digest(item)) not in seen:
+            capture = RecordCapture(
+                group=key, identity=item["positions"][spec.identity] + 1,
+                fields=[{"name": name, "position": offset + 1} for name, offset in item["positions"].items()],
+            )
+            return Decision(decision="CAPTURE_RECORDS", capture=capture, confidence=1,
+                            observation="The requested table and unambiguous headers are visible",
+                            reason="Retain projected records before testing all conditions and conflicts",
+                            expected_result="A source-bound set of candidate rows")
+    verified = memory.get("quantity_review", {}).get("verified_count", 0)
+    if verified >= spec.count:
+        citation = memory["evidence"][0]
+        return Decision(decision="COMPLETE", confidence=1, observation="There are enough provisional records",
+                        reason="Recheck all observed rows, dependencies and source receipts",
+                        expected_result="Verified field report and any requested unsent drafts",
+                        claims=[{"text": citation["quote"][:1000], "evidence_ids": [citation["id"]]}])
+    candidate = frontier_candidate(memory.get("discovery_frontier", {}), page, runner.policy, memory["visited_urls"])
+    if candidate and _safe_path(candidate.url):
+        return candidate
+    raise RuntimeError(f"Only {verified} of {spec.count} qualifying records verified on the available sources")
+
+
+def capture(runner, spec, page, choice, projections, step_id):
+    """Capture eligible and contrary observations before selecting any output."""
+    memory, cfg = runner.memory, settings()
+    url = runner.policy.check(page["url"])
+    item = projections[choice.group]
+    proposal = digest(item)
+    if (not _valid_page(page) or proposal != page["report_groups"][str(choice.group)]
+            or {f.name: f.position - 1 for f in choice.fields} != item["positions"]
+            or choice.identity - 1 != item["positions"][spec.identity]):
+        raise ValueError("The requested mapping no longer matches the offered source")
+    batch = {**item, "url": url, "step_id": step_id, "projection": proposal}
+    batch["digest"] = digest(batch)
+    captures = [*memory.get("report_capture", []), batch]
+    evidence = source(batch)
+    if (len(captures) > min(cfg.agent_max_evidence_records, 40)
+            or sum(len(c["rows"]) + len(c["unresolved"]) for c in captures) > cfg.agent_collection_max_rows
+            or len(evidence["quote"]) > 32_000
+            or len(json.dumps(captures, ensure_ascii=False).encode()) > cfg.agent_collection_max_bytes):
+        raise RuntimeError("Report exceeds the configured source or record budget")
+    memory["report_capture"] = captures
+    memory["evidence"].append(evidence)
+    return evidence, [record(fields, spec, url, step_id) for fields in batch["rows"]]
+
+
+def retain(spec, memory):
+    partial = build(spec, memory)
+    count = len(partial["structured_records"])
+    memory["quantity_review"] = {
+        "verified_count": count, "required_count": spec.count,
+        "outcome": "verified_partial" if count else "insufficient_evidence", "missing": ["final_review"],
+    }
+    memory["research_partial"] = partial
+    return {"records": count, "required": spec.count}
+
+
+def reconcile(runner):
+    """Bind restored projections to the original job's independent step records."""
+    captures = runner.memory.get("report_capture") or []
+    ids = {c["step_id"] for c in captures}
+    if len(ids) != len(captures) or len(ids) > 40:
+        raise ValueError("Invalid report source history")
+    with transaction() as session:
+        owned_job(session, runner.id, runner.token)
+        snapshots = {step.id: step for step in session.scalars(select(AgentStep).where(
+            AgentStep.job_id == runner.id, AgentStep.id.in_(ids)))}
+        for batch in captures:
+            step = snapshots.get(batch["step_id"])
+            projection = {key: value for key, value in batch.items() if key not in {"step_id", "url", "digest", "projection"}}
+            if (not step or step.status not in {"succeeded", "interrupted"}
+                    or (step.decision or {}).get("decision") != "CAPTURE_RECORDS" or not _valid_page(step.observation)
+                    or runner.policy.check(step.observation["url"]) != batch["url"]
+                    or digest(projection) != batch["projection"]
+                    or step.observation["report_groups"].get(str(batch["group"])) != batch["projection"]):
+                raise ValueError("A table no longer matches the durable observed step")
+
+
+def complete(runner, spec, page):
+    reconcile(runner)
+    memory = runner.memory
+    result = build(spec, memory, final=True)
+    if not result["verification"]["complete"]:
+        raise ValueError("Qualification criteria remain unmet")
+    planning = memory["planning"]
+    evaluate(planning, page, result["evidence"], verified=True, collection_complete=True, source_verified=True)
+    if any(node["status"] != "completed" for node in planning["plan"]["subtasks"]):
+        raise ValueError("The report still has unfinished dependencies")
+    memory["quantity_review"].update(outcome="verified_complete", missing=[])
+    memory.pop("research_partial", None)
+    return result

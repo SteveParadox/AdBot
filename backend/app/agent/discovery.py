@@ -68,7 +68,7 @@ def source_eligible(objective, element, *, catalog_only=False):
             and not (label - broad_words))
 
 
-def observed_links(observation, objective, policy, *, excluded=(), catalog_only=False):
+def observed_links(observation, objective, policy, *, excluded=(), catalog_only=False, pagination=False):
     if any(dialog.get("visible") for dialog in observation.get("dialogs", [])):
         return []
     excluded = {canonical_url(url) for url in excluded} | {canonical_url(observation["url"])}
@@ -89,9 +89,14 @@ def observed_links(observation, objective, policy, *, excluded=(), catalog_only=
             continue
         if urlsplit(href).scheme not in {"http", "https"} or canonical_url(href) in excluded:
             continue
-        if not source_eligible(objective, {**element, "href": href}, catalog_only=catalog_only):
+        forward = False
+        if pagination and not catalog_only:
+            from .directory import pagination_element
+
+            forward = pagination_element(element)
+        if not forward and not source_eligible(objective, {**element, "href": href}, catalog_only=catalog_only):
             continue
-        score = source_score(objective, {**element, "href": href})
+        score = max(5 if forward else 0, source_score(objective, {**element, "href": href}))
         if score > 0 and score > candidates.get(destination_key(href), (0, ""))[0]:
             candidates[destination_key(href)] = (score, href)
     return sorted(candidates.values(), key=lambda item: (-item[0], item[1]))
@@ -518,10 +523,10 @@ def search_opener(observation, policy, attempts):
     return None, None
 
 
-def update_frontier(frontier, observation, objective, policy, excluded):
+def update_frontier(frontier, observation, objective, policy, excluded, *, pagination=False):
     excluded = {canonical_url(url) for url in excluded} | {canonical_url(observation["url"])}
     candidates = {key: value for key, value in frontier.items() if canonical_url(key) not in excluded}
-    for score, url in observed_links(observation, objective, policy, excluded=excluded):
+    for score, url in observed_links(observation, objective, policy, excluded=excluded, pagination=pagination):
         key = destination_key(url)
         if score > candidates.get(key, {}).get("score", 0):
             candidates[key] = {"url": url, "score": score, "observed_on": observation["url"]}
