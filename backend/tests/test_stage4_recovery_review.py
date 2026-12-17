@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi import HTTPException
 from sqlalchemy import select
+from sqlalchemy.orm.attributes import flag_modified
 
 from app.agent import runner
 from app.agent.memory import save_memory
@@ -50,7 +51,13 @@ def test_restored_mapping_reconciles_modern_receipt_with_retained_output(client,
     proposal = runtime.propose(identifier, "active", GOAL, {}, observation, groups)
     assert proposal
     with transaction() as session:
-        session.get(Job, source).execution_state = {"objective_outcome": {**receipt, **modification}}
+        restored = session.get(Job, source)
+        restored.execution_state = {"objective_outcome": {**receipt, **modification}}
+        # JSON distinguishes true and 1. Python's dict equality does not.
+        flag_modified(restored, "execution_state")
+    with transaction() as session:
+        actual = session.get(Job, source).execution_state["objective_outcome"]
+        assert all(type(actual[key]) is type(value) and actual[key] == value for key, value in modification.items())
     with transaction() as session, pytest.raises(ValueError):
         proposal.recheck(session, session.get(Job, identifier), GOAL, {}, observation, groups, proposal.decision)
     assert runtime.propose(current(site), "active", GOAL, {}, observation, groups) is None

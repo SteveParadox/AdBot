@@ -55,11 +55,11 @@ def _eligible(session, owner):
         & (sources.c.namespace == SkillRevision.website_id)).where(SkillRevision.owner == owner)
 
 
-def _check_episode(job, task, episode):
+def _check_episode(session, job, task, episode):
     if (episode.source_job_id != job.id or not episode_bound(episode.provenance, job.id)
             or not isinstance(episode.properties, dict)):
         raise ValueError("Missing or contradictory source episode")
-    if (not terminal_receipt_allows_learning(job) or episode.usefulness < 0
+    if (not terminal_receipt_allows_learning(session, job, task) or episode.usefulness < 0
             or episode.properties.get("outcome") in {"partial", "failed"}):
         raise ValueError("Source requires current verification or feedback review")
     if "objective_outcome" in job.execution_state and (
@@ -69,7 +69,7 @@ def _check_episode(job, task, episode):
 
 
 def _candidate(session, job, task, episode, report, version, *, existing=None):
-    _check_episode(job, task, episode)
+    _check_episode(session, job, task, episode)
     fields = report.columns
     safe(fields)
     references = sorted({ref for row in report.rows for ref in row.evidence_ids})
@@ -234,7 +234,7 @@ def on_verified_capture(session, job, task, episode):
     if (job.status != "completed" or job.cancel_requested or task.options.get("memory_enabled") is not True
             or episode.source_job_id != job.id or episode.owner != job.owner or episode.namespace != job.website_id):
         return
-    _check_episode(job, task, episode)
+    _check_episode(session, job, task, episode)
     fields = field_names(task.result)
     skill_id = _hash([job.website_id, fields])
     query = _eligible(session, job.owner).where(SkillRevision.skill_id == skill_id)
