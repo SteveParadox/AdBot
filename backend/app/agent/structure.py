@@ -46,17 +46,37 @@ READ_STRUCTURE = r"""({rows, nodes, individual=false, report=false}) => {
  const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_ELEMENT);
  let parent = walker.currentNode;
  let scanned = 0;
+ // Verify the text-producing descendants too. innerText alone may include
+ // invisible text or omit a contradictory label within the same cell.
+ const reportText = e => {
+   if (!safe(e) || e.querySelectorAll('*').length>20) return false;
+   for (let node=e; node; node=node.parentElement)
+     if (Number(getComputedStyle(node).opacity)<0.1) return false;
+   for (const node of [e,...e.querySelectorAll('*')]) {
+     const style = getComputedStyle(node);
+     const label = node.getAttribute('aria-label');
+     const size = node.getBoundingClientRect();
+     if (!visible(node) || !size.width || !size.height || Number(style.opacity)<0.1 ||
+         style.color==='rgba(0, 0, 0, 0)' || parseFloat(style.fontSize)<1 ||
+         node.hasAttribute('aria-labelledby') || node.hasAttribute('aria-describedby') ||
+         (label && clean(label)!==text(node))) return false;
+     if (node.matches('a[href]') && /^mailto:/i.test(node.getAttribute('href')) &&
+         node.getAttribute('href').slice(7).toLowerCase()!==text(node).toLowerCase()) return false;
+   }
+   return true;
+ };
+ const headingText = e => report && !reportText(e) ? '' : text(e).slice(0,220);
  const heading = e => {
    for (let item=e, depth=0; item?.parentElement && depth<4; item=item.parentElement, depth++) {
      let sibling=item.previousElementSibling;
      for (let offset=0;sibling && offset<10;sibling=sibling.previousElementSibling,offset++) {
-       if (sibling.matches('h1,h2,h3,h4,h5,h6,[role=heading]') && visible(sibling)) return text(sibling).slice(0,220);
+       if (sibling.matches('h1,h2,h3,h4,h5,h6,[role=heading]') && visible(sibling)) return headingText(sibling);
      }
      if (item.parentElement.matches('section,article,main,[role=region],[role=main]')) break;
    }
    const region = e.closest('section,article,main,[role=region],[role=main]') || document.body;
    const h = region?.querySelector('h1,h2,h3,h4,h5,h6,[role=heading]');
-   return h && visible(h) ? text(h).slice(0,220) : '';
+   return h && visible(h) ? headingText(h) : '';
  };
  // Exact qualification never trusts a cell's private aria-label as a
  // substitute for a visible header. Reject ambiguous tables as a whole.
@@ -65,15 +85,7 @@ READ_STRUCTURE = r"""({rows, nodes, individual=false, report=false}) => {
        table.tBodies.length!==1 || table.tBodies[0]!==body || rows.length!==body.rows.length ||
        headings.length<2 || headings.length>12 || table.querySelector('table,[aria-busy=true]')) return false;
    const headers = Array.from(table.tHead.rows[0].cells);
-   const clear = (e) => {
-     if (!safe(e) || e.colSpan!==1 || e.rowSpan!==1 || e.hasAttribute('headers') ||
-         e.hasAttribute('aria-labelledby') || e.querySelector('[hidden],[aria-hidden=true],[inert]')) return false;
-     const label = e.getAttribute('aria-label');
-     if (label && clean(label)!==text(e)) return false;
-     for (let parent=e; parent; parent=parent.parentElement)
-       if (getComputedStyle(parent).opacity==='0') return false;
-     return true;
-   };
+   const clear = e => e.colSpan===1 && e.rowSpan===1 && !e.hasAttribute('headers') && reportText(e);
    return headers.length===headings.length && headers.every((e,i)=>e.tagName==='TH' && clear(e) &&
      headings[i] && text(e)===headings[i] && text(e).length<=80) &&
      rows.every(row=>row.cells?.length===headings.length && Array.from(row.cells).every(clear));
@@ -84,7 +96,7 @@ READ_STRUCTURE = r"""({rows, nodes, individual=false, report=false}) => {
    remaining-=Math.min(limit,elements.length);
    const table = schemaRoot.closest('table,[role=table],[role=grid],[role=treegrid]');
    if (report && (type!=='row' || elements.length>limit || !reportSchema(table,schemaRoot,elements,headings))) return;
-   const label = report && table.caption && safe(table.caption) ? text(table.caption) : heading(location);
+   const label = report && table.caption ? headingText(table.caption) : heading(location);
    if (report && (!label || label.length>80)) return;
    const context = new Set();
    for (let item=location, depth=0; item.parentElement && depth<3; item=item.parentElement, depth++) {

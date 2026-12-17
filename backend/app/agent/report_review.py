@@ -55,7 +55,7 @@ def record(fields, contract, url, step_id):
 
 
 def source(batch):
-    text = [" | ".join(batch["headings"])]
+    text = [" | ".join(batch["observed_headers"])]
     text.extend(" | ".join(fields[name] for name in batch["headings"]) for fields in batch["rows"])
     return {"id": f"capture-{batch['step_id']}", "step_id": batch["step_id"], "url": batch["url"],
             "quote": "\n".join(text), "verification_status": "verified"}
@@ -69,6 +69,7 @@ def _eligible(contract, captures):
         if entry["digest"] != digest({k: v for k, v in entry.items() if k != "digest"}):
             raise ValueError("A recorded table changed after capture")
         if (len(entry["headings"]) != len(contract.columns) or set(entry["headings"]) != set(contract.columns)
+                or list(map(normalized, entry["headings"])) != list(map(normalized, entry["observed_headers"]))
                 or normalized(entry["subject"]) != normalized(contract.subject) or not entry["step_id"]):
             raise ValueError("Mismatched source schema")
         excluded.update(entry["unresolved"])
@@ -92,7 +93,30 @@ def _eligible(contract, captures):
         fields = group[0]["fields"]
         if all(requirement.met(fields[requirement.field]) for requirement in contract.filters):
             selected.append(group[0])
+    if contract.multiple_pages and selected:
+        # Two different URLs are separate observations, never a claim of
+        # independence. A syndicated copy with no new identity adds nothing.
+        other = next((i for i, row in enumerate(selected) if row["source_url"] != selected[0]["source_url"]), None)
+        if other is not None and other >= contract.count:
+            selected.insert(1, selected.pop(other))
     return selected, duplicates, disputed
+
+
+def _changes(contract, previous, current):
+    """Only compare independently observed values of a surviving identity on the same page."""
+    observed = {(row["source_url"], identity_key(row["identity"])): row for row in current}
+    checked, changes = [], []
+    for earlier in previous:
+        latest = observed.get((earlier["source_url"], identity_key(earlier["identity"])))
+        if latest is None or latest["step_id"] <= earlier["step_id"]:
+            continue
+        checked.append(latest)
+        for name in contract.columns[1:]:
+            old, new = earlier["fields"][name], latest["fields"][name]
+            if normalized(old) != normalized(new):
+                changes.append({"identity": latest["identity"], "field": name, "before": old, "after": new,
+                                "evidence_ids": [f"capture-{row['step_id']}" for row in (earlier, latest)]})
+    return checked, changes
 
 
 def _draft(contract, row):
@@ -106,22 +130,45 @@ def _draft(contract, row):
 def build(contract, memory, *, final=False):
     """Recompute selection from all observed rows. Never trust a cached positive list."""
     batches = memory["report_capture"]
-    eligible, duplicates, disputed = _eligible(contract, batches)
+    if (not 1 <= len(batches) <= 40 or len({b["step_id"] for b in batches}) != len(batches)
+            or [source(batch) for batch in batches] != memory["evidence"]):
+        raise ValueError("The report observation history is incomplete")
+    original = [batch for batch in batches if not batch["recheck_step"]]
+    repeats = [batch for batch in batches if batch["recheck_step"]]
+    eligible, duplicates, disputed = _eligible(contract, original)
     selected = eligible[:contract.count]
-    complete = final and len(selected) == contract.count
+    pages = list(dict.fromkeys(row["source_url"] for row in selected))
+    inventory_ready = len(selected) == contract.count and len(pages) >= (2 if contract.multiple_pages else 1)
+    pending = pages[:] if contract.recheck and inventory_ready else []
+    changes = []
+    rechecked = 0
     chosen = {row["step_id"] for row in selected}
+    if repeats:
+        if (not pending or [entry["url"] for entry in repeats] != pending[:len(repeats)]
+                or batches != original + repeats):
+            raise ValueError("Recheck source is not an observed member of the qualified cohort")
+        observed, dup, conflicts = _eligible(contract, repeats)
+        duplicates += dup
+        disputed += conflicts
+        pending = pending[len(repeats):]
+        selected, changes = _changes(contract, selected, observed)
+        rechecked = len(selected)
+        chosen.update(row["step_id"] for row in selected)
+    complete = final and inventory_ready and not pending and len(selected) == contract.count
     evidence = [source(entry) for entry in batches if entry["step_id"] in chosen]
     refs = [entry["id"] for entry in evidence]
-    if not all(entry in memory["evidence"] for entry in evidence):
-        raise ValueError("The report lost a cited observation")
     drafts = [_draft(contract, row) for row in selected] if complete and contract.topic else []
     checks = [{"criterion": key, "evidence_ids": refs, "met": complete}
               for key in memory["planning"]["specification"]["success_criteria"]]
     return {
         "partial": not complete, "claims": [], "structured_records": selected,
-        "report": {"version": 1, "requested": contract.count, "qualifying": len(eligible), "duplicates": duplicates,
+        "report": {"version": 1, "requested": contract.count, "qualifying": rechecked if repeats else len(eligible),
+                   "candidate_identities": len({identity_key(r[contract.identity]) for b in original for r in b["rows"]}),
+                   "duplicates": duplicates,
                    "disputed": disputed, "identity_column": contract.identity, "sources": len({r["url"] for r in evidence}),
-                   "drafts": drafts, "capture_digest": digest(batches)},
+                   "drafts": drafts, "capture_digest": digest(batches),
+                   "multiple_pages": contract.multiple_pages, "rechecked": rechecked,
+                   "pending_rechecks": pending, "changes": changes if complete else []},
         "evidence": evidence,
         "verification": {"complete": complete, "checks": checks,
                          "explanation": ("Verified the requested count and field conditions against visible table rows."
@@ -136,5 +183,4 @@ def publishable(result, memory):
     if not contract or not memory.get("report_capture") or result.get("artifact") or "directory" in result:
         return False
     current = build(contract, memory, final=True)
-    # Verification status is assigned at the end of the normal action lifecycle.
     return current["verification"]["complete"] and all(result.get(k) == v for k, v in current.items())

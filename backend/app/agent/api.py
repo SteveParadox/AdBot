@@ -37,6 +37,9 @@ def task_output(job, task):
     route = task.memory.get("execution_route") or {}
     entity = route.get("entity") or directory.get("entity") or ""
     result = task.result or {}
+    report = (result or task.memory.get("research_partial") or {}).get("report")
+    if route.get("name") != "report" or not isinstance(report, dict) or report.get("version") != 1:
+        report = None
     verification = result.get("verification") or {}
     planning = task.memory.get("planning")
     # Earlier semantic inventories had no source-type gate. Preserve the stored
@@ -72,7 +75,8 @@ def task_output(job, task):
         "options": task.options,
         "result": result,
         "pending_step_id": task.pending_step_id,
-        "memory": {**task.memory, "planning": planning} if planning else task.memory,
+        "memory": {key: planning if key == "planning" else value for key, value in task.memory.items()
+                   if key not in {"report_capture", "report_recheck_step"}},
         "prompt_tokens": task.prompt_tokens,
         "completion_tokens": task.completion_tokens,
         "model_calls": task.model_calls,
@@ -86,8 +90,10 @@ def task_output(job, task):
             "entity": entity or None,
             "collection_kind": directory.get("collection_kind"),
             "collection_url": structured.get("source_url") or directory.get("collection_url"),
-            "unique_records": len(structured["records"]) if structured else len(records),
-            "matched_records": (len(result.get("structured_records", [])) if structured and verification.get("complete") else
+            "unique_records": (report.get("candidate_identities", 0) if report else
+                               len(structured["records"]) if structured else len(records)),
+            "matched_records": (report.get("qualifying", 0) if report else
+                                len(result.get("structured_records", [])) if structured and verification.get("complete") else
                                 sum(row.get("classification") == "match" for row in records.values())),
             "advertised_total": (structured["expected_count"] if structured else
                                  directory["totals"][0] if len(directory.get("totals", [])) == 1 else None),

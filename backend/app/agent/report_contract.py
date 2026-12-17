@@ -25,7 +25,7 @@ _UNSUPPORTED = re.compile(
 )
 _REQUEST = re.compile(
     r"(?:please )?(?:collect|find|list|identify|gather|locate|return|show) (?:me )?"
-    r"(?:exactly )?([1-9][0-9]{0,2}) (?:distinct |unique )?(.{1,80}?) where (.+)", re.I,
+    r"(?:(?:exactly|at least) )?([1-9][0-9]{0,2}) (?:distinct |unique )?(.{1,80}?) where (.+)", re.I,
 )
 _PREDICATE = re.compile(
     r"(.{1,80}?) (is on or after|is on or before|is after|is before|is not|is at most|is at least|"
@@ -83,6 +83,8 @@ class ReportContract:
     filters: tuple[Requirement, ...]
     topic: str | None
     contact: str | None
+    multiple_pages: bool
+    recheck: bool
 
     @property
     def identity(self):
@@ -110,10 +112,14 @@ def compile_report(objective, options, has_dataset=False):
     if not first:
         return None
     number, subject, conditions = first.groups()
+    multiple = re.search(r" (?:across|from) (?:multiple|at least two|different) (?:pages|sources)$", subject, re.I)
+    if multiple:
+        subject = subject[:multiple.start()]
     if (int(number) > 250 or not _NAME.fullmatch(subject) or _UNSUPPORTED.search(subject)
-            or _SENSITIVE.search(subject)):
+            or multiple and int(number) < 2 or _SENSITIVE.search(subject)
+            or re.search(r"\b(?:across|from|independent|verified by|with|without|in|at)\b", subject, re.I)):
         return None
-    columns, topic = (), None
+    columns, topic, recheck = (), None, False
     for clause in clauses[1:]:
         projection = re.fullmatch(r"(?:include|show|return) (.+)", clause, re.I)
         draft = re.fullmatch(r"(?:prepare|write|create) (?:personalized |personalised )?"
@@ -122,6 +128,8 @@ def compile_report(objective, options, has_dataset=False):
             columns = tuple(re.split(r", (?:and )?| and ", projection[1], flags=re.I))
         elif draft and topic is None:
             topic = normalized(draft[1])
+        elif re.fullmatch(r"(?:recheck|check again) once (?:and report (?:verified )?changes|for changes)", clause, re.I):
+            recheck = True
         elif not re.fullmatch(r"(?:do not|never) send(?: (?:them|anything|the drafts))?", clause, re.I):
             return None
     names = {normalized(name): name for name in columns}
@@ -158,4 +166,4 @@ def compile_report(objective, options, has_dataset=False):
         except ValueError:
             return None
         rules.append(Requirement(column, comparison, value))
-    return ReportContract(int(number), subject, columns, tuple(rules), names.get(topic), contact)
+    return ReportContract(int(number), subject, columns, tuple(rules), names.get(topic), contact, bool(multiple), recheck)

@@ -204,3 +204,53 @@ def test_explicitly_bounded_observations(monkeypatch):
     with pytest.raises(RuntimeError, match="budget"):
         capture(runner, request, table())
     assert not runner.memory["evidence"] and not runner.memory.get("report_capture")
+
+
+def test_multi_page_qualification_needs_a_distinct_supported_identity():
+    goal = GOAL.replace("rental desks", "rental desks across multiple pages")
+    runner, request = setup(goal)
+    capture(runner, request, table())
+    memory = runner.memory
+    assert not memory["quantity_review"]["ready"]
+    assert "source_pages" in memory["quantity_review"]["missing"]
+    assert build(request, memory, final=True)["partial"]
+    capture(runner, request, table(), 15, url=SOURCE + "2")
+    assert build(request, memory, final=True)["partial"]  # a mirror
+    third = [["Acre", "34", "Bay", "Skis", "desk@example.net"]]
+    capture(runner, request, table(third), 20, url=SOURCE + "3")
+    result = build(request, memory, final=True)
+    assert not result["partial"]
+    assert [row["identity"] for row in result["structured_records"]] == ["Kite", "Acre"]
+    assert not compile_report(GOAL.replace("rental desks", "rental desks from independent sources"), {})
+
+
+def test_counterevidence_cannot_be_silently_removed_during_review():
+    runner, request = setup()
+    capture(runner, request, table())
+    capture(runner, request, table([["Kite", "49", "Bay", "Poles", "rent@example.org"]]), 14, url=SOURCE + "2")
+    assert build(request, runner.memory, final=True)["partial"]
+    runner.memory["report_capture"].pop()
+    with pytest.raises(ValueError, match="history"):
+        build(request, runner.memory, final=True)
+
+
+def test_second_pass_is_limited_to_previous_urls_and_the_same_identity():
+    runner, request = setup(GOAL + " Recheck once for changes.")
+    capture(runner, request, table())
+    memory = runner.memory
+    assert reports.pending_check(memory) == [SOURCE]
+    assert "second_observation" in memory["quantity_review"]["missing"]
+    assert reports.propose(runner, request, {"url": SOURCE}, {}).url == SOURCE
+    memory["report_recheck_step"] = 13
+    with pytest.raises(RuntimeError, match="comparable"):
+        capture(runner, request, table(), 14, url=SOURCE + "2")
+    other = deepcopy(ROWS)
+    other[0][1] = "33"
+    capture(runner, request, table(list(reversed(other))), 14)
+    result = build(request, memory, final=True)
+    assert reports.pending_check(memory) == []
+    assert len(result["report"]["drafts"]) == 2
+    assert result["report"]["changes"] == [{"identity": "Kite", "field": "Fee", "before": "32",
+                                            "after": "33", "evidence_ids": ["capture-12", "capture-14"]}]
+    assert {record["step_id"] for record in result["structured_records"]} == {14}
+    assert reports.propose(runner, request, {"url": SOURCE}, {}).decision == "COMPLETE"

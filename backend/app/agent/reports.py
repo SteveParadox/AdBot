@@ -74,6 +74,7 @@ def _projection(spec, group):
             unresolved.add(identity_key(fields[spec.identity]))
     return {
         "group": group["id"], "subject": group["label"], "headings": headings,
+        "observed_headers": [rows[0]["segments"][mapping[name]]["label"] for name in headings],
         "positions": mapping, "rows": projected, "unresolved": sorted(unresolved),
     }
 
@@ -120,13 +121,34 @@ def _remember_links(runner, spec, page):
     )
 
 
+def pending_check(memory):
+    return memory.get("research_partial", {}).get("report", {}).get("pending_rechecks", [])
+
+
 def propose(runner, spec, page, offers):
     memory = runner.memory
-    _remember_links(runner, spec, page)
     current = memory.get("report_capture", [])
+    required = pending_check(memory)
+    if required:
+        if (not spec.recheck or not _safe_path(required[0])
+                or not any(c["url"] == required[0] and not c["recheck_step"] for c in current)):
+            raise RuntimeError("Only previously captured pages may be rechecked")
+        if not memory.get("report_recheck_step"):
+            return Decision(decision="NAVIGATE", url=required[0], confidence=1,
+                            observation="A first-pass source requires a second observation",
+                            reason="Repeat the authorized read once before deriving changes",
+                            expected_result="The original table can be inspected again")
+        if page["url"] != required[0] or len(offers) != 1:
+            raise RuntimeError("Recheck did not find a single comparable source table")
+    elif any(c["recheck_step"] for c in current):
+        if not memory["quantity_review"]["ready"]:
+            raise RuntimeError("The required cohort could not be verified after rechecking")
+        offers = {}
+    else:
+        _remember_links(runner, spec, page)
     seen = {(entry["url"], entry["group"], entry["projection"]) for entry in current}
     for key, item in offers.items():
-        if (page["url"], key, digest(item)) not in seen:
+        if required or (page["url"], key, digest(item)) not in seen:
             capture = RecordCapture(
                 group=key, identity=item["positions"][spec.identity] + 1,
                 fields=[{"name": name, "position": offset + 1} for name, offset in item["positions"].items()],
@@ -136,7 +158,7 @@ def propose(runner, spec, page, offers):
                             reason="Retain projected records before testing all conditions and conflicts",
                             expected_result="A source-bound set of candidate rows")
     verified = memory.get("quantity_review", {}).get("verified_count", 0)
-    if verified >= spec.count:
+    if memory.get("quantity_review", {}).get("ready"):
         citation = memory["evidence"][0]
         return Decision(decision="COMPLETE", confidence=1, observation="There are enough provisional records",
                         reason="Recheck all observed rows, dependencies and source receipts",
@@ -145,6 +167,8 @@ def propose(runner, spec, page, offers):
     candidate = frontier_candidate(memory.get("discovery_frontier", {}), page, runner.policy, memory["visited_urls"])
     if candidate and _safe_path(candidate.url):
         return candidate
+    if spec.multiple_pages and verified >= spec.count:
+        raise RuntimeError("The requested records did not span multiple source pages")
     raise RuntimeError(f"Only {verified} of {spec.count} qualifying records verified on the available sources")
 
 
@@ -158,7 +182,8 @@ def capture(runner, spec, page, choice, projections, step_id):
             or {f.name: f.position - 1 for f in choice.fields} != item["positions"]
             or choice.identity - 1 != item["positions"][spec.identity]):
         raise ValueError("The requested mapping no longer matches the offered source")
-    batch = {**item, "url": url, "step_id": step_id, "projection": proposal}
+    batch = {**item, "url": url, "step_id": step_id, "projection": proposal,
+             "recheck_step": memory.get("report_recheck_step")}
     batch["digest"] = digest(batch)
     captures = [*memory.get("report_capture", []), batch]
     evidence = source(batch)
@@ -168,6 +193,7 @@ def capture(runner, spec, page, choice, projections, step_id):
             or len(json.dumps(captures, ensure_ascii=False).encode()) > cfg.agent_collection_max_bytes):
         raise RuntimeError("Report exceeds the configured source or record budget")
     memory["report_capture"] = captures
+    memory.pop("report_recheck_step", None)
     memory["evidence"].append(evidence)
     return evidence, [record(fields, spec, url, step_id) for fields in batch["rows"]]
 
@@ -175,9 +201,17 @@ def capture(runner, spec, page, choice, projections, step_id):
 def retain(spec, memory):
     partial = build(spec, memory)
     count = len(partial["structured_records"])
+    report = partial["report"]
+    missing = []
+    if count < spec.count:
+        missing.append("record_count")
+    if spec.multiple_pages and report["sources"] < 2:
+        missing.append("source_pages")
+    if spec.recheck and report["rechecked"] < spec.count:
+        missing.append("second_observation")
     memory["quantity_review"] = {
-        "verified_count": count, "required_count": spec.count,
-        "outcome": "verified_partial" if count else "insufficient_evidence", "missing": ["final_review"],
+        "verified_count": count, "required_count": spec.count, "ready": not missing,
+        "outcome": "verified_partial" if count else "insufficient_evidence", "missing": missing + ["final_review"],
     }
     memory["research_partial"] = partial
     return {"records": count, "required": spec.count}
@@ -189,13 +223,30 @@ def reconcile(runner):
     ids = {c["step_id"] for c in captures}
     if len(ids) != len(captures) or len(ids) > 40:
         raise ValueError("Invalid report source history")
+    ids.update(c["recheck_step"] for c in captures if c["recheck_step"])
     with transaction() as session:
         owned_job(session, runner.id, runner.token)
+        # A dropped, adverse capture is just as consequential as a changed
+        # affirmative row. Query the worker's immutable action history too.
+        succeeded = session.scalars(select(AgentStep.id).where(
+            AgentStep.job_id == runner.id, AgentStep.status == "succeeded",
+            AgentStep.decision["decision"].as_string() == "CAPTURE_RECORDS",
+        ).limit(41))
+        if not set(succeeded) <= {c["step_id"] for c in captures}:
+            raise ValueError("A prior capture was removed from the report")
         snapshots = {step.id: step for step in session.scalars(select(AgentStep).where(
             AgentStep.job_id == runner.id, AgentStep.id.in_(ids)))}
         for batch in captures:
             step = snapshots.get(batch["step_id"])
-            projection = {key: value for key, value in batch.items() if key not in {"step_id", "url", "digest", "projection"}}
+            projection = {key: value for key, value in batch.items()
+                          if key not in {"step_id", "url", "digest", "projection", "recheck_step"}}
+            if batch["recheck_step"]:
+                navigation = snapshots.get(batch["recheck_step"])
+                if (not navigation or navigation.status != "succeeded" or navigation.id >= batch["step_id"]
+                        or (navigation.decision or {}).get("decision") != "NAVIGATE"
+                        or navigation.decision.get("url") != batch["url"]
+                        or (navigation.outcome or {}).get("after_url") != batch["url"]):
+                    raise ValueError("The recheck has no durable navigation receipt")
             if (not step or step.status not in {"succeeded", "interrupted"}
                     or (step.decision or {}).get("decision") != "CAPTURE_RECORDS" or not _valid_page(step.observation)
                     or runner.policy.check(step.observation["url"]) != batch["url"]

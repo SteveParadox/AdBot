@@ -13,7 +13,10 @@ from tempfile import TemporaryDirectory
 from threading import Thread
 import os
 
-from corpus import corpus, grade, render
+if __package__:
+    from .corpus import corpus, grade, render
+else:
+    from corpus import corpus, grade, render
 
 HERE = Path(__file__).resolve().parent
 

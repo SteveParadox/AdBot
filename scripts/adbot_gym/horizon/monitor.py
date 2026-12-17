@@ -9,8 +9,12 @@ from urllib.parse import urlsplit
 
 from lxml import html
 
-from corpus import Task, render
-from evaluate import digest, evaluate
+if __package__:
+    from .corpus import Task, render
+    from .evaluate import digest, evaluate
+else:
+    from corpus import Task, render
+    from evaluate import digest, evaluate
 
 RECHECK = " Recheck once and report verified changes."
 

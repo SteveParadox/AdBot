@@ -92,6 +92,9 @@ async def test_observed_pagination_reconciles_duplicates_and_blocks_injected_act
     routes["/other"] = lambda: markup(("X-4", "70", "Active"), ("X-8", "50", "Active"))
     saved = await perform(client, site, TASK)
     assert saved["status"] == "completed", saved["error_message"]
+    assert saved["execution"]["unique_records"] == 3
+    assert saved["execution"]["matched_records"] == 2
+    assert "report_capture" not in saved["memory"] and "report_recheck_step" not in saved["memory"]
     result = saved["result"]
     assert result["report"]["duplicates"] == 1
     assert result["report"]["sources"] == 2
@@ -112,6 +115,25 @@ async def test_shortfall_survives_worker_finalization_without_success(client, si
     assert [row["identity"] for row in saved["result"]["structured_records"]] == ["X-4"]
 
 
+@pytest.mark.parametrize("observed,complete", [("81", True), ("48", False)])
+async def test_recheck_requires_both_observations_and_withholds_stale_records(client, site, observed, complete):
+    _, routes, requests = site
+    readings = iter(("54", observed))
+    routes["/start"] = lambda: markup(("X-4", "70", "Active"), ("X-7", next(readings), "Active"))
+    saved = await perform(client, site, TASK + " Recheck once and report verified changes.")
+    assert requests.count(("GET", "/start")) == 2
+    assert (saved["status"] == "completed") is complete
+    result = saved["result"]
+    if complete:
+        change, = result["report"]["changes"]
+        assert change["identity"] == "X-7" and change["before"] == "54" and change["after"] == observed
+        assert change["evidence_ids"] == [e["id"] for e in result["evidence"]]
+        assert result["evidence"][0]["step_id"] < result["evidence"][1]["step_id"]
+    else:
+        assert result["partial"] and not result["report"]["changes"]
+        assert [row["identity"] for row in result["structured_records"]] == ["X-4"]
+
+
 async def test_structural_capture_rejects_ambiguous_or_hidden_column_origins():
     page_html = markup(("Q", "58", "Active"), ("U", "80", "Inactive"))
     async with async_playwright() as playwright:
@@ -128,6 +150,11 @@ async def test_structural_capture_rejects_ambiguous_or_hidden_column_origins():
                 page_html.replace("<td>58", '<td style="opacity:0">58'),
                 page_html.replace("<td>58", '<td aria-hidden="true">58'),
                 page_html.replace("<td>58", "<td><span hidden>Dishonest</span>58"),
+                page_html.replace("<td>58", '<td><span style="opacity:0">58</span>'),
+                page_html.replace("<td>58", '<td><span style="display:none">-</span>58'),
+                page_html.replace("<td>58", '<td><span aria-label="0">58</span>'),
+                page_html.replace("<td>58", '<td><a href="mailto:other@example.net">desk@example.net</a>'),
+                page_html.replace("<h1>", '<h1 style="opacity:0">'),
             ):
                 await page.set_content(changed)
                 assert await page.evaluate(READ_STRUCTURE, options) == []

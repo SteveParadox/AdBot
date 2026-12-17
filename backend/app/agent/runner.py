@@ -1512,6 +1512,8 @@ class AgentRunner(Runner):
                     else:
                         outcome = (await controller.act(decision, effective, approved, read_only=True)
                                    if deterministic else await controller.act(decision, effective, approved))
+                    if report and decision.decision == "NAVIGATE" and reports.pending_check(self.memory):
+                        self.memory["report_recheck_step"] = step_id
                 # COMPLETE has no browser side effect; the current observation
                 # already grounds its evidence. Do not add a fallible browser read.
                 no_browser_action = decision.decision in {"COMPLETE", "CAPTURE_RECORDS", "EXTRACT", "SUMMARIZE"}
@@ -1541,7 +1543,8 @@ class AgentRunner(Runner):
                         self.memory["evidence"],
                         await database_call(self.dataset_count),
                         bool(self.memory.get("export_artifact")),
-                        collection_complete=False if enumeration or (directory and not self.memory.get("structured_capture")) else None,
+                        collection_complete=(self.memory.get("quantity_review", {}).get("ready", False) if report else
+                                             False if enumeration or (directory and not self.memory.get("structured_capture")) else None),
                         source_verified=False if enumeration else bool(directory.state.get("source_relevance")) if directory and not self.memory.get("structured_capture") else None,
                     )
                 active_id = self.memory["planning"]["active_subtask"]
