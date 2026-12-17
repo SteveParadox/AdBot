@@ -50,14 +50,16 @@ export function createQueryClient() {
 function mutationFamilies(path: string, token?: string): readonly QueryKey[] {
   const [root, id, action, operation] = path.split("?")[0].split("/").filter(Boolean);
   const extraction = (kind: string, dataset?: string): QueryKey => ["extraction", token, kind, ...(dataset ? [dataset] : [])];
-  if (root === "websites") return action === "deleted" ? [["websites"], ["workflows"], ["schedules"], ["jobs"], ["recent-jobs"], ["agent-tasks"], ["agent-datasets"], extraction("datasets"), ["overview"]] : [["websites"]];
+  if (root === "websites") return action === "deleted" ? [["skills"], ["experience"], ["websites"], ["workflows"], ["schedules"], ["jobs"], ["recent-jobs"], ["agent-tasks"], ["agent-datasets"], extraction("datasets"), ["overview"]] : [["websites"]];
   if (root === "workflows") return [["workflows"]];
   if (root === "schedules") return [["schedules"], ["overview"]];
   if (root === "jobs") return [["jobs"], ["recent-jobs"], ["automation"], ["agent-tasks"], ...["job", "pages", "logs", "agent-task", "agent-steps"].map(key => [key, id])];
   if (root === "agent" && id === "tasks") return [["agent-tasks"], ["recent-jobs"], ["jobs"], ...(action ? [["agent-task", action], ["agent-steps", action]] : [])];
   if (root === "agent" && id === "config") return [["agent-config"]];
-  if (root === "agent" && id === "memories") return [["agent-memories"], ["memory"], ["memory-stats"], ["memory-history"], ["memory-graph"]];
-  if (root === "memory" && id === "v1") return action === "search" ? [] : [["memory"], ["memory-policy"], ["memory-stats"], ["memory-history"], ["memory-graph"], ["agent-memories"]];
+  if (root === "skills" && id === "v1") return [["skills"], ["memory-stats"]];
+  if (root === "agent" && id === "memories") return [["skills"], ["experience"], ["agent-memories"], ["memory"], ["memory-stats"], ["memory-history"], ["memory-graph"]];
+  if (root === "memory" && id === "v1" && path.split("?")[0].endsWith("/feedback")) return [["memory"], ["memory-history"]];
+  if (root === "memory" && id === "v1") return action === "search" ? [] : [["skills"], ["experience"], ["memory"], ["memory-policy"], ["memory-stats"], ["memory-history"], ["memory-graph"], ["agent-memories"]];
   if (root === "extraction" && id === "schemas") return action === "validate" ? [] : [extraction("schemas")];
   if (root === "extraction" && id === "datasets") {
     if (operation === "deleted") return [extraction("datasets"), ["agent-datasets"], ["websites"], ...["records", "changes", "runs", "exports"].map(kind => extraction(kind, action))];

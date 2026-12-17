@@ -6,6 +6,7 @@ import { Button, Field } from "./ui";
 import remarkGfm from "remark-gfm";
 import { api, ApiError, type Collection, type Event } from "./api";
 import { subscribeEventStream, type StreamState } from "./useEventStream";
+import { ResearchSummary, ClaimReview, type ResearchChecks } from "./ResearchChecks";
 import "./research.css";
 
 const ROOT = "/research/v1";
@@ -32,7 +33,6 @@ type Product = {
   extraction_method?: string; comparison_group?: string | null; comparable_sources?: number; budget_requested?: boolean;
   suitability?: { status: "met" | "not_met" | "unknown" | "not_requested"; requirements: SuitabilityCheck[]; workload_hints: SuitabilityCheck[]; score: number };
 };
-type Claim = { text: string; kind: string; evidence: string[] };
 type ResearchSubquestion = {
   id: string; question: string; status: "covered" | "partial" | "missing" | "conflicting";
   evidence: string[]; searches: number; used_in_answer: boolean;
@@ -45,7 +45,7 @@ type ConversationContext = {
 type Task = {
   id: string; status: string; question: { question: string; mode: Mode; country?: string; freshness?: string };
   conversation_id: string; mode: Mode; error: string | null;
-  result: { answer?: string; quality?: string; notes?: string[]; sources?: Source[]; products?: Product[]; claims?: Claim[]; research_plan?: ResearchSubquestion[]; coverage_rounds?: number; conversation_context?: ConversationContext };
+  result: ResearchChecks & { answer?: string; quality?: string; notes?: string[]; sources?: Source[]; products?: Product[]; research_plan?: ResearchSubquestion[]; coverage_rounds?: number; conversation_context?: ConversationContext };
 };
 type Conversation = { id: string; title: string; updated_at: number; messages?: Task[]; total?: number };
 type ProviderConfig = { enabled: boolean; model_configured: boolean; providers: { name: string }[] };
@@ -138,12 +138,13 @@ function ProductResults({ products, sources }: { products: Product[]; sources: S
 function Answer({ task, token, onRetry, retryDisabled }: {task: Task; token: string; onRetry: () => void; retryDisabled: boolean}) {
   const [open, setOpen] = useState(false);
   const [evidence, setEvidence] = useState<Evidence[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [evidenceError, setEvidenceError] = useState("");
   const sources = task.result.sources || [];
   const products = task.result.products || [];
   const markdown = task.result.answer;
   useEffect(() => {
-    if (!open || !sources.length) return;
+    if (!open || !sources.length || loaded) return;
     const controller = new AbortController();
     async function load() {
       const records: Evidence[] = [];
@@ -157,12 +158,13 @@ function Answer({ task, token, onRetry, retryDisabled }: {task: Task; token: str
         setEvidence([...records]);
         setEvidenceError("");
         offset += page.items.length;
-        if (!page.items.length || offset >= page.total) return;
+        if (offset >= page.total) {setLoaded(true); return;}
+        if (!page.items.length) throw new Error("Evidence list is incomplete. Reopen to retry.");
       }
     }
     void load().catch(error => {if (!controller.signal.aborted) setEvidenceError((error as Error).message);});
     return () => controller.abort();
-  }, [open, token, task.id, sources.length]);
+  }, [open, token, task.id, sources.length, loaded]);
 
   return <article className="research-turn panel">
     <h3 className="research-question">{task.question.question}</h3>
@@ -171,6 +173,7 @@ function Answer({ task, token, onRetry, retryDisabled }: {task: Task; token: str
     {markdown && <div className="research-markdown">
       <AnswerMarkup text={markdown} sources={sources} direct={task.mode === "direct"} />
     </div>}
+    <ResearchSummary result={task.result} />
     {!!task.result.notes?.length && <ul className="research-notes">{task.result.notes.map(note => <li key={note}>{note}</li>)}</ul>}
     {task.result.conversation_context?.anchor_id && <details className="research-sources">
       <summary>Conversation context used</summary>
@@ -194,6 +197,8 @@ function Answer({ task, token, onRetry, retryDisabled }: {task: Task; token: str
     {!!sources.length && <details className="research-sources" onToggle={event => setOpen(event.currentTarget.open)}>
       <summary>Sources and evidence ({sources.length})</summary>
       {evidenceError && <p role="alert">{evidenceError}</p>}
+      {open && !loaded && !evidenceError && <p role="status">Loading evidence…</p>}
+      {open && loaded && <ClaimReview result={task.result} evidence={evidence} sources={sources} />}
       <ol>{sources.map(source => <li key={source.id}>
         <SourceLink href={source.url}>{source.title} <ExternalLink size={13} /></SourceLink>
         {source.metadata?.document_type === "pdf" && <p>PDF · {source.metadata.pages_examined} of {source.metadata.page_count} pages examined{source.metadata.extraction_truncated ? " · extraction limited" : ""}</p>}
@@ -396,7 +401,7 @@ export default function Research() {
         </div>}
         {config && !config.enabled && <p role="status" className="research-partial">Research is disabled. Ask the workspace operator to enable it.</p>}
         {config?.enabled && !config.providers.length && <p role="status" className="research-partial">No search providers are configured.</p>}
-        {config?.enabled && !config.model_configured && <p role="status" className="research-partial">A model provider is needed for answer synthesis.</p>}
+        {config?.enabled && !config.model_configured && <p role="status" className="research-partial">Without a model provider, direct mode can still solve supported calculations.</p>}
         {!tasks.length && <div className="research-empty panel"><h2>What would you like to research?</h2>
           {["What are the latest developments in quantum computing?", "Find affordable AI engineering laptops in Nigeria",
             "Compare PostgreSQL and Cassandra for high-throughput applications"].map(text =>

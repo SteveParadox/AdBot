@@ -289,3 +289,28 @@ def test_explicit_file_change_notice_is_not_published_twice(client, target):
         request_counters.reset(binding)
     with Session() as session:
         assert len(session.scalars(select(ResourceChange)).all()) == before+1
+
+
+def test_memory_and_skill_changes_refresh_only_owner_without_publishing_identifiers(client, monkeypatch):
+    import hashlib
+
+    from app.config import settings
+    from app.realtime import publish_change, read_batch
+    from conftest import KEY
+
+    owner = hashlib.sha256(KEY.encode()).hexdigest()
+    monkeypatch.setattr(settings(), "memory_enabled", True)
+    created = client.post("/api/memory/v1/memories", json={
+        "content": "Saved condensed product display preference", "category": "user", "kind": "user",
+        "provenance": [{"type": "user", "reference": "explicit input"}],
+    })
+    assert created.status_code == 201
+    identifier = created.json()["id"]
+    assert client.post("/api/memory/v1/search", json={"query": "condensed"}).status_code == 200
+    assert client.put(f"/api/memory/v1/memories/{identifier}/feedback",
+                      json={"revision": 1, "helpful": True}).status_code == 200
+    publish_change(owner, "/api/skills/v1/private-version/review", "a" * 32)
+    _, changes = read_batch(owner, 0, 0)
+    assert [row["path"] for row in changes] == ["/memory/v1", "/memory/v1/feedback", "/skills/v1"]
+    assert identifier not in json.dumps(changes)
+    assert read_batch("different-owner", 0, 0) == ([], [])
