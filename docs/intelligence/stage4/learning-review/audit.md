@@ -26,3 +26,15 @@ The fixture change will copy the existing registry for each test and restore it 
 * Can new experience grant its own permissions, be promoted without independent checks, or alter an existing baseline when those checks fail?
 
 These are open questions at baseline. The follow-up report gives separate measurements and remaining limitations.
+
+## Runtime reproductions before production changes
+
+The fixture-only revision 8094ee14831b344757a2cbe26b99a2217103abf9 preserved all runtime code. The order replay then passed all eight controls in both orders, with the synthetic construction skip kept separate. The review test file was frozen against this revision before editing production code. It had 2 passing redaction controls and 26 failing regression probes.
+
+* Seven correction cases lost a one-day retention ceiling, a validity end or source links, activated a noncurrent fact, or reopened a superseded, archived or expired entry.
+* Three retrieval cases exhausted the ten-candidate lexical lane on longer words or missed a Unicode case variant. Whole-token scoring runs too late if the correct row is absent from that lane.
+* Nine checkpoint cases returned historical hints or attempted a simulated embedding dispatch after cancellation or opt-out. One case revokes opt-in during the await. The async stub performs no I/O.
+* Five experience cases double-counted one failed task after retry or accepted inconsistent restored metadata. A repeated observation could trigger a recommendation intended for two failures.
+* Two mapping cases allowed promotion or execution recheck after losing the source episode provenance. The retained training task and its verified capture were otherwise unchanged.
+
+These are constructed regression probes. They share fixtures and are unsuitable for estimating field error rates. The original development latency probe supplies an independent timing control on 240 records, 24 queries per sweep and three measured sweeps after one warmup. It uses SQLite, disables models and embeddings, and allows 100 candidates and 600 bytes per context. The raw files retain all samples.
