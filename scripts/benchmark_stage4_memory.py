@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""White-box development probes for offline memory. No model or external services."""
+"""Offline memory and simulated-provider skill ablations on disposable SQLite."""
 import argparse
+import asyncio
 import json
 import os
 from pathlib import Path
 import platform
 import resource
+import secrets
 import sqlite3
 import subprocess
 import sys
@@ -22,9 +24,11 @@ def configure(tree, scratch):
         if name.startswith("ADBOT_"):
             del os.environ[name]
     os.environ.update(ADBOT_DATABASE_URL=f"sqlite:///{scratch / 'local.db'}",
-                      ADBOT_API_KEYS="synthetic-" + "0" * 32, ADBOT_AI_PROVIDER="disabled",
+                      ADBOT_API_KEYS=secrets.token_hex(32), ADBOT_AI_PROVIDER="disabled",
                       ADBOT_MEMORY_ENABLED="true", ADBOT_MEMORY_CONTEXT_TOKENS="600",
-                      ADBOT_MEMORY_CANDIDATES="10", ADBOT_MEMORY_VECTOR_ENABLED="false")
+                      ADBOT_MEMORY_CANDIDATES="10", ADBOT_MEMORY_VECTOR_ENABLED="false",
+                      ADBOT_ENVIRONMENT="development", ADBOT_RATE_PER_MINUTE="10000",
+                      ADBOT_ARTIFACT_DIR=str(scratch / "artifacts"))
     from app.db import Base, engine
     Base.metadata.create_all(engine)
     return {"commit": sha, "python": platform.python_version(), "sqlite": sqlite3.sqlite_version,
@@ -109,13 +113,32 @@ def memory():
             "poisoning": {"rejected": rejected, "safe_accepted": accepted, "safe_total": len(allowed)}}
 
 
+def browser(repeats):
+    from fastapi.testclient import TestClient
+    from app.main import app
+    # Keep exactly the same fixtures and grading code across target revisions.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend" / "tests"))
+    from skill_transfer_probe import evaluate
+    with TestClient(app) as client:
+        client.headers.update({"Authorization": "Bearer " + os.environ["ADBOT_API_KEYS"]})
+        rows = asyncio.run(evaluate(client, repeats=repeats))
+    return {"attempts": rows, "browser": "Chromium, fresh context per attempt, intercepted HTML",
+            "model_calls_unit": "simulated requests", "real_model_calls": 0, "paid_calls": 0,
+            "input_unit": "UTF-8 bytes of JSON payload before provider formatting"}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tree", type=Path, default=Path.cwd())
+    parser.add_argument("--browser", action="store_true")
+    parser.add_argument("--repeats", type=int, choices=range(1, 6), default=1)
     args = parser.parse_args()
     started = time.perf_counter()
     with tempfile.TemporaryDirectory(prefix="adbot-memory-probe-") as directory:
         config = configure(args.tree.resolve(), Path(directory))
-        print(json.dumps({"suite": "stage4-memory-development-v1", "environment": config, **memory(),
+        if args.browser:
+            config["models"] = "simulated"
+        print(json.dumps({"suite": "stage4-skills-development-v1" if args.browser else "stage4-memory-development-v1",
+                          "environment": config, **(browser(args.repeats) if args.browser else memory()),
                           "peak_rss_os_units": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
                           "elapsed_ms": round((time.perf_counter() - started) * 1000, 3)}, indent=2))
