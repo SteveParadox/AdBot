@@ -99,15 +99,20 @@ class Observer:
         self.scopes = {}
         nodes = data.pop("visited")
         roots = data.pop("open_shadow_roots")
-        blocked = 0
+        blocked = timeouts = 0
         pending = [(f, 1) for f in page.main_frame.child_frames[:13]]
         scanned = 0
-        while pending and scanned < 12 and nodes < 6000 and len(data["elements"]) < 2000:
+        # Share the former 12 x 500 ms ceiling. A slow but permitted child
+        # can consume more of the window without extending the total budget.
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + 6
+        while (pending and scanned < 12 and nodes < 6000 and len(data["elements"]) < 2000
+               and loop.time() < deadline):
             frame, depth = pending.pop(0)
             scanned += 1
             doc = None
             try:
-                async with asyncio.timeout(.5):
+                async with asyncio.timeout_at(min(loop.time() + 1.5, deadline)):
                     if depth > 3 or not await self.frame_allowed(frame):
                         blocked += 1
                         continue
@@ -144,14 +149,17 @@ class Observer:
                     data["form_revisions"].extend(extra["form_revisions"])
                     data["elements"].extend({**entry, "frame": info} for entry in extra["elements"])
                     pending.extend((child, depth + 1) for child in frame.child_frames[:13])
-            except (BrowserError, ValueError, TimeoutError):
+            except TimeoutError:
+                timeouts += 1
+                blocked += 1
+            except (BrowserError, ValueError):
                 blocked += 1
             finally:
                 if doc is not None:
                     await doc.dispose()
         await asyncio.gather(*(doc.dispose() for _, doc, _ in old.values()), return_exceptions=True)
         data["candidate_limit"] |= bool(pending or blocked)
-        return {"blocked_frames": blocked, "frames_observed": len(self.scopes),
+        return {"blocked_frames": blocked, "frame_timeouts": timeouts, "frames_observed": len(self.scopes),
                 "frame_limit": bool(pending), "open_shadow_roots": roots,
                 "closed_shadow_roots": "unsupported", "scanned_nodes": nodes}
 

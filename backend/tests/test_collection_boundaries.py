@@ -433,6 +433,29 @@ async def test_assisted_approval_never_binds_a_changed_redacted_link(catalog_pag
 
 
 @pytest.mark.browser
+async def test_delayed_permitted_frame_can_use_remaining_shared_inspection_time(catalog_page, monkeypatch):  # noqa: F811
+    import asyncio
+
+    page = catalog_page
+    await page.set_content('<iframe srcdoc="<button>Review</button>"></iframe>')
+    observer = semantic_observer.Observer()
+    check = observer.frame_allowed
+    calls = 0
+
+    async def delayed(*args):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            await asyncio.sleep(.55)
+        return await check(*args)
+
+    monkeypatch.setattr(observer, "frame_allowed", delayed)
+    observation = await observer.observe(page, "t1", structure=True)
+    assert calls >= 2 and observation["observation_metrics"]["frames_observed"] == 1
+    assert any(e["name"] == "Review" and e["actionable"] for e in observation["elements"])
+
+
+@pytest.mark.browser
 @pytest.mark.parametrize("child", [False, True])
 async def test_replaced_documents_with_only_hidden_fields_expire_approvals(catalog_page, monkeypatch, child):  # noqa: F811
     page = catalog_page
