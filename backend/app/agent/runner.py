@@ -139,7 +139,7 @@ class AgentRunner(Runner):
                                          + (min(1536, cfg.ai_max_output_tokens) if getattr(self, "informational_mode", False) else 0))
             available, held, final = task_token_allowance(
                 maximum, spent, fallback_reserve=settings().agent_fallback_tokens,
-                primary=provider_index == 0 and len(settings().model_providers()) > 1,
+                primary=(reservation or {}).get("primary_attempt", provider_index == 0) and len(settings().model_providers()) > 1,
                 purpose=(reservation or {}).get("purpose"),
                 finalization_estimate=finalization_estimate,
                 handoff=bool(getattr(getattr(self, "model", None), "fallback_active", False)
@@ -151,22 +151,27 @@ class AgentRunner(Runner):
                     f"{max(0, maximum - spent)} remaining, {held} held for fallback, {final} held for finalization",
                     available_tokens=available,
                 )
+            evaluated = (reservation or {}).get("routing", {}).get("source") == "evaluated"
             if getattr(self, "fallback_notified", 0) != provider_index:
                 cfg = settings()
-                provider = cfg.ai_provider_order.split(",")[provider_index].strip() if cfg.ai_provider_order else "local"
+                order = [name.strip() for name in cfg.ai_provider_order.split(",") if name.strip()]
+                provider = (reservation or {}).get("provider") or (
+                    order[provider_index] if provider_index < len(order) else "local"
+                )
                 emit(
                     session,
                     self.id,
-                    "model_fallback",
+                    "model_selection" if evaluated else "model_fallback",
                     f"Using {provider} for this task",
                     provider=provider,
                     model=settings().model_providers()[provider_index][2],
                 )
-                self.fallback_notified = provider_index
+                if not evaluated:
+                    self.fallback_notified = provider_index
             task.model_calls += 1
             metrics = self.memory.setdefault("model_requests", [])
             metrics.append({k: v for k, v in (reservation or {}).items() if k in {
-                "purpose", "provider", "model", "request_chars", "estimated_input_tokens",
+                "purpose", "provider", "model", "request_chars", "estimated_input_tokens", "routing",
             }})
             del metrics[:-100]
             task.memory = {**task.memory, "current_stage": self.memory.get("current_stage"), "model_requests": list(metrics)}
