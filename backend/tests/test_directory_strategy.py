@@ -26,6 +26,36 @@ def observation(rows, *, total=1, forward=0, filtered=False):
             "kind": "tools", "filtered": filtered, "truncated": False, "busy": False, "forward_enabled": forward}}
 
 
+@pytest.mark.parametrize(("first", "second"), [
+    ("?ref=10&color=blue", "?color=blue&ref=10"),
+    ("?q=dark%20blue", "?q=dark+blue"),
+    ("?utm_campaign=news&id=52", "?id=52"),
+    ("?utm_source=search", "?utm_source=mail"),
+])
+def test_aliases_are_one_record_and_the_observed_source_stays_intact(first, second):
+    base = "https://example.test/details"
+    state = {}
+    strategy = DirectoryCollection("tools", state)
+    _, reason = strategy.advance(observation([row("West", "", base + suffix)
+                                             for suffix in (first, second)], total=2), 1, Policy())
+    result = directory_result(state, reason)
+    assert result["partial"] and result["directory"]["unique_records"] == 1
+    assert result["evidence"][0]["source_url"] == base + first
+
+
+def test_record_keys_preserve_distinct_application_values_and_ambiguous_aliases_are_unresolved():
+    from app.agent.progress import canonical_url
+
+    base = "https://example.test/details?"
+    for first, second in [("item=1", "item=2"), ("a=1&a=2", "a=2&a=1"), ("ref=x", "ref=y")]:
+        assert canonical_url(base + first, record_identity=True) != canonical_url(base + second, record_identity=True)
+    state = {}
+    rows = [row("First", "", base + "id=a"), row("Second", "", base + "id=a&utm_content=preview")]
+    _, reason = DirectoryCollection("tools", state).advance(observation(rows), 1, Policy())
+    result = directory_result(state, reason)
+    assert result["partial"] and result["directory"]["unknown"] == 1 and not result["claims"]
+
+
 @pytest.mark.parametrize("rows,changes,fragment", [
     ([row("Bot", "AI chatbot")], {"total": 2}, "advertised total"),
     ([row("Other", "AI")], {}, "could not be classified"),

@@ -6,12 +6,22 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from .research import topic_terms, research_terms
 
 
-def canonical_url(url):
+def canonical_url(url, *, record_identity=False):
     parsed = urlsplit(url)
     # Keep all application parameters (including pagination and authentication).
     # Repeated parameter values can be order-sensitive (e.g. sort priorities).
     # Python's stable sort preserves their relative ordering.
-    query = urlencode(sorted(parse_qsl(parsed.query, keep_blank_values=True), key=lambda pair: pair[0]))
+    fields = parse_qsl(parsed.query, keep_blank_values=True)
+    if record_identity:
+        # Only a comparison key. Never navigate to, authorize or cite it.
+        # Keep unknown and order-sensitive application parameters. Campaign
+        # attribution alone is insufficient proof that two records differ.
+        fields = [(key, value) for key, value in fields if key.casefold() not in {
+            "utm_source", "utm_medium", "utm_campaign", "utm_id", "utm_term",
+            "utm_content", "utm_source_platform", "utm_creative_format", "utm_marketing_tactic",
+            "gclid", "msclkid", "fbclid",
+        }]
+    query = urlencode(sorted(fields, key=lambda pair: pair[0]))
     return urlunsplit((parsed.scheme.lower(), parsed.netloc.lower(), parsed.path or "/", query, ""))
 
 

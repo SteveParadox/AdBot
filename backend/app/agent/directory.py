@@ -9,6 +9,7 @@ from .classification import classification_scope, direct_assessment, grounded_as
 from .collection_state import COLLECTION_STATE, filtered_url, same_partial_view, sensitive_url
 from .contracts import Decision, Target
 from .offline_collection import METHOD as OFFLINE_METHOD
+from .progress import canonical_url
 from .routing import collection_kinds, collection_role, collection_topic, directory_intent, words  # noqa: F401
 
 _FORWARD = re.compile(r"(?:next(?: page| results| products| tools| articles| prompts)?(?:[ \u2192\u203a\u00bb]+)?|(?:load|show) more(?: results| tools| products| articles| prompts| entries)?)", re.I)
@@ -344,7 +345,7 @@ def _collection_path(path):
 # Change this whenever the reader changes which content counts as public
 # evidence or how it distinguishes metadata, prose and coverage. Re-running a
 # classifier cannot recover a lost role or determine if old text was visible.
-_SOURCE_GENERATION = "directory-v3"
+_SOURCE_GENERATION = "directory-v4"
 
 
 def _observation_digest(state):
@@ -506,7 +507,9 @@ class DirectoryCollection:
             except ValueError:
                 state["truncated"] = True
                 continue
-            key = source.split("#", 1)[0]
+            # Retain the exact policy-checked source for the citation.
+            # Conflicting facts on aliases below veto publication.
+            key = canonical_url(source, record_identity=True)
             if self.entity == "table rows":
                 key = "table-row:" + hashlib.sha256(row["row_key"].encode()).hexdigest()
                 if batch.get("unpaginated"):
