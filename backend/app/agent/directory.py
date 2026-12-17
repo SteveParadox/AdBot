@@ -164,22 +164,37 @@ READ_DIRECTORY = r"""options => {
    const tagNodes = [...card.querySelectorAll('a[href],[itemprop=keywords],[data-tag-label]')]
      .filter(e=>visible(e) && topicLink(e));
    const topics = tagNodes.map(e=>clean(e.innerText)).filter(Boolean);
-   // A competing predicate can be outside the first paragraph. Only use
-   // verbatim lines, never reconstruct markup into a new affirmative claim.
-   const lines = card.innerText.split('\n').map(clean).filter(line=>line && line!==name &&
-     !labels.includes(line) && !topics.includes(line) && !/^(?:category|type|tags?|keywords?):\s*/i.test(line));
-   const description = lines.join(' ');
+   // Cards often repeat their accessible title between badges and prose.
+   // Joining across an omitted title or tag would invent a non-verbatim
+   // citation. Keep adjacent lines together, including nearby disclaimers.
+   const passages = [];
+   let current = [];
+   const flush = () => {
+     if (current.length) passages.push(current.join(' '));
+     current = [];
+   };
+   for (const line of card.innerText.split('\n').map(clean).filter(Boolean)) {
+     if (line===name || labels.includes(line) || topics.includes(line) ||
+         /^(?:category|type|tags?|keywords?):\s*/i.test(line)) flush();
+     else current.push(line);
+   }
+   flush();
+   const description = passages.sort((a,b)=>b.length-a.length)[0] || '';
+   // A second independent assertion outside the chosen passage can
+   // reverse it. Do not let a stronger-looking label outrank that uncertainty.
+   const competing = passages.slice(1).some(s=>/[.!?](?:\s|$)/.test(s) ||
+     /\b(?:is|are|was|were|not|no|never|without|only|instead|cannot|can['’]t)\b/i.test(s));
    const href = anchor.href;
    if (!/^https?:\/\//i.test(href) || href.length > 1800) {skipped.push(card); continue;}
-   const ambiguous = titles.some(e=>clean(e.innerText)!==name) ||
+   const ambiguous = competing || !quote.includes(description) || titles.some(e=>clean(e.innerText)!==name) ||
      links.some(e=>(!named || title.contains(e)) && e.href!==href) ||
      [...labels,...inline].some(value=>value.toLowerCase()!==category.toLowerCase());
    const truncated = name.length>180 || quote.length>1400 || category.length>160 ||
-     description.length>600 || topics.length>12 || topics.some(s=>s.length>80);
+     description.length>1000 || topics.length>12 || topics.some(s=>s.length>80);
    // Count one record per card, even when the card contains its own tag list.
    for (const nested of card.querySelectorAll('article,[role=listitem],li,tbody tr,[itemscope]')) suppressed.add(nested);
    const group = groups.get(card.parentElement) || [];
-   group.push({name:name.slice(0,180),category:category.slice(0,160),description:description.slice(0,600),href,
+   group.push({name:name.slice(0,180),category:category.slice(0,160),description:description.slice(0,1000),href,
      quote:quote.slice(0,1400),topics:topics.slice(0,12).map(s=>s.slice(0,80)),truncated,classification_conflict:ambiguous});
    groups.set(card.parentElement, group);
  }

@@ -323,6 +323,46 @@ async def test_replaced_and_hidden_records_invalidate_both_caches(catalog_page):
 
 
 @pytest.mark.browser
+async def test_card_repeated_title_does_not_splice_non_contiguous_support(catalog_page):
+    from app.agent.membership import observed_item
+
+    function = "The tool applies a measured turning force to fasten bolts on mechanical assemblies."
+    for extra, ambiguous in (("Updated August 2024", False), ("This is only a case.", True),
+                             ("Not designed for bolts", True)):
+        text = "".join(
+            f'<article><a href="{URL}/{name}">{name}</a><div><a rel="tag" href="/topics/metal">Metal</a></div>'
+            f'<div>{extra}</div><h2>{name}</h2><div>{function}</div>'
+            '<div>Adjustable head</div></article>' for name in ("Elm", "Cedar")
+        )
+        await catalog_page.set_content(f"<main><h1>Products</h1><p>2 products</p>{text}</main>")
+        batch = await catalog_page.evaluate(READ_DIRECTORY, {"subject": "torque wrenches"})
+        for row in batch["rows"]:
+            assert row["description"] == f"{function} Adjustable head"
+            assert row["description"] in row["quote"]
+            assert row["classification_conflict"] is ambiguous
+            assert row["topics"] == ["Metal"]
+        state = directory(batch)
+        assert len(state["records"]) == 2
+        for row in state["records"].values():
+            assert observed_item(ENTITY, "Find torque wrenches", row)["description"] == row["description"]
+            assert bool(row.get("classification_conflict")) is ambiguous
+
+
+@pytest.mark.browser
+async def test_long_contiguous_body_retains_late_counterevidence_within_bound(catalog_page):
+    text = "Details of the reinforced enclosure and its weatherproof fittings. " * 10
+    for suffix, cut in (("This is only a sleeve.", False), (text, True)):
+        markup = cards(f"<p>{text}{suffix}</p>")
+        await catalog_page.set_content(f"<main><h1>Products</h1><p>2 products</p>{markup}</main>")
+        batch = await catalog_page.evaluate(READ_DIRECTORY, {"subject": "torque wrenches"})
+        assert batch["truncated"] is cut
+        for row in batch["rows"]:
+            assert len(row["description"]) <= 1000
+            assert cut or row["description"].endswith(suffix)
+        assert directory_result(directory(batch))["partial"]
+
+
+@pytest.mark.browser
 async def test_model_votes_cannot_promote_metadata_or_a_competing_identity(catalog_page):
     from app.agent.classification import reviewable
 
