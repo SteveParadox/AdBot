@@ -104,7 +104,7 @@ def inventory_lead(objective):
     return _inventory_start(words(objective)) is not None
 
 
-def inventory_subject(objective):
+def inventory_subject(objective, *, coordinated=False):
     """Extract a simple literal category for either kind of inventory."""
     wording = _wording(objective)
     tokens = list(re.finditer(r"[^\W_]+", wording))
@@ -138,9 +138,28 @@ def inventory_subject(objective):
             return entity
     # Keep the entire subject. Stripping internal words or replacing it with
     # a familiar synonym can silently change which records qualify.
-    if _simple_subject(terms[start:]):
+    if _simple_subject(terms[start:]) or coordinated and shared_modifiers(phrase):
         return "semantic:" + phrase
     return None
+
+
+def shared_modifiers(subject):
+    """Retain both modifiers of one explicit collection head.
+
+    'Editing and publishing tools' has one head. Separate inventories,
+    disjunctions and instructions joined to an inventory remain unresolved.
+    """
+    terms = words((subject or "").removeprefix("semantic:"))
+    if not (4 <= len(terms) <= 8 and terms.count("and") == 1 and terms[-1] in _NOUNS):
+        return ()
+    split = terms.index("and")
+    left, right = terms[:split], terms[split+1:-1]
+    if not (_simple_subject(left) and _simple_subject(right)):
+        return ()
+    if any(term in _INVENTORY or term in _NOUNS or term in _NOUNS.values()
+           for term in left + right) or left[-1].endswith("s"):
+        return ()
+    return left, right
 
 
 def _simple_subject(terms):

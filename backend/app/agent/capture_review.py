@@ -9,7 +9,7 @@ from unicodedata import normalize
 from ..research.shopping import price_value
 from .classification import _forms, literal_label_equal, safe_excerpt, same_label
 from .inventory_request import COMPARISONS, inventory_request
-from .routing import exhaustive_request, words
+from .routing import exhaustive_request, shared_modifiers, words
 
 
 _EXCLUDES = {"except", "excluding", "without"}
@@ -273,9 +273,34 @@ def scope_verdict(scope, row):
     return next(iter(assertions.items()))
 
 
+def _word_root(token):
+    # A narrow morphology check used only to *reject* missing clauses in a
+    # coordinated request. This never grants a membership verdict.
+    for suffix in ("ing", "ion", "ism", "ist", "al", "ed", "es", "s", "e"):
+        if len(token) >= len(suffix) + 3 and token.endswith(suffix):
+            stem = token[:-len(suffix)]
+            return stem[:-1] if len(stem) >= 4 and stem[-1] == stem[-2] and suffix in {"ing", "ed"} else stem
+    return token
+
+
+def _supported_modifiers(modifiers, quote):
+    from .evidence_roles import has_denial
+    if not quote or has_denial(quote):
+        return False
+    roots = {_word_root(term) for term in words(quote)}
+    # Noun and verb forms can have different endings. Require a substantial
+    # common stem or the complete term for short words.
+    return all(any(root == term or min(len(root), len(term)) >= 5 and (
+        term.startswith(root) or root.startswith(term)
+    ) for root in roots) for term in (_word_root(part[-1]) for part in modifiers))
+
+
 def satisfies_scope(objective, row):
     """Recheck the original conditions and each field after restoration."""
     request = inventory_request(objective)
+    if modifiers := shared_modifiers(request.subject):
+        if not _supported_modifiers(modifiers, row.get("classification_evidence")):
+            return False
     if request.literal:
         key, target = request.literal
         quote = row.get("classification_evidence")
@@ -300,7 +325,7 @@ def satisfies_scope(objective, row):
 
 def check_record_scope(objective, records):
     request = inventory_request(objective)
-    if not (request.fields or request.conditions or request.literal):
+    if not (request.fields or request.conditions or request.literal or shared_modifiers(request.subject)):
         return
     for row in records.values():
         if row.get("classification") == "match" and not satisfies_scope(request, row):

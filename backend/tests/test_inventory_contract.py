@@ -40,6 +40,29 @@ def test_unparsed_inventory_cannot_degrade_to_an_unfiltered_table(suffix):
         listing("List all garden carts " + suffix + ".", description="This is a coffee mug.")
 
 
+@pytest.mark.parametrize(("goal","description"), [
+    ("List editing and publishing tools.", "Edit content and publish articles in one place."),
+    ("List planning and dispatch tools.", "Plan routes and dispatch local vehicles."),
+    ("List research and analysis products.", "Research use and perform financial analysis."),
+])
+async def test_two_modifiers_share_one_record_type_but_need_both_functions(goal, description):
+    proposal = listing(goal, description=description)
+    result = await finish(proposal)
+    assert len(result["structured_records"]) == 2
+    assert all(row["classification_evidence"] == description for row in result["structured_records"])
+
+
+@pytest.mark.parametrize("description", [
+    "Edit content for a variety of channels.",
+    "Publish articles and newsletters on demand.",
+    "Edit articles but do not publish them.",
+])
+async def test_two_matching_reviews_cannot_remove_the_other_modifier(description):
+    proposal = listing("List editing and publishing tools.", description=description)
+    with pytest.raises(ValueError):
+        await finish(proposal)
+
+
 @pytest.mark.parametrize("lead", ["Show", "Give me", "Provide", "Identify", "Could you show"])
 async def test_general_route_preserves_explicit_projection_on_unknown_compound_subject(lead):
     goal = f"{lead} garden carts and wheelbarrows."

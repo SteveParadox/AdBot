@@ -97,7 +97,7 @@ def inventory_request(objective, criteria=()):
     after = _FILTER.search(requested)
     if before:
         base = base[:before.start()]
-    subject = inventory_subject(base.rstrip(" ,"))
+    subject = inventory_subject(base.rstrip(" ,"), coordinated=True)
     if not (exhaustive_request(objective) or requested_operation(objective) == "enumeration" or inventory_lead(main)):
         return InventoryRequest()
     if after:
