@@ -11,6 +11,12 @@ from app.agent.classification import (AssessmentBatch, apply_assessments, assess
     "This is a garden cart. This is not a garden cart.",
     "This is not a garden cart.\nA garden cart.",
     "This is not a garden cart. Oriel is a garden cart.",
+    "This is a garden cart. A kitchen blender.",
+    "This is a garden cart. It is not one.",
+    "This is a garden cart. It isn’t.",
+    "This is a garden cart. It isn't.",
+    "This is a garden cart. It isn\u00e2\u20ac\u2122t.",
+    "This is a garden cart, but it is a kitchen blender.",
     "I maintain an archive about a competitor. It is a garden cart.",
     "I maintain an archive about a competitor. It is not a garden cart.",
 ])

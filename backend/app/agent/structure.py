@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 from pydantic import Field, model_validator
 
 from ..schemas import Strict
+from .capture_review import column_role
 from .collection_state import COLLECTION_STATE, filtered_url, sensitive_url
 
 
@@ -29,26 +30,72 @@ READ_STRUCTURE = r"""({rows, nodes, individual=false}) => {
  // fallback so large unrelated groups cannot starve it.
  const semanticReserve=individual && rows>=8 ? Math.min(24,Math.floor(rows/4)) : 0;
  let remaining=rows-semanticReserve;
- const fields = (row, headings) => {
-   if (!readable(row)) return {segments:[],truncated:true};
-   const children = [...row.children].filter(safe);
-   const cells = children.length ? children : [row];
-   const segments = [];
-   const names = [...new Set([...row.querySelectorAll('h2,h3,h4,[role=heading]')].filter(safe).map(text).filter(Boolean))];
-   if (individual && !row.matches('tr,[role=row]')) {
-     // Multiple different headings can be a composite region, not one record.
-     // Leave ambiguous identities for normal model-assisted mapping.
-     if (names.length===1 && names[0].length<=220) segments.push({value:names[0],label:'Record heading',truncated:false});
-   }
-   for (const cell of cells.slice(0,16)) {
-     const value = text(cell);
-     const index = [...row.children].indexOf(cell);
-     const tag = cell.matches('[rel~=tag],[itemprop=keywords],[data-tag-label]');
-     const category = cell.matches('[itemprop=category],[data-category-label]');
-     const label = clean(tag ? 'Tags' : headings[index] || (category ? 'Category' : cell.getAttribute('aria-label')));
+ const marker = e => topicLink(e) ? 'Tags' : e.matches(categorySelector) ? 'Category' :
+   e.matches(titleSelector) ? 'Record heading' : '';
+ const marked = e => [...e.querySelectorAll([topicSelector,categorySelector,titleSelector].join(','))]
+   .filter(n=>marker(n) && visible(n));
+ const recordParts = (parts, name='', headers=[]) => {
+   const segments=[];
+   let truncated=false, visits=0;
+   const addPart=(value,label)=>{
+     if (segments.length>=16) {truncated=true;return;}
      segments.push({value:value.slice(0,500),label:label.slice(0,120),truncated:value.length>500 || label.length>120});
+   };
+   if (name) addPart(name,'Record heading');
+   // Keep direct text siblings, including disclaimers, in observed order.
+   // Split mixed wrappers at metadata boundaries. Never flatten an incidental
+   // tag, a heading or an exact category label into functional evidence.
+   const visit=(node,label='',depth=0)=>{
+     if (++visits>256 || depth>12) {truncated=true;return;}
+     if (node.nodeType===Node.TEXT_NODE) {
+       const value=clean(node.data);
+       if (!value) return;
+       if (!text(node.parentElement).includes(value)) {truncated=true;return;}
+       addPart(value,label);
+       return;
+     }
+     if (node.nodeType!==Node.ELEMENT_NODE || node.matches('script,style,template')) return;
+     if (!safe(node) || !readable(node)) {
+       if (node.getClientRects().length) truncated=true;
+       return;
+     }
+     const value=text(node);
+     const own=marker(node), nested=marked(node);
+     let kind=own;
+     if (!own && nested.length) {
+       const whole=nested.find(n=>text(n)===value);
+       if (!whole) {
+         // A physical column cannot be silently projected as several columns.
+         if (headers.length) {truncated=true;return;}
+         for (const child of node.childNodes) {
+           visit(child,label,depth+1);
+           if (truncated) break;
+         }
+         return;
+       }
+       kind=marker(whole);
+     }
+     if (nested.some(topicLink)) kind='Tags';
+     if (kind==='Record heading' && value===name) return;
+     if (kind==='Record heading' && /^(?:item|title|name|product)$/i.test(label)) kind=label;
+     addPart(value,kind || label || clean(node.getAttribute('aria-label')));
+   };
+   let index=0;
+   for (const part of parts) {
+     visit(part,part.nodeType===Node.ELEMENT_NODE ? headers[index++] || '' : '');
+     if (truncated) break;
    }
-   return {segments, ambiguous:names.length>1, truncated:cells.length>16 || segments.some(s=>s.truncated)};
+   return {segments,truncated:truncated || segments.some(s=>s.truncated)};
+ };
+ const fields = (row, headings) => {
+   if (!readable(row) || row.matches('[colspan]:not([colspan="1"]),[rowspan]:not([rowspan="1"])') ||
+       (headings.length && headings.length!==row.children.length) ||
+       row.querySelector('[colspan]:not([colspan="1"]),[rowspan]:not([rowspan="1"])'))
+     return {segments:[],truncated:true};
+   const names = [...new Set([...row.querySelectorAll(titleSelector)].filter(safe).map(text).filter(Boolean))];
+   const name=individual && !row.matches('tr,[role=row]') && names.length===1 && names[0].length<=220 ? names[0] : '';
+   const parts=row.childElementCount && !marker(row) ? row.childNodes : [row];
+   return {...recordParts(parts,name,headings),ambiguous:names.length>1};
  };
  const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_ELEMENT);
  let parent = walker.currentNode;
@@ -119,21 +166,50 @@ READ_STRUCTURE = r"""({rows, nodes, individual=false}) => {
  }
  if (individual) {
    const content = document.querySelector('main,[role=main]') || document.body;
-   // Semantic fallback: only a heading's own adjacent visible paragraph.
-   // Never combine the title with descriptions from unrelated regions.
+   // Use the same typed reader for alternatives to repeated records. Read
+   // adjacent counterevidence up to the next record boundary, even if the
+   // first paragraph appears decisive. A clipped window cannot certify a row.
+   const boundary='h1,h2,h3,h4,h5,h6,[role=heading],article,section,[role=listitem],li,tr,[itemscope],form,table';
+   const adjacent=(h,minLength)=>{
+     const name=text(h), p=h.nextElementSibling;
+     if (!safe(h) || !name || topicLink(h) || marked(h).some(topicLink) ||
+         !p || !p.matches('p,[itemprop~="description" i]') || !safe(p) || marker(p) || marked(p).length) return;
+     for (let parent=h.parentElement;parent;parent=parent.parentElement) {
+       if (marker(parent)) return;
+       if (parent===content) break;
+     }
+     const description=text(p);
+     if (description.length<minLength || description.length>500 || description===name) return;
+     const parts=[];
+     // A heading inside a single card must not erase an earlier disclaimer.
+     // On a flat page, text preceding this heading belongs to another record.
+     if (h.parentElement!==content && h.parentElement.querySelectorAll(titleSelector).length===1) {
+       for (let n=h.previousSibling;n;n=n.previousSibling) {
+         if (n.nodeType===Node.ELEMENT_NODE && (n.matches(boundary) || n.querySelector(boundary))) break;
+         if (parts.length>=32) return;
+         parts.unshift(n);
+       }
+     }
+     for (let n=h.nextSibling;n;n=n.nextSibling) {
+       if (n.nodeType===Node.ELEMENT_NODE && (n.matches(boundary) || n.querySelector(boundary))) break;
+       if (parts.length>=32) return;
+       parts.push(n);
+     }
+     const row=recordParts(parts,name);
+     if (row.truncated) return;
+     const support=row.segments.find(s=>s.value===description && (!s.label || /^description$/i.test(s.label)));
+     if (!support) return;
+     support.label='Description';
+     return row;
+   };
    const semanticRecords=[];
    const headings=[...content.querySelectorAll('h2,h3,h4,[role=heading]')].slice(0,Math.min(nodes,160));
    const semanticLimit=Math.min(remaining+semanticReserve,24);
    if (semanticLimit>=2) for (const h of headings) {
      if (!safe(h) || h.closest('nav,aside,header,footer,[role=navigation]')) continue;
-     const name=text(h), p=h.nextElementSibling;
-     if (!name || name.length>160 || !p || !p.matches('p,[itemprop=description]') || !safe(p)) continue;
-     const description=text(p);
-     if (description.length<25 || description.length>500 || description===name) continue;
-     semanticRecords.push({truncated:false,segments:[
-       {label:'Record heading',value:name,truncated:false},
-       {label:'Description',value:description,truncated:false}
-     ]});
+     const row=adjacent(h,25);
+     if (!row || row.segments[0].value.length>160) continue;
+     semanticRecords.push(row);
      if (semanticRecords.length>=semanticLimit) break;
    }
    if (semanticRecords.length>=2 && groups.length<12) {
@@ -143,23 +219,10 @@ READ_STRUCTURE = r"""({rows, nodes, individual=false}) => {
    const title = [...content.querySelectorAll('h1,[role=heading][aria-level="1"]')].filter(safe);
    if (title.length===1 && text(title[0]) && text(title[0]).length<=220) {
      const label=text(title[0]);
-     // Keep introductory evidence local to this heading; do not mix cards.
-     const owner=title[0].closest('article,section,[role=region]') || content;
-     const walk=document.createTreeWalker(owner,NodeFilter.SHOW_ELEMENT);
-     const details=[];
-     let found=false;
-     for (let node=walk.nextNode(), count=0;node && count++<nodes;node=walk.nextNode()) {
-       if (node===title[0]) {found=true;continue;}
-       if (!found) continue;
-       if (node.matches('h1,h2,h3,h4,h5,h6,[role=heading],article,section,[role=listitem],li,tr,[itemscope],form,table')) break;
-       if (!node.matches('p,[itemprop=description]') || !safe(node)) continue;
-       const value=text(node);
-       if (value.length>=30 && value.length<=500 && !details.includes(value)) details.push(value);
-       if (details.length>=3) break;
-     }
-     if (details.length) {
+     const detail=adjacent(title[0],30);
+     if (detail) {
        groups.push({label,context:[],kind:'detail',static_table:false,truncated:false,observed_count:1,
-         records:[{truncated:false,segments:[{label:'',value:label},...details.map(value=>({label:'',value}))]}]});
+         records:[detail]});
      }
    }
  }
@@ -187,8 +250,9 @@ class RecordCapture(Strict):
     @model_validator(mode="after")
     def unique_fields(self):
         names = {field.name.casefold().strip() for field in self.fields}
-        if "" in names or len(names) != len(self.fields):
-            raise ValueError("Record field names must be nonempty and unique")
+        positions = {field.position for field in self.fields}
+        if "" in names or len(names) != len(self.fields) or len(positions) != len(self.fields):
+            raise ValueError("Record field names and positions must be nonempty and unique")
         return self
 
 
@@ -246,6 +310,16 @@ def map_group(group, capture, *, preserve_context=False, strict=False, labels=No
     example = group["records"][0]["segments"] if group["records"] else []
     if max(capture.identity, *positions) > len(example):
         raise ValueError("The proposed mapping referred to an unobserved position")
+    headings = [" ".join(segment["label"].casefold().split()) for segment in example]
+    if complete_context:
+        key = headings[capture.identity - 1]
+        if (column_role(key) in {"category", "tag"}
+                or (column_role(key) == "description" and any(column_role(h) == "identity" for h in headings))):
+            raise ValueError("A descriptive field or metadata cannot replace an observed record identity")
+    for field in capture.fields:
+        key = " ".join(field.name.casefold().split())
+        if key in headings and headings[field.position - 1] != key:
+            raise ValueError("The proposed field does not match its observed column")
     for row in group["records"]:
         segments = row["segments"]
         def value_at(position):
@@ -284,13 +358,13 @@ def map_group(group, capture, *, preserve_context=False, strict=False, labels=No
         # tag as a category label or as standalone evidence to the classifier.
         excerpts = list(dict.fromkeys(
             s["value"] for s in segments if s["value"] and not s.get("truncated")
-            and s["label"].strip().casefold() not in {"tag", "tags", "keywords"}
+            and column_role(s["label"]) != "tag"
         ))
         if labels is not None:
             # Trust only observed headers, never model-generated output field names.
             observed = list(dict.fromkeys(
                 s["value"] for s in segments if not s.get("truncated") and s["value"] in excerpts
-                and s["label"].strip().casefold() in {"category", "categories", "label", "labels"}
+                and column_role(s["label"]) == "category"
             ))
             if len(observed) > 1:
                 if strict:
@@ -300,7 +374,7 @@ def map_group(group, capture, *, preserve_context=False, strict=False, labels=No
         if tags is not None:
             tags[identity] = list(dict.fromkeys(
                 s["value"] for s in segments if s["value"] and not s.get("truncated")
-                and s["label"].strip().casefold() in {"tag", "tags", "keywords"}
+                and column_role(s["label"]) == "tag"
             ))
         if columns is not None:
             columns[identity] = [[s["label"], s["value"]] for s in segments if s["value"] and not s.get("truncated")]
@@ -485,6 +559,48 @@ def classification_key(objective, row):
     return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
+def descriptive_evidence(row):
+    """Only original prose can attest to a record's own function."""
+    excerpts = row.get("observed_excerpts", row.get("fields", {}).values())
+    columns = row.get("observed_columns")
+    descriptive = ({v for header, v in columns if column_role(header) == "description"}
+                   if columns is not None else excerpts)
+    return [v for v in excerpts if v in descriptive and v != row.get("identity")
+            and v not in row.get("observed_labels", [])]
+
+
+def _membership_record(row, entity):
+    """Present the same evidence types to direct, installed and paired review."""
+    from .classification import _denied, identity_signals, safe_excerpt, same_label
+
+    name = row["identity"]
+    labels = row.get("observed_labels", [])
+    category = labels[0] if labels else ""
+    descriptions = descriptive_evidence(row)
+    description = "\n".join(descriptions)
+    record = {"name": name, "category": category, "description": description,
+              "quote": "\n".join([name, *labels, *descriptions])}
+    subject = entity.removeprefix("semantic:")
+    if not subject:
+        return record
+    if description:
+        positive, negative, other, ambiguous = identity_signals(record, subject)
+        labelled = same_label(category, subject)
+        if (ambiguous or (positive and (negative or other or (category and not labelled)))
+                or (negative and other) or (labelled and (negative or other))):
+            record["classification_conflict"] = True
+    # Omitted/context-only columns cannot support a match. They can still
+    # disclose counterevidence or an instruction omitted by the projection.
+    for header, value in row.get("observed_columns", ()):
+        if value == name or column_role(header) not in {"context", "identity"}:
+            continue
+        note = {"name": name, "description": value, "quote": value}
+        if (not safe_excerpt(value, value) or _denied(value, subject)
+                or any(identity_signals(note, subject))):
+            record["classification_conflict"] = True
+    return record
+
+
 def prepare_classification(objective, capture, entity, category, *, local_review=None):
     """Use exact observed labels first. Reuse only decisions bound to the same inputs."""
     from .classification import direct_assessment, literal_label_equal, membership_topic, safe_excerpt, same_label
@@ -516,16 +632,12 @@ def prepare_classification(objective, capture, entity, category, *, local_review
                 quote = next((v for v in metadata if literal_label_equal(v, literal)), None)
                 row.update(classification="match" if quote else "excluded", classification_evidence=quote or metadata[0])
         elif entity and len(labels) <= 1:
-            descriptions = [v for v in excerpts if v != identity and v not in labels]
-            if scope:
-                descriptions = [v for key, v in row.get("observed_columns", []) if v in descriptions
-                                and key.strip().casefold() in {"", "description", "purpose", "features", "details", "summary"}]
-            description = "\n".join(descriptions)
-            verdict, quote = direct_assessment(entity, {
-                "name": identity, "category": labels[0] if labels else "",
-                "quote": "\n".join([identity, *labels, *descriptions]), "description": description,
-            })
-            if quote:
+            record = _membership_record(row, entity)
+            if record.get("classification_conflict") or not safe_excerpt(identity, observed):
+                row["classification_key"] = classification_key(objective, row)
+                continue
+            verdict, quote = direct_assessment(entity, record)
+            if quote and quote != identity and (record["description"] or quote in labels):
                 row.update(classification=verdict, classification_evidence=quote)
         if scope:
             # A single pair of model votes cannot prove two independent
@@ -547,24 +659,53 @@ def prepare_classification(objective, capture, entity, category, *, local_review
     return pending
 
 
+def supported_membership(row, entity, verdict, quote):
+    """Installed and provider-backed judgments face the same evidence vetoes."""
+    from .classification import grounded_assessment
+
+    return (quote in descriptive_evidence(row)
+            and grounded_assessment(verdict, quote, _membership_record(row, entity), entity))
+
+
 def apply_classification(objective, row, assessment, excerpts, category, entity):
-    from .classification import admissible_match, membership_topic, safe_excerpt
+    from .classification import safe_excerpt
     from .evidence_roles import status_only
-    from .routing import words
 
     if assessment.evidence:
         quote = excerpts[assessment.evidence - 1]
         observed = "\n".join(row.get("observed_excerpts", row["fields"].values()))
         valid = safe_excerpt(quote, observed) and not status_only(quote) and quote != row.get("identity")
         if category:
-            valid = valid and quote != row["identity"]
-            if assessment.classification == "match":
-                valid = (valid and len(set(words(quote)) - set(words(row["identity"]))) >= 3
-                         and admissible_match(quote, observed, membership_topic(entity, row) if entity else "",
-                                              entity.removeprefix("semantic:")))
+            valid = valid and supported_membership(row, entity, assessment.classification, quote)
         if valid:
             row.update(classification=assessment.classification, classification_evidence=quote)
     row["classification_key"] = classification_key(objective, row)
+
+
+def reconcile_assessments(objective, rows):
+    """Opposite votes on identical facts are unresolved, even across batches."""
+    from .capture_review import scoped_condition
+    from .routing import literal_category, literal_tag
+
+    if scoped_condition(objective) or literal_category(objective) or literal_tag(objective):
+        return
+
+    def comparable(values):
+        return tuple(sorted(" ".join(v.casefold().split()) for v in values))
+
+    groups = {}
+    for row in rows:
+        if row.get("classification") not in {"match", "excluded"}:
+            continue
+        facts = comparable(descriptive_evidence(row))
+        if facts:
+            groups.setdefault((facts, comparable(row.get("observed_labels", []))), []).append(row)
+    for peers in groups.values():
+        if len({row["classification"] for row in peers}) > 1:
+            for row in peers:
+                row["classification"] = "unknown"
+                row.pop("classification_evidence", None)
+                row["classification_key"] = classification_key(objective, row)
 
 
 def retained_partial(partial, objective, capture, evidence):
@@ -599,7 +740,18 @@ def verification_capture(capture, records):
     return deepcopy(view)
 
 
-def classification_request(objective, records):
+def assessment_snapshot(records):
+    """Freeze mutable judgments separately from the immutable capture digest."""
+    return {key: (row.get("classification"), row.get("classification_evidence"), row.get("classification_key"))
+            for key, row in records.items()}
+
+
+def classification_request(objective, records, *, category=False):
+    def available(row):
+        if category:
+            return [row["identity"], *descriptive_evidence(row)]
+        return row.get("observed_excerpts", row["fields"].values())
+
     return {
         "objective": objective,
         "instructions": (
@@ -611,10 +763,8 @@ def classification_request(objective, records):
             "repeating the category name. Use unknown with evidence 0 when the observed fields are inconclusive."
         ),
         "records": [
-            {"id": index, "name": row.get("identity", ""), "excerpts": (
-                sorted(row["observed_excerpts"], key=len, reverse=True)[:5]
-                if "observed_excerpts" in row else list(row["fields"].values())[:5]
-            )}
+            {"id": index, "name": row.get("identity", ""),
+             "excerpts": sorted(available(row), key=len, reverse=True)[:5]}
             for index, row in enumerate(records, 1)
         ],
     }

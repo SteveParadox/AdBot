@@ -3,6 +3,7 @@
 import json
 import re
 
+from .classification import _forms, same_label
 from .routing import exhaustive_request, inventory_subject, words
 
 
@@ -10,6 +11,24 @@ _FIELDS = re.compile(r"\b(?:with|including|include|showing)\s+(.+)", re.I)
 _FILTER = re.compile(r"\b(except|excluding|without|in|within|near|where|whose|located in|based in)\s+(.+)", re.I)
 _EXCLUDES = {"except", "excluding", "without"}
 _LOCATION = {"city", "country", "location", "region", "based in", "located in", "place"}
+_DESCRIPTIVE = {
+    "", "description", "purpose", "features", "details", "summary", "overview", "function", "functions",
+    "capabilities", "capability", "usage", "use", "uses", "specifications", "about", "what it does",
+}
+
+
+def column_role(header):
+    """An observed field role is evidence. A proposed output name is not."""
+    label = " ".join(words(header))
+    if label in {"tag", "tags", "keyword", "keywords", "topics"}:
+        return "tag"
+    if label in {"category", "categories", "label", "labels"}:
+        return "category"
+    if label in {"record heading", "name", "title", "heading", "item", "product", "company", "provider"}:
+        return "identity"
+    if label in _DESCRIPTIVE:
+        return "description"
+    return "context"
 
 
 def observed_subject(objective):
@@ -35,7 +54,7 @@ def scoped_condition(objective):
     return condition[1].casefold(), " ".join(words(condition[2]))
 
 
-def check_scope(objective, restricted, *, category=False, headers=()):
+def check_scope(objective, restricted, *, category=False, headers=(), projection=()):
     """A model may propose a projection, but may not silently weaken the request."""
     if inventory_subject(objective) == "table rows" and restricted:
         raise ValueError("The requested rows cannot be filtered by a classification proposal")
@@ -50,10 +69,34 @@ def check_scope(objective, restricted, *, category=False, headers=()):
     # must occur in the observed headers, not in model-supplied field aliases.
     match = _FIELDS.search(objective)
     if match:
-        required = {w.removesuffix("s") for w in words(match[1]) if w not in {"a", "an", "the", "and", "their"}}
-        observed = {w.removesuffix("s") for h in headers for w in words(h)}
-        if not required or not required <= observed:
+        required = [re.sub(r"^(?:a|an|the|their)\s+", "", field.strip(), flags=re.I)
+                    for field in re.split(r",|\band\b", match[1].rstrip(".?! "), flags=re.I) if field.strip()]
+        if (not required or any(not any(same_label(field, h) for h in headers) for field in required)
+                or len(headers) != len(projection)
+                or any(not same_label(name, header) for name, header in zip(projection, headers))):
             raise ValueError("The requested condition cannot be verified from the observed columns")
+
+
+def _exclusion_assertions(value, target, identity, descriptive):
+    # Only a complete predicate about this item can establish either sign.
+    # Incidental or qualified mentions remain counterevidence, never proof.
+    alternatives = "|".join(re.escape(form) for form in sorted(_forms(target), key=len, reverse=True))
+    subject = r"(?:this|it|these|we|they)(?: (?:item|product|model|service)s?)?"
+    if identity:
+        subject = rf"(?:{subject}|{re.escape(' '.join(words(identity)))})"
+    assertion = rf"(?:{subject} )?(?:(?:is|are|includes?|has|have|with) )?"
+    for clause in re.split(r"[.!?;\n]", value):
+        text = " ".join(words(clause))
+        for match in re.finditer(rf"(?<!\w)(?:{alternatives})(?!\w)", text):
+            prefix = text[:match.start()]
+            if not descriptive or match.end() != len(text):
+                yield "unknown"
+            elif re.fullmatch(assertion + r"(?:no|not|never|without|excludes?) (?:an? |the |any )?", prefix):
+                yield "match"
+            elif re.fullmatch(assertion + r"(?:an? |the )?", prefix):
+                yield "excluded"
+            else:
+                yield "unknown"
 
 
 def scope_verdict(scope, row):
@@ -71,27 +114,20 @@ def scope_verdict(scope, row):
         fields = [("", s) for s in row.get("observed_excerpts", []) if s != row.get("identity")]
     for header, value in fields:
         label = " ".join(words(header))
-        if value == row.get("identity") or label in {"tag", "tags", "keywords"}:
+        role = column_role(header)
+        if value == row.get("identity") or role in {"tag", "identity"}:
             continue
         if kind in {"in", "within", "located in", "based in"}:
             if label in _LOCATION:
                 assertions["match" if " ".join(words(value)) == target else "unknown"] = value
-            else:
+            elif role == "description":
                 for loc in re.findall(r"(?:^|[.!?;]\s*)\s*(?:it is |this is |we are )?"
                                       r"(?:located|based|situated)\s+in\s+([^.!?;]+)", value, re.I):
                     assertions["match" if " ".join(words(loc)) == target else "unknown"] = value
         elif kind in _EXCLUDES:
-            for clause in re.split(r"[.!?;\n]", value):
-                text = " ".join(words(clause))
-                for match in re.finditer(rf"(?<!\w){re.escape(target)}(?!\w)", text):
-                    prefix = text[:match.start()].rstrip()
-                    negative = re.search(r"\b(?:no|not|never|without|excludes?|except)(?: (?:a|an|the|any))?$", prefix)
-                    if negative:
-                        assertions["match"] = value
-                    elif (not prefix or re.search(r"\b(?:is|are|includes?|has|with|have)(?: (?:a|an|the))?$", prefix)):
-                        assertions["excluded"] = value
-                    else:
-                        assertions["unknown"] = value
+            descriptive = role in {"description", "category"} or label in {"type", "model"}
+            for verdict in _exclusion_assertions(value, target, row.get("identity"), descriptive):
+                assertions[verdict] = value
     if len(assertions) != 1:
         return "unknown", ""
     return next(iter(assertions.items()))
