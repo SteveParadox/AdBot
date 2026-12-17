@@ -243,3 +243,14 @@ async def test_conflicting_category_label_and_description_remain_unresolved():
     with pytest.raises(ValueError, match="could not be classified"):
         await finish(runner)
     runner.ask_model.assert_not_awaited()
+
+
+def test_extra_columns_cannot_hide_a_conflicting_identity():
+    from app.agent.structure import prepare_classification
+
+    row = {
+        "observed_excerpts": ["Kova", "Ceramic kilns", "Kova is a ceramic kiln accessory.", "Blue"],
+        "observed_labels": ["Ceramic kilns"], "fields": {"Item": "Kova"},
+    }
+    pending = prepare_classification("List all ceramic kilns.", {"records": {"Kova": row}}, "semantic:ceramic kilns", True)
+    assert not pending and row["classification"] == "unknown"

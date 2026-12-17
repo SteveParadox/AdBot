@@ -62,7 +62,7 @@ def _denied(observed, topic, subject=""):
         for denial in _DENIAL.finditer(sentence):
             before = " ".join(words(sentence[:denial.start()])[-12:])
             after = " ".join(words(sentence[denial.end():])[:16])
-            if after.removeprefix("an ").removeprefix("a ").partition(" ")[0] in heads:
+            if heads.intersection(after.split()[:5]):
                 return True
             if any(f" {form} " in f" {after} " or re.search(
                     rf"(?:^| ){re.escape(form)}(?: is| are| was| were)?$", before) for form in forms):
@@ -83,7 +83,7 @@ def _identity(row, subject):
     positive = negative = None
     other_identity = False
     if description in row["quote"]:
-        for index, sentence in enumerate(re.split(r"(?<=[.!?])\s+", description)):
+        for index, sentence in enumerate(re.split(r"(?<=[.!?])\s+|\n+", description)):
             name = re.escape(row["name"])
             anchor = name if index else rf"(?:{name}|this|it)"
             start = re.match(rf"^{anchor}\b", sentence, re.I)
