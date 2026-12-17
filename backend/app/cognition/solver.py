@@ -7,6 +7,7 @@ from .algebra import arithmetic, constraints
 from .calculation import result
 from .calendar_math import calendar_math
 from .geometry import geometry
+from .logic import logic
 from .quantities import quantities
 
 
@@ -20,6 +21,8 @@ def solve(question: str):
             return timestamp
         if spatial := geometry(text):
             return spatial
+        if inference := logic(text):
+            return inference
         lower = text.lower()
         if linear := constraints(lower):
             return result(*linear)
