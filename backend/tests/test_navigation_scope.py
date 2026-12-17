@@ -5,6 +5,7 @@ from collections import Counter
 import gzip
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
+import time
 from types import SimpleNamespace
 from urllib.parse import urlsplit
 from unittest.mock import AsyncMock
@@ -15,7 +16,7 @@ import pytest
 
 from app.agent.contracts import Decision
 from app.agent.controller import Controller
-from app.agent.navigation import Documents
+from app.agent.navigation import Documents, _Read, _Redirects
 from app.config import settings
 from app.egress import egress_proxy
 from app.security import Policy, PolicyError
@@ -29,6 +30,8 @@ async def redirects(monkeypatch):
         def dispatch(self):
             path = urlsplit(self.path).path
             calls[self.command, path] += 1
+            if "x-adbot-resource" in self.headers:
+                calls["META", "marker"] += 1
             code, extras, content = pages.get(path, (404, {}, "missing"))
             if callable(content):
                 content = content(self.headers)
@@ -41,7 +44,7 @@ async def redirects(monkeypatch):
             self.end_headers()
             self.wfile.write(content.encode() if isinstance(content, str) else content)
 
-        do_POST = do_GET = dispatch
+        do_HEAD = do_POST = do_GET = dispatch
 
         def log_message(self, *_):
             pass
@@ -184,8 +187,10 @@ async def test_cancelled_activation_cannot_start_a_late_navigation():
 
 
 @pytest.mark.browser
-async def test_subresource_redirect_cannot_skip_patterns(redirects):
+async def test_subresource_redirect_cannot_skip_patterns(redirects, monkeypatch):
     ctrl, origin, pages, calls = redirects
+    # A browser without per-hop interception still blocks every redirect.
+    monkeypatch.setattr(ctrl.context, "new_cdp_session", AsyncMock(side_effect=BrowserError("unsupported")))
     pages["/"] = (200, {}, '<main>Home</main><img src="/denied-image">')
     pages["/denied-image"] = (307, {"Location": "/excluded"}, "")
     await ctrl.goto_document(origin + "/")
@@ -204,6 +209,146 @@ async def test_subresource_redirect_cannot_skip_patterns(redirects):
     # misleading origin by proxying a redirect body as the initial response.
     assert not data["unowned"] and calls["GET", "/allowed"] == 1
     assert ctrl.page.url == origin + "/"
+
+
+@pytest.mark.browser
+async def test_owned_resource_hops_keep_native_redirect_modes_and_credentials(redirects):
+    ctrl, origin, pages, calls = redirects
+    pages["/hop"] = (302, {"Location": "next", "Set-Cookie": "stage=first; Path=/; HttpOnly"}, "")
+    pages["/next"] = (307, {"Location": "/end", "Set-Cookie": "stage=second; Path=/; HttpOnly"}, "")
+    pages["/end"] = (200, {}, lambda headers: headers.get("Cookie", "none"))
+    await ctrl.goto_document(origin + "/")
+
+    async def attempt(mode, credentials="include", method="GET"):
+        return await ctrl.page.evaluate("""async ([redirect, credentials, method]) => {
+            try {
+                const r = await fetch('/hop', {redirect,credentials,method});
+                return [r.status,r.type,r.redirected,r.url.replace(location.origin,''),await r.text()];
+            } catch { return 'blocked' }
+        }""", [mode, credentials, method])
+
+    assert await attempt("manual") == [0, "opaqueredirect", False, "/hop", ""]
+    assert await attempt("error") == "blocked"
+    assert not calls["GET", "/next"] and not calls["GET", "/end"]
+    await ctrl.context.clear_cookies()
+    assert await attempt("follow", "omit") == [200, "basic", True, "/end", "none"]
+    assert not await ctrl.context.cookies()
+    assert await attempt("follow") == [200, "basic", True, "/end", "stage=second"]
+    assert await attempt("follow", method="HEAD") == [200, "basic", True, "/end", ""]
+    assert calls["GET", "/hop"] == 4
+    assert calls["GET", "/next"] == calls["GET", "/end"] == 2
+    assert all(calls["HEAD", path] == 1 for path in ["/hop", "/next", "/end"])
+    assert not calls["META", "marker"] and ctrl.page.url == origin + "/"
+
+
+@pytest.mark.browser
+async def test_redirected_stylesheet_resolves_relative_dependencies_at_its_final_url(redirects):
+    ctrl, origin, pages, calls = redirects
+    pages["/"] = (200, {}, """
+        <link rel="stylesheet" href="/style">
+        <main>Ready</main><script src="/app"></script>""")
+    pages["/style"] = (302, {"Location": "/static/paint.css"}, "")
+    pages["/app"] = (308, {"Location": "/static/check.js"}, "")
+    pages["/static/paint.css"] = (200, {"Content-Type": "text/css"},
+                                  "main{color:rgb(1,2,3);background-image:url('mark.svg')}")
+    pages["/static/mark.svg"] = (200, {"Content-Type": "image/svg+xml"}, '<svg xmlns="http://www.w3.org/2000/svg"/>')
+    pages["/static/check.js"] = (200, {"Content-Type": "text/javascript"},
+                                 "document.querySelector('main').textContent='Updated'")
+    await ctrl.goto_document(origin + "/")
+    assert await ctrl.page.inner_text("main") == "Updated"
+    assert await ctrl.page.locator("main").evaluate("e=>getComputedStyle(e).color") == "rgb(1, 2, 3)"
+    assert calls["GET", "/static/mark.svg"] == 1 and not calls["GET", "/mark.svg"]
+    assert not calls["META", "marker"] and ctrl.page.url == origin + "/"
+
+
+@pytest.mark.browser
+async def test_owned_resources_stop_before_repetition_exclusion_and_exhaustion(redirects):
+    ctrl, origin, pages, calls = redirects
+    pages["/"] = (200, {}, '<main>Start</main><img src="/hop">')
+    pages["/hop"] = (301, {"Location": "/deny"}, "")
+    pages["/again"] = (302, {"Location": "/again"}, "")
+    pages["/bounce"] = (302, {"Location": "/spiral"}, "")
+    pages["/spiral"] = (308, {"Location": "/bounce"}, "")
+    for i in range(10):
+        pages[f"/long/{i}"] = (302, {"Location": f"/long/{i+1}"}, "")
+    await ctrl.goto_document(origin + "/")
+    assert calls["GET", "/hop"] == calls["GET", "/deny"] == 1
+    for path in ("/hop", "/again", "/bounce", "/long/0"):
+        outcome = await ctrl.page.evaluate("""async path => {
+            try { return (await fetch(path)).status } catch {return 0}
+        }""", path)
+        assert outcome == 0
+    assert not calls["GET", "/excluded"] and calls["GET", "/deny"] == 2
+    assert calls["GET", "/again"] == calls["GET", "/bounce"] == calls["GET", "/spiral"] == 1
+    assert sum(count for (_, path), count in calls.items() if path.startswith("/long/")) == 6
+    assert not calls["META", "marker"] and ctrl.page.url == origin + "/"
+
+
+@pytest.mark.browser
+async def test_parallel_identical_resources_have_independent_cookie_and_hop_scopes(redirects):
+    ctrl, origin, pages, calls = redirects
+    pages["/hop"] = (302, {"Location": "/finish"}, "")
+    pages["/finish"] = (200, {}, lambda headers: headers.get("Cookie", "none"))
+    await ctrl.goto_document(origin + "/")
+    results = await ctrl.page.evaluate("""async () => {
+        document.cookie='local=visible; Path=/';
+        return Promise.all(Array.from({length:6},async (_,i) => {
+            const r = await fetch('/hop',{cache:'no-store',credentials:i%2?'omit':'include'});
+            return [r.redirected,r.url.replace(location.origin,''),await r.text()];
+        }))
+    }""")
+    assert results == [[True, "/finish", "none" if i%2 else "local=visible"] for i in range(6)]
+    assert calls["GET", "/hop"] == calls["GET", "/finish"] == 6
+    assert not calls["META", "marker"]
+    guard = ctrl.documents.guards[ctrl.page]
+    assert not guard.next and not guard.initial
+    await ctrl.page.close()
+    assert not ctrl.documents.guards and not guard.ready
+
+
+def resource_scope():
+    docs = Documents(SimpleNamespace(policy=Policy(["first.invalid", "second.invalid"])))
+    page = SimpleNamespace(main_frame=object(), url="https://first.invalid/view")
+    session = SimpleNamespace(send=AsyncMock())
+    guard = _Redirects(docs, page, session, "main")
+    docs._transfer = AsyncMock()
+    prior = _Read(guard, 0, "first", "network", "GET", "https://first.invalid/start", time.monotonic()+5)
+    return guard, prior
+
+
+@pytest.mark.parametrize("targets", [
+    ["http://first.invalid/finish"], ["https://second.invalid/finish"], ["//second.invalid/finish"],
+    ["https://first.invalid:444/finish"], ["/finish", "/other"], [""], ["/start"], ["data:,value"],
+    ["/finish\nLocation: /other"], ["/\\other"], ["https://user@first.invalid/finish"],
+])
+def test_resource_redirect_requires_one_unchanged_secure_origin(targets):
+    guard, read = resource_scope()
+    with pytest.raises(PolicyError):
+        read.authorize(302, targets)
+    assert not guard.next
+
+
+@pytest.mark.parametrize("alteration", ["url", "networkId", "frameId", "method", "postData", "expired", "navigated"])
+async def test_resource_handoffs_are_bound_and_consumed(alteration):
+    guard, read = resource_scope()
+    target = read.authorize(307, ["/finish"])
+    event = {"requestId": "second", "redirectedRequestId": "first", "networkId": "network",
+             "frameId": "main", "resourceType": "XHR", "request": {"url": target, "method": "GET", "headers": {}}}
+    if alteration in {"url", "method", "postData"}:
+        event["request"][alteration] = {"url": target+"?changed", "method":"POST", "postData": "wire"}[alteration]
+    elif alteration == "expired":
+        from dataclasses import replace
+        guard.next["first"] = replace(guard.next["first"], deadline=0)
+    elif alteration == "navigated":
+        guard.invalidate(guard.page.main_frame)
+    else:
+        event[alteration] = "other"
+    await guard.paused(event)
+    guard.session.send.assert_awaited_once_with(
+        "Fetch.failRequest", {"requestId": "second", "errorReason": "BlockedByClient"}
+    )
+    guard.documents._transfer.assert_not_called()
+    assert not guard.next
 
 
 @pytest.mark.browser

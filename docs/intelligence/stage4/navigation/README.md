@@ -2,6 +2,8 @@
 
 This local study covers authorized reads in the website agent. It measures the real Controller, browser observer and interaction verifier through the job's loopback forward proxy. The runner's visit recorder and write reservation are test doubles. The only destinations are synthetic local pages. No model, scheduler, external account, persistent cookies, remote website or paid service participates.
 
+The [follow-up comparison](#same-origin-resource-redirects) restores eligible same-origin resource redirects on Chromium. The original measurements below retain the earlier compatibility failure.
+
 ## Revisions
 
 | Label | Commit | Scope |
@@ -67,4 +69,46 @@ There were zero incorrect action success signals in sixteen document attempts pe
 
 The focused navigation and effect suites passed 73 checks on the candidate, including the independent image redirect control, no-content status, loop, cancellation, credential omission, compressed content and oversized response tests. Ruff passed the three changed code and test files. The separate SQL effect probe retained 11/11 expected outcomes before and after. A separate replay of the document revision confirmed the four permitted and four denied workflow outcomes. Excluded clicks conservatively retained an uncertain-outcome marker where a scripted action might have run. These auxiliary probes are outside the comparison totals.
 
-Treat the background redirect limitation as a compatibility decision requiring review before release. The primary remaining measurement gaps are production TLS and authenticated sessions, permitted redirecting static dependencies, sustained streams, alternate browsers and high concurrency.
+The primary remaining measurement gaps after this first comparison were permitted redirecting dependencies, production TLS and authenticated sessions, sustained streams, alternate browsers and high concurrency.
+
+## Same-origin resource redirects
+
+The independent variable in the second comparison is the Chromium request guard. The restricted revision is 16727393dc68690330671201a58028b0c8ca9940. Its application matches the earlier candidate. The guarded revision is 853d719555effb810eba180e4622d4c5c357818f. The original fixture and grading code are unchanged. The primary series runs restricted then guarded, and the paired series reverses the order.
+
+~~~bash
+d=docs/intelligence/stage4/navigation
+out=$(mktemp -d)
+python "$d/study.py" --compatibility "$out/compatibility.json"
+python "$d/metrics.py" "$out/compatibility.json" > "$out/compatibility-summary.json"
+cd backend
+python -m pytest -q -m 'browser or not browser' tests/test_navigation_scope.py tests/test_effect_receipts.py \
+  tests/test_agent_robustness.py::test_scoped_https_post_blocks_redirect_and_leaves_no_stale_grant
+~~~
+
+| Across both series | Restricted | Guarded |
+|---|---:|---:|
+| Verified permitted document actions | 8/8 | 8/8 |
+| Denials without contact | 8/8 | 8/8 |
+| Forbidden document / resource requests | 0 / 0 | 0 / 0 |
+| Ordinary background fetches | 2/2 | 2/2 |
+| Permitted redirecting background fetches | **0/2** | **2/2** |
+| Byte-exact eight-resource batches | 10/10 | 10/10 |
+| Primary / paired batch medians, ms | 132.35 / 109.36 | 81.66 / 128.26 |
+| All batches, median / p95 ms | 130.62 / 211.46 | 126.11 / 225.95 |
+| Permitted attempts, median / p95 ms | 774.52 / 955.52 | 575.22 / 700.55 |
+| Denied attempts, median / p95 ms | 2052.39 / 2165.28 | 1995.06 / 2120.78 |
+| Peak process / child KiB | 96,140 / 97,124 | 95,820 / 97,140 |
+
+The two permitted fetches reached the expected destination once each in 39.63 and 38.07 ms. Neither restricted attempt reached it. The descriptive 95% Wilson intervals for this repeated case span 0–65.8% and 34.2–100%. A lower combined median and a higher p95 for ordinary batches, with opposite results by order, give insufficient evidence for a general performance conclusion. The two raw series are in compatibility.json. Their recomputed totals are in compatibility-summary.json.
+
+The final focused command above passed 96 tests, including the additional stylesheet regression in this report's commit. The guarded production code and paired benchmark inputs remained unchanged for that check.
+
+### How the guard works
+
+Playwright presents only the first route in a redirect chain. Chromium's Fetch protocol exposes the subsequent request before it is transmitted. The guard binds that first route to the tab and network request through a single-use local header removed before the proxy. On redirect, Chromium selects the next request using its native redirect mode, cookie rules and credentials policy. The guard checks the browser's actual destination, owner, generation, previous request ID, network ID and method. Each transferred hop still goes through the bounded proxy transport. Redirect locations must remain on the original scheme, host and port. Repeated destinations, ambiguous locations, stale requests and a seventh request are blocked. The per-chain deadline includes the first transfer. At most 64 initial and 64 next-hop bindings can be retained per tab. They are consumed once and invalidated on navigation or closure.
+
+An earlier experiment tried changing the response status after receiving the browser response event. It produced a plain 302 with no native follow or cookie update. The implementation instead lets the browser process a real redirect response only when its next request can be checked. A separate set of Chromium checks exercises GET and HEAD, include and omit credentials, HttpOnly cookies, manual and error modes, six simultaneous same-URL requests, an excluded image destination, a redirected script and a stylesheet with a relative image reference. The stylesheet resolves its dependency at the final URL. The synthetic server saw no local marker or write on those paths.
+
+### Remaining limits
+
+The verified path requires a main-frame Chromium request for an image, script, stylesheet, font, XHR or fetch, with the same origin as the page. Without a matching interceptor the browser continues to receive ordinary resources while redirects are denied. This limits cross-origin dependencies, frames, Firefox and WebKit. Playwright request counters alone can omit browser-selected hops. The study counts contacts at the server. It exercises no live TLS endpoint or production authentication and does not establish performance on unknown sites.
