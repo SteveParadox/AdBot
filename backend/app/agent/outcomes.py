@@ -8,8 +8,9 @@ from collections import defaultdict
 import hashlib
 import json
 import math
-import re
 from unicodedata import normalize
+
+from .cardinality import quantity_request
 
 
 def normalized(value):
@@ -127,46 +128,6 @@ def assess(params):
             "required_count": count if type(count) is int else None, "missing": missing}
 
 
-_SMALL = {word: i for i, word in enumerate((
-    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
-    "seventeen eighteen nineteen twenty"
-).split())}
-_SMALL.update(thirty=30, forty=40, fifty=50, sixty=60, seventy=70, eighty=80, ninety=90)
-_NUMBER = r"(?:[1-9]\d{0,2}(?:,\d{3})+|[1-9]\d{0,8}|" + "|".join(_SMALL) + ")"
-_COUNT = re.compile(
-    r"\b(?:list|collect|identify|extract|return|show|gather|find|provide|give|locate|compile|include|verify)"
-    r"\s+(?:me\s+)?(?:a\s+list\s+of\s+)?(?:(?:the|all|first|top|best|next)\s+)?"
-    rf"(?:(at least|no fewer than|exactly|up to|at most|no more than)\s+)?({_NUMBER})"
-    rf"(?:[ -](hundred|thousand|{_NUMBER}))?\s+([\w'-]+)", re.I,
-)
-# A time or unit in leading position does not define the cardinality of an inventory.
-_DIMENSION = re.compile(r"(?:years?|months?|weeks?|days?|hours?|minutes?|seconds?|%|percent|am|pm|km|kg|miles?)$", re.I)
-
-
-def quantity_request(objective, criteria=()):
-    """Conservative literal bounds. No number from a proposal or web page is used."""
-    lower, upper = 0, None
-    for instruction in (objective, *criteria):
-        for match in _COUNT.finditer(instruction.casefold()):
-            comparison, first, second, noun = match.groups()
-            if _DIMENSION.fullmatch(noun) or noun in {"is", "was", "or", "and", "of", "from", "to"}:
-                continue
-            count = _SMALL[first] if first in _SMALL else int(first.replace(",", ""))
-            if second in {"hundred", "thousand"}:
-                count *= 100 if second == "hundred" else 1000
-            elif second:
-                if count < 20 or count % 10 or not 1 <= _SMALL.get(second, 0) <= 9:
-                    continue
-                count += _SMALL[second]
-            if not count or (1900 <= count <= 2199 and not comparison):
-                continue
-            if comparison in {"up to", "at most", "no more than", "exactly"}:
-                upper = min(count, upper) if upper is not None else count
-            if comparison not in {"up to", "at most", "no more than"}:
-                lower = max(lower, count)
-    return {"minimum": max(lower, 1), "maximum": upper} if lower or upper is not None else None
-
-
 def _digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
@@ -229,6 +190,8 @@ def collection_outcome(requirement, rows, evidence, supported, bindings, *, pend
         records.append({"id": identity, "fields": fields, "eligible": valid, "evidence_ids": [key]})
     state = assess({"required_count": requirement["minimum"], "records": records,
                     "evidence": observations, "pending_dependencies": list(pending)})
+    if requirement.get("unresolved_scope"):
+        state["missing"].append("count_scope")
     if unsupported:
         state["missing"].append("source_binding")
     if state["duplicate_count"]:
@@ -248,6 +211,8 @@ def quantity_verdict(requirement, *, observations=(), records=(), supported=(), 
     if type(dataset_size) is not int or dataset_size < 0:
         raise ValueError("Invalid dataset size")
     missing = []
+    if requirement.get("unresolved_scope"):
+        missing.append("count_scope")
     if dataset_size < requirement["minimum"]:
         missing.append("record_count")
     if requirement["maximum"] is not None and dataset_size > requirement["maximum"]:

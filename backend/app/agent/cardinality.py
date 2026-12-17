@@ -1,0 +1,143 @@
+"""Conservative English record cardinalities from the immutable user contract.
+
+Do not infer a target from a page total, a proposed plan or a model response.
+One row budget cannot verify two separately quantified classes.
+"""
+from dataclasses import dataclass
+import re
+from unicodedata import normalize
+
+
+_SMALL = {word: i for i, word in enumerate((
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+    "seventeen eighteen nineteen"
+).split())}
+_TENS = dict(twenty=20, thirty=30, forty=40, fifty=50, sixty=60, seventy=70, eighty=80, ninety=90)
+_UNIT = "(?:" + "|".join(word for word, n in _SMALL.items() if 0 < n < 10) + ")"
+_SUB = "(?:" + "|".join(_TENS) + ")"
+_SUB = rf"(?:{_SUB}(?:[ -]{_UNIT})?|{'|'.join(_SMALL)})"
+_GROUP = rf"(?:(?:{_UNIT}|a) hundred(?: (?:and )?{_SUB})?|{_SUB})"
+_NUMBER = rf"(?:\d{{1,3}}(?:,\d{{3}})+|\d{{1,12}}|{_GROUP} thousand(?: (?:and )?{_GROUP})?|{_GROUP})\b"
+_REQUEST = re.compile(
+    r"(?:\b(?P<verb>list|collect|identify|extract|return|show|gather|find|provide|give|locate|compile|include|"
+    r"verify|retrieve|obtain|supply|enumerate|contain|contains|comprise|require|deliver|output)\s+|"
+    r"(?P<also>\b(?:and|or|plus|but) |[,;] )|(?P<start>^))"
+    r"(?:me )?(?:(?:a |the )?(?:list|names?|details?|addresses?|contact (?:information|details)) (?:of|for) )?"
+    r"(?:(?:a|the|all) )?(?:(?:first|top|best|next) )?"
+    r"(?:(?P<op>at least|no fewer than|a minimum of|minimum of|exactly|up to|at most|no more than|"
+    r"a maximum of|maximum of|more than|fewer than|less than|between|from) )?"
+    rf"(?P<value>{_NUMBER})(?!\.\d)"
+)
+_RANGE = re.compile(rf"(?: (and|to|through) | *[-–—] *)(?P<value>{_NUMBER})")
+_SUFFIX = re.compile(r"(?: or (more|fewer|less)\b|\+)")
+_ALTERNATE = re.compile(rf" (?:or|and) {_NUMBER}")
+_DISTRIBUTED = re.compile(
+    rf"\b(?:each (?:with|having|including)|per (?:\w+ )?|from|across) "
+    rf"(?:(?:exactly|at least|at most) )?{_NUMBER} +(\w+)"
+)
+_MEASURE = re.compile(
+    r"(?:years?|months?|weeks?|days?|hours?|minutes?|seconds?|percent|am|pm|km|kg|miles?|meters?|"
+    r"dollars?|euros?|usd|gbp|eur|times?)\b"
+)
+_TERMINATOR = re.compile(
+    r"\b(?:in|on|from|by|at|where|under|over|within|with|who|whose|that|which|and|but|or|plus|to|"
+    r"for|across|based|located|including|excluding|using|near|per|each)\b|[.!?,;:]"
+)
+_OUTPUT = re.compile(r"(?:(?:single|summary|final|combined|structured) )?(?:reports?|files?|tables?|"
+                     r"summar(?:y|ies)|spreadsheets?|paragraphs?|drafts?|columns?|formats?|documents?)$")
+_GENERIC = frozenset("things entries items results records rows matches examples".split())
+
+
+def _number(raw):
+    if raw[0].isdigit():
+        return int(raw.replace(",", ""))
+    total = group = 0
+    for part in raw.replace("-", " ").split():
+        if part == "thousand":
+            total, group = group * 1000, 0
+        elif part == "hundred":
+            group *= 100
+        elif part != "and":
+            group += _TENS.get(part) or _SMALL.get(part, 1)
+    return total + group
+
+
+@dataclass(frozen=True)
+class Bound:
+    minimum: int
+    maximum: int | None
+    subject: str
+    needs_review: bool
+
+
+def _bounds(instruction):
+    text = " ".join(normalize("NFKC", instruction).casefold().split())
+    last = -1
+    for hit in _REQUEST.finditer(text):
+        if hit.start() < last or hit["also"] and last < 0:
+            continue
+        op, value, pos = hit["op"], _number(hit["value"]), hit.end()
+        interval = _RANGE.match(text, pos)
+        suffix = _SUFFIX.match(text, pos)
+        unresolved = False
+        if interval and (interval[1] != "and" or op == "between"):
+            low, high, pos = value, _number(interval["value"]), interval.end()
+        elif alternate := _ALTERNATE.match(text, pos):
+            # An unspecified allocation or a disjunction requires a
+            # separate proof, even when a total would happen to match.
+            low, high, pos, unresolved = value, None, alternate.end(), True
+        else:
+            if op in {"between", "from"}:
+                unresolved = True
+            if suffix:
+                op, pos = ("at most" if suffix[1] in {"less", "fewer"} else "at least"), suffix.end()
+            upper_only = op in {"up to", "at most", "no more than", "maximum of", "a maximum of",
+                                "fewer than", "less than"}
+            low = 1 if upper_only else value + int(op == "more than")
+            high = value - int(op in {"less than", "fewer than"}) if upper_only or op == "exactly" else None
+        tail = text[pos:]
+        if tail and tail[0] not in " .,;!?:":
+            continue
+        tail = re.sub(r"^of (?:the |these |those |our |my )?", "", tail.lstrip())
+        if _MEASURE.match(tail) or re.match(r"(?:[/%]|\b(?:is|was|equals|times)\b)", tail):
+            continue
+        subject = _TERMINATOR.split(tail, maxsplit=1)[0].strip()
+        # A calendar modifier before a singular noun is often a date.
+        # Grouped digits, a comparison or an explicit plural indicate a count.
+        if (not op and hit["value"].isdigit() and 1900 <= value <= 2199
+                and not subject.endswith("s")):
+            continue
+        if not subject and not op and (not tail or last < 0):
+            continue
+        if last >= 0 and _OUTPUT.fullmatch(subject):
+            continue
+        if tail.startswith(("per ", "each ")):
+            unresolved = True
+        for count in _DISTRIBUTED.finditer(re.split(r"[.;!?]", tail, maxsplit=1)[0]):
+            if not _MEASURE.fullmatch(count[1]) and count[1] not in {"pages", "sources"}:
+                unresolved = True
+        last = pos
+        yield Bound(max(1, low), high, subject, unresolved or value == 0 or hit["also"] == "or ")
+
+
+def quantity_request(objective, criteria=()):
+    """Intersect bounds on one inventory. Separately counted groups require review."""
+    lower, upper, review = 0, None, False
+    subjects = set()
+    for text in dict.fromkeys((objective, *criteria)):
+        for item in _bounds(text):
+            noun = item.subject.split()[-1] if item.subject else ""
+            if noun and noun not in _GENERIC:
+                # Do not pool disjoint groups sharing a final noun. Only
+                # remove modifiers that describe verification or counting.
+                subjects.add(re.sub(r"^(?:(?:distinct|unique|qualifying|verified|eligible|listed) )+", "", item.subject))
+            lower = max(lower, item.minimum)
+            if item.maximum is not None:
+                upper = min(upper, item.maximum) if upper is not None else item.maximum
+            review |= item.needs_review
+    if not lower:
+        return None
+    result = {"minimum": lower, "maximum": upper}
+    if review or len(subjects) > 1:
+        result["unresolved_scope"] = True
+    return result
