@@ -1,0 +1,27 @@
+{
+  "format": "Additional self-review regressions, discovered during implementation. Separate from the pre-development diagnostic.",
+  "cases": {
+    "confusable_keywords": [
+      ["Which ıs warmer, 1 g or 2 g?", null],
+      ["Which ıs colder, 1 °C or 2 °C?", null],
+      ["Which is colder, 1 °C or 2 °C?", "1 °C"]
+    ],
+    "variable_identity": [
+      ["Solve x+X=4", null],
+      ["Solve for x and y: x+Y=4; x-y=1", null],
+      ["SOLVE 3X=9", "x = 3"],
+      ["Given A; not a, is A true?", null],
+      ["Given A; not A, is A true?", {"status":"unresolved"}],
+      ["Given Rain is earlier than Wind; rain is later than Wind, is Rain before Wind?", null]
+    ],
+    "ambiguous_inputs": [
+      ["What is 2026-03-08?", null],
+      ["What is 15/12/2025?", null],
+      ["Calculate 2026-03-08", "2015"],
+      ["What is 2026 - 03 - 08?", "2015"],
+      ["What if 100 decreases by 200% then increases by 50%?", null],
+      ["What if 100 decreases by 200%?", "-100"],
+      ["Convert 2026-07-05 11:30 right/Europe/London to UTC", null]
+    ]
+  }
+}
