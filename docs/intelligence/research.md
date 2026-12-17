@@ -52,3 +52,7 @@ The paired outcomes were 3/9 and 9/9. These are development cases selected to re
 ## Limits
 
 Lexical names, positional table context and exact sentence frames miss aliases, translated paraphrases, complex negation and indirectly expressed disputes. They can also withhold legitimate findings, especially when evidence uses a different label or omits a subject. First-row context does not certify a table header. Bylines can be misleading. A fresh publication can describe a historical event. The semantic verifier still relies on the configured provider chain and may share a model with synthesis. No external ownership investigation, open-ended inference over entities, OCR or live-provider evaluation was performed.
+
+## Adversarial follow-up
+
+The independent review identified transfers between years in a compressed row and between different products in a list. It also reproduced truncated decimal reads and a restored Quick result that kept a complete verdict after two publishers collapsed into one. The final path checks leading and trailing dates, quoted outcomes, local attribution and the whole numeric token. The synthetic controls include 1.234,56 and 1234,567 with a euro sign, a four-digit fractional percentage, changed years and repeated subjects. A single comma followed by three digits after a one-to-three-digit prefix still uses the grouping convention. Unrecognized groupings can force abstention. Run the full `tests/test_research_graph.py` suite to include these later cases. They are excluded from the original nine-case score.

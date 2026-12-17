@@ -42,7 +42,7 @@ Run this Bash script at the repository root with the backend test environment ac
 ```bash
 set -eu
 base=764788e4c0de8070cd634a89fb5e5f53a9765059
-upgraded=670bf2e701f2841c66e10be8fad903b7be44f9bc
+upgraded=c7952eb2ca108350f85c158b04f1e1571c26d6f3
 tmp=$(mktemp -d)
 mkdir "$tmp"/{probe,baseline,upgraded}
 git archive "$base:backend" | tar -x -C "$tmp/baseline"
@@ -74,7 +74,7 @@ python -m pytest -q tests/{test_provider_reliability,test_reviewed_routing,test_
 
 ## Test order check
 
-The full suite exposed a fixture leak hidden by the focused test order. Running the truncation case first reproduced two failures among five cases at `1bebb3ee53e1ef85ed85dd944d3febec3b190528`. That test changed the shared cached output ceiling from 800 to 2,200 tokens and left the higher value in place. The cloud verifier correctly reserved 2,048 tokens for an empty criteria list, below the leaked ceiling. The fixture now restores its setting through pytest's monkeypatch. A new regression sets the 2,200 ceiling intentionally and verifies that missing usage retains the actual 2,048 reservation. Production limits and the original nine transport cases are unchanged.
+The full suite exposed a fixture leak hidden by the focused test order. Running the truncation case first reproduced two failures among five cases at `0f8eecc349d27e7cc9918030f4a65b4b37159cee`. That test changed the shared cached output ceiling from 800 to 2,200 tokens and left the higher value in place. The cloud verifier correctly reserved 2,048 tokens for an empty criteria list, below the leaked ceiling. The fixture now restores its setting through pytest's monkeypatch. A new regression sets the 2,200 ceiling intentionally and verifies that missing usage retains the actual 2,048 reservation. Production limits and the original nine transport cases are unchanged.
 
 From the backend directory, run the following SQLite check in suite order.
 

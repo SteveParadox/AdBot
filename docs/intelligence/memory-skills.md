@@ -30,7 +30,7 @@ The only implemented skill is this deterministic capture report. Its operations 
 
 ## Development measurements
 
-The [main probe](memory-baseline.json) uses `764788e4c0de8070cd634a89fb5e5f53a9765059`. The [candidate probe](memory-candidate.json) uses `9c646fb2597a0c6d25c50dff64819fa59c4d42ee`. Both use temporary SQLite databases, Python 3.12.16, a two-result search and a 4,000-byte context ceiling. There are no vectors, network calls or model calls. Targets set after baseline were at least eight first-rank hits, no expired hint and unchanged recall and reciprocal rank on the existing fixture.
+The [main probe](memory-baseline.json) uses `764788e4c0de8070cd634a89fb5e5f53a9765059`. The [candidate probe](memory-candidate.json) uses `107d132df8e92f6b1c6cc255ad200188d56e800e`. Both use temporary SQLite databases, Python 3.12.16, a two-result search and a 4,000-byte context ceiling. There are no vectors, network calls or model calls. Targets set after baseline were at least eight first-rank hits, no expired hint and unchanged recall and reciprocal rank on the existing fixture.
 
 | Measure | Main | Candidate |
 | --- | ---: | ---: |
@@ -48,7 +48,7 @@ Run the same probe against clean worktrees using the backend development depende
 
 ```sh
 git worktree add --detach ../adbot-memory-base 764788e4c0de8070cd634a89fb5e5f53a9765059
-git worktree add --detach ../adbot-memory-test 9c646fb2597a0c6d25c50dff64819fa59c4d42ee
+git worktree add --detach ../adbot-memory-test 107d132df8e92f6b1c6cc255ad200188d56e800e
 python scripts/benchmark_memory_relevance.py --tree ../adbot-memory-base
 python scripts/benchmark_memory_relevance.py --tree ../adbot-memory-test
 (cd ../adbot-memory-base && python scripts/memory_benchmark.py)

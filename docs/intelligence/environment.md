@@ -35,7 +35,7 @@ Run from the repository root with Git, a Python 3.12 environment containing the 
 ```bash
 root=$(mktemp -d)
 base=764788e4c0de8070cd634a89fb5e5f53a9765059
-candidate=d9502eebc81b2638de537eb48de2935938958c26
+candidate=085b640c24708d6403146c3f70799c154965bbfd
 git worktree add --detach "$root/baseline" "$base"
 git worktree add --detach "$root/envcandidate" "$candidate"
 mkdir "$root/logs"

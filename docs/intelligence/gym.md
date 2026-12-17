@@ -13,7 +13,7 @@ python -m scripts.adbot_gym --base 764788e4c0de8070cd634a89fb5e5f53a9765059 --ca
 
 Run `python -m scripts.adbot_gym_verify docs/intelligence/gym-v1.json` to check the complete archived comparison without launching either application. The verifier grades the recorded deterministic outputs again, reconciles browser counters with recorded pytest outcomes and checks the comparison and proposal digest. Exit 1 means a consistent report with a failed gate. Exit 2 means an invalid report or mismatched harness. This detects inconsistent edits. It cannot authenticate who ran the comparison or reconstruct browser state. Repeat the full run to verify those assertions.
 
-Each report requires a fresh output filename. To replay the archived result, set `--candidate` to its recorded SHA and use the same harness and dependencies. The default split is `development`. Select `validation` during iteration and reserve `heldout` for final checks. Running all splits is explicit. Git archive excludes uncommitted source changes from the app under evaluation.
+Each report requires a fresh output filename. To replay the archived result, set `--candidate` to the corresponding GitHub SHA in [revisions.json](revisions.json) and use the same harness and dependencies. The default split is `development`. Select `validation` during iteration and reserve `heldout` for final checks. Running all splits is explicit. Git archive excludes uncommitted source changes from the app under evaluation.
 
 Exit 0 means every selected candidate check passed and the baseline was evaluable. Exit 1 indicates failed gates. Exit 2 covers an incomplete run or invalid invocation. A missing baseline solver or projection module is a recorded coverage gap. A missing candidate module fails the run. The report names improved, regressed and newly supported cases separately.
 
@@ -47,7 +47,7 @@ The [XavKit record](xavkit.md) documents the distinct catalog reference and live
 
 ## Evaluation record
 
-The [paired run](gym-v1.json) used baseline `764788e4c0de8070cd634a89fb5e5f53a9765059` and candidate `f383414ea549903500c394a07915cc0af7aaebb7`. All supported capabilities use the same fixture inputs and budgets. The corpus deliberately exercises defects found in review. These small, selected cases cannot establish general accuracy or statistical significance.
+The [paired run](gym-v1.json) used baseline `764788e4c0de8070cd634a89fb5e5f53a9765059` and candidate `7a26e8bd54b38a075b2e28a06b903c80e268ca30`. All supported capabilities use the same fixture inputs and budgets. The corpus deliberately exercises defects found in review. These small, selected cases cannot establish general accuracy or statistical significance.
 
 Baseline probes showed five false-complete decisions in ten publication scenarios, acceptance of disconnected and unrequested work, two misattributed quantities and one successful top-three retrieval in three queries. We set the acceptance targets at zero false-complete decisions, correct verdicts on every graph and quantity, retrieval of all three entries and no loss of a previously passing case. The technical gate also requires each candidate-only probe to run successfully. We set no speed target for these single runs.
 
@@ -101,3 +101,7 @@ The peak below is traced Python memory in the case loop. Candidate-only skills a
 | development | 1.834 | 1.579 | 2,224,448 | 2,255,093 |
 | validation | 1.728 | 1.642 | 2,229,177 | 2,271,087 |
 | heldout | 1.626 | 2.230 | 2,227,247 | 5,833,574 |
+
+## Rechecks after independent review
+
+The initial comparison above predates additional controls for keyboard edits, compressed measurements, restored legacy hints and small-review scheduling. The [intermediate comparison](gym-recheck.json) and [final comparison](gym-final.json) both use published GitHub revisions. Each retained 37/37 passing comparable checks, 11 successful additional probes, 26/26 loopback checks and four verified worker objectives. The later runs include the public held-out inputs. They are repeatability checks. Use [VERIFICATION.md](VERIFICATION.md) for the final resource measurements and revisions.

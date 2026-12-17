@@ -1,0 +1,236 @@
+{
+  "baseline": "764788e4c0de8070cd634a89fb5e5f53a9765059",
+  "candidate": "b8a88550ffdbcbf2bf074f9df00b40ca15c1c1b5",
+  "id_method": "Sort tests/<file>.py::case including parameters, join with LF and trailing LF, encode as UTF-8, hash SHA-256",
+  "base": {
+    "sqlite": {
+      "tests": 802,
+      "skipped": 4,
+      "failures": 0,
+      "errors": 0,
+      "passed": 798,
+      "wall_seconds": 66.373,
+      "node_ids_sha256": "bbafe34b4f6cac00518b4922b6c708a9805732f0c1557b5b5531c6a5816ea64b",
+      "skipped_cases": [
+        "tests/test_concurrency_audit.py::test_real_redis_atomic_rate_counter_across_clients",
+        "tests/test_memory_pgvector.py::test_pgvector_semantic_space_revision_and_owner_fencing",
+        "tests/test_memory_pgvector.py::test_concurrent_corrections_have_single_winner",
+        "tests/test_memory_pgvector.py::test_pg_fts_and_ann_index_builds"
+      ]
+    },
+    "postgres": {
+      "tests": 802,
+      "skipped": 0,
+      "failures": 2,
+      "errors": 0,
+      "passed": 800,
+      "wall_seconds": 256.899,
+      "node_ids_sha256": "bbafe34b4f6cac00518b4922b6c708a9805732f0c1557b5b5531c6a5816ea64b",
+      "failure_cases": [
+        "tests/test_reliability_features.py::test_filtered_export_numeric_order_and_ownership",
+        "tests/test_reliability_features.py::test_agent_query_artifact_verifies_selected_scope"
+      ]
+    },
+    "browser": {
+      "tests": 154,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "passed": 154,
+      "wall_seconds": 479.741,
+      "node_ids_sha256": "8fe5312608b199b94a5c7c6badfb4f3a0f5ddedd4e524b0504ad2c4128a3b366"
+    }
+  },
+  "sqlite": {
+    "matches_collection": true,
+    "unique_tests": 1044,
+    "groups": [
+      {
+        "tests": 1044,
+        "skipped": 4,
+        "failures": 0,
+        "errors": 0,
+        "passed": 1040,
+        "wall_seconds": 89.704,
+        "node_ids_sha256": "fcaaef09f6e1b20d52a480690f086f957eb2fff385b9584159fc80199160c64f",
+        "skipped_cases": [
+          "tests/test_concurrency_audit.py::test_real_redis_atomic_rate_counter_across_clients",
+          "tests/test_memory_pgvector.py::test_pgvector_semantic_space_revision_and_owner_fencing",
+          "tests/test_memory_pgvector.py::test_concurrent_corrections_have_single_winner",
+          "tests/test_memory_pgvector.py::test_pg_fts_and_ann_index_builds"
+        ]
+      }
+    ]
+  },
+  "postgres": {
+    "matches_collection": true,
+    "unique_tests": 1044,
+    "groups": [
+      {
+        "tests": 522,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "passed": 522,
+        "wall_seconds": 189.632,
+        "files": [
+          "tests/test_accessibility.py",
+          "tests/test_adaptive_research_foundation.py",
+          "tests/test_agent_robustness.py",
+          "tests/test_audit_outcomes.py",
+          "tests/test_automation.py",
+          "tests/test_browser_ownership.py",
+          "tests/test_cloud_failover.py",
+          "tests/test_cognition_memory_retention.py",
+          "tests/test_cognition_skills_scaffold.py",
+          "tests/test_concurrency.py",
+          "tests/test_concurrency_audit.py",
+          "tests/test_control_scopes.py",
+          "tests/test_directory_strategy.py",
+          "tests/test_execution_orchestration.py",
+          "tests/test_extraction.py",
+          "tests/test_extraction_first_discovery.py",
+          "tests/test_memory_embeddings.py",
+          "tests/test_memory_experience.py",
+          "tests/test_memory_research_integration.py",
+          "tests/test_policy_resource_efficiency.py",
+          "tests/test_provider_handoff.py",
+          "tests/test_provider_reliability.py",
+          "tests/test_refresh_events.py",
+          "tests/test_research_completion_quality.py",
+          "tests/test_research_gaps.py",
+          "tests/test_research_memory.py",
+          "tests/test_review_coordination.py",
+          "tests/test_reviewed_routing.py",
+          "tests/test_security.py",
+          "tests/test_strategy_state.py",
+          "tests/test_system_audit.py",
+          "tests/test_user_agents.py",
+          "tests/test_verification_incident.py",
+          "tests/test_xavkit_benchmark.py"
+        ],
+        "node_ids_sha256": "7a468b8aa6a2e72c0901de9c4fe777772d76c33d72785c21969a730b333595ee"
+      },
+      {
+        "tests": 522,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "passed": 522,
+        "wall_seconds": 181.948,
+        "files": [
+          "tests/test_accessibility_recovery.py",
+          "tests/test_adbot_gym.py",
+          "tests/test_agent.py",
+          "tests/test_api.py",
+          "tests/test_automation_review.py",
+          "tests/test_browser_launch.py",
+          "tests/test_category_enumeration.py",
+          "tests/test_cognition_memory_scaffold.py",
+          "tests/test_cognition_skill_fixtures.py",
+          "tests/test_complete_review.py",
+          "tests/test_content.py",
+          "tests/test_exact_reasoning.py",
+          "tests/test_execution_intelligence.py",
+          "tests/test_intelligent_memory.py",
+          "tests/test_memory_pgvector.py",
+          "tests/test_model_response_contract.py",
+          "tests/test_outbound.py",
+          "tests/test_partial_delivery.py",
+          "tests/test_planning.py",
+          "tests/test_privacy.py",
+          "tests/test_prompt_lookup_budget.py",
+          "tests/test_reliability_features.py",
+          "tests/test_research.py",
+          "tests/test_research_graph.py",
+          "tests/test_research_integrity.py",
+          "tests/test_research_pdf.py",
+          "tests/test_research_pipeline.py",
+          "tests/test_research_ranking.py",
+          "tests/test_research_recovery.py",
+          "tests/test_research_shopping.py",
+          "tests/test_research_synthesis.py",
+          "tests/test_reviewed_skills.py",
+          "tests/test_scroll_windows.py",
+          "tests/test_system_audit_browser.py"
+        ],
+        "node_ids_sha256": "a47642907c46468dd3395a956160a9d0e714c941d75c95c6f9debfa825419ecc"
+      }
+    ]
+  },
+  "browser": {
+    "matches_collection": true,
+    "unique_tests": 182,
+    "groups": [
+      {
+        "tests": 29,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "passed": 29,
+        "wall_seconds": 227.448,
+        "files": [
+          "tests/test_accessibility.py",
+          "tests/test_execution_intelligence_browser.py",
+          "tests/test_agent_robustness.py",
+          "tests/test_user_agent_rotation_e2e.py",
+          "tests/test_extraction.py",
+          "tests/test_research_completion_quality.py",
+          "tests/test_concurrency_audit.py"
+        ],
+        "node_ids_sha256": "a50f2630c1c3c8e826e864506f5817be210bf98d203099cb4a6ff6ab36e43533"
+      },
+      {
+        "tests": 79,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "passed": 79,
+        "wall_seconds": 220.961,
+        "files": [
+          "tests/test_directory_workflow.py",
+          "tests/test_agent.py",
+          "tests/test_scroll_windows.py",
+          "tests/test_system_audit_browser.py",
+          "tests/test_environment_intelligence.py",
+          "tests/test_control_scopes.py",
+          "tests/test_execution_orchestration.py",
+          "tests/test_accessibility_safety.py",
+          "tests/test_cloud_failover.py",
+          "tests/test_memory_workflow.py",
+          "tests/test_verification_incident.py"
+        ],
+        "node_ids_sha256": "f6e896d683d0ae1b6e7ccff971abf871d00f9a01ca2296559bb62c43fc7a4b14"
+      },
+      {
+        "tests": 74,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "passed": 74,
+        "wall_seconds": 194.674,
+        "files": [
+          "tests/test_planning_browser.py",
+          "tests/test_category_enumeration.py",
+          "tests/test_structure_discovery.py",
+          "tests/test_interaction.py",
+          "tests/test_environment_guards.py",
+          "tests/test_reviewed_skills.py",
+          "tests/test_browser.py",
+          "tests/test_accessibility_agent.py",
+          "tests/test_research_pipeline.py",
+          "tests/test_research.py",
+          "tests/test_model_response_contract.py"
+        ],
+        "node_ids_sha256": "5fb861b1cc78859369cc46c25f0ea1aa8421ace0858693046b430dc427e593b4"
+      }
+    ]
+  },
+  "restore": {
+    "scope": "disposable local fixture",
+    "revision": "3143c02248f8",
+    "website_rows": 20,
+    "matched_files": 2,
+    "restore_seconds": 0.094
+  }
+}
