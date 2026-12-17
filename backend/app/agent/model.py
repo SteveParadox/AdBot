@@ -6,6 +6,7 @@ import copy
 import json
 import logging
 import inspect
+import math
 import re
 import time
 import uuid
@@ -123,7 +124,7 @@ def cloud_output_limit(kind, payload, maximum):
 
 def provider_reset_seconds(value):
     """Accept numeric seconds and provider durations such as 1m2.5s."""
-    if not value:
+    if not value or len(value) > 96:
         return None
     if re.fullmatch(r"\d+(?:\.\d+)?", value):
         return min(86400, float(value))
@@ -132,6 +133,23 @@ def provider_reset_seconds(value):
         scale = {"ms": 0.001, "s": 1, "m": 60, "h": 3600}
         return min(86400, sum(float(amount) * scale[unit] for amount, unit in parts))
     return None
+
+
+def quota_signals(headers, request_tokens):
+    """Use the longest applicable window, even on errors or a malformed reply."""
+    low, reset = False, 0
+    for resource, threshold in (("requests", 1), ("tokens", request_tokens)):
+        try:
+            remaining = float(headers["x-ratelimit-remaining-" + resource])
+        except (KeyError, ValueError):
+            continue
+        if not math.isfinite(remaining):
+            continue
+        low = low or remaining <= threshold
+        if remaining <= 0:
+            delay = provider_reset_seconds(headers.get("x-ratelimit-reset-" + resource))
+            reset = max(reset, delay or 0)
+    return low, reset
 
 
 class ModelClient:
@@ -692,7 +710,6 @@ class ModelClient:
                         unavailable = True
                         break
                     dispatched_attempts += 1
-                    shared_reset = None
                     provider_retry_after = cfg.ai_failure_cooldown_seconds
                     retryable = True
                     response_received = False
@@ -708,11 +725,14 @@ class ModelClient:
                             timeout=httpx.Timeout(request_timeout(provider_index), connect=min(3, request_timeout(provider_index))),
                         ) as response:
                             response_received = response.status_code == 200
+                            low_quota, shared_reset = quota_signals(response.headers, provider_estimate + output_limit)
                             if response.status_code == 429 or (
                                 response.status_code >= 500 and response.headers.get("retry-after")
                             ):
-                                provider_retry_after = retry_delay(response.headers.get("retry-after"), 0)
-                                await quota_update(cooldown, quota_key, provider_retry_after)
+                                shared_reset = max(shared_reset, retry_delay(response.headers.get("retry-after"), 0))
+                            if shared_reset:
+                                provider_retry_after = shared_reset
+                                await quota_update(cooldown, quota_key, shared_reset)
                             if response.status_code != 200:
                                 category = feature = None
                                 generation_failure = False
@@ -806,7 +826,7 @@ class ModelClient:
                                     response.status_code == 429 or response.status_code >= 500
                                 ):
                                     if attempt + 1 < attempts:
-                                        await backoff(response.headers.get("retry-after"), attempt)
+                                        await backoff(shared_reset, attempt)
                                         continue
                                 reason = f"Model provider returned HTTP {response.status_code}"
                                 if category:
@@ -815,27 +835,10 @@ class ModelClient:
                             # A malformed HTTP 200 body is a response failure. It
                             # cannot establish an endpoint-wide outage or limit.
                             retryable = False
-                            thresholds = {"requests": 1, "tokens": provider_estimate + output_limit}
-                            for resource, threshold in thresholds.items():
-                                value = response.headers.get("x-ratelimit-remaining-" + resource)
-                                if value is None:
-                                    continue
-                                try:
-                                    remaining = float(value)
-                                except ValueError:
-                                    continue
-                                if remaining <= 0:
-                                    seconds = provider_reset_seconds(response.headers.get("x-ratelimit-reset-" + resource))
-                                    if seconds is not None:
-                                        shared_reset = max(shared_reset or 0, seconds)
-                                if remaining <= threshold and (has_fallback or cloud_chain):
-                                    self.fallback_active = True
-                                    self.active_provider_index = next_provider_index
-                                    logger.warning("provider_quota_low; next model selected for remaining task")
-                            # A real reset header remains binding even if the
-                            # body later exceeds our size limit or fails to parse.
-                            if shared_reset:
-                                await quota_update(cooldown, quota_key, shared_reset)
+                            if low_quota and (has_fallback or cloud_chain):
+                                self.fallback_active = True
+                                self.active_provider_index = next_provider_index
+                                logger.warning("provider_quota_low; next model selected for remaining task")
                             raw = bytearray()
                             async for chunk in response.aiter_bytes():
                                 if len(raw) + len(chunk) > 2_000_000:
