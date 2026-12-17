@@ -145,3 +145,45 @@ async def test_native_disclosure_and_pressed_state(lab):  # noqa: F811
     assert control(obs, "Fees")["expanded"] is True
     result = await lab.act(choice(control(obs, "Enable")), {})
     assert result["interaction"]["expected_control"] == {"state": "pressed", "value": True}
+
+
+async def test_repeated_reads_do_not_refresh_evidence_age(lab, monkeypatch):  # noqa: F811
+    from app.agent import semantic_observer
+
+    clock = SimpleNamespace(monotonic=Mock(side_effect=[0.0, 0.5, 1.0, 1.0]), perf_counter=lambda: 0.0)
+    monkeypatch.setattr(semantic_observer, "time", clock)
+    await read(lab, "<main><p>Public documentation describes the entire process in detail.</p></main>", research=True)
+    assert (await read(lab, research=True))["observation_metrics"]["evidence_cache_hit"]
+    latest = await read(lab, research=True)
+    assert not latest["observation_metrics"]["evidence_cache_hit"]
+    assert latest["evidence_delta"]["unchanged"]
+
+
+async def test_changed_modal_retries_under_the_current_scope(lab, monkeypatch):  # noqa: F811
+    original = lab.observer.locate
+    opened = False
+
+    async def dialog(*args):
+        nonlocal opened
+        if not opened:
+            opened = True
+            await lab.page.locator("dialog").evaluate("d=>d.showModal()")
+        return await original(*args)
+
+    monkeypatch.setattr(lab.observer, "locate", dialog)
+    obs = await read(lab, """<main><h1>Inventory</h1><table><tr><td>Original</td></tr></table></main>
+        <dialog><h2>Review</h2><button>Close</button></dialog>""", structure=True)
+    assert obs["observation_metrics"]["read_attempts"] == 2
+    assert obs["headings"] == ["Review"]
+    assert not lab.observer.structural_groups
+
+
+async def test_top_modal_follows_focus_instead_of_dom_order(lab):  # noqa: F811
+    await lab.page.set_content("""<h1>Background</h1>
+        <dialog><h2>Earlier</h2><button>Done</button></dialog>
+        <dialog><h2>Current</h2><button>Cancel</button></dialog>""")
+    await lab.page.evaluate("() => document.querySelectorAll('dialog').forEach(d=>d.showModal())")
+    obs = await read(lab)
+    assert obs["headings"] == ["Current"] and "Earlier" not in obs["text"]
+    assert control(obs, "Cancel")["actionable"]
+    assert control(obs, "Done")["blocked_by_modal"]

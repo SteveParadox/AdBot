@@ -9,6 +9,20 @@ CONTROL_SELECTOR = (
     "[role],[tabindex],[aria-live]"
 )
 
+ACTIVE_MODAL = r"""root => {
+ const dialogs=[...root.querySelectorAll('dialog[open],[role=dialog][aria-modal=true],[role=alertdialog][aria-modal=true]')]
+   .filter(d=>d.getClientRects().length&&getComputedStyle(d).visibility!=='hidden'&&
+     (d.tagName!=='DIALOG'||d.matches(':modal')||d.getAttribute('aria-modal')==='true'));
+ // DOM order alone does not establish top-layer authority.
+ const active=dialogs.reverse().find(d=>d.contains(root.activeElement))||(dialogs.length===1?dialogs[0]:null);
+ return {present:dialogs.length>0,active};
+}"""
+
+COHERENT_SCOPE = """s => {
+ const modal=(ACTIVE_MODAL)(document);
+ return s.document===document&&s.modal.present===modal.present&&s.modal.active===modal.active;
+}""".replace("ACTIVE_MODAL", ACTIVE_MODAL)
+
 METADATA = r"""(e,scan) => {
  const text = v => String(v||'').trim().replace(/\s+/g,' ').slice(0,200);
  const refs = a => (e.getAttribute(a)||'').split(/\s+/).filter(Boolean);
@@ -65,11 +79,9 @@ METADATA = r"""(e,scan) => {
  const root=node.getRootNode();
  if(!root.querySelectorAll){modalBlocked=true;break;}
  if(node!==e && node.closest('[hidden],[aria-hidden=true],[inert],[aria-disabled=true]'))hostBlocked=true;
- const modals=[...root.querySelectorAll('dialog[open],[role=dialog][aria-modal=true],[role=alertdialog][aria-modal=true]')].filter(d=>d.getClientRects().length&&getComputedStyle(d).visibility!=='hidden'&&(d.tagName!=='DIALOG'||d.matches(':modal')||d.getAttribute('aria-modal')==='true'));
- // Native top-layer order can differ from DOM order. Focus identifies the
- // active modal; ambiguous focus loss with multiple dialogs fails closed.
- const modal=[...modals].reverse().find(d=>d.contains(root.activeElement))||(modals.length===1?modals[0]:null);
- if(modals.length>0&&(!modal||!modal.contains(node)))modalBlocked=true;
+ const modal=scan?.modals?.get(root)||(ACTIVE_MODAL)(root);
+ scan?.modals?.set(root,modal);
+ if(modal.present&&!modal.active?.contains(node))modalBlocked=true;
  }
  const sensitive=['password','file','hidden'].includes(type)||((['input','textarea','select'].includes(tag)||e.isContentEditable)&&(/password|credit.?card|card.?number|cvc|cvv|api.?key|access.?token|secret/i.test([fallback_name,e.name,e.autocomplete].join(' '))||/^cc-/.test(e.autocomplete||'')));
  const error=invalid(e)&&!sensitive?refs('aria-errormessage').slice(0,4)
@@ -99,18 +111,16 @@ METADATA = r"""(e,scan) => {
  actionable:visible&&!disabled&&!sensitive&&!modalBlocked&&(e.matches('a[href],button,input,textarea,select,summary,[contenteditable=true],[tabindex]')||['button','link','checkbox','radio','switch','menuitem','menuitemcheckbox','menuitemradio','option','tab','combobox','listbox','slider','spinbutton','treeitem','gridcell'].includes(role)),
  bounds:{x:Math.round(r.x),y:Math.round(r.y),width:Math.round(r.width),height:Math.round(r.height)},
  options:tag==='select'?[...e.options].slice(0,40).map(o=>({label:text(o.label),value:sensitive?'[redacted]':text(o.value),selected:o.selected,disabled:o.disabled||!!o.closest('optgroup[disabled]')})):[]};
-}"""
+}""".replace("ACTIVE_MODAL", ACTIVE_MODAL)
 
 DOM = r"""(state,budget) => {
  state ||= {nodes:new WeakMap(),next:0};
  budget ||= {nodes:6000, controls:2000};
  const metadata=METADATA_FUNCTION;
- const modal=[...document.querySelectorAll('dialog[open],[role=dialog][aria-modal=true],[role=alertdialog][aria-modal=true]')]
-   .find(e=>e.getClientRects().length&&getComputedStyle(e).visibility==='visible'&&
-     (e.tagName!=='DIALOG'||e.matches(':modal')||e.getAttribute('aria-modal')==='true'));
- const scope=modal||document.querySelector('main,article,[role=main]')||document.body||document.documentElement;
+ const modal=state.modal=(ACTIVE_MODAL)(document);
+ const scope=modal.present?modal.active:document.querySelector('main,article,[role=main]')||document.body||document.documentElement;
  const roots=[[document,0]],elements=[],sensitive_values=[];
- const scan={forms:new WeakMap()};
+ const scan={forms:new WeakMap(),modals:new WeakMap([[document,modal]])};
  const end=performance.now()+500;
  let visited=0,limited=false;
  for(let i=0;i<roots.length;i++){
@@ -134,7 +144,7 @@ DOM = r"""(state,budget) => {
  // The viewport is a sample of intersecting rendered text runs, not the
  // beginning of the full document. Avoid another walk of child frame text.
  let viewport='',viewport_limited=false;
- if(window===window.top){
+ if(scope&&window===window.top){
    const walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);
    const range=document.createRange();
    let count=0;
@@ -150,9 +160,12 @@ DOM = r"""(state,budget) => {
      }
    }
  }
- return {source_url:location.href,title:document.title,text:(scope.innerText||'').slice(0,12000),viewport_text:viewport.slice(0,6000),
- viewport_limited:viewport_limited||viewport.length>6000,blocking_modal:!!modal,
- headings:[...document.querySelectorAll('h1,h2,h3,[role=heading]')].slice(0,30).map(e=>e.textContent.slice(0,200)),elements,
+ const headingScope=modal.present?modal.active:document;
+ return {source_url:location.href,title:document.title,text:(scope?.innerText||'').slice(0,12000),viewport_text:viewport.slice(0,6000),
+ viewport_limited:viewport_limited||viewport.length>6000,blocking_modal:modal.present,
+ headings:Array.from(headingScope?.querySelectorAll('h1,h2,h3,[role=heading]')||[]).slice(0,30).map(e=>e.textContent.slice(0,200)),elements,
  candidate_limit:limited,sensitive_values,visited,open_shadow_roots:roots.length-1,
  scroll:{y:Math.round(scrollY),height:document.documentElement.scrollHeight,viewport:innerHeight,at_end:scrollY+innerHeight>=document.documentElement.scrollHeight-5}};
-}""".replace("METADATA_FUNCTION", METADATA).replace("CONTROL_QUERY", __import__("json").dumps(CONTROL_SELECTOR))
+}""".replace("ACTIVE_MODAL", ACTIVE_MODAL).replace("METADATA_FUNCTION", METADATA).replace(
+    "CONTROL_QUERY", __import__("json").dumps(CONTROL_SELECTOR)
+)

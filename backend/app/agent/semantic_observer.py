@@ -9,7 +9,7 @@ import time
 from playwright.async_api import Error as BrowserError
 
 from .memory import fingerprint
-from .semantics import CONTROL_SELECTOR, DOM, METADATA
+from .semantics import COHERENT_SCOPE, CONTROL_SELECTOR, DOM, METADATA
 
 # Read the metadata and persistent document-local node identity in the same
 # browser turn so a dynamic rerender cannot separate those observations.
@@ -231,8 +231,12 @@ class Observer:
             key = (self.generation, revision, goal, page.url)
             cached = self.research_cache
             hit = cached is not None and cached[0] == key and time.monotonic() - cached[1] < .75
-            chunks = cached[2] if hit else await page.evaluate(READ_RESEARCH, sorted(terms(goal))[:100])
-            self.research_cache = (key, time.monotonic(), chunks)
+            if hit:
+                chunks = cached[2]
+            else:
+                chunks = await page.evaluate(READ_RESEARCH, sorted(terms(goal))[:100])
+                # Reads cannot extend the lifetime of an evidence snapshot.
+                self.research_cache = (key, time.monotonic(), chunks)
             # Ranking changes public chunks; retain the immutable cached scan.
             data["research_chunks"] = [dict(row) for row in chunks]
             data["research_cache_hit"] = hit
@@ -401,7 +405,7 @@ class Observer:
         inspected = [item for item in await asyncio.gather(*(inspect(e) for e in candidates)) if item]
         source_url = data.pop("source_url")
         try:
-            coherent = await self.document.evaluate("s=>s.document===document") and page.url == source_url
+            coherent = await self.document.evaluate(COHERENT_SCOPE) and page.url == source_url
         except BrowserError:
             coherent = False
         if not coherent:
