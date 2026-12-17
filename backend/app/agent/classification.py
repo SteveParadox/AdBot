@@ -203,9 +203,17 @@ def reviewable(entity, row):
     subject, topic = entity.removeprefix("semantic:"), membership_topic(entity, row)
     category = _label(row)
     positive, negative, other = _identity(row, subject)
+    # An incidental use of the requested record type in a topical
+    # collection may establish an exclusion. apply_assessments still
+    # vetoes every positive vote for a competing explicit identity.
+    role = collection_role(entity)
+    exclusion_candidate = (role and role == row.get("collection_kind") and topic and
+                           any(re.search(rf"\b{re.escape(form)}\b", row.get("description", ""), re.I)
+                               for form in _forms(role)))
     return (not row.get("classification_conflict") and not _INSTRUCTION.search(row["quote"])
             and not (same_label(category, topic) or same_label(category, subject))
-            and not (positive or negative or other) and bool(excerpts(row, expanded=True)))
+            and not (positive or negative) and (not other or bool(exclusion_candidate))
+            and bool(excerpts(row, expanded=True)))
 
 
 def classification_groups(records):

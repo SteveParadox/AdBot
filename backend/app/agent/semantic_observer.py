@@ -203,7 +203,10 @@ class Observer:
                 expansion["expansion"] = "document_changed"
                 query = None
         self.observed_url = page.url
-        data = await self.document.evaluate(DOM, {"nodes": 6000, "controls": 2000, "collection": bool(directory or structure)})
+        # Interactive tasks can expose structural groups without switching
+        # their ordinary form observation to the collection-only projection.
+        collection = bool(directory or (structure and structure != "interactive"))
+        data = await self.document.evaluate(DOM, {"nodes": 6000, "controls": 2000, "collection": collection})
         coverage = await self.collect_scopes(page, data)
         # Guard extraction before reading background data, even when a scoped
         # control expansion omits the dialog itself.
@@ -336,7 +339,7 @@ class Observer:
         compact_directory = bool(directory and data.get("directory"))
         limit = 12 if compact_directory else 80
         eligible = [element for element in all_elements if not element["sensitive"]]
-        if directory or structure:
+        if collection:
             eligible = [e for e in eligible if e["visible"] and (
                 not e["search_interface"]["editable"] or e["search_interface"]["search_semantics"]
             )]

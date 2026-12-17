@@ -168,13 +168,23 @@ READ_DIRECTORY = r"""options => {
    // Joining across an omitted title or tag would invent a non-verbatim
    // citation. Keep adjacent lines together, including nearby disclaimers.
    const passages = [];
+   const metadata = [name,...labels,...topics].filter(Boolean);
+   const metadataOnly = line => {
+     // Two adjacent inline elements may have no whitespace between them.
+     // Remove a line only if the *entire* value is typed metadata.
+     let rest = line;
+     for (const value of metadata) {
+       if (rest.startsWith(value)) rest = rest.slice(value.length).trimStart();
+     }
+     return !rest;
+   };
    let current = [];
    const flush = () => {
      if (current.length) passages.push(current.join(' '));
      current = [];
    };
    for (const line of card.innerText.split('\n').map(clean).filter(Boolean)) {
-     if (line===name || labels.includes(line) || topics.includes(line) ||
+     if (line===name || labels.includes(line) || topics.includes(line) || metadataOnly(line) ||
          /^(?:category|type|tags?|keywords?):\s*/i.test(line)) flush();
      else current.push(line);
    }

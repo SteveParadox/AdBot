@@ -969,10 +969,12 @@ class AgentRunner(Runner):
 
         config = settings()
         state = directory.state
+        from .offline_collection import assess_directory
+        # A typed label paired with a description needs corroboration even
+        # with a generative provider. Neither a vote nor the label by itself
+        # resolves a competing identity. Other records retain their route.
+        await assess_directory(self, directory, controller, config, labels_only=config.ai_provider != "disabled")
         if config.ai_provider == "disabled":
-            from .offline_collection import assess_directory
-
-            await assess_directory(self, directory, controller, config)
             return
         if (config.agent_classification_max_calls < 2
                 or literal_category(directory.entity) or literal_tag(directory.entity)):
@@ -1123,7 +1125,8 @@ class AgentRunner(Runner):
                                         max_rows=cfg.agent_collection_max_rows, max_bytes=cfg.agent_collection_max_bytes) if route.entity else None
         collection_mode = route.entity
         use_structure = not self.snapshot.get("extraction") and cfg.ai_provider != "disabled" and not self.informational_mode
-        structure_options = {"structure": "enumeration" if enumeration else True} if use_structure else {}
+        structure_mode = "enumeration" if enumeration else "interactive" if self.options["allow_form_input"] else True
+        structure_options = {"structure": structure_mode} if use_structure else {}
         def read_start():
             with transaction() as session:
                 start = session.scalar(

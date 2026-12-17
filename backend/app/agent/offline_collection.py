@@ -2,7 +2,7 @@
 import asyncio
 import time
 
-from .classification import safe_excerpt, verdict_digest
+from .classification import membership_topic, safe_excerpt, same_label, verdict_digest
 from .evidence_roles import has_denial, relationship, status_only
 from .membership import evaluate, observed_item
 from .offline_nli import LocalInference, REVISION, installed
@@ -61,16 +61,21 @@ async def classify_local(runner, controller, items, cfg):
     return results
 
 
-async def assess_directory(runner, directory, controller, cfg):
+async def assess_directory(runner, directory, controller, cfg, *, labels_only=False):
     if literal_category(directory.entity) or literal_tag(directory.entity):
         return
     rows = {}
     items = []
     for row in directory.state["records"].values():
-        if (row["classification"] != "unknown" or row.get("classification_conflict")
+        if (not row.get("id") or row["classification"] != "unknown" or row.get("classification_conflict")
                 or not safe_excerpt(row["quote"], row["quote"])):
             continue
         item = observed_item(directory.entity, directory.objective, row)
+        if labels_only and not (item["label"] and item["description"] and (
+            same_label(item["label"], membership_topic(directory.entity, row)) or
+            same_label(item["label"], item["subject"])
+        )):
+            continue
         # Never drop a separate disclaimer merely because a DOM paragraph was selected.
         remainder = row["quote"].removeprefix(row["name"]).replace(item["description"], "", 1)
         # Labels are evaluated separately, including labels that describe
@@ -82,11 +87,16 @@ async def assess_directory(runner, directory, controller, cfg):
             continue
         rows[item["id"]] = row
         items.append(item)
+    if not items:
+        return
     results = await classify_local(runner, controller, items, cfg)
     if "offline_semantics" in runner.memory:
         directory.state["offline_semantics"] = dict(runner.memory["offline_semantics"])
     for key, decision in results.items():
         row = rows[key]
+        if labels_only and decision["prediction"] != "match":
+            # A disagreement between a label and prose is not an exclusion.
+            continue
         if decision["prediction"] == "unknown" or not safe_excerpt(decision["evidence"], row["quote"]):
             continue
         verdict = dict(row, classification="match" if decision["prediction"] == "match" else "excluded",
