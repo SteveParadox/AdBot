@@ -84,6 +84,7 @@ def extract(data):
 def capture(data):
     source = "https://fixture.org/stock"
     result = {
+        "claims": [],
         "verification": {"complete": data["verified"], "checks": [{"met": True, "evidence_ids": ["capture-1"]}]},
         "evidence": [{"id": "capture-1", "url": source, "step_id": 1, "quote": data["quote"],
                       "verification_status": "verified"}],
@@ -95,6 +96,7 @@ def capture(data):
 
 def reuse(data):
     """Synthetic reviewer and disposable SQL scope. Nothing escapes this transaction."""
+    from app.agent.planning import evaluate, initial_plan, specification
     from app.cognition.skills.registry import discover, review
     from app.cognition.memory.integration import task_outcome
     from app.cognition.skills.api import Decision
@@ -106,7 +108,10 @@ def reuse(data):
         job = Job(owner="gym", website_id=site.id, job_type="agent", status="completed", snapshot={})
         session.add(job)
         session.flush()
-        memory = {"structured_capture": {"records": {str(i): r for i, r in enumerate(result["structured_records"])}}}
+        state = initial_plan(specification("List monthly prices", [], {}, ["fixture.org"]), 20)
+        evaluate(state, {"url": site.base_url}, result["evidence"], verified=True, collection_complete=True)
+        memory = {"structured_capture": {"records": {str(i): r for i, r in enumerate(result["structured_records"])}},
+                  "planning": state, "evidence": result["evidence"]}
         task = AgentTask(job_id=job.id, objective="List monthly prices", mode="assisted", memory=memory,
                          options={"memory_enabled": True}, result=result)
         session.add(task)
