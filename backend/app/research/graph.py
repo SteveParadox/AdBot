@@ -101,6 +101,11 @@ class Observations:
         return contrary
 
 
+def _supports(text, quotes):
+    return (subject_supported(text, quotes) and comparison_number_supported(text, quotes)
+            and quoted_support(text, quotes))
+
+
 def claim_links(claim, evidence, sources):
     """Whole-claim corroboration must be assessed per source before grouping.
 
@@ -129,9 +134,7 @@ def claim_links(claim, evidence, sources):
             names <= common
             and len(common) >= min(1 if numeric else 2, len(expected))
             and (common or numeric)
-            and subject_supported(text, quotes)
-            and comparison_number_supported(text, quotes)
-            and quoted_support(text, quotes)
+            and _supports(text, quotes)
         ):
             corroborating.append(source)
             origins.add(links[identifiers[0]])
@@ -160,6 +163,17 @@ def reconcile(claims, evidence, sources):
             return
         seen.add(key)
         links = claim_links(claim, evidence, sources)
+        if claim["kind"] == "fact" and not links["corroborating_sources"] and len(claim["evidence"]) > 2:
+            # Each observation can contribute a different sentence of a
+            # composite finding. Remove unrelated references only if every
+            # sentence and the whole claim remain supported after pruning.
+            parts = list(statements(claim["text"]))
+            if len(parts) > 1:
+                kept = [i for i in claim["evidence"] if any(_supports(part, [evidence[i]["quote"]]) for part in parts)]
+                if kept != claim["evidence"] and _supports(claim["text"], [evidence[i]["quote"] for i in kept]):
+                    context_only += len(claim["evidence"]) - len(kept)
+                    claim = {**claim, "evidence": kept}
+                    links = claim_links(claim, evidence, sources)
         if claim["kind"] == "fact" and links["corroborating_sources"]:
             # Only trim when the retained source(s) establish the full
             # claim. A composite claim may legitimately need all fragments.

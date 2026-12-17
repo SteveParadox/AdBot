@@ -234,7 +234,12 @@ def _origin_markers(text):
     # A short release with new framing or articles changed has no shared
     # twelve-word shingle. Retain numbers and negation in shorter matches.
     for sentence in re.split(r"(?<=[.!?])\s+", text.casefold()):
-        parts = tuple(word for word in TOKEN.findall(sentence) if word not in {"a", "an", "the"})
+        words = TOKEN.findall(sentence)
+        # For a short statement require verbatim words including articles.
+        # Extra framing around a copied sentence is not new corroboration.
+        if 4 <= len(words) <= 11 and len(set(words) - STOP) >= 3:
+            yield ("span", tuple(words))
+        parts = tuple(word for word in words if word not in {"a", "an", "the"})
         if 7 <= len(parts) <= 32 and len(set(parts) - STOP) >= 4:
             yield ("sentence", parts)
     # A reused non-root source link is counterevidence to independence.
