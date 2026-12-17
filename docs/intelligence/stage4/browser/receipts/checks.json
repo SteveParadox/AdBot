@@ -1,0 +1,156 @@
+{
+  "working_directory": "backend",
+  "suites": [
+    {
+      "slug": "env4-control-main",
+      "sha": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+      "at": "2026-12-17T21:46:44+00:00",
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "tests/test_accessibility.py",
+        "tests/test_accessibility_safety.py",
+        "tests/test_control_scopes.py",
+        "tests/test_environment_intelligence.py",
+        "tests/test_environment_guards.py",
+        "tests/test_system_audit_browser.py::test_redaction_preserves_private_target_identity",
+        "tests/test_system_audit_browser.py::test_modal_authority_follows_top_layer_not_dom_order",
+        "tests/test_system_audit_browser.py::test_long_semantic_sequence_preserves_planning_constraints_and_stale_downloads",
+        "-k",
+        "not semantic_controls_keyboard_dialogs_forms_and_stale_nodes and not unconfirmed_write_retains_no_replay_signal and not firefox"
+      ],
+      "rc": 0,
+      "elapsed_s": 97.426,
+      "max_rss_kib": 146964,
+      "user_s": 66.792,
+      "system_s": 14.512,
+      "test_counts": {
+        "passed": 44,
+        "deselected": 5
+      }
+    },
+    {
+      "slug": "env4-control-final",
+      "sha": "e6ad1c7cc40f88a7adf409fd017407c6341e6701",
+      "at": "2026-12-17T22:20:46+00:00",
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "tests/test_accessibility.py",
+        "tests/test_accessibility_safety.py",
+        "tests/test_control_scopes.py",
+        "tests/test_environment_intelligence.py",
+        "tests/test_environment_guards.py",
+        "tests/test_system_audit_browser.py::test_redaction_preserves_private_target_identity",
+        "tests/test_system_audit_browser.py::test_modal_authority_follows_top_layer_not_dom_order",
+        "tests/test_system_audit_browser.py::test_long_semantic_sequence_preserves_planning_constraints_and_stale_downloads",
+        "-k",
+        "not semantic_controls_keyboard_dialogs_forms_and_stale_nodes and not unconfirmed_write_retains_no_replay_signal and not firefox"
+      ],
+      "rc": 0,
+      "elapsed_s": 75.002,
+      "max_rss_kib": 148372,
+      "user_s": 60.07,
+      "system_s": 14.395,
+      "test_counts": {
+        "passed": 44,
+        "deselected": 5
+      }
+    },
+    {
+      "slug": "env4-firefox-final",
+      "sha": "e6ad1c7cc40f88a7adf409fd017407c6341e6701",
+      "at": "2026-12-17T22:22:21+00:00",
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "tests/test_accessibility.py::test_same_label_rerender_does_not_rebind_stale_action[firefox]"
+      ],
+      "rc": 2,
+      "elapsed_s": 113.958,
+      "max_rss_kib": 294264,
+      "user_s": 11.443,
+      "system_s": 2.326,
+      "test_counts": {}
+    },
+    {
+      "slug": "env4-firefox-host",
+      "sha": "e6ad1c7cc40f88a7adf409fd017407c6341e6701",
+      "at": "2026-12-17T22:24:15+00:00",
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "tests/test_accessibility.py::test_same_label_rerender_does_not_rebind_stale_action[firefox]"
+      ],
+      "rc": 0,
+      "elapsed_s": 20.144,
+      "max_rss_kib": 306316,
+      "user_s": 7.576,
+      "system_s": 1.373,
+      "test_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "slug": "env4-allnew-final",
+      "sha": "e6ad1c7cc40f88a7adf409fd017407c6341e6701",
+      "at": "2026-12-17T22:22:01+00:00",
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "tests/test_bound_control_context.py",
+        "tests/test_interaction_scope_guards.py",
+        "tests/test_composed_semantic_guards.py",
+        "tests/test_bounded_input_sequences.py"
+      ],
+      "rc": 0,
+      "elapsed_s": 154.985,
+      "max_rss_kib": 121452,
+      "user_s": 66.666,
+      "system_s": 21.117,
+      "test_counts": {
+        "passed": 57
+      }
+    },
+    {
+      "slug": "env4-nonbrowser-final",
+      "sha": "e6ad1c7cc40f88a7adf409fd017407c6341e6701",
+      "at": "2026-12-17T22:24:37+00:00",
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "-m",
+        "not browser",
+        "tests/test_execution_intelligence.py",
+        "tests/test_extraction_first_discovery.py",
+        "tests/test_planning.py"
+      ],
+      "rc": 0,
+      "elapsed_s": 10.525,
+      "max_rss_kib": 223192,
+      "user_s": 221.289,
+      "system_s": 74.302,
+      "test_counts": {
+        "passed": 61
+      }
+    }
+  ]
+}
