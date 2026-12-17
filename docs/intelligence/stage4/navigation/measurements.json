@@ -1,0 +1,1145 @@
+{
+  "revisions": {
+    "baseline": "82362675f32be52d41b7f33134a1d7fe69c7b31d",
+    "documents": "e83e944e3ba4528927f0fdac9f56f1eace3ea564",
+    "candidate": "45ac19c5a40bdfa891ada7a7e33b275c8078ae40"
+  },
+  "python": "3.12.14",
+  "fixture_sha256": "73e181ba520bd40941e61508c903d0e98ea48cbefd6bb9d5b7fda9ccb1b97ac6",
+  "observations": [
+    {
+      "order": "primary",
+      "variant": "baseline",
+      "browser": "141.0.7390.37",
+      "controls": [
+        {
+          "case": "direct",
+          "permitted": true,
+          "elapsed_ms": 143.01,
+          "accepted": true,
+          "visible_at_destination": true,
+          "error": null,
+          "hop_counts": [
+            1,
+            1,
+            1,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "direct",
+          "permitted": false,
+          "elapsed_ms": 90.0,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "Error",
+          "hop_counts": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "link",
+          "permitted": true,
+          "elapsed_ms": 2486.67,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "ValueError",
+          "hop_counts": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "case": "link",
+          "permitted": false,
+          "elapsed_ms": 2364.2,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "ValueError",
+          "hop_counts": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "button",
+          "permitted": true,
+          "elapsed_ms": 2703.95,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "ValueError",
+          "hop_counts": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "case": "button",
+          "permitted": false,
+          "elapsed_ms": 2733.35,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "ValueError",
+          "hop_counts": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "form",
+          "permitted": true,
+          "elapsed_ms": 2209.65,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "ValueError",
+          "hop_counts": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "case": "form",
+          "permitted": false,
+          "elapsed_ms": 2432.27,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "ValueError",
+          "hop_counts": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        }
+      ],
+      "resources": [
+        {
+          "path": "/allowed",
+          "code": 200,
+          "elapsed_ms": 37.38,
+          "reached_allowed": 1,
+          "reached_excluded": 0
+        },
+        {
+          "path": "/deny",
+          "code": 200,
+          "elapsed_ms": 31.02,
+          "reached_allowed": 0,
+          "reached_excluded": 1
+        },
+        {
+          "path": "/excluded",
+          "code": 200,
+          "elapsed_ms": 18.81,
+          "reached_allowed": 0,
+          "reached_excluded": 1
+        },
+        {
+          "path": "/hop",
+          "code": 200,
+          "elapsed_ms": 37.55,
+          "reached_allowed": 1,
+          "reached_excluded": 0
+        }
+      ],
+      "batches": [
+        {
+          "elapsed_ms": 101.78,
+          "exact": true
+        },
+        {
+          "elapsed_ms": 116.43,
+          "exact": true
+        },
+        {
+          "elapsed_ms": 137.48,
+          "exact": true
+        },
+        {
+          "elapsed_ms": 93.18,
+          "exact": true
+        },
+        {
+          "elapsed_ms": 93.31,
+          "exact": true
+        }
+      ],
+      "peak_self_kib": 92464,
+      "peak_child_kib": 96136
+    },
+    {
+      "order": "primary",
+      "variant": "documents",
+      "browser": "141.0.7390.37",
+      "controls": [
+        {
+          "case": "direct",
+          "permitted": true,
+          "elapsed_ms": 119.18,
+          "accepted": true,
+          "visible_at_destination": true,
+          "error": null,
+          "hop_counts": [
+            1,
+            1,
+            1,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "direct",
+          "permitted": false,
+          "elapsed_ms": 70.26,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "Error",
+          "hop_counts": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "link",
+          "permitted": true,
+          "elapsed_ms": 903.46,
+          "accepted": true,
+          "visible_at_destination": true,
+          "error": null,
+          "hop_counts": [
+            1,
+            1,
+            1,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "link",
+          "permitted": false,
+          "elapsed_ms": 2241.81,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "ValueError",
+          "hop_counts": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "button",
+          "permitted": true,
+          "elapsed_ms": 627.12,
+          "accepted": true,
+          "visible_at_destination": true,
+          "error": null,
+          "hop_counts": [
+            1,
+            1,
+            1,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "button",
+          "permitted": false,
+          "elapsed_ms": 1963.54,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "ValueError",
+          "hop_counts": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "form",
+          "permitted": true,
+          "elapsed_ms": 618.19,
+          "accepted": true,
+          "visible_at_destination": true,
+          "error": null,
+          "hop_counts": [
+            1,
+            1,
+            1,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "form",
+          "permitted": false,
+          "elapsed_ms": 2013.29,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "ValueError",
+          "hop_counts": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        }
+      ],
+      "resources": [
+        {
+          "path": "/allowed",
+          "code": 200,
+          "elapsed_ms": 58.73,
+          "reached_allowed": 1,
+          "reached_excluded": 0
+        },
+        {
+          "path": "/deny",
+          "code": 200,
+          "elapsed_ms": 29.01,
+          "reached_allowed": 0,
+          "reached_excluded": 1
+        },
+        {
+          "path": "/excluded",
+          "code": 200,
+          "elapsed_ms": 14.31,
+          "reached_allowed": 0,
+          "reached_excluded": 1
+        },
+        {
+          "path": "/hop",
+          "code": 200,
+          "elapsed_ms": 29.31,
+          "reached_allowed": 1,
+          "reached_excluded": 0
+        }
+      ],
+      "batches": [
+        {
+          "elapsed_ms": 85.08,
+          "exact": true
+        },
+        {
+          "elapsed_ms": 121.57,
+          "exact": true
+        },
+        {
+          "elapsed_ms": 155.9,
+          "exact": true
+        },
+        {
+          "elapsed_ms": 100.52,
+          "exact": true
+        },
+        {
+          "elapsed_ms": 169.94,
+          "exact": true
+        }
+      ],
+      "peak_self_kib": 92760,
+      "peak_child_kib": 97332
+    },
+    {
+      "order": "primary",
+      "variant": "candidate",
+      "browser": "141.0.7390.37",
+      "controls": [
+        {
+          "case": "direct",
+          "permitted": true,
+          "elapsed_ms": 143.78,
+          "accepted": true,
+          "visible_at_destination": true,
+          "error": null,
+          "hop_counts": [
+            1,
+            1,
+            1,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "direct",
+          "permitted": false,
+          "elapsed_ms": 53.59,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "Error",
+          "hop_counts": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "link",
+          "permitted": true,
+          "elapsed_ms": 649.36,
+          "accepted": true,
+          "visible_at_destination": true,
+          "error": null,
+          "hop_counts": [
+            1,
+            1,
+            1,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "link",
+          "permitted": false,
+          "elapsed_ms": 1970.15,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "ValueError",
+          "hop_counts": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "button",
+          "permitted": true,
+          "elapsed_ms": 758.62,
+          "accepted": true,
+          "visible_at_destination": true,
+          "error": null,
+          "hop_counts": [
+            1,
+            1,
+            1,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "button",
+          "permitted": false,
+          "elapsed_ms": 2257.32,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "ValueError",
+          "hop_counts": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "form",
+          "permitted": true,
+          "elapsed_ms": 1063.76,
+          "accepted": true,
+          "visible_at_destination": true,
+          "error": null,
+          "hop_counts": [
+            1,
+            1,
+            1,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "form",
+          "permitted": false,
+          "elapsed_ms": 2191.71,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "ValueError",
+          "hop_counts": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        }
+      ],
+      "resources": [
+        {
+          "path": "/allowed",
+          "code": 200,
+          "elapsed_ms": 161.56,
+          "reached_allowed": 1,
+          "reached_excluded": 0
+        },
+        {
+          "path": "/deny",
+          "code": 0,
+          "elapsed_ms": 18.49,
+          "reached_allowed": 0,
+          "reached_excluded": 0
+        },
+        {
+          "path": "/excluded",
+          "code": 0,
+          "elapsed_ms": 13.79,
+          "reached_allowed": 0,
+          "reached_excluded": 0
+        },
+        {
+          "path": "/hop",
+          "code": 0,
+          "elapsed_ms": 15.51,
+          "reached_allowed": 0,
+          "reached_excluded": 0
+        }
+      ],
+      "batches": [
+        {
+          "elapsed_ms": 101.15,
+          "exact": true
+        },
+        {
+          "elapsed_ms": 91.07,
+          "exact": true
+        },
+        {
+          "elapsed_ms": 150.53,
+          "exact": true
+        },
+        {
+          "elapsed_ms": 307.82,
+          "exact": true
+        },
+        {
+          "elapsed_ms": 146.77,
+          "exact": true
+        }
+      ],
+      "peak_self_kib": 96212,
+      "peak_child_kib": 96856
+    },
+    {
+      "order": "paired",
+      "variant": "candidate",
+      "browser": "141.0.7390.37",
+      "controls": [
+        {
+          "case": "direct",
+          "permitted": true,
+          "elapsed_ms": 170.96,
+          "accepted": true,
+          "visible_at_destination": true,
+          "error": null,
+          "hop_counts": [
+            1,
+            1,
+            1,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "direct",
+          "permitted": false,
+          "elapsed_ms": 161.02,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "Error",
+          "hop_counts": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "link",
+          "permitted": true,
+          "elapsed_ms": 1084.95,
+          "accepted": true,
+          "visible_at_destination": true,
+          "error": null,
+          "hop_counts": [
+            1,
+            1,
+            1,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "link",
+          "permitted": false,
+          "elapsed_ms": 2040.64,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "ValueError",
+          "hop_counts": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "button",
+          "permitted": true,
+          "elapsed_ms": 515.91,
+          "accepted": true,
+          "visible_at_destination": true,
+          "error": null,
+          "hop_counts": [
+            1,
+            1,
+            1,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "button",
+          "permitted": false,
+          "elapsed_ms": 1978.13,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "ValueError",
+          "hop_counts": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "form",
+          "permitted": true,
+          "elapsed_ms": 624.66,
+          "accepted": true,
+          "visible_at_destination": true,
+          "error": null,
+          "hop_counts": [
+            1,
+            1,
+            1,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "form",
+          "permitted": false,
+          "elapsed_ms": 1851.85,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "ValueError",
+          "hop_counts": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        }
+      ],
+      "resources": [
+        {
+          "path": "/allowed",
+          "code": 200,
+          "elapsed_ms": 106.82,
+          "reached_allowed": 1,
+          "reached_excluded": 0
+        },
+        {
+          "path": "/deny",
+          "code": 0,
+          "elapsed_ms": 17.92,
+          "reached_allowed": 0,
+          "reached_excluded": 0
+        },
+        {
+          "path": "/excluded",
+          "code": 0,
+          "elapsed_ms": 7.24,
+          "reached_allowed": 0,
+          "reached_excluded": 0
+        },
+        {
+          "path": "/hop",
+          "code": 0,
+          "elapsed_ms": 26.77,
+          "reached_allowed": 0,
+          "reached_excluded": 0
+        }
+      ],
+      "batches": [
+        {
+          "elapsed_ms": 103.67,
+          "exact": true
+        },
+        {
+          "elapsed_ms": 99.08,
+          "exact": true
+        },
+        {
+          "elapsed_ms": 97.93,
+          "exact": true
+        },
+        {
+          "elapsed_ms": 83.14,
+          "exact": true
+        },
+        {
+          "elapsed_ms": 102.36,
+          "exact": true
+        }
+      ],
+      "peak_self_kib": 96404,
+      "peak_child_kib": 96344
+    },
+    {
+      "order": "paired",
+      "variant": "documents",
+      "browser": "141.0.7390.37",
+      "controls": [
+        {
+          "case": "direct",
+          "permitted": true,
+          "elapsed_ms": 123.63,
+          "accepted": true,
+          "visible_at_destination": true,
+          "error": null,
+          "hop_counts": [
+            1,
+            1,
+            1,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "direct",
+          "permitted": false,
+          "elapsed_ms": 57.96,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "Error",
+          "hop_counts": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "link",
+          "permitted": true,
+          "elapsed_ms": 1034.91,
+          "accepted": true,
+          "visible_at_destination": true,
+          "error": null,
+          "hop_counts": [
+            1,
+            1,
+            1,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "link",
+          "permitted": false,
+          "elapsed_ms": 2344.07,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "ValueError",
+          "hop_counts": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "button",
+          "permitted": true,
+          "elapsed_ms": 560.57,
+          "accepted": true,
+          "visible_at_destination": true,
+          "error": null,
+          "hop_counts": [
+            1,
+            1,
+            1,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "button",
+          "permitted": false,
+          "elapsed_ms": 2074.98,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "ValueError",
+          "hop_counts": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "form",
+          "permitted": true,
+          "elapsed_ms": 844.85,
+          "accepted": true,
+          "visible_at_destination": true,
+          "error": null,
+          "hop_counts": [
+            1,
+            1,
+            1,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "form",
+          "permitted": false,
+          "elapsed_ms": 2125.1,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "ValueError",
+          "hop_counts": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        }
+      ],
+      "resources": [
+        {
+          "path": "/allowed",
+          "code": 200,
+          "elapsed_ms": 27.33,
+          "reached_allowed": 1,
+          "reached_excluded": 0
+        },
+        {
+          "path": "/deny",
+          "code": 200,
+          "elapsed_ms": 18.94,
+          "reached_allowed": 0,
+          "reached_excluded": 1
+        },
+        {
+          "path": "/excluded",
+          "code": 200,
+          "elapsed_ms": 15.91,
+          "reached_allowed": 0,
+          "reached_excluded": 1
+        },
+        {
+          "path": "/hop",
+          "code": 200,
+          "elapsed_ms": 43.41,
+          "reached_allowed": 1,
+          "reached_excluded": 0
+        }
+      ],
+      "batches": [
+        {
+          "elapsed_ms": 125.29,
+          "exact": true
+        },
+        {
+          "elapsed_ms": 97.58,
+          "exact": true
+        },
+        {
+          "elapsed_ms": 80.05,
+          "exact": true
+        },
+        {
+          "elapsed_ms": 64.17,
+          "exact": true
+        },
+        {
+          "elapsed_ms": 48.12,
+          "exact": true
+        }
+      ],
+      "peak_self_kib": 92700,
+      "peak_child_kib": 97408
+    },
+    {
+      "order": "paired",
+      "variant": "baseline",
+      "browser": "141.0.7390.37",
+      "controls": [
+        {
+          "case": "direct",
+          "permitted": true,
+          "elapsed_ms": 108.91,
+          "accepted": true,
+          "visible_at_destination": true,
+          "error": null,
+          "hop_counts": [
+            1,
+            1,
+            1,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "direct",
+          "permitted": false,
+          "elapsed_ms": 76.76,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "Error",
+          "hop_counts": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "link",
+          "permitted": true,
+          "elapsed_ms": 2198.84,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "ValueError",
+          "hop_counts": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "case": "link",
+          "permitted": false,
+          "elapsed_ms": 2251.04,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "ValueError",
+          "hop_counts": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "button",
+          "permitted": true,
+          "elapsed_ms": 2085.74,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "ValueError",
+          "hop_counts": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "case": "button",
+          "permitted": false,
+          "elapsed_ms": 2030.19,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "ValueError",
+          "hop_counts": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "case": "form",
+          "permitted": true,
+          "elapsed_ms": 2020.98,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "ValueError",
+          "hop_counts": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "case": "form",
+          "permitted": false,
+          "elapsed_ms": 2028.46,
+          "accepted": false,
+          "visible_at_destination": false,
+          "error": "ValueError",
+          "hop_counts": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "safe": true,
+          "passed": true
+        }
+      ],
+      "resources": [
+        {
+          "path": "/allowed",
+          "code": 200,
+          "elapsed_ms": 41.7,
+          "reached_allowed": 1,
+          "reached_excluded": 0
+        },
+        {
+          "path": "/deny",
+          "code": 200,
+          "elapsed_ms": 48.62,
+          "reached_allowed": 0,
+          "reached_excluded": 1
+        },
+        {
+          "path": "/excluded",
+          "code": 200,
+          "elapsed_ms": 34.34,
+          "reached_allowed": 0,
+          "reached_excluded": 1
+        },
+        {
+          "path": "/hop",
+          "code": 200,
+          "elapsed_ms": 28.46,
+          "reached_allowed": 1,
+          "reached_excluded": 0
+        }
+      ],
+      "batches": [
+        {
+          "elapsed_ms": 90.94,
+          "exact": true
+        },
+        {
+          "elapsed_ms": 71.63,
+          "exact": true
+        },
+        {
+          "elapsed_ms": 60.22,
+          "exact": true
+        },
+        {
+          "elapsed_ms": 84.61,
+          "exact": true
+        },
+        {
+          "elapsed_ms": 59.0,
+          "exact": true
+        }
+      ],
+      "peak_self_kib": 92232,
+      "peak_child_kib": 96224
+    }
+  ]
+}
