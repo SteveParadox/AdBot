@@ -27,7 +27,7 @@ def manifest():
             "tasks": {task.name: digest([asdict(task), render(task)]) for task in corpus()}}
 
 
-def evaluate(task, revision, *, worktree=False, debug=False):
+def evaluate(task, revision, *, worktree=False, debug=False, stream=None, grade_case=grade):
     requests = []
     pages = render(task)
 
@@ -35,6 +35,9 @@ def evaluate(task, revision, *, worktree=False, debug=False):
         def do_GET(self):
             requests.append((self.command, self.path))
             status, data = pages.get(self.path, (404, ""))
+            if stream and self.path in pages:
+                turn = requests.count(("GET", self.path))
+                status, data = stream[0 if turn <= 1 else 1][self.path]
             if self.path == "/robots.txt":
                 status, data = 200, "User-agent: *\nAllow: /\n"
             self.send_response(status if self.command == "GET" else 405)
@@ -74,7 +77,7 @@ def evaluate(task, revision, *, worktree=False, debug=False):
         finally:
             server.shutdown()
             thread.join()
-    results = grade(task, output, requests)
+    results = grade_case(task, output, requests)
     response = output.pop("result", None)
     return dict(task=task.name, **output, **results, requests=requests, result_sha256=digest(response))
 
