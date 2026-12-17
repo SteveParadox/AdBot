@@ -31,12 +31,26 @@ _SEPARATOR = re.compile(r"(?<=[.!?;])\s+|\s+(?:but|whereas|although|however|whil
 _EXCLUSION = re.compile(r"\b(?:except(?:\s+for)?|excluding|outside|apart from|other than)\s+([^.;]+)", re.I)
 _COMPARATIVE = re.compile(r"\b(?:than|versus|vs)\b", re.I)
 _BINDING = re.compile(r"\b(\w+)\s+(in|at|from|to|within|near|across|outside)\s+(?:the\s+)?([A-Z][\w-]+)")
+_FINITE = re.compile(r"\b(?:is|are|was|were|has|have|had|can|will)\b", re.I)
+_COORDINATION = re.compile(r"\s+and\s+", re.I)
+_OBJECT = re.compile(r"\b(?:for|to)\s+(?:the\s+)?([^\W\d_]{3,})\b", re.I)
 
 
 def statements(text):
     for part in _SEPARATOR.split(text):
         if part.strip():
-            yield re.sub(r"n['’]t\b", " not", part.strip(), flags=re.I)
+            part = re.sub(r"n['’]t\b", " not", part.strip(), flags=re.I)
+            # Keep coordinated subjects and quantities together. Split
+            # clauses with their own verbs so that both need support.
+            clauses = iter(_COORDINATION.split(part))
+            clause = next(clauses)
+            for following in clauses:
+                if _FINITE.search(clause) and _FINITE.search(following):
+                    yield clause
+                    clause = following
+                else:
+                    clause += " and " + following
+            yield clause
 
 
 def anchors(text):
@@ -61,6 +75,8 @@ def _statement_supported(claim, excerpts, subjects):
     names = named(claim)
     states = set(_outcomes(claim))
     scope = qualifiers(claim)
+    numeric = bool(quantities(claim))
+    objects = {word.casefold() for word in _OBJECT.findall(claim)} & expected
     relations = [(verb.casefold(), prep, place.casefold()) for verb, prep, place in _BINDING.findall(claim)]
     if _COMPARATIVE.search(claim):
         # A comparison can require two different passages. Ordered values
@@ -76,9 +92,13 @@ def _statement_supported(claim, excerpts, subjects):
         observed = anchors(snippet)
         if not names <= observed or scope != qualifiers(snippet):
             continue
-        if expected and not (expected & observed):
+        # A shared name alone is insufficient to support an asserted
+        # predicate. A number has its own separate attribution test.
+        if len(expected & observed) < min(1 if numeric else 2, len(expected)):
             continue
-        if not expected and not quantities(claim) and not set(words).intersection(tokens(snippet)):
+        if not expected and not numeric and not set(words).intersection(tokens(snippet)):
+            continue
+        if objects - observed and _OBJECT.search(snippet):
             continue
         if states and not states <= set(_outcomes(snippet)):
             continue

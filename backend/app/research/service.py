@@ -15,12 +15,11 @@ from ..config import settings
 from .contracts import Direct, Mode, Plan, RelevanceRatings, Summary, Verification
 from .checkpoint import freeze, restore
 from .shared_cache import SharedCache
-from .evidence import (product_evidence, rank_products, select_evidence, source_id, valid_reference,
+from .evidence import (claim_supported, product_evidence, rank_products, select_evidence, source_id, valid_reference,
                        source_record, text_evidence, verified_claims)
 from .gaps import Coverage, GapPlan, normalize
-from .graph import reconcile, subject_supported
-from .comparison import comparison_number_supported
-from .integrity import WINDOWS, claim_freshness, offer_is_current, quoted_support
+from .graph import reconcile
+from .integrity import WINDOWS, claim_freshness, offer_is_current
 from .memory import build_context
 from .navigation import possible_continuation, rank_links, safe_link, table_continuation
 from .policy import PublicPolicy, canonical_key
@@ -904,17 +903,16 @@ class Research:
                     if isinstance(row.get("quote"), str) and valid_reference(i, self.evidence, self.sources)}
         for claim in self.claims:
             ids = claim.get("evidence", [])
-            if not ids or len(ids) != len(set(ids)) or not set(ids) <= retained.keys():
+            if (not isinstance(ids, list) or not 1 <= len(ids) <= 4
+                    or any(not isinstance(i, str) for i in ids)
+                    or len(ids) != len(set(ids)) or not set(ids) <= retained.keys()):
                 self.metrics["invalid_citation_claims"] += 1
                 self.result_quality = "partial"
                 continue
             quotes = [self.evidence[i]["quote"] for i in ids]
             groups = supporting_groups(ids, self.evidence, self.sources)
-            if ((claim["kind"] == "conflict" and len(groups) < 2)
-                    or (claim["kind"] == "fact" and not subject_supported(claim["text"], quotes))
-                    or (claim["kind"] == "excerpt" and not any(claim["text"] in quote for quote in quotes))
-                    or (claim["kind"] != "excerpt" and
-                        (not comparison_number_supported(claim["text"], quotes) or not quoted_support(claim["text"], quotes)))):
+            if ((claim.get("kind") == "conflict" and len(groups) < 2)
+                    or not claim_supported(claim.get("kind"), claim.get("text"), quotes)):
                 self.metrics["invalid_citation_claims"] += 1
                 self.result_quality = "partial"
                 continue

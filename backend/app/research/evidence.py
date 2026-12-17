@@ -346,6 +346,15 @@ def valid_reference(identifier, evidence, sources):
     source = sources.get(record.get("source_id"))
     if not source or source.get("id", record["source_id"]) != record["source_id"]:
         return False
+    if {"retrieved_at", "content_hash"} <= source.keys():
+        # Every retrieved observation carries these immutable fields.
+        # Removing a location must never downgrade one to a minimal record.
+        required = {"id", "source_id", "source_url", "content_hash", "location",
+                    "retrieved_at", "published_at", "quote", "kind"}
+        if not required <= record.keys() or not record["location"]:
+            return False
+        if source.get("metadata", {}).get("document_type") == "pdf" and "page" not in record:
+            return False
     # Retrieved rows are content-addressed. A changed quote or location
     # cannot reuse the old reference after a checkpoint round trip.
     if "location" in record and "content_hash" in record:
@@ -385,6 +394,30 @@ def valid_reference(identifier, evidence, sources):
     return True
 
 
+def claim_supported(kind, text, quotes):
+    """Recheck the final labels, including claims recovered from checkpoints."""
+    if not isinstance(text, str) or not text.strip():
+        return False
+    if kind == "excerpt":
+        # The fallback copies the full public observation. A substring
+        # can silently drop a qualification, negation or unit.
+        return len(quotes) == 1 and text == quotes[0]
+    if kind not in ("fact", "inference", "recommendation", "conflict") or not 2 <= len(text) <= 520:
+        return False
+    if not comparison_number_supported(text, quotes) or not quoted_support(text, quotes):
+        return False
+    if kind == "conflict":
+        # The disagreement path also requires two different groups and a
+        # conflicting verifier verdict, and always marks the result partial.
+        return True
+    if kind == "recommendation":
+        # An imperative before an article is an instruction to the reader,
+        # not an additional named entity in the evidence.
+        if re.match(r"^\w+\s+(?:the|a|an)\s", text):
+            text = text[:1].lower() + text[1:]
+    return subject_supported(text, quotes)
+
+
 def verified_claims(proposals, checked, evidence, sources, freshness=None):
     result = []
     checks = {}
@@ -406,8 +439,7 @@ def verified_claims(proposals, checked, evidence, sources, freshness=None):
         if claim.kind == "conflict" and check.status != "conflicting":
             continue
         quotes = [evidence[item]["quote"] for item in ids]
-        if (not comparison_number_supported(claim.text, quotes) or not quoted_support(claim.text, quotes)
-                or claim.kind == "fact" and not subject_supported(claim.text, quotes)):
+        if not claim_supported(claim.kind, claim.text, quotes):
             continue
         result.append({"text": claim.text, "kind": claim.kind, "evidence": ids,
                        "independent_sources": len(groups),
