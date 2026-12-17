@@ -106,7 +106,13 @@ async def _execute(job_id, token):
             if previous_status != control:
                 def publish_control():
                     with transaction() as session:
-                        job = owned_job(session, job_id, token, write=kind == "research")
+                        job = owned_job(session, job_id, token, write=kind in {"agent", "research"})
+                        if kind == "agent" and control != "paused":
+                            # The approval can have been consumed while the
+                            # monitor yielded between reading and publishing.
+                            waiting = session.get(AgentTask, job_id).pending_step_id
+                            if (control == "waiting_user") != bool(waiting) or job.pause_requested:
+                                return
                         if job.status == previous_status:
                             job.status = control
                             emit(session, job_id, control, "Execution state updated")

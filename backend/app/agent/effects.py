@@ -17,7 +17,8 @@ from ..automation import get_policy
 from ..db import AgentStep, AgentTask, transaction
 from ..jobs import owned_job
 from ..security import PolicyError, normalize
-from .discovery import form_forbidden
+from .effect_policy import control_operation, requested_changes
+from .submission_subject import verify_subject
 
 
 _MAX_RECEIPTS = 128
@@ -25,74 +26,13 @@ _MAX_BODY = 256 * 1024
 _MUTATIONS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 _ACTIVATIONS = frozenset({"CLICK", "PRESS_KEY"})
 _UNCERTAIN_ACTIONS = _ACTIVATIONS | {"TYPE", "SEARCH", "SET_SLIDER", "SET_CHECKED", "SELECT_OPTION"}
-# Only a directive in the user's submitted contract can authorize a write.
-# A matching verb in a quotation, page, model rationale or memory cannot.
-_DIRECTIVE = re.compile(
-    r"(?:^|[.!?;,]\s+|\b(?:then|and|afterwards|finally)\s+)"
-    r"(?:(?:please|kindly)\s+)?(?:(?:can|would|could)\s+you\s+)?"
-    r"(?:(?:click|press|choose|select)\s+(?:the\s+)?)?"
-    r"(submit|send|register|sign up|purchase|order|buy|pay|book|reserve|publish|post|upload|"
-    r"cancel|remove|delete|approve|apply|enroll|subscribe|unsubscribe|"
-    r"(?:create|update|edit|change|save|confirm|add)(?=\s+(?:[\w-]+\s+){0,3}"
-    r"(?:account|subscription|profile|reservation|registration|transaction|purchase|booking|settings|order|cart|form)\b)|"
-    r"complete(?=\s+(?:[\w-]+\s+){0,3}(?:registration|transaction|purchase|booking|order|enrollment|submission|form)\b))\b",
-    re.I,
-)
-_DENIAL = re.compile(
-    r"\b(?:read[- ]only|(?:do not|don't|must not|never|without|avoid|no|before|unless)\s+"
-    r"(?:(?:ever|actually|explicitly|automatically|final|any|the)\s+){0,3}"
-    r"(?:submi\w*|writ\w*|modif\w*|send\w*|sent|purchas\w*|sav\w*|confirm\w*|chang\w*|"
-    r"delet\w*|post\w*|publish\w*|register\w*|book\w*|buy\w*|pay\w*|click\w*|contact\w*|approv\w*)|"
-    r"drafts? only|(?:ask|check with) me (?:first|before)|requires? (?:my )?(?:consent|approval)|"
-    r"(?:only )?(?:after|with|upon|pending|until|unless) (?:my |user |prior |explicit |further )*"
-    r"(?:consent|confirmation|permission|approval|authorization|I (?:say|agree|approve|confirm)))\b", re.I,
-)
-_QUOTED = re.compile(r'''"[^"]*"|(?<!\w)'[^']*'(?!\w)|“[^”]*”|‘[^’]*’|\x60[^\x60]*\x60''')
-_LOCAL = re.compile(
-    r"\b(?:local|offline|drafts?|summar(?:y|ies)|reports?|rows?|columns?|spreadsheets?|"
-    r"duplicates?|json|csv|export|results?|listings?|alphabetically|by date)\b", re.I,
-)
-_RISK = {
-    "delete": {"remove", "delete", "erase"},
-    "payment": {"buy", "pay", "purchase", "order", "checkout"},
-    "send": {"send", "publish", "post", "upload"},
-    "cancel": {"cancel", "unsubscribe"},
-}
 
 
-def requested_changes(task):
-    """Conservative, single-use operations from the original user contract.
-
-    Output instructions and quotes confer no access. Multiple occurrences
-    of one operation are not independently addressable authorizations.
-    """
-    options = task.options
-    criteria = options.get("success_criteria", [])
-    objective = task.objective.casefold().replace("’", "'")
-    if (form_forbidden(objective, criteria)
-            or any(_DENIAL.search(text.replace("’", "'")) for text in (objective, *criteria))):
-        return set()
-    text = _QUOTED.sub(" ", objective)
-    directives = set()
-    for matched in _DIRECTIVE.finditer(text):
-        verb = matched[1]
-        clause = re.split(r"[.!?;,]|\b(?:then|and|afterwards|finally)\b", text[matched.end():], maxsplit=1)[0]
-        if verb in {"send", "post", "publish", "upload"}:
-            if verb == "send" and re.match(r"\s+me\b", clause):
-                continue
-        elif _LOCAL.search(clause) or "draft" in text:
-            continue
-        if verb == "order" and re.search(r"\bby\b", clause):
-            continue
-        directives.add(verb)
-    return directives
-
-
-def _write_scope(task, step, method, target):
+def _write_scope(task, step, method, target, field_key, content_type, body):
     directives = requested_changes(task)
     if not directives:
         return False
-    if method == "DELETE" and directives.isdisjoint(_RISK["delete"]):
+    if method == "DELETE" and "delete" not in directives:
         return False
     decision = step.decision or {}
     if (decision.get("decision") not in _ACTIVATIONS
@@ -119,15 +59,10 @@ def _write_scope(task, step, method, target):
         # to mutate a second origin merely because it can be read.
         if urlsplit(normalize(step.observation["url"]))[:2] != target[:2]:
             return False
-    words = set(re.findall(r"[a-z]+", (control.get("name") or "").casefold()))
-    if any(words & risk and not directives & risk for risk in _RISK.values()):
-        return False
-    if len(directives) > 1:
-        choices = directives & words
-        if len(choices) != 1:
-            return False
-        return next(iter(choices))
-    return next(iter(directives))
+    operation = control_operation(control, directives)
+    if operation:
+        verify_subject(task.objective, step.observation["elements"], form, field_key, content_type, body)
+    return operation
 
 
 def _body_fingerprint(body, content_type):
@@ -152,9 +87,11 @@ def _ledger(state):
         raise ValueError("Invalid external action checkpoint")
     for key, receipt in ledger.items():
         if (not isinstance(receipt, dict) or not re.fullmatch(r"[a-f0-9]{64}", key)
-                or receipt.get("status") not in ("in_flight", "confirmed")
+                or receipt.get("status") not in ("reserved", "in_flight", "confirmed")
+                or not _digest(receipt.get("grant"))
                 or type(receipt.get("step_id")) is not int or not isinstance(receipt.get("operation"), str)
-                or receipt["status"] == "confirmed" and not _accepted(receipt.get("response"))):
+                or receipt["status"] == "confirmed" and (
+                    not _accepted(receipt.get("response")) or not _digest(receipt.get("confirmation_digest")))):
             raise ValueError("Damaged external action receipt")
     return ledger
 
@@ -202,14 +139,62 @@ def check_receipts(session, job, task):
         step = steps[entry["step_id"]]
         interaction = (step.outcome or {}).get("interaction") or {}
         if (step.status != "succeeded" or entry["status"] != "confirmed"
+                or step.approved is False or entry["grant"] != _grant(task, step)
                 or interaction.get("verified") is not True
                 or interaction.get("write_response_status") != entry.get("response")
+                or interaction.get("confirmed_operation") != entry["operation"]
+                or interaction.get("confirmation_digest") != entry.get("confirmation_digest")
                 or (step.decision or {}).get("decision") not in _ACTIVATIONS):
             return False
     return True
 
 
-def reserve(job_id, token, step_id, method, url, content_type, body):
+def _active(session, job_id, token, step_id):
+    job = owned_job(session, job_id, token, write=True)
+    policy = get_policy(session)
+    task = session.get(AgentTask, job_id)
+    latest = session.scalar(select(AgentStep).where(AgentStep.job_id == job_id)
+                            .order_by(AgentStep.number.desc()).limit(1))
+    if (not task or job.job_type != "agent" or job.status != "running" or job.pause_requested
+            or job.cancel_requested or not policy.enabled or policy.paused or policy.emergency_stop or "agent" in policy.disabled
+            or job.website_id in policy.disabled_websites or task.pending_step_id is not None
+            or not latest or latest.id != step_id or latest.status != "executing" or latest.approved is False
+            or latest.decision.get("decision") == "PRESS_KEY" and task.mode == "assisted" and not latest.approved):
+        raise PolicyError("No current external action authorization")
+    if job.lease_until <= time.time() or task.memory.get("adaptive_budget", {}).get("deadline", float("inf")) <= time.time():
+        raise PolicyError("External action deadline reached")
+    return job, task, latest
+
+
+def _grant(task, step):
+    # The reserved control, decision and original contract are immutable.
+    proof = [task.objective, task.options, task.mode, step.decision, step.observation.get("url"),
+             step.observation.get("elements"), step.approved]
+    return sha256(json.dumps(proof, sort_keys=True, allow_nan=False).encode()).hexdigest()
+
+
+def handoff(job_id, token, step_id, key):
+    """Single-use dispatch point. Recheck revocation after reserving the receipt.
+
+    A revocation committed before this transaction wins. Once handed over,
+    a network request cannot reliably be recalled. Keep that outcome unknown
+    until both its response and the observed UI result are committed.
+    """
+    with transaction() as session:
+        job, task, latest = _active(session, job_id, token, step_id)
+        state = job.execution_state
+        ledger = _ledger(state)
+        entry = ledger.get(key, {})
+        if (entry.get("status") != "reserved" or entry["step_id"] != latest.id
+                or entry.get("grant") != _grant(task, latest) or state.get("uncertain_effect")
+                or any(row["status"] != "confirmed" for ident, row in ledger.items() if ident != key)):
+            raise PolicyError("External action no longer matches the authorized step")
+        entry = {**entry, "status": "in_flight", "dispatched_at": time.time()}
+        job.execution_state = {**state, "effect_ledger": {**ledger, key: entry}}
+        return entry["operation"]
+
+
+def reserve(job_id, token, step_id, method, url, content_type, body, field_key=None):
     """Commit before handoff. Race losers have no grant, even in another worker."""
     if method not in _MUTATIONS or type(step_id) is not int:
         raise PolicyError("No active browser submission")
@@ -220,17 +205,9 @@ def reserve(job_id, token, step_id, method, url, content_type, body):
     scope = [job_id, method, *target[:3], sorted(parse_qsl(target.query, keep_blank_values=True, max_num_fields=64)), payload]
     key = sha256(json.dumps(scope, sort_keys=True).encode()).hexdigest()
     with transaction() as session:
-        job = owned_job(session, job_id, token, write=True)
-        policy = get_policy(session)
-        task = session.get(AgentTask, job_id)
-        latest = session.scalar(select(AgentStep).where(AgentStep.job_id == job_id)
-                                .order_by(AgentStep.number.desc()).limit(1))
-        if (not task or job.job_type != "agent" or job.status != "running" or job.pause_requested
-                or job.cancel_requested or not policy.enabled or policy.paused or policy.emergency_stop or "agent" in policy.disabled
-                or job.website_id in policy.disabled_websites or task.pending_step_id is not None
-                or not latest or latest.id != step_id or latest.status != "executing" or latest.approved is False
-                or latest.decision.get("decision") == "PRESS_KEY" and task.mode == "assisted" and not latest.approved
-                or not (operation := _write_scope(task, latest, method, target))):
+        job, task, latest = _active(session, job_id, token, step_id)
+        operation = _write_scope(task, latest, method, target, field_key, content_type, body)
+        if not operation:
             raise PolicyError("No current external action authorization")
         state = job.execution_state
         ledger = _ledger(state)
@@ -244,9 +221,8 @@ def reserve(job_id, token, step_id, method, url, content_type, body):
         else:
             if uncertain(state) or len(ledger) >= _MAX_RECEIPTS:
                 raise PolicyError("External action needs reconciliation")
-            if job.lease_until <= time.time() or task.memory.get("adaptive_budget", {}).get("deadline", float("inf")) <= time.time():
-                raise PolicyError("External action deadline reached")
-            receipt = {"step_id": step_id, "operation": operation, "status": "in_flight", "started_at": time.time()}
+            receipt = {"step_id": step_id, "operation": operation, "status": "reserved",
+                       "grant": _grant(task, latest), "started_at": time.time()}
             job.execution_state = {**state, "effect_ledger": {**ledger, key: receipt}}
             return key
     raise PolicyError("Repeated external action prevented")
@@ -254,6 +230,10 @@ def reserve(job_id, token, step_id, method, url, content_type, body):
 
 def _accepted(code):
     return type(code) is int and 200 <= code < 300 and code != 202
+
+
+def _digest(value):
+    return isinstance(value, str) and bool(re.fullmatch(r"[a-f0-9]{64}", value))
 
 
 def reconcile(job, step, key, interaction):
@@ -266,8 +246,10 @@ def reconcile(job, step, key, interaction):
     ledger = _ledger(state)
     entry = ledger.get(key) or {}
     status = interaction.get("write_response_status")
+    proof = interaction.get("confirmation_digest")
     if (step.job_id != job.id or step.id != entry.get("step_id") or step.status != "executing"
-            or entry.get("status") != "in_flight" or not _accepted(status) or interaction.get("verified") is not True):
+            or entry.get("status") != "in_flight" or not _accepted(status) or not _digest(proof)
+            or interaction.get("confirmed_operation") != entry["operation"] or interaction.get("verified") is not True):
         raise ValueError("External outcome not verified")
-    complete = {**entry, "status": "confirmed", "response": status, "confirmed_at": time.time()}
+    complete = {**entry, "status": "confirmed", "response": status, "confirmed_at": time.time(), "confirmation_digest": proof}
     job.execution_state = {**state, "effect_ledger": {**ledger, key: complete}}

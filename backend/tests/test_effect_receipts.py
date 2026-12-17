@@ -8,6 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 from app.agent import effects
+from app.agent.effect_policy import confirmation_digest
 from app.agent.navigation import redirect_target
 from app.agent.outcomes import receipt_for
 from app.db import AgentStep, Job, AgentTask, transaction
@@ -22,6 +23,7 @@ SUBMIT = SITE + "/register"
 REQUEST = "Submit the registration and verify confirmation."
 BODY = b"customer=synthetic-value&number=2"
 TYPE = "application/x-www-form-urlencoded"
+PROOF = confirmation_digest("register", {}, {"text": "Registration received."})
 
 
 def setup_step(job_id, number=1, *, name="Submit", action=SUBMIT):
@@ -56,10 +58,13 @@ def state(live):
 
 
 def commit(live, receipt, status=201, verified=True):
+    if state(live)["effect_ledger"][receipt]["status"] == "reserved":
+        assert effects.handoff(*live, receipt) == "register"
     with transaction() as session:
         job = session.get(Job, live[0])
         step = session.get(AgentStep, live[2])
-        interaction = {"verified": verified, "write_response_status": status}
+        interaction = {"verified": verified, "write_response_status": status, "confirmation_digest": PROOF,
+                       "confirmed_operation": "register"}
         effects.reconcile(job, step, receipt, interaction)
         step.outcome = {"interaction": interaction}
         step.status = "succeeded"
@@ -133,11 +138,13 @@ def test_confirmation_atomic_with_step_and_reordered_payload_prevented(live):
             {**control, "form": {"method": "POST", "action": SUBMIT+"?a=1&b=2"}},
         ]}
     receipt = reserve(live, url=SUBMIT+"?b=2&a=1", content="application/json", body=b'{"a":1,"b":2}')
+    assert effects.handoff(*live, receipt) == "register"
     with pytest.raises(RuntimeError):
         with transaction() as s:
             job = s.get(Job, live[0])
             step = s.get(AgentStep, live[2])
-            effects.reconcile(job, step, receipt, {"verified": True, "write_response_status": 200})
+            effects.reconcile(job, step, receipt, {"verified": True, "write_response_status": 200,
+                                                    "confirmation_digest": PROOF, "confirmed_operation": "register"})
             step.status = "succeeded"
             raise RuntimeError("simulated lost commit")
     assert effects.uncertain(state(live))
@@ -214,6 +221,15 @@ def test_reservation_rechecks_ownership_destination_and_step_under_lock(live, ch
     "Submit the registration only after my approval.",
     "Do not fill or submit any forms.",
     "Prepare a draft, never save it online.",
+    "Explain how to fill and submit the reservation.",
+    "Find shipping and order status.",
+    "Submit the application once I authorize it.",
+    "Submit the request after I have checked it.",
+    "Confirm the booking date.",
+    "Confirm my registration details.",
+    "Confirm that the subscription is active.",
+    "What information should I include, submit and verify?",
+    "Prepare a message and send it only if I confirm.",
 ])
 def test_untrusted_decision_cannot_grant_authority(live, text):
     with transaction() as s:
@@ -261,6 +277,67 @@ def test_changing_nonce_or_action_path_does_not_reauthorize_the_same_submission(
     assert effects.summary(state(live)) == {"confirmed": 1, "uncertain": 0, "blocked_duplicates": 2}
 
 
+@pytest.mark.parametrize("name", ["Submit loan application", "Confirm profile", "Submit refund request"])
+def test_an_unrelated_control_cannot_reuse_generic_registration_confirmation(live, name):
+    other = setup_step(live[0], 2, name=name)
+    with pytest.raises(PolicyError):
+        reserve((*live[:2], other))
+    assert not state(live).get("effect_ledger")
+
+
+@pytest.mark.parametrize("change", ["approval", "target", "name", "objective", "criteria", "grant"])
+def test_publishing_rechecks_the_original_consent_and_control(live, change):
+    receipt = reserve(live)
+    commit(live, receipt)
+    with transaction() as s:
+        job = s.get(Job, live[0])
+        task = s.get(AgentTask, live[0])
+        step = s.get(AgentStep, live[2])
+        assert effects.check_receipts(s, job, task)
+        if change == "approval":
+            step.approved = False
+        elif change == "target":
+            step.decision = {**step.decision, "target": {"element_id": "other"}}
+        elif change == "name":
+            control, = step.observation["elements"]
+            step.observation = {**step.observation, "elements": [{**control, "name": "Sign up for other event"}]}
+        elif change == "objective":
+            task.objective = "Register for a different course."
+        elif change == "criteria":
+            task.options = {**task.options, "success_criteria": ["Verify another registration."]}
+        else:
+            entry = {**job.execution_state["effect_ledger"][receipt], "grant": "0"*64}
+            job.execution_state = {**job.execution_state, "effect_ledger": {receipt: entry}}
+        s.flush()
+        assert not effects.check_receipts(s, job, task)
+
+
+@pytest.mark.parametrize("objective", [
+    "Submit the registration for Jo Lee and verify confirmation.",
+    "Enter Jo Lee in the Name field, then submit the registration.",
+    "Complete registration using Jo Lee in the full name field.",
+])
+def test_subject_must_match_the_form_the_wire_and_the_new_acknowledgement(live, objective):
+    with transaction() as s:
+        task = s.get(AgentTask, live[0])
+        task.objective = objective
+        step = s.get(AgentStep, live[2])
+        control, = step.observation["elements"]
+        field = {"element_id": "e2", "role": "textbox", "name": "Name", "value": "Jo Lee",
+                 "form": control["form"], "visible": True}
+        step.observation = {**step.observation, "elements": [field, control]}
+    for body in (b"member=Eve", b"member=Eve&note=Jo+Lee", b"member=Jo+Lee&member=Eve"):
+        with pytest.raises(PolicyError):
+            effects.reserve(*live, "POST", SUBMIT, TYPE, body, "member")
+    assert effects.reserve(*live, "POST", SUBMIT, TYPE, b"member=Jo+Lee", "member")
+    assert "Jo Lee" not in json.dumps(state(live)["effect_ledger"])
+    proof = "Registration received for Jo Lee."
+    assert confirmation_digest("register", {}, {"text": proof}, objective=objective)
+    for text in ("Registration received for Eve.", "Registration received for Jo Lee last month.",
+                 "Registration received for Jo Lee May.", "Registration received.\nReport for Jo Lee."):
+        assert confirmation_digest("register", {}, {"text": text}, objective=objective) is None
+
+
 def test_confirmation_requires_the_original_step_outcome_in_the_same_job(live):
     with pytest.raises(PolicyError):
         reserve(live, url=SUBMIT+"?mode=other")
@@ -270,10 +347,12 @@ def test_confirmation_requires_the_original_step_outcome_in_the_same_job(live):
         job, task = session.get(Job, live[0]), session.get(AgentTask, live[0])
         assert effects.check_receipts(session, job, task)
         step = session.get(AgentStep, live[2])
-        step.outcome = {"interaction": {"verified": True, "write_response_status": 200}}
+        step.outcome = {"interaction": {"verified": True, "write_response_status": 200, "confirmation_digest": PROOF,
+                                        "confirmed_operation": "register"}}
         session.flush()
         assert not effects.check_receipts(session, job, task)
-        step.outcome = {"interaction": {"verified": True, "write_response_status": 201}}
+        step.outcome = {"interaction": {"verified": True, "write_response_status": 201, "confirmation_digest": PROOF,
+                                        "confirmed_operation": "register"}}
         step.status = "failed"
         session.flush()
         assert not effects.check_receipts(session, job, task)

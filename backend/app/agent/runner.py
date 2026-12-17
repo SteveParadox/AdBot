@@ -103,15 +103,19 @@ class AgentRunner(Runner):
     def proxy_method_allowed(self, method, url):
         return self.controller.allow_proxy_method(method, url) if hasattr(self, "controller") else False
 
-    async def reserve_effect(self, step_id, request):
+    async def reserve_effect(self, step_id, request, field_key=None):
         from .effects import reserve
         return await database_call(
             reserve, self.id, self.token, step_id, request.method, request.url,
-            request.headers.get("content-type", ""), request.post_data_buffer or b"",
+            request.headers.get("content-type", ""), request.post_data_buffer or b"", field_key,
         )
 
     async def goto_document(self, page, url, **options):
         return await self.controller.goto_document(url, page=page, **options)
+
+    async def dispatch_effect(self, step_id, key):
+        from .effects import handoff
+        return await database_call(handoff, self.id, self.token, step_id, key)
 
     def handle_popup(self, popup, initial):
         # Controller owns popup handling and explicit tab creation for agent jobs.
@@ -314,7 +318,9 @@ class AgentRunner(Runner):
 
         def request_review():
             with transaction() as session:
-                job = owned_job(session, self.id, self.token)
+                job = owned_job(session, self.id, self.token, write=True)
+                if job.cancel_requested:
+                    raise InterruptedError("Task cancelled before review")
                 session.get(AgentTask, self.id).pending_step_id = step_id
                 session.get(AgentStep, step_id).status = "waiting_user"
                 job.status = "waiting_user"
@@ -322,25 +328,29 @@ class AgentRunner(Runner):
                      decision.text if decision.decision == "ASK_USER" else "Review proposed browser action",
                      step_id=step_id, decision=decision.model_dump())
 
-        def read_review():
+        def consume_review():
             with transaction() as session:
-                owned_job(session, self.id, self.token)
+                job = owned_job(session, self.id, self.token, write=True)
+                task = session.get(AgentTask, self.id)
                 step = session.get(AgentStep, step_id)
+                if (job.cancel_requested or task.pending_step_id != step_id or step.job_id != job.id
+                        or step.status != "waiting_user"):
+                    raise InterruptedError("The requested review is no longer current")
+                if step.approved is not None:
+                    # Publish the approval and release the review gate atomically.
+                    # A handoff must never depend on the next watcher tick.
+                    task.pending_step_id = None
+                    if job.status == "waiting_user" and not job.pause_requested:
+                        job.status = "running"
                 return step.approved, step.user_answer
-
-        def clear_review():
-            with transaction() as session:
-                owned_job(session, self.id, self.token)
-                session.get(AgentTask, self.id).pending_step_id = None
 
         await database_call(request_review)
         while True:
             await self.gate.wait()
-            approved, answer = await database_call(read_review)
+            approved, answer = await database_call(consume_review)
             if approved is not None:
                 break
             await asyncio.sleep(0.25)
-        await database_call(clear_review)
         if answer:
             self.memory["answers"].append(answer)
         if not approved:
@@ -1097,7 +1107,7 @@ class AgentRunner(Runner):
             await self.gate.wait()
             controller.engine.trace = []
             controller.engine.dispatch_started = False
-            controller.effect_step = controller.effect_key = None
+            controller.effect_step = controller.effect_key = controller.effect_operation = None
             controller.write_blocked = False
             use_directory = directory is not None and not self.memory.get("structured_capture")
             with controller.engine.phase("inspection"):
@@ -1544,6 +1554,13 @@ class AgentRunner(Runner):
                 after = (observation if no_browser_action or deterministic else await controller.observe(
                     **observe_options, **(structure_options if research or enumeration else {}),
                 ))
+                if controller.effect_key:
+                    from .effect_policy import confirmation_digest
+                    proof = confirmation_digest(controller.effect_operation, observation, after, objective=self.objective)
+                    if not proof:
+                        raise ValueError("External outcome not affirmatively confirmed by the new page state")
+                    outcome["interaction"]["confirmation_digest"] = proof
+                    outcome["interaction"]["confirmed_operation"] = controller.effect_operation
                 if research and not no_browser_action:
                     self.rank_research(after)
                     await self.save_research_observation(after, step_id, controller, persist=False)

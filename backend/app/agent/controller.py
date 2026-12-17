@@ -31,7 +31,7 @@ class Controller:
         self.memory = memory
         self.mutation = None
         self.dispatched_write = self.write_status = None
-        self.effect_step = self.effect_key = None
+        self.effect_step = self.effect_key = self.effect_operation = None
         self.write_blocked = False
         self.egress_grant = None
         self.search_scope = None
@@ -195,11 +195,16 @@ class Controller:
                             raise PolicyError("Unexpected write origin or redirected browser submission")
                         await self.runner.permitted(request.url)
                         if hasattr(self.runner, "reserve_effect"):
-                            self.effect_key = await self.runner.reserve_effect(self.effect_step, request)
+                            self.effect_key = await self.runner.reserve_effect(
+                                self.effect_step, request, permit.get("field_key"),
+                            )
+                            self.effect_operation = await self.runner.dispatch_effect(self.effect_step, self.effect_key)
                     except Exception:
                         self.write_blocked = True
                         raise
+                    gate = getattr(self.runner, "gate", None)
                     if (time.monotonic() >= permit["until"] or self.dispatched_write is not request
+                            or (gate is not None and not gate.is_set())
                             or not self.engine.dispatch_started):
                         raise PolicyError("Browser submission authorization expired")
                     if actual.scheme == "http":
@@ -280,6 +285,10 @@ class Controller:
                 from .semantics import ORDINARY_LINK
                 return await binding.evaluate(ORDINARY_LINK)
 
+            activation = action == "CLICK" or action == "PRESS_KEY" and decision.key in {"Enter", "Space"}
+            if activation:
+                from .effect_policy import protect_activation
+                protect_activation(self.runner, element)
             if prefer_navigation and read_only and await ordinary_link():
                 await revalidate()
                 await self.navigate(element["href"])
@@ -344,7 +353,6 @@ class Controller:
                 if not element["focused"]:
                     raise ValueError("Focus the observed control before sending a targeted key")
                 await self.keyboard_policy(decision, options, element)
-            activation = action == "CLICK" or action == "PRESS_KEY" and decision.key in {"Enter", "Space"}
             if activation:
                 if element.get("href"):
                     await self.runner.permitted(element["href"])
@@ -360,11 +368,18 @@ class Controller:
                 if read_only:
                     if form:
                         raise PermissionError("Directory pagination cannot submit forms")
+                elif hasattr(self.runner, "objective") and (
+                    element.get("href") or (form and form.get("method") == "GET")
+                ):
+                    # Neither a link nor an observed GET form grants an unobserved write.
+                    self.mutation = None
                 elif form and form["method"] != "GET":
+                    from .submission_subject import observe_subject
                     destination = urlsplit(await self.runner.permitted(form["action"]))
                     self.mutation = {
                         "method": form["method"],
                         "destination": (destination.scheme, destination.netloc, destination.path),
+                        "field_key": await observe_subject(binding, getattr(self.runner, "objective", "")),
                         "until": time.monotonic() + 5,
                     }
                 else:
