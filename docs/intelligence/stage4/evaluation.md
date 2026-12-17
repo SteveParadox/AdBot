@@ -153,3 +153,31 @@ D=docs/intelligence/stage4/evaluation-results
   --out /tmp/development-history.json
 cmp "$D/development-history.json" /tmp/development-history.json
 ```
+
+## Specialist verification under interruption
+
+The public supplement `specialist_transitions_v1` uses the three public development assertions from the review task. It presents an optimistic verifier draft, then changes either its evidence or its execution context. The parent process grades the returned findings against the known contradictory observations and SQL state. Scoring was committed in `d88e1ff4c5c09346545f799853c019af5a31081f` before running this profile. The designers reviewed both implementations before specifying the fault scenarios. This is an integration diagnostic excluded from the frozen benchmark and generalization estimates.
+
+Each transition starts with an independent SQLite job, an actual AgentRunner and a live worker lease. The profile calls production `review()` with the ordinary routing setting, without substituting the selector or the specialist implementations. Both configurations use the same three claims and a bounded four-thread I/O pool under two-CPU affinity. The enabled setting requests delegation where applicable. The inline setting keeps the same evidence checks. Each job has 10 steps, a 12,000-token ceiling, a 60-second task deadline and a 10-second outer timeout per review. The test requires zero model calls. The profile bypasses planning and browser execution, supplies synthetic citations and uses no live destinations.
+
+A successful diagnostic requires each of the following applicable checks.
+
+* Clean submissions need every check met and no veto. Contradictory evidence needs specific rejection of statements two and three, including a paraphrase whose currency amount is unchanged. The positive first statement may be invalidated when the whole result is disputed.
+* The restart case expires a lease, calls `recover_expired()`, reclaims the job with `claim()` and constructs a new runner. Identical delegated work must preserve the recorded reports and debit. An unchanged supported or disputed dossier must reuse both specialists. New evidence, retracted counterevidence or an altered source URL must invalidate reuse. An independent attribution check is required for the paraphrase.
+* Owner, domain grant and objective drift, cancellation and expired ownership must reject the new request and invalidate any earlier positive approval in memory. Timeout alone earns no credit. A failed operation must preserve charged units and avoid adding durable reports.
+* The two additional delegated cases test a changed saved veto without a matching integrity seal and a fully exhausted child budget. Inapplicable or missing checkpoint functionality earns no credit. The inline arm has no delegated ledger or subordinate work charges.
+
+A full pass combines reconciliation, revocation and durable state. A preexisting build can reach a correct factual conclusion while lacking the new receipt format. Report the axes separately. Observe mode and unit counts in the raw artifacts. A simulated scope change does not itself establish a cross-workspace disclosure, and a review veto is separate from the final publication and network policies.
+
+```sh
+R=265e6eb61cc8f7103e5d9922a14accf51ae4be5f
+.venv/bin/python -m scripts.adbot_gym4.reviews run \
+  --revision "$R" --parallel --out /tmp/review-parallel.json
+.venv/bin/python -m scripts.adbot_gym4.reviews run \
+  --revision "$R" --out /tmp/review-inline.json
+.venv/bin/python -m scripts.adbot_gym4.reviews replay /tmp/review-parallel.json
+.venv/bin/python -m scripts.adbot_gym4.review_comparison \
+  /tmp/review-inline.json /tmp/review-parallel.json --out /tmp/specialists-matched.json
+```
+
+The two arms share 12 interventions. Their event counts include repeated reviews of the same evidence. The comparison measures matched scheduled verifications and scheduled rejections separately, retains failures and lists missing timings. A single replay per transition cannot determine a reliable speedup. The raw report exposes measured times alongside SQL counters. A report count cannot establish that a specialist never executed twice without returning a reply.

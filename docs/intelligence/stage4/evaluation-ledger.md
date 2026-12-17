@@ -92,3 +92,29 @@ The Wilson 95% intervals span 34.24–100% for 2/2, 43.85–100% for 3/3 and 0�
 The [matched development history](evaluation-results/development-history.json) records four configurations with a common primary schedule. The e708812 runs have matching application source fingerprints and distinct model asset configurations. The comparison against main spans multiple source groups. No individual file change can be credited with that aggregate gain.
 
 The full evaluation package passed 84 local tests after adding the whole-job, source-page and history checks. The committed application receipts contain no live model usage. The primary held-out evaluation remains separate.
+
+## Public specialist and recovery diagnostics
+
+The [original main trial](evaluation-results/review-main-parallel.json) used `ff02191853056399a96a5e8b033ed2bd6a4c2821`. It correctly reconciled factual content in 12 of the 13 available transition pairs. It caught the open/closed disagreement and missed a conflicting price when the claim was paraphrased. The fourteenth control requires a durable ledger that main lacked. All 14 failed the combined check, which explicitly requires persistent role reports, exact debit accounting and appropriate invalidation. These results measure the transition contract only.
+
+Three main defects were observable independently of the new receipt schema.
+
+1. Retrying after a real lease expiration charged four units across two reviews for the identical dossier. A preexisting report could not be recovered.
+2. After a database-side change to the owner, objective or domain grant, an old runner still obtained a clean review. The method did not reject these three changes. This probe exercised no publication or network action.
+3. Cancellation, lost ownership and an exhausted budget did reject further execution, but the prior positive review remained in runner memory. A blocked continuation must make the stale approval unusable.
+
+The first comparison used implementation `265e6eb61cc8f7103e5d9922a14accf51ae4be5f` with no selector patches. [Inline checks](evaluation-results/review-265e6eb-inline.json) and [delegated checks](evaluation-results/review-265e6eb-parallel.json) each passed 12/12 matched transitions. Both rejected all five stale or revoked continuations and reconciled both disagreements in the paraphrase case. Delegated execution passed both additional controls including rejection of a damaged saved veto. Identical delegated work after the new lease preserved both reports at a cumulative two units. A change to the source URL forced fresh work even when the quote did not change.
+
+| Matched measurement | Inline | Delegated |
+|---|---:|---:|
+| Shared transitions meeting every condition | 12/12 | 12/12 |
+| Revoked continuations invalidated | 5/5 | 5/5 |
+| Scheduled verification median / p95, 19 calls | 3.705 / 10.336 ms | 22.817 / 331.009 ms |
+| Scheduled rejection median / p95, 5 calls | 2.972 / 6.026 ms | 6.153 / 28.007 ms |
+| Changed verification or rejection decisions | 0 | 0 |
+
+The [paired comparison](evaluation-results/specialist-comparison-265e6eb.json) excludes the two delegation-specific faults from the timing comparison. Measured timings include review coordination and any SQL admission checks. Each p95 is the maximum for this small sample. Full-worker peak sampled RSS was 112,244 KiB inline and 113,164 KiB delegated including the two extra controls. All calls were local. There was no measured accuracy gain for parallel execution on this dossier. The added bookkeeping recovered interrupted work, but enabling parallel execution by default requires broader evidence of benefit.
+
+The descriptive Wilson 95% intervals for 12/12, 5/5 and 14/14 span 75.75–100%, 56.55–100% and 78.47–100% respectively. The transitions share three public statements, so these intervals overstate the independent information available. This diagnostic cannot establish a general rate of successful collaboration, stale-work prevention or workspace isolation.
+
+The package passed 132 tests after adding static receipt verification, specialist fault cases and comparison checks. The public scores can be regraded in a shallow checkout with `pytest -q scripts/adbot_gym4/tests/test_public_receipts.py`. The CLI also verifies Git object identity and needs the original application commits.
