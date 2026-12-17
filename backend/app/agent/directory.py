@@ -184,7 +184,7 @@ READ_DIRECTORY = r"""options => {
    const tagNodes = [...card.querySelectorAll(topicSelector)]
      .filter(e=>visible(e) && topicLink(e));
    const topics = tagNodes.map(e=>clean(e.innerText)).filter(Boolean);
-   const ranges=metadataRanges(card,quote,new Set([...labelNodes,...tagNodes]));
+   const ranges=metadataRanges(card,quote,new Set([...labelNodes,...tagNodes,...titles]));
    const conflictingTypes=tagNodes.some(tag=>labelNodes.some(label=>label.contains(tag)||tag.contains(label)));
    // Cards often repeat their accessible title between badges and prose.
    // Joining across an omitted title or tag would invent a non-verbatim

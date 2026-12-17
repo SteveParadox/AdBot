@@ -170,6 +170,25 @@ async def test_inline_tags_and_categories_do_not_become_capability_claims(catalo
 
 
 @pytest.mark.browser
+async def test_nested_aria_metadata_preserves_provenance(catalog_page):  # noqa: F811
+    for kind in ("Tags", "tOPic", "Keywords", "Category", "Title", "Name"):
+        html = "".join(f"""<article><h2><a href="/{i}">Product {i}</a></h2>
+            <div><span aria-label="{kind}">Precision instrument.</span> Calibrated daily.</div>
+            </article>""" for i in (1, 2))
+        await catalog_page.set_content(f"<main><h1>Products</h1><p>2 products</p>{html}</main>")
+        batch = await catalog_page.evaluate(READ_DIRECTORY)
+        assert len(batch["rows"]) == 2
+        for item in batch["rows"]:
+            assert item["description"] == "Calibrated daily."
+            if kind == "Category":
+                assert item["category"] == "Precision instrument."
+            elif kind in {"Title", "Name"}:
+                assert item["classification_conflict"]
+            else:
+                assert item["topics"] == ["Precision instrument."]
+
+
+@pytest.mark.browser
 async def test_names_from_hidden_descendants_and_list_metadata_remain_private(catalog_page):  # noqa: F811
     page, observer = catalog_page, semantic_observer.Observer()
     await page.set_content("""<main aria-labelledby=hidden><h1>Catalog</h1>
