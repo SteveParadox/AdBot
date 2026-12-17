@@ -6,6 +6,9 @@ from urllib.parse import urlsplit
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from .agent.capabilities import Deployment, WireProfile
+from .agent.provider_routing import RoutingReview
+
 
 class ResearchBudget(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -118,6 +121,8 @@ class Settings(BaseSettings):
     nvidia_model: str = "nvidia/nemotron-3.5-lightning-30b-a3b"
     # Empty retains the single-provider / optional local fallback configuration.
     ai_provider_order: str = ""
+    ai_routing_reviews: tuple[RoutingReview, ...] = Field(default=(), max_length=64)
+    ai_wire_profiles: dict[Deployment, WireProfile] = Field(default_factory=dict, max_length=64)
     ai_failure_cooldown_seconds: int = Field(30, ge=1, le=3600)
     ai_model: str = ""
     ai_timeout_seconds: int = Field(60, ge=1, le=120)

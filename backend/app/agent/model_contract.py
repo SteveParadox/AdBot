@@ -105,7 +105,7 @@ def validate_response(message, schema):
 
 def parse_envelope(raw):
     data = json.loads(raw, object_pairs_hook=unique_fields)
-    if not isinstance(data, dict):
+    if not isinstance(data, dict) or data.get("error") is not None:
         raise TypeError("Invalid model response envelope")
     return data
 
