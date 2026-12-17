@@ -428,6 +428,44 @@ def test_semantic_checkpoint_requires_review_bound_to_record_and_source():
     assert directory_result(state)["partial"] and not directory_result(state)["claims"]
 
 
+def test_changed_review_contract_invalidates_votes_without_losing_work_or_refunding_calls(monkeypatch):
+    from app.agent import classification
+
+    text = "Fires glazed clay vessels in a temperature-controlled chamber."
+    sample = observation([{**row("Kova", ""), "description": text, "quote": text}])
+    state = {"classification_calls": 2}
+    directory = DirectoryCollection("semantic:ceramic kilns", state)
+    directory.advance(sample, 1, Policy())
+    record, = state["records"].values()
+    payload = assessment_payload(directory.entity, [record])
+    result = AssessmentBatch(records=[{"id": 1, "classification": "match", "evidence": 1}])
+    decision = dict(record)
+    with monkeypatch.context() as legacy:
+        legacy.setattr(classification, "REVIEW_POLICY", "legacy")
+        assert apply_assessments([decision], payload, result, review=result.model_copy(deep=True)) == 1
+        directory.save_classification(record, decision)
+        assert directory_result(state)["verification"]["complete"]
+    assert directory_result(state)["partial"] and not directory_result(state)["claims"]
+    restored = DirectoryCollection(directory.entity, state)
+    assert state["classification_calls"] == 2 and len(state["records"]) == len(state["pages"]) == 1
+    assert record["classification"] == "unknown" and not record.get("review_digest")
+    assert restored.blocker()
+
+
+def test_digest_cannot_substitute_for_current_membership_evidence():
+    from app.agent.classification import verdict_digest
+
+    text = "A demonstration video for wheelbarrows in transit."
+    sample = observation([{**row("Sage", ""), "description": text, "quote": text}])
+    state = {}
+    directory = DirectoryCollection("semantic:wheelbarrows", state)
+    directory.advance(sample, 1, Policy())
+    record, = state["records"].values()
+    record.update(classification="match", method="semantic_directory", classification_quote=text)
+    record["review_digest"] = verdict_digest(state["classification_scope"], record)
+    assert directory_result(state)["partial"] and not directory_result(state)["claims"]
+
+
 @pytest.mark.parametrize("review_choice", ["different_excerpt", "excluded", "unknown"])
 def test_blind_review_must_confirm_the_verdict_and_excerpt(review_choice):
     from app.agent.classification import review_payload

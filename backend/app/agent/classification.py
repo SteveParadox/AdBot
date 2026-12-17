@@ -11,6 +11,11 @@ from .evidence_roles import incompatible_head, label_needs_review, relationship,
 from .routing import collection_role, collection_topic, literal_category, literal_tag, words
 
 
+# Old votes need fresh independent review when the evidence contract changes.
+# Version only the verdict, preserving observations and spent resources.
+REVIEW_POLICY = "paired-v2"
+
+
 class RecordAssessment(Strict):
     id: int = Field(ge=1, le=40)
     classification: Literal["match", "excluded", "unknown"]
@@ -329,7 +334,7 @@ def classification_scope(entity, objective):
 
 def verdict_digest(scope, row):
     """Detect stale checkpoint evidence. This is a consistency check, not authentication."""
-    data = [scope, row.get("collection_kind"), row.get("source_url"), row.get("observed_url"), row.get("step_id"), row.get("id"),
+    data = [REVIEW_POLICY, scope, row.get("collection_kind"), row.get("source_url"), row.get("observed_url"), row.get("step_id"), row.get("id"),
             row["name"], row["category"], row.get("topics", []), row.get("description", ""),
             row["quote"], row["classification"], row.get("classification_quote"), row.get("method")]
     return hashlib.sha256(json.dumps(data, ensure_ascii=False).encode()).hexdigest()

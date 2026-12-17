@@ -5,7 +5,7 @@ import json
 import re
 from urllib.parse import urlsplit
 
-from .classification import classification_scope, direct_assessment, same_label, verdict_digest
+from .classification import classification_scope, direct_assessment, grounded_assessment, same_label, verdict_digest
 from .collection_state import COLLECTION_STATE, filtered_url, sensitive_url
 from .contracts import Decision, Target
 from .offline_collection import METHOD as OFFLINE_METHOD
@@ -668,7 +668,9 @@ def _supported(state, row):
     quote = row.get("classification_quote")
     if row.get("method") in {"semantic_directory", OFFLINE_METHOD}:
         return bool(quote and quote in row["quote"]
-                    and row.get("review_digest") == verdict_digest(state["classification_scope"], row))
+                    and row.get("review_digest") == verdict_digest(state["classification_scope"], row)
+                    and (row["method"] == OFFLINE_METHOD
+                         or grounded_assessment(row["classification"], quote, row, state["entity"])))
     return row.get("method") == "visible_directory" and _classify(state["entity"], row) == (row["classification"], quote)
 
 
