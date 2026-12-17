@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 from pydantic import Field, model_validator
 
 from ..schemas import Strict
-from .capture_review import column_role
+from .capture_review import column_role, satisfies_scope
 from .collection_state import COLLECTION_STATE, filtered_url, sensitive_url
 
 
@@ -655,7 +655,7 @@ def prepare_classification(objective, capture, entity, category, *, local_review
     for identity, row in capture["records"].items():
         if category:
             row["identity"] = identity
-        if row.get("classification_key") == classification_key(objective, row):
+        if not scope and row.get("classification_key") == classification_key(objective, row):
             continue
         row.pop("classification_evidence", None)
         row.pop("classification_key", None)
@@ -760,6 +760,7 @@ def retained_partial(partial, objective, capture, evidence):
     sources = {e["id"]: e.get("url") for e in partial.get("evidence", [])}
     rows = [row for row in partial["structured_records"]
             if row.get("classification") == "match" and row.get("classification_key") == classification_key(objective, row)
+            and satisfies_scope(objective, row)
             and (row["identity"], row["source_url"]) not in seen
             and sources.get(f"capture-{row['step_id']}") == row["source_url"]]
     if not rows:

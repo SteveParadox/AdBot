@@ -18,7 +18,8 @@ from ..db import AgentStep, AgentTask, emit, transaction
 from ..jobs import owned_job
 from .contracts import AnswerDraft, Decision, ExcerptSelection, Verification
 from .controller import Controller, NavigationFailed
-from .capture_review import capture_proof, check_record_scope, check_scope, cited_records, scoped_condition
+from .capture_review import (bind_projection, capture_proof, check_record_scope, check_scope, cited_records,
+                             inventory_size_met, scoped_condition)
 from .directory import DirectoryCollection, directory_link, directory_result, matching_collection
 from .routing import (ExecutionRoute, InformationalAssessment, RouteAssessment, ambiguous_subject, assessed_entity,
                       collection_kinds, exhaustive_request, factual_question, inventory_route, requested_operation, select_route,
@@ -609,6 +610,9 @@ class AgentRunner(Runner):
             if not capture_check or not cited_records(assessed, evidence, set(capture_check.evidence_ids)):
                 problems.append("Not every qualifying record has a cited capture source")
                 valid = False
+            if not inventory_size_met(self.objective, qualified if enumeration else assessed):
+                problems.append("The verified records do not establish the requested inventory count or ordering")
+                valid = False
         if not valid:
             verification.complete = False
             if not research and not enumeration:
@@ -813,6 +817,7 @@ class AgentRunner(Runner):
         previous = self.memory.get("structured_capture", {})
         if previous and not capture_intact(self.objective, previous, self.memory["evidence"]):
             raise ValueError("Cannot extend changed structured capture evidence")
+        capture = bind_projection(self.objective, capture, group)
         state = add_capture(
             previous, group, capture, observation, step_id,
             max_rows=cfg.agent_collection_max_rows, max_bytes=cfg.agent_collection_max_bytes,
