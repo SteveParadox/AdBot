@@ -143,7 +143,7 @@ READ_DIRECTORY = r"""options => {
  for (const card of cards.slice(0, scanLimit)) {
    if (suppressed.has(card)) continue;
    if (!readable(card)) {skipped.push(card); continue;}
-   const titles = [...card.querySelectorAll(titleSelector)].filter(visible);
+   const titles = [...card.querySelectorAll(titleSelector+',th[scope=row],td:first-child')].filter(visible);
    const title = titles[0];
    const overlay = overlays.get(card);
    const links = [...card.querySelectorAll('a[href]')].filter(e=>visible(e) && !topicLink(e));

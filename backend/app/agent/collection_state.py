@@ -54,7 +54,7 @@ COLLECTION_STATE = r"""
  // itemprop must not silently demote a tag into ordinary descriptive prose.
  const categorySelector='[itemprop~="category" i],[data-category-label],.category';
  const topicSelector='a[href],[rel~="tag" i],[itemprop~="keywords" i],[data-tag-label]';
- const titleSelector='h2,h3,h4,[role=heading],[itemprop~="name" i],th[scope=row],td:first-child';
+ const titleSelector='h2,h3,h4,[role=heading],[itemprop~="name" i]';
  const topicLink=e=>e.matches('[rel~="tag" i],[itemprop~="keywords" i],[data-tag-label]') ||
    /\/(?:tags?|topics?|categor(?:y|ies))\/[^/]+\/?$/i.test(e.pathname || '');
  const shown = e => !e.closest('[hidden],[inert],[aria-hidden=true],dialog,[role=dialog]') &&
