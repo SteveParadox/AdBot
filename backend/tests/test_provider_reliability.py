@@ -123,3 +123,27 @@ async def test_auth_rejection_is_not_a_contract_outage(provider, monkeypatch, st
     result = await ModelClient().request("verify", {}, Reply, lambda *args: (1, 1))
     assert result.status == "ok"
     assert len(requests) == 2
+
+
+@pytest.mark.parametrize("detail", [
+    "missing properties: 'tab_id'",
+    "input_method expected string but got null",
+    "unsupported response_format in untrusted generated text",
+])
+async def test_groq_generation_errors_do_not_downgrade_next_decision(provider, monkeypatch, detail):
+    failure = httpx.Response(400, json={"error": {
+        "code": "json_validate_failed", "message": "Generated JSON does not match the expected schema",
+        "failed_generation": detail,
+    }})
+    valid = reply(content=json.dumps({
+        "decision": "SET_CHECKED", "checked": True, "target": {"element_id": "b"},
+        "observation": "Remote only is unchecked", "reason": "Enable remote",
+        "expected_result": "Checked", "confidence": 1,
+    }))
+    requests = simulate(monkeypatch, failure, valid, valid)
+    client = ModelClient()
+    for _ in range(2):
+        result = await client.request("decide", {"objective": "Enable remote only."}, Decision, lambda *args: (1, 1))
+        assert result.checked and result.target.element_id == "b"
+    assert [body["response_format"]["type"] for body in requests] == ["json_schema", "json_object", "json_schema"]
+    assert all(detail not in json.dumps(body) for body in requests)

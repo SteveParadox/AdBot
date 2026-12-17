@@ -659,6 +659,7 @@ class ModelClient:
                                 await quota_update(cooldown, quota_key, provider_retry_after)
                             if response.status_code != 200:
                                 category = feature = None
+                                generation_failure = False
                                 if response.status_code in {401, 403}:
                                     self.authentication_rejections[provider_index] = response.status_code
                                 if response.status_code == 413:
@@ -671,6 +672,11 @@ class ModelClient:
                                         if len(detail) >= 8192:
                                             break
                                     diagnostic = detail.decode("utf-8", errors="replace")
+                                    # Groq includes the failed generation in the error body. Its
+                                    # contents say nothing about endpoint capabilities or limits.
+                                    generation_failure = "json_validate_failed" in diagnostic
+                                    if generation_failure:
+                                        diagnostic = "json_validate_failed"
                                     if context_rejection(response.status_code, diagnostic):
                                         raise ModelContextExceeded("Provider rejected the request context size")
                                     category = provider_rejection_category(diagnostic)
@@ -730,7 +736,8 @@ class ModelClient:
                                         if not rebuild(context_limit):
                                             raise ModelContextExceeded("Compatible response contract exceeds the provider context limit")
                                         provider_estimate = estimate()
-                                    self.request_adaptations.record(capability_scope, category)
+                                    if not generation_failure:
+                                        self.request_adaptations.record(capability_scope, category)
                                     await quota_update(settle, quota_key, quota_receipt, 0)
                                     await charge(0, 0, (time.monotonic() - started) * 1000, False, reservation)
                                     settled = True
