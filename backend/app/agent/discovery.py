@@ -114,6 +114,46 @@ def title_navigation_candidate(observation, objective, policy, excluded):
     return navigation_candidate({**observation, "elements": matching}, objective, policy, excluded=excluded)
 
 
+def requested_link(observation, destination, policy, excluded):
+    """Navigate only a distinct, observed destination matching the requested source."""
+    if any(dialog.get("visible") for dialog in observation.get("dialogs", [])):
+        return None
+    wanted = concepts(destination)
+    if not wanted:
+        return None
+    skip = {canonical_url(url) for url in excluded} | {canonical_url(observation["url"])}
+    choices = {}
+    for element in observation.get("elements", []):
+        # Ambiguity vetoes a click. It does not obscure a literal hyperlink
+        # shared by multiple visible labels. No control is activated here.
+        if (not element.get("ordinary_link") or not element.get("href") or element.get("role") != "link"
+                or not (element.get("actionable") or element.get("ambiguous"))
+                or not element.get("visible") or element.get("disabled") or element.get("frame")
+                or element.get("form") or element.get("blocked_by_modal") or element.get("sensitive")):
+            continue
+        try:
+            if urlsplit(element["href"]).fragment:
+                continue
+            url = policy.check(element["href"])
+        except ValueError:
+            continue
+        if canonical_url(url) in skip:
+            continue
+        name = concepts(element.get("name") or "")
+        path = concepts(urlsplit(url).path)
+        matches = wanted & (name | path)
+        if not wanted <= name and len(matches) < 2:
+            continue
+        choices[url] = max(choices.get(url, 0), len(matches))
+    highest = max(choices.values(), default=0)
+    best = [url for url, score in choices.items() if score == highest]
+    if len(best) != 1:
+        return None
+    return Decision(decision="NAVIGATE", url=best[0], observation="Observed a matching link destination",
+                    reason="Inspect the requested source before answering", confidence=0.9,
+                    expected_result="Source evidence for the question")
+
+
 def _field_label(segment):
     return " ".join(words(segment.get("label", "")))
 
