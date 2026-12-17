@@ -66,3 +66,23 @@ def test_header_qualification_is_bound_to_column(claim, works):
 ])
 def test_table_requires_aligned_metadata(record):
     assert not numerical_support("23", [json.dumps(record)])
+
+
+@pytest.mark.parametrize("claim,statement,accepted", [
+    ("Birch price is €39.", "Birch costs €39.", True),
+    ("Birch costs €39 annually.", "Birch costs €39.", False),
+    ("Arden costs €50.", "Arden costs €50 monthly.", False),
+    ("Basin production was 14 kg.", "Basin produces 14 kg daily.", False),
+    ("Arden costs €50 annually.", "Arden costs €50 per year.", True),
+    ("Arden costs €50 monthly.", "Arden costs €50 a month.", True),
+    ("Arden costs €50 quarterly.", "Arden costs €50 each quarter.", True),
+    ("Arden costs €50 a week.", "Arden costs €50 per year.", False),
+    ("Arden costs €50 a month.", "Arden costs €50 annually.", False),
+    ("Arden discount is €50.", "Arden costs €50.", False),
+    ("Mere costs €42 yearly.", "The annual report says Mere costs €42.", False),
+    ("Mere costs €42 per month.", "Mere costs €42 per month billed annually.", False),
+])
+def test_recurring_amount_requires_the_stated_period_and_role(claim, statement, accepted):
+    from app.research.evidence import claim_supported
+
+    assert claim_supported("fact", claim, [statement]) == accepted

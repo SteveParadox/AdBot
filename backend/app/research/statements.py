@@ -6,7 +6,7 @@ its own. The separate verifier still has to inspect the source and claim.
 
 import re
 
-from .integrity import NUMBER, qualifiers, quantities
+from .integrity import NUMBER, qualifiers, quantities, rate_periods, same_measure_role
 from .ranking import tokens
 
 
@@ -75,7 +75,9 @@ def _statement_supported(claim, excerpts, subjects):
     names = named(claim)
     states = set(_outcomes(claim))
     scope = qualifiers(claim)
-    numeric = bool(quantities(claim))
+    values = quantities(claim)
+    numeric = bool(values)
+    intervals = rate_periods(claim) if numeric else set()
     objects = {word.casefold() for word in _OBJECT.findall(claim)} & expected
     relations = [(verb.casefold(), prep, place.casefold()) for verb, prep, place in _BINDING.findall(claim)]
     if _COMPARATIVE.search(claim):
@@ -91,6 +93,8 @@ def _statement_supported(claim, excerpts, subjects):
             return True
         observed = anchors(snippet)
         if not names <= observed or scope != qualifiers(snippet):
+            continue
+        if numeric and intervals != rate_periods(snippet):
             continue
         # A shared name alone is insufficient to support an asserted
         # predicate. A number has its own separate attribution test.
@@ -115,9 +119,10 @@ def _statement_supported(claim, excerpts, subjects):
         # subject and predicate while changing the object of the claim.
         other = tokens(snippet)
         if len(words) == len(other) and len(words) >= 2:
-            changed = [a for a, b in zip(words, other) if a != b]
-            if len(changed) == 1 and changed[0] in expected - observed:
-                continue
+            changed = [(a, b) for a, b in zip(words, other) if a != b]
+            if len(changed) == 1 and changed[0][0] in expected - observed:
+                if not numeric or not same_measure_role(*changed[0], values & quantities(snippet)):
+                    continue
         return True
     return False
 

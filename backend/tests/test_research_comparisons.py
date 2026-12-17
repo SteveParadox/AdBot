@@ -50,3 +50,13 @@ def test_optimistic_provider_cannot_approve_reversed_relationship():
     good = Claim(text="Astra costs 25% more than Lyra.", kind="fact", evidence=["a", "b"])
     assert not verified_claims([bad], check, evidence, sources)
     assert verified_claims([good], check, evidence, sources)[0]["text"] == good.text
+
+
+@pytest.mark.parametrize("claim,first,second,expected", [
+    ("Arden is cheaper than Peak.", "Arden costs €50 monthly.", "Peak costs €150 annually.", False),
+    ("Arden is cheaper than Peak.", "Arden costs €50 monthly.", "Peak costs €90 a month.", True),
+    ("Arden is cheaper than Peak annually.", "Arden costs €50 monthly.", "Peak costs €90 a month.", False),
+    ("Arden is cheaper than Peak.", "The monthly rate at Arden is €50.", "Peak costs €90.", False),
+])
+def test_comparisons_do_not_mix_time_bases(claim, first, second, expected):
+    assert comparison_number_supported(claim, [first, second]) == expected

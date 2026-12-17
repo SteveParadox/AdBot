@@ -3,14 +3,13 @@
 from fractions import Fraction
 import re
 
-from .integrity import _measurements, numerical_support, qualifiers, quantities
+from .integrity import MONEY, _measurements, numerical_support, qualifiers, quantities, rate_periods
 
 
 RELATION = re.compile(
     r"\b(more expensive|less expensive|more|higher|greater|costlier|less|lower|cheaper|fewer)\s+than\b", re.I
 )
 _HIGHER = {"more", "higher", "greater", "more expensive", "costlier"}
-_MONEY = {"USD", "NGN", "EUR", "GBP", "CAD", "AUD", "JPY", "INR", "ZAR", "$"}
 _SKIP = {"the", "a", "an", "of", "is", "are", "was", "were", "it", "its", "price", "cost", "costs", "for", "in"}
 
 
@@ -31,6 +30,8 @@ def _operand(quote):
     unit, value = next(iter(values))
     if (not unit or unit.startswith("ambiguous_") or unit in {"version", "date"}
             or len(value.as_tuple().digits) > 128):
+        return None
+    if (periods := rate_periods(quote)) and periods != {unit.partition("/")[2]}:
         return None
     return set(_words(part)), unit, Fraction(value)
 
@@ -58,9 +59,11 @@ def comparison_number_supported(claim, quotes, subjects=()):
     a, b = map(_operand, quotes)
     if not a or not b or a[1] != b[1]:
         return False
+    if (requested := rate_periods(claim)) and requested != {a[1].partition("/")[2]}:
+        return False
     direction = relation[1].casefold()
     if (direction in {"cheaper", "costlier", "more expensive", "less expensive"}
-            or re.search(r"\b(?:costs?|prices?)\b", left, re.I)) and a[1].split("/")[0] not in _MONEY:
+            or re.search(r"\b(?:costs?|prices?)\b", left, re.I)) and a[1].split("/")[0] not in MONEY:
         return False
     for (first, unit, x), (second, _, y) in ((a, b), (b, a)):
         # A short label may omit a modifier present in the declared

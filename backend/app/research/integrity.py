@@ -41,6 +41,11 @@ NUMBER = re.compile(
 CURRENCIES = {"₦": "NGN", "€": "EUR", "£": "GBP", "$": "$",
               "naira": "NGN", "dollar": "$", "dollars": "$", "euro": "EUR", "euros": "EUR",
               "pound": "GBP", "pounds": "GBP"}
+MONEY = {"USD", "NGN", "EUR", "GBP", "CAD", "AUD", "JPY", "INR", "ZAR", "$"}
+_FREQUENCY = {"hourly": "hour", "daily": "day", "weekly": "week", "monthly": "month",
+              "quarterly": "quarter", "annual": "year", "annually": "year", "yearly": "year"}
+_RATE = re.compile(r"\b(" + "|".join(_FREQUENCY) + r")\b|(?:/|\b(?:per|each|every|an?)\s+)"
+                   r"(hour|day|week|month|quarter|year)\b", re.I)
 SCALE_EXPONENTS = {"thousand": 3, "million": 6, "billion": 9, "trillion": 12}
 ALIASES = {"percent": "%", "percentage": "%", "percentage point": "pp", "percentage points": "pp",
            "basis point": "bps", "basis points": "bps", "watts": "w", "watt": "w",
@@ -176,6 +181,23 @@ def observed_offer_time(retrieved, headers):
     return retrieved - int(age)
 
 
+def rate_periods(text):
+    """Keep explicit intervals apart. No monthly/annual conversion is implicit."""
+    return {_FREQUENCY[match[1].casefold()] if match[1] else match[2].casefold()
+            for match in _RATE.finditer(text)}
+
+
+def same_measure_role(left, right, values):
+    """Require a matching observed unit before accepting alternate wording."""
+    for unit, _ in values:
+        base, _, interval = unit.partition("/")
+        if base in MONEY and {left, right} <= {"cost", "costs", "price", "prices"}:
+            return True
+        if interval and _FREQUENCY.get(left, left) == _FREQUENCY.get(right, right) == interval:
+            return True
+    return False
+
+
 def quantities(text):
     """Normalize exact numerical observations, not arbitrary calculations."""
     text = str(text)
@@ -203,6 +225,7 @@ def quantities(text):
     for token in DECIMAL_TOKEN.finditer(text):
         if not NUMBER.fullmatch(token.group()):
             found.add(("ambiguous_number", token.group()))
+    intervals = rate_periods(text)
     for match in NUMBER.finditer(text):
         if match.end() < len(text) and text[match.end()].isalnum():
             # Unknown attached unit or scientific notation. A numeric prefix
@@ -234,16 +257,23 @@ def quantities(text):
             found.add(("ambiguous_scale", value))
             continue
         prefix = (match["currency"] or "").upper() or CURRENCIES.get(match["symbol"], "")
-        suffix = CURRENCIES.get(unit, unit.upper() if unit.upper() in
-                                {"USD", "NGN", "EUR", "GBP", "CAD", "AUD", "JPY", "INR", "ZAR"}
-                                else "")
+        suffix = CURRENCIES.get(unit, unit.upper() if unit.upper() in MONEY else "")
         if prefix and unit and prefix != suffix:
             found.add(("ambiguous_currency", value))
             continue
         unit = prefix or suffix or ALIASES.get(unit, unit)
+        if len(intervals) > 1 and (unit or not PERIOD.fullmatch(match["value"])):
+            # Multiple possible payment or measurement intervals in
+            # one clause require disambiguation before comparison.
+            found.add(("ambiguous_interval", value))
+            continue
         if match["per"]:
             denominator = match["per"].casefold()
             unit += "/" + ALIASES.get(denominator, denominator)
+        elif intervals and _RATE.match(text[match.end():].lstrip()) and (unit or not PERIOD.fullmatch(match["value"])):
+            # The interval must qualify this amount. An annual report
+            # mentioning a price is not evidence of an annual price.
+            unit += "/" + next(iter(intervals))
         found.add((unit, value))
     return found
 
