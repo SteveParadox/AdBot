@@ -4,6 +4,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
+from app.cognition import solver
 from app.research.contracts import Direct, Mode, Question
 from test_research_graph import research
 
@@ -14,7 +15,10 @@ from test_research_graph import research
     ("Draft a notice.", "The meeting starts at noon.", "insufficient_evidence"),
     ("Summarize my message.", None, "failed"),
 ])
-async def test_direct_response_is_available_without_verification(question, answer, outcome):
+async def test_direct_response_is_available_without_verification(monkeypatch, question, answer, outcome):
+    # This route starts when the solver declines the input. Its supported
+    # mathematical grammar can grow independently of this contract.
+    monkeypatch.setattr(solver, "solve", lambda text: None)
     worker = research(mode=Mode.DIRECT)
     worker.question = Question(question=question, mode=Mode.DIRECT)
     worker.ask = AsyncMock(return_value=Direct(answer=answer) if answer else None)
