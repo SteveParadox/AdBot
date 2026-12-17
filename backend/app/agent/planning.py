@@ -345,6 +345,10 @@ def reconcile_observations(state, evidence, *, dataset_count=0, artifact=False):
         raise ValueError("Checkpoint contains a substituted observation")
     nodes = {node["id"]: node for node in state["plan"]["subtasks"]}
     completed, reopened = set(), []
+    requirements = state.get("research_requirements")
+    if requirements is not None:
+        from .answer_scope import observed_coverage
+        current = observed_coverage(state["specification"], evidence, **requirements)
     for key in TopologicalSorter({k: n["dependencies"] for k, n in nodes.items()}).static_order():
         node = nodes[key]
         if node["status"] != "completed":
@@ -356,6 +360,8 @@ def reconcile_observations(state, evidence, *, dataset_count=0, artifact=False):
             or kind == "dataset" and dataset_count > 0
             or kind == "export" and artifact and dataset_count > 0
         )
+        if supported and kind == "collect" and requirements is not None:
+            supported = all(set(required) & set(current["criteria"].get(c, ())) for c in node["criteria"])
         if supported and set(node["dependencies"]) <= completed:
             completed.add(key)
         else:
@@ -388,8 +394,8 @@ def accept_model_plan(state, draft, max_steps):
     spec = state["specification"]
     if draft.intent.primary_objective != spec["objective"]:
         raise ValueError("Planner changed the original objective")
-    if any(value not in draft.intent.constraints for value in spec["constraints"]):
-        raise ValueError("Planner dropped an explicit constraint")
+    if set(draft.intent.constraints) != set(spec["constraints"]):
+        raise ValueError("Planner changed explicit task constraints")
     kinds = {node.kind for node in draft.subtasks}
     needed = {"research", "collect", "verify"} | (
         {"dataset", "export"} if spec["output_format"] in {"csv", "json"} else set()
@@ -468,10 +474,10 @@ def evaluate(state, observation, evidence, dataset_count=0, artifact=False, veri
     research_ready = collect_ready = True
     requirements = state.get("research_requirements")
     if requirements is not None:
-        from .research import coverage
+        from .answer_scope import observed_coverage
 
         entities, criteria = requirements["entities"], requirements["criteria"]
-        hints = coverage(evidence, entities, criteria)
+        hints = observed_coverage(state["specification"], evidence, entities, criteria)
         by_entity = hints["entities"]
         by_criterion = hints["criteria"]
         research_ready = bool(evidence) and all(by_entity.values()) and (

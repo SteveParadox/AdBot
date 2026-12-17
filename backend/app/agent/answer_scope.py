@@ -7,7 +7,7 @@ import re
 from unicodedata import normalize
 
 from ..research.statements import statements
-from .research import STOP, research_terms
+from .research import STOP, coverage, research_terms
 from .routing import words
 
 
@@ -65,6 +65,34 @@ def _topics(text):
     return research_terms(text) - _FORMAT_WORDS
 
 
+def distinguishing_terms(spec, criterion):
+    """Separate explicit objectives without converting a rubric to a query."""
+    rules = spec.get("success_criteria", ())
+    if len(rules) < 2 or criterion not in rules:
+        return set()
+    focus = _topics(criterion) & _topics(spec["objective"])
+    if not focus:
+        return set()
+    others = [_topics(rule) for rule in rules if rule != criterion]
+    peers = [topic for topic in others if topic - focus]
+    return focus.difference(*peers) if peers else set()
+
+
+def observed_coverage(spec, evidence, entities, criteria):
+    """Limit even provisional branch progress to compatible passages."""
+    progress = coverage(evidence, entities, criteria)
+    quotes, topics = {row["id"]: row["quote"] for row in evidence}, {}
+    for rule, candidates in progress["criteria"].items():
+        focus = distinguishing_terms(spec, rule)
+        if not focus:
+            continue
+        for key in candidates:
+            if key not in topics:
+                topics[key] = _topics(quotes[key])
+        progress["criteria"][rule] = [key for key in candidates if focus & topics[key]]
+    return progress
+
+
 def requirement_supported(spec, criterion, citations, evidence, claims=None):
     """Veto substitution of one explicit research topic for another.
 
@@ -72,16 +100,8 @@ def requirement_supported(spec, criterion, citations, evidence, claims=None):
     original objective*. Formatting directions and paraphrased rubrics do not
     become extraction queries. Discovery hints never contribute proof.
     """
-    rules = spec.get("success_criteria", ())
-    if len(rules) < 2 or criterion not in rules:
-        return True
-    focus = _topics(criterion) & _topics(spec["objective"])
-    if not focus:
-        return True
-    others = [_topics(rule) for rule in rules if rule != criterion]
-    peers = [topic for topic in others if topic - focus]
-    distinct = focus.difference(*peers)
-    if not distinct or not peers:
+    distinct = distinguishing_terms(spec, criterion)
+    if not distinct:
         return True
     relevant = {row["id"] for row in evidence if row["id"] in citations and distinct & _topics(row["quote"])}
     if not relevant:

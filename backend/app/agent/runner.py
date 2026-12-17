@@ -1210,7 +1210,8 @@ class AgentRunner(Runner):
                                        maximum=self.options["max_steps"], history_items=len(self.hints))
             remember_strategy(self.memory["planning"], strategy)
             if strategy.method == "stop":
-                raise RuntimeError("Research stopped after repeated actions without new evidence")
+                await self.checkpoint(controller)
+                raise RuntimeError("Research stopped after repeated actions without new evidence or objective progress")
             decision = None
             destination = None
             checked_destination = None
@@ -1256,10 +1257,9 @@ class AgentRunner(Runner):
                         decision_origin = "evidence_acquisition"
                         retry_navigation = self.memory.pop("recover_with_navigation", False)
                         if strategy.method == "observe_change":
-                            # Give a sparse initial render one bounded chance to supply
-                            # content before paying for a decision on an empty shell.
+                            # One bounded chance to refresh a sparse or stalled render.
                             self.memory["render_probe"] = True
-                            decision = Decision(decision="OBSERVE", observation="Sparse initial rendering",
+                            decision = Decision(decision="OBSERVE", observation="Incomplete rendered evidence",
                                                 reason=strategy.reason, confidence=1,
                                                 expected_result="New rendered content or controls")
                             decision_origin = "render_probe"
@@ -2403,7 +2403,10 @@ class AgentRunner(Runner):
         )
         if title_supported and capture_evidence(observation, store, step_id, entities, criteria,
                             max_records=settings().agent_max_evidence_records):
-            self.memory["research_coverage"] = coverage(store, entities, criteria)
+            from .answer_scope import observed_coverage
+            self.memory["research_coverage"] = observed_coverage(
+                self.memory["planning"].get("specification", {}), store, entities, criteria
+            )
             self.memory.setdefault("first_evidence_at", time.time())
         self.memory["page_relevance"] = observation.get("relevance", {})
         metrics = self.memory.setdefault("observation_telemetry", {"observations": 0, "cache_hits": 0, "raw_chars": 0, "compact_chars": 0})
@@ -2615,6 +2618,11 @@ class AgentRunner(Runner):
             if not intact:
                 self.memory.pop("export_artifact", None)
             reconcile_observations(state, self.memory["evidence"], dataset_count=count, artifact=intact)
+            if getattr(self, "research_mode", False):
+                from .answer_scope import observed_coverage
+                self.memory["research_coverage"] = observed_coverage(
+                    expected, self.memory["evidence"], **state["research_requirements"]
+                )
         evaluate(
             state, observation, self.memory["evidence"], count,
             bool(self.memory.get("export_artifact")),

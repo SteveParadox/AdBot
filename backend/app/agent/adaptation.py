@@ -86,6 +86,10 @@ def progress(memory, *, step, remaining, research, controls):
     now = {"observations": len(observations), "criteria": covered, "dependencies": reviewed,
            "observed_records": rows, "verified_records": matches}
     gains = [key for key, value in now.items() if value > before.get(key, 0)]
+    needs_coverage = research and bool(criteria) and (covered < len(criteria) or bool(memory.get("verification_feedback")))
+    # Retain raw observation counts for diagnostics. A growing archive of
+    # excerpts for an already covered topic does not discharge a dependency.
+    improved = bool(set(gains) - {"observations"}) or (bool(gains) and not needs_coverage)
     new_step = step > high.get("step", 0)
     executed = state.get("last_failed_step") != step - 1
     if new_step:
@@ -95,7 +99,8 @@ def progress(memory, *, step, remaining, research, controls):
             high["stagnation"] = high.get("stagnation", 0) + 1
         high["coverage_stalls"] = (0 if not high.get("step") or (set(gains) - {"observations"})
                                    else high.get("coverage_stalls", 0) + int(executed))
-        high.update(step=step, gains=gains, high_water={k: max(v, before.get(k, 0)) for k, v in now.items()})
+        high.update(step=step, gains=gains, advanced=improved,
+                    high_water={k: max(v, before.get(k, 0)) for k, v in now.items()})
     high["current"] = now
     portfolio = state.setdefault("methods", {})
     last = state.get("strategy", {}).get("method")
@@ -103,22 +108,25 @@ def progress(memory, *, step, remaining, research, controls):
         if new_step and executed and high.get("last_scored") != step:
             entry = portfolio.setdefault(last, {"attempts": 0, "gains": 0})
             entry["attempts"] += 1
-            entry["gains"] += bool(gains)
+            entry["gains"] += int(improved)
             high["last_scored"] = step
     stagnant = max(high.get("stagnation", 0), memory.get("evidence_progress", {}).get("stagnant_actions", 0))
-    if research and criteria and covered < len(criteria) and high.get("coverage_stalls", 0) >= 4:
-        stagnant = max(3, stagnant)
+    if needs_coverage and high.get("coverage_stalls", 0) >= 4:
+        stagnant = max(high["coverage_stalls"], stagnant)
     complexity = min(5, 1 + int(state.get("complex_plan", False)) + max(0, len(criteria)-1)
                      + int(len(plan) > 3) + int((spec.get("quantity") or {}).get("minimum", 0) >= 10))
     call_limit = envelope.get("max_model_calls")
     calls = max(0, (50 if call_limit is None else call_limit) - len(memory.get("model_requests", [])))
     stalled = [name for name, score in portfolio.items() if score["attempts"] >= 3 and not score["gains"]]
+    alternatives = ["alternative_source"]
+    if controls and not memory.get("render_probe") and not portfolio.get("observe_change", {}).get("attempts"):
+        alternatives.append("reobserve")
     note = recommend({
         "steps_left": remaining, "requests_left": calls, "evidence_count": len(observations),
         "stagnant_steps": stagnant, "complexity": complexity, "coverage": covered / max(1, len(criteria)),
         "risk": "high" if spec.get("permissions", {}).get("form_input") else "low",
         "contradictions": int(bool((memory.get("claim_review") or {}).get("disputed"))),
-        "failed_strategies": stalled, "alternatives": ["alternative_source", "reobserve"] if controls else ["alternative_source"],
+        "failed_strategies": stalled, "alternatives": alternatives,
     })
     state["adaptation"] = {**note, "step": step, "steps_left": remaining, "requests_left": calls,
                            "stagnation": stagnant, "complexity": complexity}

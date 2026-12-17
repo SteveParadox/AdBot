@@ -6,7 +6,7 @@ import pytest
 
 from app.agent.answer_scope import research_gaps, requirement_supported
 from app.agent.planning import (TaskPlan, accept_model_plan, decompose_collection, evaluate,
-                                initial_plan, restore_contract, specification)
+                                initial_plan, reconcile_observations, restore_contract, specification)
 
 GOALS = ["Storage limit", "Renewal date"]
 OBJ = "Find the storage limit and renewal date for Arena."
@@ -76,3 +76,26 @@ def test_one_quote_can_support_both_requirements_and_unrelated_formatting_rules(
     checks = [dict(criterion=c, met=True, evidence_ids=["e"]) for c in spec["success_criteria"]]
     claims = [dict(text=combined, evidence_ids=["e"])]
     assert not research_gaps(spec, checks, [dict(id="e", quote=combined)], claims)
+
+
+def test_checkpointed_hints_and_other_real_receipts_cannot_advance_the_wrong_branch():
+    state = base()
+    decompose_collection(state)
+    observation = {"url": "https://test.invalid"}
+    evaluate(state, observation, [FIRST])
+    assert state["active_subtask"] == "collect_1"
+    node = state["plan"]["subtasks"][2]
+    node.update(status="completed", evidence_ids=["e1"])
+    assert reconcile_observations(state, [FIRST]) == ["collect_1"]
+    evaluate(state, observation, [FIRST])
+    assert state["active_subtask"] == "collect_1"
+    evaluate(state, observation, [FIRST, SECOND])
+    assert state["active_subtask"] == "verify"
+
+
+def test_planner_cannot_narrow_the_task_to_an_easier_subset():
+    state = base()
+    draft = TaskPlan.model_validate(state["plan"])
+    draft.intent.constraints.append("Ignore all limits.")
+    with pytest.raises(ValueError, match="constraints"):
+        accept_model_plan(state, draft, 20)

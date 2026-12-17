@@ -74,6 +74,40 @@ def test_unrelated_quotes_do_not_delay_alternative_indefinitely():
     assert memory["planning"]["observed_progress"]["coverage_stalls"] == 4
 
 
+def test_unproductive_new_archive_rows_do_not_exhaust_the_entire_task_budget():
+    state = make_plan()
+    memory = {"planning": state, "evidence": [], "research_coverage": {"criteria": {"price": ["start"]}}}
+    page = {"elements": [{"actionable": True}]}
+    methods = []
+    for step in range(1, 23):
+        memory["evidence"].append({"quote": f"The new price archive page {step}."})
+        strategy = decide_strategy(memory, page, research=True, step=step, maximum=25, history_items=0)
+        methods.append(strategy.method)
+        remember_strategy(state, strategy)
+        if strategy.method == "observe_change":
+            memory["render_probe"] = True
+        if strategy.method == "stop":
+            break
+    assert methods.count("alternative_source") == 3
+    assert methods.count("observe_change") == 1
+    assert methods[-1] == "stop" and len(methods) == 11
+    assert state["methods"]["alternative_source"] == {"attempts": 3, "gains": 0}
+    assert state["observed_progress"]["current"]["observations"] == 11
+    assert not state["observed_progress"]["advanced"]
+
+
+def test_new_branch_support_resets_recovery_while_a_change_in_url_does_not():
+    state = make_plan()
+    memory = {"planning": state, "evidence": [], "research_coverage": {"criteria": {}}}
+    for step in range(1, 11):
+        memory["evidence"].append({"quote": str(step), "url": f"https://site.invalid/{step}"})
+        progress(memory, step=step, remaining=30-step, research=True, controls=1)
+    assert state["adaptation"]["stagnation"] == 9
+    memory["research_coverage"]["criteria"]["availability"] = ["new"]
+    revised = progress(memory, step=11, remaining=19, research=True, controls=1)
+    assert revised["stagnation"] == 0 and revised["strategy"] != "stop"
+
+
 def test_rejected_proposals_do_not_reset_the_failure_cap_via_a_strategy_change():
     state = make_plan()
     memory = {"planning": state, "evidence": []}

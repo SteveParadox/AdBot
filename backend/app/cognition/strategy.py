@@ -39,6 +39,10 @@ def decide_strategy(memory, observation, *, research, step, maximum, history_ite
         choice = ("stop", adaptive["reason"], ())
     elif count and remaining <= 1:
         choice = ("finalize", "Last step reserved for supported conclusions", ("partial",))
+    elif adaptive["strategy"] == "reobserve" and not memory.get("render_probe") and not observation.get("dialogs"):
+        choice = ("observe_change", "Recheck the current rendering after unsuccessful navigation", ("partial",))
+    elif adaptive["strategy"] == "revise" and count:
+        choice = ("synthesize", "Reassess the observed subset after exhausting alternative sources", ("partial",))
     elif (not count and not controls and remaining > 1 and not observation.get("dialogs")
           and not memory.get("render_probe") and not observation.get("research_chunks")
           and len(observation.get("text", "")) < 160 and (observation.get("http_status") or 200) < 400):
