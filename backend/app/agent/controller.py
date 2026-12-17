@@ -95,7 +95,7 @@ class Controller:
         if not self.creating:
             asyncio.create_task(page.close())
 
-    async def observe(self, *, directory=False, structure=False, research=False):
+    async def observe(self, *, directory=False, structure=False, research=False, _review_controls=None):
         from .collection_state import redact_url
 
         self._review_view = None
@@ -114,6 +114,7 @@ class Controller:
             **({"directory": directory} if directory else {}),
             **({"structure": structure} if structure else {}),
             **({"research": True} if research else {}),
+            **({"_review_controls": _review_controls} if _review_controls else {}),
         )
         if self.page.url != location:
             raise ValueError("Document location changed during observation. Reobserve before proceeding.")
@@ -131,7 +132,8 @@ class Controller:
         # observation. A route may fall back after an initial catalog scan.
         self._review_view = {
             "observation": data, "fingerprint": data["fingerprint"], "tab": self.active,
-            "options": {"directory": directory, "structure": structure, "research": research},
+            "options": {"directory": directory, "structure": structure, "research": research,
+                        "_review_controls": self.observer.control_scope},
         }
         return data
 
@@ -139,7 +141,8 @@ class Controller:
         view = self._review_view
         if (view is None or view["observation"] is not previous
                 or view["fingerprint"] != previous.get("fingerprint")
-                or view["tab"] != self.active or self.page.url != self.observer.observed_url):
+                or view["tab"] != self.active or self.page.url != self.observer.observed_url
+                or self.observer.pending_query is not None):
             raise ValueError("Page changed or observation superseded while awaiting review")
         return await self.observe(**view["options"])
 

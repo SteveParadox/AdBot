@@ -341,6 +341,12 @@ def _collection_path(path):
     return re.sub(r"/page/\d+$", "", path.rstrip("/")) or "/"
 
 
+# Change this whenever the reader changes which content counts as public
+# evidence or how it distinguishes metadata, prose and coverage. Re-running a
+# classifier cannot recover a lost role or determine if old text was visible.
+_SOURCE_GENERATION = "directory-v3"
+
+
 def _observation_digest(state):
     """Bind direct and reviewed decisions to the original evidence and coverage.
 
@@ -354,11 +360,19 @@ def _observation_digest(state):
     inputs = ("name", "category", "description", "quote", "topics", "collection_kind", "cells", "headers",
               "source_url", "observed_url", "observed_at", "id", "step_id", "classification_conflict")
     rows = {key: [row.get(field) for field in inputs] for key, row in state["records"].items()}
-    payload = json.dumps(["directory-v2", scope, rows], ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    payload = json.dumps([state.get("source_generation"), scope, rows],
+                         ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(payload.encode()).hexdigest()
 
 
 def _intact(state):
+    if state.get("source_generation") != _SOURCE_GENERATION:
+        # An unbound candidate queue can be classified but cannot be advanced
+        # or published as captured rows. Any prior traversal must be current.
+        return not any(key in state for key in (
+            "entity", "classification_scope", "source_generation", "observation_digest",
+            "source_relevance", "attempted", "pages", "scope", "totals", "terminal",
+        ))
     if "observation_digest" not in state:
         return not state.get("pages") and not state.get("source_relevance")
     try:
@@ -374,11 +388,13 @@ class DirectoryCollection:
         scope = classification_scope(entity, self.objective)
         if (state.get("entity", entity) != entity or state.get("classification_scope", scope) != scope
                 or (state.get("pages") and not state.get("classification_scope")) or not _intact(state)):
-            # Coverage and membership are scoped together. Keep the spent budget.
-            calls = state.get("classification_calls", 0)
+            # Invalidate traversal and claims together, without refunding
+            # model calls or dropping the local inference accounting snapshot.
+            charges = {key: state[key] for key in ("classification_calls", "offline_semantics") if key in state}
             state.clear()
-            state["classification_calls"] = calls
+            state.update(charges)
         state["entity"] = entity
+        state["source_generation"] = _SOURCE_GENERATION
         state["classification_scope"] = scope
         self.max_rows = max_rows
         self.max_bytes = max_bytes
