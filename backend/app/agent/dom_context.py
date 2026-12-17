@@ -6,6 +6,13 @@ contents, including hidden values, never enter the binding receipt.
 """
 
 
+FOCUSED_CONTROL = """doc => {
+ let e=doc.activeElement;
+ for(let i=0;i<4&&e?.shadowRoot?.activeElement;i++)e=e.shadowRoot.activeElement;
+ return e;
+}"""
+
+
 ACTIVE_MODAL = r"""doc => {
  // A shadow modal belongs to its document. Checking only the target's own
  // ancestors would leave light-DOM controls and sibling frames available.
@@ -27,23 +34,25 @@ ACTIVE_MODAL = r"""doc => {
    }
  }
  // Follow actual focus through open roots. DOM order is not top-layer order.
- let focus=doc.activeElement,focused=null;
- for(let i=0;i<4 && focus?.shadowRoot?.activeElement;i++)focus=focus.shadowRoot.activeElement;
+ const focus=(FOCUSED_CONTROL)(doc);
+ let focused=null;
  for(let n=focus;n;n=n.getRootNode().host){
    const dialog=n.closest?.(selector);
    if(dialogs.includes(dialog)){focused=dialog;break;}
  }
  return {present:dialogs.length>0,active:focused||(dialogs.length===1?dialogs[0]:null),focused,dialogs,roots};
-}"""
+}""".replace("FOCUSED_CONTROL", FOCUSED_CONTROL)
 
 
 # Checking layout and accessibility separately prevents hidden status strings
 # and text from a background scope from becoming action confirmations.
-RENDERED_TEXT = r"""() => {
+RENDERED_SURFACE = r"""(mode='text') => {
  const modal=(ACTIVE_MODAL)(document);
- if(modal.present&&!modal.active)return '';
- const excluded='script,style,template,textarea,select,[hidden],[inert],[aria-hidden=true],[contenteditable]:not([contenteditable=false])';
+ let busy=modal.present&&!modal.active;
+ const excluded='script,style,template,textarea,select,[hidden],[inert],[aria-hidden=true],[aria-busy=true],[contenteditable]:not([contenteditable=false])'+
+   (mode==='search'?',input,button,label,[role=button],[role=listbox],[role=menu],[role=status],[role=progressbar]':'');
  const parts=[],range=document.createRange();
+ const controls=[];
  let count=0,total=0;
  for(const [root] of modal.roots){
    let scope=root===document ? document.body : root;
@@ -55,6 +64,22 @@ RENDERED_TEXT = r"""() => {
      if(modal.active?.contains(host))allowed=true;
    }
    if(!allowed)continue;
+   if(mode==='search'){
+     // Results may be inside the search landmark. Ignore the input and
+     // transient menu/status text, while respecting the current modal.
+     busy||=!!scope.matches?.('[aria-busy=true]')||!!scope.querySelector('[aria-busy=true]');
+     if(!modal.present)scope=scope.querySelector('main,[role=main]')||scope;
+   }else if(mode==='interaction'&&controls.length<250){
+     // State comparisons never need the contents of form fields.
+     const nodes=scope.querySelectorAll('input,textarea,select,button,[role],[aria-expanded],[aria-busy]');
+     for(const e of nodes){
+       if(controls.length>=250)break;
+       controls.push([e.tagName,e.selectedIndex,e.checked,e.disabled,e===e.getRootNode().activeElement,
+         e.getAttribute('aria-expanded'),e.getAttribute('aria-checked'),e.getAttribute('aria-selected'),
+         e.getAttribute('aria-valuenow'),e.getAttribute('aria-activedescendant'),e.getAttribute('aria-busy'),
+         !!e.getClientRects().length]);
+     }
+   }
    const walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);
    for(let n;count<6000 && total<18000 && (n=walker.nextNode());){
      count++;
@@ -69,8 +94,16 @@ RENDERED_TEXT = r"""() => {
      total+=run.length+1;
    }
  }
- return parts.join('\n').slice(0,18000);
-}""".replace("ACTIVE_MODAL", ACTIVE_MODAL)
+ const text=parts.join('\n').slice(0,18000);
+ if(mode==='search')return {text,url:location.href,busy};
+ if(mode==='interaction'){
+   const e=(FOCUSED_CONTROL)(document);
+   return JSON.stringify({url:location.href,ready:document.readyState,text,controls,
+     y:Math.round(scrollY),height:document.documentElement.scrollHeight,
+     focus:[e?.tagName,e?.id,e?.getAttribute('aria-label')]});
+ }
+ return text;
+}""".replace("ACTIVE_MODAL", ACTIVE_MODAL).replace("FOCUSED_CONTROL", FOCUSED_CONTROL)
 
 
 RECORD_CONTEXT = r"""(e, readable, text) => {
