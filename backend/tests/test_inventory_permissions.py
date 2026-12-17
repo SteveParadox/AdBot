@@ -23,7 +23,7 @@ from app.security import Policy
 URL = "https://example.test/products"
 
 
-def worker(objective="List all voltage regulators."):
+def worker(objective="List all voltage regulators.", criteria=()):
     runner = AgentRunner.__new__(AgentRunner)
     runner.policy = Policy(["example.test"])
     runner.gate = asyncio.Event()
@@ -32,11 +32,11 @@ def worker(objective="List all voltage regulators."):
     runner.cfg = {"max_pages": 6, "navigation_timeout_ms": 5000, "respect_robots": False,
                   "wait_selector": "", "scroll": False, "screenshots": False}
     runner.objective = objective
-    runner.options = dict(success_criteria=[], allow_form_input=False, allow_search_input=False, allow_downloads=False,
+    runner.options = dict(success_criteria=list(criteria), allow_form_input=False, allow_search_input=False, allow_downloads=False,
                           max_tokens=2000, max_steps=5, memory_enabled=False, mode="autonomous")
     runner.mode, runner.research_mode, runner.hints = "autonomous", False, []
     runner.memory = {"evidence": [], "failures": [], "visited_urls": [], "recent_actions": [], "answers": [],
-                     "planning": initial_plan(specification(runner.objective, [], runner.options, ["example.test"]), 5)}
+                     "planning": initial_plan(specification(runner.objective, list(criteria), runner.options, ["example.test"]), 5)}
     runner.screenshot = AsyncMock(return_value=None)
     return runner
 
@@ -122,14 +122,16 @@ async def test_non_document_response_cannot_rehabilitate_denied_page():
 
 
 @pytest.mark.browser
-@pytest.mark.parametrize(("objective", "route_name"), [
-    ("List all voltage regulators.", "directory_collection"),
-    ("List all voltage regulators in Denmark.", "general"),
-    ("List all voltage regulators with name and price.", "general"),
-    ("List all voltage regulators excluding manual models.", "general"),
-    ("List voltage regulators in Denmark.", "enumeration"),
+@pytest.mark.parametrize(("objective", "route_name", "criteria"), [
+    ("List all voltage regulators.", "directory_collection", []),
+    ("List all voltage regulators in Denmark.", "general", []),
+    ("List all voltage regulators with name and price.", "general", []),
+    ("List all voltage regulators excluding manual models.", "general", []),
+    ("List voltage regulators in Denmark.", "enumeration", []),
+    ("List all voltage regulators.", "general", ["Include product prices."]),
+    ("List all voltage regulators.", "general", ["Do not change any site data."]),
 ])
-async def test_model_fallback_on_read_only_inventory_never_arms_a_mutation(monkeypatch, objective, route_name):
+async def test_model_fallback_on_read_only_inventory_never_arms_a_mutation(monkeypatch, objective, route_name, criteria):
     class Stop(BaseException):
         pass
 
@@ -155,7 +157,7 @@ async def test_model_fallback_on_read_only_inventory_never_arms_a_mutation(monke
                              body="<main><h1>Showroom</h1><button>View inventory</button></main>")
                              if route.request.url == URL else route.abort())
             await page.goto(URL)
-            runner = worker(objective)
+            runner = worker(objective, criteria)
             runner.deadline = time.time() + 60
             runner.restore_tabs = AsyncMock()
             runner.prepare_plan = AsyncMock()

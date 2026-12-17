@@ -277,3 +277,38 @@ async def test_lost_worker_cannot_spend_local_time_twice_when_pairs_remain(monke
     assert runner.memory["offline_semantics"]["reserved_ms"] == 1000
     assert await offline_collection.classify_local(runner, None, [{"id": 1}], cfg) == {}
     assert launches == [10]
+
+
+async def test_checkpoint_holds_sqlite_ownership_through_reservation_write(client, target, monkeypatch):
+    import sqlite3
+
+    from app.agent import runner as runtime
+    from app.db import engine, transaction, AgentTask
+    from app.jobs import claim, owned_job
+    from test_agent import new_task
+
+    if engine.dialect.name != "sqlite":
+        pytest.skip("SQLite ownership guard")
+    new_task(client, target, "List all pressure meters.")
+    runner = runtime.AgentRunner.__new__(runtime.AgentRunner)
+    runner.id, runner.token = claim()
+    runner.memory = {"recent_actions": [], "failures": [], "answers": [], "offline_semantics": {"reserved_pairs": 6}}
+    runner.options = {"session_persistence": False}
+    attempts = []
+
+    def verify_lock(session, job_id, token, **options):
+        job = owned_job(session, job_id, token, **options)
+        other = sqlite3.connect(engine.url.database, timeout=.02)
+        try:
+            with pytest.raises(sqlite3.OperationalError, match="locked"):
+                other.execute("BEGIN IMMEDIATE")
+            attempts.append(job_id)
+        finally:
+            other.close()
+        return job
+
+    monkeypatch.setattr(runtime, "owned_job", verify_lock)
+    await runner.checkpoint(SimpleNamespace(tabs={}, active="t1"))
+    assert attempts == [runner.id]
+    with transaction() as session:
+        assert session.get(AgentTask, runner.id).memory["offline_semantics"]["reserved_pairs"] == 6

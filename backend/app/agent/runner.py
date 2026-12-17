@@ -298,7 +298,7 @@ class AgentRunner(Runner):
         saved_memory = json.loads(json.dumps(self.memory))
         def save_checkpoint():
             with transaction() as session:
-                owned_job(session, self.id, self.token)
+                owned_job(session, self.id, self.token, write=True)
                 task = session.get(AgentTask, self.id)
                 task.memory = saved_memory
                 if state is not None:
@@ -1132,7 +1132,7 @@ class AgentRunner(Runner):
         # not turn a request for information into a grant to mutate the site.
         inventory = directory is not None or enumeration or (
             route.name == "general" and not self.snapshot.get("extraction")
-            and task_text_only(self.objective, self.options) and exhaustive_request(self.objective)
+            and exhaustive_request(self.objective)
         )
         collection_mode = route.entity
         use_structure = not self.snapshot.get("extraction") and cfg.ai_provider != "disabled" and not self.informational_mode
