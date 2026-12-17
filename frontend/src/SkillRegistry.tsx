@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api, type Collection, type Website } from "./api";
 import { Badge, Button, Field, Pager } from "./ui";
+import { displayText, units } from "./agentDisplay";
 import "./skills.css";
 
 const ROOT = "/skills/v1";
@@ -14,6 +15,9 @@ export type SkillVersion = {
   engine: string; operations: string[]; fields: string[]; compatible: boolean;
   permission: string; capability: string; budget: Record<string, number>;
   fixture_count: number; failed_fixtures: number;
+  validation?: {
+    suite: string; challenges: number; required: number; passed: number; baseline_passed: number; panel_digest: string;
+  };
   mapping?: {
     strategy: string; identity_field: string; row_limit: number; proposal_limit: number;
     evaluation: {
@@ -25,18 +29,36 @@ export type SkillVersion = {
 export type SkillReportData = {
   skill_id: string; version: number; columns: string[]; source_rows: number; distinct_rows: number;
   rows: { values: string[]; evidence_ids: string[]; record_indices: number[] }[];
+  identity_review?: {
+    identity_field: string; rows_checked: number; repeated_groups: number; alias_groups: number; conflicting_groups: number;
+    findings: {record_indices: number[]; evidence_ids: string[]; identity_forms: number; conflicting_fields: string[]}[];
+  };
 };
 
 export function SkillReport({ report }: { report?: SkillReportData }) {
   if (!report) return null;
+  const identity = report.identity_review;
   return <details className="skill-report">
     <summary>Reviewed skill v{report.version} · {report.distinct_rows} distinct {report.distinct_rows === 1 ? "row" : "rows"} from {report.source_rows} {report.source_rows === 1 ? "record" : "records"}</summary>
     <p>Grouped by identical field values. Row numbers refer to the original capture.</p>
+    {identity && <>
+      <h3>Identity review · {displayText(identity.identity_field)}</h3>
+      <p>{identity.rows_checked} rows checked · {identity.repeated_groups} repeated groups · {identity.alias_groups} possible aliases
+        {" · "}{identity.conflicting_groups} conflicting groups</p>
+      {!!identity.findings.length && <>
+        <p>Case or Unicode variants can refer to different entities. No records were merged to resolve these warnings.</p>
+        <ul>{identity.findings.map((item, i) => <li key={i}>
+          Rows {item.record_indices.map(index => index + 1).join(", ")} · {units(item.identity_forms, "identifier spelling")}
+          {!!item.conflicting_fields.length && " · conflicting fields " + item.conflicting_fields.map(displayText).join(", ")}
+          {" · "}Evidence {item.evidence_ids.join(", ")}
+        </li>)}</ul>
+      </>}
+    </>}
     <div className="skill-scroll" tabIndex={0} role="region" aria-label="Grouped records">
       <table>
-        <thead><tr>{report.columns.map(name => <th key={name}>{name}</th>)}<th>Original rows</th><th>Evidence</th></tr></thead>
+        <thead><tr>{report.columns.map(name => <th key={name}>{displayText(name)}</th>)}<th>Original rows</th><th>Evidence</th></tr></thead>
         <tbody>{report.rows.map((row, i) => <tr key={i}>
-          {row.values.map((cell, j) => <td key={j}>{cell}</td>)}
+          {row.values.map((cell, j) => <td key={j}>{displayText(cell)}</td>)}
           <td>{row.record_indices.map(index => index + 1).join(", ")}</td>
           <td>{row.evidence_ids.join(", ")}</td>
         </tr>)}</tbody>
@@ -55,10 +77,18 @@ export function VersionReview({ skill, site, disabled, review }: {
   const [action, setAction] = useState<Action>();
   const mapping = skill.mapping;
   const score = mapping?.evaluation;
-  const mappingSafe = mapping && score ? score.positive > 0 && score.negative > 0 &&
+  const checks = skill.validation;
+  const mappingSafe = mapping ? skill.permission === "propose_read_only_mapping_and_project_verified_output" &&
+    score && score.positive > 0 && score.negative > 0 &&
     score.candidate_correct === score.positive && score.candidate_correct > score.baseline_correct &&
     score.incorrect_proposals === 0 : skill.permission === "verified_output_only";
-  const eligible = skill.compatible && skill.fixture_count > 0 && skill.failed_fixtures === 0 && mappingSafe;
+  const identityAudit = skill.operations.includes("audit_identities");
+  const transferPassed = checks ? Number.isSafeInteger(checks.challenges) && checks.challenges > 0 &&
+    checks.required === checks.challenges && checks.passed === checks.required &&
+    Number.isSafeInteger(checks.baseline_passed) && checks.baseline_passed >= 0 &&
+    (mapping ? checks.passed > checks.baseline_passed : checks.passed >= checks.baseline_passed) &&
+    /^[a-f0-9]{64}$/.test(checks.panel_digest) : !identityAudit;
+  const eligible = skill.compatible && skill.fixture_count > 0 && skill.failed_fixtures === 0 && mappingSafe && transferPassed;
   const activate = skill.state === "candidate" ? "approve" :
     skill.state === "superseded" && skill.reviewed_at ? "rollback" : null;
   return <details className="skill-version" onToggle={event => {if (!event.currentTarget.open) setAction(undefined);}}>
@@ -77,6 +107,13 @@ export function VersionReview({ skill, site, disabled, review }: {
           versus {score.baseline_correct}/{score.positive} without this skill.
           {" "}{score.incorrect_proposals} incorrect proposals in {score.negative} rejection tests.</dd>
       </>}
+      {checks && <>
+        <dt>Transfer checks</dt><dd>{checks.passed}/{checks.challenges} passed · baseline {checks.baseline_passed}
+          {" · "}{checks.required} required · {displayText(checks.suite)}</dd>
+        <dt>Test panel digest</dt><dd><code>{checks.panel_digest}</code></dd>
+      </>}
+      {identityAudit && <><dt>Identity warnings</dt>
+        <dd>Flags repeated identifiers, spelling variants and conflicting fields in verified output. Records stay separate.</dd></>}
       <dt>Limits</dt><dd>{Object.entries(skill.budget).map(([name, n]) => n.toLocaleString() + " " + name).join(" · ")}</dd>
       <dt>Source task</dt><dd>{skill.source_job_id}</dd>
       <dt>Evidence</dt><dd>{skill.evidence_ids.join(", ")}</dd>
@@ -88,7 +125,8 @@ export function VersionReview({ skill, site, disabled, review }: {
         "This version replaces the active version for these fields on this site. It can propose a read-only mapping before model selection. Each row still requires fresh classification and verification." :
         "This version will replace any active version for these fields on this site. It can only process verified captures."}</p>
       <div className="skill-actions">
-        <Button disabled={disabled} onClick={() => {setAction(undefined); review(action);}}>
+        <Button disabled={disabled || (action !== "retire" && (!eligible || activate !== action))}
+          onClick={() => {setAction(undefined); review(action);}}>
           Confirm {action === "approve" ? "approval of" : action === "retire" ? "retirement of" : "rollback to"} v{skill.version}
         </Button>
         <Button variant="outline" disabled={disabled} onClick={() => setAction(undefined)}>Cancel</Button>

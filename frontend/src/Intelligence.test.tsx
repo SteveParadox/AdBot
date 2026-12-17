@@ -105,3 +105,39 @@ it("does not present unresolved calculations as computed", () => {
   expect(html).toContain("Unresolved calculation");
   expect(html).not.toContain("Calculated locally");
 });
+
+it("requires passing transfer checks for new versions while preserving legacy scope", () => {
+  const checks = {suite: "held-out-v1", challenges: 8, required: 8, passed: 8, baseline_passed: 8,
+    panel_digest: "8".repeat(64)};
+  const mapping = {strategy: "explicit-table-v1", identity_field: "ID", row_limit: 32, proposal_limit: 1,
+    evaluation: {suite: "fixture", positive: 3, negative: 4, baseline_correct: 0, candidate_correct: 3, incorrect_proposals: 0}};
+  const review = (change: Partial<SkillVersion>) => renderToStaticMarkup(
+    <VersionReview skill={{...candidate, ...change}} disabled={false} review={() => {}}/>);
+  const enhanced = {mapping, permission: "propose_read_only_mapping_and_project_verified_output",
+    operations: ["audit_identities"], validation: checks};
+  const blocked = /<button [^>]*disabled[^>]*>Approve/;
+  expect(review({})).not.toMatch(blocked);
+  expect(review({validation: checks})).not.toMatch(blocked);
+  expect(review(enhanced)).toMatch(blocked);
+  expect(review({...enhanced, validation: undefined})).toMatch(blocked);
+  expect(review({validation: {...checks, required: 7}})).toMatch(blocked);
+  expect(review({validation: {...checks, panel_digest: ""}})).toMatch(blocked);
+  const html = review({...enhanced, validation: {...checks, baseline_passed: 6}});
+  expect(html).not.toMatch(blocked);
+  for (const phrase of ["Transfer checks", "8/8 passed", "baseline 6", "held-out-v1", "Records stay separate"]) {
+    expect(html).toContain(phrase);
+  }
+});
+
+it("identifies conflicting rows and retained evidence without silently resolving aliases", () => {
+  const html = renderToStaticMarkup(<SkillReport report={{
+    skill_id: "skill", version: 3, columns: ["ID", "Price"], source_rows: 2, distinct_rows: 2,
+    rows: [{record_indices: [0], values: ["N", "5"], evidence_ids: ["a"]},
+      {record_indices: [1], values: ["Ｎ", "6"], evidence_ids: ["b"]}],
+    identity_review: {identity_field: "ID", rows_checked: 2, repeated_groups: 1, alias_groups: 1, conflicting_groups: 1,
+      findings: [{record_indices: [0, 1], evidence_ids: ["a", "b"], identity_forms: 2, conflicting_fields: ["Price"]}]},
+  }}/>);
+  for (const phrase of ["Rows 1, 2", "conflicting fields Price", "Evidence a, b", "No records were merged", "Ｎ"]) {
+    expect(html).toContain(phrase);
+  }
+});
