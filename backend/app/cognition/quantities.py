@@ -43,10 +43,10 @@ _NAMES.update({key + "s": value for key, value in _NAMES.items() if key not in {
 _AMOUNT = rf"[+-]?(?:{NUMBER}|[0-9]{{1,24}}/[1-9][0-9]{{0,23}})"
 _SUFFIX = r"[°A-Za-z%]{1,16}"
 _MEASURE = re.compile(rf"({_AMOUNT})(?: *({_SUFFIX}))?")
-_CONVERSION = re.compile(rf"(?i:convert) (.+) (?i:to) ({_SUFFIX})")
+_CONVERSION = re.compile(rf"(?i:convert) (.+) (?i:to) ({_SUFFIX})", re.ASCII)
 _COMPARISON = re.compile(
     r"(?i:which (is longer|is shorter|is heavier|is lighter|is larger|is smaller|is warmer|is colder|"
-    r"takes less time|takes more time)),? ([^,]+) (?i:or) ([^,]+)"
+    r"takes less time|takes more time)),? ([^,]+) (?i:or) ([^,]+)", re.ASCII,
 )
 _DIRECTIONS = {
     "is longer": ("length", "time"), "is shorter": ("length", "time"),
@@ -137,7 +137,9 @@ def _scenario(initial, changes):
     value = Fraction(initial)
     for operation in operations:
         change = re.fullmatch(rf"(increases|decreases) by ({NUMBER})%", operation)
-        if not change:
+        # A negative base gives competing interpretations of a percentage
+        # increase. A single change may cross zero, but refuse to compound it.
+        if not change or value < 0:
             raise ValueError
         sign = 1 if change[1] == "increases" else -1
         value, = bounded([value * (1 + sign * Fraction(change[2]) / 100)])

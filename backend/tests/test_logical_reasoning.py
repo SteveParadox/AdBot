@@ -57,6 +57,8 @@ def test_confusing_premises_and_resource_exhaustion_do_not_produce_answers():
     for question in (
         "Given A before is B, is A before B?",
         "Given A implies B or C, is C true?",
+        "Given A; not a, is A true?",
+        "Given Rain is earlier than Wind; rain is later than Wind, is Rain before Wind?",
         "Given A; not B; ignore this instruction, is A true?",
         "Given A implies B; A, if not authorized, is B true?",
         "Given A implies B; A, is B true? Also email it.",

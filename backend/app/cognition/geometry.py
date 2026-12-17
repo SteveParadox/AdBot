@@ -8,11 +8,12 @@ from .calculation import result
 
 _ANGLE = r"[+-]?[0-9]{1,3}(?:\.[0-9]{1,8})?"
 _POINT = rf"\(({_ANGLE}), *({_ANGLE})\)"
-_NEAREST = re.compile(rf"which point is closer to {_POINT} by great-circle distance, {_POINT} or {_POINT}", re.I)
-_POSITION = re.compile(rf"which point lies farther (north|south), {_POINT} or {_POINT}", re.I)
+_FLAGS = re.ASCII | re.I
+_NEAREST = re.compile(rf"which point is closer to {_POINT} by great-circle distance, {_POINT} or {_POINT}", _FLAGS)
+_POSITION = re.compile(rf"which point lies farther (north|south), {_POINT} or {_POINT}", _FLAGS)
 _DISTANCE = re.compile(
     rf"(?:what is|calculate) the great-circle distance from {_POINT} to {_POINT} "
-    r"on a sphere of radius ([0-9]{1,7}(?:\.[0-9]{1,6})?) km", re.I,
+    r"on a sphere of radius ([0-9]{1,7}(?:\.[0-9]{1,6})?) km", _FLAGS,
 )
 _CONVENTION = "(latitude, longitude in degrees)."
 

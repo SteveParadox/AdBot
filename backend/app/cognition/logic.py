@@ -32,6 +32,12 @@ _ORDERED_PAIR = re.compile(rf"({_NAME}) ({_RELATION}) ({_NAME})", _FLAGS)
 _ORDER_FACT = re.compile(rf"({_NAME}) is ({_RELATION}) ({_NAME})", _FLAGS)
 
 
+def _check_names(names):
+    if len({name.lower() for name in names}) != len(names):
+        # No convention for case distinctions was supplied.
+        raise ValueError
+
+
 def _resolve(method, verdicts, mode="is"):
     if not verdicts:
         return result(method, "The supplied premises are inconsistent.", resolved=False)
@@ -47,6 +53,7 @@ def _ordered(clauses, query):
     left, right = query[1], query[3]
     if reverse:
         left, right = right, left
+    names = {left, right}
     graph = defaultdict(set)
     for statement in clauses:
         pair = _ORDER_FACT.fullmatch(statement)
@@ -56,9 +63,11 @@ def _ordered(clauses, query):
         if dimension != axis:
             raise ValueError
         a, b = pair[1], pair[3]
+        names.update((a, b))
         if swap:
             a, b = b, a
         graph[b].add(a)
+    _check_names(names)
     parents = {}
     try:
         for key in TopologicalSorter(graph).static_order():
@@ -102,6 +111,7 @@ def _propositions(clauses, query, assumed):
         names.add(assumed[1])
     if len(names) > 8:
         raise ValueError
+    _check_names(names)
     # Each possible world is checked locally. No assignment or trace is
     # persisted. An added hypothesis may narrow the worlds, never erase a fact.
     verdicts = set()

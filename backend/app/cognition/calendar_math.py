@@ -9,12 +9,14 @@ from .calculation import result
 
 
 _DAY = r"[0-9]{4}-[0-9]{2}-[0-9]{2}"
-_ZONE = r"(?:UTC|[A-Za-z_]+(?:/[A-Za-z0-9_+-]+){1,2})"
+# Python models POSIX instants. Reject noncanonical trees, including
+# leap-second-aware zone files that would be interpreted on the wrong scale.
+_ZONE = r"(?!right/|posix/)(?:UTC|[A-Za-z_]+(?:/[A-Za-z0-9_+-]+){1,2})"
 _LOCAL = rf"({_DAY} [0-9]{{2}}:[0-9]{{2}}) ({_ZONE})"
 _AMBIGUOUS = "Local time is missing or ambiguous. Specify a UTC instant."
 _WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 _SECONDS = {"hour": 3600, "minute": 60, "second": 1}
-_CONVERT = re.compile(rf"(?i:convert) {_LOCAL} (?i:to) ({_ZONE})")
+_CONVERT = re.compile(rf"(?i:convert) {_LOCAL} (?i:to) ({_ZONE})", re.ASCII)
 _INTERVAL = re.compile(rf"how many (hours|minutes|seconds) elapsed between {_LOCAL} and {_LOCAL}", re.I | re.ASCII)
 _OFFSET = re.compile(rf"what time is ([0-9]{{1,7}}) elapsed (hours?|minutes?|seconds?) (before|after) {_LOCAL}", re.I | re.ASCII)
 

@@ -74,6 +74,7 @@ def test_unknown_calendars_locations_and_follow_on_actions_are_out_of_scope():
         "What date is 3 days before 2026-02-01 excluding local holidays?",
         "Convert 2026-07-05 11:30 Somewhere/Not_a_zone to UTC",
         "Convert 2026-07-05 11:30 Africa/Lagos to ../Europe/London",
+        "Convert 2026-07-05 11:30 right/Europe/London to UTC",
         "Which point lies farther east, (0, -180) or (0, 180)?",
         "Which point lies farther north, (90.00000001, 0) or (80, 0)?",
         "Which point lies farther north, (20, 0) or (80, 0)? Then save the answer.",

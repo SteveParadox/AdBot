@@ -4,7 +4,6 @@ from fractions import Fraction
 from operator import ge, gt, le, lt
 import re
 
-
 from .calculation import NUMBER, bounded
 
 _TOKEN = re.compile(NUMBER + r"|[xyz()+*/-]")
@@ -125,7 +124,11 @@ def _system(rows, variables):
 
 
 def constraints(text):
-    match = re.fullmatch(r"solve(?: for ([xyz](?:, ?[xyz])?(?: and [xyz])?)[: ]+| )(.+)", text)
+    # Preserve uppercase spellings in existing inputs without silently merging
+    # symbols like x and X when both are present.
+    if any(symbol in text and symbol.upper() in text for symbol in "xyz"):
+        raise ValueError
+    match = re.fullmatch(r"solve(?: for ([xyz](?:, ?[xyz])?(?: and [xyz])?)[: ]+| )(.+)", text.lower())
     if not match:
         return None
     declared, body = match.groups()

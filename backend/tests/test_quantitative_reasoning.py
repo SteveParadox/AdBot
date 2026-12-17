@@ -43,6 +43,7 @@ def test_exact_aggregates_and_multiple_changes():
     assert computed("What is the weighted average of 7, 3, -1 with weights 1, 0, 3?") == "1"
     assert computed("What if 100 increases by 10%, then decreases by 10%?") == "99"
     assert computed("What if 95 increases by 0% then increases by 5%?") == "399/4"
+    assert computed("What if 100 decreases by 200%?") == "-100"
     assert computed("What is the original value if a 37.5% decrease yields 25?") == "40"
     assert computed("What percentage of 6 is 1?") == "50/3%"
     assert computed("Calculate percentage change from 3 to 7") == "400/3%"
@@ -63,10 +64,12 @@ def test_dimensions_and_unrecognized_modifiers_cannot_be_silently_dropped():
         "Convert -0.1 K to °C", "Convert -459.68 °F to K", "Convert 5 minutes to m",
         "Convert 2 kg to KG", "Convert 20 ML to L", "Convert 50 USD to EUR",
         "Which is warmer, 4 cm or 8 cm?", "Which is heavier, -3 kg or 1 kg?",
+        "Which ıs warmer, 1 g or 2 g?", "Which ıs colder, 1 °C or 2 °C?",  # dotless i
         "Convert 123 mg to mL without a density", "What is the percentage change from 0 to yesterday?",
         "What is the original value if a 130% decrease yields 17?",
         "What if 1 increases by 2%" + " then decreases by 1%" * 8 + "?",
         "What if 100 increases by 2% then inspect my messages?",
+        "What if 100 decreases by 200% then increases by 50%?",
         "What is the weighted mean of 1, 2 with weights 3, -1?",
         "What is the weighted average of 1, 2 with weights 3?",
         "Calculate average of 2,000, 4,000", "Calculate mean of " + ", ".join(["1"] * 33),
