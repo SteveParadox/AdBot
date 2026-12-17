@@ -483,6 +483,7 @@ class MemoryPolicy(Base):
     owner: Mapped[str] = mapped_column(String(64), primary_key=True)
     enabled: Mapped[bool] = mapped_column(Boolean, default=True)
     retention_days: Mapped[int] = mapped_column(Integer, default=30)
+    skill_sequence: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     revision: Mapped[int] = mapped_column(Integer, default=1)
     updated_at: Mapped[float] = mapped_column(Float, default=time.time)
 
@@ -523,6 +524,7 @@ class MemoryEntry(Base):
     valid_until: Mapped[float | None] = mapped_column(Float, nullable=True)
     expires_at: Mapped[float] = mapped_column(Float, index=True)
     retrieval_count: Mapped[int] = mapped_column(Integer, default=0)
+    usefulness: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     revision: Mapped[int] = mapped_column(Integer, default=1)
     dedupe_key: Mapped[str] = mapped_column(String(64))
     size_bytes: Mapped[int] = mapped_column(Integer)
@@ -568,3 +570,30 @@ class MemoryEmbedding(Base):
 
 
 Index("ix_memory_fts", func.to_tsvector(text("'simple'"), MemoryEntry.search_text), postgresql_using="gin").ddl_if(dialect="postgresql")
+
+class SkillRevision(Base):
+    """Reviewed transformations expire and cascade with the source episode."""
+    __tablename__ = "skill_revisions"
+    __table_args__ = (
+        UniqueConstraint("owner", "version"),
+        UniqueConstraint("owner", "source_job_id"),
+        CheckConstraint("state in ('candidate', 'active', 'superseded', 'retired')", name="ck_skill_state"),
+        Index("ix_skill_active", "owner", "skill_id", unique=True,
+              sqlite_where=text("state = 'active'"), postgresql_where=text("state = 'active'")),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    owner: Mapped[str] = mapped_column(String(64))
+    website_id: Mapped[str] = mapped_column(ForeignKey("websites.id", ondelete="CASCADE"))
+    episode_id: Mapped[str] = mapped_column(ForeignKey("knowledge_memories.id", ondelete="CASCADE"), index=True)
+    source_job_id: Mapped[str] = mapped_column(ForeignKey("automation_jobs.id", ondelete="CASCADE"))
+    skill_id: Mapped[str] = mapped_column(String(64))
+    version: Mapped[int] = mapped_column(Integer)
+    revision: Mapped[int] = mapped_column(Integer, default=1)
+    digest: Mapped[str] = mapped_column(String(64))
+    manifest: Mapped[dict] = mapped_column(JSON)
+    state: Mapped[str] = mapped_column(String(16), default="candidate")
+    uses: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[float] = mapped_column(Float, default=time.time)
+    reviewed_at: Mapped[float | None] = mapped_column(Float, nullable=True)
+    last_action: Mapped[str] = mapped_column(String(16), default="suggest")
+    size_bytes: Mapped[int] = mapped_column(Integer)

@@ -80,3 +80,8 @@ class BulkDelete(Strict):
 
 class Batch(Strict):
     items: list[Candidate] = Field(min_length=1, max_length=200)
+
+
+class Feedback(Strict):
+    revision: int = Field(ge=1, strict=True)
+    helpful: bool | None = Field(strict=True)

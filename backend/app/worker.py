@@ -247,6 +247,10 @@ async def _execute(job_id, token):
                                     **job.execution_state,
                                     "failure": diagnose(session, job, "Task stopped during input; external outcome is uncertain"),
                                 }
+                    if kind == "agent" and job.status == "failed" and settings().memory_enabled:
+                        from .cognition.memory.experience import record_failed
+                        from .cognition.memory.service import best_effort
+                        best_effort(record_failed, session, job, session.get(AgentTask, job_id))
                     status = job.status
                     emit(session, job_id, job.status, f"Job {job.status}", error=error)
                     if job.snapshot.get('extraction'):
