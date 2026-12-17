@@ -4,12 +4,19 @@ Explicit context configuration and bounded runtime rejection adaptation remain
 authoritative. No provider secrets or tenant state belong in this registry.
 """
 from dataclasses import dataclass, asdict
+from ipaddress import ip_address, ip_network
 from typing import Annotated, Literal
+from urllib.parse import urlsplit
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 Deployment = Annotated[str, Field(pattern=r"^[a-z_]{1,32}:[^\s]{1,256}$")]
+Purpose = Literal[
+    "plan", "route", "classify", "decide", "synthesize", "verify", "extract",
+    "research_plan", "research_rank", "research_coverage", "research_synthesis",
+    "research_verify", "research_direct",
+]
 
 
 class WireProfile(BaseModel):
@@ -20,6 +27,55 @@ class WireProfile(BaseModel):
     reasoning: Literal["reasoning", "reasoning_effort", "off"] | None = None
     output: Literal["max_tokens", "max_completion_tokens"] | None = None
     max_output_tokens: int | None = Field(default=None, ge=256, le=8000)
+    context_tokens: int | None = Field(default=None, ge=256, le=1_000_000)
+    # Explicit negative capabilities prevent sending chat data to an endpoint
+    # that can only embed, rerank, or execute tools. No new protocol is enabled.
+    family: Literal["chat", "embedding", "reranker", "tool_only"] = "chat"
+    allowed_purposes: tuple[Purpose, ...] | None = Field(default=None, max_length=32)
+
+    @field_validator("allowed_purposes", mode="before")
+    @classmethod
+    def immutable_purposes(cls, values):
+        return tuple(values) if isinstance(values, list) else values
+
+    def permits(self, purpose):
+        return self.family == "chat" and (self.allowed_purposes is None or purpose in self.allowed_purposes)
+
+
+def eligible_deployments(cfg, providers, names, purpose):
+    """Intersect administrator restrictions before ranking or opening clients.
+
+    Keep original indexes for SQL accounting, endpoint locality and timeouts.
+    No payload field, provider output or reviewed score can widen eligibility.
+    """
+    local_only = purpose in cfg.ai_local_only_purposes
+    indices = []
+    for index, (name, (_, _, model)) in enumerate(zip(names, providers, strict=True)):
+        if local_only and not cfg.model_provider_is_local(index):
+            continue
+        profile = cfg.ai_wire_profiles.get(f"{name}:{model}")
+        if profile is None or profile.permits(purpose):
+            indices.append(index)
+    return indices
+
+
+def validate_private_endpoint(endpoint):
+    """A local-only policy cannot accept a public host named 'local'.
+
+    Require an explicit address so this policy is independent of DNS results,
+    search suffixes, and changing service discovery records.
+    """
+    parsed = urlsplit(endpoint)
+    allowed = ("127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "::1/128", "fc00::/7")
+    try:
+        address = ip_address(parsed.hostname)
+        if (not any(address in ip_network(block) for block in allowed)
+                or parsed.scheme not in {"http", "https"} or parsed.username is not None
+                or parsed.query or parsed.fragment or parsed.port == 0 or "%" in parsed.netloc
+                or "\\" in endpoint or any(ord(char) < 33 for char in endpoint)):
+            raise ValueError
+    except ValueError:
+        raise ValueError("Local-only model purposes require a loopback or private IP literal") from None
 
 
 @dataclass(frozen=True)
@@ -74,6 +130,8 @@ def capabilities(cfg, provider, model, *, native=False):
         limits.append(cfg.ollama_context_for(model))
     if not limits and provider in {"groq", "groq_secondary", "openrouter"} and model.startswith("openai/gpt-oss-"):
         limits.append(131072)
+    if profile and profile.context_tokens is not None:
+        limits.append(profile.context_tokens)
     return Capabilities(json_mode=json_mode, json_schema=bool(strict), reasoning_parameter=reasoning,
                         context_tokens=min(limits, default=None),
                         max_output_tokens=maximum,

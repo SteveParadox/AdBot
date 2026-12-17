@@ -18,6 +18,7 @@ from pydantic import ValidationError
 from ..outbound import model_clients
 from ..config import settings
 from ..retry import retry_delay
+from .capabilities import capabilities, eligible_deployments
 from .model_accounting import Admission
 from .model_context import bounded_request_text, request_estimate, request_system
 from .provider_routing import reviewed_order
@@ -194,7 +195,19 @@ class ModelClient:
         failures, retry_at = [], []
         budget_failure = None
         provider_names = ([name.strip() for name in cfg.ai_provider_order.split(",")]
-                          if cloud_chain else [cfg.ai_provider, "local"])
+                          if cloud_chain else [cfg.ai_provider, "local"][:len(providers)])
+        eligible = eligible_deployments(cfg, providers, provider_names, kind)
+        start = self.active_provider_index % len(providers)
+        # A legacy local handoff is one-way. Filtering cannot reopen its
+        # previous remote endpoint even if the local model is unsuitable.
+        provider_indices = [i for i in eligible if i >= start]
+        if cloud_chain:
+            provider_indices.extend(i for i in eligible if i < start)
+        if not provider_indices:
+            raise ModelProvidersUnavailable([{
+                "provider": "configured", "purpose": kind, "failure_category": "capability",
+                "reason": "No eligible generation deployment for this purpose and privacy scope",
+            }])
 
         async def record_unavailable(reason, delay=None, **details):
             details.setdefault("failure_category", failure_category(reason))
@@ -221,7 +234,9 @@ class ModelClient:
         # within this request so fallbacks cannot reuse another task's context.
         text_variants = {}
         image = None
-        if image_path and cfg.vision_available():
+        if image_path and any(cfg.supports_vision(
+                provider_names[i], providers[i][2], native=cfg.model_provider_is_local(i) and cfg.ai_ollama_native,
+        ) for i in provider_indices):
             from PIL import Image
             import io
 
@@ -261,18 +276,17 @@ class ModelClient:
             return min(configured, max(.01, provider_deadline - time.monotonic()))
 
         async with model_clients(
-            providers,
+            [providers[i] for i in provider_indices],
+            provider_locality=[cfg.model_provider_is_local(i) for i in provider_indices],
             timeout=min(max(cfg.ai_timeout_seconds, cfg.ai_fallback_timeout_seconds), timeout_cap_seconds)
             if timeout_cap_seconds is not None
             else max(cfg.ai_timeout_seconds, cfg.ai_fallback_timeout_seconds),
             follow_redirects=False,
             trust_env=False,
-        ) as clients:
-            start = self.active_provider_index % len(providers)
-            provider_indices = list(range(start, len(providers)))
+        ) as opened:
+            clients = dict(zip(provider_indices, opened, strict=True))
             selection = None
             if cloud_chain:
-                provider_indices += list(range(start))
                 if cfg.ai_routing_reviews and not self.fallback_active:
                     remaining = min(d for d in (deadline, chain_deadline) if d is not None) - time.monotonic()
                     available = min(8 if kind == "decide" else 15, cfg.ai_primary_fallback_timeout_seconds,
@@ -281,6 +295,9 @@ class ModelClient:
                         cfg, provider_indices, kind, payload, schema, system,
                         visual=image is not None, available_ms=available * 1000,
                     )
+            if not selection and start not in eligible:
+                selection = {"source": "capability", "eligible_deployments": len(provider_indices),
+                             "local_only": kind in cfg.ai_local_only_purposes}
             for position, provider_index in enumerate(provider_indices):
                 remaining_deadlines = [end - time.monotonic() for end in (deadline, chain_deadline) if end is not None]
                 remaining_chain = min(remaining_deadlines) if remaining_deadlines else cfg.ai_timeout_seconds
@@ -325,7 +342,6 @@ class ModelClient:
                 endpoint = base.rstrip("/") + "/chat/completions"
                 provider_body = {**body, "model": model}
                 provider_name = provider_names[provider_index]
-                from .capabilities import capabilities
                 from .capability_registry import registry, rejected_feature
                 # Credential/endpoint and exact schema scope: no raw endpoint or
                 # secret enters the registry. Different routed models and schemas
@@ -570,6 +586,19 @@ class ModelClient:
                         if not rebuild(context_limit):
                             raise ModelContextExceeded("Provider retry cannot fit the request and reserved output")
                         provider_estimate = estimate()
+                    # A request larger than the configured *entire minute* can
+                    # never recover by waiting. Try one bounded projection before
+                    # SQL admission. Do not chase the moving shared balance.
+                    if cfg.ai_provider_tpm and provider_estimate + output_limit > cfg.ai_provider_tpm:
+                        ceiling = min(cfg.ai_provider_tpm, context_limit or cfg.ai_provider_tpm)
+                        if not rebuild(ceiling, aggressive=True):
+                            output_limit = min(output_limit, max(256, ceiling // 4))
+                            if native:
+                                provider_body["options"] = {**provider_body["options"], "num_predict": output_limit}
+                            else:
+                                provider_body[output_field] = output_limit
+                            rebuild(ceiling, aggressive=True)
+                        provider_estimate = estimate()
                     if attempt_limit is not None and dispatched_attempts >= attempt_limit:
                         raise ModelProvidersUnavailable([*failures, {"provider": provider_name, "purpose": kind,
                             "reason": "Per-inference provider attempt budget exhausted", "failure_category": "budget"}])
@@ -605,7 +634,8 @@ class ModelClient:
                             0,
                             True,
                             {"provider_index": provider_index, "purpose": kind,
-                             "primary_attempt": position == 0 if selection else provider_index == 0,
+                             "primary_attempt": (len(provider_indices) > 1 and
+                                                 (position == 0 if selection else provider_index == 0)),
                              **({"routing": selection} if selection and position == 0 else {}),
                              "provider": provider_name, "model": model,
                              "request_chars": len(json.dumps(provider_body, ensure_ascii=False, separators=(",", ":"))),
@@ -981,6 +1011,9 @@ async def warm_local_fallback():
     """Warm an explicitly configured Ollama fallback without contacting Groq."""
     cfg = settings()
     if not (cfg.ai_ollama_native and cfg.ai_provider == "groq" and cfg.ai_fallback_provider == "local"):
+        return None
+    profile = cfg.ai_wire_profiles.get(f"local:{cfg.ai_fallback_model}")
+    if profile and (profile.family != "chat" or profile.allowed_purposes == ()):
         return None
     origin = urlsplit(cfg.ai_fallback_base_url)
     providers = [
