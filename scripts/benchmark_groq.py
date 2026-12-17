@@ -18,7 +18,10 @@ import time
 
 import httpx
 
-MODELS = {"components": "openai/gpt-oss-120b", "browser": "openai/gpt-oss-20b", "research": "openai/gpt-oss-120b"}
+MODELS = {
+    "components": "openai/gpt-oss-120b", "browser": "openai/gpt-oss-20b",
+    "research": "openai/gpt-oss-120b", "controls": "openai/gpt-oss-120b",
+}
 BASE = "https://api.groq.com/openai/v1"
 HERE = Path(__file__).resolve()
 ROOT = HERE.parents[1]
@@ -348,10 +351,12 @@ async def execute_cases(suite, report, path):
     from app.db import Base, engine
 
     Base.metadata.create_all(engine)
-    meter = Meter({"components": 16, "browser": 15, "research": 6}[suite], report["model"])
+    meter = Meter({"components": 16, "browser": 15, "research": 6, "controls": 6}[suite], report["model"])
     model.model_clients = meter.clients
-    if suite == "components":
+    if suite in {"components", "controls"}:
         cases = list(components())
+        if suite == "controls":
+            cases = [case for case in cases if case[1] == "decide"]
     elif suite == "research":
         sys.path.insert(1, str(ROOT))
         dataset = (ROOT / "scripts/adbot_gym/v1.json").read_bytes()
