@@ -433,6 +433,25 @@ async def test_assisted_approval_never_binds_a_changed_redacted_link(catalog_pag
 
 
 @pytest.mark.browser
+@pytest.mark.parametrize("shadow", [False, True])
+async def test_active_modal_projects_public_controls_and_suppresses_background_evidence(catalog_page, shadow):  # noqa: F811
+    page, observer = catalog_page, semantic_observer.Observer()
+    await page.set_content(markup('<button>Background</button><div id=host></div>'))
+    await page.evaluate("""shadow=>{
+        const host=document.getElementById('host');
+        const root=shadow?host.attachShadow({mode:'open'}):host;
+        root.innerHTML='<dialog><h2>Review</h2><input type=password value=MARK_PIN>'
+          +'<button>Dismiss</button><span style="color:transparent">MARK_HIDDEN</span></dialog>';
+        root.querySelector('dialog').showModal();
+    }""", shadow)
+    data = await observer.observe(page, "t1", directory=ENTITY, structure=True, research=True)
+    assert data["observation_metrics"]["blocking_modal"] and data["headings"] == ["Review"]
+    assert not data.get("directory") and not data.get("research_chunks") and not observer.structural_groups
+    assert "MARK_" not in json.dumps(data)
+    assert [e["name"] for e in data["elements"] if e["actionable"]] == ["Dismiss"]
+
+
+@pytest.mark.browser
 async def test_delayed_permitted_frame_can_use_remaining_shared_inspection_time(catalog_page, monkeypatch):  # noqa: F811
     import asyncio
 
