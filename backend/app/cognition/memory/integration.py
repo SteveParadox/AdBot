@@ -7,6 +7,17 @@ from .schemas import Candidate, NativeEpisode
 from .service import Scope, best_effort, context, forget, ingest
 
 
+def terminal_receipt_allows_learning(job):
+    """Older verified captures have no worker outcome. Never override a newer veto."""
+    state = getattr(job, "execution_state", {})
+    if not isinstance(state, dict) or state.get("uncertain_effect"):
+        return False
+    if "objective_outcome" not in state:
+        return True
+    receipt = state["objective_outcome"]
+    return isinstance(receipt, dict) and receipt.get("outcome") == "verified_complete"
+
+
 def task_outcome(session, job, objective, result, conversation_id=None, *, require_corroboration=False):
     if not settings().memory_enabled or job.status != "completed" or job.cancel_requested:
         return
@@ -20,7 +31,8 @@ def task_outcome(session, job, objective, result, conversation_id=None, *, requi
         if not settings().agent_memory_enabled or not task.options.get("memory_enabled"):
             return
         verification = result.get("verification", {})
-        partial = (partial or verification.get("complete") is not True or verification.get("historical_unverified")
+        partial = (partial or not terminal_receipt_allows_learning(job)
+                   or verification.get("complete") is not True or verification.get("historical_unverified")
                    or any(check.get("met") is not True for check in verification.get("checks", [])))
         # Never replay an invalid modern receipt as a legacy success.
         receipt = False

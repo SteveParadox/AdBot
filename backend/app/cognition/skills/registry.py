@@ -8,6 +8,7 @@ from sqlalchemy import func, select, update
 
 from ...config import settings
 from ...db import AgentTask, Job, MemoryEntry, MemoryTombstone, SkillRevision, Website
+from ..memory.integration import terminal_receipt_allows_learning
 from ..memory.service import enforce_quota, policy, safe
 from . import table_mapping
 from .contracts import SkillCandidate, SkillOperation, eligible_for_review
@@ -39,6 +40,7 @@ def _source(owner):
         Job.cancel_requested.is_(False), Job.website_id == MemoryEntry.namespace,
         MemoryEntry.owner == owner, MemoryEntry.category == "episodic", MemoryEntry.kind == "observation",
         MemoryEntry.state == "active", MemoryEntry.access == "workspace", MemoryEntry.expires_at > now,
+        MemoryEntry.task_id.is_(None), MemoryEntry.agent_id == "", MemoryEntry.conversation_id.is_(None),
         MemoryEntry.valid_from <= now, MemoryEntry.valid_until.is_(None) | (MemoryEntry.valid_until > now))
 
 
@@ -51,6 +53,9 @@ def _eligible(session, owner):
 
 
 def _candidate(session, job, task, episode, report, version, *, include_mapping=True):
+    if (not terminal_receipt_allows_learning(job) or episode.usefulness < 0
+            or episode.properties.get("outcome") in {"partial", "failed"}):
+        raise ValueError("Source requires current verification or feedback review")
     fields = report.columns
     safe(fields)
     references = sorted({ref for row in report.rows for ref in row.evidence_ids})
@@ -134,6 +139,12 @@ def _projection(task):
                         if isinstance(row, dict) and row.get("classification", "match") == "match")
     if not Counter(map(identity, task.result["structured_records"])) <= available:
         raise ValueError("Output differs from the worker capture")
+    # In particular, a fallback to output-only projection must not launder
+    # instruction-bearing data that the read-only mapper would have refused.
+    references = {key for row in report.rows for key in row.evidence_ids}
+    for item in task.result["evidence"]:
+        if item["id"] in references:
+            safe(item["quote"])
     return report
 
 

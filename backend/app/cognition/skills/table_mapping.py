@@ -7,13 +7,14 @@ from dataclasses import dataclass
 import hashlib
 import json
 import re
+from unicodedata import normalize
 
 from ...agent.claim_review import publishable
 from ...agent.routing import exhaustive_request, requested_operation, task_text_only, words
 from ...agent.structure import RecordCapture, map_group, rejected_group, summarize_structure
 from ...db import AgentStep
 from ..memory.screening import screened
-from .projection import MAX_COLUMNS
+from .projection import MAX_COLUMNS, comparison_key
 
 STRATEGY = "explicit-table-v1"
 PERMISSION = "propose_read_only_mapping_and_project_verified_output"
@@ -36,7 +37,8 @@ def _requested(objective, heading, fields):
     """Conservative grammar for unfiltered, explicit table requests only."""
     if not all(
         isinstance(label, str) and 1 <= len(label) <= 64 and re.fullmatch(r"[\w][\w ./%()-]*", label)
-        and not _SENSITIVE_LABEL.search(label) and label == " ".join(label.split()) for label in (heading, *fields)
+        and not _SENSITIVE_LABEL.search(normalize("NFKC", label))
+        and label == " ".join(label.split()) for label in (heading, *fields)
     ) or not screened([heading, *fields]):
         return False
     if set(words(heading)) & {"only", "without", "excluding", "except", "not", "before", "after", "between"}:
@@ -44,10 +46,12 @@ def _requested(objective, heading, fields):
     text = " ".join(objective.split())
     match = re.fullmatch(
         r"(?:please )?(?:list|enumerate|collect|extract|catalog|catalogue|inventory) (?:the )?"
-        + re.escape(heading) + r"(?: with | including |: )(.+?)[.?]?", text, re.I)
-    if not match:
+        + "(" + re.escape(heading) + r")(?: with | including |: )(.+?)[.?]?", text, re.I)
+    # Unicode regular expressions with IGNORECASE can equate the long s
+    # and ordinary s, or dotted and dotless i. Require the observed subject.
+    if not match or match[1].lower() != heading.lower():
         return False
-    columns = re.split(r", (?:and )?| and | & ", match[1])
+    columns = re.split(r", (?:and )?| and | & ", match[2])
     # Retain case, especially in units and codes.
     return sorted(columns) == sorted(fields)
 
@@ -72,19 +76,22 @@ def _digest(value):
 
 def inspect_table(objective, observation, groups, *, limit, rejected=()):
     """Require a single, complete native table identical to its offered summary."""
-    if (not observation.get("url") or not 200 <= (observation.get("http_status") or 0) < 300
+    if (not observation.get("url") or type(observation.get("http_status")) is not int
+            or not 200 <= observation["http_status"] < 300
             or any(dialog.get("visible") for dialog in observation.get("dialogs", []))
-            or len(groups) != 1 or len(observation.get("record_groups", ())) != 1):
+            or len(groups) != 1 or type(next(iter(groups))) is not int
+            or len(observation.get("record_groups", ())) != 1):
         return None
     group = next(iter(groups.values()))
     rows = group.get("records", [])
-    if (not 2 <= len(rows) <= min(MAX_ROWS, limit) or group.get("observed_count") != len(rows)
+    if (type(group.get("id")) is not int or not 1 <= group["id"] <= 12 or type(group.get("observed_count")) is not int
+            or not 2 <= len(rows) <= min(MAX_ROWS, limit) or group.get("observed_count") != len(rows)
             or group.get("kind") != "row" or group.get("static_table") is not True
             or group.get("truncated") is not False or group.get("id") not in groups
             or rejected_group(observation["url"], group, rejected)):
         return None
     fields = tuple(segment["label"] for segment in rows[0]["segments"])
-    if (not 2 <= len(fields) <= MAX_COLUMNS or len({name.casefold() for name in fields}) != len(fields)
+    if (not 2 <= len(fields) <= MAX_COLUMNS or len({comparison_key(name) for name in fields}) != len(fields)
             or not _requested(objective, group["label"], fields)):
         return None
     lines = [group["label"], *group["context"]]
@@ -111,7 +118,7 @@ def checked_capture(table, groups, identity):
         records = map_group(groups[table.group], capture)
     except ValueError:
         return None
-    if len({" ".join(key.casefold().split()) for key in records}) != len(records):
+    if len({comparison_key(key) for key in records}) != len(records):
         return None
     for key, fields in records.items():
         # The agent's classifier requires an excerpt beyond the identity.

@@ -1,5 +1,6 @@
 """One read-only proposal per task, before the existing model fallback."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from hashlib import sha256
 import time
 
 from ...agent.contracts import Decision
@@ -15,11 +16,14 @@ from .table_mapping import PERMISSION, checked_capture, eligible, inspect_table
 def _approved(session, job, objective, table):
     cfg = settings()
     if (job.job_type != "agent" or job.status != "running" or job.cancel_requested or job.pause_requested
+            or job.execution_state.get("uncertain_effect")
             or not cfg.memory_enabled or not cfg.agent_memory_enabled or not table):
         return None
     task = session.get(AgentTask, job.id)
     if (not task or task.mode != "autonomous" or task.objective != objective
             or not eligible(task.objective, task.options, task.memory)
+            or any(task.memory.get(key) for key in ("answers", "research_partial", "structured_capture",
+                                                    "verification_feedback", "failures"))
             or task.pending_step_id is not None or not policy(session, job.owner, lock=True).enabled):
         return None
     fields = sorted(table.fields)
@@ -55,9 +59,14 @@ class Proposal:
     digest: str
     fingerprint: str
     decision: Decision
+    job_id: str
+    lease_digest: bytes = field(repr=False)
 
     def recheck(self, session, job, objective, memory, observation, groups, decision):
         """Repeat checks after any human review and immediately before execution."""
+        if (job.id != self.job_id or job.execution_state.get("mapping_proposed") is not True
+                or not job.lease_token or sha256(job.lease_token.encode()).digest() != self.lease_digest):
+            raise ValueError("The mapping is no longer reserved by the proposing worker")
         table = _current(memory, objective, observation, groups)
         active = _approved(session, job, objective, table)
         if (not active or (active.version, active.revision, active.digest) != (self.version, self.revision, self.digest)
@@ -98,4 +107,5 @@ def propose(job_id, token, objective, memory, observation, groups):
         if job.lease_until <= time.time():
             raise InterruptedError("Worker lease lost")
         job.execution_state = {**job.execution_state, "mapping_proposed": True}
-        return Proposal(active.version, active.revision, active.digest, table.fingerprint, decision)
+        return Proposal(active.version, active.revision, active.digest, table.fingerprint, decision,
+                        job.id, sha256(token.encode()).digest())
