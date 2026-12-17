@@ -48,9 +48,10 @@ _RATE = re.compile(r"\b(" + "|".join(_FREQUENCY) + r")\b|(?:/|\b(?:per|each|ever
                    r"(hour|day|week|month|quarter|year)\b|\bper\s+([^\W\d_]+)\b|"
                    r"\bevery\s+(\w+\s+(?:hour|day|week|month|quarter|year)s?)\b", re.I)
 # A frequency may modify a publication or an observation used as the
-# source. Only bind it to an amount in a local rate construction.
+# source. Bind an amount only through a local measurement predicate.
+_MEASURE = r"(?:is|are|was|were|of|equals?|costs?|totals?|totalled|totaled|reaches|reached)"
 _PREFIX = re.compile(r"\s*(?:(?:[\w-]+\s+)?[\w-]+(?:\s+(?:for|of|on|at|from)"
-                     r"(?:\s+[\w-]+){1,2})?\s*(?:\b(?:is|are|was|were|equals?|of)\b|[:=]))?\s*", re.I)
+                     r"(?:\s+[\w-]+){1,2})?\s*(?:\b" + _MEASURE + r"\b|[:=]))?\s*", re.I)
 _BILLING = r"(?:paid|payable|billed|charged)"
 _TAIL = re.compile(r"\s*,?\s*(?:" + _BILLING + r"\s+)?", re.I)
 _ITEM_WORD = (r"(?!(?:a|an|at|by|for|from|in|into|on|to|of|during|as|and|or|the|each|every|"
