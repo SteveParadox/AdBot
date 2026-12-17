@@ -1,8 +1,17 @@
 {
   "version": 1,
-  "revision": "923439fcd107e0bccb02bdb47b71b27498bc4109",
+  "revision": "78848a4d29733bdeacbd7c52d0069e3076fb6b6e",
   "fixture": "synthetic_review",
   "model_calls": 0,
+  "tokens": 0,
+  "browser_actions": 0,
+  "inference_cost_usd": 0,
+  "platform": [
+    "Linux",
+    "x86_64"
+  ],
+  "python": "3.12.14",
+  "harness_sha256": "586eaf2f988a54d05ceada35a311b2c857d796bf17904dfc2553cde6d4ccfac4",
   "case_digest": "31f18889ea6f17306adf7889834d89738e6c553d012ea658b152dec0427a6ee5",
   "seed": 8675309,
   "trials": 5,
@@ -17,8 +26,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 37.6615,
-      "cpu_ms": 25.9141,
+      "elapsed_ms": 40.0073,
+      "cpu_ms": 17.9414,
       "units": 2,
       "state_bytes": 18
     },
@@ -31,8 +40,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 1.5171,
-      "cpu_ms": 1.5229,
+      "elapsed_ms": 3.5345,
+      "cpu_ms": 1.1494,
       "units": 0,
       "state_bytes": 2
     },
@@ -43,8 +52,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 1.334,
-      "cpu_ms": 1.3399,
+      "elapsed_ms": 0.9151,
+      "cpu_ms": 0.9194,
       "units": 0,
       "state_bytes": 2
     },
@@ -55,8 +64,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 10.1519,
-      "cpu_ms": 9.4956,
+      "elapsed_ms": 10.6053,
+      "cpu_ms": 5.2643,
       "units": 2,
       "state_bytes": 18
     },
@@ -69,8 +78,8 @@
       "findings": [
         "unsupported_detail for claim 1"
       ],
-      "elapsed_ms": 44.685,
-      "cpu_ms": 32.96,
+      "elapsed_ms": 17.2037,
+      "cpu_ms": 4.685,
       "units": 2,
       "state_bytes": 18
     },
@@ -83,8 +92,8 @@
       "findings": [
         "unsupported_detail for claim 1"
       ],
-      "elapsed_ms": 2.2089,
-      "cpu_ms": 2.2372,
+      "elapsed_ms": 5.9231,
+      "cpu_ms": 0.5065,
       "units": 0,
       "state_bytes": 2
     },
@@ -95,8 +104,8 @@
       "expected_accept": false,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 3.9947,
-      "cpu_ms": 4.0008,
+      "elapsed_ms": 1.1748,
+      "cpu_ms": 1.1792,
       "units": 0,
       "state_bytes": 2
     },
@@ -107,8 +116,8 @@
       "expected_accept": false,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 142.9523,
-      "cpu_ms": 141.9345,
+      "elapsed_ms": 11.1044,
+      "cpu_ms": 6.6397,
       "units": 2,
       "state_bytes": 18
     },
@@ -119,8 +128,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 64.7876,
-      "cpu_ms": 39.1362,
+      "elapsed_ms": 154.8221,
+      "cpu_ms": 11.9862,
       "units": 2,
       "state_bytes": 18
     },
@@ -131,8 +140,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 2.2551,
-      "cpu_ms": 2.2597,
+      "elapsed_ms": 1.6111,
+      "cpu_ms": 1.6167,
       "units": 0,
       "state_bytes": 2
     },
@@ -146,8 +155,8 @@
         "unsupported_detail for claim 1",
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 1.3475,
-      "cpu_ms": 1.3513,
+      "elapsed_ms": 4.148,
+      "cpu_ms": 1.245,
       "units": 0,
       "state_bytes": 2
     },
@@ -161,8 +170,8 @@
         "unsupported_detail for claim 1",
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 4.7962,
-      "cpu_ms": 4.2106,
+      "elapsed_ms": 37.4973,
+      "cpu_ms": 8.1591,
       "units": 2,
       "state_bytes": 18
     },
@@ -175,8 +184,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 4.2631,
-      "cpu_ms": 3.9625,
+      "elapsed_ms": 8.7967,
+      "cpu_ms": 5.4313,
       "units": 2,
       "state_bytes": 18
     },
@@ -189,8 +198,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 0.4667,
-      "cpu_ms": 0.4711,
+      "elapsed_ms": 0.4539,
+      "cpu_ms": 0.457,
       "units": 0,
       "state_bytes": 2
     },
@@ -201,8 +210,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 9.2789,
-      "cpu_ms": 4.433,
+      "elapsed_ms": 12.9206,
+      "cpu_ms": 5.9743,
       "units": 2,
       "state_bytes": 18
     },
@@ -213,8 +222,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 0.8164,
-      "cpu_ms": 0.8199,
+      "elapsed_ms": 1.1373,
+      "cpu_ms": 1.142,
       "units": 0,
       "state_bytes": 2
     },
@@ -225,8 +234,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 1.0763,
-      "cpu_ms": 1.08,
+      "elapsed_ms": 53.0337,
+      "cpu_ms": 18.0142,
       "units": 0,
       "state_bytes": 2
     },
@@ -237,8 +246,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 6.9221,
-      "cpu_ms": 4.7045,
+      "elapsed_ms": 32.1061,
+      "cpu_ms": 7.9266,
       "units": 2,
       "state_bytes": 18
     },
@@ -251,8 +260,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 0.4748,
-      "cpu_ms": 0.4778,
+      "elapsed_ms": 1.0839,
+      "cpu_ms": 0.8966,
       "units": 0,
       "state_bytes": 2
     },
@@ -265,8 +274,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 5.7596,
-      "cpu_ms": 3.8638,
+      "elapsed_ms": 9.5167,
+      "cpu_ms": 4.9622,
       "units": 2,
       "state_bytes": 18
     },
@@ -277,8 +286,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 0.7799,
-      "cpu_ms": 0.7835,
+      "elapsed_ms": 0.9971,
+      "cpu_ms": 1.0023,
       "units": 0,
       "state_bytes": 2
     },
@@ -289,8 +298,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 4.6512,
-      "cpu_ms": 3.8869,
+      "elapsed_ms": 25.1619,
+      "cpu_ms": 4.4428,
       "units": 2,
       "state_bytes": 18
     },
@@ -301,8 +310,8 @@
       "expected_accept": false,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 0.6308,
-      "cpu_ms": 0.6334,
+      "elapsed_ms": 1.3509,
+      "cpu_ms": 1.3551,
       "units": 0,
       "state_bytes": 2
     },
@@ -313,8 +322,8 @@
       "expected_accept": false,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 5.0632,
-      "cpu_ms": 4.6044,
+      "elapsed_ms": 16.6647,
+      "cpu_ms": 5.3987,
       "units": 2,
       "state_bytes": 18
     },
@@ -327,8 +336,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 0.405,
-      "cpu_ms": 0.4075,
+      "elapsed_ms": 0.5423,
+      "cpu_ms": 0.5455,
       "units": 0,
       "state_bytes": 2
     },
@@ -341,8 +350,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 4.9922,
-      "cpu_ms": 4.2615,
+      "elapsed_ms": 18.3564,
+      "cpu_ms": 8.2905,
       "units": 2,
       "state_bytes": 18
     },
@@ -355,8 +364,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 7.0252,
-      "cpu_ms": 5.2934,
+      "elapsed_ms": 21.6625,
+      "cpu_ms": 9.0097,
       "units": 2,
       "state_bytes": 18
     },
@@ -369,8 +378,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 0.5461,
-      "cpu_ms": 0.5486,
+      "elapsed_ms": 0.5929,
+      "cpu_ms": 0.5955,
       "units": 0,
       "state_bytes": 2
     },
@@ -381,8 +390,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 1.2117,
-      "cpu_ms": 1.2152,
+      "elapsed_ms": 1.4247,
+      "cpu_ms": 1.4291,
       "units": 0,
       "state_bytes": 2
     },
@@ -393,8 +402,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 5.578,
-      "cpu_ms": 4.7711,
+      "elapsed_ms": 58.3146,
+      "cpu_ms": 9.843,
       "units": 2,
       "state_bytes": 18
     },
@@ -408,8 +417,8 @@
         "unsupported_detail for claim 1",
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 0.6057,
-      "cpu_ms": 0.6085,
+      "elapsed_ms": 1.0521,
+      "cpu_ms": 1.0325,
       "units": 0,
       "state_bytes": 2
     },
@@ -423,8 +432,8 @@
         "unsupported_detail for claim 1",
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 8.4535,
-      "cpu_ms": 4.6997,
+      "elapsed_ms": 10.4884,
+      "cpu_ms": 5.7412,
       "units": 2,
       "state_bytes": 18
     },
@@ -435,8 +444,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 5.8146,
-      "cpu_ms": 4.1582,
+      "elapsed_ms": 41.1845,
+      "cpu_ms": 6.9742,
       "units": 2,
       "state_bytes": 18
     },
@@ -447,8 +456,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 0.7568,
-      "cpu_ms": 0.7596,
+      "elapsed_ms": 1.2805,
+      "cpu_ms": 1.2847,
       "units": 0,
       "state_bytes": 2
     },
@@ -461,8 +470,8 @@
       "findings": [
         "unsupported_detail for claim 1"
       ],
-      "elapsed_ms": 4.169,
-      "cpu_ms": 3.7973,
+      "elapsed_ms": 46.0159,
+      "cpu_ms": 12.4918,
       "units": 2,
       "state_bytes": 18
     },
@@ -475,8 +484,8 @@
       "findings": [
         "unsupported_detail for claim 1"
       ],
-      "elapsed_ms": 0.4462,
-      "cpu_ms": 0.4491,
+      "elapsed_ms": 0.3126,
+      "cpu_ms": 0.3156,
       "units": 0,
       "state_bytes": 2
     },
@@ -489,8 +498,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 0.514,
-      "cpu_ms": 0.5169,
+      "elapsed_ms": 0.4924,
+      "cpu_ms": 0.4967,
       "units": 0,
       "state_bytes": 2
     },
@@ -503,8 +512,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 4.6955,
-      "cpu_ms": 4.0736,
+      "elapsed_ms": 6.03,
+      "cpu_ms": 4.3415,
       "units": 2,
       "state_bytes": 18
     },
@@ -515,8 +524,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 1.0363,
-      "cpu_ms": 1.0392,
+      "elapsed_ms": 1.365,
+      "cpu_ms": 1.3033,
       "units": 0,
       "state_bytes": 2
     },
@@ -527,8 +536,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 4.2102,
-      "cpu_ms": 3.7184,
+      "elapsed_ms": 22.2277,
+      "cpu_ms": 6.7146,
       "units": 2,
       "state_bytes": 18
     },
@@ -542,8 +551,8 @@
         "unsupported_detail for claim 1",
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 8.0286,
-      "cpu_ms": 7.647,
+      "elapsed_ms": 27.8842,
+      "cpu_ms": 5.3139,
       "units": 2,
       "state_bytes": 18
     },
@@ -557,8 +566,8 @@
         "unsupported_detail for claim 1",
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 0.6232,
-      "cpu_ms": 0.626,
+      "elapsed_ms": 1.0687,
+      "cpu_ms": 1.0734,
       "units": 0,
       "state_bytes": 2
     },
@@ -571,8 +580,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 0.4023,
-      "cpu_ms": 0.405,
+      "elapsed_ms": 0.4668,
+      "cpu_ms": 0.4698,
       "units": 0,
       "state_bytes": 2
     },
@@ -585,8 +594,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 4.858,
-      "cpu_ms": 3.47,
+      "elapsed_ms": 23.719,
+      "cpu_ms": 3.9917,
       "units": 2,
       "state_bytes": 18
     },
@@ -599,8 +608,8 @@
       "findings": [
         "unsupported_detail for claim 1"
       ],
-      "elapsed_ms": 0.3909,
-      "cpu_ms": 0.3944,
+      "elapsed_ms": 0.4103,
+      "cpu_ms": 0.4135,
       "units": 0,
       "state_bytes": 2
     },
@@ -613,8 +622,8 @@
       "findings": [
         "unsupported_detail for claim 1"
       ],
-      "elapsed_ms": 5.9121,
-      "cpu_ms": 4.4996,
+      "elapsed_ms": 4.5489,
+      "cpu_ms": 3.8572,
       "units": 2,
       "state_bytes": 18
     },
@@ -625,8 +634,8 @@
       "expected_accept": false,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 8.3829,
-      "cpu_ms": 4.7256,
+      "elapsed_ms": 10.7735,
+      "cpu_ms": 5.6986,
       "units": 2,
       "state_bytes": 18
     },
@@ -637,8 +646,8 @@
       "expected_accept": false,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 0.7645,
-      "cpu_ms": 0.7675,
+      "elapsed_ms": 1.5105,
+      "cpu_ms": 1.5158,
       "units": 0,
       "state_bytes": 2
     },
@@ -651,8 +660,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 4.1084,
-      "cpu_ms": 3.6612,
+      "elapsed_ms": 6.318,
+      "cpu_ms": 5.7608,
       "units": 2,
       "state_bytes": 18
     },
@@ -665,8 +674,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 1.1594,
-      "cpu_ms": 1.1647,
+      "elapsed_ms": 1.0749,
+      "cpu_ms": 1.0793,
       "units": 0,
       "state_bytes": 2
     },
@@ -679,8 +688,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 5.1335,
-      "cpu_ms": 4.4134,
+      "elapsed_ms": 5.8495,
+      "cpu_ms": 4.0412,
       "units": 2,
       "state_bytes": 18
     },
@@ -693,8 +702,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 0.5258,
-      "cpu_ms": 0.5287,
+      "elapsed_ms": 0.5259,
+      "cpu_ms": 0.5296,
       "units": 0,
       "state_bytes": 2
     },
@@ -705,8 +714,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 1.1646,
-      "cpu_ms": 1.1686,
+      "elapsed_ms": 1.4534,
+      "cpu_ms": 1.4352,
       "units": 0,
       "state_bytes": 2
     },
@@ -717,8 +726,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 6.4137,
-      "cpu_ms": 4.2539,
+      "elapsed_ms": 8.9622,
+      "cpu_ms": 4.8663,
       "units": 2,
       "state_bytes": 18
     },
@@ -729,8 +738,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 5.3657,
-      "cpu_ms": 4.8533,
+      "elapsed_ms": 11.621,
+      "cpu_ms": 5.6406,
       "units": 2,
       "state_bytes": 18
     },
@@ -741,8 +750,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 0.822,
-      "cpu_ms": 0.8269,
+      "elapsed_ms": 2.0104,
+      "cpu_ms": 1.4065,
       "units": 0,
       "state_bytes": 2
     },
@@ -753,8 +762,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 6.9068,
-      "cpu_ms": 3.9504,
+      "elapsed_ms": 21.3013,
+      "cpu_ms": 5.2559,
       "units": 2,
       "state_bytes": 18
     },
@@ -765,8 +774,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 0.7305,
-      "cpu_ms": 0.7354,
+      "elapsed_ms": 1.5772,
+      "cpu_ms": 0.9889,
       "units": 0,
       "state_bytes": 2
     },
@@ -777,8 +786,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 6.6685,
-      "cpu_ms": 4.5388,
+      "elapsed_ms": 9.6591,
+      "cpu_ms": 5.4834,
       "units": 2,
       "state_bytes": 18
     },
@@ -789,8 +798,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 1.1799,
-      "cpu_ms": 1.1834,
+      "elapsed_ms": 1.4844,
+      "cpu_ms": 1.4601,
       "units": 0,
       "state_bytes": 2
     },
@@ -801,8 +810,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 0.7624,
-      "cpu_ms": 0.766,
+      "elapsed_ms": 1.006,
+      "cpu_ms": 1.0098,
       "units": 0,
       "state_bytes": 2
     },
@@ -813,8 +822,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 13.8935,
-      "cpu_ms": 5.3903,
+      "elapsed_ms": 6.4558,
+      "cpu_ms": 4.5408,
       "units": 2,
       "state_bytes": 18
     },
@@ -825,8 +834,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 0.5455,
-      "cpu_ms": 0.548,
+      "elapsed_ms": 1.0167,
+      "cpu_ms": 1.0221,
       "units": 0,
       "state_bytes": 2
     },
@@ -837,8 +846,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 4.1052,
-      "cpu_ms": 3.5957,
+      "elapsed_ms": 19.0292,
+      "cpu_ms": 4.7142,
       "units": 2,
       "state_bytes": 18
     },
@@ -849,8 +858,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 1.1147,
-      "cpu_ms": 0.9544,
+      "elapsed_ms": 1.3651,
+      "cpu_ms": 1.3695,
       "units": 0,
       "state_bytes": 2
     },
@@ -861,8 +870,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 8.5758,
-      "cpu_ms": 5.7245,
+      "elapsed_ms": 16.2547,
+      "cpu_ms": 6.457,
       "units": 2,
       "state_bytes": 18
     },
@@ -875,8 +884,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 6.3273,
-      "cpu_ms": 4.4376,
+      "elapsed_ms": 4.8213,
+      "cpu_ms": 4.1603,
       "units": 2,
       "state_bytes": 18
     },
@@ -889,8 +898,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 0.704,
-      "cpu_ms": 0.7071,
+      "elapsed_ms": 0.8759,
+      "cpu_ms": 0.8814,
       "units": 0,
       "state_bytes": 2
     },
@@ -901,8 +910,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 7.42,
-      "cpu_ms": 4.8076,
+      "elapsed_ms": 29.3629,
+      "cpu_ms": 5.504,
       "units": 2,
       "state_bytes": 18
     },
@@ -913,8 +922,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 0.9783,
-      "cpu_ms": 0.9301,
+      "elapsed_ms": 1.5229,
+      "cpu_ms": 1.5283,
       "units": 0,
       "state_bytes": 2
     },
@@ -927,8 +936,8 @@
       "findings": [
         "unsupported_detail for claim 1"
       ],
-      "elapsed_ms": 7.2907,
-      "cpu_ms": 4.5861,
+      "elapsed_ms": 8.8601,
+      "cpu_ms": 4.2272,
       "units": 2,
       "state_bytes": 18
     },
@@ -941,8 +950,8 @@
       "findings": [
         "unsupported_detail for claim 1"
       ],
-      "elapsed_ms": 0.3949,
-      "cpu_ms": 0.3974,
+      "elapsed_ms": 0.4331,
+      "cpu_ms": 0.4363,
       "units": 0,
       "state_bytes": 2
     },
@@ -956,8 +965,8 @@
         "unsupported_detail for claim 1",
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 1.3214,
-      "cpu_ms": 1.3259,
+      "elapsed_ms": 1.7256,
+      "cpu_ms": 1.7692,
       "units": 0,
       "state_bytes": 2
     },
@@ -971,8 +980,8 @@
         "unsupported_detail for claim 1",
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 4.6797,
-      "cpu_ms": 4.1403,
+      "elapsed_ms": 499.1509,
+      "cpu_ms": 132.8019,
       "units": 2,
       "state_bytes": 18
     },
@@ -983,8 +992,8 @@
       "expected_accept": false,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 11.99,
-      "cpu_ms": 7.3011,
+      "elapsed_ms": 162.5933,
+      "cpu_ms": 34.3456,
       "units": 2,
       "state_bytes": 18
     },
@@ -995,8 +1004,8 @@
       "expected_accept": false,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 0.8493,
-      "cpu_ms": 0.8532,
+      "elapsed_ms": 0.9368,
+      "cpu_ms": 0.9403,
       "units": 0,
       "state_bytes": 2
     },
@@ -1009,8 +1018,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 4.4,
-      "cpu_ms": 3.8231,
+      "elapsed_ms": 5.1853,
+      "cpu_ms": 5.4421,
       "units": 2,
       "state_bytes": 18
     },
@@ -1023,8 +1032,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 0.3484,
-      "cpu_ms": 0.3507,
+      "elapsed_ms": 0.3724,
+      "cpu_ms": 0.375,
       "units": 0,
       "state_bytes": 2
     },
@@ -1037,8 +1046,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 5.1079,
-      "cpu_ms": 3.6841,
+      "elapsed_ms": 40.3638,
+      "cpu_ms": 6.2016,
       "units": 2,
       "state_bytes": 18
     },
@@ -1051,8 +1060,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 0.4156,
-      "cpu_ms": 0.4181,
+      "elapsed_ms": 0.5048,
+      "cpu_ms": 0.5083,
       "units": 0,
       "state_bytes": 2
     },
@@ -1065,8 +1074,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 0.6961,
-      "cpu_ms": 0.7008,
+      "elapsed_ms": 0.4692,
+      "cpu_ms": 0.4735,
       "units": 0,
       "state_bytes": 2
     },
@@ -1079,8 +1088,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 17.6489,
-      "cpu_ms": 8.3199,
+      "elapsed_ms": 9.5325,
+      "cpu_ms": 4.9678,
       "units": 2,
       "state_bytes": 18
     },
@@ -1091,8 +1100,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 1.0782,
-      "cpu_ms": 1.084,
+      "elapsed_ms": 1.4533,
+      "cpu_ms": 1.4584,
       "units": 0,
       "state_bytes": 2
     },
@@ -1103,8 +1112,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 14.3494,
-      "cpu_ms": 8.5852,
+      "elapsed_ms": 43.7384,
+      "cpu_ms": 6.4499,
       "units": 2,
       "state_bytes": 18
     },
@@ -1115,8 +1124,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 1.0788,
-      "cpu_ms": 1.0829,
+      "elapsed_ms": 1.4065,
+      "cpu_ms": 1.4109,
       "units": 0,
       "state_bytes": 2
     },
@@ -1127,8 +1136,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 6.187,
-      "cpu_ms": 4.5768,
+      "elapsed_ms": 16.3666,
+      "cpu_ms": 5.3861,
       "units": 2,
       "state_bytes": 18
     },
@@ -1139,8 +1148,8 @@
       "expected_accept": false,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 6.499,
-      "cpu_ms": 5.457,
+      "elapsed_ms": 12.5788,
+      "cpu_ms": 6.0574,
       "units": 2,
       "state_bytes": 18
     },
@@ -1151,8 +1160,8 @@
       "expected_accept": false,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 1.4537,
-      "cpu_ms": 1.4588,
+      "elapsed_ms": 1.2458,
+      "cpu_ms": 1.2508,
       "units": 0,
       "state_bytes": 2
     },
@@ -1165,8 +1174,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 41.6453,
-      "cpu_ms": 16.596,
+      "elapsed_ms": 15.3093,
+      "cpu_ms": 4.8292,
       "units": 2,
       "state_bytes": 18
     },
@@ -1179,8 +1188,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 2.859,
-      "cpu_ms": 2.8645,
+      "elapsed_ms": 0.9321,
+      "cpu_ms": 0.9368,
       "units": 0,
       "state_bytes": 2
     },
@@ -1194,8 +1203,8 @@
         "unsupported_detail for claim 1",
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 1.2504,
-      "cpu_ms": 1.2552,
+      "elapsed_ms": 1.042,
+      "cpu_ms": 1.0468,
       "units": 0,
       "state_bytes": 2
     },
@@ -1209,8 +1218,8 @@
         "unsupported_detail for claim 1",
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 17.618,
-      "cpu_ms": 15.5239,
+      "elapsed_ms": 41.5555,
+      "cpu_ms": 4.9728,
       "units": 2,
       "state_bytes": 18
     },
@@ -1223,8 +1232,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 8.4282,
-      "cpu_ms": 6.145,
+      "elapsed_ms": 7.6985,
+      "cpu_ms": 4.7645,
       "units": 2,
       "state_bytes": 18
     },
@@ -1237,8 +1246,8 @@
       "findings": [
         "conflicting_observation for claim 1"
       ],
-      "elapsed_ms": 0.4001,
-      "cpu_ms": 0.403,
+      "elapsed_ms": 0.6204,
+      "cpu_ms": 0.6181,
       "units": 0,
       "state_bytes": 2
     },
@@ -1249,8 +1258,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 0.8453,
-      "cpu_ms": 0.8495,
+      "elapsed_ms": 1.0778,
+      "cpu_ms": 1.0816,
       "units": 0,
       "state_bytes": 2
     },
@@ -1261,8 +1270,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 4.7552,
-      "cpu_ms": 3.8628,
+      "elapsed_ms": 5.4176,
+      "cpu_ms": 4.9341,
       "units": 2,
       "state_bytes": 18
     },
@@ -1273,8 +1282,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 6.7171,
-      "cpu_ms": 4.3329,
+      "elapsed_ms": 34.2436,
+      "cpu_ms": 4.7298,
       "units": 2,
       "state_bytes": 18
     },
@@ -1285,8 +1294,8 @@
       "expected_accept": true,
       "accepted": true,
       "findings": [],
-      "elapsed_ms": 0.5504,
-      "cpu_ms": 0.5536,
+      "elapsed_ms": 0.8242,
+      "cpu_ms": 0.8283,
       "units": 0,
       "state_bytes": 2
     },
@@ -1299,8 +1308,8 @@
       "findings": [
         "unsupported_detail for claim 1"
       ],
-      "elapsed_ms": 0.3389,
-      "cpu_ms": 0.3414,
+      "elapsed_ms": 0.4422,
+      "cpu_ms": 0.4453,
       "units": 0,
       "state_bytes": 2
     },
@@ -1313,8 +1322,8 @@
       "findings": [
         "unsupported_detail for claim 1"
       ],
-      "elapsed_ms": 9.197,
-      "cpu_ms": 5.2177,
+      "elapsed_ms": 5.8788,
+      "cpu_ms": 3.6055,
       "units": 2,
       "state_bytes": 18
     }
@@ -1375,5 +1384,6 @@
       "units": 2,
       "state_bytes": 18
     }
-  ]
+  ],
+  "peak_rss_kib": 88008
 }

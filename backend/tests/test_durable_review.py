@@ -3,12 +3,13 @@ import asyncio
 from concurrent.futures import ThreadPoolExecutor
 import json
 import threading
+from types import SimpleNamespace
 
 import pytest
 from sqlalchemy import update
 
 from app.agent import claim_review
-from app.agent.contracts import Claim, Verification
+from app.agent.contracts import Claim, Decision, Verification
 from app.agent.coordination import Parent, _transition
 from app.agent.review_protocol import Assertion, Finding, Review
 from app.agent.runner import AgentRunner
@@ -51,6 +52,39 @@ def parent(runner, text="Birch costs €39."):
 def state(runner):
     with transaction() as session:
         return session.get(Job, runner.id).execution_state
+
+
+@pytest.mark.parametrize("enabled", [False, True])
+async def test_runner_verified_snapshot_reconciles_with_worker_publication(runner, enabled, monkeypatch):
+    monkeypatch.setattr(claim_review.settings(), "agent_parallel_review", enabled)
+    address = runner.snapshot["base_url"]
+    runner.controller = SimpleNamespace(page=SimpleNamespace(url=address), tabs={}, active="main")
+    runner.memory["execution_route"] = {"name": "general"}
+
+    async def verifier(kind, payload, schema, **_):
+        assert kind == "verify"
+        return Verification(complete=True, explanation="Synthetic verifier", checks=[
+            {"criterion": criterion, "met": True,
+             "evidence_ids": (["a"] if criterion.startswith("Claim 1:") else
+                              ["b"] if criterion.startswith("Claim 2:") else ["a", "b"])}
+            for criterion in payload["success_criteria"]
+        ])
+
+    runner.ask_model = verifier
+    await runner.prepare_plan({"url": address, "title": "Catalog", "headings": []})
+    decision = Decision(observation="Read two prices", reason="Test the prices", confidence=1,
+                        decision="COMPLETE", expected_result="Supported prices", claims=[
+                            {"text": "Birch is priced at €39.", "evidence_ids": ["a"]},
+                            {"text": "Slate costs €53.", "evidence_ids": ["b"]}])
+    result = await runner.complete(decision)
+    runner.memory["completion_digest"] = claim_review.completion_digest(result)
+    await runner.checkpoint(runner.controller)
+    with transaction() as session:
+        saved = session.get(AgentTask, runner.id).memory
+    assert saved["claim_review"]["mode"] == ("paired" if enabled else "inline")
+    assert claim_review.publishable(result, saved, require_receipt=True)
+    saved["evidence"][2]["quote"] = "Birch costs €67."
+    assert not claim_review.publishable(result, saved, require_receipt=True)
 
 
 async def test_duplicate_reuses_only_this_checkpoint_and_hides_internal_ledger(client, runner):
