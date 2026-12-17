@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { SkillReport, VersionReview, type SkillVersion } from "./SkillRegistry";
+import { StrategyHistory } from "./Experience";
 import { ClaimReview, ResearchSummary, type ResearchChecks } from "./ResearchChecks";
 import { mutationKeys } from "./queryClient";
 
@@ -58,6 +59,16 @@ it("scopes cached skill reviews and experience to the current workspace", () => 
   }
   expect(mutationKeys("/memory/v1/memories/id/deleted", "owner")).toContainEqual(["experience", "owner"]);
   expect(mutationKeys("/memory/v1/search", "owner")).toEqual([]);
+});
+
+it("distinguishes retained worker receipts and unreviewed strategy suggestions", () => {
+  const row = {strategy: "reviewed_table_skill", version: 4, tasks: 7, worker_verified: 3, failed: 2,
+    partial: 1, helpful: 2, unhelpful: 1, review_recommended: true, input_tokens: 70, output_tokens: 25,
+    model_calls: 14, model_ms: 305, successful_steps: 15, failed_steps: 2, verification_failures: 1};
+  const html = renderToStaticMarkup(<StrategyHistory rows={[row]}/>);
+  for (const phrase of ["reviewed table skill v4", "3/7 verified by worker receipt", "25 output tokens",
+    "Review recommended", "No automatic changes"]) expect(html).toContain(phrase);
+  expect(renderToStaticMarkup(<StrategyHistory />)).toBe("");
 });
 
 const research: ResearchChecks = {

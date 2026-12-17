@@ -3,7 +3,7 @@ from sqlalchemy import select
 
 from ...config import settings
 from ...db import AgentTask, MemoryEntry, transaction
-from .schemas import Candidate
+from .schemas import Candidate, NativeEpisode
 from .service import Scope, best_effort, context, forget, ingest
 
 
@@ -19,10 +19,18 @@ def task_outcome(session, job, objective, result, conversation_id=None, *, requi
         from .experience import describe
         if not settings().agent_memory_enabled or not task.options.get("memory_enabled"):
             return
-        partial = partial or result.get("verification", {}).get("complete") is not True
-        properties = describe(job, task, "partial" if partial else "verified")
+        verification = result.get("verification", {})
+        partial = (partial or verification.get("complete") is not True or verification.get("historical_unverified")
+                   or any(check.get("met") is not True for check in verification.get("checks", [])))
+        # Never replay an invalid modern receipt as a legacy success.
+        receipt = False
+        if "completion_digest" in (task.memory or {}):
+            from ...agent.claim_review import publishable
+            receipt = publishable(result, task.memory, require_receipt=True)
+            partial = partial or not receipt
+        properties = describe(session, job, task, "partial" if partial else "verified", receipt=receipt)
     label = "Partial result for task" if partial else "Completed authorized task"
-    candidate = Candidate(category="episodic", kind="observation", namespace=namespace,
+    candidate = NativeEpisode(namespace=namespace,
         source_job_id=job.id, conversation_id=conversation_id, properties=properties,
         content=f"{label}: {objective[:900]}", importance=.6,
         provenance=[{"type": "observation", "reference": f"task:{job.id}"}])

@@ -50,6 +50,14 @@ class Candidate(Strict):
         return self
 
 
+class NativeEpisode(Candidate):
+    """Internal worker counters. The public Candidate contract keeps its 12-key cap."""
+    category: Literal["episodic"] = "episodic"
+    kind: Literal["observation"] = "observation"
+    source_job_id: str = Field(min_length=1, max_length=36)
+    properties: dict[str, str] = Field(default_factory=dict, max_length=24)
+
+
 class Search(Strict):
     query: str = Field(min_length=1, max_length=2000)
     namespace: str = Field(default="workspace", min_length=1, max_length=36)

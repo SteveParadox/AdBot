@@ -20,7 +20,7 @@ from ...db import (Job, MemoryEmbedding, MemoryEntry, MemoryLink, MemoryPolicy,
                    MemoryTombstone, MemoryVersion, ResearchConversation, SkillRevision, Website)
 from ...research.ranking import tokens
 from .relevance import WARNING, Terms, context_identity, pack, subjects
-from .schemas import Candidate, Search
+from .schemas import Candidate, NativeEpisode, Search
 from .screening import safe
 
 log = logging.getLogger(__name__)
@@ -593,7 +593,9 @@ def consolidate(session, scope, *, turn=0):
         refs = list({json.dumps(p, sort_keys=True): p for r in group for p in r.provenance}.values())
         if len(refs) > 20:
             continue
-        candidate = Candidate(category=first.category, kind=first.kind, content=first.content,
+        schema = (NativeEpisode if first.category == "episodic" and first.kind == "observation"
+                  and first.source_job_id else Candidate)
+        candidate = schema(category=first.category, kind=first.kind, content=first.content,
             namespace=scope.namespace, access=first.access, agent_id=first.agent_id, task_id=first.task_id,
             source_job_id=first.source_job_id, conversation_id=first.conversation_id,
             subject=first.subject, predicate=first.predicate, object=first.object, properties=first.properties,
