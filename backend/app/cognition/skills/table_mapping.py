@@ -18,6 +18,9 @@ from .projection import MAX_COLUMNS
 STRATEGY = "explicit-table-v1"
 PERMISSION = "propose_read_only_mapping_and_project_verified_output"
 MAX_ROWS = 32
+_SENSITIVE_LABEL = re.compile(
+    r"\b(?:api[ _-]?keys?|access[ _-]?tokens?|passwords?|passphrases?|cookies?|authorization|secrets?|"
+    r"credentials?|session[ _-]?(?:ids?|tokens?))\b", re.IGNORECASE)
 
 
 def eligible(objective, options):
@@ -31,8 +34,10 @@ def _requested(objective, heading, fields):
     """Conservative grammar for unfiltered, explicit table requests only."""
     if not all(
         isinstance(label, str) and 1 <= len(label) <= 64 and re.fullmatch(r"[\w][\w ./%()-]*", label)
-        and label == " ".join(label.split()) for label in (heading, *fields)
+        and not _SENSITIVE_LABEL.search(label) and label == " ".join(label.split()) for label in (heading, *fields)
     ) or not screened([heading, *fields]):
+        return False
+    if set(words(heading)) & {"only", "without", "excluding", "except", "not", "before", "after", "between"}:
         return False
     text = " ".join(objective.split())
     match = re.fullmatch(
@@ -89,7 +94,8 @@ def inspect_table(objective, observation, groups, *, limit, rejected=()):
             return None
         lines.append(" | ".join(cell["value"] for cell in segments))
     # A capture quote must retain every row for independent verification.
-    if len("\n".join(lines)) > 4000 or summarize_structure([group]) != observation["record_groups"]:
+    if (len("\n".join(lines)) > 4000 or not screened(lines)
+            or summarize_structure([group]) != observation["record_groups"]):
         return None
     return Table(group["id"], fields, _digest([objective, observation["url"], fields, lines]))
 

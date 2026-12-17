@@ -11,7 +11,7 @@ from ...db import AgentTask, Job, MemoryEntry, MemoryTombstone, SkillRevision
 from ..memory.service import enforce_quota, policy, safe
 from . import table_mapping
 from .contracts import SkillCandidate, SkillOperation, eligible_for_review
-from .fixtures import validate_mapping, validate_projection
+from .fixtures import MAPPING_NEGATIVE, MAPPING_POSITIVE, PROJECTION_CASES, validate_mapping, validate_projection
 from .projection import ENGINE, MAX_BYTES, MAX_COLUMNS, MAX_REFERENCES, MAX_ROWS, OPERATIONS, field_names, project
 
 MAX_VERSIONS = 128
@@ -83,9 +83,25 @@ def _candidate(session, job, task, episode, report, version, *, include_mapping=
 
 def _compatible(row):
     m = row.manifest
+    if not isinstance(m, dict):
+        return False
     mapper = "mapping" in m
     operations = MAPPING_OPERATIONS if mapper else OPERATIONS
     if mapper and (not isinstance(m["mapping"], dict) or m["mapping"].get("strategy") != table_mapping.STRATEGY):
+        return False
+    # Check the digest before displaying scores. The more expensive source
+    # reconstruction and fixture replay still happen at approval and reuse.
+    count = len(PROJECTION_CASES) + (len(MAPPING_POSITIVE) + len(MAPPING_NEGATIVE) if mapper else 0)
+    try:
+        bound = {key: value for key, value in m.items()
+                 if key not in {"evidence_ids", "fixture_count", "failed_fixtures"}}
+        candidate = SkillCandidate(row.skill_id, row.version, row.owner, json.dumps(bound, sort_keys=True),
+                                   row.source_job_id, tuple(m["evidence_ids"]), operations)
+        if (row.digest != candidate.content_digest() or m["fixture_count"] != count
+                or row.website_id != m["site"] or row.episode_id != m["episode"]
+                or row.skill_id != _hash([row.website_id, m["fields"]])):
+            return False
+    except (KeyError, ValueError, TypeError):
         return False
     return (m.get("engine") == ENGINE and m.get("operations") == [op.value for op in operations]
             and m.get("budget") == BUDGET
@@ -193,10 +209,14 @@ def public(row):
     data = {key: getattr(row, key) for key in (
         "id", "skill_id", "version", "revision", "digest", "state", "created_at", "last_action",
         "reviewed_at", "website_id", "source_job_id", "uses")}
-    if _compatible(row) and "mapping" in row.manifest:
+    if not _compatible(row):
+        return {**data, "compatible": False, "engine": "unavailable", "operations": [], "fields": [],
+                "permission": "none", "capability": "none", "budget": {}, "fixture_count": 0,
+                "failed_fixtures": 0, "evidence_ids": []}
+    if "mapping" in row.manifest:
         data["mapping"] = {key: row.manifest["mapping"][key] for key in (
             "strategy", "identity_field", "row_limit", "proposal_limit", "evaluation")}
-    return {**data, "compatible": _compatible(row), **{k: row.manifest[k] for k in (
+    return {**data, "compatible": True, **{k: row.manifest[k] for k in (
         "engine", "fields", "operations", "permission", "capability", "budget", "fixture_count",
         "failed_fixtures", "evidence_ids")}}
 
@@ -227,6 +247,8 @@ def review(session, owner, identifier, decision):
         expected = "candidate" if decision.action == "approve" else "superseded"
         if row.state != expected or (expected == "superseded" and not row.reviewed_at):
             raise HTTPException(409, "Invalid approval or rollback target")
+        if not _compatible(row):
+            raise ValueError("Skill version or evaluation changed")
         if "mapping" in row.manifest and not decision.acknowledge_mapping:
             raise HTTPException(409, "Read-only mapping requires explicit acknowledgement")
         _revalidate(session, row)

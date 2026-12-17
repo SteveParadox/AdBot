@@ -36,7 +36,7 @@ def _approved(session, job, objective, table):
 
 def _current(memory, objective, observation, groups):
     cfg = settings()
-    if (memory.get("structured_capture") or memory.get("research_partial")
+    if (memory.get("structured_capture") or memory.get("research_partial") or memory.get("answers")
             or memory.get("verification_feedback") or memory.get("failures")
             or destination_key(observation.get("url", "")) in memory.get("rejected_collection_sources", [])):
         return None
@@ -85,11 +85,14 @@ def propose(job_id, token, objective, memory, observation, groups):
         capture = checked_capture(table, groups, active.manifest["mapping"]["identity_field"])
         if capture is None:
             return None
+        scores = active.manifest["mapping"]["evaluation"]
+        # Laplace-smoothed fixture success concerns column mapping only.
+        confidence = (scores["candidate_correct"] + 1) / (scores["positive"] + 2)
         decision = Decision(decision="CAPTURE_RECORDS", capture=capture,
                             observation="One visible table has the explicitly requested columns",
                             reason="Use the reviewed identity field and check every row against the objective",
                             expected_result="Unverified candidate rows for classification and verification",
-                            confidence=.9)
+                            confidence=confidence)
         if job.lease_until <= time.time():
             raise InterruptedError("Worker lease lost")
         job.execution_state = {**job.execution_state, "mapping_proposed": True}

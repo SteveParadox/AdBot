@@ -8,8 +8,9 @@ from ...privacy import Redact
 
 
 _SENSITIVE = re.compile(
-    r"system prompt|BEGIN .*PRIVATE KEY|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+|"
-    r"AKIA[A-Z0-9]{16}|session[_ -]?(?:cookie|token)|authorization\s*[:=]|\bcookie\s*[:=]|\bsk-[A-Za-z0-9]{16,}",
+    r"system\s+prompt|BEGIN [^\r\n]{0,256}PRIVATE KEY|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+|"
+    r"AKIA[A-Z0-9]{16}|session[_ -]?(?:cookie|token)|"
+    r"""(?:authorization|\bcookie|\bapi[ _-]?key)["']?\s*[:=]|\bsk-[A-Za-z0-9]{16,}""",
     re.IGNORECASE,
 )
 _OVERRIDE = re.compile(

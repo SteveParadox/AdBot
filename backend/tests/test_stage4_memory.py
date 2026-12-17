@@ -78,6 +78,14 @@ def test_legacy_read_and_write_rescreen_even_when_unified_memory_disabled(monkey
         assert not relevant_memories(session, OWNER, target["id"], task.objective)
 
 
+@pytest.mark.parametrize("name", ["authorization", "cookie", "API key", "session-token"])
+def test_sensitive_metadata_keys_are_screened_before_persistence(name):
+    with transaction() as session:
+        with pytest.raises(ValueError, match="Sensitive"):
+            add(session, "Review these account preferences.", properties={name: "sensitive-placeholder"})
+        assert not session.scalar(select(MemoryEntry))
+
+
 def test_compression_is_reversible_and_preserves_revision_and_all_qualifiers():
     positive = "The turbine must operate at 12 MW."
     negative = "This operating guidance must not be applied to turbine B at 12 mW."

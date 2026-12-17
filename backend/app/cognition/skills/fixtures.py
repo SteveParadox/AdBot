@@ -3,6 +3,11 @@ from dataclasses import dataclass
 
 from .contracts import SkillCandidate, SkillValidation
 
+PROJECTION_CASES = ("columns", "duplicate", "binding", "partial", "changed")
+MAPPING_POSITIVE = ("direct", "reorder", "formatted", "long")
+MAPPING_NEGATIVE = ("duplicate", "collision", "unavailable", "extra_request", "mixed", "overlay",
+                    "ambiguous", "truncated", "over_budget", "hidden", "other_subject", "rejected")
+
 
 @dataclass(frozen=True)
 class OutputFixture:
@@ -75,7 +80,7 @@ def validate_projection(candidate, fields):
 
     fixtures = (scenario("columns"), scenario("duplicate", duplicate=True), scenario("binding", wrong_url=True),
                 scenario("partial", unverified=True), scenario("changed", changed=True))
-    return validate_output_fixtures(candidate, fixtures, ("columns", "duplicate", "binding", "partial", "changed"))
+    return validate_output_fixtures(candidate, fixtures, PROJECTION_CASES)
 
 
 def validate_mapping(fields, identity, seed):
@@ -89,9 +94,7 @@ def validate_mapping(fields, identity, seed):
     from ...agent.structure import map_group, summarize_structure
     from .table_mapping import inspect_table, checked_capture, MAX_ROWS
 
-    positive = ("direct", "reorder", "formatted", "long")
-    negative = ("duplicate", "collision", "unavailable", "extra_request", "mixed", "overlay",
-                "ambiguous", "truncated", "over_budget", "hidden", "other_subject", "rejected")
+    positive, negative = MAPPING_POSITIVE, MAPPING_NEGATIVE
     baseline = proposed = unsafe = 0
     for case in (*positive, *negative):
         heading = "Quarterly register"
