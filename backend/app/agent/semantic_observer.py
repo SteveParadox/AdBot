@@ -8,6 +8,7 @@ import time
 
 from playwright.async_api import Error as BrowserError
 
+from ..public_urls import redact_text as redact
 from .memory import fingerprint
 from .semantics import COHERENT_SCOPE, CONTROL_SELECTOR, DOM, METADATA
 
@@ -21,11 +22,6 @@ BOUND_METADATA = """(element, state) => {
 ARIA_ROLES = set(
     "alert alertdialog application article banner blockquote button caption cell checkbox code columnheader combobox complementary contentinfo definition deletion dialog directory document emphasis feed figure form generic grid gridcell group heading img insertion link list listbox listitem log main marquee math menu menubar menuitem menuitemcheckbox menuitemradio meter navigation none note option paragraph presentation progressbar radio radiogroup region row rowgroup rowheader scrollbar search searchbox separator slider spinbutton status strong subscript superscript switch tab table tablist tabpanel term textbox time timer toolbar tooltip tree treegrid treeitem".split()
 )
-
-
-def redact(text):
-    text = re.sub(r"(?i)(bearer\s+)[A-Za-z0-9._~-]{12,}", r"\1[redacted]", text)
-    return re.sub(r"(?i)((?:api[_-]?key|password|access[_-]?token|secret)\s*[:=]\s*)[^\s,;]+", r"\1[redacted]", text)
 
 
 def native_semantics(snapshot, fallback):
