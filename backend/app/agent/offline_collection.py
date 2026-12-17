@@ -3,8 +3,8 @@ import asyncio
 import math
 import time
 
-from .classification import membership_topic, safe_excerpt, same_label, verdict_digest
-from .evidence_roles import has_denial, relationship, status_only
+from .classification import identity_signals, membership_topic, safe_excerpt, same_label, verdict_digest
+from .evidence_roles import has_denial, relationship, retracted, status_only
 from .membership import POLICY_VERSION, evaluate, observed_item
 from .offline_nli import LocalInference, Paused, REVISION, installed
 from .routing import literal_category, literal_tag
@@ -108,11 +108,14 @@ async def assess_directory(runner, directory, controller, cfg, *, labels_only=Fa
                 or not safe_excerpt(row["quote"], row["quote"])):
             continue
         item = observed_item(directory.entity, directory.objective, row)
-        if labels_only and not (item["label"] and item["description"] and (
-            same_label(item["label"], membership_topic(directory.entity, row)) or
-            same_label(item["label"], item["subject"])
-        )):
-            continue
+        if labels_only:
+            aligned = item["label"] and (same_label(item["label"], membership_topic(directory.entity, row))
+                                          or same_label(item["label"], item["subject"]))
+            # Independent entailment, not two unconstrained model votes, may
+            # resolve a different stated identity with a supporting function.
+            _, _, other, ambiguous = identity_signals(row, item["subject"])
+            if not item["description"] or not (aligned or (other and not ambiguous)):
+                continue
         # Never drop a separate disclaimer merely because a DOM paragraph was selected.
         remainder = row["quote"].removeprefix(row["name"]).replace(item["description"], "", 1)
         # Labels are evaluated separately, including labels that describe
@@ -120,7 +123,7 @@ async def assess_directory(runner, directory, controller, cfg, *, labels_only=Fa
         if item["label"]:
             remainder = remainder.replace(item["label"], "", 1)
         if (relationship(remainder, item["subject"]) or has_denial(remainder)
-                or status_only(remainder) or "?" in remainder):
+                or status_only(remainder) or retracted(remainder) or "?" in remainder):
             continue
         rows[item["id"]] = row
         items.append(item)

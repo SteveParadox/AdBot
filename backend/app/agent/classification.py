@@ -7,13 +7,13 @@ from typing import Literal
 from pydantic import Field
 
 from ..schemas import Strict
-from .evidence_roles import incompatible_head, label_needs_review, relationship, status_only
+from .evidence_roles import incompatible_head, label_needs_review, relationship, retracted, status_only
 from .routing import collection_role, collection_topic, literal_category, literal_tag, words
 
 
 # Old votes need fresh independent review when the evidence contract changes.
 # Version only the verdict, preserving observations and spent resources.
-REVIEW_POLICY = "paired-v2"
+REVIEW_POLICY = "paired-v3"
 
 
 class RecordAssessment(Strict):
@@ -84,6 +84,13 @@ def _denied(observed, topic, subject=""):
     heads = _forms((subject or topic).rpartition(" ")[2])
     for sentence in re.split(r"[.!?;]", observed):
         for denial in _DENIAL.finditer(sentence):
+            # A hyphenated negative prefix can itself be an immutable part
+            # of the objective (e.g. non-contact instruments). Never erase a
+            # separate denial of that objective.
+            if denial[0].casefold() == "non-" and any(
+                    form.startswith("non-") and re.match(rf"{re.escape(form)}\b", sentence[denial.start():], re.I)
+                    for form in forms):
+                continue
             before = " ".join(re.findall(r"[\w+#'-]+", sentence[:denial.start()].casefold())[-12:])
             after = " ".join(re.findall(r"[\w+#'-]+", sentence[denial.end():].casefold())[:16])
             if heads.intersection(after.split()[:5]):
@@ -128,7 +135,7 @@ def identity_signals(row, subject):
                     ambiguous = True
                 continue
             name = re.escape(row["name"])
-            anchor = rf"(?:{name}|this(?: (?:item|offering|product|model|service))?|it|we|I)"
+            anchor = rf"(?:{name}|this(?: (?:item|listing|offering|product|model|service))?|it|we|I)"
             start = re.match(rf"^{anchor}\b", sentence, re.I)
             predicate = start and _IDENTITY.match(sentence, start.end())
             if not predicate:
@@ -176,13 +183,20 @@ def _label(row):
 
 def explicit_topic(row, topic, *, subject=None):
     """Only a visible category or direct identification of this record is decisive."""
+    from .membership_signals import read
+
     observed = row["quote"]
     subject = subject or topic
-    if not topic or row.get("classification_conflict") or _INSTRUCTION.search(observed):
+    if not topic or row.get("classification_conflict") or _INSTRUCTION.search(observed) or retracted(observed):
         return "unknown", None
     category = _label(row)
     labelled = category and (same_label(category, topic) or same_label(category, subject))
     positive, negative, other = _identity(row, subject)
+    if labelled or positive or negative:
+        reading = read(row, subject)
+        if (reading.conflict or reading.needs_detail or (negative and reading.explicit_offer)
+                or (positive and reading.excluded)):
+            return "unknown", None
     if labelled or positive:
         description = row.get("description", "")
         if (negative or other or _denied(observed, topic, subject)
@@ -228,8 +242,32 @@ def safe_excerpt(quote, observed):
 
 def admissible_match(quote, observed, topic="", subject=""):
     return (safe_excerpt(quote, observed) and "?" not in quote and len(quote) >= 20 and len(set(words(quote))) >= 3
-            and not relationship(observed, subject or topic) and not status_only(quote)
+            and not relationship(observed, subject or topic) and not status_only(quote) and not retracted(observed)
             and not _denied(observed, topic, subject))
+
+
+def _purpose_assertion(row, quote, subject):
+    """A different noun can be a paraphrase, but needs a stated function.
+
+    This only permits independent review of the full sentence. It never
+    makes a positive determination, even for shared words in the title.
+    """
+    description = row.get("description") or ""
+    if (quote != description.strip() or re.search(r"[.!?;]\s+", quote)
+            or _DENIAL.search(quote) or incompatible_head(quote, subject)):
+        return False
+    start = re.match(rf"^(?:{re.escape(row['name'])}|it|this(?: (?:item|model|product|service))?)\b", quote, re.I)
+    predicate = start and _IDENTITY.match(quote, start.end())
+    if not predicate:
+        return False
+    parts = re.split(r"\s+(?:for|which|that|designed to|used to|helps)\s+", quote[predicate.end():], 1, flags=re.I)
+    # When an explicit head differs, two affirmative votes cannot waive
+    # the requested qualifiers. They may support a functional explanation
+    # that covers all of them. A shared token itself never decides membership.
+    qualifiers = {term.removesuffix("s") for term in words(subject)[:-1]}
+    supplied = {term.removesuffix("s") for term in words(parts[0])}
+    return bool(qualifiers and qualifiers <= supplied and len(parts) == 2 and words(parts[0]) and words(parts[1])
+                and not relationship(quote, subject) and not incompatible_head(parts[0], subject))
 
 
 def grounded_assessment(verdict, quote, row, entity):
@@ -240,7 +278,7 @@ def grounded_assessment(verdict, quote, row, entity):
     topic = membership_topic(entity, row)
     if (verdict not in {"match", "excluded"} or not safe_excerpt(quote, row["quote"])
             or len(quote) < 20 or len(set(words(quote)) - set(words(row["name"]))) < 3
-            or status_only(quote) or "?" in quote or row.get("classification_conflict")):
+            or status_only(quote) or retracted(row["quote"]) or "?" in quote or row.get("classification_conflict")):
         return False
     if subject:
         positive, negative, other, ambiguous = identity_signals(row, subject)
@@ -251,7 +289,8 @@ def grounded_assessment(verdict, quote, row, entity):
             return False
         if verdict == "excluded":
             return not (positive or same_label(_label(row), topic) or same_label(_label(row), subject))
-        if other or negative or reading.secondary or reading.excluded or incompatible_head(quote, subject):
+        if (negative or reading.secondary or reading.excluded or incompatible_head(quote, subject)
+                or other and not _purpose_assertion(row, quote, subject)):
             return False
     return verdict == "excluded" or admissible_match(quote, row["quote"], topic, subject)
 
@@ -268,7 +307,9 @@ def reviewable(entity, row):
     exclusion_candidate = (role and role == row.get("collection_kind") and topic and
                            any(re.search(rf"\b{re.escape(form)}\b", row.get("description", ""), re.I)
                                for form in _forms(role)))
-    return (not row.get("classification_conflict") and not _INSTRUCTION.search(row["quote"])
+    # Do not route differing identities with a purpose clause to a
+    # generator. The separately metered local model may resolve one.
+    return (not row.get("classification_conflict") and not _INSTRUCTION.search(row["quote"]) and not retracted(row["quote"])
             and not (same_label(category, topic) or same_label(category, subject))
             and not (positive or negative) and (not other or bool(exclusion_candidate))
             and bool(excerpts(row, expanded=True)))

@@ -18,6 +18,7 @@ _RELATIONS = {
         r"(?:sync|import|export|connect)(?:s|ing)?\b[^.!?\n]{0,60}\b(?:from|to|with)\b"
     ),
     "creation": (
+        r"(?:builds?|creates?|generates?|develops?|makes?) (?:other|your own|their own)\b|"
         r"(?:build|make|create|develop|design) your own|(?:sdk|toolkit|api) (?:for|to)|"
         r"(?:for|to) (?:build(?:ing)?|creat(?:e|ing)|develop(?:ing)?|design(?:ing)?)|"
         r"train(?:ing)? to become|(?:startup|starter) (?:package|kit)s?|(?:builder|generator|sdk|api)\b"
@@ -39,6 +40,25 @@ _NEGATIVE = re.compile(
     r"(?<!\w)(?:no(?: longer)?|not|never|cannot|won't|unsupported|discontinued|excludes?|without|non-)\b|n['’]t\b",
     re.I,
 )
+# Qualifiers about the assertion itself take precedence over its wording.
+# These never establish either membership or nonmembership. A corrected
+# listing needs an independently observed, unambiguous current statement.
+_RETRACTION = re.compile(
+    r"(?:^|[.!?;\n])\s*(?:correction|retraction|erratum|disclaimer)\s*(?:[:.,!]|[-—]\s)|"
+    r"\b(?:unverified|unsubstantiated|"
+    r"retracted|withdrawn|discontinued|no longer available|not (?:available|confirmed|verified|offered) yet|"
+    r"not (?:our|the actual) (?:offering|product|item|service)|(?:not|does not) exist yet|"
+    r"(?:claim|assertion|statement|description|information|listing|that|this)"
+    r" (?:is|was|proved|remains) (?:a |an |actually |expressly |entirely )?(?:incorrect|inaccurate|mistake|false|error|misleading)|"
+    r"(?:for|as) (?:an? )?(?:illustration|example|illustrative purposes) only|"
+    r"(?:refers to|shows) (?:the |an? )?(?:illustrated )?(?:example|illustration) only|"
+    r"(?:actually|instead|in reality)[,: ]+(?:a|an|the) |"
+    r"(?:for sale|item (?:sold|for sale)|offering)[ :]+[^.!?;\n]{1,100} only)\b", re.I,
+)
+
+
+def retracted(text):
+    return bool(_RETRACTION.search(text))
 
 
 def relationship(text, subject):
@@ -65,6 +85,7 @@ _SECONDARY = {
         r"integrations?|add.ons?|connect(?:or|s)?|sync(?:s|hroniz\w*)?|(?:plug.in|plugin) (?:for|linking|to)"
     ),
     "creation": (
+        r"(?:builds?|creates?|generates?|develops?|makes?) (?:other|your own|their own)\b|"
         r"for (?:\w+ ){0,3}(?:using|building|developing|creating|making|displaying|installing)|"
         r"train(?:ing)? (?:for|to|course)|build your own|start(?:up|er) (?:kits?|packages?)|"
         r"for (?:builders?|manufacturers?|developers?)|recruit(?:er|ment)|to hire"
@@ -109,7 +130,8 @@ def incompatible_head(description, subject):
     same_head = observed[-1].removesuffix("s") == target[-1].removesuffix("s")
     # A short alternative noun phrase can contradict a label even when
     # its head is entirely different from the requested class.
-    declared = re.fullmatch(r"\s*(?:a|an|the)\s+[\w '+#-]+\.?\s*", description, re.I)
+    declared = (re.fullmatch(r"\s*(?:a|an|the)\s+[\w '+#-]+\.?\s*", description, re.I)
+                and not set(observed) & {"is", "are", "was", "were", "has", "have"})
     return bool((1 < len(observed) == len(target) and observed[:-1] != target[:-1] and same_head)
                 or (declared and len(observed) <= 7 and not same_head))
 

@@ -10,7 +10,7 @@ import math
 import re
 
 from .classification import _forms
-from .evidence_roles import has_denial, secondary_role, status_only
+from .evidence_roles import has_denial, retracted, secondary_role, status_only
 from .routing import words
 
 
@@ -22,6 +22,7 @@ _NEEDS_DETAIL = _pattern(
     r"ask (?:whether|if|us)|(?:contact|call) [^.!?]{0,45} for|inquire|enquire|not (?:clear|specified|confirmed|described)|"
     r"unspecified|unknown|unclear|uncertain|vary|varies|depend(?:s|ing)? on|to be (?:discussed|decided)|"
     r"could|might|may be|plans? to|expected to|soon|in (?:the )?future|when available|pending|(?:up)?on request|"
+    r"would be|subject to (?:approval|completion|conversion)|"
     r"under development|upcoming|pre-?order|(?:starts?|begins?|opens?|launch(?:es)?|available|due) next"
 )
 _PROMOTIONAL = _pattern(
@@ -111,6 +112,18 @@ def _excludes_audience(text, audience):
     return False
 
 
+def _topic_only(text, audience):
+    """Discussing a group does not by itself make them eligible recipients."""
+    if not audience or len(audience) > 160:
+        return False
+    references = list(_noun(audience).finditer(text))
+    return bool(references and all(re.search(
+        r"\b(?:about|concerning|regarding|pertaining to|"
+        r"(?:study|studies|history|analysis|portrayals?|investigation|documentation|research|accounts?) (?:on|of|into))"
+        r"(?: the)?\s*$", text[:hit.start()],
+    ) for hit in references))
+
+
 def _also_offered(text, noun):
     """A complete second assertion may offer the object of an earlier reference."""
     for sentence in re.split(r"[.!?;]\s+", text):
@@ -169,8 +182,10 @@ def read(item, subject):
     excluded = bool(mention and (_NEGATED_OBJECT.search(lead) or _WITHDRAWAL.match(tail)))
     if denied and not mention and not has_denial(subject):
         excluded = bool(_noun("non-" + subject).search(text))
-    incomplete = bool("?" in text or status_only(text) or _NEEDS_DETAIL.search(text))
-    conflict = _conflicting(text, denied, mention)
+    conditional = bool(mention and re.match(r"(?:[, ]+)(?:only )?if\b", tail))
+    incomplete = bool(conditional or "?" in text or status_only(text) or _NEEDS_DETAIL.search(text)
+                      or _topic_only(text, audience or subject.partition(" for ")[2]))
+    conflict = retracted(text) or _conflicting(text, denied, mention)
     secondary = external or bool(role and not direct and not incomplete)
     weak = bool(_PROMOTIONAL.search(text))
     explicit = bool(direct and offer and not denied and not role and

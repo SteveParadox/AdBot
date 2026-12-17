@@ -5,7 +5,7 @@ import math
 import os
 
 from .classification import (
-    _forms, _label, direct_assessment, identity_signals, literal_label_equal, membership_topic, safe_excerpt, same_label,
+    _denied, _forms, _label, direct_assessment, identity_signals, literal_label_equal, membership_topic, safe_excerpt, same_label,
 )
 from .evidence_roles import has_denial, label_needs_review, secondary_role, status_only
 from .membership_calibration import distribution, log_odds, verdict
@@ -14,7 +14,7 @@ from .offline_nli import COUNTER, LocalInference, Unavailable, installed
 from .routing import literal_category, literal_tag, words
 
 
-POLICY_VERSION = "membership-v2.1"
+POLICY_VERSION = "membership-v2.2"
 
 
 def _result(item, verdict="unknown", evidence="", method="insufficient"):
@@ -103,7 +103,7 @@ def prepare(item):
         return _result(item, method="conflict")
     if reading.excluded_audience:
         return _result(item, "nonmatch", description, "scope")
-    if positive and (denied or other or reading.secondary or reading.excluded):
+    if positive and (other or reading.secondary or reading.excluded or (denied and _denied(description, subject))):
         return _result(item, method="conflict")
     if reading.secondary:
         return _result(item, "nonmatch", description, "related_only")
@@ -115,8 +115,8 @@ def prepare(item):
         if reading.explicit_offer:
             return _result(item, "match", description, "direct")
         explicit, quote = direct_assessment("semantic:" + subject, row)
-        if explicit == "match" and quote and not denied and (
-                positive or (quote == label and not label_needs_review(description, subject))):
+        if explicit == "match" and quote and (
+                positive or (not denied and quote == label and not label_needs_review(description, subject))):
             return _result(item, "match", quote, "direct")
     if has_denial(subject) and not reading.features["assertion"]:
         return _result(item)
