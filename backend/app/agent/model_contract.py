@@ -1,0 +1,158 @@
+"""Provider wire contracts. Validate untrusted envelopes before accepting model content."""
+import copy
+from functools import lru_cache
+import json
+import re
+
+
+class ModelError(RuntimeError):
+    pass
+
+
+class ModelContextExceeded(ModelError):
+    def __init__(self, message, components=None):
+        super().__init__(message)
+        self.components = components or {}
+
+
+class ModelRefusal(ModelError):
+    """An explicit refusal is terminal. Never retry it through a different provider."""
+
+
+def unique_fields(pairs):
+    result = {}
+    for field, value in pairs:
+        if field in result:
+            raise ValueError("Duplicate JSON response fields are ambiguous")
+        result[field] = value
+    return result
+
+
+@lru_cache(maxsize=32)
+def response_schema(schema):
+    document = schema.model_json_schema()
+
+    def compact(node):
+        if isinstance(node, dict):
+            # Display labels repeat property names and consume context without
+            # changing validation. Preserve properties actually named "title".
+            if isinstance(node.get("title"), str):
+                node.pop("title")
+            for value in node.values():
+                compact(value)
+        elif isinstance(node, list):
+            for value in node:
+                compact(value)
+
+    compact(document)
+    return document
+
+
+@lru_cache(maxsize=32)
+def structured_response_format(schema):
+    """Require the full wire shape; local validators still enforce action semantics."""
+    document = copy.deepcopy(response_schema(schema))
+
+    def has_open_mapping(node):
+        if isinstance(node, dict):
+            if node.get("type") == "object" and (
+                "properties" not in node or node.get("additionalProperties") not in (None, False)
+            ):
+                return True
+            return any(has_open_mapping(value) for value in node.values())
+        return isinstance(node, list) and any(has_open_mapping(value) for value in node)
+
+    # Extraction dictionaries have caller-defined keys. Do not close or discard
+    # those keys merely to satisfy a provider's strict-object subset.
+    if has_open_mapping(document):
+        return {"type": "json_object"}
+
+    def constrain(node):
+        if isinstance(node, dict):
+            node.pop("default", None)
+            if node.get("type") == "object" and "properties" in node:
+                node["required"] = list(node["properties"])
+                node["additionalProperties"] = False
+            for value in node.values():
+                constrain(value)
+        elif isinstance(node, list):
+            for value in node:
+                constrain(value)
+
+    constrain(document)
+    return {"type": "json_schema", "json_schema": {
+        "name": schema.__name__, "strict": True, "schema": document,
+    }}
+
+
+def validate_response(message, schema):
+    """Treat null optional collections as omitted, without relaxing required fields."""
+    # Only a complete standalone JSON fence is formatting; never invent fields.
+    if isinstance(message, str):
+        fenced = re.fullmatch(r"\s*```(?:json)?\s*\n([\s\S]*?)\n```\s*", message, re.I)
+        if fenced:
+            message = fenced[1]
+    value = json.loads(message, object_pairs_hook=unique_fields)
+    if isinstance(value, dict):
+        for name, field in schema.model_fields.items():
+            if name in value and value[name] is None and not field.is_required():
+                default = field.get_default(call_default_factory=True)
+                if isinstance(default, (list, dict)):
+                    value.pop(name)
+    # Keep JSON-mode validation and all semantic/citation/permission validators.
+    return schema.model_validate_json(json.dumps(value, allow_nan=False))
+
+
+def parse_envelope(raw):
+    data = json.loads(raw, object_pairs_hook=unique_fields)
+    if not isinstance(data, dict):
+        raise TypeError("Invalid model response envelope")
+    return data
+
+
+def completion_text(data, *, native):
+    """Return a single terminal answer, never a tool request or a streamed fragment."""
+    if native:
+        if data.get("done", True) is not True:
+            raise ValueError("Incomplete native response")
+        choice, stop = data, data.get("done_reason")
+    else:
+        choices = data.get("choices")
+        if not isinstance(choices, list) or len(choices) != 1 or not isinstance(choices[0], dict):
+            raise TypeError("Expected one model choice")
+        choice, stop = choices[0], choices[0].get("finish_reason")
+    message = choice.get("message")
+    if stop == "content_filter" or (isinstance(message, dict) and message.get("refusal")):
+        raise ModelRefusal("Model declined to return a usable response")
+    if stop == "length":
+        # The transport may retry within the existing output ceiling.
+        return None
+    if (stop not in (None, "stop", "end_turn", "eos_token") or not isinstance(message, dict)
+            or message.get("tool_calls") or message.get("function_call")
+            or not isinstance(message.get("content"), str)):
+        raise ValueError("Expected a completed textual response")
+    return message["content"]
+
+
+def record_usage(data, totals, *, native, estimated_input, estimated_output):
+    """Account each dimension separately. Unknown values retain their reservation."""
+    usage = data if native else data.get("usage", {})
+    if not isinstance(usage, dict):
+        raise ModelError("Invalid model usage metadata")
+    input_key, output_key = (("prompt_eval_count", "eval_count") if native
+                             else ("prompt_tokens", "completion_tokens"))
+    prompt = usage.get(input_key, estimated_input)
+    output = usage.get(output_key, estimated_output)
+    # Bound untrusted integers before SQL settlement. Even 100k UTF-8 characters,
+    # the wire schema and a thumbnail fit comfortably within this guard.
+    if any(type(value) is not int or not 0 <= value <= 1_000_000 for value in (prompt, output)):
+        raise ModelError("Invalid model usage metadata")
+    totals["reported_input" if input_key in usage else "estimated_input"] += prompt
+    totals["reported_output" if output_key in usage else "estimated_output"] += output
+    for key, field, limit in (("completion_tokens_details", "reasoning_tokens", output),
+                              ("prompt_tokens_details", "cached_tokens", prompt)):
+        detail = usage.get(key)
+        value = detail.get(field) if isinstance(detail, dict) else None
+        if type(value) is int and 0 <= value <= limit:
+            totals[field] += value
+    return prompt, output
