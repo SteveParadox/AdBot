@@ -9,6 +9,7 @@ from pydantic import Field, model_validator
 from ..schemas import Strict
 from .capture_review import column_role, satisfies_scope
 from .collection_state import COLLECTION_STATE, filtered_url, sensitive_url
+from .inventory_request import inventory_request
 
 
 # A role omitted by an older observer cannot be recovered by reclassifying
@@ -641,21 +642,42 @@ def _membership_record(row, entity):
     return record
 
 
-def prepare_classification(objective, capture, entity, category, *, local_review=None):
-    """Use exact observed labels first. Reuse only decisions bound to the same inputs."""
-    from .classification import direct_assessment, literal_label_equal, membership_topic, safe_excerpt, same_label
-    from .routing import literal_category, literal_tag
-    from .capture_review import scope_verdict, scoped_condition
+def _declared_collection(capture, entity):
+    """A bare collection role can be established by its own typed inventory.
 
-    tag = literal_tag(objective)
-    literal = literal_category(objective) or tag
-    scope = scoped_condition(objective)
+    Require both the exact scoped heading and the independently observed count
+    unit. Neither can establish a narrower category, topic or semantic synonym.
+    """
+    from .classification import same_label
+    from .routing import collection_role, collection_topic
+
+    scope = capture.get("scope")
+    if (not entity or entity != collection_role(entity) or collection_topic(entity)
+            or not scope or not same_label(scope[2], entity)):
+        return None
+    quote = capture.get("count_quote") or ""
+    total = _TOTAL.fullmatch(quote)
+    if total and same_label(total[2], entity) and _inventory_count(quote, scope[2]) == capture.get("expected_count"):
+        return quote
+    return None
+
+
+def prepare_classification(objective, capture, entity, category, *, local_review=None, request=None):
+    """Use exact observed labels first. Reuse only decisions bound to the same inputs."""
+    from .classification import _denied, direct_assessment, literal_label_equal, membership_topic, safe_excerpt, same_label
+    from .capture_review import scope_verdict, scoped_condition
+    from .evidence_roles import relationship, secondary_role, status_only
+
+    request = request or inventory_request(objective)
+    literal = request.literal
+    scope = scoped_condition(request)
     subject = entity.removeprefix("semantic:")
+    declared = _declared_collection(capture, entity)
     pending = []
     for identity, row in capture["records"].items():
         if category:
             row["identity"] = identity
-        if not scope and row.get("classification_key") == classification_key(objective, row):
+        if not (scope or literal or declared) and row.get("classification_key") == classification_key(objective, row):
             continue
         row.pop("classification_evidence", None)
         row.pop("classification_key", None)
@@ -666,25 +688,39 @@ def prepare_classification(objective, capture, entity, category, *, local_review
         topic = membership_topic(entity, row) if entity else ""
         labelled = any(same_label(v, topic) or same_label(v, subject) for v in labels)
         if literal:
-            metadata = row.get("observed_tags", []) if tag else labels
+            key, target = literal
+            metadata = row.get(key, [])
             all_observed = "\n".join((*excerpts, *row.get("observed_tags", [])))
             if metadata and all(safe_excerpt(v, all_observed) for v in metadata):
-                quote = next((v for v in metadata if literal_label_equal(v, literal)), None)
+                quote = next((v for v in metadata if literal_label_equal(v, target)), None)
                 row.update(classification="match" if quote else "excluded", classification_evidence=quote or metadata[0])
         elif entity and len(labels) <= 1:
             record = _membership_record(row, entity)
             if record.get("classification_conflict") or not safe_excerpt(identity, observed):
                 row["classification_key"] = classification_key(objective, row)
                 continue
-            verdict, quote = direct_assessment(entity, record)
-            if quote and quote != identity and (record["description"] or quote in labels):
-                row.update(classification=verdict, classification_evidence=quote)
+            if declared:
+                named = any(column_role(header) == "identity" and value == identity
+                            for header, value in row.get("observed_columns", ()))
+                prose = record["description"]
+                if (named and prose and "?" not in prose and not _denied(observed, subject)
+                        and not relationship(prose, subject) and not secondary_role(prose, subject)
+                        and not status_only(prose)):
+                    row.update(classification="match", classification_evidence=declared)
+            else:
+                verdict, quote = direct_assessment(entity, record)
+                if quote and quote != identity and (record["description"] or quote in labels):
+                    row.update(classification=verdict, classification_evidence=quote)
         if scope:
             # A single pair of model votes cannot prove two independent
             # conditions or exclude another record with the same evidence.
             predicate, proof = scope_verdict(scope, row)
             if predicate == "excluded" and safe_excerpt(proof, observed):
                 row.update(classification="excluded", classification_evidence=proof)
+            elif predicate == "match" and request.subject == "" and safe_excerpt(proof, observed):
+                # The user explicitly requested generic rows from a bound
+                # source, so the predicate is the only membership condition.
+                row.update(classification="match", classification_evidence=proof)
             elif predicate != "match" and row["classification"] != "excluded":
                 row["classification"] = "unknown"
                 row.pop("classification_evidence", None)
@@ -692,7 +728,7 @@ def prepare_classification(objective, capture, entity, category, *, local_review
         # An installed local assessor may inspect the competing description.
         if labelled and not literal and not scope and row["classification"] == "unknown" and local_review is not None:
             local_review.append(row)
-        elif scope or literal or labelled or row["classification"] != "unknown":
+        elif scope or literal or declared or labelled or row["classification"] != "unknown":
             row["classification_key"] = classification_key(objective, row)
         else:
             pending.append(row)
@@ -722,12 +758,10 @@ def apply_classification(objective, row, assessment, excerpts, category, entity)
     row["classification_key"] = classification_key(objective, row)
 
 
-def _contradictory_rows(objective, rows):
+def _contradictory_rows(objective, rows, request):
     """Opposite votes on identical facts are unresolved, even across batches."""
-    from .capture_review import scoped_condition
-    from .routing import literal_category, literal_tag
-
-    if scoped_condition(objective) or literal_category(objective) or literal_tag(objective):
+    request = request or inventory_request(objective)
+    if request.conditions or request.literal:
         return
 
     def comparable(values):
@@ -745,14 +779,14 @@ def _contradictory_rows(objective, rows):
             yield from peers
 
 
-def reconcile_assessments(objective, rows):
-    for row in _contradictory_rows(objective, rows):
+def reconcile_assessments(objective, rows, *, request=None):
+    for row in _contradictory_rows(objective, rows, request):
         row["classification"] = "unknown"
         row.pop("classification_evidence", None)
         row["classification_key"] = classification_key(objective, row)
 
 
-def retained_partial(partial, objective, capture, evidence):
+def retained_partial(partial, objective, capture, evidence, *, criteria=()):
     """A newer observation supersedes the older verdict, including on failure."""
     if not partial or "structured_records" not in partial:
         return partial
@@ -760,17 +794,19 @@ def retained_partial(partial, objective, capture, evidence):
             capture_intact(objective, partial, evidence)
             and capture_intact(objective, partial, partial.get("evidence", []))):
         return None
+    request = inventory_request(objective, criteria)
     current = (capture or {}).get("records", {})
     seen = {(identity, row["source_url"]) for identity, row in current.items()}
     if any(row.get("classification") == "excluded" for row in current.values()):
         # A different identity can still carry the exact same evidence. Never
         # publish a disputed match from an earlier, separately reviewed group.
-        disputed = _contradictory_rows(objective, [*partial["structured_records"], *current.values()])
+        disputed = _contradictory_rows(objective, [*partial["structured_records"], *current.values()], request)
         seen.update((row.get("identity"), row["source_url"]) for row in disputed)
-    sources = {e["id"]: e.get("url") for e in partial.get("evidence", [])}
+    sources = {e["id"]: e.get("url") for e in partial.get("evidence", [])
+               if not request.source or " ".join(e["quote"].partition("\n")[0].casefold().split()) == request.source}
     rows = [row for row in partial["structured_records"]
             if row.get("classification") == "match" and row.get("classification_key") == classification_key(objective, row)
-            and satisfies_scope(objective, row)
+            and satisfies_scope(request, row)
             and (row["identity"], row["source_url"]) not in seen
             and sources.get(f"capture-{row['step_id']}") == row["source_url"]]
     if not rows:
@@ -779,6 +815,21 @@ def retained_partial(partial, objective, capture, evidence):
     retained = {**partial, "structured_records": rows, "evidence": [e for e in partial["evidence"] if e["id"] in ids]}
     retained["capture_digest"] = capture_digest(objective, retained, retained["evidence"])
     return retained
+
+
+def unfiltered_partial_rows(objective, criteria, route, capture):
+    """An interrupted structural projection can show raw rows only in its original scope."""
+    from .capture_review import check_scope
+
+    if capture.get("restrict_to_objective") or category_entity(objective, route):
+        return []
+    try:
+        check_scope(objective, False, request=inventory_request(objective, criteria),
+                    source=capture["scope"][2], projection=capture["scope"][3],
+                    headers=capture.get("projection_headers", ()))
+    except (KeyError, IndexError, TypeError, ValueError):
+        return []
+    return list(capture["records"].values())
 
 
 def verification_capture(capture, records):
