@@ -166,3 +166,65 @@ async def test_typed_role_label_reaches_assessor_but_unseen_denial_does_not(monk
     await offline_collection.assess_directory(SimpleNamespace(memory={}), directory, None, None)
     assert [row["id"] for row in received] == ["clean"]
     assert received[0]["label"] == "Connector"
+
+
+async def test_pause_blocks_admission_before_and_between_assessments(monkeypatch):
+    gate = asyncio.Event()
+    arrivals = asyncio.Queue()
+    runner = SimpleNamespace(memory={}, deadline=time.time() + 20, gate=gate)
+    observed = []
+    loop = asyncio.get_running_loop()
+
+    async def snapshot(_):
+        arrivals.put_nowait(deepcopy(runner.memory["offline_semantics"]))
+
+    def classify(items, model):
+        observed.append((len(items), model.admission()))
+        if len(observed) == 1:
+            loop.call_soon_threadsafe(gate.clear)
+        return []
+
+    runner.checkpoint = snapshot
+    monkeypatch.setattr(offline_collection, "installed", lambda: True)
+    monkeypatch.setattr(offline_collection, "evaluate", classify)
+    cfg = SimpleNamespace(offline_semantics="installed", offline_semantic_max_pairs=100, offline_semantic_seconds=10)
+    task = asyncio.create_task(offline_collection.classify_local(runner, None, [{"id": n} for n in range(33)], cfg))
+    first = await asyncio.wait_for(arrivals.get(), 2)
+    assert first["reserved_ms"] > 0 and not observed
+    gate.set()
+    while (await asyncio.wait_for(arrivals.get(), 3))["reserved_pairs"] != 10:
+        pass
+    assert not gate.is_set() and observed == [(32, True)]
+    gate.set()
+    await asyncio.wait_for(task, 3)
+    assert observed == [(32, True), (1, True)]
+    assert runner.memory["offline_semantics"]["reserved_ms"] == 0
+
+
+async def test_lost_worker_cannot_spend_local_time_twice_when_pairs_remain(monkeypatch):
+    snapshots, launches = [], []
+    clock = [50.]
+    virtual = SimpleNamespace(monotonic=lambda: clock[0], time=time.time)
+    cfg = SimpleNamespace(offline_semantics="installed", offline_semantic_max_pairs=100, offline_semantic_seconds=1)
+    runner = SimpleNamespace(memory={}, deadline=time.time() + 30, gate=asyncio.Event())
+    runner.gate.set()
+
+    async def checkpoint(_):
+        snapshots.append(deepcopy(runner.memory))
+
+    def classify(items, model):
+        launches.append(model.limit)
+        clock[0] += .9
+        raise asyncio.CancelledError
+
+    runner.checkpoint = checkpoint
+    monkeypatch.setattr(offline_collection, "installed", lambda: True)
+    monkeypatch.setattr(offline_collection, "evaluate", classify)
+    for module in (offline_collection, offline_nli):
+        monkeypatch.setattr(module, "time", virtual)
+    with pytest.raises(asyncio.CancelledError):
+        await offline_collection.classify_local(runner, None, [{"id": 1}], cfg)
+    runner.memory = snapshots[-1]
+    assert runner.memory["offline_semantics"]["reserved_ms"] == 1000
+    assert await offline_collection.classify_local(runner, None, [{"id": 1}], cfg) == {}
+    assert launches == [10]

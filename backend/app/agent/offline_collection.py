@@ -1,11 +1,12 @@
 """Admission and durable metering for worker-owned, non-generative membership."""
 import asyncio
+import math
 import time
 
 from .classification import membership_topic, safe_excerpt, same_label, verdict_digest
 from .evidence_roles import has_denial, relationship, status_only
 from .membership import evaluate, observed_item
-from .offline_nli import LocalInference, REVISION, installed
+from .offline_nli import LocalInference, Paused, REVISION, installed
 from .routing import literal_category, literal_tag
 
 
@@ -18,16 +19,24 @@ async def classify_local(runner, controller, items, cfg):
         return {}
     ledger = runner.memory.setdefault("offline_semantics", {
         "asset": REVISION, "pairs": 0, "tokens": 0, "elapsed_ms": 0, "cpu_ms": 0, "cache_hits": 0,
-        "reserved_pairs": 0, "unavailable": 0, "assessed": 0, "abstained": 0,
+        "reserved_pairs": 0, "reserved_ms": 0, "unavailable": 0, "assessed": 0, "abstained": 0,
     })
     if ledger["asset"] != REVISION:
         return {}
     remaining = cfg.offline_semantic_max_pairs - ledger["pairs"] - ledger["reserved_pairs"]
-    seconds = min(cfg.offline_semantic_seconds - ledger["elapsed_ms"] / 1000, getattr(runner, "deadline", 0) - time.time() - 3)
+    if ledger["reserved_pairs"]:
+        # A lost in-flight batch could have consumed the entire reservation.
+        # This also covers older checkpoints that carried no reserved time.
+        return {}
+    spent_ms = ledger["elapsed_ms"] + ledger.setdefault("reserved_ms", 0)
+    seconds = min(cfg.offline_semantic_seconds - spent_ms / 1000, getattr(runner, "deadline", 0) - time.time() - 3)
     if seconds <= 0 or remaining < 2:
         return {}
     # The cache is discarded after this collection, including on cancellation.
     model = LocalInference(remaining, seconds)
+    gate = getattr(runner, "gate", None)
+    if gate is not None:
+        model.admission = gate.is_set
     results = {}
     for start in range(0, len(items), 32):
         batch = items[start:start + 32]
@@ -36,12 +45,29 @@ async def classify_local(runner, controller, items, cfg):
         before = model.usage.copy()
         reservation = min(model.limit - before["pairs"], 10 * len(batch))
         ledger["reserved_pairs"] += reservation
+        reserved_time = max(0, math.ceil((model.deadline - time.monotonic()) * 1000))
+        ledger["reserved_ms"] += reserved_time
         await runner.checkpoint(controller)
         limit = model.limit
         model.limit = before["pairs"] + reservation
         dispatched = time.monotonic()
         try:
-            decisions = await asyncio.to_thread(evaluate, batch, model=model)
+            decisions = []
+            while time.monotonic() < model.deadline:
+                if gate is not None and not gate.is_set():
+                    try:
+                        await asyncio.wait_for(gate.wait(), timeout=max(0, model.deadline - time.monotonic()))
+                    except TimeoutError:
+                        break
+                    # Check lease ownership after any suspension.
+                    await runner.checkpoint(controller)
+                    continue
+                try:
+                    decisions = await asyncio.to_thread(evaluate, batch, model=model)
+                    break
+                except Paused:
+                    # Already scored pairs are cached in this invocation.
+                    continue
         except asyncio.CancelledError:
             # A native kernel already in progress can finish. Stop this job
             # from dispatching another pair and retain its durable reservation.
@@ -50,7 +76,8 @@ async def classify_local(runner, controller, items, cfg):
         if model.limit:
             model.limit = limit
         ledger["reserved_pairs"] -= reservation
-        ledger["elapsed_ms"] += round(1000 * (time.monotonic() - dispatched))
+        ledger["reserved_ms"] -= reserved_time
+        ledger["elapsed_ms"] += math.ceil(1000 * (time.monotonic() - dispatched))
         for key in ("pairs", "tokens", "cpu_ms", "cache_hits", "unavailable"):
             ledger[key] += model.usage[key] - before[key]
         for decision in decisions:

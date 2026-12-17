@@ -129,6 +129,10 @@ def _load(asset):
     return np, tokenizer, session
 
 
+class Paused(Exception):
+    """Release the CPU slot and yield to the job pause gate before another pair."""
+
+
 class LocalInference:
     """One job-local representation cache and a hard, shared wall-time limit."""
 
@@ -136,6 +140,7 @@ class LocalInference:
         self.limit = min(1024, max(0, pairs))
         self.deadline = time.monotonic() + min(180, max(0, seconds))
         self.cancelled = threading.Event()
+        self.admission = None
         self.scores = {}
         self.usage = {"asset": REVISION, "pairs": 0, "cache_hits": 0, "tokens": 0,
                       "cpu_ms": 0, "elapsed_ms": 0, "unavailable": 0}
@@ -143,6 +148,8 @@ class LocalInference:
     def score(self, premise, hypothesis, asset=PRIMARY):
         if self.cancelled.is_set():
             raise Unavailable("Local inference cancelled")
+        if self.admission is not None and not self.admission():
+            raise Paused
         if not premise.strip() or len(premise) > 1400 or not hypothesis or len(hypothesis) > 480:
             raise Unavailable("Incomplete input")
         key = (asset.revision, premise, hypothesis)
@@ -163,6 +170,8 @@ class LocalInference:
             encoded = tokenizer.encode(premise, hypothesis)
             if len(encoded.ids) > 160 or self.cancelled.is_set() or time.monotonic() >= self.deadline:
                 raise Unavailable("Local inference cannot cover the complete text in budget")
+            if self.admission is not None and not self.admission():
+                raise Paused
             self.usage["pairs"] += 1
             self.usage["tokens"] += len(encoded.ids)
             # Singleton inputs avoid batch-dependent activation quantization.
@@ -179,7 +188,7 @@ class LocalInference:
             # The two pinned classifiers expose different output vocabularies.
             self.scores[key] = distribution[0] if asset == PRIMARY else distribution
             return self.scores[key]
-        except Unavailable:
+        except (Paused, Unavailable):
             raise
         except Exception:
             self.limit = 0
