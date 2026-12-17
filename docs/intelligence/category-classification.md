@@ -1,5 +1,9 @@
 # Classifying a catalog from a user objective
 
+The [offline evidence guide](stage4/semantics/README.md) covers the current
+worker, asset versions, calibration, resource limits and review evidence.
+The comparisons below preserve the earlier PR experiments and their failures.
+
 Use “List all torque wrenches” to request records that belong to that category. Use “List all entries labeled torque wrench” when the site's own label defines the answer. The second request is a literal filter, with case and spacing normalized. It needs a visible category field. A missing label stays unresolved.
 
 ## How the agent decides
@@ -7,18 +11,18 @@ Use “List all torque wrenches” to request records that belong to that catego
 1. The router retains the subject of a simple inventory request. Structural nouns such as “articles” and “tools” help select the source. They do not define the topic. Multiple goals, extra criteria, datasets and complex constraints keep their established planning or extraction routes. The deterministic English parser accepts up to eight subject words. The original objective goes to the classifier.
 2. The browser observes a bounded set of records, their labels and descriptions. Counts may use the requested subject itself. Error responses cannot supply a directory. Scope, filters, pagination, resource limits and the advertised total are checked separately from membership.
 3. A visible matching category or unambiguous self-identification can qualify a record locally. Contradictions and instructions embedded in observations can block acceptance. A mention in a tag or an unrelated description cannot qualify a record by itself. English inflection and denial checks are conservative heuristics.
-4. For unresolved directory records, AdBot asks the configured model to classify each supplied ID from its own text. It then sends the same objective and observations in reverse record order with a separate review instruction. The reviewer cannot see the proposal. Both must agree on the verdict and the exact excerpt number. An unknown-only batch skips review. The same provider may serve both calls, so correlated mistakes remain possible. Agreement does not create a second source.
+4. The optional offline classifier evaluates eligible unresolved descriptions and labels against the complete requested role. The generative path is available only with a configured provider. It asks for a decision from each supplied ID's own text and sends the objective and observations in reverse record order with a separate review instruction. The reviewer cannot see the proposal. Both must agree on the verdict and the exact excerpt number. An unknown-only batch skips review. The same provider may serve both calls, so correlated mistakes remain possible. Agreement does not create a second source. Explicit competing identities can require independent local evidence or abstention.
 5. Directory batches reserve up to two calls within the configured classification ceiling before dispatch. Existing provider, time, concurrency and token limits remain in force. Identical observed records share an assessment. A batch without enough budget for review stays unresolved. Pending records prevent an exhaustive success. An exact site-label request never falls back to guessed synonyms.
 6. Structured discovery retains source fields when the output projects only a name. A model cannot disable category filtering by dropping a flag. It uses the existing separate completion verifier, which checks the selected records and cited captures. Reobserving the same identity at the same source supersedes the old verdict. A different source keeps its own record.
 7. Checkpoint digests bind verdicts to their objective, observation and source. They detect stale or inconsistent internal state. They are unkeyed and provide no independent proof that a website is truthful. Legacy directory coverage is recollected when its scope is missing. A legacy structured capture without a valid observation digest cannot certify completion and can require a fresh task.
 
-No domain, category synonym map, training step, database migration or new provider is required to add a category. Direct decisions can run with inference disabled. Semantic comparisons require a configured provider and sufficient budget. The exact label of a site can be narrower than the user's intended meaning.
+No domain, category synonym map, training step, database migration or new provider is required to add a category. Direct decisions can run with inference disabled. Semantic comparisons require a separately installed classifier or a configured provider and sufficient budget. The exact label of a site can be narrower than the user's intended meaning.
 
 ## Review corrections
 
 Catalog type and record membership are separate checks. A product listing can contain tools, but a product is not necessarily a tool. A category such as “Pottery” on a generic product page needs additional evidence to qualify an item as a pottery tool. Literal label matching preserves punctuation, including the difference between C, C++ and C#. Structured extraction ignores incidental tags as membership evidence and keeps unfiltered requests for table rows out of classification. The updated checkpoint digests invalidate older verdicts.
 
-## Evaluation
+## Historical evaluation before offline inference
 
 The pinned main commit is `ea05abb13052bb1f57d6a589ee0c7863bf084838`. It already contains the merge of PR #39. The tested code is `2db66b4d415973216fa277d224ae0a57ab653ba9`, tree `a14f39f3623059541959ccdb720447724d795dbc`. The following [paired results](category-transfer.json) use the same tests on both revisions. Timings include pytest setup and teardown and are single observations.
 
