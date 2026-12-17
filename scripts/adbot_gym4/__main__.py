@@ -1,4 +1,5 @@
 """Run, replay or compare isolated Stage 4 diagnostics."""
+
 import argparse
 from pathlib import Path
 
@@ -39,4 +40,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

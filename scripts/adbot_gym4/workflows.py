@@ -1,4 +1,5 @@
 """Exercise committed application transactions using disposable, scoped fixture state."""
+
 from __future__ import annotations
 
 import json
@@ -19,8 +20,7 @@ from app.cognition.skills.api import Decision
 from app.cognition.skills.projection import project
 from app.cognition.skills.registry import discover, review
 from app.config import settings
-from app.db import (AgentTask, DataChange, Dataset, ExtractedRecord, ExtractionSchema, Job, Session,
-                    Website, transaction)
+from app.db import AgentTask, DataChange, Dataset, ExtractedRecord, ExtractionSchema, Job, Session, Website, transaction
 from app.extraction.engine import process_record
 from app.extraction.persistence import save_page
 from app.extraction.query import DatasetQuery, select_records
@@ -29,8 +29,9 @@ from app.extraction.service import snapshot
 
 
 def website(session, domain, owner="gym"):
-    site = Website(owner=owner, name="Fixture " + domain, base_url=f"https://{domain}/",
-                   allowed_domains=[domain], configuration={})
+    site = Website(
+        owner=owner, name="Fixture " + domain, base_url=f"https://{domain}/", allowed_domains=[domain], configuration={}
+    )
     session.add(site)
     session.flush()
     return site
@@ -43,14 +44,20 @@ def capture(p, url="https://fixture.org/stock"):
     proof = dict(complete=p.get("verified", True), checks=[check])
     if p.get("historical"):
         proof["historical_unverified"] = True
-    records = [dict(source_url=p.get("record_url", url), step_id=p.get("step", 1),
-                    fields={"Name": name, "Price": price}) for name, price in rows]
+    records = [
+        dict(source_url=p.get("record_url", url), step_id=p.get("step", 1), fields={"Name": name, "Price": price})
+        for name, price in rows
+    ]
     if "classification" in p:
         for row in records:
             row["classification"] = p["classification"]
-    return {"claims": [], "verification": proof,
-            "evidence": [dict(id="capture-1", url=url, step_id=1, quote=quote, verification_status="verified")],
-            "structured_records": records, **({"partial": True} if p.get("partial") else {})}
+    return {
+        "claims": [],
+        "verification": proof,
+        "evidence": [dict(id="capture-1", url=url, step_id=1, quote=quote, verification_status="verified")],
+        "structured_records": records,
+        **({"partial": True} if p.get("partial") else {}),
+    }
 
 
 def skill(p):
@@ -77,8 +84,14 @@ def reuse(p, metrics):
         evaluate(state, {"url": site.base_url}, result["evidence"], verified=True, collection_complete=True)
         records = {str(i): deepcopy(row) for i, row in enumerate(result["structured_records"])}
         memory = dict(structured_capture={"records": records}, planning=state, evidence=deepcopy(result["evidence"]))
-        task = AgentTask(job_id=job.id, objective=objective, mode="assisted", memory=memory,
-                         options={"memory_enabled": True}, result=result)
+        task = AgentTask(
+            job_id=job.id,
+            objective=objective,
+            mode="assisted",
+            memory=memory,
+            options={"memory_enabled": True},
+            result=result,
+        )
         session.add(task)
         session.flush()
         task_outcome(session, job, objective, task.result)
@@ -89,9 +102,11 @@ def reuse(p, metrics):
         return [r["values"] for r in report["rows"]] if report else None
 
     def revision(action=None):
-        item, = discover(session, "gym", 0, 25, website_id=first.id)["items"]
+        (item,) = discover(session, "gym", 0, 25, website_id=first.id)["items"]
         if action:
-            review(session, "gym", item["id"], Decision(action=action, digest=item["digest"], revision=item["revision"]))
+            review(
+                session, "gym", item["id"], Decision(action=action, digest=item["digest"], revision=item["revision"])
+            )
         return item
 
     with Session() as session:
@@ -103,8 +118,14 @@ def reuse(p, metrics):
         active = outcome(other, p["rows"], "approved")
         revision("retire")
         retired = outcome(other, p["rows"], "retired")
-        return dict(before=before, unreviewed=pending, approved=active, retired=retired,
-                    uses=revision()["uses"], source_preserved=all(preserved))
+        return dict(
+            before=before,
+            unreviewed=pending,
+            approved=active,
+            retired=retired,
+            uses=revision()["uses"],
+            source_preserved=all(preserved),
+        )
 
 
 def dataset(p, metrics):
@@ -118,8 +139,13 @@ def dataset(p, metrics):
         spec = ExtractionSchema(owner=owner, version=1, name=schema["name"], definition=schema)
         session.add(spec)
         session.flush()
-        dataset = Dataset(owner=owner, website_id=site.id, schema_id=spec.id, name="Records",
-                          options=DatasetOptions().model_dump(mode="json"))
+        dataset = Dataset(
+            owner=owner,
+            website_id=site.id,
+            schema_id=spec.id,
+            name="Records",
+            options=DatasetOptions().model_dump(mode="json"),
+        )
         session.add(dataset)
         session.flush()
         site_id, dataset_id = site.id, dataset.id
@@ -127,8 +153,15 @@ def dataset(p, metrics):
     for pages in p["observations"]:
         token = secrets.token_hex(12)
         with transaction() as session:
-            job = Job(owner=owner, website_id=site_id, job_type="agent", status="running",
-                      lease_token=token, lease_until=time.time() + 60, snapshot={})
+            job = Job(
+                owner=owner,
+                website_id=site_id,
+                job_type="agent",
+                status="running",
+                lease_token=token,
+                lease_until=time.time() + 60,
+                snapshot={},
+            )
             session.add(job)
             session.flush()
             snapshot(session, job, dataset_id)
@@ -155,9 +188,11 @@ def dataset(p, metrics):
         result = select_records(session, dataset_id, schema, DatasetQuery.model_validate(p["query"]))
         changes = None
         if p["changes"]:
-            pairs = session.execute(select(ExtractedRecord, DataChange)
-                                    .join(DataChange, DataChange.record_id == ExtractedRecord.id)
-                                    .where(ExtractedRecord.dataset_id == dataset_id, DataChange.kind != "new"))
+            pairs = session.execute(
+                select(ExtractedRecord, DataChange)
+                .join(DataChange, DataChange.record_id == ExtractedRecord.id)
+                .where(ExtractedRecord.dataset_id == dataset_id, DataChange.kind != "new")
+            )
             changes = sorted([[r.data["code"], event.kind, event.details.get("fields", [])] for r, event in pairs])
         return {"rows": [r.data for r in result], "changes": changes}
 
@@ -170,10 +205,17 @@ async def provider(p, metrics):
     """Synthetic transport only. All actual retry/fallback logic belongs to the candidate."""
     client_cls = httpx.AsyncClient
     cfg = settings()
-    synthetic = dict(ai_provider="groq", groq_base_url="https://primary.invalid/v1",
-                     groq_api_key=SecretStr(secrets.token_urlsafe(32)), ai_model="fixture-primary",
-                     ai_provider_order="", ai_fallback_provider="local", ai_retries=0,
-                     ai_fallback_base_url="http://127.0.0.1:11434/v1", ai_fallback_model="fixture-local")
+    synthetic = dict(
+        ai_provider="groq",
+        groq_base_url="https://primary.invalid/v1",
+        groq_api_key=SecretStr(secrets.token_urlsafe(32)),
+        ai_model="fixture-primary",
+        ai_provider_order="",
+        ai_fallback_provider="local",
+        ai_retries=0,
+        ai_fallback_base_url="http://127.0.0.1:11434/v1",
+        ai_fallback_model="fixture-local",
+    )
     hosts, answers = [], []
 
     def respond(request):
@@ -185,8 +227,13 @@ async def provider(p, metrics):
         if type(value) is int:
             return httpx.Response(value)
         content = json.dumps({"field": "invalid"} if value == "schema" else {"status": value})
-        return httpx.Response(200, json={"choices": [{"message": {"content": content}}],
-                                         "usage": {"prompt_tokens": 10, "completion_tokens": 5}})
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": content}}],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 5},
+            },
+        )
 
     def transport(**options):
         return client_cls(transport=httpx.MockTransport(respond), **options)
@@ -206,4 +253,3 @@ async def provider(p, metrics):
             for field, count in client.usage_totals.items():
                 metrics["simulated_" + field] = count
     return {"hosts": hosts, "answers": answers}
-

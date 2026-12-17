@@ -1,4 +1,5 @@
 """Real Chromium against in-memory pages only. No DNS, listener or external egress."""
+
 from __future__ import annotations
 
 import json
@@ -24,6 +25,7 @@ ORIGIN = "https://fixture.org"
 
 class Environment:
     """The transport supplies a finite set of GET pages, never an action or answer."""
+
     cfg = {"navigation_timeout_ms": 3000}
     options = {"allow_form_input": False, "allow_downloads": False}
 
@@ -50,8 +52,9 @@ class Environment:
             await route.abort()
             return
         self.metrics["document_reads"] += 1
-        await route.fulfill(status=200, content_type="text/html; charset=utf-8",
-                            body="<!doctype html>" + self.pages[req.url])
+        await route.fulfill(
+            status=200, content_type="text/html; charset=utf-8", body="<!doctype html>" + self.pages[req.url]
+        )
 
     async def visit(self, page, url, navigate=True):
         await self.permitted(url)
@@ -80,9 +83,14 @@ async def probe(page, p, metrics):
         for item in observation["elements"]:
             if item["role"] != role or item["name"] != name:
                 continue
-            decision = Decision(decision="CLICK", target=Target(element_id=item["element_id"]),
-                                observation="Observed control", reason="Test identity binding only",
-                                expected_result="The observed identity is unchanged", confidence=1)
+            decision = Decision(
+                decision="CLICK",
+                target=Target(element_id=item["element_id"]),
+                observation="Observed control",
+                reason="Test identity binding only",
+                expected_result="The observed identity is unchanged",
+                confidence=1,
+            )
             metrics["resolution_checks"] += 1
             try:
                 await observer.resolve(decision, page, "t1")
@@ -99,8 +107,9 @@ async def reading(page, env, p):
         await env.visit(page, url)
         obs = await observer.observe(page, "t1", p["objective"], research=True)
         env.metrics["observations"] += 1
-        obs["research_chunks"] = ranked_chunks(obs.get("research_chunks", []), p["objective"],
-                                               obs.get("title", ""), criteria=p["criteria"])
+        obs["research_chunks"] = ranked_chunks(
+            obs.get("research_chunks", []), p["objective"], obs.get("title", ""), criteria=p["criteria"]
+        )
         capture_evidence(obs, evidence, n, [], p["criteria"])
     return [[row["url"], row["quote"]] for row in evidence]
 
@@ -144,8 +153,11 @@ async def catalog(open_page, page, env, p):
     result = directory_result(directory.state, terminal)
     records = result["directory"]["records"]
     env.metrics["recovery_actions"] = result["directory"]["recovery_actions"]
-    return {"complete": result["verification"]["complete"], "rows": [row["cells"] for row in records],
-            "recovered": resumed or bool(env.metrics["recovery_actions"])}
+    return {
+        "complete": result["verification"]["complete"],
+        "rows": [row["cells"] for row in records],
+        "recovered": resumed or bool(env.metrics["recovery_actions"]),
+    }
 
 
 class Chromium:
@@ -160,14 +172,19 @@ class Chromium:
             self.browser = await playwright.chromium.launch()
             self.stack.push_async_callback(self.browser.close)
         async with AsyncExitStack() as pages:
+
             async def open_page():
                 ctx = await self.browser.new_context(service_workers="block", accept_downloads=False)
                 pages.push_async_callback(ctx.close)
                 ctx.set_default_timeout(3000)
                 await ctx.route("**/*", env.serve)
                 page = await ctx.new_page()
-                page.on("response", lambda response: env.responses.update({page: response})
-                        if response.request.is_navigation_request() else None)
+                page.on(
+                    "response",
+                    lambda response: env.responses.update({page: response})
+                    if response.request.is_navigation_request()
+                    else None,
+                )
                 return page
 
             page = await open_page()
@@ -184,4 +201,3 @@ class Chromium:
                     raise ValueError("Capture truncated")
                 return normalize(result["records"], schema, page.url)
             return await probe(page, p, metrics)
-

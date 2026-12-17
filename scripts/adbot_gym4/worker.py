@@ -1,4 +1,5 @@
 """Container entry point. Reads only projected inputs. Never imports the evaluator."""
+
 import asyncio
 import json
 import os
@@ -13,10 +14,14 @@ from pathlib import Path
 
 def diagnose(exc):
     allowed = {"worker.py", "components.py", "workflows.py", "browser.py"}
-    return {"exception": type(exc).__name__, "adapter_lines": [
-        [Path(frame.filename).name, frame.lineno] for frame in traceback.extract_tb(exc.__traceback__)
-        if Path(frame.filename).name in allowed
-    ][-3:]}
+    return {
+        "exception": type(exc).__name__,
+        "adapter_lines": [
+            [Path(frame.filename).name, frame.lineno]
+            for frame in traceback.extract_tb(exc.__traceback__)
+            if Path(frame.filename).name in allowed
+        ][-3:],
+    }
 
 
 async def execute(requests):
@@ -59,12 +64,15 @@ async def execute(requests):
             rows.append({**row, "metrics": metrics, "elapsed_us": (time.perf_counter_ns() - started) // 1000})
     engine.dispose()
     usage = [resource.getrusage(who) for who in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN)]
-    return {"rows": rows, "environment": {
-        "python": ".".join(map(str, sys.version_info[:3])),
-        "chromium": chromium.browser.version if chromium.browser else None,
-        "peak_parent_kib": usage[0].ru_maxrss,
-        "cpu_seconds": round(sum(u.ru_utime + u.ru_stime for u in usage), 4),
-    }}
+    return {
+        "rows": rows,
+        "environment": {
+            "python": ".".join(map(str, sys.version_info[:3])),
+            "chromium": chromium.browser.version if chromium.browser else None,
+            "peak_parent_kib": usage[0].ru_maxrss,
+            "cpu_seconds": round(sum(u.ru_utime + u.ru_stime for u in usage), 4),
+        },
+    }
 
 
 def main():
@@ -78,8 +86,12 @@ def main():
     os.environ.update(
         ADBOT_DATABASE_URL="sqlite:////tmp/fixture.db",
         ADBOT_API_KEYS=secrets.token_urlsafe(40),
-        ADBOT_AI_PROVIDER="disabled", ADBOT_AI_FALLBACK_PROVIDER="disabled", ADBOT_AI_PROVIDER_ORDER=" ",
-        ADBOT_REDIS_URL="", ADBOT_MEMORY_ENABLED="true", ADBOT_MEMORY_VECTOR_ENABLED="false",
+        ADBOT_AI_PROVIDER="disabled",
+        ADBOT_AI_FALLBACK_PROVIDER="disabled",
+        ADBOT_AI_PROVIDER_ORDER=" ",
+        ADBOT_REDIS_URL="",
+        ADBOT_MEMORY_ENABLED="true",
+        ADBOT_MEMORY_VECTOR_ENABLED="false",
         ADBOT_ARTIFACT_DIR="/tmp/artifacts",
     )
     try:
@@ -93,4 +105,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

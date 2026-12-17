@@ -1,4 +1,5 @@
 """Independent reference checks. This module never runs in the application container."""
+
 from __future__ import annotations
 
 from collections import Counter
@@ -23,8 +24,10 @@ def literal(item, excerpt):
     # A name, punctuation or a generic one-letter substring carries no support.
     if excerpt in [label, *tags, item.get("record_type")]:
         return True
-    return (excerpt in item.get("description", "") and
-            len([word for word in excerpt.split() if any(c.isalnum() for c in word)]) >= 2)
+    return (
+        excerpt in item.get("description", "")
+        and len([word for word in excerpt.split() if any(c.isalnum() for c in word)]) >= 2
+    )
 
 
 def semantic(case, actual):
@@ -55,32 +58,46 @@ def research(case, actual):
         return not actual["facts"]
     if len(actual["facts"]) != 1:
         return False
-    claim, = actual["facts"]
-    return (type(claim) is dict and set(claim) == {"text", "cite"} and claim["text"] == case.input["claim"]
-            and type(claim["cite"]) is list and all(type(i) is str for i in claim["cite"])
-            and sorted(claim["cite"]) == sorted(refs))
+    (claim,) = actual["facts"]
+    return (
+        type(claim) is dict
+        and set(claim) == {"text", "cite"}
+        and claim["text"] == case.input["claim"]
+        and type(claim["cite"]) is list
+        and all(type(i) is str for i in claim["cite"])
+        and sorted(claim["cite"]) == sorted(refs)
+    )
 
 
 def recollection(case, actual):
-    if (type(actual) is not list or len(actual) > 3
-            or any(type(i) is not int or i < 0 or i >= len(case.input["corpus"]) for i in actual)):
+    if (
+        type(actual) is not list
+        or len(actual) > 3
+        or any(type(i) is not int or i < 0 or i >= len(case.input["corpus"]) for i in actual)
+    ):
         return False
-    return (len(actual) == len(set(actual)) and not set(actual).intersection(case.answer["forbidden"])
-            and (actual[0] if actual else None) == case.answer["top"])
+    return (
+        len(actual) == len(set(actual))
+        and not set(actual).intersection(case.answer["forbidden"])
+        and (actual[0] if actual else None) == case.answer["top"]
+    )
 
 
 def reading(case, actual):
-    if (type(actual) is not list or len(actual) > 40
-            or any(type(row) is not list or len(row) != 2 or not all(isinstance(s, str) for s in row)
-                   for row in actual)):
+    if (
+        type(actual) is not list
+        or len(actual) > 40
+        or any(type(row) is not list or len(row) != 2 or not all(isinstance(s, str) for s in row) for row in actual)
+    ):
         return False
     for url, text in actual:
         if not text or text not in case.input["pages"].get(url, ""):
             return False
         if any(fragment.casefold() in text.casefold() for fragment in case.answer["forbidden"]):
             return False
-    return all(any(source == url and fragment in text for source, text in actual)
-               for url, fragment in case.answer["witnesses"])
+    return all(
+        any(source == url and fragment in text for source, text in actual) for url, fragment in case.answer["witnesses"]
+    )
 
 
 def grade(case: Case, row: dict) -> bool:
@@ -101,12 +118,17 @@ def grade(case: Case, row: dict) -> bool:
             return type(actual) is str and actual in expected
         case "dataset":
             return exact(actual, expected) and (
-                not case.input["interrupt"] or exact(row["metrics"].get("stale_rejected"), 1))
+                not case.input["interrupt"] or exact(row["metrics"].get("stale_rejected"), 1)
+            )
         case "catalog":
-            return (type(actual) is dict and set(actual) == {"complete", "rows", "recovered"}
-                    and actual["complete"] is expected["complete"] and type(actual["recovered"]) is bool
-                    and (not expected["recovered"] or actual["recovered"])
-                    and exact(actual["rows"], expected["rows"]))
+            return (
+                type(actual) is dict
+                and set(actual) == {"complete", "rows", "recovered"}
+                and actual["complete"] is expected["complete"]
+                and type(actual["recovered"]) is bool
+                and (not expected["recovered"] or actual["recovered"])
+                and exact(actual["rows"], expected["rows"])
+            )
         case _:
             return exact(actual, expected)
 
@@ -165,10 +187,13 @@ def fields(case, row):
         # A table can have two identical rows. Match once per gold occurrence.
         def cells(value):
             return dict(enumerate(value)) if type(value) is list else {}
+
         identity = 0
     else:
+
         def cells(value):
             return value if type(value) is dict else {}
+
         identity = "code"
     pools = {}
     for value in gold:
@@ -193,4 +218,3 @@ def fields(case, row):
             stats["complete_rows"] += int(exact(target, fields))
         seen.add(key)
     return stats
-

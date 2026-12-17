@@ -1,4 +1,5 @@
 """Thin request adapters. No answer keys, grader imports, host paths or external calls."""
+
 from __future__ import annotations
 
 import asyncio
@@ -30,10 +31,19 @@ class Unavailable(Exception):
 
 def plan(p):
     state = planning.initial_plan(planning.specification(p["objective"], [], {}, ["fixture.org"]), 20)
-    nodes = [dict(id=key, kind=kind, dependencies=deps, description=f"Perform {kind}",
-                  parent_id=p.get("parents", {}).get(key), expected_result="Observed evidence",
-                  step_budget=p.get("steps", 20),
-                  status="completed" if p.get("completed") == key else "pending") for key, kind, deps in p["nodes"]]
+    nodes = [
+        dict(
+            id=key,
+            kind=kind,
+            dependencies=deps,
+            description=f"Perform {kind}",
+            parent_id=p.get("parents", {}).get(key),
+            expected_result="Observed evidence",
+            step_budget=p.get("steps", 20),
+            status="completed" if p.get("completed") == key else "pending",
+        )
+        for key, kind, deps in p["nodes"]
+    ]
     intent = state["plan"]["intent"].copy()
     if "replaced" in p:
         intent.update(primary_objective=p["replaced"])
@@ -58,21 +68,40 @@ def strategy(p):
         "verification_feedback": p.get("rejected", False),
         "recover_with_navigation": p.get("navigation", False),
     }
-    observation = {"elements": [{"actionable": True} for _ in range(p.get("controls", 0))],
-                   "http_status": p.get("status", 200)}
-    return decide_strategy(memory, observation, research=p.get("research", True), step=p.get("step", 1),
-                           maximum=15, history_items=p.get("history", 0)).method
+    observation = {
+        "elements": [{"actionable": True} for _ in range(p.get("controls", 0))],
+        "http_status": p.get("status", 200),
+    }
+    return decide_strategy(
+        memory,
+        observation,
+        research=p.get("research", True),
+        step=p.get("step", 1),
+        maximum=15,
+        history_items=p.get("history", 0),
+    ).method
 
 
 def budget(p):
     options = dict(max_tokens=9000, max_steps=12, mode="assisted")
     try:
-        envelope = adaptive_budget("Collect an inventory", ExecutionRoute("general", ""), options,
-                                   started_at=1000, duration=120, previous=p["previous"])
+        envelope = adaptive_budget(
+            "Collect an inventory",
+            ExecutionRoute("general", ""),
+            options,
+            started_at=1000,
+            duration=120,
+            previous=p["previous"],
+        )
     except ValueError:
         return None
-    return dict(tokens=envelope["max_tokens"], steps=envelope["max_steps"], calls=envelope["max_model_calls"],
-                deadline=envelope["deadline"], admitted=model_call_available(envelope, p["admitted"], p["purpose"]))
+    return dict(
+        tokens=envelope["max_tokens"],
+        steps=envelope["max_steps"],
+        calls=envelope["max_model_calls"],
+        deadline=envelope["deadline"],
+        admitted=model_call_available(envelope, p["admitted"], p["purpose"]),
+    )
 
 
 def membership(items):
@@ -90,13 +119,22 @@ def membership(items):
     for item in items:
         if item["operation"] != "semantic":
             raise Unavailable
-        row = dict(name=item["name"], category=item.get("label", ""), topics=item.get("tags", []),
-                   description=item["description"])
+        row = dict(
+            name=item["name"],
+            category=item.get("label", ""),
+            topics=item.get("tags", []),
+            description=item["description"],
+        )
         row["quote"] = "\n".join([row["name"], row["category"], *row["topics"], row["description"]])
         entity = directory_intent(item["objective"], {}) or "semantic:" + item["subject"]
         verdict, excerpt = _classify(entity, row)
-        result.append({"prediction": "nonmatch" if verdict == "excluded" else verdict,
-                       "evidence": excerpt, "method": "legacy_row_predicate"})
+        result.append(
+            {
+                "prediction": "nonmatch" if verdict == "excluded" else verdict,
+                "evidence": excerpt,
+                "method": "legacy_row_predicate",
+            }
+        )
     return result
 
 
@@ -108,24 +146,34 @@ def sources(p):
         doc = dict(id=key, url=PublicPolicy().check(source["url"]), metadata=source["metadata"])
         documents[key] = doc
         groups.add(doc, [source["quote"]])
-        evidence[key] = dict(id=key, quote=source["quote"], kind=source["kind"],
-                             source_id=key, source_url=doc["url"])
+        evidence[key] = dict(id=key, quote=source["quote"], kind=source["kind"], source_id=key, source_url=doc["url"])
     groups.apply(documents)
     return documents, evidence
 
 
 def fact(p):
     mode = Mode.FACT_CHECK
-    engine = Research("offline", Question(question="Verify the supplied claim.", mode=mode),
-                      mode, "fact_check", budget_for(mode), time.monotonic() + 30, [],
-                      None, asyncio.Event(), model=object())
+    engine = Research(
+        "offline",
+        Question(question="Verify the supplied claim.", mode=mode),
+        mode,
+        "fact_check",
+        budget_for(mode),
+        time.monotonic() + 30,
+        [],
+        None,
+        asyncio.Event(),
+        model=object(),
+    )
     docs, evidence = sources(p)
     engine.sources.update(docs)
     engine.evidence.update(evidence)
     engine.claims = [{"kind": "fact", "text": p["claim"], "evidence": p["cite"]}]
     engine.audit_final_claims()
-    return {"quality": engine.result_quality,
-            "facts": [{"text": c["text"], "cite": c["evidence"]} for c in engine.claims if c["kind"] == "fact"]}
+    return {
+        "quality": engine.result_quality,
+        "facts": [{"text": c["text"], "cite": c["evidence"]} for c in engine.claims if c["kind"] == "fact"],
+    }
 
 
 async def review(items, mode):
@@ -143,8 +191,9 @@ async def review(items, mode):
     arguments = (tuple(assertions), excerpts, ())
     others = (statements, tuple(observations))
     if mode == "parallel":
-        analyst, critic = await asyncio.gather(asyncio.to_thread(analyze, *arguments),
-                                              asyncio.to_thread(challenge, *others))
+        analyst, critic = await asyncio.gather(
+            asyncio.to_thread(analyze, *arguments), asyncio.to_thread(challenge, *others)
+        )
     else:
         analyst = analyze(*arguments)
         critic = [] if mode == "analyst" else challenge(*others)
@@ -175,8 +224,7 @@ def recall(p, mode):
         if mode == "cold":
             # The same query against a separate, empty workspace. No fabricated answers.
             scope = service.Scope("empty", agent_id=p.get("agent", ""))
-        request = Search(query=p["query"], limit=3, at=p.get("at"), category=p.get("category"),
-                         agent_id=scope.agent_id)
+        request = Search(query=p["query"], limit=3, at=p.get("at"), category=p.get("category"), agent_id=scope.agent_id)
         response = service.retrieve(session, scope, request)
         return [texts.index(row["content"]) if row["content"] in texts else -1 for row in response["items"]]
 
@@ -184,12 +232,26 @@ def recall(p, mode):
 def usage(p):
     counts = Counter()
     try:
-        model_contract.record_usage(p["usage"] if p["native"] else {"usage": p["usage"]}, counts,
-                                    native=p["native"], estimated_input=40, estimated_output=12)
+        model_contract.record_usage(
+            p["usage"] if p["native"] else {"usage": p["usage"]},
+            counts,
+            native=p["native"],
+            estimated_input=40,
+            estimated_output=12,
+        )
     except model_contract.ModelError:
         return None
-    return [counts[key] for key in ("reported_input", "reported_output", "estimated_input", "estimated_output",
-                                     "cached_tokens", "reasoning_tokens")]
+    return [
+        counts[key]
+        for key in (
+            "reported_input",
+            "reported_output",
+            "estimated_input",
+            "estimated_output",
+            "cached_tokens",
+            "reasoning_tokens",
+        )
+    ]
 
 
 def envelope(p):
@@ -208,8 +270,19 @@ def normalize(rows, schema, url):
     return [row["data"] for row in captured if row["validation_status"] == "valid"]
 
 
-ERRORS = {cls.__name__: cls for cls in (ValueError, RuntimeError, ConnectionError, TimeoutError,
-                                        PermissionError, PolicyError, model.ModelError, model.ModelQuotaExceeded)}
+ERRORS = {
+    cls.__name__: cls
+    for cls in (
+        ValueError,
+        RuntimeError,
+        ConnectionError,
+        TimeoutError,
+        PermissionError,
+        PolicyError,
+        model.ModelError,
+        model.ModelQuotaExceeded,
+    )
+}
 
 
 async def run(task, p, mode):
@@ -223,8 +296,11 @@ async def run(task, p, mode):
             return select_route(p["objective"], p["options"]).name
         case "contract":
             spec = planning.specification(p["objective"], p["criteria"], p["options"], ["fixture.org"])
-            return [spec["permissions"]["form_input"], spec["permissions"]["downloads"],
-                    any(a["category"] == "clarify" for a in spec["ambiguities"])]
+            return [
+                spec["permissions"]["form_input"],
+                spec["permissions"]["downloads"],
+                any(a["category"] == "clarify" for a in spec["ambiguities"]),
+            ]
         case "failure":
             return planning.classify_failure(ERRORS[p["error"]](p["message"]))
         case "origins":
@@ -248,24 +324,33 @@ async def run(task, p, mode):
                     return False
         case "assess":
             from app.agent.outcomes import assess
+
             result = assess(p)
             return {"outcome": result["outcome"], "verified_count": result["verified_count"]}
         case "recommend":
             from app.agent.adaptation import recommend
+
             return recommend(p)["strategy"]
         case "extract":
             return normalize(p["rows"], p["schema"], p["source"])
         case "membership" | "matrix":
             results = membership([p] if task == "membership" else p["items"])
-            return [{"prediction": row["prediction"], "evidence": row.get("evidence"),
-                     "method": row.get("method")} for row in results]
+            return [
+                {"prediction": row["prediction"], "evidence": row.get("evidence"), "method": row.get("method")}
+                for row in results
+            ]
         case "recall":
             return recall(p, mode)
         case "review" | "portfolio":
             results = await review([p] if task == "review" else p["assertions"], mode)
             return results[0] if task == "review" else results
         case _:
-            methods = {"plan": plan, "strategy": strategy, "budget": budget, "fact": fact,
-                       "usage": usage, "envelope": envelope}
+            methods = {
+                "plan": plan,
+                "strategy": strategy,
+                "budget": budget,
+                "fact": fact,
+                "usage": usage,
+                "envelope": envelope,
+            }
             return methods[task](p)
-

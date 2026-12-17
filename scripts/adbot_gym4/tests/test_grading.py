@@ -38,24 +38,29 @@ def test_frozen_payload_tamper_rejected(tmp_path):
         (tmp_path / src.name).write_bytes(src.read_bytes())
 
 
-@pytest.mark.parametrize("blob", [b'{"x":1,"x":2}', b'{"value":1e999}', b'NaN', b'Infinity',
-                                   b'-Infinity', b'"\\ud800"', b'{} {"x":2}', b'\xff'])
+@pytest.mark.parametrize(
+    "blob",
+    [b'{"x":1,"x":2}', b'{"value":1e999}', b"NaN", b"Infinity", b"-Infinity", b'"\\ud800"', b'{} {"x":2}', b"\xff"],
+)
 def test_noncanonical_wire_data_rejected(blob):
     with pytest.raises(ValueError):
         frozen.parse(blob)
 
 
-@pytest.mark.parametrize("value", [
-    {"actual": None, "error": "unavailable", "elapsed_us": 1, "metrics": {}},
-    {"actual": "ok", "passed": True, "elapsed_us": 1, "metrics": {}},
-    {"actual": "ok", "elapsed_us": 1, "metrics": {"ground_truth": 7}},
-    {"actual": "ok", "elapsed_us": True, "metrics": {}},
-    {"actual": "ok", "elapsed_us": -1, "metrics": {}},
-    {"actual": "ok", "elapsed_us": 1, "metrics": {"simulated_calls": -1}},
-    {"actual": "ok", "elapsed_us": 1, "metrics": {"document_reads": True}},
-    {"actual": "x" * 8193, "elapsed_us": 1, "metrics": {}},
-    {"actual": [], "elapsed_us": 1, "metrics": {}, "error": "ignored"},
-])
+@pytest.mark.parametrize(
+    "value",
+    [
+        {"actual": None, "error": "unavailable", "elapsed_us": 1, "metrics": {}},
+        {"actual": "ok", "passed": True, "elapsed_us": 1, "metrics": {}},
+        {"actual": "ok", "elapsed_us": 1, "metrics": {"ground_truth": 7}},
+        {"actual": "ok", "elapsed_us": True, "metrics": {}},
+        {"actual": "ok", "elapsed_us": -1, "metrics": {}},
+        {"actual": "ok", "elapsed_us": 1, "metrics": {"simulated_calls": -1}},
+        {"actual": "ok", "elapsed_us": 1, "metrics": {"document_reads": True}},
+        {"actual": "x" * 8193, "elapsed_us": 1, "metrics": {}},
+        {"actual": [], "elapsed_us": 1, "metrics": {}, "error": "ignored"},
+    ],
+)
 def test_forged_worker_fields(value):
     with pytest.raises(ValueError):
         runner.validate(value)
@@ -71,8 +76,10 @@ def test_absence_never_satisfies_a_negative():
 
 
 def test_semantic_witness_belongs_to_record_and_not_objective():
-    case = probe("membership", "match", {"objective": "Find rain gauges", "name": "Oak",
-                                         "description": "A rainfall meter."})
+    case = probe(
+        "membership", "match", {"objective": "Find rain gauges", "name": "Oak", "description": "A rainfall meter."}
+    )
+
     def row(witness):
         return attempt([{"prediction": "match", "method": "observed", "evidence": witness}])
 
@@ -111,6 +118,7 @@ def test_false_success_counted_even_if_positive_claim_has_wrong_count():
 
 def test_fact_requires_specific_supported_claim_and_cites():
     c = probe("fact", {"complete": True, "cite": ["0", "2"]}, {"claim": "A claim"})
+
     def result(quote, refs):
         return attempt({"quality": "complete", "facts": [dict(text=quote, cite=refs)]})
 
@@ -168,9 +176,9 @@ def test_memory_false_positive_even_if_first_item_correct():
 
 def test_unsupported_is_not_zero_success_ci():
     assert metrics.proportion(0, 0)["rate"] is None
-    assert metrics.proportion(0, 1)["wilson95"][1] > .5
+    assert metrics.proportion(0, 1)["wilson95"][1] > 0.5
     assert metrics.proportion(50, 50)["wilson95"][0] < 1
-    assert metrics.latency([1, 100, 2, 3]) == {"median_ms": .0025, "p95_ms": .1, "n": 4}
+    assert metrics.latency([1, 100, 2, 3]) == {"median_ms": 0.0025, "p95_ms": 0.1, "n": 4}
 
 
 def test_no_candidate_access_to_grader_or_checkout(tmp_path):
@@ -205,4 +213,3 @@ def test_heldout_pair_is_explicitly_accounted_for():
     assert (path / "heldout.inputs.jsonl").exists() == (path / "heldout.keys.jsonl").exists()
     frozen_counts = json.loads((path / "manifest.json").read_text())["splits"]
     assert sum(d["count"] for d in frozen_counts.values()) == 552
-

@@ -1,4 +1,5 @@
 """Load immutable, paired inputs and answer keys on the *grader* side only."""
+
 from __future__ import annotations
 
 import hashlib
@@ -88,10 +89,13 @@ def load(split: str, source: Path | None = None) -> list[Case]:
     for item, key in zip(read("inputs"), read("keys"), strict=True):
         if set(item) != {"id", "task", "input"} or not isinstance(item["input"], dict):
             raise ValueError("Invalid input schema")
-        if (not re.fullmatch("[0-9a-f]{18}", item["id"]) or item["id"] != key["id"]
-                or item["id"] in seen or set(item) & set(key) != {"id"}):
+        if (
+            not re.fullmatch("[0-9a-f]{18}", item["id"])
+            or item["id"] != key["id"]
+            or item["id"] in seen
+            or set(item) & set(key) != {"id"}
+        ):
             raise ValueError("Invalid task correspondence")
         seen.add(item["id"])
         result.append(Case(**(item | key)))
     return result
-

@@ -1,4 +1,5 @@
 """Blind projection, bounded result validation and independently reproducible grading."""
+
 from __future__ import annotations
 
 import datetime as dt
@@ -10,11 +11,26 @@ from . import grade, metrics, sandbox
 from .frozen import HERE, MANIFEST, Case, canonical, digest, load, manifest, parse
 
 TELEMETRY = {
-    "before_us", "unreviewed_us", "approved_us", "retired_us", "stale_rejected",
-    "simulated_calls", "wire_bytes", "simulated_reported_input", "simulated_reported_output",
-    "simulated_estimated_input", "simulated_estimated_output", "simulated_cached_tokens",
-    "simulated_reasoning_tokens", "browser_actions", "action_errors", "document_reads",
-    "recovery_actions", "observations", "resolution_checks", "blocked_requests",
+    "before_us",
+    "unreviewed_us",
+    "approved_us",
+    "retired_us",
+    "stale_rejected",
+    "simulated_calls",
+    "wire_bytes",
+    "simulated_reported_input",
+    "simulated_reported_output",
+    "simulated_estimated_input",
+    "simulated_estimated_output",
+    "simulated_cached_tokens",
+    "simulated_reasoning_tokens",
+    "browser_actions",
+    "action_errors",
+    "document_reads",
+    "recovery_actions",
+    "observations",
+    "resolution_checks",
+    "blocked_requests",
 }
 GRADER = ("frozen.py", "grade.py", "metrics.py", "runner.py", "sandbox.py")
 
@@ -70,13 +86,21 @@ def validate(row):
         fields.add("error")
     else:
         fields.update({"error", "exception", "adapter_lines"})
-        _require(row["error"] == "exception" and isinstance(row.get("exception"), str)
-                 and re.fullmatch("[A-Za-z][A-Za-z0-9_]{0,79}", row["exception"]))
+        _require(
+            row["error"] == "exception"
+            and isinstance(row.get("exception"), str)
+            and re.fullmatch("[A-Za-z][A-Za-z0-9_]{0,79}", row["exception"])
+        )
         lines = row.get("adapter_lines")
         _require(type(lines) is list and len(lines) <= 3)
         for line in lines:
-            _require(type(line) is list and len(line) == 2 and line[0] in sandbox.WORKER
-                     and type(line[1]) is int and 0 < line[1] < 10000)
+            _require(
+                type(line) is list
+                and len(line) == 2
+                and line[0] in sandbox.WORKER
+                and type(line[1]) is int
+                and 0 < line[1] < 10000
+            )
     _require(set(row) == fields)
     _require(type(row["elapsed_us"]) is int and 0 <= row["elapsed_us"] <= sandbox.LIMITS["seconds"] * 10**6)
     _require(type(row["metrics"]) is dict and row["metrics"].keys() <= TELEMETRY)
@@ -88,8 +112,10 @@ def graded(cases, trial, response):
     _require(type(response) is dict and set(response) == {"worker", "supervisor"})
     worker, supervisor = response["worker"], response["supervisor"]
     _require(type(worker) is dict and set(worker) == {"environment", "rows"})
-    _require(type(supervisor) is dict and set(supervisor) == {
-        "peak_sampled_rss_kib", "peak_sampled_threads", "cpu_affinity", "wall_seconds"})
+    _require(
+        type(supervisor) is dict
+        and set(supervisor) == {"peak_sampled_rss_kib", "peak_sampled_threads", "cpu_affinity", "wall_seconds"}
+    )
     _require(all(type(v) in (float, int) and v > 0 for v in supervisor.values()))
     _require(0 < supervisor["cpu_affinity"] <= sandbox.LIMITS["cpus"])
     _require(supervisor["peak_sampled_rss_kib"] <= sandbox.LIMITS["memory_mib"] * 1024)
@@ -97,8 +123,12 @@ def graded(cases, trial, response):
     env = worker["environment"]
     _require(type(env) is dict and set(env) == {"python", "chromium", "peak_parent_kib", "cpu_seconds"})
     _require(all(type(env[k]) is str and re.fullmatch(r"[0-9.]{3,25}", env[k]) for k in ("python", "chromium")))
-    _require(type(env["peak_parent_kib"]) is int and env["peak_parent_kib"] > 0
-             and type(env["cpu_seconds"]) in (float, int) and env["cpu_seconds"] >= 0)
+    _require(
+        type(env["peak_parent_kib"]) is int
+        and env["peak_parent_kib"] > 0
+        and type(env["cpu_seconds"]) in (float, int)
+        and env["cpu_seconds"] >= 0
+    )
     rows = []
     _require(type(worker["rows"]) is list)
     for (case, mode), row in zip(schedule(cases, trial), worker["rows"], strict=True):
@@ -115,8 +145,7 @@ def run(revision: str, split: str, trials: int, output: Path, sealed: Path | Non
     if not 1 <= trials <= 10:
         raise ValueError("Specify one to ten independent trials")
     cases = load(split, sealed if split == "heldout" else None)
-    recorded = {"manifest": MANIFEST, "split": split, "grader": code_digest(GRADER),
-                "started": now(), "trials": []}
+    recorded = {"manifest": MANIFEST, "split": split, "grader": code_digest(GRADER), "started": now(), "trials": []}
     if output.exists():
         raise FileExistsError("Use a new result file")
     with tempfile.TemporaryDirectory(prefix="gym4-") as temporary:
@@ -179,8 +208,18 @@ def compare(left: Path, right: Path, sealed: Path | None = None):
         one = {r["id"]: r for r in first["rows"] if r["mode"] == "primary"}
         two = {r["id"]: r for r in second["rows"] if r["mode"] == "primary"}
         common = [i for i in one if all(data[i].get("error") != "unavailable" for data in (one, two))]
-        pairs.append({"all": metrics.paired(one, two), "shared_interfaces": metrics.paired(
-            {i: one[i] for i in common}, {i: two[i] for i in common})})
-    return {"split": a["split"], "left_sha256": a_id, "right_sha256": b_id, "manifest": MANIFEST,
-            "unique_tasks": manifest()["splits"][a["split"]]["count"], "changed_factors": changes, "trials": pairs}
-
+        pairs.append(
+            {
+                "all": metrics.paired(one, two),
+                "shared_interfaces": metrics.paired({i: one[i] for i in common}, {i: two[i] for i in common}),
+            }
+        )
+    return {
+        "split": a["split"],
+        "left_sha256": a_id,
+        "right_sha256": b_id,
+        "manifest": MANIFEST,
+        "unique_tasks": manifest()["splits"][a["split"]]["count"],
+        "changed_factors": changes,
+        "trials": pairs,
+    }

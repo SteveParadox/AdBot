@@ -1,4 +1,5 @@
 """Materialize a pinned Python runtime plus a committed app tree, never the grader or checkout."""
+
 from __future__ import annotations
 
 import base64
@@ -34,8 +35,12 @@ LIMITS = {"cpus": 2, "memory_mib": 2304, "pids": 192, "tmp_mib": 256, "seconds":
 
 def git(*args, body=None):
     return subprocess.run(
-        ["git", "--no-replace-objects", "-C", ROOT, *args], input=body,
-        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=True, timeout=60,
+        ["git", "--no-replace-objects", "-C", ROOT, *args],
+        input=body,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        check=True,
+        timeout=60,
     ).stdout
 
 
@@ -50,8 +55,13 @@ def checkout(app: Path, sha: str):
         meta, raw = line.decode().split("\t", 1)
         mode, kind, blob, size = meta.split()
         path = PurePosixPath(raw).relative_to("backend")
-        if (mode != "100644" or kind != "blob" or ".." in path.parts or path.parts[0] != "app"
-                or not re.fullmatch(r"app/[a-zA-Z0-9_/.-]+\.(py|json)", str(path))):
+        if (
+            mode != "100644"
+            or kind != "blob"
+            or ".." in path.parts
+            or path.parts[0] != "app"
+            or not re.fullmatch(r"app/[a-zA-Z0-9_/.-]+\.(py|json)", str(path))
+        ):
             raise ValueError("Unsupported candidate file type")
         total += int(size)
         entries.append((path, blob, int(size)))
@@ -66,7 +76,7 @@ def checkout(app: Path, sha: str):
         pos += len(header)
         target = app / path
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(content[pos:pos + size])
+        target.write_bytes(content[pos : pos + size])
         target.chmod(0o444)
         pos += size + 1
     if pos != len(content):
@@ -101,8 +111,12 @@ def runtime(libs: Path, prefix: Path | None):
             if not dist or dist.version != version or not dist.files:
                 raise ValueError(f"Install the pinned distribution {requirement}")
             for path in dist.files:
-                if (".." in path.parts or path.is_absolute() or path.suffix in {".pth", ".pyc", ".env"}
-                        or path.name in {"direct_url.json", "RECORD", "INSTALLER", "REQUESTED"}):
+                if (
+                    ".." in path.parts
+                    or path.is_absolute()
+                    or path.suffix in {".pth", ".pyc", ".env"}
+                    or path.name in {"direct_url.json", "RECORD", "INSTALLER", "REQUESTED"}
+                ):
                     continue
                 if not path.hash or path.hash.mode != "sha256":
                     raise ValueError("Missing wheel file hash")
@@ -124,22 +138,52 @@ def runtime(libs: Path, prefix: Path | None):
 
 def command(folder: Path, name: str, semantic: bool):
     args = [
-        *DOCKER, "--config", str(folder / "empty"), "run", "--name", name,
-        "--interactive", "--rm", "--pull=never", "--read-only", "--network=none",
-        "--user=65534:65534", "--cap-drop=ALL", "--security-opt=no-new-privileges",
-        "--log-driver=none", f"--pids-limit={LIMITS['pids']}", f"--cpus={LIMITS['cpus']}",
-        f"--memory={LIMITS['memory_mib']}m", f"--memory-swap={LIMITS['memory_mib']}m",
-        "--tmpfs", f"/tmp:rw,nosuid,nodev,noexec,size={LIMITS['tmp_mib']}m,mode=1777",
+        *DOCKER,
+        "--config",
+        str(folder / "empty"),
+        "run",
+        "--name",
+        name,
+        "--interactive",
+        "--rm",
+        "--pull=never",
+        "--read-only",
+        "--network=none",
+        "--user=65534:65534",
+        "--cap-drop=ALL",
+        "--security-opt=no-new-privileges",
+        "--log-driver=none",
+        f"--pids-limit={LIMITS['pids']}",
+        f"--cpus={LIMITS['cpus']}",
+        f"--memory={LIMITS['memory_mib']}m",
+        f"--memory-swap={LIMITS['memory_mib']}m",
+        "--tmpfs",
+        f"/tmp:rw,nosuid,nodev,noexec,size={LIMITS['tmp_mib']}m,mode=1777",
     ]
     mounts = {"libs": "/libs", "submission": "/submission"}
     if semantic:
         mounts["asset"] = f"/usr/share/adbot/{ASSET}"
     for source, destination in mounts.items():
-        args.extend(["--mount", f"type=bind,source={folder/source},target={destination},readonly"])
-    return [*args, IMAGE, "/usr/bin/env", "-i", "PATH=/usr/local/bin:/usr/bin:/bin", "HOME=/tmp",
-            "PLAYWRIGHT_BROWSERS_PATH=/ms-playwright", "OMP_NUM_THREADS=1", "OPENBLAS_NUM_THREADS=1",
-            "TOKENIZERS_PARALLELISM=false", "HF_HUB_OFFLINE=1", "LANG=C.UTF-8",
-            "python3", "-I", "-B", "/submission/supervisor.py", canonical(LIMITS).decode()]
+        args.extend(["--mount", f"type=bind,source={folder / source},target={destination},readonly"])
+    return [
+        *args,
+        IMAGE,
+        "/usr/bin/env",
+        "-i",
+        "PATH=/usr/local/bin:/usr/bin:/bin",
+        "HOME=/tmp",
+        "PLAYWRIGHT_BROWSERS_PATH=/ms-playwright",
+        "OMP_NUM_THREADS=1",
+        "OPENBLAS_NUM_THREADS=1",
+        "TOKENIZERS_PARALLELISM=false",
+        "HF_HUB_OFFLINE=1",
+        "LANG=C.UTF-8",
+        "python3",
+        "-I",
+        "-B",
+        "/submission/supervisor.py",
+        canonical(LIMITS).decode(),
+    ]
 
 
 def stage(folder: Path, revision: str, semantic: Path | None):
@@ -155,8 +199,15 @@ def stage(folder: Path, revision: str, semantic: Path | None):
     for root in ["submission", "libs", *(["asset"] if semantic else [])]:
         for directory, _, _ in os.walk(folder / root):
             Path(directory).chmod(0o755)
-    return {"revision": revision, "app_tree": tree, "image": IMAGE, "worker": digest(canonical(sources)),
-            "libraries": libs, "asset": MODEL if semantic else None, "limits": LIMITS}
+    return {
+        "revision": revision,
+        "app_tree": tree,
+        "image": IMAGE,
+        "worker": digest(canonical(sources)),
+        "libraries": libs,
+        "asset": MODEL if semantic else None,
+        "limits": LIMITS,
+    }
 
 
 def isolated(folder, requests, *, semantic=False):
@@ -173,8 +224,9 @@ def isolated(folder, requests, *, semantic=False):
     stream = folder / "requests"
     stream.write_bytes(data)
     with stream.open("rb") as stdin, selectors.DefaultSelector() as selector:
-        child = subprocess.Popen(command(folder, name, semantic), stdin=stdin,
-                                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=env)
+        child = subprocess.Popen(
+            command(folder, name, semantic), stdin=stdin, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=env
+        )
         try:
             selector.register(child.stdout, selectors.EVENT_READ)
             response = bytearray()
@@ -194,10 +246,14 @@ def isolated(folder, requests, *, semantic=False):
         except BaseException:
             child.kill()
             child.wait()
-            subprocess.run([*DOCKER, "--config", str(folder / "empty"), "rm", "-f", name], env=env,
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
+            subprocess.run(
+                [*DOCKER, "--config", str(folder / "empty"), "rm", "-f", name],
+                env=env,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=60,
+            )
             raise
         finally:
             child.stdout.close()
     return parse(bytes(response)), round(time.monotonic() - start, 4)
-
