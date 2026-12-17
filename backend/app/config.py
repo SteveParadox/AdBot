@@ -158,6 +158,7 @@ class Settings(BaseSettings):
     agent_default_target_max_duration_seconds: int = Field(3600, ge=5, le=3600)
     agent_max_retries: int = Field(3, ge=1, le=10)
     agent_memory_enabled: bool = True
+    agent_parallel_review: bool = False
     agent_visual_reasoning: bool = True
     # Exact provider:model entries for additional vision-capable deployments.
     ai_vision_models: str = ""

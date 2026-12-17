@@ -76,9 +76,11 @@ def _statements(text):
 class Observations:
     """Index bounded quotes once, including observations outside a synthesis batch."""
 
-    def __init__(self, evidence):
+    def __init__(self, evidence, *, checkpoint=None):
         self.index = defaultdict(dict)
         for identifier, row in evidence.items():
+            if checkpoint:
+                checkpoint()
             extract = table_statements if row.get("kind") == "structured" else _statements
             for key, value in extract(row["quote"]):
                 # Two distinct observations suffice to find a counterexample
