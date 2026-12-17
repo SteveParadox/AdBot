@@ -476,7 +476,8 @@ def capture_intact(objective, capture, evidence):
 
 def classification_key(objective, row):
     """Invalidate old decisions if the objective, source or observed inputs changed."""
-    data = ["structured-v5", objective, row.get("identity"), row.get("source_url"), row.get("step_id"),
+    from .offline_collection import METHOD
+    data = ["structured-v6", METHOD, objective, row.get("identity"), row.get("source_url"), row.get("step_id"),
             row.get("observed_columns"),
             row.get("fields"), row.get("observed_excerpts"), row.get("observed_labels"), row.get("observed_tags"),
             row.get("classification"), row.get("classification_evidence")]

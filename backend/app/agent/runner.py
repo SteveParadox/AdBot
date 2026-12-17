@@ -1561,7 +1561,8 @@ class AgentRunner(Runner):
                     outcome = {"summary": self.memory["summary"]}
                 else:
                     effective = interaction_options(self.memory["planning"]["specification"], self.options)
-                    read_link = (research or enumeration) and self.mode == "autonomous" and not effective["allow_form_input"] and (
+                    inventory = directory is not None or enumeration
+                    read_link = (research or inventory) and self.mode == "autonomous" and not effective["allow_form_input"] and (
                         decision.decision == "CLICK" and decision.target and any(
                             element.get("element_id") == decision.target.element_id
                             and element.get("role") == "link" and element.get("href") and not element.get("form")
@@ -1577,7 +1578,7 @@ class AgentRunner(Runner):
                                                        prefer_navigation=opener_key is None, open_search=opener_key is not None)
                     else:
                         outcome = (await controller.act(decision, effective, approved, read_only=True)
-                                   if deterministic else await controller.act(decision, effective, approved))
+                                   if deterministic or inventory else await controller.act(decision, effective, approved))
                 # COMPLETE has no browser side effect; the current observation
                 # already grounds its evidence. Do not add a fallible browser read.
                 no_browser_action = decision.decision in {"COMPLETE", "CAPTURE_RECORDS", "EXTRACT", "SUMMARIZE"}

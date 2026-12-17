@@ -5,12 +5,12 @@ import time
 
 from .classification import membership_topic, safe_excerpt, same_label, verdict_digest
 from .evidence_roles import has_denial, relationship, status_only
-from .membership import evaluate, observed_item
+from .membership import POLICY_VERSION, evaluate, observed_item
 from .offline_nli import LocalInference, Paused, REVISION, installed
 from .routing import literal_category, literal_tag
 
 
-METHOD = "offline_" + REVISION
+METHOD = "offline_" + REVISION + "_" + POLICY_VERSION
 
 
 async def classify_local(runner, controller, items, cfg):
@@ -18,11 +18,12 @@ async def classify_local(runner, controller, items, cfg):
     if not items or not installed() or cfg.offline_semantics == "disabled":
         return {}
     ledger = runner.memory.setdefault("offline_semantics", {
-        "asset": REVISION, "pairs": 0, "tokens": 0, "elapsed_ms": 0, "cpu_ms": 0, "cache_hits": 0,
+        "asset": REVISION, "policy": POLICY_VERSION, "pairs": 0, "tokens": 0, "elapsed_ms": 0, "cpu_ms": 0, "cache_hits": 0,
         "reserved_pairs": 0, "reserved_ms": 0, "unavailable": 0, "assessed": 0, "abstained": 0,
     })
     if ledger["asset"] != REVISION:
         return {}
+    ledger["policy"] = POLICY_VERSION
     remaining = cfg.offline_semantic_max_pairs - ledger["pairs"] - ledger["reserved_pairs"]
     if ledger["reserved_pairs"]:
         # A lost in-flight batch could have consumed the entire reservation.

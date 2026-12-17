@@ -126,12 +126,16 @@ class Runner:
         return name
 
     async def visit(self, page, url, frontier_id=None, navigate=True):
+        from .agent.collection_state import redact_url
+        from .agent.semantic_observer import redact
+
         await self.gate.wait()
         url = await self.permitted(url)
         with transaction() as session:
             if owned_job(session, self.id, self.token).pages_visited >= self.cfg["max_pages"]:
                 raise ValueError("Session page limit reached")
-        self.log("navigation_started", "Opening permitted page", url=url)
+        public_url = redact_url(url)
+        self.log("navigation_started", "Opening permitted page", url=public_url)
         start, response, error, screenshot, title, content_hash = time.monotonic(), None, None, None, "", ""
         links = []
         research = getattr(self, "research_mode", False)
@@ -188,9 +192,9 @@ class Runner:
             visit = PageVisit(
                 job_id=self.id,
                 frontier_id=frontier_id,
-                requested_url=url,
-                final_url=final,
-                page_title=title,
+                requested_url=public_url,
+                final_url=redact_url(final),
+                page_title=redact(title)[:2000],
                 http_status=response.status if response else None,
                 navigation_duration_ms=(time.monotonic() - start) * 1000,
                 content_hash=content_hash,
@@ -207,7 +211,7 @@ class Runner:
                 self.id,
                 "navigation_failure" if error else "navigation_completed",
                 "Navigation failed" if error else "Page recorded",
-                url=url,
+                url=public_url,
                 http_status=visit.http_status,
                 error=error,
             )
@@ -215,6 +219,8 @@ class Runner:
         return links, visit_id, error
 
     async def crawl(self, page):
+        from .agent.collection_state import redact_url, sensitive_url
+
         while True:
             await self.gate.wait()
             with transaction() as session:
@@ -236,7 +242,7 @@ class Runner:
                 if error:
                     # Navigation failures are persisted, allowing diagnosis; each
                     # URL consumes a page slot even on failure.
-                    self.log("page_failed", "Page failed without stopping crawl", url=url)
+                    self.log("page_failed", "Page failed without stopping crawl", url=redact_url(url))
                 if self.snapshot.get("extraction") and self.cfg["discover_links"] and depth >= self.cfg["max_depth"]:
                     from .db import ExtractionRun
 
@@ -267,6 +273,11 @@ class Runner:
                                 link = self.policy.check(urljoin(url, raw))
                             except ValueError:
                                 continue
+                            if sensitive_url(link) or sensitive_url(urljoin(url, raw)):
+                                if self.snapshot.get("extraction"):
+                                    from .db import ExtractionRun
+                                    session.get(ExtractionRun, self.id).truncated = True
+                                continue
                             if link in seen:
                                 continue
                             seen.add(link)
@@ -296,7 +307,7 @@ class Runner:
                 with transaction() as session:
                     owned_job(session, self.id, self.token)
                     session.get(Frontier, frontier_id).crawl_status = "blocked"
-                    emit(session, self.id, "policy_block", "Page denied by navigation or robots policy", url=url)
+                    emit(session, self.id, "policy_block", "Page denied by navigation or robots policy", url=redact_url(url))
             await asyncio.sleep(max(self.cfg["delay_seconds"], self.crawl_delay) * random.uniform(0.8, 1.3))
 
     async def workflow(self, page):

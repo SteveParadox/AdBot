@@ -40,6 +40,8 @@ class Controller:
         page.on("crash", lambda _: self.crashed_pages.add(page))
         page.on("dialog", self.dismiss_dialog)
         page.on("response", self.remember_response)
+        page.on("framenavigated", self.commit_response)
+        page.on("requestfailed", self.discard_response)
 
     async def dismiss_dialog(self, dialog):
         try:
@@ -65,8 +67,28 @@ class Controller:
         if response.request.is_navigation_request():
             for tab in self.tabs.values():
                 if response.frame == tab["page"].main_frame:
-                    tab["last_response"] = response
+                    tab.pop("pending_response", None)
+                    disposition = response.headers.get("content-disposition", "").casefold()
+                    if (response.status not in (204, 205) and not 300 <= response.status < 400
+                            and not disposition.lstrip().startswith("attachment")):
+                        tab["pending_response"] = response
                     break
+
+    def discard_response(self, request):
+        for tab in self.tabs.values():
+            pending = tab.get("pending_response")
+            if pending and pending.request == request:
+                tab.pop("pending_response", None)
+
+    def commit_response(self, frame):
+        # A response alone is not a new document (downloads and no-content
+        # responses may leave an earlier failed page fully visible).
+        for tab in self.tabs.values():
+            if frame == tab["page"].main_frame:
+                pending = tab.pop("pending_response", None)
+                if pending and pending.url.partition("#")[0] == frame.url.partition("#")[0]:
+                    tab["last_response"] = pending
+                break
 
     def popup(self, page):
         if not self.creating:
