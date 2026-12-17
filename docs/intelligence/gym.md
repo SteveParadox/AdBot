@@ -44,3 +44,60 @@ Keep reports with their dataset digest, harness hashes, exact commit SHAs, versi
 A complete comparison with a measured gain and no blocked or failed gates produces a review proposal tied to the digest of the JSON report before the proposal was added. Canonical serialization uses Python `json.dumps` with sorted keys and default separators. A reviewer must inspect per-case changes and the previous revision. This record cannot authorize execution, promote a skill, change provider priorities, deploy code or grant access. Runtime skill review and rollback have their own provenance and authorization gates. The benchmark cannot attribute bundled changes to one prompt, model or strategy. To evaluate a single change, compare commits differing only in that variable and keep the fixture configuration fixed.
 
 The [XavKit record](xavkit.md) documents the distinct catalog reference and live preflight. The local catalog is synthetic. These measurements cannot establish live website quality, live model reliability or cost. Provider incidents and collaborative review are evaluated separately from the four simulator cases.
+
+## Evaluation record
+
+The [paired run](gym-v1.json) used baseline `764788e4c0de8070cd634a89fb5e5f53a9765059` and candidate `f383414ea549903500c394a07915cc0af7aaebb7`. All supported capabilities use the same fixture inputs and budgets. The corpus deliberately exercises defects found in review. These small, selected cases cannot establish general accuracy or statistical significance.
+
+Baseline probes showed five false-complete decisions in ten publication scenarios, acceptance of disconnected and unrequested work, two misattributed quantities and one successful top-three retrieval in three queries. We set the acceptance targets at zero false-complete decisions, correct verdicts on every graph and quantity, retrieval of all three entries and no loss of a previously passing case. The technical gate also requires each candidate-only probe to run successfully. We set no speed target for these single runs.
+
+| Metric | Baseline | Candidate |
+| --- | ---: | ---: |
+| Correct publication and citation outcomes | 5/10 | 10/10 |
+| False-complete fact checks | 5/10 | 0/10 |
+| Citation precision for retained facts | 12/16 | 10/10 |
+| Correct directional differences | 3/3 | 3/3 |
+| Quantity attribution and unit checks | 3/5 | 5/5 |
+| Plan admission decisions | 5/8 | 8/8 |
+| Progress and repetition decisions | 3/3 | 3/3 |
+| Correct normalized fields | 9/9 | 9/9 |
+| Required records found, duplicates | 3/3, 0 | 3/3, 0 |
+| Memory hits at three, reciprocal rank | 1/3, 0.33 | 3/3, 1.00 |
+| Historical comparisons without / with the archived operand | 1/3, 3/3 | 1/3, 3/3 |
+| Exact calculation, abstention and unresolved outcomes | Unavailable | 7/7 |
+| Projection and evidence checks | Unavailable | 3/3 |
+| Registry approval, reuse and retirement sequence | Unavailable | 1/1 |
+
+All three supported fact checks remained complete. Citation precision rose while the number of retained citations fell, as unrelated references were removed and disputed conclusions were withheld. The plan validator rejected a disconnected research branch, a skipped collection sibling and an unrequested export. The two retrieval gains were inflection matches. In the skill reuse sequence, only the approved skill added a two-row projection to the repeated three-row input. Raw output stayed unchanged throughout. This tests governed reuse. It does not show faster execution or better end-user completion.
+
+Among comparable deterministic probes, development passed 9/9 on each revision, validation went from 6/14 to 14/14 and the held-out split went from 10/14 to 14/14. Eleven new probes required modules missing from the baseline. The table separates these from the twelve corrected outcomes.
+
+### Loopback results
+
+Playwright 1.56.0 ran Chromium 141.0.7390.37 on Linux-6.18.64-x86_64-with-glibc2.41 with Python 3.12.16. Each side ran one pass. A delayed render can change the number of observations reaching the fixture provider. The following figures describe that run only.
+
+| Check | Baseline | Candidate |
+| --- | ---: | ---: |
+| Passed assertions by test case | 26/26 | 26/26 |
+| Verified worker objectives within budget | 4/4 | 4/4 |
+| Median worker seconds | 1.160 | 1.438 |
+| p95 worker seconds | 3.929 | 3.794 |
+| Tasks per execution second | 0.563 | 0.523 |
+| Simulated calls | 9 | 8 |
+| Estimated input / output tokens | 8,536 / 895 | 6,028 / 856 |
+| Action and loading events / total ms | 1 / 112.02 | 1 / 144.22 |
+| Billed inference cost | $0 | $0 |
+
+The candidate took longer on the median task. The single call difference came from the dynamic page, which needed three fixture responses on the baseline and two on the candidate. Scheduling affects this fixture, so this run cannot attribute a cost improvement to the change.
+
+In each revision, four synthetic directory scenarios completed with all 23 expected matches among 119 records across eight pages. The recoverable pagination fault and reload scenario both required recovery actions. The cycle retained 21 matches and the three-step run retained six. Both stopped with partial results and no completion claim. These six tests made zero model calls.
+
+### Deterministic resource measurements
+
+The peak below is traced Python memory in the case loop. Candidate-only skills and the solver run only on the upgraded version. Other processes were active on the host. Neither memory nor time deltas isolate the cost of one algorithm.
+
+| Split | Baseline seconds | Candidate seconds | Baseline peak bytes | Candidate peak bytes |
+| --- | ---: | ---: | ---: | ---: |
+| development | 1.834 | 1.579 | 2,224,448 | 2,255,093 |
+| validation | 1.728 | 1.642 | 2,229,177 | 2,271,087 |
+| heldout | 1.626 | 2.230 | 2,227,247 | 5,833,574 |
