@@ -585,6 +585,9 @@ class AgentRunner(Runner):
             problems.extend(await review(self, decision.claims, verification, claim_checks, evidence,
                                          subjects if research and comparison else ()))
         if research:
+            from .answer_scope import answers_question
+            if not answers_question(self.objective, (claim.model_dump() for claim in decision.claims)):
+                problems.append("The cited answer lacks the requested event and its timing")
             problems.extend("Insufficient subject coverage: " + check.criterion[:160]
                             for check in checks if check.criterion not in claim_checks
                             and not self.research_check_supported(check, verification_ids))
@@ -603,7 +606,17 @@ class AgentRunner(Runner):
         from .outcomes import backed_by_capture, quantity_request, quantity_verdict
         quantity = quantity_request(self.objective, objective_criteria)
         retainable = True
-        if quantity:
+        if quantity and quantity.get("unit") == "claims":
+            from .answer_scope import count_facts
+
+            count = count_facts(self.objective, (claim.model_dump() for claim in decision.claims),
+                                list(evidence.values()), {k for check in checks if check.met for k in check.evidence_ids})
+            review_count = quantity_verdict(quantity, dataset_size=count)
+            self.memory["quantity_review"] = review_count
+            if review_count["missing"]:
+                problems.append(f"Only {count} distinct cited statements satisfy the requested fact count")
+                valid = False
+        elif quantity:
             # Counts are independently computed from observed identities. Do
             # not give the verifier an opportunity to rewrite the target.
             offered = qualified.values() if enumeration else (

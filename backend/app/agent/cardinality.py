@@ -20,7 +20,7 @@ _GROUP = rf"(?:(?:{_UNIT}|a) hundred(?: (?:and )?{_SUB})?|{_SUB})"
 _NUMBER = rf"(?:\d{{1,3}}(?:,\d{{3}})+|\d{{1,12}}|{_GROUP} thousand(?: (?:and )?{_GROUP})?|{_GROUP})\b"
 _REQUEST = re.compile(
     r"(?:\b(?P<verb>list|collect|identify|extract|return|show|gather|find|provide|give|locate|compile|include|"
-    r"verify|retrieve|obtain|supply|enumerate|contain|contains|comprise|require|deliver|output)\s+|"
+    r"verify|retrieve|obtain|supply|enumerate|contain|contains|comprise|require|deliver|output|what are|which are)\s+|"
     r"(?P<also>\b(?:and|or|plus|but) |[,;] )|(?P<start>^))"
     r"(?:me )?(?:(?:a |the )?(?:list|names?|details?|addresses?|contact (?:information|details)) (?:of|for) )?"
     r"(?:(?:a|the|all) )?(?:(?:first|top|best|next) )?"
@@ -40,12 +40,13 @@ _MEASURE = re.compile(
     r"dollars?|euros?|usd|gbp|eur|times?)\b"
 )
 _TERMINATOR = re.compile(
-    r"\b(?:in|on|from|by|at|where|under|over|within|with|who|whose|that|which|and|but|or|plus|to|"
+    r"\b(?:in|on|about|regarding|from|by|at|where|under|over|within|with|who|whose|that|which|and|but|or|plus|to|"
     r"for|across|based|located|including|excluding|using|near|per|each)\b|[.!?,;:]"
 )
 _OUTPUT = re.compile(r"(?:(?:single|summary|final|combined|structured) )?(?:reports?|files?|tables?|"
                      r"summar(?:y|ies)|spreadsheets?|paragraphs?|drafts?|columns?|formats?|documents?)$")
 _GENERIC = frozenset("things entries items results records rows matches examples".split())
+_CLAIM = frozenset("fact facts detail details".split())
 
 
 def _number(raw):
@@ -102,6 +103,8 @@ def _bounds(instruction):
         if _MEASURE.match(tail) or re.match(r"(?:[/%]|\b(?:is|was|equals|times)\b)", tail):
             continue
         subject = _TERMINATOR.split(tail, maxsplit=1)[0].strip()
+        if hit["verb"] in {"what are", "which are"} and subject not in _CLAIM:
+            continue
         # A calendar modifier before a singular noun is often a date.
         # Grouped digits, a comparison or an explicit plural indicate a count.
         if (not op and hit["value"].isdigit() and 1900 <= value <= 2199
@@ -138,6 +141,8 @@ def quantity_request(objective, criteria=()):
     if not lower:
         return None
     result = {"minimum": lower, "maximum": upper}
+    if subjects and all(subject.split()[-1] in _CLAIM for subject in subjects):
+        result["unit"] = "claims"
     if review or len(subjects) > 1:
         result["unresolved_scope"] = True
     return result
