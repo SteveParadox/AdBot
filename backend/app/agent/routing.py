@@ -17,23 +17,21 @@ class ExecutionRoute:
 _EXHAUSTIVE = {"all", "every", "each", "complete", "comprehensive", "exhaustive", "entire"}
 _INVENTORY = {"list", "collect", "show", "find", "give", "provide", "extract", "catalog", "catalogue", "inventory", "enumerate",
               "identify", "surface", "rundown"}
-_FRAME = _EXHAUSTIVE | _INVENTORY | {"a", "an", "the", "me", "of", "please", "could", "can", "you", "for", "out"}
-_ALIASES = {
-    "ai chatbots": ("ai chatbot", "ai chatbots", "chatbot", "chatbots", "conversational ai", "conversational ai platform",
-                    "conversational ai platforms", "conversational ai tools", "conversational agents", "conversational agent",
-                    "ai conversational agents", "language model interfaces"),
-    "ai tools": ("ai tool", "ai tools", "ai products"),
+_PREFIX = {"please", "could", "would", "can", "you"}
+_FRAME = _EXHAUSTIVE | _INVENTORY | _PREFIX | {"a", "an", "the", "me", "of", "for", "out"}
+_COLLECTIONS = {
     "products": ("products", "product"),
+    "tools": ("tools", "tool"),
     "directory entries": ("directory entries", "directory listings", "directory records"),
-    "articles": ("articles", "article", "published articles"),
-    "prompts": ("prompts", "prompt", "ai prompts", "prompt templates"),
+    "articles": ("articles", "article"),
+    "prompts": ("prompts", "prompt"),
     "table rows": ("rows", "table rows", "rows in the table", "rows from the table", "rows in this table",
                    "table records", "table data", "tables", "data in the table"),
 }
 
 _KINDS = {
     "prompts": {"prompts"}, "articles": {"articles"}, "products": {"products"},
-    "ai tools": {"tools", "products"}, "ai chatbots": {"tools", "products"}, "table rows": {"rows"},
+    "tools": {"tools", "products"}, "table rows": {"rows"},
     "guides": {"guides"}, "reviews": {"reviews"}, "rankings": {"rankings"}, "collections": {"collections"},
 }
 _NOUNS = {kind: singular for kind, singular in (
@@ -43,6 +41,8 @@ _NOUNS = {kind: singular for kind, singular in (
 _SCOPE_MODIFIERS = {
     "and", "or", "except", "only", "without", "excluding", "not", "under", "over", "between", "before", "after",
     "then", "sort", "rank", "compare", "download", "latest", "top", "send", "submit", "delete", "extract", "list",
+    "with", "from", "where", "whose", "including", "include", "by", "limit", "sorted", "order", "at", "within",
+    "cheapest", "best", "first", "last", "above", "below", "more", "less", "than", "on", "in", "that", "which",
 }
 
 
@@ -87,47 +87,74 @@ def task_text_only(objective, options):
 def directory_intent(objective, options, has_dataset=False):
     if has_dataset or not task_text_only(objective, options) or not exhaustive_request(objective):
         return None
+    return inventory_subject(objective)
+
+
+def inventory_subject(objective):
+    """Extract a simple literal category for either kind of inventory."""
     terms = words(objective)
-    for entity, aliases in _ALIASES.items():
-        for alias in aliases:
-            phrase = words(alias)
-            for index in range(len(terms) - len(phrase) + 1):
-                if terms[index:index + len(phrase)] == phrase and set(terms[:index] + terms[index + len(phrase):]) <= _FRAME:
-                    return entity
-    # A bounded adjective/noun phrase can identify a record type and a topic
-    # without asking the model. Leave constraints and multiple goals to planning.
-    phrase = [term for term in terms if term not in _FRAME]
-    if (2 <= len(phrase) <= 4 and collection_kinds("semantic:" + " ".join(phrase))
-            and not set(phrase) & _SCOPE_MODIFIERS and not any(term.isdigit() for term in phrase)):
-        start = terms.index(phrase[0])
-        if terms[start:start + len(phrase)] == phrase:
-            return "semantic:" + " ".join(phrase)
+    start = next((i for i, term in enumerate(terms) if term not in _PREFIX), len(terms))
+    if start == len(terms) or terms[start] not in _INVENTORY:
+        return None
+    start += 1
+    # Only consume request framing. Words such as "inventory" and "surface"
+    # also occur in subjects and cannot be dropped as stop words.
+    if start < len(terms) and terms[start] in {"me", "out"}:
+        start += 1
+    if start < len(terms) and terms[start] in {"a", "an", "the"} and not re.search(r"\ban?-", objective, re.I):
+        start += 1
+    if start < len(terms) and terms[start] in _EXHAUSTIVE:
+        start += 1
+    if start + 1 < len(terms) and terms[start] in {"list", "inventory", "catalog", "catalogue"} and terms[start + 1] == "of":
+        start += 2
+    elif terms[start:start + 1] == ["of"]:
+        start += 1
+    if start < len(terms) and terms[start] in _EXHAUSTIVE:
+        start += 1
+    if terms[start:start + 1] == ["the"]:
+        start += 1
+    phrase = " ".join(terms[start:])
+    for entity, aliases in _COLLECTIONS.items():
+        if phrase in aliases:
+            return entity
+    # Keep the entire subject. Stripping internal words or replacing it with
+    # a familiar synonym can silently change which records qualify.
+    if (_simple_subject(terms[start:]) and re.fullmatch(r"[\w\s'-]+[.?!]?", objective.strip())):
+        return "semantic:" + phrase
     return None
 
 
+def _simple_subject(terms):
+    return (1 <= len(terms) <= 8 and len(" ".join(terms)) <= 160
+            and not set(terms) & (_SCOPE_MODIFIERS | _EXHAUSTIVE)
+            and not any(term.isdigit() for term in terms))
+
+
+def literal_category(entity):
+    """A user can explicitly request the site's labels instead of inferred membership."""
+    if not entity.startswith("semantic:"):
+        entity = inventory_subject(entity) or ""
+    match = re.fullmatch(r"semantic:(?:entries|items|records) labell?ed (.+)", entity)
+    return match[1] if match else ""
+
+
 def collection_kinds(entity):
-    if not entity:
+    if not entity or literal_category(entity):
         return set()
     if entity in _KINDS:
         return _KINDS[entity]
     terms = words(entity.removeprefix("semantic:"))
-    if entity.startswith("semantic:") and terms:
-        # Software role nouns describe candidate product records, not a distinct
-        # directory type. Individual capabilities must still be verified.
-        if "ai" in terms and terms[-1] in {
-            "bot", "bots", "generator", "generators", "assistant", "assistants",
-            "app", "apps", "application", "applications", "platform", "platforms",
-        }:
-            return {"tools", "products"}
-        for kind, singular in _NOUNS.items():
-            if terms[-1] in {kind, singular}:
-                return {"tools", "products"} if kind == "tools" else {kind}
+    for kind, singular in _NOUNS.items():
+        if terms and terms[-1] in {kind, singular}:
+            return _KINDS[kind]
     return set()
 
 
 def collection_topic(entity):
-    if not entity.startswith("semantic:"):
+    if not entity or entity in _COLLECTIONS:
         return ""
+    if label := literal_category(entity):
+        return label
     terms = words(entity.removeprefix("semantic:"))
     return " ".join(terms[:-1] if collection_kinds(entity) else terms)
 
@@ -195,13 +222,16 @@ def assessed_entity(objective, assessment):
     before, found, after = objective.casefold().partition(phrase.casefold())
     if not found or not re.fullmatch(r"[\w -]+", phrase) or len(words(phrase)) > 8:
         return None
-    if set(words(before + " " + after)) - _FRAME:
+    if after.strip(" .?!") or set(words(before)) - _FRAME:
         return None
-    if set(words(phrase)) & _SCOPE_MODIFIERS or any(word.isdigit() for word in words(phrase)):
+    if not _simple_subject(words(phrase)):
+        return None
+    literal = inventory_subject(objective)
+    if literal and literal != "semantic:" + " ".join(words(phrase)):
         return None
     # Require evidence-based filtering for inferred entity types. Do not treat
     # the directory contents themselves as proof that they match this phrase.
-    return "semantic:" + phrase
+    return "semantic:" + " ".join(words(phrase))
 
 
 def informational_question(objective):

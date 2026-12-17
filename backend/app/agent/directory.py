@@ -5,16 +5,13 @@ import json
 import re
 from urllib.parse import parse_qsl, urlsplit
 
-from .classification import explicit_topic, non_prompt_excerpt, primary_chatbot_role
+from .classification import classification_scope, direct_assessment, same_label, verdict_digest
 from .contracts import Decision, Target
 from .routing import collection_kinds, collection_topic, directory_intent, words  # noqa: F401
 
-_CHATBOT = re.compile(r"\b(?:ai\s+)?chatbot(?:s)?\b|\bconversational\s+ai\b", re.I)
-_NEGATIVE_TYPES = {"image generator", "video editor", "audio editor", "seo tool", "code editor", "image editor",
-                   "analytics tool", "transcription tool", "design tool"}
 _FORWARD = re.compile(r"(?:next(?: page| results| products| tools| articles| prompts)?(?:[ \u2192\u203a\u00bb]+)?|(?:load|show) more(?: results| tools| products| articles| prompts| entries)?)", re.I)
 _PAGE = re.compile(r"(?:page\s+)?(\d+)", re.I)
-_CATALOG_LABEL = re.compile(r"(?:(?:browse|view|explore) )?(?:(?:all|ai) )*(?:tools?|products?|directory|articles?|tables?|prompts?|rankings?|guides?|collections?|reviews?)(?: (?:catalog|directory|library))?")
+_CATALOG_LABEL = re.compile(r"(?:(?:browse|view|explore) )?(?:all )?(?:tools?|products?|directory|articles?|tables?|prompts?|rankings?|guides?|collections?|reviews?)(?: (?:catalog|directory|library))?")
 
 
 def pagination_element(element):
@@ -26,16 +23,22 @@ def pagination_element(element):
 
 
 # DOM reads only. Skip hidden/sensitive containers and bound both cardinality and output.
-READ_DIRECTORY = r"""({limit=250, table=false}={}) => {
+READ_DIRECTORY = r"""({limit=250, table=false, subject=""}={}) => {
  const scope = document.querySelector('main,[role=main]') || document.body;
  if (!scope) return null;
  const visible = e => !e.closest('[hidden],[inert],[aria-hidden=true],form,dialog,[role=dialog],nav,aside,footer') &&
    e.getClientRects().length && ['visible',''].includes(getComputedStyle(e).visibility);
  const clean = s => (s || '').replace(/\s+/g, ' ').trim();
  const totalPattern = /^(?:showing\s+(?:\d+\s*[-\u2013]\s*)?\d+\s+(?:of|out of)\s+|total:\s*)?([\d,]+)\s+(?:matching\s+)?(tools|products|results|entries|articles|items|rows|rankings|guides|collections|reviews|prompts)(?:\s+found)?[.]?$/i;
+ const subjectTotal = /^(?:showing\s+(?:\d+\s*[-\u2013]\s*)?\d+\s+(?:of|out of)\s+|total:\s*)?([\d,]+)\s+(?:matching\s+)?(.+?)(?:\s+found)?[.]?$/i;
+ const parseTotal = text=>{
+   const named = subject && subjectTotal.exec(text);
+   if (named && named[2].toLowerCase()===subject) return named;
+   return totalPattern.exec(text);
+ };
  const totals = [...scope.querySelectorAll('p,output,[role=status],[aria-live],[data-total-results]')].slice(0, 500)
    .filter(e=>visible(e) && !e.closest('article,[role=listitem],li,tr,[itemscope]'))
-   .map(e=>[e,totalPattern.exec(clean(e.innerText).slice(0, 160))]).filter(([,match])=>match);
+   .map(e=>[e,parseTotal(clean(e.innerText).slice(0, 160))]).filter(([,match])=>match);
  const first = totals[0]?.[1];
  const total = first && totals.every(([,match])=>match[1]===first[1] && match[2].toLowerCase()===first[2].toLowerCase()) ? first : null;
  const candidates = [...scope.querySelectorAll('a[href],button,[role=button],[role=link]')];
@@ -58,12 +61,12 @@ READ_DIRECTORY = r"""({limit=250, table=false}={}) => {
  const heading = headingNode && visible(headingNode) ? clean(headingNode.innerText).slice(0,220) : '';
  const countKind = total?.[2]?.toLowerCase();
  const headingText = heading.replace(/\s*\(\d{4}\)\s*$/, '');
- const headingKind = /\b(?:prompts|rankings|guides|collections|reviews|articles|tools|products)\s*$/i.exec(headingText)?.[0]?.toLowerCase() ||
-   (/\bai\b/i.test(headingText) && /\b(?:bots|generators|assistants|apps|applications|platforms)\s*$/i.test(headingText) ? 'tools' : null);
+ const headingKind = /\b(?:prompts|rankings|guides|collections|reviews|articles|tools|products)\s*$/i.exec(headingText)?.[0]?.toLowerCase();
+ const scopedTotal = countKind && countKind===subject && !headingKind;
  const namedCount = countKind && !['results','entries','items'].includes(countKind);
- const kindConflict = namedCount && headingKind && countKind!==headingKind &&
+ const kindConflict = namedCount && countKind!==subject && headingKind && countKind!==headingKind &&
    ![countKind,headingKind].every(value=>['tools','products'].includes(value));
- const kind = kindConflict ? null : (namedCount ? countKind : headingKind || countKind || null);
+ const kind = kindConflict ? null : (scopedTotal ? subject : (namedCount && countKind!==subject ? countKind : headingKind || countKind || null));
  const availableForward = new Set([...forward,...numbered].filter(enabled)).size;
  if (table) {
    const tables = [...scope.querySelectorAll('table')].filter(visible);
@@ -167,24 +170,7 @@ READ_DIRECTORY = r"""({limit=250, table=false}={}) => {
 
 
 def _classify(entity, row):
-    if collection_kinds(entity) == {"prompts"}:
-        quote = non_prompt_excerpt(row)
-        if quote:
-            return "excluded", quote
-    if entity.startswith("semantic:"):
-        return explicit_topic(row, collection_topic(entity))
-    if not entity.startswith("ai chatbot"):
-        return "match", None
-    category = row["category"].strip().casefold()
-    description = row["description"]
-    primary, quote = primary_chatbot_role(row)
-    if primary != "unknown":
-        return primary, quote
-    if _CHATBOT.fullmatch(category):
-        return "match", None
-    if category in _NEGATIVE_TYPES and not _CHATBOT.search(description):
-        return "excluded", None
-    return "unknown", None
+    return direct_assessment(entity, row)
 
 
 def _action(action, reason, **kwargs):
@@ -192,18 +178,26 @@ def _action(action, reason, **kwargs):
                     confidence=1, expected_result="Advance the directory collection", **kwargs)
 
 
+def _subject(entity):
+    return collection_topic(entity) or entity.removeprefix("semantic:")
+
+
 def directory_link(element, entity=None):
     name = element.get("name", "").casefold()
+    if entity and same_label(name, entity.removeprefix("semantic:")):
+        return True
     match = re.match(
-        r"^(?:(?:browse|view|explore)\s+(?:all\s+)?)?(?:ai\s+)?"
+        r"^(?:(?:browse|view|explore)\s+(?:all\s+)?)?(?:(.+?)\s+)?"
         r"(tools|products|directory|articles|tables|prompts|rankings|guides|collections|reviews)"
         r"(?:$|\s+(?:browse|directory|catalog|library|find|discover)\b)", name,
     )
-    if entity and entity.startswith("semantic:") and not collection_kinds(entity):
-        return words(name) == words(entity.removeprefix("semantic:"))
-    kind = "rows" if match and match[1] == "tables" else (match[1] if match else None)
+    if not match:
+        return False
+    if match[1] and (not entity or not set(words(match[1])) <= set(words(_subject(entity)))):
+        return False
+    kind = "rows" if match[2] == "tables" else match[2]
     expected = collection_kinds(entity)
-    return bool(kind and (not expected or kind in expected))
+    return kind in (expected or {"tools", "products", "directory"}) if entity else True
 
 
 def matching_collection(entity, batch):
@@ -212,21 +206,31 @@ def matching_collection(entity, batch):
     expected = collection_kinds(entity)
     if expected:
         return batch.get("kind") in expected
-    if entity.startswith("semantic:"):
-        return words(batch.get("label", "")) == words(entity.removeprefix("semantic:"))
+    if collection_topic(entity):
+        # Unfamiliar entities may have a dedicated collection or appear in a
+        # broad catalog. Editorial lists cannot substitute for a catalog.
+        return (batch.get("kind") in {"tools", "products", "entries", "items", "results", "directory"}
+                or same_label(batch.get("label", ""), _subject(entity))
+                or same_label(batch.get("kind") or "", _subject(entity)))
     return True
 
 
 def narrower_heading(entity, batch):
     label = " ".join(words(batch.get("label", "")))
+    if not label or entity == "table rows" or _CATALOG_LABEL.fullmatch(label):
+        return False
     terms = label.split()
+    if terms[:1] in (["all"], ["browse"], ["explore"]):
+        terms.pop(0)
     if len(terms) > 1 and terms[-1] in {"catalog", "directory", "library"}:
         terms.pop()
-    kind = batch.get("kind")
-    if not kind or len(terms) < 2 or terms[-1] not in {kind, kind.removesuffix("s")}:
+    if same_label(" ".join(terms), _subject(entity)) or same_label(" ".join(terms), entity.removeprefix("semantic:")):
         return False
-    topic = collection_topic(entity)
-    return not _CATALOG_LABEL.fullmatch(label) and terms[:-1] != words(topic)
+    kind = batch.get("kind")
+    if kind and terms and terms[-1] in {kind, kind.removesuffix("s")}:
+        return not set(terms[:-1]) <= set(words(_subject(entity)))
+    # Generic result counts cannot prove coverage of a narrower heading.
+    return bool(collection_topic(entity))
 
 
 def _collection_path(path):
@@ -234,22 +238,40 @@ def _collection_path(path):
 
 
 class DirectoryCollection:
-    def __init__(self, entity, state, *, max_rows=2000, max_bytes=4_000_000):
+    def __init__(self, entity, state, *, objective=None, max_rows=2000, max_bytes=4_000_000):
         self.entity = entity
+        self.objective = objective or entity.removeprefix("semantic:")
+        scope = classification_scope(entity, self.objective)
+        if (state.get("entity", entity) != entity or state.get("classification_scope", scope) != scope
+                or (state.get("pages") and not state.get("classification_scope"))):
+            # Coverage and membership are scoped together. Keep the spent budget.
+            calls = state.get("classification_calls", 0)
+            state.clear()
+            state["classification_calls"] = calls
+        state["entity"] = entity
+        state["classification_scope"] = scope
         self.max_rows = max_rows
         self.max_bytes = max_bytes
         self.state = state
         for name, default in (("records", {}), ("pages", []), ("attempted", []), ("totals", [])):
             state.setdefault(name, default)
+        for row in state["records"].values():
+            if row.get("classification") != "unknown" and not _supported(state, row):
+                verdict, quote = _classify(entity, row)
+                row.update(classification=verdict, method="visible_directory")
+                row.pop("review_digest", None)
+                row.pop("classification_quote", None)
+                if quote:
+                    row["classification_quote"] = quote
+        state["record_bytes"] = sum(self.record_size(row) for row in state["records"].values())
 
     def advance(self, observation, step_id, policy):
         """Return a validated existing browser action, a terminal reason, or general fallback."""
         state = self.state
         url = observation["url"]
-        state.setdefault("entity", self.entity)
         state["terminal"] = False
-        if "record_bytes" not in state:
-            state["record_bytes"] = sum(self.record_size(row) for row in state["records"].values())
+        if (observation.get("http_status") or 0) >= 400:
+            return None, "The server returned an error instead of an accessible directory"
         controls = [e for e in observation.get("elements", []) if e.get("visible") and not e.get("blocked_by_modal")]
         batch = observation.get("directory")
         if any(dialog.get("visible") for dialog in observation.get("dialogs", [])):
@@ -258,10 +280,11 @@ class DirectoryCollection:
         parsed = urlsplit(url)
         query = {name.casefold() for name, _ in parse_qsl(parsed.query)}
         filtered = batch and (batch["filtered"] or bool(query & {"q", "query", "search", "filter", "category", "topic", "tag"}))
-        narrow = batch and not state["pages"] and narrower_heading(self.entity, batch)
+        narrow = batch and narrower_heading(self.entity, batch)
         if not batch or wrong_kind or filtered or narrow:
             if state["pages"]:
-                if filtered:
+                if filtered or narrow:
+                    state["filtered"] = True
                     return None, "The directory was filtered before coverage could be verified"
                 return None, ("The visible collection changed to a different record type" if wrong_kind
                               else "Directory records disappeared before coverage could be verified")
@@ -332,14 +355,12 @@ class DirectoryCollection:
                 entry["classification_quote"] = classification_quote
             prior = state["records"].get(key)
             if prior:
-                if prior["method"] == "semantic_directory":
-                    if (observed != "unknown" and observed != prior["classification"]) or prior["classification_quote"] not in row["quote"]:
-                        prior.update(classification="unknown", classification_conflict=True, method="visible_directory")
-                        prior.pop("classification_quote", None)
-                elif prior["classification"] != observed:
-                    prior.update(classification="unknown", classification_conflict=True)
+                if (any(prior.get(field) != entry.get(field) for field in ("name", "category", "quote", "topics"))
+                        or (observed != "unknown" and observed != prior["classification"])):
+                    prior.update(classification="unknown", classification_conflict=True, method="visible_directory")
                     prior.pop("classification_quote", None)
-            elif not prior:
+                    prior.pop("review_digest", None)
+            else:
                 size = self.record_size(entry)
                 if len(state["records"]) >= self.max_rows or state["record_bytes"] + size > self.max_bytes:
                     state["resource_limit"] = True
@@ -456,7 +477,12 @@ class DirectoryCollection:
         return len(json.dumps(row, ensure_ascii=False, separators=(",", ":")).encode())
 
     def save_classification(self, row, verdict):
+        if (not _supported(self.state, verdict) or row.get("classification_conflict")
+                or any(row.get(k) != verdict.get(k) for k in ("name", "category", "topics", "description", "quote"))):
+            return
         fields = {key: verdict[key] for key in ("classification", "method", "classification_quote") if key in verdict}
+        if fields.get("method") == "semantic_directory":
+            fields["review_digest"] = verdict_digest(self.state["classification_scope"], {**row, **fields})
         growth = self.record_size({**row, **fields}) - self.record_size(row)
         if self.state["record_bytes"] + growth <= self.max_bytes:
             row.update(fields)
@@ -472,21 +498,33 @@ class DirectoryCollection:
             return "The collection has no observable total. Exhaustive coverage could not be confirmed"
         if len(state["totals"]) != 1 or len(state["records"]) != state["totals"][0]:
             return "Unique records do not match the directory's advertised total"
-        if any(row["classification"] == "unknown" for row in state["records"].values()):
+        if any(not _supported(state, row) for row in state["records"].values()):
             return "Some records could not be classified from their visible category or description"
         return None
 
 
+def _supported(state, row):
+    if (row.get("classification") not in {"match", "excluded"} or row.get("classification_conflict")
+            or not state.get("entity") or not state.get("classification_scope")):
+        return False
+    quote = row.get("classification_quote")
+    if row.get("method") == "semantic_directory":
+        return bool(quote and quote in row["quote"]
+                    and row.get("review_digest") == verdict_digest(state["classification_scope"], row))
+    return _classify(state["entity"], row) == (row["classification"], quote)
+
+
 def directory_result(state, reason=None):
     rows = list(state.get("records", {}).values())
-    matches = [row for row in rows if row["classification"] == "match"]
+    supported = [row for row in rows if _supported(state, row)]
+    matches = [row for row in supported if row["classification"] == "match"]
     total = state["totals"][0] if len(state.get("totals", [])) == 1 else None
     table = state.get("entity") == "table rows"
     checks = {
         "source_relevance": state.get("source_relevance") is True,
         "directory_coverage": bool(state.get("terminal") and total is not None and len(rows) == total and not state.get("filtered")),
         "extraction_complete": bool(state.get("pages") and not state.get("truncated") and not state.get("resource_limit")),
-        "entity_correctness": bool(state.get("source_relevance") and all(row["classification"] != "unknown" for row in rows)),
+        "entity_correctness": bool(state.get("source_relevance") and len(supported) == len(rows)),
     }
     complete = reason is None and all(checks.values())
     name = "prompt catalog" if state.get("collection_kind") == "prompts" else "visible directory"
@@ -498,7 +536,7 @@ def directory_result(state, reason=None):
         "partial": not complete,
         "directory": {"records": matches, "unique_records": len(rows), "advertised_total": total,
                       "collection_kind": state.get("collection_kind"), "collection_url": state.get("collection_url"),
-                      "unknown": sum(row["classification"] == "unknown" for row in rows),
+                      "unknown": len(rows) - len(supported),
                       "pages": len(state.get("pages", [])), "repeated_pages": state.get("repeated_pages", 0),
                       "recovery_actions": state.get("recovery_actions", 0)},
         "claims": [{"text": row["name"], "evidence_ids": [row["id"]]} for row in matches],

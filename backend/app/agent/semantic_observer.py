@@ -258,7 +258,8 @@ class Observer:
             from ..config import settings
             from .directory import READ_DIRECTORY, directory_link, pagination_element
             limit = settings().agent_collection_batch_rows
-            arguments = {"limit": limit, "table": directory in {"table", "table rows"}}
+            subject = directory.removeprefix("semantic:") if isinstance(directory, str) else ""
+            arguments = {"limit": limit, "table": directory in {"table", "table rows"}, "subject": subject.casefold()}
             stamp = await self.document.evaluate(r"""s=>{
                 if(!s.watch) {
                     s.revision=0;
@@ -271,7 +272,7 @@ class Observer:
                 if(s.watch.takeRecords().length)s.revision++;
                 return [location.href,document.readyState,s.revision,scrollX,scrollY,innerWidth,innerHeight];
             }""")
-            key = (tab_id, stamp, limit, arguments["table"])
+            key = (tab_id, stamp, limit, arguments["table"], subject)
             cached = self.directory_cache
             if cached is not None and cached[0] == key and time.monotonic() - cached[1] < 0.75:
                 data["directory"] = cached[2]

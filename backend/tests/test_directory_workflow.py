@@ -6,34 +6,66 @@ import pytest
 from sqlalchemy import select
 
 from app import fixture
+from app.agent.classification import AssessmentBatch
+from app.agent.model import ModelClient
 from app.config import settings
 from app.db import AgentStep, transaction
 from app.jobs import claim
 from app.worker import execute
 from conftest import OTHER_AUTH
 from test_browser import fixture_server  # noqa: F401
-from testsupport.directory_fixture import CONVERSATION_DESCRIPTION, EXPECTED, RECORD_COUNT, router
+from testsupport.directory_fixture import CATEGORIES, CONVERSATION_DESCRIPTION, EXPECTED, RECORD_COUNT, TUTOR_DESCRIPTION, router
 
 fixture.app.include_router(router)
 
 
-@pytest.mark.browser
-@pytest.mark.parametrize("case,steps,completed", [
+DIRECTORY_CASES = pytest.mark.parametrize("case,steps,completed", [
     ("normal", 20, True), ("cycle", 20, False), ("normal", 3, False), ("recovery", 20, True), ("rankings", 20, True),
     ("reload", 20, True),
 ])
+
+
+@pytest.mark.browser
+@DIRECTORY_CASES
 async def test_directory_workflow(client, target, fixture_server, monkeypatch, case, steps, completed):  # noqa: F811
-    from app.agent.model import ModelClient
+    await run_directory(client, target, monkeypatch, case, steps, completed, "label")
 
-    cfg = settings()
-    monkeypatch.setattr(cfg, "ai_provider", "disabled")
+
+@pytest.mark.browser
+@DIRECTORY_CASES
+async def test_reviewed_directory_workflow(client, target, fixture_server, monkeypatch, case, steps, completed):  # noqa: F811
+    await run_directory(client, target, monkeypatch, case, steps, completed, "simulated")
+
+
+@pytest.mark.browser
+async def test_original_objective_needs_semantic_evidence(client, target, fixture_server, monkeypatch):  # noqa: F811
+    await run_directory(client, target, monkeypatch, "normal", 20, False, "disabled")
+
+
+async def run_directory(client, target, monkeypatch, case, steps, completed, mode):
+    simulated = mode == "simulated"
+    objective = ("List all entries labeled AI chatbot." if mode == "label" else
+                 "Give me a comprehensive list of conversational AI platforms.")
+    monkeypatch.setattr(settings(), "ai_provider", "local" if simulated else "disabled")
     calls = []
+    assessed = {"classify": Counter(), "review": Counter()}
 
-    async def unavailable(*args, **kwargs):
-        calls.append(True)
-        pytest.fail("Directory navigation, collection and verification must work without a provider")
+    async def assess(self, kind, payload, *args, **kwargs):
+        assert simulated and kind == "classify"
+        assert payload["objective"] == objective and payload["entity"] == "conversational ai platforms"
+        phase = payload["phase"]
+        calls.append(phase)
+        records = []
+        for row in payload["records"]:
+            assert row["category"] in CATEGORIES and row["excerpts"]
+            assessed[phase][row["name"]] += 1
+            match = row["category"] == "AI chatbot"
+            if match:
+                assert "AI chatbot" in row["excerpts"][0]
+            records.append({"id": row["id"], "classification": "match" if match else "excluded", "evidence": 1})
+        return AssessmentBatch(records=records)
 
-    monkeypatch.setattr(ModelClient, "request", unavailable)
+    monkeypatch.setattr(ModelClient, "request", assess)
     data = {key: target[key] for key in ("name", "base_url", "allowed_domains", "configuration")}
     url = "http://127.0.0.1:8765/execution-fixture"
     if case == "cycle":
@@ -45,7 +77,7 @@ async def test_directory_workflow(client, target, fixture_server, monkeypatch, c
                              "max_duration_seconds": 180, "screenshots": False}
     assert client.patch("/api/websites/" + target["id"], json=data).status_code == 200
     response = client.post("/api/agent/tasks", json={
-        "website_id": target["id"], "objective": "Give me a comprehensive list of conversational AI platforms.", "max_steps": steps,
+        "website_id": target["id"], "objective": objective, "max_steps": steps,
         "max_tokens": 2000, "mode": "supervised", "memory_enabled": False,
     })
     assert response.status_code == 201, response.text
@@ -57,16 +89,24 @@ async def test_directory_workflow(client, target, fixture_server, monkeypatch, c
     elapsed = time.monotonic() - started
     result = client.get("/api/agent/tasks/" + identifier).json()
     assert result["status"] == ("completed" if completed else "failed"), result.get("error_message")
-    assert calls == [] and result["model_calls"] == 0
+    assert result["model_calls"] == 0
     assert result["prompt_tokens"] == result["completion_tokens"] == 0
     answer = result["result"]
     assert answer["verification"]["complete"] is completed
     assert answer["partial"] is not completed
     names = {claim["text"] for claim in answer["claims"]}
     assert names <= EXPECTED and len(names) == len(answer["claims"])
+    directory = answer["directory"]
+    if simulated and steps > 3:
+        assert assessed["classify"] == assessed["review"]
+        assert len(assessed["review"]) == assessed["review"].total() == directory["unique_records"]
+        assert directory["unknown"] == 0
+    else:
+        assert calls == []
     ids = {e["id"] for e in answer["evidence"]}
     assert ids == {key for claim in answer["claims"] for key in claim["evidence_ids"]}
     assert all(e["source_url"].startswith("http://127.0.0.1:8765/execution-fixture/tool/") for e in answer["evidence"])
+    assert all("AI chatbot" in e["classification_quote"] in e["quote"] for e in answer["evidence"])
     with transaction() as session:
         trace = session.scalars(select(AgentStep).where(AgentStep.job_id == identifier)).all()
         assert all(step.observation["observation_metrics"]["included"] <= 24 for step in trace)
@@ -82,7 +122,12 @@ async def test_directory_workflow(client, target, fixture_server, monkeypatch, c
         for step in trace:
             for event in step.outcome.get("trace", []):
                 phase_ms[event["phase"]] += event.get("duration_ms", 0)
-    if completed:
+    if mode == "disabled":
+        assert directory["unknown"] == directory["unique_records"] == RECORD_COUNT
+        assert directory["pages"] == 8 and not names
+        dimensions = answer["verification"]["dimensions"]
+        assert dimensions["directory_coverage"] and not dimensions["entity_correctness"]
+    elif completed:
         assert names == EXPECTED
         assert answer["directory"]["unique_records"] == RECORD_COUNT
         assert answer["directory"]["unknown"] == 0 and answer["directory"]["pages"] == 8
@@ -91,12 +136,18 @@ async def test_directory_workflow(client, target, fixture_server, monkeypatch, c
         assert answer["directory"]["unique_records"] < RECORD_COUNT
     else:
         assert "step budget" in answer["verification"]["explanation"]
+        assert directory["unique_records"] == 30
+        # Step exhaustion occurs before the terminal semantic assessment.
+        assert directory["unknown"] == (30 if simulated else 0)
+        assert len(names) == (0 if simulated else 6)
     if case in {"recovery", "reload"}:
         assert answer["directory"]["repeated_pages"] >= 1
         assert answer["directory"]["recovery_actions"] >= 1
-    print("DIRECTORY_RECEIPT " + json.dumps({"case": case, "seconds": round(elapsed, 2), "verified": completed,
+    print("DIRECTORY_RECEIPT " + json.dumps({"case": case, "mode": mode, "steps": steps, "seconds": round(elapsed, 2),
+        "verified": completed, "simulated_calls": len(calls), "unknown": directory["unknown"],
         "max_observation_characters": max_observation, "unique_records": answer["directory"]["unique_records"],
-        "matched_records": len(names), "evidence": len(ids), "model_calls": 0, "tokens": 0, "phase_ms": dict(phase_ms)}), flush=True)
+        "matched_records": len(names), "evidence": len(ids), "model_calls": result["model_calls"],
+        "tokens": result["prompt_tokens"] + result["completion_tokens"], "phase_ms": dict(phase_ms)}), flush=True)
 
 
 @pytest.mark.browser
@@ -106,25 +157,16 @@ async def test_directory_workflow(client, target, fixture_server, monkeypatch, c
     ("table", "Extract all rows from the table."),
 ])
 async def test_unlandmarked_extraction(client, target, fixture_server, monkeypatch, kind, objective):  # noqa: F811
-    from app.agent.classification import AssessmentBatch
-    from app.agent.model import ModelClient
-    from app.agent.routing import RouteAssessment
-
     inferred = "language tutors" in objective
     monkeypatch.setattr(settings(), "ai_provider", "local" if kind == "semantic" else "disabled")
     monkeypatch.setattr(settings(), "ai_model", "fixture-classifier")
     calls = []
 
     async def assess(self, request_kind, payload, *args, **kwargs):
-        calls.append(request_kind)
-        if request_kind == "route":
-            assert inferred and payload["objective"] == objective
-            return RouteAssessment(exhaustive_inventory=True, entity_phrase="language tutors")
-        assert request_kind == "classify"
-        if inferred:
-            assert {"Ask"} <= {record["name"] for record in payload["records"]} <= {"Ask", "Transcribe"}
-        else:
-            assert len(payload["records"]) == 2
+        calls.append(payload["phase"])
+        assert request_kind == "classify" and payload["objective"] == objective
+        assert payload["entity"] == ("language tutors" if inferred else "ai chatbots")
+        assert {record["name"] for record in payload["records"]} == {"Ask", "Transcribe"}
         return AssessmentBatch(records=[
             {"id": row["id"], "classification": "match" if row["name"] == "Ask" else "excluded",
              "evidence": 1}
@@ -152,9 +194,8 @@ async def test_unlandmarked_extraction(client, target, fixture_server, monkeypat
     answer = task["result"]
     assert answer["verification"]["complete"]
     if kind == "semantic":
-        assert calls == (["route", "classify"] if inferred else ["classify"])
+        assert calls == ["classify", "review"]
         assert [claim["text"] for claim in answer["claims"]] == ["Ask"]
-        from testsupport.directory_fixture import TUTOR_DESCRIPTION
 
         expected_quote = TUTOR_DESCRIPTION if inferred else CONVERSATION_DESCRIPTION
         assert len(answer["evidence"]) == 1 and expected_quote in answer["evidence"][0]["classification_quote"]
@@ -168,19 +209,19 @@ async def test_unlandmarked_extraction(client, target, fixture_server, monkeypat
 @pytest.mark.browser
 @pytest.mark.parametrize("misleading", [False, True])
 async def test_prompt_inventory_verifies_source_and_match_evidence(client, target, fixture_server, monkeypatch, misleading):  # noqa: F811
-    from app.agent.classification import AssessmentBatch
-    from app.agent.model import ModelClient
-
     monkeypatch.setattr(settings(), "ai_provider", "local")
     classified = []
 
     async def assess(self, kind, payload, *args, **kwargs):
         assert kind == "classify" and payload["record_types"] == ["prompts"] and payload["topic"] == "business"
+        assert payload["objective"] == "List all business prompts." and payload["entity"] == "business prompts"
         rows = payload["records"]
-        classified.extend(row["name"] for row in rows)
+        classified.append(payload["phase"])
+        overmatch = misleading and payload["phase"] == "classify"
+        assert {row["name"] for row in rows} == {"Explore the Sky", "Proposal Writer", "Prompt Platform"}
         return AssessmentBatch(records=[
             {"id": row["id"], "evidence": 1,
-             "classification": "match" if misleading or row["name"] == "Proposal Writer" else "excluded"}
+             "classification": "match" if overmatch or row["name"] == "Proposal Writer" else "excluded"}
             for row in rows
         ])
 
@@ -200,7 +241,9 @@ async def test_prompt_inventory_verifies_source_and_match_evidence(client, targe
     assert task["execution"]["collection_kind"] == "prompts"
     assert task["planning"]["route"] == task["execution"]["strategy"] == "directory_collection"
     assert task["result"]["directory"]["unique_records"] == 3
-    assert set(classified) == {"Explore the Sky"}
+    assert classified == ["classify", "review"]
+    assert task["result"]["partial"] is misleading
+    assert task["result"]["directory"]["unknown"] == (2 if misleading else 0)
     assert [claim["text"] for claim in task["result"]["claims"]] == ["Proposal Writer"]
     dimensions = task["result"]["verification"]["dimensions"]
     assert dimensions["source_relevance"] and dimensions["directory_coverage"] and dimensions["extraction_complete"]
