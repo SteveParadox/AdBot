@@ -1,0 +1,1406 @@
+{
+  "protocol": {
+    "revisions": {
+      "main": "ea05abb13052bb1f57d6a589ee0c7863bf084838",
+      "patch": "f2638392e5a803d00b9d84abcaafc10460ec2ec2"
+    },
+    "app_trees": {
+      "main": "5eaceb6fa428fe0662db9c246cacb2cfc49917fa",
+      "patch": "3e0b1eac19f44464c73375bd4f7fb04a63319da5"
+    },
+    "baseline_receipt_sha256": "e67dc8cecbef428b86ea1bf5d002ca42059b8e981182548c10767ab475badce2",
+    "protocol_sha256": {
+      "common.py": "0302e3496e771ca2411c948f9ae7096b92b53cfdc64a6983a0fcaeb95f145ff7",
+      "evaluate.py": "b4543672c10879c180bf711e9cff9d2525b3b68aa795fd7d19cb6ab15a4ec214",
+      "followup.py": "3c88dba0eb6b11f3f1e84fc30eadcb1d4147cb85e5374f67fc63d35935de6482",
+      "navigate.py": "83d79e71eb34e626f74f9d87ed091a560803f7efb7cfe1bced79042aca427afc",
+      "docsqa.py": "8ff9ffe26840b32bb0c6c8e3370621fa884bb530a681db9ccad4149eef983531",
+      "meter6.py": "6b6e30de9b0630e9bad5d6a686fe00e6606013176847a9fde483577eb55b6a02",
+      "data.py": "9c17aa5a7e152eebbc78a140175b2a517915c4b7c9c9a4fa03676243fed79d5c",
+      "scores.py": "41f5142f8d1bb61db0386a9e371046e22892095f018d23095b9cccafddcbc6f4",
+      "source.py": "3db8fb4549722156ed32ab9184deb3a7c7e75815506833deebd2ed9ac4d5057d",
+      "docs_source.py": "c5d21178c8ae49a0831cf881ee5738477fe9298c3620949cdd4ae1f13c568581",
+      "extract.py": "d0e7c28c27298c8d6734c00f5fcb3e83e25f2f7127e5559681dd402e7064b0b6",
+      "extractdocs.py": "928e3ed9d6e56df6e692cc1074b534a7cf6cc8b130188de8e04109297e7d5259",
+      "scripts/benchmark_groq.py": "372d9efe4693337feccff062bfdac8fc0aa1d15a867973cdc0db5cc50dc0cc7a"
+    },
+    "versions": {
+      "python": "3.12.14",
+      "playwright": "1.56.0",
+      "chromium": "156.0.8078.79"
+    },
+    "agent": {
+      "model": "openai/gpt-oss-20b",
+      "provider": "Groq",
+      "access": "User-confirmed Free plan. No paid fallback.",
+      "preflight": "HTTPS GET /openai/v1/models returned HTTP 200 and included the target model.",
+      "max_steps": 6,
+      "max_tokens_per_task": 20000,
+      "output_limit_per_request": 1800,
+      "reasoning_effort": "low",
+      "ai_retries": 0,
+      "inputs": "No forms, search, memory, vision or downloads. Autonomous tasks on specified URL allowlists. No external search.",
+      "limits": "Batch 1 used the repo benchmark ceiling of three actual requests per task. Follow-ups in fresh processes used a ceiling of six with conservative pacing at startup for batches 2 and 3. Batch 4 started after a separate 64-second pause, outside worker time. Tasks in a batch share a database and provider cooldown state.",
+      "grading": "Pass requires completed status, complete verification, expected terms, and cited evidence matching the saved step, requested source and independently checked facts. A partial answer earns no completion credit.",
+      "accounting": "Actual HTTP dispatches instrumented at httpx.AsyncClient.send. Wait time is recorded pacing inside wall time for actual dispatches. A wait interrupted before dispatch is excluded, so this is a lower bound. Token counts are from successful Groq responses only. A request blocked before dispatch may affect app counters. HTTP errors without usage are excluded from token counts."
+    },
+    "patch_preflight": {
+      "at": "2026-12-17T11:32:26+00:00",
+      "http": 200,
+      "model": "openai/gpt-oss-20b"
+    },
+    "sources": [
+      {
+        "url": "https://books.toscrape.com/catalogue/category/books/mystery_3/index.html",
+        "main": {
+          "sha256": "ff899bea5c8806ecd24542d7a195899ad46eeb9a12d4fbfc79a9ed6be9faf2a2",
+          "at": "2026-12-17T10:58:55.577+00:00"
+        },
+        "main_recheck": {
+          "sha256": "ff899bea5c8806ecd24542d7a195899ad46eeb9a12d4fbfc79a9ed6be9faf2a2",
+          "at": "2026-12-17T11:05:31.181+00:00"
+        },
+        "patch": {
+          "sha256": "ff899bea5c8806ecd24542d7a195899ad46eeb9a12d4fbfc79a9ed6be9faf2a2",
+          "at": "2026-12-17T11:32:27.242+00:00"
+        },
+        "patch_recheck": {
+          "sha256": "ff899bea5c8806ecd24542d7a195899ad46eeb9a12d4fbfc79a9ed6be9faf2a2",
+          "at": "2026-12-17T11:40:02.841+00:00"
+        }
+      },
+      {
+        "url": "https://books.toscrape.com/catalogue/category/books/mystery_3/page-2.html",
+        "main": {
+          "sha256": "00282ec4839bd2a3c5f1e70e01d8bb61ce80aa66ff0dce913e3ba842e603d6a3",
+          "at": "2026-12-17T10:58:57.865+00:00"
+        },
+        "main_recheck": {
+          "sha256": "00282ec4839bd2a3c5f1e70e01d8bb61ce80aa66ff0dce913e3ba842e603d6a3",
+          "at": "2026-12-17T11:05:33.425+00:00"
+        },
+        "patch": {
+          "sha256": "00282ec4839bd2a3c5f1e70e01d8bb61ce80aa66ff0dce913e3ba842e603d6a3",
+          "at": "2026-12-17T11:32:30.037+00:00"
+        },
+        "patch_recheck": {
+          "sha256": "00282ec4839bd2a3c5f1e70e01d8bb61ce80aa66ff0dce913e3ba842e603d6a3",
+          "at": "2026-12-17T11:40:05.196+00:00"
+        }
+      },
+      {
+        "url": "https://quotes.toscrape.com/tag/love/",
+        "main": {
+          "sha256": "6c41b36fc2b5757f1d3635c830b5e3e066a24e95ceb067f3c20ec6388cf81003",
+          "at": "2026-12-17T10:58:58.162+00:00"
+        },
+        "main_recheck": {
+          "sha256": "6c41b36fc2b5757f1d3635c830b5e3e066a24e95ceb067f3c20ec6388cf81003",
+          "at": "2026-12-17T11:05:33.777+00:00"
+        },
+        "patch": {
+          "sha256": "6c41b36fc2b5757f1d3635c830b5e3e066a24e95ceb067f3c20ec6388cf81003",
+          "at": "2026-12-17T11:32:30.511+00:00"
+        },
+        "patch_recheck": {
+          "sha256": "6c41b36fc2b5757f1d3635c830b5e3e066a24e95ceb067f3c20ec6388cf81003",
+          "at": "2026-12-17T11:40:05.678+00:00"
+        }
+      },
+      {
+        "url": "https://quotes.toscrape.com/tag/love/page/2/",
+        "main": {
+          "sha256": "ecb9a7494a3c4a37eac5d004e5b0abbf37f39b1306e6c0cba06812a78deae300",
+          "at": "2026-12-17T10:59:00.448+00:00"
+        },
+        "main_recheck": {
+          "sha256": "ecb9a7494a3c4a37eac5d004e5b0abbf37f39b1306e6c0cba06812a78deae300",
+          "at": "2026-12-17T11:05:35.926+00:00"
+        },
+        "patch": {
+          "sha256": "ecb9a7494a3c4a37eac5d004e5b0abbf37f39b1306e6c0cba06812a78deae300",
+          "at": "2026-12-17T11:32:32.922+00:00"
+        },
+        "patch_recheck": {
+          "sha256": "ecb9a7494a3c4a37eac5d004e5b0abbf37f39b1306e6c0cba06812a78deae300",
+          "at": "2026-12-17T11:40:07.963+00:00"
+        }
+      },
+      {
+        "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+        "main": {
+          "sha256": "a6e572bec156bf80ff3149b89b6d218cdcf8866ccc26ccf69a5431db8e142c6a",
+          "at": "2026-12-17T10:59:00.561+00:00"
+        },
+        "main_recheck": {
+          "sha256": "a6e572bec156bf80ff3149b89b6d218cdcf8866ccc26ccf69a5431db8e142c6a",
+          "at": "2026-12-17T11:05:36.107+00:00"
+        },
+        "patch": {
+          "sha256": "a6e572bec156bf80ff3149b89b6d218cdcf8866ccc26ccf69a5431db8e142c6a",
+          "at": "2026-12-17T11:32:33.257+00:00"
+        },
+        "patch_recheck": {
+          "sha256": "a6e572bec156bf80ff3149b89b6d218cdcf8866ccc26ccf69a5431db8e142c6a",
+          "at": "2026-12-17T11:40:08.514+00:00"
+        }
+      },
+      {
+        "url": "https://quotes.toscrape.com/author/Albert-Einstein/",
+        "main": {
+          "sha256": "1d9164c883b02d76a2d5890dc627f7624aff3aec1b616489e71d4870a3157e27",
+          "at": "2026-12-17T10:59:01.695+00:00"
+        },
+        "main_recheck": {
+          "sha256": "1d9164c883b02d76a2d5890dc627f7624aff3aec1b616489e71d4870a3157e27",
+          "at": "2026-12-17T11:05:37.298+00:00"
+        },
+        "patch": {
+          "sha256": "1d9164c883b02d76a2d5890dc627f7624aff3aec1b616489e71d4870a3157e27",
+          "at": "2026-12-17T11:32:34.444+00:00"
+        },
+        "patch_recheck": {
+          "sha256": "1d9164c883b02d76a2d5890dc627f7624aff3aec1b616489e71d4870a3157e27",
+          "at": "2026-12-17T11:40:09.804+00:00"
+        }
+      },
+      {
+        "url": "https://quotes.toscrape.com/",
+        "main": {
+          "sha256": "efdc2605a2062dceb335ba421bd61d3a6795fb88bfa9873096ecd4a9406de1e3",
+          "at": "2026-12-17T10:59:02.867+00:00"
+        },
+        "main_recheck": {
+          "sha256": "efdc2605a2062dceb335ba421bd61d3a6795fb88bfa9873096ecd4a9406de1e3",
+          "at": "2026-12-17T11:05:38.574+00:00"
+        },
+        "patch": {
+          "sha256": "efdc2605a2062dceb335ba421bd61d3a6795fb88bfa9873096ecd4a9406de1e3",
+          "at": "2026-12-17T11:32:35.868+00:00"
+        },
+        "patch_recheck": {
+          "sha256": "efdc2605a2062dceb335ba421bd61d3a6795fb88bfa9873096ecd4a9406de1e3",
+          "at": "2026-12-17T11:40:11.093+00:00"
+        }
+      },
+      {
+        "url": "https://docs.python.org/3/library/statistics.html",
+        "main": {
+          "sha256": "392f4a212fd8f1b2f7ee8701d3d72bee435b9d6ef2b305a3e74b1ebc5f7bb9e2",
+          "at": "2026-12-17T11:01:02.314+00:00"
+        },
+        "main_recheck": {
+          "sha256": "22919a3fa737833312b4e6af351b9983c0a647ec1d61036e92b1f33da3641d1c",
+          "at": "2026-12-17T11:05:39.982+00:00"
+        },
+        "patch": {
+          "sha256": "74906a35438ca0637aef9700e9e7cef1414eb2aaf05b13031a6b8bc61a7dc538",
+          "at": "2026-12-17T11:32:37.215+00:00"
+        },
+        "patch_recheck": {
+          "sha256": "74906a35438ca0637aef9700e9e7cef1414eb2aaf05b13031a6b8bc61a7dc538",
+          "at": "2026-12-17T11:40:12.373+00:00"
+        }
+      }
+    ]
+  },
+  "totals": {
+    "main": {
+      "cases": 8,
+      "strict_passes": 0,
+      "dispatches": 18,
+      "http_counts": {
+        "200": 11,
+        "400": 6,
+        "413": 1
+      },
+      "successful_median_s": 0.895,
+      "successful_p95_s": 1.272,
+      "worker_s": 502.006,
+      "free_tier_pacing_s": 388.293,
+      "provider_time_s": 15.315,
+      "input_tokens": 34715,
+      "output_tokens": 2152,
+      "request_bytes": 313199,
+      "max_request_bytes": 40739,
+      "total_reported_tokens": 36867,
+      "median_worker_s": 60.1545
+    },
+    "patch": {
+      "cases": 8,
+      "strict_passes": 8,
+      "dispatches": 17,
+      "http_counts": {
+        "200": 16,
+        "400": 1
+      },
+      "successful_median_s": 0.558,
+      "successful_p95_s": 5.322,
+      "worker_s": 144.29,
+      "free_tier_pacing_s": 68.46,
+      "provider_time_s": 13.79,
+      "input_tokens": 19447,
+      "output_tokens": 2281,
+      "request_bytes": 85713,
+      "max_request_bytes": 10508,
+      "total_reported_tokens": 21728,
+      "median_worker_s": 17.3235
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "case": "price",
+      "batch": 1,
+      "objective": "What is the listed price of A Light in the Attic? Cite the source.",
+      "urls": [
+        "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html"
+      ],
+      "dispatch_limit": 3,
+      "expected_terms": [
+        "£51.77"
+      ],
+      "expected_url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+      "main": {
+        "at": "2026-12-17T11:00:20.254+00:00",
+        "status": "failed",
+        "worker_s": 42.363,
+        "error_message": "Three-dispatch benchmark ceiling",
+        "claim_text": "Price (excl. tax) £51.77",
+        "has_expected_answer": true,
+        "grounded": true,
+        "verified": false,
+        "passed": false,
+        "steps": [
+          {
+            "number": 1,
+            "action": "COMPLETE",
+            "error": "Goal verification incomplete: unsupported_detail for claim 1"
+          },
+          {
+            "number": 2,
+            "action": "COMPLETE",
+            "error": "Completion already failed with this evidence; gather new sources before retrying"
+          },
+          {
+            "number": 3,
+            "error": "Three-dispatch benchmark ceiling"
+          }
+        ],
+        "citations": [
+          {
+            "id": "dom-87d537887056cfacdf9b186e",
+            "step": 1,
+            "from": "observation",
+            "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+            "quote": "Price (excl. tax) £51.77",
+            "matches_saved_step": true,
+            "matches_source": true,
+            "status": "candidate"
+          }
+        ],
+        "calls": [
+          {
+            "wait_s": 0,
+            "request_bytes": 6889,
+            "format": "json_schema",
+            "http": 200,
+            "seconds": 0.736,
+            "input": 1789,
+            "output": 87
+          },
+          {
+            "wait_s": 5.415,
+            "request_bytes": 8093,
+            "format": "json_schema",
+            "http": 200,
+            "seconds": 0.978,
+            "input": 2017,
+            "output": 255
+          },
+          {
+            "wait_s": 25.884,
+            "request_bytes": 17878,
+            "format": "json_schema",
+            "http": 200,
+            "seconds": 0.931,
+            "input": 4351,
+            "output": 233
+          }
+        ]
+      },
+      "patch": {
+        "at": "2026-12-17T11:32:44.411+00:00",
+        "status": "completed",
+        "worker_s": 16.059,
+        "error_message": null,
+        "claim_text": "Price (excl. tax) £51.77",
+        "has_expected_answer": true,
+        "grounded": true,
+        "verified": true,
+        "passed": true,
+        "steps": [
+          {
+            "number": 1,
+            "action": "COMPLETE"
+          }
+        ],
+        "citations": [
+          {
+            "id": "dom-87d537887056cfacdf9b186e",
+            "step": 1,
+            "from": "observation",
+            "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+            "quote": "Price (excl. tax) £51.77",
+            "matches_saved_step": true,
+            "matches_source": true,
+            "status": "verified"
+          }
+        ],
+        "calls": [
+          {
+            "wait_s": 0,
+            "request_bytes": 1739,
+            "format": "json_schema",
+            "http": 200,
+            "seconds": 0.402,
+            "input": 416,
+            "output": 48
+          },
+          {
+            "wait_s": 5.745,
+            "request_bytes": 6641,
+            "format": "json_schema",
+            "http": 200,
+            "seconds": 0.777,
+            "input": 1578,
+            "output": 194
+          }
+        ]
+      }
+    },
+    {
+      "attempt": 2,
+      "case": "bio",
+      "batch": 1,
+      "objective": "When and where was Albert Einstein born? Cite the source.",
+      "urls": [
+        "https://quotes.toscrape.com/author/Albert-Einstein/"
+      ],
+      "dispatch_limit": 3,
+      "expected_terms": [
+        "march 14, 1879",
+        "ulm",
+        "germany"
+      ],
+      "expected_url": "https://quotes.toscrape.com/author/Albert-Einstein/",
+      "main": {
+        "at": "2026-12-17T11:01:02.691+00:00",
+        "status": "failed",
+        "worker_s": 53.682,
+        "error_message": "Model retry budget exhausted",
+        "claim_text": "",
+        "has_expected_answer": false,
+        "grounded": false,
+        "verified": false,
+        "passed": false,
+        "steps": [
+          {
+            "number": 1,
+            "error": "Model provider returned HTTP 400"
+          },
+          {
+            "number": 2,
+            "error": "Model retry budget exhausted"
+          }
+        ],
+        "citations": [],
+        "calls": [
+          {
+            "wait_s": 26.453,
+            "request_bytes": 15364,
+            "format": "json_schema",
+            "http": 400,
+            "seconds": 0.799
+          },
+          {
+            "wait_s": 22.691,
+            "request_bytes": 14576,
+            "format": "json_object",
+            "http": 400,
+            "seconds": 0.587
+          }
+        ]
+      },
+      "patch": {
+        "at": "2026-12-17T11:33:05.550+00:00",
+        "status": "completed",
+        "worker_s": 9.396,
+        "error_message": null,
+        "claim_text": "Born: March 14, 1879 in Ulm, Germany",
+        "has_expected_answer": true,
+        "grounded": true,
+        "verified": true,
+        "passed": true,
+        "steps": [
+          {
+            "number": 1,
+            "action": "COMPLETE"
+          }
+        ],
+        "citations": [
+          {
+            "id": "dom-8c9a21808c647116ad4c44f4",
+            "step": 1,
+            "from": "observation",
+            "url": "https://quotes.toscrape.com/author/Albert-Einstein/",
+            "quote": "Born: March 14, 1879 in Ulm, Germany",
+            "matches_saved_step": true,
+            "matches_source": true,
+            "status": "verified"
+          }
+        ],
+        "calls": [
+          {
+            "wait_s": 0,
+            "request_bytes": 1427,
+            "format": "json_schema",
+            "http": 200,
+            "seconds": 0.541,
+            "input": 332,
+            "output": 40
+          },
+          {
+            "wait_s": 5.564,
+            "request_bytes": 10423,
+            "format": "json_schema",
+            "http": 200,
+            "seconds": 0.558,
+            "input": 2382,
+            "output": 270
+          }
+        ]
+      }
+    },
+    {
+      "attempt": 3,
+      "case": "navigate",
+      "batch": 1,
+      "objective": "Open the Albert Einstein author profile. When and where was Albert Einstein born? Cite the profile.",
+      "urls": [
+        "https://quotes.toscrape.com/",
+        "https://quotes.toscrape.com/author/Albert-Einstein",
+        "https://quotes.toscrape.com/author/Albert-Einstein/"
+      ],
+      "dispatch_limit": 3,
+      "expected_terms": [
+        "march 14, 1879",
+        "ulm",
+        "germany"
+      ],
+      "expected_url": "https://quotes.toscrape.com/author/Albert-Einstein/",
+      "main": {
+        "at": "2026-12-17T11:01:56.422+00:00",
+        "status": "failed",
+        "worker_s": 4.367,
+        "error_message": "Model retry budget exhausted",
+        "claim_text": "",
+        "has_expected_answer": false,
+        "grounded": false,
+        "verified": false,
+        "passed": false,
+        "steps": [
+          {
+            "number": 1,
+            "error": "Model retry budget exhausted"
+          }
+        ],
+        "citations": [],
+        "calls": []
+      },
+      "patch": {
+        "at": "2026-12-17T11:33:15.030+00:00",
+        "status": "completed",
+        "worker_s": 12.18,
+        "error_message": null,
+        "claim_text": "Born: March 14, 1879 in Ulm, Germany",
+        "has_expected_answer": true,
+        "grounded": true,
+        "verified": true,
+        "passed": true,
+        "steps": [
+          {
+            "number": 1,
+            "action": "NAVIGATE"
+          },
+          {
+            "number": 2,
+            "action": "COMPLETE"
+          }
+        ],
+        "citations": [
+          {
+            "id": "dom-8c9a21808c647116ad4c44f4",
+            "step": 1,
+            "from": "outcome.evidence_observation",
+            "url": "https://quotes.toscrape.com/author/Albert-Einstein/",
+            "quote": "Born: March 14, 1879 in Ulm, Germany",
+            "matches_saved_step": true,
+            "matches_source": true,
+            "status": "verified"
+          }
+        ],
+        "calls": [
+          {
+            "wait_s": 0.987,
+            "request_bytes": 1511,
+            "format": "json_schema",
+            "http": 200,
+            "seconds": 0.437,
+            "input": 346,
+            "output": 42
+          },
+          {
+            "wait_s": 5.709,
+            "request_bytes": 10507,
+            "format": "json_schema",
+            "http": 200,
+            "seconds": 0.515,
+            "input": 2396,
+            "output": 194
+          }
+        ]
+      }
+    },
+    {
+      "attempt": 4,
+      "case": "stock",
+      "batch": 1,
+      "objective": "What is the UPC for A Light in the Attic and how many copies are in stock? Cite the source.",
+      "urls": [
+        "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html"
+      ],
+      "dispatch_limit": 3,
+      "expected_terms": [
+        "a897fe39b1053632",
+        "22"
+      ],
+      "expected_url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+      "main": {
+        "at": "2026-12-17T11:02:00.859+00:00",
+        "status": "failed",
+        "worker_s": 16.223,
+        "error_message": "Model retry budget exhausted",
+        "claim_text": "",
+        "has_expected_answer": false,
+        "grounded": false,
+        "verified": false,
+        "passed": false,
+        "steps": [
+          {
+            "number": 1,
+            "error": "Model retry budget exhausted"
+          }
+        ],
+        "citations": [],
+        "calls": [
+          {
+            "wait_s": 0,
+            "request_bytes": 7091,
+            "format": "json_schema",
+            "http": 200,
+            "seconds": 0.339,
+            "input": 1839,
+            "output": 33
+          },
+          {
+            "wait_s": 12.567,
+            "request_bytes": 7546,
+            "format": "json_schema",
+            "http": 200,
+            "seconds": 0.522,
+            "input": 1910,
+            "output": 102
+          }
+        ]
+      },
+      "patch": {
+        "at": "2026-12-17T11:33:27.299+00:00",
+        "status": "completed",
+        "worker_s": 18.588,
+        "error_message": null,
+        "claim_text": "UPC a897fe39b1053632 Availability In stock (22 available)",
+        "has_expected_answer": true,
+        "grounded": true,
+        "verified": true,
+        "passed": true,
+        "steps": [
+          {
+            "number": 1,
+            "error": "Model provider returned HTTP 400"
+          },
+          {
+            "number": 2,
+            "action": "COMPLETE"
+          }
+        ],
+        "citations": [
+          {
+            "id": "dom-729c6a8b2ced11e98a11c711",
+            "step": 1,
+            "from": "observation",
+            "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+            "quote": "UPC a897fe39b1053632",
+            "matches_saved_step": true,
+            "matches_source": true,
+            "status": "verified"
+          },
+          {
+            "id": "dom-fe15cd686c06e9a923ccf363",
+            "step": 1,
+            "from": "observation",
+            "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+            "quote": "Availability In stock (22 available)",
+            "matches_saved_step": true,
+            "matches_source": true,
+            "status": "verified"
+          }
+        ],
+        "calls": [
+          {
+            "wait_s": 3.198,
+            "request_bytes": 1795,
+            "format": "json_schema",
+            "http": 400,
+            "seconds": 0.282
+          },
+          {
+            "wait_s": 5.592,
+            "request_bytes": 1795,
+            "format": "json_schema",
+            "http": 200,
+            "seconds": 0.22,
+            "input": 423,
+            "output": 55
+          },
+          {
+            "wait_s": 5.934,
+            "request_bytes": 7265,
+            "format": "json_schema",
+            "http": 200,
+            "seconds": 0.63,
+            "input": 1756,
+            "output": 215
+          }
+        ]
+      }
+    },
+    {
+      "attempt": 5,
+      "case": "docs",
+      "batch": 2,
+      "objective": "According to the summary table, which function returns the low median of data? Cite the source.",
+      "urls": [
+        "https://docs.python.org/3/library/statistics.html"
+      ],
+      "dispatch_limit": 6,
+      "expected_terms": [
+        "median_low"
+      ],
+      "expected_url": "https://docs.python.org/3/library/statistics.html",
+      "main": {
+        "at": "2026-12-17T11:02:26.219+00:00",
+        "status": "failed",
+        "worker_s": 115.15,
+        "error_message": "Task time budget exhausted during model request",
+        "claim_text": "",
+        "has_expected_answer": false,
+        "grounded": false,
+        "verified": false,
+        "passed": false,
+        "steps": [
+          {
+            "number": 1,
+            "action": "EXTRACT"
+          },
+          {
+            "number": 2,
+            "error": "Task time budget exhausted during model request"
+          }
+        ],
+        "citations": [],
+        "calls": [
+          {
+            "wait_s": 42.966,
+            "request_bytes": 24550,
+            "format": "json_schema",
+            "http": 400,
+            "seconds": 1.871,
+            "error_code": "json_validate_failed"
+          },
+          {
+            "wait_s": 43.737,
+            "request_bytes": 22060,
+            "format": "json_object",
+            "http": 200,
+            "seconds": 0.895,
+            "input": 4773,
+            "output": 268
+          }
+        ]
+      },
+      "patch": {
+        "at": "2026-12-17T11:33:47.915+00:00",
+        "status": "completed",
+        "worker_s": 30.156,
+        "error_message": null,
+        "claim_text": "median_low() Low median of data.",
+        "has_expected_answer": true,
+        "grounded": true,
+        "verified": true,
+        "passed": true,
+        "steps": [
+          {
+            "number": 1,
+            "action": "COMPLETE"
+          }
+        ],
+        "citations": [
+          {
+            "id": "dom-26eb028b33ae97d0d4c110a1",
+            "step": 1,
+            "from": "observation",
+            "url": "https://docs.python.org/3/library/statistics.html",
+            "quote": "median_low() Low median of data.",
+            "matches_saved_step": true,
+            "matches_source": true,
+            "status": "verified"
+          }
+        ],
+        "calls": [
+          {
+            "wait_s": 11.711,
+            "request_bytes": 2850,
+            "format": "json_schema",
+            "http": 200,
+            "seconds": 5.322,
+            "input": 603,
+            "output": 47
+          },
+          {
+            "wait_s": 0.811,
+            "request_bytes": 8257,
+            "format": "json_schema",
+            "http": 200,
+            "seconds": 0.83,
+            "input": 1939,
+            "output": 215
+          }
+        ]
+      }
+    },
+    {
+      "attempt": 6,
+      "case": "price",
+      "batch": 2,
+      "objective": "What is the listed price of A Light in the Attic? Cite the source.",
+      "urls": [
+        "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html"
+      ],
+      "dispatch_limit": 6,
+      "expected_terms": [
+        "£51.77"
+      ],
+      "expected_url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+      "main": {
+        "at": "2026-12-17T11:04:21.601+00:00",
+        "status": "failed",
+        "worker_s": 88.472,
+        "error_message": "Model retry budget exhausted",
+        "claim_text": "Price (excl. tax) £51.77",
+        "has_expected_answer": true,
+        "grounded": true,
+        "verified": false,
+        "passed": false,
+        "steps": [
+          {
+            "number": 1,
+            "action": "COMPLETE",
+            "error": "Goal verification incomplete: unsupported_detail for claim 1"
+          },
+          {
+            "number": 2,
+            "error": "Model response did not match the required JSON schema"
+          },
+          {
+            "number": 3,
+            "error": "Model retry budget exhausted"
+          }
+        ],
+        "citations": [
+          {
+            "id": "dom-87d537887056cfacdf9b186e",
+            "step": 1,
+            "from": "observation",
+            "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+            "quote": "Price (excl. tax) £51.77",
+            "matches_saved_step": true,
+            "matches_source": true,
+            "status": "candidate"
+          }
+        ],
+        "calls": [
+          {
+            "wait_s": 0,
+            "request_bytes": 6891,
+            "format": "json_schema",
+            "http": 200,
+            "seconds": 0.728,
+            "input": 1791,
+            "output": 85
+          },
+          {
+            "wait_s": 13.221,
+            "request_bytes": 8079,
+            "format": "json_schema",
+            "http": 200,
+            "seconds": 0.813,
+            "input": 2015,
+            "output": 287
+          },
+          {
+            "wait_s": 36.554,
+            "request_bytes": 17870,
+            "format": "json_schema",
+            "http": 400,
+            "seconds": 0.913,
+            "error_code": "json_validate_failed"
+          },
+          {
+            "wait_s": 31.962,
+            "request_bytes": 16519,
+            "format": "json_object",
+            "http": 200,
+            "seconds": 0.939,
+            "input": 3826,
+            "output": 130
+          }
+        ]
+      },
+      "patch": {
+        "at": "2026-12-17T11:34:18.201+00:00",
+        "status": "completed",
+        "worker_s": 11.9,
+        "error_message": null,
+        "claim_text": "Price (excl. tax) £51.77",
+        "has_expected_answer": true,
+        "grounded": true,
+        "verified": true,
+        "passed": true,
+        "steps": [
+          {
+            "number": 1,
+            "action": "COMPLETE"
+          }
+        ],
+        "citations": [
+          {
+            "id": "dom-87d537887056cfacdf9b186e",
+            "step": 1,
+            "from": "observation",
+            "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+            "quote": "Price (excl. tax) £51.77",
+            "matches_saved_step": true,
+            "matches_source": true,
+            "status": "verified"
+          }
+        ],
+        "calls": [
+          {
+            "wait_s": 2.764,
+            "request_bytes": 1739,
+            "format": "json_schema",
+            "http": 200,
+            "seconds": 0.592,
+            "input": 416,
+            "output": 114
+          },
+          {
+            "wait_s": 5.571,
+            "request_bytes": 6640,
+            "format": "json_schema",
+            "http": 200,
+            "seconds": 0.59,
+            "input": 1577,
+            "output": 253
+          }
+        ]
+      }
+    },
+    {
+      "attempt": 7,
+      "case": "navigate",
+      "batch": 3,
+      "objective": "Open the Albert Einstein author profile. When and where was Albert Einstein born? Cite the profile.",
+      "urls": [
+        "https://quotes.toscrape.com/",
+        "https://quotes.toscrape.com/author/Albert-Einstein",
+        "https://quotes.toscrape.com/author/Albert-Einstein/"
+      ],
+      "dispatch_limit": 6,
+      "expected_terms": [
+        "march 14, 1879",
+        "ulm",
+        "germany"
+      ],
+      "expected_url": "https://quotes.toscrape.com/author/Albert-Einstein/",
+      "main": {
+        "at": "2026-12-17T11:05:57.216+00:00",
+        "status": "failed",
+        "worker_s": 66.627,
+        "error_message": "Model retry budget exhausted",
+        "claim_text": "",
+        "has_expected_answer": false,
+        "grounded": false,
+        "verified": false,
+        "passed": false,
+        "steps": [
+          {
+            "number": 1,
+            "error": "Model provider returned HTTP 400"
+          },
+          {
+            "number": 2,
+            "error": "Model retry budget exhausted"
+          }
+        ],
+        "citations": [],
+        "calls": [
+          {
+            "wait_s": 48.336,
+            "request_bytes": 40739,
+            "format": "json_schema",
+            "http": 413,
+            "seconds": 0.211
+          },
+          {
+            "wait_s": 5.97,
+            "request_bytes": 27224,
+            "format": "json_schema",
+            "http": 400,
+            "seconds": 0.812,
+            "error_code": "tool_use_failed"
+          }
+        ]
+      },
+      "patch": {
+        "at": "2026-12-17T11:34:37.160+00:00",
+        "status": "completed",
+        "worker_s": 21.615,
+        "error_message": null,
+        "claim_text": "Born: March 14, 1879 in Ulm, Germany",
+        "has_expected_answer": true,
+        "grounded": true,
+        "verified": true,
+        "passed": true,
+        "steps": [
+          {
+            "number": 1,
+            "action": "NAVIGATE"
+          },
+          {
+            "number": 2,
+            "action": "COMPLETE"
+          }
+        ],
+        "citations": [
+          {
+            "id": "dom-8c9a21808c647116ad4c44f4",
+            "step": 1,
+            "from": "outcome.evidence_observation",
+            "url": "https://quotes.toscrape.com/author/Albert-Einstein/",
+            "quote": "Born: March 14, 1879 in Ulm, Germany",
+            "matches_saved_step": true,
+            "matches_source": true,
+            "status": "verified"
+          }
+        ],
+        "calls": [
+          {
+            "wait_s": 3.451,
+            "request_bytes": 1511,
+            "format": "json_schema",
+            "http": 200,
+            "seconds": 0.465,
+            "input": 346,
+            "output": 62
+          },
+          {
+            "wait_s": 5.634,
+            "request_bytes": 10508,
+            "format": "json_schema",
+            "http": 200,
+            "seconds": 0.559,
+            "input": 2397,
+            "output": 221
+          }
+        ]
+      }
+    },
+    {
+      "attempt": 8,
+      "case": "docs",
+      "batch": 4,
+      "objective": "According to the summary table, which function returns the low median of data? Cite the source.",
+      "urls": [
+        "https://docs.python.org/3/library/statistics.html"
+      ],
+      "dispatch_limit": 6,
+      "expected_terms": [
+        "median_low"
+      ],
+      "expected_url": "https://docs.python.org/3/library/statistics.html",
+      "main": {
+        "at": "2026-12-17T11:08:16.063+00:00",
+        "status": "failed",
+        "worker_s": 115.122,
+        "error_message": "Task time budget exhausted during model request",
+        "claim_text": "",
+        "has_expected_answer": false,
+        "grounded": false,
+        "verified": false,
+        "passed": false,
+        "steps": [
+          {
+            "number": 1,
+            "action": "COMPLETE",
+            "error": "Completion cites missing or unobserved evidence"
+          },
+          {
+            "number": 2,
+            "action": "EXTRACT"
+          },
+          {
+            "number": 3,
+            "error": "Task time budget exhausted during model request"
+          }
+        ],
+        "citations": [],
+        "calls": [
+          {
+            "wait_s": 0,
+            "request_bytes": 24554,
+            "format": "json_schema",
+            "http": 400,
+            "seconds": 0.996,
+            "error_code": "json_validate_failed"
+          },
+          {
+            "wait_s": 44.235,
+            "request_bytes": 22060,
+            "format": "json_object",
+            "http": 200,
+            "seconds": 1.272,
+            "input": 4800,
+            "output": 451
+          },
+          {
+            "wait_s": 28.302,
+            "request_bytes": 25216,
+            "format": "json_schema",
+            "http": 200,
+            "seconds": 0.973,
+            "input": 5604,
+            "output": 221
+          }
+        ]
+      },
+      "patch": {
+        "at": "2026-12-17T11:36:05.897+00:00",
+        "status": "completed",
+        "worker_s": 24.396,
+        "error_message": null,
+        "claim_text": "median_low() Low median of data.",
+        "has_expected_answer": true,
+        "grounded": true,
+        "verified": true,
+        "passed": true,
+        "steps": [
+          {
+            "number": 1,
+            "action": "COMPLETE"
+          }
+        ],
+        "citations": [
+          {
+            "id": "dom-26eb028b33ae97d0d4c110a1",
+            "step": 1,
+            "from": "observation",
+            "url": "https://docs.python.org/3/library/statistics.html",
+            "quote": "median_low() Low median of data.",
+            "matches_saved_step": true,
+            "matches_source": true,
+            "status": "verified"
+          }
+        ],
+        "calls": [
+          {
+            "wait_s": 0,
+            "request_bytes": 2850,
+            "format": "json_schema",
+            "http": 200,
+            "seconds": 0.348,
+            "input": 603,
+            "output": 37
+          },
+          {
+            "wait_s": 5.789,
+            "request_bytes": 8255,
+            "format": "json_schema",
+            "http": 200,
+            "seconds": 0.722,
+            "input": 1937,
+            "output": 274
+          }
+        ]
+      }
+    }
+  ],
+  "extraction": {
+    "totals": {
+      "main": {
+        "runs": 9,
+        "pages": 15,
+        "exact_rows": 198,
+        "exact_fields": 786,
+        "median_worker_s": 6.457,
+        "worker_total_s": 67.366,
+        "median_navigation_ms": 902.42,
+        "p95_navigation_ms": 1902.31,
+        "rows_per_worker_s": 2.939,
+        "exports_matched": 18
+      },
+      "patch": {
+        "runs": 9,
+        "pages": 15,
+        "exact_rows": 198,
+        "exact_fields": 786,
+        "median_worker_s": 7.14,
+        "worker_total_s": 71.15,
+        "median_navigation_ms": 831.63,
+        "p95_navigation_ms": 7485.05,
+        "rows_per_worker_s": 2.783,
+        "exports_matched": 18
+      }
+    },
+    "runs": [
+      {
+        "source": "https://books.toscrape.com/catalogue/category/books/mystery_3/index.html",
+        "repetition": 1,
+        "row_set_digest": "901d73044899774ca9481862b39823822c7599728a0db5167f24b25b01d88b4f",
+        "exact_rows": 32,
+        "exact_fields": 160,
+        "main": {
+          "worker_s": 14.785,
+          "pages": 2,
+          "exports": [
+            "csv",
+            "json"
+          ]
+        },
+        "patch": {
+          "worker_s": 14.487,
+          "pages": 2,
+          "exports": [
+            "csv",
+            "json"
+          ]
+        }
+      },
+      {
+        "source": "https://quotes.toscrape.com/tag/love/",
+        "repetition": 1,
+        "row_set_digest": "d1b330c3b553f6f1da68b21b34b09285ec256810809f3734396676e5027b6d3c",
+        "exact_rows": 14,
+        "exact_fields": 42,
+        "main": {
+          "worker_s": 6.457,
+          "pages": 2,
+          "exports": [
+            "csv",
+            "json"
+          ]
+        },
+        "patch": {
+          "worker_s": 6.483,
+          "pages": 2,
+          "exports": [
+            "csv",
+            "json"
+          ]
+        }
+      },
+      {
+        "source": "https://quotes.toscrape.com/tag/love/",
+        "repetition": 2,
+        "row_set_digest": "d1b330c3b553f6f1da68b21b34b09285ec256810809f3734396676e5027b6d3c",
+        "exact_rows": 14,
+        "exact_fields": 42,
+        "main": {
+          "worker_s": 5.992,
+          "pages": 2,
+          "exports": [
+            "csv",
+            "json"
+          ]
+        },
+        "patch": {
+          "worker_s": 7.14,
+          "pages": 2,
+          "exports": [
+            "csv",
+            "json"
+          ]
+        }
+      },
+      {
+        "source": "https://books.toscrape.com/catalogue/category/books/mystery_3/index.html",
+        "repetition": 2,
+        "row_set_digest": "901d73044899774ca9481862b39823822c7599728a0db5167f24b25b01d88b4f",
+        "exact_rows": 32,
+        "exact_fields": 160,
+        "main": {
+          "worker_s": 7.553,
+          "pages": 2,
+          "exports": [
+            "csv",
+            "json"
+          ]
+        },
+        "patch": {
+          "worker_s": 7.407,
+          "pages": 2,
+          "exports": [
+            "csv",
+            "json"
+          ]
+        }
+      },
+      {
+        "source": "https://books.toscrape.com/catalogue/category/books/mystery_3/index.html",
+        "repetition": 3,
+        "row_set_digest": "901d73044899774ca9481862b39823822c7599728a0db5167f24b25b01d88b4f",
+        "exact_rows": 32,
+        "exact_fields": 160,
+        "main": {
+          "worker_s": 7.852,
+          "pages": 2,
+          "exports": [
+            "csv",
+            "json"
+          ]
+        },
+        "patch": {
+          "worker_s": 6.364,
+          "pages": 2,
+          "exports": [
+            "csv",
+            "json"
+          ]
+        }
+      },
+      {
+        "source": "https://quotes.toscrape.com/tag/love/",
+        "repetition": 3,
+        "row_set_digest": "d1b330c3b553f6f1da68b21b34b09285ec256810809f3734396676e5027b6d3c",
+        "exact_rows": 14,
+        "exact_fields": 42,
+        "main": {
+          "worker_s": 6.204,
+          "pages": 2,
+          "exports": [
+            "csv",
+            "json"
+          ]
+        },
+        "patch": {
+          "worker_s": 6.102,
+          "pages": 2,
+          "exports": [
+            "csv",
+            "json"
+          ]
+        }
+      },
+      {
+        "source": "https://docs.python.org/3/library/statistics.html",
+        "repetition": 1,
+        "row_set_digest": "c350ddd76c5da9460a030e8bf900c6b5f4fe6405e464066505e22a98a2031ecd",
+        "exact_rows": 20,
+        "exact_fields": 60,
+        "main": {
+          "worker_s": 9.682,
+          "pages": 1,
+          "exports": [
+            "csv",
+            "json"
+          ]
+        },
+        "patch": {
+          "worker_s": 9.719,
+          "pages": 1,
+          "exports": [
+            "csv",
+            "json"
+          ]
+        }
+      },
+      {
+        "source": "https://docs.python.org/3/library/statistics.html",
+        "repetition": 2,
+        "row_set_digest": "c350ddd76c5da9460a030e8bf900c6b5f4fe6405e464066505e22a98a2031ecd",
+        "exact_rows": 20,
+        "exact_fields": 60,
+        "main": {
+          "worker_s": 4.396,
+          "pages": 1,
+          "exports": [
+            "csv",
+            "json"
+          ]
+        },
+        "patch": {
+          "worker_s": 4.443,
+          "pages": 1,
+          "exports": [
+            "csv",
+            "json"
+          ]
+        }
+      },
+      {
+        "source": "https://docs.python.org/3/library/statistics.html",
+        "repetition": 3,
+        "row_set_digest": "c350ddd76c5da9460a030e8bf900c6b5f4fe6405e464066505e22a98a2031ecd",
+        "exact_rows": 20,
+        "exact_fields": 60,
+        "main": {
+          "worker_s": 4.445,
+          "pages": 1,
+          "exports": [
+            "csv",
+            "json"
+          ]
+        },
+        "patch": {
+          "worker_s": 9.005,
+          "pages": 1,
+          "exports": [
+            "csv",
+            "json"
+          ]
+        }
+      }
+    ]
+  }
+}
