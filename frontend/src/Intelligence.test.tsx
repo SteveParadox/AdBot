@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { SkillReport, VersionReview, type SkillVersion } from "./SkillRegistry";
+import { StrategyHistory } from "./Experience";
 import { ClaimReview, ResearchSummary, type ResearchChecks } from "./ResearchChecks";
 import { mutationKeys } from "./queryClient";
 
@@ -27,6 +28,21 @@ it("binds review controls to lifecycle, validation and compatibility", () => {
   expect(card({state: "superseded"})).not.toContain("Roll back");
 });
 
+it("displays the proposal scope and rejects missing or non-improving mapping evaluations", () => {
+  const mapping = {strategy: "explicit-table-v1", identity_field: "Meter ID", row_limit: 32, proposal_limit: 1,
+    evaluation: {suite: "table-transfer-v1", positive: 4, negative: 12, baseline_correct: 1, candidate_correct: 4, incorrect_proposals: 0}};
+  const card = (data?: typeof mapping) => renderToStaticMarkup(
+    <VersionReview skill={{...candidate, permission: "propose_read_only_mapping_and_project_verified_output", mapping: data}}
+      disabled={false} review={() => {}} />,
+  );
+  for (const phrase of ["Meter ID", "4/4 correct mappings", "1/4 without", "0 incorrect proposals", "32 rows"]) {
+    expect(card(mapping)).toContain(phrase);
+  }
+  expect(card(mapping)).not.toMatch(/<button [^>]*disabled[^>]*>Approve/);
+  expect(card()).toMatch(/<button [^>]*disabled[^>]*>Approve/);
+  expect(card({...mapping, evaluation: {...mapping.evaluation, baseline_correct: 4}})).toMatch(/<button [^>]*disabled[^>]*>Approve/);
+});
+
 it("preserves literal capture values and original row references in a skill report", () => {
   const html = renderToStaticMarkup(<SkillReport report={{
     version: 5, skill_id: "skill-1", source_rows: 3, distinct_rows: 1, columns: ["Price", "Title"],
@@ -42,7 +58,18 @@ it("scopes cached skill reviews and experience to the current workspace", () => 
     expect(mutationKeys(path, "owner")).toContainEqual(["skills", "owner"]);
   }
   expect(mutationKeys("/memory/v1/memories/id/deleted", "owner")).toContainEqual(["experience", "owner"]);
+  expect(mutationKeys("/memory/v1/memories/id/feedback?namespace=site", "owner")).toContainEqual(["experience", "owner"]);
   expect(mutationKeys("/memory/v1/search", "owner")).toEqual([]);
+});
+
+it("distinguishes retained worker receipts and unreviewed strategy suggestions", () => {
+  const row = {strategy: "reviewed_table_skill", version: 4, tasks: 7, worker_verified: 3, failed: 2,
+    partial: 1, helpful: 2, unhelpful: 1, review_recommended: true, input_tokens: 70, output_tokens: 25,
+    model_calls: 14, model_ms: 305, successful_steps: 15, failed_steps: 2, verification_failures: 1};
+  const html = renderToStaticMarkup(<StrategyHistory rows={[row]}/>);
+  for (const phrase of ["reviewed table skill v4", "3/7 verified by worker receipt", "25 output tokens",
+    "Review recommended", "No automatic changes"]) expect(html).toContain(phrase);
+  expect(renderToStaticMarkup(<StrategyHistory />)).toBe("");
 });
 
 const research: ResearchChecks = {

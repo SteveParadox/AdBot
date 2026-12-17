@@ -1175,6 +1175,7 @@ class AgentRunner(Runner):
             destination = None
             checked_destination = None
             decision_origin = "deterministic"
+            reviewed_mapping = None
             deterministic = False
             opener_key = None
             reassessing_blocker = False
@@ -1262,6 +1263,17 @@ class AgentRunner(Runner):
                             if (research or enumeration or use_directory) and decision is None and not groups and unchanged_scrolls(observation, self.memory["recent_actions"]) >= 2:
                                 decision = self.discovery_alternative(observation)
                         plan = self.planning_context()
+                        if (decision is None and enumeration and self.mode == "autonomous"
+                                and self.options.get("memory_enabled") and cfg.memory_enabled
+                                and number < self.options["max_steps"] and observation.get("record_groups")):
+                            from ..cognition.skills.runtime import propose
+
+                            reviewed_mapping = await database_call(
+                                propose, self.id, self.token, self.objective, self.memory, observation,
+                                controller.observer.structural_groups,
+                            )
+                            if reviewed_mapping:
+                                decision, decision_origin = reviewed_mapping.decision, "reviewed_table_skill"
                         if decision is None:
                             decision_origin = "model"
                             if self.options.get("memory_enabled") and settings().memory_enabled:
@@ -1494,7 +1506,10 @@ class AgentRunner(Runner):
                 # Mark in-flight before any interaction, for ambiguity detection.
                 def mark_executing():
                     with transaction() as session:
-                        owned_job(session, self.id, self.token)
+                        job = owned_job(session, self.id, self.token, write=reviewed_mapping is not None)
+                        if reviewed_mapping:
+                            reviewed_mapping.recheck(session, job, self.objective, self.memory, observation,
+                                                     controller.observer.structural_groups, decision)
                         session.get(AgentStep, step_id).status = "executing"
 
                 await database_call(mark_executing)
@@ -1598,6 +1613,8 @@ class AgentRunner(Runner):
                 }
                 outcome["trace"] = controller.engine.trace.copy()
                 outcome["decision_origin"] = ("search_discovery" if scoped_search or opener_key is not None else decision_origin)
+                if reviewed_mapping:
+                    outcome["mapping_version"] = reviewed_mapping.version
                 if research and after is not observation:
                     # A post-navigation excerpt belongs to the action's step,
                     # whose pre-action observation may have a different URL.

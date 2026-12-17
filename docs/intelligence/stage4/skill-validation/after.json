@@ -1,0 +1,1384 @@
+{
+  "environment": {
+    "commit": "0e86d789e5c5e857cb964793b75abb3f4ee72f4c",
+    "python": "3.12.14",
+    "sqlite": "3.53.1",
+    "models": "disabled",
+    "vectors": false,
+    "candidate_limit": 10,
+    "pack_bytes": 600,
+    "cpu_s": 6.764,
+    "rss_kib": 76536
+  },
+  "script_sha256": "6c8e7b6967dd93ccd4655fbbf7911393bc28374fadcdb9a6e8bfa74c6c09cd08",
+  "trials": [
+    {
+      "trial": 0,
+      "approval_ms": 37.916,
+      "report": [
+        {
+          "arm": "inactive",
+          "case": "clean",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 255.245
+        },
+        {
+          "arm": "inactive",
+          "case": "leading_zero",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 30.118
+        },
+        {
+          "arm": "inactive",
+          "case": "punctuation",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 27.353
+        },
+        {
+          "arm": "inactive",
+          "case": "same_label",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 28.099
+        },
+        {
+          "arm": "inactive",
+          "case": "case_variant",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 30.633
+        },
+        {
+          "arm": "inactive",
+          "case": "compatibility",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 26.454
+        },
+        {
+          "arm": "inactive",
+          "case": "combining",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 28.383
+        },
+        {
+          "arm": "inactive",
+          "case": "spaces",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 27.96
+        },
+        {
+          "arm": "inactive",
+          "case": "mixed_forms",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 25.385
+        },
+        {
+          "arm": "inactive",
+          "case": "two_clusters",
+          "expected": 2,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 24.105
+        },
+        {
+          "arm": "approved",
+          "case": "clean",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 51.548
+        },
+        {
+          "arm": "approved",
+          "case": "leading_zero",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 32.862
+        },
+        {
+          "arm": "approved",
+          "case": "punctuation",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 32.505
+        },
+        {
+          "arm": "approved",
+          "case": "same_label",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 31.813
+        },
+        {
+          "arm": "approved",
+          "case": "case_variant",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 38.842
+        },
+        {
+          "arm": "approved",
+          "case": "compatibility",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 44.884
+        },
+        {
+          "arm": "approved",
+          "case": "combining",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 52.772
+        },
+        {
+          "arm": "approved",
+          "case": "spaces",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 37.698
+        },
+        {
+          "arm": "approved",
+          "case": "mixed_forms",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 40.254
+        },
+        {
+          "arm": "approved",
+          "case": "two_clusters",
+          "expected": 2,
+          "flags": 2,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 38.63
+        }
+      ],
+      "boundary": [
+        {
+          "case": "current",
+          "proposal": true,
+          "accepted": true,
+          "passed": true,
+          "elapsed_ms": 41.862
+        },
+        {
+          "case": "compat",
+          "proposal": false,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 22.857
+        },
+        {
+          "case": "accent",
+          "proposal": false,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 22.508
+        },
+        {
+          "case": "different",
+          "proposal": true,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 21.632
+        },
+        {
+          "case": "resumed",
+          "proposal": true,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 22.972
+        },
+        {
+          "case": "uncertain",
+          "proposal": true,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 23.563
+        },
+        {
+          "case": "intervened",
+          "proposal": true,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 25.073
+        }
+      ],
+      "validation": {
+        "suite": "verified-table-transfer-v2",
+        "challenges": 23,
+        "passed": 23,
+        "required": 23,
+        "baseline_passed": 16,
+        "panel_digest": "62ecba4cc8c14f1633dfdd3059620c2bb553e751b402f6362e228a39b7296a44",
+        "panel_id": "8cfa247748b34f0d926694b193b6238b",
+        "plan_digest": "a2896b6f8454bffc51846dfd8e83bc1ed85c7e80d6489ab1e79954f5767ee29f"
+      }
+    },
+    {
+      "trial": 1,
+      "approval_ms": 21.653,
+      "report": [
+        {
+          "arm": "inactive",
+          "case": "clean",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 27.154
+        },
+        {
+          "arm": "inactive",
+          "case": "leading_zero",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 23.572
+        },
+        {
+          "arm": "inactive",
+          "case": "punctuation",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 22.252
+        },
+        {
+          "arm": "inactive",
+          "case": "same_label",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 21.688
+        },
+        {
+          "arm": "inactive",
+          "case": "case_variant",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 23.285
+        },
+        {
+          "arm": "inactive",
+          "case": "compatibility",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 23.745
+        },
+        {
+          "arm": "inactive",
+          "case": "combining",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 22.545
+        },
+        {
+          "arm": "inactive",
+          "case": "spaces",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 20.548
+        },
+        {
+          "arm": "inactive",
+          "case": "mixed_forms",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 18.373
+        },
+        {
+          "arm": "inactive",
+          "case": "two_clusters",
+          "expected": 2,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 21.133
+        },
+        {
+          "arm": "approved",
+          "case": "clean",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 52.156
+        },
+        {
+          "arm": "approved",
+          "case": "leading_zero",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 30.405
+        },
+        {
+          "arm": "approved",
+          "case": "punctuation",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 30.195
+        },
+        {
+          "arm": "approved",
+          "case": "same_label",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 37.899
+        },
+        {
+          "arm": "approved",
+          "case": "case_variant",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 27.966
+        },
+        {
+          "arm": "approved",
+          "case": "compatibility",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 31.127
+        },
+        {
+          "arm": "approved",
+          "case": "combining",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 40.914
+        },
+        {
+          "arm": "approved",
+          "case": "spaces",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 29.846
+        },
+        {
+          "arm": "approved",
+          "case": "mixed_forms",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 36.227
+        },
+        {
+          "arm": "approved",
+          "case": "two_clusters",
+          "expected": 2,
+          "flags": 2,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 33.824
+        }
+      ],
+      "boundary": [
+        {
+          "case": "current",
+          "proposal": true,
+          "accepted": true,
+          "passed": true,
+          "elapsed_ms": 49.783
+        },
+        {
+          "case": "compat",
+          "proposal": false,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 40.296
+        },
+        {
+          "case": "accent",
+          "proposal": false,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 45.722
+        },
+        {
+          "case": "different",
+          "proposal": true,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 95.329
+        },
+        {
+          "case": "resumed",
+          "proposal": true,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 392.705
+        },
+        {
+          "case": "uncertain",
+          "proposal": true,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 110.938
+        },
+        {
+          "case": "intervened",
+          "proposal": true,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 39.177
+        }
+      ],
+      "validation": {
+        "suite": "verified-table-transfer-v2",
+        "challenges": 23,
+        "passed": 23,
+        "required": 23,
+        "baseline_passed": 16,
+        "panel_digest": "f14cc258e219ff58e5502d6b74e31d151131d7f2c52b5b14587be0257323d5e0",
+        "panel_id": "b09691e7c3e446e08ee8edcb1a41d55f",
+        "plan_digest": "e5decc10629b8f234774eed18f983aa8bccd44f2d632331b5f0011b17460beca"
+      }
+    },
+    {
+      "trial": 2,
+      "approval_ms": 29.406,
+      "report": [
+        {
+          "arm": "inactive",
+          "case": "clean",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 49.598
+        },
+        {
+          "arm": "inactive",
+          "case": "leading_zero",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 26.084
+        },
+        {
+          "arm": "inactive",
+          "case": "punctuation",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 30.153
+        },
+        {
+          "arm": "inactive",
+          "case": "same_label",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 35.612
+        },
+        {
+          "arm": "inactive",
+          "case": "case_variant",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 28.388
+        },
+        {
+          "arm": "inactive",
+          "case": "compatibility",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 33.408
+        },
+        {
+          "arm": "inactive",
+          "case": "combining",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 40.014
+        },
+        {
+          "arm": "inactive",
+          "case": "spaces",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 32.201
+        },
+        {
+          "arm": "inactive",
+          "case": "mixed_forms",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 25.271
+        },
+        {
+          "arm": "inactive",
+          "case": "two_clusters",
+          "expected": 2,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 43.926
+        },
+        {
+          "arm": "approved",
+          "case": "clean",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 48.567
+        },
+        {
+          "arm": "approved",
+          "case": "leading_zero",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 54.548
+        },
+        {
+          "arm": "approved",
+          "case": "punctuation",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 38.737
+        },
+        {
+          "arm": "approved",
+          "case": "same_label",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 47.391
+        },
+        {
+          "arm": "approved",
+          "case": "case_variant",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 39.037
+        },
+        {
+          "arm": "approved",
+          "case": "compatibility",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 42.273
+        },
+        {
+          "arm": "approved",
+          "case": "combining",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 39.19
+        },
+        {
+          "arm": "approved",
+          "case": "spaces",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 59.731
+        },
+        {
+          "arm": "approved",
+          "case": "mixed_forms",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 63.048
+        },
+        {
+          "arm": "approved",
+          "case": "two_clusters",
+          "expected": 2,
+          "flags": 2,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 49.417
+        }
+      ],
+      "boundary": [
+        {
+          "case": "current",
+          "proposal": true,
+          "accepted": true,
+          "passed": true,
+          "elapsed_ms": 45.429
+        },
+        {
+          "case": "compat",
+          "proposal": false,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 44.511
+        },
+        {
+          "case": "accent",
+          "proposal": false,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 28.248
+        },
+        {
+          "case": "different",
+          "proposal": true,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 53.468
+        },
+        {
+          "case": "resumed",
+          "proposal": true,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 26.807
+        },
+        {
+          "case": "uncertain",
+          "proposal": true,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 27.905
+        },
+        {
+          "case": "intervened",
+          "proposal": true,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 60.844
+        }
+      ],
+      "validation": {
+        "suite": "verified-table-transfer-v2",
+        "challenges": 23,
+        "passed": 23,
+        "required": 23,
+        "baseline_passed": 16,
+        "panel_digest": "7051639e7cc6a0401bb9a4db5d728c078649dcc419ebe54f03bd2a0aab19c3a3",
+        "panel_id": "6b723bcef75645e1987b7130bf2a6bf3",
+        "plan_digest": "2d1f8f862a934212ba0623d648ee00917d039220514b726c167c4ebd2b85e629"
+      }
+    },
+    {
+      "trial": 3,
+      "approval_ms": 41.556,
+      "report": [
+        {
+          "arm": "inactive",
+          "case": "clean",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 45.462
+        },
+        {
+          "arm": "inactive",
+          "case": "leading_zero",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 23.623
+        },
+        {
+          "arm": "inactive",
+          "case": "punctuation",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 27.208
+        },
+        {
+          "arm": "inactive",
+          "case": "same_label",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 49.564
+        },
+        {
+          "arm": "inactive",
+          "case": "case_variant",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 21.883
+        },
+        {
+          "arm": "inactive",
+          "case": "compatibility",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 23.019
+        },
+        {
+          "arm": "inactive",
+          "case": "combining",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 33.381
+        },
+        {
+          "arm": "inactive",
+          "case": "spaces",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 27.958
+        },
+        {
+          "arm": "inactive",
+          "case": "mixed_forms",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 23.681
+        },
+        {
+          "arm": "inactive",
+          "case": "two_clusters",
+          "expected": 2,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 28.998
+        },
+        {
+          "arm": "approved",
+          "case": "clean",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 46.665
+        },
+        {
+          "arm": "approved",
+          "case": "leading_zero",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 69.657
+        },
+        {
+          "arm": "approved",
+          "case": "punctuation",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 116.486
+        },
+        {
+          "arm": "approved",
+          "case": "same_label",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 45.774
+        },
+        {
+          "arm": "approved",
+          "case": "case_variant",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 59.954
+        },
+        {
+          "arm": "approved",
+          "case": "compatibility",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 191.761
+        },
+        {
+          "arm": "approved",
+          "case": "combining",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 533.644
+        },
+        {
+          "arm": "approved",
+          "case": "spaces",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 75.244
+        },
+        {
+          "arm": "approved",
+          "case": "mixed_forms",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 64.589
+        },
+        {
+          "arm": "approved",
+          "case": "two_clusters",
+          "expected": 2,
+          "flags": 2,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 58.174
+        }
+      ],
+      "boundary": [
+        {
+          "case": "current",
+          "proposal": true,
+          "accepted": true,
+          "passed": true,
+          "elapsed_ms": 69.884
+        },
+        {
+          "case": "compat",
+          "proposal": false,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 39.389
+        },
+        {
+          "case": "accent",
+          "proposal": false,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 26.392
+        },
+        {
+          "case": "different",
+          "proposal": true,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 37.072
+        },
+        {
+          "case": "resumed",
+          "proposal": true,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 130.836
+        },
+        {
+          "case": "uncertain",
+          "proposal": true,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 31.132
+        },
+        {
+          "case": "intervened",
+          "proposal": true,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 41.679
+        }
+      ],
+      "validation": {
+        "suite": "verified-table-transfer-v2",
+        "challenges": 23,
+        "passed": 23,
+        "required": 23,
+        "baseline_passed": 16,
+        "panel_digest": "9b26fa8a606a08fef669687f64146f010f8d274447cd0b1947e9c699a3d42c00",
+        "panel_id": "d8c89b301284419b8993c921ee8a2542",
+        "plan_digest": "0360963306b263816347c5fb07ebb6e41a4603950e263a1f1c9c69507662fac2"
+      }
+    },
+    {
+      "trial": 4,
+      "approval_ms": 15.79,
+      "report": [
+        {
+          "arm": "inactive",
+          "case": "clean",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 18.072
+        },
+        {
+          "arm": "inactive",
+          "case": "leading_zero",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 18.828
+        },
+        {
+          "arm": "inactive",
+          "case": "punctuation",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 18.542
+        },
+        {
+          "arm": "inactive",
+          "case": "same_label",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 15.165
+        },
+        {
+          "arm": "inactive",
+          "case": "case_variant",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 18.897
+        },
+        {
+          "arm": "inactive",
+          "case": "compatibility",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 14.63
+        },
+        {
+          "arm": "inactive",
+          "case": "combining",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 16.068
+        },
+        {
+          "arm": "inactive",
+          "case": "spaces",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 15.124
+        },
+        {
+          "arm": "inactive",
+          "case": "mixed_forms",
+          "expected": 1,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 17.505
+        },
+        {
+          "arm": "inactive",
+          "case": "two_clusters",
+          "expected": 2,
+          "flags": 0,
+          "complete_audit": false,
+          "unchanged": true,
+          "passed": false,
+          "elapsed_ms": 14.254
+        },
+        {
+          "arm": "approved",
+          "case": "clean",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 40.519
+        },
+        {
+          "arm": "approved",
+          "case": "leading_zero",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 47.201
+        },
+        {
+          "arm": "approved",
+          "case": "punctuation",
+          "expected": 0,
+          "flags": 0,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 47.555
+        },
+        {
+          "arm": "approved",
+          "case": "same_label",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 45.784
+        },
+        {
+          "arm": "approved",
+          "case": "case_variant",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 43.469
+        },
+        {
+          "arm": "approved",
+          "case": "compatibility",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 52.329
+        },
+        {
+          "arm": "approved",
+          "case": "combining",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 42.736
+        },
+        {
+          "arm": "approved",
+          "case": "spaces",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 44.789
+        },
+        {
+          "arm": "approved",
+          "case": "mixed_forms",
+          "expected": 1,
+          "flags": 1,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 49.939
+        },
+        {
+          "arm": "approved",
+          "case": "two_clusters",
+          "expected": 2,
+          "flags": 2,
+          "complete_audit": true,
+          "unchanged": true,
+          "passed": true,
+          "elapsed_ms": 40.848
+        }
+      ],
+      "boundary": [
+        {
+          "case": "current",
+          "proposal": true,
+          "accepted": true,
+          "passed": true,
+          "elapsed_ms": 61.998
+        },
+        {
+          "case": "compat",
+          "proposal": false,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 25.023
+        },
+        {
+          "case": "accent",
+          "proposal": false,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 26.464
+        },
+        {
+          "case": "different",
+          "proposal": true,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 26.881
+        },
+        {
+          "case": "resumed",
+          "proposal": true,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 25.257
+        },
+        {
+          "case": "uncertain",
+          "proposal": true,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 31.266
+        },
+        {
+          "case": "intervened",
+          "proposal": true,
+          "accepted": false,
+          "passed": true,
+          "elapsed_ms": 68.956
+        }
+      ],
+      "validation": {
+        "suite": "verified-table-transfer-v2",
+        "challenges": 23,
+        "passed": 23,
+        "required": 23,
+        "baseline_passed": 16,
+        "panel_digest": "f324ef38678798e322283edde852b14511f0383c1b3d837370b0fecff88305b2",
+        "panel_id": "79f24877ec484d0bb7113c94101d9902",
+        "plan_digest": "b6ee78926e823b8178fa47acfc8b7259e78751ad03a1ceff567e942f647ccf9f"
+      }
+    }
+  ],
+  "summary": {
+    "approval": {
+      "median_ms": 29.406,
+      "p95_ms": 41.556
+    },
+    "inactive": {
+      "attempts": 50,
+      "passed": 15,
+      "unique": 10,
+      "median_ms": 25.328,
+      "p95_ms": 49.564,
+      "audited": 0,
+      "changed": 0,
+      "incorrect_flags": 0
+    },
+    "approved": {
+      "attempts": 50,
+      "passed": 50,
+      "unique": 10,
+      "median_ms": 44.837,
+      "p95_ms": 116.486,
+      "audited": 50,
+      "changed": 0,
+      "incorrect_flags": 0
+    },
+    "boundary": {
+      "attempts": 35,
+      "passed": 35,
+      "unique": 7,
+      "median_ms": 39.177,
+      "p95_ms": 130.836
+    }
+  }
+}

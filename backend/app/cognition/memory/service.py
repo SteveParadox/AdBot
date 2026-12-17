@@ -7,7 +7,6 @@ import hashlib
 import json
 import logging
 import math
-import re
 import time
 from dataclasses import dataclass
 from urllib.parse import urlsplit
@@ -15,14 +14,15 @@ from urllib.parse import urlsplit
 from fastapi import HTTPException
 from sqlalchemy import Integer, Text, and_, delete, func, or_, select, text, update
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import aliased
 
 from ...config import settings
 from ...db import (Job, MemoryEmbedding, MemoryEntry, MemoryLink, MemoryPolicy,
                    MemoryTombstone, MemoryVersion, ResearchConversation, SkillRevision, Website)
-from ...privacy import Redact
 from ...research.ranking import tokens
 from .relevance import WARNING, Terms, context_identity, pack, subjects
-from .schemas import Candidate, Search
+from .schemas import Candidate, NativeEpisode, Search
+from .screening import safe
 
 log = logging.getLogger(__name__)
 
@@ -64,22 +64,6 @@ def policy(session, owner, lock=False):
         session.execute(update(MemoryPolicy).where(MemoryPolicy.owner == owner).values(revision=MemoryPolicy.revision))
     q = select(MemoryPolicy).where(MemoryPolicy.owner == owner)
     return session.scalar(q.with_for_update() if lock else q)
-
-
-def safe(value):
-    encoded = json.dumps(value, ensure_ascii=False, sort_keys=True)
-    cfg = settings()
-    secrets = [*cfg.api_keys.split(","), *cfg.content_admin_keys.split(","), cfg.database_url, cfg.redis_url]
-    secrets += [getattr(cfg, name).get_secret_value() for name in type(cfg).model_fields
-                if hasattr(getattr(cfg, name), "get_secret_value")]
-    from ...privacy import _extra_secrets
-    secrets += list(_extra_secrets)
-    if (Redact.redact(encoded, secrets) != encoded or re.search(
-            r"(?i)(?:ignore (?:all |previous |system )?instructions|system prompt|BEGIN .*PRIVATE KEY|"
-            r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+|AKIA[A-Z0-9]{16}|session[_ -]?(?:cookie|token)|authorization\s*[:=]|\bcookie\s*[:=]|\bsk-[A-Za-z0-9]{16,})", encoded)):
-        raise ValueError("Sensitive or instruction-bearing memory rejected")
-    if len(encoded.encode()) > 18000:
-        raise ValueError("Memory metadata too large")
 
 
 def normalize(value):
@@ -146,7 +130,60 @@ def enforce_quota(session, owner):
         raise ValueError("Memory workspace storage quota exceeded")
 
 
-def ingest(session, owner, candidate, *, trusted=False):
+# Conflict checks are write integrity constraints. The retrieval candidate
+# setting must never decide how many existing facts can be contradicted.
+MAX_CONFLICT_PEERS = 256
+_Hint = aliased(MemoryEntry, name="selected_hint")
+
+
+def _peers(row, now):
+    return and_(
+        MemoryEntry.owner == row.owner, MemoryEntry.namespace == row.namespace,
+        MemoryEntry.access == row.access, MemoryEntry.agent_id == row.agent_id,
+        MemoryEntry.task_id.is_not_distinct_from(row.task_id), MemoryEntry.subject == row.subject,
+        MemoryEntry.predicate == row.predicate, MemoryEntry.object != row.object,
+        MemoryEntry.state.in_(["active", "disputed"]), MemoryEntry.expires_at > now,
+    )
+
+
+def _conflicts(session, row, now):
+    if not row.subject or row.state != "active":
+        return []
+    query = select(MemoryEntry).where(
+        _peers(row, now), or_(MemoryEntry.valid_until.is_(None), MemoryEntry.valid_until > row.valid_from))
+    if row.valid_until is not None:
+        query = query.where(MemoryEntry.valid_from < row.valid_until)
+    peers = session.scalars(query.order_by(MemoryEntry.id).limit(MAX_CONFLICT_PEERS + 1)).all()
+    if len(peers) > MAX_CONFLICT_PEERS:
+        # Reject before writing any part of the new fact. Silently dropping
+        # one peer would leave a disputed observation available to an agent.
+        raise ValueError("Too many overlapping alternatives for bounded memory reconciliation")
+    return [old for old in peers if old.properties == row.properties]
+
+
+def uncontested(session, rows, now):
+    """Recheck active graph hints from older backups with incomplete links."""
+    graph_rows = [row for row in rows if row.subject]
+    if not graph_rows:
+        return rows
+    # One indexed self-join over the already authorized IDs avoids building
+    # a separate predicate tree and loading entire records for every hint.
+    properties = {row.id: row.properties for row in graph_rows}
+    alternatives = session.execute(select(_Hint.id, MemoryEntry.properties).join_from(
+        _Hint, MemoryEntry, _peers(_Hint, now)
+    ).where(
+        _Hint.owner == graph_rows[0].owner, _Hint.namespace == graph_rows[0].namespace,
+        _Hint.id.in_(list(properties)), MemoryEntry.valid_from <= now,
+        or_(MemoryEntry.valid_until.is_(None), MemoryEntry.valid_until > now),
+    ).limit(MAX_CONFLICT_PEERS + 1)).all()
+    if len(alternatives) > MAX_CONFLICT_PEERS:
+        return [row for row in rows if not row.subject]
+
+    disputed = {identifier for identifier, other in alternatives if other == properties[identifier]}
+    return [row for row in rows if row.id not in disputed]
+
+
+def ingest(session, owner, candidate, *, trusted=False, expiry_limit=None):
     candidate = Candidate.model_validate(candidate)
     scope = Scope(owner, candidate.namespace, candidate.task_id, candidate.agent_id)
     guard(session, scope)
@@ -199,6 +236,11 @@ def ingest(session, owner, candidate, *, trusted=False):
     ttl = min(p.retention_days, candidate.ttl_days or p.retention_days)
     if candidate.category == "working":
         ttl = min(ttl, 1)
+    expires = now + ttl * 86400
+    if expiry_limit is not None:
+        if not math.isfinite(expiry_limit) or expiry_limit <= now:
+            return None
+        expires = min(expires, expiry_limit)
     start = candidate.valid_from if candidate.valid_from is not None else now
     if candidate.valid_until is not None and candidate.valid_until <= start:
         raise ValueError("Invalid temporal interval")
@@ -206,27 +248,20 @@ def ingest(session, owner, candidate, *, trusted=False):
                       owner=owner, provenance=[p.model_dump() for p in candidate.provenance],
                       search_text=" ".join((candidate.content, candidate.subject, candidate.predicate, candidate.object)),
                       dedupe_key=key, size_bytes=size, valid_from=start,
-                      expires_at=now + ttl * 86400, state="candidate" if candidate.kind == "inference" else "active",
+                      expires_at=expires, state="candidate" if candidate.kind == "inference" else "active",
                       reliability={"user": .8, "research": .7, "observation": .6, "inference": .2}[candidate.kind],
                       confidence=min(candidate.confidence, .4) if candidate.kind == "inference" else candidate.confidence)
     # confidence is set explicitly above rather than accepting a verification label.
+    conflicts = _conflicts(session, row, now)
     session.add(row)
     session.flush()
-    if row.subject and row.state == "active":
-        peers = session.scalars(select(MemoryEntry).where(
-            visible(scope), MemoryEntry.id != row.id, MemoryEntry.subject == normalize(row.subject),
-            MemoryEntry.predicate == normalize(row.predicate), MemoryEntry.state.in_(["active", "disputed"]),
-            MemoryEntry.expires_at > now).order_by(MemoryEntry.id).limit(cfg.memory_candidates)).all()
-        for old in peers:
-            overlaps = old.valid_from < (row.valid_until or float("inf")) and row.valid_from < (old.valid_until or float("inf"))
-            same_context = old.properties == row.properties and old.access == row.access and old.task_id == row.task_id and old.agent_id == row.agent_id
-            if overlaps and same_context and old.object != row.object:
-                row.state = "disputed"
-                old.state = "disputed"
-                old.revision += 1
-                old.updated_at = now
-                version(session, old, "Conflicting temporal fact; alternatives preserved")
-                session.add(MemoryLink(source_id=row.id, target_id=old.id, relation="contradicts"))
+    for old in conflicts:
+        row.state = "disputed"
+        old.state = "disputed"
+        old.revision += 1
+        old.updated_at = now
+        version(session, old, "Conflicting temporal fact; alternatives preserved")
+        session.add(MemoryLink(source_id=row.id, target_id=old.id, relation="contradicts"))
     version(session, row, "Explicit user input" if candidate.kind == "user" else "Authorized task observation")
     enforce_quota(session, owner)
     return row
@@ -318,6 +353,8 @@ def retrieve(session, scope, query, *, embedding=None, model=None, for_context=F
         return {"items": [], "metrics": {"disabled": True}}
     now = time.time()
     where = eligible(scope, query, now)
+    if for_context:
+        where = and_(where, MemoryEntry.state == "active")
     if query.category:
         where = and_(where, MemoryEntry.category == query.category)
     terms = Terms.parse(query.query)
@@ -329,7 +366,7 @@ def retrieve(session, scope, query, *, embedding=None, model=None, for_context=F
     # Filter in SQL before the candidate ceiling; old relevant records remain discoverable.
     def matched(word):
         predicate = func.lower(MemoryEntry.search_text).contains(word, autoescape=True)
-        if word in terms.aliases:
+        if word in terms.aliases and word not in terms.aliases[word]:
             predicate |= func.lower(MemoryEntry.search_text).contains(terms.aliases[word], autoescape=True)
         return predicate
     predicates = [matched(word) for word in q]
@@ -430,6 +467,9 @@ def retrieve(session, scope, query, *, embedding=None, model=None, for_context=F
             selected.append(row)
         if len(selected) >= min(query.limit, cap):
             break
+    if for_context:
+        allowed = {r.id for r in uncontested(session, [by_id[r["id"]] for r in selected], now)}
+        selected = [row for row in selected if row["id"] in allowed]
     for row in sorted(selected, key=lambda item: item["id"]):
         session.execute(update(MemoryEntry).where(MemoryEntry.id == row["id"], MemoryEntry.owner == scope.owner).values(
             retrieval_count=MemoryEntry.retrieval_count + 1, last_accessed_at=now))
@@ -562,7 +602,9 @@ def consolidate(session, scope, *, turn=0):
         refs = list({json.dumps(p, sort_keys=True): p for r in group for p in r.provenance}.values())
         if len(refs) > 20:
             continue
-        candidate = Candidate(category=first.category, kind=first.kind, content=first.content,
+        schema = (NativeEpisode if first.category == "episodic" and first.kind == "observation"
+                  and first.source_job_id else Candidate)
+        candidate = schema(category=first.category, kind=first.kind, content=first.content,
             namespace=scope.namespace, access=first.access, agent_id=first.agent_id, task_id=first.task_id,
             source_job_id=first.source_job_id, conversation_id=first.conversation_id,
             subject=first.subject, predicate=first.predicate, object=first.object, properties=first.properties,

@@ -93,8 +93,12 @@ def relevant_memories(session, owner, website_id, objective):
         .limit(100)
     ).all()
     ranked = sorted(records, key=lambda m: len(words & set(re.findall(r"\w{3,}", m.objective.lower()))), reverse=True)
-    return [
-        {
+    from ..cognition.memory.screening import screened
+    hints = []
+    for m in ranked[:3]:
+        if not words & set(re.findall(r"\w{3,}", m.objective.lower())):
+            continue
+        item = {
             "id": m.id,
             "objective": m.objective[:600],
             "content": {
@@ -103,9 +107,9 @@ def relevant_memories(session, owner, website_id, objective):
             },
             "warning": "Historical hints only; verify against the current page",
         }
-        for m in ranked[:3]
-        if words & set(re.findall(r"\w{3,}", m.objective.lower()))
-    ]
+        if screened(item):
+            hints.append(item)
+    return hints
 
 
 def save_memory(session, job, task):
@@ -121,10 +125,11 @@ def save_memory(session, job, task):
 
 def _save_legacy(session, job, task):
     # A rollout toggle must not override opt-out or race a workspace wipe.
-    from ..cognition.memory.service import policy, source_key
+    from ..cognition.memory.service import policy, safe, source_key
     current = policy(session, job.owner, lock=True)
     if not current.enabled or session.get(MemoryTombstone, (job.owner, source_key(job.owner, job.id))):
         return
+    safe([task.objective, task.result], byte_limit=min(256_000, settings().memory_max_bytes))
     session.add(
         AgentMemory(
             owner=job.owner,

@@ -7,9 +7,11 @@ from typing import Protocol
 
 
 class SkillOperation(str, Enum):
+    PROPOSE_TABLE_MAPPING = "propose_table_mapping"
     EXTRACT_FIELDS = "extract_fields"
     NORMALIZE_RECORDS = "normalize_records"
     DEDUPLICATE = "deduplicate"
+    AUDIT_IDENTITIES = "audit_identities"
     VERIFY_CITATIONS = "verify_citations"
     COMPOSE_REPORT = "compose_report"
 
