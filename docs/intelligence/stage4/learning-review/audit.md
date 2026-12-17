@@ -38,3 +38,9 @@ The fixture-only revision 8094ee14831b344757a2cbe26b99a2217103abf9 preserved all
 * Two mapping cases allowed promotion or execution recheck after losing the source episode provenance. The retained training task and its verified capture were otherwise unchanged.
 
 These are constructed regression probes. They share fixtures and are unsuitable for estimating field error rates. The original development latency probe supplies an independent timing control on 240 records, 24 queries per sweep and three measured sweeps after one warmup. It uses SQLite, disables models and embeddings, and allows 100 candidates and 600 bytes per context. The raw files retain all samples.
+
+## Second review after the first repairs
+
+The first runtime revision 76de7d601c6105842a4bbc70e3bf2c9cdcfccd1a passed 205 selected local tests. I then independently exercised the restored runner, reviewed mapping and consolidation paths with 25 follow-up cases. The rehearsal passed 5. The first repair passed 6, including rollback of a rejected correction inside an outer transaction. Both preserved the existing approval quarantine and explicit opt-in controls.
+
+The remaining failures included restored string and numeric flags admitted as agent consent, cached legacy hints after revocation or lease transfer, lexical lookup on an expired lease, incorrect attribution of an earlier observation to a later source, two Unicode casefold expansions and mismatches between the modern terminal receipt and retained output. These cases are recorded in recovery-before.jsonl and recovery-first.jsonl. They are separate from the initial review cases.
