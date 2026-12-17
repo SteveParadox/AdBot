@@ -50,6 +50,13 @@ def filtered_url(url):
 # which contains *every* option) cannot establish the active result set.
 # Never include entered values in evidence or the observation cache key.
 COLLECTION_STATE = r"""
+ // Microdata and link relations are token lists. A wrapper or an extra
+ // itemprop must not silently demote a tag into ordinary descriptive prose.
+ const categorySelector='[itemprop~="category" i],[data-category-label],.category';
+ const topicSelector='a[href],[rel~="tag" i],[itemprop~="keywords" i],[data-tag-label]';
+ const titleSelector='h2,h3,h4,[role=heading],[itemprop~="name" i],th[scope=row],td:first-child';
+ const topicLink=e=>e.matches('[rel~="tag" i],[itemprop~="keywords" i],[data-tag-label]') ||
+   /\/(?:tags?|topics?|categor(?:y|ies))\/[^/]+\/?$/i.test(e.pathname || '');
  const shown = e => !e.closest('[hidden],[inert],[aria-hidden=true],dialog,[role=dialog]') &&
    e.getClientRects().length && e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true});
  const readable = e => {
