@@ -7,7 +7,7 @@ from typing import Literal
 from pydantic import Field
 
 from ..schemas import Strict
-from .evidence_roles import incompatible_head, relationship, status_only
+from .evidence_roles import incompatible_head, label_needs_review, relationship, status_only
 from .routing import collection_role, collection_topic, literal_category, literal_tag, words
 
 
@@ -152,6 +152,7 @@ def explicit_topic(row, topic, *, subject=None):
     if labelled or positive:
         description = row.get("description", "")
         if (negative or other or _denied(observed, topic, subject)
+                or (not positive and label_needs_review(description if description in observed else "", subject))
                 or relationship(observed.removeprefix(row["name"]), subject) or status_only(description) or "?" in description
                 or incompatible_head(description, subject)):
             return "unknown", None

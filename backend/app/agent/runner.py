@@ -732,12 +732,14 @@ class AgentRunner(Runner):
         cfg = settings()
         entity = category_entity(self.objective, self.memory.get("execution_route"))
         category = bool(entity or getattr(self, "enumeration_mode", False))
-        pending = prepare_classification(self.objective, capture, entity, category)
+        local_review = []
+        pending = prepare_classification(self.objective, capture, entity, category, local_review=local_review)
         enumeration = getattr(self, "enumeration_mode", False)
-        if pending and entity and cfg.ai_provider == "disabled":
+        if (pending or local_review) and entity and cfg.ai_provider == "disabled":
             from .offline_collection import assess_structured
 
-            pending = await assess_structured(self, pending, entity, cfg)
+            await assess_structured(self, [*pending, *local_review], entity, cfg)
+            pending = [row for row in pending if row["classification"] == "unknown"]
 
         async def dispatch(payload):
             count = (self.memory.get("enumeration_classification_calls", 0)

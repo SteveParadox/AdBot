@@ -483,7 +483,7 @@ def classification_key(objective, row):
     return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
-def prepare_classification(objective, capture, entity, category):
+def prepare_classification(objective, capture, entity, category, *, local_review=None):
     """Use exact observed labels first. Reuse only decisions bound to the same inputs."""
     from .classification import direct_assessment, literal_label_equal, membership_topic, safe_excerpt, same_label
     from .routing import literal_category, literal_tag
@@ -534,8 +534,11 @@ def prepare_classification(objective, capture, entity, category):
             elif predicate != "match" and row["classification"] != "excluded":
                 row["classification"] = "unknown"
                 row.pop("classification_evidence", None)
-        # A contradictory explicit label must remain unresolved.
-        if scope or literal or labelled or row["classification"] != "unknown":
+        # A contradictory label cannot be overridden by paired model votes.
+        # An installed local assessor may inspect the competing description.
+        if labelled and not literal and not scope and row["classification"] == "unknown" and local_review is not None:
+            local_review.append(row)
+        elif scope or literal or labelled or row["classification"] != "unknown":
             row["classification_key"] = classification_key(objective, row)
         else:
             pending.append(row)
