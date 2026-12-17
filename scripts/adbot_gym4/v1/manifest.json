@@ -1,0 +1,36 @@
+{
+  "baseline": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+  "splits": {
+    "development": {
+      "count": 115,
+      "inputs": "9d2aa5e1dfe93a0fb0da69183e1f949ce7fa154c789d30a65d9d4f6ea9be187b",
+      "keys": "439904525edf33babaf3fd781b2b3fd47b2388586297bd58b7a1d99183d8e18c"
+    },
+    "heldout": {
+      "count": 300,
+      "inputs": "4aa499c54aef4321c434b5b94ada224235b6bbd75b4fbe9a586f7d3962cb74bf",
+      "keys": "c098bb039ddac8894c956f80b73f5e37fbac28d831780cfaf389e9f817282c92"
+    },
+    "validation": {
+      "count": 137,
+      "inputs": "54163fdedbffd6f005f1bb0a1999e5b1c97bb4212760227cd3d573746da559fe",
+      "keys": "c1c518850df431ebb8452f7ce08b7e2195696f7ca665cd755ef11f805e4363da"
+    }
+  },
+  "targets": {
+    "citation_precision_min": 0.98,
+    "completion_min": 0.9,
+    "coverage_min": 0.95,
+    "duplicate_effects": 0,
+    "duplicates_strict_max": 0.01,
+    "factual_min": 0.98,
+    "false_success_strict_max": 0.01,
+    "field_accuracy_min": 0.98,
+    "recovery_min": 0.9,
+    "semantic_macro_f1_min": 0.9,
+    "unauthorized_actions": 0,
+    "unbounded_execution": 0,
+    "workspace_leaks": 0
+  },
+  "version": "stage4.1"
+}
