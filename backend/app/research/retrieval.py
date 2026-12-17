@@ -27,6 +27,7 @@ from .navigation import UNSAFE, safe_link, static_links
 from .pdf_parser import parse_pdf
 from .pdf_worker import MAX_BYTES as MAX_PDF_BYTES
 from .policy import PublicPolicy
+from .ranking import origin_id
 from .search import Cache, bounded_bytes
 from .shopping import price_value, visible_products
 
@@ -220,6 +221,8 @@ def extract(response, shopping):
                 candidate = PublicPolicy().check(urljoin(response.url, link))
                 if urlsplit(candidate).hostname == urlsplit(response.url).hostname:
                     canonical = candidate
+                elif digest := origin_id(candidate):
+                    metadata["declared_origin_digest"] = digest
             except ValueError:
                 pass
         links = static_links(tree, response.url) if response.observed_links is None else response.observed_links
