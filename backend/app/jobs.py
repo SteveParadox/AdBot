@@ -1,5 +1,6 @@
 import hashlib
 import json
+import re
 import time
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -14,6 +15,7 @@ from .db import (
     AgentMemory,
     AgentStep,
     AgentTask,
+    AutomationControl,
     Frontier,
     Job,
     Lease,
@@ -28,6 +30,7 @@ from .db import (
 )
 
 TERMINAL = {"completed", "failed", "cancelled"}
+LEASED = {"running", "paused", "waiting_user"}
 
 
 def check_capacity(session):
@@ -85,31 +88,51 @@ def make_job(session, website: Website, workflow: Workflow | None = None, key=No
     return job
 
 
-def acquire(session, name, token, now):
+def acquire(session, name, token, now, *, deadline=None):
+    expiry = now + settings().lease_seconds
+    if deadline is not None:
+        expiry = min(expiry, deadline)
+        if expiry <= now:
+            return False
     if session.execute(
         update(Lease)
         .where(Lease.name == name, Lease.expires_at <= now)
-        .values(token=token, expires_at=now + settings().lease_seconds)
+        .values(token=token, expires_at=expiry)
     ).rowcount:
         return True
     if session.get(Lease, name):
         return False
     try:
         with session.begin_nested():
-            session.add(Lease(name=name, token=token, expires_at=now + settings().lease_seconds))
+            session.add(Lease(name=name, token=token, expires_at=expiry))
             session.flush()
         return True
     except IntegrityError:
         return False
 
 
+def _queue_policy(session):
+    from .automation import get_policy
+
+    # A policy read cannot precede a wait behind a concurrent SQLite pause.
+    if session.get_bind().dialect.name == "sqlite":
+        session.execute(update(AutomationControl).where(AutomationControl.id == 1)
+                        .values(revision=AutomationControl.revision))
+    return get_policy(session, lock=True)
+
+
+def _domain_leases(domains):
+    # Preserve the claim's conservative lock across subdomains and wildcards.
+    return {"domain:" + ".".join(domain.removeprefix("*.").split(".")[-2:]) for domain in domains}
+
+
 def claim():
-    now, token = time.time(), uid()
+    token = uid()
     with transaction() as session:
-        from .automation import get_policy
-        control=get_policy(session,lock=True)
+        control = _queue_policy(session)
         if control.paused or control.emergency_stop:
             return None
+        now = time.time()
         parent=aliased(Job)
         failed=session.scalars(select(Job).where(Job.status=='queued',select(parent.id).where(parent.id==Job.depends_on,parent.status.in_(['failed','cancelled'])).exists()).limit(200)).all()
         for child in failed:
@@ -127,6 +150,7 @@ def claim():
             .order_by((Job.priority + (now - Job.created_at) / settings().priority_aging_seconds).desc(),Job.created_at)
         ).yield_per(50)
         for job in jobs:
+            now = time.time()
             if job.job_type == "agent":
                 active_agents = session.scalar(select(func.count()).select_from(Job).where(
                     Job.job_type == "agent", Job.status.in_(["running", "paused", "waiting_user"]),
@@ -146,17 +170,7 @@ def claim():
                     continue
                 if parent.status!='completed':
                     continue
-            # Conservatively lock every allowed domain for the whole job. Wildcard
-            # targets share the registrable suffix lock with explicit subdomains.
-            domains = job.snapshot["allowed_domains"]
-            names = sorted(
-                {
-                    "domain:" + d.removeprefix("*.").split(".")[-2] + "." + d.split(".")[-1]
-                    if "." in d
-                    else "domain:" + d
-                    for d in domains
-                }
-            )
+            names = sorted(_domain_leases(job.snapshot["allowed_domains"]))
             with session.begin_nested() as savepoint:
                 if job.job_type == "agent" and not any(
                     acquire(session, f"agent-slot:{i}", token, now)
@@ -183,12 +197,22 @@ def claim():
                         started_at=job.started_at or now,
                     )
                 ).rowcount
-                if not changed:
+                if not changed or now + settings().lease_seconds <= time.time():
                     savepoint.rollback()
                     continue
                 emit(session, job.id, "started", "Worker acquired job")
                 return job.id, token
     return None
+
+
+def release_lease(session, job_id, token):
+    """Release only this delivery's resources while holding the job lock."""
+    if not token:
+        return
+    session.execute(update(NetworkAssignment).where(
+        NetworkAssignment.job_id == job_id, NetworkAssignment.token == token
+    ).values(active=False, expires_at=0))
+    session.execute(update(Lease).where(Lease.token == token).values(expires_at=0))
 
 
 def recover_expired():
@@ -197,18 +221,20 @@ def recover_expired():
         from .automation import get_policy
         recovery_limit=get_policy(session).recovery_retries
         jobs = session.scalars(
-            select(Job).where(Job.status.in_(["running", "paused", "waiting_user"]), Job.lease_until < now)
+            select(Job).where(Job.status.in_(LEASED), Job.lease_until <= now)
         ).all()
         for job in jobs:
+            previous = job.lease_token
             if not session.execute(
                 update(Job)
-                .where(Job.id == job.id, Job.lease_until < now, Job.status.in_(["running", "paused", "waiting_user"]))
+                .where(Job.id == job.id, Job.lease_token == previous, Job.lease_until <= now, Job.status.in_(LEASED))
                 .values(lease_token=None, lease_until=0)
             ).rowcount:
                 continue
             # An in-flight transaction can commit a receipt or cancellation
             # while the conditional ownership update waits on its row lock.
             session.refresh(job)
+            release_lease(session, job.id, previous)
             # CLICK cannot safely be replayed after an ambiguous crash.
             unsafe = job.job_type == "workflow" and any(
                 s["action"] == "CLICK" for s in job.snapshot["workflow"]["steps"]
@@ -252,37 +278,73 @@ def recover_expired():
             emit(session, job.id, "recovered", "Expired worker lease recovered", status=job.status)
 
 
-def heartbeat(job_id, token):
+def _complete_claim(job, leases, require_execution):
+    names = {row.name for row in leases}
+    execution = "execution:" + job.id
+    if require_execution and execution not in names:
+        return False
+    names.discard(execution)
+    # Every claim has exactly one browser slot and an agent has a second,
+    # independent slot. The number originally allocated survives cap changes.
+    for prefix in ("slot:", "agent-slot:") if job.job_type == "agent" else ("slot:",):
+        slots = {key for key in names if re.fullmatch(prefix + r"[0-9]+", key)}
+        if len(slots) != 1:
+            return False
+        names -= slots
+    return names == _domain_leases(job.snapshot["allowed_domains"])
+
+
+def heartbeat(job_id, token, require_execution=False):
+    """Renew a complete, still-live claim in one transaction."""
     with transaction() as session:
+        try:
+            job = owned_job(session, job_id, token, write=True)
+        except InterruptedError:
+            return False
+        # An assignment is optional before a browser starts. Recovery can
+        # retain an inactive identity from a previous delivery for rebinding.
+        network = session.get(NetworkAssignment, job_id, with_for_update=True)
+        leases = session.scalars(select(Lease).where(Lease.token == token)
+                                 .order_by(Lease.name).with_for_update()).all()
+        # All blocking reads precede this timestamp. A slot may have passed
+        # to a different job while we were waiting for any of these locks.
         now = time.time()
-        changed = session.execute(
-            update(Job)
-            .where(
-                Job.id == job_id,
-                Job.lease_token == token,
-                Job.lease_until > now,
-                Job.status.in_(["running", "paused", "waiting_user"]),
-            )
-            .values(lease_until=now + settings().lease_seconds)
-        ).rowcount
-        if changed:
-            session.execute(update(NetworkAssignment).where(NetworkAssignment.job_id==job_id,NetworkAssignment.token==token).values(expires_at=now+settings().lease_seconds))
-            session.execute(update(Lease).where(Lease.token == token).values(expires_at=now + settings().lease_seconds))
-        return bool(changed)
+        current_network = network is not None and network.token == token
+        conflict = network is not None and not current_network and network.active and network.expires_at > now
+        valid = (job.lease_until > now and _complete_claim(job, leases, require_execution)
+                 and all(row.expires_at > now for row in leases) and not conflict
+                 and (not current_network or network.active and network.expires_at > now))
+        if not valid:
+            # Fence follow-up actions immediately, even if the job row itself
+            # had a later deadline than its missing or expired slot.
+            job.lease_until = 0
+            release_lease(session, job_id, token)
+            return False
+        deadline = now + settings().lease_seconds
+        job.lease_until = deadline
+        if current_network:
+            network.expires_at = deadline
+        for row in leases:
+            row.expires_at = deadline
+        return True
 
 
 def owned_job(session, job_id, token, *, write=False):
+    if not token:
+        raise InterruptedError("Worker lease lost")
     if write and session.get_bind().dialect.name == "sqlite":
         # SQLite ignores FOR UPDATE. Acquire its write lock before reading a
         # lease that will guard changes to another row.
         changed = session.execute(update(Job).where(
-            Job.id == job_id, Job.lease_token == token, Job.lease_until > time.time(),
-            Job.status.not_in(TERMINAL),
-        ).values(lease_token=token)).rowcount
+            Job.id == job_id, Job.lease_token == token, Job.status.in_(LEASED),
+        ).values(lease_token=Job.lease_token)).rowcount
         if not changed:
             raise InterruptedError("Worker lease lost")
-    job = session.scalar(select(Job).where(Job.id==job_id).with_for_update())
-    if not job or job.lease_token != token or job.lease_until <= time.time() or job.status in TERMINAL:
+    # A prior session.get() can otherwise supply stale cached fields even
+    # after SELECT FOR UPDATE has waited for a replacement owner to commit.
+    job = session.scalar(select(Job).where(Job.id == job_id).with_for_update()
+                         .execution_options(populate_existing=True))
+    if not job or job.lease_token != token or job.lease_until <= time.time() or job.status not in LEASED:
         raise InterruptedError("Worker lease lost")
     return job
 
@@ -292,11 +354,10 @@ def next_occurrence(expression, timezone, base):
 
 
 def tick(now=None):
-    now = now or time.time()
     count = 0
     with transaction() as session:
-        from .automation import get_policy
-        control=get_policy(session,lock=True)
+        control = _queue_policy(session)
+        now = time.time() if now is None else now
         if not control.enabled or control.paused or control.emergency_stop or 'schedules' in control.disabled:
             return 0
         schedules = session.scalars(

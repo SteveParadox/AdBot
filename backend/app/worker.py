@@ -13,8 +13,8 @@ from .concurrency import IOExecutor, active_io, database_call
 from .resources import ResourceMonitor, pressured
 from .privacy import install_redaction
 from .outbound import manager
-from .db import Session, AgentStep, AgentTask, Frontier, Job, Lease, emit, transaction
-from .jobs import acquire, claim, heartbeat, owned_job, recover_expired
+from .db import Session, AgentStep, AgentTask, Frontier, emit, transaction
+from .jobs import acquire, claim, heartbeat, owned_job, recover_expired, release_lease
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 install_redaction()
@@ -35,11 +35,14 @@ async def execute(job_id, token, io=None):
 async def _execute(job_id, token):
     def initialize():
         with transaction() as session:
-            kind = owned_job(session, job_id, token).job_type
+            job = owned_job(session, job_id, token, write=True)
+            kind = job.job_type
             # Claiming a job and starting its runner are separate boundaries.
             # Duplicate delivery of the same token must not launch two browsers.
-            if not acquire(session, "execution:" + job_id, token, time.time()):
+            if not acquire(session, "execution:" + job_id, token, time.time(), deadline=job.lease_until):
                 return None
+            if job.lease_until <= time.time():
+                raise InterruptedError("Worker lease expired during execution reservation")
         try:
             if kind == 'export':
                 from .extraction.exporter import ExportRunner
@@ -55,14 +58,14 @@ async def _execute(job_id, token):
                 runner = Runner(job_id, token)
         except Exception:
             with transaction() as session:
-                job = owned_job(session, job_id, token)
+                job = owned_job(session, job_id, token, write=True)
                 job.status, job.completed_at = "failed", time.time()
                 job.error_message = "Job initialization failed; inspect configuration and encrypted session key"
                 job.lease_until = 0
                 from .failures import diagnose
                 job.execution_state = {**job.execution_state, "failure": diagnose(session, job, job.error_message)}
                 emit(session, job_id, "failed", job.error_message)
-                session.execute(update(Lease).where(Lease.token == token).values(expires_at=0))
+                release_lease(session, job_id, token)
             return None
         with transaction() as session:
             job = owned_job(session, job_id, token)
@@ -75,13 +78,18 @@ async def _execute(job_id, token):
     runner, kind, budget = initialized
     browser_task = asyncio.create_task(runner.run())
 
+    last_beat = 0
+
+    async def maintain_lease():
+        nonlocal last_beat
+        if time.monotonic() - last_beat >= 10:
+            if not await database_call(heartbeat, job_id, token, True):
+                raise InterruptedError("Worker lease lost")
+            last_beat = time.monotonic()
+
     async def watch():
-        last_beat = 0
         while not browser_task.done():
-            if time.monotonic() - last_beat >= 10:
-                if not await database_call(heartbeat, job_id, token):
-                    raise InterruptedError("Worker lease lost")
-                last_beat = time.monotonic()
+            await maintain_lease()
             def control_state():
                 with Session() as session:
                     job = owned_job(session, job_id, token)
@@ -106,7 +114,7 @@ async def _execute(job_id, token):
             if previous_status != control:
                 def publish_control():
                     with transaction() as session:
-                        job = owned_job(session, job_id, token, write=kind in {"agent", "research"})
+                        job = owned_job(session, job_id, token, write=True)
                         if kind == "agent" and control != "paused":
                             # The approval can have been consumed while the
                             # monitor yielded between reading and publishing.
@@ -150,13 +158,10 @@ async def _execute(job_id, token):
         def finalize():
             nonlocal status, error
             with transaction() as session:
-                if status and kind in {"research", "agent"}:
-                    try:
-                        job = owned_job(session, job_id, token, write=True)
-                    except InterruptedError:
-                        job = None
-                else:
-                    job = session.scalar(select(Job).where(Job.id == job_id).with_for_update())
+                try:
+                    job = owned_job(session, job_id, token, write=True)
+                except InterruptedError:
+                    return
                 if status and job and job.lease_token == token and job.lease_until > time.time():
                     if error:
                         from .failures import diagnose
@@ -251,8 +256,6 @@ async def _execute(job_id, token):
                         job.execution_state = {k: v for k, v in job.execution_state.items() if k != "failure"}
                     job.error_message = error
                     job.lease_until = 0
-                    from .db import NetworkAssignment
-                    session.execute(update(NetworkAssignment).where(NetworkAssignment.job_id==job_id,NetworkAssignment.token==token).values(active=False))
                     if kind == "agent" and job.status in {"completed", "failed", "cancelled"}:
                         session.get(AgentTask, job_id).pending_step_id = None
                         step = session.scalar(
@@ -296,7 +299,11 @@ async def _execute(job_id, token):
                     from .automation import event, get_policy
                     if job.status in {"completed","failed","cancelled"} and get_policy(session).notifications:
                         event(session,"job_"+job.status,"warning" if job.status=="failed" else "info",job_id=job.id)
-                session.execute(update(Lease).where(Lease.token == token).values(expires_at=0))
+                else:
+                    # An interruption can leave a still-owned job without a
+                    # publishable status. Revoke it before returning capacity.
+                    job.lease_until = 0
+                release_lease(session, job_id, token)
         await database_call(finalize)
         logger.info(json.dumps({"event": "job_finished", "job_id": job_id, "status": status, "error": "job_failed" if error else None}))
 
