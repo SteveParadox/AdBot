@@ -8,6 +8,7 @@ import time
 
 from playwright.async_api import Error as BrowserError
 
+from .collection_state import COLLECTION_STATE, redact_url
 from .memory import fingerprint
 from .semantics import COHERENT_SCOPE, CONTROL_SELECTOR, DOM, METADATA
 
@@ -24,8 +25,11 @@ ARIA_ROLES = set(
 
 
 def redact(text):
+    if "://" in text:
+        text = re.sub(r"""(?i)https?://[^\s"'<>]+""", lambda match: redact_url(match[0]), text)
     text = re.sub(r"(?i)(bearer\s+)[A-Za-z0-9._~-]{12,}", r"\1[redacted]", text)
-    return re.sub(r"(?i)((?:api[_-]?key|password|access[_-]?token|secret)\s*[:=]\s*)[^\s,;]+", r"\1[redacted]", text)
+    return re.sub(r"(?i)((?:api[_-]?key|password|token|secret|session(?:[_-]?id)?|signature)\s*[:=]\s*)[^\s,;]+",
+                  r"\1[redacted]", text)
 
 
 def native_semantics(snapshot, fallback):
@@ -197,7 +201,7 @@ class Observer:
                 expansion["expansion"] = "document_changed"
                 query = None
         self.observed_url = page.url
-        data = await self.document.evaluate(DOM)
+        data = await self.document.evaluate(DOM, {"nodes": 6000, "controls": 2000, "collection": bool(directory or structure)})
         coverage = await self.collect_scopes(page, data)
         # Guard extraction before reading background data, even when a scoped
         # control expansion omits the dialog itself.
@@ -261,6 +265,8 @@ class Observer:
             subject = directory.removeprefix("semantic:") if isinstance(directory, str) else ""
             arguments = {"limit": limit, "table": directory in {"table", "table rows"}, "subject": subject.casefold()}
             stamp = await self.document.evaluate(r"""s=>{
+                const clean=s=>(s||'').replace(/\s+/g,' ').trim();
+            """ + COLLECTION_STATE + r"""
                 if(!s.watch) {
                     s.revision=0;
                     s.watch=new MutationObserver(()=>s.revision++);
@@ -270,7 +276,10 @@ class Observer:
                         addEventListener(event,()=>s.revision++,{capture:true,signal:s.events.signal});
                 }
                 if(s.watch.takeRecords().length)s.revision++;
-                return [location.href,document.readyState,s.revision,scrollX,scrollY,innerWidth,innerHeight];
+                // selectedIndex, checked and value may change without a DOM mutation or input event.
+                const scope=document.querySelector('main,[role=main]') || document.body;
+                return [location.href,document.readyState,s.revision,scrollX,scrollY,innerWidth,innerHeight,
+                        !!scope && collectionFiltered(scope)];
             }""")
             key = (tab_id, stamp, limit, arguments["table"], subject)
             cached = self.directory_cache
@@ -313,6 +322,10 @@ class Observer:
         compact_directory = bool(directory and data.get("directory"))
         limit = 12 if compact_directory else 80
         eligible = [element for element in all_elements if not element["sensitive"]]
+        if directory or structure:
+            eligible = [e for e in eligible if e["visible"] and (
+                not e["search_interface"]["editable"] or e["search_interface"]["search_semantics"]
+            )]
         if compact_directory and not query:
             # Bind forward controls and directory routes. Record extraction reads
             # the visible cards directly, so their individual links need no handles.

@@ -7,17 +7,21 @@ from urllib.parse import urlsplit
 from pydantic import Field, model_validator
 
 from ..schemas import Strict
+from .collection_state import COLLECTION_STATE, filtered_url, sensitive_url
 
 
 # Match browser semantics and repeated shapes. Site classes, IDs, field names,
 # language, and destination paths play no part in identifying candidate regions.
 READ_STRUCTURE = r"""({rows, nodes, individual=false}) => {
  const hidden = '[hidden],[inert],[aria-hidden=true],form,dialog,[role=dialog],script,style,template';
- const visible = e => e.getClientRects().length && getComputedStyle(e).visibility === 'visible' && !e.closest(hidden);
  const clean = s => (s || '').replace(/\s+/g, ' ').trim();
- const text = e => clean(e?.innerText);
+""" + COLLECTION_STATE + r"""
+ const scope = document.querySelector('main,[role=main]') || document.body;
+ const filtered = !!scope && collectionFiltered(scope);
+ const visible = e => shown(e) && !e.closest(hidden);
+ const text = e => e && readable(e) ? clean(e.innerText) : '';
  const safe = e => e && visible(e) && !(individual && e.closest('nav,aside,header,footer,[role=navigation]')) &&
-   !e.querySelector('input,textarea,[contenteditable=true]');
+   !e.querySelector('form,input,select,textarea,[contenteditable]:not([contenteditable=false])');
  const role = e => e.getAttribute('role') || '';
  const shape = e => [role(e),e.localName,[...e.children].slice(0,12).map(c=>role(c)||c.localName).join(',')].join('|');
  const groups = [];
@@ -26,22 +30,25 @@ READ_STRUCTURE = r"""({rows, nodes, individual=false}) => {
  const semanticReserve=individual && rows>=8 ? Math.min(24,Math.floor(rows/4)) : 0;
  let remaining=rows-semanticReserve;
  const fields = (row, headings) => {
+   if (!readable(row)) return {segments:[],truncated:true};
    const children = [...row.children].filter(safe);
    const cells = children.length ? children : [row];
    const segments = [];
+   const names = [...new Set([...row.querySelectorAll('h2,h3,h4,[role=heading]')].filter(safe).map(text).filter(Boolean))];
    if (individual && !row.matches('tr,[role=row]')) {
-     const names = [...new Set([...row.querySelectorAll('h2,h3,h4,[role=heading]')].filter(safe).map(text).filter(Boolean))];
      // Multiple different headings can be a composite region, not one record.
      // Leave ambiguous identities for normal model-assisted mapping.
      if (names.length===1 && names[0].length<=220) segments.push({value:names[0],label:'Record heading',truncated:false});
    }
    for (const cell of cells.slice(0,16)) {
      const value = text(cell);
-     const index = children.indexOf(cell);
-     const label = cell.getAttribute('aria-label') || headings[index] || '';
-     segments.push({value:value.slice(0,500),label:clean(label).slice(0,120),truncated:value.length>500});
+     const index = [...row.children].indexOf(cell);
+     const tag = cell.matches('[rel~=tag],[itemprop=keywords],[data-tag-label]');
+     const category = cell.matches('[itemprop=category],[data-category-label]');
+     const label = clean(tag ? 'Tags' : headings[index] || (category ? 'Category' : cell.getAttribute('aria-label')));
+     segments.push({value:value.slice(0,500),label:label.slice(0,120),truncated:value.length>500 || label.length>120});
    }
-   return {segments, truncated:cells.length>16 || segments.some(s=>s.truncated)};
+   return {segments, ambiguous:names.length>1, truncated:cells.length>16 || segments.some(s=>s.truncated)};
  };
  const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_ELEMENT);
  let parent = walker.currentNode;
@@ -50,13 +57,13 @@ READ_STRUCTURE = r"""({rows, nodes, individual=false}) => {
    for (let item=e, depth=0; item?.parentElement && depth<4; item=item.parentElement, depth++) {
      let sibling=item.previousElementSibling;
      for (let offset=0;sibling && offset<10;sibling=sibling.previousElementSibling,offset++) {
-       if (sibling.matches('h1,h2,h3,h4,h5,h6,[role=heading]') && visible(sibling)) return text(sibling).slice(0,220);
+       if (sibling.matches('h1,h2,h3,h4,h5,h6,[role=heading]') && visible(sibling)) return text(sibling);
      }
      if (item.parentElement.matches('section,article,main,[role=region],[role=main]')) break;
    }
    const region = e.closest('section,article,main,[role=region],[role=main]') || document.body;
-   const h = region?.querySelector('h1,h2,h3,h4,h5,h6,[role=heading]');
-   return h && visible(h) ? text(h).slice(0,220) : '';
+   const h = region?.querySelector(':scope > :is(h1,h2,h3,h4,h5,h6,[role=heading])');
+   return h && visible(h) ? text(h) : '';
  };
  const add = (elements, schemaRoot, location, headings, type) => {
    if (!elements.length || remaining<=0) return;
@@ -65,19 +72,26 @@ READ_STRUCTURE = r"""({rows, nodes, individual=false}) => {
    const table = schemaRoot.closest('table,[role=table],[role=grid],[role=treegrid]');
    const label = heading(location);
    const context = new Set();
+   let clippedContext = false;
    for (let item=location, depth=0; item.parentElement && depth<3; item=item.parentElement, depth++) {
+     if (item.parentElement.childElementCount>40) clippedContext=true;
      for (const sibling of [...item.parentElement.children].slice(0,40)) {
        if (sibling===item || !safe(sibling) || sibling.childElementCount>=3) continue;
        const value=text(sibling);
        if (value && value.length<=180) context.add(value);
+       if (value.length>180 && /\d/.test(value)) clippedContext=true;
      }
      if (item.parentElement.matches('section,article,main,[role=region],[role=main]')) break;
    }
-   groups.push({label,context:[...context].slice(0,8),kind:type,location:role(location)||location.localName,
-     static_table:!!table && table.tagName==='TABLE' && !table.hasAttribute('aria-rowcount') &&
+   const first=elements[0];
+   const missingPeers=[...schemaRoot.children].filter(e=>e.localName===first.localName && role(e)===role(first)).length>elements.length;
+   const busy=!!location.closest('[aria-busy=true]') || !!location.querySelector('[aria-busy=true]');
+   groups.push({label:label.slice(0,220),context:[...context].slice(0,8),kind:type,location:role(location)||location.localName,
+     context_truncated:clippedContext || context.size>8,filtered,busy,declared_count:table?.getAttribute('aria-rowcount')??null,
+     static_table:!!table && !filtered && !missingPeers && table.tagName==='TABLE' && !table.hasAttribute('aria-rowcount') &&
        !table.querySelector('[aria-rowindex],[aria-busy=true]') && !table.closest('[aria-busy=true]') &&
-       table.tBodies.length===1 && table.tBodies[0]===schemaRoot,
-     truncated:elements.length>limit, observed_count:elements.length,
+       !table.closest('[data-virtualized]') && table.tBodies.length===1 && table.tBodies[0]===schemaRoot,
+     truncated:elements.length>limit || missingPeers || label.length>220, observed_count:elements.length,
      records:elements.slice(0,limit).map(e=>fields(e,headings))});
  };
  while (parent && scanned++<nodes && groups.length<(semanticReserve?11:12) && remaining>0) {
@@ -87,7 +101,7 @@ READ_STRUCTURE = r"""({rows, nodes, individual=false}) => {
        [...e.children].some(c=>['td','gridcell','cell','rowheader'].includes(role(c)||c.localName)));
      if (nativeRows.length) {
        const table=parent.closest('table,[role=table],[role=grid],[role=treegrid]');
-       const heads=table?[...table.querySelectorAll('thead tr:last-child th,[role=columnheader]')].filter(safe).map(text):[];
+       const heads=table?[...table.querySelectorAll('thead tr:last-child th,thead tr:last-child td,[role=columnheader]')].map(text):[];
        add(nativeRows,parent,table||parent,heads,'row');
      } else if (children.length>=2) {
        const shapes=new Map();
@@ -116,7 +130,6 @@ READ_STRUCTURE = r"""({rows, nodes, individual=false}) => {
      if (!name || name.length>160 || !p || !p.matches('p,[itemprop=description]') || !safe(p)) continue;
      const description=text(p);
      if (description.length<25 || description.length>500 || description===name) continue;
-     if (semanticRecords.some(row=>row.segments[0].value===name)) continue;
      semanticRecords.push({truncated:false,segments:[
        {label:'Record heading',value:name,truncated:false},
        {label:'Description',value:description,truncated:false}
@@ -124,12 +137,12 @@ READ_STRUCTURE = r"""({rows, nodes, individual=false}) => {
      if (semanticRecords.length>=semanticLimit) break;
    }
    if (semanticRecords.length>=2 && groups.length<12) {
-     groups.unshift({label:heading(content),context:[],kind:'semantic',static_table:false,
+     groups.unshift({label:heading(content).slice(0,220),context:[],kind:'semantic',static_table:false,
        truncated:true,observed_count:semanticRecords.length,records:semanticRecords});
    }
    const title = [...content.querySelectorAll('h1,[role=heading][aria-level="1"]')].filter(safe);
-   if (title.length===1 && text(title[0])) {
-     const label=text(title[0]).slice(0,220);
+   if (title.length===1 && text(title[0]) && text(title[0]).length<=220) {
+     const label=text(title[0]);
      // Keep introductory evidence local to this heading; do not mix cards.
      const owner=title[0].closest('article,section,[role=region]') || content;
      const walk=document.createTreeWalker(owner,NodeFilter.SHOW_ELEMENT);
@@ -154,7 +167,7 @@ READ_STRUCTURE = r"""({rows, nodes, individual=false}) => {
  const selected=deduped.slice(0,12);
  const detail=deduped.find(g=>g.kind==='detail');
  if (detail && !selected.includes(detail)) selected[selected.length-1]=detail;
- return selected.map((g,i)=>({...g,id:i+1}));
+ return selected.map((g,i)=>({...g,id:i+1,filtered}));
 }"""
 
 
@@ -215,6 +228,7 @@ def summarize_structure(groups, objective=None):
         selected = [*selected[:5], detail]
     return [
         {**{key: group[key] for key in ("id", "label", "context", "kind", "observed_count", "truncated", "static_table")},
+         "filtered": bool(group.get("filtered")), "busy": bool(group.get("busy")),
          "signature": group_signature(group),
          "examples": [
              [{"label": segment["label"][:80], "value": segment["value"][:100]} for segment in row["segments"][:12]]
@@ -224,9 +238,10 @@ def summarize_structure(groups, objective=None):
     ]
 
 
-def map_group(group, capture, *, preserve_context=False, strict=False, labels=None):
+def map_group(group, capture, *, preserve_context=False, strict=False, labels=None, complete_context=False):
     positions = [field.position for field in capture.fields]
     records = {}
+    identities = {}
     example = group["records"][0]["segments"] if group["records"] else []
     if max(capture.identity, *positions) > len(example):
         raise ValueError("The proposed mapping referred to an unobserved position")
@@ -236,19 +251,30 @@ def map_group(group, capture, *, preserve_context=False, strict=False, labels=No
             label = " ".join(example[position - 1]["label"].casefold().split())
             matching = ([segment for segment in segments if " ".join(segment["label"].casefold().split()) == label] if label else
                         segments[position - 1:position])
-            if len(matching) != 1:
+            if len(matching) != 1 or (not label and matching[0]["label"].strip()):
                 raise ValueError("An observed field has no unambiguous mapping across the selected rows")
             if matching[0].get("truncated"):
                 raise ValueError("The selected field was clipped in the observation")
             return matching[0]["value"]
 
         try:
-            values = {field.name: value_at(field.position) for field in capture.fields}
             identity = value_at(capture.identity)
+            key = " ".join(identity.casefold().split()) if strict or complete_context else identity
+            if key in identities:
+                # Do not let the first interpretation win on partial captures.
+                records.pop(identities[key], None)
+                if labels is not None:
+                    labels.pop(identities[key], None)
+                raise ValueError("The proposed record identity is not unique within the observed region")
+            identities[key] = identity
+            values = {field.name: value_at(field.position) for field in capture.fields}
             if not identity or any(not value for value in values.values()):
                 raise ValueError("The proposed mapping contains a missing field or identity")
-            if identity in records:
-                raise ValueError("The proposed record identity is not unique within the observed region")
+            if row.get("ambiguous"):
+                raise ValueError("A record contains competing headings")
+            if (strict or complete_context) and (
+                    row.get("truncated") or len(segments) > 17 or any(s.get("truncated") for s in segments)):
+                raise ValueError("The record evidence was clipped in the observation")
         except ValueError:
             if preserve_context and not strict:
                 continue
@@ -261,42 +287,106 @@ def map_group(group, capture, *, preserve_context=False, strict=False, labels=No
         ))
         if labels is not None:
             # Trust only observed headers, never model-generated output field names.
-            labels[identity] = [s["value"] for s in segments if not s.get("truncated") and s["value"] in excerpts[:12]
-                                and s["label"].strip().casefold() in {"category", "categories", "label", "labels"}]
-        records[identity] = (values, excerpts[:12]) if preserve_context else values
+            observed = list(dict.fromkeys(
+                s["value"] for s in segments if not s.get("truncated") and s["value"] in excerpts
+                and s["label"].strip().casefold() in {"category", "categories", "label", "labels"}
+            ))
+            if len(observed) > 1:
+                if strict:
+                    raise ValueError("The record contains competing category labels")
+                continue
+            labels[identity] = observed
+        # Keep *all* observed context for deterministic counterevidence checks.
+        # Only classifier requests and display samples may select shorter views.
+        records[identity] = (values, excerpts) if preserve_context else values
     return records
 
 
-def observed_total(group, capture):
+_COUNT = r"(?:[0-9]{1,3}(?:[,.\u202f ][0-9]{3})+|[0-9]+)"
+_UNITS = r"(?:items?|results?|rows?|records?|entr(?:y|ies)|listings?|products?|tools?|articles?|collections?|prompts?)"
+_TOTAL = re.compile(
+    rf"(?:showing\s+(?:\d+\s*[-–]\s*)?\d+\s+(?:of|out of)\s+|total:?\s+)?"
+    rf"({_COUNT})\s+(?:matching\s+)?({_UNITS})(?:\s+(?:found|available))?\.?", re.I,
+)
+_AGGREGATE = re.compile(
+    rf"(?:total(?:\s+{_UNITS})?|(?:(?:{_UNITS}|registros?|entradas?|résultats?|positionen|einträge)\s+)?"
+    rf"(?:available|disponibles?|insgesamt|gesamt))"
+    rf":?\s+({_COUNT})\.?", re.I,
+)
+
+
+def _inventory_count(quote, label):
+    # A coincidental number (page size, active filters, year, price, etc.)
+    # does not establish an inventory. Accept only an observed unit, an exact
+    # collection name or an explicit aggregate. Do not pick a range endpoint.
+    match = _TOTAL.fullmatch(quote) or _AGGREGATE.fullmatch(quote)
+    if not match and label:
+        match = re.fullmatch(rf"({_COUNT})\s+{re.escape(label)}\.?", quote, re.I)
+    if not match:
+        return None
+    count = int(re.sub(r"\D", "", match[1]))
+    interval = re.match(r"showing\s+(?:(\d+)\s*[-–]\s*)?(\d+)", quote, re.I)
+    if interval and not int(interval[1] or 0) <= int(interval[2]) <= count:
+        raise ValueError("The observed page interval contradicts the collection count")
+    return count
+
+
+def observed_total(group, capture, previous_count=None):
+    if capture.total_quote is not None and capture.total_quote not in group["context"]:
+        raise ValueError("Collection count must cite exact context from the observed region")
+    totals = {text: _inventory_count(text, group.get("label", "")) for text in group["context"]}
+    counts = {count for count in totals.values() if count is not None}
+    if previous_count is not None:
+        counts.add(previous_count)
+    declared = group.get("declared_count")
+    if declared is not None:
+        if not re.fullmatch(r"[0-9]{1,16}", str(declared)):
+            raise ValueError("The declared collection size is unknown")
+        counts.add(int(declared))
+    if len(counts) > 1:
+        raise ValueError("The observed collection reports conflicting counts")
     if capture.total_quote is None:
         return None
-    if capture.total_quote not in group["context"]:
-        raise ValueError("Collection count must cite exact context from the observed region")
-    counts = re.findall(r"(?<![\d.,])\d+(?:[,.\u202f ]\d{3})*(?![\d.,])", capture.total_quote)
-    if len(counts) != 1:
+    if totals[capture.total_quote] is None:
         raise ValueError("Collection count must be stated unambiguously in the quoted context")
-    return int(re.sub(r"\D", "", counts[0]))
+    return totals[capture.total_quote]
 
 
 def add_capture(previous, group, capture, observation, step_id, *, max_rows, max_bytes, exhaustive, enumeration=False):
+    exhaustive = bool(exhaustive or capture.exhaustive or previous.get("exhaustive"))
+    if previous and exhaustive and not previous.get("exhaustive"):
+        raise ValueError("A partial observation cannot be upgraded to an exhaustive collection")
+    if sensitive_url(observation["url"]):
+        raise ValueError("The collection location cannot be retained as public evidence")
+    if exhaustive and (group.get("filtered") or filtered_url(observation["url"])):
+        raise ValueError("A filtered region cannot establish exhaustive coverage")
+    if exhaustive and (group.get("busy") or group.get("context_truncated")):
+        raise ValueError("The collection context is incomplete or still loading")
     if (not enumeration or exhaustive) and (group["truncated"] or group["observed_count"] != len(group["records"])):
         raise ValueError("The selected region exceeds the observation limit")
     # Classification needs the row's own description even when the requested
     # output projects only its name. Exhaustive mappings must never skip bad rows.
     labels = {}
-    mapped = map_group(group, capture, preserve_context=enumeration, strict=exhaustive, labels=labels if enumeration else None)
-    total = observed_total(group, capture)
+    mapped = map_group(group, capture, preserve_context=enumeration, strict=exhaustive,
+                       labels=labels if enumeration else None, complete_context=enumeration)
+    total = observed_total(group, capture, previous.get("expected_count"))
     page = urlsplit(observation["url"])
-    scope = [page.scheme, page.netloc, group["label"], [field.name for field in capture.fields]]
+    first = group["records"][0]["segments"]
+    positions = [capture.identity, *(field.position for field in capture.fields)]
+    schema = [[position, first[position - 1]["label"]] for position in positions]
+    path = re.sub(r"/page/\d+$", "", page.path.rstrip("/")) or "/"
+    scope = [page.scheme, page.netloc, group["label"], [field.name for field in capture.fields],
+             group.get("kind"), path, schema]
     if previous and previous["scope"] != scope:
         raise ValueError("The selected region does not match the observed collection and its field mapping")
-    if previous and total is not None and previous["expected_count"] not in {None, total}:
-        raise ValueError("The observed collection reports conflicting counts")
     if previous and observation["url"] != previous["source_url"] and not group["label"]:
         raise ValueError("A stable observed collection heading is required to join separate pages")
     records = dict(previous.get("records", {}))
+    identities = {" ".join(name.casefold().split()): name for name in records}
     for identity, record in mapped.items():
         fields, excerpts = record if enumeration else (record, [])
+        if identities.get(" ".join(identity.casefold().split()), identity) != identity:
+            raise ValueError("The proposed record identity is not unique across pages")
         if identity in records and (records[identity]["fields"] != fields or enumeration and (
                 records[identity].get("observed_excerpts") != excerpts
                 or records[identity].get("observed_labels", []) != labels[identity])):
@@ -313,7 +403,7 @@ def add_capture(previous, group, capture, observation, step_id, *, max_rows, max
         "scope": scope, "source_url": previous.get("source_url", observation["url"]),
         "expected_count": total if total is not None else previous.get("expected_count"),
         "count_quote": capture.total_quote or previous.get("count_quote"),
-        "exhaustive": previous.get("exhaustive", False) or exhaustive or capture.exhaustive,
+        "exhaustive": exhaustive,
         "restrict_to_objective": enumeration or previous.get("restrict_to_objective", False) or capture.restrict_to_objective,
         "classification_calls": previous.get("classification_calls", 0),
         "records": records,
@@ -356,7 +446,7 @@ def capture_digest(objective, capture, evidence):
     proofs = [[e["id"], e["step_id"], e["url"], e["quote"]] for e in evidence if e["id"] in ids]
     scope = [capture.get(k) for k in ("scope", "source_url", "expected_count", "count_quote",
                                       "exhaustive", "restrict_to_objective", "partial", "claims", "verification")]
-    data = ["capture-v2", objective, scope, records, sorted(proofs)]
+    data = ["capture-v3", objective, scope, records, sorted(proofs)]
     return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 

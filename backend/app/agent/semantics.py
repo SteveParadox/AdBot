@@ -147,7 +147,9 @@ DOM = r"""(state,budget) => {
  }
  // The viewport is a sample of intersecting rendered text runs, not the
  // beginning of the full document. Avoid another walk of child frame text.
- let viewport='',viewport_limited=false;
+ let viewport='',viewport_limited=false,collectionText='';
+ const excluded='script,style,textarea,select,[hidden],[inert],[aria-hidden=true],[contenteditable]:not([contenteditable=false])';
+ const unavailable=budget.collection?excluded+',form':excluded;
  if(scope&&window===window.top){
    const walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);
    const range=document.createRange();
@@ -155,19 +157,26 @@ DOM = r"""(state,budget) => {
    for(let n=walker.nextNode();n;n=walker.nextNode()){
      if(++count>1500||viewport.length>=6000||performance.now()>end){viewport_limited=true;break}
      const p=n.parentElement;
-     if(!p||!n.data.slice(0,6001).trim()||p.closest('script,style,textarea,select,[hidden],[inert],[aria-hidden=true],[contenteditable=true]')||
+     if(!p||!n.data.slice(0,6001).trim()||p.closest(unavailable)||
        getComputedStyle(p).visibility!=='visible')continue;
+     if(budget.collection && !p.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}))continue;
      range.selectNodeContents(n);
      const r=range.getBoundingClientRect();
+     if(budget.collection&&r.width&&r.height&&collectionText.length<12000){
+       collectionText+=(collectionText?'\n':'')+n.data.slice(0,12000).trim();
+     }
      if(r.width&&r.height&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth){
        viewport+=(viewport?'\n':'')+n.data.slice(0,6001).trim();
      }
    }
  }
  const headingScope=modal.present?modal.active:document;
- return {source_url:location.href,title:document.title,text:(scope?.innerText||'').slice(0,12000),viewport_text:viewport.slice(0,6000),
+ const headings=Array.from(headingScope?.querySelectorAll('h1,h2,h3,[role=heading]')||[]).slice(0,30)
+   .filter(e=>!budget.collection || (!e.closest(unavailable) && !e.querySelector(unavailable) &&
+     e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})));
+ return {source_url:location.href,title:document.title,text:(budget.collection?collectionText:(scope?.innerText||'')).slice(0,12000),viewport_text:viewport.slice(0,6000),
  viewport_limited:viewport_limited||viewport.length>6000,blocking_modal:modal.present,
- headings:Array.from(headingScope?.querySelectorAll('h1,h2,h3,[role=heading]')||[]).slice(0,30).map(e=>e.textContent.slice(0,200)),elements,
+ headings:headings.map(e=>((budget.collection?e.innerText:e.textContent)||'').slice(0,200)),elements,
  candidate_limit:limited,sensitive_values,visited,open_shadow_roots:roots.length-1,
  scroll:{y:Math.round(scrollY),height:document.documentElement.scrollHeight,viewport:innerHeight,at_end:scrollY+innerHeight>=document.documentElement.scrollHeight-5}};
 }""".replace("ACTIVE_MODAL", ACTIVE_MODAL).replace("METADATA_FUNCTION", METADATA).replace(

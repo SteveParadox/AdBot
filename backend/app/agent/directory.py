@@ -6,6 +6,7 @@ import re
 from urllib.parse import parse_qsl, urlsplit
 
 from .classification import classification_scope, direct_assessment, same_label, verdict_digest
+from .collection_state import COLLECTION_STATE, filtered_url, sensitive_url
 from .contracts import Decision, Target
 from .routing import collection_kinds, collection_role, collection_topic, directory_intent, words  # noqa: F401
 
@@ -23,27 +24,39 @@ def pagination_element(element):
 
 
 # DOM reads only. Skip hidden/sensitive containers and bound both cardinality and output.
-READ_DIRECTORY = r"""({limit=250, table=false, subject=""}={}) => {
+READ_DIRECTORY = r"""options => {
+ const {limit=250, table=false, subject=""} = options || {};
  const scope = document.querySelector('main,[role=main]') || document.body;
  if (!scope) return null;
- const visible = e => !e.closest('[hidden],[inert],[aria-hidden=true],form,dialog,[role=dialog],nav,aside,footer') &&
-   e.getClientRects().length && ['visible',''].includes(getComputedStyle(e).visibility);
  const clean = s => (s || '').replace(/\s+/g, ' ').trim();
- const totalPattern = /^(?:showing\s+(?:\d+\s*[-\u2013]\s*)?\d+\s+(?:of|out of)\s+|total:\s*)?([\d,]+)\s+(?:matching\s+)?(tools|products|results|entries|articles|items|rows|rankings|guides|collections|reviews|prompts)(?:\s+found)?[.]?$/i;
+""" + COLLECTION_STATE + r"""
+ const visible = e => shown(e) && !e.closest('form,nav,aside,footer,[role=navigation]');
+ const filtered = collectionFiltered(scope);
+ const totalPattern = /^(?:showing\s+(?:\d+\s*[-\u2013]\s*)?\d+\s+(?:of|out of)\s+|total:\s*)?([\d,]+)\s+(?:matching\s+)?(tools|products|results?|entries|articles|items?|rows?|records?|listings?|rankings|guides|collections|reviews|prompts)(?:\s+found)?[.]?$/i;
  const subjectTotal = /^(?:showing\s+(?:\d+\s*[-\u2013]\s*)?\d+\s+(?:of|out of)\s+|total:\s*)?([\d,]+)\s+(?:matching\s+)?(.+?)(?:\s+found)?[.]?$/i;
  const parseTotal = text=>{
+   const aggregate=/^(?:showing\s+(?:\d+\s*[-–]\s*)?\d+\s+(?:of|out of)\s+|total:\s*)([\d,]+)\.?$/i.exec(text);
+   if (aggregate) return [text,aggregate[1],'results'];
    const named = subject && subjectTotal.exec(text);
    if (named && named[2].toLowerCase()===subject) return named;
    return totalPattern.exec(text);
  };
- const totals = [...scope.querySelectorAll('p,output,[role=status],[aria-live],[data-total-results]')].slice(0, 500)
-   .filter(e=>visible(e) && !e.closest('article,[role=listitem],li,tr,[itemscope]'))
-   .map(e=>[e,parseTotal(clean(e.innerText).slice(0, 160))]).filter(([,match])=>match);
+ const countNodes = [...scope.querySelectorAll('p,caption,output,[role=status],[aria-live],[data-total-results]')]
+   .filter(e=>!e.closest('article,[role=listitem],li,tr,[itemscope]'));
+ const totals = countNodes.slice(0,500).filter(visible)
+   .map(e=>[e,parseTotal(clean(e.innerText))]).filter(([,match])=>match);
  const first = totals[0]?.[1];
- const total = first && totals.every(([,match])=>match[1]===first[1] && match[2].toLowerCase()===first[2].toLowerCase()) ? first : null;
+ const total = first && totals.every(([e,match])=>{
+   const count = Number(match[1].replace(/,/g,''));
+   const range = /^showing\s+(?:(\d+)\s*[-–]\s*)?(\d+)/i.exec(match[0]);
+   return readable(e) && /^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(match[1]) &&
+     Number.isSafeInteger(count) && (!range || (Number(range[1] || 0)<=Number(range[2]) && Number(range[2])<=count)) &&
+     match[1]===first[1] && match[2].toLowerCase()===first[2].toLowerCase();
+ }) ? first : null;
+ const incompleteCount = countNodes.length>500 || (totals.length>0 && !total);
+ const reported = total ? Number(total[1].replace(/,/g,'')) : null;
  const candidates = [...scope.querySelectorAll('a[href],button,[role=button],[role=link]')];
- const controlVisible = e=>e.getClientRects().length && getComputedStyle(e).visibility==='visible' &&
-   !e.closest('[hidden],[inert],[aria-hidden=true],dialog,[role=dialog]');
+ const controlVisible = shown;
  const controlName = e=>clean(e.getAttribute('aria-label') || e.innerText);
  const forward = candidates.filter(e=>controlVisible(e) && (e.rel?.split(/\s+/).includes('next') ||
    /^(?:next(?: page| results| products| tools| articles| prompts)?(?:[ \u2192\u203a\u00bb]+)?|(?:load|show) more(?: results| tools| products| articles| prompts| entries)?)$/i.test(controlName(e))));
@@ -56,14 +69,15 @@ READ_DIRECTORY = r"""({limit=250, table=false, subject=""}={}) => {
    return controlVisible(e) && page && (current===null || Number(page[1])>current);
  });
  const enabled = e=>!e.matches(':disabled,[aria-disabled=true]') && !e.closest('[aria-disabled=true]');
- const busy = !!scope.querySelector('[aria-busy=true]');
- const headingNode = scope.querySelector('h1,[role=heading]');
- const heading = headingNode && visible(headingNode) ? clean(headingNode.innerText).slice(0,220) : '';
+ const busy = !!scope.closest('[aria-busy=true]') || [...scope.querySelectorAll('[aria-busy=true]')].some(shown);
+ const headingNode = [...scope.querySelectorAll('h1,[role=heading]')].find(visible);
+ const heading = headingNode && readable(headingNode) ? clean(headingNode.innerText) : '';
+ const incomplete = incompleteCount || !!headingNode && (!heading || heading.length>220);
  const countKind = total?.[2]?.toLowerCase();
  const headingText = heading.replace(/\s*\(\d{4}\)\s*$/, '');
  const headingKind = /\b(?:prompts|rankings|guides|collections|reviews|articles|tools|products)\s*$/i.exec(headingText)?.[0]?.toLowerCase();
  const scopedTotal = countKind && countKind===subject && !headingKind;
- const namedCount = countKind && !['results','entries','items'].includes(countKind);
+ const namedCount = countKind && !/^(?:results?|entries|items?|records?|listings?)$/i.test(countKind);
  const kindConflict = namedCount && countKind!==subject && headingKind && countKind!==headingKind &&
    ![countKind,headingKind].every(value=>['tools','products'].includes(value));
  const kind = kindConflict ? null : (scopedTotal ? subject : (namedCount && countKind!==subject ? countKind : headingKind || countKind || null));
@@ -72,34 +86,42 @@ READ_DIRECTORY = r"""({limit=250, table=false, subject=""}={}) => {
    const tables = [...scope.querySelectorAll('table')].filter(visible);
    if (tables.length!==1) return null;
    const t = tables[0];
-   const headers = [...t.querySelectorAll('thead tr:last-child th,thead tr:last-child td')].filter(visible).map(e=>clean(e.innerText).slice(0, 100));
-   const members = [...t.querySelectorAll('tbody tr')].filter(e=>visible(e) && e.querySelector('td') && e.closest('table')===t);
-   const rows = members.slice(0,limit).map((row,index)=>{
-     const cells = [...row.cells].filter(visible).slice(0,32).map(e=>clean(e.innerText).slice(0,250));
-     const quote = cells.join(' | ').slice(0,1400);
-     return {name:quote.slice(0,800),category:'',description:'',href:location.href,quote,
-             cells,headers:headers.slice(0,32),row_key:JSON.stringify(cells), row_index:index};
+   const headers = [...t.querySelectorAll('thead tr:last-child th,thead tr:last-child td')];
+   const headingValues = headers.filter(readable).map(e=>clean(e.innerText));
+   const badHeaders = headers.length>32 || headingValues.length!==headers.length || headingValues.some(s=>s.length>100);
+   const members = [...t.querySelectorAll('tbody tr')].filter(e=>e.querySelector('td') && e.closest('table')===t);
+   const rows = members.slice(0,limit).filter(readable).map((row,index)=>{
+     const values = [...row.cells].filter(visible).map(e=>clean(e.innerText));
+     const quote = values.join(' | ');
+     const truncated = badHeaders || values.length!==row.cells.length ||
+       (headingValues.length>0 && values.length!==headingValues.length) || values.length>32 ||
+       values.some(s=>s.length>250) || quote.length>800;
+     const cells = values.slice(0,32).map(s=>s.slice(0,250));
+     return {name:quote.slice(0,800),category:'',description:'',href:location.href,quote:quote.slice(0,1400),truncated,
+             cells,headers:badHeaders?[]:headingValues,row_key:JSON.stringify(cells),row_index:index};
    }).filter(row=>row.quote);
    const declared = /^\d+$/.test(t.getAttribute('aria-rowcount') || '') ? Number(t.getAttribute('aria-rowcount')) : null;
-   const staticTable = !total && declared===null && !forward.length && !pagination.length && !busy &&
+   const countConflict = t.hasAttribute('aria-rowcount') && (!Number.isSafeInteger(declared) ||
+     reported!==null && declared!==reported);
+   const staticTable = !total && !incomplete && !filtered && !forward.length && !pagination.length && !busy &&
      !t.querySelector('[aria-rowindex]') && !t.hasAttribute('aria-rowcount') && !t.closest('[data-virtualized]');
-   return {rows,total:total?Number(total[1].replace(/,/g,'')):declared??(staticTable?members.length:null),kind:'rows',
-     filtered:false,truncated:members.length>limit || rows.length!==members.length || headers.length>32 ||
-       members.slice(0,limit).some(row=>[...row.cells].filter(visible).some(cell=>clean(cell.innerText).length>250)) ||
-       rows.some(row=>row.cells.length>=32 || row.cells.join(' | ').length>1400),
+   return {rows,total:incomplete || countConflict ? null : reported??declared??(staticTable?members.length:null),kind:'rows',
+     filtered,truncated:incomplete || countConflict || badHeaders || rows.length!==members.length || rows.some(row=>row.truncated),
      current_page:current,forward_enabled:availableForward,busy,unpaginated:staticTable};
  }
  const semanticSelector = 'article,[role=listitem],li,tbody tr,[itemscope]';
- const cards = [...scope.querySelectorAll(semanticSelector)].filter(visible);
+ const allCards = [...scope.querySelectorAll(semanticSelector)];
+ const cards = allCards.filter(visible);
  // Identify repeated sibling cards with a direct link and visible content.
  const overlayCandidates = new Map();
  const scanLimit = Math.max(500,limit*3);
- for (const anchor of [...scope.querySelectorAll('div > a[href]')].slice(0, scanLimit)) {
+ const overlayLinks = [...scope.querySelectorAll('div > a[href]')].filter(visible);
+ for (const anchor of overlayLinks.slice(0, scanLimit)) {
    const card = anchor.parentElement;
    const group = card.parentElement;
    if (!group || card.closest(semanticSelector) || !visible(card) || !visible(anchor)) continue;
-   const name = clean(anchor.getAttribute('aria-label') || anchor.innerText).slice(0, 180);
-   const text = clean(card.innerText).slice(0, 1400);
+   const name = clean(anchor.getAttribute('aria-label') || anchor.innerText);
+   const text = clean(card.innerText);
    const content = [...card.children].find(child => child !== anchor && visible(child));
    if (!name || !text.includes(name) || !content || text.length < name.length + 20) continue;
    const siblings = overlayCandidates.get(group) || new Map();
@@ -116,31 +138,43 @@ READ_DIRECTORY = r"""({limit=250, table=false, subject=""}={}) => {
  }
  const groups = new Map();
  const suppressed = new Set();
+ const skipped = [];
+ const topicLink = e => e.matches('[rel~=tag],[itemprop=keywords],[data-tag-label]') ||
+   /\/(?:tags?|topics?|categor(?:y|ies))\/[^/]+\/?$/i.test(e.pathname || '');
  for (const card of cards.slice(0, scanLimit)) {
    if (suppressed.has(card)) continue;
-   const title = card.querySelector('h2,h3,h4,[itemprop=name],th[scope=row],td:first-child');
+   if (!readable(card)) {skipped.push(card); continue;}
+   const titles = [...card.querySelectorAll('h2,h3,h4,[itemprop=name],th[scope=row],td:first-child')].filter(visible);
+   const title = titles[0];
    const overlay = overlays.get(card);
-   const anchor = overlay?.anchor || title?.closest('a[href]') || title?.querySelector('a[href]') || card.querySelector('a[href]');
-   if ((!overlay && title && !visible(title)) || !anchor || !visible(anchor)) continue;
-   const name = clean(title && visible(title) ? title.innerText : (overlay?.name || anchor.innerText)).slice(0, 180);
-   const quote = clean(card.innerText).slice(0, 1400);
-   if (!name || !quote.includes(name)) continue;
-   const label = [...card.querySelectorAll('[itemprop=category],[data-category-label],.category')].find(visible);
-   const category = clean(label?.innerText).slice(0, 160) ||
-     (/(?:^|\n)\s*(?:category|type):\s*([^\n]+)/i.exec(card.innerText)?.[1] || '').trim().slice(0, 160);
-   const paragraphs = [...card.querySelectorAll('p,[itemprop=description]')].filter(visible).slice(0, 5).map(n=>clean(n.innerText));
-   const lines = card.innerText.split('\n').map(clean).filter(line=>line.length>=35 && line!==name);
-   const description = (paragraphs.length ? paragraphs : lines.slice(0, 4)).join(' ').slice(0, 600);
+   const links = [...card.querySelectorAll('a[href]')].filter(e=>visible(e) && !topicLink(e));
+   const named = title?.closest('a[href]') || links.find(e=>title?.contains(e));
+   const anchor = named || overlay?.anchor || links[0];
+   if (!anchor || !visible(anchor) || topicLink(anchor)) {skipped.push(card); continue;}
+   const name = clean(title?.innerText || overlay?.name || anchor.innerText);
+   const quote = clean(card.innerText);
+   if (!name || !quote.includes(name)) {skipped.push(card); continue;}
+   const labels = [...card.querySelectorAll('[itemprop=category],[data-category-label],.category')]
+     .filter(visible).map(e=>clean(e.innerText)).filter(Boolean);
+   const inline = [...card.innerText.matchAll(/(?:^|\n)\s*(?:category|type):\s*([^\n]+)/gi)].map(m=>clean(m[1]));
+   const category = labels[0] || inline[0] || '';
+   const paragraphs = [...card.querySelectorAll('p,[itemprop=description]')].filter(visible).map(n=>clean(n.innerText));
+   const lines = card.innerText.split('\n').map(clean).filter(line=>line && line!==name && line!==category);
+   const description = (paragraphs.length ? paragraphs : lines).join(' ');
    const topics = [...card.querySelectorAll('a[href],[itemprop=keywords],[data-tag-label]')]
-     .filter(e=>visible(e) && (e.matches('[rel~=tag],[itemprop=keywords],[data-tag-label]') ||
-       /\/(?:tags?|topics?|categor(?:y|ies))\/[^/]+\/?$/i.test(e.pathname || '')))
-     .slice(0,12).map(e=>clean(e.innerText).slice(0,80)).filter(Boolean);
+     .filter(e=>visible(e) && topicLink(e)).map(e=>clean(e.innerText)).filter(Boolean);
    const href = anchor.href;
-   if (!/^https?:\/\//i.test(href) || href.length > 1800) continue;
+   if (!/^https?:\/\//i.test(href) || href.length > 1800) {skipped.push(card); continue;}
+   const ambiguous = titles.some(e=>clean(e.innerText)!==name) ||
+     links.some(e=>(!named || title.contains(e)) && e.href!==href) ||
+     [...labels,...inline].some(value=>value.toLowerCase()!==category.toLowerCase());
+   const truncated = name.length>180 || quote.length>1400 || category.length>160 ||
+     description.length>600 || topics.length>12 || topics.some(s=>s.length>80);
    // Count one record per card, even when the card contains its own tag list.
    for (const nested of card.querySelectorAll('article,[role=listitem],li,tbody tr,[itemscope]')) suppressed.add(nested);
    const group = groups.get(card.parentElement) || [];
-   group.push({name, category, description, href, quote, topics});
+   group.push({name:name.slice(0,180),category:category.slice(0,160),description:description.slice(0,600),href,
+     quote:quote.slice(0,1400),topics:topics.slice(0,12).map(s=>s.slice(0,80)),truncated,classification_conflict:ambiguous});
    groups.set(card.parentElement, group);
  }
  let batches = [...groups.entries()];
@@ -160,11 +194,12 @@ READ_DIRECTORY = r"""({limit=250, table=false, subject=""}={}) => {
  }
  batches.sort((a,b)=>b[1].length-a[1].length);
  const rows = batches[0]?.[1] || [];
- const filtered = [...scope.querySelectorAll('input[type=search],input[role=searchbox],input[placeholder*=search i]')].some(e=>e.getClientRects().length && e.value.trim()) ||
-   [...scope.querySelectorAll('button[aria-pressed=true],select')].some(e=>visible(e) && /filter|tag|category|pricing/i.test(e.closest('fieldset,[role=group],section')?.getAttribute('aria-label')||e.name||'') && !/^(?:all|any)(?:\b|$)/i.test(e.innerText || e.selectedOptions?.[0]?.textContent || ''));
  if (!total && rows.length<2 && !busy) return null;
- return {rows:rows.slice(0, limit), total:total?Number(total[1].replace(/,/g,'')):null, kind, label:heading, kind_conflict:!!kindConflict, filtered:!!filtered,
-   truncated:cards.length>scanLimit || rows.length>limit || batches.slice(1).some(([,group])=>group.length>1),
+ return {rows:rows.slice(0, limit), total:reported, kind, label:heading.slice(0,220), kind_conflict:!!kindConflict, filtered,
+   truncated:incomplete || cards.length>scanLimit || overlayLinks.length>scanLimit || rows.length>limit || batches.length>1 ||
+     rows.some(row=>row.truncated) || allCards.some(e=>e.parentElement===batches[0]?.[0] && !visible(e)) ||
+     skipped.some(e=>collectionRegion.contains(e) &&
+       (e.parentElement===batches[0]?.[0] || e.matches('article,[role=listitem],[itemscope]'))),
    current_page:current, forward_enabled:new Set(pagers.filter(e=>collectionRegion.contains(e) && enabled(e))).size, busy};
 }"""
 
@@ -209,7 +244,8 @@ def matching_collection(entity, batch):
     if collection_topic(entity):
         # Unfamiliar entities may have a dedicated collection or appear in a
         # broad catalog. Editorial lists cannot substitute for a catalog.
-        return (batch.get("kind") in {"tools", "products", "entries", "items", "results", "directory"}
+        return (batch.get("kind") in {"tools", "products", "entries", "item", "items", "result", "results",
+                                     "record", "records", "listing", "listings", "directory"}
                 or same_label(batch.get("label", ""), _subject(entity))
                 or same_label(batch.get("kind") or "", _subject(entity)))
     return True
@@ -237,13 +273,39 @@ def _collection_path(path):
     return re.sub(r"/page/\d+$", "", path.rstrip("/")) or "/"
 
 
+def _observation_digest(state):
+    """Bind direct and reviewed decisions to the original evidence and coverage.
+
+    As with structured captures this detects stale or changed checkpoint data.
+    Classifier output is checked separately and cannot refresh the observations.
+    """
+    scope = [state.get(key) for key in (
+        "entity", "classification_scope", "scope", "source_relevance", "collection_kind",
+        "collection_url", "pages", "totals", "truncated", "filtered", "resource_limit", "terminal",
+    )]
+    inputs = ("name", "category", "description", "quote", "topics", "collection_kind", "cells", "headers",
+              "source_url", "observed_url", "observed_at", "id", "step_id", "classification_conflict")
+    rows = {key: [row.get(field) for field in inputs] for key, row in state["records"].items()}
+    payload = json.dumps(["directory-v1", scope, rows], ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def _intact(state):
+    if "observation_digest" not in state:
+        return not state.get("pages") and not state.get("source_relevance")
+    try:
+        return state["observation_digest"] == _observation_digest(state)
+    except (TypeError, ValueError, KeyError, AttributeError):
+        return False
+
+
 class DirectoryCollection:
     def __init__(self, entity, state, *, objective=None, max_rows=2000, max_bytes=4_000_000):
         self.entity = entity
         self.objective = objective or entity.removeprefix("semantic:")
         scope = classification_scope(entity, self.objective)
         if (state.get("entity", entity) != entity or state.get("classification_scope", scope) != scope
-                or (state.get("pages") and not state.get("classification_scope"))):
+                or (state.get("pages") and not state.get("classification_scope")) or not _intact(state)):
             # Coverage and membership are scoped together. Keep the spent budget.
             calls = state.get("classification_calls", 0)
             state.clear()
@@ -267,9 +329,19 @@ class DirectoryCollection:
 
     def advance(self, observation, step_id, policy):
         """Return a validated existing browser action, a terminal reason, or general fallback."""
+        if not _intact(self.state) or (self.state["records"] and not self.state.get("observation_digest")):
+            return None, "The observed directory evidence changed before collection resumed"
+        action, reason = self._advance(observation, step_id, policy)
+        if self.state["pages"]:
+            self.state["observation_digest"] = _observation_digest(self.state)
+        return action, reason
+
+    def _advance(self, observation, step_id, policy):
         state = self.state
         url = observation["url"]
         state["terminal"] = False
+        if sensitive_url(url):
+            return None, "The directory location cannot be retained as public evidence"
         if (observation.get("http_status") or 0) >= 400:
             return None, "The server returned an error instead of an accessible directory"
         controls = [e for e in observation.get("elements", []) if e.get("visible") and not e.get("blocked_by_modal")]
@@ -291,7 +363,8 @@ class DirectoryCollection:
             links = {}
             for element in controls:
                 href = element.get("href")
-                if element.get("actionable") and element.get("role") == "link" and href and directory_link(element, self.entity):
+                if (element.get("actionable") and element.get("role") == "link" and not sensitive_url(href)
+                        and directory_link(element, self.entity)):
                     try:
                         href = policy.check(href)
                     except ValueError:
@@ -325,12 +398,15 @@ class DirectoryCollection:
         state["source_relevance"] = True
         state["collection_kind"] = batch.get("kind")
         state["collection_url"] = url
-        state["filtered"] = state.get("filtered", False) or bool(filtered or narrow or query - {"page", "p", "offset", "cursor"})
+        state["filtered"] = state.get("filtered", False) or bool(filtered or narrow or filtered_url(url))
         state["truncated"] = state.get("truncated", False) or batch["truncated"]
         if batch["total"] is not None and batch["total"] not in state["totals"]:
             state["totals"].append(batch["total"])
         record_ids = set()
         for row in batch["rows"]:
+            if sensitive_url(row["href"]):
+                state["truncated"] = True
+                continue
             try:
                 source = policy.check(row["href"])
             except ValueError:
@@ -344,11 +420,17 @@ class DirectoryCollection:
             record_ids.add(key)
             entry = {key: row[key] for key in ("name", "category", "description", "quote")}
             entry["collection_kind"] = batch.get("kind")
-            observed, classification_quote = _classify(self.entity, entry)
             if row.get("topics"):
                 entry["topics"] = row["topics"]
             if self.entity == "table rows":
                 entry.update(cells=row["cells"], headers=row["headers"])
+            # Even a partial result must not publish a verdict based on a
+            # clipped excerpt or competing identities within the same card.
+            if row.get("truncated") or row.get("classification_conflict"):
+                entry["classification_conflict"] = True
+            if row.get("truncated"):
+                state["truncated"] = True
+            observed, classification_quote = _classify(self.entity, entry)
             entry.update({"source_url": source, "observed_url": url, "classification": observed,
                      "method": "visible_directory", "observed_at": datetime.now(timezone.utc).isoformat(),
                      "step_id": step_id, "id": "directory-" + hashlib.sha256(key.encode()).hexdigest()[:24]})
@@ -356,7 +438,9 @@ class DirectoryCollection:
                 entry["classification_quote"] = classification_quote
             prior = state["records"].get(key)
             if prior:
-                if (any(prior.get(field) != entry.get(field) for field in ("name", "category", "quote", "topics", "collection_kind"))
+                if (entry.get("classification_conflict")
+                        or any(prior.get(field) != entry.get(field)
+                               for field in ("name", "category", "description", "quote", "topics", "headers", "collection_kind"))
                         or (observed != "unknown" and observed != prior["classification"])):
                     prior.update(classification="unknown", classification_conflict=True, method="visible_directory")
                     prior.pop("classification_quote", None)
@@ -396,6 +480,8 @@ class DirectoryCollection:
                 continue
             href = element.get("href")
             if href:
+                if sensitive_url(href):
+                    continue
                 try:
                     href = policy.check(href)
                 except ValueError:
@@ -516,6 +602,9 @@ def _supported(state, row):
 
 
 def directory_result(state, reason=None):
+    if not _intact(state) or (state.get("records") and not state.get("observation_digest")):
+        state = {}
+        reason = "The directory observation or its coverage changed after capture"
     rows = list(state.get("records", {}).values())
     supported = [row for row in rows if _supported(state, row)]
     matches = [row for row in supported if row["classification"] == "match"]
