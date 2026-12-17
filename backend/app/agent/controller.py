@@ -66,7 +66,8 @@ class Controller:
     def remember_response(self, response):
         if response.request == self.dispatched_write:
             self.write_status = response.status
-        if response.request.is_navigation_request():
+        if (response.request.is_navigation_request() and response.status not in {204, 205}
+                and not response.headers.get("content-disposition", "").lower().lstrip().startswith("attachment")):
             for tab in self.tabs.values():
                 if response.frame == tab["page"].main_frame:
                     tab["last_response"] = response
@@ -295,7 +296,8 @@ class Controller:
             if action == "SEARCH" and read_only and options.get("allow_read_search"):
                 from .search import execute_scoped_search
 
-                result = await execute_scoped_search(self, decision, locator, element, binding, options)
+                async with self.documents.activation(self, element, expected_text=decision.expected_text):
+                    result = await execute_scoped_search(self, decision, locator, element, binding, options)
                 if self.page.url != before_url:
                     self.runner.policy.check(self.page.url)
                     await self.runner.visit(self.page, self.page.url, navigate=False)
@@ -372,11 +374,14 @@ class Controller:
                     # write during this click; revoke it as soon as the action ends.
                     self.mutation = {"method": None, "destination": None, "until": time.monotonic() + 5}
             try:
-                result = await self.engine.perform(
-                    self.observer.scope_for(element, self.page), decision, locator, self.active, binding=binding,
-                    revalidate=revalidate,
-                    require_content=read_only and action == "CLICK" and not open_search,
-                )
+                async with self.documents.activation(
+                    self, element, activation or action == "SEARCH", expected_text=decision.expected_text,
+                ):
+                    result = await self.engine.perform(
+                        self.observer.scope_for(element, self.page), decision, locator, self.active, binding=binding,
+                        revalidate=revalidate,
+                        require_content=read_only and action == "CLICK" and not open_search,
+                    )
                 if self.write_blocked:
                     raise PermissionError("Browser submission was blocked before dispatch")
                 if self.dispatched_write is not None:
