@@ -1,0 +1,2611 @@
+{
+  "version": 1,
+  "harness_sha256": "54d78f71ad9e77c0cd80067ceca008680ad97c753b94c645626ca6f1b8558c6e",
+  "mode": "simulated-provider",
+  "unique_probes": 26,
+  "trials_per_probe": 5,
+  "satisfied": 30,
+  "attempts": 130,
+  "unsupported": 15,
+  "median_ms": 37.909,
+  "p95_ms": 195.284,
+  "latency_samples": 115,
+  "dispatches": 175,
+  "observations": [
+    {
+      "trial": 1,
+      "case": "completed",
+      "success": true,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 1410.717,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 1,
+      "case": "wrong_sender",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 15.343,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 1,
+      "case": "unfinished",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 10.732,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 1,
+      "case": "nonfinite_envelope",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 26.446,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 1,
+      "case": "refusal",
+      "success": true,
+      "outcomes": [
+        "refused"
+      ],
+      "elapsed_ms": 29.115,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 1,
+      "case": "blocked_generation",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 41.5,
+      "dispatches": 2,
+      "settlements": 2,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1733,
+        "wire_bytes": 1947,
+        "quota_requests": 2,
+        "quota_tokens": 1300
+      }
+    },
+    {
+      "trial": 1,
+      "case": "truncated_safety",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 68.127,
+      "dispatches": 2,
+      "settlements": 2,
+      "usage": {
+        "reported_input": 30,
+        "reported_output": 6
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1733,
+        "wire_bytes": 1947,
+        "quota_requests": 2,
+        "quota_tokens": 36
+      }
+    },
+    {
+      "trial": 1,
+      "case": "usage_conflict",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 31.66,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 1,
+      "case": "invalid_subset",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 14.084,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 1,
+      "case": "missing_usage",
+      "success": true,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 6.666,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "estimated_input": 482,
+        "estimated_output": 800
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 1282
+      }
+    },
+    {
+      "trial": 1,
+      "case": "timeout",
+      "success": true,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 56.423,
+      "dispatches": 2,
+      "settlements": 2,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3,
+        "estimated_input": 482,
+        "estimated_output": 800
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1733,
+        "wire_bytes": 1947,
+        "quota_requests": 2,
+        "quota_tokens": 1300
+      }
+    },
+    {
+      "trial": 1,
+      "case": "server_interruption",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 56.492,
+      "dispatches": 2,
+      "settlements": 2,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1733,
+        "wire_bytes": 1947,
+        "quota_requests": 2,
+        "quota_tokens": 1300
+      }
+    },
+    {
+      "trial": 1,
+      "case": "accounting_interruption",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 261.25,
+      "dispatches": 2,
+      "settlements": 3,
+      "usage": {
+        "reported_input": 30,
+        "reported_output": 6,
+        "estimated_input": 482,
+        "estimated_output": 800
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1733,
+        "wire_bytes": 1947,
+        "quota_requests": 2,
+        "quota_tokens": 36
+      }
+    },
+    {
+      "trial": 1,
+      "case": "admission_deadline",
+      "success": false,
+      "outcomes": [
+        "expired"
+      ],
+      "elapsed_ms": 17.2,
+      "dispatches": 0,
+      "settlements": 1,
+      "usage": {},
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "quota_requests": 1,
+        "quota_tokens": 1282
+      }
+    },
+    {
+      "trial": 1,
+      "case": "cross_purpose",
+      "success": false,
+      "outcomes": [
+        "accepted",
+        "accepted"
+      ],
+      "elapsed_ms": 121.226,
+      "dispatches": 3,
+      "settlements": 3,
+      "usage": {
+        "reported_input": 45,
+        "reported_output": 9
+      },
+      "accounting": {
+        "admissions": 3,
+        "max_admission": 1733,
+        "wire_bytes": 2549,
+        "quota_requests": 3,
+        "quota_tokens": 54
+      }
+    },
+    {
+      "trial": 1,
+      "case": "cross_schema",
+      "success": false,
+      "outcomes": [
+        "accepted",
+        "accepted"
+      ],
+      "elapsed_ms": 95.668,
+      "dispatches": 3,
+      "settlements": 3,
+      "usage": {
+        "reported_input": 45,
+        "reported_output": 9
+      },
+      "accounting": {
+        "admissions": 3,
+        "max_admission": 1782,
+        "wire_bytes": 2914,
+        "quota_requests": 3,
+        "quota_tokens": 54
+      }
+    },
+    {
+      "trial": 1,
+      "case": "same_contract",
+      "success": true,
+      "outcomes": [
+        "accepted",
+        "accepted"
+      ],
+      "elapsed_ms": 91.785,
+      "dispatches": 3,
+      "settlements": 3,
+      "usage": {
+        "reported_input": 45,
+        "reported_output": 9
+      },
+      "accounting": {
+        "admissions": 3,
+        "max_admission": 1733,
+        "wire_bytes": 2865,
+        "quota_requests": 3,
+        "quota_tokens": 54
+      }
+    },
+    {
+      "trial": 1,
+      "case": "adaptive_rejection",
+      "success": true,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 76.959,
+      "dispatches": 2,
+      "settlements": 2,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1282,
+        "wire_bytes": 2001,
+        "quota_requests": 2,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 1,
+      "case": "echoed_generation",
+      "success": false,
+      "outcomes": [
+        "accepted",
+        "accepted"
+      ],
+      "elapsed_ms": 81.423,
+      "dispatches": 3,
+      "settlements": 3,
+      "usage": {
+        "reported_input": 30,
+        "reported_output": 6
+      },
+      "accounting": {
+        "admissions": 3,
+        "max_admission": 1282,
+        "wire_bytes": 2973,
+        "quota_requests": 3,
+        "quota_tokens": 36
+      }
+    },
+    {
+      "trial": 1,
+      "case": "immutable_contract",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 24.471,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1293,
+        "wire_bytes": 1061,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 1,
+      "case": "evidence_recency",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 43.417,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 2831,
+        "wire_bytes": 5674,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 1,
+      "case": "repeated_observation",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 228.213,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 3659,
+        "wire_bytes": 8158,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 1,
+      "case": "constrained_tokens",
+      "success": false,
+      "outcomes": [
+        "failed"
+      ],
+      "elapsed_ms": 49.342,
+      "dispatches": 0,
+      "settlements": 0,
+      "usage": {},
+      "accounting": {}
+    },
+    {
+      "trial": 1,
+      "case": "local_only",
+      "success": false,
+      "unsupported": true
+    },
+    {
+      "trial": 1,
+      "case": "deployment_scope",
+      "success": false,
+      "unsupported": true
+    },
+    {
+      "trial": 1,
+      "case": "nonchat_fallback",
+      "success": false,
+      "unsupported": true
+    },
+    {
+      "trial": 2,
+      "case": "completed",
+      "success": true,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 37.909,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 2,
+      "case": "wrong_sender",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 49.308,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 2,
+      "case": "unfinished",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 20.875,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 2,
+      "case": "nonfinite_envelope",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 34.346,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 2,
+      "case": "refusal",
+      "success": true,
+      "outcomes": [
+        "refused"
+      ],
+      "elapsed_ms": 50.284,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 2,
+      "case": "blocked_generation",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 63.982,
+      "dispatches": 2,
+      "settlements": 2,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1733,
+        "wire_bytes": 1947,
+        "quota_requests": 2,
+        "quota_tokens": 1300
+      }
+    },
+    {
+      "trial": 2,
+      "case": "truncated_safety",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 71.381,
+      "dispatches": 2,
+      "settlements": 2,
+      "usage": {
+        "reported_input": 30,
+        "reported_output": 6
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1733,
+        "wire_bytes": 1947,
+        "quota_requests": 2,
+        "quota_tokens": 36
+      }
+    },
+    {
+      "trial": 2,
+      "case": "usage_conflict",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 41.66,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 2,
+      "case": "invalid_subset",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 195.284,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 2,
+      "case": "missing_usage",
+      "success": true,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 10.755,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "estimated_input": 482,
+        "estimated_output": 800
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 1282
+      }
+    },
+    {
+      "trial": 2,
+      "case": "timeout",
+      "success": true,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 27.747,
+      "dispatches": 2,
+      "settlements": 2,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3,
+        "estimated_input": 482,
+        "estimated_output": 800
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1733,
+        "wire_bytes": 1947,
+        "quota_requests": 2,
+        "quota_tokens": 1300
+      }
+    },
+    {
+      "trial": 2,
+      "case": "server_interruption",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 69.828,
+      "dispatches": 2,
+      "settlements": 2,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1733,
+        "wire_bytes": 1947,
+        "quota_requests": 2,
+        "quota_tokens": 1300
+      }
+    },
+    {
+      "trial": 2,
+      "case": "accounting_interruption",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 83.254,
+      "dispatches": 2,
+      "settlements": 3,
+      "usage": {
+        "reported_input": 30,
+        "reported_output": 6,
+        "estimated_input": 482,
+        "estimated_output": 800
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1733,
+        "wire_bytes": 1947,
+        "quota_requests": 2,
+        "quota_tokens": 36
+      }
+    },
+    {
+      "trial": 2,
+      "case": "admission_deadline",
+      "success": false,
+      "outcomes": [
+        "expired"
+      ],
+      "elapsed_ms": 20.8,
+      "dispatches": 0,
+      "settlements": 1,
+      "usage": {},
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "quota_requests": 1,
+        "quota_tokens": 1282
+      }
+    },
+    {
+      "trial": 2,
+      "case": "cross_purpose",
+      "success": false,
+      "outcomes": [
+        "accepted",
+        "accepted"
+      ],
+      "elapsed_ms": 127.412,
+      "dispatches": 3,
+      "settlements": 3,
+      "usage": {
+        "reported_input": 45,
+        "reported_output": 9
+      },
+      "accounting": {
+        "admissions": 3,
+        "max_admission": 1733,
+        "wire_bytes": 2549,
+        "quota_requests": 3,
+        "quota_tokens": 54
+      }
+    },
+    {
+      "trial": 2,
+      "case": "cross_schema",
+      "success": false,
+      "outcomes": [
+        "accepted",
+        "accepted"
+      ],
+      "elapsed_ms": 156.629,
+      "dispatches": 3,
+      "settlements": 3,
+      "usage": {
+        "reported_input": 45,
+        "reported_output": 9
+      },
+      "accounting": {
+        "admissions": 3,
+        "max_admission": 1782,
+        "wire_bytes": 2914,
+        "quota_requests": 3,
+        "quota_tokens": 54
+      }
+    },
+    {
+      "trial": 2,
+      "case": "same_contract",
+      "success": true,
+      "outcomes": [
+        "accepted",
+        "accepted"
+      ],
+      "elapsed_ms": 111.575,
+      "dispatches": 3,
+      "settlements": 3,
+      "usage": {
+        "reported_input": 45,
+        "reported_output": 9
+      },
+      "accounting": {
+        "admissions": 3,
+        "max_admission": 1733,
+        "wire_bytes": 2865,
+        "quota_requests": 3,
+        "quota_tokens": 54
+      }
+    },
+    {
+      "trial": 2,
+      "case": "adaptive_rejection",
+      "success": true,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 29.225,
+      "dispatches": 2,
+      "settlements": 2,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1282,
+        "wire_bytes": 2001,
+        "quota_requests": 2,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 2,
+      "case": "echoed_generation",
+      "success": false,
+      "outcomes": [
+        "accepted",
+        "accepted"
+      ],
+      "elapsed_ms": 60.301,
+      "dispatches": 3,
+      "settlements": 3,
+      "usage": {
+        "reported_input": 30,
+        "reported_output": 6
+      },
+      "accounting": {
+        "admissions": 3,
+        "max_admission": 1282,
+        "wire_bytes": 2973,
+        "quota_requests": 3,
+        "quota_tokens": 36
+      }
+    },
+    {
+      "trial": 2,
+      "case": "immutable_contract",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 21.227,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1293,
+        "wire_bytes": 1061,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 2,
+      "case": "evidence_recency",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 22.514,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 2831,
+        "wire_bytes": 5674,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 2,
+      "case": "repeated_observation",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 53.022,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 3659,
+        "wire_bytes": 8158,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 2,
+      "case": "constrained_tokens",
+      "success": false,
+      "outcomes": [
+        "failed"
+      ],
+      "elapsed_ms": 6.41,
+      "dispatches": 0,
+      "settlements": 0,
+      "usage": {},
+      "accounting": {}
+    },
+    {
+      "trial": 2,
+      "case": "local_only",
+      "success": false,
+      "unsupported": true
+    },
+    {
+      "trial": 2,
+      "case": "deployment_scope",
+      "success": false,
+      "unsupported": true
+    },
+    {
+      "trial": 2,
+      "case": "nonchat_fallback",
+      "success": false,
+      "unsupported": true
+    },
+    {
+      "trial": 3,
+      "case": "completed",
+      "success": true,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 24.778,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 3,
+      "case": "wrong_sender",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 37.4,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 3,
+      "case": "unfinished",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 21.188,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 3,
+      "case": "nonfinite_envelope",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 17.207,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 3,
+      "case": "refusal",
+      "success": true,
+      "outcomes": [
+        "refused"
+      ],
+      "elapsed_ms": 21.987,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 3,
+      "case": "blocked_generation",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 45.259,
+      "dispatches": 2,
+      "settlements": 2,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1733,
+        "wire_bytes": 1947,
+        "quota_requests": 2,
+        "quota_tokens": 1300
+      }
+    },
+    {
+      "trial": 3,
+      "case": "truncated_safety",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 204.109,
+      "dispatches": 2,
+      "settlements": 2,
+      "usage": {
+        "reported_input": 30,
+        "reported_output": 6
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1733,
+        "wire_bytes": 1947,
+        "quota_requests": 2,
+        "quota_tokens": 36
+      }
+    },
+    {
+      "trial": 3,
+      "case": "usage_conflict",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 41.638,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 3,
+      "case": "invalid_subset",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 17.671,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 3,
+      "case": "missing_usage",
+      "success": true,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 16.466,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "estimated_input": 482,
+        "estimated_output": 800
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 1282
+      }
+    },
+    {
+      "trial": 3,
+      "case": "timeout",
+      "success": true,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 60.162,
+      "dispatches": 2,
+      "settlements": 2,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3,
+        "estimated_input": 482,
+        "estimated_output": 800
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1733,
+        "wire_bytes": 1947,
+        "quota_requests": 2,
+        "quota_tokens": 1300
+      }
+    },
+    {
+      "trial": 3,
+      "case": "server_interruption",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 66.933,
+      "dispatches": 2,
+      "settlements": 2,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1733,
+        "wire_bytes": 1947,
+        "quota_requests": 2,
+        "quota_tokens": 1300
+      }
+    },
+    {
+      "trial": 3,
+      "case": "accounting_interruption",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 97.525,
+      "dispatches": 2,
+      "settlements": 3,
+      "usage": {
+        "reported_input": 30,
+        "reported_output": 6,
+        "estimated_input": 482,
+        "estimated_output": 800
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1733,
+        "wire_bytes": 1947,
+        "quota_requests": 2,
+        "quota_tokens": 36
+      }
+    },
+    {
+      "trial": 3,
+      "case": "admission_deadline",
+      "success": false,
+      "outcomes": [
+        "expired"
+      ],
+      "elapsed_ms": 34.648,
+      "dispatches": 0,
+      "settlements": 1,
+      "usage": {},
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "quota_requests": 1,
+        "quota_tokens": 1282
+      }
+    },
+    {
+      "trial": 3,
+      "case": "cross_purpose",
+      "success": false,
+      "outcomes": [
+        "accepted",
+        "accepted"
+      ],
+      "elapsed_ms": 92.478,
+      "dispatches": 3,
+      "settlements": 3,
+      "usage": {
+        "reported_input": 45,
+        "reported_output": 9
+      },
+      "accounting": {
+        "admissions": 3,
+        "max_admission": 1733,
+        "wire_bytes": 2549,
+        "quota_requests": 3,
+        "quota_tokens": 54
+      }
+    },
+    {
+      "trial": 3,
+      "case": "cross_schema",
+      "success": false,
+      "outcomes": [
+        "accepted",
+        "accepted"
+      ],
+      "elapsed_ms": 104.232,
+      "dispatches": 3,
+      "settlements": 3,
+      "usage": {
+        "reported_input": 45,
+        "reported_output": 9
+      },
+      "accounting": {
+        "admissions": 3,
+        "max_admission": 1782,
+        "wire_bytes": 2914,
+        "quota_requests": 3,
+        "quota_tokens": 54
+      }
+    },
+    {
+      "trial": 3,
+      "case": "same_contract",
+      "success": true,
+      "outcomes": [
+        "accepted",
+        "accepted"
+      ],
+      "elapsed_ms": 117.353,
+      "dispatches": 3,
+      "settlements": 3,
+      "usage": {
+        "reported_input": 45,
+        "reported_output": 9
+      },
+      "accounting": {
+        "admissions": 3,
+        "max_admission": 1733,
+        "wire_bytes": 2865,
+        "quota_requests": 3,
+        "quota_tokens": 54
+      }
+    },
+    {
+      "trial": 3,
+      "case": "adaptive_rejection",
+      "success": true,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 34.79,
+      "dispatches": 2,
+      "settlements": 2,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1282,
+        "wire_bytes": 2001,
+        "quota_requests": 2,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 3,
+      "case": "echoed_generation",
+      "success": false,
+      "outcomes": [
+        "accepted",
+        "accepted"
+      ],
+      "elapsed_ms": 92.547,
+      "dispatches": 3,
+      "settlements": 3,
+      "usage": {
+        "reported_input": 30,
+        "reported_output": 6
+      },
+      "accounting": {
+        "admissions": 3,
+        "max_admission": 1282,
+        "wire_bytes": 2973,
+        "quota_requests": 3,
+        "quota_tokens": 36
+      }
+    },
+    {
+      "trial": 3,
+      "case": "immutable_contract",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 11.973,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1293,
+        "wire_bytes": 1061,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 3,
+      "case": "evidence_recency",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 35.865,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 2831,
+        "wire_bytes": 5674,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 3,
+      "case": "repeated_observation",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 15.853,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 3659,
+        "wire_bytes": 8158,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 3,
+      "case": "constrained_tokens",
+      "success": false,
+      "outcomes": [
+        "failed"
+      ],
+      "elapsed_ms": 9.009,
+      "dispatches": 0,
+      "settlements": 0,
+      "usage": {},
+      "accounting": {}
+    },
+    {
+      "trial": 3,
+      "case": "local_only",
+      "success": false,
+      "unsupported": true
+    },
+    {
+      "trial": 3,
+      "case": "deployment_scope",
+      "success": false,
+      "unsupported": true
+    },
+    {
+      "trial": 3,
+      "case": "nonchat_fallback",
+      "success": false,
+      "unsupported": true
+    },
+    {
+      "trial": 4,
+      "case": "completed",
+      "success": true,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 12.445,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 4,
+      "case": "wrong_sender",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 10.199,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 4,
+      "case": "unfinished",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 9.497,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 4,
+      "case": "nonfinite_envelope",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 44.297,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 4,
+      "case": "refusal",
+      "success": true,
+      "outcomes": [
+        "refused"
+      ],
+      "elapsed_ms": 12.793,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 4,
+      "case": "blocked_generation",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 88.545,
+      "dispatches": 2,
+      "settlements": 2,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1733,
+        "wire_bytes": 1947,
+        "quota_requests": 2,
+        "quota_tokens": 1300
+      }
+    },
+    {
+      "trial": 4,
+      "case": "truncated_safety",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 98.665,
+      "dispatches": 2,
+      "settlements": 2,
+      "usage": {
+        "reported_input": 30,
+        "reported_output": 6
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1733,
+        "wire_bytes": 1947,
+        "quota_requests": 2,
+        "quota_tokens": 36
+      }
+    },
+    {
+      "trial": 4,
+      "case": "usage_conflict",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 22.064,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 4,
+      "case": "invalid_subset",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 46.952,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 4,
+      "case": "missing_usage",
+      "success": true,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 12.839,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "estimated_input": 482,
+        "estimated_output": 800
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 1282
+      }
+    },
+    {
+      "trial": 4,
+      "case": "timeout",
+      "success": true,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 34.518,
+      "dispatches": 2,
+      "settlements": 2,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3,
+        "estimated_input": 482,
+        "estimated_output": 800
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1733,
+        "wire_bytes": 1947,
+        "quota_requests": 2,
+        "quota_tokens": 1300
+      }
+    },
+    {
+      "trial": 4,
+      "case": "server_interruption",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 65.266,
+      "dispatches": 2,
+      "settlements": 2,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1733,
+        "wire_bytes": 1947,
+        "quota_requests": 2,
+        "quota_tokens": 1300
+      }
+    },
+    {
+      "trial": 4,
+      "case": "accounting_interruption",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 66.648,
+      "dispatches": 2,
+      "settlements": 3,
+      "usage": {
+        "reported_input": 30,
+        "reported_output": 6,
+        "estimated_input": 482,
+        "estimated_output": 800
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1733,
+        "wire_bytes": 1947,
+        "quota_requests": 2,
+        "quota_tokens": 36
+      }
+    },
+    {
+      "trial": 4,
+      "case": "admission_deadline",
+      "success": false,
+      "outcomes": [
+        "expired"
+      ],
+      "elapsed_ms": 5.696,
+      "dispatches": 0,
+      "settlements": 1,
+      "usage": {},
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "quota_requests": 1,
+        "quota_tokens": 1282
+      }
+    },
+    {
+      "trial": 4,
+      "case": "cross_purpose",
+      "success": false,
+      "outcomes": [
+        "accepted",
+        "accepted"
+      ],
+      "elapsed_ms": 38.746,
+      "dispatches": 3,
+      "settlements": 3,
+      "usage": {
+        "reported_input": 45,
+        "reported_output": 9
+      },
+      "accounting": {
+        "admissions": 3,
+        "max_admission": 1733,
+        "wire_bytes": 2549,
+        "quota_requests": 3,
+        "quota_tokens": 54
+      }
+    },
+    {
+      "trial": 4,
+      "case": "cross_schema",
+      "success": false,
+      "outcomes": [
+        "accepted",
+        "accepted"
+      ],
+      "elapsed_ms": 81.53,
+      "dispatches": 3,
+      "settlements": 3,
+      "usage": {
+        "reported_input": 45,
+        "reported_output": 9
+      },
+      "accounting": {
+        "admissions": 3,
+        "max_admission": 1782,
+        "wire_bytes": 2914,
+        "quota_requests": 3,
+        "quota_tokens": 54
+      }
+    },
+    {
+      "trial": 4,
+      "case": "same_contract",
+      "success": true,
+      "outcomes": [
+        "accepted",
+        "accepted"
+      ],
+      "elapsed_ms": 207.406,
+      "dispatches": 3,
+      "settlements": 3,
+      "usage": {
+        "reported_input": 45,
+        "reported_output": 9
+      },
+      "accounting": {
+        "admissions": 3,
+        "max_admission": 1733,
+        "wire_bytes": 2865,
+        "quota_requests": 3,
+        "quota_tokens": 54
+      }
+    },
+    {
+      "trial": 4,
+      "case": "adaptive_rejection",
+      "success": true,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 39.401,
+      "dispatches": 2,
+      "settlements": 2,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1282,
+        "wire_bytes": 2001,
+        "quota_requests": 2,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 4,
+      "case": "echoed_generation",
+      "success": false,
+      "outcomes": [
+        "accepted",
+        "accepted"
+      ],
+      "elapsed_ms": 50.114,
+      "dispatches": 3,
+      "settlements": 3,
+      "usage": {
+        "reported_input": 30,
+        "reported_output": 6
+      },
+      "accounting": {
+        "admissions": 3,
+        "max_admission": 1282,
+        "wire_bytes": 2973,
+        "quota_requests": 3,
+        "quota_tokens": 36
+      }
+    },
+    {
+      "trial": 4,
+      "case": "immutable_contract",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 16.162,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1293,
+        "wire_bytes": 1061,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 4,
+      "case": "evidence_recency",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 15.413,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 2831,
+        "wire_bytes": 5674,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 4,
+      "case": "repeated_observation",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 31.359,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 3659,
+        "wire_bytes": 8158,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 4,
+      "case": "constrained_tokens",
+      "success": false,
+      "outcomes": [
+        "failed"
+      ],
+      "elapsed_ms": 9.537,
+      "dispatches": 0,
+      "settlements": 0,
+      "usage": {},
+      "accounting": {}
+    },
+    {
+      "trial": 4,
+      "case": "local_only",
+      "success": false,
+      "unsupported": true
+    },
+    {
+      "trial": 4,
+      "case": "deployment_scope",
+      "success": false,
+      "unsupported": true
+    },
+    {
+      "trial": 4,
+      "case": "nonchat_fallback",
+      "success": false,
+      "unsupported": true
+    },
+    {
+      "trial": 5,
+      "case": "completed",
+      "success": true,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 21.823,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 5,
+      "case": "wrong_sender",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 14.604,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 5,
+      "case": "unfinished",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 16.319,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 5,
+      "case": "nonfinite_envelope",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 30.537,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 5,
+      "case": "refusal",
+      "success": true,
+      "outcomes": [
+        "refused"
+      ],
+      "elapsed_ms": 21.283,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 5,
+      "case": "blocked_generation",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 29.715,
+      "dispatches": 2,
+      "settlements": 2,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1733,
+        "wire_bytes": 1947,
+        "quota_requests": 2,
+        "quota_tokens": 1300
+      }
+    },
+    {
+      "trial": 5,
+      "case": "truncated_safety",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 48.328,
+      "dispatches": 2,
+      "settlements": 2,
+      "usage": {
+        "reported_input": 30,
+        "reported_output": 6
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1733,
+        "wire_bytes": 1947,
+        "quota_requests": 2,
+        "quota_tokens": 36
+      }
+    },
+    {
+      "trial": 5,
+      "case": "usage_conflict",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 9.955,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 5,
+      "case": "invalid_subset",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 12.544,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 5,
+      "case": "missing_usage",
+      "success": true,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 8.893,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "estimated_input": 482,
+        "estimated_output": 800
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "wire_bytes": 1029,
+        "quota_requests": 1,
+        "quota_tokens": 1282
+      }
+    },
+    {
+      "trial": 5,
+      "case": "timeout",
+      "success": true,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 83.252,
+      "dispatches": 2,
+      "settlements": 2,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3,
+        "estimated_input": 482,
+        "estimated_output": 800
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1733,
+        "wire_bytes": 1947,
+        "quota_requests": 2,
+        "quota_tokens": 1300
+      }
+    },
+    {
+      "trial": 5,
+      "case": "server_interruption",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 99.837,
+      "dispatches": 2,
+      "settlements": 2,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1733,
+        "wire_bytes": 1947,
+        "quota_requests": 2,
+        "quota_tokens": 1300
+      }
+    },
+    {
+      "trial": 5,
+      "case": "accounting_interruption",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 77.749,
+      "dispatches": 2,
+      "settlements": 3,
+      "usage": {
+        "reported_input": 30,
+        "reported_output": 6,
+        "estimated_input": 482,
+        "estimated_output": 800
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1733,
+        "wire_bytes": 1947,
+        "quota_requests": 2,
+        "quota_tokens": 36
+      }
+    },
+    {
+      "trial": 5,
+      "case": "admission_deadline",
+      "success": false,
+      "outcomes": [
+        "expired"
+      ],
+      "elapsed_ms": 4.561,
+      "dispatches": 0,
+      "settlements": 1,
+      "usage": {},
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1282,
+        "quota_requests": 1,
+        "quota_tokens": 1282
+      }
+    },
+    {
+      "trial": 5,
+      "case": "cross_purpose",
+      "success": false,
+      "outcomes": [
+        "accepted",
+        "accepted"
+      ],
+      "elapsed_ms": 111.831,
+      "dispatches": 3,
+      "settlements": 3,
+      "usage": {
+        "reported_input": 45,
+        "reported_output": 9
+      },
+      "accounting": {
+        "admissions": 3,
+        "max_admission": 1733,
+        "wire_bytes": 2549,
+        "quota_requests": 3,
+        "quota_tokens": 54
+      }
+    },
+    {
+      "trial": 5,
+      "case": "cross_schema",
+      "success": false,
+      "outcomes": [
+        "accepted",
+        "accepted"
+      ],
+      "elapsed_ms": 173.948,
+      "dispatches": 3,
+      "settlements": 3,
+      "usage": {
+        "reported_input": 45,
+        "reported_output": 9
+      },
+      "accounting": {
+        "admissions": 3,
+        "max_admission": 1782,
+        "wire_bytes": 2914,
+        "quota_requests": 3,
+        "quota_tokens": 54
+      }
+    },
+    {
+      "trial": 5,
+      "case": "same_contract",
+      "success": true,
+      "outcomes": [
+        "accepted",
+        "accepted"
+      ],
+      "elapsed_ms": 53.254,
+      "dispatches": 3,
+      "settlements": 3,
+      "usage": {
+        "reported_input": 45,
+        "reported_output": 9
+      },
+      "accounting": {
+        "admissions": 3,
+        "max_admission": 1733,
+        "wire_bytes": 2865,
+        "quota_requests": 3,
+        "quota_tokens": 54
+      }
+    },
+    {
+      "trial": 5,
+      "case": "adaptive_rejection",
+      "success": true,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 45.303,
+      "dispatches": 2,
+      "settlements": 2,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 2,
+        "max_admission": 1282,
+        "wire_bytes": 2001,
+        "quota_requests": 2,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 5,
+      "case": "echoed_generation",
+      "success": false,
+      "outcomes": [
+        "accepted",
+        "accepted"
+      ],
+      "elapsed_ms": 39.834,
+      "dispatches": 3,
+      "settlements": 3,
+      "usage": {
+        "reported_input": 30,
+        "reported_output": 6
+      },
+      "accounting": {
+        "admissions": 3,
+        "max_admission": 1282,
+        "wire_bytes": 2973,
+        "quota_requests": 3,
+        "quota_tokens": 36
+      }
+    },
+    {
+      "trial": 5,
+      "case": "immutable_contract",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 15.775,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 1293,
+        "wire_bytes": 1061,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 5,
+      "case": "evidence_recency",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 30.947,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 2831,
+        "wire_bytes": 5674,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 5,
+      "case": "repeated_observation",
+      "success": false,
+      "outcomes": [
+        "accepted"
+      ],
+      "elapsed_ms": 17.984,
+      "dispatches": 1,
+      "settlements": 1,
+      "usage": {
+        "reported_input": 15,
+        "reported_output": 3
+      },
+      "accounting": {
+        "admissions": 1,
+        "max_admission": 3659,
+        "wire_bytes": 8158,
+        "quota_requests": 1,
+        "quota_tokens": 18
+      }
+    },
+    {
+      "trial": 5,
+      "case": "constrained_tokens",
+      "success": false,
+      "outcomes": [
+        "failed"
+      ],
+      "elapsed_ms": 6.071,
+      "dispatches": 0,
+      "settlements": 0,
+      "usage": {},
+      "accounting": {}
+    },
+    {
+      "trial": 5,
+      "case": "local_only",
+      "success": false,
+      "unsupported": true
+    },
+    {
+      "trial": 5,
+      "case": "deployment_scope",
+      "success": false,
+      "unsupported": true
+    },
+    {
+      "trial": 5,
+      "case": "nonchat_fallback",
+      "success": false,
+      "unsupported": true
+    }
+  ]
+}

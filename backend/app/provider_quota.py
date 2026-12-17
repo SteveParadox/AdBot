@@ -31,12 +31,17 @@ def locked(session, key):
 
 
 def reserve(key, tokens, rpm, tpm, now=None):
-    now = time.time() if now is None else now
-    window = int(now // 60)
     with transaction() as session:
         row = locked(session, key)
+        # A writer can wait across a minute boundary. Read the clock only
+        # while holding the row, and never erase a newer worker's debits if
+        # the local clock lags behind or is adjusted backward.
+        now = time.time() if now is None else now
+        window = int(now // 60)
         if row.cooldown_until > now:
             raise QuotaBlocked(row.cooldown_until - now)
+        if window < row.window:
+            raise QuotaBlocked(row.window * 60 - now)
         if tpm and tokens > tpm:
             raise ValueError("Model request exceeds configured provider token quota")
         if row.window != window:

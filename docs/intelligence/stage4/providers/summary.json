@@ -1,0 +1,121 @@
+{
+  "harness_sha256": "54d78f71ad9e77c0cd80067ceca008680ad97c753b94c645626ca6f1b8558c6e",
+  "all": {
+    "before": {
+      "distinct_probes": 26,
+      "attempts": 130,
+      "unsupported": 15,
+      "satisfied": 30,
+      "wire_dispatches": 175,
+      "wire_bytes": 230810,
+      "admissions": 180,
+      "settlement_callbacks": 185,
+      "usage": {
+        "estimated_input": 7230,
+        "estimated_output": 12000,
+        "reported_input": 2175,
+        "reported_output": 435
+      },
+      "latency_n": 115,
+      "median_ms": 79.101,
+      "p95_ms": 350.258
+    },
+    "before-replay": {
+      "distinct_probes": 26,
+      "attempts": 130,
+      "unsupported": 15,
+      "satisfied": 30,
+      "wire_dispatches": 175,
+      "wire_bytes": 230810,
+      "admissions": 180,
+      "settlement_callbacks": 185,
+      "usage": {
+        "estimated_input": 7230,
+        "estimated_output": 12000,
+        "reported_input": 2175,
+        "reported_output": 435
+      },
+      "latency_n": 115,
+      "median_ms": 37.909,
+      "p95_ms": 195.284
+    },
+    "after": {
+      "distinct_probes": 26,
+      "attempts": 130,
+      "unsupported": 0,
+      "satisfied": 130,
+      "wire_dispatches": 170,
+      "wire_bytes": 224375,
+      "admissions": 175,
+      "settlement_callbacks": 175,
+      "usage": {
+        "estimated_input": 19280,
+        "estimated_output": 32000,
+        "reported_input": 1875,
+        "reported_output": 375
+      },
+      "latency_n": 130,
+      "median_ms": 21.0885,
+      "p95_ms": 97.069
+    }
+  },
+  "matched": {
+    "before": {
+      "distinct_probes": 23,
+      "attempts": 115,
+      "unsupported": 0,
+      "satisfied": 30,
+      "wire_dispatches": 175,
+      "wire_bytes": 230810,
+      "admissions": 180,
+      "settlement_callbacks": 185,
+      "usage": {
+        "estimated_input": 7230,
+        "estimated_output": 12000,
+        "reported_input": 2175,
+        "reported_output": 435
+      },
+      "latency_n": 115,
+      "median_ms": 79.101,
+      "p95_ms": 350.258
+    },
+    "before-replay": {
+      "distinct_probes": 23,
+      "attempts": 115,
+      "unsupported": 0,
+      "satisfied": 30,
+      "wire_dispatches": 175,
+      "wire_bytes": 230810,
+      "admissions": 180,
+      "settlement_callbacks": 185,
+      "usage": {
+        "estimated_input": 7230,
+        "estimated_output": 12000,
+        "reported_input": 2175,
+        "reported_output": 435
+      },
+      "latency_n": 115,
+      "median_ms": 37.909,
+      "p95_ms": 195.284
+    },
+    "after": {
+      "distinct_probes": 23,
+      "attempts": 115,
+      "unsupported": 0,
+      "satisfied": 115,
+      "wire_dispatches": 155,
+      "wire_bytes": 210390,
+      "admissions": 160,
+      "settlement_callbacks": 160,
+      "usage": {
+        "estimated_input": 19280,
+        "estimated_output": 32000,
+        "reported_input": 1650,
+        "reported_output": 330
+      },
+      "latency_n": 115,
+      "median_ms": 21.264,
+      "p95_ms": 97.069
+    }
+  }
+}

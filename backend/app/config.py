@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from .agent.capabilities import Deployment, WireProfile
+from .agent.capabilities import Deployment, Purpose, WireProfile, validate_private_endpoint
 from .agent.provider_routing import RoutingReview
 
 
@@ -123,6 +123,7 @@ class Settings(BaseSettings):
     ai_provider_order: str = ""
     ai_routing_reviews: tuple[RoutingReview, ...] = Field(default=(), max_length=64)
     ai_wire_profiles: dict[Deployment, WireProfile] = Field(default_factory=dict, max_length=64)
+    ai_local_only_purposes: tuple[Purpose, ...] = Field(default=(), max_length=32)
     ai_failure_cooldown_seconds: int = Field(30, ge=1, le=3600)
     ai_model: str = ""
     ai_timeout_seconds: int = Field(60, ge=1, le=120)
@@ -269,6 +270,10 @@ class Settings(BaseSettings):
                 raise ValueError("Production requires ADBOT_AUTHORIZED_DOMAINS")
         if any(value < 256 for value in self.ai_context_windows.values()):
             raise ValueError("Model context windows must be at least 256 tokens")
+        if self.ai_local_only_purposes:
+            for index, (endpoint, _, _) in enumerate(self.model_providers()):
+                if self.model_provider_is_local(index):
+                    validate_private_endpoint(endpoint)
         if self.ai_provider != "disabled":
             if not self.ai_model:
                 raise ValueError("Set ADBOT_AI_MODEL when enabling an AI provider")

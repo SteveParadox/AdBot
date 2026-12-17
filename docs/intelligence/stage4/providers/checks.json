@@ -1,0 +1,161 @@
+{
+  "after": {
+    "deselected": 26,
+    "module_counts": {
+      "tests.test_adaptive_research_foundation": {
+        "passed": 19
+      },
+      "tests.test_agent": {
+        "passed": 33
+      },
+      "tests.test_cloud_failover": {
+        "passed": 84
+      },
+      "tests.test_concurrency_audit": {
+        "passed": 15,
+        "skipped": 1
+      },
+      "tests.test_execution_intelligence": {
+        "passed": 24
+      },
+      "tests.test_execution_orchestration": {
+        "passed": 24
+      },
+      "tests.test_model_response_contract": {
+        "passed": 22
+      },
+      "tests.test_planning": {
+        "passed": 9
+      },
+      "tests.test_policy_resource_efficiency": {
+        "passed": 8
+      },
+      "tests.test_provider_handoff": {
+        "passed": 28
+      },
+      "tests.test_provider_reliability": {
+        "passed": 33
+      },
+      "tests.test_reliability_features": {
+        "passed": 16
+      },
+      "tests.test_research": {
+        "passed": 60
+      },
+      "tests.test_reviewed_routing": {
+        "passed": 43
+      },
+      "tests.test_verification_incident": {
+        "passed": 3
+      }
+    },
+    "seconds": 89.524,
+    "selected": 422,
+    "skipped": [
+      {
+        "case": "tests.test_concurrency_audit::test_real_redis_atomic_rate_counter_across_clients",
+        "reason": "Requires explicitly configured isolated test Redis"
+      }
+    ],
+    "test_ids_sha256": "0e31e60c35408c102e38738943dc3d32dde094308d48e805c2b3977340603623"
+  },
+  "before": {
+    "deselected": 26,
+    "module_counts": {
+      "tests.test_adaptive_research_foundation": {
+        "passed": 19
+      },
+      "tests.test_agent": {
+        "passed": 33
+      },
+      "tests.test_cloud_failover": {
+        "passed": 84
+      },
+      "tests.test_concurrency_audit": {
+        "passed": 15,
+        "skipped": 1
+      },
+      "tests.test_execution_intelligence": {
+        "passed": 24
+      },
+      "tests.test_execution_orchestration": {
+        "passed": 24
+      },
+      "tests.test_model_response_contract": {
+        "passed": 22
+      },
+      "tests.test_planning": {
+        "passed": 9
+      },
+      "tests.test_policy_resource_efficiency": {
+        "passed": 8
+      },
+      "tests.test_provider_handoff": {
+        "passed": 28
+      },
+      "tests.test_provider_reliability": {
+        "passed": 33
+      },
+      "tests.test_reliability_features": {
+        "passed": 16
+      },
+      "tests.test_research": {
+        "passed": 60
+      },
+      "tests.test_reviewed_routing": {
+        "passed": 43
+      },
+      "tests.test_verification_incident": {
+        "passed": 3
+      }
+    },
+    "seconds": 101.109,
+    "selected": 422,
+    "skipped": [
+      {
+        "case": "tests.test_concurrency_audit::test_real_redis_atomic_rate_counter_across_clients",
+        "reason": "Requires explicitly configured isolated test Redis"
+      }
+    ],
+    "test_ids_sha256": "0e31e60c35408c102e38738943dc3d32dde094308d48e805c2b3977340603623"
+  },
+  "consumers": {
+    "deselected": 5,
+    "module_counts": {
+      "tests.test_extraction": {
+        "passed": 10
+      },
+      "tests.test_extraction_first_discovery": {
+        "passed": 28
+      },
+      "tests.test_research_completion_quality": {
+        "passed": 5
+      }
+    },
+    "seconds": 13.259,
+    "selected": 43,
+    "skipped": [],
+    "test_ids_sha256": "b31853c7e519485a1b840d53fa0dea7956d234c5c0ac7e4f0bb3f367b9ef3f42"
+  },
+  "extra": {
+    "deselected": 0,
+    "module_counts": {
+      "tests.test_prompt_lookup_budget": {
+        "passed": 10
+      },
+      "tests.test_provider_boundaries": {
+        "passed": 77
+      },
+      "tests.test_provider_budget_restore": {
+        "passed": 3
+      },
+      "tests.test_provider_quota_windows": {
+        "passed": 2
+      }
+    },
+    "seconds": 14.103,
+    "selected": 92,
+    "skipped": [],
+    "test_ids_sha256": "3a9a9737949b4430bdc5e30412214197fcc3ea3b0aa0a8f1ce247b7e2c9b7cca"
+  }
+}

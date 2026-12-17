@@ -169,7 +169,9 @@ class AgentRunner(Runner):
                     f"{max(0, maximum - spent)} remaining, {held} held for fallback, {final} held for finalization",
                     available_tokens=available,
                 )
-            evaluated = (reservation or {}).get("routing", {}).get("source") == "evaluated"
+            # A purpose-specific first choice does not consume the task's
+            # fallback reserve or disable the hold during a schema retry.
+            selected = (reservation or {}).get("routing", {}).get("source") in {"evaluated", "capability"}
             if getattr(self, "fallback_notified", 0) != provider_index:
                 cfg = settings()
                 order = [name.strip() for name in cfg.ai_provider_order.split(",") if name.strip()]
@@ -179,12 +181,12 @@ class AgentRunner(Runner):
                 emit(
                     session,
                     self.id,
-                    "model_selection" if evaluated else "model_fallback",
+                    "model_selection" if selected else "model_fallback",
                     f"Using {provider} for this task",
                     provider=provider,
                     model=settings().model_providers()[provider_index][2],
                 )
-                if not evaluated:
+                if not selected:
                     self.fallback_notified = provider_index
             task.model_calls += 1
             metrics = self.memory.setdefault("model_requests", [])
