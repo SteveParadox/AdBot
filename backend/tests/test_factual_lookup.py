@@ -5,7 +5,7 @@ from pydantic import ValidationError
 
 from app.agent.contracts import ExcerptSelection, Verification
 from app.agent.discovery import requested_link
-from app.agent.research import capture_evidence, ranked_chunks
+from app.agent.research import capture_evidence, matching_fields, ranked_chunks
 from app.agent.routing import factual_question, select_route
 from app.agent.runner import AgentRunner
 from app.fixture import app as fixture_app
@@ -55,6 +55,19 @@ def test_short_rows_need_both_the_right_context_and_a_matching_field():
     assert store[0]["step_id"] == 2
 
 
+def test_short_field_survives_a_full_capture_window_without_promoting_metadata():
+    objective = "What is the tag of the Beacon Array?"
+    chunks = [{"heading": "", "quote": f"The Beacon Array observation log for interval {i}."} for i in range(12)]
+    chunks += [{"heading": "", "quote": "Tag: hidden metadata for the Beacon Array", "method": "json_ld"},
+               {"heading": "", "quote": "Tag: R7"}]
+    ranked = ranked_chunks(chunks, objective, "Beacon Array", prefer_fields=True)
+    page = {"url": "https://equipment.test/detail", "title": "Beacon Array", "research_chunks": ranked}
+    store = []
+    assert capture_evidence(page, store, 3, [], [objective]) == 8
+    assert any(row["extraction_method"] == "json_ld" for row in store)
+    assert [row["quote"] for row in matching_fields(store, objective)] == ["Tag: R7"]
+
+
 def test_selection_is_literal_and_cannot_forge_an_index_or_claim():
     evidence = [{"id": "stored-id", "quote": "Rate 7.50 EUR"}]
     assert ExcerptSelection(numbers=[]).draft(evidence).claims == []
@@ -86,8 +99,11 @@ def test_navigation_requires_a_single_authorized_ordinary_destination():
     assert match({**page, "elements": [entry, dict(entry, href=target + "-v2")]}) is None
     for change in [dict(ordinary_link=False), dict(visible=False), dict(disabled=True), dict(frame={"id": 1}),
                    dict(href="https://outside.test/lunar-array"), dict(href=target + "#header"),
-                   dict(form={"method": "get"}), dict(blocked_by_modal=True)]:
+                   dict(form={"method": "get"}), dict(blocked_by_modal=True), dict(sensitive=True),
+                   dict(href="javascript:void(0)"), dict(href="https://equipment.test:8012/lunar-array")]:
         assert match({**page, "elements": [{**entry, **change}]}) is None
+    restricted = Policy(["equipment.test"], {"excluded_patterns": ["*/docs/*"]})
+    assert requested_link(page, "Lunar Array specifications", restricted, []) is None
 
 
 @fixture_app.get("/signals", response_class=HTMLResponse)
@@ -150,3 +166,35 @@ async def test_question_to_verified_source(client, target, agent_config, agent_s
         assert record["step_id"] == steps[0]["id"]
         assert record["quote"] == c["text"] and record["verification_status"] == "verified"
         assert record["url"].endswith("/red-ridge")
+
+
+@pytest.mark.browser
+async def test_one_supported_excerpt_cannot_override_incomplete_objective(
+    client, target, agent_config, agent_servers, monkeypatch,  # noqa: F811
+):
+    question = "What is the tag of Red Ridge and how many channels are there?"
+    calls = []
+
+    async def respond(self, purpose, payload, schema, *args, **kwargs):
+        calls.append(purpose)
+        if purpose == "synthesize":
+            tag = next(e for e in payload["excerpts"] if e["quote"] == "Tag Z3")
+            return schema(numbers=[tag["number"]])
+        assert purpose == "verify" and schema is Verification
+        objective, claim = payload["success_criteria"]
+        assert payload["claims"][0]["text"] == "Tag Z3"
+        assert any(e["quote"] == "Channels 12" for e in payload["evidence"])
+        return schema(complete=False, explanation="The answer omits the channel count.", checks=[
+            dict(criterion=objective, met=False, evidence_ids=[]),
+            dict(criterion=claim, met=True, evidence_ids=payload["claims"][0]["evidence_ids"]),
+        ])
+
+    monkeypatch.setattr(AgentRunner, "ask_model", respond)
+    set_url(client, target, "/signals/red-ridge")
+    task = new_task(client, target, objective=question, mode="autonomous", allow_form_input=False,
+                    allow_search_input=False, allow_downloads=False, max_steps=1)
+    await execute(*claim())
+    saved = client.get("/api/agent/tasks/" + task["id"]).json()
+    assert calls == ["synthesize", "verify"]
+    assert saved["status"] == "failed"
+    assert saved["result"]["partial"] and not saved["result"]["verification"]["complete"]
