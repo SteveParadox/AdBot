@@ -144,16 +144,29 @@ class Independence:
             self.parents[second] = first
 
     def add(self, source, blocks, *, compare_content=True):
+        self._index(source, fingerprint(blocks) if compare_content else None)
+
+    def _index(self, source, current):
         identifier = source["id"]
         domain = domain_group(source["url"])
         self.domains[identifier] = domain
         self.root(domain)
-        current = fingerprint(blocks) if compare_content else None
         if current:
             for other, prior in self.fingerprints.items():
                 if near_copy(current, prior):
                     self.union(domain, self.domains[other])
             self.fingerprints[identifier] = current
+
+    def rebuild(self, sources):
+        # Revisit prior joins and new grouping rules without refetching
+        # documents. A saved positive independence label is never authority.
+        known, sketches = self.domains, self.fingerprints
+        self.domains, self.fingerprints = {}, {}
+        for identifier, source in sources.items():
+            self._index(source, sketches.get(identifier))
+            if identifier in known and known[identifier] != self.domains[identifier]:
+                raise ValueError("Research source no longer matches its recorded domain")
+        return self.apply(sources)
 
     def apply(self, sources):
         # Matching bylines and publisher declarations are evidence AGAINST
@@ -183,6 +196,8 @@ class Independence:
                                               for other in set(self.domains.values())),
                 "method": "domain_text_and_declared_origin",
             }
+        return sum(bool(row.get("independence_assessment", {}).get("possible_shared_origin"))
+                   for row in sources.values())
 
 
 def supporting_lineages(ids, evidence, sources):

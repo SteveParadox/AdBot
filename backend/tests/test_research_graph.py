@@ -322,3 +322,22 @@ def test_paraphrase_cannot_hide_a_disputed_measurement():
     assert engine.result_quality == "partial"
     assert engine.metrics["disputed_claims"] == 1
     assert all(c["kind"] == "excerpt" for c in engine.claims)
+
+
+@pytest.mark.parametrize("legacy", [True, False])
+async def test_recovery_recomputes_potential_origins_for_finished_synthesis(legacy):
+    engine = research(CAPACITY, LAB)
+    engine.search_done = engine.synthesis_done = True
+    for source in engine.sources.values():
+        source["metadata"] = {"og:site_name": "Same News Service"}
+    engine.claims = [{"kind": "fact", "text": CAPACITY, "evidence": ["0", "1"], "independent_sources": 2}]
+    state = freeze(engine)
+    if legacy:
+        state.update(version=2, policy=policy_stamp(2))
+        state.pop("scope")
+    resumed = research(saved=state)
+    assert resumed.resumed
+    result = await resumed.run()
+    assert result["quality"] == "partial"
+    assert result["claims"][0]["independent_sources"] == 1
+    assert result["metrics"]["shared_origin_sources"] == 2

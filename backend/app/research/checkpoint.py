@@ -111,6 +111,7 @@ def restore(engine, state):
         # Validate that invariant before calling root(), which compresses paths.
         if (not independence.domains.keys() <= state["sources"].keys()
                 or not independence.fingerprints.keys() <= independence.domains.keys()
+                or not independence.parents.keys() <= set(independence.domains.values())
                 or any(len(v) > 1024 for v in independence.fingerprints.values())
                 or any(parent not in independence.parents or parent > key
                        for key, parent in independence.parents.items())):
@@ -121,7 +122,9 @@ def restore(engine, state):
             plan.questions = [Subquestion(**row) for row in state["gap_plan"]]
             if len(plan.questions) > 5 or any(i not in state["evidence"] for q in plan.questions for i in q.evidence):
                 return False
+        sources = {key: dict(row) for key, row in state["sources"].items()}
         metrics = dict(state["metrics"])
+        metrics["shared_origin_sources"] = independence.rebuild(sources)
         for key in COUNTERS:
             metrics[key] = Counter(metrics.get(key, {}))
         # Keep the lease-fenced usage count, including operations dispatched
@@ -131,7 +134,7 @@ def restore(engine, state):
             "next_round": state["next_round"], "search_done": state["search_done"],
             "pending_ranked": state["pending_ranked"], "round_page_limit": state["round_page_limit"],
             "round_page_start": state["round_page_start"], "queries": state["queries"], "hits": state["hits"],
-            "sources": state["sources"], "evidence": state["evidence"], "products": state["products"],
+            "sources": sources, "evidence": state["evidence"], "products": state["products"],
             "attempted": set(state["attempted"]), "content_hashes": set(state["content_hashes"]),
             "independence": independence, "gap_plan": plan, "coverage_rounds": state["coverage_rounds"],
             "claims": state["claims"], "notes": state["notes"], "result_quality": state["quality"],

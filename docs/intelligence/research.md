@@ -20,7 +20,7 @@ The additive `evidence_graph` v1 projection accompanies web results. Its `claims
 
 The `evidence_conflicts`, `context_only_citations` and `disputed_claims` counters describe reconciliation. `independent_sources` remains a conservative count of possible origins. A finding assembled from complementary fragments may have no whole-source corroboration. The fact-check gate requires at least two for every fact.
 
-Checkpoint v3 binds new writes to the owner, conversation, effective request and mode. Recovery verifies observed references, content-addressed passage IDs, previously offered text and lineage parent ordering before resuming. The existing lease-fenced legacy v2 reader retains compatible progress. Invalid state is discarded without refunding durable usage. The final checkpoint holds candidates so restoration can repeat the audit and rebuild evidence relationships.
+Checkpoint v3 binds new writes to the owner, conversation, effective request and mode. Recovery verifies observed references, content-addressed passage IDs, previously offered text and lineage parent ordering before resuming. The lease-fenced reader retains compatible v2 progress. Both versions rebuild source groups from domains, bounded text fingerprints and publisher declarations before resuming. Two recovery probes previously accepted stale group labels after synthesis. Both now report a partial result for a shared publisher. Invalid state is discarded without refunding durable usage. The final checkpoint holds candidates so restoration can repeat the audit and rebuild evidence relationships.
 
 ## Paired development probes
 

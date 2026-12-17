@@ -567,11 +567,7 @@ class Research:
         # Identical retail specifications are expected across retailers and
         # should not collapse independently observed offers.
         self.independence.add(source, doc.blocks, compare_content=self.mode != Mode.SHOPPING)
-        self.independence.apply(self.sources)
-        self.metrics["shared_origin_sources"] = sum(
-            bool(row.get("independence_assessment", {}).get("possible_shared_origin"))
-            for row in self.sources.values()
-        )
+        self.metrics["shared_origin_sources"] = self.independence.apply(self.sources)
         records = text_evidence(doc, source, self.contextual_question())
         if self.mode == Mode.SHOPPING:
             products, structured = product_evidence(doc, source, self.country)
