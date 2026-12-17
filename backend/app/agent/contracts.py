@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, StrictInt, model_validator
 
 from ..schemas import Strict
 from .structure import RecordCapture
@@ -18,6 +18,18 @@ class Claim(Strict):
 
 class AnswerDraft(Strict):
     claims: list[Claim] = Field(max_length=6, description="Answer claims citing stored evidence. Return an empty list if evidence is insufficient.")
+
+
+class ExcerptSelection(Strict):
+    numbers: list[StrictInt] = Field(max_length=6, description="One-based excerpt numbers, or [] if insufficient.")
+
+    def draft(self, excerpts):
+        if any(n < 1 or n > len(excerpts) for n in self.numbers):
+            raise ValueError("Answer refers to an unoffered excerpt")
+        return AnswerDraft(claims=[
+            Claim(text=excerpts[n - 1]["quote"], evidence_ids=[excerpts[n - 1]["id"]])
+            for n in dict.fromkeys(self.numbers)
+        ])
 
 
 class Decision(Strict):

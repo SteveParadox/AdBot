@@ -241,10 +241,8 @@ class Controller:
                         or decision.input_method != "auto" or decision.expected_text
                         or self.needs_review(decision, "autonomous")):
                     return False
-                return await binding.evaluate(
-                    "e=>e.matches('a[href]:not([download]):not([onclick]):not([role=button])') "
-                    "&& (!e.target || e.target==='_self') && !e.closest('form,dialog,[role=dialog],[role=alertdialog]')"
-                )
+                from .semantics import ORDINARY_LINK
+                return await binding.evaluate(ORDINARY_LINK)
 
             if prefer_navigation and read_only and await ordinary_link():
                 await revalidate()

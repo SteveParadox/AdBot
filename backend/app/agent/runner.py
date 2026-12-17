@@ -16,11 +16,11 @@ from ..config import settings
 from ..concurrency import database_call
 from ..db import AgentStep, AgentTask, emit, transaction
 from ..jobs import owned_job
-from .contracts import AnswerDraft, Decision, Verification
+from .contracts import AnswerDraft, Decision, ExcerptSelection, Verification
 from .controller import Controller, NavigationFailed
 from .directory import DirectoryCollection, directory_link, directory_result, matching_collection
 from .routing import (ExecutionRoute, InformationalAssessment, RouteAssessment, ambiguous_subject, assessed_entity,
-                      collection_kinds, exhaustive_request, inventory_route, requested_operation, select_route,
+                      collection_kinds, exhaustive_request, factual_question, inventory_route, requested_operation, select_route,
                       task_text_only, title_lookup, words)
 from .memory import action_key, decrypt_session, encrypt_session, relevant_memories, semantic_action_key
 from .model import (ModelDeadlineExceeded, ModelBudgetExceeded, ModelCallBudgetExceeded, ModelClient,
@@ -30,12 +30,12 @@ from .structure import (add_capture, apply_classification, capture_digest, captu
                         classification_request, prepare_classification, retained_partial, verification_capture)
 from .discovery import (
     MAX_SEARCH_ATTEMPTS, automatic_capture, compact_page, concepts, frontier_candidate, navigation_candidate, relevant_group_signatures,
-    search_attempt_key, search_candidate, search_control, search_opener, search_query_allowed, task_token_allowance,
+    requested_link, search_attempt_key, search_candidate, search_control, search_opener, search_query_allowed, task_token_allowance,
     title_navigation_candidate, unchanged_scrolls, update_frontier,
 )
 from .research import (
     capture_evidence, comparison_coverage, comparison_dimensions, comparison_entities, coverage, destination_key, guard_navigation, ranked_chunks,
-    terms,
+    lookup_excerpts, terms,
 )
 
 
@@ -1063,6 +1063,10 @@ class AgentRunner(Runner):
     async def execute_routed_steps(self, controller, route, research):
         self.informational_mode = route.name == "informational"
         self.title_lookup_mode = self.informational_mode and title_lookup(self.objective)
+        question = (self.informational_mode and self.mode == "autonomous" and not self.options["allow_form_input"]
+                    and task_text_only(self.objective, self.options) and factual_question(self.objective))
+        self.factual_lookup = bool(question)
+        self.factual_destination = question["destination"] if question else None
         self.comparison_mode = route.name == "comparison"
         self.recommendation_mode = research and requested_operation(self.objective) == "recommendation"
         enumeration = route.name == "enumeration"
@@ -1104,6 +1108,7 @@ class AgentRunner(Runner):
             ))
             permissions = self.memory["planning"]["specification"]["permissions"]
             read_search = bool(permissions.get("read_search"))
+            auto_search = read_search and not self.factual_destination
             approved_posts = permissions.get("approved_post_search", []) if read_search else []
             if research and not reused_observation:
                 self.rank_research(observation)
@@ -1177,6 +1182,10 @@ class AgentRunner(Runner):
                     if self.title_lookup_mode and not self.memory["evidence"]:
                         decision = title_navigation_candidate(observation, self.objective, self.policy,
                                                               self.discovery_exclusions())
+                    if (self.factual_destination and len(self.memory["visited_urls"]) == 1
+                            and not self.memory["planning"].get("complex_plan")):
+                        decision = requested_link(observation, self.factual_destination, self.policy,
+                                                  self.discovery_exclusions())
                     if decision is None and read_search and general_discovery and not self.memory["evidence"]:
                         decision, opener_key = self.discover_search(observation, approved_posts)
                     if general_discovery and decision is None and not self.memory["evidence"]:
@@ -1200,7 +1209,7 @@ class AgentRunner(Runner):
                         decision = decision or await self.research_decision(observation)
                         if decision is None and self.informational_mode:
                             decision = await self.informational_decision(observation)
-                        if decision is None and read_search and not self.memory["evidence"]:
+                        if decision is None and auto_search and not self.memory["evidence"]:
                             decision, opener_key = self.discover_search(observation, approved_posts)
                     if enumeration:
                         decision = self.enumeration_decision(observation, controller.observer.structural_groups)
@@ -1230,7 +1239,7 @@ class AgentRunner(Runner):
                             await database_call(update_observation)
                         if not self.options["allow_form_input"]:
                             groups = self.available_groups(observation) if enumeration else []
-                            if not groups and read_search and not (research and self.memory["evidence"]):
+                            if not groups and auto_search and not (research and self.memory["evidence"]):
                                 decision = search_candidate(observation, self.objective, self.policy,
                                                             self.memory.get("search_attempts", []), approved_posts)
                             if (research or enumeration or use_directory) and decision is None and not groups and unchanged_scrolls(observation, self.memory["recent_actions"]) >= 2:
@@ -1283,7 +1292,7 @@ class AgentRunner(Runner):
                     blocker = " ".join(controller.observer.safe_text(decision.reason).split())[:360]
                     alternative = None
                     if self.mode == "autonomous" and not self.options["allow_form_input"]:
-                        if read_search:
+                        if auto_search:
                             alternative, opener_key = self.discover_search(observation, approved_posts)
                         if alternative is None:
                             alternative = self.discovery_alternative(observation)
@@ -1801,6 +1810,7 @@ class AgentRunner(Runner):
         criteria = [*self.verification_criteria(), *self.research_dimensions()]
         observation["research_chunks"] = ranked_chunks(
             observation.get("research_chunks", []), self.objective, observation.get("title", ""), entities, criteria,
+            prefer_fields=getattr(self, "factual_lookup", False),
         )[:settings().agent_max_evidence_records]
         from .progress import assess_page
         observation["relevance"] = assess_page(observation, self.objective,
@@ -1822,6 +1832,10 @@ class AgentRunner(Runner):
         ))[-100:]
 
     def discovery_alternative(self, observation):
+        # A generic frontier entry has lost the source match and ordinary-link
+        # checks. Never substitute it for an explicitly requested destination.
+        if getattr(self, "factual_destination", None):
+            return None
         return frontier_candidate(self.memory.get("discovery_frontier", {}), observation, self.policy,
                                   self.discovery_exclusions())
 
@@ -1974,20 +1988,38 @@ class AgentRunner(Runner):
         evidence = self.verification_evidence({row["id"]: row for row in self.memory["evidence"]})
         signature = [row["id"] for row in evidence]
         if evidence and signature != self.memory.get("informational_evidence"):
-            draft = await self.ask_model("synthesize", {
-                "objective": self.objective,
-                "success_criteria": self.verification_criteria(),
-                "evidence": evidence,
-                "instructions": "Answer the objective using only these excerpts. Write concise claims with exact evidence IDs. "
-                                "For recommendations, name concrete options and explain their task-specific strengths and limitations. "
-                                "For ranked sources, inspect distinct item descriptions rather than treating introductory category text as an answer. "
-                                "Return no claims if more discovery is needed to answer the objective.",
-            }, AnswerDraft)
+            # Field values often have units and identifiers that must not be
+            # paraphrased. Let the model select observations, never author them.
+            # The usual independent verifier and local checks still run.
+            excerpts = lookup_excerpts(evidence, self.objective) if getattr(self, "factual_lookup", False) else []
+            if excerpts:
+                selection = await self.ask_model("synthesize", {
+                    "objective": self.objective, "success_criteria": self.verification_criteria(),
+                    "excerpts": [{"number": i, "url": row["url"], "source_title": row.get("source_title", ""),
+                                  "heading": row.get("heading", ""), "quote": row["quote"]}
+                                 for i, row in enumerate(excerpts, 1)],
+                    "instructions": "Choose the fewest excerpts whose exact text answers ALL parts of the question. "
+                                    "Check the subject and source. Prefer specific rows or labeled facts to descriptions. "
+                                    "Return their numbers in answer order, or [] if facts are missing or inconsistent.",
+                }, ExcerptSelection)
+                draft = selection.draft(excerpts)
+            else:
+                draft = await self.ask_model("synthesize", {
+                    "objective": self.objective,
+                    "success_criteria": self.verification_criteria(),
+                    "evidence": evidence,
+                    "instructions": "Answer the objective using only these excerpts. Write concise claims with exact evidence IDs. "
+                                    "For recommendations, name concrete options and explain their task-specific strengths and limitations. "
+                                    "For ranked sources, inspect distinct item descriptions rather than treating introductory category text as an answer. "
+                                    "Return no claims if more discovery is needed to answer the objective.",
+                }, AnswerDraft)
             self.memory["informational_evidence"] = signature
             if draft.claims:
                 return Decision(decision="COMPLETE", observation="Relevant rendered source passages captured",
                                 reason="Verify a concise answer from the collected source passages", confidence=1,
                                 expected_result="Verified answer or identified evidence gaps", claims=draft.claims)
+        if getattr(self, "factual_destination", None):
+            return None
         if not evidence or signature == self.memory.get("informational_evidence"):
             return navigation_candidate(observation, self.objective, self.policy, excluded=self.discovery_exclusions())
         return None
@@ -2140,6 +2172,13 @@ class AgentRunner(Runner):
     async def verify_research(self, payload, claim_checks, *, split=False):
         """Split oversized requests by criterion without dropping claim citations."""
         criteria = payload["success_criteria"]
+        if not split and getattr(self, "factual_lookup", False):
+            # The verifier needs the actual passages, including alternatives
+            # and their provenance. Keep our ranking guesses and ledger local.
+            internal = {"criteria_hints", "task_relevance", "content_fingerprint", "verification_status"}
+            payload = {**payload, "evidence": [
+                {k: v for k, v in row.items() if k not in internal} for row in payload["evidence"]
+            ]}
         try:
             verification = await self.ask_model("verify", payload, Verification)
         except ModelContextExceeded:

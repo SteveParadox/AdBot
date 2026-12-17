@@ -64,7 +64,8 @@ READ_RESEARCH = r"""(query) => {
    const listItem = node.closest('ol > li');
    const item = listItem ? {ranked_item:true, item_name:(listItem.querySelector('h2,h3,h4,strong,b')?.innerText || '').trim().slice(0,160),
        rank:[...listItem.parentElement.children].indexOf(listItem)+1} : rankedHeading;
-   if (quote.length >= 35 || (row && quote.length >= 10)) {
+   // A short label and value can be the complete answer to a field lookup.
+   if (quote.length >= 35 || (row && quote.length >= 3) || /^[^:]{1,32}:\s+\S/.test(quote)) {
      // Inspect overlapping windows so a relevant sentence can survive even
      // when it occurs near the end of a long block.
      for (let start=0; start<Math.min(quote.length,24000); start+=560) {
@@ -125,6 +126,30 @@ def topical_match(criterion, quote):
     return bool(wanted) and len(wanted & research_terms(quote)) >= min(2, len(wanted))
 
 
+def field_excerpt(chunk):
+    """Short, self-contained rendered rows and label/value pairs."""
+    text = chunk["quote"]
+    return (len(text) <= 320 and chunk.get("method", chunk.get("extraction_method", "rendered_dom")) == "rendered_dom"
+            and bool(chunk.get("row") or re.match(r"^[^:]{1,60}:\s+\S", text)))
+
+
+def matching_fields(evidence, objective):
+    target = topic_terms(objective)
+    return [e for e in evidence if field_excerpt(e) and target & research_terms(e["quote"])]
+
+
+def lookup_excerpts(evidence, objective):
+    """Offer literal fields and a bounded sample of other ranked, rendered evidence."""
+    fields = matching_fields(evidence, objective)
+    if not fields:
+        return []
+    # A label can match just the subject. Keep competing answers or facts
+    # expressed as prose available without admitting hidden metadata.
+    alternatives = [row for row in evidence if row not in fields
+                    and row.get("extraction_method") == "rendered_dom" and len(row["quote"]) <= 700]
+    return fields + alternatives[:3]
+
+
 def comparison_entities(objective, declared=()):
     literal = set(words(objective))
     names = [name for name in declared if terms(name) and terms(name) <= literal]
@@ -169,7 +194,7 @@ def comparison_dimensions(objective, criteria=()):
     return list(fields.values())[:8]
 
 
-def ranked_chunks(chunks, objective, title, entities=(), criteria=()):
+def ranked_chunks(chunks, objective, title, entities=(), criteria=(), *, prefer_fields=False):
     target = research_terms(" ".join((objective, *criteria))) - STOP
     title_terms = terms(title)
     title_entities = [entity for entity in entities if terms(entity) <= title_terms]
@@ -177,7 +202,7 @@ def ranked_chunks(chunks, objective, title, entities=(), criteria=()):
     for chunk in chunks:
         quote = chunk["quote"]
         body = terms(quote)
-        if len(body) < (2 if chunk.get("row") else 4):
+        if len(body) < (2 if chunk.get("row") or field_excerpt(chunk) else 4):
             continue
         heading = chunk["heading"]
         section = terms(heading)
@@ -190,7 +215,10 @@ def ranked_chunks(chunks, objective, title, entities=(), criteria=()):
         topical_hits = topic_terms(objective) & research_terms(quote)
         score = 3 * len(hits) + 8 * len(topical_hits) + len(target & query_context) + 3 * len(matched)
         if hits or matched or topical_hits or len(target & query_context) >= 2:
-            output.append((score, {**chunk, "entities": matched}))
+            # A long description may repeat the subject many times. Do not let
+            # that fill the capture window before requested fields are seen.
+            priority = bool(prefer_fields and topical_hits and field_excerpt(chunk))
+            output.append(((priority, score), {**chunk, "entities": matched}))
     ranked = [item for _, item in sorted(output, key=lambda pair: pair[0], reverse=True)]
     leaders = []
     # Preserve each observed ranked entry before repeated introductory passages.
@@ -224,7 +252,10 @@ def capture_evidence(observation, store, step_id, entities, criteria, *, max_rec
         context = " ".join((observation.get("title", ""), chunk.get("heading", ""), urlsplit(url).path))
         # Context can establish candidate relevance, never semantic verification.
         hints = [item for item in criteria if topical_match(item, quote) or (
-            topical_match(item, context) and len(terms(quote)) >= 4
+            len(terms(quote)) >= 4 and topical_match(item, context)
+        ) or (
+            field_excerpt(chunk) and topic_terms(item) & research_terms(quote)
+            and topical_match(item, context + " " + quote)
         )]
         relevant = bool(chunk["entities"]) if entities else bool(hints)
         quote_scope = (quote, tuple(sorted(chunk["entities"])), chunk.get("item_name", ""))
@@ -242,7 +273,7 @@ def capture_evidence(observation, store, step_id, entities, criteria, *, max_rec
         store.append({"id": f"dom-{digest}", "url": url, "quote": quote, "step_id": step_id,
                       "entities": chunk["entities"], "heading": chunk["heading"],
                       "source_title": observation.get("title", ""),
-                      **{key: chunk[key] for key in ("ranked_item", "collection_item", "item_name", "rank") if key in chunk},
+                      **{key: chunk[key] for key in ("ranked_item", "collection_item", "item_name", "rank", "row") if key in chunk},
                       "retrieved_at": time.time(), "content_fingerprint": hashlib.sha256(quote.encode()).hexdigest(),
                       "location": chunk.get("location", chunk.get("heading", "")),
                       "extraction_method": chunk.get("method", "rendered_dom"),

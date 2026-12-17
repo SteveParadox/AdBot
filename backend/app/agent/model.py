@@ -289,7 +289,11 @@ class ModelClient:
                     await record_unavailable(reason, failure_category="credentials")
                     continue
                 health_key = identity(base + "|model:" + model + "|contract:" + schema.__name__, key.get_secret_value())
-                health_delay = await database_call(cooldown_remaining, health_key)
+                # Contract health is a routing hint for choosing an alternative.
+                # A bad generation must not disable the only configured model
+                # for the next task. The actual rate-limit ledger still applies.
+                can_handoff = len(providers) > 1
+                health_delay = await database_call(cooldown_remaining, health_key) if can_handoff else 0
                 if health_delay > 0:
                     retry_at.append(time.monotonic() + health_delay)
                     failures.append({"provider": provider_names[provider_index], "model": model, "purpose": kind,
@@ -395,6 +399,8 @@ class ModelClient:
                         hint = "Return the TaskPlan contract, not a browser action. Retain the exact objective and every explicit constraint. Use seed_plan for valid required phases and dependencies. Decompose meaningful work without inventing evidence or outcomes."
                     elif kind == "verify":
                         hint = "This is verification, not a browser decision. Evaluate every supplied success criterion against the supplied evidence. Return complete, explanation and checks. Each check must repeat its exact criterion and cite actual evidence_ids. Never mark unsupported criteria as met."
+                    elif kind == "synthesize" and "excerpts" in payload:
+                        hint = "Select supplied excerpt numbers only. Use an empty array if they cannot answer the question."
                     elif kind == "synthesize":
                         hint = "Return only answer claims with supplied evidence IDs. Return an empty claims array if evidence is insufficient."
                     elif kind in {"route", "classify"}:
@@ -674,9 +680,11 @@ class ModelClient:
                                     diagnostic = detail.decode("utf-8", errors="replace")
                                     # Groq includes the failed generation in the error body. Its
                                     # contents say nothing about endpoint capabilities or limits.
-                                    generation_failure = "json_validate_failed" in diagnostic
-                                    if generation_failure:
-                                        diagnostic = "json_validate_failed"
+                                    for code in ("tool_use_failed", "json_validate_failed"):
+                                        if code in diagnostic:
+                                            generation_failure = True
+                                            diagnostic = code
+                                            break
                                     if context_rejection(response.status_code, diagnostic):
                                         raise ModelContextExceeded("Provider rejected the request context size")
                                     category = provider_rejection_category(diagnostic)
@@ -765,29 +773,35 @@ class ModelClient:
                                 if category:
                                     reason += f" (request rejection associated with {category})"
                                 raise ModelError(reason)
-                            if has_fallback or cloud_chain:
-                                thresholds = {"requests": 1, "tokens": provider_estimate + output_limit}
-                                for resource, threshold in thresholds.items():
-                                    value = response.headers.get("x-ratelimit-remaining-" + resource)
-                                    try:
-                                        low = value is not None and float(value) <= threshold
-                                    except ValueError:
-                                        low = False
-                                    if low:
-                                        if float(value) <= 0:
-                                            seconds = provider_reset_seconds(response.headers.get("x-ratelimit-reset-" + resource))
-                                            if seconds is not None:
-                                                shared_reset = max(shared_reset or 0, seconds)
-                                        self.fallback_active = True
-                                        self.active_provider_index = next_provider_index
-                                        logger.warning("provider_quota_low; next model selected for remaining task")
+                            # A malformed HTTP 200 body is a response failure. It
+                            # cannot establish an endpoint-wide outage or limit.
+                            retryable = False
+                            thresholds = {"requests": 1, "tokens": provider_estimate + output_limit}
+                            for resource, threshold in thresholds.items():
+                                value = response.headers.get("x-ratelimit-remaining-" + resource)
+                                if value is None:
+                                    continue
+                                try:
+                                    remaining = float(value)
+                                except ValueError:
+                                    continue
+                                if remaining <= 0:
+                                    seconds = provider_reset_seconds(response.headers.get("x-ratelimit-reset-" + resource))
+                                    if seconds is not None:
+                                        shared_reset = max(shared_reset or 0, seconds)
+                                if remaining <= threshold and (has_fallback or cloud_chain):
+                                    self.fallback_active = True
+                                    self.active_provider_index = next_provider_index
+                                    logger.warning("provider_quota_low; next model selected for remaining task")
+                            # A real reset header remains binding even if the
+                            # body later exceeds our size limit or fails to parse.
+                            if shared_reset:
+                                await quota_update(cooldown, quota_key, shared_reset)
                             raw = bytearray()
                             async for chunk in response.aiter_bytes():
                                 if len(raw) + len(chunk) > 2_000_000:
                                     raise ModelError("Model response exceeds size limit")
                                 raw.extend(chunk)
-                        if shared_reset:
-                            await quota_update(cooldown, quota_key, shared_reset)
                         data = parse_envelope(raw)
                         try:
                             prompt, completion = record_usage(
@@ -820,9 +834,6 @@ class ModelClient:
                                 await record_unavailable("Provider truncated JSON; retrying within configured output ceiling",
                                                          failure_category="truncation")
                                 continue
-                            retryable = False
-                            self.contract_cooldowns[contract_key] = time.monotonic() + cfg.ai_failure_cooldown_seconds
-                            await quota_update(cooldown, health_key, cfg.ai_failure_cooldown_seconds)
                             raise ModelError("Model response truncated at output token limit")
                         # Parse complete JSON; formatting recovery never supplies semantics.
                         result = validate_response(message, schema)
@@ -871,8 +882,9 @@ class ModelClient:
                     except ModelError as exc:
                         if retryable and (has_fallback or cloud_chain):
                             await quota_update(cooldown, quota_key, max(provider_retry_after, cfg.ai_failure_cooldown_seconds))
-                        elif not retryable and provider_index not in self.authentication_rejections:
-                            # Authorization failures belong to this client, not schema health.
+                        elif not retryable and can_handoff and response_received:
+                            # Request rejections (including bad generations) are
+                            # local to the payload, not evidence of schema health.
                             self.contract_cooldowns[contract_key] = time.monotonic() + cfg.ai_failure_cooldown_seconds
                             await quota_update(cooldown, health_key, cfg.ai_failure_cooldown_seconds)
                         await record_unavailable(str(exc), max(provider_retry_after, cfg.ai_failure_cooldown_seconds) if retryable else None)
@@ -954,8 +966,9 @@ class ModelClient:
                                 ]
                             context_retry = True
                             continue
-                        self.contract_cooldowns[contract_key] = time.monotonic() + cfg.ai_failure_cooldown_seconds
-                        await quota_update(cooldown, health_key, cfg.ai_failure_cooldown_seconds)
+                        if can_handoff:
+                            self.contract_cooldowns[contract_key] = time.monotonic() + cfg.ai_failure_cooldown_seconds
+                            await quota_update(cooldown, health_key, cfg.ai_failure_cooldown_seconds)
                         if has_fallback or cloud_chain:
                             self.fallback_active = True
                             self.active_provider_index = next_provider_index

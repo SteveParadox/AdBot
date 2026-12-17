@@ -1,5 +1,7 @@
 # PR #39 live Groq comparison
 
+The later [external autonomous task comparison](autonomous.md) tested the merged application on public websites with the same free-tier 20B model in both arms.
+
 On December 17, 2026 the patched branch completed four of five browser tasks within budget. Main completed three. **The extra completion was the delayed page.** In both rounds the PR also caught a syndicated report that main counted as independent evidence. These are small, public regression samples. A successful model call alone earns no credit.
 
 ## Results by application revision

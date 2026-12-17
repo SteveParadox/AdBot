@@ -23,6 +23,9 @@ COHERENT_SCOPE = """s => {
  return s.document===document&&s.modal.present===modal.present&&s.modal.active===modal.active;
 }""".replace("ACTIVE_MODAL", ACTIVE_MODAL)
 
+ORDINARY_LINK = """e=>e.matches('a[href]:not([download]):not([onclick]):not([role=button])')
+    && (!e.target || e.target==='_self') && !e.closest('form,dialog,[role=dialog],[role=alertdialog]')"""
+
 METADATA = r"""(e,scan) => {
  const text = v => String(v||'').trim().replace(/\s+/g,' ').slice(0,200);
  const refs = a => (e.getAttribute(a)||'').split(/\s+/).filter(Boolean);
@@ -104,6 +107,7 @@ METADATA = r"""(e,scan) => {
  required:!!e.required||e.getAttribute('aria-required')==='true',invalid:invalid(e),validation_message:sensitive?'':text(error||e.validationMessage),value,
  controls:refs('aria-controls'),labelledby:refs('aria-labelledby'),describedby:refs('aria-describedby'),active_descendant:e.getAttribute('aria-activedescendant'),busy:bool('aria-busy'),live:e.getAttribute('aria-live')||(['status','alert'].includes(role)?role:null),
  href:tag==='a'?e.href:null,rel:tag==='a'?(e.getAttribute('rel')||''):'',dom_id:e.id||null,test_id:e.getAttribute('data-testid'),context,
+ ...(tag==='a'?{ordinary_link:(ORDINARY_LINK)(e)}:{}),
  search_interface:{search_semantics:searchSemantics,editable:!!e.isContentEditable,scope:!!searchScope},
  form:form?{method:(form.method||'get').toUpperCase(),action:form.action||location.href,search:!!(form.querySelector('input[type=search]')||form.getAttribute('role')==='search'||searchSemantics),name:text(form.getAttribute('aria-label')||form.name),invalid_count:invalidCount}:null,
  safe:e.dataset.adbotSafe==='true',in_view:r.top<innerHeight&&r.bottom>0&&r.left<innerWidth&&r.right>0,
@@ -111,7 +115,7 @@ METADATA = r"""(e,scan) => {
  actionable:visible&&!disabled&&!sensitive&&!modalBlocked&&(e.matches('a[href],button,input,textarea,select,summary,[contenteditable=true],[tabindex]')||['button','link','checkbox','radio','switch','menuitem','menuitemcheckbox','menuitemradio','option','tab','combobox','listbox','slider','spinbutton','treeitem','gridcell'].includes(role)),
  bounds:{x:Math.round(r.x),y:Math.round(r.y),width:Math.round(r.width),height:Math.round(r.height)},
  options:tag==='select'?[...e.options].slice(0,40).map(o=>({label:text(o.label),value:sensitive?'[redacted]':text(o.value),selected:o.selected,disabled:o.disabled||!!o.closest('optgroup[disabled]')})):[]};
-}""".replace("ACTIVE_MODAL", ACTIVE_MODAL)
+}""".replace("ACTIVE_MODAL", ACTIVE_MODAL).replace("ORDINARY_LINK", ORDINARY_LINK)
 
 DOM = r"""(state,budget) => {
  state ||= {nodes:new WeakMap(),next:0};

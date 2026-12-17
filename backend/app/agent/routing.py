@@ -253,6 +253,23 @@ def informational_question(objective):
     ))
 
 
+def factual_question(objective):
+    """Recognize a read-only question, optionally preceded by a source to open."""
+    from .semantic_routing import read_only_candidate
+
+    text = " ".join(objective.split())
+    if (len(text) > 600 or not read_only_candidate(text) or requested_operation(text)
+            or re.search(r"\b(?:then|afterwards|compare|recommend|write|draft|create|generate|export|"
+                         r"filter|sort|select|choose|press|type|navigate away|switch|should|would)\b", text, re.I)):
+        return None
+    return re.match(
+        r"^(?:please )?(?:(?:open|visit|go to|navigate to) (?P<destination>[^.!?;]{1,160})[.;] )?"
+        r"(?:(?:according to|based on|using|from|in|on) [^,?!;]{1,140}, )?"
+        r"(?:who|what|when|where|which|how (?:many|much|long|often|far))\b.+\?",
+        text, re.I,
+    )
+
+
 def prompt_lookup(objective):
     """Recognize retrieval in the website-agent context without granting permissions."""
     from .semantic_routing import read_only_candidate
@@ -332,7 +349,10 @@ def select_route(objective, options, has_dataset=False):
 
         if len(comparison_entities(objective)) >= 2:
             return ExecutionRoute("comparison", "Gather independent sources for each entity and requested criterion. Identify missing evidence for either side.")
-    if intent == "informational":
+    if intent == "informational" or (
+        intent in {"general", "navigation"} and not options.get("allow_form_input")
+        and task_text_only(objective, options) and factual_question(objective)
+    ):
         return ExecutionRoute("informational", "Find a relevant authorized source and answer with verified passages.")
     if intent == "document_retrieval":
         return ExecutionRoute(intent, "Locate the observed document link, confirm identity, and use DOWNLOAD only when requested and authorized.")
