@@ -3,7 +3,7 @@ import asyncio
 import time
 
 from .classification import safe_excerpt, verdict_digest
-from .evidence_roles import relationship
+from .evidence_roles import has_denial, relationship, status_only
 from .membership import evaluate, observed_item
 from .offline_nli import LocalInference, REVISION, installed
 from .routing import literal_category, literal_tag
@@ -40,7 +40,13 @@ async def classify_local(runner, controller, items, cfg):
         limit = model.limit
         model.limit = before["pairs"] + reservation
         dispatched = time.monotonic()
-        decisions = await asyncio.to_thread(evaluate, batch, model=model)
+        try:
+            decisions = await asyncio.to_thread(evaluate, batch, model=model)
+        except asyncio.CancelledError:
+            # A native kernel already in progress can finish. Stop this job
+            # from dispatching another pair and retain its durable reservation.
+            model.cancelled.set()
+            raise
         if model.limit:
             model.limit = limit
         ledger["reserved_pairs"] -= reservation
@@ -67,7 +73,8 @@ async def assess_directory(runner, directory, controller, cfg):
         item = observed_item(directory.entity, directory.objective, row)
         # Never drop a separate disclaimer merely because a DOM paragraph was selected.
         remainder = row["quote"].removeprefix(row["name"]).replace(item["description"], "", 1)
-        if relationship(remainder, item["subject"]):
+        if (relationship(remainder, item["subject"]) or has_denial(remainder)
+                or status_only(remainder) or "?" in remainder):
             continue
         rows[item["id"]] = row
         items.append(item)

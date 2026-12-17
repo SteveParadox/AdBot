@@ -238,7 +238,8 @@ def summarize_structure(groups, objective=None):
     ]
 
 
-def map_group(group, capture, *, preserve_context=False, strict=False, labels=None, tags=None, complete_context=False):
+def map_group(group, capture, *, preserve_context=False, strict=False, labels=None, tags=None,
+              columns=None, complete_context=False):
     positions = [field.position for field in capture.fields]
     records = {}
     identities = {}
@@ -283,7 +284,7 @@ def map_group(group, capture, *, preserve_context=False, strict=False, labels=No
         # tag as a category label or as standalone evidence to the classifier.
         excerpts = list(dict.fromkeys(
             s["value"] for s in segments if s["value"] and not s.get("truncated")
-            and s["label"].strip().casefold() not in {"tag", "tags"}
+            and s["label"].strip().casefold() not in {"tag", "tags", "keywords"}
         ))
         if labels is not None:
             # Trust only observed headers, never model-generated output field names.
@@ -299,8 +300,10 @@ def map_group(group, capture, *, preserve_context=False, strict=False, labels=No
         if tags is not None:
             tags[identity] = list(dict.fromkeys(
                 s["value"] for s in segments if s["value"] and not s.get("truncated")
-                and s["label"].strip().casefold() in {"tag", "tags"}
+                and s["label"].strip().casefold() in {"tag", "tags", "keywords"}
             ))
+        if columns is not None:
+            columns[identity] = [[s["label"], s["value"]] for s in segments if s["value"] and not s.get("truncated")]
         # Keep *all* observed context for deterministic counterevidence checks.
         # Only classifier requests and display samples may select shorter views.
         records[identity] = (values, excerpts) if preserve_context else values
@@ -371,10 +374,11 @@ def add_capture(previous, group, capture, observation, step_id, *, max_rows, max
         raise ValueError("The selected region exceeds the observation limit")
     # Classification needs the row's own description even when the requested
     # output projects only its name. Exhaustive mappings must never skip bad rows.
-    labels, tags = {}, {}
+    enumeration = bool(enumeration or capture.restrict_to_objective or previous.get("restrict_to_objective"))
+    labels, tags, columns = {}, {}, {}
     mapped = map_group(group, capture, preserve_context=enumeration, strict=exhaustive,
                        labels=labels if enumeration else None, tags=tags if enumeration else None,
-                       complete_context=enumeration)
+                       columns=columns if enumeration else None, complete_context=enumeration)
     total = observed_total(group, capture, previous.get("expected_count"))
     page = urlsplit(observation["url"])
     first = group["records"][0]["segments"]
@@ -395,13 +399,14 @@ def add_capture(previous, group, capture, observation, step_id, *, max_rows, max
             raise ValueError("The proposed record identity is not unique across pages")
         if identity in records and (records[identity]["fields"] != fields or enumeration and (
                 records[identity].get("observed_excerpts") != excerpts
+                or records[identity].get("observed_columns") != columns[identity]
                 or records[identity].get("observed_labels", []) != labels[identity]
                 or records[identity].get("observed_tags", []) != tags[identity])):
             raise ValueError("An observed record changed or the chosen identity refers to multiple records")
         if identity not in records:
             records[identity] = {"fields": fields, "source_url": observation["url"], "step_id": step_id}
             if enumeration:
-                records[identity].update(identity=identity, observed_excerpts=excerpts)
+                records[identity].update(identity=identity, observed_excerpts=excerpts, observed_columns=columns[identity])
                 if labels[identity]:
                     records[identity]["observed_labels"] = labels[identity]
                 if tags[identity]:
@@ -430,9 +435,12 @@ def add_capture(previous, group, capture, observation, step_id, *, max_rows, max
 
 def category_entity(objective, route):
     """Classify category requests even when a directory uses structured capture."""
-    from .routing import collection_role, collection_topic, inventory_subject
+    from .capture_review import observed_subject
+    from .routing import collection_role, collection_topic
 
-    entity = inventory_subject(objective) or (route or {}).get("entity")
+    entity = observed_subject(objective)
+    if entity is None:
+        entity = (route or {}).get("entity")
     # Table rows describe the structure itself. Filtering can silently drop rows.
     if entity == "table rows":
         return ""
@@ -455,7 +463,7 @@ def capture_digest(objective, capture, evidence):
     proofs = [[e["id"], e["step_id"], e["url"], e["quote"]] for e in evidence if e["id"] in ids]
     scope = [capture.get(k) for k in ("scope", "source_url", "expected_count", "count_quote", "projection_headers",
                                       "exhaustive", "restrict_to_objective", "partial", "claims", "verification")]
-    data = ["capture-v3", objective, scope, records, sorted(proofs)]
+    data = ["capture-v4", objective, scope, records, sorted(proofs)]
     return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
@@ -468,7 +476,8 @@ def capture_intact(objective, capture, evidence):
 
 def classification_key(objective, row):
     """Invalidate old decisions if the objective, source or observed inputs changed."""
-    data = ["structured-v4", objective, row.get("identity"), row.get("source_url"), row.get("step_id"),
+    data = ["structured-v5", objective, row.get("identity"), row.get("source_url"), row.get("step_id"),
+            row.get("observed_columns"),
             row.get("fields"), row.get("observed_excerpts"), row.get("observed_labels"), row.get("observed_tags"),
             row.get("classification"), row.get("classification_evidence")]
     return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
@@ -478,9 +487,11 @@ def prepare_classification(objective, capture, entity, category):
     """Use exact observed labels first. Reuse only decisions bound to the same inputs."""
     from .classification import direct_assessment, literal_label_equal, membership_topic, safe_excerpt, same_label
     from .routing import literal_category, literal_tag
+    from .capture_review import scope_verdict, scoped_condition
 
     tag = literal_tag(objective)
     literal = literal_category(objective) or tag
+    scope = scoped_condition(objective)
     subject = entity.removeprefix("semantic:")
     pending = []
     for identity, row in capture["records"].items():
@@ -504,14 +515,27 @@ def prepare_classification(objective, capture, entity, category):
                 row.update(classification="match" if quote else "excluded", classification_evidence=quote or metadata[0])
         elif entity and len(labels) <= 1:
             descriptions = [v for v in excerpts if v != identity and v not in labels]
+            if scope:
+                descriptions = [v for key, v in row.get("observed_columns", []) if v in descriptions
+                                and key.strip().casefold() in {"", "description", "purpose", "features", "details", "summary"}]
+            description = "\n".join(descriptions)
             verdict, quote = direct_assessment(entity, {
-                "name": identity, "category": labels[0] if labels else "", "quote": observed,
-                "description": descriptions[0] if len(descriptions) == 1 else observed,
+                "name": identity, "category": labels[0] if labels else "",
+                "quote": "\n".join([identity, *labels, *descriptions]), "description": description,
             })
             if quote:
                 row.update(classification=verdict, classification_evidence=quote)
+        if scope:
+            # A single pair of model votes cannot prove two independent
+            # conditions or exclude another record with the same evidence.
+            predicate, proof = scope_verdict(scope, row)
+            if predicate == "excluded" and safe_excerpt(proof, observed):
+                row.update(classification="excluded", classification_evidence=proof)
+            elif predicate != "match" and row["classification"] != "excluded":
+                row["classification"] = "unknown"
+                row.pop("classification_evidence", None)
         # A contradictory explicit label must remain unresolved.
-        if literal or labelled or row["classification"] != "unknown":
+        if scope or literal or labelled or row["classification"] != "unknown":
             row["classification_key"] = classification_key(objective, row)
         else:
             pending.append(row)
@@ -526,7 +550,7 @@ def apply_classification(objective, row, assessment, excerpts, category, entity)
     if assessment.evidence:
         quote = excerpts[assessment.evidence - 1]
         observed = "\n".join(row.get("observed_excerpts", row["fields"].values()))
-        valid = safe_excerpt(quote, observed) and not status_only(quote)
+        valid = safe_excerpt(quote, observed) and not status_only(quote) and quote != row.get("identity")
         if category:
             valid = valid and quote != row["identity"]
             if assessment.classification == "match":

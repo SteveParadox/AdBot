@@ -77,6 +77,10 @@ class Controller:
 
         self.check_page()
         self.prune_tabs()
+        location = self.page.url
+        policy = getattr(self.runner, "policy", None)
+        if policy is not None and location != "about:blank":
+            policy.check(location)
         planning = self.memory.get("planning", {})
         active = next(
             (n for n in planning.get("plan", {}).get("subtasks", []) if n["id"] == planning.get("active_subtask")), {}
@@ -87,9 +91,13 @@ class Controller:
             **({"structure": structure} if structure else {}),
             **({"research": True} if research else {}),
         )
+        if self.page.url != location:
+            raise ValueError("Document location changed during observation. Reobserve before proceeding.")
         if research or structure or directory:
             response = self.runner.response_for(self.page)
-            data["http_status"] = response.status if response and response.url == data["url"] else None
+            # A hash change or history.replaceState updates the address without
+            # fetching a new document. Only a new main-frame response replaces it.
+            data["http_status"] = response.status if response else None
         data["tabs"] = [
             {"tab_id": key, "url": redact_url(tab["page"].url), "purpose": tab["purpose"]} for key, tab in self.tabs.items()
         ]

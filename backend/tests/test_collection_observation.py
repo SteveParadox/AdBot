@@ -228,3 +228,116 @@ async def test_private_descendants_and_signed_links_do_not_enter_public_observat
         observation = await observer.observe(catalog_page, "t1", **mode)
         assert "PRIVATE_" not in json.dumps(observation)
         assert "PRIVATE_" not in json.dumps(observer.structural_groups)
+
+
+@pytest.mark.browser
+async def test_category_and_tag_paragraphs_cannot_mask_a_competing_identity(catalog_page):
+    markup = "".join(
+        f'<article><h2><a href="{URL}/{name}">{name}</a></h2>'
+        '<p itemprop="category">Electric forklift</p><p data-tag-label>Warehouse</p>'
+        '<p>Diesel forklift.</p></article>' for name in ("Juniper", "Sage")
+    )
+    await catalog_page.set_content(f"<main><h1>Products</h1><p>2 products</p>{markup}</main>")
+    batch = await catalog_page.evaluate(READ_DIRECTORY, {"subject": "electric forklifts"})
+    result = directory_result(directory(batch, "semantic:electric forklifts"))
+    assert result["partial"] and not result["claims"]
+    assert {row["description"] for row in batch["rows"]} == {"Diesel forklift."}
+    assert all(row["topics"] == ["Warehouse"] and row["category"] == "Electric forklift" for row in batch["rows"])
+
+
+@pytest.mark.browser
+async def test_changed_location_cannot_upgrade_a_failed_document_or_authorize_a_private_path(catalog_page):
+    from app.agent.controller import Controller
+    from app.security import PolicyError
+
+    page = catalog_page
+    runner = SimpleNamespace(
+        policy=Policy(["example.test"], {"excluded_patterns": ["https://example.test/hidden*"]}),
+        cfg={"navigation_timeout_ms": 2000}, options={}, objective="List all torque wrenches.",
+    )
+    controller = Controller(runner, page.context, page, {})
+    runner.response_for = lambda _: controller.tabs["t1"]["last_response"]
+    runner.screenshot = lambda _: None
+    content = f"<main><h1>Products</h1><p>2 products</p>{cards()}</main>"
+    await page.route(URL + "/denied", lambda route: route.fulfill(status=403, content_type="text/html", body=content))
+    await page.goto(URL + "/denied#catalog")
+    for path in ("/denied#catalog", "/products"):
+        await page.evaluate("path=>history.replaceState({},'',path)", path)
+        observation = await controller.observe(directory=ENTITY)
+        assert observation["http_status"] == 403
+        state = {}
+        _, reason = DirectoryCollection(ENTITY, state).advance(observation, 1, runner.policy)
+        assert reason and not state["records"]
+    await page.evaluate("history.replaceState({},'', '/hidden/products')")
+    with pytest.raises(PolicyError):
+        await controller.observe(directory=ENTITY)
+    state = {}
+    _, reason = DirectoryCollection(ENTITY, state).advance(dict(observation, url=page.url, http_status=200), 1, runner.policy)
+    assert "authorized" in reason and not state["records"]
+
+
+@pytest.mark.browser
+async def test_unfamiliar_selection_groups_and_collapsed_filters_never_certify_the_whole_set(catalog_page):
+    for group in (
+        '<fieldset><legend>Color</legend><label><input type=checkbox checked>Blue</label></fieldset>',
+        '<fieldset><legend>Finish</legend><label><input type=radio checked>Smooth</label></fieldset>',
+        '<nav><button role=tab>All</button><button role=tab aria-selected=true>Available only</button></nav>',
+        '<select name=area><option>All districts</option><option selected>West</option></select>',
+        '<details><summary>Refine</summary><input type=checkbox checked></details>',
+    ):
+        await catalog_page.set_content(f"<main><h1>Products</h1>{group}<p>2 products</p>{cards()}</main>")
+        batch = await catalog_page.evaluate(READ_DIRECTORY, {"subject": "torque wrenches"})
+        assert batch["filtered"], group
+        assert directory_result(directory(batch))["partial"]
+
+
+@pytest.mark.browser
+async def test_replaced_and_hidden_records_invalidate_both_caches(catalog_page):
+    def content(name):
+        detail = "<p>This tool applies a measured turning force to fasten bolts on mechanical assemblies.</p>"
+        return f"<main><h1>Products</h1><p>2 products</p>{cards(detail).replace('Juniper', name)}</main>"
+
+    page = catalog_page
+    observer = semantic_observer.Observer()
+
+    async def scan():
+        return await observer.observe(page, "t1", goal="List all torque wrenches", directory=ENTITY, research=True)
+
+    await page.set_content(content("Old"))
+    assert (await scan())["directory"]["rows"][0]["name"] == "Old"
+    await page.evaluate("""markup => {
+        const root=document.createElement('html');
+        root.innerHTML='<head></head><body>'+markup+'</body>';
+        document.documentElement.replaceWith(root);
+    }""", content("Replaced"))
+    assert (await scan())["directory"]["rows"][0]["name"] == "Replaced"
+    await page.set_content("<style></style>" + content("Rewritten"))
+    rewritten = await scan()
+    assert rewritten["directory"]["rows"][0]["name"] == "Rewritten"
+    assert rewritten["research_chunks"]
+    await page.evaluate("document.styleSheets[0].insertRule('article {display:none;}')")
+    hidden = await scan()
+    assert not (hidden.get("directory") or {}).get("rows")
+    assert "Rewritten" not in str(hidden["research_chunks"])
+    assert not hidden["observation_metrics"]["evidence_cache_hit"]
+
+
+@pytest.mark.browser
+async def test_model_votes_cannot_promote_metadata_or_a_competing_identity(catalog_page):
+    from app.agent.classification import reviewable
+
+    for description, category in [
+        ('<p itemprop="keywords">This is a torque wrench.</p>', ""),
+        ('<div>Tags: <span data-tag-label>Torque wrench for tightening bolts</span></div>', ""),
+        ("<p>This is a manual for torque wrenches.</p>", ""),
+        ("<p>This is a bicycle helmet.</p>", ""),
+        ("<div>This is a bicycle helmet.</div><p>Heavy duty.</p>", "Torque wrench"),
+    ]:
+        markup = cards(description, category=category)
+        await catalog_page.set_content(f"<main><h1>Products</h1><p>2 products</p>{markup}</main>")
+        state = directory(await catalog_page.evaluate(READ_DIRECTORY, {"subject": "torque wrenches"}))
+        assert len(state["records"]) == 2
+        for row in state["records"].values():
+            assert row["classification"] == "unknown"
+            assert not reviewable(ENTITY, row)
+        assert directory_result(state)["partial"]

@@ -112,3 +112,39 @@ def test_real_nli_batch_independence_and_boundaries():
         model.score("Do not skip unseen evidence", "Second pair")
     with pytest.raises(offline_nli.Unavailable):
         offline_nli.LocalInference(10, 10).score("word " * 210 + "is not", "Overlength")
+
+
+async def test_cancellation_signals_the_native_worker_before_the_next_dispatch(monkeypatch):
+    from threading import Event
+
+    started, release, joined = Event(), Event(), Event()
+    calls = []
+    cfg = settings()
+    monkeypatch.setattr(offline_collection, "installed", lambda: True)
+    monkeypatch.setattr(offline_nli, "installed", lambda: True)
+    runner = SimpleNamespace(memory={}, deadline=time.time() + 30)
+
+    async def checkpoint(_):
+        pass
+
+    def evaluation(batch, model):
+        try:
+            started.set()
+            release.wait(5)
+            with pytest.raises(offline_nli.Unavailable):
+                model.score("Another row", "Another claim")
+        finally:
+            joined.set()
+        return []
+
+    runner.checkpoint = checkpoint
+    monkeypatch.setattr(offline_collection, "evaluate", evaluation)
+    monkeypatch.setattr(offline_nli, "_load", lambda _: calls.append("dispatch"))
+    task = asyncio.create_task(offline_collection.classify_local(runner, None, [item("Observation")], cfg))
+    assert await asyncio.to_thread(started.wait, 5)
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    release.set()
+    assert await asyncio.to_thread(joined.wait, 5)
+    assert not calls and runner.memory["offline_semantics"]["reserved_pairs"] > 0

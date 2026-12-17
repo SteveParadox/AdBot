@@ -399,3 +399,55 @@ async def test_exact_tags_do_not_search_the_description_or_category():
     result = await finish(runner)
     assert [row["identity"] for row in result["structured_records"]] == ["Channel"]
     assert [action.args[0] for action in runner.ask_model.await_args_list] == ["verify"]
+
+
+@pytest.mark.parametrize("scope", ["with serial numbers", "including serial numbers", "in Iceland",
+                                   "excluding mechanical models", "without protective housings"])
+@pytest.mark.parametrize("restricted", [True, False])
+async def test_compound_requirements_survive_any_model_restriction(scope, restricted):
+    runner = fallback()
+    runner.objective = f"List all tidal gauges {scope}."
+    runner.ask_model = AsyncMock(side_effect=optimistic_provider)
+    with pytest.raises(ValueError, match="condition|scope|classification|could not be classified"):
+        recapture(runner, restrict=restricted)
+        await finish(runner)
+
+
+def test_scope_can_be_supported_by_each_rows_own_values():
+    from app.agent.capture_review import check_record_scope
+
+    rows = {"L": {"identity": "L", "classification": "match",
+                  "observed_excerpts": ["L", "Located in Canada.", "No maintenance plan."]}}
+    check_record_scope("List all instruments in Canada.", rows)
+    check_record_scope("List all instruments without maintenance plan.", rows)
+    with pytest.raises(ValueError, match="scope"):
+        check_record_scope("List all instruments in France.", rows)
+    rows["L"]["observed_excerpts"].append("Includes maintenance plan.")
+    with pytest.raises(ValueError, match="scope"):
+        check_record_scope("List all instruments without maintenance plan.", rows)
+
+
+@pytest.mark.parametrize("description,location,scope,accepted", [
+    ("This is a tidal gauge.", "Iceland", "in Iceland", True),
+    ("This item is a lunch box.", "Iceland", "in Iceland", False),
+    ("This is a tidal gauge. We deliver to Iceland.", "Norway", "in Iceland", False),
+    ("This is a tidal gauge. Made in Iceland.", "", "in Iceland", False),
+    ("Tidal gauges. These are not mechanical models.", "", "excluding mechanical models", True),
+    ("A tidal gauge. Mechanical models with no surcharge.", "", "excluding mechanical models", False),
+])
+async def test_scope_requires_separate_membership_and_predicate_support(description, location, scope, accepted):
+    runner = fallback(header="Description", descriptions=(description, description))
+    runner.objective = f"List all tidal gauges {scope}."
+    if location:
+        for record in runner.controller.observer.structural_groups[1]["records"]:
+            record["segments"].append({"label": "Location", "value": location})
+    recapture(runner)
+    runner.ask_model = AsyncMock(side_effect=optimistic_provider)
+    if accepted:
+        result = await finish(runner)
+        assert len(result["structured_records"]) == 2
+        assert [call.args[0] for call in runner.ask_model.await_args_list] == ["verify"]
+    else:
+        with pytest.raises(ValueError, match="could not be classified|no qualifying"):
+            await finish(runner)
+        runner.ask_model.assert_not_called()

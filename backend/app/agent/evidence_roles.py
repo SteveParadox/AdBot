@@ -24,7 +24,7 @@ _RELATIONS = {
     ),
     "reference": (
         r"(?:book|article|podcast|report|course|tutorial|manual|review|news|comparison|guide)s? "
-        r"(?:about|of|for choosing|to choosing|to building|on|covering)|"
+        r"(?:about|of|for|to choosing|to building|on|covering)|"
         r"mentions?|compared (?:to|with)|evaluated by|tips (?:from|about|for)|(?:history|reviews?) of"
     ),
 }
@@ -32,7 +32,8 @@ _PATTERNS = {role: re.compile(rf"\b(?:{expression})\b", re.I) for role, expressi
 _STATUS = re.compile(
     r"\b(?:availability|opening hours|office hours|open on|will be announced|to be announced|coming soon|"
     r"no (?:further )?(?:description|information|details)|details (?:pending|unavailable|to follow)|"
-    r"unreliable source|unconfirmed|rumou?red|out of stock)\b", re.I,
+    r"unreliable source|unconfirmed|rumou?red|out of stock|may be|might be|could be|"
+    r"possibly|if available|pending confirmation|details pending|will soon be|aspiring)\b", re.I,
 )
 _NEGATIVE = re.compile(
     r"(?<!\w)(?:no(?: longer)?|not|never|cannot|won't|unsupported|discontinued|excludes?|without|non-)\b|n['’]t\b",
@@ -66,5 +67,11 @@ def incompatible_head(description, subject):
     observed = words(description.rstrip("."))
     while observed and observed[0] in {"a", "an", "the"}:
         observed.pop(0)
-    return bool(1 < len(observed) == len(target) and observed[:-1] != target[:-1]
-                and observed[-1].removesuffix("s") == target[-1].removesuffix("s"))
+    if not target or not observed:
+        return False
+    same_head = observed[-1].removesuffix("s") == target[-1].removesuffix("s")
+    # A short alternative noun phrase can contradict a label even when
+    # its head is entirely different from the requested class.
+    declared = re.fullmatch(r"\s*(?:a|an|the)\s+[\w '+#-]+\.?\s*", description, re.I)
+    return bool((1 < len(observed) == len(target) and observed[:-1] != target[:-1] and same_head)
+                or (declared and len(observed) <= 7 and not same_head))

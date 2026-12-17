@@ -85,19 +85,28 @@ def _denied(observed, topic, subject=""):
 def excerpts(row, *, expanded=False):
     observed = row["quote"]
     description = row.get("description")
-    text = observed if expanded or not description or description not in observed else description
+    metadata = [s for s in (*row.get("topics", []), _label(row)) if s]
+    if metadata:
+        # Expanded review may see a longer description. It must never
+        # reinterpret an independently observed label/tag as functional text.
+        text = description if description and description in observed else ""
+    else:
+        text = observed if expanded or not description or description not in observed else description
     sentences = re.split(r"(?<=[.!?])\s+", text)
-    return [s[:240].rstrip() for s in sentences if len(s) >= 20][:5 if expanded else 3]
+    return [s[:240].rstrip() for s in sentences if len(s) >= 20 and s not in metadata][:5 if expanded else 3]
 
 
 def _identity(row, subject):
-    description = row.get("description") or row["quote"]
+    description = row.get("description") or ("" if row.get("topics") else row["quote"])
     positive = negative = None
     other_identity = False
     if description in row["quote"]:
         for index, sentence in enumerate(re.split(r"(?<=[.!?])\s+|\n+", description)):
+            if not index and same_label(re.sub(r"^(?:a|an|the)\s+", "", sentence.rstrip("."), flags=re.I), subject):
+                positive = sentence
+                continue
             name = re.escape(row["name"])
-            anchor = name if index else rf"(?:{name}|this(?: (?:item|offering|product|model|service))?|it|we|I)"
+            anchor = rf"(?:{name}|this(?: (?:item|offering|product|model|service))?|it|we|I)"
             start = re.match(rf"^{anchor}\b", sentence, re.I)
             predicate = start and _IDENTITY.match(sentence, start.end())
             if not predicate:
@@ -113,7 +122,10 @@ def _identity(row, subject):
                 if same_label(value[denial.end():], subject):
                     negative = sentence[:240]
             elif same_label(value, subject):
-                positive = sentence[:240]
+                # A pronoun after an unrelated first sentence may refer to
+                # a competitor. It cannot establish identity on its own.
+                if not index or start[0].casefold() == row["name"].casefold():
+                    positive = sentence[:240]
             else:
                 other_identity = True
     return positive, negative, other_identity
@@ -140,7 +152,7 @@ def explicit_topic(row, topic, *, subject=None):
     if labelled or positive:
         description = row.get("description", "")
         if (negative or other or _denied(observed, topic, subject)
-                or relationship(observed.removeprefix(row["name"]), subject) or status_only(description)
+                or relationship(observed.removeprefix(row["name"]), subject) or status_only(description) or "?" in description
                 or incompatible_head(description, subject)):
             return "unknown", None
         return "match", positive or category
@@ -189,9 +201,10 @@ def reviewable(entity, row):
     """Do not ask a model to override conflicting explicit evidence."""
     subject, topic = entity.removeprefix("semantic:"), membership_topic(entity, row)
     category = _label(row)
+    positive, negative, other = _identity(row, subject)
     return (not row.get("classification_conflict") and not _INSTRUCTION.search(row["quote"])
             and not (same_label(category, topic) or same_label(category, subject))
-            and not _identity(row, subject)[0] and bool(excerpts(row, expanded=True)))
+            and not (positive or negative or other) and bool(excerpts(row, expanded=True)))
 
 
 def classification_groups(records):
@@ -260,7 +273,7 @@ def validate_assessments(payload, result):
 
 
 def classification_scope(entity, objective):
-    data = ["objective-v2", entity.removeprefix("semantic:"), objective]
+    data = ["objective-v3", entity.removeprefix("semantic:"), objective]
     return hashlib.sha256(json.dumps(data).encode()).hexdigest()
 
 
@@ -294,7 +307,7 @@ def apply_assessments(rows, payload, result, *, review=None):
             continue
         topic = membership_topic(payload["entity"], row)
         if assessment.classification == "match":
-            if (len(set(words(quote)) - set(words(row["name"]))) < 3
+            if (_identity(row, payload["entity"])[2] or len(set(words(quote)) - set(words(row["name"]))) < 3
                     or not admissible_match(quote, row["quote"], topic, payload["entity"])):
                 continue
         elif _identity(row, payload["entity"])[0] or same_label(_label(row), topic) or same_label(_label(row), payload["entity"]):

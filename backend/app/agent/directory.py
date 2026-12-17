@@ -155,15 +155,20 @@ READ_DIRECTORY = r"""options => {
    const name = clean(title?.innerText || overlay?.name || anchor.innerText);
    const quote = clean(card.innerText);
    if (!name || !quote.includes(name)) {skipped.push(card); continue;}
-   const labels = [...card.querySelectorAll('[itemprop=category],[data-category-label],.category')]
-     .filter(visible).map(e=>clean(e.innerText)).filter(Boolean);
+   const labelNodes = [...card.querySelectorAll('[itemprop=category],[data-category-label],.category')].filter(visible);
+   const labels = labelNodes.map(e=>clean(e.innerText)).filter(Boolean);
    const inline = [...card.innerText.matchAll(/(?:^|\n)\s*(?:category|type):\s*([^\n]+)/gi)].map(m=>clean(m[1]));
    const category = labels[0] || inline[0] || '';
-   const paragraphs = [...card.querySelectorAll('p,[itemprop=description]')].filter(visible).map(n=>clean(n.innerText));
-   const lines = card.innerText.split('\n').map(clean).filter(line=>line && line!==name && line!==category);
-   const description = (paragraphs.length ? paragraphs : lines).join(' ');
-   const topics = [...card.querySelectorAll('a[href],[itemprop=keywords],[data-tag-label]')]
-     .filter(e=>visible(e) && topicLink(e)).map(e=>clean(e.innerText)).filter(Boolean);
+   // A label or tag can itself be marked up as a paragraph. Keep metadata
+   // separate from claims about the record's function, even under wrappers.
+   const tagNodes = [...card.querySelectorAll('a[href],[itemprop=keywords],[data-tag-label]')]
+     .filter(e=>visible(e) && topicLink(e));
+   const topics = tagNodes.map(e=>clean(e.innerText)).filter(Boolean);
+   // A competing predicate can be outside the first paragraph. Only use
+   // verbatim lines, never reconstruct markup into a new affirmative claim.
+   const lines = card.innerText.split('\n').map(clean).filter(line=>line && line!==name &&
+     !labels.includes(line) && !topics.includes(line) && !/^(?:category|type|tags?|keywords?):\s*/i.test(line));
+   const description = lines.join(' ');
    const href = anchor.href;
    if (!/^https?:\/\//i.test(href) || href.length > 1800) {skipped.push(card); continue;}
    const ambiguous = titles.some(e=>clean(e.innerText)!==name) ||
@@ -287,7 +292,7 @@ def _observation_digest(state):
     inputs = ("name", "category", "description", "quote", "topics", "collection_kind", "cells", "headers",
               "source_url", "observed_url", "observed_at", "id", "step_id", "classification_conflict")
     rows = {key: [row.get(field) for field in inputs] for key, row in state["records"].items()}
-    payload = json.dumps(["directory-v1", scope, rows], ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    payload = json.dumps(["directory-v2", scope, rows], ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(payload.encode()).hexdigest()
 
 
@@ -343,6 +348,10 @@ class DirectoryCollection:
         state["terminal"] = False
         if sensitive_url(url):
             return None, "The directory location cannot be retained as public evidence"
+        try:
+            policy.check(url)
+        except ValueError:
+            return None, "The directory location is outside the authorized collection scope"
         if (observation.get("http_status") or 0) >= 400:
             return None, "The server returned an error instead of an accessible directory"
         controls = [e for e in observation.get("elements", []) if e.get("visible") and not e.get("blocked_by_modal")]

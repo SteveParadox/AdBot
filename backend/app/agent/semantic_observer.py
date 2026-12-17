@@ -175,7 +175,9 @@ class Observer:
         same_document = False
         if self.document is not None and self.page == page:
             try:
-                same_document = await self.document.evaluate("s=>s.document===document")
+                same_document = await self.document.evaluate(
+                    "s=>s.document===document && s.root===document.documentElement"
+                )
             except BrowserError:
                 pass
         if not same_document:
@@ -189,7 +191,7 @@ class Observer:
             self.directory_cache = None
             self.research_cache = None
             self.previous_research = set()
-            self.document = await page.evaluate_handle("({document,nodes:new WeakMap(),next:0})")
+            self.document = await page.evaluate_handle("({document,root:document.documentElement,nodes:new WeakMap(),next:0})")
             self.generation += 1
         self.page, self.tab_id = page, tab_id
         query, self.pending_query = self.pending_query, None
@@ -208,6 +210,18 @@ class Observer:
         modal = data.pop("blocking_modal")
         coverage["blocking_modal"] = modal
         coverage["viewport_truncated"] = data.pop("viewport_limited")
+        if (research or directory) and not modal:
+            # CSSOM changes and media queries can change visibility without a
+            # DOM mutation. Keep the comparison local to the document handle.
+            # Large views are re-read instead of caching a clipped prefix.
+            rendered = await self.document.evaluate("""s => {
+                const text=document.body?.innerText ?? '';
+                if (text.length>131072 || text!==s.rendered) {
+                    s.rendered=text.length>131072 ? undefined : text;
+                    s.renderRevision=(s.renderRevision || 0)+1;
+                }
+                return s.renderRevision;
+            }""")
         if research and not modal:
             from .research import READ_RESEARCH, terms
             revision = await self.document.evaluate("""s => {
@@ -232,7 +246,7 @@ class Observer:
                 if (s.researchWatch.takeRecords().length) s.researchRevision++;
                 return s.researchRevision;
             }""")
-            key = (self.generation, revision, goal, page.url)
+            key = (self.generation, revision, rendered, goal, page.url)
             cached = self.research_cache
             hit = cached is not None and cached[0] == key and time.monotonic() - cached[1] < .75
             if hit:
@@ -270,7 +284,7 @@ class Observer:
                 if(!s.watch) {
                     s.revision=0;
                     s.watch=new MutationObserver(()=>s.revision++);
-                    s.watch.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true});
+                    s.watch.observe(document,{subtree:true,childList:true,characterData:true,attributes:true});
                     s.events=new AbortController();
                     for(const event of ['input','change','scroll','resize','load'])
                         addEventListener(event,()=>s.revision++,{capture:true,signal:s.events.signal});
@@ -281,7 +295,7 @@ class Observer:
                 return [location.href,document.readyState,s.revision,scrollX,scrollY,innerWidth,innerHeight,
                         !!scope && collectionFiltered(scope)];
             }""")
-            key = (tab_id, stamp, limit, arguments["table"], subject)
+            key = (self.generation, tab_id, stamp, rendered, limit, arguments["table"], subject)
             cached = self.directory_cache
             if cached is not None and cached[0] == key and time.monotonic() - cached[1] < 0.75:
                 data["directory"] = cached[2]

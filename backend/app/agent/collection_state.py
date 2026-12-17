@@ -81,21 +81,30 @@ COLLECTION_STATE = r"""
      return !!match && (!match[1] || clean(context).split(' ').map(unit).includes(unit(match[1])));
    };
    for (const e of controls) {
-     if (!shown(e) || e.matches('input[type=password],input[type=hidden]')) continue;
-     const group=e.closest('fieldset,[role=group],[role=radiogroup],[role=listbox],[role=tablist],section,aside,form');
+     const collapsed=e.closest('details:not([open])');
+     if ((!shown(e) && !collapsed) || e.matches('input[type=password],input[type=hidden]')) continue;
+     const group=e.closest('fieldset,[role=group],[role=radiogroup],[role=listbox],[role=tablist],details,section,aside,form');
      const context=label(e)+' '+label(group);
      const search = e.matches('input[type=search],[role=searchbox],input[name=q]');
-     const relevant = facet.test(context) || !!e.closest('[role=search]') ||
+     // Detect the shape of a facet even when the group name is unfamiliar.
+     // An unrelated standalone opt-in or a sort order isn't a narrowed set.
+     const siblings=e.matches('[role=tab],[role=option],[aria-pressed]') ? e.parentElement?.children : [];
+     const allChoice = val => /^(?:all|any)(?:\s|$)/i.test(clean(val));
+     const alternatives = [...(siblings||[])].some(node=>allChoice(node.innerText)) ||
+       (e.matches('select') && [...e.options].some(o=>allChoice(o.label)));
+     const groupedChoice = !!group?.matches('fieldset,[role=group],[role=radiogroup],[role=listbox],[role=tablist],details') &&
+       e.matches('input[type=radio],input[type=checkbox],[aria-checked],[aria-selected]');
+     const relevant = alternatives || groupedChoice || facet.test(context) || !!e.closest('[role=search]') ||
        (search && !e.closest('nav,header,footer'));
      if (!scope.contains(e) && !relevant) continue;
      if (e.matches('select')) {
        if (!relevant && ![...e.options].some(o=>neutral(o.label,context))) continue;
-       if ([...e.selectedOptions].some(o=>!neutral(o.label,context) &&
+       if ([...e.selectedOptions].some(o=>!neutral(o.label,context) && !allChoice(o.label) &&
           !(o.value==='' && /^(?:select|choose)\b/i.test(clean(o.label))))) return true;
      } else if (e.matches('input[type=checkbox],input[type=radio],[aria-checked=true],[aria-pressed=true],[aria-selected=true]')) {
        if (!relevant || (e.matches('input') && !e.checked)) continue;
        const choice=clean(e.innerText) || clean(e.labels?.[0]?.innerText) || e.getAttribute('aria-label') || e.value;
-       if (!neutral(choice,context)) return true;
+       if (!neutral(choice,context) && !(alternatives && allChoice(choice))) return true;
      } else if ((relevant || search) && clean(e.value ?? e.innerText)) return true;
    }
    return false;

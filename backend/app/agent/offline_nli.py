@@ -135,11 +135,14 @@ class LocalInference:
     def __init__(self, pairs, seconds):
         self.limit = min(1024, max(0, pairs))
         self.deadline = time.monotonic() + min(180, max(0, seconds))
+        self.cancelled = threading.Event()
         self.scores = {}
         self.usage = {"asset": REVISION, "pairs": 0, "cache_hits": 0, "tokens": 0,
                       "cpu_ms": 0, "elapsed_ms": 0, "unavailable": 0}
 
     def score(self, premise, hypothesis, asset=PRIMARY):
+        if self.cancelled.is_set():
+            raise Unavailable("Local inference cancelled")
         if not premise.strip() or len(premise) > 1400 or not hypothesis or len(hypothesis) > 480:
             raise Unavailable("Incomplete input")
         key = (asset.revision, premise, hypothesis)
@@ -149,13 +152,16 @@ class LocalInference:
         start = time.monotonic()
         if self.usage["pairs"] >= self.limit or start >= self.deadline or not installed():
             raise Unavailable("No available local inference budget")
-        if not _CPU.acquire(timeout=self.deadline - start):
-            raise Unavailable("Local inference capacity exhausted")
+        while not _CPU.acquire(timeout=max(0, min(0.1, self.deadline - time.monotonic()))):
+            if self.cancelled.is_set() or time.monotonic() >= self.deadline:
+                raise Unavailable("Local inference capacity exhausted")
         cpu = time.thread_time_ns()
         try:
+            if self.cancelled.is_set() or time.monotonic() >= self.deadline:
+                raise Unavailable("Local inference stopped")
             np, tokenizer, session = _load(asset)
             encoded = tokenizer.encode(premise, hypothesis)
-            if len(encoded.ids) > 160 or time.monotonic() >= self.deadline:
+            if len(encoded.ids) > 160 or self.cancelled.is_set() or time.monotonic() >= self.deadline:
                 raise Unavailable("Local inference cannot cover the complete text in budget")
             self.usage["pairs"] += 1
             self.usage["tokens"] += len(encoded.ids)

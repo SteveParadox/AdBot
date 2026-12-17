@@ -18,7 +18,7 @@ from ..db import AgentStep, AgentTask, emit, transaction
 from ..jobs import owned_job
 from .contracts import AnswerDraft, Decision, ExcerptSelection, Verification
 from .controller import Controller, NavigationFailed
-from .capture_review import capture_proof, check_scope, cited_records
+from .capture_review import capture_proof, check_record_scope, check_scope, cited_records, scoped_condition
 from .directory import DirectoryCollection, directory_link, directory_result, matching_collection
 from .routing import (ExecutionRoute, InformationalAssessment, RouteAssessment, ambiguous_subject, assessed_entity,
                       collection_kinds, exhaustive_request, factual_question, inventory_route, requested_operation, select_route,
@@ -532,6 +532,7 @@ class AgentRunner(Runner):
                 criteria = [*criteria, coverage_criterion]
             if structured.get("restrict_to_objective"):
                 await self.classify_structured(structured)
+                check_record_scope(self.objective, structured["records"])
             if structured["restrict_to_objective"] and not any(
                     row.get("classification") == "match" for row in structured["records"].values()):
                 if enumeration:
@@ -782,6 +783,8 @@ class AgentRunner(Runner):
         category = getattr(self, "enumeration_mode", False) or bool(category_entity(self.objective, self.memory.get("execution_route")))
         if getattr(self, "enumeration_mode", False):
             capture = capture.model_copy(update={"exhaustive": exhaustive, "total_quote": capture.total_quote if exhaustive else None})
+        if scoped_condition(self.objective):
+            capture = capture.model_copy(update={"restrict_to_objective": True})
         group = controller.observer.structural_groups.get(capture.group)
         if group is None or not any(summary["id"] == capture.group for summary in observation.get("record_groups", [])):
             raise ValueError("The selected record group was not offered in this observation")
