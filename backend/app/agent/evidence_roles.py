@@ -53,6 +53,43 @@ def relationship(text, subject):
     return ""
 
 
+# A looser cue such as "generator" suffices to defer a label-only decision
+# in relationship(). It does not on its own establish that a description
+# offers a different product. These stronger patterns inspect the relation.
+_SECONDARY = {
+    "accessory": (
+        r"accessor(?:y|ies)|spare|replacement|(?:compatible|for use|works|used) with|(?:sold|supplied) separately|"
+        r"requires? (?:an? |the )?(?:separate|existing)|third.party|another (?:application|company|provider)"
+    ),
+    "integration": (
+        r"integrations?|add.ons?|connect(?:or|s)?|sync(?:s|hroniz\w*)?|(?:plug.in|plugin) (?:for|linking|to)"
+    ),
+    "creation": (
+        r"for (?:\w+ ){0,3}(?:using|building|developing|creating|making|displaying|installing)|"
+        r"train(?:ing)? (?:for|to|course)|build your own|start(?:up|er) (?:kits?|packages?)|"
+        r"for (?:builders?|manufacturers?|developers?)|recruit(?:er|ment)|to hire"
+    ),
+    "reference": (
+        r"comparison|comparing|reviews?|handbooks?|guides? (?:to|for)|tips? (?:on|for|from)|book about|article about|"
+        r"archive of|how to|evaluated by"
+    ),
+}
+_SECONDARY_PATTERNS = {role: re.compile(rf"\b(?:{expr})\b", re.I) for role, expr in _SECONDARY.items()}
+
+
+def secondary_role(text, subject):
+    """Check whether a secondary role is incidental to this objective."""
+    requested = {term.removesuffix("s") for term in words(subject.replace("-", ""))}
+    for role, pattern in _SECONDARY_PATTERNS.items():
+        if pattern.search(subject) or _PATTERNS[role].search(subject):
+            continue
+        for match in pattern.finditer(text):
+            cue = words(match[0].replace("-", ""))[0].removesuffix("s")
+            if cue in {"for", "with", "to", "using", "from"} or cue not in requested:
+                return role
+    return ""
+
+
 def status_only(text):
     return bool(_STATUS.search(text))
 

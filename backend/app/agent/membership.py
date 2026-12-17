@@ -1,13 +1,20 @@
 """Typed, evidence-bound catalog membership, independent of any generative provider."""
 
+from dataclasses import dataclass
 import math
 import os
-import re
 
-from .classification import _forms, _identity, _label, direct_assessment, literal_label_equal, safe_excerpt, same_label
-from .evidence_roles import has_denial, incompatible_head, relationship, status_only
+from .classification import (
+    _forms, _identity, _label, direct_assessment, literal_label_equal, membership_topic, safe_excerpt, same_label,
+)
+from .evidence_roles import has_denial, label_needs_review, secondary_role, status_only
+from .membership_calibration import distribution, log_odds, verdict
+from .membership_signals import Reading, read
 from .offline_nli import COUNTER, LocalInference, Unavailable, installed
 from .routing import literal_category, literal_tag, words
+
+
+POLICY_VERSION = "membership-v2"
 
 
 def _result(item, verdict="unknown", evidence="", method="insufficient"):
@@ -32,6 +39,7 @@ def observed_item(entity, objective, row):
     return {
         "id": row["id"], "objective": objective, "subject": entity.removeprefix("semantic:"),
         "name": row["name"], "label": _label(row),
+        "collection_kind": row.get("collection_kind"),
         "description": description if description and description in row["quote"] else "",
         "tags": [s for s in row.get("topics", []) if safe_excerpt(s, row["quote"])],
         "operation": "exact_label" if label else "exact_tag" if tag else "semantic",
@@ -51,123 +59,154 @@ def _support(model, premise, subject):
     return example, offering
 
 
-def _contains_phrase(description, subject):
-    return any(re.search(rf"(?<![\w+#-]){re.escape(form)}(?![\w+#-])", description, re.I)
-               for form in _forms(subject))
+@dataclass(frozen=True)
+class Review:
+    subject: str
+    evidence: str
+    reading: Reading
+    label_only: bool
+    aligned_category: str = ""
 
 
-def _other_object(text, subject):
-    """A named object of a preposition need not be what the listing offers."""
-    for form in _forms(subject):
-        if re.search(rf"\b(?:for|from|alongside|next to|used with|about|into)\s+"
-                     rf"(?:(?:a|an|any|your|the|our|other|existing|third-party)\s+)*"
-                     rf"{re.escape(form)}(?![\w+#-])", text, re.I):
-            return True
-    return False
+def _label_only(description):
+    """Set aside an empty placeholder, never a competing named class."""
+    terms = words(description)
+    return not terms or (len(terms) < 4 and terms[-1] in {"item", "product", "offering", "entry", "listing"})
 
 
-def _uncertainty(model, premise, subject):
-    singular = min(_forms(subject), key=lambda word: (len(word), word))
-    contradiction, _, neutral = model.score(
-        premise, f"This listing is for {_article(singular)} {singular} itself.", COUNTER,
-    )
-    _, _, broad_neutral = model.score(premise, f"This is related to {subject}.", COUNTER)
-    return contradiction, neutral, broad_neutral
-
-
-def _unclear(text):
-    return bool("?" in text or status_only(text) or re.search(
-        r"\b(?:pending|unspecified|unknown|may be|might be|soon|future|coming|"
-        r"plans? to|expected to|aims? to|aspir(?:e|es|ing)|details? on request)\b", text, re.I))
-
-
-def _semantic(item, model):
-    subject = " ".join(item.get("subject", "").casefold().split())
+def prepare(item):
+    """Keep literal, explicit, contextual and insufficient evidence separate."""
+    if any(not isinstance(item.get(k) or "", str)
+           for k in ("label", "name", "subject", "description", "objective", "target_type", "record_type")):
+        return _result(item)
+    subject = " ".join((item.get("subject") or "").casefold().split())
     label, description, name = (item.get(field) or "" for field in ("label", "description", "name"))
     observed = "\n".join((name, label, description))
-    if (not subject or len(subject) > 160 or not (label or description) or item.get("truncated")
+    if (not subject or len(subject) > 160 or not (label.strip() or description.strip()) or item.get("truncated")
             or len(label) > 160 or len(description) > 1400 or not safe_excerpt(label or description, observed)):
         return _result(item)
     if target := item.get("target_type"):
         actual = item.get("record_type")
-        if not actual:
+        if not actual or not safe_excerpt(actual, actual):
             return _result(item)
         if not same_label(actual, target):
             return _result(item, "nonmatch", actual, "record_type")
-    row = {"name": name, "category": label, "quote": observed, "description": description}
-    positive, negative, other = _identity(row, subject)
-    denied = has_denial(description)
-    if (positive and (negative or denied or other)) or item.get("conflict"):
-        return _result(item, method="conflict")
-    role = relationship(description, subject)
-    if not role and _other_object(description, subject):
-        role = "incidental_object"
-    if role and not positive:
-        return _result(item, "nonmatch", description, role)
-    if label and relationship(label, subject) and not description:
-        return _result(item, "nonmatch", label, "related_only")
-    explicit, quote = direct_assessment("semantic:" + subject, row)
-    if explicit != "unknown" and quote and not _unclear(description) and not (explicit == "match" and denied):
-        return _result(item, "match" if explicit == "match" else "nonmatch", quote, "direct")
-    if incompatible_head(description, subject) and same_label(label, subject):
-        return _result(item, method="conflict")
-    if not model or _unclear(description):
-        return _result(item)
 
-    # A label cannot override the more specific account of what the offering does.
-    # In the absence of such an account, use a visible category as a typed premise.
-    generic = len(words(description)) < 4
-    if label and generic and not denied:
-        if set(words(label)) < set(words(subject)):
-            return _result(item)
-        if role := relationship(label, subject):
-            return _result(item, "nonmatch", label, role)
-        premise, evidence = f"This is {_article(label)} {label}.", label
-    elif description:
-        premise = evidence = description
-    else:
+    row = {"name": name, "category": label, "quote": observed, "description": description,
+           "collection_kind": item.get("collection_kind")}
+    positive, negative, other = _identity(row, subject) if description else (None, None, False)
+    reading = read(item, subject)
+    denied = has_denial(description)
+    if (reading.conflict or item.get("conflict") or
+            (positive and (negative or denied or other or reading.secondary or reading.excluded))):
+        return _result(item, method="conflict")
+    if reading.secondary:
+        return _result(item, "nonmatch", description, "related_only")
+    if reading.needs_detail or len(reading.audience) > 160:
         return _result(item)
+    if negative or reading.excluded:
+        return _result(item, "nonmatch", negative or description, "counterevidence")
+    if not reading.features["scope_gap"]:
+        if reading.explicit_offer:
+            return _result(item, "match", description, "direct")
+        explicit, quote = direct_assessment("semantic:" + subject, row)
+        if explicit == "match" and quote and not denied and (
+                positive or (quote == label and not label_needs_review(description, subject))):
+            return _result(item, "match", quote, "direct")
+    if has_denial(subject) and not reading.features["assertion"]:
+        return _result(item)
+    if label and _label_only(description) and not denied:
+        if reading.features["scope_gap"] or set(words(label)) < set(words(subject)):
+            return _result(item)
+        if has_denial(label) or status_only(label) or "?" in label:
+            return _result(item)
+        if secondary_role(label, subject):
+            return _result(item, "nonmatch", label, "related_only")
+        return Review(subject, label, reading, True)
+    # The reverse frame must see the whole description. Never score a
+    # prefix that could conceal a qualifier or exclusion.
+    if not description.strip() or len(description) > 480:
+        return _result(item)
+    topic = membership_topic("semantic:" + subject, row)
+    category = label if label and (same_label(label, subject) or same_label(label, topic)) else ""
+    if category and other and not reading.features["assertion"]:
+        return _result(item, method="conflict")
+    return Review(subject, description, reading, False, category)
+
+
+def _label_verdict(model, review):
+    """A typed category without functional detail has a separate policy."""
+    label = review.evidence
+    premise = f"This is {_article(label)} {label}."
+    example, offering = _support(model, premise, review.subject)
+    if min(example, offering) >= .38 and math.sqrt(example * offering) >= .65:
+        return "match"
+    if max(example, offering) <= .10:
+        return "nonmatch"
+    return "unknown"
+
+
+def _audience(model, description, audience):
+    claim = f"This offering is intended for {audience}."
+    contradiction, support, _ = model.score(description, claim, COUNTER)
+    if contradiction >= .95:
+        return "nonmatch"
+    if support >= .20 or (contradiction < .20 and model.score(description, claim) >= .80):
+        return "match"
+    return "unknown"
+
+
+def signals(model, review):
+    """Six bounded probes plus up to two audience or category checks."""
+    premise, subject = review.evidence, review.subject
+    singular = min(_forms(subject), key=lambda word: (len(word), word))
+    kind = f"{_article(singular)} {singular}"
     example, offering = _support(model, premise, subject)
-    if denied and not (min(example, offering) > 0.90 and not negative and
-                       not re.search(r"\b(?:not|no|cannot|never|unsupported)\b", description, re.I)):
-        # A positive and a negative in different clauses warrant independent
-        # inspection. One assertion cannot resolve its own contradiction.
-        for part in re.split(r"(?<=[.!?])\s+|\s+(?:but|although|however)\s+", description)[:3]:
-            if not has_denial(part) and len(words(part)) >= 3:
-                if _contains_phrase(part, subject) or max(_support(model, part, subject)) >= 0.38:
-                    return _result(item, method="conflict")
-        if negative or same_label(label, subject):
-            return _result(item, method="conflict")
-        if min(example, offering) > 0.85:
-            return _result(item)
-        if _uncertainty(model, description, subject)[1] > 0.8:
-            return _result(item)
-        return _result(item, "nonmatch", description, "counterevidence")
-    if has_denial(subject) and not _contains_phrase(description, subject):
+    raw = {
+        "example": example,
+        "offering": offering,
+        "function": model.score(premise, f"You can use this as {kind}."),
+        "reverse": model.score(f"This is {kind}.", premise),
+    }
+    for name, claim in (("role", f"This listing is for {kind} itself."),
+                        ("related", f"This is related to {subject}.")):
+        scores = model.score(premise, claim, COUNTER)
+        for relation, score in zip(("contradiction", "entailment", "neutral"), scores, strict=True):
+            raw[f"{name}_{relation}"] = score
+    features = {**review.reading.features, **{k: log_odds(v) for k, v in raw.items()}}
+    audience = "match"
+    if features["scope_gap"]:
+        audience = _audience(model, premise, review.reading.audience)
+    category_support = False
+    if (review.aligned_category and not features["scope_gap"] and not features["denial"]
+            and not features["limited_claim"] and not features["promotional"]
+            and features["offering"] >= 0 and features["role_contradiction"] < 0):
+        # The full subject already has positive support. Check the observed
+        # category independently against the unaugmented description. Never
+        # put a tag or label in the premise to make it entail itself.
+        label = review.aligned_category.casefold()
+        category_support = model.score(premise, f"The category is {label}.") >= .5
+    return features, audience, category_support
+
+
+def _semantic(item, model):
+    review = prepare(item)
+    if not isinstance(review, Review):
+        return review
+    if not model:
         return _result(item)
-    # Require agreement between two framings. Ambiguous pair scores receive
-    # an independent three-way check instead of treating low entailment as denial.
-    joint = math.sqrt(example * offering)
-    if joint >= 0.65 and min(example, offering) >= 0.38:
-        return _result(item, "match", evidence, "entailment")
-    if evidence == label and max(example, offering) <= 0.10:
-        return _result(item, "nonmatch", evidence, "different_category")
-    contradicts, neutral, broad_neutral = _uncertainty(model, premise, subject)
-    if broad_neutral >= 0.75 and (neutral >= 0.50 or joint < 0.20):
+    if review.label_only:
+        decision = _label_verdict(model, review)
+        method = "category_entailment"
+    else:
+        features, audience, category_support = signals(model, review)
+        if audience == "nonmatch":
+            return _result(item, "nonmatch", review.evidence, "scope")
+        decision = verdict(features, distribution(features), audience, category_support)
+        method = "entailment" if decision == "match" else "different_offering"
+    if decision == "unknown":
         return _result(item)
-    if joint >= 0.35 and min(example, offering) >= 0.20 and contradicts < 0.8:
-        return _result(item, "match", evidence, "entailment")
-    if re.search(r"\b(?:and|plus|also)\b", description, re.I) and broad_neutral <= 0.5:
-        # A co-offered service need not be the first item in a list.
-        co_offered = model.score(f"What is for sale? {description}", f"They offer {subject}.")
-        if co_offered >= 0.90 and (_contains_phrase(description, subject) or
-                                  (contradicts < 0.5 and max(example, offering) >= 0.20)):
-            return _result(item, "match", description, "co_offering")
-    if same_label(label, subject) or _contains_phrase(description, subject):
-        return _result(item)
-    if max(example, offering) <= 0.25 and contradicts >= 0.65 and broad_neutral < 0.75:
-        return _result(item, "nonmatch", evidence, "different_offering")
-    return _result(item)
+    return _result(item, decision, review.evidence, method)
 
 
 def evaluate(items, *, model=None, use_installed=True):
