@@ -9,8 +9,10 @@ from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from time import time
+from typing import NamedTuple
 
 WINDOWS = {"day": 1, "week": 7, "month": 30, "year": 365}
+_DIGIT = re.compile(r"\d")
 ISO = re.compile(r"^\d{4}-\d{2}-\d{2}(?:$|T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,6})?)?(?:Z|[+-]\d{2}:\d{2})?)$")
 ISO_DATE = re.compile(r"(?<![\w\d])\d{4}-\d{2}-\d{2}(?![\d-])")
 VERSION = re.compile(r"(?<![\d.])\d+(?:\.\d+){2,}(?!\d|[.,]\d)")
@@ -18,11 +20,14 @@ UNITS = (
     r"percentage points?|percent(?:age)?|%|bps|basis points?|"
     r"usd|ngn|eur|gbp|cad|aud|jpy|inr|zar|naira|dollars?|euros?|pounds?|"
     r"gb|tb|mb|kb|gib|tib|mib|kwh|mwh|kw|mw|watts?|w|"
-    r"ghz|mhz|khz|hz|kg|mg|km|cm|mm|metres?|meters?|miles?|"
+    r"ghz|mhz|khz|hz|kg|mg|g|tonnes?|tons?|kilograms?|milligrams?|grams?|"
+    r"km|cm|mm|m|(?:kilo|centi|milli)?(?:metres?|meters?)|miles?|litres?|liters?|"
     r"milliseconds?|ms|seconds?|minutes?|hours?|days?|weeks?|months?|years?|"
     r"million|billion|trillion|thousand"
 )
 GROUPED = re.compile(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?")
+SPACED = re.compile(r"(?<![\w.,])\d{1,3}(?:[ \u202f\u00a0]\d{3})+(?!\d)")
+ADJACENT = re.compile(r"(?<![\w.,])\d{1,3}(?: +\d{1,3})+(?!\d)")
 DECIMAL_TOKEN = re.compile(r"(?<![\w.,])\d+(?:[.,]\d+)+(?!\d|[.,]\d)")
 PERIOD = re.compile(r"(?<![\w€£$₦.])(?:\d{4}-\d\d-\d\d|(?:19|20)\d\d)\b")
 NUMBER = re.compile(
@@ -30,17 +35,48 @@ NUMBER = re.compile(
     r"(?P<currency>USD|NGN|EUR|GBP|CAD|AUD|JPY|INR|ZAR)?\s*"
     r"(?P<value>" + GROUPED.pattern + r"|\d{1,3}(?:\.\d{3})+,\d+|\d+(?:[.,]\d+)?|\.\d+)(?!\d|[.,]\d)"
     r"(?:\s*(?P<scale>thousand|million|billion|trillion)\b)?"
-    r"(?:\s*(?P<unit>" + UNITS + r")(?=\b|(?<=%)))?", re.I
+    r"(?:\s*(?P<unit>" + UNITS + r")(?=\b|(?<=%)))?"
+    r"(?:(?:\s*/\s*|\s+per\s+)(?P<per>[^\W\d_]+)\b)?", re.I
 )
 CURRENCIES = {"₦": "NGN", "€": "EUR", "£": "GBP", "$": "$",
               "naira": "NGN", "dollar": "$", "dollars": "$", "euro": "EUR", "euros": "EUR",
               "pound": "GBP", "pounds": "GBP"}
+MONEY = {"USD", "NGN", "EUR", "GBP", "CAD", "AUD", "JPY", "INR", "ZAR", "$"}
+_FREQUENCY = {"hourly": "hour", "daily": "day", "weekly": "week", "monthly": "month",
+              "quarterly": "quarter", "annual": "year", "annually": "year", "yearly": "year"}
+_RATE = re.compile(r"\b(" + "|".join(_FREQUENCY) + r")\b|(?:/|\b(?:per|each|every|an?)\s+)"
+                   r"(hour|day|week|month|quarter|year)\b", re.I)
 SCALE_EXPONENTS = {"thousand": 3, "million": 6, "billion": 9, "trillion": 12}
 ALIASES = {"percent": "%", "percentage": "%", "percentage point": "pp", "percentage points": "pp",
            "basis point": "bps", "basis points": "bps", "watts": "w", "watt": "w",
            "milliseconds": "ms", "millisecond": "ms", "seconds": "second", "minutes": "minute",
            "hours": "hour", "days": "day", "weeks": "week", "months": "month", "years": "year",
            "metres": "m", "metre": "m", "meters": "m", "meter": "m", "miles": "mile"}
+for short, names in {
+    "g": ("gram",), "kg": ("kilogram",), "mg": ("milligram",), "tonne": ("tonne",), "ton": ("ton",),
+    "km": ("kilometre", "kilometer"), "cm": ("centimetre", "centimeter"), "mm": ("millimetre", "millimeter"),
+    "litre": ("litre", "liter"),
+}.items():
+    for name in names:
+        ALIASES[name] = ALIASES[name + "s"] = short
+
+
+def qualifiers(text):
+    """Keep limitations attached to the same statement as its observation."""
+    flags = set()
+    if re.search(r"\bnot\b(?!\s+only\b)|n['’]t\b|\bnever\b", text, re.I):
+        flags.add("negated")
+    if re.search(r"\b(?:if|could|would|might|possibly|potentially|hypothetically)\b|\bmay\s+[a-z]", text, re.I):
+        flags.add("conditional")
+    if re.search(r"\b(?:approximately|approx\.?|about|roughly|estimated)\s+[$£€₦\d]|[~≈]\s*\d", text, re.I):
+        flags.add("approximate")
+    if re.search(r"\b(?:less than|below|under|up to|at most|no more than)\s+[$£€₦\d]|[<≤]", text, re.I):
+        flags.add("upper")
+    if re.search(r"\b(?:more than|above|over|at least|starting (?:at|from))\s+[$£€₦\d]|[>≥]", text, re.I):
+        flags.add("lower")
+    if re.search(r"\d\s*(?:[-–—]|to|through)\s*[$£€₦]?\d", ISO_DATE.sub("", text), re.I):
+        flags.add("range")
+    return frozenset(flags)
 
 
 def parse_date(value, now=None):
@@ -145,9 +181,30 @@ def observed_offer_time(retrieved, headers):
     return retrieved - int(age)
 
 
+def rate_periods(text):
+    """Keep explicit intervals apart. No monthly/annual conversion is implicit."""
+    return {_FREQUENCY[match[1].casefold()] if match[1] else match[2].casefold()
+            for match in _RATE.finditer(text)}
+
+
+def same_measure_role(left, right, values):
+    """Require a matching observed unit before accepting alternate wording."""
+    for unit, _ in values:
+        base, _, interval = unit.partition("/")
+        if base in MONEY and {left, right} <= {"cost", "costs", "price", "prices"}:
+            return True
+        if interval and _FREQUENCY.get(left, left) == _FREQUENCY.get(right, right) == interval:
+            return True
+    return False
+
+
 def quantities(text):
     """Normalize exact numerical observations, not arbitrary calculations."""
-    text = str(text).replace("\u00a0", " ").replace("\u202f", " ")
+    text = str(text)
+    if not _DIGIT.search(text):
+        return set()
+    text = SPACED.sub(lambda m: "".join(m.group().split()), text)
+    text = text.replace("\u00a0", " ").replace("\u202f", " ")
     found = set()
     # ISO dates and dotted software versions cannot be decomposed into
     # independent numbers that happen to match unrelated facts.
@@ -155,6 +212,11 @@ def quantities(text):
         for match in pattern.finditer(text):
             found.add((kind, match.group()))
         text = pattern.sub(" ", text)
+    # A malformed thousands group must not yield two independently
+    # attributable amounts. Table observations are parsed cell by cell.
+    for match in ADJACENT.finditer(text):
+        found.add(("ambiguous_number", match.group()))
+    text = ADJACENT.sub(" ", text)
     # Preserve ranges as two positive endpoints rather than a negative second
     # value. Explicit standalone minus signs remain meaningful.
     text = re.sub(r"(?<=\d)\s*[-–—]\s*(?=\d)", " to ", text)
@@ -163,7 +225,13 @@ def quantities(text):
     for token in DECIMAL_TOKEN.finditer(text):
         if not NUMBER.fullmatch(token.group()):
             found.add(("ambiguous_number", token.group()))
+    intervals = rate_periods(text)
     for match in NUMBER.finditer(text):
+        if match.end() < len(text) and text[match.end()].isalnum():
+            # Unknown attached unit or scientific notation. A numeric prefix
+            # of such a token cannot independently support another measure.
+            found.add(("ambiguous_number", match.group()))
+            continue
         try:
             # Build the exponent directly. Multiplying even by one under
             # the default decimal context can round long identifiers.
@@ -189,13 +257,23 @@ def quantities(text):
             found.add(("ambiguous_scale", value))
             continue
         prefix = (match["currency"] or "").upper() or CURRENCIES.get(match["symbol"], "")
-        suffix = CURRENCIES.get(unit, unit.upper() if unit.upper() in
-                                {"USD", "NGN", "EUR", "GBP", "CAD", "AUD", "JPY", "INR", "ZAR"}
-                                else "")
-        if prefix and suffix and prefix != suffix:
+        suffix = CURRENCIES.get(unit, unit.upper() if unit.upper() in MONEY else "")
+        if prefix and unit and prefix != suffix:
             found.add(("ambiguous_currency", value))
             continue
         unit = prefix or suffix or ALIASES.get(unit, unit)
+        if len(intervals) > 1 and (unit or not PERIOD.fullmatch(match["value"])):
+            # Multiple possible payment or measurement intervals in
+            # one clause require disambiguation before comparison.
+            found.add(("ambiguous_interval", value))
+            continue
+        if match["per"]:
+            denominator = match["per"].casefold()
+            unit += "/" + ALIASES.get(denominator, denominator)
+        elif intervals and _RATE.match(text[match.end():].lstrip()) and (unit or not PERIOD.fullmatch(match["value"])):
+            # The interval must qualify this amount. An annual report
+            # mentioning a price is not evidence of an annual price.
+            unit += "/" + next(iter(intervals))
         found.add((unit, value))
     return found
 
@@ -227,20 +305,74 @@ def _clauses(text):
         yield part[start:]
 
 
+def _identifiers(text):
+    # Keep mixed names as one unit. Splitting a model code into letters and
+    # a number would allow a quantity to migrate to a sibling model.
+    return {word.casefold() for word in re.findall(r"\b[^\W\d_]+\d+\w*\b", text)}
+
+
 def _measurements(text):
     """Keep distinguishable entity, date and column tokens beside their values."""
     # Split independent observations before matching. Retain a date or year
     # as a local anchor so it cannot migrate to a neighbouring observation.
+    if not _DIGIT.search(text):
+        return
     for part in _clauses(text):
         values = quantities(part)
         if not values:
             continue
         anchors = set(re.findall(r"[^\W\d_]{2,}", NUMBER.sub(" ", part).casefold()))
+        anchors.update(_identifiers(part))
         anchors -= {"the", "and", "was", "are", "is", "of", "in", "at", "by", "for", "as", "to",
                     "on", "it", "its", "were", "has", "had", "with", "an", "from", "or", "this"}
         if len(values) > 1:
             anchors.update(PERIOD.findall(part))
         yield part, values, anchors
+
+
+class Witness(NamedTuple):
+    values: set
+    words: set
+    scope: frozenset
+    column: str = ""
+    item: str = ""
+
+    def matches_column(self, claim):
+        if not self.column:
+            return True
+        label = re.sub(r"\([^()]{1,20}\)\s*$", "", self.column)
+        keys = {term.removesuffix("s") for term in re.findall(r"[^\W\d_]{2,}", label)}
+        if keys:
+            stated = {term.removesuffix("s") for term in re.findall(r"[^\W\d_]{2,}", claim.casefold())}
+            return bool(keys & stated)
+        # A numeric period can label a column without being a body value.
+        return bool(set(PERIOD.findall(self.column)) & set(PERIOD.findall(claim)))
+
+
+def _table_observations(cells, header):
+    """Use only aligned cells. Dates in the first row qualify body values."""
+    if (not isinstance(cells, list) or not isinstance(header, list) or len(header) != len(cells)
+            or not all(isinstance(v, str) for v in cells + header)
+            or not all(v.strip() for v in header) or len({s.casefold().strip() for s in header}) != len(header)):
+        return
+    dates = {i for i, (name, cell) in enumerate(zip(header, cells)) if PERIOD.fullmatch(cell)
+             and re.search(r"\b(?:year|period|date)\b", name, re.I)}
+    item = " ".join(c for i, c in enumerate(cells) if i in dates or not quantities(c))
+    for name, cell in zip(header, cells):
+        qualifier = re.search(r"\(([^()]{1,20})\)\s*$", name)
+        column_unit = ""
+        if qualifier and re.fullmatch(UNITS, qualifier[1], re.I):
+            column_unit = next(iter(quantities("1 " + qualifier[1])))[0]
+        for part, values, anchors in _measurements(cell):
+            if column_unit:
+                if any(unit and unit != column_unit for unit, value in values):
+                    continue
+                values = {(column_unit, value) for _, value in values}
+            anchors.update(re.findall(r"[^\W\d_]{2,}", f"{item} {name}".casefold()))
+            anchors.update(_identifiers(item))
+            anchors.update(PERIOD.findall(name))
+            anchors.update(PERIOD.findall(item))
+            yield Witness(values, anchors, qualifiers(part), name.strip().casefold(), item.strip().casefold())
 
 
 def _observations(quote):
@@ -251,27 +383,21 @@ def _observations(quote):
     except (ValueError, RecursionError):
         data = None
     if not isinstance(data, dict):
-        yield from ((values, anchors) for _, values, anchors in _measurements(quote))
+        yield from (Witness(values, anchors, qualifiers(part)) for part, values, anchors in _measurements(quote))
         return
     cells, header = data.get("cells"), data.get("first_row")
-    if isinstance(cells, list) and isinstance(header, list):
-        # A PDF first row gives positional context only. A number occurring
-        # solely in another column (or in the header) cannot support a value.
-        if len(cells) == len(header) and all(isinstance(v, str) for v in cells + header):
-            item = " ".join(c for c in cells if not quantities(c))
-            for name, cell in zip(header, cells):
-                for _, values, anchors in _measurements(cell):
-                    anchors.update(re.findall(r"[^\W\d_]{2,}", f"{item} {name}".casefold()))
-                    yield values, anchors
+    if "cells" in data or "first_row" in data:
+        yield from _table_observations(cells, header)
         return
     offer = data.get("offer")
     if isinstance(offer, dict):
         price, currency = offer.get("price"), offer.get("priceCurrency")
         if isinstance(price, str) and isinstance(currency, str) and currency:
-            for _, values, anchors in _measurements(currency + " " + price):
+            for part, values, anchors in _measurements(currency + " " + price):
                 anchors.add("price")
                 anchors.update(re.findall(r"[^\W\d_]{2,}", str(data.get("product", "")).casefold()))
-                yield values, anchors
+                anchors.update(_identifiers(str(data.get("product", ""))))
+                yield Witness(values, anchors, qualifiers(part))
         data = {**data, "offer": {k: v for k, v in offer.items() if k not in {"price", "priceCurrency"}}}
     stack = [data]
     while stack:
@@ -281,7 +407,23 @@ def _observations(quote):
         elif isinstance(value, list):
             stack.extend(value)
         elif isinstance(value, (str, int, float)) and not isinstance(value, bool):
-            yield from ((values, anchors) for _, values, anchors in _measurements(str(value)))
+            yield from (Witness(values, anchors, qualifiers(part)) for part, values, anchors in _measurements(str(value)))
+
+
+def table_statements(quote, claim=None):
+    """Index only comparable, explicitly aligned row and column coordinates."""
+    if not quote.startswith("{") or '"cells"' not in quote:
+        return
+    target = quantities(claim) if claim else None
+    for row in _observations(quote):
+        if not row.column or not row.item or len(row.values) != 1:
+            continue
+        unit, value = next(iter(row.values))
+        if unit.startswith("ambiguous_"):
+            continue
+        if target is not None and ((unit, value) not in target or not row.matches_column(claim)):
+            continue
+        yield ("different_value", "table", row.item, row.column, unit, row.scope), value
 
 
 def numerical_support(claim, quotes):
@@ -297,19 +439,33 @@ def numerical_support(claim, quotes):
     witnesses = defaultdict(list)
     context = defaultdict(set)
     for quote in quotes:
-        for amounts, words in _observations(quote):
-            for amount in amounts:
-                witnesses[amount].append(words)
-                context[amount[0]].update(words)
+        for row in _observations(quote):
+            for amount in row.values:
+                witnesses[amount].append(row)
+                context[amount[0]].update(row.words)
     for part, values, anchors in expected:
         # A simple subject and predicate cannot be supported by another
         # subject's amount, even when that is the only number retrieved.
         names = {w.casefold() for w in re.findall(r"\b[A-Z][^\W\d_]+", part)} & anchors
+        names.update(_identifiers(part))
+        scope = qualifiers(part)
+        # A range report may summarize two exact observations. The reverse
+        # is not safe: one endpoint is never proof of an exact value.
+        allowed_scopes = {scope}
+        if "range" in scope and len(values) == 2 and len({v[0] for v in values}) == 1:
+            allowed_scopes.add(scope - {"range"})
+        periods = set(PERIOD.findall(part))
+        measured = {v for v in values if v[0] not in {"", "date"} or str(v[1]) not in periods}
         for value in values:
             if value[0].startswith("ambiguous_"):
                 return False
+            # Require the date on every other quantity, even if it came
+            # from the column label. An isolated date still needs a witness.
+            if measured and value not in measured:
+                continue
             shared = names | (anchors & context[value[0]]) | {a for a in anchors if a[0].isdigit()}
-            if not any(shared <= words for words in witnesses[value]):
+            if not any(shared <= row.words and row.scope in allowed_scopes and row.matches_column(part)
+                       for row in witnesses[value]):
                 return False
     return True
 

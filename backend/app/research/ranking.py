@@ -12,6 +12,8 @@ from urllib.parse import unquote, urlsplit
 
 from courlan import extract_domain
 
+from .policy import PublicPolicy, canonical_key
+
 STOP = set("what which where about latest for from with this that those more have find will when were would your best the and of to in is are a an on by how".split())
 TOKEN = re.compile(r"[^\W_]+", re.UNICODE)
 GOVERNMENT = re.compile(r"(?:^|\.)(?:gov|gouv)(?:\.[a-z]{2})?$")
@@ -25,6 +27,17 @@ def tokens(text):
 
 def domain_group(url):
     return extract_domain(url, fast=False, blacklist=None) or urlsplit(url).hostname or ""
+
+
+def origin_id(url):
+    """An identity hint only. Never fetch a link or make it a citation here."""
+    try:
+        normalized = canonical_key(PublicPolicy().check(url))
+        if urlsplit(normalized).path in {"", "/"}:
+            return None
+    except (ValueError, AttributeError, TypeError):
+        return None
+    return hashlib.sha256(normalized.encode()).hexdigest()
 
 
 def source_signals(url, metadata=None, technical=False):
@@ -173,16 +186,26 @@ class Independence:
         # independence only. Recompute from records so recovery behaves the
         # same as uninterrupted ingestion. A generic byline is uninformative.
         origins = {}
+        declarations = any(row.get("metadata", {}).get("declared_origin_digest") for row in sources.values())
         for source in sources.values():
             if source["id"] not in self.domains:
                 continue
             domain = self.domains[source["id"]]
+            # A syndicator's canonical link can only reduce the number of
+            # possible origins. It cannot modify the actual address or confer
+            # publisher authority. Persist only a digest, never the new URL.
+            if declarations:
+                declared = source.get("metadata", {}).get("declared_origin_digest")
+                for digest in (declared, origin_id(source["url"])):
+                    if digest:
+                        self.union(domain, origins.setdefault(("canonical", digest), domain))
             for field in ("author", "og:site_name"):
                 name = " ".join(TOKEN.findall(source.get("metadata", {}).get(field, "").casefold()))
                 if len(name) < 6 or name in {"editor", "news desk", "admin", "staff", "editorial team", "staff writer"}:
                     continue
                 key = (field, name)
                 self.union(domain, origins.setdefault(key, domain))
+        counts = Counter(self.root(domain) for domain in set(self.domains.values()))
         for source in sources.values():
             identifier = source["id"]
             if identifier not in self.domains:
@@ -192,12 +215,35 @@ class Independence:
             source["independence_group"] = group
             source["independence_assessment"] = {
                 "registrable_domain": domain,
-                "possible_shared_origin": any(other != domain and self.root(other) == group
-                                              for other in set(self.domains.values())),
+                "possible_shared_origin": counts[group] > 1,
                 "method": "domain_text_and_declared_origin",
             }
         return sum(bool(row.get("independence_assessment", {}).get("possible_shared_origin"))
                    for row in sources.values())
+
+
+_REFERENCE = re.compile(r"""https?://[^\s<>"']{1,1024}""", re.I)
+
+
+def _origin_markers(text):
+    words = TOKEN.findall(text.casefold())
+    for i in range(max(1, len(words) - 11)):
+        span = tuple(words[i:i + 12])
+        if span:
+            yield ("span", span)
+    # A short release with new framing or articles changed has no shared
+    # twelve-word shingle. Retain numbers and negation in shorter matches.
+    for sentence in re.split(r"(?<=[.!?])\s+", text.casefold()):
+        parts = tuple(word for word in TOKEN.findall(sentence) if word not in {"a", "an", "the"})
+        if 7 <= len(parts) <= 32 and len(set(parts) - STOP) >= 4:
+            yield ("sentence", parts)
+    # A reused non-root source link is counterevidence to independence.
+    # Never follow or expose an embedded link as a verified citation.
+    for index, match in enumerate(_REFERENCE.finditer(text)):
+        if index >= 8:
+            break
+        if digest := origin_id(match.group().rstrip(").,;!?]")):
+            yield ("reference", digest)
 
 
 def supporting_lineages(ids, evidence, sources):
@@ -208,18 +254,25 @@ def supporting_lineages(ids, evidence, sources):
     either. Exclude structured offers, where identical fields are expected.
     """
     union = Independence()
-    groups, seen = {}, {}
+    groups, seen, documents = {}, {}, {}
+    referenced = False
     for identifier in ids:
         row = evidence[identifier]
-        group = sources[row["source_id"]]["independence_group"]
+        source = sources[row["source_id"]]
+        group = source["independence_group"]
         groups[identifier] = group
-        if row.get("kind") == "structured":
+        if row.get("kind") == "structured" and '"cells"' not in row["quote"]:
             continue
-        words = TOKEN.findall(row["quote"].casefold())
-        for i in range(max(1, len(words) - 11)):
-            span = tuple(words[i:i + 12])
-            if span:
-                union.union(group, seen.setdefault(span, group))
+        documents[row["source_id"]] = group
+        for marker in _origin_markers(row["quote"]):
+            referenced |= marker[0] == "reference"
+            union.union(group, seen.setdefault(marker, group))
+    # Only cited URLs can connect a source's own address to a passage.
+    # Avoid repeating URL validation on every witness of a link-free claim.
+    if referenced:
+        for source_id, group in documents.items():
+            if digest := origin_id(sources[source_id].get("url")):
+                union.union(group, seen.setdefault(("reference", digest), group))
     return {identifier: union.root(group) for identifier, group in groups.items()}
 
 

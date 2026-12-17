@@ -32,13 +32,14 @@ class Finding:
     evidence: tuple[str, ...]
 
 
-def analyze(assertions, excerpts, subjects):
+def analyze(assertions, excerpts, subjects, factual=True):
     """The analyst sees only the final cited subset, never unrelated numbers."""
     findings = []
     for item in assertions:
         quotes = [excerpts[key] for key in item.references]
         supported = comparison_number_supported(item.text, quotes, subjects)
-        if not supported or not quoted_support(item.text, quotes) or not subject_supported(item.text, quotes):
+        if (not supported or not quoted_support(item.text, quotes)
+                or not subject_supported(item.text, quotes, factual=factual, subjects=subjects)):
             findings.append(Finding("analyst", item.number, "unsupported_detail", item.references))
     return findings
 
@@ -112,6 +113,7 @@ async def review(runner, claims, verification, claim_checks, evidence, subjects=
     statements = tuple((item.number, item.text) for item in assertions)
     observations = tuple((key, row["quote"]) for key, row in evidence.items())
     parallel = hasattr(runner, "token") and delegate_review(assertions, observations)
+    factual = bool(getattr(runner, "research_mode", False))
     receipt = {"version": 1, "mode": "paired" if parallel else "inline",
                "assertions": len(assertions), "observations": len(observations)}
     if parallel:
@@ -124,13 +126,13 @@ async def review(runner, claims, verification, claim_checks, evidence, subjects=
         receipt.update(used=admission[0], maximum=admission[1])
         # Reuse the worker's bounded pool. No clients or mutable task state cross threads.
         results = await asyncio.gather(
-            database_call(analyze, assertions, excerpts, tuple(subjects)),
+            database_call(analyze, assertions, excerpts, tuple(subjects), factual),
             database_call(challenge, statements, observations),
         )
         for group in results:
             findings.extend(group)
     elif assertions:
-        findings.extend(analyze(assertions, excerpts, tuple(subjects)))
+        findings.extend(analyze(assertions, excerpts, tuple(subjects), factual))
         findings.extend(challenge(statements, observations))
     # A fabricated assertion contradicting its sole citation does not make
     # the source disputed. Require two different observed statements.

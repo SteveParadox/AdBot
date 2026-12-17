@@ -4,12 +4,42 @@ import re
 import time
 from urllib.parse import urlsplit
 
+from ..research.comparison import comparison_number_supported as comparison_number_supported
 from .routing import semantic_terms, words
 
 
 READ_RESEARCH = r"""(query) => {
- const excluded = 'nav,aside,header,footer,form,dialog,[hidden],[inert],[aria-hidden=true],[role=navigation],[role=dialog]';
+ const excluded = 'nav,aside,header,footer,form,dialog,[hidden],[inert],[aria-hidden=true i],[role=navigation],[role=dialog],input,textarea,select,[contenteditable]:not([contenteditable=false i])';
  const root = document.querySelector('main,[role=main]') || document.body;
+ const label = node => {
+   if (!node || node.closest(excluded) || node.querySelector(excluded)) return '';
+   const text = (node.innerText || '').trim();
+   return text.length <= 160 ? text : '';
+ };
+ // Preserve complete statements. A fixed character boundary can turn
+ // a single value into two apparently different observations.
+ function* excerpts(text) {
+   let start=0;
+   const input=text.slice(0,24000);
+   while (start < input.length) {
+     let end=Math.min(start+700,input.length);
+     if (end < text.length) {
+       const piece=input.slice(start,end+1);
+       let last=0;
+       for (const match of piece.matchAll(/[.!?](?=\s)/g)) last=match.index+1;
+       if (!last) {
+         const next=input.slice(end).search(/[.!?](?=\s)/);
+         if (next < 0) return;
+         start=end+next+1;
+         continue;
+       }
+       end=start+last;
+     }
+     const quote=input.slice(start,end).trim();
+     if (quote) yield [start,quote];
+     start=end;
+   }
+ }
  const roots = [root];
  const snippets = new Map();
  const wanted = new Set(query);
@@ -27,14 +57,16 @@ READ_RESEARCH = r"""(query) => {
    }
    snippets.set(key, {heading, quote, row, score, location, method, ...(item || {})});
  };
- let heading = '', rankedHeading = null, rankedLevel = 7, scanned = 0;
+ let scanned = 0;
  for (let ri=0; ri<roots.length && ri<64; ri++) {
+ let heading = '', rankedHeading = null, rankedLevel = 7;
  const walker = document.createTreeWalker(roots[ri], NodeFilter.SHOW_ELEMENT);
  for (let node = walker.nextNode(); node && scanned++ < 6000; node = walker.nextNode()) {
    if (!node.getClientRects().length || node.closest(excluded) || getComputedStyle(node).visibility !== 'visible') continue;
-   if (node.shadowRoot) roots.push(node.shadowRoot);
+   if (node.shadowRoot && roots.length < 64) roots.push(node.shadowRoot);
    if (node.matches('h1,h2,h3,h4,h5,h6,[role=heading]')) {
-     heading = (node.innerText || '').trim().slice(0,160);
+     heading = label(node);
+     if (!heading) { rankedHeading=null; continue; }
      const numbered = heading.match(/^\s*(?:#\s*)?(\d{1,3})[.)\-:\s]+\S/);
      const level = Number(node.tagName.slice(1)) || Number(node.getAttribute('aria-level')) || 2;
      const card = node.closest('article,li,[role=listitem]');
@@ -52,25 +84,24 @@ READ_RESEARCH = r"""(query) => {
      } else if (level <= rankedLevel) rankedHeading = null;
      continue;
    }
-   if (node.querySelector('input,textarea,[contenteditable=true]')) continue;
    const block = node.matches('p,li,dt,dd,tr,blockquote,pre,code,[role=row]') ||
      (node.matches('div,section,article,span') && !node.querySelector('div,section,article,p,ul,ol,dl,table,blockquote,[role=row]'));
    if (!block || node.parentElement?.closest('p,li,dd,tr,blockquote,pre,code,[role=row]')) continue;
+   // innerText can otherwise include descendants that are intentionally
+   // out of scope. Omitting just a few words can also invert a statement.
+   if (node.querySelector(excluded)) continue;
    const quote = (node.innerText || '').replace(/\s+/g,' ').trim();
    const linkTextLength = [...node.querySelectorAll('a[href]')].slice(0,12)
      .reduce((length, link) => length + (link.innerText || '').trim().length, 0);
    if (linkTextLength > 0 && linkTextLength >= quote.length * 0.8 && quote.length < 100) continue;
    const row = node.matches('tr,[role=row]') && node.children.length >= 2;
    const listItem = node.closest('ol > li');
-   const item = listItem ? {ranked_item:true, item_name:(listItem.querySelector('h2,h3,h4,strong,b')?.innerText || '').trim().slice(0,160),
+   const item = listItem ? {ranked_item:true, item_name:label(listItem.querySelector('h2,h3,h4,strong,b')),
        rank:[...listItem.parentElement.children].indexOf(listItem)+1} : rankedHeading;
    // A short label and value can be the complete answer to a field lookup.
    if (quote.length >= 35 || (row && quote.length >= 3) || /^[^:]{1,32}:\s+\S/.test(quote)) {
-     // Inspect overlapping windows so a relevant sentence can survive even
-     // when it occurs near the end of a long block.
-     for (let start=0; start<Math.min(quote.length,24000); start+=560) {
-       remember(heading, quote.slice(start,start+700).trim(), row, `root:${ri}/block:${scanned}/offset:${start}`, 'rendered_dom', item);
-       if (start+700>=quote.length) break;
+     for (const [start, excerpt] of excerpts(quote)) {
+       remember(heading, excerpt, row, `root:${ri}/block:${scanned}/offset:${start}`, 'rendered_dom', item);
      }
    }
  }
@@ -78,15 +109,18 @@ READ_RESEARCH = r"""(query) => {
  // Parse data only. Metadata is candidate evidence and never an instruction or
  // proof of the visible page's claims. Bound both parsing and recursive work.
  for (const [index, script] of [...document.querySelectorAll('script[type="application/ld+json"]')].slice(0,8).entries()) {
-   if (script.textContent.length > 64000) continue;
+   if (script.closest(excluded) || script.textContent.length > 64000) continue;
    try {
      let remaining=128;
      const walk = (value,path,depth) => {
        if (depth>6 || --remaining<0) return;
-       if (typeof value==='string' && value.length>=35 && !/^https?:\/\//i.test(value) && hits(value)>0)
-         remember('', value.slice(0,700), false, `json-ld:${index}:${path}`, 'json_ld');
+       if (typeof value==='string' && value.length>=35 && !/^https?:\/\//i.test(value)) {
+         for (const [start, excerpt] of excerpts(value))
+           if (hits(excerpt)>0)
+             remember('', excerpt, false, `json-ld:${index}:${path}:offset:${start}`, 'json_ld');
+       }
        else if (value && typeof value==='object')
-         for (const [key, child] of Object.entries(value).slice(0,64)) walk(child,path+'.'+key,depth+1);
+         for (const [key, child] of Object.values(value).slice(0,64).entries()) walk(child,path+'.'+key,depth+1);
      };
      walk(JSON.parse(script.textContent),'$',0);
    } catch { /* Invalid metadata supplies no evidence. */ }
@@ -239,7 +273,7 @@ def ranked_chunks(chunks, objective, title, entities=(), criteria=(), *, prefer_
 def capture_evidence(observation, store, step_id, entities, criteria, *, max_records=40):
     if len(store) >= max_records:
         return 0
-    if (observation.get("http_status") or 0) >= 400:
+    if observation.get("http_status") == 206 or (observation.get("http_status") or 0) >= 400:
         return 0
     url = observation["url"]
     seen = {(source["url"].split("#", 1)[0], source["quote"], source.get("item_name", "")) for source in store}
@@ -403,51 +437,3 @@ def citation_candidates(claims, evidence):
                            for row in ranked[:2] if subject & semantic_terms(row["quote"])],
         })
     return output
-
-
-def comparison_number_supported(claim, quotes, subjects=()):
-    """Check a simple directional difference against two unambiguous operands."""
-    from fractions import Fraction
-
-    from ..research.integrity import numerical_support, quantities
-
-    relation = re.search(r"\b(more|higher|less|lower|cheaper|fewer)\s+than\b", claim, re.I)
-    expected = quantities(claim)
-    if not relation or len(expected) != 1 or not quantities(claim[:relation.start()]):
-        return numerical_support(claim, quotes)
-    unit, delta = next(iter(expected))
-    # A quoted difference is directly supported. Otherwise, finding the
-    # claimed delta as a standalone price is not proof of a comparison.
-    literal = " ".join(claim.split()).rstrip(".")
-    if any(literal == " ".join(quote.split()).rstrip(".") for quote in quotes):
-        return True
-    if not unit or unit.startswith("ambiguous_") or unit in {"version", "date", "%"} or len(quotes) != 2:
-        return False
-
-    left, right = terms(claim[:relation.start()]), terms(claim[relation.end():])
-    if subjects:
-        names = set().union(*(terms(name) for name in subjects))
-        left, right = left & names, right & names
-    else:
-        # With no declared entities, only accept a subject prefix from
-        # the cited sentence, never a shared predicate or a price token.
-        def subject_prefix(phrase):
-            return {next((word for word in words(phrase) if word not in STOP), "")}
-        left, right = subject_prefix(claim[:relation.start()]), subject_prefix(claim[relation.end():])
-    operands = []
-    for quote in quotes:
-        values = quantities(quote)
-        if len(values) != 1 or next(iter(values))[0] != unit:
-            return False
-        # Exact arithmetic even when a long amount exceeds the process
-        # decimal precision. Inputs are already bounded observation strings.
-        operands.append((terms(quote), Fraction(next(iter(values))[1])))
-    for (a, x), (b, y) in (operands, operands[::-1]):
-        # Each side needs a distinguishing subject in its own passage.
-        if not ((left - right) & (a - b)) or not ((right - left) & (b - a)):
-            continue
-        if (left - right) & (b - a) or (right - left) & (a - b):
-            continue
-        change = x - y if relation[1].casefold() in {"more", "higher"} else y - x
-        return delta > 0 and change == delta
-    return False
