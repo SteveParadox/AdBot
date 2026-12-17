@@ -6,14 +6,14 @@ import threading
 from types import SimpleNamespace
 
 import pytest
-from sqlalchemy import update
+from sqlalchemy import event, update
 
 from app.agent import claim_review
 from app.agent.contracts import Claim, Decision, Verification
 from app.agent.coordination import Parent, _transition
 from app.agent.review_protocol import Assertion, Finding, Review
 from app.agent.runner import AgentRunner
-from app.db import AgentTask, AutomationControl, Job, Lease, transaction
+from app.db import AgentTask, AutomationControl, Job, Lease, engine, transaction
 from app.jobs import claim, recover_expired
 from conftest import OTHER_AUTH
 from test_agent import agent_config, new_task  # noqa: F401
@@ -258,6 +258,31 @@ async def test_pending_approval_and_pause_stop_new_work(runner):
         session.get(Job, runner.id).pause_requested = True
     assert _transition(parent(runner), "start") is None
     assert "review_units" not in state(runner)
+
+
+def test_policy_is_fresh_after_ownership_check_with_bounded_queries(runner):
+    owner = parent(runner)
+    counts = []
+
+    def count(_conn, _cursor, statement, *_):
+        if statement.strip().upper().startswith("SELECT"):
+            counts.append(1)
+
+    with transaction() as session:
+        session.merge(AutomationControl(id=1, policy={"paused": True}))
+    event.listen(engine, "before_cursor_execute", count)
+    try:
+        assert _transition(owner, "inline") is None
+    finally:
+        event.remove(engine, "before_cursor_execute", count)
+    assert len(counts) <= 2
+    with transaction() as session:
+        session.get(AutomationControl, 1).policy = {"paused": False, "disabled": ["agent"]}
+    with pytest.raises(asyncio.CancelledError):
+        _transition(owner, "inline")
+    with transaction() as session:
+        session.get(AutomationControl, 1).policy = {}
+    assert _transition(owner, "inline") == (0, 24)
 
 
 async def test_cancellation_reaches_background_operation_and_preserves_charge(runner, monkeypatch):

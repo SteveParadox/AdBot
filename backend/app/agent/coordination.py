@@ -9,16 +9,25 @@ import math
 import threading
 import time
 
-from sqlalchemy import select
+from sqlalchemy import bindparam, select
 
-from ..automation import get_policy
+from ..automation import policy_for_control
 from ..concurrency import database_call
-from ..db import AgentTask, transaction, uid
+from ..db import AgentTask, AutomationControl, transaction, uid
 from ..jobs import owned_job
 from .review_protocol import digest
 
 
 VERSION = 2
+# Read the current task and controls together, only after the ownership
+# lock has been acquired. Never cache the returned values between admissions.
+_ADMISSION = (
+    select(AgentTask.objective, AgentTask.mode, AgentTask.options, AgentTask.pending_step_id,
+           AgentTask.memory["adaptive_budget"].label("budget"), AutomationControl)
+    .select_from(AgentTask)
+    .outerjoin(AutomationControl, AutomationControl.id == 1)
+    .where(AgentTask.job_id == bindparam("review_job"))
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,15 +59,12 @@ class Parent:
 def _capacity(session, job_id, token, parent=None, *, release=False, inline=False):
     job = owned_job(session, job_id, token, write=not inline)
     # Keep large evidence collections, session state and memory outside admission.
-    task = session.execute(select(
-        AgentTask.objective, AgentTask.mode, AgentTask.options, AgentTask.pending_step_id,
-        AgentTask.memory["adaptive_budget"].label("budget"),
-    ).where(AgentTask.job_id == job.id)).one_or_none()
+    task = session.execute(_ADMISSION, {"review_job": job.id}).one_or_none()
     if not task or job.job_type != "agent" or (parent and (
             job.owner != parent.owner or job.website_id != parent.website
             or digest([task.objective, task.mode, job.snapshot["allowed_domains"]]) != parent.contract)):
         raise ValueError("Review scope changed")
-    policy = get_policy(session)
+    policy = policy_for_control(task.AutomationControl)
     if not release and (job.cancel_requested or policy.emergency_stop or job.job_type in policy.disabled
             or job.website_id in policy.disabled_websites):
         raise asyncio.CancelledError

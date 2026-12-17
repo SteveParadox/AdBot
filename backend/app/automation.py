@@ -57,7 +57,11 @@ def get_policy(session=None, lock=False):
     query = select(AutomationControl).where(AutomationControl.id == 1)
     if lock:
         query = query.with_for_update()
-    row = session.scalar(query)
+    return policy_for_control(session.scalar(query))
+
+
+def policy_for_control(row):
+    """Apply the same operator limits to direct reads and transactional projections."""
     values = dict(row.policy) if row else {}
     values["concurrency"] = min(values.get("concurrency", settings().max_concurrency), settings().max_concurrency)
     return Policy.model_validate(values)
