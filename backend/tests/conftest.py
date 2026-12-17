@@ -42,6 +42,15 @@ OTHER_AUTH = {"Authorization": "Bearer " + OTHER_KEY}
 
 
 @pytest.fixture(autouse=True)
+def isolated_redaction_registry(monkeypatch):
+    # A synthetic outbound manager adds its own values for the lifetime of
+    # the process. Preserve existing operator protections while keeping each
+    # test's additional registrations local to that test.
+    from app import privacy
+    monkeypatch.setattr(privacy, "_extra_secrets", privacy._extra_secrets.copy())
+
+
+@pytest.fixture(autouse=True)
 def database():
     from app.user_agents import invalidate
     invalidate()
