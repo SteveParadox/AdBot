@@ -11,6 +11,11 @@ from .capture_review import column_role
 from .collection_state import COLLECTION_STATE, filtered_url, sensitive_url
 
 
+# A role omitted by an older observer cannot be recovered by reclassifying
+# the same text. Such records need a fresh observation before publication.
+SOURCE_GENERATION = "capture-v5"
+
+
 # Match browser semantics and repeated shapes. Site classes, IDs, field names,
 # language, and destination paths play no part in identifying candidate regions.
 READ_STRUCTURE = r"""({rows, nodes, individual=false}) => {
@@ -488,6 +493,7 @@ def add_capture(previous, group, capture, observation, step_id, *, max_rows, max
     if len(records) == len(previous.get("records", {})):
         raise ValueError("The selected region has no new records")
     state = {
+        "source_generation": SOURCE_GENERATION,
         "scope": scope, "source_url": previous.get("source_url", observation["url"]),
         "expected_count": total if total is not None else previous.get("expected_count"),
         "count_quote": capture.total_quote or previous.get("count_quote"),
@@ -537,15 +543,51 @@ def capture_digest(objective, capture, evidence):
     proofs = [[e["id"], e["step_id"], e["url"], e["quote"]] for e in evidence if e["id"] in ids]
     scope = [capture.get(k) for k in ("scope", "source_url", "expected_count", "count_quote", "projection_headers",
                                       "exhaustive", "restrict_to_objective", "partial", "claims", "verification")]
-    data = ["capture-v4", objective, scope, records, sorted(proofs)]
+    data = [capture.get("source_generation", "capture-v4"), objective, scope, records, sorted(proofs)]
     return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
 def capture_intact(objective, capture, evidence):
     try:
-        return bool(capture and capture.get("capture_digest") == capture_digest(objective, capture, evidence))
+        return bool(capture and capture.get("source_generation") == SOURCE_GENERATION
+                    and capture.get("capture_digest") == capture_digest(objective, capture, evidence))
     except (TypeError, KeyError, ValueError, AttributeError):
         return False
+
+
+def retire_legacy_captures(objective, memory):
+    """Discard only verified legacy source bindings, never spent resources."""
+    retire, expired, retained = [], set(), set()
+    evidence = memory.get("evidence", [])
+    try:
+        for key in ("structured_capture", "research_partial"):
+            capture = memory.get(key)
+            if not capture or (key == "research_partial" and "structured_records" not in capture):
+                continue
+            rows = capture["records"].values() if key == "structured_capture" else capture["structured_records"]
+            sources = {f"capture-{row['step_id']}" for row in rows}
+            if "source_generation" in capture:
+                retained.update(sources)
+                continue
+            if capture.get("capture_digest") != capture_digest(objective, capture, evidence):
+                # A changed checkpoint is still subject to normal integrity checks.
+                return False
+            expired.update(sources)
+            retire.append(key)
+    except (TypeError, KeyError, ValueError, AttributeError):
+        return False
+    if not retire:
+        return False
+    for key in retire:
+        capture = memory.pop(key)
+        if key == "structured_capture":
+            spent = capture.get("classification_calls", 0)
+            memory["retired_capture_calls"] = max(spent, memory.get("retired_capture_calls", 0))
+    stale = expired - retained
+    memory["evidence"] = [proof for proof in evidence if proof["id"] not in stale]
+    if memory.get("enumeration_verified_capture") in stale:
+        memory.pop("enumeration_verified_capture")
+    return True
 
 
 def classification_key(objective, row):
