@@ -176,11 +176,16 @@ class Observer:
             return {k: self.sanitize(v) for k, v in value.items()}
         return value
 
+    async def discard_targets(self):
+        """Retire the current target set before yielding to browser cleanup."""
+        handles = self.bindings
+        self.bindings, self.registry, self.private_targets = {}, {}, {}
+        await asyncio.gather(*(h.dispose() for h in handles.values()), return_exceptions=True)
+
     async def observe(self, page, tab_id, goal="", _retry=0, *, directory=False, structure=False, research=False,
                       _review_controls=None):
         start = time.perf_counter()
-        await asyncio.gather(*(h.dispose() for h in self.bindings.values()), return_exceptions=True)
-        self.bindings, self.registry, self.private_targets = {}, {}, {}
+        await self.discard_targets()
         same_document = False
         if self.document is not None and self.page == page:
             try:
@@ -204,7 +209,7 @@ class Observer:
             self.generation += 1
         self.page, self.tab_id = page, tab_id
         if _review_controls is not None:
-            if self.pending_query or not same_document or page.url != self.observed_url:
+            if self.pending_query:
                 raise ValueError("Control scope changed while awaiting review")
             query, excluded = _review_controls
         else:
@@ -215,6 +220,8 @@ class Observer:
         if not same_document or page.url != self.observed_url:
             self.expanded_nodes.clear()
             self.expansions = 0
+            if _review_controls is not None:
+                raise ValueError("Control document changed while awaiting review")
             if query:
                 expansion["expansion"] = "document_changed"
                 query = None

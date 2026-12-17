@@ -322,9 +322,9 @@ def assisted_controller(page, monkeypatch):
     runner.gate.set()
     controller = Controller(runner, page.context, page, {})
 
-    async def review(data, href=URL + "?page=2"):
-        nav = decision("NAVIGATE", url=href)
-        return await core.AgentRunner.review(runner, 1, nav, controller, data)
+    async def review(data, href=URL + "?page=2", request=None):
+        proposed = request or decision("NAVIGATE", url=href)
+        return await core.AgentRunner.review(runner, 1, proposed, controller, data)
 
     return controller, review
 
@@ -377,6 +377,50 @@ async def test_scoped_approval_preserves_prior_exclusions_and_charges_no_extra_e
         assert not (await controller.observe())["elements"]
     with pytest.raises(ValueError, match="expansion budget exhausted"):
         observer.request_controls(page, controller.active, "Filter")
+
+
+@pytest.mark.browser
+async def test_assisted_approval_never_binds_a_changed_redacted_link(catalog_page, monkeypatch):  # noqa: F811
+    page = catalog_page
+    controller, review = assisted_controller(page, monkeypatch)
+    for options in ({}, {"structure": True}, {"directory": ENTITY}):
+        await page.set_content('<a href="/first?signature=MARK_ONE" rel="next">Next</a>')
+        await page.locator("a").focus()
+        before = await controller.observe(**options)
+        target, = before["elements"]
+        assert target["href"] == "[redacted]" and "MARK_" not in json.dumps(before)
+        press = decision("PRESS_KEY", key="Enter", target={"element_id": target["element_id"]})
+        assert await review(before, request=press)
+        initial = await controller.observe(**options)
+        await page.locator("a").evaluate("e=>e.href='/first?signature=MARK_TWO'")
+        with pytest.raises(ValueError, match="changed"):
+            await review(initial, request=press)
+        with pytest.raises(ValueError):
+            await controller.observer.resolve(press, page, controller.active)
+        after = await controller.observe(**options)
+        # The guard must not publish a hash of the changed secret either.
+        assert initial["fingerprint"] == after["fingerprint"] and "MARK_" not in json.dumps(after)
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("child", [False, True])
+async def test_replaced_documents_with_only_hidden_fields_expire_approvals(catalog_page, monkeypatch, child):  # noqa: F811
+    page = catalog_page
+    content = "<main>Inventory<form><input type=hidden name=revision value=MARK_ONE></form></main>"
+    await page.set_content(f'<iframe srcdoc="{content}"></iframe>' if child else content)
+    controller, review = assisted_controller(page, monkeypatch)
+    snapshot = await controller.observe(structure=True)
+    assert not snapshot["elements"] and "MARK_" not in json.dumps(snapshot)
+    if child:
+        assert snapshot["observation_metrics"]["frames_observed"] == 1
+    scope = page.frames[-1]
+    await scope.evaluate("""()=>{
+      const replacement=document.documentElement.cloneNode(true);
+      replacement.querySelector('input').value='MARK_TWO';
+      document.documentElement.replaceWith(replacement);
+    }""")
+    with pytest.raises(ValueError, match="changed"):
+        await review(snapshot)
 
 
 @pytest.mark.browser
