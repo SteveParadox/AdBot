@@ -154,3 +154,51 @@ def test_publication_receipt_covers_exact_claim_text_and_output():
     assert not publishable(result, task)
     task.pop("completion_digest")
     assert not publishable(result, task)
+
+
+@pytest.mark.parametrize(("statement_text", "other", "veto"), [
+    ("Cedar costs €10.", "Maple costs €15.", False),
+    ("Cedar costs €15.", "Maple costs €15.", True),
+    ('Cedar is "available offline".', "Maple costs €15.", True),
+    ("Cedar costs €10.", "Cedar costs €15.", True),
+    ("Cedar costs €10.", "Cedar costs €10.", False),
+])
+async def test_serial_and_delegated_checks_agree(client, target, agent_config, statement_text, other, veto, monkeypatch):  # noqa: F811
+    """Ablate scheduling and durable admission, holding both evidence checks fixed."""
+    from app.agent.claim_review import review
+    from app.agent.contracts import Claim
+
+    new_task(client, target, objective="Determine the price of Cedar.", memory_enabled=False)
+    runner = AgentRunner(*claim())
+    evidence = {"a": {"quote": "Cedar costs €10."}, "b": {"quote": other}}
+    statement = Claim(text=statement_text, evidence_ids=["a"])
+    criterion = "Claim 1: " + statement_text
+    outputs = []
+    for delegate in (False, True):
+        if delegate:
+            monkeypatch.setattr("app.agent.claim_review.delegate_review", lambda *_: True)
+        context = runner
+        checks = Verification(complete=True, explanation="Fixture", checks=[
+            {"criterion": criterion, "met": True, "evidence_ids": ["a"]}])
+        started = time.perf_counter()
+        findings = await review(context, [statement], checks, {criterion}, evidence)
+        elapsed = time.perf_counter() - started
+        outputs.append({"mode": context.memory["claim_review"]["mode"], "veto": bool(findings),
+                        "elapsed_ms": round(1000 * elapsed, 4), "findings": findings})
+    if path := os.getenv("ADBOT_REVIEW_ABLATION"):
+        with Path(path).open("a", encoding="utf-8") as fp:
+            fp.write(json.dumps({"claim": statement_text, "other": other, "expected_veto": veto, "runs": outputs}) + "\n")
+    assert [row["mode"] for row in outputs] == ["inline", "paired"]
+    assert outputs[0]["findings"] == outputs[1]["findings"]
+    assert outputs[0]["veto"] == veto
+
+
+def test_coordination_is_reserved_for_larger_reviews():
+    from app.agent.claim_review import delegate_review
+
+    pair = (("a", "valid"), ("b", "disputed"))
+    assert not delegate_review((1,), pair)
+    assert delegate_review((1, 2), pair)
+    assert delegate_review((1,), pair + (("c", "another"),))
+    assert delegate_review((1,), (("a", "x" * 4097),))
+    assert not delegate_review((), pair)

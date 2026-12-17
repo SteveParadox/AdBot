@@ -76,6 +76,13 @@ def reserve(job_id, token):
         return used + 2, maximum
 
 
+def delegate_review(assertions, observations):
+    # Small submissions pay more for coordination than for both checks.
+    # Retain the same checks in either path. No child can authorize execution.
+    return bool(assertions) and (len(assertions) > 1 or len(observations) > 2
+                                 or sum(len(text) for _, text in observations) > 4096)
+
+
 async def review(runner, claims, verification, claim_checks, evidence, subjects=()):
     """Reconcile the verifier with objective citations and independent vetoes."""
     checked = {row.criterion: row for row in verification.checks if row.met}
@@ -104,7 +111,7 @@ async def review(runner, claims, verification, claim_checks, evidence, subjects=
     excerpts = {key: evidence[key]["quote"] for item in assertions for key in item.references}
     statements = tuple((item.number, item.text) for item in assertions)
     observations = tuple((key, row["quote"]) for key, row in evidence.items())
-    parallel = bool(assertions) and len(observations) > 1 and hasattr(runner, "token")
+    parallel = hasattr(runner, "token") and delegate_review(assertions, observations)
     receipt = {"version": 1, "mode": "paired" if parallel else "inline",
                "assertions": len(assertions), "observations": len(observations)}
     if parallel:
