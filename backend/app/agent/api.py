@@ -66,7 +66,10 @@ def task_output(job, task):
     provider_request = (task.memory.get("model_requests") or [{}])[-1]
     review = task.memory.get("claim_review")
     confirmed = job.status == "completed" and verification.get("complete") is True and not result.get("partial")
-    uncertain = (job.execution_state or {}).get("uncertain_effect") is True
+    from .effects import summary
+    effects = summary(job.execution_state or {})
+    uncertain = bool(effects["uncertain"])
+    confirmed = confirmed and not uncertain
     outcome = ("unverified_effect" if uncertain else "verified" if confirmed else "partial" if result.get("partial")
                else "failed" if job.status == "failed" else "cancelled" if job.status == "cancelled" else "unresolved")
     return output(job) | {
@@ -112,6 +115,7 @@ def task_output(job, task):
                 "outcome": outcome,
                 "objective_outcome": (job.execution_state or {}).get("objective_outcome"),
                 "record_review": task.memory.get("quantity_review"),
+                "effects": effects,
                 "runtime": task.memory.get("runtime_kind", "unknown"),
                 "review": review,
                 "model": provider_request.get("model"),

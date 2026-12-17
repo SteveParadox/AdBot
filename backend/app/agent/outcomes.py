@@ -320,8 +320,11 @@ def _adjudicate(task, job, result, *, publishable):
             outcome, missing = "blocked_by_authorization", ["authorization"]
         elif memory.get("verification_feedback") or result.get("partial"):
             outcome, missing = "insufficient_evidence", ["verification"]
-    if execution.get("uncertain_effect"):
+    from .effects import requested_changes, uncertain
+    if uncertain(execution):
         outcome, missing = "external_outcome_unknown", ["receipt"]
+    elif requested_changes(task) != {row["operation"] for row in execution.get("effect_ledger", {}).values()}:
+        outcome, missing = "insufficient_evidence", ["receipt"]
     return {"outcome": outcome, "unit": unit, "verified_count": count,
             "required_count": required["minimum"] if required else None,
             "missing": missing, "version": 1}
@@ -332,6 +335,7 @@ def receipt_for(task, job, result, *, publishable):
     try:
         return _adjudicate(task, job, result, publishable=publishable)
     except (KeyError, AttributeError, TypeError, ValueError, IndexError):
-        unknown = (job.execution_state or {}).get("uncertain_effect")
+        from .effects import uncertain
+        unknown = uncertain(job.execution_state or {})
         return {"outcome": "external_outcome_unknown" if unknown else "unresolved", "unit": "records",
                 "verified_count": 0, "required_count": None, "missing": ["inconsistent_evidence"], "version": 1}

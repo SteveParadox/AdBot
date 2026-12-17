@@ -103,6 +103,16 @@ class AgentRunner(Runner):
     def proxy_method_allowed(self, method, url):
         return self.controller.allow_proxy_method(method, url) if hasattr(self, "controller") else False
 
+    async def reserve_effect(self, step_id, request):
+        from .effects import reserve
+        return await database_call(
+            reserve, self.id, self.token, step_id, request.method, request.url,
+            request.headers.get("content-type", ""), request.post_data_buffer or b"",
+        )
+
+    async def goto_document(self, page, url, **options):
+        return await self.controller.goto_document(url, page=page, **options)
+
     def handle_popup(self, popup, initial):
         # Controller owns popup handling and explicit tab creation for agent jobs.
         pass
@@ -1087,6 +1097,8 @@ class AgentRunner(Runner):
             await self.gate.wait()
             controller.engine.trace = []
             controller.engine.dispatch_started = False
+            controller.effect_step = controller.effect_key = None
+            controller.write_blocked = False
             use_directory = directory is not None and not self.memory.get("structured_capture")
             with controller.engine.phase("inspection"):
                 observation = next_observation
@@ -1474,6 +1486,7 @@ class AgentRunner(Runner):
                         session.get(AgentStep, step_id).status = "executing"
 
                 await database_call(mark_executing)
+                controller.effect_step = step_id
                 if decision.decision == "EXTRACT_DATASET":
                     if not self.snapshot.get("extraction"):
                         raise ValueError("Configure an owned extraction dataset before structured capture")
@@ -1632,8 +1645,10 @@ class AgentRunner(Runner):
                 await self.checkpoint(controller)
                 def record_success():
                     with transaction() as session:
-                        owned_job(session, self.id, self.token)
+                        job = owned_job(session, self.id, self.token, write=True)
                         step = session.get(AgentStep, step_id)
+                        from .effects import reconcile
+                        reconcile(job, step, controller.effect_key, outcome.get("interaction") or {})
                         step.status, step.outcome = "succeeded", outcome
                         emit(
                             session,
@@ -1709,6 +1724,7 @@ class AgentRunner(Runner):
                 # Preserve uncertainty handling for ordinary inputs/submissions.
                 ambiguous_write = bool(
                     controller.engine.dispatch_started
+                    and not controller.write_blocked
                     and decision
                     and decision.decision in {"CLICK", "TYPE", "SEARCH", "PRESS_KEY", "SET_SLIDER", "SET_CHECKED", "SELECT_OPTION"}
                     and not scoped_search
@@ -1727,6 +1743,9 @@ class AgentRunner(Runner):
                 # either can fail when the dispatch destroyed the page.
                 if ambiguous_write:
                     category = "uncertain_submission"
+                elif controller.write_blocked:
+                    category = replan(self.memory["planning"], PermissionError("Submission outside authorization"),
+                                      observation, action_only=True)
                 elif classify_failure(exc) in {"robots_restriction", "authorization_restriction", "policy_restriction"}:
                     category = replan(self.memory["planning"], exc, observation, action_only=True)
                     self.memory["planning"]["stagnant"] += 1

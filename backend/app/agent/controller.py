@@ -11,6 +11,7 @@ from ..db import uid
 from ..security import PolicyError
 from .observe import Observer
 from .interaction import InteractionEngine, ActionabilityTimeout
+from .navigation import Documents
 from .semantics import METADATA
 
 
@@ -22,6 +23,7 @@ class Controller:
     def __init__(self, runner, context, page, memory):
         self.runner, self.context, self.page = runner, context, page
         self.observer = Observer()
+        self.documents = Documents(runner)
         self.observer.frame_policy = getattr(runner, "policy", None)
         self.engine = InteractionEngine(min(runner.cfg["navigation_timeout_ms"], 3000))
         self.tabs = {"t1": {"page": page, "purpose": "Initial task page", "history": []}}
@@ -29,6 +31,8 @@ class Controller:
         self.memory = memory
         self.mutation = None
         self.dispatched_write = self.write_status = None
+        self.effect_step = self.effect_key = None
+        self.write_blocked = False
         self.egress_grant = None
         self.search_scope = None
         self.creating = False
@@ -94,6 +98,9 @@ class Controller:
         data["screenshot_path"] = (await self.runner.screenshot(self.page)
                                    if not directory or self.runner.options.get("visual_reasoning") else None)
         return data
+
+    async def goto_document(self, url, *, page=None, **options):
+        return await self.documents.goto(page or self.page, url, **options)
 
     async def navigate(self, url):
         if url.startswith(("http://", "https://")):
@@ -179,11 +186,40 @@ class Controller:
                         )
                     ):
                         raise PolicyError("This request requires an active click submission")
-                    self.egress_grant = (request.method, request.url, time.monotonic() + 5)
+                    # Consume before yielding. A second concurrent request
+                    # cannot borrow the same click while SQL admission waits.
                     self.mutation = None
                     self.dispatched_write = request
+                    try:
+                        if request.redirected_from is not None or request.frame != self.page.main_frame:
+                            raise PolicyError("Unexpected write origin or redirected browser submission")
+                        await self.runner.permitted(request.url)
+                        if hasattr(self.runner, "reserve_effect"):
+                            self.effect_key = await self.runner.reserve_effect(self.effect_step, request)
+                    except Exception:
+                        self.write_blocked = True
+                        raise
+                    if (time.monotonic() >= permit["until"] or self.dispatched_write is not request
+                            or not self.engine.dispatch_started):
+                        raise PolicyError("Browser submission authorization expired")
+                    if actual.scheme == "http":
+                        issued_grant = (request.method, request.url, permit["until"])
+                        self.egress_grant = issued_grant
+                    # Browser redirect handling would silently resend a payload
+                    # on 307/308. Consume exactly one request at this boundary.
+                    response = await route.fetch(
+                        max_redirects=0, max_retries=0,
+                        timeout=max(1, int((permit["until"] - time.monotonic()) * 1000)),
+                    )
+                    try:
+                        if 300 <= response.status < 400:
+                            raise PolicyError("External submission returned a redirect")
+                        await route.fulfill(response=response)
+                    finally:
+                        await response.dispose()
+                    return
             if request.is_navigation_request():
-                await self.runner.permitted(request.url)
+                return await self.documents.read(route)
             await route.continue_()
         except Exception:
             await route.abort("blockedbyclient")
@@ -341,11 +377,14 @@ class Controller:
                     revalidate=revalidate,
                     require_content=read_only and action == "CLICK" and not open_search,
                 )
+                if self.write_blocked:
+                    raise PermissionError("Browser submission was blocked before dispatch")
                 if self.dispatched_write is not None:
                     # A dispatched write with no observed result is ambiguous.
                     # Raising here preserves the runner's existing no-replay fence.
                     outcome = result["interaction"]
-                    if (self.write_status is None or self.write_status >= 400 or not outcome["verified"]
+                    from .effects import _accepted
+                    if (not _accepted(self.write_status) or not outcome["verified"]
                             or not (decision.expected_text or self.dispatched_write.is_navigation_request())):
                         raise ValueError("Write dispatched without confirmed UI response; inspect before retrying")
                     outcome["write_response_status"] = self.write_status

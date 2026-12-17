@@ -206,6 +206,9 @@ def recover_expired():
                 .values(lease_token=None, lease_until=0)
             ).rowcount:
                 continue
+            # An in-flight transaction can commit a receipt or cancellation
+            # while the conditional ownership update waits on its row lock.
+            session.refresh(job)
             # CLICK cannot safely be replayed after an ambiguous crash.
             unsafe = job.job_type == "workflow" and any(
                 s["action"] == "CLICK" for s in job.snapshot["workflow"]["steps"]
@@ -214,11 +217,8 @@ def recover_expired():
                 last = session.scalar(
                     select(AgentStep).where(AgentStep.job_id == job.id).order_by(AgentStep.number.desc()).limit(1)
                 )
-                unsafe = bool(
-                    last
-                    and (last.status == "executing" or (last.outcome or {}).get("uncertain_submission"))
-                    and last.decision.get("decision") in {"CLICK", "TYPE", "SEARCH", "PRESS_KEY", "SET_SLIDER", "SET_CHECKED", "SELECT_OPTION"}
-                )
+                from .agent.effects import interrupted
+                unsafe = interrupted(job.execution_state, last)
                 if unsafe:
                     job.execution_state = {**job.execution_state, "uncertain_effect": True}
                 task = session.get(AgentTask, job.id)
@@ -240,6 +240,10 @@ def recover_expired():
                 )
                 from .failures import diagnose
                 job.execution_state = {**job.execution_state, "failure": diagnose(session, job, job.error_message)}
+                if job.job_type == "agent":
+                    from .agent.outcomes import receipt_for
+                    result = receipt_for(task, job, task.result, publishable=False)
+                    job.execution_state = {**job.execution_state, "objective_outcome": result}
             session.execute(
                 update(Frontier)
                 .where(Frontier.job_id == job.id, Frontier.crawl_status == "visiting")

@@ -144,7 +144,7 @@ async def _execute(job_id, token):
         def finalize():
             nonlocal status, error
             with transaction() as session:
-                if status and kind == "research":
+                if status and kind in {"research", "agent"}:
                     try:
                         job = owned_job(session, job_id, token, write=True)
                     except InterruptedError:
@@ -165,11 +165,8 @@ async def _execute(job_id, token):
                                 .order_by(AgentStep.number.desc())
                                 .limit(1)
                             )
-                            safe = not (
-                                last
-                                and (last.status == "executing" or (last.outcome or {}).get("uncertain_submission"))
-                                and last.decision.get("decision") in {"CLICK", "TYPE", "SEARCH", "PRESS_KEY", "SET_SLIDER", "SET_CHECKED", "SELECT_OPTION"}
-                            )
+                            from .agent.effects import interrupted
+                            safe = not interrupted(job.execution_state, last)
                             if not safe:
                                 job.execution_state = {**job.execution_state, "uncertain_effect": True}
                             if safe and last and last.status in {"observed", "executing"}:
@@ -193,9 +190,16 @@ async def _execute(job_id, token):
                     if kind == "agent" and job.status == "completed":
                         result = getattr(runner, "verified_result", None)
                         from .agent.claim_review import publishable
-                        task = session.get(AgentTask, job_id)
+                        from .agent.effects import interrupted, check_receipts
                         from .agent.outcomes import receipt_for
-                        confirmed = publishable(result, task.memory, require_receipt=True)
+                        task = session.get(AgentTask, job_id)
+                        last = session.scalar(
+                            select(AgentStep).where(AgentStep.job_id == job_id).order_by(AgentStep.number.desc()).limit(1)
+                        )
+                        if interrupted(job.execution_state, last):
+                            job.execution_state = {**job.execution_state, "uncertain_effect": True}
+                        confirmed = (check_receipts(session, job, task)
+                                     and publishable(result, task.memory, require_receipt=True))
                         adjudication = receipt_for(task, job, result, publishable=confirmed)
                         job.execution_state = {**job.execution_state, "objective_outcome": adjudication}
                         if not confirmed or adjudication["outcome"] != "verified_complete":
@@ -205,7 +209,7 @@ async def _execute(job_id, token):
                             job.execution_state = {**job.execution_state, "failure": diagnose(session, job, error)}
                         else:
                             task.result = result
-                            if task.options["memory_enabled"]:
+                            if task.options.get("memory_enabled") is True:
                                 from .agent.memory import save_memory
                                 save_memory(session, job, task)
                             emit(session, job_id, "goal_verified", "Objective verified against collected evidence",

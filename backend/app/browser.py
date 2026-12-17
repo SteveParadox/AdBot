@@ -125,6 +125,9 @@ class Runner:
         )
         return name
 
+    async def goto_document(self, page, url, **options):
+        return await page.goto(url, **options)
+
     async def visit(self, page, url, frontier_id=None, navigate=True):
         await self.gate.wait()
         url = await self.permitted(url)
@@ -139,8 +142,8 @@ class Runner:
             if navigate:
                 for attempt in range(self.cfg["retries"] + 1):
                     try:
-                        response = await page.goto(
-                            url, wait_until=("domcontentloaded" if research and self.cfg["wait_until"] == "networkidle"
+                        response = await self.goto_document(
+                            page, url, wait_until=("domcontentloaded" if research and self.cfg["wait_until"] == "networkidle"
                                              else self.cfg["wait_until"]), timeout=self.cfg["navigation_timeout_ms"]
                         )
                         break
