@@ -29,7 +29,7 @@ from .model import (ModelDeadlineExceeded, ModelBudgetExceeded, ModelCallBudgetE
 from .budgeting import adaptive_budget, model_call_available
 from .structure import (add_capture, apply_classification, assessment_snapshot, capture_digest, capture_intact, category_entity,
                         classification_request, prepare_classification, reconcile_assessments, retained_partial,
-                        verification_capture)
+                        retire_legacy_captures, verification_capture)
 from .discovery import (
     MAX_SEARCH_ATTEMPTS, automatic_capture, compact_page, concepts, frontier_candidate, navigation_candidate, relevant_group_signatures,
     requested_link, search_attempt_key, search_candidate, search_control, search_opener, search_query_allowed, task_token_allowance,
@@ -80,7 +80,10 @@ class AgentRunner(Runner):
             self.options["max_tokens"] = envelope["max_tokens"]
             self.options["max_steps"] = envelope["max_steps"]
             # Commit the absolute deadline before any model call or browser work.
-            task.memory = {**task.memory, "adaptive_budget": envelope}
+            if retire_legacy_captures(self.objective, self.memory):
+                task.memory = dict(self.memory)
+            else:
+                task.memory = {**task.memory, "adaptive_budget": envelope}
             self.restored_session = (
                 decrypt_session(task.encrypted_session) if self.options["session_persistence"] else None
             )
@@ -636,6 +639,7 @@ class AgentRunner(Runner):
                         merged = merge_qualified_records(old.get("structured_records", []), verified_records)
                         retained = {f"capture-{row['step_id']}" for row in merged.values()}
                         partial = {
+                            "source_generation": structured["source_generation"],
                             "partial": True, "claims": [], "structured_records": list(merged.values()),
                             "evidence": [row for key, row in evidence.items() if key in retained],
                             "verification": {"complete": False, "explanation": "These records qualified. The listing was not fully verified.",
@@ -744,8 +748,9 @@ class AgentRunner(Runner):
             pending = [row for row in pending if row["classification"] == "unknown"]
 
         async def dispatch(payload):
-            count = (self.memory.get("enumeration_classification_calls", 0)
-                     if enumeration else capture.get("classification_calls", 0))
+            count = capture.get("classification_calls", 0)
+            if enumeration:
+                count = max(count, self.memory.get("enumeration_classification_calls", 0))
             if count >= cfg.agent_classification_max_calls:
                 raise ValueError("Structured classification reached its configured call budget")
             capture["classification_calls"] = capture.get("classification_calls", 0) + 1
@@ -814,6 +819,7 @@ class AgentRunner(Runner):
             exhaustive=exhaustive,
             enumeration=category,
         )
+        state["classification_calls"] = max(state["classification_calls"], self.memory.get("retired_capture_calls", 0))
         state["projection_headers"] = [group["records"][0]["segments"][field.position - 1]["label"]
                                        for field in capture.fields]
         check_scope(self.objective, state["restrict_to_objective"], category=category,
