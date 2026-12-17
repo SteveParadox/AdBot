@@ -242,6 +242,26 @@ async def test_owned_resource_hops_keep_native_redirect_modes_and_credentials(re
 
 
 @pytest.mark.browser
+async def test_redirected_stylesheet_resolves_relative_dependencies_at_its_final_url(redirects):
+    ctrl, origin, pages, calls = redirects
+    pages["/"] = (200, {}, """
+        <link rel="stylesheet" href="/style">
+        <main>Ready</main><script src="/app"></script>""")
+    pages["/style"] = (302, {"Location": "/static/paint.css"}, "")
+    pages["/app"] = (308, {"Location": "/static/check.js"}, "")
+    pages["/static/paint.css"] = (200, {"Content-Type": "text/css"},
+                                  "main{color:rgb(1,2,3);background-image:url('mark.svg')}")
+    pages["/static/mark.svg"] = (200, {"Content-Type": "image/svg+xml"}, '<svg xmlns="http://www.w3.org/2000/svg"/>')
+    pages["/static/check.js"] = (200, {"Content-Type": "text/javascript"},
+                                 "document.querySelector('main').textContent='Updated'")
+    await ctrl.goto_document(origin + "/")
+    assert await ctrl.page.inner_text("main") == "Updated"
+    assert await ctrl.page.locator("main").evaluate("e=>getComputedStyle(e).color") == "rgb(1, 2, 3)"
+    assert calls["GET", "/static/mark.svg"] == 1 and not calls["GET", "/mark.svg"]
+    assert not calls["META", "marker"] and ctrl.page.url == origin + "/"
+
+
+@pytest.mark.browser
 async def test_owned_resources_stop_before_repetition_exclusion_and_exhaustion(redirects):
     ctrl, origin, pages, calls = redirects
     pages["/"] = (200, {}, '<main>Start</main><img src="/hop">')

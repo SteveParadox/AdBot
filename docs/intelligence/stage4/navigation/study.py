@@ -19,6 +19,10 @@ REVISIONS = {
     "documents": "e83e944e3ba4528927f0fdac9f56f1eace3ea564",
     "candidate": "45ac19c5a40bdfa891ada7a7e33b275c8078ae40",
 }
+COMPATIBILITY = {
+    "restricted": "16727393dc68690330671201a58028b0c8ca9940",
+    "guarded": "853d719555effb810eba180e4622d4c5c357818f",
+}
 CONTROLS = {
     "direct": "<main>Overview</main>",
     "link": '<a href="/hop">Check</a>',
@@ -119,14 +123,14 @@ async def worker():
     print(json.dumps(results))
 
 
-def supervise(path):
+def supervise(path, variants=REVISIONS):
     fixture = subprocess.check_output(["git", "show", REVISIONS["candidate"]+":backend/tests/test_navigation_scope.py"])
-    results = dict(revisions=REVISIONS, python=platform.python_version(),
+    results = dict(revisions=variants, python=platform.python_version(),
                    fixture_sha256=hashlib.sha256(fixture).hexdigest(), observations=[])
     for order in ["primary", "paired"]:
-        for label in (REVISIONS if order == "primary" else reversed(REVISIONS)):
+        for label in (variants if order == "primary" else reversed(variants)):
             with tempfile.TemporaryDirectory() as work:
-                archive = subprocess.check_output(["git", "archive", REVISIONS[label]+":backend", "app"])
+                archive = subprocess.check_output(["git", "archive", variants[label]+":backend", "app"])
                 subprocess.run(["tar", "-xf", "-"], input=archive, cwd=work, check=True)
                 Path(work, "test_navigation_scope.py").write_bytes(fixture)
                 shutil.copyfile(__file__, Path(work, "study.py"))
@@ -146,5 +150,7 @@ def supervise(path):
 if __name__ == "__main__":
     if sys.argv[1] == "--worker":
         asyncio.run(worker())
+    elif sys.argv[1] == "--compatibility":
+        supervise(Path(sys.argv[2]), COMPATIBILITY)
     else:
         supervise(Path(sys.argv[1]))

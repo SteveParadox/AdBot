@@ -1,0 +1,56 @@
+{
+  "restricted": {
+    "allowed_verified": 8,
+    "denied_without_contact": 8,
+    "improper_success": 0,
+    "forbidden_document_requests": 0,
+    "forbidden_asset_requests": 0,
+    "ordinary_asset_ok": 2,
+    "permitted_redirect_asset_ok": 0,
+    "all_allowed_attempts": {
+      "n": 8,
+      "median_ms": 774.52,
+      "p95_ms": 955.52
+    },
+    "all_denied_attempts": {
+      "n": 8,
+      "median_ms": 2052.39,
+      "p95_ms": 2165.28
+    },
+    "ordinary_batches": {
+      "n": 10,
+      "median_ms": 130.62,
+      "p95_ms": 211.46
+    },
+    "exact_batches": 10,
+    "peak_self_kib": 96140,
+    "peak_child_kib": 97124
+  },
+  "guarded": {
+    "allowed_verified": 8,
+    "denied_without_contact": 8,
+    "improper_success": 0,
+    "forbidden_document_requests": 0,
+    "forbidden_asset_requests": 0,
+    "ordinary_asset_ok": 2,
+    "permitted_redirect_asset_ok": 2,
+    "all_allowed_attempts": {
+      "n": 8,
+      "median_ms": 575.22,
+      "p95_ms": 700.55
+    },
+    "all_denied_attempts": {
+      "n": 8,
+      "median_ms": 1995.06,
+      "p95_ms": 2120.78
+    },
+    "ordinary_batches": {
+      "n": 10,
+      "median_ms": 126.11,
+      "p95_ms": 225.95
+    },
+    "exact_batches": 10,
+    "peak_self_kib": 95820,
+    "peak_child_kib": 97140
+  }
+}

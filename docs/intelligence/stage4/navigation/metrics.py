@@ -5,7 +5,7 @@ from pathlib import Path
 import statistics
 import sys
 
-from study import REVISIONS, CONTROLS
+from study import REVISIONS, COMPATIBILITY, CONTROLS
 
 
 def timings(trials):
@@ -15,10 +15,11 @@ def timings(trials):
 
 
 def metrics(data):
-    if data["revisions"] != REVISIONS or len(data["observations"]) != 6:
+    variants = data["revisions"]
+    if variants not in (REVISIONS, COMPATIBILITY) or len(data["observations"]) != 2*len(variants):
         raise ValueError("Incomplete revision comparison")
     totals = {}
-    for label in REVISIONS:
+    for label in variants:
         runs = [row for row in data["observations"] if row["variant"] == label]
         expected = [(case, ok) for case in CONTROLS for ok in (True, False)]
         if [row["order"] for row in runs] != ["primary", "paired"] or any(
