@@ -18,7 +18,7 @@ import time
 
 import httpx
 
-MODELS = {"components": "openai/gpt-oss-120b", "browser": "openai/gpt-oss-20b"}
+MODELS = {"components": "openai/gpt-oss-120b", "browser": "openai/gpt-oss-20b", "research": "openai/gpt-oss-120b"}
 BASE = "https://api.groq.com/openai/v1"
 HERE = Path(__file__).resolve()
 ROOT = HERE.parents[1]
@@ -234,6 +234,51 @@ async def browser_case(name):
                 actions=[s["decision"].get("decision") for s in sorted(steps, key=lambda s: s["number"])])
 
 
+async def research_batch(cases):
+    """Verify a batch live, then publish each fact independently to isolate source groups."""
+    from app.agent.model import ModelClient
+    from app.research.contracts import Claim, Mode, Question, Verification, budget_for
+    from app.research.evidence import verified_claims
+    from app.research.service import Research, VERIFY
+    from scripts.adbot_gym.grade import fact
+
+    proposals, engines, evidence = [], [], []
+    for i, case in enumerate(cases):
+        data = case["input"]
+        mode = Mode.FACT_CHECK
+        engine = Research("probe", Question(question="Verify the supplied claims.", mode=mode),
+                          mode, "fact_check", budget_for(mode), time.monotonic() + 60,
+                          [], None, asyncio.Event(), model=object())
+        engines.append(engine)
+        for n, quote in enumerate(data["quotes"]):
+            key = f"{i}-{n}"
+            domain = f"source{i}-{n}.org"
+            url = f"https://{domain}/"
+            engine.sources[key] = dict(id=key, url=url, independence_group=domain)
+            engine.evidence[key] = dict(id=key, quote=quote, kind="quote", source_id=key, source_url=url)
+            evidence.append(engine.evidence[key])
+        proposals.append(Claim(kind="fact", text=data["claim"], evidence=[f"{i}-{k}" for k in data["cite"]]))
+    checked = await ModelClient().request("research_verify", {
+        **engines[0].verification_context(evidence),
+        "candidates": [claim.model_dump() for claim in proposals], "evidence": evidence,
+    }, Verification, lambda *args: (1, 1), system_prompt=VERIFY)
+    if sorted(check.claim for check in checked.checks) != list(range(len(cases))):
+        raise RuntimeError("Missing, duplicate or extra checks")
+    outcomes = []
+    for i, (engine, proposal, case) in enumerate(zip(engines, proposals, cases, strict=True)):
+        check = next(c for c in checked.checks if c.claim == i)
+        local = Verification(checks=[check.model_copy(update={"claim": 0})])
+        engine.claims = verified_claims([proposal], local, engine.evidence, engine.sources, engine.freshness)
+        engine.finalize_synthesis(list(engine.evidence.values()), 0, 1)
+        engine.audit_final_claims()
+        actual = {"quality": engine.result_quality, "facts": [
+            {"text": c["text"], "cite": [k.removeprefix(f"{i}-") for k in c["evidence"]]}
+            for c in engine.claims if c["kind"] == "fact"]}
+        outcomes.append({"id": case["id"], "verdict": check.status, "quality": engine.result_quality,
+                         **fact(case["expect"], actual, case["input"])})
+    return {"outcomes": outcomes, "correct": all(case["passed"] for case in outcomes)}
+
+
 class Meter:
     """Meter actual HTTPS exchanges, including rejected requests and schema negotiation."""
     def __init__(self, limit, model):
@@ -303,10 +348,18 @@ async def execute_cases(suite, report, path):
     from app.db import Base, engine
 
     Base.metadata.create_all(engine)
-    meter = Meter(16 if suite == "components" else 15, report["model"])
+    meter = Meter({"components": 16, "browser": 15, "research": 6}[suite], report["model"])
     model.model_clients = meter.clients
     if suite == "components":
         cases = list(components())
+    elif suite == "research":
+        sys.path.insert(1, str(ROOT))
+        dataset = (ROOT / "scripts/adbot_gym/v1.json").read_bytes()
+        report["dataset_sha256"] = hashlib.sha256(dataset).hexdigest()
+        facts = [case for case in json.loads(dataset)["cases"] if case["kind"] == "fact"]
+        if len(facts) != 10:
+            raise ValueError("Expected ten labeled AdBotGym fact checks")
+        cases = [(f"batch-{n}", "research", None, facts[n:n+5], None) for n in (0, 5)]
     else:
         cases = [(name, "browser", None, {}, None) for name in ("initial", "navigation", "search", "dynamic", "recommendation")]
     if suite == "browser":
@@ -323,6 +376,8 @@ async def execute_cases(suite, report, path):
         try:
             if kind == "browser":
                 row.update(await browser_case(name))
+            elif kind == "research":
+                row.update(await research_batch(payload))
             else:
                 client = model.ModelClient()
                 result = await client.request(kind, payload, schema, lambda *args: (1, 1))
@@ -352,7 +407,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rev", required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--suite", choices=("components", "browser"), default="components")
+    parser.add_argument("--suite", choices=tuple(MODELS), default="components")
     parser.add_argument("--free-plan-confirmed", required=True, action="store_true",
                         help="Only use with a key from a verified Free organization.")
     args = parser.parse_args()
