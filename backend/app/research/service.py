@@ -964,11 +964,16 @@ class Research:
             from ..cognition.solver import solve
 
             if (solution := solve(self.question.question)) is not None:
-                if solution["status"] == "unresolved":
+                if solution["status"] != "computed":
                     self.result_quality = "partial"
                     self.notes.append("The calculation could not be resolved from the supplied inputs.")
                 result = await self.finish(solution["answer"])
                 result["calculation"] = solution
+                complete = self.result_quality == "complete"
+                result["verification"] = {
+                    "basis": "deterministic_calculation", "complete": complete,
+                    "outcome": "verified_complete" if complete else "unresolved",
+                }
                 return result
             reply = await self.ask("research_direct", DIRECT, Direct, {
                 "question": self.question.question, "history": [
@@ -976,10 +981,19 @@ class Research:
                     for turn in self.context["turns"][:3]
                 ],
             })
+            # A model-only response can be useful as a draft but supplies no
+            # independent evidence, including when Direct was forced explicitly.
+            self.result_quality = "partial"
             if reply is None:
-                self.result_quality = "partial"
                 self.notes.append("A configured model is required for a direct answer.")
-            return await self.finish(reply.answer if reply else "")
+            else:
+                self.notes.append("This direct model response has no independent verification.")
+            result = await self.finish(reply.answer if reply else "")
+            result["verification"] = {
+                "basis": "direct_generation", "complete": False,
+                "outcome": "insufficient_evidence" if reply else "failed",
+            }
+            return result
         synthesis_reserve = min(65 if self.mode == Mode.DEEP else 35 if self.mode != Mode.QUICK else 18,
                                 self.budget.seconds / 3)
         search_deadline = max(0.1, self.deadline - time.monotonic() - synthesis_reserve)
