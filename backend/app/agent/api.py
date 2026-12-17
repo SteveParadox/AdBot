@@ -42,6 +42,9 @@ def task_output(job, task):
     route = task.memory.get("execution_route") or {}
     entity = route.get("entity") or directory.get("entity") or ""
     result = task.result or {}
+    report = (result or task.memory.get("research_partial") or {}).get("report")
+    if route.get("name") != "report" or not isinstance(report, dict) or report.get("version") != 1:
+        report = None
     verification = result.get("verification") or {}
     planning = task.memory.get("planning")
     # Earlier semantic inventories had no source-type gate. Preserve the stored
@@ -81,7 +84,7 @@ def task_output(job, task):
         "result": result,
         "pending_step_id": task.pending_step_id,
         "memory": {key: planning if key == "planning" else value for key, value in task.memory.items()
-                   if key != "capture_receipts"},
+                   if key not in {"capture_receipts", "report_capture", "report_recheck_step"}},
         "prompt_tokens": task.prompt_tokens,
         "completion_tokens": task.completion_tokens,
         "model_calls": task.model_calls,
@@ -95,8 +98,10 @@ def task_output(job, task):
             "entity": entity or None,
             "collection_kind": directory.get("collection_kind"),
             "collection_url": structured.get("source_url") or directory.get("collection_url"),
-            "unique_records": len(structured["records"]) if structured else len(records),
-            "matched_records": (len(result.get("structured_records", [])) if structured and verification.get("complete") else
+            "unique_records": (report.get("candidate_identities", 0) if report else
+                               len(structured["records"]) if structured else len(records)),
+            "matched_records": (report.get("qualifying", 0) if report else
+                                len(result.get("structured_records", [])) if structured and verification.get("complete") else
                                 sum(row.get("classification") == "match" for row in records.values())),
             "advertised_total": (structured["expected_count"] if structured else
                                  directory["totals"][0] if len(directory.get("totals", [])) == 1 else None),
@@ -236,10 +241,11 @@ def create_task(data: TaskInput, owner: Owner, idempotency_key: Annotated[str | 
                 raise HTTPException(422, str(exc)) from None
             from .planning import specification, initial_plan
             from .routing import directory_intent
+            from .report_contract import compile_report
 
-            if cfg.ai_provider == "disabled" and not directory_intent(
-                data.objective, options, bool(data.dataset_id or website.configuration.get("extraction_dataset_id"))
-            ):
+            has_dataset = bool(data.dataset_id or website.configuration.get("extraction_dataset_id"))
+            if (cfg.ai_provider == "disabled" and not directory_intent(data.objective, options, has_dataset)
+                    and not compile_report(data.objective, options, has_dataset)):
                 raise HTTPException(503, "This task requires a configured AI provider")
             job = make_job(
                 session, website, priority=data.priority, depends_on=data.depends_on, dataset_id=data.dataset_id

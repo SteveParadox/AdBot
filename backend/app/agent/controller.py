@@ -90,7 +90,7 @@ class Controller:
             **({"structure": structure} if structure else {}),
             **({"research": True} if research else {}),
         )
-        if research or structure == "enumeration":
+        if research or structure in ("enumeration", "report"):
             response = self.runner.response_for(self.page)
             data["http_status"] = response.status if response and response.url == data["url"] else None
         data["tabs"] = [

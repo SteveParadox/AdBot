@@ -178,6 +178,8 @@ def completion_digest(result):
     payload = {key: result.get(key) for key in (
         "claims", "evidence", "verification", "artifact", "structured_records", "partial", "directory"
     )}
+    if "report" in result:
+        payload["report"] = result["report"]
     return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":"),
                                      allow_nan=False).encode()).hexdigest()
 
@@ -251,6 +253,11 @@ def _confirmed(result, memory):
     observed = {row["id"] for row in evidence if row.get("id") and row.get("url") and row.get("quote")}
     if len(observed) != len(evidence):
         return False
+    if ("report" in result or "report_capture" in memory or planning.get("route") == "report"):
+        from .report_review import publishable as reviewed_report
+
+        if not reviewed_report(result, memory):
+            return False
     if "directory" in result:
         from .directory import directory_result
 

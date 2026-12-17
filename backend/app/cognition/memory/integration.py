@@ -11,8 +11,9 @@ from .service import Scope, best_effort, context, forget, ingest
 
 def terminal_receipt_allows_learning(job):
     """Older verified captures have no worker outcome. Never override a newer veto."""
+    from ...agent.effects import uncertain
     state = getattr(job, "execution_state", {})
-    if not isinstance(state, dict) or state.get("uncertain_effect"):
+    if not isinstance(state, dict) or uncertain(state):
         return False
     if "objective_outcome" not in state:
         return True

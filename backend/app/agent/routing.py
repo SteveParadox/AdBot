@@ -282,6 +282,11 @@ def execution_intent(objective):
 
 
 def select_route(objective, options, has_dataset=False):
+    from .report_contract import compile_report
+
+    if compile_report(objective, options, has_dataset):
+        return ExecutionRoute("report", "Check named fields in observed tables, reconcile identities and verify "
+                              "eligibility before preparing any unsent drafts.")
     entity = directory_intent(objective, options, has_dataset)
     if entity:
         return inventory_route(entity)

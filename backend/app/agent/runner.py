@@ -306,7 +306,7 @@ class AgentRunner(Runner):
         saved_memory = json.loads(json.dumps(self.memory))
         def save_checkpoint():
             with transaction() as session:
-                owned_job(session, self.id, self.token)
+                owned_job(session, self.id, self.token, write=True)
                 task = session.get(AgentTask, self.id)
                 task.memory = saved_memory
                 if state is not None:
@@ -1075,6 +1075,15 @@ class AgentRunner(Runner):
         self.options["max_steps"] = envelope["max_steps"]
 
     async def execute_routed_steps(self, controller, route, research):
+        from . import reports
+        from .report_contract import compile_report
+
+        report = compile_report(self.objective, self.options, bool(self.snapshot.get("extraction")))
+        if bool(report) != (route.name == "report"):
+            raise RuntimeError("The saved report strategy differs from the original task")
+        if report and self.memory.get("report_capture"):
+            await database_call(reports.reconcile, self)
+            reports.retain(report, self.memory)
         self.informational_mode = route.name == "informational"
         self.title_lookup_mode = self.informational_mode and title_lookup(self.objective)
         question = (self.informational_mode and self.mode == "autonomous" and not self.options["allow_form_input"]
@@ -1095,6 +1104,8 @@ class AgentRunner(Runner):
         collection_mode = route.entity
         use_structure = not self.snapshot.get("extraction") and cfg.ai_provider != "disabled" and not self.informational_mode
         structure_options = {"structure": "enumeration" if enumeration else True} if use_structure else {}
+        if report:
+            structure_options = {"structure": "report"}
         def read_start():
             with transaction() as session:
                 start = session.scalar(
@@ -1119,7 +1130,7 @@ class AgentRunner(Runner):
                 if observation is None:
                     observation = (await controller.observe(directory=collection_mode) if use_directory else
                                    await controller.observe(**observe_options, **structure_options))
-            await self.prepare_plan(observation, deterministic=enumeration or directory is not None or (
+            await self.prepare_plan(observation, deterministic=bool(report) or enumeration or directory is not None or (
                 research and (bool(observation.get("research_chunks")) or len(comparison_entities(self.objective)) >= 2)
             ))
             permissions = self.memory["planning"]["specification"]["permissions"]
@@ -1139,6 +1150,8 @@ class AgentRunner(Runner):
                     visited.pop(next(iter(visited)))
             if research or enumeration or use_directory or general_discovery:
                 self.remember_discovery(observation)
+            if report:
+                report_groups = reports.observe(report, observation, controller.observer)
             def record_observation():
                 with transaction() as session:
                     job = owned_job(session, self.id, self.token, write=True)
@@ -1187,6 +1200,9 @@ class AgentRunner(Runner):
             try:
                 with controller.engine.phase("decision"):
                     terminal = None
+                    if report:
+                        decision = reports.propose(self, report, observation, report_groups)
+                        deterministic = True
                     if use_directory:
                         batch = observation.get("directory")
                         rejected_source = bool(
@@ -1528,11 +1544,18 @@ class AgentRunner(Runner):
                 elif decision.decision == "COMPLETE":
                     if directory and (directory.state["pages"] or not self.memory.get("structured_capture")):
                         raise ValueError("Exhaustive completion requires verified coverage of the requested collection")
-                    outcome = await self.complete(decision)
+                    outcome = (await database_call(reports.complete, self, report, observation)
+                               if report else await self.complete(decision))
                 elif decision.decision == "CAPTURE_RECORDS":
                     if rejected_source:
                         raise ValueError("The observed source type conflicts with the requested collection")
-                    outcome = self.capture_records(decision, observation, controller, step_id)
+                    if report:
+                        source, rows = reports.capture(self, report, observation, decision.capture, report_groups, step_id)
+                        from .outcomes import bind_capture
+                        bind_capture(self.memory, source, rows)
+                        outcome = reports.retain(report, self.memory)
+                    else:
+                        outcome = self.capture_records(decision, observation, controller, step_id)
                 elif decision.decision == "EXTRACT":
                     outcome = await self.extract(decision, observation, step_id)
                 elif decision_origin == "render_probe" and decision.decision == "OBSERVE":
@@ -1565,6 +1588,8 @@ class AgentRunner(Runner):
                     else:
                         outcome = (await controller.act(decision, effective, approved, read_only=True)
                                    if deterministic else await controller.act(decision, effective, approved))
+                    if report and decision.decision == "NAVIGATE" and reports.pending_check(self.memory):
+                        self.memory["report_recheck_step"] = step_id
                 # COMPLETE has no browser side effect; the current observation
                 # already grounds its evidence. Do not add a fallible browser read.
                 no_browser_action = decision.decision in {"COMPLETE", "CAPTURE_RECORDS", "EXTRACT", "SUMMARIZE"}
@@ -1601,7 +1626,8 @@ class AgentRunner(Runner):
                         self.memory["evidence"],
                         await database_call(self.dataset_count),
                         bool(self.memory.get("export_artifact")),
-                        collection_complete=False if enumeration or (directory and not self.memory.get("structured_capture")) else None,
+                        collection_complete=(self.memory.get("quantity_review", {}).get("ready", False) if report else
+                                             False if enumeration or (directory and not self.memory.get("structured_capture")) else None),
                         source_verified=False if enumeration else bool(directory.state.get("source_relevance")) if directory and not self.memory.get("structured_capture") else None,
                     )
                 active_id = self.memory["planning"]["active_subtask"]
@@ -1741,6 +1767,10 @@ class AgentRunner(Runner):
             except (ModelContextExceeded, ModelDeadlineExceeded, ModelProvidersUnavailable):
                 raise
             except (ValueError, PermissionError, ModelError, BrowserError, BrowserCrashed, NavigationFailed) as exc:
+                if report and isinstance(exc, BrowserCrashed):
+                    # Leave the in-flight read visible to the worker. A saved
+                    # capture will be rechecked against the interrupted step.
+                    raise
                 decision_data = locals().get("decision")
                 key = (
                     action_key(decision_data.model_dump()) if isinstance(decision_data, Decision) else f"model:{number}"

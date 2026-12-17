@@ -4,6 +4,7 @@ from hashlib import sha256
 import time
 
 from ...agent.contracts import Decision
+from ...agent.effects import uncertain
 from ...agent.research import destination_key
 from ...config import settings
 from ...db import AgentTask, SkillRevision, transaction
@@ -15,7 +16,7 @@ from . import registry, table_mapping
 def _approved(session, job, objective, table, observation, groups):
     cfg = settings()
     if (job.job_type != "agent" or job.status != "running" or job.cancel_requested or job.pause_requested
-            or job.execution_state.get("uncertain_effect")
+            or uncertain(job.execution_state)
             or not cfg.memory_enabled or not cfg.agent_memory_enabled or not table):
         return None
     task = session.get(AgentTask, job.id)
