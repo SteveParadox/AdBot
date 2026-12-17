@@ -15,7 +15,10 @@ def terminal_receipt_allows_learning(job):
     if "objective_outcome" not in state:
         return True
     receipt = state["objective_outcome"]
-    return isinstance(receipt, dict) and receipt.get("outcome") == "verified_complete"
+    if not isinstance(receipt, dict) or receipt.get("outcome") != "verified_complete" or receipt.get("missing"):
+        return False
+    target, observed = receipt.get("required_count"), receipt.get("verified_count")
+    return target is None or (type(target) is int and type(observed) is int and 0 < target <= observed)
 
 
 def task_outcome(session, job, objective, result, conversation_id=None, *, require_corroboration=False):

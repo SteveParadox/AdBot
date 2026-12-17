@@ -9,8 +9,7 @@ from ...config import settings
 from ...db import AgentTask, SkillRevision, transaction
 from ...jobs import owned_job
 from ..memory.service import policy
-from . import registry
-from .table_mapping import PERMISSION, checked_capture, eligible, inspect_table
+from . import registry, table_mapping
 
 
 def _approved(session, job, objective, table):
@@ -21,7 +20,7 @@ def _approved(session, job, objective, table):
         return None
     task = session.get(AgentTask, job.id)
     if (not task or task.mode != "autonomous" or task.objective != objective
-            or not eligible(task.objective, task.options, task.memory)
+            or not table_mapping.eligible(task.objective, task.options, task.memory)
             or any(task.memory.get(key) for key in ("answers", "research_partial", "structured_capture",
                                                     "verification_feedback", "failures"))
             or task.pending_step_id is not None or not policy(session, job.owner, lock=True).enabled):
@@ -32,7 +31,7 @@ def _approved(session, job, objective, table):
         SkillRevision.website_id == job.website_id, SkillRevision.skill_id == skill_id,
         SkillRevision.state == "active", SkillRevision.source_job_id != job.id))
     if (not active or not active.reviewed_at or active.last_action not in {"approve", "rollback"}
-            or not registry._compatible(active) or active.manifest.get("permission") != PERMISSION
+            or not registry._compatible(active) or active.manifest.get("permission") != table_mapping.PERMISSION
             or active.manifest["fields"] != fields):
         return None
     registry._revalidate(session, active)
@@ -48,8 +47,10 @@ def _current(memory, objective, observation, groups):
         return None
     remaining = cfg.agent_classification_max_calls - memory.get("enumeration_classification_calls", 0)
     batch = min(40, cfg.agent_classification_batch_rows, max(1, (cfg.ai_max_request_chars - 3500) // 3000))
-    return inspect_table(objective, observation, groups, limit=min(cfg.agent_collection_max_rows, remaining * batch),
-                         rejected=memory.get("rejected_collection_scopes", []))
+    return table_mapping.inspect_table(
+        objective, observation, groups, limit=min(cfg.agent_collection_max_rows, remaining * batch),
+        rejected=memory.get("rejected_collection_scopes", []),
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,7 +72,7 @@ class Proposal:
         active = _approved(session, job, objective, table)
         if (not active or (active.version, active.revision, active.digest) != (self.version, self.revision, self.digest)
                 or table.fingerprint != self.fingerprint or decision.decision != "CAPTURE_RECORDS"
-                or decision.capture != checked_capture(table, groups, active.manifest["mapping"]["identity_field"])
+                or decision.capture != table_mapping.checked_capture(table, groups, active.manifest["mapping"]["identity_field"])
                 or job.lease_until <= time.time()):
             raise ValueError("The reviewed mapping or its supporting observation has changed")
 
@@ -93,7 +94,7 @@ def propose(job_id, token, objective, memory, observation, groups):
             return None  # An incompatible source leaves the ordinary fallback available.
         if not active:
             return None
-        capture = checked_capture(table, groups, active.manifest["mapping"]["identity_field"])
+        capture = table_mapping.checked_capture(table, groups, active.manifest["mapping"]["identity_field"])
         if capture is None:
             return None
         scores = active.manifest["mapping"]["evaluation"]

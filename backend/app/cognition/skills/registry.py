@@ -2,6 +2,7 @@
 import hashlib
 import json
 import time
+from dataclasses import replace
 
 from fastapi import HTTPException
 from sqlalchemy import func, select, update
@@ -10,7 +11,7 @@ from ...config import settings
 from ...db import AgentTask, Job, MemoryEntry, MemoryTombstone, SkillRevision, Website
 from ..memory.integration import terminal_receipt_allows_learning
 from ..memory.service import enforce_quota, policy, safe
-from . import table_mapping
+from . import identity, table_mapping, validation as transfer
 from .contracts import SkillCandidate, SkillOperation, eligible_for_review
 from .fixtures import MAPPING_NEGATIVE, MAPPING_POSITIVE, PROJECTION_CASES, validate_mapping, validate_projection
 from .projection import ENGINE, MAX_BYTES, MAX_COLUMNS, MAX_REFERENCES, MAX_ROWS, OPERATIONS, field_names, project
@@ -18,6 +19,7 @@ from .projection import ENGINE, MAX_BYTES, MAX_COLUMNS, MAX_REFERENCES, MAX_ROWS
 MAX_VERSIONS = 128
 BUDGET = {"rows": MAX_ROWS, "columns": MAX_COLUMNS, "references": MAX_REFERENCES, "bytes": MAX_BYTES}
 MAPPING_OPERATIONS = (SkillOperation.PROPOSE_TABLE_MAPPING, *OPERATIONS)
+REVIEW_OPERATIONS = (*MAPPING_OPERATIONS, SkillOperation.AUDIT_IDENTITIES)
 
 
 def _hash(value):
@@ -52,7 +54,7 @@ def _eligible(session, owner):
         & (sources.c.namespace == SkillRevision.website_id)).where(SkillRevision.owner == owner)
 
 
-def _candidate(session, job, task, episode, report, version, *, include_mapping=True):
+def _candidate(session, job, task, episode, report, version, *, existing=None):
     if (not terminal_receipt_allows_learning(job) or episode.usefulness < 0
             or episode.properties.get("outcome") in {"partial", "failed"}):
         raise ValueError("Source requires current verification or feedback review")
@@ -64,7 +66,12 @@ def _candidate(session, job, task, episode, report, version, *, include_mapping=
     manifest = {"fields": fields, "engine": ENGINE,
                 "budget": BUDGET, "permission": "verified_output_only", "capability": "structured_records",
                 "source_digest": _hash([report.model_dump(), observations]), "episode": episode.id, "site": job.website_id}
+    # A saved approval cannot acquire even a new report operation. Existing
+    # entries must still pass the current independent safety checks.
+    modern = existing is None or "validation" in existing
+    include_mapping = existing is None or "mapping" in existing
     operations, additional = OPERATIONS, 0
+    learned_key = None
     if (include_mapping and episode.properties.get("outcome") == "verified"
             and episode.properties.get("worker_receipt") == "confirmed"):
         try:
@@ -76,7 +83,8 @@ def _candidate(session, job, task, episode, report, version, *, include_mapping=
         if mapping:
             evaluation = validate_mapping(tuple(fields), mapping["identity_field"], mapping["trace_digest"])
             manifest.update(mapping={**mapping, "evaluation": evaluation}, permission=table_mapping.PERMISSION)
-            operations = MAPPING_OPERATIONS
+            learned_key = mapping["identity_field"]
+            operations = REVIEW_OPERATIONS if modern else MAPPING_OPERATIONS
             additional = evaluation["positive"] + evaluation["negative"]
     manifest["operations"] = [op.value for op in operations]
     candidate = SkillCandidate(_hash([job.website_id, fields]), version, job.owner,
@@ -84,6 +92,22 @@ def _candidate(session, job, task, episode, report, version, *, include_mapping=
     validation = validate_projection(candidate, tuple(fields))
     if not eligible_for_review(candidate, validation):
         raise ValueError("Skill fixtures failed")
+    # Freeze the recipe before sampling. The plan builder never sees the
+    # transfer inputs, expected answers or scorer. Bind the resulting receipt
+    # into a second digest that the human actually approves.
+    plan_digest = candidate.content_digest()
+    panel = None
+    if existing is not None:
+        panel = existing["validation"]["panel_id"] if modern else plan_digest[:32]
+    receipt = transfer.evaluate(plan_digest, tuple(fields), learned_key, audit=modern, panel_id=panel)
+    if modern:
+        manifest["validation"] = receipt
+        candidate = replace(candidate, objective=json.dumps(manifest, sort_keys=True))
+    # Owner writes are serialized, but expiry advances while replay runs.
+    now = time.time()
+    if not episode.valid_from <= now < episode.expires_at or (
+            episode.valid_until is not None and now >= episode.valid_until):
+        raise ValueError("Source expired during validation")
     return candidate, {**manifest, "evidence_ids": references, "fixture_count": validation.fixture_count + additional,
                        "failed_fixtures": validation.failed_fixtures}
 
@@ -93,7 +117,9 @@ def _compatible(row):
     if not isinstance(m, dict):
         return False
     mapper = "mapping" in m
-    operations = MAPPING_OPERATIONS if mapper else OPERATIONS
+    if "validation" in m and not transfer.compatible(m["validation"], mapper=mapper):
+        return False
+    operations = (REVIEW_OPERATIONS if "validation" in m else MAPPING_OPERATIONS) if mapper else OPERATIONS
     if mapper and (not isinstance(m["mapping"], dict) or m["mapping"].get("strategy") != table_mapping.STRATEGY):
         return False
     # Check the digest before displaying scores. The more expensive source
@@ -157,8 +183,7 @@ def _revalidate(session, row):
     report = _projection(task)
     # Preserve the permission of legacy approvals, even if the historical
     # worker trace would now qualify for a new type of reviewed proposal.
-    candidate, manifest = _candidate(session, job, task, episode, report, row.version,
-                                     include_mapping="mapping" in row.manifest)
+    candidate, manifest = _candidate(session, job, task, episode, report, row.version, existing=row.manifest)
     if candidate.content_digest() != row.digest or manifest != row.manifest or candidate.skill_id != row.skill_id:
         raise ValueError("Skill version or source changed")
 
@@ -213,9 +238,12 @@ def on_verified_capture(session, job, task, episode):
     if tuple(active.manifest["fields"]) != fields:
         raise ValueError("Approved schema mismatch")
     report = _projection(task)
+    presentation = report.model_dump()
+    if SkillOperation.AUDIT_IDENTITIES.value in active.manifest["operations"]:
+        presentation = identity.attach(report, active.manifest["mapping"]["identity_field"])
     active.uses += 1
     task.result = {**task.result, "skill_report": {
-        "skill_id": active.skill_id, "version": active.version, **report.model_dump()}}
+        "skill_id": active.skill_id, "version": active.version, **presentation}}
 
 
 def public(row):
@@ -226,6 +254,8 @@ def public(row):
         return {**data, "compatible": False, "engine": "unavailable", "operations": [], "fields": [],
                 "permission": "none", "capability": "none", "budget": {}, "fixture_count": 0,
                 "failed_fixtures": 0, "evidence_ids": []}
+    if "validation" in row.manifest:
+        data["validation"] = {key: row.manifest["validation"][key] for key in transfer.PUBLIC}
     if "mapping" in row.manifest:
         data["mapping"] = {key: row.manifest["mapping"][key] for key in (
             "strategy", "identity_field", "row_limit", "proposal_limit", "evaluation")}

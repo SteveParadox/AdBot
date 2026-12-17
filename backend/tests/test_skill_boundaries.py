@@ -79,6 +79,8 @@ def test_ambiguous_forms_do_not_train_or_route(fault):
     {"uncertain_effect": True},
     {"objective_outcome": {"outcome": "verified_partial"}},
     {"objective_outcome": {"outcome": "unresolved"}},
+    {"objective_outcome": {"outcome": "verified_complete", "verified_count": 3, "required_count": 4}},
+    {"objective_outcome": {"outcome": "verified_complete", "missing": ["record_count"]}},
     {"objective_outcome": []},
 ])
 def test_uncertain_or_contradictory_publication_does_not_become_verified_experience(client, target, state):

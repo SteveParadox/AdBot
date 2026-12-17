@@ -11,6 +11,7 @@ class SkillOperation(str, Enum):
     EXTRACT_FIELDS = "extract_fields"
     NORMALIZE_RECORDS = "normalize_records"
     DEDUPLICATE = "deduplicate"
+    AUDIT_IDENTITIES = "audit_identities"
     VERIFY_CITATIONS = "verify_citations"
     COMPOSE_REPORT = "compose_report"
 
