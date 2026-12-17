@@ -21,6 +21,13 @@ class ModelRefusal(ModelError):
     """An explicit refusal is terminal. Never retry it through a different provider."""
 
 
+class ModelUnclearRejection(ModelError):
+    """A rejection exceeded the inspection bound and may contain a refusal."""
+
+
+MAX_REJECTION_BYTES = 64 * 1024
+
+
 def unique_fields(pairs):
     result = {}
     for field, value in pairs:
@@ -123,15 +130,40 @@ def validate_response(message, schema):
     return schema.model_validate_json(json.dumps(value, allow_nan=False))
 
 
-def parse_envelope(raw):
-    data = _json(raw)
+def _malformed_refusal(raw, *, native):
+    """Read only refusal signals if a malformed number invalidated a reply.
+
+    No output, capability hints or usage counts from this path can be accepted.
+    Skip numeric conversion entirely, including oversized integers.
+    """
+    def discard(_):
+        return None
+
+    try:
+        data = json.loads(raw, object_pairs_hook=unique_fields,
+                          parse_constant=discard, parse_float=discard, parse_int=discard)
+    except (ValueError, RecursionError):
+        return False
+    return isinstance(data, dict) and (
+        explicit_refusal(data, native=native) or _blocked_error(data)
+        or isinstance(data.get("error"), dict) and explicit_refusal(data["error"], native=native)
+    )
+
+
+def parse_envelope(raw, *, native=False):
+    try:
+        data = _json(raw)
+    except ValueError:
+        if _malformed_refusal(raw, native=native):
+            raise ModelRefusal("Model declined to return a usable response") from None
+        raise
     if not isinstance(data, dict) or (data.get("error") is not None and not explicit_refusal(data, native=False)):
         raise TypeError("Invalid model response envelope")
     return data
 
 
 def _blocked(value):
-    return isinstance(value, str) and value.casefold() in {
+    return isinstance(value, str) and value.strip().casefold() in {
         "content_filter", "content_policy_violation", "safety", "blocked", "refusal", "refused",
     }
 
@@ -146,11 +178,15 @@ def rejection_diagnostic(raw):
     Only use complete, bounded error metadata. The returned text is transient
     and must never be emitted to a log, event or another model.
     """
-    if not raw or len(raw) >= 8192:
+    if len(raw) > MAX_REJECTION_BYTES:
+        raise ModelUnclearRejection("Provider rejection exceeds inspection limit")
+    if not raw:
         return "", False, False
     try:
         value = _json(raw)
     except (ValueError, RecursionError):
+        if _malformed_refusal(raw, native=False):
+            return "", False, True
         # Several compatible endpoints use plain text for unsupported parameters.
         text = raw.decode("utf-8", errors="replace").strip()
         return (text if len(text) <= 512 and not any(c in text for c in "{}[]\n") else ""), False, False

@@ -24,7 +24,8 @@ from .model_accounting import Admission
 from .model_context import bounded_request_text, request_estimate, request_system
 from .provider_routing import reviewed_order
 from .model_contract import (
-    ModelContextExceeded, ModelError, ModelRefusal, completion_text, contract_id, explicit_refusal, parse_envelope,
+    MAX_REJECTION_BYTES, ModelContextExceeded, ModelError, ModelRefusal, ModelUnclearRejection,
+    completion_text, contract_id, explicit_refusal, parse_envelope,
     rejection_diagnostic,
     record_usage, response_schema, structured_response_format, validate_response,
 )
@@ -735,20 +736,22 @@ class ModelClient:
                                 await quota_update(cooldown, quota_key, shared_reset)
                             if response.status_code != 200:
                                 category = feature = None
-                                generation_failure = False
+                                # Refusal and generated-output metadata may come
+                                # after the echoed text, on any failure status.
+                                # An incomplete prefix cannot establish safety,
+                                # zero usage or a change in wire capability.
+                                detail = bytearray()
+                                async for chunk in response.aiter_bytes():
+                                    if len(detail) + len(chunk) > MAX_REJECTION_BYTES:
+                                        raise ModelUnclearRejection("Provider rejection exceeds inspection limit")
+                                    detail.extend(chunk)
+                                diagnostic, generation_failure, blocked = rejection_diagnostic(detail)
+                                if blocked:
+                                    raise ModelRefusal("Provider declined to return a usable response")
                                 if response.status_code == 413:
                                     size_retry = True
                                     raise ModelContextExceeded("Provider returned HTTP 413 for the request payload")
                                 if response.status_code in {400, 403, 422}:
-                                    detail = bytearray()
-                                    async for chunk in response.aiter_bytes():
-                                        detail.extend(chunk[:8192 - len(detail)])
-                                        if len(detail) >= 8192:
-                                            break
-                                    diagnostic, generation_failure, blocked = rejection_diagnostic(detail)
-                                    if blocked:
-                                        await admission.retain()
-                                        raise ModelRefusal("Provider declined to return a usable response")
                                     if context_rejection(response.status_code, diagnostic):
                                         raise ModelContextExceeded("Provider rejected the request context size")
                                     category = provider_rejection_category(diagnostic)
@@ -844,7 +847,7 @@ class ModelClient:
                                 if len(raw) + len(chunk) > 2_000_000:
                                     raise ModelError("Model response exceeds size limit")
                                 raw.extend(chunk)
-                        data = parse_envelope(raw)
+                        data = parse_envelope(raw, native=native)
                         try:
                             prompt, completion = record_usage(
                                 data, self.usage_totals, native=native,
@@ -886,7 +889,10 @@ class ModelClient:
                         self.provider_cooldowns.pop(provider_index, None)
                         self.models_used.add(model)
                         return result
-                    except ModelRefusal:
+                    except (ModelRefusal, ModelUnclearRejection):
+                        # An explicit receipt may already be settled. Otherwise
+                        # keep exactly one estimate and never try another peer.
+                        await admission.retain()
                         raise
                     except ModelDeadlineExceeded:
                         # request_timeout can also expire immediately before stream entry.
