@@ -382,3 +382,40 @@ def test_attributed_literal_controls_remain_eligible(claim, observations):
     engine.audit_final_claims()
     assert engine.result_quality == "complete"
     assert engine.claims[0]["text"] == claim
+
+
+@pytest.mark.parametrize(
+    "claim,obs",
+    [
+        ("In 2020 Alpha sold 10.", "In 2020 Alpha sold 20. In 2021 Alpha sold 10."),
+        ("In 2020, Alpha sold 10.", "In 2020, Alpha sold 20. In 2021, Alpha sold 10."),
+        ("On 2020-01-01 Alpha sold 10.", "On 2020-01-01 Alpha sold 20. On 2020-05-25 Alpha sold 10."),
+        ("Alpha costs €1234,567.", "Alpha costs €1234567."),
+        ("Alpha costs €1.234,56.", "Alpha costs €1.23."),
+        ("Alpha grew 12,3456%.", "Alpha grew 12345."),
+        ("Alpha grew 1,23,456%.", "Alpha grew 5%."),
+    ],
+)
+def test_period_and_separator_publication_rejections(claim, obs):
+    quotes = [obs, "Our review: " + obs]
+    assert not numerical_support(claim, quotes)
+    engine = research(*quotes)
+    engine.claims = [{"text": claim, "kind": "fact", "evidence": ["0", "1"]}]
+    engine.audit_final_claims()
+    assert engine.result_quality == "partial" and not engine.claims
+
+
+@pytest.mark.parametrize(
+    "claim,obs",
+    [
+        ("In 2020 Alpha sold 10.", "In 2020 Alpha sold 10. In 2021 Alpha sold 20."),
+        ("On 2020-01-01 Alpha sold 10.", "On 2020-01-01 Alpha sold 10."),
+        ("Alpha costs €1234,567.", "Alpha costs €1234.567."),
+        ("Alpha costs €1.234,56.", "Alpha costs €1,234.56."),
+        ("Alpha costs €1.234.567,89.", "Alpha costs €1,234,567.89."),
+        ("Alpha grew 12,3456%.", "Alpha grew 12.3456 percent."),
+        ("Alpha costs €123,456.", "Alpha costs €123456."),
+    ],
+)
+def test_period_and_separator_controls(claim, obs):
+    assert numerical_support(claim, [obs])

@@ -390,7 +390,7 @@ def comparison_number_supported(claim, quotes, subjects=()):
     literal = " ".join(claim.split()).rstrip(".")
     if any(literal == " ".join(quote.split()).rstrip(".") for quote in quotes):
         return True
-    if not unit or unit in {"version", "date", "ambiguous_currency", "ambiguous_scale", "%"} or len(quotes) != 2:
+    if not unit or unit.startswith("ambiguous_") or unit in {"version", "date", "%"} or len(quotes) != 2:
         return False
 
     left, right = terms(claim[:relation.start()]), terms(claim[relation.end():])

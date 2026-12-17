@@ -13,7 +13,7 @@ from time import time
 WINDOWS = {"day": 1, "week": 7, "month": 30, "year": 365}
 ISO = re.compile(r"^\d{4}-\d{2}-\d{2}(?:$|T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,6})?)?(?:Z|[+-]\d{2}:\d{2})?)$")
 ISO_DATE = re.compile(r"(?<![\w\d])\d{4}-\d{2}-\d{2}(?![\d-])")
-VERSION = re.compile(r"(?<![\d.])\d+(?:\.\d+){2,}(?!\d|\.\d)")
+VERSION = re.compile(r"(?<![\d.])\d+(?:\.\d+){2,}(?!\d|[.,]\d)")
 UNITS = (
     r"percentage points?|percent(?:age)?|%|bps|basis points?|"
     r"usd|ngn|eur|gbp|cad|aud|jpy|inr|zar|naira|dollars?|euros?|pounds?|"
@@ -22,10 +22,13 @@ UNITS = (
     r"milliseconds?|ms|seconds?|minutes?|hours?|days?|weeks?|months?|years?|"
     r"million|billion|trillion|thousand"
 )
+GROUPED = re.compile(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?")
+DECIMAL_TOKEN = re.compile(r"(?<![\w.,])\d+(?:[.,]\d+)+(?!\d|[.,]\d)")
+PERIOD = re.compile(r"(?<![\w€£$₦.])(?:\d{4}-\d\d-\d\d|(?:19|20)\d\d)\b")
 NUMBER = re.compile(
     r"(?<![\w.,])(?=\S)(?P<sign>[+\-−])?\s*(?P<symbol>₦|€|£|\$)?\s*"
     r"(?P<currency>USD|NGN|EUR|GBP|CAD|AUD|JPY|INR|ZAR)?\s*"
-    r"(?P<value>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+,\d+|\d+(?:\.\d+)?|\.\d+)(?![\d.,]\d)"
+    r"(?P<value>" + GROUPED.pattern + r"|\d{1,3}(?:\.\d{3})+,\d+|\d+(?:[.,]\d+)?|\.\d+)(?!\d|[.,]\d)"
     r"(?:\s*(?P<scale>thousand|million|billion|trillion)\b)?"
     r"(?:\s*(?P<unit>" + UNITS + r")(?=\b|(?<=%)))?", re.I
 )
@@ -155,17 +158,25 @@ def quantities(text):
     # Preserve ranges as two positive endpoints rather than a negative second
     # value. Explicit standalone minus signs remain meaningful.
     text = re.sub(r"(?<=\d)\s*[-–—]\s*(?=\d)", " to ", text)
+    # A malformed grouped value must not disappear from the claim or
+    # supply a shorter numeric prefix as evidence for a different value.
+    for token in DECIMAL_TOKEN.finditer(text):
+        if not NUMBER.fullmatch(token.group()):
+            found.add(("ambiguous_number", token.group()))
     for match in NUMBER.finditer(text):
         try:
             # Build the exponent directly. Multiplying even by one under
             # the default decimal context can round long identifiers.
             exponent = SCALE_EXPONENTS.get((match["scale"] or "").casefold(), 0)
-            # Preserve conventional grouped thousands. A single comma
-            # with a non-three-digit fraction is a decimal separator.
+            # Only strip grouping separators after validating all groups,
+            # including the initial one. Otherwise a comma is decimal.
             raw = match["value"]
-            fraction = raw.partition(",")[2]
-            comma_decimal = fraction.isdigit() and len(fraction) != 3
-            digits = raw.replace(",", "." if comma_decimal else "")
+            if GROUPED.fullmatch(raw):
+                digits = raw.replace(",", "")
+            elif "," in raw:
+                digits = raw.replace(".", "").replace(",", ".")
+            else:
+                digits = raw
             value = Decimal(f"{digits}e{exponent}")
             if match["sign"] in {"-", "−"}:
                 value = value.copy_negate()
@@ -190,13 +201,17 @@ def quantities(text):
 
 
 def _clauses(text):
-    for part in re.split(r"(?<=[.!?;,])\s+|\s+(?i:and|while|whereas|but)\s+", text):
+    boundaries = r"(?<=[.!?;])\s+|(?<!\d{4})(?<!\d\d-\d\d),\s+|\s+(?i:and|while|whereas|but)\s+"
+    for part in re.split(boundaries, text):
         # Rendered lists can omit both punctuation and conjunctions.
         # Split repeated same-unit amounts at intervening subject labels.
-        amounts = quantities(part)
+        # Keep dates and years attached to their observation. Replacing
+        # them with equal-width spaces preserves the split offsets.
+        measures = PERIOD.sub(lambda m: " " * len(m.group()), part)
+        amounts = quantities(measures)
         start = 0
         if len({unit for unit, _ in amounts}) < len(amounts):
-            matches = list(NUMBER.finditer(part))
+            matches = list(NUMBER.finditer(measures))
             for left, right in zip(matches, matches[1:]):
                 gap = part[left.end():right.start()]
                 labels = re.findall(r"[^\W\d_]+", gap.casefold())
@@ -218,7 +233,7 @@ def _measurements(text):
         anchors -= {"the", "and", "was", "are", "is", "of", "in", "at", "by", "for", "as", "to",
                     "on", "it", "its", "were", "has", "had", "with", "an", "from", "or", "this"}
         if len(values) > 1:
-            anchors.update(re.findall(r"\b(?:19|20)\d\d\b", part))
+            anchors.update(PERIOD.findall(part))
         yield part, values, anchors
 
 
@@ -285,9 +300,9 @@ def numerical_support(claim, quotes):
         # subject's amount, even when that is the only number retrieved.
         names = {w.casefold() for w in re.findall(r"\b[A-Z][^\W\d_]+", part)} & anchors
         for value in values:
-            if value[0] in {"ambiguous_currency", "ambiguous_scale"}:
+            if value[0].startswith("ambiguous_"):
                 return False
-            shared = names | (anchors & context[value[0]])
+            shared = names | (anchors & context[value[0]]) | {a for a in anchors if a[0].isdigit()}
             if not any(shared <= words for words in witnesses[value]):
                 return False
     return True
