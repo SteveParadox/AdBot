@@ -87,7 +87,7 @@ READ_STRUCTURE = r"""({rows, nodes, individual=false}) => {
    const first=elements[0];
    const missingPeers=[...schemaRoot.children].filter(e=>e.localName===first.localName && role(e)===role(first)).length>elements.length;
    const busy=!!location.closest('[aria-busy=true]') || !!location.querySelector('[aria-busy=true]');
-   const coverage=table && type==='row' ? tableCoverage(table,scope,elements.length) : null;
+   const coverage=table && type==='row' ? tableCoverage(table,scope,elements.length,schemaRoot) : null;
    groups.push({label:label.slice(0,220),context:[...context].slice(0,8),kind:type,location:role(location)||location.localName,
      context_truncated:clippedContext || context.size>8 || !!coverage?.conflict,filtered,busy,
      ...(coverage?{table_coverage:coverage}:{}),declared_count:table?.getAttribute('aria-rowcount')??null,

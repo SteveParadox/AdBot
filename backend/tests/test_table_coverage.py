@@ -194,3 +194,27 @@ async def test_resume_binding_includes_page_history(catalog_page):  # noqa: F811
     signature = capture_digest("List all rows", state, [])
     state["table_progress"]["batches"] += 1
     assert capture_digest("List all rows", state, []) != signature
+
+
+@pytest.mark.browser
+async def test_footer_controls_and_independent_bodies_are_not_data_coverage(catalog_page):  # noqa: F811
+    footer = "<tfoot><tr><td><button>Show more rows</button></td></tr></tfoot>"
+    batch, group = await tables(catalog_page, before="<p>2 rows</p>", table=TABLE.replace("</table>", footer + "</table>"))
+    assert not read(batch)[1]
+    with pytest.raises(ValueError):
+        capture(group, "2 rows")
+    for tag in ("tbody", "tfoot"):
+        extra = f"<{tag}><tr><td>Up</td></tr><tr><td>Down</td></tr></{tag}>"
+        table = TABLE.replace("</table>", extra + "</table>")
+        batch, group = await tables(catalog_page, before="<p>2 rows</p>", table=table)
+        assert read(batch)[1] == (tag == "tfoot")
+        groups = await catalog_page.evaluate(READ_STRUCTURE, {"nodes": 1000, "rows": 30})
+        for candidate in (g for g in groups if g["kind"] == "row"):
+            if tag == "tfoot" and candidate["id"] == group["id"]:
+                assert len(capture(candidate, "2 rows")["records"]) == 2
+            else:
+                with pytest.raises(ValueError):
+                    capture(candidate, "2 rows")
+        if tag == "tbody":
+            batch, _ = await tables(catalog_page, before="<p>4 rows</p>", table=table)
+            assert len(batch["rows"]) == 4 and read(batch)[1]
