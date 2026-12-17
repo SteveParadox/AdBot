@@ -60,7 +60,8 @@ def _candidate(session, job, task, episode, report, version, *, include_mapping=
                 "budget": BUDGET, "permission": "verified_output_only", "capability": "structured_records",
                 "source_digest": _hash([report.model_dump(), observations]), "episode": episode.id, "site": job.website_id}
     operations, additional = OPERATIONS, 0
-    if include_mapping and episode.properties.get("outcome") == "verified":
+    if (include_mapping and episode.properties.get("outcome") == "verified"
+            and episode.properties.get("worker_receipt") == "confirmed"):
         try:
             mapping = table_mapping.learn(session, task)
         except (ValueError, KeyError, TypeError, IndexError, AttributeError, StopIteration):

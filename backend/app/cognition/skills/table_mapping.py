@@ -23,8 +23,10 @@ _SENSITIVE_LABEL = re.compile(
     r"credentials?|session[ _-]?(?:ids?|tokens?))\b", re.IGNORECASE)
 
 
-def eligible(objective, options):
+def eligible(objective, options, memory):
+    spec = memory.get("planning", {}).get("specification", {})
     return (options.get("memory_enabled") is True and not options.get("allow_form_input")
+            and not spec.get("constraints") and spec.get("objective", objective) == objective
             and requested_operation(objective) == "enumeration" and not exhaustive_request(objective)
             and task_text_only(objective, options)
             and all(c.strip() == objective.strip() for c in options.get("success_criteria", ())))
@@ -123,9 +125,18 @@ def learn(session, task):
     """Derive a template from a single independently verified worker trace."""
     result = task.result
     records = result["structured_records"]
-    if (not eligible(task.objective, task.options) or not publishable(result, task.memory, require_receipt=True)
+    if (task.mode != "autonomous" or not eligible(task.objective, task.options, task.memory)
+            or not publishable(result, task.memory, require_receipt=True)
             or not 2 <= len(records) <= MAX_ROWS or len({r["step_id"] for r in records}) != 1
             or any(r.get("classification") != "match" for r in records)):
+        return None
+    # A receipt binds the output. Re-establish which objective the worker
+    # actually checked, including its reference to this specific capture.
+    proof = f"capture-{records[0]['step_id']}"
+    checks = [check for check in result["verification"]["checks"] if check["criterion"] == task.objective]
+    if (len(checks) != 1 or proof not in checks[0]["evidence_ids"]
+            or task.memory["structured_capture"].get("restrict_to_objective") is not True
+            or task.memory["structured_capture"].get("exhaustive")):
         return None
     step = session.get(AgentStep, records[0]["step_id"])
     if (not step or step.job_id != task.job_id or step.status != "succeeded"
@@ -156,7 +167,7 @@ def learn(session, task):
         lines.append(" | ".join(fields[field.name] for field in ordered))
     # Rebuild and recheck the offered summary and every quoted row. A model
     # assigning a plausible name to a different column cannot train a skill.
-    evidence = next(item for item in result["evidence"] if item["id"] == f"capture-{step.id}")
+    evidence = next(item for item in result["evidence"] if item["id"] == proof)
     if evidence["quote"] != "\n".join([summary["label"], *summary["context"], *lines]):
         return None
     group = {k: v for k, v in summary.items() if k not in {"examples", "signature"}}

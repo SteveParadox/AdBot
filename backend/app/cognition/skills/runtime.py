@@ -18,7 +18,8 @@ def _approved(session, job, objective, table):
             or not cfg.memory_enabled or not cfg.agent_memory_enabled or not table):
         return None
     task = session.get(AgentTask, job.id)
-    if (not task or task.mode != "autonomous" or task.objective != objective or not eligible(task.objective, task.options)
+    if (not task or task.mode != "autonomous" or task.objective != objective
+            or not eligible(task.objective, task.options, task.memory)
             or task.pending_step_id is not None or not policy(session, job.owner, lock=True).enabled):
         return None
     fields = sorted(table.fields)
@@ -37,6 +38,7 @@ def _approved(session, job, objective, table):
 def _current(memory, objective, observation, groups):
     cfg = settings()
     if (memory.get("structured_capture") or memory.get("research_partial") or memory.get("answers")
+            or memory.get("planning", {}).get("specification", {}).get("constraints")
             or memory.get("verification_feedback") or memory.get("failures")
             or destination_key(observation.get("url", "")) in memory.get("rejected_collection_sources", [])):
         return None

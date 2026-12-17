@@ -37,13 +37,13 @@ def page(source=False):
             "record_groups": summarize_structure([group])}, {1: group}
 
 
-def training(site, *, receipt=True, origin="model"):
+def training(site, *, receipt=True, origin="model", criterion=SOURCE, mode="autonomous", unrelated=False):
     observation, groups = page(True)
     with transaction() as session:
         job = Job(owner=OWNER, website_id=site, job_type="agent", status="completed", snapshot={})
         session.add(job)
         session.flush()
-        task = AgentTask(job_id=job.id, mode="autonomous", objective=SOURCE, options=OPTIONS)
+        task = AgentTask(job_id=job.id, mode=mode, objective=SOURCE, options=OPTIONS)
         session.add(task)
         session.flush()
         capture = RecordCapture(group=1, identity=1, fields=[
@@ -64,7 +64,12 @@ def training(site, *, receipt=True, origin="model"):
                      "quote": quote, "verification_status": "verified"}]
         task.result = {"structured_records": records, "evidence": evidence, "claims": [],
                        "verification": {"complete": True, "checks": [
-                           {"met": True, "criterion": SOURCE, "evidence_ids": [key]}]}}
+                           {"met": True, "criterion": criterion, "evidence_ids": [key]}]}}
+        if unrelated:
+            evidence.append({**evidence[0], "id": "heading", "quote": "Centrifuges"})
+            task.result["verification"]["checks"][0]["evidence_ids"] = ["heading"]
+            task.result["verification"]["checks"].append(
+                {"met": True, "criterion": "Rows are visible", "evidence_ids": [key]})
         task.memory = {"planning": {"plan": {"subtasks": [{"kind": "verify", "status": "completed"}]}},
                        "evidence": deepcopy(evidence), "structured_capture": state,
                        **({"completion_digest": completion_digest(task.result)} if receipt else {})}
@@ -189,6 +194,7 @@ def test_guards_match_immutable_task_and_scope_and_reject_stale_dom(client, targ
     with pytest.raises(InterruptedError):
         runtime.propose(identifier, "lost", GOAL, {}, observation, groups)
     for memory in [{"failures": [{}]}, {"structured_capture": {"records": {}}},
+                   {"planning": {"specification": {"constraints": ["Exclude the first two rows"]}}},
                    {"rejected_collection_sources": [observation["url"]]}, {"enumeration_classification_calls": 100}]:
         assert not runtime.propose(identifier, "active", GOAL, memory, observation, groups)
     proposed = runtime.propose(identifier, "active", GOAL, {}, observation, groups)
@@ -209,6 +215,26 @@ def test_legacy_projection_never_grants_mapping_or_trains_from_its_own_proposal(
     second = training(site, origin="reviewed_table_skill")
     v2 = client.post(API + "/from-task", json={"job_id": second}).json()
     assert "mapping" not in v2
+    assert not runtime.propose(current(site), "active", GOAL, {}, *page())
+
+
+@pytest.mark.parametrize("source", [{"criterion": "Confirm a table was visible"}, {"mode": "assisted"},
+                                    {"unrelated": True}])
+def test_successful_capture_alone_does_not_teach_an_autonomous_mapping(client, target, source):
+    # Even a valid completed snapshot can describe a different verification
+    # criterion or an assisted task. Keep its original output-only behavior.
+    training(target["id"], **source)
+    item, = client.get(API).json()["items"]
+    assert item["permission"] == "verified_output_only" and "mapping" not in item
+
+
+def test_restored_episode_without_a_confirmed_receipt_cannot_activate_mapping(client, target):
+    site = target["id"]
+    approved = active(client, site)
+    with transaction() as session:
+        revision = session.get(SkillRevision, approved["id"])
+        episode = session.get(MemoryEntry, revision.episode_id)
+        episode.properties = {**episode.properties, "worker_receipt": "unconfirmed"}
     assert not runtime.propose(current(site), "active", GOAL, {}, *page())
 
 
