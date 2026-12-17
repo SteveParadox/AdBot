@@ -124,6 +124,24 @@ def _topic_only(text, audience):
     ) for hit in references))
 
 
+def _conditional_identity(text, subject):
+    """A condition on the identity differs from an operating condition.
+
+    Compare only the noun phrase ending immediately before the condition.
+    An inflected internal head in a qualified request can change number.
+    This relaxed comparison can only withhold a decision.
+    """
+    tokens = [_stem(word) for word in words(subject)]
+    if not tokens:
+        return False
+    for clause in re.split(r"[.!?;]", text):
+        for condition in re.finditer(r"\b(?:only )?if\b", clause):
+            before = words(clause[:condition.start()])
+            if [_stem(word) for word in before[-len(tokens):]] == tokens:
+                return True
+    return False
+
+
 def _also_offered(text, noun):
     """A complete second assertion may offer the object of an earlier reference."""
     for sentence in re.split(r"[.!?;]\s+", text):
@@ -182,7 +200,7 @@ def read(item, subject):
     excluded = bool(mention and (_NEGATED_OBJECT.search(lead) or _WITHDRAWAL.match(tail)))
     if denied and not mention and not has_denial(subject):
         excluded = bool(_noun("non-" + subject).search(text))
-    conditional = bool(mention and re.match(r"(?:[, ]+)(?:only )?if\b", tail))
+    conditional = "if" in text and _conditional_identity(text, subject)
     incomplete = bool(conditional or "?" in text or status_only(text) or _NEEDS_DETAIL.search(text)
                       or _topic_only(text, audience or subject.partition(" for ")[2]))
     conflict = retracted(text) or _conflicting(text, denied, mention)

@@ -19,6 +19,7 @@ from app.agent.membership import evaluate
     "Atlas is a heat pump if the proposed conversion is completed.",
     "Atlas is a heat pump, pending approval.",
     "Atlas is a heat pump. Retraction: the preceding claim was incorrect.",
+    "Atlas is a heat pump. Revised product is a spare part.",
 ])
 def test_retracted_and_conditional_evidence_never_establishes_either_polarity(sentence):
     row = dict(name="Atlas", description=sentence, subject="heat pumps", category="", quote=sentence)
@@ -47,6 +48,18 @@ def test_mention_as_topic_does_not_establish_audience_qualification():
 def test_correction_as_a_product_function_is_not_a_retraction():
     assert not retracted("An automatic colour correction plug-in.")
     assert not retracted("Performs optical distortion correction.")
+
+
+def test_identity_with_qualified_inflection_must_be_unconditional():
+    from app.agent.membership_signals import read
+    subject = "tuition awards for volunteers"
+    text = "A tuition award for volunteers only if the grant is renewed."
+    row = dict(subject=subject, name="Atlas", description=text, category="", quote=text)
+    assert read(row, subject).needs_detail
+    assert evaluate([row], model=object())[0]["prediction"] == "unknown"
+    assert not grounded_assessment("match", text, row, "semantic:" + subject)
+    assert not read({"description": "A thermal sensor triggers if the temperature rises."},
+                    "thermal sensors").needs_detail
 
 
 def test_competing_purpose_requires_relevant_functional_evidence():
