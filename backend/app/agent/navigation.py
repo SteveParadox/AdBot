@@ -1,9 +1,11 @@
-"""Scope and follow document redirects one hop at a time in the owning tab."""
+"""Scope document and resource redirects one hop at a time in the owning tab."""
 import asyncio
+from base64 import b64encode
 from contextlib import asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fnmatch import fnmatchcase
 from functools import lru_cache
+import secrets
 import time
 from urllib.parse import urljoin, urlsplit
 import zlib
@@ -15,6 +17,7 @@ from ..security import PolicyError, normalize
 from .interaction import VISIBLE_TEXT
 
 _RESOURCE_LIMIT = 8 * 1024 * 1024
+_LOCAL_MARKER = "x-adbot-resource"
 _HOP_HEADERS = {"connection", "content-length", "keep-alive", "proxy-authenticate", "proxy-authorization",
                 "te", "trailer", "transfer-encoding", "upgrade"}
 
@@ -68,6 +71,137 @@ def _remaining(deadline):
     return max(1, int(seconds * 1000))
 
 
+@dataclass(frozen=True)
+class _Read:
+    guard: "_Redirects"
+    generation: int
+    request_id: str
+    network_id: str
+    method: str
+    url: str
+    deadline: float
+    seen: tuple[str, ...] = ()
+
+    def check(self):
+        if not self.guard.ready or self.guard.generation != self.generation:
+            raise PolicyError("The initiating document has changed")
+        _remaining(self.deadline)
+
+    def authorize(self, status, locations):
+        """Record one possible next read. Only the browser decides to follow."""
+        if status not in {301, 302, 303, 307, 308} or len(locations) != 1:
+            raise PolicyError("Unsupported or ambiguous redirect")
+        location = locations[0]
+        if not location.strip() or "\\" in location or any(ord(c) < 32 for c in location):
+            raise PolicyError("Invalid resource redirect")
+        target = normalize(urljoin(self.url, location))
+        if (urlsplit(target)[:2] != urlsplit(self.url)[:2] or target == self.url or target in self.seen
+                or len(self.seen) >= 5 or self.request_id in self.guard.next or len(self.guard.next) >= 64):
+            raise PolicyError("Resource redirect is outside its permitted chain")
+        self.guard.documents.runner.policy.check(target)
+        self.check()
+        self.guard.next[self.request_id] = replace(self, url=target, seen=(*self.seen, self.url))
+        return target
+
+
+class _Redirects:
+    """Bind Chromium's browser-selected GET/HEAD hops to the original tab.
+
+    Playwright exposes the initial route only. A second request interceptor
+    receives the browser's actual redirect decisions and current cookies. Its
+    one-use local correlation header never goes into the proxy transport.
+    """
+    def __init__(self, documents, page, session, frame):
+        self.documents, self.page, self.session, self.frame = documents, page, session, frame
+        self.initial, self.next = {}, {}
+        self.generation = 0
+        self.ready = True
+
+    def invalidate(self, frame):
+        if frame != self.page.main_frame:
+            return
+        self.generation += 1
+        self.initial.clear()
+        self.next.clear()
+
+    def close(self, *_):
+        self.ready = False
+        self.invalidate(self.page.main_frame)
+        self.documents.guards.pop(self.page, None)
+
+    @classmethod
+    async def attach(cls, documents, page):
+        session = await page.context.new_cdp_session(page)
+        try:
+            frame = (await session.send("Page.getFrameTree"))["frameTree"]["frame"]["id"]
+            guard = cls(documents, page, session, frame)
+            session.on("Fetch.requestPaused", guard.paused)
+            await session.send("Fetch.enable", {"patterns": [{"urlPattern": "*", "requestStage": "Request"}]})
+        except BaseException:
+            await session.detach()
+            raise
+        page.on("close", guard.close)
+        page.on("crash", guard.close)
+        page.on("framenavigated", guard.invalidate)
+        return guard
+
+    def claim(self, marker, request):
+        read = self.initial.pop(marker, None)
+        if (not read or request.frame != self.page.main_frame or request.method != read.method
+                or normalize(request.url) != read.url or not self.ready):
+            raise PolicyError("Mismatched browser resource")
+        read.check()
+        return read
+
+    async def paused(self, event):
+        key = event["requestId"]
+        try:
+            await self._handle(event)
+        except Exception:
+            try:
+                await self.session.send("Fetch.failRequest", {"requestId": key, "errorReason": "BlockedByClient"})
+            except BrowserError:
+                pass  # Closing or navigating a tab can withdraw an intercepted request.
+
+    async def _handle(self, event):
+        key = event["requestId"]
+        req = event["request"]
+        now = time.monotonic()
+        for table in (self.initial, self.next):
+            for old in [k for k, item in table.items() if item.deadline <= now]:
+                table.pop(old)
+        eligible = (self.ready and event.get("networkId") and event.get("frameId") == self.frame
+                    and event.get("resourceType") in {"XHR", "Fetch", "Image", "Script", "Stylesheet", "Font"}
+                    and req["method"] in {"GET", "HEAD"} and not req.get("hasPostData") and not req.get("postData")
+                    and not req.get("postDataEntries")
+                    and urlsplit(self.page.url)[:2] == urlsplit(req["url"])[:2])
+        if parent := event.get("redirectedRequestId"):
+            read = self.next.pop(parent, None)
+            if (not read or not eligible or event["networkId"] != read.network_id
+                    or req["method"] != read.method or normalize(req["url"]) != read.url):
+                raise PolicyError("Unowned or altered resource redirect")
+            read.check()
+            await self.documents._transfer(req["method"], req["url"], req["headers"],
+                                           replace(read, request_id=key), self._deliver)
+            return
+        options = {"requestId": key}
+        if eligible and len(self.initial) < 64:
+            marker = secrets.token_hex(16)
+            timeout = self.documents.runner.cfg["navigation_timeout_ms"] / 1000
+            self.initial[marker] = _Read(self, self.generation, key, event["networkId"], req["method"],
+                                         normalize(req["url"]), now + timeout)
+            options["headers"] = [{"name": k, "value": v} for k, v in req["headers"].items()
+                                  if k.lower() != _LOCAL_MARKER] + [{"name": _LOCAL_MARKER, "value": marker}]
+        await self.session.send("Fetch.continueRequest", options)
+
+    async def _deliver(self, read, status, fields, body):
+        headers = [{"name": key, "value": line} for key, value in fields.items() for line in value.split("\n")]
+        await self.session.send("Fetch.fulfillRequest", {
+            "requestId": read.request_id, "responseCode": status, "responseHeaders": headers,
+            "body": b64encode(body).decode("ascii"),
+        })
+
+
 @dataclass
 class _Activation:
     controller: object
@@ -109,41 +243,69 @@ class Documents:
         self.pending = {}
         self.active = {}
         self.assets = asyncio.Semaphore(4)
+        self.guards = {}
 
     async def resource(self, route):
-        """Deliver one checked GET/HEAD without a browser-managed redirect.
-
-        Sending a redirected response body at the original URL can change
-        its origin. Reject that case. Use the pinned transport once, without
-        a client cookie jar, a second send, or an unbounded route.fetch().
-        """
+        """Serve one checked GET/HEAD. Reject redirects without a tab guard."""
         request = route.request
         proxy = getattr(self.runner, "proxy", None)
         if not proxy or request.method not in {"GET", "HEAD"} or request.post_data_buffer:
             raise PolicyError("A proxied, read-only asset request is required")
+        fields = await request.all_headers()
+        marker = fields.pop(_LOCAL_MARKER, None)
+        guard = self.guards.get(request.frame.page) if marker else None
+        read = guard.claim(marker, request) if guard else None
+
+        async def deliver(_, status, headers, body):
+            await route.fulfill(status=status, headers=headers, body=body)
+
+        await self._transfer(request.method, request.url, fields, read, deliver)
+
+    async def _transfer(self, method, address, fields, read, deliver):
         # Static dependencies may live outside document include patterns.
         # The job's explicit exclusions still apply to background requests.
-        url = normalize(request.url)
+        proxy = getattr(self.runner, "proxy", None)
+        if not proxy or method not in {"GET", "HEAD"}:
+            raise PolicyError("Only proxied read requests can be continued")
+        url = self.runner.policy.check(address, navigation=False)
         if any(fnmatchcase(url, pattern) for pattern in self.runner.cfg.get("excluded_patterns", ())):
             raise PolicyError("Background resource excluded by target patterns")
-        async with asyncio.timeout(self.runner.cfg["navigation_timeout_ms"] / 1000), self.assets:
-            fields = await request.all_headers()
-            headers = {k: v for k, v in fields.items() if k not in _HOP_HEADERS and k != "host"}
+        timeout = _remaining(read.deadline) if read else self.runner.cfg["navigation_timeout_ms"]
+        if getattr(self.runner, "deadline", None) is not None:
+            remaining = self.runner.deadline - time.time()
+            timeout = min(timeout, _remaining(time.monotonic() + remaining))
+        async with asyncio.timeout(timeout / 1000), self.assets:
+            if read and read.seen:
+                await self.runner.permitted(url)
+            if read:
+                read.check()
+            headers = {k.lower(): v for k, v in fields.items()
+                       if k.lower() not in _HOP_HEADERS and k.lower() not in {"host", _LOCAL_MARKER}}
             headers["accept-encoding"] = "gzip, identity"
-            outgoing = httpx.Request(request.method, request.url, headers=headers)
-            if str(outgoing.url) != request.url:
+            outgoing = httpx.Request(method, address, headers=headers)
+            if str(outgoing.url) != address:
                 raise PolicyError("Unexpected resource URL normalization")
             async with httpx.AsyncHTTPTransport(proxy=proxy, retries=0, trust_env=False, verify=_tls()) as transport:
                 response = await transport.handle_async_request(outgoing)
                 try:
+                    target = None
                     if 300 <= response.status_code < 400 and "location" in response.headers:
-                        raise PolicyError("Redirecting background resources are unavailable")
-                    body = await _asset_body(response, request.method)
+                        if not read:
+                            raise PolicyError("Unobserved asset redirect")
+                        target = read.authorize(response.status_code, response.headers.get_list("location"))
+                        body = b""
+                    else:
+                        body = await _asset_body(response, method)
                     headers = {k: v for k, v in response.headers.items()
                                if k not in _HOP_HEADERS and k != "content-encoding"}
                     if "set-cookie" in headers:
                         headers["set-cookie"] = "\n".join(response.headers.get_list("set-cookie"))
-                    await route.fulfill(status=response.status_code, headers=headers, body=body)
+                    if target:
+                        # Hand Chromium only the exact authorized origin and path.
+                        headers["location"] = target
+                    if read:
+                        read.check()
+                    await deliver(read, response.status_code, headers, body)
                 finally:
                     await response.aclose()
 
@@ -178,7 +340,15 @@ class Documents:
         if page.main_frame in self.active:
             raise PolicyError("An active navigation already owns this tab")
         timeout = timeout or self.runner.cfg["navigation_timeout_ms"]
-        return await self._navigate(page, url, wait_until, time.monotonic() + timeout / 1000, set())
+        deadline = time.monotonic() + timeout / 1000
+        if getattr(self.runner, "proxy", None) and page not in self.guards:
+            try:
+                async with asyncio.timeout(timeout / 1000):
+                    self.guards[page] = await _Redirects.attach(self, page)
+            except BrowserError:
+                self.guards[page] = None
+                page.on("close", lambda _: self.guards.pop(page, None))
+        return await self._navigate(page, url, wait_until, deadline, set())
 
     async def _navigate(self, page, url, wait_until, deadline, seen):
         frame = page.main_frame
