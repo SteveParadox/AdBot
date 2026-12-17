@@ -419,3 +419,17 @@ def test_period_and_separator_publication_rejections(claim, obs):
 )
 def test_period_and_separator_controls(claim, obs):
     assert numerical_support(claim, [obs])
+
+
+@pytest.mark.parametrize(
+    "observations",
+    [
+        "Alpha sold 20 in 2020 Alpha sold 10 in 2021.",
+        "In 2020 Alpha sold 20 In 2021 Alpha sold 10.",
+    ],
+)
+def test_compact_temporal_rows_preserve_prefix_and_suffix_dates(observations):
+    assert numerical_support("In 2020 Alpha sold 20.", [observations])
+    assert numerical_support("In 2021 Alpha sold 10.", [observations])
+    assert not numerical_support("In 2020 Alpha sold 10.", [observations])
+    assert not numerical_support("In 2021 Alpha sold 20.", [observations])

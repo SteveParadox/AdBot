@@ -216,8 +216,14 @@ def _clauses(text):
                 gap = part[left.end():right.start()]
                 labels = re.findall(r"[^\W\d_]+", gap.casefold())
                 if set(labels) - {"to", "or", "through", "until", "vs", "versus"}:
-                    yield part[start:left.end()]
-                    start = left.end()
+                    boundary = left.end()
+                    # In repeated suffix-style rows the first date follows
+                    # its value. With a prior prefix date, the next date
+                    # instead belongs to the following row.
+                    if not PERIOD.search(part, start, boundary) and (period := PERIOD.search(gap)):
+                        boundary += period.end()
+                    yield part[start:boundary]
+                    start = boundary
         yield part[start:]
 
 
