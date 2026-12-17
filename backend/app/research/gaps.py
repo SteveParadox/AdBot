@@ -8,6 +8,7 @@ from .contracts import Strict
 from .graph import Observations
 from .integrity import claim_freshness
 from .ranking import supporting_groups
+from .scope import checks as scope_checks
 
 
 class GapCheck(Strict):
@@ -83,6 +84,9 @@ class GapPlan:
             if q.status != "covered":
                 continue
             if freshness and claim_freshness(ids, evidence, sources, freshness) != "fresh":
+                q.status = "partial"
+            observed = {i: evidence[i] for i in ids}
+            if any(not row["evidence"] for row in scope_checks(q.question, observed, require_topic=True)):
                 q.status = "partial"
             for identifier in ids:
                 row = evidence[identifier]

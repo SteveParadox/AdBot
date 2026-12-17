@@ -26,6 +26,7 @@ from .navigation import rank_links, safe_link
 from .policy import PublicPolicy, canonical_key
 from .ranking import Independence, source_signals, supporting_groups
 from .retrieval import Fetcher
+from .scope import checks as scope_checks
 from .search import Hit, ProviderPool, rank_hits, terms
 from .synthesis import batch_rows, evidence_rows, fits, offered_evidence, profile_for, report_markdown, unique_claims
 
@@ -595,6 +596,8 @@ class Research:
             return len(domains) >= 3 and len(eligible) >= 5
         if self.mode == Mode.FACT_CHECK:
             return False
+        if any(not row["evidence"] for row in scope_checks(self.question.question, self.evidence)):
+            return False
         if self.mode == Mode.DEEP:
             return bool(self.gap_plan and self.gap_plan.complete() and self.independent_count() >= 2)
         return self.independent_count() >= 3 and len(self.evidence) >= 8
@@ -890,6 +893,17 @@ class Research:
             for claim in valid:
                 claim["freshness"] = claim_freshness(claim["evidence"], retained, self.sources, self.freshness)
         facts = [c for c in valid if c["kind"] == "fact"]
+        if self.mode != Mode.SHOPPING:
+            observed = {i: retained[i] for fact in facts for i in fact["evidence"]}
+            scope = scope_checks(self.question.question, observed)
+            if scope:
+                self.evidence_graph["objective_scope"] = scope
+                missing = sum(not row["evidence"] for row in scope)
+                self.metrics["unverified_scope"] = missing
+                if missing:
+                    self.result_quality = "partial"
+                    note = "The factual citations do not establish every requested country or event period."
+                    self.notes = list(dict.fromkeys([*self.notes, note]))
         self.metrics["uncorroborated_facts"] = sum(c["independent_sources"] < 2 for c in facts)
         if self.mode == Mode.FACT_CHECK:
             if not facts or self.metrics["uncorroborated_facts"] or any(c["kind"] == "conflict" for c in valid):
