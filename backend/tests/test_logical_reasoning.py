@@ -1,6 +1,6 @@
 """Prompt-independent logical controls and end-to-end deterministic routing."""
 
-from itertools import permutations
+from itertools import permutations, product
 from random import Random
 
 import pytest
@@ -51,6 +51,34 @@ def test_positive_negative_underdetermined_and_counterfactual_queries():
             assert solution["status"] == "unresolved"
         else:
             assert solution["answer"] == answer
+
+
+def test_operator_truth_tables_across_positive_and_negated_hypotheses():
+    # Enumerate accepted pairs of evaluated literals independently from the
+    # solver. Project them back to the original propositions before grading.
+    tables = {
+        "and": [(1, 1)],
+        "or": [(1, 0), (0, 1), (1, 1)],
+        "xor": [(1, 0), (0, 1)],
+        "implies": [(0, 0), (0, 1), (1, 1)],
+        "iff": [(0, 0), (1, 1)],
+    }
+    for op, pairs in tables.items():
+        for left, right in product(("", "not "), repeat=2):
+            premise = f"Given {left}X {op} {right}Y"
+            worlds = [(bool(x) ^ bool(left), bool(y) ^ bool(right)) for x, y in pairs]
+            for assumption in (None, True, False):
+                prefix = premise if assumption is None else f"{premise}, if Y is {assumption}"
+                values = {x for x, y in worlds if assumption is None or y == assumption}
+                for mode, target in product(("is X", "must X be", "can X be"), (True, False)):
+                    question = f"{prefix}, {mode} {target}?"
+                    solution = solve(question)
+                    if not values or (mode == "is X" and len(values) > 1):
+                        assert solution["status"] == "unresolved", question
+                    else:
+                        expected = target in values if mode == "can X be" else values == {target}
+                        assert solution["status"] == "computed", question
+                        assert solution["answer"] == ("Yes." if expected else "No."), question
 
 
 def test_confusing_premises_and_resource_exhaustion_do_not_produce_answers():
