@@ -31,7 +31,9 @@ _RELATIONS = {
 }
 _PATTERNS = {role: re.compile(rf"\b(?:{expression})\b", re.I) for role, expression in _RELATIONS.items()}
 _STATUS = re.compile(
-    r"\b(?:availability|opening hours|office hours|open on|will be announced|to be announced|coming soon|"
+    r"\b(?:availability(?=\s*(?:$|[:.,!;?]|(?:is|remains|unknown|varies|pending)\b))|"
+    r"(?:ask|check|call)(?: about| for| the)? availability|"
+    r"opening hours|office hours|open on|will be announced|to be announced|coming soon|"
     r"no (?:further )?(?:description|information|details)|details (?:pending|unavailable|to follow)|"
     r"unreliable source|unconfirmed|rumou?red|out of stock|may be|might be|could be|"
     r"possibly|if available|pending confirmation|details pending|will soon be|aspiring)\b", re.I,
@@ -81,20 +83,22 @@ def relationship(text, subject):
 _SECONDARY = {
     "accessory": (
         r"accessor(?:y|ies)|spare|replacement|(?:compatible|for use|works|used) with|(?:sold|supplied) separately|"
-        r"requires? (?:an? |the )?(?:separate|existing)|third.party|another (?:application|company|provider)"
+        r"requires? (?:an? |the )?(?:separate|existing)|third.party|another (?:application|company|provider)|"
+        r"(?:cover|case|sleeve|part|attachment|adapter)s? for|(?:for|to|with) (?:an?|the|your) existing"
     ),
     "integration": (
         r"integrations?|add.ons?|connect(?:or|s)?|sync(?:s|hroniz\w*)?|(?:plug.in|plugin) (?:for|linking|to)"
     ),
     "creation": (
         r"(?:builds?|creates?|generates?|develops?|makes?) (?:other|your own|their own)\b|"
-        r"for (?:\w+ ){0,3}(?:using|building|developing|creating|making|displaying|installing)|"
+        r"for (?:\w+ ){0,3}(?:using|building|developing|creating|making|displaying|installing|setting up)|"
         r"train(?:ing)? (?:for|to|course)|build your own|start(?:up|er) (?:kits?|packages?)|"
         r"for (?:builders?|manufacturers?|developers?)|recruit(?:er|ment)|to hire"
     ),
     "reference": (
         r"comparison|comparing|reviews?|handbooks?|guides? (?:to|for)|tips? (?:on|for|from)|book about|article about|"
-        r"archive of|how to|evaluated by"
+        r"archive of|how to|evaluated by|(?:study|studies) of|(?:course|tutorial|workshop)s? (?:on|to|about)|"
+        r"(?:documents?|explains?|documenting|explaining) (?:how|whether)"
     ),
 }
 _SECONDARY_PATTERNS = {role: re.compile(rf"\b(?:{expr})\b", re.I) for role, expr in _SECONDARY.items()}

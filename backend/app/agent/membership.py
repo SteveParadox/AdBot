@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 import math
 import os
+import re
 
 from .classification import (
     _denied, _forms, _label, direct_assessment, identity_signals, literal_label_equal, membership_topic, safe_excerpt, same_label,
@@ -14,7 +15,7 @@ from .offline_nli import COUNTER, LocalInference, Unavailable, installed
 from .routing import literal_category, literal_tag, words
 
 
-POLICY_VERSION = "membership-v2.4"
+POLICY_VERSION = "membership-v2.5"
 
 
 def _result(item, verdict="unknown", evidence="", method="insufficient"):
@@ -51,11 +52,21 @@ def _article(phrase):
     return "an" if phrase[:1].casefold() in "aeiou" else "a"
 
 
+def _kind(subject):
+    head, preposition, audience = subject.partition(" for ")
+    singular = min(_forms(head), key=lambda word: (len(word), word))
+    return f"{_article(singular)} {singular}{preposition}{audience}"
+
+
+def role_claim(subject):
+    """Use exactly the same question for scheduling and final assessment."""
+    return f"This listing is for {_kind(subject)} itself."
+
+
 def _support(model, premise, subject):
     # The scores are uncalibrated entailment signals, not correctness probabilities.
-    singular = min(_forms(subject), key=lambda word: (len(word), word))
     example = model.score(premise, f"This is an example of {subject}.")
-    offering = model.score(premise, f"This offering is {_article(singular)} {singular}.")
+    offering = model.score(premise, f"This offering is {_kind(subject)}.")
     return example, offering
 
 
@@ -107,7 +118,7 @@ def prepare(item):
         return _result(item, method="conflict")
     if reading.secondary:
         return _result(item, "nonmatch", description, "related_only")
-    if reading.needs_detail or len(reading.audience) > 160:
+    if reading.needs_detail or max(len(reading.audience), len(reading.requirement)) > 160:
         return _result(item)
     if negative or reading.excluded:
         return _result(item, "nonmatch", negative or description, "counterevidence")
@@ -151,12 +162,35 @@ def _label_verdict(model, review):
     return "unknown"
 
 
-def _audience(model, description, audience):
-    claim = f"This offering is intended for {audience}."
+def _scope(model, review):
+    description, reading = review.evidence, review.reading
+    target = f"This offering is intended for {reading.audience}."
+    if not reading.requirement:
+        claim = target
+    elif re.match(r"^(?:i|we|you|they|one) ", reading.requirement):
+        claim = f"{reading.requirement.capitalize()} {review.subject}."
+    else:
+        claim = f"They {reading.requirement}."
     contradiction, support, _ = model.score(description, claim, COUNTER)
     if contradiction >= .95:
         return "nonmatch"
-    if support >= .20 or (contradiction < .20 and model.score(description, claim) >= .80):
+    if reading.audience and reading.requirement:
+        # Two independent constraints consume the two available probes.
+        # A strong claim about one must never make the other optional.
+        against, applicable, _ = model.score(description, target, COUNTER)
+        if against >= .95:
+            return "nonmatch"
+        supported = min(support, applicable) >= .20 and support > contradiction and applicable > against
+        return "match" if supported else "unknown"
+    if support >= .20 and support > contradiction:
+        return "match"
+    # A description can establish applicability without explicitly naming
+    # a beneficiary. Check it from a second angle when there is some
+    # evidence of intent. Keep unrelated and contradictory claims out.
+    if not reading.requirement and support >= .015:
+        against, applicable, _ = model.score(description, f"This can serve {reading.audience}.", COUNTER)
+        return "match" if applicable >= .50 and applicable > contradiction and against < .20 else "unknown"
+    if contradiction < .20 and model.score(description, claim) >= .80:
         return "match"
     return "unknown"
 
@@ -164,8 +198,7 @@ def _audience(model, description, audience):
 def signals(model, review):
     """Six bounded probes plus up to two audience or category checks."""
     premise, subject = review.evidence, review.subject
-    singular = min(_forms(subject), key=lambda word: (len(word), word))
-    kind = f"{_article(singular)} {singular}"
+    kind = _kind(subject)
     example, offering = _support(model, premise, subject)
     raw = {
         "example": example,
@@ -173,7 +206,7 @@ def signals(model, review):
         "function": model.score(premise, f"You can use this as {kind}."),
         "reverse": model.score(f"This is {kind}.", premise),
     }
-    for name, claim in (("role", f"This listing is for {kind} itself."),
+    for name, claim in (("role", role_claim(subject)),
                         ("related", f"This is related to {subject}.")):
         scores = model.score(premise, claim, COUNTER)
         for relation, score in zip(("contradiction", "entailment", "neutral"), scores, strict=True):
@@ -181,7 +214,7 @@ def signals(model, review):
     features = {**review.reading.features, **{k: log_odds(v) for k, v in raw.items()}}
     audience = "match"
     if features["scope_gap"]:
-        audience = _audience(model, premise, review.reading.audience)
+        audience = _scope(model, review)
     category_support = False
     if (review.aligned_category and not features["scope_gap"] and not features["denial"]
             and not features["limited_claim"] and not features["promotional"]
