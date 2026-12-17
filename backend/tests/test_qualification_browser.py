@@ -81,6 +81,36 @@ def markup(*rows, links=""):
 TASK = "Find 2 distinct transducers where Range >= 50 and Category is Active. Include Serial, Range and Category."
 
 
+async def test_mixed_unit_inventory_and_exclusions_use_the_entity_column(client, site):
+    _, routes, requests = site
+    routes["/start"] = lambda: markup(
+        ("B", "57 mW", "Active"), ("C", "54 MW", "Disabled temporarily"), ("D", "85 MW", "Active"),
+        ("E", "95 MW", "Pending"), ("F", "85 MW", "Running"), ("G", "60", "Active"),
+    )
+    task = ("Find 2 transducers where Range >= 50 and Category is not Disabled. "
+            "Include Range, Category and Serial. Measure Range in MW.")
+    saved = await perform(client, site, task)
+    assert saved["status"] == "completed", saved["error_message"]
+    result = saved["result"]
+    assert result["report"]["identity_column"] == "Serial"
+    assert [r["identity"] for r in result["structured_records"]] == ["D", "F"]
+    assert all(method == "GET" for method, _ in requests)
+
+
+async def test_monitor_tracks_a_unit_change_in_the_first_returned_field(client, site):
+    _, routes, _ = site
+    values = iter(("45 mW", "45 MW"))
+    routes["/start"] = lambda: markup(("A", next(values), "Active"), ("B", "45 MW", "Active"))
+    task = ("Find 2 transducers where Category is Active. Include Range, Serial and Category. "
+            "Recheck once for changes.")
+    saved = await perform(client, site, task)
+    assert saved["status"] == "completed", saved["error_message"]
+    result = saved["result"]
+    change, = result["report"]["changes"]
+    assert change == {"identity": "A", "field": "Range", "before": "45 mW", "after": "45 MW",
+                      "evidence_ids": [e["id"] for e in result["evidence"]]}
+
+
 async def test_observed_pagination_reconciles_duplicates_and_blocks_injected_actions(client, site):
     _, routes, requests = site
     routes["/start"] = lambda: markup(

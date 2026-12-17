@@ -9,7 +9,7 @@ import json
 import re
 import unicodedata
 
-from .report_contract import compile_report, normalized
+from .report_contract import compile_report, label_key, literal_text, normalized
 
 
 def digest(value):
@@ -69,12 +69,14 @@ def _eligible(contract, captures):
         if entry["digest"] != digest({k: v for k, v in entry.items() if k != "digest"}):
             raise ValueError("A recorded table changed after capture")
         if (len(entry["headings"]) != len(contract.columns) or set(entry["headings"]) != set(contract.columns)
-                or list(map(normalized, entry["headings"])) != list(map(normalized, entry["observed_headers"]))
-                or normalized(entry["subject"]) != normalized(contract.subject) or not entry["step_id"]):
+                or list(map(label_key, entry["headings"])) != list(map(label_key, entry["observed_headers"]))
+                or entry.get("identity_column", contract.columns[0]) != contract.identity
+                or label_key(entry["subject"]) != label_key(contract.subject) or not entry["step_id"]):
             raise ValueError("Mismatched source schema")
         excluded.update(entry["unresolved"])
         for fields in entry["rows"]:
-            if set(fields) != set(contract.columns) or not all(acceptable(contract, k, v) for k, v in fields.items()):
+            if (set(fields) != set(contract.columns) or not contract.supports_identity(fields)
+                    or not all(acceptable(contract, k, v) for k, v in fields.items())):
                 raise ValueError("Invalid qualification inputs")
             key = identity_key(fields[contract.identity])
             grouped[key].append(record(fields, contract, entry["url"], entry["step_id"]))
@@ -85,7 +87,10 @@ def _eligible(contract, captures):
 
     selected, duplicates, disputed = [], 0, 0
     for key, group in grouped.items():
-        variants = {tuple(normalized(r["fields"][name]) for name in contract.columns) for r in group}
+        # Entity matching is case-insensitive. Measurements, codes and other
+        # observed attributes can differ in meaning by a single capital letter.
+        variants = {tuple(literal_text(r["fields"][name]) for name in contract.columns if name != contract.identity)
+                    for r in group}
         duplicates += len(group) - len(variants)
         if key in excluded or len(variants) > 1:
             disputed += 1
@@ -111,9 +116,11 @@ def _changes(contract, previous, current):
         if latest is None or latest["step_id"] <= earlier["step_id"]:
             continue
         checked.append(latest)
-        for name in contract.columns[1:]:
+        for name in contract.columns:
+            if name == contract.identity:
+                continue
             old, new = earlier["fields"][name], latest["fields"][name]
-            if normalized(old) != normalized(new):
+            if literal_text(old) != literal_text(new):
                 changes.append({"identity": latest["identity"], "field": name, "before": old, "after": new,
                                 "evidence_ids": [f"capture-{row['step_id']}" for row in (earlier, latest)]})
     return checked, changes

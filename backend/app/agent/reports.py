@@ -17,7 +17,7 @@ from .contracts import Decision
 from .directory import pagination_element
 from .discovery import frontier_candidate, update_frontier
 from .planning import evaluate
-from .report_contract import normalized
+from .report_contract import compile_report, label_key, normalized
 from .report_review import acceptable, build, digest, identity_key, record, source
 from .structure import RecordCapture
 
@@ -51,21 +51,23 @@ def _projection(spec, group):
     """Map a native table to the requested columns by its visible headings."""
     rows = group["records"]
     if (group.get("kind") != "row" or not group.get("static_table") or not rows or group["truncated"]
-            or group["observed_count"] != len(rows) or normalized(group["label"]) != normalized(spec.subject)):
+            or group["observed_count"] != len(rows) or label_key(group["label"]) != label_key(spec.subject)):
         return None
-    labels = [normalized(cell["label"]) for cell in rows[0]["segments"]]
-    if (len(set(labels)) != len(labels) or len(labels) > 12
-            or not {normalized(name) for name in spec.columns} <= set(labels)):
+    labels = [label_key(cell["label"]) for cell in rows[0]["segments"]]
+    if (len(set(map(normalized, labels))) != len(labels) or len(labels) > 12
+            or not spec.supports_headings(labels) or not {label_key(name) for name in spec.columns} <= set(labels)):
         return None
-    mapping = {name: labels.index(normalized(name)) for name in spec.columns}
+    mapping = {name: labels.index(label_key(name)) for name in spec.columns}
     headings = sorted(mapping, key=mapping.get)
     projected = []
     unresolved = set()
     for row in rows:
         segments = row["segments"]
-        if row.get("truncated") or [normalized(cell["label"]) for cell in segments] != labels:
+        if row.get("truncated") or [label_key(cell["label"]) for cell in segments] != labels:
             return None
         fields = {name: segments[index]["value"] for name, index in mapping.items()}
+        if not spec.supports_identity(fields):
+            return None
         if all(acceptable(spec, name, value) for name, value in fields.items()):
             projected.append(fields)
         else:
@@ -75,7 +77,7 @@ def _projection(spec, group):
     return {
         "group": group["id"], "subject": group["label"], "headings": headings,
         "observed_headers": [rows[0]["segments"][mapping[name]]["label"] for name in headings],
-        "positions": mapping, "rows": projected, "unresolved": sorted(unresolved),
+        "positions": mapping, "rows": projected, "unresolved": sorted(unresolved), "identity_column": spec.identity,
     }
 
 
@@ -219,6 +221,9 @@ def retain(spec, memory):
 
 def reconcile(runner):
     """Bind restored projections to the original job's independent step records."""
+    spec = compile_report(runner.objective, runner.options)
+    if not spec:
+        raise ValueError("No valid report contract for the captured rows")
     captures = runner.memory.get("report_capture") or []
     ids = {c["step_id"] for c in captures}
     if len(ids) != len(captures) or len(ids) > 40:
@@ -247,8 +252,13 @@ def reconcile(runner):
                         or navigation.decision.get("url") != batch["url"]
                         or (navigation.outcome or {}).get("after_url") != batch["url"]):
                     raise ValueError("The recheck has no durable navigation receipt")
+            choice = (step.decision or {}).get("capture") if step else None
             if (not step or step.status not in {"succeeded", "interrupted"}
                     or (step.decision or {}).get("decision") != "CAPTURE_RECORDS" or not _valid_page(step.observation)
+                    or not choice or choice.get("group") != batch["group"]
+                    or choice.get("identity") != batch["positions"][spec.identity] + 1
+                    or choice.get("fields") != [{"name": name, "position": batch["positions"][name] + 1}
+                                                for name in spec.columns]
                     or runner.policy.check(step.observation["url"]) != batch["url"]
                     or digest(projection) != batch["projection"]
                     or step.observation["report_groups"].get(str(batch["group"])) != batch["projection"]):
