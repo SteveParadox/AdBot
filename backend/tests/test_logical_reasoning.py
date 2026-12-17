@@ -13,6 +13,12 @@ from app.research.service import Research
 from app.worker import execute
 
 
+@pytest.mark.parametrize("value", ["9/8/21", "10-31-02", "02/28/2023", "2028-02-29"])
+def test_calendar_shaped_input_needs_an_arithmetic_directive(value):
+    assert solve(f"What is {value}?") is None
+    assert solve(f"Calculate {value}")["status"] == "computed"
+
+
 def test_every_consistent_order_has_to_give_the_same_relative_position():
     rng = Random(9842)
     names = ("One", "Two", "Three", "Four")
