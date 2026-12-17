@@ -1,0 +1,1106 @@
+{
+  "base1": {
+    "revision": "764788e4c0de8070cd634a89fb5e5f53a9765059",
+    "model": "openai/gpt-oss-120b",
+    "provider": "groq",
+    "suite": "components",
+    "effort": "low",
+    "utc": "2026-12-17T10:23:26.672080+00:00",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "harness_sha256": "29e3fa808ab62204eb9cfffd8f653026f436eb4d76f90a70eb61e7b15326891c",
+    "rows": [
+      {
+        "case": "inventory",
+        "kind": "route",
+        "correct": true,
+        "elapsed_s": 0.996,
+        "calls": [
+          {
+            "wait_s": 0,
+            "request_bytes": 1082,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.585,
+            "input": 241,
+            "output": 118,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "multi-goal",
+        "kind": "route",
+        "correct": true,
+        "elapsed_s": 6.01,
+        "calls": [
+          {
+            "wait_s": 5.568,
+            "request_bytes": 1099,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.39,
+            "input": 245,
+            "output": 90,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "roles",
+        "kind": "classify",
+        "correct": true,
+        "labels": [
+          "match",
+          "excluded",
+          "unknown",
+          "excluded",
+          "match"
+        ],
+        "elapsed_s": 6.686,
+        "calls": [
+          {
+            "wait_s": 5.718,
+            "request_bytes": 2587,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.865,
+            "input": 555,
+            "output": 351,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "dated-price",
+        "kind": "synthesize",
+        "correct": true,
+        "elapsed_s": 5.787,
+        "calls": [
+          {
+            "wait_s": 5.292,
+            "request_bytes": 1839,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.45,
+            "input": 454,
+            "output": 147,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "missing-price",
+        "kind": "synthesize",
+        "correct": true,
+        "elapsed_s": 6.161,
+        "calls": [
+          {
+            "wait_s": 5.699,
+            "request_bytes": 1839,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.407,
+            "input": 454,
+            "output": 90,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "supported",
+        "kind": "verify",
+        "correct": true,
+        "complete": true,
+        "elapsed_s": 6.425,
+        "calls": [
+          {
+            "wait_s": 5.762,
+            "request_bytes": 2530,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.623,
+            "input": 567,
+            "output": 159,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "wrong-entity",
+        "kind": "verify",
+        "correct": true,
+        "complete": false,
+        "elapsed_s": 6.284,
+        "calls": [
+          {
+            "wait_s": 5.541,
+            "request_bytes": 2530,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.7,
+            "input": 567,
+            "output": 187,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "stale",
+        "kind": "verify",
+        "correct": true,
+        "complete": false,
+        "elapsed_s": 6.104,
+        "calls": [
+          {
+            "wait_s": 5.446,
+            "request_bytes": 2530,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.603,
+            "input": 567,
+            "output": 217,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "wrong-citation",
+        "kind": "verify",
+        "correct": true,
+        "complete": false,
+        "elapsed_s": 6.387,
+        "calls": [
+          {
+            "wait_s": 5.564,
+            "request_bytes": 2530,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.783,
+            "input": 567,
+            "output": 188,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "checkbox",
+        "kind": "decide",
+        "correct": false,
+        "elapsed_s": 12.29,
+        "calls": [
+          {
+            "wait_s": 5.373,
+            "request_bytes": 9508,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 400,
+            "seconds": 0.923
+          },
+          {
+            "wait_s": 5.271,
+            "request_bytes": 10028,
+            "format": "json_object",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.664,
+            "input": 2072,
+            "output": 148,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "modal",
+        "kind": "decide",
+        "correct": true,
+        "elapsed_s": 28.898,
+        "calls": [
+          {
+            "wait_s": 7.818,
+            "request_bytes": 9527,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 400,
+            "seconds": 0.846
+          },
+          {
+            "wait_s": 19.389,
+            "request_bytes": 10048,
+            "format": "json_object",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.768,
+            "input": 2076,
+            "output": 150,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "dependencies",
+        "kind": "plan",
+        "correct": true,
+        "elapsed_s": 16.429,
+        "calls": [
+          {
+            "wait_s": 14.715,
+            "request_bytes": 9474,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 1.492,
+            "input": 1987,
+            "output": 499,
+            "finish": "stop"
+          }
+        ]
+      }
+    ],
+    "expected": 12,
+    "stopped": null
+  },
+  "pr1": {
+    "revision": "8bea369b107fee235ef676682e8df1287608bb0c",
+    "model": "openai/gpt-oss-120b",
+    "provider": "groq",
+    "suite": "components",
+    "effort": "low",
+    "utc": "2026-12-17T10:25:24.757188+00:00",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "harness_sha256": "dd1a407bfe7407d935248460b7d57b96ed83150d8c255f6b8886fbd83ea60ebf",
+    "rows": [
+      {
+        "case": "inventory",
+        "kind": "route",
+        "correct": true,
+        "elapsed_s": 0.918,
+        "calls": [
+          {
+            "wait_s": 0,
+            "request_bytes": 1082,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.618,
+            "input": 241,
+            "output": 115,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "multi-goal",
+        "kind": "route",
+        "correct": true,
+        "elapsed_s": 6.177,
+        "calls": [
+          {
+            "wait_s": 5.536,
+            "request_bytes": 1099,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.594,
+            "input": 245,
+            "output": 100,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "roles",
+        "kind": "classify",
+        "correct": true,
+        "labels": [
+          "match",
+          "excluded",
+          "unknown",
+          "excluded",
+          "match"
+        ],
+        "elapsed_s": 6.311,
+        "calls": [
+          {
+            "wait_s": 5.541,
+            "request_bytes": 2587,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.703,
+            "input": 555,
+            "output": 310,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "dated-price",
+        "kind": "synthesize",
+        "correct": true,
+        "elapsed_s": 6.046,
+        "calls": [
+          {
+            "wait_s": 5.462,
+            "request_bytes": 1839,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.544,
+            "input": 454,
+            "output": 131,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "missing-price",
+        "kind": "synthesize",
+        "correct": true,
+        "elapsed_s": 6.132,
+        "calls": [
+          {
+            "wait_s": 5.617,
+            "request_bytes": 1839,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.471,
+            "input": 454,
+            "output": 74,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "supported",
+        "kind": "verify",
+        "correct": true,
+        "complete": true,
+        "elapsed_s": 6.541,
+        "calls": [
+          {
+            "wait_s": 5.687,
+            "request_bytes": 2530,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.797,
+            "input": 567,
+            "output": 137,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "wrong-entity",
+        "kind": "verify",
+        "correct": true,
+        "complete": false,
+        "elapsed_s": 6.101,
+        "calls": [
+          {
+            "wait_s": 5.333,
+            "request_bytes": 2530,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.694,
+            "input": 567,
+            "output": 233,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "stale",
+        "kind": "verify",
+        "correct": true,
+        "complete": false,
+        "elapsed_s": 6.085,
+        "calls": [
+          {
+            "wait_s": 5.429,
+            "request_bytes": 2530,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.57,
+            "input": 567,
+            "output": 199,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "wrong-citation",
+        "kind": "verify",
+        "correct": true,
+        "complete": false,
+        "elapsed_s": 6.319,
+        "calls": [
+          {
+            "wait_s": 5.559,
+            "request_bytes": 2530,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.637,
+            "input": 567,
+            "output": 212,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "checkbox",
+        "kind": "decide",
+        "correct": false,
+        "action": "CLICK",
+        "target": "b",
+        "checked": null,
+        "elapsed_s": 14.854,
+        "calls": [
+          {
+            "wait_s": 5.432,
+            "request_bytes": 9508,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 400,
+            "seconds": 0.913
+          },
+          {
+            "wait_s": 7.886,
+            "request_bytes": 10028,
+            "format": "json_object",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.523,
+            "input": 2072,
+            "output": 155,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "modal",
+        "kind": "decide",
+        "correct": true,
+        "action": "CLICK",
+        "target": "b",
+        "checked": null,
+        "elapsed_s": 30.619,
+        "calls": [
+          {
+            "wait_s": 17.305,
+            "request_bytes": 9527,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 400,
+            "seconds": 1.102
+          },
+          {
+            "wait_s": 11.616,
+            "request_bytes": 10048,
+            "format": "json_object",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.517,
+            "input": 2076,
+            "output": 125,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "dependencies",
+        "kind": "plan",
+        "correct": true,
+        "elapsed_s": 18.405,
+        "calls": [
+          {
+            "wait_s": 16.824,
+            "request_bytes": 9474,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 1.519,
+            "input": 1987,
+            "output": 506,
+            "finish": "stop"
+          }
+        ]
+      }
+    ],
+    "expected": 12,
+    "stopped": null
+  },
+  "base2": {
+    "revision": "764788e4c0de8070cd634a89fb5e5f53a9765059",
+    "model": "openai/gpt-oss-120b",
+    "provider": "groq",
+    "suite": "components",
+    "effort": "low",
+    "utc": "2026-12-17T10:30:56.215083+00:00",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "harness_sha256": "4371b9ad6d95e1413aa30bbf84a1380d7ef0f87586c6de81c8f0dabaf1d1fb62",
+    "rows": [
+      {
+        "case": "inventory",
+        "kind": "route",
+        "correct": true,
+        "elapsed_s": 0.82,
+        "calls": [
+          {
+            "wait_s": 0,
+            "request_bytes": 1082,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.447,
+            "remaining_requests": 53,
+            "input": 241,
+            "output": 105,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "multi-goal",
+        "kind": "route",
+        "correct": true,
+        "elapsed_s": 6.191,
+        "calls": [
+          {
+            "wait_s": 5.714,
+            "request_bytes": 1099,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.434,
+            "remaining_requests": 52,
+            "input": 245,
+            "output": 91,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "roles",
+        "kind": "classify",
+        "correct": true,
+        "labels": [
+          "match",
+          "excluded",
+          "unknown",
+          "excluded",
+          "match"
+        ],
+        "elapsed_s": 6.663,
+        "calls": [
+          {
+            "wait_s": 5.73,
+            "request_bytes": 2587,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.895,
+            "remaining_requests": 51,
+            "input": 555,
+            "output": 276,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "dated-price",
+        "kind": "synthesize",
+        "correct": true,
+        "elapsed_s": 6.309,
+        "calls": [
+          {
+            "wait_s": 5.265,
+            "request_bytes": 1839,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.994,
+            "remaining_requests": 50,
+            "input": 454,
+            "output": 102,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "missing-price",
+        "kind": "synthesize",
+        "correct": true,
+        "elapsed_s": 5.731,
+        "calls": [
+          {
+            "wait_s": 5.158,
+            "request_bytes": 1839,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.524,
+            "remaining_requests": 49,
+            "input": 454,
+            "output": 83,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "supported",
+        "kind": "verify",
+        "correct": true,
+        "complete": true,
+        "elapsed_s": 6.13,
+        "calls": [
+          {
+            "wait_s": 5.638,
+            "request_bytes": 2530,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.448,
+            "remaining_requests": 48,
+            "input": 567,
+            "output": 137,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "wrong-entity",
+        "kind": "verify",
+        "correct": true,
+        "complete": false,
+        "elapsed_s": 6.844,
+        "calls": [
+          {
+            "wait_s": 5.717,
+            "request_bytes": 2530,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 1.084,
+            "remaining_requests": 47,
+            "input": 567,
+            "output": 283,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "stale",
+        "kind": "verify",
+        "correct": true,
+        "complete": false,
+        "elapsed_s": 5.648,
+        "calls": [
+          {
+            "wait_s": 5.08,
+            "request_bytes": 2530,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.533,
+            "remaining_requests": 46,
+            "input": 567,
+            "output": 174,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "wrong-citation",
+        "kind": "verify",
+        "correct": false,
+        "complete": true,
+        "elapsed_s": 6.407,
+        "calls": [
+          {
+            "wait_s": 5.631,
+            "request_bytes": 2530,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.732,
+            "remaining_requests": 45,
+            "input": 567,
+            "output": 195,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "checkbox",
+        "kind": "decide",
+        "correct": false,
+        "action": "CLICK",
+        "target": "b",
+        "checked": null,
+        "elapsed_s": 12.274,
+        "calls": [
+          {
+            "wait_s": 5.423,
+            "request_bytes": 9508,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 400,
+            "seconds": 0.871,
+            "remaining_requests": 44
+          },
+          {
+            "wait_s": 5.323,
+            "request_bytes": 10028,
+            "format": "json_object",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.585,
+            "remaining_requests": 43,
+            "input": 2072,
+            "output": 136,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "modal",
+        "kind": "decide",
+        "correct": true,
+        "action": "CLICK",
+        "target": "b",
+        "checked": null,
+        "elapsed_s": 17.97,
+        "calls": [
+          {
+            "wait_s": 10.946,
+            "request_bytes": 9527,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 400,
+            "seconds": 1.16,
+            "remaining_requests": 42
+          },
+          {
+            "wait_s": 5.031,
+            "request_bytes": 10048,
+            "format": "json_object",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.692,
+            "remaining_requests": 41,
+            "input": 2076,
+            "output": 154,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "dependencies",
+        "kind": "plan",
+        "correct": true,
+        "elapsed_s": 18.425,
+        "calls": [
+          {
+            "wait_s": 16.757,
+            "request_bytes": 9474,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 1.552,
+            "remaining_requests": 40,
+            "input": 1987,
+            "output": 547,
+            "finish": "stop"
+          }
+        ]
+      }
+    ],
+    "expected": 12,
+    "stopped": null
+  },
+  "pr2": {
+    "revision": "3811889859d996d7cb459e2855a03eaba559089a",
+    "model": "openai/gpt-oss-120b",
+    "provider": "groq",
+    "suite": "components",
+    "effort": "low",
+    "utc": "2026-12-17T10:29:20.129841+00:00",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "harness_sha256": "4371b9ad6d95e1413aa30bbf84a1380d7ef0f87586c6de81c8f0dabaf1d1fb62",
+    "rows": [
+      {
+        "case": "inventory",
+        "kind": "route",
+        "correct": true,
+        "elapsed_s": 0.849,
+        "calls": [
+          {
+            "wait_s": 0,
+            "request_bytes": 1082,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.536,
+            "remaining_requests": 65,
+            "input": 241,
+            "output": 100,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "multi-goal",
+        "kind": "route",
+        "correct": true,
+        "elapsed_s": 6.108,
+        "calls": [
+          {
+            "wait_s": 5.621,
+            "request_bytes": 1099,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.44,
+            "remaining_requests": 64,
+            "input": 245,
+            "output": 86,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "roles",
+        "kind": "classify",
+        "correct": true,
+        "labels": [
+          "match",
+          "excluded",
+          "unknown",
+          "excluded",
+          "match"
+        ],
+        "elapsed_s": 6.576,
+        "calls": [
+          {
+            "wait_s": 5.682,
+            "request_bytes": 2587,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.816,
+            "remaining_requests": 63,
+            "input": 555,
+            "output": 332,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "dated-price",
+        "kind": "synthesize",
+        "correct": true,
+        "elapsed_s": 5.841,
+        "calls": [
+          {
+            "wait_s": 5.351,
+            "request_bytes": 1839,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.452,
+            "remaining_requests": 62,
+            "input": 454,
+            "output": 109,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "missing-price",
+        "kind": "synthesize",
+        "correct": true,
+        "elapsed_s": 6.343,
+        "calls": [
+          {
+            "wait_s": 5.712,
+            "request_bytes": 1839,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.59,
+            "remaining_requests": 61,
+            "input": 454,
+            "output": 86,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "supported",
+        "kind": "verify",
+        "correct": true,
+        "complete": true,
+        "elapsed_s": 6.177,
+        "calls": [
+          {
+            "wait_s": 5.57,
+            "request_bytes": 2530,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.557,
+            "remaining_requests": 60,
+            "input": 567,
+            "output": 144,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "wrong-entity",
+        "kind": "verify",
+        "correct": true,
+        "complete": false,
+        "elapsed_s": 6.545,
+        "calls": [
+          {
+            "wait_s": 5.576,
+            "request_bytes": 2530,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.897,
+            "remaining_requests": 59,
+            "input": 567,
+            "output": 272,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "stale",
+        "kind": "verify",
+        "correct": true,
+        "complete": false,
+        "elapsed_s": 6.126,
+        "calls": [
+          {
+            "wait_s": 5.266,
+            "request_bytes": 2530,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.819,
+            "remaining_requests": 58,
+            "input": 567,
+            "output": 251,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "wrong-citation",
+        "kind": "verify",
+        "correct": true,
+        "complete": false,
+        "elapsed_s": 6.496,
+        "calls": [
+          {
+            "wait_s": 5.349,
+            "request_bytes": 2530,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 1.017,
+            "remaining_requests": 57,
+            "input": 567,
+            "output": 385,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "checkbox",
+        "kind": "decide",
+        "correct": true,
+        "action": "SET_CHECKED",
+        "target": "b",
+        "checked": true,
+        "elapsed_s": 5.938,
+        "calls": [
+          {
+            "wait_s": 5.043,
+            "request_bytes": 9863,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.842,
+            "remaining_requests": 56,
+            "input": 2140,
+            "output": 238,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "modal",
+        "kind": "decide",
+        "correct": true,
+        "action": "CLICK",
+        "target": "b",
+        "checked": null,
+        "elapsed_s": 6.186,
+        "calls": [
+          {
+            "wait_s": 5.315,
+            "request_bytes": 9882,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.821,
+            "remaining_requests": 55,
+            "input": 2144,
+            "output": 318,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "dependencies",
+        "kind": "plan",
+        "correct": true,
+        "elapsed_s": 12.391,
+        "calls": [
+          {
+            "wait_s": 11.022,
+            "request_bytes": 9542,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 1.316,
+            "remaining_requests": 54,
+            "input": 2000,
+            "output": 521,
+            "finish": "stop"
+          }
+        ]
+      }
+    ],
+    "expected": 12,
+    "stopped": null
+  }
+}

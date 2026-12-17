@@ -1,0 +1,278 @@
+{
+  "base1": {
+    "revision": "764788e4c0de8070cd634a89fb5e5f53a9765059",
+    "model": "openai/gpt-oss-120b",
+    "provider": "groq",
+    "suite": "controls",
+    "effort": "low",
+    "utc": "2026-12-17T10:34:53.194020+00:00",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "harness_sha256": "372d9efe4693337feccff062bfdac8fc0aa1d15a867973cdc0db5cc50dc0cc7a",
+    "rows": [
+      {
+        "case": "checkbox",
+        "kind": "decide",
+        "correct": false,
+        "action": "CLICK",
+        "target": "b",
+        "checked": null,
+        "elapsed_s": 7.033,
+        "calls": [
+          {
+            "wait_s": 0,
+            "request_bytes": 9508,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 400,
+            "seconds": 1.31,
+            "remaining_requests": 31
+          },
+          {
+            "wait_s": 4.878,
+            "request_bytes": 10028,
+            "format": "json_object",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.498,
+            "remaining_requests": 30,
+            "input": 4120,
+            "output": 152,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "modal",
+        "kind": "decide",
+        "correct": true,
+        "action": "CLICK",
+        "target": "b",
+        "checked": null,
+        "elapsed_s": 31.582,
+        "calls": [
+          {
+            "wait_s": 12.616,
+            "request_bytes": 9527,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 400,
+            "seconds": 0.671,
+            "remaining_requests": 29
+          },
+          {
+            "wait_s": 17.572,
+            "request_bytes": 10048,
+            "format": "json_object",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.54,
+            "remaining_requests": 28,
+            "input": 3100,
+            "output": 147,
+            "finish": "stop"
+          }
+        ]
+      }
+    ],
+    "expected": 2,
+    "stopped": null
+  },
+  "pr1": {
+    "revision": "3811889859d996d7cb459e2855a03eaba559089a",
+    "model": "openai/gpt-oss-120b",
+    "provider": "groq",
+    "suite": "controls",
+    "effort": "low",
+    "utc": "2026-12-17T10:35:52.675093+00:00",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "harness_sha256": "372d9efe4693337feccff062bfdac8fc0aa1d15a867973cdc0db5cc50dc0cc7a",
+    "rows": [
+      {
+        "case": "checkbox",
+        "kind": "decide",
+        "correct": true,
+        "action": "SET_CHECKED",
+        "target": "b",
+        "checked": true,
+        "elapsed_s": 1.251,
+        "calls": [
+          {
+            "wait_s": 0,
+            "request_bytes": 9863,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.852,
+            "remaining_requests": 27,
+            "input": 2140,
+            "output": 235,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "modal",
+        "kind": "decide",
+        "correct": true,
+        "action": "CLICK",
+        "target": "b",
+        "checked": null,
+        "elapsed_s": 7.241,
+        "calls": [
+          {
+            "wait_s": 5.558,
+            "request_bytes": 9882,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 1.571,
+            "remaining_requests": 26,
+            "input": 2144,
+            "output": 300,
+            "finish": "stop"
+          }
+        ]
+      }
+    ],
+    "expected": 2,
+    "stopped": null
+  },
+  "base2": {
+    "revision": "764788e4c0de8070cd634a89fb5e5f53a9765059",
+    "model": "openai/gpt-oss-120b",
+    "provider": "groq",
+    "suite": "controls",
+    "effort": "low",
+    "utc": "2026-12-17T10:36:55.241465+00:00",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "harness_sha256": "372d9efe4693337feccff062bfdac8fc0aa1d15a867973cdc0db5cc50dc0cc7a",
+    "rows": [
+      {
+        "case": "checkbox",
+        "kind": "decide",
+        "correct": false,
+        "action": "CLICK",
+        "target": "b",
+        "checked": null,
+        "elapsed_s": 7.177,
+        "calls": [
+          {
+            "wait_s": 0,
+            "request_bytes": 9508,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 400,
+            "seconds": 1.157,
+            "remaining_requests": 23
+          },
+          {
+            "wait_s": 5.03,
+            "request_bytes": 10028,
+            "format": "json_object",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.556,
+            "remaining_requests": 22,
+            "input": 2072,
+            "output": 126,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "modal",
+        "kind": "decide",
+        "correct": true,
+        "action": "CLICK",
+        "target": "b",
+        "checked": null,
+        "elapsed_s": 31.075,
+        "calls": [
+          {
+            "wait_s": 12.579,
+            "request_bytes": 9527,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 400,
+            "seconds": 0.725,
+            "remaining_requests": 21
+          },
+          {
+            "wait_s": 17.135,
+            "request_bytes": 10048,
+            "format": "json_object",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.557,
+            "remaining_requests": 20,
+            "input": 2076,
+            "output": 186,
+            "finish": "stop"
+          }
+        ]
+      }
+    ],
+    "expected": 2,
+    "stopped": null
+  },
+  "pr2": {
+    "revision": "3811889859d996d7cb459e2855a03eaba559089a",
+    "model": "openai/gpt-oss-120b",
+    "provider": "groq",
+    "suite": "controls",
+    "effort": "low",
+    "utc": "2026-12-17T10:36:22.084907+00:00",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "harness_sha256": "372d9efe4693337feccff062bfdac8fc0aa1d15a867973cdc0db5cc50dc0cc7a",
+    "rows": [
+      {
+        "case": "checkbox",
+        "kind": "decide",
+        "correct": true,
+        "action": "SET_CHECKED",
+        "target": "b",
+        "checked": true,
+        "elapsed_s": 2.785,
+        "calls": [
+          {
+            "wait_s": 0,
+            "request_bytes": 9863,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 2.482,
+            "remaining_requests": 25,
+            "input": 2140,
+            "output": 257,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "modal",
+        "kind": "decide",
+        "correct": true,
+        "action": "CLICK",
+        "target": "b",
+        "checked": null,
+        "elapsed_s": 9.275,
+        "calls": [
+          {
+            "wait_s": 8.149,
+            "request_bytes": 9882,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 1.05,
+            "remaining_requests": 24,
+            "input": 2144,
+            "output": 327,
+            "finish": "stop"
+          }
+        ]
+      }
+    ],
+    "expected": 2,
+    "stopped": null
+  }
+}

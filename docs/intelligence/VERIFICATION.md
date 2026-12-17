@@ -1,5 +1,7 @@
 # Intelligence upgrade verification
 
+The [live Groq follow-up](groq/README.md) covers later PR revisions, including provider fixes, separate model and worker scores, and repeated free-tier runs. The original verification below is preserved for its pinned application revision.
+
 December 17, 2026. The [audit](AUDIT.md) describes the runtime boundaries, defects and outstanding work. The principal comparison uses unchanged main and the published application revision below. The later traffic script change and report commits leave the application and test trees unchanged.
 
 | Item | Git identifier |
