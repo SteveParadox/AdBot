@@ -8,7 +8,8 @@ import time
 
 from playwright.async_api import Error as BrowserError
 
-from .collection_state import COLLECTION_STATE, RENDER_REVISION, redact_url
+from ..public_urls import redact_text as redact
+from .collection_state import COLLECTION_STATE, RENDER_REVISION
 from .memory import fingerprint
 from .semantics import COHERENT_SCOPE, CONTROL_SELECTOR, DOM, METADATA
 
@@ -22,17 +23,6 @@ BOUND_METADATA = """(element, state) => {
 ARIA_ROLES = set(
     "alert alertdialog application article banner blockquote button caption cell checkbox code columnheader combobox complementary contentinfo definition deletion dialog directory document emphasis feed figure form generic grid gridcell group heading img insertion link list listbox listitem log main marquee math menu menubar menuitem menuitemcheckbox menuitemradio meter navigation none note option paragraph presentation progressbar radio radiogroup region row rowgroup rowheader scrollbar search searchbox separator slider spinbutton status strong subscript superscript switch tab table tablist tabpanel term textbox time timer toolbar tooltip tree treegrid treeitem".split()
 )
-
-
-def redact(text):
-    if "://" in text:
-        text = re.sub(r"""(?i)https?://[^\s"'<>]+""", lambda match: redact_url(match[0]), text)
-    text = re.sub(r"(?i)(bearer\s+)[A-Za-z0-9._~-]{12,}", r"\1[redacted]", text)
-    text = re.sub(r"(?i)(\bauthorization\s*[:=]\s*)(?:(?:basic|bearer|token)\s+)?[^\s,;]+",
-                  r"\1[redacted]", text)
-    return re.sub(r"(?i)((?:(?:api|private)[_-]?key|pass[_-]?(?:word|wd|code)|token|secret|session(?:[_-]?id)?|"
-                  r"\b(?:otp|pin|one[-_ ]?time[-_ ]?code)|"
-                  r"signature|credential)\s*[:=]\s*)[^\s,;]+", r"\1[redacted]", text)
 
 
 def native_semantics(snapshot, fallback):

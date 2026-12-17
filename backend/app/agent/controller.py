@@ -8,6 +8,7 @@ from playwright.async_api import Error as BrowserError
 from ..config import settings
 from ..browser import BrowserCrashed
 from ..db import uid
+from ..public_urls import redact_url
 from ..security import PolicyError
 from .observe import Observer
 from .interaction import InteractionEngine, ActionabilityTimeout
@@ -96,8 +97,6 @@ class Controller:
             asyncio.create_task(page.close())
 
     async def observe(self, *, directory=False, structure=False, research=False, _review_controls=None):
-        from .collection_state import redact_url
-
         self._review_view = None
         self.check_page()
         self.prune_tabs()

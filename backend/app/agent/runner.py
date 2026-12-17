@@ -284,7 +284,7 @@ class AgentRunner(Runner):
                 await asyncio.sleep(exc.retry_after)
 
     async def checkpoint(self, controller):
-        from .collection_state import sensitive_url
+        from ..public_urls import sensitive_url
 
         # Never persist a bearer URL, or restore a modified version of one.
         # Recovery can reopen the authorized base URL if no safe tab remains.
@@ -838,7 +838,7 @@ class AgentRunner(Runner):
         return {"records": len(state["records"]), "expected_count": state["expected_count"], **record_evidence}
 
     async def restore_tabs(self, controller):
-        from .collection_state import sensitive_url
+        from ..public_urls import sensitive_url
 
         previous_tabs = [
             {**tab, "history": [url for url in tab.get("history") or [] if not sensitive_url(url)]}

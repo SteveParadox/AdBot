@@ -1,40 +1,9 @@
 """Shared, read-only guards for observed collections."""
 import re
-from urllib.parse import parse_qsl, unquote, urlsplit
+from urllib.parse import parse_qsl, urlsplit
 
 
-_CREDENTIAL = re.compile(
-    r"(?:^|[-_.])(?:api[-_]?key|(?:access|refresh|auth|id)?[-_]?token|pass[-_]?(?:word|wd|code)|secret|"
-    r"otp|pin|one[-_]?time[-_]?code|"
-    r"session(?:[-_]?id)?|sid|sig(?:nature)?|credential|authorization|auth|private[-_]?key)$", re.I,
-)
-
-
-def sensitive_url(url: str) -> bool:
-    """Flag credential-bearing destinations before admission to public history."""
-    if not isinstance(url, str) or not url or "[redacted]" in url or any(c in url for c in "\r\n\t"):
-        return True
-    try:
-        page = urlsplit(url)
-        if page.scheme not in {"https", "http"}:
-            return url not in {"about:blank", "about:srcdoc"}
-        if page.username is not None or page.password is not None:
-            return True
-        if not page.hostname or page.port == 0:
-            return True
-        # Check fragment parameters too, including client-side routing and
-        # percent-encoded names. Never serialize values for these destinations.
-        for component in (page.query, page.fragment):
-            for name in re.findall(r"(?:^|[?&;#])([^?&;#=]+)=", unquote(component)):
-                if _CREDENTIAL.search(name.strip()):
-                    return True
-        return False
-    except ValueError:
-        return True
-
-
-def redact_url(url: str) -> str:
-    return "[redacted]" if sensitive_url(url) else url
+from ..public_urls import redact_url as redact_url, sensitive_url as sensitive_url
 
 
 def _paging(name, value):

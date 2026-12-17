@@ -130,8 +130,7 @@ class Runner:
         return name
 
     async def visit(self, page, url, frontier_id=None, navigate=True):
-        from .agent.collection_state import redact_url
-        from .agent.semantic_observer import redact
+        from .public_urls import redact_url, redact_text
 
         await self.gate.wait()
         url = await self.permitted(url)
@@ -198,7 +197,7 @@ class Runner:
                 frontier_id=frontier_id,
                 requested_url=public_url,
                 final_url=redact_url(final),
-                page_title=redact(title)[:2000],
+                page_title=redact_text(title)[:2000],
                 http_status=response.status if response else None,
                 navigation_duration_ms=(time.monotonic() - start) * 1000,
                 content_hash=content_hash,
@@ -223,7 +222,7 @@ class Runner:
         return links, visit_id, error
 
     async def crawl(self, page):
-        from .agent.collection_state import redact_url, sensitive_url
+        from .public_urls import redact_url, sensitive_url
 
         while True:
             await self.gate.wait()
