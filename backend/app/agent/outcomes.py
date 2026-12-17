@@ -285,6 +285,11 @@ def _adjudicate(task, job, result, *, publishable):
             outcome, missing = "blocked_by_authorization", ["authorization"]
         elif memory.get("verification_feedback") or result.get("partial"):
             outcome, missing = "insufficient_evidence", ["verification"]
+    if result.get("structured_records"):
+        from .qualification import consistent
+
+        if not consistent(task.objective, memory, result):
+            outcome, missing, count, unit = "unresolved", ["listing_conflict"], 0, "records"
     from .effects import requested_changes, uncertain
     if uncertain(execution):
         outcome, missing = "external_outcome_unknown", ["receipt"]
