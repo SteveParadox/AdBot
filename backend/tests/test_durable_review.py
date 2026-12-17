@@ -13,6 +13,7 @@ from app.agent.contracts import Claim, Decision, Verification
 from app.agent.coordination import Parent, _transition
 from app.agent.review_protocol import Assertion, Finding, Review
 from app.agent.runner import AgentRunner
+from app.concurrency import IOExecutor, active_io
 from app.db import AgentTask, AutomationControl, Job, Lease, engine, transaction
 from app.jobs import claim, recover_expired
 from conftest import OTHER_AUTH
@@ -202,6 +203,32 @@ async def test_three_children_are_admitted_atomically_or_none(runner, monkeypatc
     with pytest.raises(ValueError, match="budget exhausted"):
         await claim_review.review(runner, *inputs(runner, "Birch is priced at €39."))
     assert "review_units" not in state(runner)
+
+
+async def test_one_io_slot_serves_the_whole_team_without_nested_work(runner):
+    runner.research_mode = True
+    async with IOExecutor(1) as pool:
+        context = active_io.set(pool)
+        try:
+            async with asyncio.timeout(10):
+                assert not await claim_review.review(runner, *inputs(runner, "Birch is priced at €39."))
+        finally:
+            active_io.reset(context)
+        assert not pool.pending
+    assert state(runner)["review_units"] == 3
+
+
+async def test_replay_at_budget_limit_cannot_fund_a_different_request(runner):
+    with transaction() as session:
+        task = session.get(AgentTask, runner.id)
+        task.options = {**task.options, "max_steps": 1}
+    assert not await claim_review.review(runner, *inputs(runner))
+    assert not await claim_review.review(runner, *inputs(runner))
+    assert runner.memory["claim_review"]["reused"] == ["analyst", "critic"]
+    runner.memory["evidence"][2]["step_id"] += 1
+    with pytest.raises(ValueError, match="budget exhausted"):
+        await claim_review.review(runner, *inputs(runner))
+    assert state(runner)["review_units"] == 2
 
 
 @pytest.mark.parametrize("change", ["workspace", "namespace", "goal", "permissions"])
