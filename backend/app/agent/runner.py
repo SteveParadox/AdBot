@@ -478,13 +478,18 @@ class AgentRunner(Runner):
             ):
                 raise ValueError("Comparison requires a synthesized answer grounded in the observed excerpts")
             criteria = list(dict.fromkeys([*criteria, *claim_checks]))
+        elif not enumeration:
+            from .research import claim_verification_criteria
+
+            claim_checks = claim_verification_criteria(decision.claims, evidence)
+            criteria = list(dict.fromkeys([*criteria, *claim_checks]))
         attempt = action_key({"decision": "COMPLETE", "claims": sorted(
             ({"text": " ".join(claim.text.casefold().split()), "evidence_ids": sorted(set(claim.evidence_ids))}
              for claim in decision.claims),
             key=lambda claim: (claim["text"], claim["evidence_ids"]),
         )})
         completion = self.memory.get("failed_completion", {})
-        if research and completion.get("evidence_ids") == sorted(evidence):
+        if not enumeration and completion.get("evidence_ids") == sorted(evidence):
             attempts = completion.get("attempts", [])
             if attempt in attempts or len(attempts) >= 2:
                 raise ValueError("Completion already failed with this evidence; gather new sources before retrying")
@@ -538,27 +543,17 @@ class AgentRunner(Runner):
         verification = (await self.verify_research(verification_payload, claim_checks) if research and not structured
                         else await self.ask_model("verify", verification_payload, Verification))
         checks = verification.checks
-        verification_ids = set(evidence) if not research else {
-            row["id"] for row in self.verification_evidence(evidence, decision.claims)
-        }
+        verification_ids = {row["id"] for row in verification_payload["evidence"]}
         from .research import verification_failures
+        from .claim_review import review
 
         problems = verification_failures(verification, criteria, verification_ids, claim_checks)
+        if enumeration:
+            self.memory.pop("claim_review", None)
+        else:
+            problems.extend(await review(self, decision.claims, verification, claim_checks, evidence,
+                                         subjects if research and comparison else ()))
         if research:
-            from ..research.integrity import numerical_support, quoted_support
-            from .research import comparison_number_supported
-
-            # Check the verifier's final subset, never the union of unrelated citations.
-            for check in checks:
-                if check.criterion not in claim_checks or not check.met:
-                    continue
-                text = check.criterion.partition(": ")[2]
-                quotes = [evidence[i]["quote"] for i in check.evidence_ids if i in verification_ids]
-                supported = (comparison_number_supported(text, quotes, subjects) if comparison
-                             else numerical_support(text, quotes))
-                if not supported or not quoted_support(text, quotes):
-                    check.met = False
-                    problems.append("Unsupported number or quotation: " + check.criterion[:160])
             problems.extend("Insufficient subject coverage: " + check.criterion[:160]
                             for check in checks if check.criterion not in claim_checks
                             and not self.research_check_supported(check, verification_ids))
@@ -575,6 +570,11 @@ class AgentRunner(Runner):
                 problems.append("Not every qualifying record has a cited capture source")
                 valid = False
         if not valid:
+            verification.complete = False
+            if not research and not enumeration:
+                prior = completion.get("attempts", []) if completion.get("evidence_ids") == sorted(evidence) else []
+                self.memory["failed_completion"] = {"evidence_ids": sorted(evidence), "attempts": [*prior, attempt][-2:]}
+                self.memory["verification_feedback"] = {"problems": problems[:12]}
             if research:
                 from .research import citation_candidates
 
@@ -614,7 +614,7 @@ class AgentRunner(Runner):
                 "; ".join(problems)[:380] if problems else "Required structured evidence was not verified"
             ))
         self.memory.pop("verification_feedback", None)
-        if research and claim_checks:
+        if claim_checks:
             # Publish only citations independently confirmed for each paraphrase.
             by_criterion = {check.criterion: check for check in checks}
             for index, claim in enumerate(decision.claims, 1):
@@ -653,6 +653,7 @@ class AgentRunner(Runner):
                 dataset_count=await database_call(self.dataset_count),
                 artifact=bool(self.memory.get("export_artifact")),
                 verified=True,
+                verified_criteria={c.criterion: c.evidence_ids for c in checks if c.met},
                 source_verified=True if enumeration else None,
                 collection_complete=True if enumeration else None,
             )
@@ -1685,7 +1686,9 @@ class AgentRunner(Runner):
                                       action_only=general_discovery or safe_error == "Task does not authorize form input")
                 def record_failure():
                     with transaction() as session:
-                        owned_job(session, self.id, self.token)
+                        job = owned_job(session, self.id, self.token, write=True)
+                        if ambiguous_write:
+                            job.execution_state = {**job.execution_state, "uncertain_effect": True}
                         task = session.get(AgentTask, self.id)
                         task.pending_step_id = None
                         step = session.get(AgentStep, step_id)
@@ -2119,6 +2122,13 @@ class AgentRunner(Runner):
                             checks=[check for result in results for check in result.checks])
 
     def keep_research_partial(self, verification, criteria, offered, claim_checks=None):
+        if self.memory.get("claim_review", {}).get("disputed"):
+            from .progress import source_partial
+            self.memory["research_partial"] = source_partial(self.memory["evidence"], criteria)
+            self.memory["research_partial"]["verification"]["explanation"] = (
+                "Conflicting observations remain unresolved. Retained excerpts are unverified."
+            )
+            return
         previous = self.memory.get("research_partial", {})
         supported = dict(previous.get("verification", {}).get("supported_criteria", {}))
         for criterion in criteria:
@@ -2251,9 +2261,13 @@ class AgentRunner(Runner):
             artifact = session.get(DatasetExport, self.id)
             source_scope = job.execution_state.get("agent_record_scope", {})
             scope = artifact.options.get("selected_record_hashes", source_scope) if artifact else source_scope
+            from ..extraction.exporter import intact
             if (
                 not artifact
                 or not artifact.filename
+                or artifact.format != state["specification"]["output_format"]
+                or artifact.expires_at <= time.time()
+                or not intact(artifact, allow_legacy=True)
                 or not scope
                 or artifact.rows != len(scope)
                 or artifact.options.get("source_record_hashes") != source_scope
@@ -2379,11 +2393,12 @@ class AgentRunner(Runner):
                         "Model decomposition unavailable or invalid; using disclosed conservative phases, not inferred task facts"
                     )
             state["initialized"] = True
+        inventory = deterministic and not getattr(self, "research_mode", False)
         evaluate(
             state, observation, self.memory["evidence"], await database_call(self.dataset_count),
             bool(self.memory.get("export_artifact")),
-            collection_complete=False if deterministic else None,
-            source_verified=bool(self.memory.get("directory", {}).get("source_relevance")) if deterministic else None,
+            collection_complete=False if inventory else None,
+            source_verified=bool(self.memory.get("directory", {}).get("source_relevance")) if inventory else None,
         )
         def persist():
             with transaction() as session:

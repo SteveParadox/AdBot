@@ -13,7 +13,7 @@ from app.jobs import claim
 from app.provider_quota import reserve, settle, cooldown, QuotaBlocked
 from app.worker import execute
 from conftest import OTHER_AUTH
-from test_extraction import setup_dataset, normalized
+from test_extraction import definition, process_record, setup_dataset
 
 
 def test_shared_quota_atomic_admission_and_settlement():
@@ -61,10 +61,10 @@ async def test_filtered_export_numeric_order_and_ownership(client, target):
     job_id, token = claim()
     records = []
     for index, price in enumerate(["$100", "$9", "$20", "$9"]):
-        value = normalized(name=f"item{index}", price=price)
-        value["data"]["product_url"] += str(index)
-        value["identity"] += str(index)
-        records.append(value)
+        records.append(process_record(
+            {"name": f"item{index}", "price": price, "product_url": f"/product/{index}"},
+            definition(), "https://example.org/catalog",
+        ))
     save_page(job_id, token, "https://example.org/catalog", records)
     with transaction() as session:
         session.get(Job, source["id"]).status = "completed"
@@ -182,10 +182,10 @@ async def test_agent_query_artifact_verifies_selected_scope(client, target, monk
     job_id, token = claim()
     records = []
     for index, price in enumerate(["$100", "$9", "$20"]):
-        value = normalized(name=f"item{index}", price=price)
-        value["data"]["product_url"] += str(index)
-        value["identity"] += str(index)
-        records.append(value)
+        records.append(process_record(
+            {"name": f"item{index}", "price": price, "product_url": f"/product/{index}"},
+            definition(), "https://example.org/catalog",
+        ))
     save_page(job_id, token, "https://example.org/catalog", records)
     runner = AgentRunner(job_id, token)
     for node in runner.memory["planning"]["plan"]["subtasks"]:

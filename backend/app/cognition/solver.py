@@ -18,12 +18,13 @@ def _expression(text, *, allow_x=False):
         raise ValueError
     # Whitespace cannot merge tokens or create implicit multiplication.
     pos = 0
+    undefined = False
 
     def peek():
         return tokens[pos] if pos < len(tokens) else ""
 
     def parse(minimum=0, depth=0):
-        nonlocal pos
+        nonlocal pos, undefined
         if depth > 12:
             raise ValueError
         token = peek()
@@ -59,7 +60,11 @@ def _expression(text, *, allow_x=False):
             else:
                 if c:
                     raise ValueError
-                a, b = a / d, b / d
+                if d:
+                    a, b = a / d, b / d
+                else:
+                    # Finish checking the grammar before declaring a domain error.
+                    undefined = True
             if any(max(v.numerator.bit_length(), v.denominator.bit_length()) > 512 for v in (a, b)):
                 raise ValueError
         return a, b
@@ -67,6 +72,8 @@ def _expression(text, *, allow_x=False):
     result = parse()
     if pos != len(tokens):
         raise ValueError
+    if undefined:
+        raise ZeroDivisionError
     return result
 
 
@@ -95,7 +102,7 @@ def solve(question: str):
             return _result("zone_conversion", valid[0].astimezone(target).isoformat() + " " + target.key)
         lower = text.lower()
         if match := re.fullmatch(r"solve(?: for x[: ]+| )([^=]+)=([^=]+)", lower):
-            if "x" not in lower.partition("solve")[2].removeprefix(" for x"):
+            if "x" not in match[1] + match[2] or re.search(r"/\s*[+-]?[0-9.]+x", lower):
                 return None
             lhs, rhs = (re.sub(r"(?<=[0-9])x\b", "*x", side) for side in match.groups())
             a, b = _expression(lhs, allow_x=True)

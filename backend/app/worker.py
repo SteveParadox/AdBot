@@ -101,7 +101,8 @@ async def _execute(job_id, token):
                 raise asyncio.CancelledError()
             # The observable paused state is an acknowledgement that the gate is
             # already closed. Never publish it from the IO thread beforehand.
-            runner.gate.clear() if control == "paused" else runner.gate.set()
+            if control == "paused":
+                runner.gate.clear()
             if previous_status != control:
                 def publish_control():
                     with transaction() as session:
@@ -110,6 +111,8 @@ async def _execute(job_id, token):
                             job.status = control
                             emit(session, job_id, control, "Execution state updated")
                 await database_call(publish_control)
+            if control != "paused":
+                runner.gate.set()
             await asyncio.sleep(0.25)
 
     watcher = asyncio.create_task(watch())
@@ -167,6 +170,8 @@ async def _execute(job_id, token):
                                 and (last.status == "executing" or (last.outcome or {}).get("uncertain_submission"))
                                 and last.decision.get("decision") in {"CLICK", "TYPE", "SEARCH", "PRESS_KEY", "SET_SLIDER", "SET_CHECKED", "SELECT_OPTION"}
                             )
+                            if not safe:
+                                job.execution_state = {**job.execution_state, "uncertain_effect": True}
                             if safe and last and last.status in {"observed", "executing"}:
                                 last.status, last.outcome = (
                                     "interrupted",
@@ -187,13 +192,14 @@ async def _execute(job_id, token):
                     job.status = "cancelled" if job.cancel_requested else status
                     if kind == "agent" and job.status == "completed":
                         result = getattr(runner, "verified_result", None)
-                        if result is None:
+                        from .agent.claim_review import publishable
+                        task = session.get(AgentTask, job_id)
+                        if not publishable(result, task.memory):
                             job.status = "failed"
                             status, error = "failed", "Agent stopped without a durable verified result"
                             from .failures import diagnose
                             job.execution_state = {**job.execution_state, "failure": diagnose(session, job, error)}
                         else:
-                            task = session.get(AgentTask, job_id)
                             task.result = result
                             if task.options["memory_enabled"]:
                                 from .agent.memory import save_memory

@@ -28,7 +28,7 @@ def test_direct_routing_and_exact_results(question, expected):
 
 
 @pytest.mark.parametrize("question", [
-    "Calculate (2*3)**20", "Calculate __import__('os')", "Calculate 100 USD in EUR",
+    "Calculate 1 /0+", "Solve 1/2x=3", "Calculate (2*3)**20", "Calculate __import__('os')", "Calculate 100 USD in EUR",
     "Calculate 2+2 then describe the outcome", "Calculate 7 2", "Solve x*x=4", "Solve 1/x=2",
     "Calculate " + "2*" * 50 + "3", "Calculate " + "(" * 20 + "2" + ")" * 20,
     "Days between 2024-02-32 and 2025-05-02", "Convert 2026-01-01 00:00 ../UTC to UTC",

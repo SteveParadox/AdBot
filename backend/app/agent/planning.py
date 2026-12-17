@@ -285,7 +285,12 @@ def restore_contract(state, expected, maximum):
     """A saved hash identifies the job. Only the current task supplies its grants."""
     if state["specification"].get("source_hash") != expected["source_hash"]:
         raise ValueError("Durable task constraints no longer match the authorized task")
+    for node in state["plan"]["subtasks"]:
+        node.setdefault("actions", node.get("attempts", 0))
     saved = TaskPlan.model_validate(state["plan"])
+    for node in saved.subtasks:
+        # Queued plans precede adaptive routing. Never restore a larger ceiling.
+        node.step_budget = min(node.step_budget, maximum)
     if saved.intent.primary_objective != expected["objective"]:
         raise ValueError("Checkpoint objective mismatch")
     # Validate topology again without accepting model-supplied statuses as proof.
@@ -384,7 +389,7 @@ def ready(state):
 
 
 def evaluate(state, observation, evidence, dataset_count=0, artifact=False, verified=False,
-             *, collection_complete=None, source_verified=None):
+             *, collection_complete=None, source_verified=None, verified_criteria=None):
     research_ids = collect_ids = None
     research_ready = collect_ready = True
     requirements = state.get("research_requirements")
@@ -448,7 +453,11 @@ def evaluate(state, observation, evidence, dataset_count=0, artifact=False, veri
             node["status"] = "completed"
             completed.add(identifier)
             selected = research_ids if node["kind"] == "research" else selected if node["kind"] == "collect" else None
-            node["evidence_ids"] = [e["id"] for e in evidence if verified or selected is None or e["id"] in selected][:40]
+            if verified:
+                selected = None
+                if node["kind"] == "collect" and node["criteria"] and verified_criteria is not None:
+                    selected = {key for criterion in node["criteria"] for key in verified_criteria.get(criterion, ())}
+            node["evidence_ids"] = [e["id"] for e in evidence if selected is None or e["id"] in selected][:40]
             node["outcome"] = (
                 "Verified completion"
                 if node["kind"] == "verify"
