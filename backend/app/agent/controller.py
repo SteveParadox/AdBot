@@ -73,6 +73,8 @@ class Controller:
             asyncio.create_task(page.close())
 
     async def observe(self, *, directory=False, structure=False, research=False):
+        from .collection_state import redact_url
+
         self.check_page()
         self.prune_tabs()
         planning = self.memory.get("planning", {})
@@ -89,7 +91,7 @@ class Controller:
             response = self.runner.response_for(self.page)
             data["http_status"] = response.status if response and response.url == data["url"] else None
         data["tabs"] = [
-            {"tab_id": key, "url": tab["page"].url, "purpose": tab["purpose"]} for key, tab in self.tabs.items()
+            {"tab_id": key, "url": redact_url(tab["page"].url), "purpose": tab["purpose"]} for key, tab in self.tabs.items()
         ]
         data["screenshot_path"] = (await self.runner.screenshot(self.page)
                                    if not directory or self.runner.options.get("visual_reasoning") else None)

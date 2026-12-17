@@ -312,3 +312,61 @@ async def test_incidental_tags_cannot_establish_category_membership(header):
     with pytest.raises(ValueError, match="could not be classified"):
         await finish(runner)
     runner.ask_model.assert_awaited_once()
+
+
+def recapture(runner, *, status=200, restrict=False):
+    runner.memory.update(planning={}, evidence=[])
+    runner.memory.pop("structured_capture", None)
+    action = decision("CAPTURE_RECORDS", capture={
+        "group": 1, "identity": 1, "total_quote": "2 items", "restrict_to_objective": restrict,
+        "fields": [{"name": "Item", "position": 1}],
+    })
+    observation = {"url": URL, "record_groups": [{"id": 1}], "http_status": status}
+    runner.capture_records(action, observation, runner.controller, 1)
+    runner.memory.pop("planning")
+
+
+def test_structural_request_cannot_be_narrowed_by_capture_or_failed_response():
+    runner = fallback("Extract all rows from the table.")
+    with pytest.raises(ValueError, match="cannot be filtered"):
+        recapture(runner, restrict=True)
+    with pytest.raises(ValueError, match="failed response"):
+        recapture(runner, status=404)
+    assert not runner.memory["evidence"]
+
+
+def test_missing_compound_requirement_cannot_be_promised_by_a_field_alias():
+    with pytest.raises(ValueError, match="requested condition"):
+        fallback("List all tidal gauges with serial numbers.")
+
+
+async def test_large_projection_preserves_the_final_record_citation():
+    runner = fallback()
+    first = runner.controller.observer.structural_groups[1]["records"][0]
+    first["segments"].extend({"label": f"Extra {i}", "value": str(i) + "x" * 480} for i in range(9))
+    recapture(runner)
+    quote = runner.memory["evidence"][0]["quote"]
+    assert len(quote) > 4000 and "Icepack" in quote and OTHER in quote
+
+
+async def test_classification_interruption_keeps_its_budget_reservation(monkeypatch):
+    import asyncio
+    from copy import deepcopy
+
+    from app.config import settings
+
+    runner = fallback()
+    monkeypatch.setattr(settings(), "agent_classification_max_calls", 1)
+    saved = {}
+
+    async def checkpoint(*_):
+        saved.update(deepcopy(runner.memory))
+
+    runner.ask_model = AsyncMock(side_effect=asyncio.CancelledError)
+    runner.checkpoint = checkpoint
+    with pytest.raises(asyncio.CancelledError):
+        await runner.classify_structured(runner.memory["structured_capture"])
+    runner.memory = saved
+    with pytest.raises(ValueError, match="budget"):
+        await runner.classify_structured(saved["structured_capture"])
+    assert runner.ask_model.await_count == 1

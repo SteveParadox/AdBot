@@ -444,7 +444,7 @@ def capture_digest(objective, capture, evidence):
         rows = records.values()
     ids = {f"capture-{row['step_id']}" for row in rows}
     proofs = [[e["id"], e["step_id"], e["url"], e["quote"]] for e in evidence if e["id"] in ids]
-    scope = [capture.get(k) for k in ("scope", "source_url", "expected_count", "count_quote",
+    scope = [capture.get(k) for k in ("scope", "source_url", "expected_count", "count_quote", "projection_headers",
                                       "exhaustive", "restrict_to_objective", "partial", "claims", "verification")]
     data = ["capture-v3", objective, scope, records, sorted(proofs)]
     return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode()).hexdigest()

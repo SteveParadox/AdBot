@@ -18,6 +18,7 @@ from ..db import AgentStep, AgentTask, emit, transaction
 from ..jobs import owned_job
 from .contracts import AnswerDraft, Decision, ExcerptSelection, Verification
 from .controller import Controller, NavigationFailed
+from .capture_review import capture_proof, check_scope, cited_records
 from .directory import DirectoryCollection, directory_link, directory_result, matching_collection
 from .routing import (ExecutionRoute, InformationalAssessment, RouteAssessment, ambiguous_subject, assessed_entity,
                       collection_kinds, exhaustive_request, factual_question, inventory_route, requested_operation, select_route,
@@ -278,9 +279,14 @@ class AgentRunner(Runner):
                 await asyncio.sleep(exc.retry_after)
 
     async def checkpoint(self, controller):
+        from .collection_state import sensitive_url
+
+        # Never persist a bearer URL, or restore a modified version of one.
+        # Recovery can reopen the authorized base URL if no safe tab remains.
         self.memory["tabs"] = [
-            {"tab_id": key, "url": tab["page"].url, "purpose": tab["purpose"], "history": tab["history"][-30:]}
-            for key, tab in controller.tabs.items()
+            {"tab_id": key, "url": tab["page"].url, "purpose": tab["purpose"],
+             "history": [url for url in tab["history"][-30:] if not sensitive_url(url)]}
+            for key, tab in controller.tabs.items() if not sensitive_url(tab["page"].url)
         ]
         self.memory["active_tab"] = controller.active
         # Keep working memory bounded. Durable per-step observations remain in SQL.
@@ -506,6 +512,8 @@ class AgentRunner(Runner):
             raise ValueError("Exhaustive inventory completion requires coverage from an observed collection")
         if structured:
             # Never certify a stale checkpoint, or let stored flags weaken the current objective.
+            check_scope(self.objective, structured.get("restrict_to_objective"), category=category,
+                        headers=structured.get("projection_headers", ()))
             if not capture_intact(self.objective, structured, self.memory["evidence"]) or (
                     category and (not structured["restrict_to_objective"]
                                   or structured["exhaustive"] != exhaustive_request(self.objective))):
@@ -524,7 +532,8 @@ class AgentRunner(Runner):
                 criteria = [*criteria, coverage_criterion]
             if structured.get("restrict_to_objective"):
                 await self.classify_structured(structured)
-            if category and not any(row.get("classification") == "match" for row in structured["records"].values()):
+            if structured["restrict_to_objective"] and not any(
+                    row.get("classification") == "match" for row in structured["records"].values()):
                 if enumeration:
                     # An unrelated group does not invalidate the whole source.
                     self.reject_enumeration_source(structured, reject_url=False)
@@ -588,12 +597,10 @@ class AgentRunner(Runner):
             valid = valid and all(
                 proof_ids.intersection(c.evidence_ids) for c in checks if c.criterion in {capture_criterion, coverage_criterion}
             )
-        if structured and structured.get("restrict_to_objective"):
+        if structured:
             capture_check = next((check for check in checks if check.criterion == capture_criterion), None)
-            assessed = (qualified if enumeration else structured["records"]).values()
-            required_proofs = {f"capture-{row['step_id']}" for row in assessed}
-            if (not capture_check or not required_proofs <= set(capture_check.evidence_ids)
-                    or any(evidence.get(f"capture-{row['step_id']}", {}).get("url") != row["source_url"] for row in assessed)):
+            assessed = qualified if enumeration and not structured["exhaustive"] else structured["records"]
+            if not capture_check or not cited_records(assessed, evidence, set(capture_check.evidence_ids)):
                 problems.append("Not every qualifying record has a cited capture source")
                 valid = False
         if not valid:
@@ -736,6 +743,8 @@ class AgentRunner(Runner):
             capture["classification_calls"] = capture.get("classification_calls", 0) + 1
             if getattr(self, "enumeration_mode", False):
                 self.memory["enumeration_classification_calls"] = count + 1
+            # A worker can disappear after transmission but before any reply.
+            await self.checkpoint(self.controller)
             result = await self.ask_model("classify", payload, AssessmentBatch, wait_for_provider=False)
             validate_assessments(payload, result)
             for assessment in result.records:
@@ -756,7 +765,7 @@ class AgentRunner(Runner):
         group = controller.observer.structural_groups.get(capture.group)
         if group is None or not any(summary["id"] == capture.group for summary in observation.get("record_groups", [])):
             raise ValueError("The selected record group was not offered in this observation")
-        if category and (observation.get("http_status") or 0) >= 400:
+        if (observation.get("http_status") or 0) >= 400:
             raise ValueError("A failed response cannot establish a qualifying collection")
         if getattr(self, "enumeration_mode", False):
             from .structure import rejected_group
@@ -776,12 +785,11 @@ class AgentRunner(Runner):
             exhaustive=exhaustive,
             enumeration=category,
         )
-        record_evidence = {
-            "id": f"capture-{step_id}", "url": observation["url"], "step_id": step_id,
-            "quote": "\n".join((group["label"], *group["context"], *(
-                " | ".join(segment["value"] for segment in row["segments"]) for row in group["records"]
-            )))[:4000],
-        }
+        state["projection_headers"] = [group["records"][0]["segments"][field.position - 1]["label"]
+                                       for field in capture.fields]
+        check_scope(self.objective, state["restrict_to_objective"], category=category, headers=state["projection_headers"])
+        record_evidence = capture_proof(group, state, observation["url"], step_id, self.memory["evidence"],
+                                        cfg.agent_collection_max_bytes)
         state["capture_digest"] = capture_digest(self.objective, state, [*self.memory["evidence"], record_evidence])
         self.memory["structured_capture"] = state
         self.memory["planning"]["route"] = "structured_discovery"
@@ -789,7 +797,12 @@ class AgentRunner(Runner):
         return {"records": len(state["records"]), "expected_count": state["expected_count"], **record_evidence}
 
     async def restore_tabs(self, controller):
-        previous_tabs = self.memory.get("tabs", [])
+        from .collection_state import sensitive_url
+
+        previous_tabs = [
+            {**tab, "history": [url for url in tab.get("history") or [] if not sensitive_url(url)]}
+            for tab in self.memory.get("tabs", []) if not sensitive_url(tab["url"])
+        ]
         if previous_tabs:
             first = previous_tabs[0]
             await controller.navigate(first["url"])
