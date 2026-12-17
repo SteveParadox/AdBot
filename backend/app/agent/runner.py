@@ -1123,6 +1123,12 @@ class AgentRunner(Runner):
         cfg = settings()
         directory = DirectoryCollection(route.entity, self.memory.setdefault("directory", {}), objective=self.objective,
                                         max_rows=cfg.agent_collection_max_rows, max_bytes=cfg.agent_collection_max_bytes) if route.entity else None
+        # Additional filters can prevent literal directory routing. They do
+        # not turn a request for information into a grant to mutate the site.
+        inventory = directory is not None or enumeration or (
+            route.name == "general" and not self.snapshot.get("extraction")
+            and task_text_only(self.objective, self.options) and exhaustive_request(self.objective)
+        )
         collection_mode = route.entity
         use_structure = not self.snapshot.get("extraction") and cfg.ai_provider != "disabled" and not self.informational_mode
         structure_mode = "enumeration" if enumeration else "interactive" if self.options["allow_form_input"] else True
@@ -1561,7 +1567,6 @@ class AgentRunner(Runner):
                     outcome = {"summary": self.memory["summary"]}
                 else:
                     effective = interaction_options(self.memory["planning"]["specification"], self.options)
-                    inventory = directory is not None or enumeration
                     read_link = (research or inventory) and self.mode == "autonomous" and not effective["allow_form_input"] and (
                         decision.decision == "CLICK" and decision.target and any(
                             element.get("element_id") == decision.target.element_id

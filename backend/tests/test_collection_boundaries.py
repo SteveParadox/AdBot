@@ -22,7 +22,7 @@ from app.security import Policy
 URL = "https://example.test/products"
 
 
-def worker():
+def worker(objective="List all voltage regulators."):
     runner = AgentRunner.__new__(AgentRunner)
     runner.policy = Policy(["example.test"])
     runner.gate = asyncio.Event()
@@ -30,7 +30,7 @@ def worker():
     runner.id, runner.token, runner.snapshot = "test", None, {}
     runner.cfg = {"max_pages": 6, "navigation_timeout_ms": 5000, "respect_robots": False,
                   "wait_selector": "", "scroll": False, "screenshots": False}
-    runner.objective = "List all voltage regulators."
+    runner.objective = objective
     runner.options = dict(success_criteria=[], allow_form_input=False, allow_search_input=False, allow_downloads=False,
                           max_tokens=2000, max_steps=5, memory_enabled=False, mode="autonomous")
     runner.mode, runner.research_mode, runner.hints = "autonomous", False, []
@@ -97,7 +97,14 @@ async def test_non_document_response_cannot_rehabilitate_denied_page():
 
 
 @pytest.mark.browser
-async def test_model_fallback_on_read_only_inventory_never_arms_a_mutation(monkeypatch):
+@pytest.mark.parametrize(("objective", "route_name"), [
+    ("List all voltage regulators.", "directory_collection"),
+    ("List all voltage regulators in Denmark.", "general"),
+    ("List all voltage regulators with name and price.", "general"),
+    ("List all voltage regulators excluding manual models.", "general"),
+    ("List voltage regulators in Denmark.", "enumeration"),
+])
+async def test_model_fallback_on_read_only_inventory_never_arms_a_mutation(monkeypatch, objective, route_name):
     class Stop(BaseException):
         pass
 
@@ -123,7 +130,7 @@ async def test_model_fallback_on_read_only_inventory_never_arms_a_mutation(monke
                              body="<main><h1>Showroom</h1><button>View inventory</button></main>")
                              if route.request.url == URL else route.abort())
             await page.goto(URL)
-            runner = worker()
+            runner = worker(objective)
             runner.deadline = time.time() + 60
             runner.restore_tabs = AsyncMock()
             runner.prepare_plan = AsyncMock()
@@ -139,7 +146,7 @@ async def test_model_fallback_on_read_only_inventory_never_arms_a_mutation(monke
 
             controller.engine.perform = before_click
             route = select_route(runner.objective, runner.options)
-            assert route.name == "directory_collection"
+            assert route.name == route_name
             with pytest.raises(Stop):
                 await runner.execute_routed_steps(controller, route, False)
         finally:
