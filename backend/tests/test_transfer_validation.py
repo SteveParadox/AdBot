@@ -66,6 +66,22 @@ def test_validation_detects_a_context_sensitive_regression_before_approval(clien
     assert review(client, candidate).status_code == 200
 
 
+def test_transfer_requires_a_measured_mapping_gain_even_if_the_audit_improves(client, target):
+    from types import SimpleNamespace
+    training(target["id"])
+    candidate, = client.get(API).json()["items"]
+
+    def equally_accurate(observation, groups, objective, *, max_rows):
+        table = table_mapping.inspect_table(objective, observation, groups, limit=max_rows)
+        return SimpleNamespace(capture=table_mapping.checked_capture(table, groups, "Tag"))
+
+    with patch.object(validation, "automatic_capture", equally_accurate):
+        with pytest.raises(ValueError, match="no transfer benefit"):
+            validation.evaluate("a" * 64, ("Function", "Tag"), "Tag", audit=True)
+        assert review(client, candidate).status_code == 422
+        assert client.get(API).json()["items"][0]["state"] == "candidate"
+
+
 def test_legacy_versions_keep_the_old_digest_and_do_not_inherit_new_operations(client, target):
     site = target["id"]
     training(site)

@@ -12,7 +12,7 @@ from ..memory.service import policy
 from . import registry, table_mapping
 
 
-def _approved(session, job, objective, table):
+def _approved(session, job, objective, table, observation, groups):
     cfg = settings()
     if (job.job_type != "agent" or job.status != "running" or job.cancel_requested or job.pause_requested
             or job.execution_state.get("uncertain_effect")
@@ -21,8 +21,9 @@ def _approved(session, job, objective, table):
     task = session.get(AgentTask, job.id)
     if (not task or task.mode != "autonomous" or task.objective != objective
             or not table_mapping.eligible(task.objective, task.options, task.memory)
-            or any(task.memory.get(key) for key in ("answers", "research_partial", "structured_capture",
-                                                    "verification_feedback", "failures"))
+            # Both snapshots can veto a proposal. An outdated caller cannot
+            # restore rejected scopes or a spent classification budget.
+            or _current(task.memory, objective, observation, groups) != table
             or task.pending_step_id is not None or not policy(session, job.owner, lock=True).enabled):
         return None
     fields = sorted(table.fields)
@@ -45,7 +46,10 @@ def _current(memory, objective, observation, groups):
             or memory.get("verification_feedback") or memory.get("failures")
             or destination_key(observation.get("url", "")) in memory.get("rejected_collection_sources", [])):
         return None
-    remaining = cfg.agent_classification_max_calls - memory.get("enumeration_classification_calls", 0)
+    used = memory.get("enumeration_classification_calls", 0)
+    if type(used) is not int or used < 0:
+        return None
+    remaining = cfg.agent_classification_max_calls - used
     batch = min(40, cfg.agent_classification_batch_rows, max(1, (cfg.ai_max_request_chars - 3500) // 3000))
     return table_mapping.inspect_table(
         objective, observation, groups, limit=min(cfg.agent_collection_max_rows, remaining * batch),
@@ -69,7 +73,7 @@ class Proposal:
                 or not job.lease_token or sha256(job.lease_token.encode()).digest() != self.lease_digest):
             raise ValueError("The mapping is no longer reserved by the proposing worker")
         table = _current(memory, objective, observation, groups)
-        active = _approved(session, job, objective, table)
+        active = _approved(session, job, objective, table, observation, groups)
         if (not active or (active.version, active.revision, active.digest) != (self.version, self.revision, self.digest)
                 or table.fingerprint != self.fingerprint or decision.decision != "CAPTURE_RECORDS"
                 or decision.capture != table_mapping.checked_capture(table, groups, active.manifest["mapping"]["identity_field"])
@@ -89,7 +93,7 @@ def propose(job_id, token, objective, memory, observation, groups):
         if job.execution_state.get("mapping_proposed"):
             return None
         try:
-            active = _approved(session, job, objective, table)
+            active = _approved(session, job, objective, table, observation, groups)
         except (ValueError, KeyError, TypeError, AttributeError, IndexError):
             return None  # An incompatible source leaves the ordinary fallback available.
         if not active:

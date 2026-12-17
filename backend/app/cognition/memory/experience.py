@@ -74,7 +74,7 @@ def describe(session, job, task, outcome, *, receipt=False):
 
 
 def record_failed(session, job, task):
-    if (not settings().memory_enabled or not settings().agent_memory_enabled or not task.options.get("memory_enabled")
+    if (not settings().memory_enabled or not settings().agent_memory_enabled or task.options.get("memory_enabled") is not True
             or job.status != "failed" or job.cancel_requested or task.job_id != job.id):
         return
     props = describe(session, job, task, "failed")

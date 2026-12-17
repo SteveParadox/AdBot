@@ -183,7 +183,7 @@ def uncontested(session, rows, now):
     return [row for row in rows if row.id not in disputed]
 
 
-def ingest(session, owner, candidate, *, trusted=False):
+def ingest(session, owner, candidate, *, trusted=False, expiry_limit=None):
     candidate = Candidate.model_validate(candidate)
     scope = Scope(owner, candidate.namespace, candidate.task_id, candidate.agent_id)
     guard(session, scope)
@@ -236,6 +236,11 @@ def ingest(session, owner, candidate, *, trusted=False):
     ttl = min(p.retention_days, candidate.ttl_days or p.retention_days)
     if candidate.category == "working":
         ttl = min(ttl, 1)
+    expires = now + ttl * 86400
+    if expiry_limit is not None:
+        if not math.isfinite(expiry_limit) or expiry_limit <= now:
+            return None
+        expires = min(expires, expiry_limit)
     start = candidate.valid_from if candidate.valid_from is not None else now
     if candidate.valid_until is not None and candidate.valid_until <= start:
         raise ValueError("Invalid temporal interval")
@@ -243,7 +248,7 @@ def ingest(session, owner, candidate, *, trusted=False):
                       owner=owner, provenance=[p.model_dump() for p in candidate.provenance],
                       search_text=" ".join((candidate.content, candidate.subject, candidate.predicate, candidate.object)),
                       dedupe_key=key, size_bytes=size, valid_from=start,
-                      expires_at=now + ttl * 86400, state="candidate" if candidate.kind == "inference" else "active",
+                      expires_at=expires, state="candidate" if candidate.kind == "inference" else "active",
                       reliability={"user": .8, "research": .7, "observation": .6, "inference": .2}[candidate.kind],
                       confidence=min(candidate.confidence, .4) if candidate.kind == "inference" else candidate.confidence)
     # confidence is set explicitly above rather than accepting a verification label.

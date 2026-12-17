@@ -54,10 +54,18 @@ def _eligible(session, owner):
         & (sources.c.namespace == SkillRevision.website_id)).where(SkillRevision.owner == owner)
 
 
-def _candidate(session, job, task, episode, report, version, *, existing=None):
+def _check_episode(job, task, episode):
     if (not terminal_receipt_allows_learning(job) or episode.usefulness < 0
             or episode.properties.get("outcome") in {"partial", "failed"}):
         raise ValueError("Source requires current verification or feedback review")
+    if "objective_outcome" in job.execution_state and (
+            not (task.memory or {}).get("completion_digest") or episode.properties.get("worker_receipt") != "confirmed"
+            or episode.properties.get("outcome") != "verified"):
+        raise ValueError("Current worker receipt missing")
+
+
+def _candidate(session, job, task, episode, report, version, *, existing=None):
+    _check_episode(job, task, episode)
     fields = report.columns
     safe(fields)
     references = sorted({ref for row in report.rows for ref in row.evidence_ids})
@@ -177,7 +185,7 @@ def _projection(task):
 def _revalidate(session, row):
     source = session.execute(_source(row.owner).where(Job.id == row.source_job_id,
                                                         MemoryEntry.id == row.episode_id)).first()
-    if not source or not source.AgentTask.options.get("memory_enabled"):
+    if not source or source.AgentTask.options.get("memory_enabled") is not True:
         raise ValueError("Source no longer eligible")
     job, task, episode = source
     report = _projection(task)
@@ -204,7 +212,7 @@ def _insert(session, p, job, task, episode, report):
 def suggest(session, owner, job_id):
     p = _enabled(session, owner, lock=True)
     source = session.execute(_source(owner).where(Job.id == job_id)).first()
-    if not source or not source.AgentTask.options.get("memory_enabled"):
+    if not source or source.AgentTask.options.get("memory_enabled") is not True:
         raise HTTPException(404, "Eligible verified task not found")
     job, task, episode = source
     existing = session.scalar(_eligible(session, owner).where(SkillRevision.source_job_id == job_id))
@@ -219,9 +227,10 @@ def on_verified_capture(session, job, task, episode):
     No skill can alter claims, task status, artifacts, permissions or checkpoints.
     """
     p = _enabled(session, job.owner, lock=True)
-    if (job.status != "completed" or job.cancel_requested or not task.options.get("memory_enabled")
+    if (job.status != "completed" or job.cancel_requested or task.options.get("memory_enabled") is not True
             or episode.source_job_id != job.id or episode.owner != job.owner or episode.namespace != job.website_id):
         return
+    _check_episode(job, task, episode)
     fields = field_names(task.result)
     skill_id = _hash([job.website_id, fields])
     query = _eligible(session, job.owner).where(SkillRevision.skill_id == skill_id)

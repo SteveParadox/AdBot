@@ -1,4 +1,6 @@
 """Native task boundaries; no capture of browser state, credentials or raw histories."""
+import time
+
 from sqlalchemy import select
 
 from ...config import settings
@@ -21,17 +23,22 @@ def terminal_receipt_allows_learning(job):
     return target is None or (type(target) is int and type(observed) is int and 0 < target <= observed)
 
 
-def task_outcome(session, job, objective, result, conversation_id=None, *, require_corroboration=False):
+def task_outcome(session, job, objective, result, conversation_id=None, *, require_corroboration=False, legacy_expiry=None):
     if not settings().memory_enabled or job.status != "completed" or job.cancel_requested:
         return
     namespace = job.website_id or "workspace"
     # An observation about a completed task is not a verified external fact.
     partial = result.get("quality") == "partial" or result.get("partial") or result.get("verification", {}).get("complete") is False
     task = session.get(AgentTask, job.id) if job.job_type == "agent" else None
+    state = getattr(job, "execution_state", None)
+    modern = isinstance(state, dict) and "objective_outcome" in state
+    if job.job_type == "agent" and (not settings().agent_memory_enabled or (
+            not task and (modern or not terminal_receipt_allows_learning(job)))):
+        return
     properties = {}
     if task:
         from .experience import describe
-        if not settings().agent_memory_enabled or not task.options.get("memory_enabled"):
+        if task.options.get("memory_enabled") is not True:
             return
         verification = result.get("verification", {})
         partial = (partial or not terminal_receipt_allows_learning(job)
@@ -39,18 +46,23 @@ def task_outcome(session, job, objective, result, conversation_id=None, *, requi
                    or any(check.get("met") is not True for check in verification.get("checks", [])))
         # Never replay an invalid modern receipt as a legacy success.
         receipt = False
-        if "completion_digest" in (task.memory or {}):
+        if modern or "completion_digest" in (task.memory or {}):
             from ...agent.claim_review import publishable
             receipt = publishable(result, task.memory, require_receipt=True)
             partial = partial or not receipt
         properties = describe(session, job, task, "partial" if partial else "verified", receipt=receipt)
+    if legacy_expiry is not None and partial:
+        return
     label = "Partial result for task" if partial else "Completed authorized task"
     candidate = NativeEpisode(namespace=namespace,
         source_job_id=job.id, conversation_id=conversation_id, properties=properties,
         content=f"{label}: {objective[:900]}", importance=.6,
         provenance=[{"type": "observation", "reference": f"task:{job.id}"}])
-    episode = ingest(session, job.owner, candidate, trusted=True)
-    if task and not partial and episode and result.get("structured_records"):
+    episode = ingest(session, job.owner, candidate, trusted=True, expiry_limit=legacy_expiry)
+    if job.job_type == "agent" and not episode:
+        return
+    # Migrating historical rows must never trigger new task output or proposals.
+    if task and not partial and legacy_expiry is None and result.get("structured_records"):
         from ..skills.registry import on_verified_capture
         best_effort(on_verified_capture, session, job, task, episode)
     if job.job_type == "agent" and partial:
@@ -98,7 +110,8 @@ def task_outcome(session, job, objective, result, conversation_id=None, *, requi
             source_job_id=job.id, conversation_id=conversation_id, content=content,
             confidence=.65, importance=.6, provenance=refs)
         # A single rejected source must not discard other useful, safe memories.
-        best_effort(ingest, session, job.owner, item, trusted=True)
+        best_effort(ingest, session, job.owner, item, trusted=True, expiry_limit=legacy_expiry)
+    return episode
 
 
 def task_context(owner, namespace, objective, task_id=None, budget=None):
@@ -117,19 +130,31 @@ def remove_sources(session, owner, *, jobs=None, conversation_id=None):
 
 def migrate_legacy(session, owner, rows):
     """Explicit migration uses normal ingestion screening; never copies sessions."""
-    from ...db import Job
+    from ...db import AgentMemory, Job
+    from .service import policy
+
+    if not settings().memory_enabled or not settings().agent_memory_enabled or not policy(session, owner, lock=True).enabled:
+        return 0
     count = 0
-    for old in rows[:settings().memory_batch_size]:
-        job = session.get(Job, old.source_job_id) if old.source_job_id else None
-        if job and job.owner == owner:
-            task_outcome(session, job, old.objective, old.content)
+    for identifier in dict.fromkeys(row.id for row in rows[:settings().memory_batch_size]):
+        source = session.execute(select(AgentMemory, Job, AgentTask)
+            .join(Job, Job.id == AgentMemory.source_job_id).join(AgentTask, AgentTask.job_id == Job.id)
+            .where(AgentMemory.id == identifier, AgentMemory.owner == owner, AgentMemory.expires_at > time.time(),
+                   Job.owner == owner, Job.job_type == "agent", Job.website_id == AgentMemory.website_id)
+            .execution_options(populate_existing=True)).first()
+        if not source:
+            continue
+        old, job, task = source
+        if old.objective != task.objective or old.content != task.result:
+            continue
+        episode = task_outcome(session, job, task.objective, task.result, legacy_expiry=old.expires_at)
+        if episode and episode.state == "active" and episode.expires_at > time.time():
             session.delete(old)
             count += 1
     return count
 
 
 def filter_current(owner, items):
-    import time
     if (not isinstance(items, list) or not items or not settings().memory_enabled
             or not settings().memory_context_tokens or len(items) > 16):
         return []
