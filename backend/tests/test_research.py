@@ -303,7 +303,8 @@ async def test_running_cancellation_propagates(client, research, monkeypatch):
         finally:
             cancelled.set()
     monkeypatch.setattr(ModelClient, "request", blocked)
-    task = client.post(API + "/query", json={"question": "Calculate 2 + 2"}).json()
+    # Arithmetic now bypasses model dispatch. Exercise cancellation of an actual model request.
+    task = client.post(API + "/query", json={"question": "Explain Python tuples"}).json()
     item = claim()
     worker = asyncio.create_task(execute(*item))
     async with asyncio.timeout(5):
