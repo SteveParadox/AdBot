@@ -27,6 +27,21 @@ it("binds review controls to lifecycle, validation and compatibility", () => {
   expect(card({state: "superseded"})).not.toContain("Roll back");
 });
 
+it("displays the proposal scope and rejects missing or non-improving mapping evaluations", () => {
+  const mapping = {strategy: "explicit-table-v1", identity_field: "Meter ID", row_limit: 32, proposal_limit: 1,
+    evaluation: {suite: "table-transfer-v1", positive: 4, negative: 12, baseline_correct: 1, candidate_correct: 4, incorrect_proposals: 0}};
+  const card = (data?: typeof mapping) => renderToStaticMarkup(
+    <VersionReview skill={{...candidate, permission: "propose_read_only_mapping_and_project_verified_output", mapping: data}}
+      disabled={false} review={() => {}} />,
+  );
+  for (const phrase of ["Meter ID", "4/4 correct mappings", "1/4 without", "0 incorrect proposals", "32 rows"]) {
+    expect(card(mapping)).toContain(phrase);
+  }
+  expect(card(mapping)).not.toMatch(/<button [^>]*disabled[^>]*>Approve/);
+  expect(card()).toMatch(/<button [^>]*disabled[^>]*>Approve/);
+  expect(card({...mapping, evaluation: {...mapping.evaluation, baseline_correct: 4}})).toMatch(/<button [^>]*disabled[^>]*>Approve/);
+});
+
 it("preserves literal capture values and original row references in a skill report", () => {
   const html = renderToStaticMarkup(<SkillReport report={{
     version: 5, skill_id: "skill-1", source_rows: 3, distinct_rows: 1, columns: ["Price", "Title"],

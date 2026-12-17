@@ -1,0 +1,96 @@
+"""One read-only proposal per task, before the existing model fallback."""
+from dataclasses import dataclass
+import time
+
+from ...agent.contracts import Decision
+from ...agent.research import destination_key
+from ...config import settings
+from ...db import AgentTask, SkillRevision, transaction
+from ...jobs import owned_job
+from ..memory.service import policy
+from . import registry
+from .table_mapping import PERMISSION, checked_capture, eligible, inspect_table
+
+
+def _approved(session, job, objective, table):
+    cfg = settings()
+    if (job.job_type != "agent" or job.status != "running" or job.cancel_requested or job.pause_requested
+            or not cfg.memory_enabled or not cfg.agent_memory_enabled or not table):
+        return None
+    task = session.get(AgentTask, job.id)
+    if (not task or task.objective != objective or not eligible(task.objective, task.options)
+            or task.pending_step_id is not None or not policy(session, job.owner, lock=True).enabled):
+        return None
+    fields = sorted(table.fields)
+    skill_id = registry._hash([job.website_id, fields])
+    active = session.scalar(registry._eligible(session, job.owner).where(
+        SkillRevision.website_id == job.website_id, SkillRevision.skill_id == skill_id,
+        SkillRevision.state == "active", SkillRevision.source_job_id != job.id))
+    if (not active or not active.reviewed_at or active.last_action not in {"approve", "rollback"}
+            or not registry._compatible(active) or active.manifest.get("permission") != PERMISSION
+            or active.manifest["fields"] != fields):
+        return None
+    registry._revalidate(session, active)
+    return active
+
+
+def _current(memory, objective, observation, groups):
+    cfg = settings()
+    if (memory.get("structured_capture") or memory.get("research_partial")
+            or memory.get("verification_feedback") or memory.get("failures")
+            or destination_key(observation.get("url", "")) in memory.get("rejected_collection_sources", [])):
+        return None
+    remaining = cfg.agent_classification_max_calls - memory.get("enumeration_classification_calls", 0)
+    batch = min(40, cfg.agent_classification_batch_rows, max(1, (cfg.ai_max_request_chars - 3500) // 3000))
+    return inspect_table(objective, observation, groups, limit=min(cfg.agent_collection_max_rows, remaining * batch),
+                         rejected=memory.get("rejected_collection_scopes", []))
+
+
+@dataclass(frozen=True, slots=True)
+class Proposal:
+    version: int
+    revision: int
+    digest: str
+    fingerprint: str
+    decision: Decision
+
+    def recheck(self, session, job, objective, memory, observation, groups, decision):
+        """Repeat checks after any human review and immediately before execution."""
+        table = _current(memory, objective, observation, groups)
+        active = _approved(session, job, objective, table)
+        if (not active or (active.version, active.revision, active.digest) != (self.version, self.revision, self.digest)
+                or table.fingerprint != self.fingerprint or decision.decision != "CAPTURE_RECORDS"
+                or decision.capture != checked_capture(table, groups, active.manifest["mapping"]["identity_field"])
+                or job.lease_until <= time.time()):
+            raise ValueError("The reviewed mapping or its supporting observation has changed")
+
+
+def propose(job_id, token, objective, memory, observation, groups):
+    """A lease-fenced flag prevents repeated proposals, including after recovery."""
+    if not settings().memory_enabled or not settings().agent_memory_enabled:
+        return None
+    table = _current(memory, objective, observation, groups)
+    if not table:
+        return None
+    with transaction() as session:
+        job = owned_job(session, job_id, token, write=True)
+        if job.execution_state.get("mapping_proposed"):
+            return None
+        try:
+            active = _approved(session, job, objective, table)
+        except (ValueError, KeyError, TypeError, AttributeError, IndexError):
+            return None  # An incompatible source leaves the ordinary fallback available.
+        if not active:
+            return None
+        capture = checked_capture(table, groups, active.manifest["mapping"]["identity_field"])
+        if capture is None:
+            return None
+        decision = Decision(decision="CAPTURE_RECORDS", capture=capture,
+                            observation="One visible table has the explicitly requested columns",
+                            reason="Use the reviewed identity field and check every row against the objective",
+                            expected_result="Unverified candidate rows for classification and verification",
+                            confidence=.9)
+        if job.lease_until <= time.time():
+            raise InterruptedError("Worker lease lost")
+        job.execution_state = {**job.execution_state, "mapping_proposed": True}
+        return Proposal(active.version, active.revision, active.digest, table.fingerprint, decision)

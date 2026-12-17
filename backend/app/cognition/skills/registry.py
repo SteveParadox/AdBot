@@ -1,4 +1,4 @@
-"""Governed promotion at the existing transaction boundary, never execution authority."""
+"""Governed promotion of verified reports and optional read-only mapping proposals."""
 import hashlib
 import json
 import time
@@ -9,12 +9,14 @@ from sqlalchemy import func, select, update
 from ...config import settings
 from ...db import AgentTask, Job, MemoryEntry, MemoryTombstone, SkillRevision
 from ..memory.service import enforce_quota, policy, safe
-from .contracts import SkillCandidate, eligible_for_review
-from .fixtures import validate_projection
+from . import table_mapping
+from .contracts import SkillCandidate, SkillOperation, eligible_for_review
+from .fixtures import validate_mapping, validate_projection
 from .projection import ENGINE, MAX_BYTES, MAX_COLUMNS, MAX_REFERENCES, MAX_ROWS, OPERATIONS, field_names, project
 
 MAX_VERSIONS = 128
 BUDGET = {"rows": MAX_ROWS, "columns": MAX_COLUMNS, "references": MAX_REFERENCES, "bytes": MAX_BYTES}
+MAPPING_OPERATIONS = (SkillOperation.PROPOSE_TABLE_MAPPING, *OPERATIONS)
 
 
 def _hash(value):
@@ -47,28 +49,47 @@ def _eligible(session, owner):
         & (sources.c.namespace == SkillRevision.website_id)).where(SkillRevision.owner == owner)
 
 
-def _candidate(job, task, episode, report, version):
+def _candidate(session, job, task, episode, report, version, *, include_mapping=True):
     fields = report.columns
     safe(fields)
     references = sorted({ref for row in report.rows for ref in row.evidence_ids})
     observations = {item["id"]: [item["step_id"], item["url"], item["quote"]]
                     for item in task.result["evidence"] if item["id"] in references}
-    manifest = {"fields": fields, "engine": ENGINE, "operations": [op.value for op in OPERATIONS],
+    manifest = {"fields": fields, "engine": ENGINE,
                 "budget": BUDGET, "permission": "verified_output_only", "capability": "structured_records",
                 "source_digest": _hash([report.model_dump(), observations]), "episode": episode.id, "site": job.website_id}
+    operations, additional = OPERATIONS, 0
+    if include_mapping and episode.properties.get("outcome") == "verified":
+        try:
+            mapping = table_mapping.learn(session, task)
+        except (ValueError, KeyError, TypeError, IndexError, AttributeError, StopIteration):
+            # Incomplete historical captures can still provide verified output
+            # reports. They can never be revalidated as an approved mapper.
+            mapping = None
+        if mapping:
+            evaluation = validate_mapping(tuple(fields), mapping["identity_field"], mapping["trace_digest"])
+            manifest.update(mapping={**mapping, "evaluation": evaluation}, permission=table_mapping.PERMISSION)
+            operations = MAPPING_OPERATIONS
+            additional = evaluation["positive"] + evaluation["negative"]
+    manifest["operations"] = [op.value for op in operations]
     candidate = SkillCandidate(_hash([job.website_id, fields]), version, job.owner,
-                               json.dumps(manifest, sort_keys=True), job.id, tuple(references), OPERATIONS)
+                               json.dumps(manifest, sort_keys=True), job.id, tuple(references), operations)
     validation = validate_projection(candidate, tuple(fields))
     if not eligible_for_review(candidate, validation):
         raise ValueError("Skill fixtures failed")
-    return candidate, {**manifest, "evidence_ids": references, "fixture_count": validation.fixture_count,
+    return candidate, {**manifest, "evidence_ids": references, "fixture_count": validation.fixture_count + additional,
                        "failed_fixtures": validation.failed_fixtures}
 
 
 def _compatible(row):
     m = row.manifest
-    return (m.get("engine") == ENGINE and m.get("operations") == [op.value for op in OPERATIONS]
-            and m.get("budget") == BUDGET and m.get("permission") == "verified_output_only"
+    mapper = "mapping" in m
+    operations = MAPPING_OPERATIONS if mapper else OPERATIONS
+    if mapper and (not isinstance(m["mapping"], dict) or m["mapping"].get("strategy") != table_mapping.STRATEGY):
+        return False
+    return (m.get("engine") == ENGINE and m.get("operations") == [op.value for op in operations]
+            and m.get("budget") == BUDGET
+            and m.get("permission") == (table_mapping.PERMISSION if mapper else "verified_output_only")
             and m.get("capability") == "structured_records" and m.get("failed_fixtures") == 0)
 
 
@@ -105,7 +126,10 @@ def _revalidate(session, row):
         raise ValueError("Source no longer eligible")
     job, task, episode = source
     report = _projection(task)
-    candidate, manifest = _candidate(job, task, episode, report, row.version)
+    # Preserve the permission of legacy approvals, even if the historical
+    # worker trace would now qualify for a new type of reviewed proposal.
+    candidate, manifest = _candidate(session, job, task, episode, report, row.version,
+                                     include_mapping="mapping" in row.manifest)
     if candidate.content_digest() != row.digest or manifest != row.manifest or candidate.skill_id != row.skill_id:
         raise ValueError("Skill version or source changed")
 
@@ -114,7 +138,7 @@ def _insert(session, p, job, task, episode, report):
     if session.scalar(select(func.count()).select_from(SkillRevision).where(SkillRevision.owner == job.owner)) >= MAX_VERSIONS:
         raise ValueError("Registry capacity reached")
     p.skill_sequence += 1
-    candidate, manifest = _candidate(job, task, episode, report, p.skill_sequence)
+    candidate, manifest = _candidate(session, job, task, episode, report, p.skill_sequence)
     row = SkillRevision(owner=job.owner, website_id=job.website_id, source_job_id=job.id, episode_id=episode.id,
                         skill_id=candidate.skill_id, version=candidate.version, digest=candidate.content_digest(),
                         manifest=manifest, size_bytes=len(json.dumps(manifest).encode()) + 512)
@@ -169,6 +193,9 @@ def public(row):
     data = {key: getattr(row, key) for key in (
         "id", "skill_id", "version", "revision", "digest", "state", "created_at", "last_action",
         "reviewed_at", "website_id", "source_job_id", "uses")}
+    if _compatible(row) and "mapping" in row.manifest:
+        data["mapping"] = {key: row.manifest["mapping"][key] for key in (
+            "strategy", "identity_field", "row_limit", "proposal_limit", "evaluation")}
     return {**data, "compatible": _compatible(row), **{k: row.manifest[k] for k in (
         "engine", "fields", "operations", "permission", "capability", "budget", "fixture_count",
         "failed_fixtures", "evidence_ids")}}
@@ -200,6 +227,8 @@ def review(session, owner, identifier, decision):
         expected = "candidate" if decision.action == "approve" else "superseded"
         if row.state != expected or (expected == "superseded" and not row.reviewed_at):
             raise HTTPException(409, "Invalid approval or rollback target")
+        if "mapping" in row.manifest and not decision.acknowledge_mapping:
+            raise HTTPException(409, "Read-only mapping requires explicit acknowledgement")
         _revalidate(session, row)
         active = session.scalar(select(SkillRevision).where(SkillRevision.owner == owner,
                                 SkillRevision.skill_id == row.skill_id, SkillRevision.state == "active"))

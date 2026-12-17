@@ -22,6 +22,7 @@ class Decision(BaseModel):
     digest: str = Field(pattern="^[0-9a-f]{64}$")
     revision: int = Field(ge=1, strict=True)
     action: Literal["approve", "retire", "rollback"]
+    acknowledge_mapping: bool = Field(default=False, strict=True)
 
 
 @router.get("")
