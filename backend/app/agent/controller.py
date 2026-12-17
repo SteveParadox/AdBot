@@ -360,13 +360,16 @@ class Controller:
                         raise ValueError("Write dispatched without confirmed UI response; inspect before retrying")
                     outcome["write_response_status"] = self.write_status
                 result["semantic"] = {
-                    "role": element["role"],
-                    "name": element["name"],
-                    "strategy": element["locator_strategy"],
-                    "element_id": element["element_id"],
-                    "context": element["context"],
-                    "actionable": element["actionable"],
+                    "role": observed["role"],
+                    "name": observed["name"],
+                    "strategy": observed["locator_strategy"],
+                    "element_id": observed["element_id"],
+                    "context": observed["context"],
+                    "actionable": observed["actionable"],
                 }
+                # Focus and dialog identifiers can also embed the original
+                # page's private values. Redact before a navigation replaces it.
+                result = self.observer.sanitize(result)
             except ActionabilityTimeout:
                 # The trial dispatched no click. Only an unchanged ordinary link
                 # can recover through the normal authorized navigation path.

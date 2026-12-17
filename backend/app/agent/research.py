@@ -4,10 +4,12 @@ import re
 import time
 from urllib.parse import urlsplit
 
+from .collection_state import RENDERED_EVIDENCE
 from .routing import semantic_terms, words
 
 
 READ_RESEARCH = r"""(query) => {
+""" + RENDERED_EVIDENCE + r"""
  const excluded = 'nav,aside,header,footer,form,dialog,[hidden],[inert],[aria-hidden=true],[role=navigation],[role=dialog]';
  const root = document.querySelector('main,[role=main]') || document.body;
  const roots = [root];
@@ -31,9 +33,10 @@ READ_RESEARCH = r"""(query) => {
  for (let ri=0; ri<roots.length && ri<64; ri++) {
  const walker = document.createTreeWalker(roots[ri], NodeFilter.SHOW_ELEMENT);
  for (let node = walker.nextNode(); node && scanned++ < 6000; node = walker.nextNode()) {
-   if (!node.getClientRects().length || node.closest(excluded) || getComputedStyle(node).visibility !== 'visible') continue;
+   if (node.closest(excluded) || !shown(node)) continue;
    if (node.shadowRoot) roots.push(node.shadowRoot);
    if (node.matches('h1,h2,h3,h4,h5,h6,[role=heading]')) {
+     if (!readable(node)){heading='';rankedHeading=null;continue;}
      heading = (node.innerText || '').trim().slice(0,160);
      const numbered = heading.match(/^\s*(?:#\s*)?(\d{1,3})[.)\-:\s]+\S/);
      const level = Number(node.tagName.slice(1)) || Number(node.getAttribute('aria-level')) || 2;
@@ -55,14 +58,16 @@ READ_RESEARCH = r"""(query) => {
    if (node.querySelector('input,textarea,[contenteditable=true]')) continue;
    const block = node.matches('p,li,dt,dd,tr,blockquote,pre,code,[role=row]') ||
      (node.matches('div,section,article,span') && !node.querySelector('div,section,article,p,ul,ol,dl,table,blockquote,[role=row]'));
-   if (!block || node.parentElement?.closest('p,li,dd,tr,blockquote,pre,code,[role=row]')) continue;
+   if (!block || node.parentElement?.closest('p,li,dd,tr,blockquote,pre,code,[role=row]') || !readable(node)) continue;
    const quote = (node.innerText || '').replace(/\s+/g,' ').trim();
    const linkTextLength = [...node.querySelectorAll('a[href]')].slice(0,12)
      .reduce((length, link) => length + (link.innerText || '').trim().length, 0);
    if (linkTextLength > 0 && linkTextLength >= quote.length * 0.8 && quote.length < 100) continue;
    const row = node.matches('tr,[role=row]') && node.children.length >= 2;
    const listItem = node.closest('ol > li');
-   const item = listItem ? {ranked_item:true, item_name:(listItem.querySelector('h2,h3,h4,strong,b')?.innerText || '').trim().slice(0,160),
+   const listTitle=listItem?.querySelector('h2,h3,h4,strong,b');
+   const item = listItem ? {ranked_item:true, item_name:listTitle && readable(listTitle) ?
+       listTitle.innerText.trim().slice(0,160) : '',
        rank:[...listItem.parentElement.children].indexOf(listItem)+1} : rankedHeading;
    // A short label and value can be the complete answer to a field lookup.
    if (quote.length >= 35 || (row && quote.length >= 3) || /^[^:]{1,32}:\s+\S/.test(quote)) {
