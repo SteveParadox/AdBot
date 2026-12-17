@@ -366,3 +366,28 @@ async def test_publication_cannot_substitute_an_unreviewed_claim_after_reconcili
     result["verification"]["checks"][0]["criterion"] = "Claim 1: Birch costs €900."
     runner.memory["completion_digest"] = claim_review.completion_digest(result)
     assert not claim_review.publishable(result, runner.memory, require_receipt=True)
+
+
+@pytest.mark.parametrize("change", ["add", "correct", "remove", "missing", "malformed", "downgraded"])
+async def test_review_covers_uncited_observations_and_requires_its_original_receipt(runner, change):
+    args = inputs(runner)
+    assert not await claim_review.review(runner, *args)
+    stored = runner.memory["evidence"]
+    stored[0]["verification_status"] = "verified"
+    result = {"claims": [args[0][0].model_dump()], "verification": args[1].model_dump(), "evidence": [dict(stored[0])]}
+    runner.memory["planning"] = {"plan": {"subtasks": [{"kind": "verify", "status": "completed"}]}}
+    runner.memory["completion_digest"] = claim_review.completion_digest(result)
+    assert claim_review.publishable(result, runner.memory, require_receipt=True)
+    if change == "add":
+        stored.append(dict(stored[0], id="other", step_id=4, quote="Birch costs €78."))
+    elif change == "correct":
+        stored[2]["quote"] = "Birch costs €78."
+    elif change == "remove":
+        stored.pop()
+    elif change == "missing":
+        del runner.memory["claim_review"]
+    elif change == "malformed":
+        runner.memory["claim_review"] = {}
+    else:
+        runner.memory["claim_review"]["version"] = 1
+    assert not claim_review.publishable(result, runner.memory, require_receipt=True)

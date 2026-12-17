@@ -9,11 +9,10 @@ def digest(value):
 
 
 def publication(claims, evidence):
-    """Bind accepted wording, citation order and every cited source to this review."""
+    """Bind accepted wording and the whole counterevidence set, including uncited rows."""
     selected = [(text, tuple(dict.fromkeys(refs))) for text, refs in claims]
-    ids = sorted({ref for _, refs in selected for ref in refs})
-    return digest([selected, [(key, evidence[key].get("step_id"), evidence[key].get("url"), evidence[key]["quote"])
-                              for key in ids]])
+    return digest([selected, [(key, row.get("step_id"), row.get("url"), row["quote"])
+                              for key, row in evidence.items()]])
 
 
 @dataclass(frozen=True, slots=True)

@@ -16,7 +16,7 @@ from ..research.integrity import quantities, quoted_support
 from ..research.statements import statements as split_statements
 from .coordination import dispatch, reserve as reserve
 from .research import comparison_number_supported
-from .review_protocol import Assertion, Finding, Review, publication
+from .review_protocol import Assertion, Finding, Review, digest, publication
 
 
 def analyze(assertions, excerpts, subjects, factual=True, checkpoint=None):
@@ -102,6 +102,7 @@ def _current(rows, evidence):
 async def review(runner, claims, verification, claim_checks, evidence, subjects=()):
     """Reconcile the verifier with objective citations and independent vetoes."""
     runner.memory["claim_review"] = {"version": 2, "mode": "pending", "vetoes": 1}
+    runner.memory["review_stamp"] = "pending"
     if (len(claims) > 30 or len(evidence) > 200 or sum(len(row["quote"]) for row in evidence.values()) > 1_000_000
             or any(type(key) is not str or row.get("id", key) != key for key, row in evidence.items())):
         raise ValueError("Evidence exceeds bounded review capacity or has an invalid identity")
@@ -164,6 +165,7 @@ async def review(runner, claims, verification, claim_checks, evidence, subjects=
     receipt["findings"] = [asdict(item) for item in findings][:12]
     receipt["vetoes"] = len(findings)
     runner.memory["claim_review"] = receipt
+    runner.memory["review_stamp"] = digest(receipt)
     for issue in findings:
         name = f"Claim {issue.claim}: {claims[issue.claim - 1].text}"
         if name in checked:
@@ -190,6 +192,29 @@ def publishable(result, memory, *, require_receipt=False):
     except (TypeError, ValueError, KeyError, AttributeError, IndexError):
         # Incomplete and incompatible legacy snapshots cannot promote skills.
         return False
+
+
+def _reviewed(claims, memory, stored):
+    # Directory and structured-only submissions have distinct coverage gates.
+    if not claims:
+        return True
+    review = memory.get("claim_review")
+    if "review_stamp" not in memory and "claim_review" not in memory:
+        # Older quotation-only receipts can be checked directly against SQL.
+        for item in claims:
+            refs = item["evidence_ids"]
+            if len(refs) != 1 or " ".join(item["text"].split()) != " ".join(stored[refs[0]]["quote"].split()):
+                return False
+        return not challenge(enumerate((item["text"] for item in claims), 1),
+                             tuple((key, row["quote"]) for key, row in stored.items()))
+    if (not isinstance(review, dict) or review.get("assertions") != len(claims) or review.get("vetoes") != 0
+            or review.get("findings") != [] or review.get("disputed") or review.get("mode") not in {"paired", "inline"}):
+        return False
+    if review.get("version") == 1 and "review_stamp" not in memory:
+        return True
+    return (review.get("version") == 2 and memory.get("review_stamp") == digest(review)
+            and review.get("publication") == publication(
+                ((claim["text"], claim["evidence_ids"]) for claim in claims), stored))
 
 
 def _confirmed(result, memory):
@@ -225,11 +250,7 @@ def _confirmed(result, memory):
         stored[row["id"]].get(key) != row.get(key) for key in ("step_id", "url", "quote")
     ) for row in evidence):
         return False
-    review = memory.get("claim_review") or {}
-    if claims and review.get("version") == 2 and (
-            review.get("assertions") != len(claims) or review.get("vetoes") != 0 or review.get("findings")
-            or review.get("disputed") or review.get("publication") != publication(
-                ((claim["text"], claim["evidence_ids"]) for claim in claims), stored)):
+    if not _reviewed(claims, memory, stored):
         return False
     checks = verification.get("checks") or []
     if not checks or any(c.get("met") is not True or not c.get("evidence_ids")
