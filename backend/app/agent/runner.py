@@ -293,9 +293,14 @@ class AgentRunner(Runner):
                 await asyncio.sleep(exc.retry_after)
 
     async def checkpoint(self, controller):
+        from ..public_urls import sensitive_url
+
+        # Never persist a bearer URL, or restore a modified version of one.
+        # Recovery can reopen the authorized base URL if no safe tab remains.
         self.memory["tabs"] = [
-            {"tab_id": key, "url": tab["page"].url, "purpose": tab["purpose"], "history": tab["history"][-30:]}
-            for key, tab in controller.tabs.items()
+            {"tab_id": key, "url": tab["page"].url, "purpose": tab["purpose"],
+             "history": [url for url in tab["history"][-30:] if not sensitive_url(url)]}
+            for key, tab in controller.tabs.items() if not sensitive_url(tab["page"].url)
         ]
         self.memory["active_tab"] = controller.active
         # Keep working memory bounded. Durable per-step observations remain in SQL.
@@ -817,7 +822,12 @@ class AgentRunner(Runner):
         return {"records": len(state["records"]), "expected_count": state["expected_count"], **record_evidence}
 
     async def restore_tabs(self, controller):
-        previous_tabs = self.memory.get("tabs", [])
+        from ..public_urls import sensitive_url
+
+        previous_tabs = [
+            {**tab, "history": [url for url in tab.get("history") or [] if not sensitive_url(url)]}
+            for tab in self.memory.get("tabs", []) if not sensitive_url(tab["url"])
+        ]
         if previous_tabs:
             first = previous_tabs[0]
             await controller.navigate(first["url"])
