@@ -250,3 +250,39 @@ def test_conversation_deletion_preserves_tombstones_with_feature_turned_off(clie
     with Session() as session:
         assert not session.get(MemoryEntry, original.id)
         assert session.get(MemoryTombstone, (OWNER, service.source_key(OWNER, job.id)))
+
+
+@pytest.mark.parametrize("deletion", ["single", "workspace"])
+def test_offline_replay_discards_unverifiable_legacy_backup(client, target, monkeypatch, deletion):
+    from app.agent.memory import relevant_memories
+    from app.cognition.memory.restore import replay
+    from app.db import AgentMemory
+
+    site = target["id"]
+    legacy = {"owner": OWNER, "website_id": site, "objective": "Forgotten vendor listing",
+              "content": {"claims": []}, "expires_at": time.time() + 86400}
+    with transaction() as session:
+        old = AgentMemory(**legacy)
+        session.add(old)
+        session.flush()
+    if deletion == "single":
+        assert client.delete("/api/agent/memories/" + old.id).status_code == 204
+    else:
+        assert client.delete(API + "/workspace").json()["remaining"] == 0
+
+    # Older backup predates both the deletion and the current opt-out.
+    with transaction() as session:
+        assert not session.get(AgentMemory, old.id)
+        service.policy(session, OWNER, lock=True).enabled = True
+        retained = add(session, "Independent unified preference.")
+        session.add(AgentMemory(id=old.id, **legacy))
+    monkeypatch.setattr(settings(), "memory_enabled", False)
+    with transaction() as session:
+        assert relevant_memories(session, OWNER, site, legacy["objective"])
+        assert replay(session, []) == 1
+        assert replay(session, []) == 0
+    with Session() as session:
+        assert not session.get(AgentMemory, old.id)
+        assert not relevant_memories(session, OWNER, site, legacy["objective"])
+        assert session.get(MemoryEntry, retained.id)
+    assert client.get("/api/agent/memories").json()["total"] == 0

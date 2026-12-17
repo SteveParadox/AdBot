@@ -26,6 +26,10 @@ A genuinely new independent source may teach a different/paraphrased fact later.
 
 ## Backups and restoration
 
+**Restore exception for legacy agent memory**. Run ledger replay only on the isolated restored database. Replay deletes every row of `agent_memories` across all workspaces, even with an empty ledger. Older single-record and workspace deletions left no reliable markers for that table. Retaining those rows would expose forgotten hints if the unified feature were later switched off. This discards even legacy hints that might still be valid. The reported removal count includes these rows. The operation does not purge unrelated unified memories or original task results. Ordinary startup, export and feature changes do not run this cleanup.
+
+Reconcile workspace opt-outs and retention with current operator records before reopening access. The deletion ledger alone cannot reconstruct policy changes made after the backup.
+
 Database backups, snapshots, replicas and WAL retain deleted content until their independently configured retention expires. Tombstones are intentionally retained; encrypted disk/backup access controls remain deployment responsibilities. Keep the deletion ledger outside the content backup cycle, in restricted storage, and apply it before a restored database is exposed:
 
 ```bash

@@ -2,6 +2,8 @@
 
 Export the ledger separately from content backups, under restricted permissions.
 The ledger contains owner hashes, identifiers/fingerprints and deletion times only.
+Offline replay discards all legacy agent memories and suspends restored skill approvals
+across the entire restored database, including when the ledger is empty.
 """
 import argparse
 import json
@@ -9,15 +11,17 @@ import os
 from pathlib import Path
 import re
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
-from ...db import MemoryEntry, MemoryTombstone, SkillRevision, transaction
+from ...db import AgentMemory, MemoryEntry, MemoryTombstone, SkillRevision, transaction
 from ..skills.registry import quarantine_restored, retirement_key
 from .service import Scope, forget, policy
 
 
 def replay(session, records):
-    deleted = 0
+    # Legacy deletes had no durable markers. Even an empty ledger cannot
+    # establish which legacy hints still have a right to be restored.
+    deleted = session.execute(delete(AgentMemory)).rowcount
     quarantine_restored(session)
     owners = sorted({r["owner"] for r in records})
     for owner in owners:
