@@ -11,6 +11,7 @@ try:
     from scripts.adbot_gym.__main__ import dataset, inputs, summary, unique_keys, worker_summary
     from scripts.adbot_gym.grade import extract, fact, grade, paired, summarize
     from scripts.adbot_gym.worker import offline
+    from scripts.adbot_gym_verify import rescore
 finally:
     sys.path.pop(0)
 
@@ -128,3 +129,19 @@ def test_registry_reuse_is_disposable_and_review_bound(monkeypatch):
     with Session() as session:
         assert session.scalar(select(SkillRevision)) is None
         assert session.scalar(select(Website)) is None
+
+
+def test_receipt_rescore_checks_individual_outputs_and_metric_types():
+    case = next(c for c in dataset() if c["id"] == "serial")
+    row = grade(case, {"actual": True, "elapsed_us": 3})
+    trial = {"cases": [row], "metrics": summarize([row])}
+    rescore(trial, [case])
+    row["actual"] = False
+    with pytest.raises(ValueError):
+        rescore(trial, [case])
+    row["actual"] = True
+    trial["metrics"]["plan"]["passed"] = True
+    with pytest.raises(ValueError):
+        rescore(trial, [case])
+    with pytest.raises(ValueError):
+        rescore(trial, [case, case])

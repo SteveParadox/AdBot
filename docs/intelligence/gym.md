@@ -11,6 +11,8 @@ python -m scripts.adbot_gym --base 764788e4c0de8070cd634a89fb5e5f53a9765059 --ca
 (cd backend && python -m pytest -q tests/test_adbot_gym.py)
 ```
 
+Run `python -m scripts.adbot_gym_verify docs/intelligence/gym-v1.json` to check the complete archived comparison without launching either application. The verifier grades the recorded deterministic outputs again, reconciles browser counters with recorded pytest outcomes and checks the comparison and proposal digest. Exit 1 means a consistent report with a failed gate. Exit 2 means an invalid report or mismatched harness. This detects inconsistent edits. It cannot authenticate who ran the comparison or reconstruct browser state. Repeat the full run to verify those assertions.
+
 Each report requires a fresh output filename. To replay the archived result, set `--candidate` to its recorded SHA and use the same harness and dependencies. The default split is `development`. Select `validation` during iteration and reserve `heldout` for final checks. Running all splits is explicit. Git archive excludes uncommitted source changes from the app under evaluation.
 
 Exit 0 means every selected candidate check passed and the baseline was evaluable. Exit 1 indicates failed gates. Exit 2 covers an incomplete run or invalid invocation. A missing baseline solver or projection module is a recorded coverage gap. A missing candidate module fails the run. The report names improved, regressed and newly supported cases separately.
