@@ -113,7 +113,7 @@ def filter_current(owner, items):
     if any(not isinstance(item, dict) or not isinstance(item.get("id"), str)
            or type(item.get("revision")) is not int for item in items):
         return []
-    from .service import policy, public
+    from .service import policy, public, uncontested
     from .relevance import pack
     with transaction() as session:
         if not policy(session, owner).enabled:
@@ -126,6 +126,7 @@ def filter_current(owner, items):
             MemoryEntry.state == "active"))}
         # Research hints are workspace-only; rebuild from the current row, never
         # forward a mutable checkpoint payload simply because its ID survived.
-        eligible = {row.id: public(row) for item in items
+        eligible = {row.id: row for item in items
                     if (row := current.get(item["id"])) and row.revision == item["revision"]}
-        return pack(eligible.values(), settings().memory_context_tokens)
+        return pack((public(row) for row in uncontested(session, eligible.values(), now)),
+                    settings().memory_context_tokens)

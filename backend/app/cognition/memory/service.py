@@ -7,7 +7,6 @@ import hashlib
 import json
 import logging
 import math
-import re
 import time
 from dataclasses import dataclass
 from urllib.parse import urlsplit
@@ -19,10 +18,10 @@ from sqlalchemy.exc import SQLAlchemyError
 from ...config import settings
 from ...db import (Job, MemoryEmbedding, MemoryEntry, MemoryLink, MemoryPolicy,
                    MemoryTombstone, MemoryVersion, ResearchConversation, SkillRevision, Website)
-from ...privacy import Redact
 from ...research.ranking import tokens
 from .relevance import WARNING, Terms, context_identity, pack, subjects
 from .schemas import Candidate, Search
+from .screening import safe
 
 log = logging.getLogger(__name__)
 
@@ -64,22 +63,6 @@ def policy(session, owner, lock=False):
         session.execute(update(MemoryPolicy).where(MemoryPolicy.owner == owner).values(revision=MemoryPolicy.revision))
     q = select(MemoryPolicy).where(MemoryPolicy.owner == owner)
     return session.scalar(q.with_for_update() if lock else q)
-
-
-def safe(value):
-    encoded = json.dumps(value, ensure_ascii=False, sort_keys=True)
-    cfg = settings()
-    secrets = [*cfg.api_keys.split(","), *cfg.content_admin_keys.split(","), cfg.database_url, cfg.redis_url]
-    secrets += [getattr(cfg, name).get_secret_value() for name in type(cfg).model_fields
-                if hasattr(getattr(cfg, name), "get_secret_value")]
-    from ...privacy import _extra_secrets
-    secrets += list(_extra_secrets)
-    if (Redact.redact(encoded, secrets) != encoded or re.search(
-            r"(?i)(?:ignore (?:all |previous |system )?instructions|system prompt|BEGIN .*PRIVATE KEY|"
-            r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+|AKIA[A-Z0-9]{16}|session[_ -]?(?:cookie|token)|authorization\s*[:=]|\bcookie\s*[:=]|\bsk-[A-Za-z0-9]{16,})", encoded)):
-        raise ValueError("Sensitive or instruction-bearing memory rejected")
-    if len(encoded.encode()) > 18000:
-        raise ValueError("Memory metadata too large")
 
 
 def normalize(value):
@@ -146,6 +129,56 @@ def enforce_quota(session, owner):
         raise ValueError("Memory workspace storage quota exceeded")
 
 
+# Conflict checks are write integrity constraints. The retrieval candidate
+# setting must never decide how many existing facts can be contradicted.
+MAX_CONFLICT_PEERS = 256
+
+
+def _peers(row, now):
+    return and_(
+        MemoryEntry.owner == row.owner, MemoryEntry.namespace == row.namespace,
+        MemoryEntry.access == row.access, MemoryEntry.agent_id == row.agent_id,
+        MemoryEntry.task_id == row.task_id, MemoryEntry.subject == row.subject,
+        MemoryEntry.predicate == row.predicate, MemoryEntry.object != row.object,
+        MemoryEntry.state.in_(["active", "disputed"]), MemoryEntry.expires_at > now,
+    )
+
+
+def _conflicts(session, row, now):
+    if not row.subject or row.state != "active":
+        return []
+    query = select(MemoryEntry).where(
+        _peers(row, now), or_(MemoryEntry.valid_until.is_(None), MemoryEntry.valid_until > row.valid_from))
+    if row.valid_until is not None:
+        query = query.where(MemoryEntry.valid_from < row.valid_until)
+    peers = session.scalars(query.order_by(MemoryEntry.id).limit(MAX_CONFLICT_PEERS + 1)).all()
+    if len(peers) > MAX_CONFLICT_PEERS:
+        # Reject before writing any part of the new fact. Silently dropping
+        # one peer would leave a disputed observation available to an agent.
+        raise ValueError("Too many overlapping alternatives for bounded memory reconciliation")
+    return [old for old in peers if old.properties == row.properties]
+
+
+def uncontested(session, rows, now):
+    """Recheck active graph hints from older backups with incomplete links."""
+    graph_rows = [row for row in rows if row.subject]
+    if not graph_rows:
+        return rows
+    alternatives = session.scalars(select(MemoryEntry).where(
+        or_(*(_peers(row, now) for row in graph_rows)), MemoryEntry.valid_from <= now,
+        or_(MemoryEntry.valid_until.is_(None), MemoryEntry.valid_until > now)
+    ).limit(MAX_CONFLICT_PEERS + 1)).all()
+    if len(alternatives) > MAX_CONFLICT_PEERS:
+        return [row for row in rows if not row.subject]
+
+    def identity(row):
+        return (row.owner, row.namespace, row.access, row.agent_id, row.task_id,
+                row.subject, row.predicate, row.properties)
+
+    return [row for row in rows if not row.subject or not any(
+        alt.object != row.object and identity(alt) == identity(row) for alt in alternatives)]
+
+
 def ingest(session, owner, candidate, *, trusted=False):
     candidate = Candidate.model_validate(candidate)
     scope = Scope(owner, candidate.namespace, candidate.task_id, candidate.agent_id)
@@ -210,23 +243,16 @@ def ingest(session, owner, candidate, *, trusted=False):
                       reliability={"user": .8, "research": .7, "observation": .6, "inference": .2}[candidate.kind],
                       confidence=min(candidate.confidence, .4) if candidate.kind == "inference" else candidate.confidence)
     # confidence is set explicitly above rather than accepting a verification label.
+    conflicts = _conflicts(session, row, now)
     session.add(row)
     session.flush()
-    if row.subject and row.state == "active":
-        peers = session.scalars(select(MemoryEntry).where(
-            visible(scope), MemoryEntry.id != row.id, MemoryEntry.subject == normalize(row.subject),
-            MemoryEntry.predicate == normalize(row.predicate), MemoryEntry.state.in_(["active", "disputed"]),
-            MemoryEntry.expires_at > now).order_by(MemoryEntry.id).limit(cfg.memory_candidates)).all()
-        for old in peers:
-            overlaps = old.valid_from < (row.valid_until or float("inf")) and row.valid_from < (old.valid_until or float("inf"))
-            same_context = old.properties == row.properties and old.access == row.access and old.task_id == row.task_id and old.agent_id == row.agent_id
-            if overlaps and same_context and old.object != row.object:
-                row.state = "disputed"
-                old.state = "disputed"
-                old.revision += 1
-                old.updated_at = now
-                version(session, old, "Conflicting temporal fact; alternatives preserved")
-                session.add(MemoryLink(source_id=row.id, target_id=old.id, relation="contradicts"))
+    for old in conflicts:
+        row.state = "disputed"
+        old.state = "disputed"
+        old.revision += 1
+        old.updated_at = now
+        version(session, old, "Conflicting temporal fact; alternatives preserved")
+        session.add(MemoryLink(source_id=row.id, target_id=old.id, relation="contradicts"))
     version(session, row, "Explicit user input" if candidate.kind == "user" else "Authorized task observation")
     enforce_quota(session, owner)
     return row
@@ -318,6 +344,8 @@ def retrieve(session, scope, query, *, embedding=None, model=None, for_context=F
         return {"items": [], "metrics": {"disabled": True}}
     now = time.time()
     where = eligible(scope, query, now)
+    if for_context:
+        where = and_(where, MemoryEntry.state == "active")
     if query.category:
         where = and_(where, MemoryEntry.category == query.category)
     terms = Terms.parse(query.query)
@@ -329,7 +357,7 @@ def retrieve(session, scope, query, *, embedding=None, model=None, for_context=F
     # Filter in SQL before the candidate ceiling; old relevant records remain discoverable.
     def matched(word):
         predicate = func.lower(MemoryEntry.search_text).contains(word, autoescape=True)
-        if word in terms.aliases:
+        if word in terms.aliases and word not in terms.aliases[word]:
             predicate |= func.lower(MemoryEntry.search_text).contains(terms.aliases[word], autoescape=True)
         return predicate
     predicates = [matched(word) for word in q]
@@ -430,6 +458,9 @@ def retrieve(session, scope, query, *, embedding=None, model=None, for_context=F
             selected.append(row)
         if len(selected) >= min(query.limit, cap):
             break
+    if for_context:
+        allowed = {r.id for r in uncontested(session, [by_id[r["id"]] for r in selected], now)}
+        selected = [row for row in selected if row["id"] in allowed]
     for row in sorted(selected, key=lambda item: item["id"]):
         session.execute(update(MemoryEntry).where(MemoryEntry.id == row["id"], MemoryEntry.owner == scope.owner).values(
             retrieval_count=MemoryEntry.retrieval_count + 1, last_accessed_at=now))
