@@ -35,7 +35,10 @@ def run(request):
             await previous(self, controller)
             if not counters["interrupted"] and len(self.memory["evidence"]) >= 2:
                 counters["interrupted"] = True
-                raise BrowserCrashed("Simulated interruption after two durable observations")
+                # Disconnect the actual, test-owned browser. The worker must
+                # take its normal read-only crash/reclaim path.
+                await controller.context.browser.close()
+                raise BrowserCrashed("Interrupted after two durable observations")
 
         AgentRunner.checkpoint = interrupt
     with TestClient(app) as client:
