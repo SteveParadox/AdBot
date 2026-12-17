@@ -218,13 +218,19 @@ class RecordCapture(Strict):
 
 def group_signature(group):
     """Identity of a visible candidate group, independent of transient group IDs."""
-    if group.get("signature"):
+    if "records" in group:
+        # A withdrawal beyond the two preview rows, or past the text preview
+        # limit, must reopen discovery. Hash the bounded observation locally.
+        content = [
+            [row.get("truncated", False), [[cell["label"], cell["value"], cell.get("truncated", False)]
+                                           for cell in row["segments"]]]
+            for row in group["records"]
+        ]
+    elif group.get("signature"):
         return group["signature"]
-    examples = group.get("examples")
-    if examples is None:
-        examples = [[{"label": segment["label"][:80], "value": segment["value"][:100]}
-                     for segment in row["segments"][:12]] for row in group.get("records", [])[:2]]
-    data = [group.get("kind"), group.get("label"), examples]
+    else:
+        content = group.get("examples", [])
+    data = [group.get("kind"), group.get("label"), group.get("observed_count"), group.get("truncated"), content]
     return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:24]
 
 

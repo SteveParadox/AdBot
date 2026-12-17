@@ -15,7 +15,7 @@ from app.agent.outcomes import receipt_for
 from app.agent.qualification import consistent
 from app.agent.routing import select_route
 from app.agent.runner import AgentRunner
-from app.agent.structure import RecordCapture, map_group
+from app.agent.structure import RecordCapture, map_group, rejected_group, summarize_structure
 from app.config import settings
 from app.security import Policy
 
@@ -162,6 +162,34 @@ async def test_standalone_withdrawal_survives_source_release_and_a_stale_positiv
     result = await finish(agent, 4)
     assert [row["identity"] for row in result["structured_records"]] == ["Rowan", "Hazel"]
     assert outcome(agent, result)["outcome"] == "verified_complete"
+
+
+@pytest.mark.parametrize("beyond_preview", ["row", "value"])
+async def test_changed_source_is_reconsidered_even_when_the_summary_examples_are_identical(beyond_preview):
+    prefix = ("Registration history was transferred from an earlier formal review "
+              "and is presented in the public register. ") if beyond_preview == "value" else ""
+    others = [("Cherry", LAPSED), ("Aspen", PENDING)] if beyond_preview == "row" else []
+    original = [*others, ("Linden", prefix + CURRENT)]
+    changed = [*others, ("Linden", prefix + LAPSED)]
+    agent = runner()
+    await observe(agent, original, 1)
+    with pytest.raises(ValueError, match="1 distinct qualifying"):
+        await finish(agent, 1)
+    assert retained(agent) == ["Linden"]
+    agent = restore(agent)
+    prior, update = summarize_structure([group(original), group(changed)])
+    scopes = agent.memory["rejected_collection_scopes"]
+    assert prior["examples"] == update["examples"]
+    assert rejected_group(BASE, prior, scopes)
+    assert not rejected_group(BASE, update, scopes)
+    await observe(agent, changed, 2)
+    assert not retained(agent)
+    with pytest.raises(ValueError, match="no qualifying"):
+        await finish(agent, 2)
+    await observe(agent, [SECOND], 3, BASE + "/additional")
+    with pytest.raises(ValueError, match="1 distinct qualifying"):
+        await finish(agent, 3)
+    assert retained(agent) == ["Rowan"]
 
 
 @pytest.mark.parametrize("order", [False, True])
