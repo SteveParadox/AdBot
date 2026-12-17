@@ -147,3 +147,34 @@ async def test_groq_generation_errors_do_not_downgrade_next_decision(provider, m
         assert result.checked and result.target.element_id == "b"
     assert [body["response_format"]["type"] for body in requests] == ["json_schema", "json_object", "json_schema"]
     assert all(detail not in json.dumps(body) for body in requests)
+
+
+@pytest.mark.parametrize("chain", ["", "groq"])
+@pytest.mark.parametrize("failure", [
+    httpx.Response(400, json={"error": {"code": "tool_use_failed",
+                                       "failed_generation": "unsupported json_schema maximum input tokens"}}),
+    httpx.Response(400, json={"error": {"message": "Invalid request"}}),
+    reply(content="{}"),
+    reply(content="wrong shape"),
+    reply(finish_reason="length"),
+])
+async def test_single_provider_bad_answer_does_not_disable_unrelated_tasks(provider, monkeypatch, chain, failure):
+    provider.ai_provider_order = chain
+    requests = simulate(monkeypatch, failure, reply())
+    with pytest.raises(ModelError):
+        await ModelClient().request("verify", {"objective": "First"}, Reply, lambda *args: (1, 1))
+    assert len(requests) == 1
+    result = await ModelClient().request("verify", {"objective": "Other"}, Reply, lambda *args: (1, 1))
+    assert result.status == "ok" and len(requests) == 2
+    assert requests[-1]["response_format"]["type"] == "json_schema"
+
+
+async def test_exhausted_generation_negotiation_does_not_poison_next_task(provider, monkeypatch):
+    provider.ai_provider_order = ""
+    failure = httpx.Response(400, json={"error": {"code": "json_validate_failed"}})
+    requests = simulate(monkeypatch, failure, httpx.Response(400), reply())
+    with pytest.raises(ModelError, match="HTTP 400"):
+        await ModelClient().request("decide", {"objective": "First"}, Reply, lambda *args: (1, 1))
+    result = await ModelClient().request("decide", {"objective": "Other"}, Reply, lambda *args: (1, 1))
+    assert result.status == "ok"
+    assert [r["response_format"]["type"] for r in requests] == ["json_schema", "json_object", "json_schema"]
