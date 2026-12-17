@@ -5,6 +5,7 @@ private reasoning, model confidence, raw source pages or additional URLs.
 """
 
 from collections import defaultdict
+from decimal import Decimal
 import re
 
 from .comparison import comparison_number_supported
@@ -14,6 +15,18 @@ from .statements import NEGATION, OUTCOMES, anchors, named, statements, subject_
 
 COUNT = re.compile(r"\b(?:is|was|were|are|costs?|has|had|reached|totalled|totaled)\s*$", re.I)
 _TIME_PREFIX = re.compile(r"\b(?:in|on|during|for|as of)\s+$", re.I)
+_METRIC = {"mg": ("g", -3), "kg": ("g", 3), "tonne": ("g", 6),
+           "mm": ("m", -3), "cm": ("m", -2), "km": ("m", 3)}
+
+
+def _counterevidence_measure(unit, value):
+    """Compare exact metric scales without changing citation support or rounding."""
+    numerator, separator, denominator = unit.partition("/")
+    if numerator not in _METRIC:
+        return unit, value
+    base, power = _METRIC[numerator]
+    sign, digits, exponent = value.as_tuple()
+    return base + separator + denominator, Decimal((sign, digits, exponent + power))
 
 
 def _period_frame(sentence):
@@ -51,7 +64,7 @@ def _statements(text):
         values = quantities(sentence)
         if len(values) != 1:
             continue
-        unit, value = next(iter(values))
+        unit, value = _counterevidence_measure(*next(iter(values)))
         prefix = sentence[: match.start()]
         if unit in {"version", "date"} or unit.startswith("ambiguous_") or not unit and not COUNT.search(prefix):
             continue
