@@ -120,7 +120,11 @@ class Runner:
         await page.screenshot(
             path=str(root / name),
             full_page=False,
-            mask=[page.locator("input,textarea,select,[contenteditable=true]")],
+            # A parent locator cannot prove what an embedded document
+            # contains at capture time. Hide its entire surface. Open shadow
+            # roots are covered by Playwright's CSS locator.
+            mask=[page.locator("input,textarea,select,[contenteditable]:not([contenteditable=false i]),"
+                               "iframe,frame,object,embed")],
             timeout=self.cfg["navigation_timeout_ms"],
         )
         return name

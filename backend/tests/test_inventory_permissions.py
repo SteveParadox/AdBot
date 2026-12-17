@@ -16,6 +16,7 @@ from app.agent.planning import initial_plan, specification
 from app.agent.routing import select_route
 from app.agent.runner import AgentRunner
 from app.db import PageVisit, AutomationEvent
+from app.config import settings
 from app.security import Policy
 
 
@@ -60,6 +61,30 @@ async def test_redact_navigation_telemetry_without_changing_destination_checks(m
     events = [r for r in recorded if isinstance(r, AutomationEvent)]
     assert len(events) == 2
     assert "PRIVATE" not in str((visit.requested_url, visit.final_url, visit.page_title, [e.details for e in events]))
+
+
+@pytest.mark.browser
+async def test_screenshot_masks_embedded_and_plain_editable_values(monkeypatch, tmp_path):
+    async with async_playwright() as pw:
+        b = await pw.chromium.launch()
+        try:
+            page = await b.new_page(service_workers="block", viewport={"width": 440, "height": 220})
+            monkeypatch.setattr(settings(), "artifact_dir", tmp_path)
+            runner = worker()
+
+            async def capture(public, private):
+                await page.set_content(f"""
+                    <main>{public}</main>
+                    <p contenteditable>{private}</p>
+                    <p contenteditable="plaintext-only">{private}</p>
+                    <iframe srcdoc='<textarea>{private}</textarea>'></iframe>
+                """)
+                return (tmp_path / await browser.Runner.screenshot(runner, page)).read_bytes()
+
+            assert await capture("Public", "AAA") == await capture("Public", "BBB")
+            assert await capture("Public", "AAA") != await capture("Changed", "AAA")
+        finally:
+            await b.close()
 
 
 @pytest.mark.browser
