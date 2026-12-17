@@ -2,14 +2,18 @@
 import argparse
 import asyncio
 from collections import Counter
+from contextlib import chdir
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
+import platform
 import random
 import secrets
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 from unittest.mock import patch
@@ -40,12 +44,16 @@ CASES = (
 
 
 def start(root):
+    for name in tuple(os.environ):
+        if name.startswith("ADBOT_"):
+            os.environ.pop(name)
     os.environ.update(
         ADBOT_DATABASE_URL=f"sqlite:///{root}/review.db", ADBOT_ENVIRONMENT="development",
         ADBOT_API_KEYS=secrets.token_hex(32), ADBOT_REDIS_URL="", ADBOT_MEMORY_ENABLED="false",
         ADBOT_AI_PROVIDER="disabled", ADBOT_AI_PROVIDER_ORDER=" ", ADBOT_AI_FALLBACK_PROVIDER="disabled",
         ADBOT_BROWSER_SESSION_PERSISTENCE="false", ADBOT_RESEARCH_ENABLED="false",
         ADBOT_ARTIFACT_DIR=str(root), ADBOT_AUTHORIZED_DOMAINS="example.invalid",
+        ADBOT_MAX_CONCURRENCY="4", ADBOT_MAX_CONCURRENT_AGENTS="4", ADBOT_MAX_IO_THREADS="4",
     )
     from app.db import Base, engine
 
@@ -164,7 +172,44 @@ async def fault(which):
     return {"fault": which, "error": error, "calls": calls, "passed": passed, **metrics}
 
 
-async def run(trials):
+async def pressure(generator, trials):
+    """Four simultaneous reviews in one shared pool. Exclude synthetic job setup."""
+    from app.agent import claim_review
+
+    cases = (CASES[0], CASES[2], CASES[4], CASES[8])
+    batches = []
+    for trial in range(trials):
+        for mode in generator.sample(["inline", "paired"], 2):
+            requests = []
+            for case in cases:
+                background = tuple(
+                    f"Condition note {i}. Additional storage and assembly details belong to a separate shipment. "
+                    "The carrier keeps a signed inventory of items loaded into the vehicle. "
+                    "Replacement labels can be obtained from the service desk."
+                    for i in range(64 - len(case[3]))
+                )
+                requests.append(prepare((*case[:3], case[3] + background)))
+
+            async def measure(inputs):
+                start = time.perf_counter()
+                findings = await check(inputs)
+                return {"elapsed_ms": round(1000 * (time.perf_counter() - start), 4), "accepted": not findings}
+
+            with patch.object(claim_review, "delegate_review", return_value=mode == "paired"):
+                start = time.perf_counter()
+                cpu = time.process_time()
+                verdicts = await asyncio.gather(*(measure(request) for request in requests))
+                elapsed = time.perf_counter() - start
+                cpu = time.process_time() - cpu
+            for case, request, verdict in zip(cases, requests, verdicts, strict=True):
+                assert request[0].memory["claim_review"]["mode"] == mode
+                verdict.update(case=case[0], expected_accept=case[1], **state(request[0].id))
+            batches.append({"trial": trial, "mode": mode, "elapsed_ms": round(1000 * elapsed, 4),
+                            "cpu_ms": round(1000 * cpu, 4), "attempts": verdicts})
+    return {"batches": batches, "observations_per_task": 64}
+
+
+async def run(trials, load):
     from app.concurrency import IOExecutor, active_io
 
     generator = random.Random(8675309)
@@ -172,6 +217,8 @@ async def run(trials):
     async with IOExecutor(4) as pool:
         context = active_io.set(pool)
         try:
+            if load:
+                return await pressure(generator, trials)
             for trial in range(trials):
                 for case in generator.sample(CASES, len(CASES)):
                     for mode in generator.sample(["inline", "paired"], 2):
@@ -187,21 +234,36 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--trials", type=int, choices=range(1, 11), default=5)
+    parser.add_argument("--revision", default="HEAD")
+    parser.add_argument("--pressure", action="store_true")
     args = parser.parse_args()
-    repo = Path.cwd()
-    sys.path.insert(0, str(repo / "backend"))
-    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-    result = {"version": 1, "revision": revision, "fixture": "synthetic_review", "model_calls": 0,
+    revision = subprocess.check_output(
+        ["git", "rev-parse", "--verify", "--end-of-options", args.revision + "^{commit}"], text=True,
+    ).strip()
+    archive = subprocess.check_output(["git", "archive", revision, "backend"])
+    result = {"version": 1, "revision": revision, "fixture": "pressure" if args.pressure else "synthetic_review",
+              "model_calls": 0, "tokens": 0, "browser_actions": 0, "inference_cost_usd": 0,
+              "platform": [platform.system(), platform.machine()], "python": platform.python_version(),
+              "harness_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
               "case_digest": hashlib.sha256(json.dumps(CASES).encode()).hexdigest(),
               "seed": 8675309, "trials": args.trials, "io_workers": 4}
     with tempfile.TemporaryDirectory(prefix="adbot-review-") as directory:
-        db = start(directory)
-        try:
-            result.update(asyncio.run(run(args.trials)))
-        finally:
-            db.dispose()
+        with tarfile.open(fileobj=io.BytesIO(archive)) as bundle:
+            bundle.extractall(directory, filter="data")
+        backend = Path(directory) / "backend"
+        sys.path.insert(0, str(backend))
+        with chdir(backend):
+            db = start(directory)
+            try:
+                result.update(asyncio.run(run(args.trials, args.pressure)))
+            finally:
+                db.dispose()
+    if sys.platform == "linux":
+        import resource
+        result["peak_rss_kib"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(json.dumps({"revision": revision, "attempts": len(result["attempts"]), "faults": result["faults"]}))
+    print(json.dumps({"revision": revision, "attempts": len(result.get("attempts", [])),
+                      "batches": len(result.get("batches", [])), "faults": result.get("faults", [])}))
 
 
 if __name__ == "__main__":
