@@ -328,8 +328,18 @@ def task_token_allowance(maximum, spent, *, fallback_reserve, primary, purpose=N
     return max(0, available - fallback), fallback, final
 
 
+_NEGATIVE_INPUT = r"\b(?:do\s+not|must\s+not|mustn['’]t|never|without|no|don['’]t|avoid)\s+"
+_NO_FORM = re.compile(
+    _NEGATIVE_INPUT
+    + r"(?:(?:use|using|fill(?:ing)?(?:\s+out)?|complete|completing)\s+)?"
+    r"(?:(?:the|a|any|site|website)\s+)*(?:forms?|form input)\b", re.I,
+)
+_NO_TEXT = re.compile(
+    _NEGATIVE_INPUT + r"(?:typ(?:e|ing)|enter(?:ing)?|input(?:ting)?|writ(?:e|ing))\s+"
+    r"(?:(?:any|the|new)\s+)*(?:text|data|information|anything|input)\b", re.I,
+)
 _NO_SEARCH = re.compile(
-    r"\b(?:do\s+not|must\s+not|never|without|no|don['’]t|avoid)\s+"
+    _NEGATIVE_INPUT +
     r"(?:(?:use|using|perform|performing|fill|filling)\s+)?(?:(?:the|a|any|site|website|read.only)\s+)*"
     r"(?:search(?:es|ing|\s+bars?)?|forms?|form input|enter(?:ing)?\s+(?:text|data)|submit(?:ting)?|submissions?)\b",
     re.I,
@@ -347,8 +357,13 @@ def read_search_permission(objective, options, intent=None, criteria=()):
             and not search_forbidden(objective, criteria))
 
 
+def form_forbidden(objective, criteria, *, text_entry=False):
+    return any(_NO_FORM.search(text) or (text_entry and _NO_TEXT.search(text)) for text in (objective, *criteria))
+
+
 def search_forbidden(objective, criteria):
-    return any(_NO_SEARCH.search(text) for text in (objective, *criteria))
+    return (form_forbidden(objective, criteria, text_entry=True)
+            or any(_NO_SEARCH.search(text) for text in (objective, *criteria)))
 
 
 def search_control(element, approved_posts=()):

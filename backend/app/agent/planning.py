@@ -143,7 +143,7 @@ def specification(objective, criteria, options, domains):
                 "quote": objective[:500],
             }
         )
-    from .discovery import read_search_permission
+    from .discovery import form_forbidden, read_search_permission
 
     intent = execution_intent(objective)
     return {
@@ -154,7 +154,7 @@ def specification(objective, criteria, options, domains):
         "success_criteria": list(criteria),
         "allowed_domains": list(domains),
         "permissions": {
-            "form_input": bool(options.get("allow_form_input")),
+            "form_input": bool(options.get("allow_form_input")) and not form_forbidden(objective, criteria),
             **({"read_search": read_search_permission(objective, options, intent["category"], criteria)}
                if "allow_search_input" in options else {}),
             "downloads": bool(options.get("allow_downloads")) and not download_forbidden(objective, criteria),
@@ -487,7 +487,7 @@ def evaluate(state, observation, evidence, dataset_count=0, artifact=False, veri
 
 
 def guard(state, decision, observation):
-    from .discovery import search_control, search_forbidden, search_query_allowed
+    from .discovery import form_forbidden, search_control, search_forbidden, search_query_allowed
 
     nodes = ready(state)
     if decision.subtask_id and decision.subtask_id not in {n["id"] for n in nodes}:
@@ -525,6 +525,10 @@ def guard(state, decision, observation):
         search_forbidden(spec["objective"], spec["success_criteria"])
     ):
         raise PermissionError("Explicit task prohibition blocks site search")
+    if decision.decision in {"TYPE", "SEARCH", "SET_SLIDER", "SET_CHECKED", "SELECT_OPTION"} and form_forbidden(
+        spec["objective"], spec["success_criteria"], text_entry=decision.decision in {"TYPE", "SEARCH"},
+    ):
+        raise PermissionError("Explicit task prohibition blocks form input")
     ambiguities = state["specification"]["ambiguities"] + state["plan"]["intent"]["ambiguities"]
     if any(a["category"] == "clarify" for a in ambiguities):
         if (activation and not target.get("href") or decision.decision in {"EXPORT_DATASET", "COMPLETE", "SEARCH"}):

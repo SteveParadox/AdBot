@@ -88,6 +88,10 @@ class AgentRunner(Runner):
                 else []
             )
 
+    def _legacy_hints(self):
+        with transaction() as session:
+            return relevant_memories(session, self.memory_owner, self.memory_namespace, self.objective)
+
     def context_options(self):
         headers = {"X-AdBot-Automation": "true", "X-AdBot-Session": self.id}
         return {
@@ -1198,6 +1202,9 @@ class AgentRunner(Runner):
                                 recalled = await recall(self.memory_owner, self.memory_namespace, self.objective,
                                                         self.id, cache=self.embedding_cache)
                                 self.hints = recalled["items"]
+                            elif self.options.get("memory_enabled") and self.hints:
+                                # A workspace may have revoked or erased history since the previous turn.
+                                self.hints = await database_call(self._legacy_hints)
                             decision = await self.ask_model(
                                 "decide",
                                 {

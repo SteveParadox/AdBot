@@ -120,3 +120,26 @@ def test_export_recovery_preserves_dataset_lineage_and_consumption(legacy):
     assert export["step_budget"] == 12
     if legacy:
         assert export["actions"] == 2
+
+
+@pytest.mark.parametrize(("restriction", "block_general"), [
+    ("You mustn't use the site search.", False),
+    ("You mustn’t submit forms.", False),
+    ("Do not enter text.", True),
+    ("Don't type any information.", True),
+    ("Never fill out a form.", True),
+])
+def test_explicit_restrictions_override_search_and_form_grants(restriction, block_general):
+    options = {"mode": "autonomous", "allow_form_input": True, "allow_search_input": True}
+    for objective, criteria in [(restriction, []), ("Review listings.", [restriction])]:
+        spec = specification(objective, criteria, options, [])
+        assert not spec["permissions"]["read_search"]
+        state = initial_plan(spec, 10)
+        observation = {"elements": [{"element_id": "a", "role": "textbox", "name": "Notes"}]}
+        entry = Decision(decision="TYPE", target={"element_id": "a"}, text="hello",
+                         observation="page", reason="entry", expected_result="filled", confidence=1)
+        if block_general:
+            with pytest.raises(PermissionError, match="form input"):
+                guard(state, entry, observation)
+        else:
+            assert guard(state, entry, observation)
