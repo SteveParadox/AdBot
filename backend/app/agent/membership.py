@@ -5,7 +5,7 @@ import math
 import os
 
 from .classification import (
-    _forms, _identity, _label, direct_assessment, literal_label_equal, membership_topic, safe_excerpt, same_label,
+    _forms, _label, direct_assessment, identity_signals, literal_label_equal, membership_topic, safe_excerpt, same_label,
 )
 from .evidence_roles import has_denial, label_needs_review, secondary_role, status_only
 from .membership_calibration import distribution, log_odds, verdict
@@ -14,7 +14,7 @@ from .offline_nli import COUNTER, LocalInference, Unavailable, installed
 from .routing import literal_category, literal_tag, words
 
 
-POLICY_VERSION = "membership-v2"
+POLICY_VERSION = "membership-v2.1"
 
 
 def _result(item, verdict="unknown", evidence="", method="insufficient"):
@@ -94,11 +94,16 @@ def prepare(item):
 
     row = {"name": name, "category": label, "quote": observed, "description": description,
            "collection_kind": item.get("collection_kind")}
-    positive, negative, other = _identity(row, subject) if description else (None, None, False)
+    positive, negative, other, ambiguous = (
+        identity_signals(row, subject) if description else (None, None, False, False)
+    )
     reading = read(item, subject)
     denied = has_denial(description)
-    if (reading.conflict or item.get("conflict") or
-            (positive and (negative or denied or other or reading.secondary or reading.excluded))):
+    if (reading.conflict or item.get("conflict") or ambiguous or (negative and (positive or other))):
+        return _result(item, method="conflict")
+    if reading.excluded_audience:
+        return _result(item, "nonmatch", description, "scope")
+    if positive and (denied or other or reading.secondary or reading.excluded):
         return _result(item, method="conflict")
     if reading.secondary:
         return _result(item, "nonmatch", description, "related_only")

@@ -140,3 +140,58 @@ def test_two_different_explicit_identities_do_not_get_resolved_by_a_single_propo
     model = _Certain()
     decision, = evaluate([_row("Orbit is a guitar.", label="Field microscopes")], model=model)
     assert decision["prediction"] == "unknown" and decision["method"] == "conflict" and not model.probes
+
+
+@pytest.mark.parametrize("text", [
+    "Orbit is a research scholarship. Veterans are ineligible.",
+    "Orbit is a research scholarship for everyone except veterans.",
+    "Research scholarships exclusively for non-veterans.",
+    "Scholarships. Applications are not open to veterans.",
+    "Research scholarships. Veterans may not apply.",
+])
+@pytest.mark.parametrize("subject", ["research scholarships", "research scholarships for veterans"])
+def test_explicit_audience_exclusion_never_satisfies_a_qualifier(text, subject):
+    from app.agent.membership import evaluate
+
+    model = _Certain()
+    decision, = evaluate([_row(text, subject=subject, objective="List research scholarships for veterans.")], model=model)
+    assert decision["prediction"] == "nonmatch" and not model.probes
+
+
+@pytest.mark.parametrize("text", [
+    "A repair guide for wheelbarrows. We also supply wheelbarrows.",
+    "We supply wheelbarrows. We also offer a repair guide for wheelbarrows.",
+    "A manual for adjusting wheelbarrows. This package includes a wheelbarrow.",
+])
+def test_distinct_reference_and_independent_direct_offer(text):
+    from app.agent.membership import evaluate
+
+    decision, = evaluate([_row(text, subject="wheelbarrows")], use_installed=False)
+    assert decision["prediction"] == "match" and decision["evidence"] == text
+
+
+@pytest.mark.parametrize("text", [
+    "A repair guide for wheelbarrows. We also supply wheelbarrow handles.",
+    "A repair guide for wheelbarrows. Our competitor sells wheelbarrows.",
+    "A repair guide for wheelbarrows. We do not supply wheelbarrows.",
+])
+def test_repeated_indirect_or_denied_references_do_not_turn_into_an_offer(text):
+    from app.agent.membership import evaluate
+
+    model = _Certain()
+    decision, = evaluate([_row(text, subject="wheelbarrows")], model=model)
+    assert decision["prediction"] != "match" and not model.probes
+
+
+@pytest.mark.parametrize("text", [
+    "This is not a field microscope. This is a field microscope.",
+    "This is a field microscope. It is not a field microscope.",
+    "Our competitor sells a product. It is a field microscope.",
+    "Our competitor sells a product. It is not a field microscope.",
+])
+def test_a_later_unbound_pronoun_never_independently_proves_either_polarity(text):
+    from app.agent.membership import evaluate
+
+    model = _Certain()
+    decision, = evaluate([_row(text)], model=model)
+    assert decision["prediction"] == "unknown" and not model.probes

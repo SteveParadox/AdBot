@@ -60,6 +60,18 @@ _WITHDRAWAL = re.compile(
     r"^(?: is| are)? (?:excluded|unavailable|discontinued|"
     r"(?:not|no longer) (?:included|offered|available|provided|supplied|sold))\b"
 )
+_SCOPE_PREFIX = re.compile(
+    r"\b(?:except(?: for)?|excluding|excludes?|no|not (?:intended |available |open )?(?:for|to)|"
+    r"closed to|ineligible for|unavailable to|unavailable for)(?: (?:any|the|all))?$"
+)
+_SCOPE_SUFFIX = re.compile(
+    r"^(?:(?:is|are|will be) )?(?:ineligible|excluded|not (?:eligible|allowed|accepted|permitted|covered)|"
+    r"may not apply|cannot apply|need not apply)\b"
+)
+_OWN_OFFER = re.compile(
+    r"^(?:we|this(?: (?:product|service|package))?) (?:also |additionally )?"
+    r"(?:offers?|sells?|provides?|supply|supplies|includes?)(?: (?:an?|the))?$"
+)
 _CONNECTIVE = frozenset(
     "a an the as on with for in of which that and or is are be was were has have we to by from at their "
     "your our this its they us it can".split()
@@ -78,13 +90,35 @@ def _terms(text):
     return {_stem(w) for w in words(text) if w not in _CONNECTIVE}
 
 
-def _mention(text, subject):
+def _noun(subject):
     """Accept a grammatical singular/plural change, never a substring."""
     forms = _forms(subject)
     if len(forms) == 1 and not subject.endswith("s"):
         forms.add(subject + ("es" if subject.endswith(("ch", "sh", "x", "z")) else "s"))
     targets = "|".join(re.escape(f) for f in sorted(forms, key=len, reverse=True))
-    return re.search(rf"(?<![\w+#-])(?:{targets})(?![\w+#-])", text, re.I)
+    return re.compile(rf"(?<![\w+#-])(?:{targets})(?![\w+#-])", re.I)
+
+
+def _excludes_audience(text, audience):
+    if not audience or len(audience) > 160:
+        return False
+    if _noun("non-" + audience).search(text):
+        return True
+    for mention in _noun(audience).finditer(text):
+        if (_SCOPE_PREFIX.search(text[:mention.start()].rstrip())
+                or _SCOPE_SUFFIX.match(text[mention.end():].lstrip())):
+            return True
+    return False
+
+
+def _also_offered(text, noun):
+    """A complete second assertion may offer the object of an earlier reference."""
+    for sentence in re.split(r"[.!?;]\s+", text):
+        match = noun.search(sentence)
+        if match and not sentence[match.end():].strip(".! "):
+            if _OWN_OFFER.fullmatch(sentence[:match.start()].strip()):
+                return True
+    return False
 
 
 def _conflicting(text, denied, mention):
@@ -106,6 +140,7 @@ class Reading:
     needs_detail: bool
     secondary: bool
     excluded: bool
+    excluded_audience: bool
     explicit_offer: bool
     audience: str
     features: dict[str, float]
@@ -118,7 +153,8 @@ def read(item, subject):
     audience = re.split(r"[.!?;,\n]", suffix[4:], maxsplit=1)[0] if suffix.startswith("for ") else ""
     seen = _terms(text)
     missing_scope = bool(_terms(audience) - seen)
-    mention = _mention(text, subject)
+    noun = _noun(subject)
+    mention = noun.search(text)
     lead = re.split(r"[.!?;]", text[:mention.start()])[-1].strip() if mention else ""
     role = secondary_role(text, subject)
     # In "offers an attachment for X", the preposition is closer to the
@@ -132,7 +168,7 @@ def read(item, subject):
     denied = bool(has_denial(text) or _CONTRARY.search(text))
     excluded = bool(mention and (_NEGATED_OBJECT.search(lead) or _WITHDRAWAL.match(tail)))
     if denied and not mention and not has_denial(subject):
-        excluded = bool(_mention(text, "non-" + subject))
+        excluded = bool(_noun("non-" + subject).search(text))
     incomplete = bool("?" in text or status_only(text) or _NEEDS_DETAIL.search(text))
     conflict = _conflicting(text, denied, mention)
     secondary = external or bool(role and not direct and not incomplete)
@@ -140,6 +176,9 @@ def read(item, subject):
     explicit = bool(direct and offer and not denied and not role and
                     lead[:offer.start()].strip() in {"", "a", "an", "we", "this", "the"} and
                     lead[offer_end:].strip(": ") in {"", "a", "an", "the"} and not tail.strip(".! "))
+    if mention and not denied and not incomplete and _also_offered(text, noun):
+        secondary = False
+        explicit = True
     primary = re.split(r"(?<=[.!?;])\s+", text, maxsplit=1)[0]
     # A denial of an unrelated feature in a different sentence cannot
     # automatically disqualify a direct, affirmative identification.
@@ -153,4 +192,5 @@ def read(item, subject):
         "detail": math.log1p(min(12, (len(seen) + len(words(text))) / 2)),
         "promotional": float(weak),
     }
-    return Reading(conflict, incomplete, secondary, excluded, explicit, audience, features)
+    excluded_audience = _excludes_audience(text, audience or subject.partition(" for ")[2])
+    return Reading(conflict, incomplete, secondary, excluded, excluded_audience, explicit, audience, features)
