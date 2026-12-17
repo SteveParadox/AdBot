@@ -7,7 +7,7 @@ import re
 from unicodedata import normalize
 
 from ..research.statements import statements
-from .research import STOP
+from .research import STOP, research_terms
 from .routing import words
 
 
@@ -52,6 +52,51 @@ def _time_focus(text):
             word = word.removesuffix("ing").removesuffix("ed")
         focus.add(word.removesuffix("e") if len(word) >= 4 else word)
     return focus
+
+
+_FORMAT_WORDS = STOP | frozenset(
+    "detail specific result answer provide information requested relevant stated requirement verify "
+    "must include identify explain determine report evidence cite source link supported visible "
+    "public correct complete clear accurately separately available official factual objective".split()
+)
+
+
+def _topics(text):
+    return research_terms(text) - _FORMAT_WORDS
+
+
+def requirement_supported(spec, criterion, citations, evidence, claims=None):
+    """Veto substitution of one explicit research topic for another.
+
+    Only use requirements with discriminating terms *also present in the
+    original objective*. Formatting directions and paraphrased rubrics do not
+    become extraction queries. Discovery hints never contribute proof.
+    """
+    rules = spec.get("success_criteria", ())
+    if len(rules) < 2 or criterion not in rules:
+        return True
+    focus = _topics(criterion) & _topics(spec["objective"])
+    if not focus:
+        return True
+    others = [_topics(rule) for rule in rules if rule != criterion]
+    peers = [topic for topic in others if topic - focus]
+    distinct = focus.difference(*peers)
+    if not distinct or not peers:
+        return True
+    relevant = {row["id"] for row in evidence if row["id"] in citations and distinct & _topics(row["quote"])}
+    if not relevant:
+        return False
+    if claims is None:
+        return True
+    # Citing the right page for an unrelated sentence is still a gap.
+    return any(relevant.intersection(claim["evidence_ids"]) and distinct & _topics(claim["text"]) for claim in claims)
+
+
+def research_gaps(spec, checks, evidence, claims):
+    """Recheck the original contract, not just the model-selected subset."""
+    by_criterion = {check["criterion"]: check["evidence_ids"] for check in checks if check.get("met") is True}
+    return [key for key in spec.get("success_criteria", ())
+            if key not in by_criterion or not requirement_supported(spec, key, by_criterion[key], evidence, claims)]
 
 
 def answers_question(objective, claims):

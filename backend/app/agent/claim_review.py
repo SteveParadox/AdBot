@@ -276,13 +276,15 @@ def _confirmed(result, memory):
         return False
     if not _reviewed(claims, memory, stored):
         return False
-    from .answer_scope import answers_question
+    from .answer_scope import answers_question, research_gaps
 
     if not answers_question(planning.get("specification", {}).get("objective", ""), claims):
         return False
     checks = verification.get("checks") or []
     if not checks or any(c.get("met") is not True or not c.get("evidence_ids")
                          or not set(c["evidence_ids"]) <= observed for c in checks):
+        return False
+    if "research_requirements" in planning and research_gaps(planning["specification"], checks, evidence, claims):
         return False
     supported = {key for c in checks for key in c["evidence_ids"]}
     for index, claim in enumerate(claims, 1):

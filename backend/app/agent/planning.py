@@ -312,8 +312,11 @@ def restore_contract(state, expected, maximum):
     draft = saved.model_copy(deep=True)
     for node in draft.subtasks:
         node.status, node.actions, node.attempts, node.outcome, node.evidence_ids = "pending", 0, 0, "", []
-    accept_model_plan({"specification": expected}, draft, maximum)
+    validated = {"specification": expected}
+    accept_model_plan(validated, draft, maximum)
+    restored_criteria = {item["id"]: item["criteria"] for item in validated["plan"]["subtasks"]}
     for node in saved.subtasks:
+        node.criteria = restored_criteria[node.id]
         if node.kind == "verify" and node.status == "completed":
             node.status, node.evidence_ids, node.outcome = "pending", [], ""
     state["plan"] = saved.model_dump()
@@ -402,11 +405,18 @@ def accept_model_plan(state, draft, max_steps):
         raise ValueError("Verification dependencies must cover every required branch")
     if sum(node.kind == "export" for node in draft.subtasks) > 1:
         raise ValueError("Plan duplicates an external artifact")
+    required_criteria = set(spec["success_criteria"])
+    selected = {key for node in draft.subtasks if node.kind == "collect" for key in node.criteria}
+    barrier = set(sinks[0].criteria)
+    # Criteria were optional on older plan drafts. Apply the complete task
+    # contract to an unspecified phase. Never accept an explicit subset.
+    if selected and selected != required_criteria:
+        raise ValueError("Collection criteria must cover exactly the original task")
+    if barrier and barrier != required_criteria:
+        raise ValueError("Verification criteria must cover exactly the original task")
     for node in draft.subtasks:
         if len(set(node.dependencies)) != len(node.dependencies):
             raise ValueError("Duplicate dependencies")
-        if node.kind == "collect" and any(item not in spec["success_criteria"] for item in node.criteria):
-            raise ValueError("Collection criteria must be grounded in the original task")
     for node in draft.subtasks:
         if node.status != "pending" or node.attempts or node.actions or node.evidence_ids or node.outcome:
             raise ValueError("A model cannot invent completed work or evidence")
@@ -434,7 +444,11 @@ def accept_model_plan(state, draft, max_steps):
         )
         if not required <= prior:
             raise ValueError("Plan phases must follow their required dependencies")
-    state["plan"] = draft.model_dump()
+    plan = draft.model_dump()
+    for node in plan["subtasks"]:
+        if node["kind"] == "verify" or node["kind"] == "collect" and not selected:
+            node["criteria"] = list(dict.fromkeys(spec["success_criteria"]))
+    state["plan"] = plan
 
 
 def ready(state):
@@ -470,6 +484,7 @@ def evaluate(state, observation, evidence, dataset_count=0, artifact=False, veri
         )
         collect_ids = research_ids & set().union(*map(set, by_criterion.values())) if criteria else research_ids
     nodes = {node["id"]: node for node in state["plan"]["subtasks"]}
+    observed_ids = {row["id"] for row in evidence}
     # Final verification is a fresh evaluation, including restored plans.
     if verified:
         for node in nodes.values():
@@ -493,6 +508,12 @@ def evaluate(state, observation, evidence, dataset_count=0, artifact=False, veri
                 for ids in relevant
             )
             selected = research_ids & set().union(*map(set, relevant))
+        if verified and verified_criteria is not None and node["kind"] in {"collect", "verify"}:
+            # A positive summary verdict cannot manufacture observations.
+            # Check each branch independently even if another has evidence.
+            if any(not verified_criteria.get(key) or not set(verified_criteria[key]) <= observed_ids
+                   for key in node["criteria"]):
+                continue
         satisfied = (
             node["kind"] == "research"
             and observation.get("url", "").startswith(("http://", "https://"))

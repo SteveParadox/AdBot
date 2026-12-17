@@ -585,9 +585,13 @@ class AgentRunner(Runner):
             problems.extend(await review(self, decision.claims, verification, claim_checks, evidence,
                                          subjects if research and comparison else ()))
         if research:
-            from .answer_scope import answers_question
-            if not answers_question(self.objective, (claim.model_dump() for claim in decision.claims)):
+            from .answer_scope import answers_question, research_gaps
+            answer = [claim.model_dump() for claim in decision.claims]
+            if not answers_question(self.objective, answer):
                 problems.append("The cited answer lacks the requested event and its timing")
+            gaps = research_gaps((planning or {}).get("specification", {}), [c.model_dump() for c in checks],
+                                 evidence.values(), answer)
+            problems.extend("Missing evidence for requested topic: " + gap[:160] for gap in gaps)
             problems.extend("Insufficient subject coverage: " + check.criterion[:160]
                             for check in checks if check.criterion not in claim_checks
                             and not self.research_check_supported(check, verification_ids))
@@ -2360,6 +2364,9 @@ class AgentRunner(Runner):
             return False
         entities = comparison_entities(self.objective, self.memory["planning"]["plan"]["intent"].get("entities", []))
         evidence = self.memory["evidence"]
+        from .answer_scope import requirement_supported
+        if not requirement_supported(self.memory["planning"].get("specification", {}), check.criterion, cited, evidence):
+            return False
         for dimension in self.research_dimensions():
             if check.criterion == f"Compare the requested subjects on {dimension}":
                 matrix = comparison_coverage(evidence, entities, [dimension])
