@@ -162,11 +162,13 @@ def ingest(session, owner, candidate, *, trusted=False):
     if any(source.type != candidate.kind for source in candidate.provenance):
         raise ValueError("Provenance kind mismatch")
     for source in candidate.provenance:
-        if candidate.kind == "research" and not source.evidence_ids:
-            raise ValueError("Research memory requires evidence references")
+        if candidate.kind == "research" and (
+                not source.evidence_ids or any(not item.strip() for item in source.evidence_ids)
+                or len(set(source.evidence_ids)) != len(source.evidence_ids)):
+            raise ValueError("Research memory requires unambiguous evidence references")
         parsed = urlsplit(source.reference)
         if source.reference.startswith("task:"):
-            if source.reference != f"task:{candidate.source_job_id}" or not trusted:
+            if not candidate.source_job_id or source.reference != f"task:{candidate.source_job_id}" or not trusted:
                 raise ValueError("Unbound task provenance")
             continue
         if parsed.scheme and (parsed.scheme not in {"https", "http"} or parsed.username or parsed.password or parsed.query or parsed.fragment):
@@ -396,7 +398,8 @@ def retrieve(session, scope, query, *, embedding=None, model=None, for_context=F
         domain = row.properties.get("freshness", row.predicate if row.predicate in cfg.memory_freshness_days else "default")
         days = cfg.memory_freshness_days.get(domain, 365)
         days = max(.01, days) if math.isfinite(days) else 365
-        fresh = math.exp(-max(0, (query.at or now) - row.valid_from) / (86400 * days))
+        reference_time = query.at if query.at is not None else now
+        fresh = math.exp(-max(0, reference_time - data["valid_from"]) / (86400 * days))
         # Reciprocal ranks alone barely distinguish a keyword collision from
         # a full match. Preserve semantic-only hits without demanding overlap.
         lane_score = fusion * 61 / max(1, len(lists))

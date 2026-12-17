@@ -7,7 +7,7 @@ from fastapi import HTTPException
 from sqlalchemy import func, select, update
 
 from ...config import settings
-from ...db import AgentTask, Job, MemoryEntry, SkillRevision
+from ...db import AgentTask, Job, MemoryEntry, MemoryTombstone, SkillRevision
 from ..memory.service import enforce_quota, policy, safe
 from .contracts import SkillCandidate, eligible_for_review
 from .fixtures import validate_projection
@@ -47,13 +47,15 @@ def _eligible(session, owner):
         & (sources.c.namespace == SkillRevision.website_id)).where(SkillRevision.owner == owner)
 
 
-def _candidate(job, episode, report, version):
+def _candidate(job, task, episode, report, version):
     fields = report.columns
     safe(fields)
     references = sorted({ref for row in report.rows for ref in row.evidence_ids})
+    observations = {item["id"]: [item["step_id"], item["url"], item["quote"]]
+                    for item in task.result["evidence"] if item["id"] in references}
     manifest = {"fields": fields, "engine": ENGINE, "operations": [op.value for op in OPERATIONS],
                 "budget": BUDGET, "permission": "verified_output_only", "capability": "structured_records",
-                "source_digest": _hash(report.model_dump()), "episode": episode.id, "site": job.website_id}
+                "source_digest": _hash([report.model_dump(), observations]), "episode": episode.id, "site": job.website_id}
     candidate = SkillCandidate(_hash([job.website_id, fields]), version, job.owner,
                                json.dumps(manifest, sort_keys=True), job.id, tuple(references), OPERATIONS)
     validation = validate_projection(candidate, tuple(fields))
@@ -77,8 +79,11 @@ def _projection(task):
     simply be a heading. Require a distinct checkpoint record per output.
     """
     from collections import Counter
+    from ...agent.claim_review import publishable
     fields = field_names(task.result)
     report = project(task.result, fields)
+    if not publishable(task.result, task.memory):
+        raise ValueError("Current source verification is required")
     recorded = (task.memory.get("structured_capture") or {}).get("records")
     if not isinstance(recorded, dict) or len(recorded) > settings().agent_collection_max_rows:
         raise ValueError("No compatible capture checkpoint")
@@ -100,16 +105,16 @@ def _revalidate(session, row):
         raise ValueError("Source no longer eligible")
     job, task, episode = source
     report = _projection(task)
-    candidate, manifest = _candidate(job, episode, report, row.version)
+    candidate, manifest = _candidate(job, task, episode, report, row.version)
     if candidate.content_digest() != row.digest or manifest != row.manifest or candidate.skill_id != row.skill_id:
         raise ValueError("Skill version or source changed")
 
 
-def _insert(session, p, job, episode, report):
+def _insert(session, p, job, task, episode, report):
     if session.scalar(select(func.count()).select_from(SkillRevision).where(SkillRevision.owner == job.owner)) >= MAX_VERSIONS:
         raise ValueError("Registry capacity reached")
     p.skill_sequence += 1
-    candidate, manifest = _candidate(job, episode, report, p.skill_sequence)
+    candidate, manifest = _candidate(job, task, episode, report, p.skill_sequence)
     row = SkillRevision(owner=job.owner, website_id=job.website_id, source_job_id=job.id, episode_id=episode.id,
                         skill_id=candidate.skill_id, version=candidate.version, digest=candidate.content_digest(),
                         manifest=manifest, size_bytes=len(json.dumps(manifest).encode()) + 512)
@@ -127,7 +132,7 @@ def suggest(session, owner, job_id):
     existing = session.scalar(_eligible(session, owner).where(SkillRevision.source_job_id == job_id))
     if existing:
         return existing
-    return _insert(session, p, job, episode, _projection(task))
+    return _insert(session, p, job, task, episode, _projection(task))
 
 
 def on_verified_capture(session, job, task, episode):
@@ -146,7 +151,7 @@ def on_verified_capture(session, job, task, episode):
     if not active:
         # Retirement never causes automatic resubmission.
         if not session.scalar(query.limit(1)):
-            _insert(session, p, job, episode, _projection(task))
+            _insert(session, p, job, task, episode, _projection(task))
         return
     if (active.source_job_id == job.id or not _compatible(active) or not active.reviewed_at
             or active.last_action not in {"approve", "rollback"} or task.result.get("skill_report")):
@@ -190,6 +195,7 @@ def review(session, owner, identifier, decision):
     change_active = row.state == "active" or decision.action != "retire"
     if decision.action == "retire":
         row.state = "retired"
+        session.add(MemoryTombstone(owner=owner, dedupe_key=retirement_key(row), memory_id=row.id))
     else:
         expected = "candidate" if decision.action == "approve" else "superseded"
         if row.state != expected or (expected == "superseded" and not row.reviewed_at):
@@ -214,3 +220,13 @@ def review(session, owner, identifier, decision):
     row.revision += 1
     session.flush()
     return row
+
+def retirement_key(row):
+    return _hash([row.owner, "retired-skill", row.digest])
+
+
+def quarantine_restored(session):
+    """An old backup cannot prove that an approval is still current."""
+    session.execute(update(SkillRevision).where(SkillRevision.state.in_(["active", "superseded"]))
+                    .values(state="candidate", revision=SkillRevision.revision + 1,
+                            last_action="restore", reviewed_at=None))

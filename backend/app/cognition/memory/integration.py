@@ -43,7 +43,9 @@ def task_outcome(session, job, objective, result, conversation_id=None, *, requi
     verification = result.get("verification") or {}
     supported = {key for check in verification.get("checks", []) if check.get("met") is True
                  for key in check.get("evidence_ids", [])}
-    for claim in result.get("claims", [])[:settings().memory_batch_size]:
+    checked = {check.get("criterion"): set(check.get("evidence_ids", []))
+               for check in verification.get("checks", []) if check.get("met") is True}
+    for number, claim in enumerate(result.get("claims", [])[:settings().memory_batch_size], 1):
         ids = claim.get("evidence_ids", claim.get("evidence", []))
         # Inference, conflicts, recommendations and unbound model output are not facts.
         if claim.get("kind", "fact") != "fact" or not ids or not set(ids) <= evidence.keys():
@@ -60,6 +62,12 @@ def task_outcome(session, job, objective, result, conversation_id=None, *, requi
         content = claim.get("text", "")
         if not 10 <= len(content) <= 4000:
             continue
+        if task:
+            # A goal-level verdict with another valid citation does not verify
+            # this particular claim. Require exact text or a claim-specific check.
+            exact = all(" ".join(evidence[i].get("quote", "").split()) == " ".join(content.split()) for i in ids)
+            if not exact and checked.get(f"Claim {number}: {content}") != set(ids):
+                continue
         if claim.get("freshness") == "unknown":
             content = "Undated finding, recheck before use: " + content[:3950]
         refs = [{"type": "research", "reference": f"task:{job.id}", "evidence_ids": list(ids)}]

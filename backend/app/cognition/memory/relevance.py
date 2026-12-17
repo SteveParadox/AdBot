@@ -6,7 +6,7 @@ from ...research.ranking import lexical_scores, tokens
 
 
 def _root(word):
-    # Do not strip identifiers, acronyms, non-English tokens or short words.
+    # Restrict suffix approximations to longer ASCII alphabetic terms.
     if not re.fullmatch("[a-z]{5,}", word) or word.endswith(("ss", "is", "us", "ous", "ics", "news")):
         return word
     if word.endswith("ies") and len(word) > 5:
@@ -43,11 +43,11 @@ class Terms:
 
 def subjects(query, rows):
     """Prefer a full entity mentioned in the query to its shorter prefix."""
-    normalized = " " + " ".join(re.findall(r"[^\W_]+", query.casefold())) + " "
+    normalized = " ".join(query.casefold().split())
     found = {}
     for row in rows:
-        name = " ".join(re.findall(r"[^\W_]+", row.subject.casefold()))
-        if name and f" {name} " in normalized:
+        name = " ".join(row.subject.casefold().split())
+        if name and name in normalized and re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)", normalized):
             found[row.id] = (name, row)
     names = {name for name, _ in found.values()}
     prefixes = {" ".join(parts[:i]) for name in names for parts in [name.split()] for i in range(1, len(parts))}

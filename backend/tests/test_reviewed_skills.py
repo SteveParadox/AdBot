@@ -1,5 +1,6 @@
 """Task-bound skill provenance, validation, arbitration and reversible promotion."""
 import hashlib
+from copy import deepcopy
 from concurrent.futures import ThreadPoolExecutor
 import time
 
@@ -42,7 +43,11 @@ def finalize(target, *, result=None, enabled=True):
         session.flush()
         task = AgentTask(job_id=job.id, objective="List the inventory", mode="assisted", options={"memory_enabled": enabled},
                          result=result or capture())
-        task.memory = {"structured_capture": {"records": {str(i): row for i, row in enumerate(task.result["structured_records"])}}}
+        task.memory = {
+            "planning": {"plan": {"subtasks": [{"status": "completed", "kind": "verify"}]}},
+            "evidence": deepcopy(task.result["evidence"]),
+            "structured_capture": {"records": {str(i): row for i, row in enumerate(task.result["structured_records"])}},
+        }
         session.add(task)
         session.flush()
         task_outcome(session, job, task.objective, task.result)
@@ -200,3 +205,46 @@ async def test_worker_suggests_then_reuses_only_after_explicit_approval(client, 
         assert result["skill_report"]["distinct_rows"] == 2
         assert result["skill_report"]["version"] == items[0]["version"]
         assert result["verification"]["complete"] is True
+
+def test_promotion_fences_stale_rollback_forms_and_recovery_quarantines_approval(client, target):
+    from app.cognition.memory.restore import replay
+    from app.db import MemoryTombstone
+    finalize(target)
+    first = review(client, client.get(API).json()["items"][0]).json()
+    for index in range(2):
+        source, _ = finalize(target)
+        version = client.post(API + "/from-task", json={"job_id": source}).json()
+        assert review(client, version).status_code == 200
+        if index == 0:
+            stale = client.get(API).json()["items"][-1]
+    assert review(client, stale, "rollback").status_code == 409
+    active = client.get(API).json()["items"][0]
+    assert review(client, active, "retire").status_code == 200
+    with transaction() as session:
+        # Simulate a backup taken before both retirement and replacement.
+        session.get(SkillRevision, active["id"]).state = "superseded"
+        session.get(SkillRevision, first["id"]).state = "active"
+        marker = session.scalar(select(MemoryTombstone))
+        ledger = [{key: getattr(marker, key) for key in ("owner", "dedupe_key", "memory_id", "deleted_at")}]
+        session.delete(marker)
+        session.flush()
+        assert replay(session, ledger) == 0
+    assert [s["state"] for s in client.get(API).json()["items"]] == ["retired", "candidate", "candidate"]
+    assert finalize(target)[1] == capture()
+
+
+def test_column_swap_and_source_change_cannot_reuse_reviewed_signature(client, target):
+    source, _ = finalize(target)
+    row = client.get(API).json()["items"][0]
+    with transaction() as session:
+        task = session.get(AgentTask, source)
+        swapped = capture()
+        swapped["structured_records"][0]["fields"] = {"Cost": "Orbit", "Name": "001.00"}
+        task.result = swapped
+    assert review(client, row).status_code == 422
+    with transaction() as session:
+        task = session.get(AgentTask, source)
+        changed = capture()
+        changed["evidence"][0]["quote"] += "\nA changed page"
+        task.result = changed
+    assert review(client, row).status_code == 422

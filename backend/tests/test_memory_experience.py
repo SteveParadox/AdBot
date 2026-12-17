@@ -157,3 +157,31 @@ def test_verified_experience_and_failures_produce_bounded_operator_suggestions(c
     assert "raw content" not in client.get(API + "/memories", params=params).text
     assert client.delete(API + "/workspace").json()["remaining"] == 0
     assert client.get(API + "/experience", params=params).json()["sample"] == 0
+
+
+def test_goal_level_citation_cannot_launder_a_claim_into_semantic_memory(target):
+    with transaction() as session:
+        job = Job(owner=OWNER, website_id=target["id"], job_type="agent", status="completed", snapshot={})
+        session.add(job)
+        session.flush()
+        verified = "The vendor offers a two-year warranty."
+        observed = "The vendor offers 2 years of warranty."
+        result = {
+            "claims": [{"text": verified, "evidence_ids": ["x"]},
+                       {"text": "The vendor promises a lifetime warranty.", "evidence_ids": ["x"]}],
+            "verification": {"complete": True, "checks": [
+                {"criterion": "Review warranty", "met": True, "evidence_ids": ["x"]},
+                {"criterion": "Claim 1: " + verified, "met": True, "evidence_ids": ["x"]}]},
+            "evidence": [{"id": "x", "quote": observed, "verification_status": "verified"}],
+        }
+        task = AgentTask(job_id=job.id, objective="Review vendor warranty", mode="assisted",
+                         options={"memory_enabled": True}, result=result)
+        session.add(task)
+        session.flush()
+        integration.task_outcome(session, job, task.objective, result)
+        assert list(session.scalars(select(MemoryEntry.content).where(MemoryEntry.kind == "research"))) == [verified]
+        for ids in [[], [""], ["x", "x"]]:
+            invalid = Candidate(category="semantic", kind="research", source_job_id=job.id, content=verified,
+                provenance=[{"type": "research", "reference": f"task:{job.id}", "evidence_ids": ids}])
+            with pytest.raises(ValueError, match="unambiguous"):
+                service.ingest(session, OWNER, invalid, trusted=True)
