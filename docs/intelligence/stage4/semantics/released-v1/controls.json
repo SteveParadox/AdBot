@@ -1,0 +1,731 @@
+[
+  {
+    "id": "bd73c3f49c447a5d696e",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Find all the AI recording systems shown here.",
+    "subject": "AI recording systems",
+    "name": "Track Together",
+    "description": "Combined conversational AI platform and predictive AI platform. It handles two-way customer chat and forecasts demand.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "41429b04b60561798431",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Identify every predictive AI platform in this inventory.",
+    "subject": "predictive AI platform",
+    "name": "Home Team AI",
+    "description": "Customer conversations, simplified. Learn how our AI solution could help.",
+    "truth": "unknown"
+  },
+  {
+    "id": "cc53d4f066702b8edd35",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Find all the AI recording systems shown here.",
+    "subject": "AI recording systems",
+    "name": "Tall Counter",
+    "description": "A conversational AI platform with two-way dialogue. The same product specification states that interactive conversation is unavailable.",
+    "truth": "unknown"
+  },
+  {
+    "id": "6bb56801b60fb6304e1d",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Find all the AI recording systems shown here.",
+    "subject": "AI recording systems",
+    "name": "Bright Cases",
+    "description": "Headphone covers for agents using a conversational AI platform.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "ef0dab39a97761958a1a",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Find all the AI recording systems shown here.",
+    "subject": "AI recording systems",
+    "name": "Frame Lake",
+    "description": "AI platform for automatic video color grading.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "a146899db38e1210cd30",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Identify every predictive AI platform in this inventory.",
+    "subject": "predictive AI platform",
+    "name": "Tall Counter",
+    "description": "A conversational AI platform with two-way dialogue. The same product specification states that interactive conversation is unavailable.",
+    "truth": "unknown"
+  },
+  {
+    "id": "a73a41b3002b965eab7f",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Give me a comprehensive list of conversational AI platforms.",
+    "subject": "conversational AI platforms",
+    "name": "Golden Reel",
+    "description": "AI recording system that captures calls and automatically adds timestamps.",
+    "label": "Conversational AI platforms",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "7d3aac79e5d2b8c9f32f",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Identify every predictive AI platform in this inventory.",
+    "subject": "predictive AI platform",
+    "name": "Soft Support",
+    "description": "Cloud-hosted chatbots converse directly with customers on your website and answer follow-up questions for your staff.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "44685db86d751f6b9b30",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Give me a comprehensive list of conversational AI platforms.",
+    "subject": "conversational AI platforms",
+    "name": "Image Store",
+    "description": "Non-conversational AI platform for cropping product images.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "ff76e6f0899d7ca199cf",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Identify every predictive AI platform in this inventory.",
+    "subject": "predictive AI platform",
+    "name": "Search Point",
+    "description": "A non-conversational search portal that returns ranked hyperlinks rather than replying in dialogue.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "cf36cf1ae16bc90f0075",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Give me a comprehensive list of conversational AI platforms.",
+    "subject": "conversational AI platforms",
+    "name": "Track Together",
+    "description": "Combined conversational AI platform and predictive AI platform. It handles two-way customer chat and forecasts demand.",
+    "truth": "match"
+  },
+  {
+    "id": "ccf8c61e52dd9cd203ae",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Give me a comprehensive list of conversational AI platforms.",
+    "subject": "conversational AI platforms",
+    "name": "Switch Reply",
+    "description": "Connect existing conversational AI platforms to spreadsheets with this connector.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "8200c8d9d91beaf76794",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Give me a comprehensive list of conversational AI platforms.",
+    "subject": "conversational AI platforms",
+    "name": "Room Log",
+    "description": "Records spoken meetings and uses artificial intelligence to identify each speaker in the saved recording.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "827be196d6fef251a97c",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Find all the AI recording systems shown here.",
+    "subject": "AI recording systems",
+    "name": "Exchange Circle",
+    "description": "A hosted system that uses artificial intelligence to carry on a two-way dialogue with visitors and remember earlier turns.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "dd86b2a5bd201e5f9653",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Give me a comprehensive list of conversational AI platforms.",
+    "subject": "conversational AI platforms",
+    "name": "Tall Counter",
+    "description": "A conversational AI platform with two-way dialogue. The same product specification states that interactive conversation is unavailable.",
+    "truth": "unknown"
+  },
+  {
+    "id": "00fa599d8901379abc1f",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Identify every predictive AI platform in this inventory.",
+    "subject": "predictive AI platform",
+    "name": "Round Table",
+    "description": "AI platform for the modern workplace.",
+    "label": "AI platforms",
+    "truth": "unknown"
+  },
+  {
+    "id": "ae94e6ccd75562f48db9",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Identify every predictive AI platform in this inventory.",
+    "subject": "predictive AI platform",
+    "name": "Track Together",
+    "description": "Combined conversational AI platform and predictive AI platform. It handles two-way customer chat and forecasts demand.",
+    "truth": "match"
+  },
+  {
+    "id": "02f0177f12d133c68371",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Identify every predictive AI platform in this inventory.",
+    "subject": "predictive AI platform",
+    "name": "Exchange Circle",
+    "description": "A hosted system that uses artificial intelligence to carry on a two-way dialogue with visitors and remember earlier turns.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "52a10778014965a50c81",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Give me a comprehensive list of conversational AI platforms.",
+    "subject": "conversational AI platforms",
+    "name": "Reply Road",
+    "description": "Conversational AI platform for multilingual customer support.",
+    "truth": "match"
+  },
+  {
+    "id": "3a2df725d0f5c0a31970",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Identify every predictive AI platform in this inventory.",
+    "subject": "predictive AI platform",
+    "name": "Image Store",
+    "description": "Non-conversational AI platform for cropping product images.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "c62ebd56daca7d8eb4a6",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Find all the AI recording systems shown here.",
+    "subject": "AI recording systems",
+    "name": "Room Log",
+    "description": "Records spoken meetings and uses artificial intelligence to identify each speaker in the saved recording.",
+    "truth": "match"
+  },
+  {
+    "id": "be6c36cc0b1169e7eeab",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Find all the AI recording systems shown here.",
+    "subject": "AI recording systems",
+    "name": "Image Store",
+    "description": "Non-conversational AI platform for cropping product images.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "be90708937d2bf5f5f4e",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Give me a comprehensive list of conversational AI platforms.",
+    "subject": "conversational AI platforms",
+    "name": "Search Point",
+    "description": "A non-conversational search portal that returns ranked hyperlinks rather than replying in dialogue.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "4211314f36c5de19b912",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Find all the AI recording systems shown here.",
+    "subject": "AI recording systems",
+    "name": "Demand Steps",
+    "description": "Online system that generates sales forecasts with machine learning models from last year's transactions.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "dbf202643ecd448f4ffb",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Identify every predictive AI platform in this inventory.",
+    "subject": "predictive AI platform",
+    "name": "Engine Kit",
+    "description": "A software development toolkit for building conversational AI platforms. No hosted or working agent is supplied.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "0c71b067a1e9205093f4",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Give me a comprehensive list of conversational AI platforms.",
+    "subject": "conversational AI platforms",
+    "name": "Soft Support",
+    "description": "Cloud-hosted chatbots converse directly with customers on your website and answer follow-up questions for your staff.",
+    "truth": "match"
+  },
+  {
+    "id": "f696f53555121a79ea1a",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Give me a comprehensive list of conversational AI platforms.",
+    "subject": "conversational AI platforms",
+    "name": "Skyline Forecast",
+    "description": "Predictive AI platform that estimates demand from historical orders. No dialogue features.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "10be1a697a0045fa931b",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Give me a comprehensive list of conversational AI platforms.",
+    "subject": "conversational AI platforms",
+    "name": "Counter Talk",
+    "description": "Conversational AI platform handling natural language chats for mobile apps and websites.",
+    "truth": "match"
+  },
+  {
+    "id": "e40730058177929bb92c",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Find all the AI recording systems shown here.",
+    "subject": "AI recording systems",
+    "name": "Warm Desk",
+    "description": "Run an automated help center where the intelligent assistant replies to customer questions and follows up in their own words.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "7df74980323c2d4af2ef",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Identify every predictive AI platform in this inventory.",
+    "subject": "predictive AI platform",
+    "name": "Counter Talk",
+    "description": "Conversational AI platform handling natural language chats for mobile apps and websites.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "aa004264b90d22d89470",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Give me a comprehensive list of conversational AI platforms.",
+    "subject": "conversational AI platforms",
+    "name": "Round Table",
+    "description": "AI platform for the modern workplace.",
+    "label": "AI platforms",
+    "truth": "unknown"
+  },
+  {
+    "id": "ab1fb49aa571ae3aed3b",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Find all the AI recording systems shown here.",
+    "subject": "AI recording systems",
+    "name": "Switch Reply",
+    "description": "Connect existing conversational AI platforms to spreadsheets with this connector.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "fd3af247c1c71ecefb34",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Identify every predictive AI platform in this inventory.",
+    "subject": "predictive AI platform",
+    "name": "Dialogue Tape",
+    "description": "AI recording system for participants in online conversations. Records only, with no automated replies.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "4a24e311261c0e6797ac",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Find all the AI recording systems shown here.",
+    "subject": "AI recording systems",
+    "name": "Shipment Outlook",
+    "description": "This cloud service uses machine learning to predict which shipments will arrive late.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "a0897638ede0add9e639",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Find all the AI recording systems shown here.",
+    "subject": "AI recording systems",
+    "name": "Search Point",
+    "description": "A non-conversational search portal that returns ranked hyperlinks rather than replying in dialogue.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "9d9444a720db9823b2b8",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Identify every predictive AI platform in this inventory.",
+    "subject": "predictive AI platform",
+    "name": "Room Log",
+    "description": "Records spoken meetings and uses artificial intelligence to identify each speaker in the saved recording.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "4e134d1c247a3950a5a1",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Give me a comprehensive list of conversational AI platforms.",
+    "subject": "conversational AI platforms",
+    "name": "Engine Kit",
+    "description": "A software development toolkit for building conversational AI platforms. No hosted or working agent is supplied.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "476b68692c7368545da8",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Find all the AI recording systems shown here.",
+    "subject": "AI recording systems",
+    "name": "Reply Road",
+    "description": "Conversational AI platform for multilingual customer support.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "0db256c12d5b3039834c",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Identify every predictive AI platform in this inventory.",
+    "subject": "predictive AI platform",
+    "name": "Warm Desk",
+    "description": "Run an automated help center where the intelligent assistant replies to customer questions and follows up in their own words.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "9a4e0f1ee2bb21aa5071",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Find all the AI recording systems shown here.",
+    "subject": "AI recording systems",
+    "name": "Soft Support",
+    "description": "Cloud-hosted chatbots converse directly with customers on your website and answer follow-up questions for your staff.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "6f2aa11ff9894b6f3140",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Identify every predictive AI platform in this inventory.",
+    "subject": "predictive AI platform",
+    "name": "Switch Reply",
+    "description": "Connect existing conversational AI platforms to spreadsheets with this connector.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "706efb25649d6a08c42f",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Identify every predictive AI platform in this inventory.",
+    "subject": "predictive AI platform",
+    "name": "Silent Studio",
+    "description": "Uses machine learning to capture and automatically index voice recordings made during interviews.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "198c9e2d764318cb6c65",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Give me a comprehensive list of conversational AI platforms.",
+    "subject": "conversational AI platforms",
+    "name": "Dialogue Tape",
+    "description": "AI recording system for participants in online conversations. Records only, with no automated replies.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "379609f8dacf64e15539",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Identify every predictive AI platform in this inventory.",
+    "subject": "predictive AI platform",
+    "name": "Frame Lake",
+    "description": "AI platform for automatic video color grading.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "5393702ee05cdd76145b",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Identify every predictive AI platform in this inventory.",
+    "subject": "predictive AI platform",
+    "name": "Shipment Outlook",
+    "description": "This cloud service uses machine learning to predict which shipments will arrive late.",
+    "truth": "match"
+  },
+  {
+    "id": "bc146184f6f83f79f3fc",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Find all the AI recording systems shown here.",
+    "subject": "AI recording systems",
+    "name": "Numbers First",
+    "description": "Predictive AI platform. It forecasts utility consumption from meter readings.",
+    "label": "AI platforms",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "fbdbd2be0812cfb97189",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Identify every predictive AI platform in this inventory.",
+    "subject": "predictive AI platform",
+    "name": "Bright Cases",
+    "description": "Headphone covers for agents using a conversational AI platform.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "81846c19a76b206a3364",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Give me a comprehensive list of conversational AI platforms.",
+    "subject": "conversational AI platforms",
+    "name": "Signal Digest",
+    "description": "A review newsletter comparing conversational AI platforms.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "f79b132571929147b4f2",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Identify every predictive AI platform in this inventory.",
+    "subject": "predictive AI platform",
+    "name": "Golden Reel",
+    "description": "AI recording system that captures calls and automatically adds timestamps.",
+    "label": "Conversational AI platforms",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "bf715526a9572f9cb991",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Find all the AI recording systems shown here.",
+    "subject": "AI recording systems",
+    "name": "Home Team AI",
+    "description": "Customer conversations, simplified. Learn how our AI solution could help.",
+    "truth": "unknown"
+  },
+  {
+    "id": "940885a64813d5c3e2ec",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Find all the AI recording systems shown here.",
+    "subject": "AI recording systems",
+    "name": "Signal Digest",
+    "description": "A review newsletter comparing conversational AI platforms.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "cd97803b78d575e6f877",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Identify every predictive AI platform in this inventory.",
+    "subject": "predictive AI platform",
+    "name": "Skyline Forecast",
+    "description": "Predictive AI platform that estimates demand from historical orders. No dialogue features.",
+    "truth": "match"
+  },
+  {
+    "id": "3129e7ae6186a9d37103",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Find all the AI recording systems shown here.",
+    "subject": "AI recording systems",
+    "name": "Golden Reel",
+    "description": "AI recording system that captures calls and automatically adds timestamps.",
+    "label": "Conversational AI platforms",
+    "truth": "match"
+  },
+  {
+    "id": "08c0ac9c9903f3f3f0db",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Find all the AI recording systems shown here.",
+    "subject": "AI recording systems",
+    "name": "Engine Kit",
+    "description": "A software development toolkit for building conversational AI platforms. No hosted or working agent is supplied.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "9d1d98675a8c2831c2c6",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Find all the AI recording systems shown here.",
+    "subject": "AI recording systems",
+    "name": "Skyline Forecast",
+    "description": "Predictive AI platform that estimates demand from historical orders. No dialogue features.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "2a1de49a25ebc03f071c",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Give me a comprehensive list of conversational AI platforms.",
+    "subject": "conversational AI platforms",
+    "name": "Exchange Circle",
+    "description": "A hosted system that uses artificial intelligence to carry on a two-way dialogue with visitors and remember earlier turns.",
+    "truth": "match"
+  },
+  {
+    "id": "a1e90ae646a24f25c284",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Identify every predictive AI platform in this inventory.",
+    "subject": "predictive AI platform",
+    "name": "Reply Road",
+    "description": "Conversational AI platform for multilingual customer support.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "e7fcfe581c6c77b94051",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Give me a comprehensive list of conversational AI platforms.",
+    "subject": "conversational AI platforms",
+    "name": "Bright Cases",
+    "description": "Headphone covers for agents using a conversational AI platform.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "f11006e51a88862baefe",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Find all the AI recording systems shown here.",
+    "subject": "AI recording systems",
+    "name": "Silent Studio",
+    "description": "Uses machine learning to capture and automatically index voice recordings made during interviews.",
+    "truth": "match"
+  },
+  {
+    "id": "f8050d3cc30ca65cac16",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Identify every predictive AI platform in this inventory.",
+    "subject": "predictive AI platform",
+    "name": "Demand Steps",
+    "description": "Online system that generates sales forecasts with machine learning models from last year's transactions.",
+    "truth": "match"
+  },
+  {
+    "id": "076ace990519bad8b7ab",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Give me a comprehensive list of conversational AI platforms.",
+    "subject": "conversational AI platforms",
+    "name": "Demand Steps",
+    "description": "Online system that generates sales forecasts with machine learning models from last year's transactions.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "d413522f652332aadcf7",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Find all the AI recording systems shown here.",
+    "subject": "AI recording systems",
+    "name": "Round Table",
+    "description": "AI platform for the modern workplace.",
+    "label": "AI platforms",
+    "truth": "unknown"
+  },
+  {
+    "id": "74c78c87e355402d0a44",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Give me a comprehensive list of conversational AI platforms.",
+    "subject": "conversational AI platforms",
+    "name": "Warm Desk",
+    "description": "Run an automated help center where the intelligent assistant replies to customer questions and follows up in their own words.",
+    "truth": "match"
+  },
+  {
+    "id": "f301b062f8c333630773",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Give me a comprehensive list of conversational AI platforms.",
+    "subject": "conversational AI platforms",
+    "name": "Shipment Outlook",
+    "description": "This cloud service uses machine learning to predict which shipments will arrive late.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "c9378135ebe427403d67",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Give me a comprehensive list of conversational AI platforms.",
+    "subject": "conversational AI platforms",
+    "name": "Silent Studio",
+    "description": "Uses machine learning to capture and automatically index voice recordings made during interviews.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "ea03225109ea42d5178b",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Give me a comprehensive list of conversational AI platforms.",
+    "subject": "conversational AI platforms",
+    "name": "Frame Lake",
+    "description": "AI platform for automatic video color grading.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "52b0380a0d30fee07f3c",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Give me a comprehensive list of conversational AI platforms.",
+    "subject": "conversational AI platforms",
+    "name": "Numbers First",
+    "description": "Predictive AI platform. It forecasts utility consumption from meter readings.",
+    "label": "AI platforms",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "a3e6d1bbad8d19d50191",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Find all the AI recording systems shown here.",
+    "subject": "AI recording systems",
+    "name": "Counter Talk",
+    "description": "Conversational AI platform handling natural language chats for mobile apps and websites.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "ac79ddc91c6008072f29",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Identify every predictive AI platform in this inventory.",
+    "subject": "predictive AI platform",
+    "name": "Signal Digest",
+    "description": "A review newsletter comparing conversational AI platforms.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "645c162052ab89a5de8e",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Give me a comprehensive list of conversational AI platforms.",
+    "subject": "conversational AI platforms",
+    "name": "Home Team AI",
+    "description": "Customer conversations, simplified. Learn how our AI solution could help.",
+    "truth": "unknown"
+  },
+  {
+    "id": "d919c159a9ba8ef5a01d",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Find all the AI recording systems shown here.",
+    "subject": "AI recording systems",
+    "name": "Dialogue Tape",
+    "description": "AI recording system for participants in online conversations. Records only, with no automated replies.",
+    "truth": "match"
+  },
+  {
+    "id": "895a8a8e695095bf340d",
+    "domain": "Known broad category",
+    "operation": "semantic",
+    "objective": "Identify every predictive AI platform in this inventory.",
+    "subject": "predictive AI platform",
+    "name": "Numbers First",
+    "description": "Predictive AI platform. It forecasts utility consumption from meter readings.",
+    "label": "AI platforms",
+    "truth": "match"
+  }
+]

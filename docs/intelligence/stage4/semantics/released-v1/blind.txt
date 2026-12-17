@@ -1,0 +1,376 @@
+# Industrial equipment | plant-room
+? semantic | Compile the full list of [industrial air compressors] sold here.
+? semantic | Inventory all of the [industrial vacuum pumps] in this catalog.
+DN | Ashgrove R22 | Rotary screw air compressor for industrial plants with multiple pneumatic tools. | Plant utilities
+PN | Pocket Works Reciprocator | Shop-floor unit draws in room air, raises its pressure and fills the receiver for the factory's air tools.
+PN | Highbar Cabinet | This machine takes atmospheric air up to eight bar to supply the assembly line. | Machinery | compressed air; factories
+DN | KX Air Twin | Industrial air compressor with a separate refrigerated dryer. | Air treatment
+OD | Gorse Station | Two functions in one cabinet. An industrial air compressor supplies machinery and a vacuum pump evacuates sealed process tanks.
+ND | Hollowstream V | Oil-free industrial vacuum pump for packaging machinery. | Rotary machines
+NP | Rill 200 | Removes air from closed factory chambers to leave a partial vacuum with every stroke. | Gas handling
+NP | Torricel | A motorized unit for evacuating gases from industrial vessels until the pressure inside is well below atmospheric.
+ND | Lowline | Industrial vacuum pump with a variable-speed drive. | Packaging
+NP | Tray 6E | Piston machine for extracting air from packaging chambers to produce near-vacuum conditions in a food plant.
+AN | Sharps Kit | Air compressor replacement pistons and seals, sold as a set. | Industrial air compressors
+NA | Clayfield Oil | One-litre bottle of lubricant for industrial vacuum pumps. | Fluids
+NN | Foxtrot Balance | Factory air-quality meter. Displays airborne dust levels.
+II | Dispatch Loom | Connect the control panels of your compressors and vacuum pumps to our monitoring dashboard.
+SX | AirPort Mini | A tiny car tire compressor for personal use. It has no suction mode.
+UU | Plant Assembly 73 | Revision two. Contact factory for capabilities.
+VU | Able Press Room | Upgrade for industrial compressed air systems. Model supplied depends on plant conditions.
+NC | Jet Draw | The unit is an industrial vacuum pump. Specification sheet for this unit says it cannot pump gas or create a vacuum.
+
+# Agriculture | greenhouse
+? semantic | In the farm supply section, what [automatic irrigation controllers] are available?
+P | Dryspell | Set watering times for each field. This panel opens and closes the valves on schedule while you're away. | Farm controls
+D | Rootset | Automatic irrigation controller for orchards, with an outdoor enclosure.
+O | Pine Glass | Greenhouse automation cabinet includes irrigation control, opening water valves on a timer, as well as vent controls.
+P | Barnclock | Switches the sprinkler lines on at sunrise and stops them after a duration you choose.
+P | Tiller Soil Mate | Checks the soil sensor and starts the drip system whenever the bed gets dry. | Devices | irrigation
+D | Cielo 12-zone | Weather-aware automatic irrigation controller. Rain delays supported.
+A | Seedbed Socket | Mounting bracket for all Cielo automatic irrigation controllers.
+I | Farm diary sync | Connector for importing watering logs from third-party irrigation controllers. | Automation | controllers
+X | Six Turn | Manual irrigation switchboard. No unattended schedules or automatic control.
+M | Orchard Almanac | How a grower reduced water consumption with automatic irrigation controllers.
+N | Lilydrip | Irrigation tubing with pressure-compensating emitters.
+N | Match Day | Moisture gauge displays readings on a dial for the farmer to inspect.
+V | Ribbon Systems | Smarter irrigation starts here. Check your phone to see what needs watering.
+U | Arbor Hub | Control and monitoring panel for precision agriculture.
+X | SpringPanel | Irrigation was on the roadmap, but the current greenhouse controller only operates fans.
+
+# Medical equipment | imaging
+? semantic | Identify the [portable ultrasound scanners] in these entries.
+O | Tern Imaging Cart | Battery-powered, portable ultrasound scanner also offered with a rolling dock. | Imaging
+P | Birch P7 | Hand-carried sonography unit for bedside examinations. Shows live images on its fold-out screen.
+D | Field Echo | A portable diagnostic ultrasound scanner with an integrated display.
+P | Travelling Wave | Pocket-size diagnostic imager that uses reflected high-frequency sound to display internal anatomy.
+D | Dune Scan | Portable ultrasound scanner. Can be taken from ward to ward.
+P | Atlas Home Visit | Carry this compact sonogram machine in a shoulder bag to view real-time scans during home visits. | Devices
+A | Fleece Band | Carrying strap for portable ultrasound scanners. | Portable ultrasound scanners
+N | Mineral Arc | Portable X-ray machine for bedside radiographs.
+B | Blue Core | Signal processing board for manufacturers building new portable ultrasound scanners.
+X | East Tower | Permanently installed ultrasound scanner bolted to a dedicated examination suite. Cannot be moved.
+I | Radiant Vault | Archive interface for importing images produced by portable ultrasound scanners. | Records
+N | Velvet Pulse | Handheld ultrasonic cleaner for spectacles and other small objects.
+V | Stillwater System | Diagnostic ultrasound scanner for clinical use. Contact sales about installation options.
+U | Quill | Mobile imaging solution. | Point of care
+C | Wave Lite | Claimed to be a portable ultrasound scanner. The same model is described as permanently fixed and nonportable in the specifications.
+
+# Education | language-lab
+? semantic | Please find all [language tutoring apps] for learners.
+? semantic | Which entries are [language proficiency testing apps]?
+DN | South Stair | Private language tutoring app. Students get help from a teacher by video. No tests are offered.
+PN | Olive Stone | Use this app to work one-on-one with a Spanish instructor who gives individual speaking lessons and feedback.
+PN | Pairspace | An app that teaches Italian in personal sessions and corrects your pronunciation as you practise.
+DN | Peach Verb | Language tutoring app for learners of Swedish and Finnish.
+OO | Minaret | Language tutoring app with personal lessons and a built-in language proficiency test that places learners by level.
+OP | Small Studio | This app pairs French learners with a private language tutor and independently assesses reading and listening to assign a proficiency level.
+ND | Score Bridge | Language proficiency testing app. Tests and reports only.
+NP | Contour | Mobile assessment estimates a learner's speaking and writing level in German. No lessons included.
+NP | Fresh Script | Take a timed online English exam in the app and receive a score describing how fluently you use the language.
+ND | Listening Map | Smartphone language proficiency testing app for hiring teams. | Assessment
+XN | Work Cards | A Spanish flash-card game. No personal instruction or level exams.
+BN | Course Kit | Build your own language tutoring apps with this source-code library. | Developer resources
+II | Ledger Room | Connect your tutoring and proficiency testing apps to a single student register.
+NS | Gold Pen | Proficiency exams in a local school hall. Pencil and paper, with no app.
+VV | Short Hop | Improve and check your language skills while commuting.
+UN | Orchid Tutors | Meet a private language teacher. Details about booking and lesson delivery available upon request.
+UC | Word Beacon | The app offers a full English proficiency test. Its current feature list states no tests are available.
+
+# Financial software | invoice-cash
+? semantic | Return every [invoice factoring platform] for small businesses.
+P | Front Money | Online marketplace where smaller companies sell unpaid invoices to investors for immediate cash, minus a discount.
+D | InvoiceMesh | Invoice factoring platform for small and medium enterprises. | Working capital
+P | Tomorrow Early | Small suppliers can use our site to transfer their outstanding receivables to a finance company for an agreed purchase price today.
+O | Amber Books | Combines bookkeeping with an invoice factoring platform expressly available to small firms.
+D | Brooklet | Self-serve invoice factoring platform for sole traders and small businesses.
+N | Totals Line | Prepare invoices and email polite automated reminders when small business customers pay late.
+X | Hedgerow Loans | Working-capital loans secured by invoices. We never purchase your receivables.
+I | Blue Stripe Export | Send accounting data to a supported invoice factoring platform through our add-on.
+S | Province Invoice | Invoice factoring platform reserved exclusively for public companies with over ten thousand employees.
+M | Before You Sell | This calculator estimates what a small business might pay an invoice factoring platform. | Invoice factoring
+N | Receipt Frame | Point-of-sale software to record cash transactions and issue receipts.
+U | Paper Current | Release cash tied up in your business. | Finance
+V | Advance Road | Platform for financing invoices. The financing structure and customer size limits vary by provider.
+C | Tin River | Our invoice factoring platform accepts small enterprises. This service is restricted to large corporations, with small enterprises ineligible.
+
+# Environmental monitoring | street-station
+? semantic | List the [outdoor air quality monitors] in this collection.
+? exact_tag | Select items that carry the exact tag "[air quality]".
+DE | Aero West | Outdoor air quality monitor for city streets. | Air sensors | air quality; streets
+PW | Junction Post | Weatherproof roadside station measures fine particles and nitrogen dioxide in the air every minute. | Monitoring | outdoor air quality
+PE | Town Watch | Mount this sensor on a lamp post to track ambient air pollution throughout the day. | Sensors | air quality; communities
+DW | Light Field | Solar outdoor air quality monitor with a public display. | Air quality | solar; clean air
+OE | District Scope | Outdoor air quality and noise monitor for construction sites. | Construction | air quality
+PW | Pocket Haze | Wear this badge outdoors to log airborne soot concentrations along your walk. | Wearables | soot; travel
+SE | Sleep Well | Air quality monitor for indoor bedrooms only. | Home | air quality; indoor
+AW | Dust Hood | Replacement rain cover for an outdoor air quality monitor. | Enclosures | rain
+IE | Node Transfer | Import data from outdoor air quality monitors into a traffic model. | Software | air quality
+NW | Flow Logger | Records dissolved oxygen in river water. | Water | river monitoring
+NE | Street Fan | Portable air purifier. It filters particulates and has no pollution sensing capability. | Appliances | air quality
+ME | Open Archive | An archive of city council reports on outdoor air quality monitors. | Archives | air quality; public policy
+VW | Seedling | Air quality monitor. Ask us about suitable installation sites. | Sensors | sensors
+UE | Mistral | A cleaner city begins with better information. | Green cities | air quality
+CW | Town Cube | Rated for permanent outdoor air monitoring. Safety notice says to monitor air indoors only and never take this unit outside. | Hardware | urban air
+
+# Scientific instruments | optical-bench
+? semantic | I'm looking for [optical spectrometers]. List all suitable instruments.
+P | Tilt Prism | Separates incoming light by wavelength and records how much power is present at each wavelength.
+P | Bench Mark V | Scan a visible light source to obtain an intensity-versus-wavelength graph.
+D | Cobalt Reader | Optical spectrometer covering the visible and near-infrared ranges.
+O | Fiber Table | A microscope with a built-in optical spectrometer to measure the spectrum of light from small samples.
+P | Line Plotter | Measures the distribution of light intensity across the visible spectrum. Exports a spectrum for each measurement.
+D | Lucent U | USB optical spectrometer for teaching laboratories.
+A | Pinstripe | A calibration lamp for optical spectrometers.
+N | Quartz Mass | A mass spectrometer that separates ion signals by mass-to-charge ratio.
+N | On Axis | Digital lux meter providing a single combined illuminance value.
+M | Spectral Notes | A printed handbook on the practical use of optical spectrometers.
+B | Pattern Core | Diffraction grating supplied to engineers building optical spectrometers.
+I | Signal Loom | A driver that enables another application to connect to compatible optical spectrometers.
+V | Cedar Box | Spectrum analyzer. Contact the manufacturer for frequency range and input connector.
+U | Broadview | Optical measurement system. | Laboratory instrumentation
+
+# Logistics | terminal
+? semantic | Find [freight shipment tracking software] in the logistics directory.
+? semantic | List every [loading dock scheduling system] for warehouses.
+DN | RailTrace | Freight shipment tracking software for tracking loaded railcars in transit.
+PN | Box Route | Shows dispatchers the current location and movement history of each cargo container on an interactive map.
+PN | BlueCargo | Web application for following individual consignments from pickup through delivery, with status alerts for shippers.
+DN | Where Is It | Ocean freight shipment tracking software with real-time vessel positions for each shipment.
+OO | Yard Axis | Warehouse loading dock scheduling system and freight tracking software in a single dashboard.
+ND | Dock Ring | Loading dock scheduling system for distribution warehouses. Self-service appointment creation.
+NP | Shift Ledger | Carriers reserve a warehouse door and a time slot online to unload their trucks.
+NP | Warehouse Call | This portal organizes truck arrival times and assigns a loading bay to each booking at the depot.
+ND | Gate Slate | Warehouse loading dock scheduling software with a daily time grid.
+NX | Stow Shelf | Manage warehouse shelf space. No loading dock schedules.
+IN | Cargo Video | Connectors for linking freight shipment tracking software to customer service tools.
+NS | Sea Tow | Booking service for marina berths and pleasure boat moorings.
+NA | Bay Signs | Outdoor digital signs used with loading dock scheduling systems. Scheduling server sold separately.
+NN | Fleet Bench | Estimate the fuel bill for a proposed route. | Fleet software
+VU | Way Checker | Get shipment updates from our team. Call for more about available tracking options.
+UV | Carriage Link | A modern approach to arranging visits at distribution centers.
+UC | Yard Mentor | This program schedules warehouse loading appointments. Our current product sheet says it cannot book dock appointments.
+
+# Manufacturing | layer-shop
+? semantic | List every [metal 3D printer] in the manufacturing equipment catalog. | products
+D | Alloy Cabinet | Metal 3D printer producing custom industrial parts. | Manufacturing | production | products
+P | Layer Arc | Machine that builds three-dimensional steel components by depositing metal in successive layers from a digital file. | Machinery | steel | products
+P | Newton Beam | Industrial system for additive manufacturing of finished titanium parts directly from CAD models. | Fabrication | additive | products
+O | Hybricell | Combined metal 3D printer and milling station. | Machining | hybrid | products
+D | Foundry Jet | A compact metal 3D printer with a removable build plate. | Metalworking | additive | products
+P | Forgepress | Additive manufacturing machine making solid aluminum parts one layer at a time. | Production | assembly | products
+A | Bed Shield | Cover for the build platform of a metal 3D printer. | Metal 3D printers | maintenance | products
+N | Deep Channel | CNC mill machines a workpiece by cutting stock away. | Cutting | milling | products
+T | Five Machines Compared | Readers' reviews of the latest metal 3D printers. | Machines | metal | reviews
+I | Slicer Link | Toolpath exporter for industrial metal 3D printers. | CAD | software | products
+X | Sprig PLA | Polymer filament printer that does not support metal. | 3D printers | prototyping | products
+B | Pocket Emitter | Print head assembly for manufacturers building metal 3D printers. | Components | spare parts | products
+V | Box Mill | Commercial 3D printer. Supported materials available on request. | Printing | precision | products
+U | Clover 3 | Bringing flexibility to modern fabrication. | Machinery | metals | products
+
+# Renewable energy | solar-roof
+? semantic | Which entries describe [residential solar inverters]?
+D | Shift Home | Residential solar inverter for single-family homes.
+P | Sun Step | Converts DC electricity from rooftop solar panels to AC for a household's appliances.
+P | Wall Kite | A box for home photovoltaic systems that turns the panels' direct current into alternating current.
+O | Current House | Solar inverter and battery charger for residential installations.
+P | Copper Switch | Converts electricity from domestic PV arrays into mains-frequency AC for homes. | Electrical
+D | Slate Tide | Residential solar inverter. Includes a power display and wall bracket.
+S | Range Grid | Utility-scale solar inverter for grid farms only. Unsuitable for homes.
+N | Smooth Sky | Home solar panels that convert sunlight into DC power.
+A | Eaves Rack | Wall bracket for residential solar inverters. | Inverter accessories
+I | Roof Portal | View production readings gathered from a residential solar inverter via our mobile app.
+M | Watt Report | Review of maintenance costs for residential solar inverters.
+X | River Island | Home wind turbine inverter. Does not support solar panels.
+V | Fleet Volt | Solar inverter for grid-connected installations. Customer segment unspecified.
+U | Sky Office | A new standard for your home energy system.
+C | Retrofit 4 | Described as a residential solar inverter. Installation conditions explicitly forbid residential use of this unit.
+
+# Consumer electronics | listening-room
+? semantic | Return the [active noise cancelling headphones] sold by these vendors.
+D | Cove Studio | Over-ear active noise cancelling headphones.
+P | Tram Quiet | Wear these headphones on a train. Tiny microphones detect surrounding sound and the earcups play the opposite waveform to cancel it.
+P | Sunday Halo | Wireless stereo headset with two full-size earcups and electronic suppression of external sound for the listener.
+D | Fielder 2 | Foldable active noise-canceling headphones with detachable cable.
+O | Dawn Travel | Headphones with active noise cancellation and a switchable transparency mode.
+P | Tune Outside | Over-ear headset that samples the room noise and generates anti-noise so you hear less of it.
+X | Quiet Foam | Headphones with thick cushions for passive noise isolation only. No active cancellation.
+S | Clear Voice | Headset cancels ambient noise at the outgoing microphone only. The wearer hears the room normally.
+A | New Cushions | Replacement pads for active noise cancelling headphones. | Active noise cancelling headphones
+G | Hush Desk | Desktop noise generator that plays background sound to mask chatter.
+B | Chip Forest | Power-saving chipset for building active noise cancelling headphones.
+N | Silent Wall | Acoustic panels that absorb reflections in a recording space.
+U | Juniper One | Rediscover silence with our new personal audio range.
+V | Pine BT | Noise-reducing headphones. Method of noise reduction unspecified.
+
+# Professional services | office-bureau
+? semantic | Find providers offering [tax return preparation services].
+? semantic | Give me all [payroll processing services] in this directory.
+DN | Cedar Returns | Individual income tax return preparation service for self-employed clients.
+PN | Jordan Bench | Our accountants complete your annual income tax forms, check your deductions and submit the return on your behalf.
+PN | Apricot Year | Bring your receipts to the office. Our team fills in your business's tax return and sends it for your signature.
+DN | Ledger Pier | Tax return preparation services for owner-managed businesses. | Accountants
+OO | River and Co | Outsourced payroll processing services and preparation of individual and company tax returns.
+ND | Wages Ready | Weekly and monthly payroll processing services for small employers.
+NP | Payslip Team | Send us approved timesheets. We calculate the wages owed, issue payslips and deposit everyone's pay.
+NP | Sum Office | We run the pay cycle for you from hours worked and statutory deductions through payment of staff.
+ND | Copper Hill Bureau | Full-service payroll processing for hospitality businesses.
+XX | One Chair | Tax advisory consultations only. We neither prepare returns nor process payroll.
+NS | Hourglass | Time tracking software for employees. Wages are processed by the customer.
+BS | Wages Academy | A short training course for accountants establishing a tax preparation practice. Includes a payroll processing module.
+IS | Book Sync | A plugin linking tax return preparation services to cloud bookkeeping programs.
+VN | Flower Lane | Local assistance with your annual tax obligations. Ask which forms we support.
+UV | Tall Bridge | Administration of employee records and pay-related paperwork.
+CU | Fine Pen | We prepare tax returns for clients. The same contract states tax return preparation is never provided.
+
+# Scholarships | funding-list
+? semantic | Give me all [need-based tuition scholarships] for undergraduate students.
+D | Blue Orchard Award | Need-based tuition scholarship for undergraduate students. | Student aid
+P | East Bay Bursary | A first-degree student with demonstrated financial hardship can receive a nonrepayable grant covering half their tuition fees.
+P | Port Street Fund | Undergraduate applicants from low-income households receive a tuition waiver paid directly by this award. No repayment.
+D | North Field Trust | Need-based undergraduate tuition scholarships available to first-year college students.
+O | Iona Award | Need-based scholarship covering both tuition fees and books for university undergraduates who meet an academic minimum.
+P | Open Lecture | Grants toward bachelor's degree tuition are awarded according to an assessment of the student's financial need.
+S | Ten Papers | A scholarship for undergraduates with financial need that pays only for textbooks, excluding tuition.
+X | Fox Cup | Undergraduate tuition scholarships based on examination ranking alone, regardless of income.
+S | Plaza Fund | Need-based tuition scholarships exclusively for postgraduate students.
+N | Deferred Year | A tuition loan for students with financial need. Full repayment required after graduation.
+M | The Aid Finder | A subscription database of need-based tuition scholarships.
+V | Sunny Days | Undergraduate scholarship based on financial need. Eligible costs vary by award letter.
+U | First in Family | University tuition scholarship for undergraduates. Contact us for selection criteria.
+C | Greenhill Tuition | Undergraduate tuition scholarship restricted to applicants with demonstrated need. Selection policy says financial need is disregarded entirely.
+
+# Employment listings | writing-jobs
+? semantic | Which listings are for [fully remote technical writer jobs]?
+P | Field Manual Author | Work from anywhere writing and maintaining equipment manuals for a pump manufacturer. No office attendance.
+D | Documentation Specialist | Fully remote technical writer job for an API provider.
+P | Developer Writer | Join our team to produce software reference documentation. All work is from home with no in-person requirements.
+O | Product Team Writer | Fully remote position splitting time between technical writing for our help center and editing release notes.
+D | Technical Writer II | This is a fully remote technical writer role. Applicants must live in the specified time zone.
+S | Campus Writer | Technical writer job requiring office attendance every Wednesday. Remote on other days.
+X | Build Docs | Technical writer based at our plant. Remote work is not permitted. | Remote jobs
+N | Search Editor | Fully remote job writing lifestyle advertisements and product slogans.
+M | Recruiter Post | Recruiter wanted to hire technical writers for remote teams. This position is entirely remote.
+B | Word Course | Career training for people seeking fully remote technical writer jobs.
+N | Script Tester | Fully remote software test engineer. Checks examples supplied by the technical writer.
+V | Technical Content Lead | Technical writer needed for an industrial software firm. Flexible work location.
+U | Work on the Web | A fully remote editorial vacancy. Subject matter to be discussed.
+C | API Guide Author | Fully remote technical writer needed. Mandatory daily attendance at headquarters is a condition of employment.
+
+# Creative software | drawing-board
+? semantic | I need a list of [vector graphics editors] from this catalog.
+? exact_label | Collect entries whose category label is exactly "[Vector graphics]".
+DE | Line Room | Vector graphics editor with gradients and path operations. | Vector graphics
+PW | PathSmith | Create and edit resolution-independent illustrations by moving Bézier control points and reshaping paths. | Illustration
+PE | SVG Studio | Draw and revise scalable vector artwork with editable curves and shapes. | Vector graphics
+OE | Duplex Paint | Raster painting software that also includes a full vector graphics editor. | Vector graphics
+DW | Ampersand | A browser-based vector graphics editor for designing icons. | Vector graphics editors
+PW | Curve Hall | Software for changing the nodes, strokes and fills in SVG drawings. | Design | Vector graphics
+NE | Block Garden | A package of downloadable vector icons for presentations. | Vector graphics
+XW | Vista View | Read-only viewer for vector graphics files. Editing is disabled. | File viewer
+AW | Pen Tablet | Pressure-sensitive drawing tablet for use with vector graphics editors. | Hardware
+BE | Smooth Engine | A rendering library for teams building their own vector graphics editors. | Vector graphics
+IW | Export Wire | Upload current work from a vector graphics editor to a publishing system. | Connectors
+NW | Blue Raster | Photo retouching app for pixel-based images only. | Image editing
+VW | Open Page | Graphics software with support for importing SVG files. | Design tools
+UE | Pebble | Creative workspace for artists and illustrators. | Vector graphics
+
+# Accessibility | meeting-access
+? semantic | Which entries provide [live captioning for meetings]?
+D | TypeNow | Live captioning for meetings with remote participants, displayed in the meeting window.
+P | Room Letter | Our operators type the speakers' words as your meeting happens. The text is projected for attendees to read.
+O | Legal Room | Live meeting captions plus edited transcripts delivered the following day.
+P | Near Text | See what the other people in your video conference are saying in real time, as written lines under the video.
+D | Open Panel Words | Live captioning for in-person meetings and town halls.
+N | Subbed Shows | Add subtitles to prerecorded entertainment videos.
+X | End of Day | Meeting transcripts sent after the session ends. We do not offer live captions.
+A | Silver Stand | Tablet stand for displaying live meeting captions near a conference table.
+I | Connect Access | Pass session IDs to another company's live captioning service from your meeting calendar.
+G | Live Count | A meeting timer with a countdown for each speaker.
+U | Everyone Heard | Inclusive services for meetings with large audiences.
+V | Screen Words | Captioning services for meeting video. Turnaround depends on your plan.
+
+# Marine supplies | harbor-safety
+? semantic | Please give me every [inflatable life jacket] sold here.
+P | Seawatch | Wear this personal flotation vest over your clothes. It fills with gas automatically if you fall in the water.
+D | Harbor Whisper | CO2 inflatable life jacket for use on sailboats.
+O | Double Tether | Inflatable life jacket with integrated deck harness.
+P | Swift Buoy | A buoyancy vest worn over clothing that fills with air when you pull its inflation cord.
+D | Rip Tide Vest | An inflatable lifejacket for coastal boating.
+A | Re-arm 9 | Spare inflation cartridge for an inflatable life jacket.
+N | Rescue Roll | An inflatable rescue raft for up to four passengers. | Safety
+G | Fox Shell | Waterproof sailing jacket with reflective tape and no flotation capability.
+X | Sea Brick | Foam life jacket. This model is not inflatable.
+M | Knot Book | Pocket guide to servicing inflatable life jackets.
+V | Breakwater | Personal flotation vest, adult sizes. | Jackets
+C | Coaster Slim | The Coaster Slim is an inflatable life jacket. The accompanying description calls it a fixed foam vest that cannot inflate.
+
+# Civic resources | civic-guides
+? semantic | Gather all [guides to starting a neighborhood composting program]. | guides
+D | Block to Bed | A practical guide to starting a neighborhood composting program. | Zero waste | organics | guides
+P | One Bin at a Time | Step-by-step instructions for neighbors to set up a shared site for turning food scraps into compost. | Public resources | food waste | guides
+P | Turning Together | Learn how to organize residents, choose a site and launch a community composting scheme on your block. | Community | soil | guides
+O | The Shared Plot Manual | Guide to starting a community garden and a neighborhood composting program. | Gardening | compost | guides
+T | An Urban Experiment | A news article reporting on a neighborhood composting program launched last week. | News | composting | articles
+T | Which Booklet Worked | A review of guides to starting a neighborhood composting program. | Editorial | compost | reviews
+T | Starter Pack | Bins and hand tools for starting a neighborhood composting program. | Guides | composting | products
+S | Indoor Green | Guide to composting scraps indoors in one household using a countertop bin. | Home | kitchens | guides
+N | Pay As You Throw | Guide to municipal refuse collection fees. | Services | recycling | guides
+X | Mature Pile | A maintenance guide for existing community compost sites. It excludes planning and startup. | Community | compost | guides
+U | Street Power | Learn about neighborhood waste projects. | Public resources | recycling | guides
+V | Fresh Ground | Composting basics and practical tips for residents. | Community | gardening | guides
+
+# Sound engineering | studio-rack
+? semantic | Which of these are [vocal pitch correction plugins]?
+D | Even Note | Vocal pitch correction plugin for studio recording software.
+P | Leadline | Insert this effect in your DAW to bring out-of-tune singing back to the intended musical notes.
+P | Song Surgeon | A plugin that moves flat and sharp notes in a recorded vocal onto the nearest key of a chosen scale.
+O | Vox Tools | A vocal pitch correction plugin with additional harmony generation.
+D | Chord Forty | Real-time pitch-correction plug-in for singers.
+S | Room Piano | Piano pitch correction plugin designed only for tuning sampled piano notes. It cannot process voices.
+X | Bright Meter | Vocal pitch analyzer. Displays tuning errors without changing the sound.
+A | Natural Pack | A preset bundle for the Even Note vocal pitch correction plugin. Requires a separate license for the plugin.
+N | Wide Hall | Reverb plugin for making dry vocal tracks sound spacious.
+B | Seed Audio | Development framework for creating vocal pitch correction plugins.
+V | Silver Mic | Fix tuning in sung vocals. Ask whether it works with your preferred workstation.
+U | Nectar Rack | Vocal effects bundle. | Studio tools
+C | Exact Sing | Automatic pitch correction for vocal tracks included in this plugin. Product specification denies any pitch-altering feature.
+
+# Library services | book-lending
+? semantic | Show all [interlibrary loan services].
+? semantic | Find the [digitization services for rare books] listed here.
+DN | Books Beyond | Interlibrary loan service for registered readers.
+PN | Branch Connect | If we lack a title, our librarians borrow a copy from a partner library for you to pick up and return here.
+PN | Library Courier Request | Order a library book from another institution through your home library. We arrange the loan and return.
+DN | Regional Lending Desk | Interlibrary loan services covering printed monographs.
+OO | University Exchange | Interlibrary loans and on-demand digitization services for rare books in our special collections.
+ND | Old Page | Digitization service for rare books and manuscripts.
+NP | Scroll Lens | Our imaging technicians scan fragile early printed volumes and return a searchable electronic facsimile for each rare title.
+ND | Chapter Archive | Rare book digitization services, including conservation-safe page capture.
+NP | Quiet Glass | We make digital copies of scarce historical books for owners who send the volumes to our preservation studio.
+NX | Cove Bindery | We restore damaged rare books by hand. We do not produce digital copies.
+NN | Catalog Tutor | One-to-one help learning how to search library catalogs.
+AN | Parcel Reeds | Reusable padded shipping envelopes for the interlibrary loan service.
+NI | Vault Adapter | Sync files supplied by rare book digitization services to your digital library.
+VU | Library Runner | We arrange access to material beyond your local collection. | Access services
+UV | Golden Text | Our archive team cares for rare volumes. Ask about reproduction options.
+
+# Language services | spoken-word
+? semantic | Provide the list of [simultaneous interpreting services] for conferences.
+D | Forum Languages | Simultaneous interpreting services for conferences in six language pairs.
+P | Podium Circle | Our interpreters translate what a conference speaker is saying into another spoken language while the speaker continues talking.
+P | Second Voice | We staff conference booths with linguists who render the speech live over delegates' headphones without pauses for translation.
+D | Nine Nations | Hire a team for simultaneous conference interpretation. On-site and multilingual.
+O | River Linguists | Written translation and simultaneous interpreting services for in-person conferences.
+P | Global Hall | Conference attendees listen to a live oral translation from our interpreters as each address is being delivered.
+D | Vista Delegates | Conference simultaneous interpreter service. Reserve an interpreter by the half-day.
+S | Wait Your Turn | Consecutive interpreting service for conferences. The speaker pauses after each paragraph for our interpreter.
+N | Manuscript Desk | Translation and editing of written conference proceedings.
+A | Booth Now | Rent headsets and portable soundproof booths for conferences using simultaneous interpretation.
+X | Bridge Tutors | Live conference caption writers. We do not offer translation or interpreting.
+S | Front Door | Simultaneous interpretation is available exclusively for individual telephone appointments. We do not cover events.
+B | Linguist Centre | Training course for aspiring simultaneous conference interpreters, including on-site practice.
+M | Program Bureau | Editorial service for publications about simultaneous interpreting.
+V | Ever Present | Interpreters for conferences in nine languages. Available modes depend on the event.
+U | Dialogue Point | Multilingual conference support for busy organizers. | Professional services
+C | Free Talk | Conference interpreters translate as speakers talk without pauses. This service mandates a pause for translation after every sentence and excludes simultaneous interpreting.

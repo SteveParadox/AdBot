@@ -1,0 +1,10 @@
+{
+  "PROTOCOL.md": "e199a061d5c2a1fc1324488b5e5edd17364086a6666b6a630e036f0c26058ee7",
+  "CONTROL_POLICY.md": "904d6c50ba03d04388704da50fb6f804bc04aafdf812a11cf06e4adaf6317b2e",
+  "compose.py": "62e08231fa50289ac7579c3761719af5688bc49c12307e7a61387e4a3a605def",
+  "grade.py": "797e0f26fc799f6184e8e71cd815c1ab3af1f00bb446185fe372e7f1b8737dee",
+  "controls.py": "f453b757c33aa8cfe9d9bfade647744db60f41ee6092d06de02eec1d9eb7a365",
+  "controls.txt": "e1f0929c6ebabe90f18f8cad0d2dd6addc12f737a3ccba2916ed4b8b53987709",
+  "controls.json": "270f42f4d58f5c268600ef63731fd69570529999cc23b28e31d1784cadda005b",
+  "controls.annotations.json": "e5e5380598cee70f1523c53c293667b431bd7c278d07a86afc42d2181aa5b2bf"
+}

@@ -1,0 +1,4604 @@
+[
+  {
+    "id": "674d583bc98828779103",
+    "domain": "Creative software",
+    "operation": "semantic",
+    "objective": "I need a list of vector graphics editors from this catalog.",
+    "subject": "vector graphics editors",
+    "name": "Pen Tablet",
+    "description": "Pressure-sensitive drawing tablet for use with vector graphics editors.",
+    "label": "Hardware",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "15845ed23221bc035e8e",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Give me all payroll processing services in this directory.",
+    "subject": "payroll processing services",
+    "name": "Book Sync",
+    "description": "A plugin linking tax return preparation services to cloud bookkeeping programs.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "8c3b381450b3192395db",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Give me all payroll processing services in this directory.",
+    "subject": "payroll processing services",
+    "name": "Jordan Bench",
+    "description": "Our accountants complete your annual income tax forms, check your deductions and submit the return on your behalf.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "4fa239ccfcaef9361e9b",
+    "domain": "Language services",
+    "operation": "semantic",
+    "objective": "Provide the list of simultaneous interpreting services for conferences.",
+    "subject": "simultaneous interpreting services",
+    "name": "Manuscript Desk",
+    "description": "Translation and editing of written conference proceedings.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "a604dd18f3a431427ece",
+    "domain": "Environmental monitoring",
+    "operation": "semantic",
+    "objective": "List the outdoor air quality monitors in this collection.",
+    "subject": "outdoor air quality monitors",
+    "name": "Aero West",
+    "description": "Outdoor air quality monitor for city streets.",
+    "label": "Air sensors",
+    "tags": [
+      "air quality",
+      "streets"
+    ],
+    "truth": "match"
+  },
+  {
+    "id": "bd041909b41664b1d460",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Show all interlibrary loan services.",
+    "subject": "interlibrary loan services",
+    "name": "Library Courier Request",
+    "description": "Order a library book from another institution through your home library. We arrange the loan and return.",
+    "truth": "match"
+  },
+  {
+    "id": "75e2437579c5cb5df838",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Find freight shipment tracking software in the logistics directory.",
+    "subject": "freight shipment tracking software",
+    "name": "Stow Shelf",
+    "description": "Manage warehouse shelf space. No loading dock schedules.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "5501b3d5e3b6dabf3230",
+    "domain": "Language services",
+    "operation": "semantic",
+    "objective": "Provide the list of simultaneous interpreting services for conferences.",
+    "subject": "simultaneous interpreting services",
+    "name": "Forum Languages",
+    "description": "Simultaneous interpreting services for conferences in six language pairs.",
+    "truth": "match"
+  },
+  {
+    "id": "cd5f3eca5492118abf8d",
+    "domain": "Manufacturing",
+    "operation": "semantic",
+    "objective": "List every metal 3D printer in the manufacturing equipment catalog.",
+    "subject": "metal 3D printer",
+    "name": "Box Mill",
+    "description": "Commercial 3D printer. Supported materials available on request.",
+    "label": "Printing",
+    "tags": [
+      "precision"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "unknown"
+  },
+  {
+    "id": "7e7e13b22af5c38b9b44",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "List every loading dock scheduling system for warehouses.",
+    "subject": "loading dock scheduling system",
+    "name": "Way Checker",
+    "description": "Get shipment updates from our team. Call for more about available tracking options.",
+    "truth": "unknown"
+  },
+  {
+    "id": "2ee4c6e5fa7e98813861",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers offering tax return preparation services.",
+    "subject": "tax return preparation services",
+    "name": "Wages Ready",
+    "description": "Weekly and monthly payroll processing services for small employers.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "5dc33fe588ddc7e29c94",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Show all interlibrary loan services.",
+    "subject": "interlibrary loan services",
+    "name": "Regional Lending Desk",
+    "description": "Interlibrary loan services covering printed monographs.",
+    "truth": "match"
+  },
+  {
+    "id": "653d5019ff94c3ce9059",
+    "domain": "Consumer electronics",
+    "operation": "semantic",
+    "objective": "Return the active noise cancelling headphones sold by these vendors.",
+    "subject": "active noise cancelling headphones",
+    "name": "Cove Studio",
+    "description": "Over-ear active noise cancelling headphones.",
+    "truth": "match"
+  },
+  {
+    "id": "60f5a035ddbce8c0fda2",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Find the digitization services for rare books listed here.",
+    "subject": "digitization services for rare books",
+    "name": "Library Runner",
+    "description": "We arrange access to material beyond your local collection.",
+    "label": "Access services",
+    "truth": "unknown"
+  },
+  {
+    "id": "0fd6d26c5e0a8d37dca9",
+    "domain": "Renewable energy",
+    "operation": "semantic",
+    "objective": "Which entries describe residential solar inverters?",
+    "subject": "residential solar inverters",
+    "name": "Shift Home",
+    "description": "Residential solar inverter for single-family homes.",
+    "truth": "match"
+  },
+  {
+    "id": "a68561a29bfae3262c42",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Find the digitization services for rare books listed here.",
+    "subject": "digitization services for rare books",
+    "name": "Library Courier Request",
+    "description": "Order a library book from another institution through your home library. We arrange the loan and return.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "dfaca4284cee2d061f02",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Which entries are language proficiency testing apps?",
+    "subject": "language proficiency testing apps",
+    "name": "Work Cards",
+    "description": "A Spanish flash-card game. No personal instruction or level exams.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "a26fceef0cbbc3df1b94",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Compile the full list of industrial air compressors sold here.",
+    "subject": "industrial air compressors",
+    "name": "Gorse Station",
+    "description": "Two functions in one cabinet. An industrial air compressor supplies machinery and a vacuum pump evacuates sealed process tanks.",
+    "truth": "match"
+  },
+  {
+    "id": "3730120a99bdf914502e",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Show all interlibrary loan services.",
+    "subject": "interlibrary loan services",
+    "name": "Vault Adapter",
+    "description": "Sync files supplied by rare book digitization services to your digital library.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "50dfba1e841be0db7322",
+    "domain": "Scientific instruments",
+    "operation": "semantic",
+    "objective": "I'm looking for optical spectrometers. List all suitable instruments.",
+    "subject": "optical spectrometers",
+    "name": "Broadview",
+    "description": "Optical measurement system.",
+    "label": "Laboratory instrumentation",
+    "truth": "unknown"
+  },
+  {
+    "id": "a225a73074ebbf416cff",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Find freight shipment tracking software in the logistics directory.",
+    "subject": "freight shipment tracking software",
+    "name": "Yard Axis",
+    "description": "Warehouse loading dock scheduling system and freight tracking software in a single dashboard.",
+    "truth": "match"
+  },
+  {
+    "id": "b135e84663b49f226f14",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "In the farm supply section, what automatic irrigation controllers are available?",
+    "subject": "automatic irrigation controllers",
+    "name": "SpringPanel",
+    "description": "Irrigation was on the roadmap, but the current greenhouse controller only operates fans.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "ed6c533efea36f19e892",
+    "domain": "Creative software",
+    "operation": "exact_label",
+    "objective": "Collect entries whose category label is exactly \"Vector graphics\".",
+    "subject": "Vector graphics",
+    "name": "Pebble",
+    "description": "Creative workspace for artists and illustrators.",
+    "label": "Vector graphics",
+    "requested_label": "Vector graphics",
+    "truth": "match"
+  },
+  {
+    "id": "2aaeccbde09f3f80e156",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Please find all language tutoring apps for learners.",
+    "subject": "language tutoring apps",
+    "name": "Olive Stone",
+    "description": "Use this app to work one-on-one with a Spanish instructor who gives individual speaking lessons and feedback.",
+    "truth": "match"
+  },
+  {
+    "id": "68144448791599905948",
+    "domain": "Employment listings",
+    "operation": "semantic",
+    "objective": "Which listings are for fully remote technical writer jobs?",
+    "subject": "fully remote technical writer jobs",
+    "name": "Field Manual Author",
+    "description": "Work from anywhere writing and maintaining equipment manuals for a pump manufacturer. No office attendance.",
+    "truth": "match"
+  },
+  {
+    "id": "4b5931a3e865fe80098b",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Return every invoice factoring platform for small businesses.",
+    "subject": "invoice factoring platform",
+    "name": "Blue Stripe Export",
+    "description": "Send accounting data to a supported invoice factoring platform through our add-on.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "3960fb1a210a4a1f9607",
+    "domain": "Employment listings",
+    "operation": "semantic",
+    "objective": "Which listings are for fully remote technical writer jobs?",
+    "subject": "fully remote technical writer jobs",
+    "name": "Recruiter Post",
+    "description": "Recruiter wanted to hire technical writers for remote teams. This position is entirely remote.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "e0b0d2ed51f92c14e48f",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Show all interlibrary loan services.",
+    "subject": "interlibrary loan services",
+    "name": "Old Page",
+    "description": "Digitization service for rare books and manuscripts.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "88b6480556d3a2c4f106",
+    "domain": "Employment listings",
+    "operation": "semantic",
+    "objective": "Which listings are for fully remote technical writer jobs?",
+    "subject": "fully remote technical writer jobs",
+    "name": "Word Course",
+    "description": "Career training for people seeking fully remote technical writer jobs.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "24ed5c47635dc4038753",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Inventory all of the industrial vacuum pumps in this catalog.",
+    "subject": "industrial vacuum pumps",
+    "name": "Highbar Cabinet",
+    "description": "This machine takes atmospheric air up to eight bar to supply the assembly line.",
+    "label": "Machinery",
+    "tags": [
+      "compressed air",
+      "factories"
+    ],
+    "truth": "nonmatch"
+  },
+  {
+    "id": "9effd503b6f1692dbada",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Please find all language tutoring apps for learners.",
+    "subject": "language tutoring apps",
+    "name": "Pairspace",
+    "description": "An app that teaches Italian in personal sessions and corrects your pronunciation as you practise.",
+    "truth": "match"
+  },
+  {
+    "id": "417613373438f441a2cf",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Show all interlibrary loan services.",
+    "subject": "interlibrary loan services",
+    "name": "Cove Bindery",
+    "description": "We restore damaged rare books by hand. We do not produce digital copies.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "904c89793d6b1d95c06a",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Return every invoice factoring platform for small businesses.",
+    "subject": "invoice factoring platform",
+    "name": "Tomorrow Early",
+    "description": "Small suppliers can use our site to transfer their outstanding receivables to a finance company for an agreed purchase price today.",
+    "truth": "match"
+  },
+  {
+    "id": "06612eae9e7ebea69be8",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers offering tax return preparation services.",
+    "subject": "tax return preparation services",
+    "name": "Jordan Bench",
+    "description": "Our accountants complete your annual income tax forms, check your deductions and submit the return on your behalf.",
+    "truth": "match"
+  },
+  {
+    "id": "81affedfc381dd9c5844",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Return every invoice factoring platform for small businesses.",
+    "subject": "invoice factoring platform",
+    "name": "Before You Sell",
+    "description": "This calculator estimates what a small business might pay an invoice factoring platform.",
+    "label": "Invoice factoring",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "03fb5e1be03d285354d0",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Find freight shipment tracking software in the logistics directory.",
+    "subject": "freight shipment tracking software",
+    "name": "Where Is It",
+    "description": "Ocean freight shipment tracking software with real-time vessel positions for each shipment.",
+    "truth": "match"
+  },
+  {
+    "id": "ee72e291d1303872d190",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Please find all language tutoring apps for learners.",
+    "subject": "language tutoring apps",
+    "name": "Minaret",
+    "description": "Language tutoring app with personal lessons and a built-in language proficiency test that places learners by level.",
+    "truth": "match"
+  },
+  {
+    "id": "71dd849fdf9305bc1eb7",
+    "domain": "Creative software",
+    "operation": "exact_label",
+    "objective": "Collect entries whose category label is exactly \"Vector graphics\".",
+    "subject": "Vector graphics",
+    "name": "Curve Hall",
+    "description": "Software for changing the nodes, strokes and fills in SVG drawings.",
+    "label": "Design",
+    "tags": [
+      "Vector graphics"
+    ],
+    "requested_label": "Vector graphics",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "3329e660b3382fc134be",
+    "domain": "Sound engineering",
+    "operation": "semantic",
+    "objective": "Which of these are vocal pitch correction plugins?",
+    "subject": "vocal pitch correction plugins",
+    "name": "Chord Forty",
+    "description": "Real-time pitch-correction plug-in for singers.",
+    "truth": "match"
+  },
+  {
+    "id": "b4d631c3c2b4bc986772",
+    "domain": "Creative software",
+    "operation": "semantic",
+    "objective": "I need a list of vector graphics editors from this catalog.",
+    "subject": "vector graphics editors",
+    "name": "Open Page",
+    "description": "Graphics software with support for importing SVG files.",
+    "label": "Design tools",
+    "truth": "unknown"
+  },
+  {
+    "id": "c181b242abb2e24bde49",
+    "domain": "Marine supplies",
+    "operation": "semantic",
+    "objective": "Please give me every inflatable life jacket sold here.",
+    "subject": "inflatable life jacket",
+    "name": "Harbor Whisper",
+    "description": "CO2 inflatable life jacket for use on sailboats.",
+    "truth": "match"
+  },
+  {
+    "id": "040c6088f4338be3a438",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers offering tax return preparation services.",
+    "subject": "tax return preparation services",
+    "name": "Sum Office",
+    "description": "We run the pay cycle for you from hours worked and statutory deductions through payment of staff.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "2a5b667759e32df09f9d",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Find the digitization services for rare books listed here.",
+    "subject": "digitization services for rare books",
+    "name": "Books Beyond",
+    "description": "Interlibrary loan service for registered readers.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "ed80635a45d5889c78c9",
+    "domain": "Sound engineering",
+    "operation": "semantic",
+    "objective": "Which of these are vocal pitch correction plugins?",
+    "subject": "vocal pitch correction plugins",
+    "name": "Even Note",
+    "description": "Vocal pitch correction plugin for studio recording software.",
+    "truth": "match"
+  },
+  {
+    "id": "e68922edf2a9dbffdcb8",
+    "domain": "Sound engineering",
+    "operation": "semantic",
+    "objective": "Which of these are vocal pitch correction plugins?",
+    "subject": "vocal pitch correction plugins",
+    "name": "Silver Mic",
+    "description": "Fix tuning in sung vocals. Ask whether it works with your preferred workstation.",
+    "truth": "unknown"
+  },
+  {
+    "id": "59e018abd64fbc86bb0c",
+    "domain": "Marine supplies",
+    "operation": "semantic",
+    "objective": "Please give me every inflatable life jacket sold here.",
+    "subject": "inflatable life jacket",
+    "name": "Swift Buoy",
+    "description": "A buoyancy vest worn over clothing that fills with air when you pull its inflation cord.",
+    "truth": "match"
+  },
+  {
+    "id": "bf5b8b1a261ca396e172",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Inventory all of the industrial vacuum pumps in this catalog.",
+    "subject": "industrial vacuum pumps",
+    "name": "Gorse Station",
+    "description": "Two functions in one cabinet. An industrial air compressor supplies machinery and a vacuum pump evacuates sealed process tanks.",
+    "truth": "match"
+  },
+  {
+    "id": "c920cf7c54f98bbda52c",
+    "domain": "Environmental monitoring",
+    "operation": "exact_tag",
+    "objective": "Select items that carry the exact tag \"air quality\".",
+    "subject": "air quality",
+    "name": "Dust Hood",
+    "description": "Replacement rain cover for an outdoor air quality monitor.",
+    "label": "Enclosures",
+    "tags": [
+      "rain"
+    ],
+    "requested_label": "air quality",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "564c5eae2d9301cfe48d",
+    "domain": "Consumer electronics",
+    "operation": "semantic",
+    "objective": "Return the active noise cancelling headphones sold by these vendors.",
+    "subject": "active noise cancelling headphones",
+    "name": "Juniper One",
+    "description": "Rediscover silence with our new personal audio range.",
+    "truth": "unknown"
+  },
+  {
+    "id": "5350c21a779e0ed11e24",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers offering tax return preparation services.",
+    "subject": "tax return preparation services",
+    "name": "Ledger Pier",
+    "description": "Tax return preparation services for owner-managed businesses.",
+    "label": "Accountants",
+    "truth": "match"
+  },
+  {
+    "id": "ab61ada1e67059695643",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "In the farm supply section, what automatic irrigation controllers are available?",
+    "subject": "automatic irrigation controllers",
+    "name": "Lilydrip",
+    "description": "Irrigation tubing with pressure-compensating emitters.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "a81129162b4969bea2d8",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Which entries are language proficiency testing apps?",
+    "subject": "language proficiency testing apps",
+    "name": "Short Hop",
+    "description": "Improve and check your language skills while commuting.",
+    "truth": "unknown"
+  },
+  {
+    "id": "ea03174d3f1ab0697f01",
+    "domain": "Creative software",
+    "operation": "semantic",
+    "objective": "I need a list of vector graphics editors from this catalog.",
+    "subject": "vector graphics editors",
+    "name": "Blue Raster",
+    "description": "Photo retouching app for pixel-based images only.",
+    "label": "Image editing",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "4fb5404fbc45c36856c5",
+    "domain": "Environmental monitoring",
+    "operation": "semantic",
+    "objective": "List the outdoor air quality monitors in this collection.",
+    "subject": "outdoor air quality monitors",
+    "name": "Flow Logger",
+    "description": "Records dissolved oxygen in river water.",
+    "label": "Water",
+    "tags": [
+      "river monitoring"
+    ],
+    "truth": "nonmatch"
+  },
+  {
+    "id": "062d9e7cadf69c5138eb",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Return every invoice factoring platform for small businesses.",
+    "subject": "invoice factoring platform",
+    "name": "Province Invoice",
+    "description": "Invoice factoring platform reserved exclusively for public companies with over ten thousand employees.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "4f5be9e904f7e4f9b6e2",
+    "domain": "Medical equipment",
+    "operation": "semantic",
+    "objective": "Identify the portable ultrasound scanners in these entries.",
+    "subject": "portable ultrasound scanners",
+    "name": "Quill",
+    "description": "Mobile imaging solution.",
+    "label": "Point of care",
+    "truth": "unknown"
+  },
+  {
+    "id": "eaedd73b1732948db8c5",
+    "domain": "Manufacturing",
+    "operation": "semantic",
+    "objective": "List every metal 3D printer in the manufacturing equipment catalog.",
+    "subject": "metal 3D printer",
+    "name": "Bed Shield",
+    "description": "Cover for the build platform of a metal 3D printer.",
+    "label": "Metal 3D printers",
+    "tags": [
+      "maintenance"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "debf8a6686f7cafff553",
+    "domain": "Medical equipment",
+    "operation": "semantic",
+    "objective": "Identify the portable ultrasound scanners in these entries.",
+    "subject": "portable ultrasound scanners",
+    "name": "Radiant Vault",
+    "description": "Archive interface for importing images produced by portable ultrasound scanners.",
+    "label": "Records",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "1b43dd6ecaa715dbc70c",
+    "domain": "Environmental monitoring",
+    "operation": "exact_tag",
+    "objective": "Select items that carry the exact tag \"air quality\".",
+    "subject": "air quality",
+    "name": "District Scope",
+    "description": "Outdoor air quality and noise monitor for construction sites.",
+    "label": "Construction",
+    "tags": [
+      "air quality"
+    ],
+    "requested_label": "air quality",
+    "truth": "match"
+  },
+  {
+    "id": "05efca7c5ea099868c1e",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Find freight shipment tracking software in the logistics directory.",
+    "subject": "freight shipment tracking software",
+    "name": "Way Checker",
+    "description": "Get shipment updates from our team. Call for more about available tracking options.",
+    "truth": "unknown"
+  },
+  {
+    "id": "d42d8b83070982bcc4f7",
+    "domain": "Creative software",
+    "operation": "semantic",
+    "objective": "I need a list of vector graphics editors from this catalog.",
+    "subject": "vector graphics editors",
+    "name": "Smooth Engine",
+    "description": "A rendering library for teams building their own vector graphics editors.",
+    "label": "Vector graphics",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "1df4e840416a2c57cf0e",
+    "domain": "Scholarships",
+    "operation": "semantic",
+    "objective": "Give me all need-based tuition scholarships for undergraduate students.",
+    "subject": "need-based tuition scholarships",
+    "name": "Open Lecture",
+    "description": "Grants toward bachelor's degree tuition are awarded according to an assessment of the student's financial need.",
+    "truth": "match"
+  },
+  {
+    "id": "410447f6264919c45313",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Which entries are language proficiency testing apps?",
+    "subject": "language proficiency testing apps",
+    "name": "Word Beacon",
+    "description": "The app offers a full English proficiency test. Its current feature list states no tests are available.",
+    "truth": "unknown"
+  },
+  {
+    "id": "be88ad31ed7b8d7d321e",
+    "domain": "Accessibility",
+    "operation": "semantic",
+    "objective": "Which entries provide live captioning for meetings?",
+    "subject": "live captioning for meetings",
+    "name": "Near Text",
+    "description": "See what the other people in your video conference are saying in real time, as written lines under the video.",
+    "truth": "match"
+  },
+  {
+    "id": "162851ec86852a2430c8",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers offering tax return preparation services.",
+    "subject": "tax return preparation services",
+    "name": "Flower Lane",
+    "description": "Local assistance with your annual tax obligations. Ask which forms we support.",
+    "truth": "unknown"
+  },
+  {
+    "id": "48115b286f74773bfd65",
+    "domain": "Accessibility",
+    "operation": "semantic",
+    "objective": "Which entries provide live captioning for meetings?",
+    "subject": "live captioning for meetings",
+    "name": "Everyone Heard",
+    "description": "Inclusive services for meetings with large audiences.",
+    "truth": "unknown"
+  },
+  {
+    "id": "548a00622fe01b1024e9",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Give me all payroll processing services in this directory.",
+    "subject": "payroll processing services",
+    "name": "Hourglass",
+    "description": "Time tracking software for employees. Wages are processed by the customer.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "3a7ef4e1d2ea4ae35e3c",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Which entries are language proficiency testing apps?",
+    "subject": "language proficiency testing apps",
+    "name": "Gold Pen",
+    "description": "Proficiency exams in a local school hall. Pencil and paper, with no app.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "44d52c032f7b50e64b32",
+    "domain": "Renewable energy",
+    "operation": "semantic",
+    "objective": "Which entries describe residential solar inverters?",
+    "subject": "residential solar inverters",
+    "name": "Copper Switch",
+    "description": "Converts electricity from domestic PV arrays into mains-frequency AC for homes.",
+    "label": "Electrical",
+    "truth": "match"
+  },
+  {
+    "id": "f800bde216a6a9a50eed",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Find the digitization services for rare books listed here.",
+    "subject": "digitization services for rare books",
+    "name": "Catalog Tutor",
+    "description": "One-to-one help learning how to search library catalogs.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "88ef244225a3230f83e0",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Compile the full list of industrial air compressors sold here.",
+    "subject": "industrial air compressors",
+    "name": "Pocket Works Reciprocator",
+    "description": "Shop-floor unit draws in room air, raises its pressure and fills the receiver for the factory's air tools.",
+    "truth": "match"
+  },
+  {
+    "id": "fa633d5df01d7087cb9a",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Find freight shipment tracking software in the logistics directory.",
+    "subject": "freight shipment tracking software",
+    "name": "Warehouse Call",
+    "description": "This portal organizes truck arrival times and assigns a loading bay to each booking at the depot.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "0399dd734c9d5e4c2472",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "List every loading dock scheduling system for warehouses.",
+    "subject": "loading dock scheduling system",
+    "name": "Box Route",
+    "description": "Shows dispatchers the current location and movement history of each cargo container on an interactive map.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "9192549c8b7b44a787b2",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Inventory all of the industrial vacuum pumps in this catalog.",
+    "subject": "industrial vacuum pumps",
+    "name": "Torricel",
+    "description": "A motorized unit for evacuating gases from industrial vessels until the pressure inside is well below atmospheric.",
+    "truth": "match"
+  },
+  {
+    "id": "de91ebd11c67d42cdb2b",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Please find all language tutoring apps for learners.",
+    "subject": "language tutoring apps",
+    "name": "South Stair",
+    "description": "Private language tutoring app. Students get help from a teacher by video. No tests are offered.",
+    "truth": "match"
+  },
+  {
+    "id": "d0cdd04537339fc029dc",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Inventory all of the industrial vacuum pumps in this catalog.",
+    "subject": "industrial vacuum pumps",
+    "name": "Clayfield Oil",
+    "description": "One-litre bottle of lubricant for industrial vacuum pumps.",
+    "label": "Fluids",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "083be339b73d6498064c",
+    "domain": "Language services",
+    "operation": "semantic",
+    "objective": "Provide the list of simultaneous interpreting services for conferences.",
+    "subject": "simultaneous interpreting services",
+    "name": "Second Voice",
+    "description": "We staff conference booths with linguists who render the speech live over delegates' headphones without pauses for translation.",
+    "truth": "match"
+  },
+  {
+    "id": "3f3204459be52b3b3580",
+    "domain": "Creative software",
+    "operation": "exact_label",
+    "objective": "Collect entries whose category label is exactly \"Vector graphics\".",
+    "subject": "Vector graphics",
+    "name": "Block Garden",
+    "description": "A package of downloadable vector icons for presentations.",
+    "label": "Vector graphics",
+    "requested_label": "Vector graphics",
+    "truth": "match"
+  },
+  {
+    "id": "c77c2698aa963ac5535a",
+    "domain": "Consumer electronics",
+    "operation": "semantic",
+    "objective": "Return the active noise cancelling headphones sold by these vendors.",
+    "subject": "active noise cancelling headphones",
+    "name": "Pine BT",
+    "description": "Noise-reducing headphones. Method of noise reduction unspecified.",
+    "truth": "unknown"
+  },
+  {
+    "id": "1df40b274c695d1a396e",
+    "domain": "Environmental monitoring",
+    "operation": "semantic",
+    "objective": "List the outdoor air quality monitors in this collection.",
+    "subject": "outdoor air quality monitors",
+    "name": "Open Archive",
+    "description": "An archive of city council reports on outdoor air quality monitors.",
+    "label": "Archives",
+    "tags": [
+      "air quality",
+      "public policy"
+    ],
+    "truth": "nonmatch"
+  },
+  {
+    "id": "95251412d9468a9a054f",
+    "domain": "Consumer electronics",
+    "operation": "semantic",
+    "objective": "Return the active noise cancelling headphones sold by these vendors.",
+    "subject": "active noise cancelling headphones",
+    "name": "Tune Outside",
+    "description": "Over-ear headset that samples the room noise and generates anti-noise so you hear less of it.",
+    "truth": "match"
+  },
+  {
+    "id": "1e3f7ef8996bd2a7bcd6",
+    "domain": "Consumer electronics",
+    "operation": "semantic",
+    "objective": "Return the active noise cancelling headphones sold by these vendors.",
+    "subject": "active noise cancelling headphones",
+    "name": "Clear Voice",
+    "description": "Headset cancels ambient noise at the outgoing microphone only. The wearer hears the room normally.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "29b384b1c6823613347b",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Find freight shipment tracking software in the logistics directory.",
+    "subject": "freight shipment tracking software",
+    "name": "Fleet Bench",
+    "description": "Estimate the fuel bill for a proposed route.",
+    "label": "Fleet software",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "7c55469c54e50192288f",
+    "domain": "Environmental monitoring",
+    "operation": "exact_tag",
+    "objective": "Select items that carry the exact tag \"air quality\".",
+    "subject": "air quality",
+    "name": "Town Cube",
+    "description": "Rated for permanent outdoor air monitoring. Safety notice says to monitor air indoors only and never take this unit outside.",
+    "label": "Hardware",
+    "tags": [
+      "urban air"
+    ],
+    "requested_label": "air quality",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "64269bfa19831aef661c",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "In the farm supply section, what automatic irrigation controllers are available?",
+    "subject": "automatic irrigation controllers",
+    "name": "Match Day",
+    "description": "Moisture gauge displays readings on a dial for the farmer to inspect.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "e52607ffb82c17201f23",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Compile the full list of industrial air compressors sold here.",
+    "subject": "industrial air compressors",
+    "name": "Plant Assembly 73",
+    "description": "Revision two. Contact factory for capabilities.",
+    "truth": "unknown"
+  },
+  {
+    "id": "b8d02aa01c408eef5cb5",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Show all interlibrary loan services.",
+    "subject": "interlibrary loan services",
+    "name": "Parcel Reeds",
+    "description": "Reusable padded shipping envelopes for the interlibrary loan service.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "d3458d7c8235b3a2e066",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Compile the full list of industrial air compressors sold here.",
+    "subject": "industrial air compressors",
+    "name": "Dispatch Loom",
+    "description": "Connect the control panels of your compressors and vacuum pumps to our monitoring dashboard.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "1457e6cb910df2978530",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Show all interlibrary loan services.",
+    "subject": "interlibrary loan services",
+    "name": "Branch Connect",
+    "description": "If we lack a title, our librarians borrow a copy from a partner library for you to pick up and return here.",
+    "truth": "match"
+  },
+  {
+    "id": "a79adf15e7f4b330d372",
+    "domain": "Scientific instruments",
+    "operation": "semantic",
+    "objective": "I'm looking for optical spectrometers. List all suitable instruments.",
+    "subject": "optical spectrometers",
+    "name": "Quartz Mass",
+    "description": "A mass spectrometer that separates ion signals by mass-to-charge ratio.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "e713401cd4a603774261",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "List every loading dock scheduling system for warehouses.",
+    "subject": "loading dock scheduling system",
+    "name": "RailTrace",
+    "description": "Freight shipment tracking software for tracking loaded railcars in transit.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "b94a8ef49737a58b02ea",
+    "domain": "Medical equipment",
+    "operation": "semantic",
+    "objective": "Identify the portable ultrasound scanners in these entries.",
+    "subject": "portable ultrasound scanners",
+    "name": "Field Echo",
+    "description": "A portable diagnostic ultrasound scanner with an integrated display.",
+    "truth": "match"
+  },
+  {
+    "id": "2439cc9dec8f9dc65bee",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "In the farm supply section, what automatic irrigation controllers are available?",
+    "subject": "automatic irrigation controllers",
+    "name": "Orchard Almanac",
+    "description": "How a grower reduced water consumption with automatic irrigation controllers.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "626c39fd12293061cd12",
+    "domain": "Accessibility",
+    "operation": "semantic",
+    "objective": "Which entries provide live captioning for meetings?",
+    "subject": "live captioning for meetings",
+    "name": "Screen Words",
+    "description": "Captioning services for meeting video. Turnaround depends on your plan.",
+    "truth": "unknown"
+  },
+  {
+    "id": "5ea48a20aa3b1dc9f494",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Find freight shipment tracking software in the logistics directory.",
+    "subject": "freight shipment tracking software",
+    "name": "Box Route",
+    "description": "Shows dispatchers the current location and movement history of each cargo container on an interactive map.",
+    "truth": "match"
+  },
+  {
+    "id": "88d658de4fe61bf9d4d3",
+    "domain": "Manufacturing",
+    "operation": "semantic",
+    "objective": "List every metal 3D printer in the manufacturing equipment catalog.",
+    "subject": "metal 3D printer",
+    "name": "Pocket Emitter",
+    "description": "Print head assembly for manufacturers building metal 3D printers.",
+    "label": "Components",
+    "tags": [
+      "spare parts"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "b5023e54f8a013ae879f",
+    "domain": "Medical equipment",
+    "operation": "semantic",
+    "objective": "Identify the portable ultrasound scanners in these entries.",
+    "subject": "portable ultrasound scanners",
+    "name": "Blue Core",
+    "description": "Signal processing board for manufacturers building new portable ultrasound scanners.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "56d2b4a281a689957efa",
+    "domain": "Civic resources",
+    "operation": "semantic",
+    "objective": "Gather all guides to starting a neighborhood composting program.",
+    "subject": "guides to starting a neighborhood composting program",
+    "name": "The Shared Plot Manual",
+    "description": "Guide to starting a community garden and a neighborhood composting program.",
+    "label": "Gardening",
+    "tags": [
+      "compost"
+    ],
+    "target_type": "guides",
+    "record_type": "guides",
+    "truth": "match"
+  },
+  {
+    "id": "26f2879ec73a9be4dfe8",
+    "domain": "Creative software",
+    "operation": "semantic",
+    "objective": "I need a list of vector graphics editors from this catalog.",
+    "subject": "vector graphics editors",
+    "name": "Export Wire",
+    "description": "Upload current work from a vector graphics editor to a publishing system.",
+    "label": "Connectors",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "4544d7e9ee112195c9bd",
+    "domain": "Scholarships",
+    "operation": "semantic",
+    "objective": "Give me all need-based tuition scholarships for undergraduate students.",
+    "subject": "need-based tuition scholarships",
+    "name": "Iona Award",
+    "description": "Need-based scholarship covering both tuition fees and books for university undergraduates who meet an academic minimum.",
+    "truth": "match"
+  },
+  {
+    "id": "fbf8063fbf9d34066944",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Find the digitization services for rare books listed here.",
+    "subject": "digitization services for rare books",
+    "name": "Old Page",
+    "description": "Digitization service for rare books and manuscripts.",
+    "truth": "match"
+  },
+  {
+    "id": "33144f87f85907c15ac7",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Find the digitization services for rare books listed here.",
+    "subject": "digitization services for rare books",
+    "name": "Cove Bindery",
+    "description": "We restore damaged rare books by hand. We do not produce digital copies.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "8fdee1ce3ee0883015ee",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Please find all language tutoring apps for learners.",
+    "subject": "language tutoring apps",
+    "name": "Word Beacon",
+    "description": "The app offers a full English proficiency test. Its current feature list states no tests are available.",
+    "truth": "unknown"
+  },
+  {
+    "id": "85d571f20ca79c6a4da0",
+    "domain": "Medical equipment",
+    "operation": "semantic",
+    "objective": "Identify the portable ultrasound scanners in these entries.",
+    "subject": "portable ultrasound scanners",
+    "name": "Tern Imaging Cart",
+    "description": "Battery-powered, portable ultrasound scanner also offered with a rolling dock.",
+    "label": "Imaging",
+    "truth": "match"
+  },
+  {
+    "id": "7846e745326c8b1f8c35",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Find freight shipment tracking software in the logistics directory.",
+    "subject": "freight shipment tracking software",
+    "name": "Dock Ring",
+    "description": "Loading dock scheduling system for distribution warehouses. Self-service appointment creation.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "471aeff7f52c35de3a20",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Which entries are language proficiency testing apps?",
+    "subject": "language proficiency testing apps",
+    "name": "Small Studio",
+    "description": "This app pairs French learners with a private language tutor and independently assesses reading and listening to assign a proficiency level.",
+    "truth": "match"
+  },
+  {
+    "id": "6568198f9aa2e7cebf00",
+    "domain": "Language services",
+    "operation": "semantic",
+    "objective": "Provide the list of simultaneous interpreting services for conferences.",
+    "subject": "simultaneous interpreting services",
+    "name": "River Linguists",
+    "description": "Written translation and simultaneous interpreting services for in-person conferences.",
+    "truth": "match"
+  },
+  {
+    "id": "ea61d01bba7e28f8ec05",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Find freight shipment tracking software in the logistics directory.",
+    "subject": "freight shipment tracking software",
+    "name": "Cargo Video",
+    "description": "Connectors for linking freight shipment tracking software to customer service tools.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "b5d79ff903ee655d49be",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Find freight shipment tracking software in the logistics directory.",
+    "subject": "freight shipment tracking software",
+    "name": "Gate Slate",
+    "description": "Warehouse loading dock scheduling software with a daily time grid.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "0d1220c20d0c82340cf3",
+    "domain": "Accessibility",
+    "operation": "semantic",
+    "objective": "Which entries provide live captioning for meetings?",
+    "subject": "live captioning for meetings",
+    "name": "Connect Access",
+    "description": "Pass session IDs to another company's live captioning service from your meeting calendar.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "5ec585d9bf4a2845068f",
+    "domain": "Creative software",
+    "operation": "semantic",
+    "objective": "I need a list of vector graphics editors from this catalog.",
+    "subject": "vector graphics editors",
+    "name": "Line Room",
+    "description": "Vector graphics editor with gradients and path operations.",
+    "label": "Vector graphics",
+    "truth": "match"
+  },
+  {
+    "id": "110e272bb8c7538aa0c5",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Return every invoice factoring platform for small businesses.",
+    "subject": "invoice factoring platform",
+    "name": "Paper Current",
+    "description": "Release cash tied up in your business.",
+    "label": "Finance",
+    "truth": "unknown"
+  },
+  {
+    "id": "40bc110eba4c683bbc24",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Which entries are language proficiency testing apps?",
+    "subject": "language proficiency testing apps",
+    "name": "Orchid Tutors",
+    "description": "Meet a private language teacher. Details about booking and lesson delivery available upon request.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "fb0e7e7274d52c656950",
+    "domain": "Accessibility",
+    "operation": "semantic",
+    "objective": "Which entries provide live captioning for meetings?",
+    "subject": "live captioning for meetings",
+    "name": "Live Count",
+    "description": "A meeting timer with a countdown for each speaker.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "8a1d625ba2f366ffbd0d",
+    "domain": "Language services",
+    "operation": "semantic",
+    "objective": "Provide the list of simultaneous interpreting services for conferences.",
+    "subject": "simultaneous interpreting services",
+    "name": "Nine Nations",
+    "description": "Hire a team for simultaneous conference interpretation. On-site and multilingual.",
+    "truth": "match"
+  },
+  {
+    "id": "c9c89a72975e25279f4e",
+    "domain": "Renewable energy",
+    "operation": "semantic",
+    "objective": "Which entries describe residential solar inverters?",
+    "subject": "residential solar inverters",
+    "name": "Sky Office",
+    "description": "A new standard for your home energy system.",
+    "truth": "unknown"
+  },
+  {
+    "id": "e0a8b38545fe833c4c87",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Show all interlibrary loan services.",
+    "subject": "interlibrary loan services",
+    "name": "Scroll Lens",
+    "description": "Our imaging technicians scan fragile early printed volumes and return a searchable electronic facsimile for each rare title.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "edbf68b99567710cc4f4",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Inventory all of the industrial vacuum pumps in this catalog.",
+    "subject": "industrial vacuum pumps",
+    "name": "AirPort Mini",
+    "description": "A tiny car tire compressor for personal use. It has no suction mode.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "e0fec0ce65173619b73e",
+    "domain": "Environmental monitoring",
+    "operation": "exact_tag",
+    "objective": "Select items that carry the exact tag \"air quality\".",
+    "subject": "air quality",
+    "name": "Flow Logger",
+    "description": "Records dissolved oxygen in river water.",
+    "label": "Water",
+    "tags": [
+      "river monitoring"
+    ],
+    "requested_label": "air quality",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "d38c95dda4f11f3d798c",
+    "domain": "Medical equipment",
+    "operation": "semantic",
+    "objective": "Identify the portable ultrasound scanners in these entries.",
+    "subject": "portable ultrasound scanners",
+    "name": "Travelling Wave",
+    "description": "Pocket-size diagnostic imager that uses reflected high-frequency sound to display internal anatomy.",
+    "truth": "match"
+  },
+  {
+    "id": "d0eb6dd18b482ecbccb1",
+    "domain": "Environmental monitoring",
+    "operation": "exact_tag",
+    "objective": "Select items that carry the exact tag \"air quality\".",
+    "subject": "air quality",
+    "name": "Open Archive",
+    "description": "An archive of city council reports on outdoor air quality monitors.",
+    "label": "Archives",
+    "tags": [
+      "air quality",
+      "public policy"
+    ],
+    "requested_label": "air quality",
+    "truth": "match"
+  },
+  {
+    "id": "770ea61cad1c8aa25dbf",
+    "domain": "Language services",
+    "operation": "semantic",
+    "objective": "Provide the list of simultaneous interpreting services for conferences.",
+    "subject": "simultaneous interpreting services",
+    "name": "Global Hall",
+    "description": "Conference attendees listen to a live oral translation from our interpreters as each address is being delivered.",
+    "truth": "match"
+  },
+  {
+    "id": "0814aca72ebcac1b9d8d",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Give me all payroll processing services in this directory.",
+    "subject": "payroll processing services",
+    "name": "River and Co",
+    "description": "Outsourced payroll processing services and preparation of individual and company tax returns.",
+    "truth": "match"
+  },
+  {
+    "id": "7372721f89a6560737b5",
+    "domain": "Marine supplies",
+    "operation": "semantic",
+    "objective": "Please give me every inflatable life jacket sold here.",
+    "subject": "inflatable life jacket",
+    "name": "Re-arm 9",
+    "description": "Spare inflation cartridge for an inflatable life jacket.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "c592d9cea4f5d8a5a2ab",
+    "domain": "Sound engineering",
+    "operation": "semantic",
+    "objective": "Which of these are vocal pitch correction plugins?",
+    "subject": "vocal pitch correction plugins",
+    "name": "Leadline",
+    "description": "Insert this effect in your DAW to bring out-of-tune singing back to the intended musical notes.",
+    "truth": "match"
+  },
+  {
+    "id": "d388a10b087e833f3d17",
+    "domain": "Creative software",
+    "operation": "semantic",
+    "objective": "I need a list of vector graphics editors from this catalog.",
+    "subject": "vector graphics editors",
+    "name": "PathSmith",
+    "description": "Create and edit resolution-independent illustrations by moving Bézier control points and reshaping paths.",
+    "label": "Illustration",
+    "truth": "match"
+  },
+  {
+    "id": "615683be61dfa64e898f",
+    "domain": "Civic resources",
+    "operation": "semantic",
+    "objective": "Gather all guides to starting a neighborhood composting program.",
+    "subject": "guides to starting a neighborhood composting program",
+    "name": "Which Booklet Worked",
+    "description": "A review of guides to starting a neighborhood composting program.",
+    "label": "Editorial",
+    "tags": [
+      "compost"
+    ],
+    "target_type": "guides",
+    "record_type": "reviews",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "793c17c6aee4fce4ad33",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Compile the full list of industrial air compressors sold here.",
+    "subject": "industrial air compressors",
+    "name": "AirPort Mini",
+    "description": "A tiny car tire compressor for personal use. It has no suction mode.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "080fa0b34372dbc9a737",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "List every loading dock scheduling system for warehouses.",
+    "subject": "loading dock scheduling system",
+    "name": "BlueCargo",
+    "description": "Web application for following individual consignments from pickup through delivery, with status alerts for shippers.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "f07927a95701fabac148",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Please find all language tutoring apps for learners.",
+    "subject": "language tutoring apps",
+    "name": "Course Kit",
+    "description": "Build your own language tutoring apps with this source-code library.",
+    "label": "Developer resources",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "0fbd69217c19c1fbf1c6",
+    "domain": "Sound engineering",
+    "operation": "semantic",
+    "objective": "Which of these are vocal pitch correction plugins?",
+    "subject": "vocal pitch correction plugins",
+    "name": "Exact Sing",
+    "description": "Automatic pitch correction for vocal tracks included in this plugin. Product specification denies any pitch-altering feature.",
+    "truth": "unknown"
+  },
+  {
+    "id": "2ca2177208e0c59daa9b",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "In the farm supply section, what automatic irrigation controllers are available?",
+    "subject": "automatic irrigation controllers",
+    "name": "Six Turn",
+    "description": "Manual irrigation switchboard. No unattended schedules or automatic control.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "018d826686557b226b59",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Which entries are language proficiency testing apps?",
+    "subject": "language proficiency testing apps",
+    "name": "Course Kit",
+    "description": "Build your own language tutoring apps with this source-code library.",
+    "label": "Developer resources",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "574bc01355b88cb4f203",
+    "domain": "Renewable energy",
+    "operation": "semantic",
+    "objective": "Which entries describe residential solar inverters?",
+    "subject": "residential solar inverters",
+    "name": "Roof Portal",
+    "description": "View production readings gathered from a residential solar inverter via our mobile app.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "933f36b2fceb86869640",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Inventory all of the industrial vacuum pumps in this catalog.",
+    "subject": "industrial vacuum pumps",
+    "name": "KX Air Twin",
+    "description": "Industrial air compressor with a separate refrigerated dryer.",
+    "label": "Air treatment",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "219ee6b05b1d10835976",
+    "domain": "Medical equipment",
+    "operation": "semantic",
+    "objective": "Identify the portable ultrasound scanners in these entries.",
+    "subject": "portable ultrasound scanners",
+    "name": "Atlas Home Visit",
+    "description": "Carry this compact sonogram machine in a shoulder bag to view real-time scans during home visits.",
+    "label": "Devices",
+    "truth": "match"
+  },
+  {
+    "id": "497cde7dbcc8c0c6d1db",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "In the farm supply section, what automatic irrigation controllers are available?",
+    "subject": "automatic irrigation controllers",
+    "name": "Arbor Hub",
+    "description": "Control and monitoring panel for precision agriculture.",
+    "truth": "unknown"
+  },
+  {
+    "id": "46cab5e25c6e9e6cda45",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Please find all language tutoring apps for learners.",
+    "subject": "language tutoring apps",
+    "name": "Listening Map",
+    "description": "Smartphone language proficiency testing app for hiring teams.",
+    "label": "Assessment",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "acdf2041f10a0f9d6643",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Return every invoice factoring platform for small businesses.",
+    "subject": "invoice factoring platform",
+    "name": "InvoiceMesh",
+    "description": "Invoice factoring platform for small and medium enterprises.",
+    "label": "Working capital",
+    "truth": "match"
+  },
+  {
+    "id": "18ca93599458150c8abe",
+    "domain": "Environmental monitoring",
+    "operation": "exact_tag",
+    "objective": "Select items that carry the exact tag \"air quality\".",
+    "subject": "air quality",
+    "name": "Pocket Haze",
+    "description": "Wear this badge outdoors to log airborne soot concentrations along your walk.",
+    "label": "Wearables",
+    "tags": [
+      "soot",
+      "travel"
+    ],
+    "requested_label": "air quality",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "9de782008c3f932bb315",
+    "domain": "Scholarships",
+    "operation": "semantic",
+    "objective": "Give me all need-based tuition scholarships for undergraduate students.",
+    "subject": "need-based tuition scholarships",
+    "name": "East Bay Bursary",
+    "description": "A first-degree student with demonstrated financial hardship can receive a nonrepayable grant covering half their tuition fees.",
+    "truth": "match"
+  },
+  {
+    "id": "37d7997e5ce129228a96",
+    "domain": "Renewable energy",
+    "operation": "semantic",
+    "objective": "Which entries describe residential solar inverters?",
+    "subject": "residential solar inverters",
+    "name": "Fleet Volt",
+    "description": "Solar inverter for grid-connected installations. Customer segment unspecified.",
+    "truth": "unknown"
+  },
+  {
+    "id": "8f6694bc43771f6ccf1a",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Return every invoice factoring platform for small businesses.",
+    "subject": "invoice factoring platform",
+    "name": "Hedgerow Loans",
+    "description": "Working-capital loans secured by invoices. We never purchase your receivables.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "bfbf7e6a513b8d679d07",
+    "domain": "Consumer electronics",
+    "operation": "semantic",
+    "objective": "Return the active noise cancelling headphones sold by these vendors.",
+    "subject": "active noise cancelling headphones",
+    "name": "Chip Forest",
+    "description": "Power-saving chipset for building active noise cancelling headphones.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "02d02c39201029be549a",
+    "domain": "Medical equipment",
+    "operation": "semantic",
+    "objective": "Identify the portable ultrasound scanners in these entries.",
+    "subject": "portable ultrasound scanners",
+    "name": "Birch P7",
+    "description": "Hand-carried sonography unit for bedside examinations. Shows live images on its fold-out screen.",
+    "truth": "match"
+  },
+  {
+    "id": "f0301a4b3bb36906a6af",
+    "domain": "Accessibility",
+    "operation": "semantic",
+    "objective": "Which entries provide live captioning for meetings?",
+    "subject": "live captioning for meetings",
+    "name": "End of Day",
+    "description": "Meeting transcripts sent after the session ends. We do not offer live captions.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "3de73a314245471c8adc",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers offering tax return preparation services.",
+    "subject": "tax return preparation services",
+    "name": "Wages Academy",
+    "description": "A short training course for accountants establishing a tax preparation practice. Includes a payroll processing module.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "53c3990761afa73fc5bc",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Please find all language tutoring apps for learners.",
+    "subject": "language tutoring apps",
+    "name": "Orchid Tutors",
+    "description": "Meet a private language teacher. Details about booking and lesson delivery available upon request.",
+    "truth": "unknown"
+  },
+  {
+    "id": "41cd9c5d0a5147e81cd2",
+    "domain": "Marine supplies",
+    "operation": "semantic",
+    "objective": "Please give me every inflatable life jacket sold here.",
+    "subject": "inflatable life jacket",
+    "name": "Knot Book",
+    "description": "Pocket guide to servicing inflatable life jackets.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "b5bfe8b1b0d8c7c30bf5",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "List every loading dock scheduling system for warehouses.",
+    "subject": "loading dock scheduling system",
+    "name": "Cargo Video",
+    "description": "Connectors for linking freight shipment tracking software to customer service tools.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "866efe6f94973bd598bf",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers offering tax return preparation services.",
+    "subject": "tax return preparation services",
+    "name": "One Chair",
+    "description": "Tax advisory consultations only. We neither prepare returns nor process payroll.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "dcf0cf5464b9a6f3ddd4",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "List every loading dock scheduling system for warehouses.",
+    "subject": "loading dock scheduling system",
+    "name": "Bay Signs",
+    "description": "Outdoor digital signs used with loading dock scheduling systems. Scheduling server sold separately.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "0808b67925d487686330",
+    "domain": "Renewable energy",
+    "operation": "semantic",
+    "objective": "Which entries describe residential solar inverters?",
+    "subject": "residential solar inverters",
+    "name": "Range Grid",
+    "description": "Utility-scale solar inverter for grid farms only. Unsuitable for homes.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "321e496c55e2e1d81d91",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Please find all language tutoring apps for learners.",
+    "subject": "language tutoring apps",
+    "name": "Gold Pen",
+    "description": "Proficiency exams in a local school hall. Pencil and paper, with no app.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "ee37a4050aea09f65e93",
+    "domain": "Environmental monitoring",
+    "operation": "exact_tag",
+    "objective": "Select items that carry the exact tag \"air quality\".",
+    "subject": "air quality",
+    "name": "Street Fan",
+    "description": "Portable air purifier. It filters particulates and has no pollution sensing capability.",
+    "label": "Appliances",
+    "tags": [
+      "air quality"
+    ],
+    "requested_label": "air quality",
+    "truth": "match"
+  },
+  {
+    "id": "d232a6bf6cea7c20ac51",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "List every loading dock scheduling system for warehouses.",
+    "subject": "loading dock scheduling system",
+    "name": "Carriage Link",
+    "description": "A modern approach to arranging visits at distribution centers.",
+    "truth": "unknown"
+  },
+  {
+    "id": "5d01b385d9672eb2322f",
+    "domain": "Civic resources",
+    "operation": "semantic",
+    "objective": "Gather all guides to starting a neighborhood composting program.",
+    "subject": "guides to starting a neighborhood composting program",
+    "name": "Pay As You Throw",
+    "description": "Guide to municipal refuse collection fees.",
+    "label": "Services",
+    "tags": [
+      "recycling"
+    ],
+    "target_type": "guides",
+    "record_type": "guides",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "f1fa8a6faf489847d98e",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Give me all payroll processing services in this directory.",
+    "subject": "payroll processing services",
+    "name": "Ledger Pier",
+    "description": "Tax return preparation services for owner-managed businesses.",
+    "label": "Accountants",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "bd83ae89f2b52248e17d",
+    "domain": "Creative software",
+    "operation": "semantic",
+    "objective": "I need a list of vector graphics editors from this catalog.",
+    "subject": "vector graphics editors",
+    "name": "Pebble",
+    "description": "Creative workspace for artists and illustrators.",
+    "label": "Vector graphics",
+    "truth": "unknown"
+  },
+  {
+    "id": "46513366edc5d1c083c4",
+    "domain": "Environmental monitoring",
+    "operation": "semantic",
+    "objective": "List the outdoor air quality monitors in this collection.",
+    "subject": "outdoor air quality monitors",
+    "name": "Node Transfer",
+    "description": "Import data from outdoor air quality monitors into a traffic model.",
+    "label": "Software",
+    "tags": [
+      "air quality"
+    ],
+    "truth": "nonmatch"
+  },
+  {
+    "id": "469a50de721fe51011c6",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Inventory all of the industrial vacuum pumps in this catalog.",
+    "subject": "industrial vacuum pumps",
+    "name": "Plant Assembly 73",
+    "description": "Revision two. Contact factory for capabilities.",
+    "truth": "unknown"
+  },
+  {
+    "id": "869510814d3e6922ac86",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Find the digitization services for rare books listed here.",
+    "subject": "digitization services for rare books",
+    "name": "Branch Connect",
+    "description": "If we lack a title, our librarians borrow a copy from a partner library for you to pick up and return here.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "5e728b153733e9919bf6",
+    "domain": "Scholarships",
+    "operation": "semantic",
+    "objective": "Give me all need-based tuition scholarships for undergraduate students.",
+    "subject": "need-based tuition scholarships",
+    "name": "Port Street Fund",
+    "description": "Undergraduate applicants from low-income households receive a tuition waiver paid directly by this award. No repayment.",
+    "truth": "match"
+  },
+  {
+    "id": "d408c893ab690bdc19cb",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Find the digitization services for rare books listed here.",
+    "subject": "digitization services for rare books",
+    "name": "Chapter Archive",
+    "description": "Rare book digitization services, including conservation-safe page capture.",
+    "truth": "match"
+  },
+  {
+    "id": "f4b5d5730f9c5ceb8aed",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Which entries are language proficiency testing apps?",
+    "subject": "language proficiency testing apps",
+    "name": "Score Bridge",
+    "description": "Language proficiency testing app. Tests and reports only.",
+    "truth": "match"
+  },
+  {
+    "id": "9e97b9c76a568fd4c8b6",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers offering tax return preparation services.",
+    "subject": "tax return preparation services",
+    "name": "Copper Hill Bureau",
+    "description": "Full-service payroll processing for hospitality businesses.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "83271f8c37d6279befdd",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Inventory all of the industrial vacuum pumps in this catalog.",
+    "subject": "industrial vacuum pumps",
+    "name": "Able Press Room",
+    "description": "Upgrade for industrial compressed air systems. Model supplied depends on plant conditions.",
+    "truth": "unknown"
+  },
+  {
+    "id": "a0719ecc423f6b8653b3",
+    "domain": "Creative software",
+    "operation": "exact_label",
+    "objective": "Collect entries whose category label is exactly \"Vector graphics\".",
+    "subject": "Vector graphics",
+    "name": "Ampersand",
+    "description": "A browser-based vector graphics editor for designing icons.",
+    "label": "Vector graphics editors",
+    "requested_label": "Vector graphics",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "65513e9fb27f72878333",
+    "domain": "Scientific instruments",
+    "operation": "semantic",
+    "objective": "I'm looking for optical spectrometers. List all suitable instruments.",
+    "subject": "optical spectrometers",
+    "name": "Cedar Box",
+    "description": "Spectrum analyzer. Contact the manufacturer for frequency range and input connector.",
+    "truth": "unknown"
+  },
+  {
+    "id": "1eab0750b921960ce80a",
+    "domain": "Civic resources",
+    "operation": "semantic",
+    "objective": "Gather all guides to starting a neighborhood composting program.",
+    "subject": "guides to starting a neighborhood composting program",
+    "name": "Indoor Green",
+    "description": "Guide to composting scraps indoors in one household using a countertop bin.",
+    "label": "Home",
+    "tags": [
+      "kitchens"
+    ],
+    "target_type": "guides",
+    "record_type": "guides",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "5f067942d9a7c75685c8",
+    "domain": "Medical equipment",
+    "operation": "semantic",
+    "objective": "Identify the portable ultrasound scanners in these entries.",
+    "subject": "portable ultrasound scanners",
+    "name": "Mineral Arc",
+    "description": "Portable X-ray machine for bedside radiographs.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "600bc96805b84d4158d2",
+    "domain": "Civic resources",
+    "operation": "semantic",
+    "objective": "Gather all guides to starting a neighborhood composting program.",
+    "subject": "guides to starting a neighborhood composting program",
+    "name": "Fresh Ground",
+    "description": "Composting basics and practical tips for residents.",
+    "label": "Community",
+    "tags": [
+      "gardening"
+    ],
+    "target_type": "guides",
+    "record_type": "guides",
+    "truth": "unknown"
+  },
+  {
+    "id": "889bd2726a8bf9efed62",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Give me all payroll processing services in this directory.",
+    "subject": "payroll processing services",
+    "name": "Apricot Year",
+    "description": "Bring your receipts to the office. Our team fills in your business's tax return and sends it for your signature.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "3d485f031d9c0835bb49",
+    "domain": "Environmental monitoring",
+    "operation": "semantic",
+    "objective": "List the outdoor air quality monitors in this collection.",
+    "subject": "outdoor air quality monitors",
+    "name": "District Scope",
+    "description": "Outdoor air quality and noise monitor for construction sites.",
+    "label": "Construction",
+    "tags": [
+      "air quality"
+    ],
+    "truth": "match"
+  },
+  {
+    "id": "e45e4c67ec6f9f71d1ac",
+    "domain": "Marine supplies",
+    "operation": "semantic",
+    "objective": "Please give me every inflatable life jacket sold here.",
+    "subject": "inflatable life jacket",
+    "name": "Rescue Roll",
+    "description": "An inflatable rescue raft for up to four passengers.",
+    "label": "Safety",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "7def1823b0c81dace3d5",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "In the farm supply section, what automatic irrigation controllers are available?",
+    "subject": "automatic irrigation controllers",
+    "name": "Rootset",
+    "description": "Automatic irrigation controller for orchards, with an outdoor enclosure.",
+    "truth": "match"
+  },
+  {
+    "id": "d567f7217d1b3db8505c",
+    "domain": "Environmental monitoring",
+    "operation": "semantic",
+    "objective": "List the outdoor air quality monitors in this collection.",
+    "subject": "outdoor air quality monitors",
+    "name": "Sleep Well",
+    "description": "Air quality monitor for indoor bedrooms only.",
+    "label": "Home",
+    "tags": [
+      "air quality",
+      "indoor"
+    ],
+    "truth": "nonmatch"
+  },
+  {
+    "id": "d87343da08e559fb0df0",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Return every invoice factoring platform for small businesses.",
+    "subject": "invoice factoring platform",
+    "name": "Front Money",
+    "description": "Online marketplace where smaller companies sell unpaid invoices to investors for immediate cash, minus a discount.",
+    "truth": "match"
+  },
+  {
+    "id": "296d62bea6471c58de59",
+    "domain": "Language services",
+    "operation": "semantic",
+    "objective": "Provide the list of simultaneous interpreting services for conferences.",
+    "subject": "simultaneous interpreting services",
+    "name": "Program Bureau",
+    "description": "Editorial service for publications about simultaneous interpreting.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "2915ef6afc9b8afa36fe",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Give me all payroll processing services in this directory.",
+    "subject": "payroll processing services",
+    "name": "Cedar Returns",
+    "description": "Individual income tax return preparation service for self-employed clients.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "8302f54b4d3b36ac27cd",
+    "domain": "Manufacturing",
+    "operation": "semantic",
+    "objective": "List every metal 3D printer in the manufacturing equipment catalog.",
+    "subject": "metal 3D printer",
+    "name": "Slicer Link",
+    "description": "Toolpath exporter for industrial metal 3D printers.",
+    "label": "CAD",
+    "tags": [
+      "software"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "6c73bad4ac8dcda7d206",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Give me all payroll processing services in this directory.",
+    "subject": "payroll processing services",
+    "name": "Tall Bridge",
+    "description": "Administration of employee records and pay-related paperwork.",
+    "truth": "unknown"
+  },
+  {
+    "id": "e82aa1a5913512151cac",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Which entries are language proficiency testing apps?",
+    "subject": "language proficiency testing apps",
+    "name": "Olive Stone",
+    "description": "Use this app to work one-on-one with a Spanish instructor who gives individual speaking lessons and feedback.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "5d1f5d6a905ced2cab18",
+    "domain": "Consumer electronics",
+    "operation": "semantic",
+    "objective": "Return the active noise cancelling headphones sold by these vendors.",
+    "subject": "active noise cancelling headphones",
+    "name": "Sunday Halo",
+    "description": "Wireless stereo headset with two full-size earcups and electronic suppression of external sound for the listener.",
+    "truth": "match"
+  },
+  {
+    "id": "0176abd1e1cab702cf00",
+    "domain": "Sound engineering",
+    "operation": "semantic",
+    "objective": "Which of these are vocal pitch correction plugins?",
+    "subject": "vocal pitch correction plugins",
+    "name": "Vox Tools",
+    "description": "A vocal pitch correction plugin with additional harmony generation.",
+    "truth": "match"
+  },
+  {
+    "id": "6299b30059bd388b4456",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Give me all payroll processing services in this directory.",
+    "subject": "payroll processing services",
+    "name": "Copper Hill Bureau",
+    "description": "Full-service payroll processing for hospitality businesses.",
+    "truth": "match"
+  },
+  {
+    "id": "e0690525607fa56406b1",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Return every invoice factoring platform for small businesses.",
+    "subject": "invoice factoring platform",
+    "name": "Totals Line",
+    "description": "Prepare invoices and email polite automated reminders when small business customers pay late.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "54ec16a9bfbb594bb6ea",
+    "domain": "Scientific instruments",
+    "operation": "semantic",
+    "objective": "I'm looking for optical spectrometers. List all suitable instruments.",
+    "subject": "optical spectrometers",
+    "name": "Lucent U",
+    "description": "USB optical spectrometer for teaching laboratories.",
+    "truth": "match"
+  },
+  {
+    "id": "d5855d3acc70a7290d80",
+    "domain": "Civic resources",
+    "operation": "semantic",
+    "objective": "Gather all guides to starting a neighborhood composting program.",
+    "subject": "guides to starting a neighborhood composting program",
+    "name": "An Urban Experiment",
+    "description": "A news article reporting on a neighborhood composting program launched last week.",
+    "label": "News",
+    "tags": [
+      "composting"
+    ],
+    "target_type": "guides",
+    "record_type": "articles",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "1d9db53829475200436d",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Please find all language tutoring apps for learners.",
+    "subject": "language tutoring apps",
+    "name": "Contour",
+    "description": "Mobile assessment estimates a learner's speaking and writing level in German. No lessons included.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "415a9eaf3c573a4e054b",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Please find all language tutoring apps for learners.",
+    "subject": "language tutoring apps",
+    "name": "Fresh Script",
+    "description": "Take a timed online English exam in the app and receive a score describing how fluently you use the language.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "541ff3d6cb91733f6967",
+    "domain": "Environmental monitoring",
+    "operation": "exact_tag",
+    "objective": "Select items that carry the exact tag \"air quality\".",
+    "subject": "air quality",
+    "name": "Mistral",
+    "description": "A cleaner city begins with better information.",
+    "label": "Green cities",
+    "tags": [
+      "air quality"
+    ],
+    "requested_label": "air quality",
+    "truth": "match"
+  },
+  {
+    "id": "2796a2f0e91bdcfde0fd",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Inventory all of the industrial vacuum pumps in this catalog.",
+    "subject": "industrial vacuum pumps",
+    "name": "Rill 200",
+    "description": "Removes air from closed factory chambers to leave a partial vacuum with every stroke.",
+    "label": "Gas handling",
+    "truth": "match"
+  },
+  {
+    "id": "304d50daba73863f3f88",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "In the farm supply section, what automatic irrigation controllers are available?",
+    "subject": "automatic irrigation controllers",
+    "name": "Ribbon Systems",
+    "description": "Smarter irrigation starts here. Check your phone to see what needs watering.",
+    "truth": "unknown"
+  },
+  {
+    "id": "20efc2ad5f4c9260cc6a",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers offering tax return preparation services.",
+    "subject": "tax return preparation services",
+    "name": "Book Sync",
+    "description": "A plugin linking tax return preparation services to cloud bookkeeping programs.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "2e07569677c6b6f7f7a7",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Please find all language tutoring apps for learners.",
+    "subject": "language tutoring apps",
+    "name": "Work Cards",
+    "description": "A Spanish flash-card game. No personal instruction or level exams.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "9bfe63c548df9fbbe49a",
+    "domain": "Sound engineering",
+    "operation": "semantic",
+    "objective": "Which of these are vocal pitch correction plugins?",
+    "subject": "vocal pitch correction plugins",
+    "name": "Wide Hall",
+    "description": "Reverb plugin for making dry vocal tracks sound spacious.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "05cad2052de6ddf4c774",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Give me all payroll processing services in this directory.",
+    "subject": "payroll processing services",
+    "name": "Flower Lane",
+    "description": "Local assistance with your annual tax obligations. Ask which forms we support.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "38b386a888b708c1ac51",
+    "domain": "Language services",
+    "operation": "semantic",
+    "objective": "Provide the list of simultaneous interpreting services for conferences.",
+    "subject": "simultaneous interpreting services",
+    "name": "Podium Circle",
+    "description": "Our interpreters translate what a conference speaker is saying into another spoken language while the speaker continues talking.",
+    "truth": "match"
+  },
+  {
+    "id": "285c8a9c1bdcdc8c62b4",
+    "domain": "Manufacturing",
+    "operation": "semantic",
+    "objective": "List every metal 3D printer in the manufacturing equipment catalog.",
+    "subject": "metal 3D printer",
+    "name": "Five Machines Compared",
+    "description": "Readers' reviews of the latest metal 3D printers.",
+    "label": "Machines",
+    "tags": [
+      "metal"
+    ],
+    "target_type": "products",
+    "record_type": "reviews",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "9ecc046be2acbdd4818e",
+    "domain": "Scholarships",
+    "operation": "semantic",
+    "objective": "Give me all need-based tuition scholarships for undergraduate students.",
+    "subject": "need-based tuition scholarships",
+    "name": "Deferred Year",
+    "description": "A tuition loan for students with financial need. Full repayment required after graduation.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "b1e5e7353576ce950c26",
+    "domain": "Creative software",
+    "operation": "semantic",
+    "objective": "I need a list of vector graphics editors from this catalog.",
+    "subject": "vector graphics editors",
+    "name": "Ampersand",
+    "description": "A browser-based vector graphics editor for designing icons.",
+    "label": "Vector graphics editors",
+    "truth": "match"
+  },
+  {
+    "id": "0958ae0960ab55651f99",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Show all interlibrary loan services.",
+    "subject": "interlibrary loan services",
+    "name": "University Exchange",
+    "description": "Interlibrary loans and on-demand digitization services for rare books in our special collections.",
+    "truth": "match"
+  },
+  {
+    "id": "324c77f87d0641a587dc",
+    "domain": "Accessibility",
+    "operation": "semantic",
+    "objective": "Which entries provide live captioning for meetings?",
+    "subject": "live captioning for meetings",
+    "name": "Open Panel Words",
+    "description": "Live captioning for in-person meetings and town halls.",
+    "truth": "match"
+  },
+  {
+    "id": "285317c2e2f9ff58d9b4",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Which entries are language proficiency testing apps?",
+    "subject": "language proficiency testing apps",
+    "name": "Ledger Room",
+    "description": "Connect your tutoring and proficiency testing apps to a single student register.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "824fed58995978e205fe",
+    "domain": "Creative software",
+    "operation": "exact_label",
+    "objective": "Collect entries whose category label is exactly \"Vector graphics\".",
+    "subject": "Vector graphics",
+    "name": "Duplex Paint",
+    "description": "Raster painting software that also includes a full vector graphics editor.",
+    "label": "Vector graphics",
+    "requested_label": "Vector graphics",
+    "truth": "match"
+  },
+  {
+    "id": "21421bb81c8765f92a70",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Give me all payroll processing services in this directory.",
+    "subject": "payroll processing services",
+    "name": "Sum Office",
+    "description": "We run the pay cycle for you from hours worked and statutory deductions through payment of staff.",
+    "truth": "match"
+  },
+  {
+    "id": "1bf941452714ee80db78",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Find freight shipment tracking software in the logistics directory.",
+    "subject": "freight shipment tracking software",
+    "name": "Sea Tow",
+    "description": "Booking service for marina berths and pleasure boat moorings.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "a8308448e2a1fe18ddf8",
+    "domain": "Marine supplies",
+    "operation": "semantic",
+    "objective": "Please give me every inflatable life jacket sold here.",
+    "subject": "inflatable life jacket",
+    "name": "Breakwater",
+    "description": "Personal flotation vest, adult sizes.",
+    "label": "Jackets",
+    "truth": "unknown"
+  },
+  {
+    "id": "716ca1dd6bfc2b5c9359",
+    "domain": "Language services",
+    "operation": "semantic",
+    "objective": "Provide the list of simultaneous interpreting services for conferences.",
+    "subject": "simultaneous interpreting services",
+    "name": "Linguist Centre",
+    "description": "Training course for aspiring simultaneous conference interpreters, including on-site practice.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "221ad63697704b369d6e",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Show all interlibrary loan services.",
+    "subject": "interlibrary loan services",
+    "name": "Books Beyond",
+    "description": "Interlibrary loan service for registered readers.",
+    "truth": "match"
+  },
+  {
+    "id": "3e9a2207b048fdbab7d6",
+    "domain": "Employment listings",
+    "operation": "semantic",
+    "objective": "Which listings are for fully remote technical writer jobs?",
+    "subject": "fully remote technical writer jobs",
+    "name": "API Guide Author",
+    "description": "Fully remote technical writer needed. Mandatory daily attendance at headquarters is a condition of employment.",
+    "truth": "unknown"
+  },
+  {
+    "id": "207415d15f16bfee5169",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers offering tax return preparation services.",
+    "subject": "tax return preparation services",
+    "name": "Cedar Returns",
+    "description": "Individual income tax return preparation service for self-employed clients.",
+    "truth": "match"
+  },
+  {
+    "id": "580e03ae01affeebcabc",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Which entries are language proficiency testing apps?",
+    "subject": "language proficiency testing apps",
+    "name": "Fresh Script",
+    "description": "Take a timed online English exam in the app and receive a score describing how fluently you use the language.",
+    "truth": "match"
+  },
+  {
+    "id": "2811d61323efec30ca29",
+    "domain": "Consumer electronics",
+    "operation": "semantic",
+    "objective": "Return the active noise cancelling headphones sold by these vendors.",
+    "subject": "active noise cancelling headphones",
+    "name": "New Cushions",
+    "description": "Replacement pads for active noise cancelling headphones.",
+    "label": "Active noise cancelling headphones",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "7848b48a0baefce2e9d5",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Inventory all of the industrial vacuum pumps in this catalog.",
+    "subject": "industrial vacuum pumps",
+    "name": "Pocket Works Reciprocator",
+    "description": "Shop-floor unit draws in room air, raises its pressure and fills the receiver for the factory's air tools.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "cce20f92e03b7f43bc75",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Find the digitization services for rare books listed here.",
+    "subject": "digitization services for rare books",
+    "name": "Vault Adapter",
+    "description": "Sync files supplied by rare book digitization services to your digital library.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "96a5d19310f5515d7da6",
+    "domain": "Scientific instruments",
+    "operation": "semantic",
+    "objective": "I'm looking for optical spectrometers. List all suitable instruments.",
+    "subject": "optical spectrometers",
+    "name": "Line Plotter",
+    "description": "Measures the distribution of light intensity across the visible spectrum. Exports a spectrum for each measurement.",
+    "truth": "match"
+  },
+  {
+    "id": "9f7966d5af4826b4a38b",
+    "domain": "Employment listings",
+    "operation": "semantic",
+    "objective": "Which listings are for fully remote technical writer jobs?",
+    "subject": "fully remote technical writer jobs",
+    "name": "Campus Writer",
+    "description": "Technical writer job requiring office attendance every Wednesday. Remote on other days.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "21464f1b27204e86dd8b",
+    "domain": "Sound engineering",
+    "operation": "semantic",
+    "objective": "Which of these are vocal pitch correction plugins?",
+    "subject": "vocal pitch correction plugins",
+    "name": "Seed Audio",
+    "description": "Development framework for creating vocal pitch correction plugins.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "8859585ffb84b60d878d",
+    "domain": "Scholarships",
+    "operation": "semantic",
+    "objective": "Give me all need-based tuition scholarships for undergraduate students.",
+    "subject": "need-based tuition scholarships",
+    "name": "Plaza Fund",
+    "description": "Need-based tuition scholarships exclusively for postgraduate students.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "edd3535e22e1475f15e4",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "List every loading dock scheduling system for warehouses.",
+    "subject": "loading dock scheduling system",
+    "name": "Gate Slate",
+    "description": "Warehouse loading dock scheduling software with a daily time grid.",
+    "truth": "match"
+  },
+  {
+    "id": "ae5d77b83e57ec656c57",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Give me all payroll processing services in this directory.",
+    "subject": "payroll processing services",
+    "name": "Fine Pen",
+    "description": "We prepare tax returns for clients. The same contract states tax return preparation is never provided.",
+    "truth": "unknown"
+  },
+  {
+    "id": "b207ca292bc42ac29083",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Please find all language tutoring apps for learners.",
+    "subject": "language tutoring apps",
+    "name": "Ledger Room",
+    "description": "Connect your tutoring and proficiency testing apps to a single student register.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "d2f2fa59bc26e28251fd",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers offering tax return preparation services.",
+    "subject": "tax return preparation services",
+    "name": "River and Co",
+    "description": "Outsourced payroll processing services and preparation of individual and company tax returns.",
+    "truth": "match"
+  },
+  {
+    "id": "33d9f4c932bb0dbf3d74",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Please find all language tutoring apps for learners.",
+    "subject": "language tutoring apps",
+    "name": "Small Studio",
+    "description": "This app pairs French learners with a private language tutor and independently assesses reading and listening to assign a proficiency level.",
+    "truth": "match"
+  },
+  {
+    "id": "e01b5c5a20b02b8c3970",
+    "domain": "Sound engineering",
+    "operation": "semantic",
+    "objective": "Which of these are vocal pitch correction plugins?",
+    "subject": "vocal pitch correction plugins",
+    "name": "Room Piano",
+    "description": "Piano pitch correction plugin designed only for tuning sampled piano notes. It cannot process voices.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "60c8001f0f28aa0b42e4",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers offering tax return preparation services.",
+    "subject": "tax return preparation services",
+    "name": "Tall Bridge",
+    "description": "Administration of employee records and pay-related paperwork.",
+    "truth": "unknown"
+  },
+  {
+    "id": "903b48226835aca36459",
+    "domain": "Renewable energy",
+    "operation": "semantic",
+    "objective": "Which entries describe residential solar inverters?",
+    "subject": "residential solar inverters",
+    "name": "Watt Report",
+    "description": "Review of maintenance costs for residential solar inverters.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "3024041e7a37294efc6a",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Which entries are language proficiency testing apps?",
+    "subject": "language proficiency testing apps",
+    "name": "Minaret",
+    "description": "Language tutoring app with personal lessons and a built-in language proficiency test that places learners by level.",
+    "truth": "match"
+  },
+  {
+    "id": "e0218389c5dabd5419d5",
+    "domain": "Marine supplies",
+    "operation": "semantic",
+    "objective": "Please give me every inflatable life jacket sold here.",
+    "subject": "inflatable life jacket",
+    "name": "Rip Tide Vest",
+    "description": "An inflatable lifejacket for coastal boating.",
+    "truth": "match"
+  },
+  {
+    "id": "d4ecd1458f19d9ac01f0",
+    "domain": "Environmental monitoring",
+    "operation": "exact_tag",
+    "objective": "Select items that carry the exact tag \"air quality\".",
+    "subject": "air quality",
+    "name": "Seedling",
+    "description": "Air quality monitor. Ask us about suitable installation sites.",
+    "label": "Sensors",
+    "tags": [
+      "sensors"
+    ],
+    "requested_label": "air quality",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "b101fff2339c10455724",
+    "domain": "Accessibility",
+    "operation": "semantic",
+    "objective": "Which entries provide live captioning for meetings?",
+    "subject": "live captioning for meetings",
+    "name": "Legal Room",
+    "description": "Live meeting captions plus edited transcripts delivered the following day.",
+    "truth": "match"
+  },
+  {
+    "id": "89caf381307790e7cde3",
+    "domain": "Manufacturing",
+    "operation": "semantic",
+    "objective": "List every metal 3D printer in the manufacturing equipment catalog.",
+    "subject": "metal 3D printer",
+    "name": "Alloy Cabinet",
+    "description": "Metal 3D printer producing custom industrial parts.",
+    "label": "Manufacturing",
+    "tags": [
+      "production"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "match"
+  },
+  {
+    "id": "6d011d6213a47b8b99e7",
+    "domain": "Language services",
+    "operation": "semantic",
+    "objective": "Provide the list of simultaneous interpreting services for conferences.",
+    "subject": "simultaneous interpreting services",
+    "name": "Bridge Tutors",
+    "description": "Live conference caption writers. We do not offer translation or interpreting.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "26b967d027c8f3ac1475",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Give me all payroll processing services in this directory.",
+    "subject": "payroll processing services",
+    "name": "Payslip Team",
+    "description": "Send us approved timesheets. We calculate the wages owed, issue payslips and deposit everyone's pay.",
+    "truth": "match"
+  },
+  {
+    "id": "259d9b8093c8d8ea0bf0",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Inventory all of the industrial vacuum pumps in this catalog.",
+    "subject": "industrial vacuum pumps",
+    "name": "Ashgrove R22",
+    "description": "Rotary screw air compressor for industrial plants with multiple pneumatic tools.",
+    "label": "Plant utilities",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "b628e5f0bf79196020ca",
+    "domain": "Marine supplies",
+    "operation": "semantic",
+    "objective": "Please give me every inflatable life jacket sold here.",
+    "subject": "inflatable life jacket",
+    "name": "Double Tether",
+    "description": "Inflatable life jacket with integrated deck harness.",
+    "truth": "match"
+  },
+  {
+    "id": "ac327b47eade42ab9fe3",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Compile the full list of industrial air compressors sold here.",
+    "subject": "industrial air compressors",
+    "name": "Highbar Cabinet",
+    "description": "This machine takes atmospheric air up to eight bar to supply the assembly line.",
+    "label": "Machinery",
+    "tags": [
+      "compressed air",
+      "factories"
+    ],
+    "truth": "match"
+  },
+  {
+    "id": "9339806ca966900b5cce",
+    "domain": "Scholarships",
+    "operation": "semantic",
+    "objective": "Give me all need-based tuition scholarships for undergraduate students.",
+    "subject": "need-based tuition scholarships",
+    "name": "Greenhill Tuition",
+    "description": "Undergraduate tuition scholarship restricted to applicants with demonstrated need. Selection policy says financial need is disregarded entirely.",
+    "truth": "unknown"
+  },
+  {
+    "id": "439914e6ded98c6a0065",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Which entries are language proficiency testing apps?",
+    "subject": "language proficiency testing apps",
+    "name": "Contour",
+    "description": "Mobile assessment estimates a learner's speaking and writing level in German. No lessons included.",
+    "truth": "match"
+  },
+  {
+    "id": "3757ecab455e748a09a9",
+    "domain": "Environmental monitoring",
+    "operation": "exact_tag",
+    "objective": "Select items that carry the exact tag \"air quality\".",
+    "subject": "air quality",
+    "name": "Junction Post",
+    "description": "Weatherproof roadside station measures fine particles and nitrogen dioxide in the air every minute.",
+    "label": "Monitoring",
+    "tags": [
+      "outdoor air quality"
+    ],
+    "requested_label": "air quality",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "c6dd5b254fddd9899b2e",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Inventory all of the industrial vacuum pumps in this catalog.",
+    "subject": "industrial vacuum pumps",
+    "name": "Dispatch Loom",
+    "description": "Connect the control panels of your compressors and vacuum pumps to our monitoring dashboard.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "d48bfc337b6063da8d86",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Which entries are language proficiency testing apps?",
+    "subject": "language proficiency testing apps",
+    "name": "South Stair",
+    "description": "Private language tutoring app. Students get help from a teacher by video. No tests are offered.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "228bccdc79ae0319a136",
+    "domain": "Language services",
+    "operation": "semantic",
+    "objective": "Provide the list of simultaneous interpreting services for conferences.",
+    "subject": "simultaneous interpreting services",
+    "name": "Ever Present",
+    "description": "Interpreters for conferences in nine languages. Available modes depend on the event.",
+    "truth": "unknown"
+  },
+  {
+    "id": "6733e8db11a0210e71b1",
+    "domain": "Civic resources",
+    "operation": "semantic",
+    "objective": "Gather all guides to starting a neighborhood composting program.",
+    "subject": "guides to starting a neighborhood composting program",
+    "name": "Starter Pack",
+    "description": "Bins and hand tools for starting a neighborhood composting program.",
+    "label": "Guides",
+    "tags": [
+      "composting"
+    ],
+    "target_type": "guides",
+    "record_type": "products",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "b48b5c362e94308aa683",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "In the farm supply section, what automatic irrigation controllers are available?",
+    "subject": "automatic irrigation controllers",
+    "name": "Barnclock",
+    "description": "Switches the sprinkler lines on at sunrise and stops them after a duration you choose.",
+    "truth": "match"
+  },
+  {
+    "id": "3001079e9509550f8bcf",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "List every loading dock scheduling system for warehouses.",
+    "subject": "loading dock scheduling system",
+    "name": "Sea Tow",
+    "description": "Booking service for marina berths and pleasure boat moorings.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "757286e2429d7fdbd118",
+    "domain": "Medical equipment",
+    "operation": "semantic",
+    "objective": "Identify the portable ultrasound scanners in these entries.",
+    "subject": "portable ultrasound scanners",
+    "name": "Wave Lite",
+    "description": "Claimed to be a portable ultrasound scanner. The same model is described as permanently fixed and nonportable in the specifications.",
+    "truth": "unknown"
+  },
+  {
+    "id": "ab29a874a989e46e9b45",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "List every loading dock scheduling system for warehouses.",
+    "subject": "loading dock scheduling system",
+    "name": "Shift Ledger",
+    "description": "Carriers reserve a warehouse door and a time slot online to unload their trucks.",
+    "truth": "match"
+  },
+  {
+    "id": "698608ad5f27e85764ac",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Which entries are language proficiency testing apps?",
+    "subject": "language proficiency testing apps",
+    "name": "Peach Verb",
+    "description": "Language tutoring app for learners of Swedish and Finnish.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "cce13c5d1f5d8eab9898",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "In the farm supply section, what automatic irrigation controllers are available?",
+    "subject": "automatic irrigation controllers",
+    "name": "Farm diary sync",
+    "description": "Connector for importing watering logs from third-party irrigation controllers.",
+    "label": "Automation",
+    "tags": [
+      "controllers"
+    ],
+    "truth": "nonmatch"
+  },
+  {
+    "id": "aab7243680023cd4173c",
+    "domain": "Marine supplies",
+    "operation": "semantic",
+    "objective": "Please give me every inflatable life jacket sold here.",
+    "subject": "inflatable life jacket",
+    "name": "Sea Brick",
+    "description": "Foam life jacket. This model is not inflatable.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "a27b500b87465f1b8d76",
+    "domain": "Scientific instruments",
+    "operation": "semantic",
+    "objective": "I'm looking for optical spectrometers. List all suitable instruments.",
+    "subject": "optical spectrometers",
+    "name": "Bench Mark V",
+    "description": "Scan a visible light source to obtain an intensity-versus-wavelength graph.",
+    "truth": "match"
+  },
+  {
+    "id": "383685199b33b588ca10",
+    "domain": "Language services",
+    "operation": "semantic",
+    "objective": "Provide the list of simultaneous interpreting services for conferences.",
+    "subject": "simultaneous interpreting services",
+    "name": "Front Door",
+    "description": "Simultaneous interpretation is available exclusively for individual telephone appointments. We do not cover events.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "3370ad70fe148ea2a25d",
+    "domain": "Environmental monitoring",
+    "operation": "exact_tag",
+    "objective": "Select items that carry the exact tag \"air quality\".",
+    "subject": "air quality",
+    "name": "Town Watch",
+    "description": "Mount this sensor on a lamp post to track ambient air pollution throughout the day.",
+    "label": "Sensors",
+    "tags": [
+      "air quality",
+      "communities"
+    ],
+    "requested_label": "air quality",
+    "truth": "match"
+  },
+  {
+    "id": "d1edb36b48db0401404d",
+    "domain": "Scientific instruments",
+    "operation": "semantic",
+    "objective": "I'm looking for optical spectrometers. List all suitable instruments.",
+    "subject": "optical spectrometers",
+    "name": "Fiber Table",
+    "description": "A microscope with a built-in optical spectrometer to measure the spectrum of light from small samples.",
+    "truth": "match"
+  },
+  {
+    "id": "382778059da4dd9914a8",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Compile the full list of industrial air compressors sold here.",
+    "subject": "industrial air compressors",
+    "name": "Torricel",
+    "description": "A motorized unit for evacuating gases from industrial vessels until the pressure inside is well below atmospheric.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "3fdd9ca6727470dfcbe3",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Find freight shipment tracking software in the logistics directory.",
+    "subject": "freight shipment tracking software",
+    "name": "Bay Signs",
+    "description": "Outdoor digital signs used with loading dock scheduling systems. Scheduling server sold separately.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "37e20400709559653d4d",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Find freight shipment tracking software in the logistics directory.",
+    "subject": "freight shipment tracking software",
+    "name": "Yard Mentor",
+    "description": "This program schedules warehouse loading appointments. Our current product sheet says it cannot book dock appointments.",
+    "truth": "unknown"
+  },
+  {
+    "id": "8eeddd7132be396372c0",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers offering tax return preparation services.",
+    "subject": "tax return preparation services",
+    "name": "Fine Pen",
+    "description": "We prepare tax returns for clients. The same contract states tax return preparation is never provided.",
+    "truth": "unknown"
+  },
+  {
+    "id": "cc73ebd46a7468e59747",
+    "domain": "Accessibility",
+    "operation": "semantic",
+    "objective": "Which entries provide live captioning for meetings?",
+    "subject": "live captioning for meetings",
+    "name": "TypeNow",
+    "description": "Live captioning for meetings with remote participants, displayed in the meeting window.",
+    "truth": "match"
+  },
+  {
+    "id": "e4c640f4ade39db5a26c",
+    "domain": "Scholarships",
+    "operation": "semantic",
+    "objective": "Give me all need-based tuition scholarships for undergraduate students.",
+    "subject": "need-based tuition scholarships",
+    "name": "Blue Orchard Award",
+    "description": "Need-based tuition scholarship for undergraduate students.",
+    "label": "Student aid",
+    "truth": "match"
+  },
+  {
+    "id": "f890587419d9190a0cc0",
+    "domain": "Consumer electronics",
+    "operation": "semantic",
+    "objective": "Return the active noise cancelling headphones sold by these vendors.",
+    "subject": "active noise cancelling headphones",
+    "name": "Tram Quiet",
+    "description": "Wear these headphones on a train. Tiny microphones detect surrounding sound and the earcups play the opposite waveform to cancel it.",
+    "truth": "match"
+  },
+  {
+    "id": "feb1308be4c7ef3fce18",
+    "domain": "Manufacturing",
+    "operation": "semantic",
+    "objective": "List every metal 3D printer in the manufacturing equipment catalog.",
+    "subject": "metal 3D printer",
+    "name": "Layer Arc",
+    "description": "Machine that builds three-dimensional steel components by depositing metal in successive layers from a digital file.",
+    "label": "Machinery",
+    "tags": [
+      "steel"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "match"
+  },
+  {
+    "id": "bd6e0c6a7be5a22a1b94",
+    "domain": "Civic resources",
+    "operation": "semantic",
+    "objective": "Gather all guides to starting a neighborhood composting program.",
+    "subject": "guides to starting a neighborhood composting program",
+    "name": "Block to Bed",
+    "description": "A practical guide to starting a neighborhood composting program.",
+    "label": "Zero waste",
+    "tags": [
+      "organics"
+    ],
+    "target_type": "guides",
+    "record_type": "guides",
+    "truth": "match"
+  },
+  {
+    "id": "311f120d1bc31ff2569e",
+    "domain": "Manufacturing",
+    "operation": "semantic",
+    "objective": "List every metal 3D printer in the manufacturing equipment catalog.",
+    "subject": "metal 3D printer",
+    "name": "Clover 3",
+    "description": "Bringing flexibility to modern fabrication.",
+    "label": "Machinery",
+    "tags": [
+      "metals"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "unknown"
+  },
+  {
+    "id": "5c69b966f1d3743bb8f9",
+    "domain": "Environmental monitoring",
+    "operation": "exact_tag",
+    "objective": "Select items that carry the exact tag \"air quality\".",
+    "subject": "air quality",
+    "name": "Aero West",
+    "description": "Outdoor air quality monitor for city streets.",
+    "label": "Air sensors",
+    "tags": [
+      "air quality",
+      "streets"
+    ],
+    "requested_label": "air quality",
+    "truth": "match"
+  },
+  {
+    "id": "43dc16c4303463247d23",
+    "domain": "Manufacturing",
+    "operation": "semantic",
+    "objective": "List every metal 3D printer in the manufacturing equipment catalog.",
+    "subject": "metal 3D printer",
+    "name": "Foundry Jet",
+    "description": "A compact metal 3D printer with a removable build plate.",
+    "label": "Metalworking",
+    "tags": [
+      "additive"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "match"
+  },
+  {
+    "id": "89f5dbfae5f17840072a",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Show all interlibrary loan services.",
+    "subject": "interlibrary loan services",
+    "name": "Chapter Archive",
+    "description": "Rare book digitization services, including conservation-safe page capture.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "d90b6fada418166b8b20",
+    "domain": "Language services",
+    "operation": "semantic",
+    "objective": "Provide the list of simultaneous interpreting services for conferences.",
+    "subject": "simultaneous interpreting services",
+    "name": "Wait Your Turn",
+    "description": "Consecutive interpreting service for conferences. The speaker pauses after each paragraph for our interpreter.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "9532a4afb5bebecf1a89",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Find the digitization services for rare books listed here.",
+    "subject": "digitization services for rare books",
+    "name": "Scroll Lens",
+    "description": "Our imaging technicians scan fragile early printed volumes and return a searchable electronic facsimile for each rare title.",
+    "truth": "match"
+  },
+  {
+    "id": "1a43e59b6191f898941a",
+    "domain": "Employment listings",
+    "operation": "semantic",
+    "objective": "Which listings are for fully remote technical writer jobs?",
+    "subject": "fully remote technical writer jobs",
+    "name": "Technical Writer II",
+    "description": "This is a fully remote technical writer role. Applicants must live in the specified time zone.",
+    "truth": "match"
+  },
+  {
+    "id": "8b2b9c9856d61e0941dd",
+    "domain": "Creative software",
+    "operation": "exact_label",
+    "objective": "Collect entries whose category label is exactly \"Vector graphics\".",
+    "subject": "Vector graphics",
+    "name": "SVG Studio",
+    "description": "Draw and revise scalable vector artwork with editable curves and shapes.",
+    "label": "Vector graphics",
+    "requested_label": "Vector graphics",
+    "truth": "match"
+  },
+  {
+    "id": "0a7f9e1cdaa278cd28f0",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Find the digitization services for rare books listed here.",
+    "subject": "digitization services for rare books",
+    "name": "Quiet Glass",
+    "description": "We make digital copies of scarce historical books for owners who send the volumes to our preservation studio.",
+    "truth": "match"
+  },
+  {
+    "id": "133f09ece9939c188939",
+    "domain": "Consumer electronics",
+    "operation": "semantic",
+    "objective": "Return the active noise cancelling headphones sold by these vendors.",
+    "subject": "active noise cancelling headphones",
+    "name": "Hush Desk",
+    "description": "Desktop noise generator that plays background sound to mask chatter.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "13fc5efb1845cc260773",
+    "domain": "Creative software",
+    "operation": "semantic",
+    "objective": "I need a list of vector graphics editors from this catalog.",
+    "subject": "vector graphics editors",
+    "name": "Curve Hall",
+    "description": "Software for changing the nodes, strokes and fills in SVG drawings.",
+    "label": "Design",
+    "tags": [
+      "Vector graphics"
+    ],
+    "truth": "match"
+  },
+  {
+    "id": "d7431002c7167cd9e874",
+    "domain": "Manufacturing",
+    "operation": "semantic",
+    "objective": "List every metal 3D printer in the manufacturing equipment catalog.",
+    "subject": "metal 3D printer",
+    "name": "Sprig PLA",
+    "description": "Polymer filament printer that does not support metal.",
+    "label": "3D printers",
+    "tags": [
+      "prototyping"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "8204dca7a2bc729d229a",
+    "domain": "Employment listings",
+    "operation": "semantic",
+    "objective": "Which listings are for fully remote technical writer jobs?",
+    "subject": "fully remote technical writer jobs",
+    "name": "Technical Content Lead",
+    "description": "Technical writer needed for an industrial software firm. Flexible work location.",
+    "truth": "unknown"
+  },
+  {
+    "id": "04172f7d0a6804fba7ba",
+    "domain": "Environmental monitoring",
+    "operation": "semantic",
+    "objective": "List the outdoor air quality monitors in this collection.",
+    "subject": "outdoor air quality monitors",
+    "name": "Light Field",
+    "description": "Solar outdoor air quality monitor with a public display.",
+    "label": "Air quality",
+    "tags": [
+      "solar",
+      "clean air"
+    ],
+    "truth": "match"
+  },
+  {
+    "id": "2ab2f883acc9d75966e0",
+    "domain": "Sound engineering",
+    "operation": "semantic",
+    "objective": "Which of these are vocal pitch correction plugins?",
+    "subject": "vocal pitch correction plugins",
+    "name": "Natural Pack",
+    "description": "A preset bundle for the Even Note vocal pitch correction plugin. Requires a separate license for the plugin.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "ff5c22834bd6798d4657",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Give me all payroll processing services in this directory.",
+    "subject": "payroll processing services",
+    "name": "One Chair",
+    "description": "Tax advisory consultations only. We neither prepare returns nor process payroll.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "2a8d1f1a7cf3f8eb7b8b",
+    "domain": "Consumer electronics",
+    "operation": "semantic",
+    "objective": "Return the active noise cancelling headphones sold by these vendors.",
+    "subject": "active noise cancelling headphones",
+    "name": "Dawn Travel",
+    "description": "Headphones with active noise cancellation and a switchable transparency mode.",
+    "truth": "match"
+  },
+  {
+    "id": "4ae52d1ef84f20b38861",
+    "domain": "Marine supplies",
+    "operation": "semantic",
+    "objective": "Please give me every inflatable life jacket sold here.",
+    "subject": "inflatable life jacket",
+    "name": "Seawatch",
+    "description": "Wear this personal flotation vest over your clothes. It fills with gas automatically if you fall in the water.",
+    "truth": "match"
+  },
+  {
+    "id": "785411f6b5671f74d2e0",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Show all interlibrary loan services.",
+    "subject": "interlibrary loan services",
+    "name": "Library Runner",
+    "description": "We arrange access to material beyond your local collection.",
+    "label": "Access services",
+    "truth": "unknown"
+  },
+  {
+    "id": "91eaf80df3c3b2b289a2",
+    "domain": "Environmental monitoring",
+    "operation": "semantic",
+    "objective": "List the outdoor air quality monitors in this collection.",
+    "subject": "outdoor air quality monitors",
+    "name": "Pocket Haze",
+    "description": "Wear this badge outdoors to log airborne soot concentrations along your walk.",
+    "label": "Wearables",
+    "tags": [
+      "soot",
+      "travel"
+    ],
+    "truth": "match"
+  },
+  {
+    "id": "e9d1715ef4c896ed485b",
+    "domain": "Creative software",
+    "operation": "exact_label",
+    "objective": "Collect entries whose category label is exactly \"Vector graphics\".",
+    "subject": "Vector graphics",
+    "name": "Smooth Engine",
+    "description": "A rendering library for teams building their own vector graphics editors.",
+    "label": "Vector graphics",
+    "requested_label": "Vector graphics",
+    "truth": "match"
+  },
+  {
+    "id": "e0d0a3c9082ddf2de72c",
+    "domain": "Creative software",
+    "operation": "exact_label",
+    "objective": "Collect entries whose category label is exactly \"Vector graphics\".",
+    "subject": "Vector graphics",
+    "name": "Open Page",
+    "description": "Graphics software with support for importing SVG files.",
+    "label": "Design tools",
+    "requested_label": "Vector graphics",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "5bb2422100f5513b3832",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Compile the full list of industrial air compressors sold here.",
+    "subject": "industrial air compressors",
+    "name": "Foxtrot Balance",
+    "description": "Factory air-quality meter. Displays airborne dust levels.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "ae1532f951f3f81889c3",
+    "domain": "Civic resources",
+    "operation": "semantic",
+    "objective": "Gather all guides to starting a neighborhood composting program.",
+    "subject": "guides to starting a neighborhood composting program",
+    "name": "One Bin at a Time",
+    "description": "Step-by-step instructions for neighbors to set up a shared site for turning food scraps into compost.",
+    "label": "Public resources",
+    "tags": [
+      "food waste"
+    ],
+    "target_type": "guides",
+    "record_type": "guides",
+    "truth": "match"
+  },
+  {
+    "id": "fce70a7bb1703e836a44",
+    "domain": "Creative software",
+    "operation": "exact_label",
+    "objective": "Collect entries whose category label is exactly \"Vector graphics\".",
+    "subject": "Vector graphics",
+    "name": "Pen Tablet",
+    "description": "Pressure-sensitive drawing tablet for use with vector graphics editors.",
+    "label": "Hardware",
+    "requested_label": "Vector graphics",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "1cd3e2363a5d58e7ea3f",
+    "domain": "Renewable energy",
+    "operation": "semantic",
+    "objective": "Which entries describe residential solar inverters?",
+    "subject": "residential solar inverters",
+    "name": "Retrofit 4",
+    "description": "Described as a residential solar inverter. Installation conditions explicitly forbid residential use of this unit.",
+    "truth": "unknown"
+  },
+  {
+    "id": "c7013f08e1915bb6e9d9",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Compile the full list of industrial air compressors sold here.",
+    "subject": "industrial air compressors",
+    "name": "Hollowstream V",
+    "description": "Oil-free industrial vacuum pump for packaging machinery.",
+    "label": "Rotary machines",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "a9eefb1e449c3b7b2812",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "List every loading dock scheduling system for warehouses.",
+    "subject": "loading dock scheduling system",
+    "name": "Stow Shelf",
+    "description": "Manage warehouse shelf space. No loading dock schedules.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "7ffe91739df60d7e990c",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Return every invoice factoring platform for small businesses.",
+    "subject": "invoice factoring platform",
+    "name": "Receipt Frame",
+    "description": "Point-of-sale software to record cash transactions and issue receipts.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "42671a25de9d9a1d75f3",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Compile the full list of industrial air compressors sold here.",
+    "subject": "industrial air compressors",
+    "name": "Ashgrove R22",
+    "description": "Rotary screw air compressor for industrial plants with multiple pneumatic tools.",
+    "label": "Plant utilities",
+    "truth": "match"
+  },
+  {
+    "id": "a6672d5e251071b247c2",
+    "domain": "Sound engineering",
+    "operation": "semantic",
+    "objective": "Which of these are vocal pitch correction plugins?",
+    "subject": "vocal pitch correction plugins",
+    "name": "Nectar Rack",
+    "description": "Vocal effects bundle.",
+    "label": "Studio tools",
+    "truth": "unknown"
+  },
+  {
+    "id": "656851e69753dba64a87",
+    "domain": "Creative software",
+    "operation": "semantic",
+    "objective": "I need a list of vector graphics editors from this catalog.",
+    "subject": "vector graphics editors",
+    "name": "Block Garden",
+    "description": "A package of downloadable vector icons for presentations.",
+    "label": "Vector graphics",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "529da28eaad34b91b9df",
+    "domain": "Manufacturing",
+    "operation": "semantic",
+    "objective": "List every metal 3D printer in the manufacturing equipment catalog.",
+    "subject": "metal 3D printer",
+    "name": "Newton Beam",
+    "description": "Industrial system for additive manufacturing of finished titanium parts directly from CAD models.",
+    "label": "Fabrication",
+    "tags": [
+      "additive"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "match"
+  },
+  {
+    "id": "d5a25d30d145703ad4a0",
+    "domain": "Medical equipment",
+    "operation": "semantic",
+    "objective": "Identify the portable ultrasound scanners in these entries.",
+    "subject": "portable ultrasound scanners",
+    "name": "Stillwater System",
+    "description": "Diagnostic ultrasound scanner for clinical use. Contact sales about installation options.",
+    "truth": "unknown"
+  },
+  {
+    "id": "f0e0cdd2c13fdcf7a5ba",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Compile the full list of industrial air compressors sold here.",
+    "subject": "industrial air compressors",
+    "name": "Sharps Kit",
+    "description": "Air compressor replacement pistons and seals, sold as a set.",
+    "label": "Industrial air compressors",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "043fedca54e29635c536",
+    "domain": "Renewable energy",
+    "operation": "semantic",
+    "objective": "Which entries describe residential solar inverters?",
+    "subject": "residential solar inverters",
+    "name": "Sun Step",
+    "description": "Converts DC electricity from rooftop solar panels to AC for a household's appliances.",
+    "truth": "match"
+  },
+  {
+    "id": "374adc51a066cb4da8df",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Show all interlibrary loan services.",
+    "subject": "interlibrary loan services",
+    "name": "Golden Text",
+    "description": "Our archive team cares for rare volumes. Ask about reproduction options.",
+    "truth": "unknown"
+  },
+  {
+    "id": "454bf2fd4a6fe45ea1a9",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Return every invoice factoring platform for small businesses.",
+    "subject": "invoice factoring platform",
+    "name": "Brooklet",
+    "description": "Self-serve invoice factoring platform for sole traders and small businesses.",
+    "truth": "match"
+  },
+  {
+    "id": "1a7fc047d6536d759d32",
+    "domain": "Scholarships",
+    "operation": "semantic",
+    "objective": "Give me all need-based tuition scholarships for undergraduate students.",
+    "subject": "need-based tuition scholarships",
+    "name": "North Field Trust",
+    "description": "Need-based undergraduate tuition scholarships available to first-year college students.",
+    "truth": "match"
+  },
+  {
+    "id": "fa7aadc76fbd9e182d8d",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Please find all language tutoring apps for learners.",
+    "subject": "language tutoring apps",
+    "name": "Peach Verb",
+    "description": "Language tutoring app for learners of Swedish and Finnish.",
+    "truth": "match"
+  },
+  {
+    "id": "ec6f091c852b74c0e548",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "List every loading dock scheduling system for warehouses.",
+    "subject": "loading dock scheduling system",
+    "name": "Where Is It",
+    "description": "Ocean freight shipment tracking software with real-time vessel positions for each shipment.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "2eb54bf084056ba2c040",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Find the digitization services for rare books listed here.",
+    "subject": "digitization services for rare books",
+    "name": "University Exchange",
+    "description": "Interlibrary loans and on-demand digitization services for rare books in our special collections.",
+    "truth": "match"
+  },
+  {
+    "id": "fefd7a8369754f8450f1",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Compile the full list of industrial air compressors sold here.",
+    "subject": "industrial air compressors",
+    "name": "Able Press Room",
+    "description": "Upgrade for industrial compressed air systems. Model supplied depends on plant conditions.",
+    "truth": "unknown"
+  },
+  {
+    "id": "5c0e457c6783bf862d0f",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Please find all language tutoring apps for learners.",
+    "subject": "language tutoring apps",
+    "name": "Score Bridge",
+    "description": "Language proficiency testing app. Tests and reports only.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "735c9b014c070d29187c",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Which entries are language proficiency testing apps?",
+    "subject": "language proficiency testing apps",
+    "name": "Listening Map",
+    "description": "Smartphone language proficiency testing app for hiring teams.",
+    "label": "Assessment",
+    "truth": "match"
+  },
+  {
+    "id": "5270ca54d93b51b18ccc",
+    "domain": "Civic resources",
+    "operation": "semantic",
+    "objective": "Gather all guides to starting a neighborhood composting program.",
+    "subject": "guides to starting a neighborhood composting program",
+    "name": "Turning Together",
+    "description": "Learn how to organize residents, choose a site and launch a community composting scheme on your block.",
+    "label": "Community",
+    "tags": [
+      "soil"
+    ],
+    "target_type": "guides",
+    "record_type": "guides",
+    "truth": "match"
+  },
+  {
+    "id": "b2f8ee3c315ad248e2c9",
+    "domain": "Employment listings",
+    "operation": "semantic",
+    "objective": "Which listings are for fully remote technical writer jobs?",
+    "subject": "fully remote technical writer jobs",
+    "name": "Documentation Specialist",
+    "description": "Fully remote technical writer job for an API provider.",
+    "truth": "match"
+  },
+  {
+    "id": "a9a4515fb586ce8427a8",
+    "domain": "Scientific instruments",
+    "operation": "semantic",
+    "objective": "I'm looking for optical spectrometers. List all suitable instruments.",
+    "subject": "optical spectrometers",
+    "name": "Tilt Prism",
+    "description": "Separates incoming light by wavelength and records how much power is present at each wavelength.",
+    "truth": "match"
+  },
+  {
+    "id": "06721cdaacf2d7206c9e",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Compile the full list of industrial air compressors sold here.",
+    "subject": "industrial air compressors",
+    "name": "Rill 200",
+    "description": "Removes air from closed factory chambers to leave a partial vacuum with every stroke.",
+    "label": "Gas handling",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "b08418053df5ce4e5abe",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Inventory all of the industrial vacuum pumps in this catalog.",
+    "subject": "industrial vacuum pumps",
+    "name": "Tray 6E",
+    "description": "Piston machine for extracting air from packaging chambers to produce near-vacuum conditions in a food plant.",
+    "truth": "match"
+  },
+  {
+    "id": "1ffdd93efb95caca41b1",
+    "domain": "Language services",
+    "operation": "semantic",
+    "objective": "Provide the list of simultaneous interpreting services for conferences.",
+    "subject": "simultaneous interpreting services",
+    "name": "Dialogue Point",
+    "description": "Multilingual conference support for busy organizers.",
+    "label": "Professional services",
+    "truth": "unknown"
+  },
+  {
+    "id": "7fc6c8df3d12b222c860",
+    "domain": "Scholarships",
+    "operation": "semantic",
+    "objective": "Give me all need-based tuition scholarships for undergraduate students.",
+    "subject": "need-based tuition scholarships",
+    "name": "Fox Cup",
+    "description": "Undergraduate tuition scholarships based on examination ranking alone, regardless of income.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "1b5dcab84ca2bccbc0ff",
+    "domain": "Manufacturing",
+    "operation": "semantic",
+    "objective": "List every metal 3D printer in the manufacturing equipment catalog.",
+    "subject": "metal 3D printer",
+    "name": "Forgepress",
+    "description": "Additive manufacturing machine making solid aluminum parts one layer at a time.",
+    "label": "Production",
+    "tags": [
+      "assembly"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "match"
+  },
+  {
+    "id": "266e831310afb5548b72",
+    "domain": "Scientific instruments",
+    "operation": "semantic",
+    "objective": "I'm looking for optical spectrometers. List all suitable instruments.",
+    "subject": "optical spectrometers",
+    "name": "Pattern Core",
+    "description": "Diffraction grating supplied to engineers building optical spectrometers.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "17e48ee60833b9b110dc",
+    "domain": "Medical equipment",
+    "operation": "semantic",
+    "objective": "Identify the portable ultrasound scanners in these entries.",
+    "subject": "portable ultrasound scanners",
+    "name": "Fleece Band",
+    "description": "Carrying strap for portable ultrasound scanners.",
+    "label": "Portable ultrasound scanners",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "8d08ef87f300b23944e2",
+    "domain": "Employment listings",
+    "operation": "semantic",
+    "objective": "Which listings are for fully remote technical writer jobs?",
+    "subject": "fully remote technical writer jobs",
+    "name": "Work on the Web",
+    "description": "A fully remote editorial vacancy. Subject matter to be discussed.",
+    "truth": "unknown"
+  },
+  {
+    "id": "7688698703db96c48d4a",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "List every loading dock scheduling system for warehouses.",
+    "subject": "loading dock scheduling system",
+    "name": "Dock Ring",
+    "description": "Loading dock scheduling system for distribution warehouses. Self-service appointment creation.",
+    "truth": "match"
+  },
+  {
+    "id": "6cab047325eded861fd3",
+    "domain": "Employment listings",
+    "operation": "semantic",
+    "objective": "Which listings are for fully remote technical writer jobs?",
+    "subject": "fully remote technical writer jobs",
+    "name": "Build Docs",
+    "description": "Technical writer based at our plant. Remote work is not permitted.",
+    "label": "Remote jobs",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "cf09979ee761fd172ed6",
+    "domain": "Medical equipment",
+    "operation": "semantic",
+    "objective": "Identify the portable ultrasound scanners in these entries.",
+    "subject": "portable ultrasound scanners",
+    "name": "Dune Scan",
+    "description": "Portable ultrasound scanner. Can be taken from ward to ward.",
+    "truth": "match"
+  },
+  {
+    "id": "429e39103b87eb82c9c2",
+    "domain": "Renewable energy",
+    "operation": "semantic",
+    "objective": "Which entries describe residential solar inverters?",
+    "subject": "residential solar inverters",
+    "name": "Current House",
+    "description": "Solar inverter and battery charger for residential installations.",
+    "truth": "match"
+  },
+  {
+    "id": "9e8b07b9899ecc2a1e29",
+    "domain": "Environmental monitoring",
+    "operation": "semantic",
+    "objective": "List the outdoor air quality monitors in this collection.",
+    "subject": "outdoor air quality monitors",
+    "name": "Mistral",
+    "description": "A cleaner city begins with better information.",
+    "label": "Green cities",
+    "tags": [
+      "air quality"
+    ],
+    "truth": "unknown"
+  },
+  {
+    "id": "9c68dce5ec5d0de2ff75",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Show all interlibrary loan services.",
+    "subject": "interlibrary loan services",
+    "name": "Quiet Glass",
+    "description": "We make digital copies of scarce historical books for owners who send the volumes to our preservation studio.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "6ffe172e12d054dbf9bd",
+    "domain": "Consumer electronics",
+    "operation": "semantic",
+    "objective": "Return the active noise cancelling headphones sold by these vendors.",
+    "subject": "active noise cancelling headphones",
+    "name": "Fielder 2",
+    "description": "Foldable active noise-canceling headphones with detachable cable.",
+    "truth": "match"
+  },
+  {
+    "id": "33084488cd952f42c613",
+    "domain": "Consumer electronics",
+    "operation": "semantic",
+    "objective": "Return the active noise cancelling headphones sold by these vendors.",
+    "subject": "active noise cancelling headphones",
+    "name": "Silent Wall",
+    "description": "Acoustic panels that absorb reflections in a recording space.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "76afed9ef6cd9b83bac6",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "List every loading dock scheduling system for warehouses.",
+    "subject": "loading dock scheduling system",
+    "name": "Yard Mentor",
+    "description": "This program schedules warehouse loading appointments. Our current product sheet says it cannot book dock appointments.",
+    "truth": "unknown"
+  },
+  {
+    "id": "cdd1a2e7c24100cba6aa",
+    "domain": "Language services",
+    "operation": "semantic",
+    "objective": "Provide the list of simultaneous interpreting services for conferences.",
+    "subject": "simultaneous interpreting services",
+    "name": "Vista Delegates",
+    "description": "Conference simultaneous interpreter service. Reserve an interpreter by the half-day.",
+    "truth": "match"
+  },
+  {
+    "id": "8b52c93259bdbde63c68",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Find freight shipment tracking software in the logistics directory.",
+    "subject": "freight shipment tracking software",
+    "name": "BlueCargo",
+    "description": "Web application for following individual consignments from pickup through delivery, with status alerts for shippers.",
+    "truth": "match"
+  },
+  {
+    "id": "260bd6694bfe696a867f",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "In the farm supply section, what automatic irrigation controllers are available?",
+    "subject": "automatic irrigation controllers",
+    "name": "Dryspell",
+    "description": "Set watering times for each field. This panel opens and closes the valves on schedule while you're away.",
+    "label": "Farm controls",
+    "truth": "match"
+  },
+  {
+    "id": "0d286c1037079e9dac3a",
+    "domain": "Renewable energy",
+    "operation": "semantic",
+    "objective": "Which entries describe residential solar inverters?",
+    "subject": "residential solar inverters",
+    "name": "Slate Tide",
+    "description": "Residential solar inverter. Includes a power display and wall bracket.",
+    "truth": "match"
+  },
+  {
+    "id": "554a68c8cedc30a4afd8",
+    "domain": "Sound engineering",
+    "operation": "semantic",
+    "objective": "Which of these are vocal pitch correction plugins?",
+    "subject": "vocal pitch correction plugins",
+    "name": "Song Surgeon",
+    "description": "A plugin that moves flat and sharp notes in a recorded vocal onto the nearest key of a chosen scale.",
+    "truth": "match"
+  },
+  {
+    "id": "4f5bdca356b612235581",
+    "domain": "Renewable energy",
+    "operation": "semantic",
+    "objective": "Which entries describe residential solar inverters?",
+    "subject": "residential solar inverters",
+    "name": "River Island",
+    "description": "Home wind turbine inverter. Does not support solar panels.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "81e49cdfc58f08f4dfba",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Show all interlibrary loan services.",
+    "subject": "interlibrary loan services",
+    "name": "Catalog Tutor",
+    "description": "One-to-one help learning how to search library catalogs.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "860c34c2d8e656e8b184",
+    "domain": "Creative software",
+    "operation": "exact_label",
+    "objective": "Collect entries whose category label is exactly \"Vector graphics\".",
+    "subject": "Vector graphics",
+    "name": "PathSmith",
+    "description": "Create and edit resolution-independent illustrations by moving Bézier control points and reshaping paths.",
+    "label": "Illustration",
+    "requested_label": "Vector graphics",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "4bf3f57926824fe7b0a4",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Return every invoice factoring platform for small businesses.",
+    "subject": "invoice factoring platform",
+    "name": "Advance Road",
+    "description": "Platform for financing invoices. The financing structure and customer size limits vary by provider.",
+    "truth": "unknown"
+  },
+  {
+    "id": "9924f64c2e079c88588b",
+    "domain": "Scholarships",
+    "operation": "semantic",
+    "objective": "Give me all need-based tuition scholarships for undergraduate students.",
+    "subject": "need-based tuition scholarships",
+    "name": "First in Family",
+    "description": "University tuition scholarship for undergraduates. Contact us for selection criteria.",
+    "truth": "unknown"
+  },
+  {
+    "id": "f9da23ff83dcce5b2b63",
+    "domain": "Creative software",
+    "operation": "semantic",
+    "objective": "I need a list of vector graphics editors from this catalog.",
+    "subject": "vector graphics editors",
+    "name": "Vista View",
+    "description": "Read-only viewer for vector graphics files. Editing is disabled.",
+    "label": "File viewer",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "08c607e9a71cfbb595c3",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Compile the full list of industrial air compressors sold here.",
+    "subject": "industrial air compressors",
+    "name": "Jet Draw",
+    "description": "The unit is an industrial vacuum pump. Specification sheet for this unit says it cannot pump gas or create a vacuum.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "df0105bbf8c6c611e01a",
+    "domain": "Employment listings",
+    "operation": "semantic",
+    "objective": "Which listings are for fully remote technical writer jobs?",
+    "subject": "fully remote technical writer jobs",
+    "name": "Script Tester",
+    "description": "Fully remote software test engineer. Checks examples supplied by the technical writer.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "b469495257449803daf5",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Inventory all of the industrial vacuum pumps in this catalog.",
+    "subject": "industrial vacuum pumps",
+    "name": "Jet Draw",
+    "description": "The unit is an industrial vacuum pump. Specification sheet for this unit says it cannot pump gas or create a vacuum.",
+    "truth": "unknown"
+  },
+  {
+    "id": "01b642d483ddd7322dfd",
+    "domain": "Environmental monitoring",
+    "operation": "semantic",
+    "objective": "List the outdoor air quality monitors in this collection.",
+    "subject": "outdoor air quality monitors",
+    "name": "Seedling",
+    "description": "Air quality monitor. Ask us about suitable installation sites.",
+    "label": "Sensors",
+    "tags": [
+      "sensors"
+    ],
+    "truth": "unknown"
+  },
+  {
+    "id": "a5dc3bca958f20e3d9aa",
+    "domain": "Manufacturing",
+    "operation": "semantic",
+    "objective": "List every metal 3D printer in the manufacturing equipment catalog.",
+    "subject": "metal 3D printer",
+    "name": "Hybricell",
+    "description": "Combined metal 3D printer and milling station.",
+    "label": "Machining",
+    "tags": [
+      "hybrid"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "match"
+  },
+  {
+    "id": "4fd059e0f42d765fb860",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "In the farm supply section, what automatic irrigation controllers are available?",
+    "subject": "automatic irrigation controllers",
+    "name": "Tiller Soil Mate",
+    "description": "Checks the soil sensor and starts the drip system whenever the bed gets dry.",
+    "label": "Devices",
+    "tags": [
+      "irrigation"
+    ],
+    "truth": "match"
+  },
+  {
+    "id": "c1a3a3a3cfa20b31ee5a",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Find freight shipment tracking software in the logistics directory.",
+    "subject": "freight shipment tracking software",
+    "name": "Carriage Link",
+    "description": "A modern approach to arranging visits at distribution centers.",
+    "truth": "unknown"
+  },
+  {
+    "id": "21d0436b23555642a703",
+    "domain": "Scientific instruments",
+    "operation": "semantic",
+    "objective": "I'm looking for optical spectrometers. List all suitable instruments.",
+    "subject": "optical spectrometers",
+    "name": "Signal Loom",
+    "description": "A driver that enables another application to connect to compatible optical spectrometers.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "7b9a0d2cf3e77d9aa0d8",
+    "domain": "Scholarships",
+    "operation": "semantic",
+    "objective": "Give me all need-based tuition scholarships for undergraduate students.",
+    "subject": "need-based tuition scholarships",
+    "name": "Sunny Days",
+    "description": "Undergraduate scholarship based on financial need. Eligible costs vary by award letter.",
+    "truth": "unknown"
+  },
+  {
+    "id": "3af9478a33acea9c72b9",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "In the farm supply section, what automatic irrigation controllers are available?",
+    "subject": "automatic irrigation controllers",
+    "name": "Seedbed Socket",
+    "description": "Mounting bracket for all Cielo automatic irrigation controllers.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "ccb7a2d1fdf8cd91c099",
+    "domain": "Environmental monitoring",
+    "operation": "exact_tag",
+    "objective": "Select items that carry the exact tag \"air quality\".",
+    "subject": "air quality",
+    "name": "Node Transfer",
+    "description": "Import data from outdoor air quality monitors into a traffic model.",
+    "label": "Software",
+    "tags": [
+      "air quality"
+    ],
+    "requested_label": "air quality",
+    "truth": "match"
+  },
+  {
+    "id": "55fe6daa731d75765367",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Find freight shipment tracking software in the logistics directory.",
+    "subject": "freight shipment tracking software",
+    "name": "RailTrace",
+    "description": "Freight shipment tracking software for tracking loaded railcars in transit.",
+    "truth": "match"
+  },
+  {
+    "id": "af09db36a785688a339b",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "List every loading dock scheduling system for warehouses.",
+    "subject": "loading dock scheduling system",
+    "name": "Warehouse Call",
+    "description": "This portal organizes truck arrival times and assigns a loading bay to each booking at the depot.",
+    "truth": "match"
+  },
+  {
+    "id": "3cf9b67f47cbd670ce3e",
+    "domain": "Environmental monitoring",
+    "operation": "semantic",
+    "objective": "List the outdoor air quality monitors in this collection.",
+    "subject": "outdoor air quality monitors",
+    "name": "Dust Hood",
+    "description": "Replacement rain cover for an outdoor air quality monitor.",
+    "label": "Enclosures",
+    "tags": [
+      "rain"
+    ],
+    "truth": "nonmatch"
+  },
+  {
+    "id": "5f7501c8c420b0a97cb4",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers offering tax return preparation services.",
+    "subject": "tax return preparation services",
+    "name": "Hourglass",
+    "description": "Time tracking software for employees. Wages are processed by the customer.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "426de7bbe62e9812fd9a",
+    "domain": "Accessibility",
+    "operation": "semantic",
+    "objective": "Which entries provide live captioning for meetings?",
+    "subject": "live captioning for meetings",
+    "name": "Subbed Shows",
+    "description": "Add subtitles to prerecorded entertainment videos.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "74d9cea7686451b0eccf",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Compile the full list of industrial air compressors sold here.",
+    "subject": "industrial air compressors",
+    "name": "Tray 6E",
+    "description": "Piston machine for extracting air from packaging chambers to produce near-vacuum conditions in a food plant.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "e303d509a41e2407aad6",
+    "domain": "Environmental monitoring",
+    "operation": "semantic",
+    "objective": "List the outdoor air quality monitors in this collection.",
+    "subject": "outdoor air quality monitors",
+    "name": "Town Cube",
+    "description": "Rated for permanent outdoor air monitoring. Safety notice says to monitor air indoors only and never take this unit outside.",
+    "label": "Hardware",
+    "tags": [
+      "urban air"
+    ],
+    "truth": "unknown"
+  },
+  {
+    "id": "e26a6967d1cf7599cf35",
+    "domain": "Marine supplies",
+    "operation": "semantic",
+    "objective": "Please give me every inflatable life jacket sold here.",
+    "subject": "inflatable life jacket",
+    "name": "Coaster Slim",
+    "description": "The Coaster Slim is an inflatable life jacket. The accompanying description calls it a fixed foam vest that cannot inflate.",
+    "truth": "unknown"
+  },
+  {
+    "id": "0fc482f1fef1143bcbeb",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Give me all payroll processing services in this directory.",
+    "subject": "payroll processing services",
+    "name": "Wages Academy",
+    "description": "A short training course for accountants establishing a tax preparation practice. Includes a payroll processing module.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "51c656414c4432bd35fd",
+    "domain": "Scientific instruments",
+    "operation": "semantic",
+    "objective": "I'm looking for optical spectrometers. List all suitable instruments.",
+    "subject": "optical spectrometers",
+    "name": "Pinstripe",
+    "description": "A calibration lamp for optical spectrometers.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "9c8e8398d0137b0f5eef",
+    "domain": "Environmental monitoring",
+    "operation": "semantic",
+    "objective": "List the outdoor air quality monitors in this collection.",
+    "subject": "outdoor air quality monitors",
+    "name": "Junction Post",
+    "description": "Weatherproof roadside station measures fine particles and nitrogen dioxide in the air every minute.",
+    "label": "Monitoring",
+    "tags": [
+      "outdoor air quality"
+    ],
+    "truth": "match"
+  },
+  {
+    "id": "bfac29ae40e69f6292c9",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Compile the full list of industrial air compressors sold here.",
+    "subject": "industrial air compressors",
+    "name": "Lowline",
+    "description": "Industrial vacuum pump with a variable-speed drive.",
+    "label": "Packaging",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "449e11ad2ebe1877ec86",
+    "domain": "Medical equipment",
+    "operation": "semantic",
+    "objective": "Identify the portable ultrasound scanners in these entries.",
+    "subject": "portable ultrasound scanners",
+    "name": "Velvet Pulse",
+    "description": "Handheld ultrasonic cleaner for spectacles and other small objects.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "37e7e29cac4b5b125432",
+    "domain": "Consumer electronics",
+    "operation": "semantic",
+    "objective": "Return the active noise cancelling headphones sold by these vendors.",
+    "subject": "active noise cancelling headphones",
+    "name": "Quiet Foam",
+    "description": "Headphones with thick cushions for passive noise isolation only. No active cancellation.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "9ffb73e1ae447bf531e6",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Inventory all of the industrial vacuum pumps in this catalog.",
+    "subject": "industrial vacuum pumps",
+    "name": "Sharps Kit",
+    "description": "Air compressor replacement pistons and seals, sold as a set.",
+    "label": "Industrial air compressors",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "51e62d5bb7e8c81e1c86",
+    "domain": "Creative software",
+    "operation": "exact_label",
+    "objective": "Collect entries whose category label is exactly \"Vector graphics\".",
+    "subject": "Vector graphics",
+    "name": "Blue Raster",
+    "description": "Photo retouching app for pixel-based images only.",
+    "label": "Image editing",
+    "requested_label": "Vector graphics",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "fc944f5913bfe215261f",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Inventory all of the industrial vacuum pumps in this catalog.",
+    "subject": "industrial vacuum pumps",
+    "name": "Hollowstream V",
+    "description": "Oil-free industrial vacuum pump for packaging machinery.",
+    "label": "Rotary machines",
+    "truth": "match"
+  },
+  {
+    "id": "53e172eb439403adac7d",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "List every loading dock scheduling system for warehouses.",
+    "subject": "loading dock scheduling system",
+    "name": "Fleet Bench",
+    "description": "Estimate the fuel bill for a proposed route.",
+    "label": "Fleet software",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "4c476bd47ca678ef2dd2",
+    "domain": "Renewable energy",
+    "operation": "semantic",
+    "objective": "Which entries describe residential solar inverters?",
+    "subject": "residential solar inverters",
+    "name": "Eaves Rack",
+    "description": "Wall bracket for residential solar inverters.",
+    "label": "Inverter accessories",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "b5c4532141e7c2a83f99",
+    "domain": "Civic resources",
+    "operation": "semantic",
+    "objective": "Gather all guides to starting a neighborhood composting program.",
+    "subject": "guides to starting a neighborhood composting program",
+    "name": "Street Power",
+    "description": "Learn about neighborhood waste projects.",
+    "label": "Public resources",
+    "tags": [
+      "recycling"
+    ],
+    "target_type": "guides",
+    "record_type": "guides",
+    "truth": "unknown"
+  },
+  {
+    "id": "60ab55ca196ff7c69e24",
+    "domain": "Medical equipment",
+    "operation": "semantic",
+    "objective": "Identify the portable ultrasound scanners in these entries.",
+    "subject": "portable ultrasound scanners",
+    "name": "East Tower",
+    "description": "Permanently installed ultrasound scanner bolted to a dedicated examination suite. Cannot be moved.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "5e83d6840b45e1b66b6b",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Find the digitization services for rare books listed here.",
+    "subject": "digitization services for rare books",
+    "name": "Regional Lending Desk",
+    "description": "Interlibrary loan services covering printed monographs.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "d6b9b33425dfe8989e61",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Which entries are language proficiency testing apps?",
+    "subject": "language proficiency testing apps",
+    "name": "Pairspace",
+    "description": "An app that teaches Italian in personal sessions and corrects your pronunciation as you practise.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "65ac6b84301a17de5346",
+    "domain": "Scholarships",
+    "operation": "semantic",
+    "objective": "Give me all need-based tuition scholarships for undergraduate students.",
+    "subject": "need-based tuition scholarships",
+    "name": "Ten Papers",
+    "description": "A scholarship for undergraduates with financial need that pays only for textbooks, excluding tuition.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "ecdbba28836c6f7cfd57",
+    "domain": "Creative software",
+    "operation": "exact_label",
+    "objective": "Collect entries whose category label is exactly \"Vector graphics\".",
+    "subject": "Vector graphics",
+    "name": "Export Wire",
+    "description": "Upload current work from a vector graphics editor to a publishing system.",
+    "label": "Connectors",
+    "requested_label": "Vector graphics",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "0e1ada932b4b1fa0d6f6",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Compile the full list of industrial air compressors sold here.",
+    "subject": "industrial air compressors",
+    "name": "Clayfield Oil",
+    "description": "One-litre bottle of lubricant for industrial vacuum pumps.",
+    "label": "Fluids",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "77053c42142e6832793c",
+    "domain": "Renewable energy",
+    "operation": "semantic",
+    "objective": "Which entries describe residential solar inverters?",
+    "subject": "residential solar inverters",
+    "name": "Smooth Sky",
+    "description": "Home solar panels that convert sunlight into DC power.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "8a8863cce315f137db52",
+    "domain": "Creative software",
+    "operation": "exact_label",
+    "objective": "Collect entries whose category label is exactly \"Vector graphics\".",
+    "subject": "Vector graphics",
+    "name": "Vista View",
+    "description": "Read-only viewer for vector graphics files. Editing is disabled.",
+    "label": "File viewer",
+    "requested_label": "Vector graphics",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "090e773658d9da5c4cb2",
+    "domain": "Accessibility",
+    "operation": "semantic",
+    "objective": "Which entries provide live captioning for meetings?",
+    "subject": "live captioning for meetings",
+    "name": "Room Letter",
+    "description": "Our operators type the speakers' words as your meeting happens. The text is projected for attendees to read.",
+    "truth": "match"
+  },
+  {
+    "id": "34ff56e8d6c4b3ebe1c7",
+    "domain": "Language services",
+    "operation": "semantic",
+    "objective": "Provide the list of simultaneous interpreting services for conferences.",
+    "subject": "simultaneous interpreting services",
+    "name": "Booth Now",
+    "description": "Rent headsets and portable soundproof booths for conferences using simultaneous interpretation.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "dc1608bd5a85cb4d93f8",
+    "domain": "Employment listings",
+    "operation": "semantic",
+    "objective": "Which listings are for fully remote technical writer jobs?",
+    "subject": "fully remote technical writer jobs",
+    "name": "Developer Writer",
+    "description": "Join our team to produce software reference documentation. All work is from home with no in-person requirements.",
+    "truth": "match"
+  },
+  {
+    "id": "72cec7b44befd7e17aff",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "List every loading dock scheduling system for warehouses.",
+    "subject": "loading dock scheduling system",
+    "name": "Yard Axis",
+    "description": "Warehouse loading dock scheduling system and freight tracking software in a single dashboard.",
+    "truth": "match"
+  },
+  {
+    "id": "cc6308ca32ca5ed5a3fd",
+    "domain": "Environmental monitoring",
+    "operation": "semantic",
+    "objective": "List the outdoor air quality monitors in this collection.",
+    "subject": "outdoor air quality monitors",
+    "name": "Town Watch",
+    "description": "Mount this sensor on a lamp post to track ambient air pollution throughout the day.",
+    "label": "Sensors",
+    "tags": [
+      "air quality",
+      "communities"
+    ],
+    "truth": "match"
+  },
+  {
+    "id": "5dba5126fad25b50d046",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Inventory all of the industrial vacuum pumps in this catalog.",
+    "subject": "industrial vacuum pumps",
+    "name": "Foxtrot Balance",
+    "description": "Factory air-quality meter. Displays airborne dust levels.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "0ec783aef193eeb42c75",
+    "domain": "Scholarships",
+    "operation": "semantic",
+    "objective": "Give me all need-based tuition scholarships for undergraduate students.",
+    "subject": "need-based tuition scholarships",
+    "name": "The Aid Finder",
+    "description": "A subscription database of need-based tuition scholarships.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "595e220af54f6f3c6cc6",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Please find all language tutoring apps for learners.",
+    "subject": "language tutoring apps",
+    "name": "Short Hop",
+    "description": "Improve and check your language skills while commuting.",
+    "truth": "unknown"
+  },
+  {
+    "id": "498415fa23c68dad9349",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers offering tax return preparation services.",
+    "subject": "tax return preparation services",
+    "name": "Payslip Team",
+    "description": "Send us approved timesheets. We calculate the wages owed, issue payslips and deposit everyone's pay.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "331f501422bc5c169a10",
+    "domain": "Manufacturing",
+    "operation": "semantic",
+    "objective": "List every metal 3D printer in the manufacturing equipment catalog.",
+    "subject": "metal 3D printer",
+    "name": "Deep Channel",
+    "description": "CNC mill machines a workpiece by cutting stock away.",
+    "label": "Cutting",
+    "tags": [
+      "milling"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "a8eb2caf4ff42b298d39",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Inventory all of the industrial vacuum pumps in this catalog.",
+    "subject": "industrial vacuum pumps",
+    "name": "Lowline",
+    "description": "Industrial vacuum pump with a variable-speed drive.",
+    "label": "Packaging",
+    "truth": "match"
+  },
+  {
+    "id": "821a8b01a235f42856f6",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Return every invoice factoring platform for small businesses.",
+    "subject": "invoice factoring platform",
+    "name": "Tin River",
+    "description": "Our invoice factoring platform accepts small enterprises. This service is restricted to large corporations, with small enterprises ineligible.",
+    "truth": "unknown"
+  },
+  {
+    "id": "4cc09654e786b7a8c449",
+    "domain": "Creative software",
+    "operation": "exact_label",
+    "objective": "Collect entries whose category label is exactly \"Vector graphics\".",
+    "subject": "Vector graphics",
+    "name": "Line Room",
+    "description": "Vector graphics editor with gradients and path operations.",
+    "label": "Vector graphics",
+    "requested_label": "Vector graphics",
+    "truth": "match"
+  },
+  {
+    "id": "6fbab562b78059210d3c",
+    "domain": "Sound engineering",
+    "operation": "semantic",
+    "objective": "Which of these are vocal pitch correction plugins?",
+    "subject": "vocal pitch correction plugins",
+    "name": "Bright Meter",
+    "description": "Vocal pitch analyzer. Displays tuning errors without changing the sound.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "a1fce85c533abf066a2a",
+    "domain": "Civic resources",
+    "operation": "semantic",
+    "objective": "Gather all guides to starting a neighborhood composting program.",
+    "subject": "guides to starting a neighborhood composting program",
+    "name": "Mature Pile",
+    "description": "A maintenance guide for existing community compost sites. It excludes planning and startup.",
+    "label": "Community",
+    "tags": [
+      "compost"
+    ],
+    "target_type": "guides",
+    "record_type": "guides",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "3eb454334ef0f40a89f6",
+    "domain": "Environmental monitoring",
+    "operation": "exact_tag",
+    "objective": "Select items that carry the exact tag \"air quality\".",
+    "subject": "air quality",
+    "name": "Light Field",
+    "description": "Solar outdoor air quality monitor with a public display.",
+    "label": "Air quality",
+    "tags": [
+      "solar",
+      "clean air"
+    ],
+    "requested_label": "air quality",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "859740072892268aa90b",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Give me all payroll processing services in this directory.",
+    "subject": "payroll processing services",
+    "name": "Wages Ready",
+    "description": "Weekly and monthly payroll processing services for small employers.",
+    "truth": "match"
+  },
+  {
+    "id": "a0facdf00f3c715eb127",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers offering tax return preparation services.",
+    "subject": "tax return preparation services",
+    "name": "Apricot Year",
+    "description": "Bring your receipts to the office. Our team fills in your business's tax return and sends it for your signature.",
+    "truth": "match"
+  },
+  {
+    "id": "43b2ca9f335a79f79c99",
+    "domain": "Renewable energy",
+    "operation": "semantic",
+    "objective": "Which entries describe residential solar inverters?",
+    "subject": "residential solar inverters",
+    "name": "Wall Kite",
+    "description": "A box for home photovoltaic systems that turns the panels' direct current into alternating current.",
+    "truth": "match"
+  },
+  {
+    "id": "f281784b7c2cd7d2e98d",
+    "domain": "Environmental monitoring",
+    "operation": "exact_tag",
+    "objective": "Select items that carry the exact tag \"air quality\".",
+    "subject": "air quality",
+    "name": "Sleep Well",
+    "description": "Air quality monitor for indoor bedrooms only.",
+    "label": "Home",
+    "tags": [
+      "air quality",
+      "indoor"
+    ],
+    "requested_label": "air quality",
+    "truth": "match"
+  },
+  {
+    "id": "2b0baa0247818a9fa47e",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Find freight shipment tracking software in the logistics directory.",
+    "subject": "freight shipment tracking software",
+    "name": "Shift Ledger",
+    "description": "Carriers reserve a warehouse door and a time slot online to unload their trucks.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "ecf7d66fa52f74775a80",
+    "domain": "Marine supplies",
+    "operation": "semantic",
+    "objective": "Please give me every inflatable life jacket sold here.",
+    "subject": "inflatable life jacket",
+    "name": "Fox Shell",
+    "description": "Waterproof sailing jacket with reflective tape and no flotation capability.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "5fe1b9bd5cbf8860828f",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Compile the full list of industrial air compressors sold here.",
+    "subject": "industrial air compressors",
+    "name": "KX Air Twin",
+    "description": "Industrial air compressor with a separate refrigerated dryer.",
+    "label": "Air treatment",
+    "truth": "match"
+  },
+  {
+    "id": "202bbf396fb7d012cf8c",
+    "domain": "Scientific instruments",
+    "operation": "semantic",
+    "objective": "I'm looking for optical spectrometers. List all suitable instruments.",
+    "subject": "optical spectrometers",
+    "name": "Spectral Notes",
+    "description": "A printed handbook on the practical use of optical spectrometers.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "5cf169087133cd5c7f77",
+    "domain": "Employment listings",
+    "operation": "semantic",
+    "objective": "Which listings are for fully remote technical writer jobs?",
+    "subject": "fully remote technical writer jobs",
+    "name": "Search Editor",
+    "description": "Fully remote job writing lifestyle advertisements and product slogans.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "2e5ac9ab88aa2602cc32",
+    "domain": "Creative software",
+    "operation": "semantic",
+    "objective": "I need a list of vector graphics editors from this catalog.",
+    "subject": "vector graphics editors",
+    "name": "SVG Studio",
+    "description": "Draw and revise scalable vector artwork with editable curves and shapes.",
+    "label": "Vector graphics",
+    "truth": "match"
+  },
+  {
+    "id": "d5f5a0535ff4d4304fad",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "In the farm supply section, what automatic irrigation controllers are available?",
+    "subject": "automatic irrigation controllers",
+    "name": "Cielo 12-zone",
+    "description": "Weather-aware automatic irrigation controller. Rain delays supported.",
+    "truth": "match"
+  },
+  {
+    "id": "c80a6d83837b7e5ab6fa",
+    "domain": "Accessibility",
+    "operation": "semantic",
+    "objective": "Which entries provide live captioning for meetings?",
+    "subject": "live captioning for meetings",
+    "name": "Silver Stand",
+    "description": "Tablet stand for displaying live meeting captions near a conference table.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "25f88f827ddfeb208f25",
+    "domain": "Scientific instruments",
+    "operation": "semantic",
+    "objective": "I'm looking for optical spectrometers. List all suitable instruments.",
+    "subject": "optical spectrometers",
+    "name": "On Axis",
+    "description": "Digital lux meter providing a single combined illuminance value.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "44d9c3a46d5dbe2f0c14",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Find the digitization services for rare books listed here.",
+    "subject": "digitization services for rare books",
+    "name": "Parcel Reeds",
+    "description": "Reusable padded shipping envelopes for the interlibrary loan service.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "76688110bde043f4eff4",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "In the farm supply section, what automatic irrigation controllers are available?",
+    "subject": "automatic irrigation controllers",
+    "name": "Pine Glass",
+    "description": "Greenhouse automation cabinet includes irrigation control, opening water valves on a timer, as well as vent controls.",
+    "truth": "match"
+  },
+  {
+    "id": "7d49c8f0334c08b9e4ea",
+    "domain": "Library services",
+    "operation": "semantic",
+    "objective": "Find the digitization services for rare books listed here.",
+    "subject": "digitization services for rare books",
+    "name": "Golden Text",
+    "description": "Our archive team cares for rare volumes. Ask about reproduction options.",
+    "truth": "unknown"
+  },
+  {
+    "id": "175d90444904465c357f",
+    "domain": "Scientific instruments",
+    "operation": "semantic",
+    "objective": "I'm looking for optical spectrometers. List all suitable instruments.",
+    "subject": "optical spectrometers",
+    "name": "Cobalt Reader",
+    "description": "Optical spectrometer covering the visible and near-infrared ranges.",
+    "truth": "match"
+  },
+  {
+    "id": "8963fe804042330b7f45",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Return every invoice factoring platform for small businesses.",
+    "subject": "invoice factoring platform",
+    "name": "Amber Books",
+    "description": "Combines bookkeeping with an invoice factoring platform expressly available to small firms.",
+    "truth": "match"
+  },
+  {
+    "id": "23ba167a1f7c669269fd",
+    "domain": "Environmental monitoring",
+    "operation": "semantic",
+    "objective": "List the outdoor air quality monitors in this collection.",
+    "subject": "outdoor air quality monitors",
+    "name": "Street Fan",
+    "description": "Portable air purifier. It filters particulates and has no pollution sensing capability.",
+    "label": "Appliances",
+    "tags": [
+      "air quality"
+    ],
+    "truth": "nonmatch"
+  },
+  {
+    "id": "6c750dd0584143e27907",
+    "domain": "Employment listings",
+    "operation": "semantic",
+    "objective": "Which listings are for fully remote technical writer jobs?",
+    "subject": "fully remote technical writer jobs",
+    "name": "Product Team Writer",
+    "description": "Fully remote position splitting time between technical writing for our help center and editing release notes.",
+    "truth": "match"
+  },
+  {
+    "id": "252307b554efd4fe554c",
+    "domain": "Language services",
+    "operation": "semantic",
+    "objective": "Provide the list of simultaneous interpreting services for conferences.",
+    "subject": "simultaneous interpreting services",
+    "name": "Free Talk",
+    "description": "Conference interpreters translate as speakers talk without pauses. This service mandates a pause for translation after every sentence and excludes simultaneous interpreting.",
+    "truth": "unknown"
+  },
+  {
+    "id": "817f814c162f3f789b31",
+    "domain": "Creative software",
+    "operation": "semantic",
+    "objective": "I need a list of vector graphics editors from this catalog.",
+    "subject": "vector graphics editors",
+    "name": "Duplex Paint",
+    "description": "Raster painting software that also includes a full vector graphics editor.",
+    "label": "Vector graphics",
+    "truth": "match"
+  }
+]
