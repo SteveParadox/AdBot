@@ -12,7 +12,7 @@ from ...concurrency import database_call
 from ...config import settings
 from ...db import MemoryEmbedding, MemoryEntry, MemoryPolicy, Session, transaction
 from ...outbound import model_clients
-from .service import Scope, attach_embedding, best_effort, context, safe, vector_values
+from .service import Scope, attach_embedding, best_effort, context, guard, policy, safe, vector_values
 
 
 def provider():
@@ -79,7 +79,7 @@ def pending():
 
 def persist(rows, vectors, model):
     with transaction() as session:
-        for (scope, identifier, revision, _), values in zip(rows, vectors):
+        for (scope, identifier, revision, _), values in sorted(zip(rows, vectors), key=lambda pair: pair[0][0].owner):
             # Deletes/corrections fence the response; nothing is reinserted by ID.
             best_effort(attach_embedding, session, scope, identifier, revision, model, values)
 
@@ -92,11 +92,22 @@ async def index_batch():
     if not rows:
         return {"indexed": 0}
     model = space()
-    result = await embed([r[3] for r in rows])
+    # Deduplicate within a scope only, and attach responses only to the
+    # independently rechecked revisions. No cross-workspace cache is retained.
+    positions = {}
+    indices = [positions.setdefault((scope, content), len(positions)) for scope, _, _, content in rows]
+    result = await embed([content for scope, content in positions])
     if result is None or model != space():
         return {"indexed": 0}
-    await database_call(persist, rows, result, model)
-    return {"attempted": len(rows)}
+    await database_call(persist, rows, [result[i] for i in indices], model)
+    return {"attempted": len(rows), "embedded": len(positions)}
+
+
+def _may_embed(owner, namespace, task_id):
+    # Opt-out must take effect before sending an objective to a provider.
+    with transaction() as session:
+        guard(session, Scope(owner, namespace, task_id))
+        return policy(session, owner).enabled
 
 
 async def recall(owner, namespace, objective, task_id=None, budget=None, *, cache=None):
@@ -109,6 +120,8 @@ async def recall(owner, namespace, objective, task_id=None, budget=None, *, cach
         try:
             # Runner-local and never checkpointed. Refresh the eligible rows on
             # every decision, including after a correction or retention change.
+            if not await database_call(_may_embed, owner, namespace, task_id):
+                return {"items": [], "tokens_upper_bound": 0}
             model = space()
             key = (owner, namespace, task_id, model, objective[:2000])
             values = cache.get(key) if cache is not None else None

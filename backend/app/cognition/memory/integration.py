@@ -2,32 +2,56 @@
 from sqlalchemy import select
 
 from ...config import settings
-from ...db import MemoryEntry, transaction
+from ...db import AgentTask, MemoryEntry, transaction
 from .schemas import Candidate
 from .service import Scope, best_effort, context, forget, ingest
 
 
 def task_outcome(session, job, objective, result, conversation_id=None, *, require_corroboration=False):
-    if not settings().memory_enabled:
+    if not settings().memory_enabled or job.status != "completed" or job.cancel_requested:
         return
     namespace = job.website_id or "workspace"
     # An observation about a completed task is not a verified external fact.
     partial = result.get("quality") == "partial" or result.get("partial") or result.get("verification", {}).get("complete") is False
+    task = session.get(AgentTask, job.id) if job.job_type == "agent" else None
+    properties = {}
+    if task:
+        from .experience import describe
+        if not settings().agent_memory_enabled or not task.options.get("memory_enabled"):
+            return
+        partial = partial or result.get("verification", {}).get("complete") is not True
+        properties = describe(job, task, "partial" if partial else "verified")
     label = "Partial result for task" if partial else "Completed authorized task"
     candidate = Candidate(category="episodic", kind="observation", namespace=namespace,
-        source_job_id=job.id, conversation_id=conversation_id,
+        source_job_id=job.id, conversation_id=conversation_id, properties=properties,
         content=f"{label}: {objective[:900]}", importance=.6,
         provenance=[{"type": "observation", "reference": f"task:{job.id}"}])
-    ingest(session, job.owner, candidate, trusted=True)
+    episode = ingest(session, job.owner, candidate, trusted=True)
+    if task and not partial and episode and result.get("structured_records"):
+        from ..skills.registry import on_verified_capture
+        best_effort(on_verified_capture, session, job, task, episode)
+    if job.job_type == "agent" and partial:
+        return
     # Retain the episode and the user's partial result. A disputed fact
     # check cannot establish which of its conflicting findings to remember.
-    if require_corroboration and any(c.get("kind") == "conflict" for c in result.get("claims", [])):
+    if require_corroboration and (result.get("evidence_graph", {}).get("conflicts")
+                                  or any(c.get("kind") == "conflict" for c in result.get("claims", []))):
         return
     evidence = {e["id"]: e for e in result.get("evidence", []) if isinstance(e, dict) and e.get("id")}
-    for claim in result.get("claims", [])[:settings().memory_batch_size]:
+    if len(evidence) != len(result.get("evidence", [])):
+        return  # Ambiguous or missing identifiers cannot support a durable fact.
+    verification = result.get("verification") or {}
+    supported = {key for check in verification.get("checks", []) if check.get("met") is True
+                 for key in check.get("evidence_ids", [])}
+    checked = {check.get("criterion"): set(check.get("evidence_ids", []))
+               for check in verification.get("checks", []) if check.get("met") is True}
+    for number, claim in enumerate(result.get("claims", [])[:settings().memory_batch_size], 1):
         ids = claim.get("evidence_ids", claim.get("evidence", []))
         # Inference, conflicts, recommendations and unbound model output are not facts.
         if claim.get("kind", "fact") != "fact" or not ids or not set(ids) <= evidence.keys():
+            continue
+        if job.job_type == "agent" and verification and (not set(ids) <= supported or any(
+                evidence[i].get("verification_status") != "verified" for i in ids)):
             continue
         if require_corroboration and claim.get("independent_sources", 0) < 2:
             continue
@@ -38,6 +62,12 @@ def task_outcome(session, job, objective, result, conversation_id=None, *, requi
         content = claim.get("text", "")
         if not 10 <= len(content) <= 4000:
             continue
+        if task:
+            # A goal-level verdict with another valid citation does not verify
+            # this particular claim. Require exact text or a claim-specific check.
+            exact = all(" ".join(evidence[i].get("quote", "").split()) == " ".join(content.split()) for i in ids)
+            if not exact and checked.get(f"Claim {number}: {content}") != set(ids):
+                continue
         if claim.get("freshness") == "unknown":
             content = "Undated finding, recheck before use: " + content[:3950]
         refs = [{"type": "research", "reference": f"task:{job.id}", "evidence_ids": list(ids)}]
@@ -77,13 +107,25 @@ def migrate_legacy(session, owner, rows):
 
 def filter_current(owner, items):
     import time
-    if not items or not settings().memory_enabled:
+    if (not isinstance(items, list) or not items or not settings().memory_enabled
+            or not settings().memory_context_tokens or len(items) > 16):
         return []
-    from .service import policy
+    if any(not isinstance(item, dict) or not isinstance(item.get("id"), str)
+           or type(item.get("revision")) is not int for item in items):
+        return []
+    from .service import policy, public
+    from .relevance import pack
     with transaction() as session:
         if not policy(session, owner).enabled:
             return []
-        current = {r.id: r for r in session.scalars(select(MemoryEntry).where(MemoryEntry.owner == owner,
-            MemoryEntry.id.in_([item["id"] for item in items]), MemoryEntry.expires_at > time.time(),
+        now = time.time()
+        current = {r.id: r for r in session.scalars(select(MemoryEntry).where(
+            MemoryEntry.owner == owner, MemoryEntry.namespace == "workspace", MemoryEntry.access == "workspace",
+            MemoryEntry.id.in_([item["id"] for item in items]), MemoryEntry.expires_at > now,
+            MemoryEntry.valid_from <= now, (MemoryEntry.valid_until.is_(None) | (MemoryEntry.valid_until > now)),
             MemoryEntry.state == "active"))}
-        return [item for item in items if item["id"] in current and current[item["id"]].revision == item["revision"]]
+        # Research hints are workspace-only; rebuild from the current row, never
+        # forward a mutable checkpoint payload simply because its ID survived.
+        eligible = {row.id: public(row) for item in items
+                    if (row := current.get(item["id"])) and row.revision == item["revision"]}
+        return pack(eligible.values(), settings().memory_context_tokens)

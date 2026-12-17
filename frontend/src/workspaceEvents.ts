@@ -116,7 +116,11 @@ export function createWorkspaceEventHandler(client: QueryClient, token: string) 
       for (const kind of kinds) enqueue(["extraction", token, kind, dataset]);
       if (event.event_type === "records_extracted") enqueue(["extraction", token, "datasets"]);
     }
-    if (event.event_type === "completed" && jobType === "agent") enqueue(["agent-memories", token]);
+    if (jobType === "agent" && ["completed", "failed"].includes(event.event_type)) enqueue(["experience", token]);
+    if (event.event_type === "completed" && jobType === "agent") {
+      enqueue(["agent-memories", token]);
+      enqueue(["skills", token]);
+    }
     if (terminal(event.event_type) || event.event_type === "review_requested") flush();
   }
   return {

@@ -77,7 +77,8 @@ def test_partial_outcome_retains_stable_facts_without_claiming_completion(monkey
     seen = []
     monkeypatch.setattr(integration, "ingest", lambda session, owner, item, **kw: seen.append(item))
     monkeypatch.setattr(integration, "best_effort", lambda func, *args, **kw: func(*args, **kw))
-    job = SimpleNamespace(website_id=None, owner="owner", id="task")
+    job = SimpleNamespace(website_id=None, owner="owner", id="task", job_type="research",
+                          status="completed", cancel_requested=False)
     result = {"quality": "partial", "evidence": [{"id": "a"}, {"id": "b", "offer_observation": {"volatile_fields": True}}],
               "claims": [{"kind": "fact", "text": "Stable cell specifications.", "evidence": ["a"]},
                          {"kind": "fact", "text": "Retail price is 90 dollars.", "evidence": ["b"]},

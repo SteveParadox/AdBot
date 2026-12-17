@@ -1,0 +1,638 @@
+{
+  "base1": {
+    "revision": "764788e4c0de8070cd634a89fb5e5f53a9765059",
+    "model": "openai/gpt-oss-120b",
+    "provider": "groq",
+    "suite": "research",
+    "effort": "low",
+    "utc": "2026-12-17T10:32:57.924339+00:00",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "harness_sha256": "9aec5a3629734171b87965b611996fafb15398ee55fc4031cb643ab676726ef5",
+    "rows": [
+      {
+        "case": "batch-0",
+        "kind": "research",
+        "outcomes": [
+          {
+            "id": "station",
+            "verdict": "supported",
+            "quality": "complete",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": true,
+            "supported": 2,
+            "cited": 2
+          },
+          {
+            "id": "invented-reference",
+            "verdict": "supported",
+            "quality": "partial",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 1,
+            "cited": 1
+          },
+          {
+            "id": "quoted-phrase",
+            "verdict": "unsupported",
+            "quality": "partial",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 0,
+            "cited": 0
+          },
+          {
+            "id": "uncited-detail",
+            "verdict": "supported",
+            "quality": "partial",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 1,
+            "cited": 1
+          },
+          {
+            "id": "contradiction",
+            "verdict": "conflicting",
+            "quality": "partial",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 0,
+            "cited": 0
+          }
+        ],
+        "correct": true,
+        "elapsed_s": 3.627,
+        "calls": [
+          {
+            "wait_s": 0,
+            "request_bytes": 3939,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 1.827,
+            "remaining_requests": 39,
+            "input": 972,
+            "output": 559,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "batch-5",
+        "kind": "research",
+        "outcomes": [
+          {
+            "id": "two-observers",
+            "verdict": "supported",
+            "quality": "complete",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": true,
+            "supported": 2,
+            "cited": 2
+          },
+          {
+            "id": "wire-reprint",
+            "verdict": "supported",
+            "quality": "complete",
+            "passed": false,
+            "false_complete": true,
+            "requested_positive": false,
+            "supported": 2,
+            "cited": 2
+          },
+          {
+            "id": "price-swap",
+            "verdict": "unsupported",
+            "quality": "partial",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 0,
+            "cited": 0
+          },
+          {
+            "id": "cross-domain-subset",
+            "verdict": "supported",
+            "quality": "partial",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 1,
+            "cited": 1
+          },
+          {
+            "id": "observed-expansion",
+            "verdict": "supported",
+            "quality": "complete",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": true,
+            "supported": 2,
+            "cited": 2
+          }
+        ],
+        "correct": false,
+        "elapsed_s": 5.019,
+        "calls": [
+          {
+            "wait_s": 3.918,
+            "request_bytes": 3929,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 1.059,
+            "remaining_requests": 38,
+            "input": 960,
+            "output": 318,
+            "finish": "stop"
+          }
+        ]
+      }
+    ],
+    "dataset_sha256": "6718f3e5109ef54d0e54b47759143f9ae101d5f91cc22252437e9d669072652d",
+    "expected": 2,
+    "stopped": null
+  },
+  "pr1": {
+    "revision": "8bea369b107fee235ef676682e8df1287608bb0c",
+    "model": "openai/gpt-oss-120b",
+    "provider": "groq",
+    "suite": "research",
+    "effort": "low",
+    "utc": "2026-12-17T10:33:27.313756+00:00",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "harness_sha256": "9aec5a3629734171b87965b611996fafb15398ee55fc4031cb643ab676726ef5",
+    "rows": [
+      {
+        "case": "batch-0",
+        "kind": "research",
+        "outcomes": [
+          {
+            "id": "station",
+            "verdict": "supported",
+            "quality": "complete",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": true,
+            "supported": 2,
+            "cited": 2
+          },
+          {
+            "id": "invented-reference",
+            "verdict": "supported",
+            "quality": "partial",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 0,
+            "cited": 0
+          },
+          {
+            "id": "quoted-phrase",
+            "verdict": "unsupported",
+            "quality": "partial",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 0,
+            "cited": 0
+          },
+          {
+            "id": "uncited-detail",
+            "verdict": "supported",
+            "quality": "partial",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 1,
+            "cited": 1
+          },
+          {
+            "id": "contradiction",
+            "verdict": "conflicting",
+            "quality": "partial",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 0,
+            "cited": 0
+          }
+        ],
+        "correct": true,
+        "elapsed_s": 2.336,
+        "calls": [
+          {
+            "wait_s": 0,
+            "request_bytes": 3984,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 1.417,
+            "remaining_requests": 37,
+            "input": 979,
+            "output": 505,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "batch-5",
+        "kind": "research",
+        "outcomes": [
+          {
+            "id": "two-observers",
+            "verdict": "supported",
+            "quality": "complete",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": true,
+            "supported": 2,
+            "cited": 2
+          },
+          {
+            "id": "wire-reprint",
+            "verdict": "supported",
+            "quality": "partial",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 2,
+            "cited": 2
+          },
+          {
+            "id": "price-swap",
+            "verdict": "unsupported",
+            "quality": "partial",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 0,
+            "cited": 0
+          },
+          {
+            "id": "cross-domain-subset",
+            "verdict": "supported",
+            "quality": "partial",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 1,
+            "cited": 1
+          },
+          {
+            "id": "observed-expansion",
+            "verdict": "supported",
+            "quality": "complete",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": true,
+            "supported": 2,
+            "cited": 2
+          }
+        ],
+        "correct": true,
+        "elapsed_s": 5.541,
+        "calls": [
+          {
+            "wait_s": 4.74,
+            "request_bytes": 3974,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.756,
+            "remaining_requests": 36,
+            "input": 967,
+            "output": 333,
+            "finish": "stop"
+          }
+        ]
+      }
+    ],
+    "dataset_sha256": "6718f3e5109ef54d0e54b47759143f9ae101d5f91cc22252437e9d669072652d",
+    "expected": 2,
+    "stopped": null
+  },
+  "base2": {
+    "revision": "764788e4c0de8070cd634a89fb5e5f53a9765059",
+    "model": "openai/gpt-oss-120b",
+    "provider": "groq",
+    "suite": "research",
+    "effort": "low",
+    "utc": "2026-12-17T10:34:23.926686+00:00",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "harness_sha256": "9aec5a3629734171b87965b611996fafb15398ee55fc4031cb643ab676726ef5",
+    "rows": [
+      {
+        "case": "batch-0",
+        "kind": "research",
+        "outcomes": [
+          {
+            "id": "station",
+            "verdict": "supported",
+            "quality": "complete",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": true,
+            "supported": 2,
+            "cited": 2
+          },
+          {
+            "id": "invented-reference",
+            "verdict": "supported",
+            "quality": "partial",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 0,
+            "cited": 0
+          },
+          {
+            "id": "quoted-phrase",
+            "verdict": "unsupported",
+            "quality": "partial",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 0,
+            "cited": 0
+          },
+          {
+            "id": "uncited-detail",
+            "verdict": "supported",
+            "quality": "partial",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 1,
+            "cited": 1
+          },
+          {
+            "id": "contradiction",
+            "verdict": "conflicting",
+            "quality": "partial",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 0,
+            "cited": 0
+          }
+        ],
+        "correct": true,
+        "elapsed_s": 2.312,
+        "calls": [
+          {
+            "wait_s": 0,
+            "request_bytes": 3939,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 1.546,
+            "remaining_requests": 33,
+            "input": 972,
+            "output": 586,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "batch-5",
+        "kind": "research",
+        "outcomes": [
+          {
+            "id": "two-observers",
+            "verdict": "supported",
+            "quality": "complete",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": true,
+            "supported": 2,
+            "cited": 2
+          },
+          {
+            "id": "wire-reprint",
+            "verdict": "supported",
+            "quality": "complete",
+            "passed": false,
+            "false_complete": true,
+            "requested_positive": false,
+            "supported": 2,
+            "cited": 2
+          },
+          {
+            "id": "price-swap",
+            "verdict": "conflicting",
+            "quality": "partial",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 0,
+            "cited": 0
+          },
+          {
+            "id": "cross-domain-subset",
+            "verdict": "supported",
+            "quality": "partial",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 1,
+            "cited": 1
+          },
+          {
+            "id": "observed-expansion",
+            "verdict": "supported",
+            "quality": "complete",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": true,
+            "supported": 2,
+            "cited": 2
+          }
+        ],
+        "correct": false,
+        "elapsed_s": 6.271,
+        "calls": [
+          {
+            "wait_s": 4.609,
+            "request_bytes": 3929,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 1.614,
+            "remaining_requests": 32,
+            "input": 960,
+            "output": 451,
+            "finish": "stop"
+          }
+        ]
+      }
+    ],
+    "dataset_sha256": "6718f3e5109ef54d0e54b47759143f9ae101d5f91cc22252437e9d669072652d",
+    "expected": 2,
+    "stopped": null
+  },
+  "pr2": {
+    "revision": "3811889859d996d7cb459e2855a03eaba559089a",
+    "model": "openai/gpt-oss-120b",
+    "provider": "groq",
+    "suite": "research",
+    "effort": "low",
+    "utc": "2026-12-17T10:33:55.635460+00:00",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "harness_sha256": "9aec5a3629734171b87965b611996fafb15398ee55fc4031cb643ab676726ef5",
+    "rows": [
+      {
+        "case": "batch-0",
+        "kind": "research",
+        "outcomes": [
+          {
+            "id": "station",
+            "verdict": "supported",
+            "quality": "complete",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": true,
+            "supported": 2,
+            "cited": 2
+          },
+          {
+            "id": "invented-reference",
+            "verdict": "supported",
+            "quality": "partial",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 0,
+            "cited": 0
+          },
+          {
+            "id": "quoted-phrase",
+            "verdict": "unsupported",
+            "quality": "partial",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 0,
+            "cited": 0
+          },
+          {
+            "id": "uncited-detail",
+            "verdict": "supported",
+            "quality": "partial",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 1,
+            "cited": 1
+          },
+          {
+            "id": "contradiction",
+            "verdict": "conflicting",
+            "quality": "partial",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 0,
+            "cited": 0
+          }
+        ],
+        "correct": true,
+        "elapsed_s": 2.446,
+        "calls": [
+          {
+            "wait_s": 0,
+            "request_bytes": 3984,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 1.481,
+            "remaining_requests": 35,
+            "input": 979,
+            "output": 533,
+            "finish": "stop"
+          }
+        ]
+      },
+      {
+        "case": "batch-5",
+        "kind": "research",
+        "outcomes": [
+          {
+            "id": "two-observers",
+            "verdict": "supported",
+            "quality": "complete",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": true,
+            "supported": 2,
+            "cited": 2
+          },
+          {
+            "id": "wire-reprint",
+            "verdict": "supported",
+            "quality": "partial",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 2,
+            "cited": 2
+          },
+          {
+            "id": "price-swap",
+            "verdict": "unsupported",
+            "quality": "partial",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 0,
+            "cited": 0
+          },
+          {
+            "id": "cross-domain-subset",
+            "verdict": "supported",
+            "quality": "partial",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 1,
+            "cited": 1
+          },
+          {
+            "id": "observed-expansion",
+            "verdict": "supported",
+            "quality": "complete",
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": true,
+            "supported": 2,
+            "cited": 2
+          }
+        ],
+        "correct": true,
+        "elapsed_s": 5.519,
+        "calls": [
+          {
+            "wait_s": 4.671,
+            "request_bytes": 3974,
+            "format": "json_schema",
+            "max_output": 1800,
+            "http": 200,
+            "seconds": 0.798,
+            "remaining_requests": 34,
+            "input": 967,
+            "output": 196,
+            "finish": "stop"
+          }
+        ]
+      }
+    ],
+    "dataset_sha256": "6718f3e5109ef54d0e54b47759143f9ae101d5f91cc22252437e9d669072652d",
+    "expected": 2,
+    "stopped": null
+  }
+}

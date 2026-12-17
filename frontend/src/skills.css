@@ -1,0 +1,14 @@
+.skill-registry, .skill-report { min-width: 0; overflow-wrap: anywhere; }
+.skill-registry summary, .skill-report summary { cursor: pointer; font-weight: 600; }
+.skill-registry p, .skill-report p { margin: .7rem 0; }
+.skill-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem; margin: .8rem 0; }
+.skill-actions .field { min-width: 0; margin: 0; }
+.skill-registry .skill-version { padding: .9rem 0; border-top: 1px solid var(--border); }
+.skill-version dl { display: grid; grid-template-columns: minmax(5rem, 8rem) minmax(0, 1fr); gap: .45rem .8rem; margin: 1rem 0; }
+.skill-version dt { font-weight: 600; }
+.skill-version dd { margin: 0; }
+.skill-report { margin: 1rem 0; }
+.skill-scroll { overflow: auto; max-height: 24rem; margin: .8rem 0; }
+.skill-scroll table { min-width: 100%; border-collapse: collapse; }
+.skill-scroll td, .skill-scroll th { min-width: 8rem; text-align: left; padding: .6rem; border-bottom: 1px solid var(--border); white-space: pre-wrap; }
+.skill-scroll th { position: sticky; top: 0; background: var(--surface); }

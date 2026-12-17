@@ -13,6 +13,11 @@ test("memory management persists, searches, corrects and removes knowledge", asy
   await page.getByLabel("Search memories").fill("E2E concise explanations");
   await page.getByRole("button", {name: "Search", exact: true}).click();
   const article = page.locator("article").filter({hasText: "AdBot E2E memory preference is concise explanations."});
+  const helpful = article.getByRole("button", {name: "Helpful", exact: true});
+  await helpful.click();
+  await expect(helpful).toHaveAttribute("aria-pressed", "true");
+  await helpful.click();
+  await expect(helpful).toHaveAttribute("aria-pressed", "false");
   await article.getByRole("button", {name: "Sources and history"}).click();
   await expect(article.getByText("Memory management: explicit user input", {exact: false})).toBeVisible();
   await article.getByRole("button", {name: "Correct", exact: true}).click();

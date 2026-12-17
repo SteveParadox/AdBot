@@ -27,6 +27,7 @@ from .api_support import rate_windows as rate_windows
 from .agent.api import router as agent_router
 from .research.api import router as research_router
 from .cognition.memory.api import router as memory_router
+from .cognition.skills.api import router as skill_router
 from .content import router as content_router
 from .outbound import manager
 from .network_api import router as network_router
@@ -92,6 +93,7 @@ app.include_router(content_router)
 app.include_router(agent_router)
 app.include_router(research_router)
 app.include_router(memory_router)
+app.include_router(skill_router)
 
 
 @app.middleware("http")

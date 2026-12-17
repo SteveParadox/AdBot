@@ -144,18 +144,45 @@ class Independence:
             self.parents[second] = first
 
     def add(self, source, blocks, *, compare_content=True):
+        self._index(source, fingerprint(blocks) if compare_content else None)
+
+    def _index(self, source, current):
         identifier = source["id"]
         domain = domain_group(source["url"])
         self.domains[identifier] = domain
         self.root(domain)
-        current = fingerprint(blocks) if compare_content else None
         if current:
             for other, prior in self.fingerprints.items():
                 if near_copy(current, prior):
                     self.union(domain, self.domains[other])
             self.fingerprints[identifier] = current
 
+    def rebuild(self, sources):
+        # Revisit prior joins and new grouping rules without refetching
+        # documents. A saved positive independence label is never authority.
+        known, sketches = self.domains, self.fingerprints
+        self.domains, self.fingerprints = {}, {}
+        for identifier, source in sources.items():
+            self._index(source, sketches.get(identifier))
+            if identifier in known and known[identifier] != self.domains[identifier]:
+                raise ValueError("Research source no longer matches its recorded domain")
+        return self.apply(sources)
+
     def apply(self, sources):
+        # Matching bylines and publisher declarations are evidence AGAINST
+        # independence only. Recompute from records so recovery behaves the
+        # same as uninterrupted ingestion. A generic byline is uninformative.
+        origins = {}
+        for source in sources.values():
+            if source["id"] not in self.domains:
+                continue
+            domain = self.domains[source["id"]]
+            for field in ("author", "og:site_name"):
+                name = " ".join(TOKEN.findall(source.get("metadata", {}).get(field, "").casefold()))
+                if len(name) < 6 or name in {"editor", "news desk", "admin", "staff", "editorial team", "staff writer"}:
+                    continue
+                key = (field, name)
+                self.union(domain, origins.setdefault(key, domain))
         for source in sources.values():
             identifier = source["id"]
             if identifier not in self.domains:
@@ -167,30 +194,34 @@ class Independence:
                 "registrable_domain": domain,
                 "possible_shared_origin": any(other != domain and self.root(other) == group
                                               for other in set(self.domains.values())),
-                "method": "domain_and_text_similarity",
+                "method": "domain_text_and_declared_origin",
             }
+        return sum(bool(row.get("independence_assessment", {}).get("possible_shared_origin"))
+                   for row in sources.values())
 
 
-def supporting_groups(ids, evidence, sources):
-    """Copied claim-level excerpts cannot independently corroborate a claim.
+def supporting_lineages(ids, evidence, sources):
+    """Map observations to potential origins, including syndicated excerpts.
 
-    Do not treat shared structured product fields as copied articles.
+    A shared 12-word span survives a changed introduction or footer. A
+    shorter verbatim passage cannot establish independent confirmation
+    either. Exclude structured offers, where identical fields are expected.
     """
     union = Independence()
-    groups = set()
-    seen = {}
+    groups, seen = {}, {}
     for identifier in ids:
         row = evidence[identifier]
         group = sources[row["source_id"]]["independence_group"]
-        groups.add(group)
-        union.root(group)
-        quote = row["quote"]
-        words = TOKEN.findall(quote.casefold())
-        if row.get("kind") != "structured" and len(words) >= 12:
-            normalized = " ".join(words)
-            key = hashlib.sha256(normalized.encode()).hexdigest()
-            if key in seen:
-                union.union(group, seen[key])
-            else:
-                seen[key] = group
-    return {union.root(group) for group in groups}
+        groups[identifier] = group
+        if row.get("kind") == "structured":
+            continue
+        words = TOKEN.findall(row["quote"].casefold())
+        for i in range(max(1, len(words) - 11)):
+            span = tuple(words[i:i + 12])
+            if span:
+                union.union(group, seen.setdefault(span, group))
+    return {identifier: union.root(group) for identifier, group in groups.items()}
+
+
+def supporting_groups(ids, evidence, sources):
+    return set(supporting_lineages(ids, evidence, sources).values())

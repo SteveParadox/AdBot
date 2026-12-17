@@ -92,7 +92,7 @@ async def test_schema_rejection_retries_once_with_local_validation(cloud, monkey
 
 
 async def test_truncation_retries_within_existing_output_ceiling(cloud, monkeypatch):
-    cloud.ai_max_output_tokens = 2200
+    monkeypatch.setattr(cloud, "ai_max_output_tokens", 2200)
     original = httpx.AsyncClient
     requests = []
 

@@ -1,1 +1,1 @@
-"""skills architecture scaffold; intentionally not connected to runtime."""
+"""Owner-reviewed read-only transformations of verified task outputs."""

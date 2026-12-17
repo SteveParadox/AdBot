@@ -1,0 +1,232 @@
+"""Governed promotion at the existing transaction boundary, never execution authority."""
+import hashlib
+import json
+import time
+
+from fastapi import HTTPException
+from sqlalchemy import func, select, update
+
+from ...config import settings
+from ...db import AgentTask, Job, MemoryEntry, MemoryTombstone, SkillRevision
+from ..memory.service import enforce_quota, policy, safe
+from .contracts import SkillCandidate, eligible_for_review
+from .fixtures import validate_projection
+from .projection import ENGINE, MAX_BYTES, MAX_COLUMNS, MAX_REFERENCES, MAX_ROWS, OPERATIONS, field_names, project
+
+MAX_VERSIONS = 128
+BUDGET = {"rows": MAX_ROWS, "columns": MAX_COLUMNS, "references": MAX_REFERENCES, "bytes": MAX_BYTES}
+
+
+def _hash(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def _enabled(session, owner, lock=False):
+    p = policy(session, owner, lock=lock)
+    if not settings().memory_enabled or not settings().agent_memory_enabled or not p.enabled:
+        raise HTTPException(409, "Workspace memory and agent memory must be enabled")
+    return p
+
+
+def _source(owner):
+    now = time.time()
+    return select(Job, AgentTask, MemoryEntry).join(AgentTask, AgentTask.job_id == Job.id).join(
+        MemoryEntry, MemoryEntry.source_job_id == Job.id).where(
+        Job.owner == owner, Job.job_type == "agent", Job.status == "completed",
+        Job.cancel_requested.is_(False), Job.website_id == MemoryEntry.namespace,
+        MemoryEntry.owner == owner, MemoryEntry.category == "episodic", MemoryEntry.kind == "observation",
+        MemoryEntry.state == "active", MemoryEntry.access == "workspace", MemoryEntry.expires_at > now,
+        MemoryEntry.valid_from <= now, MemoryEntry.valid_until.is_(None) | (MemoryEntry.valid_until > now))
+
+
+def _eligible(session, owner):
+    # One source per version, never authorized by a caller-supplied workspace.
+    sources = _source(owner).with_only_columns(MemoryEntry.id, MemoryEntry.source_job_id, MemoryEntry.namespace).subquery()
+    return select(SkillRevision).join(sources, (sources.c.id == SkillRevision.episode_id)
+        & (sources.c.source_job_id == SkillRevision.source_job_id)
+        & (sources.c.namespace == SkillRevision.website_id)).where(SkillRevision.owner == owner)
+
+
+def _candidate(job, task, episode, report, version):
+    fields = report.columns
+    safe(fields)
+    references = sorted({ref for row in report.rows for ref in row.evidence_ids})
+    observations = {item["id"]: [item["step_id"], item["url"], item["quote"]]
+                    for item in task.result["evidence"] if item["id"] in references}
+    manifest = {"fields": fields, "engine": ENGINE, "operations": [op.value for op in OPERATIONS],
+                "budget": BUDGET, "permission": "verified_output_only", "capability": "structured_records",
+                "source_digest": _hash([report.model_dump(), observations]), "episode": episode.id, "site": job.website_id}
+    candidate = SkillCandidate(_hash([job.website_id, fields]), version, job.owner,
+                               json.dumps(manifest, sort_keys=True), job.id, tuple(references), OPERATIONS)
+    validation = validate_projection(candidate, tuple(fields))
+    if not eligible_for_review(candidate, validation):
+        raise ValueError("Skill fixtures failed")
+    return candidate, {**manifest, "evidence_ids": references, "fixture_count": validation.fixture_count,
+                       "failed_fixtures": validation.failed_fixtures}
+
+
+def _compatible(row):
+    m = row.manifest
+    return (m.get("engine") == ENGINE and m.get("operations") == [op.value for op in OPERATIONS]
+            and m.get("budget") == BUDGET and m.get("permission") == "verified_output_only"
+            and m.get("capability") == "structured_records" and m.get("failed_fixtures") == 0)
+
+
+def _projection(task):
+    """Cross-check the field mapping against the worker's durable capture.
+
+    A matching quote alone can be ambiguous about column order, or could
+    simply be a heading. Require a distinct checkpoint record per output.
+    """
+    from collections import Counter
+    from ...agent.claim_review import publishable
+    fields = field_names(task.result)
+    report = project(task.result, fields)
+    if not publishable(task.result, task.memory):
+        raise ValueError("Current source verification is required")
+    recorded = (task.memory.get("structured_capture") or {}).get("records")
+    if not isinstance(recorded, dict) or len(recorded) > settings().agent_collection_max_rows:
+        raise ValueError("No compatible capture checkpoint")
+
+    def identity(row):
+        return _hash([row.get("step_id"), row.get("source_url"), row.get("fields")])
+
+    available = Counter(identity(row) for row in recorded.values()
+                        if isinstance(row, dict) and row.get("classification", "match") == "match")
+    if not Counter(map(identity, task.result["structured_records"])) <= available:
+        raise ValueError("Output differs from the worker capture")
+    return report
+
+
+def _revalidate(session, row):
+    source = session.execute(_source(row.owner).where(Job.id == row.source_job_id,
+                                                        MemoryEntry.id == row.episode_id)).first()
+    if not source or not source.AgentTask.options.get("memory_enabled"):
+        raise ValueError("Source no longer eligible")
+    job, task, episode = source
+    report = _projection(task)
+    candidate, manifest = _candidate(job, task, episode, report, row.version)
+    if candidate.content_digest() != row.digest or manifest != row.manifest or candidate.skill_id != row.skill_id:
+        raise ValueError("Skill version or source changed")
+
+
+def _insert(session, p, job, task, episode, report):
+    if session.scalar(select(func.count()).select_from(SkillRevision).where(SkillRevision.owner == job.owner)) >= MAX_VERSIONS:
+        raise ValueError("Registry capacity reached")
+    p.skill_sequence += 1
+    candidate, manifest = _candidate(job, task, episode, report, p.skill_sequence)
+    row = SkillRevision(owner=job.owner, website_id=job.website_id, source_job_id=job.id, episode_id=episode.id,
+                        skill_id=candidate.skill_id, version=candidate.version, digest=candidate.content_digest(),
+                        manifest=manifest, size_bytes=len(json.dumps(manifest).encode()) + 512)
+    session.add(row)
+    enforce_quota(session, job.owner)
+    return row
+
+
+def suggest(session, owner, job_id):
+    p = _enabled(session, owner, lock=True)
+    source = session.execute(_source(owner).where(Job.id == job_id)).first()
+    if not source or not source.AgentTask.options.get("memory_enabled"):
+        raise HTTPException(404, "Eligible verified task not found")
+    job, task, episode = source
+    existing = session.scalar(_eligible(session, owner).where(SkillRevision.source_job_id == job_id))
+    if existing:
+        return existing
+    return _insert(session, p, job, task, episode, _projection(task))
+
+
+def on_verified_capture(session, job, task, episode):
+    """Called from the fenced worker's success transaction, after verification.
+
+    No skill can alter claims, task status, artifacts, permissions or checkpoints.
+    """
+    p = _enabled(session, job.owner, lock=True)
+    if (job.status != "completed" or job.cancel_requested or not task.options.get("memory_enabled")
+            or episode.source_job_id != job.id or episode.owner != job.owner or episode.namespace != job.website_id):
+        return
+    fields = field_names(task.result)
+    skill_id = _hash([job.website_id, fields])
+    query = _eligible(session, job.owner).where(SkillRevision.skill_id == skill_id)
+    active = session.scalar(query.where(SkillRevision.state == "active"))
+    if not active:
+        # Retirement never causes automatic resubmission.
+        if not session.scalar(query.limit(1)):
+            _insert(session, p, job, task, episode, _projection(task))
+        return
+    if (active.source_job_id == job.id or not _compatible(active) or not active.reviewed_at
+            or active.last_action not in {"approve", "rollback"} or task.result.get("skill_report")):
+        return
+    _revalidate(session, active)
+    if tuple(active.manifest["fields"]) != fields:
+        raise ValueError("Approved schema mismatch")
+    report = _projection(task)
+    active.uses += 1
+    task.result = {**task.result, "skill_report": {
+        "skill_id": active.skill_id, "version": active.version, **report.model_dump()}}
+
+
+def public(row):
+    data = {key: getattr(row, key) for key in (
+        "id", "skill_id", "version", "revision", "digest", "state", "created_at", "last_action",
+        "reviewed_at", "website_id", "source_job_id", "uses")}
+    return {**data, "compatible": _compatible(row), **{k: row.manifest[k] for k in (
+        "engine", "fields", "operations", "permission", "capability", "budget", "fixture_count",
+        "failed_fixtures", "evidence_ids")}}
+
+
+def discover(session, owner, offset, limit, website_id=None):
+    if not settings().memory_enabled or not settings().agent_memory_enabled or not policy(session, owner).enabled:
+        return {"items": [], "total": 0}
+    q = _eligible(session, owner)
+    if website_id:
+        q = q.where(SkillRevision.website_id == website_id)
+    rows = session.scalars(q.order_by(SkillRevision.version.desc()).offset(offset).limit(limit))
+    return {"items": [public(r) for r in rows],
+            "total": session.scalar(select(func.count()).select_from(q.subquery()))}
+
+
+def review(session, owner, identifier, decision):
+    _enabled(session, owner, lock=True)
+    row = session.scalar(_eligible(session, owner).where(SkillRevision.id == identifier))
+    if not row:
+        raise HTTPException(404, "Eligible version not found")
+    if row.revision != decision.revision or row.digest != decision.digest or row.state == "retired":
+        raise HTTPException(409, "Skill state changed; refresh before reviewing")
+    change_active = row.state == "active" or decision.action != "retire"
+    if decision.action == "retire":
+        row.state = "retired"
+        session.add(MemoryTombstone(owner=owner, dedupe_key=retirement_key(row), memory_id=row.id))
+    else:
+        expected = "candidate" if decision.action == "approve" else "superseded"
+        if row.state != expected or (expected == "superseded" and not row.reviewed_at):
+            raise HTTPException(409, "Invalid approval or rollback target")
+        _revalidate(session, row)
+        active = session.scalar(select(SkillRevision).where(SkillRevision.owner == owner,
+                                SkillRevision.skill_id == row.skill_id, SkillRevision.state == "active"))
+        if active:
+            if decision.action == "approve" and active.version > row.version:
+                raise HTTPException(409, "A newer version is already active")
+            active.state, active.last_action = "superseded", "superseded"
+            session.flush()
+        row.state = "active"
+    if change_active:
+        # Invalidate every stale promotion/rollback form for this stream even
+        # when the selected version was not itself the old active version.
+        session.execute(update(SkillRevision).where(
+            SkillRevision.owner == owner, SkillRevision.skill_id == row.skill_id,
+            SkillRevision.id != identifier, SkillRevision.state.in_(["candidate", "superseded"])
+        ).values(revision=SkillRevision.revision + 1))
+    row.last_action, row.reviewed_at = decision.action, time.time()
+    row.revision += 1
+    session.flush()
+    return row
+
+def retirement_key(row):
+    return _hash([row.owner, "retired-skill", row.digest])
+
+
+def quarantine_restored(session):
+    """An old backup cannot prove that an approval is still current."""
+    session.execute(update(SkillRevision).where(SkillRevision.state.in_(["active", "superseded"]))
+                    .values(state="candidate", revision=SkillRevision.revision + 1,
+                            last_action="restore", reviewed_at=None))

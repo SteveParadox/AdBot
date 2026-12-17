@@ -1,0 +1,80 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { expect, it } from "vitest";
+import { SkillReport, VersionReview, type SkillVersion } from "./SkillRegistry";
+import { ClaimReview, ResearchSummary, type ResearchChecks } from "./ResearchChecks";
+import { mutationKeys } from "./queryClient";
+
+const candidate: SkillVersion = {
+  id: "id", skill_id: "skill-1", website_id: "site-1", source_job_id: "job-1", state: "candidate",
+  evidence_ids: ["capture-1"], uses: 0, last_action: "", reviewed_at: null, created_at: 1,
+  version: 5, revision: 1, engine: "capture-matrix-v1", permission: "verified_output_only",
+  capability: "structured_records", budget: {rows: 100}, digest: "e".repeat(64),
+  compatible: true, fields: ["Name", "<script>"], operations: ["deduplicate"], fixture_count: 5, failed_fixtures: 0,
+};
+
+it("binds review controls to lifecycle, validation and compatibility", () => {
+  const card = (change: Partial<SkillVersion>) => renderToStaticMarkup(
+    <VersionReview skill={{...candidate, ...change}} disabled={false} review={() => {}} />,
+  );
+  expect(card({})).toContain("Approve v5");
+  expect(card({})).toContain("&lt;script&gt;");
+  expect(card({})).toContain("capture-1");
+  expect(card({failed_fixtures: 1})).toMatch(/<button [^>]*disabled[^>]*>Approve/);
+  expect(card({compatible: false})).toMatch(/<button [^>]*disabled[^>]*>Approve/);
+  expect(card({state: "active"})).not.toContain("Approve");
+  expect(card({state: "retired"})).not.toContain("<button");
+  expect(card({state: "superseded", reviewed_at: 1})).toContain("Roll back to v5");
+  expect(card({state: "superseded"})).not.toContain("Roll back");
+});
+
+it("preserves literal capture values and original row references in a skill report", () => {
+  const html = renderToStaticMarkup(<SkillReport report={{
+    version: 5, skill_id: "skill-1", source_rows: 3, distinct_rows: 1, columns: ["Price", "Title"],
+    rows: [{values: ["001.00", "<script>bad()</script>"], record_indices: [0,1,2], evidence_ids: ["capture-1"]}],
+  }}/>);
+  for (const value of ["001.00", "1, 2, 3", "capture-1", "Reviewed skill v5"]) expect(html).toContain(value);
+  expect(html).not.toContain("<script>");
+  expect(renderToStaticMarkup(<SkillReport />)).toBe("");
+});
+
+it("scopes cached skill reviews and experience to the current workspace", () => {
+  for (const path of ["/skills/v1/r1/review", "/skills/v1/from-task", "/memory/v1/workspace/deleted", "/websites/a/deleted"]) {
+    expect(mutationKeys(path, "owner")).toContainEqual(["skills", "owner"]);
+  }
+  expect(mutationKeys("/memory/v1/memories/id/deleted", "owner")).toContainEqual(["experience", "owner"]);
+  expect(mutationKeys("/memory/v1/search", "owner")).toEqual([]);
+});
+
+const research: ResearchChecks = {
+  claims: [{kind: "excerpt", text: "A measurement", evidence: ["a"]}],
+  evidence_graph: {
+    version: 1, claims: [{claim: 0, relation: "excerpt", evidence: ["a"], corroborating_sources: [],
+      potential_origins: ["1"], anchors: ["measurement"]}],
+    conflicts: [{evidence: ["a", "b"], reason: "different_value"}],
+  },
+  metrics: {model_calls: 0, tokens_charged: 0, total_ms: 102, disputed_claims: 1},
+};
+
+it("distinguishes disagreements and excerpts, escapes source data and withholds broken links", () => {
+  const page = (result: ResearchChecks) => renderToStaticMarkup(<ClaimReview result={result}
+    evidence={[{id: "a", source_id: "source", quote: "<script>123</script>", location: "page 3"}]}
+    sources={[{id: "source", title: "Study"}]} />);
+  const html = page(research);
+  for (const value of ["Different values", "Source excerpt", "Passage unavailable", "page 3", "upper bound"]) {
+    expect(html).toContain(value);
+  }
+  expect(html).not.toContain("<script>");
+  expect(page({...research, claims: []})).toContain("Claim references unavailable");
+  expect(page({})).toBe("");
+  const summary = renderToStaticMarkup(<ResearchSummary result={research} />);
+  expect(summary).toContain("1 unresolved disagreement");
+  expect(summary).toContain("Model calls</dt><dd>0");
+});
+
+it("does not present unresolved calculations as computed", () => {
+  const html = renderToStaticMarkup(<ResearchSummary result={{
+    calculation: {status: "unresolved", method: "calendar", version: 1, answer: "Ambiguous date"},
+  }}/>);
+  expect(html).toContain("Unresolved calculation");
+  expect(html).not.toContain("Calculated locally");
+});

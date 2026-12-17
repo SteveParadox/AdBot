@@ -1,3 +1,5 @@
+import { SkillReport, type SkillReportData } from "./SkillRegistry";
+import { DecisionRecord, type Assessment } from "./DecisionRecord";
 import { useJobEvents } from "./useJobEvents";
 import { JobFailure } from "./JobFailure";
 import { useEffect, useState, type FormEvent } from "react";
@@ -23,7 +25,7 @@ type Task = Job & {
   planning?: Planning;
   budget?: { elapsed_seconds: number; remaining_seconds: number; remaining_tokens: number; remaining_pages?: number };
   objective: string;
-  execution?: { strategy: string; unique_records: number; matched_records: number; advertised_total: number | null;
+  execution?: { assessment?: Assessment; strategy: string; unique_records: number; matched_records: number; advertised_total: number | null;
     directory_pages: number; prevented_repetitions: number; evidence_count: number; recovery_actions?: number;
     entity?: string | null; collection_kind?: string | null;
     classification_calls?: number; verified_evidence_count?: number; requirement_coverage?: Record<string, boolean>;
@@ -36,6 +38,7 @@ type Task = Job & {
     max_tokens: number;
   };
   result: {
+    skill_report?: SkillReportData;
     artifact?: { format: string; download_url: string };
     partial?: boolean;
     claims?: Claim[];
@@ -790,7 +793,7 @@ function AgentDetail({
             {t.execution.phase && `${t.execution.phase.replaceAll("_", " ")} · `}
             {t.execution.evidence_count} source excerpts · {t.execution.verified_evidence_count ?? 0} verified
             {t.execution.requirement_coverage && ` · ${Object.values(t.execution.requirement_coverage).filter(Boolean).length}/${Object.keys(t.execution.requirement_coverage).length} requirements with candidate evidence`}
-            {t.execution.coverage_verified ? " · Completion verified" : " · Answer verification pending"}
+            {t.execution.coverage_verified ? " · Completion verified" : finished(t.status) ? " · Completion unverified" : " · Answer verification pending"}
             {t.execution.provider && ` · Provider ${t.execution.provider}`}
             {Boolean(t.execution.provider_failures) && ` · ${t.execution.provider_failures} provider recovery events`}
             {t.execution.page_relevance?.category && ` · ${t.execution.page_relevance.category.replaceAll("_", " ")}`}
@@ -874,6 +877,8 @@ function AgentDetail({
           </div>
         </section>
       )}
+      <DecisionRecord assessment={t.execution?.assessment} planning={t.planning} />
+      <SkillReport report={t.result.skill_report} />
       <AgentPlan planning={t.planning} />
       <div className="agent-grid">
         <section className="panel">

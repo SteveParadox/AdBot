@@ -15,6 +15,9 @@ content, outbound proxy routing and User-Agent identities. It does not generate 
 engagement or authorize bypassing destination access controls, quotas or service policies.
 
 Integrated long-term memory: [implementation and operations](docs/memory/IMPLEMENTATION.md).
+
+See the [intelligence architecture audit](docs/intelligence/AUDIT.md) for the implemented behavior, [dashboard guide](docs/intelligence/dashboard.md) for review controls and [evaluation record](docs/intelligence/VERIFICATION.md) for measured results. Run [AdBotGym](docs/intelligence/gym.md) to compare two local revisions without paid inference.
+
 ## Vision and development roadmap
 
 AdBot's long-term vision is to evolve from an authorized browser automation and web research workspace into a **model-independent, adaptive AI operating platform for a coordinated digital workforce**. An operator should be able to define legitimate objectives, delegate work to specialized agents, monitor execution, and continuously improve outcomes without replacing the underlying infrastructure whenever new models or tools become available.

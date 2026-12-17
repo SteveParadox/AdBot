@@ -1,0 +1,44 @@
+{
+  "timestamp": "2026-12-17T01:11:37.670449+01:00",
+  "revision": "764788e4c0de8070cd634a89fb5e5f53a9765059",
+  "reference": "xavkit-chatbots-2026-12-17",
+  "reference_sha256": "c82030c8b49f732368af7b7e7bff2793a82ac2efd7dbddd3f4f8a59756f36ded",
+  "requested": "preflight",
+  "provider": "disabled",
+  "model": null,
+  "playwright": "1.56.0",
+  "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "task": {
+    "objective": "list all AI chatbots",
+    "mode": "supervised",
+    "max_steps": 20,
+    "max_tokens": 2000,
+    "memory_enabled": false,
+    "visual_reasoning": false,
+    "session_persistence": false,
+    "allow_form_input": false,
+    "allow_search_input": false,
+    "allow_downloads": false
+  },
+  "configuration": {
+    "browser": "chromium",
+    "max_pages": 20,
+    "max_duration_seconds": 180,
+    "delay_seconds": 2,
+    "respect_robots": true,
+    "retries": 0,
+    "screenshots": false,
+    "allowed_patterns": [
+      "https://xavkit.com/",
+      "https://xavkit.com/tools",
+      "https://xavkit.com/tools/*"
+    ]
+  },
+  "worker_seconds": null,
+  "metrics": null,
+  "status": "blocked",
+  "stage": "target_registration",
+  "http_status": 422,
+  "failure": "environment_dns"
+}

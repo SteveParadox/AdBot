@@ -26,6 +26,10 @@ A genuinely new independent source may teach a different/paraphrased fact later.
 
 ## Backups and restoration
 
+**Restore exception for legacy agent memory**. Run ledger replay only on the isolated restored database. Replay deletes every row of `agent_memories` across all workspaces, even with an empty ledger. Older single-record and workspace deletions left no reliable markers for that table. Retaining those rows would expose forgotten hints if the unified feature were later switched off. This discards even legacy hints that might still be valid. The reported removal count includes these rows. The operation does not purge unrelated unified memories or original task results. Ordinary startup, export and feature changes do not run this cleanup.
+
+Reconcile workspace opt-outs and retention with current operator records before reopening access. The deletion ledger alone cannot reconstruct policy changes made after the backup.
+
 Database backups, snapshots, replicas and WAL retain deleted content until their independently configured retention expires. Tombstones are intentionally retained; encrypted disk/backup access controls remain deployment responsibilities. Keep the deletion ledger outside the content backup cycle, in restricted storage, and apply it before a restored database is exposed:
 
 ```bash
@@ -42,3 +46,5 @@ Export creates a new mode-0600 file and refuses overwrite. Restrict ledger acces
 Record/logical payload quotas include current content, version JSON and vector payloads; indexes, WAL, tombstones and backup overhead require physical DB monitoring. Candidate, context, graph, request, response, batch, timeout and scheduler lease budgets bound work. Exact vector search remains default; approximate indexes require measured recall and resource evaluation. Optional memory operations run under savepoints; schema, indexing, provider or storage errors yield empty hints rather than aborting a task. The main task database remains a core dependency.
 
 API JSON export excludes raw embeddings, owner hashes, leases and credentials; it is paginated and receives existing no-store/private response protections. Mutation events use the native owner-scoped notification stream and carry resource paths, not memory content. Logs report failure class/operation, not memory/provider payloads.
+
+With migration `3143c02248f8`, ledger export also includes retirement fingerprints for reviewed skills. Before replay, migrate the restored database while offline. Replaying a ledger resets every active or superseded skill in that database to candidate state, including when replaying an empty ledger. Retired versions in the ledger remain ineligible. Check each workspace's memory policy and [review the restored candidates](../intelligence/memory-skills.md) before allowing any reuse.

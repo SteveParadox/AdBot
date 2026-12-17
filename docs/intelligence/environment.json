@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "mode": "local Chromium fixture, no model",
+  "task_file": "backend/tests/test_environment_intelligence.py",
+  "fixture_sha256": "1a0e68c8d1d0d23b129750ea30551efeaf12183770c307934b1eff3ece7ffb23",
+  "environment": {
+    "python": "3.12.16",
+    "pytest": "8.4.2",
+    "playwright": "1.56.0",
+    "chromium": "141.0.7390.37",
+    "os": "Debian 13 x86_64",
+    "viewport": [
+      800,
+      480
+    ],
+    "action_timeout_ms": 600,
+    "model_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "inference_cost_usd": 0,
+    "repetitions": 1,
+    "workers": 1
+  },
+  "runs": {
+    "baseline": {
+      "sha": "764788e4c0de8070cd634a89fb5e5f53a9765059",
+      "cases": 13,
+      "passed": 2,
+      "failed": 11,
+      "skipped": 0,
+      "errors": 0,
+      "suite_seconds": 17.777,
+      "median_seconds": 1.268,
+      "p95_nearest_rank_seconds": 2.109,
+      "observations": [
+        {
+          "case": "test_click_focus_alone_is_unverified",
+          "outcome": "failed",
+          "seconds": 1.836
+        },
+        {
+          "case": "test_preexisting_confirmation_cannot_verify_submission",
+          "outcome": "failed",
+          "seconds": 1.896
+        },
+        {
+          "case": "test_current_confirmation_is_observed",
+          "outcome": "passed",
+          "seconds": 1.84
+        },
+        {
+          "case": "test_hidden_panel_cannot_verify_disclosure",
+          "outcome": "failed",
+          "seconds": 1.608
+        },
+        {
+          "case": "test_shadow_panel_uses_local_relationship",
+          "outcome": "failed",
+          "seconds": 2.109
+        },
+        {
+          "case": "test_validation_message_and_submission_gate",
+          "outcome": "failed",
+          "seconds": 1.321
+        },
+        {
+          "case": "test_target_rejects_validation_changes",
+          "outcome": "failed",
+          "seconds": 1.11
+        },
+        {
+          "case": "test_control_windows_do_not_report_removals",
+          "outcome": "failed",
+          "seconds": 0.985
+        },
+        {
+          "case": "test_recycled_row_cannot_retarget_same_physical_button",
+          "outcome": "failed",
+          "seconds": 1.268
+        },
+        {
+          "case": "test_scoped_query_selects_a_row_header",
+          "outcome": "failed",
+          "seconds": 1.057
+        },
+        {
+          "case": "test_duplicates_without_distinct_row_headers_stay_ambiguous",
+          "outcome": "passed",
+          "seconds": 1.122
+        },
+        {
+          "case": "test_modal_background_records_are_unavailable",
+          "outcome": "failed",
+          "seconds": 0.771
+        },
+        {
+          "case": "test_viewport_tracks_scroll",
+          "outcome": "failed",
+          "seconds": 0.671
+        }
+      ]
+    },
+    "candidate": {
+      "sha": "d9502eebc81b2638de537eb48de2935938958c26",
+      "cases": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "errors": 0,
+      "suite_seconds": 14.619,
+      "median_seconds": 1.209,
+      "p95_nearest_rank_seconds": 1.668,
+      "observations": [
+        {
+          "case": "test_click_focus_alone_is_unverified",
+          "outcome": "passed",
+          "seconds": 1.668
+        },
+        {
+          "case": "test_preexisting_confirmation_cannot_verify_submission",
+          "outcome": "passed",
+          "seconds": 1.287
+        },
+        {
+          "case": "test_current_confirmation_is_observed",
+          "outcome": "passed",
+          "seconds": 1.571
+        },
+        {
+          "case": "test_hidden_panel_cannot_verify_disclosure",
+          "outcome": "passed",
+          "seconds": 1.454
+        },
+        {
+          "case": "test_shadow_panel_uses_local_relationship",
+          "outcome": "passed",
+          "seconds": 1.477
+        },
+        {
+          "case": "test_validation_message_and_submission_gate",
+          "outcome": "passed",
+          "seconds": 0.716
+        },
+        {
+          "case": "test_target_rejects_validation_changes",
+          "outcome": "passed",
+          "seconds": 0.792
+        },
+        {
+          "case": "test_control_windows_do_not_report_removals",
+          "outcome": "passed",
+          "seconds": 1.209
+        },
+        {
+          "case": "test_recycled_row_cannot_retarget_same_physical_button",
+          "outcome": "passed",
+          "seconds": 0.899
+        },
+        {
+          "case": "test_scoped_query_selects_a_row_header",
+          "outcome": "passed",
+          "seconds": 1.551
+        },
+        {
+          "case": "test_duplicates_without_distinct_row_headers_stay_ambiguous",
+          "outcome": "passed",
+          "seconds": 0.633
+        },
+        {
+          "case": "test_modal_background_records_are_unavailable",
+          "outcome": "passed",
+          "seconds": 0.758
+        },
+        {
+          "case": "test_viewport_tracks_scroll",
+          "outcome": "passed",
+          "seconds": 0.512
+        }
+      ]
+    }
+  }
+}

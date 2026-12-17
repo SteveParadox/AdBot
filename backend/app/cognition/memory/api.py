@@ -9,7 +9,7 @@ from ...api_support import Limit, Offset, Owner
 from ...config import settings
 from ...db import MemoryEntry, MemoryVersion, Session, transaction
 from . import service
-from .schemas import Batch, BulkDelete, Candidate, Correction, Retention, Search
+from .schemas import Batch, BulkDelete, Candidate, Correction, Feedback, Retention, Search
 
 router = APIRouter(prefix="/api/memory/v1", tags=["memory"])
 Namespace = Annotated[str, Query(min_length=1, max_length=36)]
@@ -143,9 +143,11 @@ def configure(data: Retention, owner: Owner):
         import time
         row.updated_at = time.time()
         # Shortening retention applies to existing memories, not only new writes.
-        session.execute(update(MemoryEntry).where(MemoryEntry.owner == owner).values(
-            expires_at=func.min(MemoryEntry.expires_at, MemoryEntry.created_at + data.retention_days * 86400)
-            if session.get_bind().dialect.name == "sqlite" else func.least(MemoryEntry.expires_at, MemoryEntry.created_at + data.retention_days * 86400)))
+        from ...db import AgentMemory
+        earliest = func.min if session.get_bind().dialect.name == "sqlite" else func.least
+        for model in (MemoryEntry, AgentMemory):
+            session.execute(update(model).where(model.owner == owner).values(
+                expires_at=earliest(model.expires_at, model.created_at + data.retention_days * 86400)))
         return {"revision": row.revision, "enabled": row.enabled, "retention_days": row.retention_days}
 
 
@@ -187,3 +189,26 @@ def ingest_batch(data: Batch, owner: Owner):
             return {"items": [service.public(row) for row in rows if row is not None],
                     "skipped": sum(row is None for row in rows)}
     return invalid(write)
+
+
+@router.put("/memories/{identifier}/feedback")
+def rate_memory(identifier: str, data: Feedback, owner: Owner, namespace: Namespace = "workspace"):
+    """One owner judgment per memory. Repeating the same rating adds no weight."""
+    import time
+    with transaction() as session:
+        policy = service.policy(session, owner, lock=True)
+        row = service.entry_for(session, service.Scope(owner, namespace), identifier)
+        now = time.time()
+        if (not settings().memory_enabled or not policy.enabled or row.revision != data.revision
+                or row.state != "active" or row.expires_at <= now or row.valid_from > now
+                or (row.valid_until is not None and row.valid_until <= now)):
+            raise HTTPException(409, "Rating requires an active current memory revision")
+        row.usefulness = 0 if data.helpful is None else (1 if data.helpful else -1)
+        return {"id": row.id, "revision": row.revision, "usefulness": row.usefulness}
+
+
+@router.get("/experience")
+def experience(owner: Owner, namespace: Namespace):
+    from .experience import summarize
+    with transaction() as session:
+        return summarize(session, service.Scope(owner, namespace))

@@ -58,6 +58,12 @@ def task_output(job, task):
     available_ids = {row["id"] for row in result.get("evidence", task.memory.get("evidence", []))}
     phase = ("partially_completed" if result.get("partial") else "completed" if job.status == "completed" else
              "failed" if job.status == "failed" else task.memory.get("current_stage", "inspecting_content"))
+    provider_request = (task.memory.get("model_requests") or [{}])[-1]
+    review = task.memory.get("claim_review")
+    confirmed = job.status == "completed" and verification.get("complete") is True and not result.get("partial")
+    uncertain = (job.execution_state or {}).get("uncertain_effect") is True
+    outcome = ("unverified_effect" if uncertain else "verified" if confirmed else "partial" if result.get("partial")
+               else "failed" if job.status == "failed" else "cancelled" if job.status == "cancelled" else "unresolved")
     return output(job) | {
         "traffic_kind": "automated",
         "automation_session_id": job.id,
@@ -95,7 +101,14 @@ def task_output(job, task):
             "verified_evidence_count": len(supported & available_ids),
             "phase": phase,
             "requirement_coverage": {key: bool(ids) for key, ids in task.memory.get("research_coverage", {}).get("criteria", {}).items()},
-            "coverage_verified": bool(verification.get("complete")),
+            "coverage_verified": confirmed,
+            "assessment": {
+                "outcome": outcome,
+                "runtime": task.memory.get("runtime_kind", "unknown"),
+                "review": review,
+                "model": provider_request.get("model"),
+                "routing": provider_request.get("routing"),
+            },
             "page_relevance": task.memory.get("page_relevance"),
             "provider": (task.memory.get("model_requests") or [{}])[-1].get("provider"),
             "provider_failures": len(task.memory.get("provider_failures", [])),
@@ -234,7 +247,8 @@ def create_task(data: TaskInput, owner: Owner, idempotency_key: Annotated[str | 
                 objective=data.objective,
                 mode=data.mode,
                 options=options,
-                memory={"planning": initial_plan(spec, options["max_steps"], bool(job.snapshot.get("extraction")))},
+                memory={"planning": initial_plan(spec, options["max_steps"], bool(job.snapshot.get("extraction"))),
+                        "runtime_kind": "fixture" if settings().fixture_mode else "configured"},
             )
             session.add(task)
             session.flush()
@@ -353,7 +367,9 @@ def memories(owner: Owner, offset: Offset = 0, limit: Limit = 25):
         if settings().memory_enabled:
             from ..db import MemoryEntry
             from ..cognition.memory.service import public
-            query = select(MemoryEntry).where(MemoryEntry.owner == owner, MemoryEntry.expires_at > time.time()).order_by(MemoryEntry.created_at.desc(), MemoryEntry.id)
+            query = select(MemoryEntry).where(
+                MemoryEntry.owner == owner, MemoryEntry.access == "workspace", MemoryEntry.expires_at > time.time()
+            ).order_by(MemoryEntry.created_at.desc(), MemoryEntry.id)
             total = session.scalar(select(func.count()).select_from(query.subquery()))
             return {"items": [{**public(row), "objective": row.content[:160], "content": {"summary": row.content, "provenance": row.provenance}} for row in session.scalars(query.offset(offset).limit(limit))], "total": total}
         return collection(
@@ -373,7 +389,8 @@ def delete_memory(identifier: str, owner: Owner):
         if not item:
             from ..db import MemoryEntry
             from ..cognition.memory.service import Scope, forget
-            row = session.scalar(select(MemoryEntry).where(MemoryEntry.id == identifier, MemoryEntry.owner == owner))
+            row = session.scalar(select(MemoryEntry).where(
+                MemoryEntry.id == identifier, MemoryEntry.owner == owner, MemoryEntry.access == "workspace"))
             if not row:
                 raise HTTPException(404, "Memory not found")
             forget(session, Scope(owner, row.namespace, row.task_id, row.agent_id), [identifier])

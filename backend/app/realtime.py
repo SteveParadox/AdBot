@@ -26,6 +26,14 @@ def resource_path(path, method="POST"):
         if parts[1] not in {"schemas", "datasets"} or parts[-1] == "validate":
             return None
         return "/" + "/".join(parts[:4]) + ("/deleted" if method == "DELETE" else "")
+    # Scope refreshes to the authenticated owner without broadcasting task
+    # and memory IDs. Search is a read despite using POST.
+    if parts[:2] == ["memory", "v1"]:
+        if parts[2:] == ["search"]:
+            return None
+        return "/memory/v1/feedback" if parts[-1] == "feedback" else "/memory/v1"
+    if parts[:2] == ["skills", "v1"]:
+        return "/skills/v1"
     if root == "agent" and len(parts) > 1 and parts[1] == "memories":
         return "/" + "/".join(parts[:3])
     if root == "admin" and len(parts) > 1 and parts[1] in {"content", "automation", "user-agents"}:

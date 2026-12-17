@@ -2,6 +2,8 @@
 
 Export the ledger separately from content backups, under restricted permissions.
 The ledger contains owner hashes, identifiers/fingerprints and deletion times only.
+Offline replay discards all legacy agent memories and suspends restored skill approvals
+across the entire restored database, including when the ledger is empty.
 """
 import argparse
 import json
@@ -9,14 +11,18 @@ import os
 from pathlib import Path
 import re
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
-from ...db import MemoryEntry, MemoryTombstone, transaction
+from ...db import AgentMemory, MemoryEntry, MemoryTombstone, SkillRevision, transaction
+from ..skills.registry import quarantine_restored, retirement_key
 from .service import Scope, forget, policy
 
 
 def replay(session, records):
-    deleted = 0
+    # Legacy deletes had no durable markers. Even an empty ledger cannot
+    # establish which legacy hints still have a right to be restored.
+    deleted = session.execute(delete(AgentMemory)).rowcount
+    quarantine_restored(session)
     owners = sorted({r["owner"] for r in records})
     for owner in owners:
         policy(session, owner, lock=True)
@@ -27,6 +33,10 @@ def replay(session, records):
             if row.id in ids or row.dedupe_key in keys or suppression_key(owner, row.namespace, row.content) in keys or (row.source_job_id and source_key(owner, row.source_job_id) in keys):
                 if session.get(MemoryEntry, row.id):
                     deleted += forget(session, Scope(owner, row.namespace, row.task_id, row.agent_id), [row.id])
+        for skill in session.scalars(select(SkillRevision).where(SkillRevision.owner == owner)):
+            if retirement_key(skill) in keys and skill.state != "retired":
+                skill.state, skill.last_action = "retired", "retire"
+                skill.revision += 1
         for record in records:
             if record["owner"] == owner and not session.get(MemoryTombstone, (owner, record["dedupe_key"])):
                 session.add(MemoryTombstone(**record))

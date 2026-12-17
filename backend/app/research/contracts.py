@@ -137,6 +137,8 @@ def route(question, history):
         r"|^(what is|calculate)\s+[\d+*/(). -]+\??$|^(explain|define|what is)\s+(a |an |the )?"
         r"(python (tuple|list|dictionary)s?|recursion|gravity|photosynthesis|a prime number)\b", text
     )
-    if intent == "general" and direct and not question.freshness and not question.country:
-        return intent, Mode.DIRECT
+    if intent == "general" and not question.freshness and not question.country:
+        from ..cognition.solver import solve
+        if direct or solve(question.question) is not None:
+            return intent, Mode.DIRECT
     return intent, mapping.get(intent, Mode.QUICK)

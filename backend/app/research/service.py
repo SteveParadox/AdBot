@@ -18,6 +18,7 @@ from .shared_cache import SharedCache
 from .evidence import (product_evidence, rank_products, select_evidence, valid_reference,
                        source_record, text_evidence, verified_claims)
 from .gaps import Coverage, GapPlan, normalize
+from .graph import reconcile, subject_supported
 from .integrity import WINDOWS, claim_freshness, numerical_support, offer_is_current, quoted_support
 from .memory import build_context
 from .navigation import rank_links, safe_link
@@ -130,6 +131,7 @@ class Research:
         self.attempted, self.content_hashes = set(), set()
         self.independence = Independence()
         self.claims = []
+        self.evidence_graph = None
         self.notes = []
         self.gap_plan = None
         self.coverage_rounds = 0
@@ -309,7 +311,7 @@ class Research:
             for group in ranked:
                 record = group[index]
                 chosen.setdefault(record["id"], record)
-        return select_evidence(list(chosen.values()), self.sources, 4500)[:12]
+        return select_evidence(list(chosen.values()), self.sources, 4500, self.freshness)[:12]
 
     async def assess_coverage(self):
         if self.gap_plan is None:
@@ -323,7 +325,8 @@ class Research:
                 "country": self.country, "freshness": self.freshness,
                 "evidence": evidence,
             }, cap=12)
-        self.gap_plan.apply(assessment, {row["id"] for row in evidence}, self.sources, self.evidence)
+        self.gap_plan.apply(assessment, {row["id"] for row in evidence}, self.sources, self.evidence,
+                            freshness=self.freshness)
         self.coverage_rounds += 1
         await self.stage("coverage", "Assessing research subquestion coverage",
                          covered=sum(q.status == "covered" for q in self.gap_plan.questions),
@@ -365,10 +368,15 @@ class Research:
                 "goal": "Investigate gaps or contrasting results" if round_number else "Investigate complementary perspectives",
             }, cap=9)
             if planned and planned.queries:
-                candidates = [*candidates[:1], *planned.queries, *candidates[1:]]
-        unique = dict.fromkeys(" ".join(query.split())[:350] for query in candidates)
-        ceiling = 2 if self.mode == Mode.QUICK else 3
-        return [q for q in unique if q and q not in self.queries][:ceiling]
+                candidates = [*candidates[:1], *(search_text(q) for q in planned.queries), *candidates[1:]]
+        seen = {normalize(q) for q in self.queries}
+        unique = []
+        for candidate in candidates:
+            query = " ".join(candidate.split())[:350]
+            if query and normalize(query) not in seen:
+                unique.append(query)
+                seen.add(normalize(query))
+        return unique[:2 if self.mode == Mode.QUICK else 3]
 
     def initial_hits(self):
         hits = []
@@ -421,6 +429,10 @@ class Research:
         self.metrics["semantic_rank_successes"] += 1
         return {candidates[r.candidate].canonical_url: r.relevance / 4 for r in ratings.ratings}
 
+    def rank(self, groups, *, semantic=None):
+        return rank_hits(groups, self.contextual_question(), self.mode == Mode.TECHNICAL,
+                         semantic=semantic, country=self.country, freshness=self.freshness)
+
     async def search_round(self, pool, fetcher, queries, first):
         if self.pending_ranked is None:
             self.queries.extend(queries)
@@ -434,12 +446,11 @@ class Research:
                 searches = [search_group.create_task(find(i, query)) for i, query in enumerate(queries)]
             groups = [task.result() for task in searches]
             supplied = self.initial_hits() if first else []
-            ranked = rank_hits([*groups, supplied], self.contextual_question(), self.mode == Mode.TECHNICAL)
+            ranked = self.rank([*groups, supplied])
             if first:
                 semantic = await self.semantic_ranking(ranked)
                 if semantic:
-                    ranked = rank_hits([*groups, supplied], self.contextual_question(),
-                                       self.mode == Mode.TECHNICAL, semantic=semantic)
+                    ranked = self.rank([*groups, supplied], semantic=semantic)
             # Explicit user URLs retain priority and their provenance.
             ranked = list({hit.canonical_url: hit for hit in [*ranked, *supplied]}.values())
             explicit = {hit.canonical_url: index for index, hit in enumerate(supplied)}
@@ -513,8 +524,7 @@ class Research:
                     urlsplit(url).hostname, None, time.time(), rank, "web",
                     {"parent_url": doc.url, "link_label": link["label"]}, hit.query,
                 ))
-        return rank_hits([list(candidates.values())], self.contextual_question(),
-                         self.mode == Mode.TECHNICAL)
+        return self.rank([list(candidates.values())])
 
     async def retrieve_batch(self, fetcher, queued):
         # Shared accounting, deadline and cancellation apply to every linked page.
@@ -557,11 +567,7 @@ class Research:
         # Identical retail specifications are expected across retailers and
         # should not collapse independently observed offers.
         self.independence.add(source, doc.blocks, compare_content=self.mode != Mode.SHOPPING)
-        self.independence.apply(self.sources)
-        self.metrics["shared_origin_sources"] = sum(
-            bool(row.get("independence_assessment", {}).get("possible_shared_origin"))
-            for row in self.sources.values()
-        )
+        self.metrics["shared_origin_sources"] = self.independence.apply(self.sources)
         records = text_evidence(doc, source, self.contextual_question())
         if self.mode == Mode.SHOPPING:
             products, structured = product_evidence(doc, source, self.country)
@@ -573,7 +579,10 @@ class Research:
             self.evidence[record["id"]] = record
 
     def independent_count(self):
-        return len(supporting_groups(self.evidence.keys(), self.evidence, self.sources))
+        ids = self.evidence.keys()
+        if self.gap_plan and self.gap_plan.complete():
+            ids = dict.fromkeys(i for q in self.gap_plan.questions for i in q.evidence)
+        return len(supporting_groups(ids, self.evidence, self.sources))
 
     def sufficient(self):
         if self.mode == Mode.SHOPPING:
@@ -609,6 +618,7 @@ class Research:
 
     def verification_context(self, rows):
         context = {"question": self.question.question, "freshness": self.freshness,
+                   "country": self.country, "active_constraints": self.context["constraints"][:500],
                    "publication_cutoff": (datetime.now(timezone.utc) - timedelta(days=WINDOWS[self.freshness])).isoformat() if self.freshness else None}
         if self.mode == Mode.SHOPPING:
             context["shopping_assessments"] = self.synthesis_payload(rows)["shopping_assessments"]
@@ -663,6 +673,10 @@ class Research:
             # Split the available evidence across the remaining batches. Do
             # not use every slot in the first call when more batches are possible.
             count = min(profile.rows, max(1, (len(remaining) + max_batches - index - 1) // (max_batches - index)))
+            if self.mode == Mode.FACT_CHECK:
+                # Compare independent reports in the same verifier context
+                # whenever possible instead of splitting a small evidence set.
+                count = min(profile.rows, len(remaining))
             limit = profile.claims_per_batch
             batch_number = batches + 1
 
@@ -733,7 +747,7 @@ class Research:
         # rather than claiming no relevant source was retrieved.
         fallback = presented or remaining[:4]
         self.finalize_synthesis(fallback, rejected, len(self.claims))
-        self.audit_final_claims()
+        await self.complete_synthesis()
 
     async def synthesize(self):
         if settings().memory_enabled:
@@ -790,6 +804,13 @@ class Research:
         self.metrics["claims_verified"] = len(self.claims)
         self.metrics["citation_coverage"] = round(len(self.claims) / proposed_total, 3) if proposed_total else None
         self.finalize_synthesis(evidence, rejected_citations, len(proposals))
+        await self.complete_synthesis()
+
+    async def complete_synthesis(self):
+        # Persist the candidate set before projecting conflicts into excerpts.
+        # Recovery rebuilds the graph under today's policy and freshness window.
+        self.synthesis_done = True
+        await self.save_checkpoint()
         self.audit_final_claims()
 
     def finalize_synthesis(self, evidence, rejected_citations, proposed_count):
@@ -820,15 +841,18 @@ class Research:
         # Recheck recovered claims at the actual answer boundary. Evidence may
         # have aged during a lease interruption. Never trust a saved label.
         valid = []
+        retained = {i: row for i, row in self.evidence.items()
+                    if isinstance(row.get("quote"), str) and valid_reference(i, self.evidence, self.sources)}
         for claim in self.claims:
             ids = claim.get("evidence", [])
-            if not ids or len(ids) != len(set(ids)) or any(not valid_reference(i, self.evidence, self.sources) for i in ids):
+            if not ids or len(ids) != len(set(ids)) or not set(ids) <= retained.keys():
                 self.metrics["invalid_citation_claims"] += 1
                 self.result_quality = "partial"
                 continue
             quotes = [self.evidence[i]["quote"] for i in ids]
             groups = supporting_groups(ids, self.evidence, self.sources)
             if ((claim["kind"] == "conflict" and len(groups) < 2)
+                    or (claim["kind"] == "fact" and not subject_supported(claim["text"], quotes))
                     or (claim["kind"] == "excerpt" and not any(claim["text"] in quote for quote in quotes))
                     or (claim["kind"] != "excerpt" and
                         (not numerical_support(claim["text"], quotes) or not quoted_support(claim["text"], quotes)))):
@@ -841,10 +865,29 @@ class Research:
                 self.notes = list(dict.fromkeys([*self.notes, "Claims using expired retailer observations were omitted."]))
                 self.result_quality = "partial"
                 continue
-            if self.freshness:
-                claim["freshness"] = claim_freshness(ids, self.evidence, self.sources, self.freshness)
             valid.append(claim)
+        valid, self.evidence_graph, disputed, contextual = reconcile(valid, retained, self.sources)
         self.claims = valid
+        conflicts = len(self.evidence_graph["conflicts"])
+        self.metrics.update(evidence_conflicts=conflicts, disputed_claims=disputed,
+                            context_only_citations=contextual)
+        # Reapply the answer-wide source requirement after citation pruning
+        # and on recovered final batches, including quick and technical modes.
+        used = {i for claim in valid for i in claim["evidence"]}
+        if used and len(supporting_groups(used, retained, self.sources)) < 2:
+            self.result_quality = "partial"
+            note = "The answer relies on fewer than two potentially independent source groups."
+            if note not in self.notes:
+                self.notes.append(note)
+        if contextual:
+            self.notes.append("Passages that provided only context were removed from factual citations.")
+        if conflicts:
+            self.result_quality = "partial"
+            if disputed:
+                self.notes.append("Conflicting observations were found. Disputed facts are shown as source excerpts.")
+        if self.freshness:
+            for claim in valid:
+                claim["freshness"] = claim_freshness(claim["evidence"], retained, self.sources, self.freshness)
         facts = [c for c in valid if c["kind"] == "fact"]
         self.metrics["uncorroborated_facts"] = sum(c["independent_sources"] < 2 for c in facts)
         if self.mode == Mode.FACT_CHECK:
@@ -870,9 +913,11 @@ class Research:
         self.metrics["claims_verified"] = sum(c["kind"] != "excerpt" for c in valid)
         if not self.metrics["claims_verified"]:
             self.result_quality = "partial"
+            if self.metrics.get("claims_proposed"):
+                self.metrics["citation_coverage"] = 0.0
 
     async def finish(self, answer):
-        await self.stage("answering", "Generating the answer from checked findings")
+        await self.stage("answering", "Preparing the answer")
         self.metrics["first_answer_ms"] = round((time.monotonic() - self.started) * 1000)
         self.metrics["total_ms"] = self.metrics["first_answer_ms"]
         self.metrics.update(search_requests=self.search_count, pages_attempted=self.page_count,
@@ -883,6 +928,7 @@ class Research:
             "conversation_context": {key: self.context[key] for key in ("anchor_id", "references", "unresolved", "constraints", "country", "freshness")},
             "queries": self.queries, "search_results": list(self.hits.values()), "sources": list(self.sources.values()),
             "evidence": list(self.evidence.values()), "claims": self.claims, "products": self.products, "metrics": self.metrics,
+            **({"evidence_graph": self.evidence_graph} if self.evidence_graph else {}),
             **({"research_plan": [
                 {**row, "used_in_answer": row["id"] not in {q.id for q in self.gap_plan.unanswered(self.claims)}}
                 for row in self.gap_plan.snapshot()
@@ -900,6 +946,15 @@ class Research:
             self.metrics["checkpoint_recoveries"] = self.metrics.get("checkpoint_recoveries", 0) + 1
             await self.stage("research_resumed", "Restored durable research progress", sources=len(self.sources), round=self.next_round)
         if self.mode == Mode.DIRECT:
+            from ..cognition.solver import solve
+
+            if (solution := solve(self.question.question)) is not None:
+                if solution["status"] == "unresolved":
+                    self.result_quality = "partial"
+                    self.notes.append("The calculation could not be resolved from the supplied inputs.")
+                result = await self.finish(solution["answer"])
+                result["calculation"] = solution
+                return result
             reply = await self.ask("research_direct", DIRECT, Direct, {
                 "question": self.question.question, "history": [
                     {"question": turn["question"][:250], "answer": turn.get("answer", "")[:350]}
@@ -960,11 +1015,10 @@ class Research:
             self.products = [p for p in self.products if p["evidence_id"] in self.evidence]
         if not self.synthesis_done:
             await self.synthesize()
-            self.synthesis_done = True
-            await self.save_checkpoint()
-        self.audit_final_claims()
+        else:
+            self.audit_final_claims()
         if self.metrics["shared_origin_sources"]:
-            self.notes.append("Some retrieved sources contain substantially overlapping text and were grouped as a possible shared origin, not independent corroboration.")
+            self.notes.append("Some sources share text or publisher declarations and were grouped as a possible common origin.")
         if any(source.get("metadata", {}).get("extraction_truncated") for source in self.sources.values()):
             self.notes.append("One or more PDF sources exceeded extraction limits; only examined pages and rows were considered.")
             self.result_quality = "partial"

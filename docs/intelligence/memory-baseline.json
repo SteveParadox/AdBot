@@ -1,0 +1,78 @@
+{
+  "suite": "memory-relevance-dev-v1",
+  "commit": "764788e4c0de8070cd634a89fb5e5f53a9765059",
+  "python": "3.12.16",
+  "sqlite": "3.55.0",
+  "model_calls": 0,
+  "embeddings": false,
+  "context_bytes": 4000,
+  "search_limit": 2,
+  "cases": [
+    {
+      "query": "invoices",
+      "expected": "The stored invoice belongs to Bristle Inc.",
+      "actual": null,
+      "correct": false,
+      "retrieval_ms": 4.333
+    },
+    {
+      "query": "Bristle batteries",
+      "expected": "The stored battery belongs to Bristle Inc.",
+      "actual": "Bristle Inc. occupies two floors.",
+      "correct": false,
+      "retrieval_ms": 5.988
+    },
+    {
+      "query": "lanterns",
+      "expected": "The stored lantern belongs to Bristle Inc.",
+      "actual": null,
+      "correct": false,
+      "retrieval_ms": 1.49
+    },
+    {
+      "query": "permits",
+      "expected": "The stored permit belongs to Bristle Inc.",
+      "actual": null,
+      "correct": false,
+      "retrieval_ms": 1.55
+    },
+    {
+      "query": "carriers",
+      "expected": "The stored carrier belongs to Bristle Inc.",
+      "actual": null,
+      "correct": false,
+      "retrieval_ms": 1.231
+    },
+    {
+      "query": "census",
+      "expected": "The stored census belongs to Bristle Inc.",
+      "actual": "The stored census belongs to Bristle Inc.",
+      "correct": true,
+      "retrieval_ms": 2.113
+    },
+    {
+      "query": "inventories",
+      "expected": "The stored inventory belongs to Bristle Inc.",
+      "actual": null,
+      "correct": false,
+      "retrieval_ms": 1.287
+    },
+    {
+      "query": "catalogues",
+      "expected": "The stored catalogue belongs to Bristle Inc.",
+      "actual": null,
+      "correct": false,
+      "retrieval_ms": 3.388
+    },
+    {
+      "query": "Trident Northern dividend",
+      "expected": "Trident Northern authorizes a quarterly dividend.",
+      "actual": "Trident Southern dividend schedule.",
+      "correct": false,
+      "retrieval_ms": 12.279
+    }
+  ],
+  "first_rank_hits": 1,
+  "absent_results": 0,
+  "stale_hint_returned": true
+}

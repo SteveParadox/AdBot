@@ -88,6 +88,10 @@ class AgentRunner(Runner):
                 else []
             )
 
+    def _legacy_hints(self):
+        with transaction() as session:
+            return relevant_memories(session, self.memory_owner, self.memory_namespace, self.objective)
+
     def context_options(self):
         headers = {"X-AdBot-Automation": "true", "X-AdBot-Session": self.id}
         return {
@@ -139,7 +143,7 @@ class AgentRunner(Runner):
                                          + (min(1536, cfg.ai_max_output_tokens) if getattr(self, "informational_mode", False) else 0))
             available, held, final = task_token_allowance(
                 maximum, spent, fallback_reserve=settings().agent_fallback_tokens,
-                primary=provider_index == 0 and len(settings().model_providers()) > 1,
+                primary=(reservation or {}).get("primary_attempt", provider_index == 0) and len(settings().model_providers()) > 1,
                 purpose=(reservation or {}).get("purpose"),
                 finalization_estimate=finalization_estimate,
                 handoff=bool(getattr(getattr(self, "model", None), "fallback_active", False)
@@ -151,22 +155,27 @@ class AgentRunner(Runner):
                     f"{max(0, maximum - spent)} remaining, {held} held for fallback, {final} held for finalization",
                     available_tokens=available,
                 )
+            evaluated = (reservation or {}).get("routing", {}).get("source") == "evaluated"
             if getattr(self, "fallback_notified", 0) != provider_index:
                 cfg = settings()
-                provider = cfg.ai_provider_order.split(",")[provider_index].strip() if cfg.ai_provider_order else "local"
+                order = [name.strip() for name in cfg.ai_provider_order.split(",") if name.strip()]
+                provider = (reservation or {}).get("provider") or (
+                    order[provider_index] if provider_index < len(order) else "local"
+                )
                 emit(
                     session,
                     self.id,
-                    "model_fallback",
+                    "model_selection" if evaluated else "model_fallback",
                     f"Using {provider} for this task",
                     provider=provider,
                     model=settings().model_providers()[provider_index][2],
                 )
-                self.fallback_notified = provider_index
+                if not evaluated:
+                    self.fallback_notified = provider_index
             task.model_calls += 1
             metrics = self.memory.setdefault("model_requests", [])
             metrics.append({k: v for k, v in (reservation or {}).items() if k in {
-                "purpose", "provider", "model", "request_chars", "estimated_input_tokens",
+                "purpose", "provider", "model", "request_chars", "estimated_input_tokens", "routing",
             }})
             del metrics[:-100]
             task.memory = {**task.memory, "current_stage": self.memory.get("current_stage"), "model_requests": list(metrics)}
@@ -473,13 +482,18 @@ class AgentRunner(Runner):
             ):
                 raise ValueError("Comparison requires a synthesized answer grounded in the observed excerpts")
             criteria = list(dict.fromkeys([*criteria, *claim_checks]))
+        elif not enumeration:
+            from .research import claim_verification_criteria
+
+            claim_checks = claim_verification_criteria(decision.claims, evidence)
+            criteria = list(dict.fromkeys([*criteria, *claim_checks]))
         attempt = action_key({"decision": "COMPLETE", "claims": sorted(
             ({"text": " ".join(claim.text.casefold().split()), "evidence_ids": sorted(set(claim.evidence_ids))}
              for claim in decision.claims),
             key=lambda claim: (claim["text"], claim["evidence_ids"]),
         )})
         completion = self.memory.get("failed_completion", {})
-        if research and completion.get("evidence_ids") == sorted(evidence):
+        if not enumeration and completion.get("evidence_ids") == sorted(evidence):
             attempts = completion.get("attempts", [])
             if attempt in attempts or len(attempts) >= 2:
                 raise ValueError("Completion already failed with this evidence; gather new sources before retrying")
@@ -533,27 +547,17 @@ class AgentRunner(Runner):
         verification = (await self.verify_research(verification_payload, claim_checks) if research and not structured
                         else await self.ask_model("verify", verification_payload, Verification))
         checks = verification.checks
-        verification_ids = set(evidence) if not research else {
-            row["id"] for row in self.verification_evidence(evidence, decision.claims)
-        }
+        verification_ids = {row["id"] for row in verification_payload["evidence"]}
         from .research import verification_failures
+        from .claim_review import review
 
         problems = verification_failures(verification, criteria, verification_ids, claim_checks)
+        if enumeration:
+            self.memory.pop("claim_review", None)
+        else:
+            problems.extend(await review(self, decision.claims, verification, claim_checks, evidence,
+                                         subjects if research and comparison else ()))
         if research:
-            from ..research.integrity import numerical_support, quoted_support
-            from .research import comparison_number_supported
-
-            # Check the verifier's final subset, never the union of unrelated citations.
-            for check in checks:
-                if check.criterion not in claim_checks or not check.met:
-                    continue
-                text = check.criterion.partition(": ")[2]
-                quotes = [evidence[i]["quote"] for i in check.evidence_ids if i in verification_ids]
-                supported = (comparison_number_supported(text, quotes, subjects) if comparison
-                             else numerical_support(text, quotes))
-                if not supported or not quoted_support(text, quotes):
-                    check.met = False
-                    problems.append("Unsupported number or quotation: " + check.criterion[:160])
             problems.extend("Insufficient subject coverage: " + check.criterion[:160]
                             for check in checks if check.criterion not in claim_checks
                             and not self.research_check_supported(check, verification_ids))
@@ -570,6 +574,11 @@ class AgentRunner(Runner):
                 problems.append("Not every qualifying record has a cited capture source")
                 valid = False
         if not valid:
+            verification.complete = False
+            if not research and not enumeration:
+                prior = completion.get("attempts", []) if completion.get("evidence_ids") == sorted(evidence) else []
+                self.memory["failed_completion"] = {"evidence_ids": sorted(evidence), "attempts": [*prior, attempt][-2:]}
+                self.memory["verification_feedback"] = {"problems": problems[:12]}
             if research:
                 from .research import citation_candidates
 
@@ -609,7 +618,7 @@ class AgentRunner(Runner):
                 "; ".join(problems)[:380] if problems else "Required structured evidence was not verified"
             ))
         self.memory.pop("verification_feedback", None)
-        if research and claim_checks:
+        if claim_checks:
             # Publish only citations independently confirmed for each paraphrase.
             by_criterion = {check.criterion: check for check in checks}
             for index, claim in enumerate(decision.claims, 1):
@@ -627,13 +636,16 @@ class AgentRunner(Runner):
                 def validate_artifact():
                     with transaction() as session:
                         from ..db import DatasetExport
+                        from ..extraction.exporter import intact
 
                         artifact = session.get(DatasetExport, self.id)
                         if (
                             not artifact
                             or not artifact.filename
                             or artifact.rows < 1
-                            or not (settings().artifact_dir / "exports" / artifact.filename).is_file()
+                            or artifact.format != planning["specification"]["output_format"]
+                            or artifact.expires_at <= time.time()
+                            or not intact(artifact)
                         ):
                             raise ValueError("Requested export has not been produced and verified")
 
@@ -645,6 +657,7 @@ class AgentRunner(Runner):
                 dataset_count=await database_call(self.dataset_count),
                 artifact=bool(self.memory.get("export_artifact")),
                 verified=True,
+                verified_criteria={c.criterion: c.evidence_ids for c in checks if c.met},
                 source_verified=True if enumeration else None,
                 collection_complete=True if enumeration else None,
             )
@@ -837,6 +850,11 @@ class AgentRunner(Runner):
                      source_verified=result["verification"]["dimensions"]["source_relevance"],
                      collection_complete=result["verification"]["dimensions"]["directory_coverage"]
                      and result["verification"]["dimensions"]["extraction_complete"])
+            if complete and any(node["status"] != "completed" for node in plan["plan"]["subtasks"]):
+                complete = False
+                explanation = "Required plan subtasks have not completed"
+                result["verification"].update(complete=False, explanation=explanation)
+                result["partial"] = True
             if not complete:
                 for node in plan["plan"]["subtasks"]:
                     if node["kind"] == "verify":
@@ -846,6 +864,9 @@ class AgentRunner(Runner):
                 "url": observation["url"], "fingerprint": observation["fingerprint"],
                 "step": number, "active_subtask": plan["active_subtask"],
             }
+            if complete:
+                from .claim_review import completion_digest
+                self.memory["completion_digest"] = completion_digest(result)
             await self.checkpoint(controller)
 
         decision = {
@@ -1080,6 +1101,13 @@ class AgentRunner(Runner):
                 await self.save_research_observation(observation, step_id, controller)
                 if len(self.memory["evidence"]) > before_capture:
                     consecutive_failures = 0
+            from ..cognition.strategy import decide_strategy, remember_strategy
+
+            strategy = decide_strategy(self.memory, observation, research=research, step=number,
+                                       maximum=self.options["max_steps"], history_items=len(self.hints))
+            remember_strategy(self.memory["planning"], strategy)
+            if strategy.method == "stop":
+                raise RuntimeError("Research stopped after repeated actions without new evidence")
             decision = None
             destination = None
             checked_destination = None
@@ -1115,7 +1143,18 @@ class AgentRunner(Runner):
                                                       self.policy, self.discovery_exclusions(), minimum=15)
                     if research and decision is None:
                         decision_origin = "evidence_acquisition"
-                        if self.memory.pop("recover_with_navigation", False):
+                        retry_navigation = self.memory.pop("recover_with_navigation", False)
+                        if strategy.method == "observe_change":
+                            # Give a sparse initial render one bounded chance to supply
+                            # content before paying for a decision on an empty shell.
+                            self.memory["render_probe"] = True
+                            decision = Decision(decision="OBSERVE", observation="Sparse initial rendering",
+                                                reason=strategy.reason, confidence=1,
+                                                expected_result="New rendered content or controls")
+                            decision_origin = "render_probe"
+                        elif strategy.method == "alternative_source" or (
+                            retry_navigation and strategy.method != "finalize"
+                        ):
                             decision = self.discovery_alternative(observation)
                         decision = decision or await self.research_decision(observation)
                         if decision is None and self.informational_mode:
@@ -1163,6 +1202,9 @@ class AgentRunner(Runner):
                                 recalled = await recall(self.memory_owner, self.memory_namespace, self.objective,
                                                         self.id, cache=self.embedding_cache)
                                 self.hints = recalled["items"]
+                            elif self.options.get("memory_enabled") and self.hints:
+                                # A workspace may have revoked or erased history since the previous turn.
+                                self.hints = await database_call(self._legacy_hints)
                             decision = await self.ask_model(
                                 "decide",
                                 {
@@ -1328,7 +1370,7 @@ class AgentRunner(Runner):
                         prevented = True
                         self.memory["prevented_repetitions"] = self.memory.get("prevented_repetitions", 0) + 1
                         raise ValueError("Blocked a repeated action with no new evidence; choose a different observed route")
-                from .planning import guard
+                from .planning import guard, interaction_options
 
                 if (research or enumeration or use_directory or general_discovery or opener_key
                     or reassessing_blocker or decision.decision == "FAIL") and (
@@ -1410,6 +1452,11 @@ class AgentRunner(Runner):
                     outcome = self.capture_records(decision, observation, controller, step_id)
                 elif decision.decision == "EXTRACT":
                     outcome = await self.extract(decision, observation, step_id)
+                elif decision_origin == "render_probe" and decision.decision == "OBSERVE":
+                    with controller.engine.phase("waiting", condition="sparse render", timeout_ms=300):
+                        await asyncio.sleep(min(0.3, max(0, self.deadline - time.time())))
+                        await self.gate.wait()
+                    outcome = {}
                 elif decision.decision == "SUMMARIZE":
                     available = {e["id"] for e in self.memory["evidence"]}
                     if not decision.claims or any(k not in available for c in decision.claims for k in c.evidence_ids):
@@ -1417,7 +1464,8 @@ class AgentRunner(Runner):
                     self.memory["summary"] = [c.model_dump() for c in decision.claims]
                     outcome = {"summary": self.memory["summary"]}
                 else:
-                    read_link = (research or enumeration) and self.mode == "autonomous" and not self.options["allow_form_input"] and (
+                    effective = interaction_options(self.memory["planning"]["specification"], self.options)
+                    read_link = (research or enumeration) and self.mode == "autonomous" and not effective["allow_form_input"] and (
                         decision.decision == "CLICK" and decision.target and any(
                             element.get("element_id") == decision.target.element_id
                             and element.get("role") == "link" and element.get("href") and not element.get("form")
@@ -1425,15 +1473,15 @@ class AgentRunner(Runner):
                         )
                     )
                     if scoped_search:
-                        outcome = await controller.act(decision, {**self.options, "allow_read_search": True,
+                        outcome = await controller.act(decision, {**effective, "allow_read_search": True,
                                                                   "approved_post_search": approved_posts},
                                                        approved, read_only=True)
                     elif read_link or (opener_key is not None and decision.decision == "CLICK"):
-                        outcome = await controller.act(decision, self.options, approved, read_only=True,
+                        outcome = await controller.act(decision, effective, approved, read_only=True,
                                                        prefer_navigation=opener_key is None, open_search=opener_key is not None)
                     else:
-                        outcome = (await controller.act(decision, self.options, approved, read_only=True)
-                                   if deterministic else await controller.act(decision, self.options, approved))
+                        outcome = (await controller.act(decision, effective, approved, read_only=True)
+                                   if deterministic else await controller.act(decision, effective, approved))
                 # COMPLETE has no browser side effect; the current observation
                 # already grounds its evidence. Do not add a fallible browser read.
                 no_browser_action = decision.decision in {"COMPLETE", "CAPTURE_RECORDS", "EXTRACT", "SUMMARIZE"}
@@ -1523,6 +1571,9 @@ class AgentRunner(Runner):
                                 "element_id": focused["element_id"],
                             }
                 outcome = controller.observer.sanitize(outcome)
+                if decision.decision == "COMPLETE":
+                    from .claim_review import completion_digest
+                    self.memory["completion_digest"] = completion_digest(outcome)
                 self.memory["recent_actions"].append(
                     {
                         "action": decision.decision,
@@ -1649,7 +1700,9 @@ class AgentRunner(Runner):
                                       action_only=general_discovery or safe_error == "Task does not authorize form input")
                 def record_failure():
                     with transaction() as session:
-                        owned_job(session, self.id, self.token)
+                        job = owned_job(session, self.id, self.token, write=True)
+                        if ambiguous_write:
+                            job.execution_state = {**job.execution_state, "uncertain_effect": True}
                         task = session.get(AgentTask, self.id)
                         task.pending_step_id = None
                         step = session.get(AgentStep, step_id)
@@ -2083,6 +2136,13 @@ class AgentRunner(Runner):
                             checks=[check for result in results for check in result.checks])
 
     def keep_research_partial(self, verification, criteria, offered, claim_checks=None):
+        if self.memory.get("claim_review", {}).get("disputed"):
+            from .progress import source_partial
+            self.memory["research_partial"] = source_partial(self.memory["evidence"], criteria)
+            self.memory["research_partial"]["verification"]["explanation"] = (
+                "Conflicting observations remain unresolved. Retained excerpts are unverified."
+            )
+            return
         previous = self.memory.get("research_partial", {})
         supported = dict(previous.get("verification", {}).get("supported_criteria", {}))
         for criterion in criteria:
@@ -2215,9 +2275,13 @@ class AgentRunner(Runner):
             artifact = session.get(DatasetExport, self.id)
             source_scope = job.execution_state.get("agent_record_scope", {})
             scope = artifact.options.get("selected_record_hashes", source_scope) if artifact else source_scope
+            from ..extraction.exporter import intact
             if (
                 not artifact
                 or not artifact.filename
+                or artifact.format != state["specification"]["output_format"]
+                or artifact.expires_at <= time.time()
+                or not intact(artifact, allow_legacy=True)
                 or not scope
                 or artifact.rows != len(scope)
                 or artifact.options.get("source_record_hashes") != source_scope
@@ -2226,10 +2290,15 @@ class AgentRunner(Runner):
                 raise ValueError("Requested export has not been produced with the verified task record scope")
             records, size = [], 0
             ids = artifact.options.get("selected_record_ids", list(scope))
+            if len(ids) != len(scope) or set(ids) != set(scope) or any(
+                source_scope.get(key) != value for key, value in scope.items()
+            ):
+                raise ValueError("Export selection differs from the verified task record scope")
             for start in range(0, len(ids), 500):
                 found = {row.id: row for row in session.scalars(
                     select(ExtractedRecord)
-                    .where(ExtractedRecord.id.in_(ids[start : start + 500]))
+                    .where(ExtractedRecord.dataset_id == artifact.dataset_id,
+                           ExtractedRecord.id.in_(ids[start : start + 500]))
                     .order_by(ExtractedRecord.id)
                 )}
                 if any(key not in found for key in ids[start : start + 500]):
@@ -2284,11 +2353,11 @@ class AgentRunner(Runner):
         if state is None:
             state = initial_plan(expected, self.options["max_steps"], bool(self.snapshot.get("extraction")))
             self.memory["planning"] = state
-        if state["specification"]["source_hash"] != expected["source_hash"]:
-            raise ValueError("Durable task constraints no longer match the authorized task")
-        if "read_search" in expected["permissions"]:
-            state["specification"]["permissions"]["read_search"] = expected["permissions"]["read_search"]
-        state["specification"]["execution_intent"] = expected["execution_intent"]
+        elif not getattr(self, "_plan_checked", False):
+            from .planning import restore_contract
+            restore_contract(state, expected, self.options["max_steps"])
+        self._plan_checked = True
+        state["specification"] = expected
         route = self.memory.get("execution_route")
         if route:
             state["route"] = "structured_discovery" if self.memory.get("structured_capture") else route["name"]
@@ -2304,6 +2373,9 @@ class AgentRunner(Runner):
             }
         state["complex_plan"] = needs_model_plan(expected)
         if not state.get("initialized"):
+            if deterministic and getattr(self, "research_mode", False):
+                from .planning import decompose_collection
+                decompose_collection(state)
             if not deterministic and state["complex_plan"]:
                 try:
                     draft = await self.ask_model(
@@ -2335,11 +2407,12 @@ class AgentRunner(Runner):
                         "Model decomposition unavailable or invalid; using disclosed conservative phases, not inferred task facts"
                     )
             state["initialized"] = True
+        inventory = deterministic and not getattr(self, "research_mode", False)
         evaluate(
             state, observation, self.memory["evidence"], await database_call(self.dataset_count),
             bool(self.memory.get("export_artifact")),
-            collection_complete=False if deterministic else None,
-            source_verified=bool(self.memory.get("directory", {}).get("source_relevance")) if deterministic else None,
+            collection_complete=False if inventory else None,
+            source_verified=bool(self.memory.get("directory", {}).get("source_relevance")) if inventory else None,
         )
         def persist():
             with transaction() as session:

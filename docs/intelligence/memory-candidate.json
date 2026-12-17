@@ -1,0 +1,78 @@
+{
+  "suite": "memory-relevance-dev-v1",
+  "commit": "9c646fb2597a0c6d25c50dff64819fa59c4d42ee",
+  "python": "3.12.16",
+  "sqlite": "3.55.0",
+  "model_calls": 0,
+  "embeddings": false,
+  "context_bytes": 4000,
+  "search_limit": 2,
+  "cases": [
+    {
+      "query": "invoices",
+      "expected": "The stored invoice belongs to Bristle Inc.",
+      "actual": "The stored invoice belongs to Bristle Inc.",
+      "correct": true,
+      "retrieval_ms": 5.975
+    },
+    {
+      "query": "Bristle batteries",
+      "expected": "The stored battery belongs to Bristle Inc.",
+      "actual": "The stored battery belongs to Bristle Inc.",
+      "correct": true,
+      "retrieval_ms": 4.372
+    },
+    {
+      "query": "lanterns",
+      "expected": "The stored lantern belongs to Bristle Inc.",
+      "actual": "The stored lantern belongs to Bristle Inc.",
+      "correct": true,
+      "retrieval_ms": 2.409
+    },
+    {
+      "query": "permits",
+      "expected": "The stored permit belongs to Bristle Inc.",
+      "actual": "The stored permit belongs to Bristle Inc.",
+      "correct": true,
+      "retrieval_ms": 2.392
+    },
+    {
+      "query": "carriers",
+      "expected": "The stored carrier belongs to Bristle Inc.",
+      "actual": "The stored carrier belongs to Bristle Inc.",
+      "correct": true,
+      "retrieval_ms": 2.464
+    },
+    {
+      "query": "census",
+      "expected": "The stored census belongs to Bristle Inc.",
+      "actual": "The stored census belongs to Bristle Inc.",
+      "correct": true,
+      "retrieval_ms": 4.386
+    },
+    {
+      "query": "inventories",
+      "expected": "The stored inventory belongs to Bristle Inc.",
+      "actual": "The stored inventory belongs to Bristle Inc.",
+      "correct": true,
+      "retrieval_ms": 2.439
+    },
+    {
+      "query": "catalogues",
+      "expected": "The stored catalogue belongs to Bristle Inc.",
+      "actual": "The stored catalogue belongs to Bristle Inc.",
+      "correct": true,
+      "retrieval_ms": 2.312
+    },
+    {
+      "query": "Trident Northern dividend",
+      "expected": "Trident Northern authorizes a quarterly dividend.",
+      "actual": "Trident Northern authorizes a quarterly dividend.",
+      "correct": true,
+      "retrieval_ms": 9.903
+    }
+  ],
+  "first_rank_hits": 9,
+  "absent_results": 0,
+  "stale_hint_returned": false
+}

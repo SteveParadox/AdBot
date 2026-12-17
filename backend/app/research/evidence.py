@@ -23,6 +23,10 @@ def source_domain(url):
     return extract_domain(url, fast=False, blacklist=None) or urlsplit(url).hostname
 
 
+def quote_id(source_id, location, quote):
+    return hashlib.sha256(f"{source_id}:{location}:{quote}".encode()).hexdigest()[:16]
+
+
 def source_record(doc, query, provider):
     return {
         "id": hashlib.sha256(doc.url.encode()).hexdigest()[:16],
@@ -37,7 +41,7 @@ def source_record(doc, query, provider):
 
 def quote_record(source, quote, location, kind="quote"):
     return {
-        "id": hashlib.sha256(f'{source["id"]}:{location}:{quote}'.encode()).hexdigest()[:16],
+        "id": quote_id(source["id"], location, quote),
         "source_id": source["id"], "source_url": source["url"], "source_title": source["title"],
         "quote": quote, "location": location, "kind": kind,
         "retrieved_at": source["retrieved_at"], "published_at": source["published_at"],
@@ -322,8 +326,15 @@ def valid_reference(identifier, evidence, sources):
     if not record:
         return False
     source = sources.get(record.get("source_id"))
-    if not source:
+    if not source or source.get("id", record["source_id"]) != record["source_id"]:
         return False
+    # Retrieved rows are content-addressed. A changed quote or location
+    # cannot reuse the old reference after a checkpoint round trip.
+    if "location" in record and "content_hash" in record:
+        if not isinstance(record.get("quote"), str) or not isinstance(record["location"], str):
+            return False
+        if identifier != quote_id(record["source_id"], record["location"], record["quote"]):
+            return False
     # Legacy unit-test/minimal records may omit redundant provenance; when
     # present these fields must match their authoritative source.
     for field, source_field in (("source_url", "url"), ("content_hash", "content_hash"),

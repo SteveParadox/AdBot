@@ -1,0 +1,120 @@
+{
+  "suite": "Transport defect reproductions, not model performance",
+  "test_file": "backend/tests/test_provider_reliability.py",
+  "sha256": "ac61afb31503d1b8a61fe9e4acff4428a861384cdbcaa4aa0b28b2d4e2a348a2",
+  "python": "3.12.16",
+  "pytest": "8.4.2",
+  "environment": "httpx.MockTransport, SQLite",
+  "real_inference_calls": 0,
+  "billed_cost": null,
+  "runs": [
+    {
+      "variant": "baseline",
+      "commit": "764788e4c0de8070cd634a89fb5e5f53a9765059",
+      "elapsed_seconds": 0.911,
+      "passed": 0,
+      "failed": 9,
+      "results": [
+        {
+          "test": "test_reject_unfinished_or_ambiguous[response0]",
+          "seconds": 0.057,
+          "status": "failed"
+        },
+        {
+          "test": "test_reject_unfinished_or_ambiguous[response1]",
+          "seconds": 0.027,
+          "status": "failed"
+        },
+        {
+          "test": "test_reject_unfinished_or_ambiguous[response2]",
+          "seconds": 0.025,
+          "status": "failed"
+        },
+        {
+          "test": "test_reject_unfinished_or_ambiguous[response3]",
+          "seconds": 0.03,
+          "status": "failed"
+        },
+        {
+          "test": "test_reject_unfinished_or_ambiguous[response4]",
+          "seconds": 0.038,
+          "status": "failed"
+        },
+        {
+          "test": "test_retry_rejection_keeps_rpm",
+          "seconds": 0.042,
+          "status": "failed"
+        },
+        {
+          "test": "test_declared_unsupported_422_retries_without_schema",
+          "seconds": 0.038,
+          "status": "failed"
+        },
+        {
+          "test": "test_mixed_usage_reporting",
+          "seconds": 0.037,
+          "status": "failed"
+        },
+        {
+          "test": "test_schema_in_wire_format_has_room_for_objective",
+          "seconds": 0.035,
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "variant": "upgraded",
+      "commit": "670bf2e701f2841c66e10be8fad903b7be44f9bc",
+      "elapsed_seconds": 0.318,
+      "passed": 9,
+      "failed": 0,
+      "results": [
+        {
+          "test": "test_reject_unfinished_or_ambiguous[response0]",
+          "seconds": 0.052,
+          "status": "passed"
+        },
+        {
+          "test": "test_reject_unfinished_or_ambiguous[response1]",
+          "seconds": 0.032,
+          "status": "passed"
+        },
+        {
+          "test": "test_reject_unfinished_or_ambiguous[response2]",
+          "seconds": 0.026,
+          "status": "passed"
+        },
+        {
+          "test": "test_reject_unfinished_or_ambiguous[response3]",
+          "seconds": 0.027,
+          "status": "passed"
+        },
+        {
+          "test": "test_reject_unfinished_or_ambiguous[response4]",
+          "seconds": 0.027,
+          "status": "passed"
+        },
+        {
+          "test": "test_retry_rejection_keeps_rpm",
+          "seconds": 0.049,
+          "status": "passed"
+        },
+        {
+          "test": "test_declared_unsupported_422_retries_without_schema",
+          "seconds": 0.032,
+          "status": "passed"
+        },
+        {
+          "test": "test_mixed_usage_reporting",
+          "seconds": 0.026,
+          "status": "passed"
+        },
+        {
+          "test": "test_schema_in_wire_format_has_room_for_objective",
+          "seconds": 0.027,
+          "status": "passed"
+        }
+      ]
+    }
+  ]
+}

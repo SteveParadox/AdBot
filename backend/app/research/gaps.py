@@ -5,6 +5,8 @@ from dataclasses import dataclass, field
 from pydantic import Field
 
 from .contracts import Strict
+from .graph import Observations
+from .integrity import claim_freshness
 from .ranking import supporting_groups
 
 
@@ -58,8 +60,9 @@ class GapPlan:
         return [{"id": q.id, "question": q.question, "status": q.status,
                  "evidence": list(q.evidence), "searches": q.searches} for q in self.questions]
 
-    def apply(self, assessment, offered, sources, evidence):
+    def apply(self, assessment, offered, sources, evidence, *, freshness=None):
         """Fail closed for absent/duplicate checks, unknown IDs and unsupported conflicts."""
+        observations = Observations(evidence)
         checks = {}
         for check in assessment.checks if assessment else ():
             checks[check.question_id] = None if check.question_id in checks else check
@@ -77,8 +80,21 @@ class GapPlan:
             if check.status == "conflicting" and len(groups) < 2:
                 continue
             q.status, q.evidence = check.status, ids
+            if q.status != "covered":
+                continue
+            if freshness and claim_freshness(ids, evidence, sources, freshness) != "fresh":
+                q.status = "partial"
+            for identifier in ids:
+                row = evidence[identifier]
+                if row.get("kind") == "structured":
+                    continue
+                contrary = observations.contrary(row["quote"])
+                if contrary:
+                    q.status = "conflicting"
+                    q.evidence = list(dict.fromkeys([identifier, *contrary, *ids]))[:4]
+                    break
 
     def unanswered(self, claims):
         """A covered research question must also have support used in the final answer."""
-        cited = {i for claim in claims if claim["kind"] != "excerpt" for i in claim["evidence"]}
-        return [q for q in self.questions if q.status != "covered" or not cited.intersection(q.evidence)]
+        cited = {i for claim in claims if claim["kind"] not in {"excerpt", "conflict"} for i in claim["evidence"]}
+        return [q for q in self.questions if q.status != "covered" or not q.evidence or not set(q.evidence) <= cited]

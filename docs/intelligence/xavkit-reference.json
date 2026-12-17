@@ -1,0 +1,61 @@
+{
+  "version": "xavkit-chatbots-2026-12-17",
+  "review_date_lagos": "2026-12-17",
+  "start": "https://xavkit.com/",
+  "catalog": "https://xavkit.com/tools",
+  "objective": "list all AI chatbots",
+  "scope": "Standalone conversational assistants and answer engines presented as such by the unfiltered tools directory. Exclude chat embedded in another product, ordinary search, editing tools and assistant infrastructure.",
+  "page_sizes": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+  ],
+  "sorted_url_sha256": "1ed51f0852ef3c9e6c1721ef336e10bcea7571d1dc4d1f6fa28e23aa5c3f01a7",
+  "expected": [
+    {
+      "title": "Kimi",
+      "url": "https://xavkit.com/tools/kimi",
+      "page": 5,
+      "role": "document assistant",
+      "support_words": 5,
+      "support_sha256": "cce89f0269a91425c7dbab2cdd9e0f36f10d1e9eb79cd4c65c5b9b29442951e4"
+    },
+    {
+      "title": "Perplexity",
+      "url": "https://xavkit.com/tools/perplexity",
+      "page": 5,
+      "role": "answer engine",
+      "support_words": 6,
+      "support_sha256": "e0035df709b14e14c84e507f78dd88b24a4b6cfbf2a3245bb420d18d641b2a28"
+    },
+    {
+      "title": "ChatGPT",
+      "url": "https://xavkit.com/tools/chatgpt",
+      "page": 6,
+      "role": "general assistant",
+      "support_words": 6,
+      "support_sha256": "5a15570c38d246628e0ae3c5fb85720d8e01e9048369fa00e978f1111a486a2a"
+    },
+    {
+      "title": "Claude",
+      "url": "https://xavkit.com/tools/claude",
+      "page": 6,
+      "role": "writing and reasoning assistant",
+      "support_words": 5,
+      "support_sha256": "3a9c670c1a21cb14583c71fc9e47cc227fc35bfc24040c86b920a5cfef58b5f0"
+    },
+    {
+      "title": "Gemini",
+      "url": "https://xavkit.com/tools/gemini",
+      "page": 6,
+      "role": "multimodal assistant",
+      "support_words": 5,
+      "support_sha256": "34c12f227c191e27abf0da022a78ca8429d0a515c2e4e2e7446b8e50a1aa120d"
+    }
+  ]
+}

@@ -56,3 +56,11 @@ main.research-shell:not(.login) { max-width: 1320px; margin-inline: auto; paddin
   .research-options .field { flex: 1 1 7rem; min-width: 0; }
   .research-options input, .research-options select, .research-primary { width: 100%; }
 }
+.research-calculation { margin-top: .5rem; overflow-wrap: anywhere; }
+.research-measures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .8rem; margin-top: .8rem; }
+.research-measures dt { font-size: .9rem; }
+.research-measures dd { font-size: 1.1rem; font-variant-numeric: tabular-nums; font-weight: 600; margin: 0; }
+.research-checks { margin: 1rem 0; padding-bottom: 1rem; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.research-checks h4 { font-weight: 600; margin-top: 1rem; }
+.research-checks details, .research-checks .research-partial { margin-top: .5rem; }
+.research-checks blockquote { border-left: 2px solid var(--accent); padding-left: .7rem; }

@@ -1,0 +1,2223 @@
+{
+  "setup": "Local synthetic records, SQLite, fixture providers or provider disabled. Timings include variable contention. Timings below refer to the explicit snapshot of each run.",
+  "baseline": "764788e4c0de8070cd634a89fb5e5f53a9765059",
+  "first_comparison_candidate": "057c116c7da564ff08d57ec349c6b5e653cb85c7",
+  "review_retest_candidate": "b8a88550ffdbcbf2bf074f9df00b40ca15c1c1b5",
+  "worker": {
+    "environment": "local browser, fixture provider, estimated serialized tokens",
+    "success_rate_definition": "reported completed status only, requires separate assertion checks",
+    "before": {
+      "samples": 4,
+      "median_seconds": 1.4395,
+      "p95_seconds_nearest_rank": 3.689,
+      "success_rate": 1.0,
+      "median_estimated_tokens": 1724.0,
+      "median_calls": 2.0,
+      "median_steps": 2.0,
+      "total_calls": 10,
+      "total_estimated_tokens": 12030,
+      "tasks_per_execution_second": 0.5398839249561345,
+      "variants": {
+        "initial": 1,
+        "navigation": 1,
+        "search": 1,
+        "dynamic": 1
+      },
+      "raw_receipts": [
+        {
+          "variant": "initial",
+          "seconds": 1.718,
+          "calls": 2,
+          "tokens": 1718,
+          "steps": 1,
+          "status": "completed",
+          "evidence": 1,
+          "payload_chars": [
+            2252,
+            3731
+          ]
+        },
+        {
+          "variant": "navigation",
+          "seconds": 1.161,
+          "calls": 2,
+          "tokens": 1718,
+          "steps": 2,
+          "status": "completed",
+          "evidence": 1,
+          "payload_chars": [
+            2251,
+            3730
+          ]
+        },
+        {
+          "variant": "search",
+          "seconds": 3.689,
+          "calls": 2,
+          "tokens": 1730,
+          "steps": 2,
+          "status": "completed",
+          "evidence": 1,
+          "payload_chars": [
+            2276,
+            3755
+          ]
+        },
+        {
+          "variant": "dynamic",
+          "seconds": 0.841,
+          "calls": 4,
+          "tokens": 6864,
+          "steps": 3,
+          "status": "completed",
+          "evidence": 1,
+          "payload_chars": [
+            10016,
+            10223,
+            2253,
+            3732
+          ]
+        }
+      ]
+    },
+    "after": {
+      "samples": 4,
+      "median_seconds": 1.3465,
+      "p95_seconds_nearest_rank": 4.465,
+      "success_rate": 1.0,
+      "median_estimated_tokens": 1718.0,
+      "median_calls": 2.0,
+      "median_steps": 1.5,
+      "total_calls": 8,
+      "total_estimated_tokens": 6884,
+      "tasks_per_execution_second": 0.48297512678097076,
+      "variants": {
+        "initial": 1,
+        "navigation": 1,
+        "search": 1,
+        "dynamic": 1
+      },
+      "raw_receipts": [
+        {
+          "variant": "initial",
+          "seconds": 1.155,
+          "calls": 2,
+          "tokens": 1718,
+          "steps": 1,
+          "status": "completed",
+          "evidence": 1,
+          "payload_chars": [
+            2253,
+            3732
+          ]
+        },
+        {
+          "variant": "navigation",
+          "seconds": 1.538,
+          "calls": 2,
+          "tokens": 1718,
+          "steps": 2,
+          "status": "completed",
+          "evidence": 1,
+          "payload_chars": [
+            2252,
+            3731
+          ]
+        },
+        {
+          "variant": "search",
+          "seconds": 4.465,
+          "calls": 2,
+          "tokens": 1730,
+          "steps": 2,
+          "status": "completed",
+          "evidence": 1,
+          "payload_chars": [
+            2276,
+            3755
+          ]
+        },
+        {
+          "variant": "dynamic",
+          "seconds": 1.124,
+          "calls": 2,
+          "tokens": 1718,
+          "steps": 1,
+          "status": "completed",
+          "evidence": 1,
+          "payload_chars": [
+            2253,
+            3732
+          ]
+        }
+      ]
+    }
+  },
+  "worker_assertions": {
+    "base": "3/4 passed. Dynamic met the evidence assertions but used four calls, exceeding three.",
+    "candidate": "4/4 passed."
+  },
+  "task_list_benchmark": {
+    "script_revision": "5f20c6db46b3c1bd4ea4c1c7641926c149b77e48",
+    "base": {
+      "captured_at_utc": "2026-12-17T00:24:15Z",
+      "method": "Isolated temporary SQLite, 4 owners x 25 tasks; 50 sequential warm GETs and 40 GETs across four threads. TestClient latency includes response validation and JSON decoding. CPU is this Python process, memory is tracemalloc peak during sequential reads, not system RSS.",
+      "latencies_ms": [
+        51.9026,
+        48.9618,
+        57.0445,
+        49.1939,
+        38.0338,
+        54.5477,
+        56.6877,
+        47.2373,
+        59.3226,
+        47.8342,
+        48.398,
+        65.6282,
+        42.4897,
+        39.8866,
+        35.3976,
+        39.5524,
+        39.9296,
+        52.845,
+        37.9349,
+        38.5318,
+        36.5585,
+        39.1312,
+        55.9224,
+        54.0397,
+        91.2756,
+        55.1388,
+        37.1507,
+        55.464,
+        57.5313,
+        46.9051,
+        57.0741,
+        46.1183,
+        44.1233,
+        44.2684,
+        58.5409,
+        106.9804,
+        54.0221,
+        49.027,
+        39.5336,
+        81.3471,
+        52.4135,
+        53.9559,
+        42.6791,
+        50.2713,
+        43.8477,
+        44.0027,
+        72.2097,
+        43.2806,
+        32.886,
+        40.6886
+      ],
+      "percentile_method": "median and nearest-rank upper percentiles",
+      "sequential_requests": 50,
+      "sql_queries": 150,
+      "sql_queries_per_request": 3.0,
+      "response_bytes": 1739000,
+      "api_latency_ms": {
+        "p50": 48.68,
+        "p95": 81.347,
+        "p99": 106.98
+      },
+      "process_cpu_ms": 1970.726,
+      "python_heap_peak_bytes": 891495,
+      "concurrent_requests": 40,
+      "concurrent_wall_ms": 569.769,
+      "concurrent_sql_queries": 120,
+      "authorization_isolation": "all four owner-specific response ID sets verified"
+    },
+    "candidate": {
+      "captured_at_utc": "2026-12-17T00:24:20Z",
+      "method": "Isolated temporary SQLite, 4 owners x 25 tasks; 50 sequential warm GETs and 40 GETs across four threads. TestClient latency includes response validation and JSON decoding. CPU is this Python process, memory is tracemalloc peak during sequential reads, not system RSS.",
+      "latencies_ms": [
+        40.3057,
+        49.0733,
+        37.4843,
+        50.3231,
+        43.8571,
+        40.4637,
+        47.3464,
+        60.369,
+        43.8212,
+        56.2526,
+        38.2566,
+        43.2425,
+        41.3433,
+        38.7439,
+        44.6221,
+        34.0359,
+        41.4319,
+        37.3888,
+        47.479,
+        53.74,
+        54.3129,
+        46.7164,
+        36.3288,
+        55.8777,
+        38.5252,
+        43.706,
+        50.7025,
+        47.9831,
+        36.3611,
+        33.5989,
+        45.2048,
+        64.0865,
+        53.161,
+        48.3611,
+        34.7736,
+        34.8447,
+        33.4873,
+        38.2057,
+        31.8176,
+        42.4239,
+        51.8087,
+        81.7894,
+        45.7424,
+        36.3687,
+        36.5959,
+        34.8519,
+        38.7771,
+        41.3365,
+        49.4134,
+        49.5074
+      ],
+      "percentile_method": "median and nearest-rank upper percentiles",
+      "sequential_requests": 50,
+      "sql_queries": 150,
+      "sql_queries_per_request": 3.0,
+      "response_bytes": 1864050,
+      "api_latency_ms": {
+        "p50": 43.474,
+        "p95": 60.369,
+        "p99": 81.789
+      },
+      "process_cpu_ms": 1838.942,
+      "python_heap_peak_bytes": 940840,
+      "concurrent_requests": 40,
+      "concurrent_wall_ms": 599.247,
+      "concurrent_sql_queries": 120,
+      "authorization_isolation": "all four owner-specific response ID sets verified"
+    },
+    "application_revision": "b8a88550ffdbcbf2bf074f9df00b40ca15c1c1b5"
+  },
+  "base": {
+    "semantics": {
+      "scenario": "Controlled semantic laboratory; Chromium; three repeated full observations; no LLM",
+      "samples": [
+        {
+          "milliseconds": 342.32,
+          "characters": 62820,
+          "controls": 48,
+          "roles": [
+            "button",
+            "checkbox",
+            "combobox",
+            "dialog",
+            "generic",
+            "grid",
+            "gridcell",
+            "list",
+            "listbox",
+            "option",
+            "progressbar",
+            "radio",
+            "row",
+            "search",
+            "searchbox",
+            "spinbutton",
+            "status",
+            "switch",
+            "tab",
+            "table",
+            "tablist",
+            "tabpanel",
+            "textbox",
+            "tree",
+            "treeitem"
+          ],
+          "diagnostics": {
+            "evidence_cache_hit": false,
+            "blocked_frames": 0,
+            "frames_observed": 0,
+            "frame_limit": false,
+            "open_shadow_roots": 0,
+            "closed_shadow_roots": "unsupported",
+            "scanned_nodes": 91,
+            "expansions_remaining": 6,
+            "candidates": 49,
+            "included": 48,
+            "truncated": false,
+            "withheld_sensitive": 1,
+            "changed_during_inspection": 0,
+            "read_attempts": 1,
+            "collection_cache_hit": false,
+            "native_semantics": 39,
+            "duration_ms": 341.99,
+            "characters": 62799
+          },
+          "bounded_request_characters": 16299,
+          "bounded_controls": 20
+        },
+        {
+          "milliseconds": 322.321,
+          "characters": 60836,
+          "controls": 48,
+          "roles": [
+            "button",
+            "checkbox",
+            "combobox",
+            "dialog",
+            "generic",
+            "grid",
+            "gridcell",
+            "list",
+            "listbox",
+            "option",
+            "progressbar",
+            "radio",
+            "row",
+            "search",
+            "searchbox",
+            "spinbutton",
+            "status",
+            "switch",
+            "tab",
+            "table",
+            "tablist",
+            "tabpanel",
+            "textbox",
+            "tree",
+            "treeitem"
+          ],
+          "diagnostics": {
+            "evidence_cache_hit": false,
+            "blocked_frames": 0,
+            "frames_observed": 0,
+            "frame_limit": false,
+            "open_shadow_roots": 0,
+            "closed_shadow_roots": "unsupported",
+            "scanned_nodes": 91,
+            "expansions_remaining": 6,
+            "candidates": 49,
+            "included": 48,
+            "truncated": false,
+            "withheld_sensitive": 1,
+            "changed_during_inspection": 0,
+            "read_attempts": 1,
+            "collection_cache_hit": false,
+            "native_semantics": 39,
+            "duration_ms": 322.0,
+            "characters": 60815
+          },
+          "bounded_request_characters": 15572,
+          "bounded_controls": 20
+        },
+        {
+          "milliseconds": 346.786,
+          "characters": 60837,
+          "controls": 48,
+          "roles": [
+            "button",
+            "checkbox",
+            "combobox",
+            "dialog",
+            "generic",
+            "grid",
+            "gridcell",
+            "list",
+            "listbox",
+            "option",
+            "progressbar",
+            "radio",
+            "row",
+            "search",
+            "searchbox",
+            "spinbutton",
+            "status",
+            "switch",
+            "tab",
+            "table",
+            "tablist",
+            "tabpanel",
+            "textbox",
+            "tree",
+            "treeitem"
+          ],
+          "diagnostics": {
+            "evidence_cache_hit": false,
+            "blocked_frames": 0,
+            "frames_observed": 0,
+            "frame_limit": false,
+            "open_shadow_roots": 0,
+            "closed_shadow_roots": "unsupported",
+            "scanned_nodes": 91,
+            "expansions_remaining": 6,
+            "candidates": 49,
+            "included": 48,
+            "truncated": false,
+            "withheld_sensitive": 1,
+            "changed_during_inspection": 0,
+            "read_attempts": 1,
+            "collection_cache_hit": false,
+            "native_semantics": 39,
+            "duration_ms": 346.41,
+            "characters": 60816
+          },
+          "bounded_request_characters": 15573,
+          "bounded_controls": 20
+        }
+      ],
+      "owned_browser_processes": null,
+      "browser_contexts": 1,
+      "pages": 1,
+      "owned_browser_processes_after_close": null,
+      "python_process_cpu_seconds": 0.937931229
+    },
+    "benchmark_extraction": {
+      "records": 1000,
+      "normalization_seconds": 0.49339502499992705,
+      "persistence_seconds": 4.8167795870001555,
+      "records_per_second_persistence": 207.60758966402912,
+      "persistence_query_count": 7110,
+      "total_query_count": 7293,
+      "total_seconds": 5.879141541000081,
+      "process_cpu_seconds": 5.884910722000001,
+      "peak_python_bytes": 3608474,
+      "exports": {
+        "json": {
+          "seconds": 0.27199006399996506,
+          "bytes": 555361,
+          "rows": 1000,
+          "query_count": 85
+        },
+        "csv": {
+          "seconds": 0.2690906679999898,
+          "bytes": 52796,
+          "rows": 1000,
+          "query_count": 85
+        }
+      },
+      "errors": 0,
+      "expired_read_job_requeue_seconds": 0.011934285000052114,
+      "database_bytes": 2334720
+    },
+    "benchmark_concurrency": {
+      "workload": "10ms blocking sleep; four I/O threads; latency includes queue wait",
+      "results": [
+        {
+          "tasks": 5,
+          "mode": "blocking_event_loop",
+          "elapsed_seconds": 0.05091802200013262,
+          "tasks_per_minute": 5891.823527615009,
+          "mean_latency_seconds": 0.03047745460007718,
+          "p95_latency_seconds": 0.0405959030001668,
+          "cpu_seconds": 0.0005778389999999967,
+          "cpu_percent_one_core": 1.134841805124503,
+          "peak_python_bytes": 9607,
+          "errors": 0,
+          "retries": 0
+        },
+        {
+          "tasks": 5,
+          "mode": "bounded_threads",
+          "elapsed_seconds": 0.021975140999984433,
+          "tasks_per_minute": 13651.789538015366,
+          "mean_latency_seconds": 0.013607645199908803,
+          "p95_latency_seconds": 0.012032214999862845,
+          "cpu_seconds": 0.0034832490000000008,
+          "cpu_percent_one_core": 15.850860752167497,
+          "peak_python_bytes": 48188,
+          "errors": 0,
+          "retries": 0
+        },
+        {
+          "tasks": 10,
+          "mode": "blocking_event_loop",
+          "elapsed_seconds": 0.10134138399985204,
+          "tasks_per_minute": 5920.582256907761,
+          "mean_latency_seconds": 0.05566933129994141,
+          "p95_latency_seconds": 0.09105018099990048,
+          "cpu_seconds": 0.0006175080000000027,
+          "cpu_percent_one_core": 0.6093344847164356,
+          "peak_python_bytes": 11087,
+          "errors": 0,
+          "retries": 0
+        },
+        {
+          "tasks": 10,
+          "mode": "bounded_threads",
+          "elapsed_seconds": 0.03216508400009843,
+          "tasks_per_minute": 18653.767544899427,
+          "mean_latency_seconds": 0.019437039799981903,
+          "p95_latency_seconds": 0.03157716200007599,
+          "cpu_seconds": 0.003941432000000002,
+          "cpu_percent_one_core": 12.253759387004678,
+          "peak_python_bytes": 49836,
+          "errors": 0,
+          "retries": 0
+        },
+        {
+          "tasks": 25,
+          "mode": "blocking_event_loop",
+          "elapsed_seconds": 0.2531475529999625,
+          "tasks_per_minute": 5925.3979832079285,
+          "mean_latency_seconds": 0.13163198115998967,
+          "p95_latency_seconds": 0.23268094900004144,
+          "cpu_seconds": 0.0014028000000000096,
+          "cpu_percent_one_core": 0.5541432193896092,
+          "peak_python_bytes": 24256,
+          "errors": 0,
+          "retries": 0
+        },
+        {
+          "tasks": 25,
+          "mode": "bounded_threads",
+          "elapsed_seconds": 0.07418016600013289,
+          "tasks_per_minute": 20221.038599419055,
+          "mean_latency_seconds": 0.03916335436005283,
+          "p95_latency_seconds": 0.06438182400006554,
+          "cpu_seconds": 0.009490699000000005,
+          "cpu_percent_one_core": 12.794119387631195,
+          "peak_python_bytes": 68956,
+          "errors": 0,
+          "retries": 0
+        },
+        {
+          "tasks": 50,
+          "mode": "blocking_event_loop",
+          "elapsed_seconds": 0.5060260019999987,
+          "tasks_per_minute": 5928.549102502459,
+          "mean_latency_seconds": 0.2580162585400512,
+          "p95_latency_seconds": 0.4753544929999407,
+          "cpu_seconds": 0.0025859460000000056,
+          "cpu_percent_one_core": 0.5110302612473286,
+          "peak_python_bytes": 41080,
+          "errors": 0,
+          "retries": 0
+        },
+        {
+          "tasks": 50,
+          "mode": "bounded_threads",
+          "elapsed_seconds": 0.13647050000008676,
+          "tasks_per_minute": 21982.772833675357,
+          "mean_latency_seconds": 0.07149314620003225,
+          "p95_latency_seconds": 0.1262350189999779,
+          "cpu_seconds": 0.015271222000000001,
+          "cpu_percent_one_core": 11.190126803954183,
+          "peak_python_bytes": 102140,
+          "errors": 0,
+          "retries": 0
+        },
+        {
+          "tasks": 100,
+          "mode": "blocking_event_loop",
+          "elapsed_seconds": 1.033012369999824,
+          "tasks_per_minute": 5808.255713337705,
+          "mean_latency_seconds": 0.5238091833799081,
+          "p95_latency_seconds": 0.9810797639997872,
+          "cpu_seconds": 0.020190515000000006,
+          "cpu_percent_one_core": 1.9545279017330108,
+          "peak_python_bytes": 89436,
+          "errors": 0,
+          "retries": 0
+        },
+        {
+          "tasks": 100,
+          "mode": "bounded_threads",
+          "elapsed_seconds": 0.2684080559999984,
+          "tasks_per_minute": 22354.02353199129,
+          "mean_latency_seconds": 0.14054574047001778,
+          "p95_latency_seconds": 0.25712892799992915,
+          "cpu_seconds": 0.035944248,
+          "cpu_percent_one_core": 13.391642760528846,
+          "peak_python_bytes": 170332,
+          "errors": 0,
+          "retries": 0
+        }
+      ]
+    },
+    "memory_benchmark": {
+      "fixture": {
+        "records": 240,
+        "queries": 24,
+        "old_relevant_queries": 12,
+        "recent_relevant_queries": 12,
+        "database": "SQLite",
+        "vector": false,
+        "paid_calls": 0
+      },
+      "results": {
+        "legacy": {
+          "precision_at_3": 0.16666666666666666,
+          "recall_at_3": 0.5,
+          "mrr": 0.5,
+          "latency_ms_p50": 2.2077935000197613,
+          "latency_ms_max": 68.8821060000464,
+          "retrieval_json_bytes_mean": 894.4166666666666
+        },
+        "unified": {
+          "precision_at_3": 0.3333333333333333,
+          "recall_at_3": 1,
+          "mrr": 1.0,
+          "latency_ms_p50": 12.585833499883847,
+          "latency_ms_max": 27.641555999935008,
+          "retrieval_json_bytes_mean": 3093
+        }
+      },
+      "context": {
+        "all_fact_history_bytes": 14796,
+        "packed_utf8_token_upper_bound": 390,
+        "configured_memory_token_bound": 600
+      },
+      "storage": {
+        "legacy_logical_payload_bytes": 45060,
+        "unified_logical_payload_bytes": 132180,
+        "note": "Logical payloads only; excludes indexes, embeddings, version snapshots, database overhead and backups"
+      },
+      "limitations": [
+        "Synthetic lexical retrieval fixture; no live task quality or official dataset score.",
+        "Latency includes version-aware authorization and retrieval-statistics writes; not a production capacity test.",
+        "UTF-8 bytes conservatively bound tokens; no tokenizer/model invocation.",
+        "All-history comparison is an illustration, not the original agent baseline (which already used three hints)."
+      ]
+    },
+    "agent": {
+      "scenario": "Local Orion launch-month goal; Chromium; deterministic semantic fixture, not live LLM",
+      "status": "completed",
+      "elapsed_seconds": 1.3420702149999215,
+      "steps": 2,
+      "model_calls": 3,
+      "tokens": 2400,
+      "failed_actions": 0,
+      "browser_action_count": 1,
+      "mean_browser_operation_ms": 98.5,
+      "verified": true,
+      "planning_present": true,
+      "error": null
+    },
+    "directory": [
+      {
+        "case": "normal",
+        "seconds": 4.23,
+        "verified": true,
+        "max_observation_characters": 13923,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 1714.32,
+          "decision": 25.51,
+          "loading": 54.620000000000005,
+          "resolution": 268.39000000000004,
+          "action": 737.9200000000001,
+          "waiting": 148.13,
+          "verification": 96.29
+        }
+      },
+      {
+        "case": "cycle",
+        "seconds": 3.21,
+        "verified": false,
+        "max_observation_characters": 13977,
+        "unique_records": 105,
+        "matched_records": 21,
+        "evidence": 21,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 1861.28,
+          "decision": 31.299999999999997,
+          "loading": 465.97,
+          "action": 15.85,
+          "waiting": 14.79,
+          "verification": 71.69
+        }
+      },
+      {
+        "case": "normal",
+        "seconds": 1.75,
+        "verified": false,
+        "max_observation_characters": 13471,
+        "unique_records": 30,
+        "matched_records": 6,
+        "evidence": 6,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 427.8399999999999,
+          "decision": 4.869999999999999,
+          "loading": 152.51999999999998,
+          "resolution": 62.790000000000006,
+          "action": 210.82,
+          "waiting": 32.5
+        }
+      },
+      {
+        "case": "recovery",
+        "seconds": 3.32,
+        "verified": true,
+        "max_observation_characters": 14869,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 1964.71,
+          "decision": 25.309999999999995,
+          "loading": 410.84999999999997,
+          "verification": 289.87
+        }
+      },
+      {
+        "case": "rankings",
+        "seconds": 4.49,
+        "verified": true,
+        "max_observation_characters": 13922,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 1783.2800000000002,
+          "decision": 32.080000000000005,
+          "loading": 64.11,
+          "resolution": 247.98,
+          "action": 897.3,
+          "waiting": 118.77999999999999,
+          "verification": 81.82
+        }
+      },
+      {
+        "case": "reload",
+        "seconds": 14.56,
+        "verified": true,
+        "max_observation_characters": 13924,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 2264.52,
+          "decision": 45.92000000000001,
+          "resolution": 450.93999999999994,
+          "action": 943.71,
+          "waiting": 9150.939999999999,
+          "loading": 65.63,
+          "verification": 63.09
+        }
+      }
+    ],
+    "plan_validation_stdout": [
+      "10 ms wall 0.0595 ms cpu 0.059",
+      "14 ms wall 0.0793 ms cpu 0.0789",
+      "18 ms wall 0.1067 ms cpu 0.1062"
+    ]
+  },
+  "candidate": {
+    "semantics": {
+      "scenario": "Controlled semantic laboratory; Chromium; three repeated full observations; no LLM",
+      "samples": [
+        {
+          "milliseconds": 485.533,
+          "characters": 65157,
+          "controls": 48,
+          "roles": [
+            "button",
+            "checkbox",
+            "combobox",
+            "dialog",
+            "generic",
+            "grid",
+            "gridcell",
+            "list",
+            "listbox",
+            "option",
+            "progressbar",
+            "radio",
+            "row",
+            "search",
+            "searchbox",
+            "spinbutton",
+            "status",
+            "switch",
+            "tab",
+            "table",
+            "tablist",
+            "tabpanel",
+            "textbox",
+            "tree",
+            "treeitem"
+          ],
+          "diagnostics": {
+            "evidence_cache_hit": false,
+            "blocked_frames": 0,
+            "frames_observed": 0,
+            "frame_limit": false,
+            "open_shadow_roots": 0,
+            "closed_shadow_roots": "unsupported",
+            "scanned_nodes": 91,
+            "blocking_modal": false,
+            "viewport_truncated": false,
+            "control_changes": {
+              "first_seen": 48,
+              "updated": 0,
+              "removed": 0,
+              "outside_window": 0,
+              "scan_complete": true
+            },
+            "expansions_remaining": 6,
+            "candidates": 49,
+            "included": 48,
+            "truncated": false,
+            "withheld_sensitive": 1,
+            "changed_during_inspection": 0,
+            "read_attempts": 1,
+            "collection_cache_hit": false,
+            "native_semantics": 39,
+            "duration_ms": 485.18,
+            "characters": 65136
+          },
+          "bounded_request_characters": 17360,
+          "bounded_controls": 20
+        },
+        {
+          "milliseconds": 461.255,
+          "characters": 60964,
+          "controls": 48,
+          "roles": [
+            "button",
+            "checkbox",
+            "combobox",
+            "dialog",
+            "generic",
+            "grid",
+            "gridcell",
+            "list",
+            "listbox",
+            "option",
+            "progressbar",
+            "radio",
+            "row",
+            "search",
+            "searchbox",
+            "spinbutton",
+            "status",
+            "switch",
+            "tab",
+            "table",
+            "tablist",
+            "tabpanel",
+            "textbox",
+            "tree",
+            "treeitem"
+          ],
+          "diagnostics": {
+            "evidence_cache_hit": false,
+            "blocked_frames": 0,
+            "frames_observed": 0,
+            "frame_limit": false,
+            "open_shadow_roots": 0,
+            "closed_shadow_roots": "unsupported",
+            "scanned_nodes": 91,
+            "blocking_modal": false,
+            "viewport_truncated": false,
+            "control_changes": {
+              "first_seen": 0,
+              "updated": 0,
+              "removed": 0,
+              "outside_window": 0,
+              "scan_complete": true
+            },
+            "expansions_remaining": 6,
+            "candidates": 49,
+            "included": 48,
+            "truncated": false,
+            "withheld_sensitive": 1,
+            "changed_during_inspection": 0,
+            "read_attempts": 1,
+            "collection_cache_hit": false,
+            "native_semantics": 39,
+            "duration_ms": 460.69,
+            "characters": 60943
+          },
+          "bounded_request_characters": 15806,
+          "bounded_controls": 20
+        },
+        {
+          "milliseconds": 379.775,
+          "characters": 60964,
+          "controls": 48,
+          "roles": [
+            "button",
+            "checkbox",
+            "combobox",
+            "dialog",
+            "generic",
+            "grid",
+            "gridcell",
+            "list",
+            "listbox",
+            "option",
+            "progressbar",
+            "radio",
+            "row",
+            "search",
+            "searchbox",
+            "spinbutton",
+            "status",
+            "switch",
+            "tab",
+            "table",
+            "tablist",
+            "tabpanel",
+            "textbox",
+            "tree",
+            "treeitem"
+          ],
+          "diagnostics": {
+            "evidence_cache_hit": false,
+            "blocked_frames": 0,
+            "frames_observed": 0,
+            "frame_limit": false,
+            "open_shadow_roots": 0,
+            "closed_shadow_roots": "unsupported",
+            "scanned_nodes": 91,
+            "blocking_modal": false,
+            "viewport_truncated": false,
+            "control_changes": {
+              "first_seen": 0,
+              "updated": 0,
+              "removed": 0,
+              "outside_window": 0,
+              "scan_complete": true
+            },
+            "expansions_remaining": 6,
+            "candidates": 49,
+            "included": 48,
+            "truncated": false,
+            "withheld_sensitive": 1,
+            "changed_during_inspection": 0,
+            "read_attempts": 1,
+            "collection_cache_hit": false,
+            "native_semantics": 39,
+            "duration_ms": 379.29,
+            "characters": 60943
+          },
+          "bounded_request_characters": 15806,
+          "bounded_controls": 20
+        }
+      ],
+      "owned_browser_processes": null,
+      "browser_contexts": 1,
+      "pages": 1,
+      "owned_browser_processes_after_close": null,
+      "python_process_cpu_seconds": 1.0689128540000001
+    },
+    "benchmark_extraction": {
+      "records": 1000,
+      "normalization_seconds": 0.7751963269997759,
+      "persistence_seconds": 5.0310836220000965,
+      "records_per_second_persistence": 198.764336896959,
+      "persistence_query_count": 7110,
+      "total_query_count": 7293,
+      "total_seconds": 6.374126778999653,
+      "process_cpu_seconds": 6.274197214,
+      "peak_python_bytes": 3606093,
+      "exports": {
+        "json": {
+          "seconds": 0.26428933000033794,
+          "bytes": 555402,
+          "rows": 1000,
+          "query_count": 85
+        },
+        "csv": {
+          "seconds": 0.2740943190001417,
+          "bytes": 52796,
+          "rows": 1000,
+          "query_count": 85
+        }
+      },
+      "errors": 0,
+      "expired_read_job_requeue_seconds": 0.013299006000124791,
+      "database_bytes": 2363392
+    },
+    "benchmark_concurrency": {
+      "workload": "10ms blocking sleep; four I/O threads; latency includes queue wait",
+      "results": [
+        {
+          "tasks": 5,
+          "mode": "blocking_event_loop",
+          "elapsed_seconds": 0.0522051430002648,
+          "tasks_per_minute": 5746.56025745353,
+          "mean_latency_seconds": 0.0307512978001796,
+          "p95_latency_seconds": 0.0409707800004071,
+          "cpu_seconds": 0.0010121560000000002,
+          "cpu_percent_one_core": 1.938805147981045,
+          "peak_python_bytes": 9607,
+          "errors": 0,
+          "retries": 0
+        },
+        {
+          "tasks": 5,
+          "mode": "bounded_threads",
+          "elapsed_seconds": 0.023370856999918033,
+          "tasks_per_minute": 12836.499748428232,
+          "mean_latency_seconds": 0.014082273199801421,
+          "p95_latency_seconds": 0.012649971999962872,
+          "cpu_seconds": 0.0037600390000000067,
+          "cpu_percent_one_core": 16.08857989252681,
+          "peak_python_bytes": 48461,
+          "errors": 0,
+          "retries": 0
+        },
+        {
+          "tasks": 10,
+          "mode": "blocking_event_loop",
+          "elapsed_seconds": 0.10447054499991282,
+          "tasks_per_minute": 5743.245620097997,
+          "mean_latency_seconds": 0.05735582339984831,
+          "p95_latency_seconds": 0.09398587299983774,
+          "cpu_seconds": 0.001154477000000001,
+          "cpu_percent_one_core": 1.1050741622923135,
+          "peak_python_bytes": 11087,
+          "errors": 0,
+          "retries": 0
+        },
+        {
+          "tasks": 10,
+          "mode": "bounded_threads",
+          "elapsed_seconds": 0.04317863200003558,
+          "tasks_per_minute": 13895.76214456043,
+          "mean_latency_seconds": 0.021678824100217754,
+          "p95_latency_seconds": 0.03440338700011125,
+          "cpu_seconds": 0.005856291,
+          "cpu_percent_one_core": 13.56293779755499,
+          "peak_python_bytes": 49564,
+          "errors": 0,
+          "retries": 0
+        },
+        {
+          "tasks": 25,
+          "mode": "blocking_event_loop",
+          "elapsed_seconds": 0.2561060709999765,
+          "tasks_per_minute": 5856.948232984831,
+          "mean_latency_seconds": 0.1331530561600448,
+          "p95_latency_seconds": 0.23551108099991325,
+          "cpu_seconds": 0.0025761909999999916,
+          "cpu_percent_one_core": 1.005907821685425,
+          "peak_python_bytes": 24256,
+          "errors": 0,
+          "retries": 0
+        },
+        {
+          "tasks": 25,
+          "mode": "bounded_threads",
+          "elapsed_seconds": 0.08260413900006824,
+          "tasks_per_minute": 18158.89637199367,
+          "mean_latency_seconds": 0.04258991559987407,
+          "p95_latency_seconds": 0.06929913399972065,
+          "cpu_seconds": 0.009381806000000006,
+          "cpu_percent_one_core": 11.35754952907657,
+          "peak_python_bytes": 69549,
+          "errors": 0,
+          "retries": 0
+        },
+        {
+          "tasks": 50,
+          "mode": "blocking_event_loop",
+          "elapsed_seconds": 0.5233952899998258,
+          "tasks_per_minute": 5731.805496379226,
+          "mean_latency_seconds": 0.2664761428600195,
+          "p95_latency_seconds": 0.49107211899990943,
+          "cpu_seconds": 0.004267568999999999,
+          "cpu_percent_one_core": 0.8153625150125863,
+          "peak_python_bytes": 40952,
+          "errors": 0,
+          "retries": 0
+        },
+        {
+          "tasks": 50,
+          "mode": "bounded_threads",
+          "elapsed_seconds": 0.14874423099990963,
+          "tasks_per_minute": 20168.849439288995,
+          "mean_latency_seconds": 0.07747410072000094,
+          "p95_latency_seconds": 0.13957409100021323,
+          "cpu_seconds": 0.018803224999999993,
+          "cpu_percent_one_core": 12.641313799935821,
+          "peak_python_bytes": 103934,
+          "errors": 0,
+          "retries": 0
+        },
+        {
+          "tasks": 100,
+          "mode": "blocking_event_loop",
+          "elapsed_seconds": 1.113681022000037,
+          "tasks_per_minute": 5387.539054247976,
+          "mean_latency_seconds": 0.5586931645600316,
+          "p95_latency_seconds": 1.0604285899999013,
+          "cpu_seconds": 0.04207623200000002,
+          "cpu_percent_one_core": 3.7781223859266424,
+          "peak_python_bytes": 89244,
+          "errors": 0,
+          "retries": 0
+        },
+        {
+          "tasks": 100,
+          "mode": "bounded_threads",
+          "elapsed_seconds": 0.284335806999934,
+          "tasks_per_minute": 21101.809382739448,
+          "mean_latency_seconds": 0.1452778685300109,
+          "p95_latency_seconds": 0.267454589999943,
+          "cpu_seconds": 0.036816285000000004,
+          "cpu_percent_one_core": 12.948170470843495,
+          "peak_python_bytes": 169820,
+          "errors": 0,
+          "retries": 0
+        }
+      ]
+    },
+    "memory_benchmark": {
+      "fixture": {
+        "records": 240,
+        "queries": 24,
+        "old_relevant_queries": 12,
+        "recent_relevant_queries": 12,
+        "database": "SQLite",
+        "vector": false,
+        "paid_calls": 0
+      },
+      "results": {
+        "legacy": {
+          "precision_at_3": 0.16666666666666666,
+          "recall_at_3": 0.5,
+          "mrr": 0.5,
+          "latency_ms_p50": 1.6596544999174512,
+          "latency_ms_max": 86.50202799981344,
+          "retrieval_json_bytes_mean": 894.4166666666666
+        },
+        "unified": {
+          "precision_at_3": 0.3333333333333333,
+          "recall_at_3": 1,
+          "mrr": 1.0,
+          "latency_ms_p50": 16.960018000190757,
+          "latency_ms_max": 22.1462680001423,
+          "retrieval_json_bytes_mean": 3246.25
+        }
+      },
+      "context": {
+        "all_fact_history_bytes": 14796,
+        "packed_utf8_token_upper_bound": 390,
+        "configured_memory_token_bound": 600
+      },
+      "storage": {
+        "legacy_logical_payload_bytes": 45060,
+        "unified_logical_payload_bytes": 132180,
+        "note": "Logical payloads only; excludes indexes, embeddings, version snapshots, database overhead and backups"
+      },
+      "limitations": [
+        "Synthetic lexical retrieval fixture; no live task quality or official dataset score.",
+        "Latency includes version-aware authorization and retrieval-statistics writes; not a production capacity test.",
+        "UTF-8 bytes conservatively bound tokens; no tokenizer/model invocation.",
+        "All-history comparison is an illustration, not the original agent baseline (which already used three hints)."
+      ]
+    },
+    "agent": {
+      "scenario": "Local Orion launch-month goal; Chromium; deterministic semantic fixture, not live LLM",
+      "status": "completed",
+      "elapsed_seconds": 1.7576538050002455,
+      "steps": 2,
+      "model_calls": 3,
+      "tokens": 2400,
+      "failed_actions": 0,
+      "browser_action_count": 1,
+      "mean_browser_operation_ms": 272.67,
+      "verified": true,
+      "planning_present": true,
+      "error": null
+    },
+    "directory": [
+      {
+        "case": "normal",
+        "seconds": 6.79,
+        "verified": true,
+        "max_observation_characters": 11432,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 2838.7700000000004,
+          "decision": 38.8,
+          "loading": 89.37,
+          "resolution": 345.04,
+          "action": 1608.64,
+          "waiting": 177.23999999999998,
+          "verification": 89.02
+        }
+      },
+      {
+        "case": "cycle",
+        "seconds": 4.44,
+        "verified": false,
+        "max_observation_characters": 12206,
+        "unique_records": 105,
+        "matched_records": 21,
+        "evidence": 21,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 2272.48,
+          "decision": 39.730000000000004,
+          "loading": 874.4300000000001,
+          "action": 13.01,
+          "waiting": 9.53,
+          "verification": 288.35
+        }
+      },
+      {
+        "case": "normal",
+        "seconds": 2.32,
+        "verified": false,
+        "max_observation_characters": 10906,
+        "unique_records": 30,
+        "matched_records": 6,
+        "evidence": 6,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 594.49,
+          "decision": 5.57,
+          "loading": 97.63,
+          "resolution": 63.59,
+          "action": 537.65,
+          "waiting": 57.980000000000004
+        }
+      },
+      {
+        "case": "recovery",
+        "seconds": 4.66,
+        "verified": true,
+        "max_observation_characters": 13515,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 2732.34,
+          "decision": 39.86,
+          "loading": 704.17,
+          "verification": 195.15
+        }
+      },
+      {
+        "case": "rankings",
+        "seconds": 8.99,
+        "verified": true,
+        "max_observation_characters": 13895,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 3300.8199999999997,
+          "decision": 63.129999999999995,
+          "loading": 160.59,
+          "resolution": 433.23999999999995,
+          "action": 2062.31,
+          "waiting": 266.49999999999994,
+          "verification": 239.76
+        }
+      },
+      {
+        "case": "reload",
+        "seconds": 21.5,
+        "verified": true,
+        "max_observation_characters": 13896,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 6187.48,
+          "decision": 71.3,
+          "resolution": 460.44,
+          "action": 2394.61,
+          "waiting": 9304.180000000002,
+          "loading": 87.48,
+          "verification": 233.04
+        }
+      }
+    ],
+    "plan_validation_stdout": [
+      "10 ms wall 0.1132 ms cpu 0.1121",
+      "14 ms wall 0.1377 ms cpu 0.1369",
+      "18 ms wall 0.2236 ms cpu 0.2226"
+    ]
+  },
+  "claim_review": {
+    "description": "Same agent verifier double and SQL task, eight question/observation pairs with one verifier invocation per case. The ablation isolates local scheduling with identical evidence checks. Billed inference cost $0.",
+    "764788e4c0de8070cd634a89fb5e5f53a9765059": {
+      "raw": [
+        {
+          "mode": "general",
+          "claim": "Cedar costs \u20ac10.",
+          "second": "Maple costs \u20ac15.",
+          "expected": true,
+          "accepted": true,
+          "calls": [
+            "verify"
+          ],
+          "ms": 0.923,
+          "review": null
+        },
+        {
+          "mode": "general",
+          "claim": "Cedar costs \u20ac15.",
+          "second": "Maple costs \u20ac15.",
+          "expected": false,
+          "accepted": true,
+          "calls": [
+            "verify"
+          ],
+          "ms": 0.823,
+          "review": null
+        },
+        {
+          "mode": "general",
+          "claim": "Cedar is \"available offline\".",
+          "second": "Maple costs \u20ac15.",
+          "expected": false,
+          "accepted": true,
+          "calls": [
+            "verify"
+          ],
+          "ms": 1.092,
+          "review": null
+        },
+        {
+          "mode": "general",
+          "claim": "Cedar costs \u20ac10.",
+          "second": "Cedar costs \u20ac15.",
+          "expected": false,
+          "accepted": true,
+          "calls": [
+            "verify"
+          ],
+          "ms": 2.266,
+          "review": null
+        },
+        {
+          "mode": "research",
+          "claim": "Cedar costs \u20ac10.",
+          "second": "Cedar costs \u20ac15.",
+          "expected": false,
+          "accepted": true,
+          "calls": [
+            "verify"
+          ],
+          "ms": 2.059,
+          "review": null
+        },
+        {
+          "mode": "research",
+          "claim": "Cedar costs \u20ac10.",
+          "second": "Maple costs \u20ac15.",
+          "expected": true,
+          "accepted": true,
+          "calls": [
+            "verify"
+          ],
+          "ms": 5.462,
+          "review": null
+        },
+        {
+          "mode": "research",
+          "claim": "Cedar costs \u20ac15.",
+          "second": "Maple costs \u20ac15.",
+          "expected": false,
+          "accepted": false,
+          "calls": [
+            "verify"
+          ],
+          "ms": 5.796,
+          "review": null
+        },
+        {
+          "mode": "research",
+          "claim": "Cedar costs \u20ac10.",
+          "second": "Cedar costs \u20ac10.",
+          "expected": true,
+          "accepted": true,
+          "calls": [
+            "verify"
+          ],
+          "ms": 1.406,
+          "review": null
+        }
+      ],
+      "correct": 4,
+      "false_accepts": 4,
+      "median_ms": 1.7325
+    },
+    "057c116c7da564ff08d57ec349c6b5e653cb85c7": {
+      "raw": [
+        {
+          "mode": "general",
+          "claim": "Cedar costs \u20ac10.",
+          "second": "Maple costs \u20ac15.",
+          "expected": true,
+          "accepted": true,
+          "calls": [
+            "verify"
+          ],
+          "ms": 20.584,
+          "review": {
+            "version": 1,
+            "mode": "paired",
+            "assertions": 1,
+            "observations": 2,
+            "used": 2,
+            "maximum": 24,
+            "findings": [],
+            "vetoes": 0
+          }
+        },
+        {
+          "mode": "general",
+          "claim": "Cedar costs \u20ac15.",
+          "second": "Maple costs \u20ac15.",
+          "expected": false,
+          "accepted": false,
+          "calls": [
+            "verify"
+          ],
+          "ms": 4.691,
+          "review": {
+            "version": 1,
+            "mode": "paired",
+            "assertions": 1,
+            "observations": 2,
+            "used": 2,
+            "maximum": 24,
+            "findings": [
+              {
+                "role": "analyst",
+                "claim": 1,
+                "problem": "unsupported_detail",
+                "evidence": [
+                  "a"
+                ]
+              },
+              {
+                "role": "critic",
+                "claim": 1,
+                "problem": "conflicting_observation",
+                "evidence": [
+                  "a"
+                ]
+              }
+            ],
+            "vetoes": 2
+          }
+        },
+        {
+          "mode": "general",
+          "claim": "Cedar is \"available offline\".",
+          "second": "Maple costs \u20ac15.",
+          "expected": false,
+          "accepted": false,
+          "calls": [
+            "verify"
+          ],
+          "ms": 4.075,
+          "review": {
+            "version": 1,
+            "mode": "paired",
+            "assertions": 1,
+            "observations": 2,
+            "used": 2,
+            "maximum": 24,
+            "findings": [
+              {
+                "role": "analyst",
+                "claim": 1,
+                "problem": "unsupported_detail",
+                "evidence": [
+                  "a"
+                ]
+              }
+            ],
+            "vetoes": 1
+          }
+        },
+        {
+          "mode": "general",
+          "claim": "Cedar costs \u20ac10.",
+          "second": "Cedar costs \u20ac15.",
+          "expected": false,
+          "accepted": false,
+          "calls": [
+            "verify"
+          ],
+          "ms": 4.109,
+          "review": {
+            "version": 1,
+            "mode": "paired",
+            "assertions": 1,
+            "observations": 2,
+            "used": 2,
+            "maximum": 24,
+            "disputed": true,
+            "findings": [
+              {
+                "role": "critic",
+                "claim": 1,
+                "problem": "conflicting_observation",
+                "evidence": [
+                  "b"
+                ]
+              }
+            ],
+            "vetoes": 1
+          }
+        },
+        {
+          "mode": "research",
+          "claim": "Cedar costs \u20ac10.",
+          "second": "Cedar costs \u20ac15.",
+          "expected": false,
+          "accepted": false,
+          "calls": [
+            "verify"
+          ],
+          "ms": 3.248,
+          "review": {
+            "version": 1,
+            "mode": "paired",
+            "assertions": 1,
+            "observations": 2,
+            "used": 2,
+            "maximum": 24,
+            "disputed": true,
+            "findings": [
+              {
+                "role": "critic",
+                "claim": 1,
+                "problem": "conflicting_observation",
+                "evidence": [
+                  "b"
+                ]
+              }
+            ],
+            "vetoes": 1
+          }
+        },
+        {
+          "mode": "research",
+          "claim": "Cedar costs \u20ac10.",
+          "second": "Maple costs \u20ac15.",
+          "expected": true,
+          "accepted": true,
+          "calls": [
+            "verify"
+          ],
+          "ms": 13.014,
+          "review": {
+            "version": 1,
+            "mode": "paired",
+            "assertions": 1,
+            "observations": 2,
+            "used": 2,
+            "maximum": 24,
+            "findings": [],
+            "vetoes": 0
+          }
+        },
+        {
+          "mode": "research",
+          "claim": "Cedar costs \u20ac15.",
+          "second": "Maple costs \u20ac15.",
+          "expected": false,
+          "accepted": false,
+          "calls": [
+            "verify"
+          ],
+          "ms": 10.107,
+          "review": {
+            "version": 1,
+            "mode": "paired",
+            "assertions": 1,
+            "observations": 2,
+            "used": 2,
+            "maximum": 24,
+            "findings": [
+              {
+                "role": "analyst",
+                "claim": 1,
+                "problem": "unsupported_detail",
+                "evidence": [
+                  "a"
+                ]
+              },
+              {
+                "role": "critic",
+                "claim": 1,
+                "problem": "conflicting_observation",
+                "evidence": [
+                  "a"
+                ]
+              }
+            ],
+            "vetoes": 2
+          }
+        },
+        {
+          "mode": "research",
+          "claim": "Cedar costs \u20ac10.",
+          "second": "Cedar costs \u20ac10.",
+          "expected": true,
+          "accepted": true,
+          "calls": [
+            "verify"
+          ],
+          "ms": 74.33,
+          "review": {
+            "version": 1,
+            "mode": "paired",
+            "assertions": 1,
+            "observations": 2,
+            "used": 2,
+            "maximum": 24,
+            "findings": [],
+            "vetoes": 0
+          }
+        }
+      ],
+      "correct": 8,
+      "false_accepts": 0,
+      "median_ms": 7.398999999999999
+    },
+    "b8a88550ffdbcbf2bf074f9df00b40ca15c1c1b5": {
+      "raw": [
+        {
+          "mode": "general",
+          "claim": "Cedar costs \u20ac10.",
+          "second": "Maple costs \u20ac15.",
+          "expected": true,
+          "accepted": true,
+          "calls": [
+            "verify"
+          ],
+          "ms": 4.789,
+          "review": {
+            "version": 1,
+            "mode": "inline",
+            "assertions": 1,
+            "observations": 2,
+            "findings": [],
+            "vetoes": 0
+          }
+        },
+        {
+          "mode": "general",
+          "claim": "Cedar costs \u20ac15.",
+          "second": "Maple costs \u20ac15.",
+          "expected": false,
+          "accepted": false,
+          "calls": [
+            "verify"
+          ],
+          "ms": 2.131,
+          "review": {
+            "version": 1,
+            "mode": "inline",
+            "assertions": 1,
+            "observations": 2,
+            "findings": [
+              {
+                "role": "analyst",
+                "claim": 1,
+                "problem": "unsupported_detail",
+                "evidence": [
+                  "a"
+                ]
+              },
+              {
+                "role": "critic",
+                "claim": 1,
+                "problem": "conflicting_observation",
+                "evidence": [
+                  "a"
+                ]
+              }
+            ],
+            "vetoes": 2
+          }
+        },
+        {
+          "mode": "general",
+          "claim": "Cedar is \"available offline\".",
+          "second": "Maple costs \u20ac15.",
+          "expected": false,
+          "accepted": false,
+          "calls": [
+            "verify"
+          ],
+          "ms": 0.872,
+          "review": {
+            "version": 1,
+            "mode": "inline",
+            "assertions": 1,
+            "observations": 2,
+            "findings": [
+              {
+                "role": "analyst",
+                "claim": 1,
+                "problem": "unsupported_detail",
+                "evidence": [
+                  "a"
+                ]
+              }
+            ],
+            "vetoes": 1
+          }
+        },
+        {
+          "mode": "general",
+          "claim": "Cedar costs \u20ac10.",
+          "second": "Cedar costs \u20ac15.",
+          "expected": false,
+          "accepted": false,
+          "calls": [
+            "verify"
+          ],
+          "ms": 0.796,
+          "review": {
+            "version": 1,
+            "mode": "inline",
+            "assertions": 1,
+            "observations": 2,
+            "disputed": true,
+            "findings": [
+              {
+                "role": "critic",
+                "claim": 1,
+                "problem": "conflicting_observation",
+                "evidence": [
+                  "b"
+                ]
+              }
+            ],
+            "vetoes": 1
+          }
+        },
+        {
+          "mode": "research",
+          "claim": "Cedar costs \u20ac10.",
+          "second": "Cedar costs \u20ac15.",
+          "expected": false,
+          "accepted": false,
+          "calls": [
+            "verify"
+          ],
+          "ms": 1.617,
+          "review": {
+            "version": 1,
+            "mode": "inline",
+            "assertions": 1,
+            "observations": 2,
+            "disputed": true,
+            "findings": [
+              {
+                "role": "critic",
+                "claim": 1,
+                "problem": "conflicting_observation",
+                "evidence": [
+                  "b"
+                ]
+              }
+            ],
+            "vetoes": 1
+          }
+        },
+        {
+          "mode": "research",
+          "claim": "Cedar costs \u20ac10.",
+          "second": "Maple costs \u20ac15.",
+          "expected": true,
+          "accepted": true,
+          "calls": [
+            "verify"
+          ],
+          "ms": 1.639,
+          "review": {
+            "version": 1,
+            "mode": "inline",
+            "assertions": 1,
+            "observations": 2,
+            "findings": [],
+            "vetoes": 0
+          }
+        },
+        {
+          "mode": "research",
+          "claim": "Cedar costs \u20ac15.",
+          "second": "Maple costs \u20ac15.",
+          "expected": false,
+          "accepted": false,
+          "calls": [
+            "verify"
+          ],
+          "ms": 1.095,
+          "review": {
+            "version": 1,
+            "mode": "inline",
+            "assertions": 1,
+            "observations": 2,
+            "findings": [
+              {
+                "role": "analyst",
+                "claim": 1,
+                "problem": "unsupported_detail",
+                "evidence": [
+                  "a"
+                ]
+              },
+              {
+                "role": "critic",
+                "claim": 1,
+                "problem": "conflicting_observation",
+                "evidence": [
+                  "a"
+                ]
+              }
+            ],
+            "vetoes": 2
+          }
+        },
+        {
+          "mode": "research",
+          "claim": "Cedar costs \u20ac10.",
+          "second": "Cedar costs \u20ac10.",
+          "expected": true,
+          "accepted": true,
+          "calls": [
+            "verify"
+          ],
+          "ms": 1.609,
+          "review": {
+            "version": 1,
+            "mode": "inline",
+            "assertions": 1,
+            "observations": 2,
+            "findings": [],
+            "vetoes": 0
+          }
+        }
+      ],
+      "correct": 8,
+      "false_accepts": 0,
+      "median_ms": 1.613
+    },
+    "ablation": {
+      "candidate": "b8a88550ffdbcbf2bf074f9df00b40ca15c1c1b5",
+      "raw": [
+        {
+          "claim": "Cedar costs \u20ac10.",
+          "other": "Maple costs \u20ac15.",
+          "expected_veto": false,
+          "runs": [
+            {
+              "mode": "inline",
+              "veto": false,
+              "elapsed_ms": 0.4546,
+              "findings": []
+            },
+            {
+              "mode": "paired",
+              "veto": false,
+              "elapsed_ms": 5.6555,
+              "findings": []
+            }
+          ]
+        },
+        {
+          "claim": "Cedar costs \u20ac15.",
+          "other": "Maple costs \u20ac15.",
+          "expected_veto": true,
+          "runs": [
+            {
+              "mode": "inline",
+              "veto": true,
+              "elapsed_ms": 0.4334,
+              "findings": [
+                "unsupported_detail for claim 1",
+                "conflicting_observation for claim 1"
+              ]
+            },
+            {
+              "mode": "paired",
+              "veto": true,
+              "elapsed_ms": 5.1027,
+              "findings": [
+                "unsupported_detail for claim 1",
+                "conflicting_observation for claim 1"
+              ]
+            }
+          ]
+        },
+        {
+          "claim": "Cedar is \"available offline\".",
+          "other": "Maple costs \u20ac15.",
+          "expected_veto": true,
+          "runs": [
+            {
+              "mode": "inline",
+              "veto": true,
+              "elapsed_ms": 0.5458,
+              "findings": [
+                "unsupported_detail for claim 1"
+              ]
+            },
+            {
+              "mode": "paired",
+              "veto": true,
+              "elapsed_ms": 6.2592,
+              "findings": [
+                "unsupported_detail for claim 1"
+              ]
+            }
+          ]
+        },
+        {
+          "claim": "Cedar costs \u20ac10.",
+          "other": "Cedar costs \u20ac15.",
+          "expected_veto": true,
+          "runs": [
+            {
+              "mode": "inline",
+              "veto": true,
+              "elapsed_ms": 0.4555,
+              "findings": [
+                "conflicting_observation for claim 1"
+              ]
+            },
+            {
+              "mode": "paired",
+              "veto": true,
+              "elapsed_ms": 13.6584,
+              "findings": [
+                "conflicting_observation for claim 1"
+              ]
+            }
+          ]
+        },
+        {
+          "claim": "Cedar costs \u20ac10.",
+          "other": "Cedar costs \u20ac10.",
+          "expected_veto": false,
+          "runs": [
+            {
+              "mode": "inline",
+              "veto": false,
+              "elapsed_ms": 0.396,
+              "findings": []
+            },
+            {
+              "mode": "paired",
+              "veto": false,
+              "elapsed_ms": 4.2289,
+              "findings": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "dashboard_traffic": {
+    "baseline": {
+      "commit": "764788e4c0de8070cd634a89fb5e5f53a9765059",
+      "captured_at": "2026-12-17T00:27:51.001Z",
+      "method": "Actual React app in Chromium, mocked authenticated API and deterministic 60-second browser clock. HTTP counts include initial reads; stream opens counted separately. Not production latency or CPU measurements.",
+      "scenarios": {
+        "idle": {
+          "duration_virtual_seconds": 62.1,
+          "http_requests": 6,
+          "stream_opens": 1,
+          "json_response_bytes": 556,
+          "requests_by_endpoint": {
+            "/api/content": 1,
+            "/api/events": 1,
+            "/api/websites": 1,
+            "/api/jobs": 1,
+            "/api/analytics/overview": 2,
+            "/api/workflows": 1
+          }
+        },
+        "active-task": {
+          "duration_virtual_seconds": 62.1,
+          "http_requests": 17,
+          "stream_opens": 1,
+          "json_response_bytes": 1695,
+          "requests_by_endpoint": {
+            "/api/content": 1,
+            "/api/events": 1,
+            "/api/websites": 1,
+            "/api/jobs": 1,
+            "/api/analytics/overview": 2,
+            "/api/workflows": 1,
+            "/api/agent/config": 1,
+            "/api/agent/metrics": 5,
+            "/api/agent/tasks": 1,
+            "/api/agent/memories": 1,
+            "/api/agent/tasks/task-1": 1,
+            "/api/agent/tasks/task-1/steps": 1,
+            "/api/jobs/task-1/logs": 1
+          }
+        },
+        "unrelated-task-in-extraction": {
+          "duration_virtual_seconds": 62.1,
+          "http_requests": 10,
+          "stream_opens": 1,
+          "json_response_bytes": 749,
+          "requests_by_endpoint": {
+            "/api/content": 1,
+            "/api/events": 1,
+            "/api/websites": 1,
+            "/api/jobs": 1,
+            "/api/analytics/overview": 2,
+            "/api/workflows": 1,
+            "/api/extraction/templates": 1,
+            "/api/extraction/schemas": 1,
+            "/api/extraction/datasets": 1,
+            "/api/extraction/datasets/dataset-1/records": 1
+          }
+        }
+      }
+    },
+    "candidate": {
+      "commit": "b8a88550ffdbcbf2bf074f9df00b40ca15c1c1b5",
+      "captured_at": "2026-12-17T00:28:01.066Z",
+      "method": "Actual React app in Chromium, mocked authenticated API and deterministic 60-second browser clock. HTTP counts include initial reads; stream opens counted separately. Not production latency or CPU measurements.",
+      "scenarios": {
+        "idle": {
+          "duration_virtual_seconds": 62.1,
+          "http_requests": 6,
+          "stream_opens": 1,
+          "json_response_bytes": 556,
+          "requests_by_endpoint": {
+            "/api/content": 1,
+            "/api/events": 1,
+            "/api/websites": 1,
+            "/api/jobs": 1,
+            "/api/analytics/overview": 2,
+            "/api/workflows": 1
+          }
+        },
+        "active-task": {
+          "duration_virtual_seconds": 62.1,
+          "http_requests": 17,
+          "stream_opens": 1,
+          "json_response_bytes": 1695,
+          "requests_by_endpoint": {
+            "/api/content": 1,
+            "/api/events": 1,
+            "/api/websites": 1,
+            "/api/jobs": 1,
+            "/api/analytics/overview": 2,
+            "/api/workflows": 1,
+            "/api/agent/config": 1,
+            "/api/agent/metrics": 5,
+            "/api/agent/tasks": 1,
+            "/api/agent/memories": 1,
+            "/api/agent/tasks/task-1": 1,
+            "/api/agent/tasks/task-1/steps": 1,
+            "/api/jobs/task-1/logs": 1
+          }
+        },
+        "unrelated-task-in-extraction": {
+          "duration_virtual_seconds": 62.1,
+          "http_requests": 10,
+          "stream_opens": 1,
+          "json_response_bytes": 749,
+          "requests_by_endpoint": {
+            "/api/content": 1,
+            "/api/events": 1,
+            "/api/websites": 1,
+            "/api/jobs": 1,
+            "/api/analytics/overview": 2,
+            "/api/workflows": 1,
+            "/api/extraction/templates": 1,
+            "/api/extraction/schemas": 1,
+            "/api/extraction/datasets": 1,
+            "/api/extraction/datasets/dataset-1/records": 1
+          }
+        }
+      }
+    }
+  },
+  "research_cache": {
+    "baseline": {
+      "cold": {
+        "total_ms": 111.5,
+        "first_event_ms": 3.0,
+        "first_answer_ms": 111.5,
+        "http_requests": 4.0,
+        "search_requests": 2.0,
+        "document_cache_hits": 0.0,
+        "query_cache_hits": 0.0,
+        "verification_ms": 12.0,
+        "completion_tokens": 96.0
+      },
+      "warm": {
+        "total_ms": 59.0,
+        "first_event_ms": 3.0,
+        "first_answer_ms": 59.0,
+        "http_requests": 0.0,
+        "search_requests": 0.0,
+        "document_cache_hits": 2.0,
+        "query_cache_hits": 2.0,
+        "verification_ms": 9.5,
+        "completion_tokens": 96.0
+      }
+    },
+    "candidate": {
+      "cold": {
+        "total_ms": 98.0,
+        "first_event_ms": 3.5,
+        "first_answer_ms": 98.0,
+        "http_requests": 4.0,
+        "search_requests": 2.0,
+        "document_cache_hits": 0.0,
+        "query_cache_hits": 0.0,
+        "verification_ms": 9.5,
+        "completion_tokens": 96.0
+      },
+      "warm": {
+        "total_ms": 56.0,
+        "first_event_ms": 4.0,
+        "first_answer_ms": 56.0,
+        "http_requests": 0.0,
+        "search_requests": 0.0,
+        "document_cache_hits": 2.0,
+        "query_cache_hits": 2.0,
+        "verification_ms": 9.5,
+        "completion_tokens": 96.0
+      }
+    }
+  }
+}

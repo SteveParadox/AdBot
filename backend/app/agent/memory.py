@@ -7,7 +7,7 @@ from cryptography.fernet import Fernet
 from sqlalchemy import select
 
 from ..config import settings
-from ..db import AgentMemory
+from ..db import AgentMemory, MemoryPolicy, MemoryTombstone
 
 
 def fingerprint(observation):
@@ -58,7 +58,11 @@ def semantic_action_key(decision, observation):
         return None
     identity = {key: target.get(key) for key in ("role", "name", "href", "expanded", "selected", "pressed")} if target else {}
     if target:
-        identity["heading"] = (target.get("context") or {}).get("heading")
+        context = target.get("context") or {}
+        identity["heading"] = context.get("heading")
+        for key in ("row_header", "legend"):
+            if context.get(key):
+                identity[key] = context[key]
     material = {
         "url": observation.get("url"), "tab": observation.get("tab_id"), "action": action,
         "target": identity, "direction": decision.get("direction"),
@@ -74,6 +78,8 @@ def semantic_action_key(decision, observation):
 
 
 def relevant_memories(session, owner, website_id, objective):
+    if not settings().agent_memory_enabled:
+        return []
     if settings().memory_enabled:
         from ..cognition.memory.service import Scope, best_effort, context
         return (best_effort(context, session, Scope(owner, website_id), objective) or {}).get("items", [])
@@ -81,7 +87,8 @@ def relevant_memories(session, owner, website_id, objective):
     words = set(re.findall(r"\w{3,}", objective.lower()))
     records = session.scalars(
         select(AgentMemory)
-        .where(AgentMemory.owner == owner, AgentMemory.website_id == website_id, AgentMemory.expires_at > time.time())
+        .where(AgentMemory.owner == owner, AgentMemory.website_id == website_id, AgentMemory.expires_at > time.time(),
+               ~select(MemoryPolicy.owner).where(MemoryPolicy.owner == owner, MemoryPolicy.enabled.is_(False)).exists())
         .order_by(AgentMemory.created_at.desc())
         .limit(100)
     ).all()
@@ -102,12 +109,22 @@ def relevant_memories(session, owner, website_id, objective):
 
 
 def save_memory(session, job, task):
+    if not settings().agent_memory_enabled or not task.options.get("memory_enabled"):
+        return
+    from ..cognition.memory.service import best_effort
     if settings().memory_enabled:
         from ..cognition.memory.integration import task_outcome
-        from ..cognition.memory.service import best_effort
         best_effort(task_outcome, session, job, task.objective, task.result)
-        return
+    else:
+        best_effort(_save_legacy, session, job, task)
 
+
+def _save_legacy(session, job, task):
+    # A rollout toggle must not override opt-out or race a workspace wipe.
+    from ..cognition.memory.service import policy, source_key
+    current = policy(session, job.owner, lock=True)
+    if not current.enabled or session.get(MemoryTombstone, (job.owner, source_key(job.owner, job.id))):
+        return
     session.add(
         AgentMemory(
             owner=job.owner,
@@ -115,7 +132,7 @@ def save_memory(session, job, task):
             source_job_id=job.id,
             objective=task.objective,
             content=task.result,
-            expires_at=time.time() + settings().retention_days * 86400,
+            expires_at=time.time() + min(current.retention_days, settings().retention_days) * 86400,
         )
     )
 

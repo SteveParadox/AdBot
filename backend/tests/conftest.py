@@ -26,6 +26,7 @@ os.environ["ADBOT_USER_AGENT_ROTATABLE_SERVICES"] = ""
 os.environ["ADBOT_AUTHORIZED_DOMAINS"] = ""
 os.environ["ADBOT_FIXTURE_MODE"] = "true"
 os.environ["ADBOT_RATE_PER_MINUTE"] = "10000"
+os.environ.setdefault("ADBOT_PUBLIC_RATE_PER_MINUTE", "10000")
 os.environ["ADBOT_ARTIFACT_DIR"] = tempfile.mkdtemp(prefix="adbot-artifacts-")
 
 import pytest

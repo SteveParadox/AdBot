@@ -7,25 +7,31 @@ import json
 from collections import Counter
 
 from ..config import settings
+from .evidence import valid_reference
 from .gaps import GapPlan, Subquestion
 from .policy import PublicPolicy
 from .ranking import Independence
 from .shared_cache import digest
 
-VERSION = 2
+VERSION = 3
 MAX_CHECKPOINT_BYTES = 8 * 1024 * 1024
 COUNTERS = ("provider_requests", "provider_failures", "provider_ms", "provider_rate_limits")
 
 
-def policy_stamp():
+def policy_stamp(version=VERSION):
     cfg = settings()
-    return digest([VERSION, cfg.research_excluded_domains, cfg.user_agent_default,
+    return digest([version, cfg.research_excluded_domains, cfg.user_agent_default,
                    cfg.research_browser_enabled])
+
+
+def scope_stamp(engine):
+    return digest([engine.owner, engine.conversation, engine.question.model_dump(mode="json"),
+                   engine.mode.value, engine.country, engine.freshness])
 
 
 def capture(engine):
     return {
-        "version": VERSION, "policy": policy_stamp(),
+        "version": VERSION, "policy": policy_stamp(), "scope": scope_stamp(engine),
         "next_round": engine.next_round, "search_done": engine.search_done,
         "pending_ranked": engine.pending_ranked, "round_page_limit": engine.round_page_limit,
         "round_page_start": engine.round_page_start,
@@ -59,7 +65,13 @@ def restore(engine, state):
     Reject invalid state before mutating the engine. A policy change discards
     cached progress, never the already-charged durable task usage.
     """
-    if not isinstance(state, dict) or state.get("version") != VERSION or state.get("policy") != policy_stamp():
+    # Legacy v2 states were stored under the same owner-fenced job lease.
+    # All newly written states are also bound to the effective request.
+    if not isinstance(state, dict) or state.get("version") not in (2, VERSION):
+        return False
+    if state.get("policy") != policy_stamp(state["version"]):
+        return False
+    if (state["version"] == VERSION or "scope" in state) and state.get("scope") != scope_stamp(engine):
         return False
     try:
         if not 0 <= state["next_round"] <= engine.budget.rounds:
@@ -69,13 +81,24 @@ def restore(engine, state):
         if any(key != source["id"] or PublicPolicy().check(source["url"]) != source["url"]
                for key, source in state["sources"].items()):
             return False
-        if any(key != row["id"] or row["source_id"] not in state["sources"]
+        if len(state["evidence"]) > engine.budget.pages * 24:
+            return False
+        if any(key != row["id"] or not isinstance(row["quote"], str)
+               or not valid_reference(key, state["evidence"], state["sources"])
                for key, row in state["evidence"].items()):
             return False
         if any(p["evidence_id"] not in state["evidence"] for p in state["products"]):
             return False
         progress = state["synthesis_state"] or {}
-        if any(row["id"] not in state["evidence"] for row in progress.get("presented", [])):
+        offered = set()
+        for row in progress.get("presented", []):
+            observed = state["evidence"][row["id"]]
+            if (row["id"] in offered or row["quote"] != observed["quote"]
+                    or row["kind"] != observed["kind"] or row.get("page") != observed.get("page")
+                    or row.get("date") != observed.get("published_at")):
+                return False
+            offered.add(row["id"])
+        if any(not set(claim["evidence"]) <= offered for claim in progress.get("accepted", [])):
             return False
         if any(i not in state["evidence"] for c in state["claims"] + progress.get("accepted", []) for i in c["evidence"]):
             return False
@@ -84,7 +107,14 @@ def restore(engine, state):
         independence.parents = dict(index["parents"])
         independence.domains = dict(index["domains"])
         independence.fingerprints = {k: frozenset(v) for k, v in index["fingerprints"].items()}
-        if any(len(v) > 1024 for v in independence.fingerprints.values()):
+        # Union-find parents always point to themselves or a smaller root.
+        # Validate that invariant before calling root(), which compresses paths.
+        if (not independence.domains.keys() <= state["sources"].keys()
+                or not independence.fingerprints.keys() <= independence.domains.keys()
+                or not independence.parents.keys() <= set(independence.domains.values())
+                or any(len(v) > 1024 for v in independence.fingerprints.values())
+                or any(parent not in independence.parents or parent > key
+                       for key, parent in independence.parents.items())):
             return False
         plan = None
         if state["gap_plan"]:
@@ -92,7 +122,9 @@ def restore(engine, state):
             plan.questions = [Subquestion(**row) for row in state["gap_plan"]]
             if len(plan.questions) > 5 or any(i not in state["evidence"] for q in plan.questions for i in q.evidence):
                 return False
+        sources = {key: dict(row) for key, row in state["sources"].items()}
         metrics = dict(state["metrics"])
+        metrics["shared_origin_sources"] = independence.rebuild(sources)
         for key in COUNTERS:
             metrics[key] = Counter(metrics.get(key, {}))
         # Keep the lease-fenced usage count, including operations dispatched
@@ -102,7 +134,7 @@ def restore(engine, state):
             "next_round": state["next_round"], "search_done": state["search_done"],
             "pending_ranked": state["pending_ranked"], "round_page_limit": state["round_page_limit"],
             "round_page_start": state["round_page_start"], "queries": state["queries"], "hits": state["hits"],
-            "sources": state["sources"], "evidence": state["evidence"], "products": state["products"],
+            "sources": sources, "evidence": state["evidence"], "products": state["products"],
             "attempted": set(state["attempted"]), "content_hashes": set(state["content_hashes"]),
             "independence": independence, "gap_plan": plan, "coverage_rounds": state["coverage_rounds"],
             "claims": state["claims"], "notes": state["notes"], "result_quality": state["quality"],

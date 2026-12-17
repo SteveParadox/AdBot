@@ -1,6 +1,13 @@
 export type Planning = {
   specification: { dataset_query?: unknown; objective: string; instruction_clauses: string[]; constraints: string[]; success_criteria: string[]; output_format: string; ambiguities: { detail: string; category: string }[] };
   plan: { intent: { secondary_objectives: string[]; entities: string[]; optional_outcomes: string[]; ambiguities: { detail: string; category: string }[] }; subtasks: { id: string; description: string; kind: string; dependencies: string[]; status: string; attempts: number; actions?: number; max_attempts?: number; step_budget: number; outcome: string }[] };
+  strategy?: {
+    method: string; reason: string; alternatives: string[]; remaining_steps: number;
+    observation_count: number; uncovered: number[]; evidence_state: string;
+    stagnant: number; observed_controls: number; history_items: number;
+  };
+  strategy_changes?: { from: string; to: string; reason: string }[];
+  ready_subtasks?: string[];
   active_subtask: string | null;
   generation: number;
   warnings: string[];
@@ -25,6 +32,8 @@ export function AgentPlan({ planning }: { planning?: Planning | null }) {
       </details>
       {[...planning.specification.ambiguities, ...planning.plan.intent.ambiguities].map((a, i) => <p className="hint" key={i}>{a.category}: {a.detail}</p>)}
       {planning.warnings.map((warning, i) => <p role="status" key={i}>{warning}</p>)}
+      {planning.ready_subtasks && planning.ready_subtasks.length > 1 &&
+        <p className="hint">Ready branches {planning.ready_subtasks.join(", ")}</p>}
       <ol>{planning.plan.subtasks.map(node => <li key={node.id}>
         <strong>{node.description}</strong> — {node.status}{node.id === planning.active_subtask ? " (current)" : ""}
         <p className="hint">{node.id} · Depends on: {node.dependencies.join(", ") || "None"} · Actions {node.actions ?? node.attempts}/{node.step_budget}

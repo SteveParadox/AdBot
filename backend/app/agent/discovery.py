@@ -40,7 +40,7 @@ def source_score(objective, element):
     except ValueError:
         return -100
     context = element.get("context")
-    context = str(context.get("heading", "")) if isinstance(context, dict) else ""
+    context = " ".join(str(context.get(key, "")) for key in ("heading", "row_header", "legend")) if isinstance(context, dict) else ""
     topical = relevance(objective, name)
     score = 5 * topical + 2 * relevance(objective, context) + relevance(objective, href)
     score += 8 * bool((label | path) & _CATALOG)
@@ -280,7 +280,8 @@ def compact_page(observation, objective, *, elements, groups, actions=(), form_i
                                          not element.get("focused"), -source_score(objective, element)))
     fields = {"element_id", "role", "name", "href", "tag", "type", "actionable", "visible",
               "disabled", "readonly", "form", "focused", "context", "expanded", "selected", "blocked_by_modal",
-              "search_interface", "controls", "active_descendant", "placeholder", "ambiguous", "sensitive"}
+              "search_interface", "controls", "active_descendant", "placeholder", "ambiguous", "sensitive",
+              "invalid", "validation_message", "busy", "frame", "shadow_depth"}
     concise = []
     for element in available[:18]:
         row = {key: value for key, value in element.items() if key in fields}
@@ -292,7 +293,8 @@ def compact_page(observation, objective, *, elements, groups, actions=(), form_i
         row["name"] = (row.get("name") or "")[:160]
         if isinstance(row.get("context"), dict):
             row["context"] = {key: str(value)[:120] for key, value in row["context"].items()
-                              if key in {"heading", "region"}}
+                              if key in {"name", "heading", "region", "row_header", "row_index", "legend",
+                                         "position", "set_size"} and value}
         concise.append(row)
     ranked = sorted(groups, key=lambda group: (
         group.get("kind") == "detail",
@@ -326,8 +328,18 @@ def task_token_allowance(maximum, spent, *, fallback_reserve, primary, purpose=N
     return max(0, available - fallback), fallback, final
 
 
+_NEGATIVE_INPUT = r"\b(?:do\s+not|must\s+not|mustn['’]t|never|without|no|don['’]t|avoid)\s+"
+_NO_FORM = re.compile(
+    _NEGATIVE_INPUT
+    + r"(?:(?:use|using|fill(?:ing)?(?:\s+out)?|complete|completing)\s+)?"
+    r"(?:(?:the|a|any|site|website)\s+)*(?:forms?|form input)\b", re.I,
+)
+_NO_TEXT = re.compile(
+    _NEGATIVE_INPUT + r"(?:typ(?:e|ing)|enter(?:ing)?|input(?:ting)?|writ(?:e|ing))\s+"
+    r"(?:(?:any|the|new)\s+)*(?:text|data|information|anything|input)\b", re.I,
+)
 _NO_SEARCH = re.compile(
-    r"\b(?:do\s+not|must\s+not|never|without|no|don['’]t|avoid)\s+"
+    _NEGATIVE_INPUT +
     r"(?:(?:use|using|perform|performing|fill|filling)\s+)?(?:(?:the|a|any|site|website|read.only)\s+)*"
     r"(?:search(?:es|ing|\s+bars?)?|forms?|form input|enter(?:ing)?\s+(?:text|data)|submit(?:ting)?|submissions?)\b",
     re.I,
@@ -345,8 +357,13 @@ def read_search_permission(objective, options, intent=None, criteria=()):
             and not search_forbidden(objective, criteria))
 
 
+def form_forbidden(objective, criteria, *, text_entry=False):
+    return any(_NO_FORM.search(text) or (text_entry and _NO_TEXT.search(text)) for text in (objective, *criteria))
+
+
 def search_forbidden(objective, criteria):
-    return any(_NO_SEARCH.search(text) for text in (objective, *criteria))
+    return (form_forbidden(objective, criteria, text_entry=True)
+            or any(_NO_SEARCH.search(text) for text in (objective, *criteria)))
 
 
 def search_control(element, approved_posts=()):
