@@ -132,6 +132,8 @@ class Controller:
         # observation. A route may fall back after an initial catalog scan.
         self._review_view = {
             "observation": data, "fingerprint": data["fingerprint"], "tab": self.active,
+            "documents": (self.observer.generation, tuple(self.observer.scopes)),
+            "targets": self.observer.private_targets,
             "options": {"directory": directory, "structure": structure, "research": research,
                         "_review_controls": self.observer.control_scope},
         }
@@ -144,7 +146,16 @@ class Controller:
                 or view["tab"] != self.active or self.page.url != self.observer.observed_url
                 or self.observer.pending_query is not None):
             raise ValueError("Page changed or observation superseded while awaiting review")
-        return await self.observe(**view["options"])
+        current = await self.observe(**view["options"])
+        # A different signed destination can have exactly the same public
+        # representation. Compare raw metadata only in live controller memory,
+        # never in a persisted fingerprint, exception or review payload.
+        if (view["documents"] != self._review_view["documents"]
+                or view["targets"] != self._review_view["targets"]):
+            self._review_view = None
+            await self.observer.discard_targets()
+            raise ValueError("Page changed while awaiting review; replanning required")
+        return current
 
     async def navigate(self, url):
         if url.startswith(("http://", "https://")):

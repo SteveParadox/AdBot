@@ -30,7 +30,8 @@ def redact(text):
     text = re.sub(r"(?i)(bearer\s+)[A-Za-z0-9._~-]{12,}", r"\1[redacted]", text)
     text = re.sub(r"(?i)(\bauthorization\s*[:=]\s*)(?:(?:basic|bearer|token)\s+)?[^\s,;]+",
                   r"\1[redacted]", text)
-    return re.sub(r"(?i)((?:(?:api|private)[_-]?key|password|passcode|token|secret|session(?:[_-]?id)?|"
+    return re.sub(r"(?i)((?:(?:api|private)[_-]?key|pass[_-]?(?:word|wd|code)|token|secret|session(?:[_-]?id)?|"
+                  r"\b(?:otp|pin|one[-_ ]?time[-_ ]?code)|"
                   r"signature|credential)\s*[:=]\s*)[^\s,;]+", r"\1[redacted]", text)
 
 
@@ -98,15 +99,20 @@ class Observer:
         self.scopes = {}
         nodes = data.pop("visited")
         roots = data.pop("open_shadow_roots")
-        blocked = 0
+        blocked = timeouts = 0
         pending = [(f, 1) for f in page.main_frame.child_frames[:13]]
         scanned = 0
-        while pending and scanned < 12 and nodes < 6000 and len(data["elements"]) < 2000:
+        # Share the former 12 x 500 ms ceiling. A slow but permitted child
+        # can consume more of the window without extending the total budget.
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + 6
+        while (pending and scanned < 12 and nodes < 6000 and len(data["elements"]) < 2000
+               and loop.time() < deadline):
             frame, depth = pending.pop(0)
             scanned += 1
             doc = None
             try:
-                async with asyncio.timeout(.5):
+                async with asyncio.timeout_at(min(loop.time() + 1.5, deadline)):
                     if depth > 3 or not await self.frame_allowed(frame):
                         blocked += 1
                         continue
@@ -143,14 +149,17 @@ class Observer:
                     data["form_revisions"].extend(extra["form_revisions"])
                     data["elements"].extend({**entry, "frame": info} for entry in extra["elements"])
                     pending.extend((child, depth + 1) for child in frame.child_frames[:13])
-            except (BrowserError, ValueError, TimeoutError):
+            except TimeoutError:
+                timeouts += 1
+                blocked += 1
+            except (BrowserError, ValueError):
                 blocked += 1
             finally:
                 if doc is not None:
                     await doc.dispose()
         await asyncio.gather(*(doc.dispose() for _, doc, _ in old.values()), return_exceptions=True)
         data["candidate_limit"] |= bool(pending or blocked)
-        return {"blocked_frames": blocked, "frames_observed": len(self.scopes),
+        return {"blocked_frames": blocked, "frame_timeouts": timeouts, "frames_observed": len(self.scopes),
                 "frame_limit": bool(pending), "open_shadow_roots": roots,
                 "closed_shadow_roots": "unsupported", "scanned_nodes": nodes}
 
@@ -176,11 +185,16 @@ class Observer:
             return {k: self.sanitize(v) for k, v in value.items()}
         return value
 
+    async def discard_targets(self):
+        """Retire the current target set before yielding to browser cleanup."""
+        handles = self.bindings
+        self.bindings, self.registry, self.private_targets = {}, {}, {}
+        await asyncio.gather(*(h.dispose() for h in handles.values()), return_exceptions=True)
+
     async def observe(self, page, tab_id, goal="", _retry=0, *, directory=False, structure=False, research=False,
                       _review_controls=None):
         start = time.perf_counter()
-        await asyncio.gather(*(h.dispose() for h in self.bindings.values()), return_exceptions=True)
-        self.bindings, self.registry, self.private_targets = {}, {}, {}
+        await self.discard_targets()
         same_document = False
         if self.document is not None and self.page == page:
             try:
@@ -204,7 +218,7 @@ class Observer:
             self.generation += 1
         self.page, self.tab_id = page, tab_id
         if _review_controls is not None:
-            if self.pending_query or not same_document or page.url != self.observed_url:
+            if self.pending_query:
                 raise ValueError("Control scope changed while awaiting review")
             query, excluded = _review_controls
         else:
@@ -215,6 +229,8 @@ class Observer:
         if not same_document or page.url != self.observed_url:
             self.expanded_nodes.clear()
             self.expansions = 0
+            if _review_controls is not None:
+                raise ValueError("Control document changed while awaiting review")
             if query:
                 expansion["expansion"] = "document_changed"
                 query = None

@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from app.agent import semantic_observer
-from app.agent.collection_state import filtered_url
+from app.agent.collection_state import filtered_url, sensitive_url
 from app.agent.directory import READ_DIRECTORY, DirectoryCollection, directory_result
 from app.agent.structure import READ_STRUCTURE
 from test_accessibility import decision
@@ -24,6 +24,16 @@ def test_unverified_url_selectors_do_not_establish_an_entire_collection(selector
 @pytest.mark.parametrize("selector", ["", "?page=1", "?p=2", "?offset=0", "?offset=250", "#?page=2"])
 def test_plain_numeric_paging_is_preserved(selector):
     assert not filtered_url(URL + selector)
+
+
+@pytest.mark.parametrize("field", ["passcode", "OTP", "one-time-code", "one_time_code", "pin"])
+def test_one_time_credentials_stay_out_of_public_urls_and_prose(field):
+    for prefix in ("?", "#/send?"):
+        location = URL + prefix + field + "=MARK_PRIVATE"
+        assert sensitive_url(location)
+        assert "MARK_" not in semantic_observer.redact(f"{location} {field}=MARK_PRIVATE")
+    public = URL + "?spin=clockwise&pinpoint=north&opinion=neutral"
+    assert not sensitive_url(public) and semantic_observer.redact(public) == public
 
 
 @pytest.mark.parametrize("selector,expected", [
@@ -204,6 +214,26 @@ async def test_projected_controls_and_feedback_do_not_echo_private_values(catalo
 
 
 @pytest.mark.browser
+async def test_credential_hints_do_not_disable_related_public_search_or_controls(catalog_page):  # noqa: F811
+    await catalog_page.set_content("""<main><h1>Account records</h1>
+        <input aria-label="Refresh token" value=MARK_REFRESH>
+        <textarea aria-label=Authorization>MARK_AUTH</textarea>
+        <input placeholder=Password aria-label=Entry value=MARK_PASSWORD>
+        <div contenteditable=true role=textbox aria-label=Passcode>MARK_CODE</div>
+        <div contenteditable aria-label="Private key">MARK_PRIVATE</div>
+        <div contenteditable=plaintext-only aria-label="One time code">MARK_PLAIN</div>
+        <input aria-label="Search authorization records" type=search value=public>
+        <input aria-label="Pinpoint" name=address value=public>
+        <button type=button>Refresh token list</button></main>""")
+    for options in ({}, {"structure": "interactive"}, {"structure": True}, {"directory": ENTITY}):
+        obs = await semantic_observer.Observer().observe(catalog_page, "t1", **options)
+        assert "MARK_" not in json.dumps(obs)
+        names = {e["name"] for e in obs["elements"] if e["actionable"]}
+        assert names == {"Search authorization records", "Pinpoint", "Refresh token list"}
+        assert obs["headings"] == ["Account records"]
+
+
+@pytest.mark.browser
 async def test_assisted_reobservation_keeps_stable_input_and_rejects_changed_private_fields(catalog_page):  # noqa: F811
     page, observer = catalog_page, semantic_observer.Observer()
     await page.set_content("""<form><input name=destination type=hidden value=north>
@@ -322,9 +352,9 @@ def assisted_controller(page, monkeypatch):
     runner.gate.set()
     controller = Controller(runner, page.context, page, {})
 
-    async def review(data, href=URL + "?page=2"):
-        nav = decision("NAVIGATE", url=href)
-        return await core.AgentRunner.review(runner, 1, nav, controller, data)
+    async def review(data, href=URL + "?page=2", request=None):
+        proposed = request or decision("NAVIGATE", url=href)
+        return await core.AgentRunner.review(runner, 1, proposed, controller, data)
 
     return controller, review
 
@@ -377,6 +407,73 @@ async def test_scoped_approval_preserves_prior_exclusions_and_charges_no_extra_e
         assert not (await controller.observe())["elements"]
     with pytest.raises(ValueError, match="expansion budget exhausted"):
         observer.request_controls(page, controller.active, "Filter")
+
+
+@pytest.mark.browser
+async def test_assisted_approval_never_binds_a_changed_redacted_link(catalog_page, monkeypatch):  # noqa: F811
+    page = catalog_page
+    controller, review = assisted_controller(page, monkeypatch)
+    for options in ({}, {"structure": True}, {"directory": ENTITY}):
+        await page.set_content('<a href="/first?signature=MARK_ONE" rel="next">Next</a>')
+        await page.locator("a").focus()
+        before = await controller.observe(**options)
+        target, = before["elements"]
+        assert target["href"] == "[redacted]" and "MARK_" not in json.dumps(before)
+        press = decision("PRESS_KEY", key="Enter", target={"element_id": target["element_id"]})
+        assert await review(before, request=press)
+        initial = await controller.observe(**options)
+        await page.locator("a").evaluate("e=>e.href='/first?signature=MARK_TWO'")
+        with pytest.raises(ValueError, match="changed"):
+            await review(initial, request=press)
+        with pytest.raises(ValueError):
+            await controller.observer.resolve(press, page, controller.active)
+        after = await controller.observe(**options)
+        # The guard must not publish a hash of the changed secret either.
+        assert initial["fingerprint"] == after["fingerprint"] and "MARK_" not in json.dumps(after)
+
+
+@pytest.mark.browser
+async def test_delayed_permitted_frame_can_use_remaining_shared_inspection_time(catalog_page, monkeypatch):  # noqa: F811
+    import asyncio
+
+    page = catalog_page
+    await page.set_content('<iframe srcdoc="<button>Review</button>"></iframe>')
+    observer = semantic_observer.Observer()
+    check = observer.frame_allowed
+    calls = 0
+
+    async def delayed(*args):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            await asyncio.sleep(.55)
+        return await check(*args)
+
+    monkeypatch.setattr(observer, "frame_allowed", delayed)
+    observation = await observer.observe(page, "t1", structure=True)
+    assert calls >= 2 and observation["observation_metrics"]["frames_observed"] == 1
+    assert any(e["name"] == "Review" and e["actionable"] for e in observation["elements"])
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("child", [False, True])
+async def test_replaced_documents_with_only_hidden_fields_expire_approvals(catalog_page, monkeypatch, child):  # noqa: F811
+    page = catalog_page
+    content = "<main>Inventory<form><input type=hidden name=revision value=MARK_ONE></form></main>"
+    await page.set_content(f'<iframe srcdoc="{content}"></iframe>' if child else content)
+    controller, review = assisted_controller(page, monkeypatch)
+    snapshot = await controller.observe(structure=True)
+    assert not snapshot["elements"] and "MARK_" not in json.dumps(snapshot)
+    if child:
+        assert snapshot["observation_metrics"]["frames_observed"] == 1
+    scope = page.frames[-1]
+    await scope.evaluate("""()=>{
+      const replacement=document.documentElement.cloneNode(true);
+      replacement.querySelector('input').value='MARK_TWO';
+      document.documentElement.replaceWith(replacement);
+    }""")
+    with pytest.raises(ValueError, match="changed"):
+        await review(snapshot)
 
 
 @pytest.mark.browser

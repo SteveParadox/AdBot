@@ -4,7 +4,8 @@ from urllib.parse import parse_qsl, unquote, urlsplit
 
 
 _CREDENTIAL = re.compile(
-    r"(?:^|[-_.])(?:api[-_]?key|(?:access|refresh|auth|id)?[-_]?token|pass(?:word|wd)|secret|"
+    r"(?:^|[-_.])(?:api[-_]?key|(?:access|refresh|auth|id)?[-_]?token|pass[-_]?(?:word|wd|code)|secret|"
+    r"otp|pin|one[-_]?time[-_]?code|"
     r"session(?:[-_]?id)?|sid|sig(?:nature)?|credential|authorization|auth|private[-_]?key)$", re.I,
 )
 

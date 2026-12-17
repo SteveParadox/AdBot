@@ -91,9 +91,16 @@ METADATA = r"""(e,scan) => {
  if(modal.present&&!modal.active?.contains(node))modalBlocked=true;
  }
  const credentialHint=[fallback_name,e.name,e.autocomplete,e.id].join(' ').replace(/[_-]+/g,' ');
+ // A generic accessible name must not suppress a more specific field hint.
+ // Match whole hints to avoid hiding ordinary searches about authentication.
+ const credentialField = () => [fallback_name,e.name,e.id,e.placeholder,e.title,e.getAttribute('aria-label'),
+   e.getAttribute('autocomplete'),...labels].some(hint=>{
+     const field=text(hint).replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[_\s-]+/g,' ');
+     return /^(?:(?:enter|paste|your|current|new|confirm|repeat) )*(?:authorization(?: header| code)?|(?:auth|refresh|access|session|api|id|bearer)? ?token|pass ?(?:word|code)|private ?key|api ?key|otp|pin|one ?time ?code|secret)\s*[:*]?$/i.test(field);
+   });
  const sensitive=['password','file','hidden'].includes(type)||((['input','textarea','select'].includes(tag)||e.isContentEditable)&&
    (/password|passcode|credit.?card|card.?number|cvc|cvv|api.?key|private.?key|access.?token|secret|\b(?:otp|pin|one time code)\b/i.test(credentialHint)||
-    /(?:^|\s)cc-/.test(e.autocomplete||'')));
+    /(?:^|\s)cc-/.test(e.autocomplete||'')||credentialField()));
  const error=invalid(e)&&!sensitive?refs('aria-errormessage').slice(0,4)
    .map(id=>e.getRootNode().getElementById(id)).filter(readable).map(n=>text(n.innerText)).join(' '):'';
  const disabled=hostBlocked||!!e.matches(':disabled')||!!e.closest('[aria-disabled=true],[inert]');
@@ -176,7 +183,7 @@ DOM = r"""(state,budget) => {
  const roots=[[document,0]],elements=[],sensitive_values=[];
  const scan={forms:new WeakMap(),modals:new WeakMap([[document,modal]])};
  const end=performance.now()+500;
- let visited=0,limited=false;
+ let visited=0,limited=false,privateEditor=false;
  for(let i=0;i<roots.length;i++){
    const [root,depth]=roots[i];
    const walker=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT);
@@ -187,9 +194,17 @@ DOM = r"""(state,budget) => {
        if(depth<4&&roots.length<33)roots.push([e.shadowRoot,depth+1]);
        else limited=true;
      }
-     if(!e.matches(CONTROL_QUERY))continue;
+     const control=e.matches(CONTROL_QUERY);
+     if(!control && !(e.hasAttribute('contenteditable')&&e.isContentEditable))continue;
      const item=metadata(e,scan);
      if(item.sensitive&&e.value)sensitive_values.push(e.value);
+     if(item.sensitive&&e.isContentEditable){
+       // Rich-text editors have no value property. Protect their rendered
+       // and DOM representations as well as truncated page-text projections.
+       privateEditor=true;
+       for(const value of new Set([e.innerText,e.textContent]))if(value)sensitive_values.push(value);
+     }
+     if(!control)continue;
      if(budget.collection){
        // Accessible names can include editors, hidden linked text or a
        // contenteditable's current value. Keep the raw metadata private.
@@ -230,6 +245,7 @@ DOM = r"""(state,budget) => {
  let viewport='',viewport_limited=false,collectionText='';
  const excluded='script,style,textarea,select,[hidden],[inert],[aria-hidden=true],[contenteditable]:not([contenteditable=false])';
  const unavailable=budget.collection?excluded+',form':excluded;
+ const projectText=budget.collection||privateEditor||(limited&&scope?.querySelector('[contenteditable]'));
  if(scope&&window===window.top){
    const walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);
    const range=document.createRange();
@@ -242,7 +258,7 @@ DOM = r"""(state,budget) => {
      if(budget.collection && !painted(p))continue;
      range.selectNodeContents(n);
      const r=range.getBoundingClientRect();
-     if(budget.collection&&r.width&&r.height&&collectionText.length<12000){
+     if(projectText&&r.width&&r.height&&collectionText.length<12000){
        collectionText+=(collectionText?'\n':'')+n.data.slice(0,12000).trim();
      }
      if(r.width&&r.height&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth){
@@ -253,7 +269,7 @@ DOM = r"""(state,budget) => {
  const headingScope=modal.present?modal.active:document;
  const headings=Array.from(headingScope?.querySelectorAll('h1,h2,h3,[role=heading]')||[]).slice(0,30)
    .filter(e=>!budget.collection || readableIn(e,modal.active));
- return {source_url:location.href,title:document.title,text:(budget.collection?collectionText:(scope?.innerText||'')).slice(0,12000),viewport_text:viewport.slice(0,6000),
+ return {source_url:location.href,title:document.title,text:(projectText?collectionText:(scope?.innerText||'')).slice(0,12000),viewport_text:viewport.slice(0,6000),
  viewport_limited:viewport_limited||viewport.length>6000,blocking_modal:modal.present,
  headings:headings.map(e=>((budget.collection?e.innerText:e.textContent)||'').slice(0,200)),elements,
  candidate_limit:limited,sensitive_values,visited,open_shadow_roots:roots.length-1,form_revisions:[state.observedForm],
