@@ -46,6 +46,13 @@ def column_role(header):
     return "context"
 
 
+def requires_records(request):
+    """Explicit counts and a named record projection require row-level evidence."""
+    return bool(request.counts or len(request.fields) > 1 and any(
+        column_role(form) == "identity" for field in request.fields for form in _forms(field)
+    ))
+
+
 def inventory_size_met(objective, records):
     """Enforce each explicit bound on the same independently verified identities."""
     request = inventory_request(objective)
