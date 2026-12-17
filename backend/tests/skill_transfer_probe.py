@@ -12,7 +12,7 @@ from playwright.async_api import async_playwright
 from sqlalchemy import select
 
 from app.agent.claim_review import publishable
-from app.agent.model import ModelClient
+from app.agent.model import ModelCallBudgetExceeded, ModelClient
 from app.agent.runner import AgentRunner
 from app.config import settings
 from app.db import AgentStep, AgentTask, Job, Session
@@ -52,7 +52,8 @@ def post(client, endpoint, **payload):
 async def attempt(client, browser, site, mode, heading, columns, records):
     objective = f"List {heading} with " + " and ".join(columns)
     html = markup(heading, columns, records)
-    calls, loads, sizes = [], [], []
+    calls, refused, loads, sizes = [], [], [], []
+    quota = 2 if mode.startswith("limited_") else None
 
     async def isolated(runner):
         # No proxy, service, fixture listener or DNS. All requests are locally
@@ -76,6 +77,9 @@ async def attempt(client, browser, site, mode, heading, columns, records):
             await context.close()
 
     async def answer(self, kind, payload, schema, *args, **kwargs):
+        if quota is not None and len(calls) >= quota:
+            refused.append(kind)
+            raise ModelCallBudgetExceeded("Simulated provider request allowance exhausted")
         calls.append(kind)
         sizes.append(len(json.dumps(payload, ensure_ascii=False, default=str).encode()))
         if kind == "plan":
@@ -102,7 +106,7 @@ async def attempt(client, browser, site, mode, heading, columns, records):
 
     started = time.perf_counter()
     identifier = post(client, "/api/agent/tasks", website_id=site["id"], objective=objective, max_steps=4,
-                      mode="autonomous", memory_enabled=mode != "memory_off")["id"]
+                      mode="autonomous", memory_enabled=not mode.endswith("memory_off"))["id"]
     with patch.object(AgentRunner, "run", isolated), patch.object(ModelClient, "request", answer):
         lease = claim()
         if not lease or lease[0] != identifier:
@@ -119,17 +123,25 @@ async def attempt(client, browser, site, mode, heading, columns, records):
         required = [dict(zip(columns, row)) for row in records]
         values = [row["fields"] for row in actual]
         evidence = {item["id"]: item for item in result.get("evidence", [])}
-        supported = all(row["source_url"] == site["base_url"] and
+        supported = sum(row["source_url"] == site["base_url"] and
+                        evidence.get(f"capture-{row['step_id']}", {}).get("url") == site["base_url"] and
                         " | ".join(row["fields"][name] for name in columns) in
-                        evidence.get(f"capture-{row['step_id']}", {}).get("quote", "").splitlines() for row in actual)
+                        evidence[f"capture-{row['step_id']}"]["quote"].splitlines() for row in actual)
         checks = result.get("verification", {}).get("checks", [])
-        valid = (values == required and supported and any(c.get("criterion") == objective for c in checks)
+        valid = (mode != "bad_citation" and values == required and supported == len(required)
+                 and all(c.get("met") is True and c["evidence_ids"] and set(c["evidence_ids"]) <= evidence.keys()
+                         for c in checks) and any(c.get("criterion") == objective for c in checks)
                  and publishable(result, task.memory, require_receipt=True))
         verified = job.status == "completed" and valid
         return {"mode": mode, "objective": objective, "terminal": job.status, "verified": verified,
                 "false_success": job.status == "completed" and not valid, "rows": len(values),
                 "expected_rows": len(required), "correct_rows": sum(row in required for row in values),
+                "supported_rows": supported, "expected_fields": len(required) * len(columns),
+                "correct_fields": sum(actual.get(key) == value for actual, expected in zip(values, required)
+                                      for key, value in expected.items()),
+                "duplicates": len(values) - len({tuple(sorted(row.items())) for row in values}),
                 "steps": len(steps), "document_loads": len(loads), "calls": calls,
+                "request_allowance": quota, "refused": refused,
                 "model_input_json_bytes": sum(sizes), "elapsed_ms": elapsed_ms,
                 "capture_origins": [step.outcome.get("decision_origin") for step in captures],
                 "skill_report": bool(result.get("skill_report"))}
@@ -162,16 +174,18 @@ async def evaluate(client, *, cases=CASES, repeats=1):
                         if len(items) != 1:
                             raise AssertionError(("Expected one skill from a verified trace", attempts[-1]))
                         candidate = items[0]
-                        for mode in ("memory_off", "candidate"):
+                        for mode in ("memory_off", "candidate", "limited_memory_off", "limited_candidate"):
                             await run(mode)
                         path = f"{SKILLS}/{candidate['id']}/review"
                         active = post(client, path, action="approve", digest=candidate["digest"],
                                       revision=candidate["revision"],
                                       **({"acknowledge_mapping": True} if candidate.get("mapping") else {}))
                         await run("approved")
+                        await run("limited_approved")
                         await run("bad_citation")
                         post(client, path, action="retire", digest=active["digest"], revision=active["revision"])
                         await run("retired")
+                        await run("limited_retired")
             finally:
                 await browser.close()
     return attempts
