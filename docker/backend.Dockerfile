@@ -6,5 +6,9 @@ COPY backend/requirements.txt .
 RUN python -m pip install --no-cache-dir --index-url "$PIP_INDEX_URL" --retries 10 --timeout 60 -r requirements.txt && python -m playwright install --with-deps chromium firefox webkit
 RUN useradd --create-home --uid 10001 adbot && mkdir -p /app/data/screenshots && chown -R adbot:adbot /app /ms-playwright
 COPY --chown=adbot:adbot backend/ .
+ARG INSTALL_OFFLINE_SEMANTICS=false
+RUN if [ "$INSTALL_OFFLINE_SEMANTICS" = true ]; then \
+    python -m pip install --no-cache-dir --only-binary=:all: -r requirements.txt -r requirements-semantic.txt && \
+    python -m pip check && python install_semantics.py; fi
 USER adbot
 CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-proxy-headers", "--no-server-header", "--no-access-log"]

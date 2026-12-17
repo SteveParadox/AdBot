@@ -147,9 +147,16 @@ def literal_category(entity):
     return match[1] if match else ""
 
 
+def literal_tag(entity):
+    if not entity.startswith("semantic:"):
+        entity = inventory_subject(entity) or ""
+    match = re.fullmatch(r"semantic:(?:entries|items|records) tagged (.+)", entity)
+    return match[1] if match else ""
+
+
 def collection_role(entity):
     """Requested record type, independent of the broader catalogs to inspect."""
-    if not entity or literal_category(entity):
+    if not entity or literal_category(entity) or literal_tag(entity):
         return ""
     if entity in _KINDS:
         return entity
@@ -164,7 +171,7 @@ def collection_kinds(entity):
 def collection_topic(entity):
     if not entity or entity in _COLLECTIONS:
         return ""
-    if label := literal_category(entity):
+    if label := literal_category(entity) or literal_tag(entity):
         return label
     subject = entity.removeprefix("semantic:")
     return subject.rpartition(" ")[0] if collection_role(entity) else subject

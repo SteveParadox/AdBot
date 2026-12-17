@@ -7,7 +7,8 @@ from typing import Literal
 from pydantic import Field
 
 from ..schemas import Strict
-from .routing import collection_role, collection_topic, literal_category, words
+from .evidence_roles import incompatible_head, relationship, status_only
+from .routing import collection_role, collection_topic, literal_category, literal_tag, words
 
 
 class RecordAssessment(Strict):
@@ -137,7 +138,10 @@ def explicit_topic(row, topic, *, subject=None):
     labelled = category and (same_label(category, topic) or same_label(category, subject))
     positive, negative, other = _identity(row, subject)
     if labelled or positive:
-        if negative or other or _denied(observed, topic, subject):
+        description = row.get("description", "")
+        if (negative or other or _denied(observed, topic, subject)
+                or relationship(observed.removeprefix(row["name"]), subject) or status_only(description)
+                or incompatible_head(description, subject)):
             return "unknown", None
         return "match", positive or category
     if negative:
@@ -162,6 +166,12 @@ def direct_assessment(entity, row):
         if label and safe_excerpt(label, row["quote"]):
             return ("match" if literal_label_equal(label, topic) else "excluded"), label
         return "unknown", None
+    if tag := literal_tag(entity):
+        tags = [value for value in row.get("topics", []) if safe_excerpt(value, row["quote"])]
+        if tags:
+            match = next((value for value in tags if literal_label_equal(value, tag)), None)
+            return ("match" if match else "excluded"), match or tags[0]
+        return "unknown", None
     return explicit_topic(row, topic, subject=entity.removeprefix("semantic:"))
 
 
@@ -171,6 +181,7 @@ def safe_excerpt(quote, observed):
 
 def admissible_match(quote, observed, topic="", subject=""):
     return (safe_excerpt(quote, observed) and "?" not in quote and len(quote) >= 20 and len(set(words(quote))) >= 3
+            and not relationship(observed, subject or topic) and not status_only(quote)
             and not _denied(observed, topic, subject))
 
 
@@ -257,7 +268,7 @@ def verdict_digest(scope, row):
     """Detect stale checkpoint evidence. This is a consistency check, not authentication."""
     data = [scope, row.get("collection_kind"), row.get("source_url"), row.get("observed_url"), row.get("step_id"), row.get("id"),
             row["name"], row["category"], row.get("topics", []), row.get("description", ""),
-            row["quote"], row["classification"], row.get("classification_quote")]
+            row["quote"], row["classification"], row.get("classification_quote"), row.get("method")]
     return hashlib.sha256(json.dumps(data, ensure_ascii=False).encode()).hexdigest()
 
 
@@ -279,7 +290,7 @@ def apply_assessments(rows, payload, result, *, review=None):
         if record not in (_record(index + 1, row, False), _record(index + 1, row, True)):
             continue
         quote = record["excerpts"][assessment.evidence - 1]
-        if not safe_excerpt(quote, row["quote"]):
+        if not safe_excerpt(quote, row["quote"]) or status_only(quote):
             continue
         topic = membership_topic(payload["entity"], row)
         if assessment.classification == "match":

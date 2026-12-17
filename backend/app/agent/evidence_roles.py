@@ -1,0 +1,70 @@
+"""Relationships in a listing are different from identity or functional support.
+
+These guards describe *how* the requested item is mentioned. They do not name
+any product class, supply synonyms, or infer a positive category.
+"""
+import re
+
+from .routing import words
+
+
+_RELATIONS = {
+    "accessory": (
+        r"accessor(?:y|ies)|spare|replacement|(?:cover|case|sleeve|part|attachment|adapter)s? for|"
+        r"(?:compatible|for use|to use|works) with|(?:sold )?(?:designed )?to fit|requires (?:an? |your )?existing"
+    ),
+    "integration": (
+        r"integrat(?:es?|ing) with|(?:integration|connector|plug-?in|add-?on|extension)s?(?: for| with)?|"
+        r"(?:sync|import|export|connect)(?:s|ing)?\b[^.!?\n]{0,60}\b(?:from|to|with)\b"
+    ),
+    "creation": (
+        r"(?:build|make|create|develop|design) your own|(?:sdk|toolkit|api) (?:for|to)|"
+        r"(?:for|to) (?:build(?:ing)?|creat(?:e|ing)|develop(?:ing)?|design(?:ing)?)|"
+        r"train(?:ing)? to become|(?:startup|starter) (?:package|kit)s?|(?:builder|generator|sdk|api)\b"
+    ),
+    "reference": (
+        r"(?:book|article|podcast|report|course|tutorial|manual|review|news|comparison|guide)s? "
+        r"(?:about|of|for choosing|to choosing|to building|on|covering)|"
+        r"mentions?|compared (?:to|with)|evaluated by|tips (?:from|about|for)|(?:history|reviews?) of"
+    ),
+}
+_PATTERNS = {role: re.compile(rf"\b(?:{expression})\b", re.I) for role, expression in _RELATIONS.items()}
+_STATUS = re.compile(
+    r"\b(?:availability|opening hours|office hours|open on|will be announced|to be announced|coming soon|"
+    r"no (?:further )?(?:description|information|details)|details (?:pending|unavailable|to follow)|"
+    r"unreliable source|unconfirmed|rumou?red|out of stock)\b", re.I,
+)
+_NEGATIVE = re.compile(
+    r"(?<!\w)(?:no(?: longer)?|not|never|cannot|won't|unsupported|discontinued|excludes?|without|non-)\b|n['’]t\b",
+    re.I,
+)
+
+
+def relationship(text, subject):
+    for role, pattern in _PATTERNS.items():
+        match = pattern.search(text)
+        if match and not pattern.search(subject):
+            # A request for these roles is legitimate. The cue is a veto only
+            # when the relationship is incidental to the requested class.
+            cues = set(words(match[0])) - {"a", "an", "the", "of", "for", "to", "with", "your", "from"}
+            if not cues or not cues <= set(words(subject)):
+                return role
+    return ""
+
+
+def status_only(text):
+    return bool(_STATUS.search(text))
+
+
+def has_denial(text):
+    return bool(_NEGATIVE.search(text))
+
+
+def incompatible_head(description, subject):
+    """Detect a competing short identity differing in a requested modifier."""
+    target = words(subject)
+    observed = words(description.rstrip("."))
+    while observed and observed[0] in {"a", "an", "the"}:
+        observed.pop(0)
+    return bool(1 < len(observed) == len(target) and observed[:-1] != target[:-1]
+                and observed[-1].removesuffix("s") == target[-1].removesuffix("s"))
