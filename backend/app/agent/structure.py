@@ -7,6 +7,9 @@ from urllib.parse import urlsplit
 from pydantic import Field, model_validator
 
 from ..schemas import Strict
+from .outcomes import normalized
+from .qualification import (merge_qualified_records as merge_qualified_records, observed_facts,
+                            same_facts, withhold, witness)
 
 
 # Match browser semantics and repeated shapes. Site classes, IDs, field names,
@@ -258,18 +261,28 @@ def summarize_structure(groups, objective=None):
     ]
 
 
-def map_group(group, capture, *, preserve_context=False):
+def map_group(group, capture, *, preserve_context=False, observations=None, withheld=None, step_id=None):
     positions = [field.position for field in capture.fields]
     records = {}
+    names = {}
+    fingerprints = {} if observations is None else observations
+    blocked = {} if withheld is None else withheld
     example = group["records"][0]["segments"] if group["records"] else []
-    if max(capture.identity, *positions) > len(example):
+    if capture.identity > len(example) or max(positions) > len(example) and observations is None:
         raise ValueError("The proposed mapping referred to an unobserved position")
     for row in group["records"]:
         segments = row["segments"]
-        def value_at(position):
+        key = ""
+
+        def cells_at(position):
+            if position > len(example):
+                return []
             label = " ".join(example[position - 1]["label"].casefold().split())
-            matching = ([segment for segment in segments if " ".join(segment["label"].casefold().split()) == label] if label else
-                        segments[position - 1:position])
+            return ([segment for segment in segments if " ".join(segment["label"].casefold().split()) == label]
+                    if label else segments[position - 1:position])
+
+        def value_at(position):
+            matching = cells_at(position)
             if len(matching) != 1:
                 raise ValueError("An observed field has no unambiguous mapping across the selected rows")
             if matching[0].get("truncated"):
@@ -277,16 +290,33 @@ def map_group(group, capture, *, preserve_context=False):
             return matching[0]["value"]
 
         try:
-            values = {field.name: value_at(field.position) for field in capture.fields}
             identity = value_at(capture.identity)
-            if not identity or any(not value for value in values.values()):
+            key = normalized(identity) if preserve_context else identity
+            values = {field.name: value_at(field.position) for field in capture.fields}
+            if not key or any(not value for value in values.values()):
                 raise ValueError("The proposed mapping contains a missing field or identity")
-            if identity in records:
+            if observations is not None and (row.get("truncated") or any(s.get("truncated") for s in segments)):
+                raise ValueError("Incomplete evidence cannot establish an identity")
+            if key in blocked:
+                continue
+            if key in names:
+                if preserve_context and fingerprints[key] == observed_facts(segments, key):
+                    continue
                 raise ValueError("The proposed record identity is not unique within the observed region")
         except ValueError:
             if preserve_context:
+                # Ambiguous identity columns can implicate more than one
+                # candidate. Do not treat a failed field mapping as absence.
+                for candidate in {normalized(cell["value"]) for cell in cells_at(capture.identity)} - {""}:
+                    previous = records.pop(names.get(candidate), None)
+                    competing = [witness(step_id, previous[1])] if previous else []
+                    competing.append(witness(step_id, [s["value"] for s in segments]))
+                    withhold(blocked, candidate, "conflicting" if previous else "incomplete", *competing)
                 continue
             raise
+        names[key] = identity
+        if preserve_context:
+            fingerprints[key] = observed_facts(segments, key)
         excerpts = list(dict.fromkeys(segment["value"] for segment in segments if segment["value"] and not segment.get("truncated")))
         records[identity] = (values, excerpts[:12]) if preserve_context else values
     return records
@@ -306,7 +336,10 @@ def observed_total(group, capture):
 def add_capture(previous, group, capture, observation, step_id, *, max_rows, max_bytes, exhaustive, enumeration=False):
     if (not enumeration or exhaustive) and (group["truncated"] or group["observed_count"] != len(group["records"])):
         raise ValueError("The selected region exceeds the observation limit")
-    mapped = map_group(group, capture, preserve_context=enumeration and not exhaustive)
+    partial = enumeration and not exhaustive
+    withheld, observations = {}, {}
+    mapped = map_group(group, capture, preserve_context=partial, observations=observations if partial else None,
+                       withheld=withheld, step_id=step_id)
     total = observed_total(group, capture)
     page = urlsplit(observation["url"])
     scope = [page.scheme, page.netloc, group["label"], [field.name for field in capture.fields]]
@@ -317,15 +350,28 @@ def add_capture(previous, group, capture, observation, step_id, *, max_rows, max
     if previous and observation["url"] != previous["source_url"] and not group["label"]:
         raise ValueError("A stable observed collection heading is required to join separate pages")
     records = dict(previous.get("records", {}))
+    names = {(normalized(name) if partial else name): name for name in records}
+    for key in withheld:
+        records.pop(names.get(key), None)
     for identity, record in mapped.items():
-        fields, excerpts = record if enumeration and not exhaustive else (record, list(record.values()))
-        if identity in records and records[identity]["fields"] != fields:
-            raise ValueError("An observed record changed or the chosen identity refers to multiple records")
-        if identity not in records:
-            records[identity] = {"fields": fields, "source_url": observation["url"], "step_id": step_id}
-            if enumeration:
-                records[identity].update(identity=identity, observed_excerpts=excerpts)
-    if len(records) == len(previous.get("records", {})):
+        key = normalized(identity) if partial else identity
+        fields, excerpts = record if partial else (record, list(record.values()))
+        row = {"fields": fields, "source_url": observation["url"], "step_id": step_id}
+        if enumeration:
+            row.update(identity=identity, observed_excerpts=excerpts)
+        if partial:
+            row["observed_facts"] = observations[key]
+        prior = records.get(names.get(key))
+        if prior:
+            if partial and not same_facts(prior, row):
+                withhold(withheld, key, "changed", witness(prior["step_id"], prior["observed_excerpts"]),
+                         witness(step_id, excerpts))
+                del records[names[key]]
+            elif not partial and (names[key] != identity or prior["fields"] != fields):
+                raise ValueError("An observed record changed or the chosen identity refers to multiple records")
+        else:
+            records[identity] = row
+    if len(records) == len(previous.get("records", {})) and not withheld:
         raise ValueError("The selected region has no new records")
     state = {
         "scope": scope, "source_url": previous.get("source_url", observation["url"]),
@@ -337,12 +383,14 @@ def add_capture(previous, group, capture, observation, step_id, *, max_rows, max
         "records": records,
     }
     if enumeration:
+        if withheld:
+            state["withheld"] = withheld
         scopes = list(previous.get("observed_scopes", []))
         observed = [observation["url"], group["label"], group_signature(group)]
         if observed not in scopes:
             scopes.append(observed)
         state["observed_scopes"] = scopes
-    if len(records) > max_rows or len(json.dumps(state, ensure_ascii=False).encode()) > max_bytes:
+    if len(records) + len(withheld) > max_rows or len(json.dumps(state, ensure_ascii=False).encode()) > max_bytes:
         raise ValueError("The structured collection exceeds its resource budget")
     return state
 
@@ -391,17 +439,3 @@ def scroll_blocked(action, direction, observation, recent_actions):
     return (outcome.get("scroll_direction") == direction and before.get("y") == y == after.get("y")
             and before.get("height") == after.get("height") == scroll.get("height")
             and not outcome.get("record_groups_changed") and not outcome.get("content_changed"))
-
-
-def merge_qualified_records(previous, current):
-    """Combine independently classified candidates without conflating identities."""
-    records = {}
-    for row in [*previous, *current]:
-        if row.get("classification") != "match":
-            continue
-        identity = row["identity"]
-        key = identity
-        if key in records and records[key]["source_url"] != row["source_url"]:
-            key = f"{identity} @ {row['source_url']}"
-        records.setdefault(key, row)
-    return records

@@ -16,6 +16,7 @@ from ..config import settings
 from ..concurrency import database_call
 from ..db import AgentStep, AgentTask, emit, transaction
 from ..jobs import owned_job
+from . import qualification
 from .contracts import AnswerDraft, Decision, ExcerptSelection, Verification
 from .controller import Controller, NavigationFailed
 from .directory import DirectoryCollection, directory_link, directory_result, matching_collection
@@ -465,6 +466,8 @@ class AgentRunner(Runner):
         enumeration = getattr(self, "enumeration_mode", False)
         if enumeration and not structured:
             raise ValueError("Listing requires captured records with evidence of category membership")
+        if enumeration:
+            qualification.require_current(self.objective, self.memory)
         research = getattr(self, "research_mode", False)
         criteria = self.research_criteria() if research else self.verification_criteria()
         objective_criteria = list(criteria)
@@ -537,7 +540,7 @@ class AgentRunner(Runner):
                 criteria = [*criteria, coverage_criterion]
             if structured.get("restrict_to_objective"):
                 await self.classify_structured(structured)
-            if enumeration and not any(row.get("classification") == "match" for row in structured["records"].values()):
+            if enumeration and not qualification.has_current_match(self.memory, structured):
                 # An unrelated group does not invalidate the whole source.
                 self.reject_enumeration_source(structured, reject_url=False)
                 await self.checkpoint(self.controller)
@@ -573,6 +576,11 @@ class AgentRunner(Runner):
         }
         verification = (await self.verify_research(verification_payload, claim_checks) if research and not structured
                         else await self.ask_model("verify", verification_payload, Verification))
+        if enumeration:
+            reviewed = verification_payload.get("captured_records")
+            if (qualified != self.enumeration_records(structured) or not isinstance(reviewed, dict)
+                    or reviewed.get("records") != qualified):
+                raise ValueError("The verified listing changed during review")
         checks = verification.checks
         verification_ids = {row["id"] for row in verification_payload["evidence"]}
         from .research import verification_failures
@@ -668,12 +676,14 @@ class AgentRunner(Runner):
                         and set(capture_check.evidence_ids) <= verification_ids):
                     cited = set(capture_check.evidence_ids)
                     verified_records = [row for row in qualified.values() if f"capture-{row['step_id']}" in cited
-                                        and (not quantity or backed_by_capture(
-                                            row, evidence[f"capture-{row['step_id']}"], bindings))]
+                                        and backed_by_capture(row, evidence[f"capture-{row['step_id']}"],
+                                                              self.memory["capture_receipts"])]
                     if verified_records:
-                        from .structure import merge_qualified_records
                         old = self.memory.get("research_partial", {})
-                        merged = merge_qualified_records(old.get("structured_records", []), verified_records)
+                        merged = qualification.merge_qualified_records(
+                            old.get("structured_records", []), verified_records,
+                            self.memory["enumeration_review"]["withheld"],
+                        )
                         retained = {f"capture-{row['step_id']}" for row in merged.values()}
                         self.memory["research_partial"] = {
                             "partial": True, "claims": [], "structured_records": list(merged.values()),
@@ -770,6 +780,9 @@ class AgentRunner(Runner):
         from .classification import AssessmentBatch, validate_assessments
 
         cfg = settings()
+        enumeration = getattr(self, "enumeration_mode", False)
+        if enumeration:
+            qualification.require_current(self.objective, self.memory)
         pending = [row for row in capture["records"].values() if not row.get("classification")]
         size = min(40, cfg.agent_classification_batch_rows, max(1, (cfg.ai_max_request_chars - 3500) // 3000))
         for offset in range(0, len(pending), size):
@@ -783,6 +796,8 @@ class AgentRunner(Runner):
             if getattr(self, "enumeration_mode", False):
                 self.memory["enumeration_classification_calls"] = count + 1
             result = await self.ask_model("classify", payload, AssessmentBatch, wait_for_provider=False)
+            if enumeration:
+                qualification.require_current(self.objective, self.memory)
             validate_assessments(payload, result)
             for assessment in result.records:
                 row = rows[assessment.id - 1]
@@ -794,6 +809,9 @@ class AgentRunner(Runner):
                         row["classification"] = "unknown"
                     else:
                         row["classification_evidence"] = quote
+            if enumeration:
+                # Persist adverse votes before a later batch can be interrupted.
+                qualification.refresh(self.objective, self.memory, cfg)
             await self.checkpoint(self.controller)
         if ((not getattr(self, "enumeration_mode", False) or capture["exhaustive"])
                 and any(row["classification"] == "unknown" for row in capture["records"].values())):
@@ -803,6 +821,9 @@ class AgentRunner(Runner):
         capture = decision.capture
         exhaustive = exhaustive_request(self.objective)
         if getattr(self, "enumeration_mode", False):
+            qualification.require_current(self.objective, self.memory)
+            if any(proof.get("id") == f"capture-{step_id}" for proof in self.memory["evidence"]):
+                raise ValueError("This capture step already has an observed source")
             capture = capture.model_copy(update={"exhaustive": exhaustive, "total_quote": capture.total_quote if exhaustive else None})
         group = controller.observer.structural_groups.get(capture.group)
         if group is None or not any(summary["id"] == capture.group for summary in observation.get("record_groups", [])):
@@ -834,8 +855,10 @@ class AgentRunner(Runner):
         self.memory["planning"]["route"] = "structured_discovery"
         self.memory["evidence"].append(record_evidence)
         from .outcomes import bind_capture, quantity_request
-        if quantity_request(self.objective, self.options.get("success_criteria", [])):
+        if getattr(self, "enumeration_mode", False) or quantity_request(self.objective, self.options.get("success_criteria", [])):
             bind_capture(self.memory, record_evidence, state["records"].values())
+        if getattr(self, "enumeration_mode", False):
+            qualification.refresh(self.objective, self.memory, cfg)
         return {"records": len(state["records"]), "expected_count": state["expected_count"], **record_evidence}
 
     async def restore_tabs(self, controller):
@@ -2077,12 +2100,18 @@ class AgentRunner(Runner):
         retained = {row["id"] for row in self.memory.get("research_partial", {}).get("evidence", [])}
         self.memory["evidence"] = [row for row in self.memory["evidence"]
                                    if not row["id"].startswith("capture-") or row["id"] in retained]
+        if "enumeration_review" in self.memory:
+            qualification.refresh(self.objective, self.memory, settings())
 
     def enumeration_records(self, collection):
-        from .structure import merge_qualified_records
-
         previous = [] if collection.get("exhaustive") else self.memory.get("research_partial", {}).get("structured_records", [])
-        records = merge_qualified_records(previous, collection["records"].values())
+        records = qualification.merge_qualified_records(
+            previous, collection["records"].values(), self.memory.get("enumeration_review", {}).get("withheld", ()),
+        )
+        if getattr(self, "enumeration_mode", False) or "enumeration_review" in self.memory:
+            qualification.require_current(self.objective, self.memory)
+            if not qualification.grounded(self.memory, records.values()):
+                raise ValueError("The qualifying records no longer match their observed sources")
         cfg = settings()
         if len(records) > cfg.agent_collection_max_rows or len(json.dumps(records, ensure_ascii=False).encode()) > cfg.agent_collection_max_bytes:
             raise ValueError("Accumulated verified collection exceeds its resource budget")

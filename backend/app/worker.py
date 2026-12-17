@@ -229,7 +229,11 @@ async def _execute(job_id, token):
                         directory = task.memory.get("directory", {})
                         captured = task.memory.get("structured_capture")
                         if task.memory.get("research_partial"):
-                            task.result = task.memory["research_partial"]
+                            from .agent.qualification import consistent
+
+                            partial = task.memory["research_partial"]
+                            task.result = (partial if not partial.get("structured_records")
+                                           or consistent(task.objective, task.memory, partial) else None)
                         elif captured and (task.memory.get("execution_route") or {}).get("name") != "enumeration":
                             task.result = {
                                 "strategy": "structured_discovery", "partial": True, "claims": [],
