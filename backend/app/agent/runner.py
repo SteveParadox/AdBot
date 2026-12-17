@@ -632,13 +632,16 @@ class AgentRunner(Runner):
                 def validate_artifact():
                     with transaction() as session:
                         from ..db import DatasetExport
+                        from ..extraction.exporter import intact
 
                         artifact = session.get(DatasetExport, self.id)
                         if (
                             not artifact
                             or not artifact.filename
                             or artifact.rows < 1
-                            or not (settings().artifact_dir / "exports" / artifact.filename).is_file()
+                            or artifact.format != planning["specification"]["output_format"]
+                            or artifact.expires_at <= time.time()
+                            or not intact(artifact)
                         ):
                             raise ValueError("Requested export has not been produced and verified")
 
@@ -842,6 +845,11 @@ class AgentRunner(Runner):
                      source_verified=result["verification"]["dimensions"]["source_relevance"],
                      collection_complete=result["verification"]["dimensions"]["directory_coverage"]
                      and result["verification"]["dimensions"]["extraction_complete"])
+            if complete and any(node["status"] != "completed" for node in plan["plan"]["subtasks"]):
+                complete = False
+                explanation = "Required plan subtasks have not completed"
+                result["verification"].update(complete=False, explanation=explanation)
+                result["partial"] = True
             if not complete:
                 for node in plan["plan"]["subtasks"]:
                     if node["kind"] == "verify":
@@ -1085,6 +1093,13 @@ class AgentRunner(Runner):
                 await self.save_research_observation(observation, step_id, controller)
                 if len(self.memory["evidence"]) > before_capture:
                     consecutive_failures = 0
+            from ..cognition.strategy import decide_strategy, remember_strategy
+
+            strategy = decide_strategy(self.memory, observation, research=research, step=number,
+                                       maximum=self.options["max_steps"], history_items=len(self.hints))
+            remember_strategy(self.memory["planning"], strategy)
+            if strategy.method == "stop":
+                raise RuntimeError("Research stopped after repeated actions without new evidence")
             decision = None
             destination = None
             checked_destination = None
@@ -1120,7 +1135,18 @@ class AgentRunner(Runner):
                                                       self.policy, self.discovery_exclusions(), minimum=15)
                     if research and decision is None:
                         decision_origin = "evidence_acquisition"
-                        if self.memory.pop("recover_with_navigation", False):
+                        retry_navigation = self.memory.pop("recover_with_navigation", False)
+                        if strategy.method == "observe_change":
+                            # Give a sparse initial render one bounded chance to supply
+                            # content before paying for a decision on an empty shell.
+                            self.memory["render_probe"] = True
+                            decision = Decision(decision="OBSERVE", observation="Sparse initial rendering",
+                                                reason=strategy.reason, confidence=1,
+                                                expected_result="New rendered content or controls")
+                            decision_origin = "render_probe"
+                        elif strategy.method == "alternative_source" or (
+                            retry_navigation and strategy.method != "finalize"
+                        ):
                             decision = self.discovery_alternative(observation)
                         decision = decision or await self.research_decision(observation)
                         if decision is None and self.informational_mode:
@@ -1415,6 +1441,11 @@ class AgentRunner(Runner):
                     outcome = self.capture_records(decision, observation, controller, step_id)
                 elif decision.decision == "EXTRACT":
                     outcome = await self.extract(decision, observation, step_id)
+                elif decision_origin == "render_probe" and decision.decision == "OBSERVE":
+                    with controller.engine.phase("waiting", condition="sparse render", timeout_ms=300):
+                        await asyncio.sleep(min(0.3, max(0, self.deadline - time.time())))
+                        await self.gate.wait()
+                    outcome = {}
                 elif decision.decision == "SUMMARIZE":
                     available = {e["id"] for e in self.memory["evidence"]}
                     if not decision.claims or any(k not in available for c in decision.claims for k in c.evidence_ids):
@@ -2231,10 +2262,15 @@ class AgentRunner(Runner):
                 raise ValueError("Requested export has not been produced with the verified task record scope")
             records, size = [], 0
             ids = artifact.options.get("selected_record_ids", list(scope))
+            if len(ids) != len(scope) or set(ids) != set(scope) or any(
+                source_scope.get(key) != value for key, value in scope.items()
+            ):
+                raise ValueError("Export selection differs from the verified task record scope")
             for start in range(0, len(ids), 500):
                 found = {row.id: row for row in session.scalars(
                     select(ExtractedRecord)
-                    .where(ExtractedRecord.id.in_(ids[start : start + 500]))
+                    .where(ExtractedRecord.dataset_id == artifact.dataset_id,
+                           ExtractedRecord.id.in_(ids[start : start + 500]))
                     .order_by(ExtractedRecord.id)
                 )}
                 if any(key not in found for key in ids[start : start + 500]):
@@ -2289,11 +2325,11 @@ class AgentRunner(Runner):
         if state is None:
             state = initial_plan(expected, self.options["max_steps"], bool(self.snapshot.get("extraction")))
             self.memory["planning"] = state
-        if state["specification"]["source_hash"] != expected["source_hash"]:
-            raise ValueError("Durable task constraints no longer match the authorized task")
-        if "read_search" in expected["permissions"]:
-            state["specification"]["permissions"]["read_search"] = expected["permissions"]["read_search"]
-        state["specification"]["execution_intent"] = expected["execution_intent"]
+        elif not getattr(self, "_plan_checked", False):
+            from .planning import restore_contract
+            restore_contract(state, expected, self.options["max_steps"])
+        self._plan_checked = True
+        state["specification"] = expected
         route = self.memory.get("execution_route")
         if route:
             state["route"] = "structured_discovery" if self.memory.get("structured_capture") else route["name"]
@@ -2309,6 +2345,9 @@ class AgentRunner(Runner):
             }
         state["complex_plan"] = needs_model_plan(expected)
         if not state.get("initialized"):
+            if deterministic and getattr(self, "research_mode", False):
+                from .planning import decompose_collection
+                decompose_collection(state)
             if not deterministic and state["complex_plan"]:
                 try:
                     draft = await self.ask_model(

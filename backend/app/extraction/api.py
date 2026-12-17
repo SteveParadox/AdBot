@@ -412,6 +412,9 @@ def download(job_id: str, owner: Owner):
         path = settings().artifact_dir / "exports" / row.filename
         if not path.resolve().is_relative_to((settings().artifact_dir / "exports").resolve()) or not path.is_file():
             raise HTTPException(404, "Export artifact unavailable")
+        from .exporter import intact
+        if not intact(row, allow_legacy=True):
+            raise HTTPException(409, "Export integrity check failed")
         return FileResponse(
             path,
             filename=("partial-" if row.options.get("partial") else "") + "dataset-" + row.dataset_id + "." + row.format,

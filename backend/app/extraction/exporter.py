@@ -1,5 +1,6 @@
 import asyncio
 import csv
+import hashlib
 import io
 import json
 import time
@@ -35,6 +36,25 @@ def flatten(value, prefix=""):
         else:
             result[name] = item
     return result
+
+
+def intact(artifact, *, allow_legacy=False):
+    """Recheck the published bytes against the receipt of the fenced writer."""
+    checksum = artifact.options.get("content_sha256")
+    if not checksum:
+        return allow_legacy
+    if not artifact.filename:
+        return False
+    root = settings().artifact_dir / "exports"
+    path = root / artifact.filename
+    try:
+        if (path.is_symlink() or path.resolve().parent != root.resolve() or not path.is_file()
+                or path.stat().st_size != artifact.bytes or artifact.bytes > settings().extraction_max_export_bytes):
+            return False
+        with path.open("rb") as stream:
+            return hashlib.file_digest(stream, "sha256").hexdigest() == checksum
+    except OSError:
+        return False
 
 
 def export(job_id, token, stop=None):
@@ -78,6 +98,7 @@ def export(job_id, token, stop=None):
         job = owned_job(session, job_id, token)
         job.execution_state = {**job.execution_state, "export_filename": filename}
     written = rows = 0
+    checksum = hashlib.sha256()
 
     def write(file, text):
         nonlocal written
@@ -86,6 +107,7 @@ def export(job_id, token, stop=None):
         if written > settings().extraction_max_export_bytes:
             raise ValueError("Export exceeds operator size limit; select fewer columns or records")
         file.write(encoded)
+        checksum.update(encoded)
 
     try:
         with path.open("xb") as file:
@@ -194,6 +216,7 @@ def export(job_id, token, stop=None):
             if scope is not None and rows != len(selected_ids if selected_ids is not None else scope):
                 raise ValueError("Task record scope changed during export")
             artifact.filename, artifact.rows, artifact.bytes = filename, rows, written
+            artifact.options = {**artifact.options, "content_sha256": checksum.hexdigest()}
             artifact.expires_at = time.time() + settings().extraction_export_ttl_seconds
     except BaseException:
         path.unlink(missing_ok=True)

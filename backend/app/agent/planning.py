@@ -281,6 +281,39 @@ def initial_plan(spec, max_steps=500, dataset=False):
     return state
 
 
+def restore_contract(state, expected, maximum):
+    """A saved hash identifies the job. Only the current task supplies its grants."""
+    if state["specification"].get("source_hash") != expected["source_hash"]:
+        raise ValueError("Durable task constraints no longer match the authorized task")
+    saved = TaskPlan.model_validate(state["plan"])
+    if saved.intent.primary_objective != expected["objective"]:
+        raise ValueError("Checkpoint objective mismatch")
+    # Validate topology again without accepting model-supplied statuses as proof.
+    draft = saved.model_copy(deep=True)
+    for node in draft.subtasks:
+        node.status, node.actions, node.attempts, node.outcome, node.evidence_ids = "pending", 0, 0, "", []
+    accept_model_plan({"specification": expected}, draft, maximum)
+    for node in saved.subtasks:
+        if node.kind == "verify" and node.status == "completed":
+            node.status, node.evidence_ids, node.outcome = "pending", [], ""
+    state["plan"] = saved.model_dump()
+    state["specification"] = expected
+
+
+def decompose_collection(state):
+    """Split independent criteria without generating or multiplying tool grants."""
+    nodes = state["plan"]["subtasks"]
+    criteria = list(dict.fromkeys(state["specification"]["success_criteria"]))
+    if not 2 <= len(criteria) <= 8 or [n["kind"] for n in nodes] != ["research", "collect", "verify"]:
+        return
+    root, collect, barrier = nodes
+    branches = [{**collect, "id": f"collect_{index}", "criteria": [criterion],
+                 "description": f"Collect observed support for requirement {index + 1}",
+                 "parent_id": root["id"], "evidence_ids": []} for index, criterion in enumerate(criteria)]
+    barrier["dependencies"] = [node["id"] for node in branches]
+    state["plan"]["subtasks"] = [root, *branches, barrier]
+
+
 def accept_model_plan(state, draft, max_steps):
     if not isinstance(draft, TaskPlan):
         raise ValueError("Planner returned the wrong structured contract")
@@ -293,8 +326,22 @@ def accept_model_plan(state, draft, max_steps):
     needed = {"research", "collect", "verify"} | (
         {"dataset", "export"} if spec["output_format"] in {"csv", "json"} else set()
     )
-    if not needed <= kinds:
-        raise ValueError("Plan omits required execution phases")
+    if kinds != needed:
+        raise ValueError("Plan omits required or adds unrequested execution phases")
+    # One confirmation barrier must be downstream of every mandatory branch.
+    # In a finite DAG a unique sink implies every node reaches that sink.
+    parents = {key for node in draft.subtasks for key in node.dependencies}
+    sinks = [node for node in draft.subtasks if node.id not in parents]
+    if (len(sinks) != 1 or sinks[0].kind != "verify"
+            or sum(node.kind == "verify" for node in draft.subtasks) != 1):
+        raise ValueError("Verification dependencies must cover every required branch")
+    if sum(node.kind == "export" for node in draft.subtasks) > 1:
+        raise ValueError("Plan duplicates an external artifact")
+    for node in draft.subtasks:
+        if len(set(node.dependencies)) != len(node.dependencies):
+            raise ValueError("Duplicate dependencies")
+        if node.kind == "collect" and any(item not in spec["success_criteria"] for item in node.criteria):
+            raise ValueError("Collection criteria must be grounded in the original task")
     for node in draft.subtasks:
         if node.status != "pending" or node.attempts or node.actions or node.evidence_ids or node.outcome:
             raise ValueError("A model cannot invent completed work or evidence")
@@ -328,7 +375,12 @@ def accept_model_plan(state, draft, max_steps):
 def ready(state):
     nodes = state["plan"]["subtasks"]
     done = {n["id"] for n in nodes if n["status"] == "completed"}
-    return [n for n in nodes if n["status"] in {"pending", "active"} and set(n["dependencies"]) <= done]
+    available = [n for n in nodes if n["status"] in {"pending", "active"} and set(n["dependencies"]) <= done]
+    # Fair progress across independent ready branches. No second browser executor.
+    return sorted(available, key=lambda n: (
+        n.get("actions", n["attempts"]) >= n["step_budget"],
+        n.get("actions", n["attempts"]), -len(n["criteria"]),
+    ))
 
 
 def evaluate(state, observation, evidence, dataset_count=0, artifact=False, verified=False,
@@ -353,6 +405,11 @@ def evaluate(state, observation, evidence, dataset_count=0, artifact=False, veri
         )
         collect_ids = research_ids & set().union(*map(set, by_criterion.values())) if criteria else research_ids
     nodes = {node["id"]: node for node in state["plan"]["subtasks"]}
+    # Final verification is a fresh evaluation, including restored plans.
+    if verified:
+        for node in nodes.values():
+            if node["status"] == "completed":
+                node.update(status="pending", evidence_ids=[], outcome="")
     completed = {node["id"] for node in nodes.values() if node["status"] == "completed"}
     for identifier in TopologicalSorter({key: node["dependencies"] for key, node in nodes.items()}).static_order():
         node = nodes[identifier]
@@ -363,6 +420,14 @@ def evaluate(state, observation, evidence, dataset_count=0, artifact=False, veri
             continue
         if not set(node["dependencies"]) <= completed:
             continue
+        node_ready, selected = collect_ready, collect_ids
+        if requirements is not None and node["kind"] == "collect" and node["criteria"]:
+            relevant = [by_criterion.get(key, []) for key in node["criteria"]]
+            node_ready = research_ready and all(
+                ids and all(set(ids).intersection(subject_ids) for subject_ids in by_entity.values())
+                for ids in relevant
+            )
+            selected = research_ids & set().union(*map(set, relevant))
         satisfied = (
             node["kind"] == "research"
             and observation.get("url", "").startswith(("http://", "https://"))
@@ -371,7 +436,7 @@ def evaluate(state, observation, evidence, dataset_count=0, artifact=False, veri
             and (research_ready or verified)
             or node["kind"] == "collect"
             and (bool(evidence) if collection_complete is None else collection_complete)
-            and (collect_ready or verified)
+            and (node_ready or verified)
             or node["kind"] == "dataset"
             and dataset_count > 0
             or node["kind"] == "export"
@@ -382,7 +447,7 @@ def evaluate(state, observation, evidence, dataset_count=0, artifact=False, veri
         if satisfied:
             node["status"] = "completed"
             completed.add(identifier)
-            selected = research_ids if node["kind"] == "research" else collect_ids if node["kind"] == "collect" else None
+            selected = research_ids if node["kind"] == "research" else selected if node["kind"] == "collect" else None
             node["evidence_ids"] = [e["id"] for e in evidence if verified or selected is None or e["id"] in selected][:40]
             node["outcome"] = (
                 "Verified completion"
@@ -390,6 +455,7 @@ def evaluate(state, observation, evidence, dataset_count=0, artifact=False, veri
                 else "Observed checkpoint; final semantic verification is still required"
             )
     available = ready(state)
+    state["ready_subtasks"] = [node["id"] for node in available]
     state["active_subtask"] = available[0]["id"] if available else None
     for node in nodes.values():
         if node["status"] == "active" and node["id"] != state["active_subtask"]:
@@ -405,6 +471,8 @@ def guard(state, decision, observation):
     if decision.subtask_id and decision.subtask_id not in {n["id"] for n in nodes}:
         raise ValueError("Requested subtask has unfinished dependencies or is no longer active")
     active = next((n for n in nodes if n["id"] == decision.subtask_id), nodes[0] if nodes else None)
+    if not active and decision.decision not in {"ASK_USER", "FAIL"}:
+        raise ValueError("No executable subtask remains with satisfied dependencies")
     if active and active.get("actions", active["attempts"]) >= active["step_budget"]:
         raise ValueError("Active subtask step budget exhausted")
     restrictions = " ".join(state["specification"]["constraints"]).lower()
@@ -420,6 +488,8 @@ def guard(state, decision, observation):
         decision.decision == "PRESS_KEY" and decision.key in {"Enter", "Space"}
     )
     prohibition = r"\b(?:do not|never|must not|don['’]t|mustn['’]t)\s+"
+    restrictions = " ".join([restrictions, state["specification"]["objective"],
+                             *state["specification"]["success_criteria"]]).lower()
     if re.search(prohibition + r"(?:submit|send|buy|purchase|apply|delete)\b", restrictions):
         if activation and not target.get("href"):
             raise PermissionError("Explicit task prohibition blocks this interaction")
@@ -576,4 +646,6 @@ def context(state):
             for n in state["plan"]["subtasks"]
         ],
         "replanning": state["replans"][-3:],
+        **({"strategy": {key: state["strategy"][key] for key in ("method", "uncovered", "evidence_state")}}
+           if state.get("strategy", {}).get("method") in {"compare", "alternative_source", "finalize"} else {}),
     }
