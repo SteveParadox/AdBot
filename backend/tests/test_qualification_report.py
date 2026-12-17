@@ -254,3 +254,19 @@ def test_second_pass_is_limited_to_previous_urls_and_the_same_identity():
                                             "after": "33", "evidence_ids": ["capture-12", "capture-14"]}]
     assert {record["step_id"] for record in result["structured_records"]} == {14}
     assert reports.propose(runner, request, {"url": SOURCE}, {}).decision == "COMPLETE"
+
+
+@pytest.mark.parametrize("step", [8, 12, 14, True])
+def test_change_receipt_requires_a_new_navigation_between_captures(step):
+    runner, request = setup(GOAL + " Recheck once for changes.")
+    capture(runner, request, table(), 12)
+    runner.memory["report_recheck_step"] = step
+    with pytest.raises(ValueError, match="chronological"):
+        capture(runner, request, table(), 14)
+
+
+def test_reordered_observations_are_not_a_new_cohort():
+    runner, request = setup()
+    capture(runner, request, table(), 12)
+    with pytest.raises(ValueError, match="chronological"):
+        capture(runner, request, table(), 9, url=SOURCE + "2")

@@ -130,9 +130,16 @@ def _draft(contract, row):
 def build(contract, memory, *, final=False):
     """Recompute selection from all observed rows. Never trust a cached positive list."""
     batches = memory["report_capture"]
-    if (not 1 <= len(batches) <= 40 or len({b["step_id"] for b in batches}) != len(batches)
-            or [source(batch) for batch in batches] != memory["evidence"]):
+    if not 1 <= len(batches) <= 40 or [source(batch) for batch in batches] != memory["evidence"]:
         raise ValueError("The report observation history is incomplete")
+    # A real receipt from the first visit cannot stand in for a new read.
+    previous = 0
+    for entry in batches:
+        step, visit = entry["step_id"], entry["recheck_step"]
+        if (type(step) is not int or step <= previous or visit is not None and (
+                type(visit) is not int or not previous < visit < step)):
+            raise ValueError("Report observations and rechecks must be chronological")
+        previous = step
     original = [batch for batch in batches if not batch["recheck_step"]]
     repeats = [batch for batch in batches if batch["recheck_step"]]
     eligible, duplicates, disputed = _eligible(contract, original)
