@@ -74,6 +74,20 @@ def test_unrelated_quotes_do_not_delay_alternative_indefinitely():
     assert memory["planning"]["observed_progress"]["coverage_stalls"] == 4
 
 
+def test_rejected_proposals_do_not_reset_the_failure_cap_via_a_strategy_change():
+    state = make_plan()
+    memory = {"planning": state, "evidence": []}
+    for step in range(1, 6):
+        if step > 2:
+            state["last_failed_step"] = step - 1
+        decision = decide_strategy(memory, {"elements": [{"actionable": True}]}, research=True, step=step,
+                                   maximum=10, history_items=0)
+        remember_strategy(state, decision)
+    assert state["observed_progress"]["stagnation"] == 1
+    assert sum(stats["attempts"] for stats in state["methods"].values()) == 1
+    assert decision.method != "alternative_source"
+
+
 def test_restored_dependencies_recheck_sources_and_preserve_consumption():
     state = make_plan(dataset=True)
     rows = [{"id": "a", "step_id": 1, "quote": "Price 100"}]

@@ -87,19 +87,20 @@ def progress(memory, *, step, remaining, research, controls):
            "observed_records": rows, "verified_records": matches}
     gains = [key for key, value in now.items() if value > before.get(key, 0)]
     new_step = step > high.get("step", 0)
+    executed = state.get("last_failed_step") != step - 1
     if new_step:
         if not high.get("step") or gains:
             high["stagnation"] = 0
-        else:
+        elif executed:
             high["stagnation"] = high.get("stagnation", 0) + 1
         high["coverage_stalls"] = (0 if not high.get("step") or (set(gains) - {"observations"})
-                                   else high.get("coverage_stalls", 0) + 1)
+                                   else high.get("coverage_stalls", 0) + int(executed))
         high.update(step=step, gains=gains, high_water={k: max(v, before.get(k, 0)) for k, v in now.items()})
     high["current"] = now
     portfolio = state.setdefault("methods", {})
     last = state.get("strategy", {}).get("method")
     if last and last in {"discover", "synthesize", "compare", "alternative_source", "observe_change", "follow_plan"}:
-        if new_step and high.get("last_scored") != step:
+        if new_step and executed and high.get("last_scored") != step:
             entry = portfolio.setdefault(last, {"attempts": 0, "gains": 0})
             entry["attempts"] += 1
             entry["gains"] += bool(gains)

@@ -1741,6 +1741,9 @@ class AgentRunner(Runner):
                 )
                 # Persist ambiguity before any browser read or cookie checkpoint:
                 # either can fail when the dispatch destroyed the page.
+                # A rejected proposal consumes a retry, not another executed
+                # research action. Do not let strategy changes reset that cap.
+                self.memory["planning"]["last_failed_step"] = number
                 if ambiguous_write:
                     category = "uncertain_submission"
                 elif controller.write_blocked:
