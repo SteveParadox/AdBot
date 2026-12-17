@@ -8,6 +8,7 @@ import re
 from urllib.parse import urlsplit
 
 from .contracts import Decision
+from .outcomes import normalized as normalized_identity
 from .routing import words, semantic_terms
 from .research import destination_key
 from .progress import canonical_url
@@ -245,10 +246,11 @@ def automatic_capture(observation, groups, objective, *, rejected=(), max_rows=4
                 mapped = map_group(group, capture, preserve_context=True)
             except ValueError:
                 continue
-            if len(strict) != len(rows) or set(strict) != set(mapped):
-                continue
-            if len({" ".join(name.casefold().split()) for name in mapped}) != len(mapped):
+            # The contextual view already withholds competing identities.
+            if len({normalized_identity(name) for name in strict}) != len(strict):
                 reject("duplicate_identity")
+                continue
+            if len(strict) != len(rows) or set(strict) != set(mapped):
                 continue
             if not _field_label(example[position - 1]) and any(
                 len(row.get("segments", [])) < position
