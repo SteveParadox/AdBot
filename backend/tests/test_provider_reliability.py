@@ -101,3 +101,25 @@ async def test_schema_in_wire_format_has_room_for_objective(provider, monkeypatc
     await ModelClient().request("decide", payload, Decision, lambda *args: (1, 1))
     assert requests[0]["response_format"]["type"] == "json_schema"
     assert json.loads(requests[0]["messages"][1]["content"])["objective"] == payload["objective"]
+
+
+@pytest.mark.parametrize("status", [401, 403])
+@pytest.mark.parametrize("chain", ["", "groq"])
+async def test_auth_rejection_is_not_a_contract_outage(provider, monkeypatch, status, chain):
+    from app.agent.model import ModelProvidersUnavailable
+
+    provider.ai_provider_order = chain
+    requests = simulate(monkeypatch, httpx.Response(status), reply())
+    client = ModelClient()
+    for _ in range(2):
+        with pytest.raises(ModelError, match=f"HTTP {status}") as caught:
+            await client.request("verify", {}, Reply, lambda *args: (1, 1))
+        if chain:
+            assert isinstance(caught.value, ModelProvidersUnavailable)
+            assert caught.value.retry_after is None
+            assert caught.value.failures[0]["failure_category"] == "credentials"
+    assert len(requests) == 1
+    # A new task must be able to try the same schema after access is restored.
+    result = await ModelClient().request("verify", {}, Reply, lambda *args: (1, 1))
+    assert result.status == "ok"
+    assert len(requests) == 2

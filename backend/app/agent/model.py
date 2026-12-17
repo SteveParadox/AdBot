@@ -281,16 +281,19 @@ class ModelClient:
                                      "reason": "Model failover time budget exhausted"})
                     raise ModelProvidersUnavailable(failures)
                 base, key, model = providers[provider_index]
+                if provider_index in self.authentication_rejections:
+                    status = self.authentication_rejections[provider_index]
+                    reason = f"Provider authentication rejected (HTTP {status})"
+                    if not cloud_chain and position + 1 == len(provider_indices):
+                        raise ModelError(reason)
+                    await record_unavailable(reason, failure_category="credentials")
+                    continue
                 health_key = identity(base + "|model:" + model + "|contract:" + schema.__name__, key.get_secret_value())
                 health_delay = await database_call(cooldown_remaining, health_key)
                 if health_delay > 0:
                     retry_at.append(time.monotonic() + health_delay)
                     failures.append({"provider": provider_names[provider_index], "model": model, "purpose": kind,
                                      "reason": "Model response contract cooling down", "failure_category": "response_contract"})
-                    continue
-                if provider_index in self.authentication_rejections:
-                    failures.append({"provider": provider_names[provider_index], "model": model, "purpose": kind,
-                                     "reason": f"Provider authentication rejected (HTTP {self.authentication_rejections[provider_index]})"})
                     continue
                 cooling = self.provider_cooldowns.get(provider_index)
                 if cloud_chain and cooling and cooling[0] > time.monotonic():
@@ -861,7 +864,8 @@ class ModelClient:
                     except ModelError as exc:
                         if retryable and (has_fallback or cloud_chain):
                             await quota_update(cooldown, quota_key, max(provider_retry_after, cfg.ai_failure_cooldown_seconds))
-                        elif not retryable:
+                        elif not retryable and provider_index not in self.authentication_rejections:
+                            # Authorization failures belong to this client, not schema health.
                             self.contract_cooldowns[contract_key] = time.monotonic() + cfg.ai_failure_cooldown_seconds
                             await quota_update(cooldown, health_key, cfg.ai_failure_cooldown_seconds)
                         await record_unavailable(str(exc), max(provider_retry_after, cfg.ai_failure_cooldown_seconds) if retryable else None)
