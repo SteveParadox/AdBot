@@ -722,7 +722,7 @@ def apply_classification(objective, row, assessment, excerpts, category, entity)
     row["classification_key"] = classification_key(objective, row)
 
 
-def reconcile_assessments(objective, rows):
+def _contradictory_rows(objective, rows):
     """Opposite votes on identical facts are unresolved, even across batches."""
     from .capture_review import scoped_condition
     from .routing import literal_category, literal_tag
@@ -742,10 +742,14 @@ def reconcile_assessments(objective, rows):
             groups.setdefault((facts, comparable(row.get("observed_labels", []))), []).append(row)
     for peers in groups.values():
         if len({row["classification"] for row in peers}) > 1:
-            for row in peers:
-                row["classification"] = "unknown"
-                row.pop("classification_evidence", None)
-                row["classification_key"] = classification_key(objective, row)
+            yield from peers
+
+
+def reconcile_assessments(objective, rows):
+    for row in _contradictory_rows(objective, rows):
+        row["classification"] = "unknown"
+        row.pop("classification_evidence", None)
+        row["classification_key"] = classification_key(objective, row)
 
 
 def retained_partial(partial, objective, capture, evidence):
@@ -756,7 +760,13 @@ def retained_partial(partial, objective, capture, evidence):
             capture_intact(objective, partial, evidence)
             and capture_intact(objective, partial, partial.get("evidence", []))):
         return None
-    seen = {(identity, row["source_url"]) for identity, row in (capture or {}).get("records", {}).items()}
+    current = (capture or {}).get("records", {})
+    seen = {(identity, row["source_url"]) for identity, row in current.items()}
+    if any(row.get("classification") == "excluded" for row in current.values()):
+        # A different identity can still carry the exact same evidence. Never
+        # publish a disputed match from an earlier, separately reviewed group.
+        disputed = _contradictory_rows(objective, [*partial["structured_records"], *current.values()])
+        seen.update((row.get("identity"), row["source_url"]) for row in disputed)
     sources = {e["id"]: e.get("url") for e in partial.get("evidence", [])}
     rows = [row for row in partial["structured_records"]
             if row.get("classification") == "match" and row.get("classification_key") == classification_key(objective, row)

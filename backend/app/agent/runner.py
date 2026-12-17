@@ -523,13 +523,6 @@ class AgentRunner(Runner):
                 raise ValueError("Structured capture evidence no longer matches the observed inventory")
             check_scope(self.objective, structured.get("restrict_to_objective"), category=category,
                         headers=structured.get("projection_headers", ()), projection=structured["scope"][3])
-            if enumeration:
-                partial = retained_partial(self.memory.get("research_partial"), self.objective, structured,
-                                           self.memory["evidence"])
-                if partial:
-                    self.memory["research_partial"] = partial
-                else:
-                    self.memory.pop("research_partial", None)
             criteria = list(dict.fromkeys([*criteria, capture_criterion]))
             if structured["exhaustive"]:
                 if structured["expected_count"] != len(structured["records"]):
@@ -786,6 +779,15 @@ class AgentRunner(Runner):
                 apply_classification(self.objective, rows[index], assessment,
                                      payload["records"][index]["excerpts"], category, entity)
             await self.checkpoint(self.controller)
+        if enumeration:
+            # New exclusions can contradict a previously qualified record. Do
+            # this before reconciliation collapses conflicting votes to unknown.
+            partial = retained_partial(self.memory.get("research_partial"), self.objective, capture,
+                                       self.memory["evidence"])
+            if partial:
+                self.memory["research_partial"] = partial
+            else:
+                self.memory.pop("research_partial", None)
         if category:
             reconcile_assessments(self.objective, capture["records"].values())
         if ((not getattr(self, "enumeration_mode", False) or capture["exhaustive"])
