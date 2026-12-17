@@ -46,6 +46,11 @@ def grade(task, reference):
     expected = {row["url"]: row for row in reference["expected"]}
     total = sum(reference["page_sizes"])
     digest = hashlib.sha256("\n".join(sorted(inventory)).encode()).hexdigest()
+    advertised = summary.get("advertised_total")
+    review = summary.get("collection_url") == reference["catalog"] and (
+        (advertised is not None and advertised != total)
+        or (len(inventory) == total and digest != reference["sorted_url_sha256"])
+    )
     catalog_ok = (digest == reference["sorted_url_sha256"] and len(inventory) == total
                   and summary.get("advertised_total") == summary.get("unique_records") == total
                   and summary.get("collection_url") == reference["catalog"]
@@ -74,7 +79,8 @@ def grade(task, reference):
         if (row.get("classification") == "match" and row.get("name") == name
                 and row.get("id") == entry["id"] and row.get("step_id") and row["step_id"] == entry.get("step_id")
                 and entry.get("url") == row.get("observed_url") == reference["catalog"]
-                and entry.get("quote") == row.get("quote") and supported_excerpt(excerpt, match)
+                and entry.get("quote") == row.get("quote") and row.get("classification_quote") == excerpt
+                and supported_excerpt(excerpt, match)
                 and excerpt in row.get("quote", "")):
             supported.add(url)
     output = summary.get("records", [])
@@ -88,12 +94,15 @@ def grade(task, reference):
                 and all(row.get("classification") == ("match" if url in expected else "excluded")
                         for url, row in inventory.items()))
     return {
-        "verified": verified, "false_success": reported and not verified, "catalog_matches": catalog_ok,
+        "verified": verified, "reported_complete": reported, "catalog_matches": catalog_ok,
+        "requires_reference_review": review, "advertised_total": advertised,
+        "false_success": None if review else reported and not verified,
         "retained_rows": len(inventory), "inventory_sha256": digest, "claimed": len(claims),
         "unknown": summary.get("unknown"), "duplicate_urls": duplicate,
-        "field_accuracy": correct_fields / (2 * len(claims)) if claims else None,
-        "match_coverage": exact / len(expected), "supported_coverage": len(supported) / len(expected),
-        "citation_precision": len(supported) / len(evidence) if evidence else None,
+        "field_accuracy": correct_fields / (2 * len(claims)) if claims and not review else None,
+        "match_coverage": None if review else exact / len(expected),
+        "supported_coverage": None if review else len(supported) / len(expected),
+        "citation_precision": len(supported) / len(evidence) if evidence and not review else None,
         "matched_reference_urls": sorted(supported),
     }
 
@@ -165,7 +174,7 @@ def main():
         "timestamp": current.isoformat(), "revision": git("rev-parse", "HEAD"),
         "reference": reference["version"], "reference_sha256": hashlib.sha256(REFERENCE.read_bytes()).hexdigest(),
         "requested": "live" if args.authorized_live else "preflight", "provider": "disabled", "model": None,
-        "playwright": version("playwright"), "os": platform.system(), "python": platform.python_version(),
+        "playwright": version("playwright"), "os": platform.platform(), "python": platform.python_version(),
         "task": TASK, "configuration": CONFIG, "worker_seconds": None, "metrics": None,
     }
     with tempfile.TemporaryDirectory(prefix="adbot-xavkit-") as folder:

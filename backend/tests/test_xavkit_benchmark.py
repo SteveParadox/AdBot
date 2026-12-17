@@ -38,9 +38,23 @@ def test_xavkit_requires_independent_catalog_and_grounded_claims():
     task["result"]["evidence"][0]["classification_quote"] = "Example"
     report = grade(task, reference)
     assert report["false_success"] and report["citation_precision"] == 0
+
+
+def test_xavkit_requires_review_when_catalog_may_have_changed():
+    for changed in ("count", "urls"):
+        task, reference = sample()
+        if changed == "count":
+            task["result"]["directory"]["advertised_total"] += 1
+        else:
+            reference["sorted_url_sha256"] = digest("same count but different catalog")
+        report = grade(task, reference)
+        assert report["requires_reference_review"] and not report["verified"]
+        assert report["reported_complete"] and report["false_success"] is None
+        assert report["match_coverage"] is report["citation_precision"] is None
     task, reference = sample()
-    reference["sorted_url_sha256"] = digest("same count but different catalog")
-    assert grade(task, reference)["false_success"]
+    task["memory"]["directory"]["records"].clear()
+    report = grade(task, reference)
+    assert report["false_success"] and not report["requires_reference_review"]
 
 
 def test_xavkit_rejects_duplicate_and_preserves_partial():

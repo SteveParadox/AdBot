@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-17T01:02:16.912954+01:00",
+  "timestamp": "2026-12-17T01:11:37.670449+01:00",
   "revision": "764788e4c0de8070cd634a89fb5e5f53a9765059",
   "reference": "xavkit-chatbots-2026-12-17",
   "reference_sha256": "c82030c8b49f732368af7b7e7bff2793a82ac2efd7dbddd3f4f8a59756f36ded",
@@ -7,7 +7,7 @@
   "provider": "disabled",
   "model": null,
   "playwright": "1.56.0",
-  "os": "Linux",
+  "os": "Linux-6.18.64-x86_64-with-glibc2.41",
   "python": "3.12.16",
   "task": {
     "objective": "list all AI chatbots",
