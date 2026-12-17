@@ -19,7 +19,8 @@ from .evidence import (product_evidence, rank_products, select_evidence, valid_r
                        source_record, text_evidence, verified_claims)
 from .gaps import Coverage, GapPlan, normalize
 from .graph import reconcile, subject_supported
-from .integrity import WINDOWS, claim_freshness, numerical_support, offer_is_current, quoted_support
+from .comparison import comparison_number_supported
+from .integrity import WINDOWS, claim_freshness, offer_is_current, quoted_support
 from .memory import build_context
 from .navigation import rank_links, safe_link
 from .policy import PublicPolicy, canonical_key
@@ -855,7 +856,7 @@ class Research:
                     or (claim["kind"] == "fact" and not subject_supported(claim["text"], quotes))
                     or (claim["kind"] == "excerpt" and not any(claim["text"] in quote for quote in quotes))
                     or (claim["kind"] != "excerpt" and
-                        (not numerical_support(claim["text"], quotes) or not quoted_support(claim["text"], quotes)))):
+                        (not comparison_number_supported(claim["text"], quotes) or not quoted_support(claim["text"], quotes)))):
                 self.metrics["invalid_citation_claims"] += 1
                 self.result_quality = "partial"
                 continue

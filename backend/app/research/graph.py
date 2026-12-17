@@ -7,7 +7,8 @@ private reasoning, model confidence, raw source pages or additional URLs.
 from collections import defaultdict
 import re
 
-from .integrity import NUMBER, numerical_support, quantities, quoted_support
+from .comparison import comparison_number_supported
+from .integrity import NUMBER, quantities, quoted_support
 from .ranking import supporting_lineages, tokens
 
 # Keep context and word order. Only compare one explicit measure in a
@@ -160,7 +161,7 @@ def claim_links(claim, evidence, sources):
             and len(common) >= min(1 if numeric else 2, len(anchors))
             and (common or numeric)
             and subject_supported(text, quotes)
-            and numerical_support(text, quotes)
+            and comparison_number_supported(text, quotes)
             and quoted_support(text, quotes)
         ):
             corroborating.append(source)

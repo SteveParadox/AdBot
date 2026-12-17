@@ -10,7 +10,8 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 import pycountry
 from courlan import extract_domain
 
-from .integrity import (claim_freshness, freshness_status, numerical_support, observed_offer_time,
+from .comparison import comparison_number_supported
+from .integrity import (claim_freshness, freshness_status, observed_offer_time,
                         offer_is_current, quoted_support)
 from .policy import PublicPolicy, canonical_key
 from .retrieval import clean
@@ -380,7 +381,7 @@ def verified_claims(proposals, checked, evidence, sources, freshness=None):
         if claim.kind == "conflict" and check.status != "conflicting":
             continue
         quotes = [evidence[item]["quote"] for item in ids]
-        if not numerical_support(claim.text, quotes) or not quoted_support(claim.text, quotes):
+        if not comparison_number_supported(claim.text, quotes) or not quoted_support(claim.text, quotes):
             continue
         result.append({"text": claim.text, "kind": claim.kind, "evidence": ids,
                        "independent_sources": len(groups),
