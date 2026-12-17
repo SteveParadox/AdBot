@@ -157,6 +157,8 @@ async def test_groq_generation_errors_do_not_downgrade_next_decision(provider, m
     reply(content="{}"),
     reply(content="wrong shape"),
     reply(finish_reason="length"),
+    reply(usage={"prompt_tokens": "12", "completion_tokens": 1}),
+    httpx.Response(200, content=b"x" * 2_000_001),
 ])
 async def test_single_provider_bad_answer_does_not_disable_unrelated_tasks(provider, monkeypatch, chain, failure):
     provider.ai_provider_order = chain
@@ -167,6 +169,27 @@ async def test_single_provider_bad_answer_does_not_disable_unrelated_tasks(provi
     result = await ModelClient().request("verify", {"objective": "Other"}, Reply, lambda *args: (1, 1))
     assert result.status == "ok" and len(requests) == 2
     assert requests[-1]["response_format"]["type"] == "json_schema"
+
+
+@pytest.mark.parametrize("chain", ["", "groq"])
+async def test_oversized_answer_preserves_provider_reset_and_usage_reservation(provider, monkeypatch, chain):
+    provider.ai_provider_order = chain
+    monkeypatch.setattr("app.provider_quota.time", SimpleNamespace(time=lambda: 1000))
+    response = httpx.Response(200, content=b"x" * 2_000_001, headers={
+        "x-ratelimit-remaining-requests": "0", "x-ratelimit-reset-requests": "1m2s",
+    })
+    requests = simulate(monkeypatch, response, reply())
+    client = ModelClient()
+    with pytest.raises(ModelError, match="size limit"):
+        await client.request("verify", {}, Reply, lambda *args: (1, 1))
+    key = identity(provider.groq_base_url, provider.groq_api_key.get_secret_value())
+    with transaction() as session:
+        row = session.get(ProviderQuota, key)
+        assert row.cooldown_until == 1062
+        assert row.tokens == client.usage_totals["estimated_input"] + client.usage_totals["estimated_output"] > 0
+    with pytest.raises(ModelError, match="shared quota"):
+        await ModelClient().request("verify", {}, Reply, lambda *args: (1, 1))
+    assert len(requests) == 1
 
 
 async def test_exhausted_generation_negotiation_does_not_poison_next_task(provider, monkeypatch):

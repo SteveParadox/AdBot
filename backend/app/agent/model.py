@@ -773,29 +773,35 @@ class ModelClient:
                                 if category:
                                     reason += f" (request rejection associated with {category})"
                                 raise ModelError(reason)
-                            if has_fallback or cloud_chain:
-                                thresholds = {"requests": 1, "tokens": provider_estimate + output_limit}
-                                for resource, threshold in thresholds.items():
-                                    value = response.headers.get("x-ratelimit-remaining-" + resource)
-                                    try:
-                                        low = value is not None and float(value) <= threshold
-                                    except ValueError:
-                                        low = False
-                                    if low:
-                                        if float(value) <= 0:
-                                            seconds = provider_reset_seconds(response.headers.get("x-ratelimit-reset-" + resource))
-                                            if seconds is not None:
-                                                shared_reset = max(shared_reset or 0, seconds)
-                                        self.fallback_active = True
-                                        self.active_provider_index = next_provider_index
-                                        logger.warning("provider_quota_low; next model selected for remaining task")
+                            # A malformed HTTP 200 body is a response failure. It
+                            # cannot establish an endpoint-wide outage or limit.
+                            retryable = False
+                            thresholds = {"requests": 1, "tokens": provider_estimate + output_limit}
+                            for resource, threshold in thresholds.items():
+                                value = response.headers.get("x-ratelimit-remaining-" + resource)
+                                if value is None:
+                                    continue
+                                try:
+                                    remaining = float(value)
+                                except ValueError:
+                                    continue
+                                if remaining <= 0:
+                                    seconds = provider_reset_seconds(response.headers.get("x-ratelimit-reset-" + resource))
+                                    if seconds is not None:
+                                        shared_reset = max(shared_reset or 0, seconds)
+                                if remaining <= threshold and (has_fallback or cloud_chain):
+                                    self.fallback_active = True
+                                    self.active_provider_index = next_provider_index
+                                    logger.warning("provider_quota_low; next model selected for remaining task")
+                            # A real reset header remains binding even if the
+                            # body later exceeds our size limit or fails to parse.
+                            if shared_reset:
+                                await quota_update(cooldown, quota_key, shared_reset)
                             raw = bytearray()
                             async for chunk in response.aiter_bytes():
                                 if len(raw) + len(chunk) > 2_000_000:
                                     raise ModelError("Model response exceeds size limit")
                                 raw.extend(chunk)
-                        if shared_reset:
-                            await quota_update(cooldown, quota_key, shared_reset)
                         data = parse_envelope(raw)
                         try:
                             prompt, completion = record_usage(
@@ -828,7 +834,6 @@ class ModelClient:
                                 await record_unavailable("Provider truncated JSON; retrying within configured output ceiling",
                                                          failure_category="truncation")
                                 continue
-                            retryable = False
                             raise ModelError("Model response truncated at output token limit")
                         # Parse complete JSON; formatting recovery never supplies semantics.
                         result = validate_response(message, schema)

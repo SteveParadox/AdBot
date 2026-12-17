@@ -114,15 +114,30 @@ def title_navigation_candidate(observation, objective, policy, excluded):
     return navigation_candidate({**observation, "elements": matching}, objective, policy, excluded=excluded)
 
 
+def _source_names(destination):
+    """Keep distinguishing qualifiers, including numbers, in their original order."""
+    tokens = re.findall(r"[^\W_]+", destination)
+    if tokens and tokens[0].casefold() in {"the", "a", "an"}:
+        tokens = tokens[1:]
+    full = [token.casefold() for token in tokens]
+    # A link can end at a proper name even when the request also describes
+    # the page. Numbers and other qualifiers must remain in the name.
+    end = next((i for i, token in enumerate(tokens) if not token[0].isupper()), len(tokens))
+    if end >= 2 and len(tokens) - end <= 2 and all(t.isalpha() and t.islower() for t in tokens[end:]):
+        return full, full[:end]
+    return full, full
+
+
 def requested_link(observation, destination, policy, excluded):
     """Navigate only a distinct, observed destination matching the requested source."""
     if any(dialog.get("visible") for dialog in observation.get("dialogs", [])):
         return None
-    wanted = concepts(destination)
-    if not wanted:
+    full, wanted = _source_names(destination)
+    if not wanted or not concepts(destination):
         return None
     skip = {canonical_url(url) for url in excluded} | {canonical_url(observation["url"])}
-    choices = {}
+    choices = set()
+    competing = set()
     for element in observation.get("elements", []):
         # Ambiguity vetoes a click. It does not obscure a literal hyperlink
         # shared by multiple visible labels. No control is activated here.
@@ -139,17 +154,23 @@ def requested_link(observation, destination, policy, excluded):
             continue
         if canonical_url(url) in skip:
             continue
-        name = concepts(element.get("name") or "")
-        path = concepts(urlsplit(url).path)
-        matches = wanted & (name | path)
-        if not wanted <= name and len(matches) < 2:
+        # A generic link name may leave the identity to the path. Never
+        # assemble a name from two different partial matches or ignore a
+        # conflicting name, direction or version on either surface.
+        sources = [words(element.get("name") or ""), words(urlsplit(url).path)]
+        related = [tokens for tokens in sources if set(wanted).intersection(tokens)]
+        if not related:
             continue
-        choices[url] = max(choices.get(url, 0), len(matches))
-    highest = max(choices.values(), default=0)
-    best = [url for url, score in choices.items() if score == highest]
-    if len(best) != 1:
+        # An extended name can make a shorter name ambiguous, but is not
+        # itself permission to choose that variant.
+        if any(tokens[-len(wanted):] != wanted and tokens[-len(full):] != full for tokens in related):
+            if any(f" {' '.join(wanted)} " in f" {' '.join(tokens)} " for tokens in related):
+                competing.add(url)
+            continue
+        choices.add(url)
+    if len(choices) != 1 or competing - choices:
         return None
-    return Decision(decision="NAVIGATE", url=best[0], observation="Observed a matching link destination",
+    return Decision(decision="NAVIGATE", url=choices.pop(), observation="Observed a matching link destination",
                     reason="Inspect the requested source before answering", confidence=0.9,
                     expected_result="Source evidence for the question")
 

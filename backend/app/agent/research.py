@@ -138,6 +138,18 @@ def matching_fields(evidence, objective):
     return [e for e in evidence if field_excerpt(e) and target & research_terms(e["quote"])]
 
 
+def lookup_excerpts(evidence, objective):
+    """Offer literal fields and a bounded sample of other ranked, rendered evidence."""
+    fields = matching_fields(evidence, objective)
+    if not fields:
+        return []
+    # A label can match just the subject. Keep competing answers or facts
+    # expressed as prose available without admitting hidden metadata.
+    alternatives = [row for row in evidence if row not in fields
+                    and row.get("extraction_method") == "rendered_dom" and len(row["quote"]) <= 700]
+    return fields + alternatives[:3]
+
+
 def comparison_entities(objective, declared=()):
     literal = set(words(objective))
     names = [name for name in declared if terms(name) and terms(name) <= literal]
@@ -240,9 +252,10 @@ def capture_evidence(observation, store, step_id, entities, criteria, *, max_rec
         context = " ".join((observation.get("title", ""), chunk.get("heading", ""), urlsplit(url).path))
         # Context can establish candidate relevance, never semantic verification.
         hints = [item for item in criteria if topical_match(item, quote) or (
-            topical_match(item, context) and (
-                len(terms(quote)) >= 4 or field_excerpt(chunk) and topic_terms(item) & research_terms(quote)
-            )
+            len(terms(quote)) >= 4 and topical_match(item, context)
+        ) or (
+            field_excerpt(chunk) and topic_terms(item) & research_terms(quote)
+            and topical_match(item, context + " " + quote)
         )]
         relevant = bool(chunk["entities"]) if entities else bool(hints)
         quote_scope = (quote, tuple(sorted(chunk["entities"])), chunk.get("item_name", ""))

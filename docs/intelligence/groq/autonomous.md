@@ -2,7 +2,7 @@
 
 On 17 December 2026 the worker completed **8 of 8 attempts** on the patch and **0 of 8** on the merged main branch. Both used Groq Free and `openai/gpt-oss-20b`. The eight attempts cover **five distinct questions**. Three are repeats. This is a regression test on known failures, so it does not estimate performance on arbitrary websites.
 
-The [paired measurements](autonomous.json) include the prompts, URL allowlists, expected terms, source hashes, browser steps, cited text, provider calls and per-attempt scores. Main was `ea05abb13052bb1f57d6a589ee0c7863bf084838`. The tested patch was `f2638392e5a803d00b9d84abcaafc10460ec2ec2`. Both measurements used committed application code. Later changes to tests and documentation leave the application tree unchanged.
+The [paired measurements](autonomous.json) include the prompts, URL allowlists, expected terms, source hashes, browser steps, cited text, provider calls and per-attempt scores. Main was `ea05abb13052bb1f57d6a589ee0c7863bf084838`. The tested patch was `f2638392e5a803d00b9d84abcaafc10460ec2ec2`. Both measurements used committed application code. The live measurements apply to that revision. Subsequent review fixes have been tested locally. They tighten source matching and recovery, preserve competing prose alongside short fields, and isolate malformed successful responses while honoring quota resets. Those fixes have no new live Groq measurement.
 
 ## How much did the free tier explain?
 
