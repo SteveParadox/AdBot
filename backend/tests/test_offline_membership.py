@@ -78,6 +78,55 @@ def test_missing_asset_never_substitutes_a_model_or_keyword_match(monkeypatch, t
         evaluate(rows * 22)
 
 
+def test_one_rejected_load_per_invocation_and_cold_admission(monkeypatch):
+    attempts = []
+
+    def broken(asset):
+        attempts.append(asset)
+        raise offline_nli.Unavailable("bad digest")
+
+    monkeypatch.setattr(offline_nli, "installed", lambda: True)
+    monkeypatch.setattr(offline_nli, "_WARM", set())
+    monkeypatch.setattr(offline_nli, "_load", broken)
+    with pytest.raises(offline_nli.Unavailable):
+        offline_nli.LocalInference(2, 1).score("Observed premise", "Hypothesis")
+    assert not attempts
+    model = offline_nli.LocalInference(2, 30)
+    for n in range(32):
+        with pytest.raises(offline_nli.Unavailable):
+            model.score(f"Observed premise {n}", "Hypothesis")
+    assert attempts == [offline_nli.PRIMARY] and model.limit == model.usage["pairs"] == 0
+
+
+async def test_slow_initialization_does_not_block_the_worker_or_refund_reservations(monkeypatch):
+    from threading import Event
+
+    release, done = Event(), Event()
+    checkpoints = []
+    runner = SimpleNamespace(memory={}, deadline=time.time() + 30)
+
+    async def snapshot(_):
+        checkpoints.append(deepcopy(runner.memory["offline_semantics"]))
+
+    def delayed(batch, model):
+        release.wait(5)
+        if model.cancelled.is_set():
+            done.set()
+        return [dict(id="late", prediction="match")]
+
+    monkeypatch.setattr(offline_collection, "installed", lambda: True)
+    monkeypatch.setattr(offline_collection, "evaluate", delayed)
+    runner.checkpoint = snapshot
+    cfg = SimpleNamespace(offline_semantics="installed", offline_semantic_max_pairs=100, offline_semantic_seconds=.2)
+    try:
+        result = await asyncio.wait_for(offline_collection.classify_local(runner, None, [item("Example")], cfg), 2)
+    finally:
+        release.set()
+    assert await asyncio.to_thread(done.wait, 2)
+    assert result == {} and checkpoints[-1]["timed_out"] and checkpoints[-1]["reserved_pairs"] == 10
+    assert await offline_collection.classify_local(runner, None, [item("Example")], cfg) == {}
+
+
 async def test_reservation_precedes_loss_of_local_worker_and_cannot_reset(monkeypatch):
     cfg = settings()
     monkeypatch.setattr(cfg, "offline_semantic_max_pairs", 4)

@@ -64,8 +64,17 @@ async def classify_local(runner, controller, items, cfg):
                     await runner.checkpoint(controller)
                     continue
                 try:
-                    decisions = await asyncio.to_thread(evaluate, batch, model=model)
+                    async with asyncio.timeout(max(0, model.deadline - time.monotonic())):
+                        decisions = await asyncio.to_thread(evaluate, batch, model=model)
                     break
+                except TimeoutError:
+                    # A native operation may continue. Its budget was reserved
+                    # durably before dispatch. Never refund or accept it late.
+                    model.cancelled.set()
+                    ledger["unavailable"] += len(batch)
+                    ledger["timed_out"] = True
+                    await runner.checkpoint(controller)
+                    return results
                 except Paused:
                     # Already scored pairs are cached in this invocation.
                     continue

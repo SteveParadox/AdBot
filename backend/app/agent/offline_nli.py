@@ -44,6 +44,11 @@ ASSETS = (PRIMARY, COUNTER)
 REVISION = "membership-v1-" + hashlib.sha256("".join(a.revision for a in ASSETS).encode()).hexdigest()[:16]
 ASSET_DIR = Path(sys.prefix) / "share" / "adbot" / REVISION
 _CPU = threading.BoundedSemaphore(1)
+# Reserve initialization slack on a cold worker. Digest verification and
+# native graph compilation are substantially slower than a single pair.
+# Read and updated only under _CPU, for the two process-local LRU entries.
+_WARM = set()
+_COLD_SECONDS = {PRIMARY: 8, COUNTER: 3}
 
 
 class Unavailable(Exception):
@@ -134,7 +139,11 @@ class Paused(Exception):
 
 
 class LocalInference:
-    """One job-local representation cache and a hard, shared wall-time limit."""
+    """One job-local cache and a shared admission and result deadline.
+
+    Native calls already executing cannot be killed. The async worker stops
+    waiting at the deadline and retains the entire in-flight reservation.
+    """
 
     def __init__(self, pairs, seconds):
         self.limit = min(1024, max(0, pairs))
@@ -166,7 +175,20 @@ class LocalInference:
         try:
             if self.cancelled.is_set() or time.monotonic() >= self.deadline:
                 raise Unavailable("Local inference stopped")
-            np, tokenizer, session = _load(asset)
+            if self.admission is not None and not self.admission():
+                raise Paused
+            if asset not in _WARM and self.deadline - time.monotonic() < _COLD_SECONDS[asset]:
+                raise Unavailable("Insufficient time to initialize an offline model")
+            try:
+                np, tokenizer, session = _load(asset)
+            except Unavailable:
+                # Invalid or damaged installation. A different row cannot
+                # repair it, and repeated checksum work is expensive.
+                self.limit = 0
+                raise
+            _WARM.add(asset)
+            if self.cancelled.is_set() or time.monotonic() >= self.deadline:
+                raise Unavailable("Local inference stopped")
             encoded = tokenizer.encode(premise, hypothesis)
             if len(encoded.ids) > 160 or self.cancelled.is_set() or time.monotonic() >= self.deadline:
                 raise Unavailable("Local inference cannot cover the complete text in budget")
