@@ -5,18 +5,12 @@ from operator import ge, gt, le, lt
 import re
 
 
-NUMBER = r"(?:[0-9]{1,24}(?:\.[0-9]{1,18})?|\.[0-9]{1,18})"
+from .calculation import NUMBER, bounded
+
 _TOKEN = re.compile(NUMBER + r"|[xyz()+*/-]")
 _PRECEDENCE = {"+": 1, "-": 1, "*": 2, "/": 2}
 _OPERATORS = {"<": lt, ">": gt, "<=": le, ">=": ge}
 _REVERSE = {"<": ">", ">": "<", "<=": ">=", ">=": "<="}
-
-
-def bounded(values):
-    row = tuple(values)
-    if any(max(v.numerator.bit_length(), v.denominator.bit_length()) > 512 for v in row):
-        raise ValueError
-    return row
 
 
 def _expression(text, variables):
