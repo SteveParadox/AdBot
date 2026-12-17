@@ -6,10 +6,11 @@ import pytest
 
 from app.agent import semantic_observer
 from app.agent.collection_state import filtered_url
-from app.agent.directory import READ_DIRECTORY
+from app.agent.directory import READ_DIRECTORY, DirectoryCollection, directory_result
 from app.agent.structure import READ_STRUCTURE
 from test_accessibility import decision
 from test_collection_observation import ENTITY, TABLE, URL, cards, catalog_page  # noqa: F401
+from test_directory_strategy import Policy, observation, row as make_row
 
 
 @pytest.mark.parametrize("selector", [
@@ -23,6 +24,26 @@ def test_unverified_url_selectors_do_not_establish_an_entire_collection(selector
 @pytest.mark.parametrize("selector", ["", "?page=1", "?p=2", "?offset=0", "?offset=250", "#?page=2"])
 def test_plain_numeric_paging_is_preserved(selector):
     assert not filtered_url(URL + selector)
+
+
+@pytest.mark.parametrize("selector,expected", [
+    ("?page=2&region=north", 1), ("?region=south&page=2", 0), ("?page=2", 0),
+    ("?region=north&page=blue", 0), ("?region=north&page=2&page=3", 0),
+])
+def test_partial_collection_can_detect_cycles_without_mixing_filtered_views(selector, expected):
+    state = {}
+    collection = DirectoryCollection("semantic:tools", state)
+    stock = observation([make_row("Meter", "Tools")], total=2, forward=1)
+    base = stock["url"]
+    stock["url"] += "?region=north"
+    stock["elements"] = [{"role": "link", "name": "Next", "href": base + selector,
+                          "visible": True, "actionable": True}]
+    action, reason = collection.advance(stock, 1, Policy())
+    assert action and action.url == base + selector and not reason
+    stock.update(url=action.url, elements=[])
+    _, reason = collection.advance(stock, 2, Policy())
+    assert state.get("repeated_pages", 0) == expected
+    assert state["filtered"] and directory_result(state, reason)["partial"]
 
 
 def markup(extra="", *, more=""):
@@ -146,6 +167,25 @@ async def test_inline_tags_and_categories_do_not_become_capability_claims(catalo
         assert row["topics"] == ["Unrelated tag."]
         assert row["category"] == "Measuring tool"
         assert row["description"] == "Light and durable."
+
+
+@pytest.mark.browser
+async def test_nested_aria_metadata_preserves_provenance(catalog_page):  # noqa: F811
+    for kind in ("Tags", "tOPic", "Keywords", "Category", "Title", "Name"):
+        html = "".join(f"""<article><h2><a href="/{i}">Product {i}</a></h2>
+            <div><span aria-label="{kind}">Precision instrument.</span> Calibrated daily.</div>
+            </article>""" for i in (1, 2))
+        await catalog_page.set_content(f"<main><h1>Products</h1><p>2 products</p>{html}</main>")
+        batch = await catalog_page.evaluate(READ_DIRECTORY)
+        assert len(batch["rows"]) == 2
+        for item in batch["rows"]:
+            assert item["description"] == "Calibrated daily."
+            if kind == "Category":
+                assert item["category"] == "Precision instrument."
+            elif kind in {"Title", "Name"}:
+                assert item["classification_conflict"]
+            else:
+                assert item["topics"] == ["Precision instrument."]
 
 
 @pytest.mark.browser
