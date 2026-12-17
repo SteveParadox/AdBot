@@ -4,6 +4,8 @@ Only a frozen projection crosses into the two local specialists. They cannot
 delegate, dispatch a tool, see prompts or issue a positive completion verdict.
 """
 import asyncio
+import hashlib
+import json
 from dataclasses import asdict, dataclass
 import time
 
@@ -143,9 +145,21 @@ async def review(runner, claims, verification, claim_checks, evidence, subjects=
     return [f"{issue.problem} for claim {issue.claim}" for issue in findings]
 
 
-def publishable(result, memory):
+def completion_digest(result):
+    """Bind only authoritative output, excluding display traces and later skill projections."""
+    payload = {key: result.get(key) for key in (
+        "claims", "evidence", "verification", "artifact", "structured_records", "partial", "directory"
+    )}
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":"),
+                                     allow_nan=False).encode()).hexdigest()
+
+
+def publishable(result, memory, *, require_receipt=False):
     """Reconcile worker completion with the latest durable task snapshot."""
     try:
+        if require_receipt or "completion_digest" in memory:
+            if memory.get("completion_digest") != completion_digest(result):
+                return False
         return _confirmed(result, memory)
     except (TypeError, ValueError, KeyError, AttributeError, IndexError):
         # Incomplete and incompatible legacy snapshots cannot promote skills.
@@ -190,6 +204,14 @@ def _confirmed(result, memory):
                          or not set(c["evidence_ids"]) <= observed for c in checks):
         return False
     supported = {key for c in checks for key in c["evidence_ids"]}
+    for index, claim in enumerate(claims, 1):
+        refs = set(claim["evidence_ids"])
+        if not refs or not refs <= supported:
+            return False
+        if len(refs) == 1 and " ".join(claim["text"].split()) == " ".join(stored[next(iter(refs))]["quote"].split()):
+            continue
+        label = f"Claim {index}: {claim['text']}"
+        if not any(check.get("criterion") == label and set(check["evidence_ids"]) == refs for check in checks):
+            return False
     return (all(stored[key].get("verification_status") == "verified" for key in supported)
-            and not (memory.get("claim_review") or {}).get("vetoes")
-            and all(c.get("evidence_ids") and set(c["evidence_ids"]) <= supported for c in claims))
+            and not (memory.get("claim_review") or {}).get("vetoes"))

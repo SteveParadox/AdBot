@@ -860,6 +860,9 @@ class AgentRunner(Runner):
                 "url": observation["url"], "fingerprint": observation["fingerprint"],
                 "step": number, "active_subtask": plan["active_subtask"],
             }
+            if complete:
+                from .claim_review import completion_digest
+                self.memory["completion_digest"] = completion_digest(result)
             await self.checkpoint(controller)
 
         decision = {
@@ -1560,6 +1563,9 @@ class AgentRunner(Runner):
                                 "element_id": focused["element_id"],
                             }
                 outcome = controller.observer.sanitize(outcome)
+                if decision.decision == "COMPLETE":
+                    from .claim_review import completion_digest
+                    self.memory["completion_digest"] = completion_digest(outcome)
                 self.memory["recent_actions"].append(
                     {
                         "action": decision.decision,

@@ -194,7 +194,7 @@ async def _execute(job_id, token):
                         result = getattr(runner, "verified_result", None)
                         from .agent.claim_review import publishable
                         task = session.get(AgentTask, job_id)
-                        if not publishable(result, task.memory):
+                        if not publishable(result, task.memory, require_receipt=True):
                             job.status = "failed"
                             status, error = "failed", "Agent stopped without a durable verified result"
                             from .failures import diagnose
@@ -247,6 +247,8 @@ async def _execute(job_id, token):
                             step.status = job.status if job.status != "completed" else "failed"
                             step.outcome = {"error": error or "Task stopped before a durable step outcome",
                                             "uncertain_submission": uncertain}
+                            if uncertain:
+                                job.execution_state = {**job.execution_state, "uncertain_effect": True}
                             if uncertain and not error:
                                 from .failures import diagnose
                                 job.execution_state = {

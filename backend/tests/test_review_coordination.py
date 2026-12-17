@@ -138,3 +138,19 @@ def test_pending_pause_never_releases_review_units(client, target, agent_config)
         task.memory = {**task.memory, "adaptive_budget": {**task.memory["adaptive_budget"], "deadline": 1}}
     with pytest.raises(TimeoutError):
         reserve(job_id, token)
+
+
+def test_publication_receipt_covers_exact_claim_text_and_output():
+    from app.agent.claim_review import completion_digest, publishable
+    row = {"id": "a", "quote": "Cedar costs €10.", "url": "https://example.invalid",
+           "step_id": 2, "verification_status": "verified"}
+    task = {"planning": {"plan": {"subtasks": [{"kind": "verify", "status": "completed"}]}}, "evidence": [row]}
+    result = {"claims": [{"text": row["quote"], "evidence_ids": ["a"]}], "evidence": [dict(row)],
+              "verification": {"complete": True, "checks": [{"met": True, "evidence_ids": ["a"]}]}}
+    assert not publishable(result, task, require_receipt=True)
+    task["completion_digest"] = completion_digest(result)
+    assert publishable(result, task, require_receipt=True)
+    result["claims"][0]["text"] = "Cedar costs €19."
+    assert not publishable(result, task)
+    task.pop("completion_digest")
+    assert not publishable(result, task)

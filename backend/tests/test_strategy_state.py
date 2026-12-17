@@ -99,3 +99,24 @@ def test_unchanged_length_export_substitution_is_rejected(tmp_path, monkeypatch)
     row.options.clear()
     assert not intact(row)
     assert intact(row, allow_legacy=True)
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+def test_export_recovery_preserves_dataset_lineage_and_consumption(legacy):
+    from app.agent.planning import replan
+    spec = specification("Find the results and export CSV", ["results"], {}, [])
+    state = initial_plan(spec, 50, True)
+    evaluate(state, {"url": "https://example.invalid"}, [{"id": "source"}], dataset_count=2)
+    assert state["active_subtask"] == "export"
+    replan(state, ValueError("unavailable"), {})
+    export = next(node for node in state["plan"]["subtasks"] if node["kind"] == "export")
+    export["attempts"] = 2
+    if legacy:
+        export.pop("actions")
+        export["dependencies"] = ["recover_1"]
+    restore_contract(state, spec, 12)
+    export = next(node for node in state["plan"]["subtasks"] if node["kind"] == "export")
+    assert set(export["dependencies"]) == {"recover_1", "dataset"}
+    assert export["step_budget"] == 12
+    if legacy:
+        assert export["actions"] == 2

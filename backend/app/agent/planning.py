@@ -288,7 +288,20 @@ def restore_contract(state, expected, maximum):
     for node in state["plan"]["subtasks"]:
         node.setdefault("actions", node.get("attempts", 0))
     saved = TaskPlan.model_validate(state["plan"])
+    by_id = {node.id: node for node in saved.subtasks}
     for node in saved.subtasks:
+        if node.kind == "export" and len(node.dependencies) == 1:
+            # Older recovery checkpoints replaced the direct dataset edge
+            # with a chain of runtime-generated inspection nodes.
+            parent = by_id[node.dependencies[0]]
+            while parent.kind == "research" and parent.id.startswith("recover_"):
+                datasets = [key for key in parent.dependencies if by_id[key].kind == "dataset"]
+                if datasets:
+                    node.dependencies.extend(datasets)
+                    break
+                if len(parent.dependencies) != 1:
+                    break
+                parent = by_id[parent.dependencies[0]]
         # Queued plans precede adaptive routing. Never restore a larger ceiling.
         node.step_budget = min(node.step_budget, maximum)
     if saved.intent.primary_objective != expected["objective"]:
@@ -601,7 +614,10 @@ def replan(state, reason, observation, *, action_only=False):
                 step_budget=1,
             ).model_dump()
             nodes.insert(nodes.index(active), recovery)
-            active["dependencies"] = [recovery["id"]]
+            active["dependencies"] = [recovery["id"]] + [
+                parent for parent in recovery["dependencies"]
+                if active["kind"] == "export" and any(n["id"] == parent and n["kind"] == "dataset" for n in nodes)
+            ]
             state["active_subtask"] = recovery["id"]
     state["generation"] += 1
     state["replans"].append(
