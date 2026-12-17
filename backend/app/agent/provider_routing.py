@@ -87,13 +87,17 @@ def routing_signature(cfg, kind, schema, system, *, visual=False):
     }
     if kind in cfg.ai_local_only_purposes:
         binding["local_only"] = True
+    # A TPM limit can compact the actual prompt. Neither its measured
+    # quality nor recovery latency under RPM limits transfers unchanged.
+    if cfg.ai_provider_rpm or cfg.ai_provider_tpm:
+        binding["rpm"], binding["tpm"] = cfg.ai_provider_rpm, cfg.ai_provider_tpm
     return hashlib.sha256(json.dumps(binding, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
 def reviewed_order(cfg, indices, kind, payload, schema, system, *, visual, available_ms):
     """Promote one qualified peer, leaving every fallback in original order."""
-    if (not cfg.ai_routing_reviews or not cfg.ai_provider_order or len(indices) < 2 or indices[0] != 0
-            or any(cfg.model_provider_is_local(i) for i in indices)):
+    if (not cfg.ai_routing_reviews or not cfg.ai_provider_order or len(indices) < 2
+            or any(name.strip() == "local" for name in cfg.ai_provider_order.split(","))):
         return indices, None
     tier = complexity_for(kind, payload)
     mode = "fixture" if cfg.fixture_mode else "live"
@@ -108,11 +112,14 @@ def reviewed_order(cfg, indices, kind, payload, schema, system, *, visual, avail
     review = matches[0]
     names = [name.strip() for name in cfg.ai_provider_order.split(",")]
     eligible_indices = eligible_deployments(cfg, cfg.model_providers(), names, kind)
-    if not set(indices).issubset(eligible_indices):
+    # Compare against the first eligible deployment. A filtered-out
+    # primary cannot be the quality baseline, and a rotating handoff may
+    # not reorder a chain using a review of the default order.
+    if list(indices) != eligible_indices:
         return indices, None
     scores = {s.provider: s for s in review.scores}
-    baseline = scores.get(names[0])
-    if not baseline or set(scores) - set(names):
+    baseline = scores.get(names[indices[0]])
+    if not baseline or set(scores) - {names[i] for i in eligible_indices}:
         return indices, None
     candidates = []
     for index in indices[1:]:

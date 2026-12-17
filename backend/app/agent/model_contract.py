@@ -157,14 +157,17 @@ def rejection_diagnostic(raw):
     if not isinstance(value, dict):
         return "", False, False
     error = value.get("error", value)
+    if explicit_refusal(value, native=False) or _blocked_error(value):
+        return "", False, True
+    generation_fields = ("failed_generation", "generation", "output", "completion")
     if not isinstance(error, dict):
-        return "", False, False
+        return "", any(key in value for key in generation_fields), False
     code = error.get("code")
-    if _blocked_error(error):
+    if error is not value and explicit_refusal(error, native=False):
         return "", False, True
     if code in ("tool_use_failed", "json_validate_failed"):
         return code, True, False
-    if any(key in error for key in ("failed_generation", "generation", "output", "completion")):
+    if any(key in error or key in value for key in generation_fields):
         return "", True, False
     fields = (error.get(k) for k in ("code", "type", "param", "message"))
     return " ".join(value for value in fields if isinstance(value, str) and len(value) <= 512), False, False

@@ -2,6 +2,7 @@
 import asyncio
 from collections import Counter
 import json
+from types import SimpleNamespace
 
 import httpx
 from pydantic import ValidationError
@@ -31,7 +32,11 @@ def isolate_profiles(monkeypatch):
 
 
 @pytest.mark.parametrize("case", CASES)
-async def test_provider_probe(case):
+async def test_provider_probe(case, monkeypatch):
+    # SQL scheduling is independent of the failure being injected. Keep unit
+    # tests deterministic on busy hosts. The standalone benchmark retains real
+    # time, and its admission-deadline case supplies its own advancing clock.
+    monkeypatch.setattr("app.agent.model.time", SimpleNamespace(monotonic=lambda: 100.0))
     result = await run_case(case)
     assert result["success"], result
 
@@ -127,6 +132,29 @@ async def test_purpose_mask_is_checked_on_every_sticky_handoff(chain, monkeypatc
     assert calls == ["groq.test", "openrouter.test", "127.0.0.1", "openrouter.test"]
 
 
+async def test_measured_order_uses_first_eligible_cloud_peer_as_baseline(chain, monkeypatch):  # noqa: F811
+    chain.ai_provider_order = "groq,openrouter,google"
+    chain.ai_wire_profiles = {"groq:primary": WireProfile(allowed_purposes=("route",))}
+    review = example(chain)
+    review["scores"][0]["provider"] = "openrouter"
+    review["scores"][1]["provider"] = "google"
+    chain.ai_routing_reviews = (RoutingReview(**review),)
+    calls = transport(monkeypatch, success(), success())
+    model = ModelClient()
+    await model.request("verify", {}, Reply, lambda *_: (1, 1))
+    await model.request("route", {}, Reply, lambda *_: (1, 1))
+    assert calls == ["google.test", "groq.test"]
+    assert not model.fallback_active and model.active_provider_index == 0
+
+
+@pytest.mark.parametrize("limit", ["ai_provider_tpm", "ai_provider_rpm"])
+def test_changed_quota_does_not_reuse_an_unconstrained_routing_review(chain, limit):  # noqa: F811
+    chain.ai_routing_reviews = (RoutingReview(**example(chain)),)
+    assert choose(chain)[0] == [1, 0]
+    setattr(chain, limit, 1000)
+    assert choose(chain) == ([0, 1], None)
+
+
 @pytest.mark.parametrize("usage", [
     {"prompt_tokens": 3, "total_tokens": 1},
     {"prompt_tokens": 3, "completion_tokens": 2, "total_tokens": True},
@@ -160,6 +188,8 @@ def test_nonfinite_provider_number_is_not_valid_json(code):
     httpx.Response(403, json={"error": {"type": "content_policy_violation"}}),
     httpx.Response(200, json={"status": "blocked"}),
     httpx.Response(200, json={"error": {"code": "content_filter"}}),
+    httpx.Response(403, json={"error": {"code": "denied"}, "status": "blocked"}),
+    httpx.Response(422, json={"refusal": "declined", "error": {"message": "unsupported json_schema"}}),
     httpx.Response(200, json={"choices": [{"message": {"refusal": "declined"}}], "usage": {"prompt_tokens": -1}}),
 ])
 async def test_provider_safety_signal_is_terminal(chain, reply, monkeypatch):  # noqa: F811
@@ -174,6 +204,11 @@ def test_truncated_generation_never_changes_capability_state():
     assert rejection_diagnostic(body[:8192].encode()) == ("", False, False)
     assert rejection_diagnostic(b'{"error":{"message":"unsupported response_format"') == ("", False, False)
     echo = {"error": {"failed_generation": "unsupported response_format", "code": "unknown"}}
+    assert rejection_diagnostic(json.dumps(echo).encode()) == ("", True, False)
+
+
+def test_error_with_top_level_failed_generation_is_not_a_capability_fact():
+    echo = {"error": {"message": "unsupported response_format"}, "failed_generation": "invalid"}
     assert rejection_diagnostic(json.dumps(echo).encode()) == ("", True, False)
 
 
@@ -226,8 +261,6 @@ def test_evidence_window_keeps_initial_current_and_relevant_prior_observations()
 
 @pytest.mark.parametrize("status", [429, 503])
 async def test_reset_header_survives_a_non_success_response(chain, status, monkeypatch):  # noqa: F811
-    from types import SimpleNamespace
-
     from app.db import ProviderQuota, transaction
     from app.provider_quota import identity
 
