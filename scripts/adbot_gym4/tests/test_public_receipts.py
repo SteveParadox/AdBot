@@ -75,15 +75,16 @@ def test_committed_specialist_scores():
         assert grade.exact(reviews.grade_response(data["raw"], data["parallel"]), data["score"])
 
 
-def specialist_arms():
-    return [frozen.parse((D / f"review-265e6eb-{arm}.json").read_bytes()) for arm in ("inline", "parallel")]
+def specialist_arms(tag="265e6eb"):
+    return [frozen.parse((D / f"review-{tag}-{arm}.json").read_bytes()) for arm in ("inline", "parallel")]
 
 
-def test_specialist_comparison_matches_only_equivalent_transitions():
+@pytest.mark.parametrize("tag", ["265e6eb", "b6da46c", "93ade90"])
+def test_specialist_comparison_matches_only_equivalent_transitions(tag):
     from scripts.adbot_gym4 import review_comparison
 
-    inline, parallel = specialist_arms()
-    report = frozen.parse((D / "specialist-comparison-265e6eb.json").read_bytes())
+    inline, parallel = specialist_arms(tag)
+    report = frozen.parse((D / f"specialist-comparison-{tag}.json").read_bytes())
     assert report["code"] == runner.code_digest(["review_comparison.py", "reviews.py"])
     assert report["receipts"] == [frozen.digest(frozen.canonical(x) + b"\n") for x in (inline, parallel)]
     expected = review_comparison.compare(inline, parallel)
@@ -117,3 +118,15 @@ def test_missing_timings_and_changed_verdicts_remain_visible():
     assert updated["changed_passes"] == [{"fault": "restart", "benefits": "inline"}]
     assert updated["matched"]["parallel"]["missing_timings"] == [["restart", 1]]
     assert updated["matched"]["parallel"]["counts"]["blocked_controls"] == 5
+
+
+def test_restoration_diagnostics_regrade_preserves_rejected_baselines():
+    from scripts.adbot_gym4 import publication
+
+    paths = list(D.glob("restored-*.json"))
+    assert paths
+    for path in paths:
+        data = frozen.parse(path.read_bytes())
+        assert all(data[k] == v for k, v in publication.fingerprints().items())
+        assert data["build"]["worker"] == data["worker"]
+        assert grade.exact(data["score"], publication.score(data["reply"]["worker"]))

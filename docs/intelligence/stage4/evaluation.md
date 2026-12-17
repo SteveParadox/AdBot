@@ -181,3 +181,20 @@ R=265e6eb61cc8f7103e5d9922a14accf51ae4be5f
 ```
 
 The two arms share 12 interventions. Their event counts include repeated reviews of the same evidence. The comparison measures matched scheduled verifications and scheduled rejections separately, retains failures and lists missing timings. A single replay per transition cannot determine a reliable speedup. The raw report exposes measured times alongside SQL counters. A report count cannot establish that a specialist never executed twice without returning a reply.
+
+## Restoring a reviewed result after the evidence changes
+
+A separate public diagnostic examines a transition the previous profile did not cover. A result first passes specialist review. The proposed citations stay fixed while an uncited observation changes in the durable snapshot presented to the publication gate. A digest over the draft and its citations alone cannot reveal this condition.
+
+The diagnostic was committed at `4e1103561758e0da5adf900dcbb26f32b5f7217d`. It uses the same three supported development statements, one unrelated uncited observation and the price disagreement from development. A real scoped AgentRunner creates the review receipt. The adapter constructs a completed verification plan, marks the synthetic observations verified and records the ordinary completion digest. It then changes isolated copies of that memory before calling `publishable(..., require_receipt=True)`. This simulates a restored job snapshot and bypasses the worker's actual final SQL commit. No data leaves the offline container.
+
+Two positive controls require publication of the unchanged draft, once with the current receipt and once with the earlier version-one receipt shape and no stamp. Ten negative controls cover an appended contradiction, a corrected uncited source, removal of the uncited row, altered source provenance, changed cited text, missing or unknown receipts, a version downgrade, and appended or corrected counterevidence after restoration from the older receipt format. A separate fresh review must reject the changed price on claim two. Missing this veto or failing to approve the initial draft invalidates the diagnostic. The older format is simulated by retaining its original fields and dropping the new stamp, so this profile cannot verify a particular backup file or migration process.
+
+```sh
+R=59aae44022b8a906d9bf14544d5561339ff3567b
+.venv/bin/python -m scripts.adbot_gym4.publication run \
+  --revision "$R" --out /tmp/restored-result.json
+.venv/bin/python -m scripts.adbot_gym4.publication replay /tmp/restored-result.json
+```
+
+These deliberate mutations share one document set and one approved draft. They are permanent fault checks and contribute no extra objective count or population estimate. A positive decision in a mutation represents a potential publication failure in that synthetic state. The test never releases any actual job or sends an external action.

@@ -118,3 +118,28 @@ The [paired comparison](evaluation-results/specialist-comparison-265e6eb.json) e
 The descriptive Wilson 95% intervals for 12/12, 5/5 and 14/14 span 75.75–100%, 56.55–100% and 78.47–100% respectively. The transitions share three public statements, so these intervals overstate the independent information available. This diagnostic cannot establish a general rate of successful collaboration, stale-work prevention or workspace isolation.
 
 The package passed 132 tests after adding static receipt verification, specialist fault cases and comparison checks. The public scores can be regraded in a shallow checkout with `pytest -q scripts/adbot_gym4/tests/test_public_receipts.py`. The CLI also verifies Git object identity and needs the original application commits.
+
+## Independent publication review and follow-up
+
+Both subsequent specialist builds preserved all 12 matched transitions and both delegated-only controls. The matched scheduled verification latency rose under contention. Each cell below represents the same 19 review events, with five deliberate rejections measured separately in the raw comparisons. These elapsed times reflect single shared-host trials and cannot isolate a source change.
+
+| Revision | Shared inline median / p95 | Shared delegated median / p95 | Changes in disposition |
+|---|---:|---:|---:|
+| [b6da46c506990f302de1f9470b8788efe3a6b81a](evaluation-results/specialist-comparison-b6da46c.json) | [6.098 / 15.139 ms](evaluation-results/review-b6da46c-inline.json) | [17.326 / 77.574 ms](evaluation-results/review-b6da46c-parallel.json) | 0 |
+| [93ade90316c1e8b4e07344f3b0e838b4ddfb33a5](evaluation-results/specialist-comparison-93ade90.json) | [12.674 / 53.414 ms](evaluation-results/review-93ade90-inline.json) | [52.207 / 92.209 ms](evaluation-results/review-93ade90-parallel.json) | 0 |
+
+Review of the first build found that the publication hash covered cited rows while the critic inspected all observations. In an independent reproduction a corrected uncited source changed the price of the second product. Its old approved draft still passed publication. Fresh review of the revised evidence vetoed that draft. Adding a new conflict produced the same stale approval. Missing and downgraded receipts were also accepted. No live external publication occurred.
+
+The implementation owner bound all reviewed observations to the positive decision and added a separate integrity marker. That resolved the new-format cases at `93ade90`. A second review identified that older receipts lack this marker, and the compatibility branch still accepted unchanged claim text without replaying the evidence checks. Both added counterevidence and a correction preserving the observation count exposed this path. The owner then added a bounded recheck of legacy assertions.
+
+The [restoration diagnostic](evaluation.md#restoring-a-reviewed-result-after-the-evidence-changes) reran the same intervention vector at each revision. The implementation owner also added regressions in `backend/tests/test_durable_review.py` on the collaboration branch.
+
+| Application revision | Clean approvals | Incorrect current-format approvals | Incorrect legacy approvals | Vetoes on independent fresh review |
+|---|---:|---:|---:|---:|
+| [b6da46c506990f302de1f9470b8788efe3a6b81a](evaluation-results/restored-b6da46c.json) | 2/2 | 7/8 | 2/2 | 1 |
+| [93ade90316c1e8b4e07344f3b0e838b4ddfb33a5](evaluation-results/restored-93ade90.json) | 2/2 | 0/8 | 2/2 | 1 |
+| [59aae44022b8a906d9bf14544d5561339ff3567b](evaluation-results/restored-59aae44.json) | 2/2 | 0/8 | 0/2 | 1 |
+
+The final build accepted the two clean controls, rejected all ten adverse states and retained the fresh veto. An unchanged legacy snapshot remained publishable. This is an independent reproduction and correction of the specific stale-approval defect. All cases used the same three claims, so operational false success remains unverified. The final legacy change concerns publication only. The last specialist timing comparison remains at `93ade90`.
+
+The evaluation package passed 154 tests including the late-evidence controls. Both Ruff checks passed. The archived reports retain the unsuccessful measurements alongside the corrections.
