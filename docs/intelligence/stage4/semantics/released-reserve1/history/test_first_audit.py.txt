@@ -1,0 +1,46 @@
+"""Supplementary auditor checks. These operate on fabricated values and never invoke an application."""
+from fractions import Fraction
+import unittest
+
+import first_audit as audit
+
+
+class AuditTests(unittest.TestCase):
+    def test_cluster_percentiles(self):
+        observations = {("a", "1"): Fraction(1), ("a", "2"): Fraction(), ("b", "3"): Fraction(0)}
+        expected = {"n": 2, "seed": 970121, "draws": 10000, "percentile_95": [0., .5]}
+        audit.check_interval(observations, expected)
+        with self.assertRaises(ValueError):
+            audit.check_interval(observations, {**expected, "percentile_95": [0., 1.]})
+
+    def test_wrong_seed_rejected(self):
+        with self.assertRaises(ValueError):
+            audit.check_interval({("a", "1"): Fraction()}, {"n": 1, "seed": 0, "draws": 10000})
+
+    def test_contrasts_and_unsupported_positives(self):
+        truth = ("match", "unknown", "nonmatch", "match")
+        rows = [{"id": str(i), "truth": val, "operation": "semantic"} for i, val in enumerate(truth)]
+        notes = {r["id"]: {"stratum": "generic_control" if r["id"] == "2" else "test"} for r in rows}
+        older = {"0": "unknown", "1": "unknown", "2": "match", "3": "match"}
+        newer = {"0": "match", "1": "match", "2": "unknown", "3": "match"}
+        observed = {k: {"prediction": v, "method": "example"} for k, v in newer.items()}
+        summary = audit.diagnose(rows, notes, observed)
+        self.assertEqual(summary["kind"], {"unsupported_positive": 1, "missed_negative": 1})
+        self.assertEqual(summary["generic_controls"]["unknown"], 1)
+        paired = audit.paired(rows, older, newer, {"corrected": 1, "regressed": 1, "both_correct": 1, "both_wrong": 1})
+        self.assertEqual(paired["new_wrong_match"], 1)
+        self.assertEqual(paired["previous_wrong_match_resolved"], 1)
+
+    def test_abstention_counts_without_exact_row_leakage(self):
+        examples = [
+            {"id": "1", "truth": "match", "objective": "task", "operation": "semantic"},
+            {"id": "2", "truth": "nonmatch", "objective": "task", "operation": "semantic"},
+            {"id": "3", "truth": "match", "objective": "task", "operation": "exact_tag"},
+        ]
+        annotations = {row["id"]: {"catalog": "same"} for row in examples}
+        result = audit.scores(examples, annotations, {"1": "unknown", "2": "nonmatch", "3": "match"})
+        self.assertEqual(list(result.values()), [Fraction(1, 2)])
+
+
+if __name__ == "__main__":
+    unittest.main()

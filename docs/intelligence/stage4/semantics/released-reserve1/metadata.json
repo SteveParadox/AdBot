@@ -1,0 +1,58 @@
+{
+  "panel": "reserve",
+  "status": "retired",
+  "future_use": "non-blind regression only",
+  "eligible_for_future_unseen_gate": false,
+  "panel_manifest_sha256": "84898ad8164aadbc80298134be6fdd7abcf682b85f08b42db8aa4ef19c30d286",
+  "runner_manifest_sha256": "9589891bce357615ac0956d66f3b4f73a2d8d7797c9a7f4fc00e0d5750e3cef0",
+  "input_sha256": "871afe21dabda4be2c574f83235b6217c8cd7defb9c1c3272ce85e73d42402b5",
+  "image": "sha256:c92b6727b82477d1495461898dfd6d8ab45a3d1f076c9b1523abbe3e79752482",
+  "assessment_count": 309,
+  "semantic_assessments": 284,
+  "exact_assessments": 25,
+  "distinct_records": 236,
+  "distinct_objectives": 23,
+  "domains": 18,
+  "arms": {
+    "main": {
+      "revision": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+      "mode": "legacy",
+      "app_tree": "ab7203a8bccffd585c1fdfb50b77fca8cfaad29d",
+      "stdout_sha256": "8375e852f3edbb411ac6506dc9db9a69688d74a8ec2036e6be7e63a9dc54694b",
+      "score_sha256": "dffa9edf539bbf7017166ceeb9cc88a86c9df16a6a07eb55ded3c14c1a4c6170",
+      "stderr_bytes": 0
+    },
+    "original-pr40": {
+      "revision": "e11e8fc4a064bcb6bb59eb1e77e997b00daf2f95",
+      "mode": "legacy",
+      "app_tree": "24be53cd78c3ed3ee746c17af0da2117f12f3ed6",
+      "stdout_sha256": "d7d336c68745b595c302b5ffb274be09ec2d38b0a2d803a4ce58968a378a2b62",
+      "score_sha256": "c745c316d4e76955d911a57fd8841b608b7b20fe2475087003b3ac8d05493513",
+      "stderr_bytes": 0
+    },
+    "predecessor": {
+      "revision": "e708812abf6cf1393eac58b0d316d991ead17bce",
+      "mode": "installed",
+      "app_tree": "92e4fcb86fbccf6a33bf46ae4cd4aa17f8cb4461",
+      "stdout_sha256": "a4b32fe82c5642eba91ee7381193a94e26acd20f2ecc9fca2a575cf1b89f65a4",
+      "score_sha256": "788da91b4a7092ded9a8503c9eb7be194d6f10d635666f6b064aac543ebd65aa",
+      "stderr_bytes": 0
+    },
+    "disabled": {
+      "revision": "e0d4ba46899748af7e03f64b48e8b8b82b8e7f95",
+      "mode": "disabled",
+      "app_tree": "7715fe01288803f1010b409de4657f2fb066e3bb",
+      "stdout_sha256": "9a8548d2579316077e62d6f87edb6830644b69c212a5dc5947aa5995525845a2",
+      "score_sha256": "f2f0c91a39f67348b054eeeb92218daf535dcb790687f37e4b31c6ab2c9833c6",
+      "stderr_bytes": 0
+    },
+    "installed": {
+      "revision": "e0d4ba46899748af7e03f64b48e8b8b82b8e7f95",
+      "mode": "installed",
+      "app_tree": "7715fe01288803f1010b409de4657f2fb066e3bb",
+      "stdout_sha256": "711a8db8de74f3b4faab2e760d41def54345e0716c97410d4914ce1ab56c8b8e",
+      "score_sha256": "2cbbb54ee23ea75fc17bfece603efbaf7609d25f3a6919b9ec9aa3d369cb13e2",
+      "stderr_bytes": 0
+    }
+  }
+}
