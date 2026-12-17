@@ -1,0 +1,630 @@
+{
+  "schema": "research-verification-v1",
+  "scope": "Local research worktree. Timings sampled on a shared machine. Success and failure denominators refer to designed public probes. Nominal Wilson intervals assume independent binomial samples, which this development panel does not provide.",
+  "environment": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "python": "3.12.14",
+    "cpu_quota_cores": 4,
+    "memory_limit_bytes": 34359738368,
+    "libraries": {
+      "pytest": "8.4.2",
+      "ruff": "0.14.0",
+      "trafilatura": "2.0.0",
+      "lxml": "6.2.1",
+      "pdfplumber": "0.11.10",
+      "pycountry": "24.6.1",
+      "playwright": "1.56.0",
+      "pydantic": "2.12.3",
+      "courlan": "1.5.0"
+    }
+  },
+  "changed_runtime_files_sha256_at_candidate": {
+    "backend/app/agent/claim_review.py": "3689eb7d5683dd5870ea21b1377696cb92834dbfb78c66ca244426a86565295a",
+    "backend/app/agent/research.py": "cdac6ed0ae6efff4a5cb3af34d00358b5a03fce2d1ab0dd4e0039a1b366f7706",
+    "backend/app/research/checkpoint.py": "d76e7b0062f3091aac4cd3b98da4e5cd7ac91b63458c1b42f7b3bd6c77ef6c7d",
+    "backend/app/research/comparison.py": "326fc66f003aa81cc0d58884ecf9fcfd56a764cc9b24caffd8d34a32e659c2aa",
+    "backend/app/research/evidence.py": "1a41cb04483953b4b35b2b30f1cd8dc7b2e6fb1c44299790a0c7bc93ef04ddd0",
+    "backend/app/research/gaps.py": "085f6d8d98c233c36de5740bfab4dd890e565a75abf74d823f6138a0c88378e0",
+    "backend/app/research/graph.py": "34ade68863fa292c0bc21604b77b450a956ccb0bcb6d0e986060fc3c9ecdd462",
+    "backend/app/research/integrity.py": "c043c92038824a641d7bc773dbbe1b8e17d1b61875d4a952934321bc289e994e",
+    "backend/app/research/navigation.py": "282e5973d3b0e43a8b427cfe985bb6ab08dd5de1e12ff8ce283e5720ecdfccec",
+    "backend/app/research/pdf_worker.py": "a1daaffcbee51787c7f9e265c807309a5d560ce12e05596c0d01cb6120ce2954",
+    "backend/app/research/ranking.py": "3453db9515699dc0d92a8860dd32f1e21b4eed470117cc9ce02fb2e27a88cc03",
+    "backend/app/research/retrieval.py": "d13857b454ba4b4bba479a509df657d5cfeaf99b3868cc53233b110469933574",
+    "backend/app/research/scope.py": "3cae00d2340b0390d6c3cee5021fbfbac068a79d409da0cd352e2dd5dbbda047",
+    "backend/app/research/service.py": "826295caf999f1210d2d34ffe4f1c66febd78a43c5eafc4c06f33e43744adb9f",
+    "backend/app/research/statements.py": "e2d1a8fc96a8548420f0775a004779d828a6356f5510ceb1a6ee651c012c0cc4",
+    "backend/app/research/synthesis.py": "cb9845bc0342c430307f33408315bf7292c2bfc7adf0ac5fdb72450e39ae6680",
+    "backend/app/research/tables.py": "710a533b591594b3f30796eef66b6101accd8d5dc9f221aa6c6092161ddf5f44"
+  },
+  "pytest_runs_from_backend": [
+    {
+      "slug": "research4-baseline",
+      "sha": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+      "at": "2026-12-17T21:03:16+00:00",
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_research.py",
+        "tests/test_research_completion_quality.py",
+        "tests/test_research_gaps.py",
+        "tests/test_research_graph.py",
+        "tests/test_research_integrity.py",
+        "tests/test_research_memory.py",
+        "tests/test_research_pdf.py",
+        "tests/test_research_pipeline.py",
+        "tests/test_research_ranking.py",
+        "tests/test_research_recovery.py",
+        "tests/test_research_shopping.py",
+        "tests/test_research_synthesis.py",
+        "tests/test_adaptive_research_foundation.py",
+        "tests/test_review_coordination.py",
+        "tests/test_factual_lookup.py",
+        "tests/test_verification_incident.py",
+        "tests/test_memory_research_integration.py",
+        "tests/test_prompt_lookup_budget.py",
+        "-m",
+        "not browser",
+        "--tb=short"
+      ],
+      "rc": 0,
+      "elapsed_s": 46.878,
+      "max_rss_kib": 185128,
+      "user_s": 28.082,
+      "system_s": 2.718,
+      "pytest": {
+        "passed": 320,
+        "deselected": 15,
+        "warnings": 3,
+        "seconds": 41.85
+      },
+      "mock_quick_median_6_trials_each": {
+        "cold": {
+          "total_ms": 176.0,
+          "first_event_ms": 8.0,
+          "first_answer_ms": 176.0,
+          "http_requests": 4.0,
+          "search_requests": 2.0,
+          "document_cache_hits": 0.0,
+          "query_cache_hits": 0.0,
+          "verification_ms": 17.5,
+          "completion_tokens": 96.0
+        },
+        "warm": {
+          "total_ms": 107.5,
+          "first_event_ms": 5.5,
+          "first_answer_ms": 107.5,
+          "http_requests": 0.0,
+          "search_requests": 0.0,
+          "document_cache_hits": 2.0,
+          "query_cache_hits": 2.0,
+          "verification_ms": 16.5,
+          "completion_tokens": 96.0
+        }
+      }
+    },
+    {
+      "slug": "research4-scoped-final",
+      "sha": "78848a4d29733bdeacbd7c52d0069e3076fb6b6e",
+      "at": "2026-12-17T21:54:37+00:00",
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_research.py",
+        "tests/test_research_comparisons.py",
+        "tests/test_research_completion_quality.py",
+        "tests/test_research_direct.py",
+        "tests/test_research_gaps.py",
+        "tests/test_research_graph.py",
+        "tests/test_research_integrity.py",
+        "tests/test_research_measures.py",
+        "tests/test_research_memory.py",
+        "tests/test_research_observations.py",
+        "tests/test_research_origins.py",
+        "tests/test_research_pdf.py",
+        "tests/test_research_pipeline.py",
+        "tests/test_research_ranking.py",
+        "tests/test_research_recovery.py",
+        "tests/test_research_scope.py",
+        "tests/test_research_shopping.py",
+        "tests/test_research_statements.py",
+        "tests/test_research_synthesis.py",
+        "tests/test_research_table_navigation.py",
+        "tests/test_research_tables.py",
+        "tests/test_adaptive_research_foundation.py",
+        "tests/test_review_coordination.py",
+        "tests/test_factual_lookup.py",
+        "tests/test_verification_incident.py",
+        "tests/test_memory_research_integration.py",
+        "tests/test_prompt_lookup_budget.py",
+        "-m",
+        "not browser",
+        "--tb=short"
+      ],
+      "rc": 0,
+      "elapsed_s": 76.744,
+      "max_rss_kib": 185308,
+      "user_s": 40.244,
+      "system_s": 3.578,
+      "pytest": {
+        "passed": 499,
+        "deselected": 17,
+        "warnings": 3,
+        "seconds": 69.45
+      },
+      "mock_quick_median_6_trials_each": {
+        "cold": {
+          "total_ms": 436.0,
+          "first_event_ms": 10.0,
+          "first_answer_ms": 436.0,
+          "http_requests": 4.0,
+          "search_requests": 2.0,
+          "document_cache_hits": 0.0,
+          "query_cache_hits": 0.0,
+          "verification_ms": 42.5,
+          "completion_tokens": 96.0
+        },
+        "warm": {
+          "total_ms": 207.0,
+          "first_event_ms": 8.0,
+          "first_answer_ms": 207.0,
+          "http_requests": 0.0,
+          "search_requests": 0.0,
+          "document_cache_hits": 2.0,
+          "query_cache_hits": 2.0,
+          "verification_ms": 33.5,
+          "completion_tokens": 96.0
+        }
+      }
+    },
+    {
+      "slug": "research4-exact-scoped-final",
+      "sha": "78848a4d29733bdeacbd7c52d0069e3076fb6b6e",
+      "at": "2026-12-17T21:55:54+00:00",
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_exact_reasoning.py",
+        "tests/test_audit_outcomes.py",
+        "-m",
+        "not browser",
+        "--tb=short"
+      ],
+      "rc": 0,
+      "elapsed_s": 8.528,
+      "max_rss_kib": 113248,
+      "user_s": 6.312,
+      "system_s": 0.489,
+      "pytest": {
+        "passed": 41,
+        "deselected": 0,
+        "warnings": 3,
+        "seconds": 4.42
+      }
+    },
+    {
+      "slug": "research4-inline-scoped-final",
+      "sha": "78848a4d29733bdeacbd7c52d0069e3076fb6b6e",
+      "at": "2026-12-17T21:56:02+00:00",
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_research_observations.py",
+        "tests/test_research_completion_quality.py::test_ranked_products_survive_repeated_introductions_and_are_all_captured",
+        "tests/test_verification_incident.py::test_linked_descriptions_are_retained_but_metadata_urls_are_not_facts",
+        "-m",
+        "browser",
+        "--tb=short"
+      ],
+      "rc": 0,
+      "elapsed_s": 15.259,
+      "max_rss_kib": 113380,
+      "user_s": 9.564,
+      "system_s": 2.554,
+      "pytest": {
+        "passed": 6,
+        "deselected": 1,
+        "warnings": 3,
+        "seconds": 9.64
+      }
+    }
+  ],
+  "publication_decisions": {
+    "baseline": {
+      "suite": "research-publication-development-v1",
+      "sha": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+      "panel_sha256": "34ac19191b8a62d0b4e8cdf1a5b6c379aa6a123799cdd77fa00d73f9068cd85d",
+      "python": "3.12.14",
+      "repeats": 5,
+      "model_calls": 0,
+      "network_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "inference_cost_usd": 0,
+      "browser_actions": 0,
+      "rss_kib_linux": 74556,
+      "unique": 46,
+      "trials": 230,
+      "median_ms": 0.432,
+      "p95_ms_nearest_rank": 2.045,
+      "correct": 16,
+      "false_accepts": 24,
+      "false_rejects": 6,
+      "overall": {
+        "correct": {
+          "count": 16,
+          "total": 46,
+          "proportion": 0.34783,
+          "nominal_wilson_95": [
+            0.22681,
+            0.4923
+          ]
+        },
+        "false_accept": {
+          "count": 24,
+          "total": 32,
+          "proportion": 0.75,
+          "nominal_wilson_95": [
+            0.57893,
+            0.86748
+          ]
+        },
+        "false_reject": {
+          "count": 6,
+          "total": 14,
+          "proportion": 0.42857,
+          "nominal_wilson_95": [
+            0.21381,
+            0.67409
+          ]
+        }
+      },
+      "by_route": {
+        "fact": {
+          "correct": {
+            "count": 6,
+            "total": 16,
+            "proportion": 0.375,
+            "nominal_wilson_95": [
+              0.18481,
+              0.61359
+            ]
+          },
+          "false_accept": {
+            "count": 10,
+            "total": 12,
+            "proportion": 0.83333,
+            "nominal_wilson_95": [
+              0.55197,
+              0.95303
+            ]
+          },
+          "false_reject": {
+            "count": 0,
+            "total": 4,
+            "proportion": 0.0,
+            "nominal_wilson_95": [
+              0,
+              0.48989
+            ]
+          }
+        },
+        "number": {
+          "correct": {
+            "count": 4,
+            "total": 13,
+            "proportion": 0.30769,
+            "nominal_wilson_95": [
+              0.12681,
+              0.57631
+            ]
+          },
+          "false_accept": {
+            "count": 5,
+            "total": 8,
+            "proportion": 0.625,
+            "nominal_wilson_95": [
+              0.30574,
+              0.86316
+            ]
+          },
+          "false_reject": {
+            "count": 4,
+            "total": 5,
+            "proportion": 0.8,
+            "nominal_wilson_95": [
+              0.37553,
+              0.96378
+            ]
+          }
+        },
+        "quick": {
+          "correct": {
+            "count": 3,
+            "total": 8,
+            "proportion": 0.375,
+            "nominal_wilson_95": [
+              0.13684,
+              0.69426
+            ]
+          },
+          "false_accept": {
+            "count": 4,
+            "total": 6,
+            "proportion": 0.66667,
+            "nominal_wilson_95": [
+              0.29999,
+              0.90323
+            ]
+          },
+          "false_reject": {
+            "count": 1,
+            "total": 2,
+            "proportion": 0.5,
+            "nominal_wilson_95": [
+              0.09453,
+              0.90547
+            ]
+          }
+        },
+        "website": {
+          "correct": {
+            "count": 3,
+            "total": 9,
+            "proportion": 0.33333,
+            "nominal_wilson_95": [
+              0.12058,
+              0.6458
+            ]
+          },
+          "false_accept": {
+            "count": 5,
+            "total": 6,
+            "proportion": 0.83333,
+            "nominal_wilson_95": [
+              0.4365,
+              0.96995
+            ]
+          },
+          "false_reject": {
+            "count": 1,
+            "total": 3,
+            "proportion": 0.33333,
+            "nominal_wilson_95": [
+              0.06149,
+              0.79234
+            ]
+          }
+        }
+      },
+      "paired_recheck": {
+        "blocks": 2,
+        "trials": 920,
+        "median_ms": 0.509,
+        "p95_ms_nearest_rank": 2.05,
+        "max_rss_kib_per_block": [
+          75472,
+          74000
+        ]
+      }
+    },
+    "candidate": {
+      "suite": "research-publication-development-v1",
+      "sha": "78848a4d29733bdeacbd7c52d0069e3076fb6b6e",
+      "panel_sha256": "34ac19191b8a62d0b4e8cdf1a5b6c379aa6a123799cdd77fa00d73f9068cd85d",
+      "python": "3.12.14",
+      "repeats": 5,
+      "model_calls": 0,
+      "network_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "inference_cost_usd": 0,
+      "browser_actions": 0,
+      "rss_kib_linux": 74208,
+      "unique": 46,
+      "trials": 230,
+      "median_ms": 0.607,
+      "p95_ms_nearest_rank": 5.908,
+      "correct": 46,
+      "false_accepts": 0,
+      "false_rejects": 0,
+      "overall": {
+        "correct": {
+          "count": 46,
+          "total": 46,
+          "proportion": 1.0,
+          "nominal_wilson_95": [
+            0.92293,
+            1
+          ]
+        },
+        "false_accept": {
+          "count": 0,
+          "total": 32,
+          "proportion": 0.0,
+          "nominal_wilson_95": [
+            0,
+            0.10718
+          ]
+        },
+        "false_reject": {
+          "count": 0,
+          "total": 14,
+          "proportion": 0.0,
+          "nominal_wilson_95": [
+            0,
+            0.21531
+          ]
+        }
+      },
+      "by_route": {
+        "fact": {
+          "correct": {
+            "count": 16,
+            "total": 16,
+            "proportion": 1.0,
+            "nominal_wilson_95": [
+              0.80639,
+              1
+            ]
+          },
+          "false_accept": {
+            "count": 0,
+            "total": 12,
+            "proportion": 0.0,
+            "nominal_wilson_95": [
+              0,
+              0.24249
+            ]
+          },
+          "false_reject": {
+            "count": 0,
+            "total": 4,
+            "proportion": 0.0,
+            "nominal_wilson_95": [
+              0,
+              0.48989
+            ]
+          }
+        },
+        "number": {
+          "correct": {
+            "count": 13,
+            "total": 13,
+            "proportion": 1.0,
+            "nominal_wilson_95": [
+              0.7719,
+              1
+            ]
+          },
+          "false_accept": {
+            "count": 0,
+            "total": 8,
+            "proportion": 0.0,
+            "nominal_wilson_95": [
+              0,
+              0.32441
+            ]
+          },
+          "false_reject": {
+            "count": 0,
+            "total": 5,
+            "proportion": 0.0,
+            "nominal_wilson_95": [
+              0,
+              0.43448
+            ]
+          }
+        },
+        "quick": {
+          "correct": {
+            "count": 8,
+            "total": 8,
+            "proportion": 1.0,
+            "nominal_wilson_95": [
+              0.67559,
+              1
+            ]
+          },
+          "false_accept": {
+            "count": 0,
+            "total": 6,
+            "proportion": 0.0,
+            "nominal_wilson_95": [
+              0,
+              0.39033
+            ]
+          },
+          "false_reject": {
+            "count": 0,
+            "total": 2,
+            "proportion": 0.0,
+            "nominal_wilson_95": [
+              0,
+              0.65762
+            ]
+          }
+        },
+        "website": {
+          "correct": {
+            "count": 9,
+            "total": 9,
+            "proportion": 1.0,
+            "nominal_wilson_95": [
+              0.70085,
+              1
+            ]
+          },
+          "false_accept": {
+            "count": 0,
+            "total": 6,
+            "proportion": 0.0,
+            "nominal_wilson_95": [
+              0,
+              0.39033
+            ]
+          },
+          "false_reject": {
+            "count": 0,
+            "total": 3,
+            "proportion": 0.0,
+            "nominal_wilson_95": [
+              0,
+              0.5615
+            ]
+          }
+        }
+      },
+      "paired_recheck": {
+        "blocks": 2,
+        "trials": 920,
+        "median_ms": 0.5915,
+        "p95_ms_nearest_rank": 4.434,
+        "max_rss_kib_per_block": [
+          74752,
+          74784
+        ]
+      }
+    }
+  },
+  "profiling": {
+    "method": "Python cProfile count of calls to named research primitives over the same open development panel. Generator counts include resumptions.",
+    "results": [
+      {
+        "sha": "391aaf6e9be8545eb94d3c42bb7aec27b13c0918",
+        "repeats": 16,
+        "trials": 736,
+        "correct": 46,
+        "call_counts": {
+          "_clauses": 4016,
+          "_measurements": 3536,
+          "origin_id": 2624,
+          "quantities": 6848,
+          "supporting_lineages": 912
+        }
+      },
+      {
+        "sha": "07865c67448cb663cd30c2244b239c13864b2503",
+        "repeats": 16,
+        "trials": 736,
+        "correct": 46,
+        "call_counts": {
+          "_clauses": 3168,
+          "_measurements": 3536,
+          "origin_id": 128,
+          "quantities": 5952,
+          "supporting_lineages": 528
+        }
+      }
+    ]
+  }
+}
