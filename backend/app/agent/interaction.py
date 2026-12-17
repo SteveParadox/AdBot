@@ -10,16 +10,18 @@ from contextlib import contextmanager
 
 from playwright.async_api import TimeoutError as PlaywrightTimeout
 from .. import polymorph
+from .dom_context import ACTIVE_MODAL, RENDERED_TEXT
 from .semantics import METADATA
 
-VISIBLE_TEXT = "document.body.innerText.slice(0,18000)"
+VISIBLE_TEXT = "(" + RENDERED_TEXT + ")()"
 
-# Values participate in change detection but never appear in persisted traces.
+# Compare control metadata without copying form contents into wait arguments.
+# Typed and selected values have independent, exact post-action checks.
 STATE = """() => JSON.stringify({url:location.href,ready:document.readyState,
  text:VISIBLE_TEXT,y:Math.round(scrollY),height:document.documentElement.scrollHeight,
  focus:[document.activeElement?.tagName,document.activeElement?.id,document.activeElement?.getAttribute('aria-label')],
  controls:[...document.querySelectorAll('input,textarea,select,button,[role],[aria-expanded],[aria-busy]')].slice(0,250).map(e=>
- [e.tagName,e.type==='password'||e.type==='file'?'':e.value,e.checked,e.disabled,e===e.getRootNode().activeElement,e.getAttribute('aria-expanded'),e.getAttribute('aria-checked'),e.getAttribute('aria-selected'),e.getAttribute('aria-valuenow'),e.getAttribute('aria-activedescendant'),e.getAttribute('aria-busy'),!!e.getClientRects().length])})""".replace("VISIBLE_TEXT", VISIBLE_TEXT)
+ [e.tagName,e.selectedIndex,e.checked,e.disabled,e===e.getRootNode().activeElement,e.getAttribute('aria-expanded'),e.getAttribute('aria-checked'),e.getAttribute('aria-selected'),e.getAttribute('aria-valuenow'),e.getAttribute('aria-activedescendant'),e.getAttribute('aria-busy'),!!e.getClientRects().length])})""".replace("VISIBLE_TEXT", VISIBLE_TEXT)
 
 
 CONTROL_OUTCOME = r"""(e,{state,value,controls}) => {
@@ -233,14 +235,15 @@ class InteractionEngine:
                 await asyncio.sleep(polymorph.get_random_wait_time(0.01, 0.05))
             elif action in {"TYPE", "SEARCH"} and decision.input_method != "keyboard":
                 await asyncio.sleep(polymorph.get_random_wait_time(0.05, 0.1))
-            if revalidate is not None:
-                await revalidate()
-            if binding is not None and not await binding.evaluate("e=>e.isConnected"):
-                raise ValueError("Target detached before input dispatch; reobserve")
             if activation:
                 # Exclude any unrelated change during trial, scroll or waiting.
                 before = await self.state(page)
             initial = json.loads(before)
+            if binding is not None and not await binding.evaluate("e=>e.isConnected"):
+                raise ValueError("Target detached before input dispatch; reobserve")
+            if revalidate is not None:
+                # Even the pre-dispatch state read can yield to a virtual list.
+                await revalidate()
             # Trial checks above dispatch no input. From this point a failed write
             # may have reached the page even if its confirmation was not observed.
             self.dispatch_started = False
@@ -490,8 +493,8 @@ class InteractionEngine:
     async def dialogs(self, page):
         return await page.evaluate(
             """() => {
- const modals=[...document.querySelectorAll('dialog[open],[role=dialog][aria-modal=true],[role=alertdialog][aria-modal=true]')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&(e.tagName!=='DIALOG'||e.matches(':modal')||e.getAttribute('aria-modal')==='true'));
- const active=[...modals].reverse().find(e=>e.contains(document.activeElement));
- return [...modals.filter(e=>e!==active),...(active?[active]:[])].slice(-10).map((e,i)=>({id:e.id||'unidentified-modal-'+i,focus_contained:e.contains(document.activeElement)}));
- }"""
+ const {dialogs,active,focused}=(ACTIVE_MODAL)(document);
+ return [...dialogs.filter(e=>e!==active),...(active?[active]:[])].slice(-10).map((e,i)=>(
+   {id:e.id||'unidentified-modal-'+i,focus_contained:e===focused}));
+ }""".replace("ACTIVE_MODAL", ACTIVE_MODAL)
         )

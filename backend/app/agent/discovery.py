@@ -40,7 +40,8 @@ def source_score(objective, element):
     except ValueError:
         return -100
     context = element.get("context")
-    context = " ".join(str(context.get(key, "")) for key in ("heading", "row_header", "legend")) if isinstance(context, dict) else ""
+    labels = ("heading", "row_header", "legend", "item_label", "column_header")
+    context = " ".join(str(context.get(key, "")) for key in labels) if isinstance(context, dict) else ""
     topical = relevance(objective, name)
     score = 5 * topical + 2 * relevance(objective, context) + relevance(objective, href)
     score += 8 * bool((label | path) & _CATALOG)
@@ -355,7 +356,7 @@ def compact_page(observation, objective, *, elements, groups, actions=(), form_i
         if isinstance(row.get("context"), dict):
             row["context"] = {key: str(value)[:120] for key, value in row["context"].items()
                               if key in {"name", "heading", "region", "row_header", "row_index", "legend",
-                                         "position", "set_size"} and value}
+                                         "position", "set_size", "item_label", "column_header"} and value}
         concise.append(row)
     ranked = sorted(groups, key=lambda group: (
         group.get("kind") == "detail",

@@ -60,7 +60,7 @@ def semantic_action_key(decision, observation):
     if target:
         context = target.get("context") or {}
         identity["heading"] = context.get("heading")
-        for key in ("row_header", "legend"):
+        for key in ("row_header", "legend", "item_label", "column_header"):
             if context.get(key):
                 identity[key] = context[key]
     material = {
