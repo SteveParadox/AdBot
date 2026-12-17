@@ -16,6 +16,7 @@ from .integrity import (claim_freshness, freshness_status, observed_offer_time,
 from .policy import PublicPolicy, canonical_key
 from .retrieval import clean
 from .ranking import lexical_scores, source_signals, supporting_groups
+from .statements import subject_supported
 from .search import terms
 from .shopping import budget_constraint, comparable_identity, condition_value, suitability
 
@@ -381,7 +382,8 @@ def verified_claims(proposals, checked, evidence, sources, freshness=None):
         if claim.kind == "conflict" and check.status != "conflicting":
             continue
         quotes = [evidence[item]["quote"] for item in ids]
-        if not comparison_number_supported(claim.text, quotes) or not quoted_support(claim.text, quotes):
+        if (not comparison_number_supported(claim.text, quotes) or not quoted_support(claim.text, quotes)
+                or claim.kind == "fact" and not subject_supported(claim.text, quotes)):
             continue
         result.append({"text": claim.text, "kind": claim.kind, "evidence": ids,
                        "independent_sources": len(groups),

@@ -8,29 +8,28 @@ from collections import defaultdict
 import re
 
 from .comparison import comparison_number_supported
-from .integrity import NUMBER, quantities, quoted_support
-from .ranking import supporting_lineages, tokens
+from .integrity import NUMBER, PERIOD, quantities, quoted_support
+from .ranking import supporting_lineages
+from .statements import NEGATION, OUTCOMES, anchors, named, statements, subject_supported
 
-# Keep context and word order. Only compare one explicit measure in a
-# sentence, with the same units, subject, predicate and time qualifiers.
-NEGATION = re.compile(r"\bnot\b(?!\s+(?:only|less|more|necessarily)\b)", re.I)
 COUNT = re.compile(r"\b(?:is|was|were|are|costs?|has|had|reached|totalled|totaled)\s*$", re.I)
+_TIME_PREFIX = re.compile(r"\b(?:in|on|during|for|as of)\s+$", re.I)
 
 
-OUTCOMES = {
-    "passed": ("test", True),
-    "failed": ("test", False),
-    "approved": ("approval", True),
-    "rejected": ("approval", False),
-    "enabled": ("enabled", True),
-    "disabled": ("enabled", False),
-    "available": ("available", True),
-    "unavailable": ("available", False),
-}
+def _period_frame(sentence):
+    """Permit equivalent date positions while keeping periods distinct."""
+    periods = list(PERIOD.finditer(sentence))
+    if len(periods) == 1:
+        date = periods[0]
+        left = _TIME_PREFIX.sub("", sentence[:date.start()])
+        body = left + " " + sentence[date.end():]
+        if NUMBER.search(body):
+            return date.group(), body
+    return "", sentence
 
 
 def _statements(text):
-    for sentence in re.split(r"(?<=[.!?])\s+", text):
+    for sentence in statements(text):
         if "?" in sentence or not sentence.strip():
             continue
         words = tuple(re.findall(r"\w+|[%$£₦€]", NEGATION.sub("", sentence).casefold()))
@@ -44,6 +43,7 @@ def _statements(text):
                 # preserving time and location qualifiers.
                 frame = tuple("#" if word in OUTCOMES else word for word in words if word not in {"a", "an", "the"})
                 yield ("opposite_polarity", family, frame), positive != negated
+        period, sentence = _period_frame(sentence)
         matches = list(NUMBER.finditer(sentence))
         if len(matches) != 1 or NEGATION.search(sentence):
             continue
@@ -53,11 +53,11 @@ def _statements(text):
             continue
         unit, value = next(iter(values))
         prefix = sentence[: match.start()]
-        if unit in {"version", "date", "ambiguous_currency"} or not unit and not COUNT.search(prefix):
+        if unit in {"version", "date"} or unit.startswith("ambiguous_") or not unit and not COUNT.search(prefix):
             continue
         frame = tuple(re.findall(r"\w+|#", (prefix + " # " + sentence[match.end() :]).casefold()))
         if 3 <= len(frame) <= 48:
-            yield ("different_value", frame, unit), value
+            yield ("different_value", frame, unit, period), value
 
 
 class Observations:
@@ -86,52 +86,6 @@ class Observations:
         return contrary
 
 
-def _anchors(text):
-    return {w for w in tokens(NUMBER.sub(" ", text)) if len(w) > 2 and w.isalpha()}
-
-
-def _named(text):
-    return {word.casefold() for word in re.findall(r"\b[A-Z][\w-]+", text)} & _anchors(text)
-
-
-def _outcomes(text):
-    for sentence in re.split(r"(?<=[.!?])\s+", text):
-        states = [OUTCOMES[word] for word in tokens(sentence) if word in OUTCOMES]
-        if len(states) == 1:
-            family, positive = states[0]
-            yield family, positive != bool(NEGATION.search(sentence))
-
-
-def subject_supported(text, quotes):
-    """Reject direct subject swaps and outcomes contradicted by every cited status."""
-    expected = set(_outcomes(text))
-    if expected:
-        observed_states = {state for quote in quotes for state in _outcomes(quote)}
-        if any(
-            (family, not value) in observed_states and (family, value) not in observed_states
-            for family, value in expected
-        ):
-            return False
-    named = _named(text)
-    if not named:
-        return True
-    observed = _anchors(" ".join(quotes))
-    missing = named - observed
-    if not missing:
-        return True
-    # An article or sentence-initial noun need not be a proper name. Veto
-    # only a direct swap, not a paraphrase with an implicit subject.
-    words = tuple(tokens(text))
-    for quote in quotes:
-        for sentence in re.split(r"(?<=[.!?])\s+", quote):
-            other = tuple(tokens(sentence))
-            if len(words) == len(other) and len(words) > 1:
-                differences = [(a, b) for a, b in zip(words, other) if a != b]
-                if len(differences) == 1 and differences[0][0] in missing:
-                    return False
-    return True
-
-
 def claim_links(claim, evidence, sources):
     """Whole-claim corroboration must be assessed per source before grouping.
 
@@ -144,21 +98,21 @@ def claim_links(claim, evidence, sources):
     by_source = defaultdict(list)
     for identifier in ids:
         by_source[evidence[identifier]["source_id"]].append(identifier)
-    anchors = _anchors(text)
-    names = _named(text) & _anchors(" ".join(evidence[i]["quote"] for i in ids))
+    expected = anchors(text)
+    names = named(text) & anchors(" ".join(evidence[i]["quote"] for i in ids))
     numeric = bool(quantities(text))
     # Direct numerical attribution can survive a changed verb.
     matched = set()
     corroborating, origins = [], set()
     for source, identifiers in by_source.items():
         quotes = [evidence[i]["quote"] for i in identifiers]
-        common = anchors & _anchors(" ".join(quotes))
+        common = expected & anchors(" ".join(quotes))
         matched.update(common)
         if claim["kind"] in {"excerpt", "conflict"}:
             origins.add(links[identifiers[0]])
         elif (
             names <= common
-            and len(common) >= min(1 if numeric else 2, len(anchors))
+            and len(common) >= min(1 if numeric else 2, len(expected))
             and (common or numeric)
             and subject_supported(text, quotes)
             and comparison_number_supported(text, quotes)
@@ -172,6 +126,8 @@ def claim_links(claim, evidence, sources):
         "corroborating_sources": corroborating,
         "potential_origins": sorted(origins),
         "anchors": sorted(matched)[:12],
+        "named_anchors": sorted(names)[:12],
+        "stated_periods": sorted(set(PERIOD.findall(text)))[:8],
     }
 
 
@@ -253,6 +209,8 @@ def reconcile(claims, evidence, sources):
         "version": 1,
         "claims": nodes,
         "observations": {i: evidence[i]["source_id"] for i in referenced},
+        "publications": {key: sources[key].get("published_at")
+                         for key in sorted({evidence[i]["source_id"] for i in referenced})},
         "conflicts": [{"evidence": list(ids), "reason": reason} for ids, reason in conflicts.items()],
     }
     return resolved, graph, disputed, context_only

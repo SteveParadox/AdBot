@@ -374,6 +374,11 @@ def numerical_support(claim, quotes):
         names = {w.casefold() for w in re.findall(r"\b[A-Z][^\W\d_]+", part)} & anchors
         names.update(_identifiers(part))
         scope = qualifiers(part)
+        # A range report may summarize two exact observations. The reverse
+        # is not safe: one endpoint is never proof of an exact value.
+        allowed_scopes = {scope}
+        if "range" in scope and len(values) == 2 and len({v[0] for v in values}) == 1:
+            allowed_scopes.add(scope - {"range"})
         periods = set(PERIOD.findall(part))
         measured = {v for v in values if v[0] not in {"", "date"} or str(v[1]) not in periods}
         for value in values:
@@ -384,7 +389,7 @@ def numerical_support(claim, quotes):
             if measured and value not in measured:
                 continue
             shared = names | (anchors & context[value[0]]) | {a for a in anchors if a[0].isdigit()}
-            if not any(shared <= words and scope == observed for words, observed in witnesses[value]):
+            if not any(shared <= words and observed in allowed_scopes for words, observed in witnesses[value]):
                 return False
     return True
 
