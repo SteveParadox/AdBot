@@ -10,7 +10,7 @@ from sqlalchemy import exists, select
 
 from ...concurrency import database_call
 from ...config import settings
-from ...db import MemoryEmbedding, MemoryEntry, MemoryPolicy, Session, transaction
+from ...db import AgentTask, Job, MemoryEmbedding, MemoryEntry, MemoryPolicy, Session, transaction
 from ...outbound import model_clients
 from .service import Scope, attach_embedding, best_effort, context, guard, policy, safe, vector_values
 
@@ -103,24 +103,38 @@ async def index_batch():
     return {"attempted": len(rows), "embedded": len(positions)}
 
 
-def _may_embed(owner, namespace, task_id):
+def _may_recall(session, scope):
+    """A resumed worker's cached options cannot establish current consent."""
+    if scope.task_id is None:
+        return scope.namespace == "workspace"  # research has no agent options
+    if not settings().agent_memory_enabled:
+        return False
+    options = session.scalar(select(AgentTask.options).join(Job, Job.id == AgentTask.job_id).where(
+        Job.id == scope.task_id, Job.owner == scope.owner, Job.website_id == scope.namespace,
+        Job.job_type == "agent", Job.status == "running", Job.cancel_requested.is_(False),
+        Job.pause_requested.is_(False)))
+    return isinstance(options, dict) and options.get("memory_enabled") is True
+
+
+def _may_embed(scope):
     # Opt-out must take effect before sending an objective to a provider.
     with transaction() as session:
-        guard(session, Scope(owner, namespace, task_id))
-        return policy(session, owner).enabled
+        guard(session, scope)
+        return _may_recall(session, scope) and policy(session, scope.owner).enabled
 
 
 async def recall(owner, namespace, objective, task_id=None, budget=None, *, cache=None):
     cfg = settings()
     if not cfg.memory_enabled or not cfg.memory_context_tokens or (budget is not None and budget <= 0):
         return {"items": [], "tokens_upper_bound": 0}
+    scope = Scope(owner, namespace, task_id)
     values, model = None, None
     from ...research.ranking import tokens
     if cfg.memory_vector_enabled and provider() and len(tokens(objective[:2000])) >= 3:
         try:
             # Runner-local and never checkpointed. Refresh the eligible rows on
             # every decision, including after a correction or retention change.
-            if not await database_call(_may_embed, owner, namespace, task_id):
+            if not await database_call(_may_embed, scope):
                 return {"items": [], "tokens_upper_bound": 0}
             model = space()
             key = (owner, namespace, task_id, model, objective[:2000])
@@ -137,8 +151,13 @@ async def recall(owner, namespace, objective, task_id=None, budget=None, *, cach
             # or provider response is written to logs.
             import logging
             logging.getLogger(__name__).warning("memory_embedding_unavailable")
+    def authorized_context(session):
+        # Embedding I/O can outlive the permission checked before dispatch.
+        # This also covers lexical-only recall and the provider failure path.
+        if _may_recall(session, scope):
+            return context(session, scope, objective, budget, embedding=values, model=model)
+
     def read():
         with transaction() as session:
-            return best_effort(context, session, Scope(owner, namespace, task_id), objective, budget,
-                               embedding=values, model=model) or {"items": [], "tokens_upper_bound": 0}
+            return best_effort(authorized_context, session) or {"items": [], "tokens_upper_bound": 0}
     return await database_call(read)

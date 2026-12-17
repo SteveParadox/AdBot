@@ -10,6 +10,7 @@ from sqlalchemy import func, select, update
 from ...config import settings
 from ...db import AgentTask, Job, MemoryEntry, MemoryTombstone, SkillRevision, Website
 from ..memory.integration import terminal_receipt_allows_learning
+from ..memory.schemas import episode_bound
 from ..memory.service import enforce_quota, policy, safe
 from . import identity, table_mapping, validation as transfer
 from .contracts import SkillCandidate, SkillOperation, eligible_for_review
@@ -55,6 +56,9 @@ def _eligible(session, owner):
 
 
 def _check_episode(job, task, episode):
+    if (episode.source_job_id != job.id or not episode_bound(episode.provenance, job.id)
+            or not isinstance(episode.properties, dict)):
+        raise ValueError("Missing or contradictory source episode")
     if (not terminal_receipt_allows_learning(job) or episode.usefulness < 0
             or episode.properties.get("outcome") in {"partial", "failed"}):
         raise ValueError("Source requires current verification or feedback review")

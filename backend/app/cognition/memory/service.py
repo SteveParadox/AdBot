@@ -277,23 +277,35 @@ def correct(session, scope, identifier, change):
         raise HTTPException(409, "External facts require new evidence; correction cannot verify them")
     if row.subject and change.object is None:
         raise ValueError("A graph correction requires the corrected object")
-    # Preserve a historical dated instance and record an explicitly derived replacement.
     now = time.time()
+    if row.state not in {"active", "disputed", "consolidated"} or row.expires_at <= now:
+        raise HTTPException(409, "Memory expired or was replaced; reload before correcting")
+    # Split a current interval at the correction. For a future or entirely
+    # historical assertion, replace that interval without moving it to today.
+    split = row.valid_from < now and (row.valid_until is None or now < row.valid_until)
     replacement = Candidate(category=row.category, kind="user", content=change.content,
                             namespace=row.namespace, access=row.access, agent_id=row.agent_id, task_id=row.task_id,
+                            source_job_id=row.source_job_id, conversation_id=row.conversation_id,
                             subject=row.subject, predicate=row.predicate, object=change.object or row.object,
                             properties=row.properties, confidence=row.confidence, importance=row.importance,
-                            provenance=[{"type": "user", "reference": "explicit correction"}], valid_from=now)
-    row.valid_until, row.state, row.updated_at = now, "superseded", now
-    new = ingest(session, scope.owner, replacement)
-    if new is None:
-        raise HTTPException(409, "Memory ingestion is disabled or correction was deleted")
-    row.revision += 1
-    version(session, row, change.reason)
-    session.add(MemoryLink(source_id=new.id, target_id=row.id, relation="supersedes"))
-    # Deleted old content must also remove the correction's downstream dependency.
-    session.add(MemoryLink(source_id=new.id, target_id=row.id, relation="derived_from"))
-    enforce_quota(session, scope.owner)
+                            provenance=[{"type": "user", "reference": f"explicit correction of {row.id}"}],
+                            valid_from=now if split else row.valid_from, valid_until=row.valid_until)
+    # A rejected replacement must leave the original intact even when the
+    # caller catches a validation error inside a larger transaction.
+    with session.begin_nested():
+        if split:
+            row.valid_until, row.state = now, "superseded"
+        else:
+            row.state = "archived"
+        row.updated_at = now
+        new = ingest(session, scope.owner, replacement, expiry_limit=row.expires_at)
+        if new is None:
+            raise HTTPException(409, "Memory ingestion is disabled or correction was deleted")
+        row.revision += 1
+        version(session, row, change.reason)
+        session.add(MemoryLink(source_id=new.id, target_id=row.id, relation="supersedes"))
+        session.add(MemoryLink(source_id=new.id, target_id=row.id, relation="derived_from"))
+        enforce_quota(session, scope.owner)
     return new
 
 
@@ -363,18 +375,15 @@ def retrieve(session, scope, query, *, embedding=None, model=None, for_context=F
         return {"items": [], "metrics": {"retrieval_ms": 0}}
     cap = cfg.memory_candidates
     base = select(MemoryEntry).where(where)
-    # Filter in SQL before the candidate ceiling; old relevant records remain discoverable.
-    def matched(word):
-        predicate = func.lower(MemoryEntry.search_text).contains(word, autoescape=True)
-        if word in terms.aliases and word not in terms.aliases[word]:
-            predicate |= func.lower(MemoryEntry.search_text).contains(terms.aliases[word], autoescape=True)
-        return predicate
-    predicates = [matched(word) for word in q]
+    # Whole-token eligibility must precede the ceiling. Otherwise enough
+    # substring collisions can evict a genuine match before BM25 sees it.
+    dialect = session.get_bind().dialect.name
+    predicates = [MemoryEntry.search_text.regexp_match(terms.pattern(word, dialect)) for word in q]
     lexical_filter = or_(*predicates)
     lexical_order = sum(predicate.cast(Integer) for predicate in predicates)
     rows = list(session.scalars(base.where(lexical_filter).order_by(lexical_order.desc(), MemoryEntry.id).limit(cap)))
     lists = []
-    if session.get_bind().dialect.name == "postgresql":
+    if dialect == "postgresql":
         vector = func.to_tsvector(text("'simple'"), MemoryEntry.search_text)
         tsquery = func.websearch_to_tsquery(text("'simple'"), query.query)
         fts = list(session.scalars(base.where(vector.op("@@")(tsquery)).order_by(func.ts_rank_cd(vector, tsquery).desc(), MemoryEntry.id).limit(cap)))

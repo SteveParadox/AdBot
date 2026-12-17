@@ -2,11 +2,11 @@
 from collections import defaultdict
 import time
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from ...config import settings
-from ...db import AgentStep, MemoryEntry
-from .schemas import NativeEpisode
+from ...db import AgentStep, Job, MemoryEntry
+from .schemas import NativeEpisode, episode_bound
 from .service import guard, ingest, policy, visible
 
 ROUTES = {"configured_extraction", "workflow", "informational", "comparison", "research", "general",
@@ -116,34 +116,52 @@ def _valid(properties):
     optional = ("input_tokens", "output_tokens", "successful_steps", "failed_steps", "verification_failures")
     version = properties.get("mapping_version", "")
     strategy = properties.get("strategy", "legacy")
+    receipt = properties.get("worker_receipt", "unconfirmed")
     return (
         properties.get("outcome") in {"verified", "failed", "partial"}
+        and receipt in {"confirmed", "unconfirmed"}
+        and (receipt != "confirmed" or properties["outcome"] == "verified")
         and properties.get("route") in ROUTES | {"other"}
         and properties.get("tier") in {"configured", "simple", "moderate", "complex", "unknown"}
         and properties.get("failure") in FAILURES | {"", "execution"}
+        and (properties["outcome"] == "failed") == bool(properties["failure"])
         and strategy in {"default", "reviewed_table_skill", "deterministic_capture", "model_mapping", "legacy"}
         and (strategy == "reviewed_table_skill") == bool(version)
-        and (not version or version.isascii() and version.isdigit() and len(version) <= 18)
+        and (not version or version.isascii() and version.isdigit() and len(version) <= 18 and int(version) > 0)
         and all(k in properties for k in numbers)
         and all((value := properties.get(k, "0")).isascii() and value.isdigit() and len(value) <= 18
                 for k in numbers + optional)
+        and (not {"input_tokens", "output_tokens"}.intersection(properties)
+             or {"input_tokens", "output_tokens"}.issubset(properties)
+             and int(properties["tokens"]) == int(properties["input_tokens"]) + int(properties["output_tokens"]))
+        and int(properties.get("verification_failures", 0)) <= int(properties.get("failed_steps", 0))
     )
 
 
 def summarize(session, scope):
     guard(session, scope)
-    if not settings().memory_enabled or not policy(session, scope.owner).enabled:
+    if not settings().memory_enabled or not settings().agent_memory_enabled or not policy(session, scope.owner).enabled:
         return {"sample": 0, "groups": []}
     now = time.time()
-    query = select(MemoryEntry.properties, MemoryEntry.usefulness).where(
+    # Retries can leave several retained episodes with cumulative counters.
+    # Select one terminal observation per task before applying the sample cap.
+    order = (MemoryEntry.created_at.desc(), MemoryEntry.id)
+    latest = select(MemoryEntry.id, func.row_number().over(
+        partition_by=MemoryEntry.source_job_id, order_by=order).label("position")).where(
         visible(scope), MemoryEntry.state == "active", MemoryEntry.category == "episodic",
         MemoryEntry.kind == "observation", MemoryEntry.source_job_id.is_not(None),
         MemoryEntry.expires_at > now, MemoryEntry.valid_from <= now,
         MemoryEntry.valid_until.is_(None) | (MemoryEntry.valid_until > now)
-    ).order_by(MemoryEntry.created_at.desc(), MemoryEntry.id).limit(settings().memory_candidates)
+    ).subquery()
+    query = select(MemoryEntry.properties, MemoryEntry.usefulness, MemoryEntry.provenance,
+                   MemoryEntry.source_job_id).join(latest, latest.c.id == MemoryEntry.id).join(
+        Job, Job.id == MemoryEntry.source_job_id).where(
+        latest.c.position == 1, Job.owner == scope.owner, Job.website_id == scope.namespace,
+        Job.job_type == "agent").order_by(*order).limit(settings().memory_candidates)
     buckets = defaultdict(list)
-    for properties, feedback in session.execute(query):
-        if (isinstance(properties, dict) and all(isinstance(v, str) for v in properties.values())
+    for properties, feedback, provenance, job_id in session.execute(query):
+        if (episode_bound(provenance, job_id) and isinstance(properties, dict)
+                and all(isinstance(v, str) for v in properties.values())
                 and _valid(properties)):
             buckets[properties["route"], properties["tier"]].append({**properties, "feedback": feedback})
     groups = []

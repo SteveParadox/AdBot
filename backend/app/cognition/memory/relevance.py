@@ -41,6 +41,15 @@ class Terms:
         words = tuple(dict.fromkeys(tokens(query)))[:24]
         return cls(words, {w: alt for w in words if (alt := _variant(w)) != w})
 
+    def pattern(self, word, dialect):
+        """Whole-token predicates for SQLite's Python regex and PostgreSQL ARE."""
+        # The tokenizer treats underscore as punctuation. Only escaped literal
+        # tokens enter these short, bound patterns, never user regex syntax.
+        boundary = "[^[:alnum:]]" if dialect == "postgresql" else r"[\W_]"
+        forms = [word, self.aliases[word]] if word in self.aliases else [word]
+        choices = "|".join(map(re.escape, forms))
+        return rf"(?i)(^|{boundary})({choices})($|{boundary})"
+
     def scores(self, query, rows):
         """Keep full exact BM25; reformulation only adds partial credit."""
         texts = [row.search_text for row in rows]
