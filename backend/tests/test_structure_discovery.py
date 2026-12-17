@@ -63,8 +63,10 @@ def structure_source(site: str, source: str):
         first = record_layout(case, [(a, b)])
         second = record_layout(case, [(c, d)])
         if site == "lab":
+            # The supported 2160px viewport can fit a fixed 2000px spacer.
+            # Keep this page scrollable so the second window can render.
             return (f'<section><h1>{title}</h1><p>Disponibles 2</p><div id="listing">{first}</div></section>'
-                    '<div style="height:2000px"></div><script>'
+                    '<div style="height:200vh"></div><script>'
                     f'addEventListener("scroll",()=>{{document.getElementById("listing").innerHTML={json.dumps(second)}}},{{once:true}})'
                     '</script>')
         return (f'<section><h1>{title}</h1><p>Positionen insgesamt 2</p><div id="listing">{first}</div>'
