@@ -31,6 +31,7 @@ class Controller:
         self.dispatched_write = self.write_status = None
         self.egress_grant = None
         self.search_scope = None
+        self._review_view = None
         self.creating = False
         self.crashed_pages = set()
         context.on("page", self.popup)
@@ -97,6 +98,7 @@ class Controller:
     async def observe(self, *, directory=False, structure=False, research=False):
         from .collection_state import redact_url
 
+        self._review_view = None
         self.check_page()
         self.prune_tabs()
         location = self.page.url
@@ -125,7 +127,21 @@ class Controller:
         ]
         data["screenshot_path"] = (await self.runner.screenshot(self.page)
                                    if not directory or self.runner.options.get("visual_reasoning") else None)
+        # Keep projection arguments private and bind them to this exact live
+        # observation. A route may fall back after an initial catalog scan.
+        self._review_view = {
+            "observation": data, "fingerprint": data["fingerprint"], "tab": self.active,
+            "options": {"directory": directory, "structure": structure, "research": research},
+        }
         return data
+
+    async def observe_for_review(self, previous):
+        view = self._review_view
+        if (view is None or view["observation"] is not previous
+                or view["fingerprint"] != previous.get("fingerprint")
+                or view["tab"] != self.active or self.page.url != self.observer.observed_url):
+            raise ValueError("Page changed or observation superseded while awaiting review")
+        return await self.observe(**view["options"])
 
     async def navigate(self, url):
         if url.startswith(("http://", "https://")):
