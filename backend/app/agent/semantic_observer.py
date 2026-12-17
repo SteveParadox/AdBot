@@ -30,7 +30,8 @@ def redact(text):
     text = re.sub(r"(?i)(bearer\s+)[A-Za-z0-9._~-]{12,}", r"\1[redacted]", text)
     text = re.sub(r"(?i)(\bauthorization\s*[:=]\s*)(?:(?:basic|bearer|token)\s+)?[^\s,;]+",
                   r"\1[redacted]", text)
-    return re.sub(r"(?i)((?:(?:api|private)[_-]?key|password|passcode|token|secret|session(?:[_-]?id)?|"
+    return re.sub(r"(?i)((?:(?:api|private)[_-]?key|pass[_-]?(?:word|wd|code)|token|secret|session(?:[_-]?id)?|"
+                  r"\b(?:otp|pin|one[-_ ]?time[-_ ]?code)|"
                   r"signature|credential)\s*[:=]\s*)[^\s,;]+", r"\1[redacted]", text)
 
 

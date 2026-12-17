@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from app.agent import semantic_observer
-from app.agent.collection_state import filtered_url
+from app.agent.collection_state import filtered_url, sensitive_url
 from app.agent.directory import READ_DIRECTORY, DirectoryCollection, directory_result
 from app.agent.structure import READ_STRUCTURE
 from test_accessibility import decision
@@ -24,6 +24,16 @@ def test_unverified_url_selectors_do_not_establish_an_entire_collection(selector
 @pytest.mark.parametrize("selector", ["", "?page=1", "?p=2", "?offset=0", "?offset=250", "#?page=2"])
 def test_plain_numeric_paging_is_preserved(selector):
     assert not filtered_url(URL + selector)
+
+
+@pytest.mark.parametrize("field", ["passcode", "OTP", "one-time-code", "one_time_code", "pin"])
+def test_one_time_credentials_stay_out_of_public_urls_and_prose(field):
+    for prefix in ("?", "#/send?"):
+        location = URL + prefix + field + "=MARK_PRIVATE"
+        assert sensitive_url(location)
+        assert "MARK_" not in semantic_observer.redact(f"{location} {field}=MARK_PRIVATE")
+    public = URL + "?spin=clockwise&pinpoint=north&opinion=neutral"
+    assert not sensitive_url(public) and semantic_observer.redact(public) == public
 
 
 @pytest.mark.parametrize("selector,expected", [
@@ -201,6 +211,26 @@ async def test_projected_controls_and_feedback_do_not_echo_private_values(catalo
             assert search["actionable"]
             await observer.resolve(decision("SEARCH", text="query", target={"element_id": search["element_id"]}),
                                    page, "t1")
+
+
+@pytest.mark.browser
+async def test_credential_hints_do_not_disable_related_public_search_or_controls(catalog_page):  # noqa: F811
+    await catalog_page.set_content("""<main><h1>Account records</h1>
+        <input aria-label="Refresh token" value=MARK_REFRESH>
+        <textarea aria-label=Authorization>MARK_AUTH</textarea>
+        <input placeholder=Password aria-label=Entry value=MARK_PASSWORD>
+        <div contenteditable=true role=textbox aria-label=Passcode>MARK_CODE</div>
+        <div contenteditable aria-label="Private key">MARK_PRIVATE</div>
+        <div contenteditable=plaintext-only aria-label="One time code">MARK_PLAIN</div>
+        <input aria-label="Search authorization records" type=search value=public>
+        <input aria-label="Pinpoint" name=address value=public>
+        <button type=button>Refresh token list</button></main>""")
+    for options in ({}, {"structure": "interactive"}, {"structure": True}, {"directory": ENTITY}):
+        obs = await semantic_observer.Observer().observe(catalog_page, "t1", **options)
+        assert "MARK_" not in json.dumps(obs)
+        names = {e["name"] for e in obs["elements"] if e["actionable"]}
+        assert names == {"Search authorization records", "Pinpoint", "Refresh token list"}
+        assert obs["headings"] == ["Account records"]
 
 
 @pytest.mark.browser
