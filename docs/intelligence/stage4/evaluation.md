@@ -122,3 +122,34 @@ A separate unscored contrast can replay identical public development records und
 ```
 
 Set `ADBOT_LOCAL_PREFIX` to the trusted optional semantic environment prefix. Redirect CLI output to a local file on an unreliable interactive terminal. The frozen CLI prints progress before writing completed trials. If interrupted before a durable artifact exists, record the interruption and rerun the affected measurement only. Never combine partial transcripts into a complete trial.
+
+## Whole-job cross-check
+
+The supplemental `whole_job_v1` profile exercises five public catalog cases from the same commitment. Each says “Collect all rows in the table.” Only the table content, navigation and completion evidence differ. This represents **one** family of objectives. The profile contributes no additional independent tasks to the primary benchmark.
+
+The isolated application receives only the objective and synthetic pages. It registers a loopback site on an ephemeral port, submits an autonomous task through FastAPI, claims the queued job and runs the production worker with real Chromium. The test uses SQLite, disables Redis, provider calls and browser session persistence, and supplies no optional semantic assets. Administration credentials are generated inside the throwaway container and never exported. Each job allows 20 browser pages, depth 2, 20 steps, a 2,000-token ceiling and 75 seconds. Any recorded token use fails this profile.
+
+The external grader compares persisted task and job state against API output and the independently specified table cells. It checks page reads, absence of writes, scope, claim text, extraction counts, unique references, step URLs and the final collection verification. A complete job must have the expected total. The incomplete control must retain the available rows, mark partial output and record failure. False success uses positive completion signals as its denominator. A separate static HTML parser checks the correspondence between every returned row and its specific cited page in the published receipts. It also rejects an otherwise valid citation pointing to the wrong in-scope page. This check applies only to the plain public tables.
+
+```sh
+.venv/bin/python -m scripts.adbot_gym4.jobs run \
+  --revision ff02191853056399a96a5e8b033ed2bd6a4c2821 \
+  --split development --out /tmp/job-main-development.json
+.venv/bin/python -m scripts.adbot_gym4.jobs replay /tmp/job-main-development.json
+.venv/bin/python -m pytest -q scripts/adbot_gym4/tests/test_job_sources.py
+```
+
+The browser action count includes commands such as navigation and clicks. It excludes initial page loads and separate verification steps. The profile does not measure distributed queue behavior, concurrent users, live destinations or recovery under an uncertain external write.
+
+## Tracking matched revisions
+
+Compare two through 32 distinct saved receipts from a single split with equal trial counts. The first receipt is the reference. The report records source fingerprints, resource consumption, changes in primary probe responses, gained and lost cases, per-domain outcomes and within-receipt repeatability. A changed source group flags a change among selected paths. It cannot attribute an outcome to a particular path. Read the model assets and dependency digests separately. All application commits must be locally available for tree verification. An absent trial repetition produces no estimate of run-to-run consistency.
+
+```sh
+D=docs/intelligence/stage4/evaluation-results
+.venv/bin/python -m scripts.adbot_gym4.history \
+  "$D/main-development.json" "$D/original40-development.json" \
+  "$D/patch40-e708812-noasset-development.json" "$D/patch40-e708812-development.json" \
+  --out /tmp/development-history.json
+cmp "$D/development-history.json" /tmp/development-history.json
+```

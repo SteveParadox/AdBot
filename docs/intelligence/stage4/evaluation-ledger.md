@@ -75,3 +75,20 @@ The [matched model comparison](evaluation-results/patch40-e708812-assets-develop
 Two erroneous abstentions remain on the public conversational AI controls. An interactive chatbot answering questions through natural-language dialogue needs positive identification. A system recording conference audio needs exclusion. This development-only semantic score remains below the proposed 0.90 target and cannot certify generalization. The owner received the public examples. No score from a sealed split is reported here.
 
 The supplemental contrast and postflight checks raised evaluation infrastructure coverage to 56 passing tests. Their addition does not modify the worker, frozen grader, commitments or application source.
+
+## Public whole-job checks
+
+The additional worker and grader were committed at `8424ec80a38b949563541c96ba351fca6c285a37` before scoring. Each trial passed through the API, queue, worker and browser. No trial used a provider or installed local semantic model. Every positive completion matched the expected table and its citations. The validation negative reported failure with the available four rows, preserving an incomplete result. The static page postflight confirmed the source page for every emitted row.
+
+| Application and public split | Exact terminal outcome | Complete when possible | False successes per positive claim | Reads / browser actions | Median / p95 ms | Worker CPU s | Peak sampled RSS KiB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [Main development](evaluation-results/job-main-development.json) | 2/2 | 2/2 | 0/2 | 3 / 1 | 2,323 / 3,376 | 9.122 | 774,960 |
+| [Original PR 40 development](evaluation-results/job-original40-development.json) | 2/2 | 2/2 | 0/2 | 3 / 1 | 4,429 / 5,180 | 10.296 | 762,096 |
+| [e708812 development](evaluation-results/job-e708812-development.json) | 2/2 | 2/2 | 0/2 | 3 / 1 | 3,158 / 4,095 | 10.073 | 733,112 |
+| [Main validation](evaluation-results/job-main-validation.json) | 3/3 | 2/2 | 0/2 | 6 / 3 | 4,483 / 4,933 | 12.891 | 834,732 |
+
+The Wilson 95% intervals span 34.24–100% for 2/2, 43.85–100% for 3/3 and 0–65.76% for 0/2. Intervals are per run. Combining repeated objectives across revisions would inflate the sample. These small runs used shared hosts, sometimes concurrently. The large elapsed-time differences cannot establish either speedups or regressions. These jobs confirm the public table path only.
+
+The [matched development history](evaluation-results/development-history.json) records four configurations with a common primary schedule. The e708812 runs have matching application source fingerprints and distinct model asset configurations. The comparison against main spans multiple source groups. No individual file change can be credited with that aggregate gain.
+
+The full evaluation package passed 84 local tests after adding the whole-job, source-page and history checks. The committed application receipts contain no live model usage. The primary held-out evaluation remains separate.
