@@ -50,9 +50,14 @@ def table_progress(previous, coverage, observed, collected, expected, *, fresh=T
 # link destinations, page queries or field values in this evidence.
 TABLE_COVERAGE = r"""
  const coverageCache=new WeakMap();
- const tableCoverage=(table,scope,count)=>{
-   if(coverageCache.has(table))return coverageCache.get(table);
+ const tableCoverage=(table,scope,count,group=null)=>{
    const info={total:null,end:null,current:null,pages:null,paged:false,forward:false,control:false,earlier:false,conflict:false};
+   // The directory reader collects every body. Structured mappings select
+   // one group and cannot use a header, footer or one of several bodies to
+   // substantiate a table-wide count, even when the sizes happen to match.
+   if(group && table.tagName==='TABLE' && (table.tBodies.length!==1 || table.tBodies[0]!==group))
+     return {...info,conflict:true};
+   if(coverageCache.has(table))return coverageCache.get(table);
    const integer=value=>/^__INTEGER__$/.test(value) ? Number(value.replace(/,/g,'')) : NaN;
    const note=(key,n)=>{
      if(!Number.isSafeInteger(n) || n<(key==='total'?0:1) || info[key]!==null && info[key]!==n)info.conflict=true;
@@ -150,12 +155,13 @@ TABLE_COVERAGE = r"""
      info.control ||= next || !!offset && !prev;
      info.earlier ||= prev;
    };
-   // Look at surrounding status text and controls, never cells or the
+   // Look at surrounding status text and footer controls, never data cells or the
    // contents of other tables. Stop conservatively on an oversized region.
    const region=scope.contains(table)?scope:document.body;
    const walker=document.createTreeWalker(region,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode:e=>{
      if(e.nodeType===Node.TEXT_NODE)return e.parentElement.contains(table) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
-     return e.matches('tr,[role=row],thead,tbody,script,style,template,textarea,select,input') ||
+     return e.matches('thead,tbody,script,style,template,textarea,select,input') ||
+       e.matches('tr,[role=row]') && !e.closest('tfoot') ||
        e!==table && e.matches('table,[role=grid],[role=treegrid],[role=table]')
          ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
    }});
