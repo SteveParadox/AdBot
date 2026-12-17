@@ -83,8 +83,11 @@ async def test_exhaustive_directory_fallback_enforces_category_on_name_only_proj
     assert [row["fields"] for row in result["structured_records"]] == [{"Item": "Channel"}]
     assert result["structured_records"][0]["classification_evidence"] == PURPOSE
     assert not result["claims"]
-    assert [call.args[0] for call in runner.ask_model.await_args_list] == ["classify", "verify"]
+    assert [call.args[0] for call in runner.ask_model.await_args_list] == ["classify", "classify", "verify"]
     assert runner.ask_model.await_args_list[0].args[1]["objective"] == OBJECTIVE
+    review = runner.ask_model.await_args_list[1].args[1]
+    assert review["phase"] == "review"
+    assert not any("classification" in row or "evidence" in row for row in review["records"])
 
 
 @pytest.mark.parametrize("status", ["excluded", "unknown", None])
@@ -127,12 +130,12 @@ async def test_checkpoint_verdict_reuse_requires_the_original_supporting_excerpt
     runner.ask_model = AsyncMock(side_effect=optimistic_provider)
     await finish(runner)
     capture = runner.memory["structured_capture"]
-    assert capture["classification_calls"] == 1
+    assert capture["classification_calls"] == 2
     await finish(runner)
-    assert capture["classification_calls"] == 1
+    assert capture["classification_calls"] == 2
     capture["records"]["Channel"]["classification_evidence"] = OTHER
     result = await finish(runner)
-    assert capture["classification_calls"] == 2
+    assert capture["classification_calls"] == 4
     assert result["structured_records"][0]["classification_evidence"] == PURPOSE
 
 
@@ -287,7 +290,7 @@ async def test_equipment_projection_requires_record_type_evidence(subject):
     runner.ask_model = AsyncMock(side_effect=classify)
     result = await finish(runner)
     assert [row["identity"] for row in result["structured_records"]] == ["Channel"]
-    assert [call.args[0] for call in runner.ask_model.await_args_list] == ["classify", "verify"]
+    assert [call.args[0] for call in runner.ask_model.await_args_list] == ["classify", "classify", "verify"]
 
 
 async def test_exhaustive_table_projection_keeps_every_row_without_classification():
@@ -370,3 +373,29 @@ async def test_classification_interruption_keeps_its_budget_reservation(monkeypa
     with pytest.raises(ValueError, match="budget"):
         await runner.classify_structured(saved["structured_capture"])
     assert runner.ask_model.await_count == 1
+
+
+async def test_structured_disagreement_never_materializes_as_a_reusable_decision():
+    runner = fallback()
+
+    async def challenge(kind, payload, schema, **kwargs):
+        result = await optimistic_provider(kind, payload, schema, **kwargs)
+        if payload.get("phase") == "review":
+            for assessment in result.records:
+                if assessment.classification == "match":
+                    assessment.classification = "excluded"
+        return result
+
+    runner.ask_model = AsyncMock(side_effect=challenge)
+    with pytest.raises(ValueError, match="could not be classified"):
+        await finish(runner)
+    assert runner.memory["structured_capture"]["records"]["Channel"]["classification"] == "unknown"
+    assert runner.ask_model.await_count == 2
+
+
+async def test_exact_tags_do_not_search_the_description_or_category():
+    runner = fallback("List all entries tagged river", header="Tag", descriptions=("river", "lake"), labels=("lake", "river"))
+    runner.ask_model = AsyncMock(side_effect=optimistic_provider)
+    result = await finish(runner)
+    assert [row["identity"] for row in result["structured_records"]] == ["Channel"]
+    assert [action.args[0] for action in runner.ask_model.await_args_list] == ["verify"]

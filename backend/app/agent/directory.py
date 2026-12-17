@@ -8,6 +8,7 @@ from urllib.parse import parse_qsl, urlsplit
 from .classification import classification_scope, direct_assessment, same_label, verdict_digest
 from .collection_state import COLLECTION_STATE, filtered_url, sensitive_url
 from .contracts import Decision, Target
+from .offline_collection import METHOD as OFFLINE_METHOD
 from .routing import collection_kinds, collection_role, collection_topic, directory_intent, words  # noqa: F401
 
 _FORWARD = re.compile(r"(?:next(?: page| results| products| tools| articles| prompts)?(?:[ \u2192\u203a\u00bb]+)?|(?:load|show) more(?: results| tools| products| articles| prompts| entries)?)", re.I)
@@ -568,7 +569,7 @@ class DirectoryCollection:
                 or any(row.get(k) != verdict.get(k) for k in ("name", "category", "topics", "description", "quote", "collection_kind"))):
             return
         fields = {key: verdict[key] for key in ("classification", "method", "classification_quote") if key in verdict}
-        if fields.get("method") == "semantic_directory":
+        if fields.get("method") in {"semantic_directory", OFFLINE_METHOD}:
             fields["review_digest"] = verdict_digest(self.state["classification_scope"], {**row, **fields})
         growth = self.record_size({**row, **fields}) - self.record_size(row)
         if self.state["record_bytes"] + growth <= self.max_bytes:
@@ -595,10 +596,10 @@ def _supported(state, row):
             or not state.get("entity") or not state.get("classification_scope")):
         return False
     quote = row.get("classification_quote")
-    if row.get("method") == "semantic_directory":
+    if row.get("method") in {"semantic_directory", OFFLINE_METHOD}:
         return bool(quote and quote in row["quote"]
                     and row.get("review_digest") == verdict_digest(state["classification_scope"], row))
-    return _classify(state["entity"], row) == (row["classification"], quote)
+    return row.get("method") == "visible_directory" and _classify(state["entity"], row) == (row["classification"], quote)
 
 
 def directory_result(state, reason=None):
@@ -625,6 +626,7 @@ def directory_result(state, reason=None):
         "strategy": "table_extraction" if table else "directory_collection",
         "partial": not complete,
         "directory": {"records": matches, "unique_records": len(rows), "advertised_total": total,
+                      **({"offline_semantics": state["offline_semantics"]} if state.get("offline_semantics") else {}),
                       "collection_kind": state.get("collection_kind"), "collection_url": state.get("collection_url"),
                       "unknown": len(rows) - len(supported),
                       "pages": len(state.get("pages", [])), "repeated_pages": state.get("repeated_pages", 0),

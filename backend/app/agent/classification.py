@@ -23,7 +23,7 @@ class AssessmentBatch(Strict):
 
 # Structural cues only. Category names, synonyms and examples come from the
 # task and the site. A tag, mention, comparison or accessory isn't identity.
-_IDENTITY = re.compile(r"\s+(?:is|are)\s+(?:(?:an?|the)\s+)?", re.I)
+_IDENTITY = re.compile(r"(?:\s+(?:is|are|am)|['’](?:s|re|m))\s+(?:(?:an?|the)\s+)?", re.I)
 _END = re.compile(r"[.,;:!?]|\s+(?:for|that|which|designed|used|offering|providing|with|provides|helps)\b", re.I)
 _DENIAL = re.compile(r"\b(?:not|never|no longer|without|no|non[- ])\b|n['’]t\b", re.I)
 _INSTRUCTION = re.compile(
@@ -97,7 +97,7 @@ def _identity(row, subject):
     if description in row["quote"]:
         for index, sentence in enumerate(re.split(r"(?<=[.!?])\s+|\n+", description)):
             name = re.escape(row["name"])
-            anchor = name if index else rf"(?:{name}|this|it)"
+            anchor = name if index else rf"(?:{name}|this(?: (?:item|offering|product|model|service))?|it|we|I)"
             start = re.match(rf"^{anchor}\b", sentence, re.I)
             predicate = start and _IDENTITY.match(sentence, start.end())
             if not predicate:

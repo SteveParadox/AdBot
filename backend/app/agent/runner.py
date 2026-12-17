@@ -726,28 +726,48 @@ class AgentRunner(Runner):
         return result
 
     async def classify_structured(self, capture):
-        from .classification import AssessmentBatch, validate_assessments
+        from .classification import AssessmentBatch, review_payload, validate_assessments
 
         cfg = settings()
         entity = category_entity(self.objective, self.memory.get("execution_route"))
         category = bool(entity or getattr(self, "enumeration_mode", False))
         pending = prepare_classification(self.objective, capture, entity, category)
-        size = min(40, cfg.agent_classification_batch_rows, max(1, (cfg.ai_max_request_chars - 3500) // 3000))
-        for offset in range(0, len(pending), size):
+        enumeration = getattr(self, "enumeration_mode", False)
+        if pending and entity and cfg.ai_provider == "disabled":
+            from .offline_collection import assess_structured
+
+            pending = await assess_structured(self, pending, entity, cfg)
+
+        async def dispatch(payload):
             count = (self.memory.get("enumeration_classification_calls", 0)
-                     if getattr(self, "enumeration_mode", False) else capture.get("classification_calls", 0))
+                     if enumeration else capture.get("classification_calls", 0))
             if count >= cfg.agent_classification_max_calls:
                 raise ValueError("Structured classification reached its configured call budget")
-            rows = pending[offset:offset + size]
-            payload = classification_request(self.objective, rows)
             capture["classification_calls"] = capture.get("classification_calls", 0) + 1
-            if getattr(self, "enumeration_mode", False):
+            if enumeration:
                 self.memory["enumeration_classification_calls"] = count + 1
             # A worker can disappear after transmission but before any reply.
             await self.checkpoint(self.controller)
             result = await self.ask_model("classify", payload, AssessmentBatch, wait_for_provider=False)
             validate_assessments(payload, result)
-            for assessment in result.records:
+            return result
+
+        size = min(40, cfg.agent_classification_batch_rows, max(1, (cfg.ai_max_request_chars - 3500) // 3000))
+        for offset in range(0, len(pending), size):
+            rows = pending[offset:offset + size]
+            payload = classification_request(self.objective, rows)
+            proposal = await dispatch(payload)
+            # Do not spend another request if the proposal already failed
+            # exhaustive coverage. No provisional verdict reaches a checkpoint.
+            if capture["exhaustive"] and any(x.classification == "unknown" for x in proposal.records):
+                raise ValueError("Some records could not be classified against the requested entity")
+            if not any(x.classification != "unknown" for x in proposal.records):
+                continue
+            review = await dispatch(review_payload(payload))
+            confirmed = {item.id: item for item in review.records}
+            for assessment in proposal.records:
+                if assessment != confirmed[assessment.id]:
+                    continue
                 index = assessment.id - 1
                 apply_classification(self.objective, rows[index], assessment,
                                      payload["records"][index]["excerpts"], category, entity)
@@ -940,12 +960,17 @@ class AgentRunner(Runner):
     async def classify_directory(self, directory, controller):
         from .classification import (AssessmentBatch, apply_assessments, assessment_payload, classification_groups,
                                      review_payload, reviewable, validate_assessments)
-        from .routing import literal_category
+        from .routing import literal_category, literal_tag
 
         config = settings()
         state = directory.state
-        if (config.ai_provider == "disabled" or config.agent_classification_max_calls < 2
-                or literal_category(directory.entity)):
+        if config.ai_provider == "disabled":
+            from .offline_collection import assess_directory
+
+            await assess_directory(self, directory, controller, config)
+            return
+        if (config.agent_classification_max_calls < 2
+                or literal_category(directory.entity) or literal_tag(directory.entity)):
             return
 
         candidates = []

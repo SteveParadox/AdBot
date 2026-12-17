@@ -1,0 +1,112 @@
+"""Admission and durable metering for worker-owned, non-generative membership."""
+import asyncio
+import time
+
+from .classification import safe_excerpt, verdict_digest
+from .evidence_roles import relationship
+from .membership import evaluate, observed_item
+from .offline_nli import LocalInference, REVISION, installed
+from .routing import literal_category, literal_tag
+
+
+METHOD = "offline_" + REVISION
+
+
+async def classify_local(runner, controller, items, cfg):
+    """Reserve before dispatch and charge only executed pairs on a clean return."""
+    if not items or not installed() or cfg.offline_semantics == "disabled":
+        return {}
+    ledger = runner.memory.setdefault("offline_semantics", {
+        "asset": REVISION, "pairs": 0, "tokens": 0, "elapsed_ms": 0, "cpu_ms": 0, "cache_hits": 0,
+        "reserved_pairs": 0, "unavailable": 0, "assessed": 0, "abstained": 0,
+    })
+    if ledger["asset"] != REVISION:
+        return {}
+    remaining = cfg.offline_semantic_max_pairs - ledger["pairs"] - ledger["reserved_pairs"]
+    seconds = min(cfg.offline_semantic_seconds - ledger["elapsed_ms"] / 1000, getattr(runner, "deadline", 0) - time.time() - 3)
+    if seconds <= 0 or remaining < 2:
+        return {}
+    # The cache is discarded after this collection, including on cancellation.
+    model = LocalInference(remaining, seconds)
+    results = {}
+    for start in range(0, len(items), 32):
+        batch = items[start:start + 32]
+        if time.monotonic() >= model.deadline or model.usage["pairs"] >= model.limit:
+            break
+        before = model.usage.copy()
+        reservation = min(model.limit - before["pairs"], 10 * len(batch))
+        ledger["reserved_pairs"] += reservation
+        await runner.checkpoint(controller)
+        limit = model.limit
+        model.limit = before["pairs"] + reservation
+        dispatched = time.monotonic()
+        decisions = await asyncio.to_thread(evaluate, batch, model=model)
+        if model.limit:
+            model.limit = limit
+        ledger["reserved_pairs"] -= reservation
+        ledger["elapsed_ms"] += round(1000 * (time.monotonic() - dispatched))
+        for key in ("pairs", "tokens", "cpu_ms", "cache_hits", "unavailable"):
+            ledger[key] += model.usage[key] - before[key]
+        for decision in decisions:
+            ledger["assessed"] += 1
+            ledger["abstained"] += int(decision["prediction"] == "unknown")
+            results[decision["id"]] = decision
+        await runner.checkpoint(controller)
+    return results
+
+
+async def assess_directory(runner, directory, controller, cfg):
+    if literal_category(directory.entity) or literal_tag(directory.entity):
+        return
+    rows = {}
+    items = []
+    for row in directory.state["records"].values():
+        if (row["classification"] != "unknown" or row.get("classification_conflict")
+                or not safe_excerpt(row["quote"], row["quote"])):
+            continue
+        item = observed_item(directory.entity, directory.objective, row)
+        # Never drop a separate disclaimer merely because a DOM paragraph was selected.
+        remainder = row["quote"].removeprefix(row["name"]).replace(item["description"], "", 1)
+        if relationship(remainder, item["subject"]):
+            continue
+        rows[item["id"]] = row
+        items.append(item)
+    results = await classify_local(runner, controller, items, cfg)
+    if "offline_semantics" in runner.memory:
+        directory.state["offline_semantics"] = dict(runner.memory["offline_semantics"])
+    for key, decision in results.items():
+        row = rows[key]
+        if decision["prediction"] == "unknown" or not safe_excerpt(decision["evidence"], row["quote"]):
+            continue
+        verdict = dict(row, classification="match" if decision["prediction"] == "match" else "excluded",
+                       classification_quote=decision["evidence"], method=METHOD)
+        verdict["review_digest"] = verdict_digest(directory.state["classification_scope"], verdict)
+        directory.save_classification(row, verdict)
+
+
+async def assess_structured(runner, pending, entity, cfg):
+    """Only classify when a single intact description and record are attributable."""
+    from .structure import classification_key
+
+    items = []
+    for index, row in enumerate(pending):
+        labels = row.get("observed_labels", [])
+        descriptions = [text for text in row.get("observed_excerpts", [])
+                        if text != row["identity"] and text not in labels]
+        if len(labels) > 1 or len(descriptions) != 1:
+            continue
+        items.append({"id": index, "name": row["identity"], "description": descriptions[0],
+                      "objective": runner.objective, "subject": entity.removeprefix("semantic:"),
+                      "label": labels[0] if labels else ""})
+    results = await classify_local(runner, runner.controller, items, cfg)
+    unresolved = []
+    for index, row in enumerate(pending):
+        decision = results.get(index)
+        if (not decision or decision["prediction"] == "unknown"
+                or decision["evidence"] not in row.get("observed_excerpts", [])):
+            unresolved.append(row)
+            continue
+        row.update(classification="match" if decision["prediction"] == "match" else "excluded",
+                   classification_evidence=decision["evidence"])
+        row["classification_key"] = classification_key(runner.objective, row)
+    return unresolved

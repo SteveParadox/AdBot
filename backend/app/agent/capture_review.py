@@ -26,7 +26,7 @@ def check_scope(objective, restricted, *, category=False, headers=()):
 def _proof_line(identity, row):
     # Keep the original strings. An identity need not be an output field.
     return " | ".join(dict.fromkeys((row.get("identity", identity), *row["fields"].values(),
-                                     *row.get("observed_excerpts", ()))))
+                                     *row.get("observed_excerpts", ()), *row.get("observed_tags", ()))))
 
 
 def capture_proof(group, state, url, step_id, evidence, max_bytes):
