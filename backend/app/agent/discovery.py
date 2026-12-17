@@ -7,6 +7,7 @@ authoritative. No site-specific selectors, paths or product names.
 import re
 from urllib.parse import urlsplit
 
+from .capture_review import projection_fields
 from .contracts import Decision
 from .routing import words, semantic_terms
 from .research import destination_key
@@ -273,6 +274,18 @@ def automatic_capture(observation, groups, objective, *, rejected=(), max_rows=4
             )
             if not relevant and not heading_score and not generic_catalog:
                 reject("low_lexical_relevance")
+                continue
+            # Relevance uses the full description, even for a projection that
+            # asks only for other fields. Do not silently substitute defaults.
+            try:
+                requested = projection_fields(objective, [segment["label"] for segment in example])
+                if requested:
+                    capture = RecordCapture(group=group["id"], identity=identity, fields=requested,
+                                            restrict_to_objective=True)
+                    if set(map_group(group, capture)) != set(mapped):
+                        continue
+            except ValueError:
+                reject("unbound_requested_fields")
                 continue
             choices.append((4 * heading_score + 6 * relevant / len(mapped) - (0.5 if group.get("kind") == "semantic" else 0), relevant, capture))
             matched_mapping = True
