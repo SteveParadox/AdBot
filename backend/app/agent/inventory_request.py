@@ -4,7 +4,7 @@ import operator
 import re
 from dataclasses import dataclass
 
-from .routing import exhaustive_request, inventory_subject, literal_category, literal_tag, requested_operation, words
+from .routing import exhaustive_request, inventory_lead, inventory_subject, literal_category, literal_tag, requested_operation, words
 
 
 _FIELDS = re.compile(r"\b(?:with|including|include|showing|returning)\s+(.+)", re.I)
@@ -98,27 +98,31 @@ def inventory_request(objective, criteria=()):
     if before:
         base = base[:before.start()]
     subject = inventory_subject(base.rstrip(" ,"))
-    if not (exhaustive_request(objective) or requested_operation(objective) == "enumeration" or subject):
+    if not (exhaustive_request(objective) or requested_operation(objective) == "enumeration" or inventory_lead(main)):
         return InventoryRequest()
-    if not subject:
-        return InventoryRequest(conditions=(_UNSUPPORTED,), counts=(count,) if count else ())
     if after:
         requested = requested[:after.start()]
     fields = _fields(requested)
     include_identity = bool(projection)
     conditions = [_condition(match) for match in (before, after) if match]
+    if not subject:
+        # Retain any independently stated field/count requirements. A general
+        # route for a compound subject cannot disable those requirements.
+        conditions.append(_UNSUPPORTED)
     counts = [count] if count else []
     literal = " ".join(objective.casefold().split()).rstrip(".?!")
     extra = [part for criterion in criteria if " ".join(criterion.casefold().split()).rstrip(".?!") != literal
              for part in _sentences(criterion)]
     for clause in dict.fromkeys([*sentences[1:], *extra]):
         text, amount = _counted_subject(" ".join(clause.split()))
-        if amount and inventory_subject(text) == subject:
+        if amount:
             counts.append(amount)
+            if inventory_subject(text) != subject:
+                conditions.append(_UNSUPPORTED)
             continue
-        if amount or (exhaustive_request(text) and not exhaustive_request(objective)):
+        if exhaustive_request(text) and not exhaustive_request(objective):
             conditions.append(_UNSUPPORTED)
-            break
+            continue
         predicate = _FILTER.search(text)
         returns = _RETURN.fullmatch(text)
         if predicate:
@@ -126,17 +130,16 @@ def inventory_request(objective, criteria=()):
             reference = _REFERENCE.fullmatch(head)
             if head and not (reference and not reference[1]) and inventory_subject("List " + head) != subject:
                 conditions.append(_UNSUPPORTED)
-                break
+                continue
             conditions.append(_condition(predicate))
         elif returns:
             fields.extend(_fields(returns[1]))
             include_identity |= text.casefold().startswith("include ")
         elif inventory_subject(text) != subject:
             conditions.append(_UNSUPPORTED)
-            break
     # Generic rows with a named source are a structural extraction. Bind that
     # source independently of any model-selected column aliases.
-    reference = _REFERENCE.fullmatch(subject.removeprefix("semantic:"))
+    reference = _REFERENCE.fullmatch((subject or "").removeprefix("semantic:"))
     source = ""
     if reference and (fields or conditions):
         subject, source = "", reference[1] or ""

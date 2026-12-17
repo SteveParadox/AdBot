@@ -19,7 +19,7 @@ from ..jobs import owned_job
 from .contracts import AnswerDraft, Decision, ExcerptSelection, Verification
 from .controller import Controller, NavigationFailed
 from .capture_review import (bind_projection, capture_proof, check_record_scope, check_scope, cited_records,
-                             inventory_size_met, scoped_condition)
+                             inventory_size_met, requires_records, scoped_condition)
 from .directory import DirectoryCollection, directory_link, directory_result, matching_collection
 from .inventory_request import inventory_request
 from .routing import (ExecutionRoute, InformationalAssessment, RouteAssessment, ambiguous_subject, assessed_entity,
@@ -517,7 +517,7 @@ class AgentRunner(Runner):
         request = inventory_request(self.objective, requirements)
         if not structured and not self.snapshot.get("extraction") and (
                 exhaustive_request(self.objective) or requested_operation(self.objective) == "enumeration"
-                or request.counts):
+                or requires_records(request)):
             raise ValueError("Inventory completion requires coverage from an observed collection")
         if structured:
             # Never certify a stale checkpoint, or let stored flags weaken the current objective.

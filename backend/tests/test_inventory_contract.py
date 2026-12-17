@@ -40,6 +40,38 @@ def test_unparsed_inventory_cannot_degrade_to_an_unfiltered_table(suffix):
         listing("List all garden carts " + suffix + ".", description="This is a coffee mug.")
 
 
+@pytest.mark.parametrize("lead", ["Show", "Give me", "Provide", "Identify", "Could you show"])
+async def test_general_route_preserves_explicit_projection_on_unknown_compound_subject(lead):
+    goal = f"{lead} garden carts and wheelbarrows."
+    criteria = ["Return Item and Price."]
+    control = listing(f"{lead} garden carts.", criteria=criteria)
+    assert len((await finish(control))["structured_records"]) == 2
+    with pytest.raises(ValueError, match="subject or condition"):
+        listing(goal, criteria=criteria, description="This is a coffee mug.")
+    runner = vote(fallback())
+    runner.objective = goal
+    runner.options = {"success_criteria": criteria}
+    runner.memory.pop("structured_capture")
+    with pytest.raises(ValueError, match="coverage"):
+        await finish(runner)
+    runner.ask_model.assert_not_awaited()
+
+
+@pytest.mark.parametrize("criteria", [
+    ["Do not change the site.", "Return Item and Price."],
+    ["Return Item and Price.", "Do not change the site."],
+    ["Find 100 unrelated entries."],
+])
+async def test_an_unresolved_clause_cannot_erase_other_record_requirements(criteria):
+    runner = vote(fallback())
+    runner.objective = "Provide garden carts."
+    runner.options = {"success_criteria": criteria}
+    runner.memory.pop("structured_capture")
+    with pytest.raises(ValueError, match="coverage"):
+        await finish(runner)
+    runner.ask_model.assert_not_awaited()
+
+
 @pytest.mark.parametrize("criteria", [True, False])
 async def test_omitted_projection_must_be_bound_to_a_real_column(criteria):
     instruction = "Return Item and Warranty."

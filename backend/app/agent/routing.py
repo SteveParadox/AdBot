@@ -94,13 +94,23 @@ def directory_intent(objective, options, has_dataset=False):
     return inventory_subject(objective)
 
 
+def _inventory_start(terms):
+    start = next((i for i, term in enumerate(terms) if term not in _PREFIX), len(terms))
+    return start if start < len(terms) and terms[start] in _INVENTORY else None
+
+
+def inventory_lead(objective):
+    """Recognize the request frame even when its subject is too complex."""
+    return _inventory_start(words(objective)) is not None
+
+
 def inventory_subject(objective):
     """Extract a simple literal category for either kind of inventory."""
     wording = _wording(objective)
     tokens = list(re.finditer(r"[^\W_]+", wording))
     terms = [token[0] for token in tokens]
-    start = next((i for i, term in enumerate(terms) if term not in _PREFIX), len(terms))
-    if start == len(terms) or terms[start] not in _INVENTORY:
+    start = _inventory_start(terms)
+    if start is None:
         return None
     start += 1
     # Only consume request framing. Words such as "inventory" and "surface"
