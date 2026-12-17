@@ -186,6 +186,7 @@ class Independence:
         # independence only. Recompute from records so recovery behaves the
         # same as uninterrupted ingestion. A generic byline is uninformative.
         origins = {}
+        declarations = any(row.get("metadata", {}).get("declared_origin_digest") for row in sources.values())
         for source in sources.values():
             if source["id"] not in self.domains:
                 continue
@@ -193,16 +194,18 @@ class Independence:
             # A syndicator's canonical link can only reduce the number of
             # possible origins. It cannot modify the actual address or confer
             # publisher authority. Persist only a digest, never the new URL.
-            declared = source.get("metadata", {}).get("declared_origin_digest")
-            for digest in (declared, origin_id(source["url"])):
-                if digest:
-                    self.union(domain, origins.setdefault(("canonical", digest), domain))
+            if declarations:
+                declared = source.get("metadata", {}).get("declared_origin_digest")
+                for digest in (declared, origin_id(source["url"])):
+                    if digest:
+                        self.union(domain, origins.setdefault(("canonical", digest), domain))
             for field in ("author", "og:site_name"):
                 name = " ".join(TOKEN.findall(source.get("metadata", {}).get(field, "").casefold()))
                 if len(name) < 6 or name in {"editor", "news desk", "admin", "staff", "editorial team", "staff writer"}:
                     continue
                 key = (field, name)
                 self.union(domain, origins.setdefault(key, domain))
+        counts = Counter(self.root(domain) for domain in set(self.domains.values()))
         for source in sources.values():
             identifier = source["id"]
             if identifier not in self.domains:
@@ -212,8 +215,7 @@ class Independence:
             source["independence_group"] = group
             source["independence_assessment"] = {
                 "registrable_domain": domain,
-                "possible_shared_origin": any(other != domain and self.root(other) == group
-                                              for other in set(self.domains.values())),
+                "possible_shared_origin": counts[group] > 1,
                 "method": "domain_text_and_declared_origin",
             }
         return sum(bool(row.get("independence_assessment", {}).get("possible_shared_origin"))
@@ -252,7 +254,8 @@ def supporting_lineages(ids, evidence, sources):
     either. Exclude structured offers, where identical fields are expected.
     """
     union = Independence()
-    groups, seen = {}, {}
+    groups, seen, documents = {}, {}, {}
+    referenced = False
     for identifier in ids:
         row = evidence[identifier]
         source = sources[row["source_id"]]
@@ -260,10 +263,16 @@ def supporting_lineages(ids, evidence, sources):
         groups[identifier] = group
         if row.get("kind") == "structured" and '"cells"' not in row["quote"]:
             continue
-        if digest := origin_id(source.get("url")):
-            union.union(group, seen.setdefault(("reference", digest), group))
+        documents[row["source_id"]] = group
         for marker in _origin_markers(row["quote"]):
+            referenced |= marker[0] == "reference"
             union.union(group, seen.setdefault(marker, group))
+    # Only cited URLs can connect a source's own address to a passage.
+    # Avoid repeating URL validation on every witness of a link-free claim.
+    if referenced:
+        for source_id, group in documents.items():
+            if digest := origin_id(sources[source_id].get("url")):
+                union.union(group, seen.setdefault(("reference", digest), group))
     return {identifier: union.root(group) for identifier, group in groups.items()}
 
 

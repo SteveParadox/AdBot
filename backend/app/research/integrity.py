@@ -12,6 +12,7 @@ from time import time
 from typing import NamedTuple
 
 WINDOWS = {"day": 1, "week": 7, "month": 30, "year": 365}
+_DIGIT = re.compile(r"\d")
 ISO = re.compile(r"^\d{4}-\d{2}-\d{2}(?:$|T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,6})?)?(?:Z|[+-]\d{2}:\d{2})?)$")
 ISO_DATE = re.compile(r"(?<![\w\d])\d{4}-\d{2}-\d{2}(?![\d-])")
 VERSION = re.compile(r"(?<![\d.])\d+(?:\.\d+){2,}(?!\d|[.,]\d)")
@@ -177,7 +178,10 @@ def observed_offer_time(retrieved, headers):
 
 def quantities(text):
     """Normalize exact numerical observations, not arbitrary calculations."""
-    text = SPACED.sub(lambda m: "".join(m.group().split()), str(text))
+    text = str(text)
+    if not _DIGIT.search(text):
+        return set()
+    text = SPACED.sub(lambda m: "".join(m.group().split()), text)
     text = text.replace("\u00a0", " ").replace("\u202f", " ")
     found = set()
     # ISO dates and dotted software versions cannot be decomposed into
@@ -281,6 +285,8 @@ def _measurements(text):
     """Keep distinguishable entity, date and column tokens beside their values."""
     # Split independent observations before matching. Retain a date or year
     # as a local anchor so it cannot migrate to a neighbouring observation.
+    if not _DIGIT.search(text):
+        return
     for part in _clauses(text):
         values = quantities(part)
         if not values:

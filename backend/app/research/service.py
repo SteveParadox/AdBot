@@ -910,13 +910,11 @@ class Research:
                 self.result_quality = "partial"
                 continue
             quotes = [self.evidence[i]["quote"] for i in ids]
-            groups = supporting_groups(ids, self.evidence, self.sources)
-            if ((claim.get("kind") == "conflict" and len(groups) < 2)
+            if ((claim.get("kind") == "conflict" and len(supporting_groups(ids, retained, self.sources)) < 2)
                     or not claim_supported(claim.get("kind"), claim.get("text"), quotes)):
                 self.metrics["invalid_citation_claims"] += 1
                 self.result_quality = "partial"
                 continue
-            claim["independent_sources"] = len(groups)
             offers = [self.evidence[i].get("offer_observation", {}) for i in ids]
             if any(o.get("volatile_fields") and not offer_is_current(o.get("observed_at"), o.get("valid_until")) for o in offers):
                 self.notes = list(dict.fromkeys([*self.notes, "Claims using expired retailer observations were omitted."]))

@@ -48,3 +48,12 @@ def test_identity_check_does_not_follow_unsafe_or_credential_links():
     assert origin_id("https://provider.org/page?session=opaque") is None
     assert origin_id("https://[invalid") is None
     assert origin_id("javascript:void(0)") is None
+
+
+def test_later_reference_to_earlier_source_counts_once_in_either_order():
+    sources = {"a": {"url": "https://journal.org/paper", "independence_group": "journal.org"},
+               "b": {"url": "https://regional.org/article", "independence_group": "regional.org"}}
+    evidence = {"a": {"source_id": "a", "quote": "The research team recorded mild rainfall."},
+                "b": {"source_id": "b", "quote": "Conditions were wet, according to https://journal.org/paper."}}
+    assert len(supporting_groups(("a", "b"), evidence, sources)) == 1
+    assert len(supporting_groups(("b", "a"), evidence, sources)) == 1
