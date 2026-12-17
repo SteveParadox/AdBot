@@ -71,3 +71,15 @@ Run the focused regression command from the current backend directory. It passed
 ```bash
 python -m pytest -q tests/{test_provider_reliability,test_reviewed_routing,test_cloud_failover,test_model_response_contract,test_provider_handoff}.py --tb=short
 ```
+
+## Test order check
+
+The full suite exposed a fixture leak hidden by the focused test order. Running the truncation case first reproduced two failures among five cases at `1bebb3ee53e1ef85ed85dd944d3febec3b190528`. That test changed the shared cached output ceiling from 800 to 2,200 tokens and left the higher value in place. The cloud verifier correctly reserved 2,048 tokens for an empty criteria list, below the leaked ceiling. The fixture now restores its setting through pytest's monkeypatch. A new regression sets the 2,200 ceiling intentionally and verifies that missing usage retains the actual 2,048 reservation. Production limits and the original nine transport cases are unchanged.
+
+From the backend directory, run the following SQLite check in suite order.
+
+```bash
+env -u ADBOT_TEST_DATABASE_URL python -m pytest -q tests/{test_cloud_failover,test_model_response_contract,test_provider_handoff,test_provider_reliability,test_reviewed_routing}.py --tb=short
+```
+
+All 189 cases passed after this fixture correction, including local browser fixtures.

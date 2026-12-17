@@ -273,3 +273,22 @@ async def test_quota_settlement_failure_cannot_trigger_another_dispatch(chain, m
         await model.request("verify", {}, Reply, lambda *args: (1, 1))
     assert calls == ["groq.test"]
     assert model.usage_totals["estimated_input"] == model.usage_totals["estimated_output"] == 0
+
+
+async def test_estimated_output_tracks_verification_reservation_below_global_ceiling(chain, monkeypatch):
+    monkeypatch.setattr(chain, "ai_max_output_tokens", 2200)
+    transport(monkeypatch, httpx.Response(200, json={
+        "choices": [{"message": {"content": '{"status":"ok"}'}}], "usage": {"prompt_tokens": 16},
+    }))
+    reservations = []
+
+    def account(prompt, completion, latency, reserve, receipt):
+        if reserve:
+            reservations.append(completion)
+        return prompt, completion
+
+    model = ModelClient()
+    await model.request("verify", {}, Reply, account)
+    assert reservations == [2048]
+    assert model.usage_totals["estimated_output"] == reservations[0]
+    assert model.usage_totals["reported_input"] == 16
