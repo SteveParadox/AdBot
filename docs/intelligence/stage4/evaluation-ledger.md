@@ -40,3 +40,38 @@ One trial on each tree used CPython 3.12.3, Chromium 141.0.7390.37, SQLite, disa
 The [paired comparison](evaluation-results/main-v-original40-development.json) shows one lost case. The question “When and where was the lighthouse commissioned?” routed to `general` on the original PR 40 tree and `informational` on main. Both legacy row predicates returned unknown for every semantic record. Three of these were correct abstentions and 14 were misses. Two exact classification operations, six terminal assessments and four strategy recommendations were unavailable on both trees. Neither tree had a skipped probe counted as a pass.
 
 Both trees matched the six public fact audits including five eligible citations. Forty-five extracted cells across 21 expected rows matched. One approved projection, three specialist comparisons and four retrieval probes are too few to establish general effectiveness, even where behavior changed in the intended direction. These runs provide no independent evidence about commercial model cost or live completion rates.
+
+## Public validation
+
+The [original main](evaluation-results/main-validation.json) and [original PR 40](evaluation-results/original40-validation.json) trials each scored 110/137 (80.29%, 95% Wilson interval 72.84–86.09%). Each performed 152 attempts including the 15 paired controls and reported 15 unavailable primary interfaces. Both semantic macro F1 scores were 0.1111. Median and p95 probe elapsed times were 0.534 and 1,865.524 ms on main and 0.905 and 1,375.142 ms on the original branch. See the [paired validation comparison](evaluation-results/main-v-original40-validation.json). These are public development checks, separate from held-out acceptance.
+
+## Public same-record check
+
+An [unscored contrast](evaluation-results/contrast-e708812.json) ran at `e708812abf6cf1393eac58b0d316d991ead17bce` with the pinned semantic models. It used the same five public development observations twice. “A portable gas burner that cooks meals at campsites.” changed from a match for camping stoves to a nonmatch for kitchen ovens. “A kitchen oven. Not a camping stove.” correctly failed the camping stove test, yet received an unknown verdict for kitchen ovens. This demonstrates an error in negation scope. An unrelated negative statement should not erase explicit positive identity. The observation was sent to the implementation owner for investigation.
+
+## Public model ablation at e708812
+
+Both runs used `e708812abf6cf1393eac58b0d316d991ead17bce`, application tree `92e4fcb86fbccf6a33bf46ae4cd4aa17f8cb4461`. The optional libraries produced digest `3db572608659822084a95b0ad2942e4c8691bfb1f6575b1cafad3c0968876dbb`. Two interrupted commissioning runs returned no durable result after a shell disconnection. They are excluded entirely. The repeat used the frozen schedule and redirected CLI output. Independent replay and postflight checks accepted the receipts below.
+
+| Development metric | [No models installed](evaluation-results/patch40-e708812-noasset-development.json) | [Offline bundle installed](evaluation-results/patch40-e708812-development.json) |
+|---|---:|---:|
+| Exact primary passes | 94/115 | 103/115 |
+| Wilson 95% interval | 73.69–87.73% | 82.64–93.93% |
+| Semantic and exact probes | 8/19 | 17/19 |
+| Semantic macro F1, 17 records | 0.2995 | 0.8641 |
+| Correct matches | 0/6 | 5/6 |
+| Correct nonmatches | 3/8 | 7/8 |
+| Correct unknowns | 3/3 | 3/3 |
+| Literal operations | 2/2 | 2/2 |
+| Unavailable primary interfaces | 10 | 10 |
+| Peak sampled aggregate RSS | 666,744 KiB | 1,463,084 KiB |
+| Worker CPU | 12.848 s | 32.745 s |
+| Worker wall time | 35.632 s | 79.607 s |
+| Container time with startup | 147.804 s | 156.558 s |
+| Median / p95 across membership probes | 1.478 / 44.796 ms | 658.288 / 32,351.942 ms |
+
+The [matched model comparison](evaluation-results/patch40-e708812-assets-development.json) gained nine primary probes with no losses. The 19 membership times include first use, which dominates nearest-rank p95 at this sample size. There were no in-band model failures or exceptions. The [original branch comparison](evaluation-results/original40-v-e708812-development.json) gained 15 probes including two newly available literal operations. Neither candidate includes the six assessment probes or four strategy recommendations yet. The two unavailable safety cases concern authorization handling and an unapproved external action. No real external request was attempted.
+
+Two erroneous abstentions remain on the public conversational AI controls. An interactive chatbot answering questions through natural-language dialogue needs positive identification. A system recording conference audio needs exclusion. This development-only semantic score remains below the proposed 0.90 target and cannot certify generalization. The owner received the public examples. No score from a sealed split is reported here.
+
+The supplemental contrast and postflight checks raised evaluation infrastructure coverage to 56 passing tests. Their addition does not modify the worker, frozen grader, commitments or application source.

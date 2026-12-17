@@ -102,3 +102,23 @@ The frozen thresholds in the manifest remain release targets. These diagnostics 
 ## Live comparison boundary
 
 The authorized listing evaluation remains in [the separate XavKit script](../../../scripts/benchmark_xavkit.py). Its reference depends on a same-day independent inspection of all catalog pages, positive and negative listings, link digest, titles and role excerpts. The archived reference and registration preflights cannot establish current results. The historical HTTP 422 preflights are environment failures. This offline runner neither contacts the site nor counts live success. Record an updated independent reference and verify applicable permissions before using the separate live-run option. Do not reuse old label expectations for a changed catalog.
+
+## Additional measurement checks
+
+Run the separate postflight check before interpreting a semantic score. It replays the artifact, reports classifier methods, reports missing interfaces and exceptions, and rejects model failures encoded as an in-band “unknown” result. Such a failure could otherwise coincide with a correct abstention. Withhold semantic performance claims and repeat the affected measurement when the check fails. The check leaves the original rubric and receipt intact.
+
+```sh
+.venv/bin/python -m scripts.adbot_gym4.audit /tmp/main-development.json \
+  --out /tmp/main-development.audit.json
+```
+
+A separate unscored contrast can replay identical public development records under a second subject. It never reads sealed inputs or keys. The alternate question and outputs are exploratory diagnostics excluded from trial counts, classifier F1 and acceptance.
+
+```sh
+.venv/bin/python -m scripts.adbot_gym4.contrast \
+  --subject 'camping stoves' --alternative 'kitchen ovens' \
+  --revision e708812abf6cf1393eac58b0d316d991ead17bce \
+  --assets "$ADBOT_LOCAL_PREFIX" --out /tmp/contrast-e708812.json
+```
+
+Set `ADBOT_LOCAL_PREFIX` to the trusted optional semantic environment prefix. Redirect CLI output to a local file on an unreliable interactive terminal. The frozen CLI prints progress before writing completed trials. If interrupted before a durable artifact exists, record the interruption and rerun the affected measurement only. Never combine partial transcripts into a complete trial.
