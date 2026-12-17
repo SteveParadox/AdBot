@@ -20,7 +20,7 @@ from ..outbound import model_clients
 from ..config import settings
 from ..retry import retry_delay
 from .capabilities import capabilities, eligible_deployments
-from .model_accounting import Admission
+from .model_accounting import Admission, reserve_shared
 from .model_context import bounded_request_text, request_estimate, request_system
 from .provider_routing import reviewed_order
 from .model_contract import (
@@ -622,12 +622,11 @@ class ModelClient:
                         raise ModelProvidersUnavailable([*failures, {"provider": provider_name, "purpose": kind,
                             "reason": "Per-inference provider attempt budget exhausted", "failure_category": "budget"}])
                     try:
-                        from ..provider_quota import identity, reserve, release, cooldown, QuotaBlocked
-                        from ..concurrency import database_call
+                        from ..provider_quota import release, QuotaBlocked
                         quota_key = identity(base, key.get_secret_value())
                         try:
-                            quota_receipt = await database_call(
-                                reserve, quota_key, provider_estimate + output_limit,
+                            quota_receipt = await reserve_shared(
+                                quota_key, provider_estimate + output_limit,
                                 cfg.ai_provider_rpm, cfg.ai_provider_tpm,
                             )
                         except ValueError:

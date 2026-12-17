@@ -5,9 +5,48 @@ settlement begins it must never be repeated, even across cancellation or an
 unknown ledger outcome. Rejected dispatches count against RPM, unissued ones
 can be released, and ambiguous generations retain both estimates.
 """
+import asyncio
 from dataclasses import dataclass
+import logging
 import time
 from typing import Callable
+
+
+async def _finish_after_cancellation(pending):
+    """Finish only the owned SQL operation, even if shutdown cancels twice."""
+    while not pending.done():
+        try:
+            await asyncio.shield(pending)
+        except asyncio.CancelledError:
+            continue
+    return pending.result()
+
+
+async def reserve_shared(key, tokens, rpm, tpm):
+    from ..concurrency import database_call
+    from ..provider_quota import reserve, release
+
+    # Cancellation cannot roll back a transaction already running in the
+    # executor. Keep ownership of the result until it can be handed off or
+    # refunded. No task admission or provider dispatch has happened yet.
+    pending = asyncio.create_task(database_call(reserve, key, tokens, rpm, tpm))
+    try:
+        return await asyncio.shield(pending)
+    except asyncio.CancelledError:
+        try:
+            receipt = await _finish_after_cancellation(pending)
+        except Exception:
+            # A rejected or unknown reservation has no refundable receipt.
+            pass
+        else:
+            try:
+                refund = asyncio.create_task(database_call(release, key, receipt))
+                await _finish_after_cancellation(refund)
+            except Exception:
+                # Preserve cancellation. Never replay an uncertain refund.
+                logging.getLogger(__name__).error("Interrupted shared provider quota refund")
+        raise
+
 
 @dataclass(slots=True)
 class Admission:
