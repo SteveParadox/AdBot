@@ -218,19 +218,19 @@ async def _execute(job_id, token):
                         task = session.get(AgentTask, job_id)
                         directory = task.memory.get("directory", {})
                         captured = task.memory.get("structured_capture")
-                        from .agent.structure import capture_intact, category_entity, retained_partial
+                        from .agent.structure import capture_intact, retained_partial, unfiltered_partial_rows
 
                         route = task.memory.get("execution_route") or {}
                         evidence = task.memory.get("evidence", [])
-                        partial = retained_partial(task.memory.get("research_partial"), task.objective, captured, evidence)
+                        criteria = task.options.get("success_criteria", ())
+                        partial = retained_partial(task.memory.get("research_partial"), task.objective, captured,
+                                                   evidence, criteria=criteria)
                         if partial:
                             task.result = partial
                         elif route.get("name") != "enumeration" and capture_intact(task.objective, captured, evidence):
-                            # Failed category captures have no independently verified matches.
-                            restricted = captured.get("restrict_to_objective") or category_entity(task.objective, route)
                             task.result = {
                                 "strategy": "structured_discovery", "partial": True, "claims": [],
-                                "structured_records": [] if restricted else list(captured["records"].values()),
+                                "structured_records": unfiltered_partial_rows(task.objective, criteria, route, captured),
                                 "evidence": task.memory.get("evidence", []),
                                 "verification": {"complete": False, "explanation": error or "Structured discovery stopped before verification"},
                             }

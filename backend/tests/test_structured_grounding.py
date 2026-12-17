@@ -87,6 +87,60 @@ async def test_opposite_decisions_on_identical_facts_do_not_publish_or_survive_r
     assert all(call.args[0] != "verify" for call in runner.ask_model.await_args_list)
 
 
+async def test_partial_conflicting_with_new_group_is_withheld_even_if_review_is_interrupted():
+    from copy import deepcopy
+
+    from app.agent.structure import retained_partial
+
+    disputed = "Carries garden loads between the shed and the garden."
+    independent = "Transports potted plants and soil around the vegetable patch."
+    runner = vote(fallback("List garden carts.", descriptions=(disputed, independent), enumeration=True))
+    original = runner.ask_model
+
+    async def incomplete(kind, payload, schema, **kwargs):
+        result = await original(kind, payload, schema, **kwargs)
+        if kind == "verify":
+            result.complete = result.checks[0].met = False
+        return result
+
+    runner.ask_model = incomplete
+    with pytest.raises(ValueError, match="verification incomplete"):
+        await finish(runner)
+    partial = runner.memory["research_partial"]
+    assert [row["identity"] for row in partial["structured_records"]] == ["Channel", "Icepack"]
+
+    group = runner.controller.observer.structural_groups[1]
+    for row, name, purpose in zip(group["records"], ("Sun", "Moon"),
+                                  (disputed, "Carries lawn tools and seeds through kitchen gardens."), strict=True):
+        row["segments"][0]["value"] = name
+        row["segments"][1]["value"] = purpose
+    runner.memory["planning"] = {}
+    runner.capture_records(decision("CAPTURE_RECORDS", capture={
+        "group": 1, "identity": 1, "fields": [{"name": "Item", "position": 1}],
+    }), {"url": URL, "record_groups": [{"id": 1}]}, runner.controller, 2)
+    runner.memory.pop("planning")
+    paired = vote(runner, exclude={"Sun"}).ask_model
+    checkpoint = {}
+
+    async def save(*_):
+        checkpoint.update(deepcopy(runner.memory))
+
+    async def accept(kind, payload, schema, **kwargs):
+        result = await paired(kind, payload, schema, **kwargs)
+        if kind == "verify":
+            for check in result.checks:
+                check.evidence_ids = ["capture-1", "capture-2"]
+        return result
+
+    runner.checkpoint, runner.ask_model = save, accept
+    result = await finish(runner)
+    assert [row["identity"] for row in result["structured_records"]] == ["Icepack", "Moon"]
+    # The worker may stop after paired votes, before in-memory reconciliation.
+    retained = retained_partial(checkpoint["research_partial"], runner.objective,
+                                checkpoint["structured_capture"], checkpoint["evidence"])
+    assert [row["identity"] for row in retained["structured_records"]] == ["Icepack"]
+
+
 @pytest.mark.parametrize("enumeration", [True, False])
 async def test_verifier_inspects_matches_and_exclusions_for_exhaustive_captures(enumeration):
     runner = vote(fallback(enumeration=enumeration), exclude={"Icepack"})

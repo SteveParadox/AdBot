@@ -21,6 +21,7 @@ from .controller import Controller, NavigationFailed
 from .capture_review import (bind_projection, capture_proof, check_record_scope, check_scope, cited_records,
                              inventory_size_met, scoped_condition)
 from .directory import DirectoryCollection, directory_link, directory_result, matching_collection
+from .inventory_request import inventory_request
 from .routing import (ExecutionRoute, InformationalAssessment, RouteAssessment, ambiguous_subject, assessed_entity,
                       collection_kinds, exhaustive_request, factual_question, inventory_route, requested_operation, select_route,
                       task_text_only, title_lookup, words)
@@ -512,9 +513,12 @@ class AgentRunner(Runner):
                 raise ValueError("Completion already failed with this evidence; gather new sources before retrying")
         capture_criterion = "The captured records come from a relevant source and their observed fields satisfy the requested entity and constraints."
         coverage_criterion = "The quoted count is the full relevant inventory and all requested records have been covered."
-        if (not structured and not self.snapshot.get("extraction") and task_text_only(self.objective, self.options)
-                and exhaustive_request(self.objective)):
-            raise ValueError("Exhaustive inventory completion requires coverage from an observed collection")
+        requirements = self.options.get("success_criteria", ())
+        request = inventory_request(self.objective, requirements)
+        if not structured and not self.snapshot.get("extraction") and (
+                exhaustive_request(self.objective) or requested_operation(self.objective) == "enumeration"
+                or request.counts):
+            raise ValueError("Inventory completion requires coverage from an observed collection")
         if structured:
             # Never certify a stale checkpoint, or let stored flags weaken the current objective.
             if not capture_intact(self.objective, structured, self.memory["evidence"]) or (
@@ -522,14 +526,8 @@ class AgentRunner(Runner):
                                   or structured["exhaustive"] != exhaustive_request(self.objective))):
                 raise ValueError("Structured capture evidence no longer matches the observed inventory")
             check_scope(self.objective, structured.get("restrict_to_objective"), category=category,
-                        headers=structured.get("projection_headers", ()), projection=structured["scope"][3])
-            if enumeration:
-                partial = retained_partial(self.memory.get("research_partial"), self.objective, structured,
-                                           self.memory["evidence"])
-                if partial:
-                    self.memory["research_partial"] = partial
-                else:
-                    self.memory.pop("research_partial", None)
+                        headers=structured.get("projection_headers", ()), projection=structured["scope"][3],
+                        source=structured["scope"][2], request=request)
             criteria = list(dict.fromkeys([*criteria, capture_criterion]))
             if structured["exhaustive"]:
                 if structured["expected_count"] != len(structured["records"]):
@@ -537,7 +535,7 @@ class AgentRunner(Runner):
                 criteria = [*criteria, coverage_criterion]
             if structured.get("restrict_to_objective"):
                 await self.classify_structured(structured)
-                check_record_scope(self.objective, structured["records"])
+                check_record_scope(request, structured["records"])
             if structured["restrict_to_objective"] and not any(
                     row.get("classification") == "match" for row in structured["records"].values()):
                 if enumeration:
@@ -610,7 +608,7 @@ class AgentRunner(Runner):
             if not capture_check or not cited_records(assessed, evidence, set(capture_check.evidence_ids)):
                 problems.append("Not every qualifying record has a cited capture source")
                 valid = False
-            if not inventory_size_met(self.objective, qualified if enumeration else assessed):
+            if not inventory_size_met(request, qualified if enumeration else assessed):
                 problems.append("The verified records do not establish the requested inventory count or ordering")
                 valid = False
         if not valid:
@@ -743,7 +741,10 @@ class AgentRunner(Runner):
         entity = category_entity(self.objective, self.memory.get("execution_route"))
         category = bool(entity or getattr(self, "enumeration_mode", False))
         local_review = []
-        pending = prepare_classification(self.objective, capture, entity, category, local_review=local_review)
+        requirements = self.options.get("success_criteria", ())
+        request = inventory_request(self.objective, requirements)
+        pending = prepare_classification(self.objective, capture, entity, category, local_review=local_review,
+                                         request=request)
         enumeration = getattr(self, "enumeration_mode", False)
         if (pending or local_review) and entity and cfg.ai_provider == "disabled":
             from .offline_collection import assess_structured
@@ -786,8 +787,17 @@ class AgentRunner(Runner):
                 apply_classification(self.objective, rows[index], assessment,
                                      payload["records"][index]["excerpts"], category, entity)
             await self.checkpoint(self.controller)
+        if enumeration:
+            # New exclusions can contradict a previously qualified record. Do
+            # this before reconciliation collapses conflicting votes to unknown.
+            partial = retained_partial(self.memory.get("research_partial"), self.objective, capture,
+                                       self.memory["evidence"], criteria=requirements)
+            if partial:
+                self.memory["research_partial"] = partial
+            else:
+                self.memory.pop("research_partial", None)
         if category:
-            reconcile_assessments(self.objective, capture["records"].values())
+            reconcile_assessments(self.objective, capture["records"].values(), request=request)
         if ((not getattr(self, "enumeration_mode", False) or capture["exhaustive"])
                 and any(row.get("classification") not in {"match", "excluded"} for row in capture["records"].values())):
             raise ValueError("Some records could not be classified against the requested entity")
@@ -798,7 +808,9 @@ class AgentRunner(Runner):
         category = getattr(self, "enumeration_mode", False) or bool(category_entity(self.objective, self.memory.get("execution_route")))
         if getattr(self, "enumeration_mode", False):
             capture = capture.model_copy(update={"exhaustive": exhaustive, "total_quote": capture.total_quote if exhaustive else None})
-        if scoped_condition(self.objective):
+        requirements = self.options.get("success_criteria", ())
+        request = inventory_request(self.objective, requirements)
+        if scoped_condition(request):
             capture = capture.model_copy(update={"restrict_to_objective": True})
         group = controller.observer.structural_groups.get(capture.group)
         if group is None or not any(summary["id"] == capture.group for summary in observation.get("record_groups", [])):
@@ -817,7 +829,7 @@ class AgentRunner(Runner):
         previous = self.memory.get("structured_capture", {})
         if previous and not capture_intact(self.objective, previous, self.memory["evidence"]):
             raise ValueError("Cannot extend changed structured capture evidence")
-        capture = bind_projection(self.objective, capture, group)
+        capture = bind_projection(request, capture, group)
         state = add_capture(
             previous, group, capture, observation, step_id,
             max_rows=cfg.agent_collection_max_rows, max_bytes=cfg.agent_collection_max_bytes,
@@ -828,7 +840,8 @@ class AgentRunner(Runner):
         state["projection_headers"] = [group["records"][0]["segments"][field.position - 1]["label"]
                                        for field in capture.fields]
         check_scope(self.objective, state["restrict_to_objective"], category=category,
-                    headers=state["projection_headers"], projection=state["scope"][3])
+                    headers=state["projection_headers"], projection=state["scope"][3],
+                    source=state["scope"][2], request=request)
         record_evidence = capture_proof(group, state, observation["url"], step_id, self.memory["evidence"],
                                         cfg.agent_collection_max_bytes)
         state["capture_digest"] = capture_digest(self.objective, state, [*self.memory["evidence"], record_evidence])
@@ -1952,6 +1965,7 @@ class AgentRunner(Runner):
             diagnostics = observation.setdefault("discovery", {})
             candidate = automatic_capture(
                 observation, structural_groups, self.objective,
+                criteria=self.options.get("success_criteria", ()),
                 rejected=self.memory.get("rejected_collection_scopes", []),
                 diagnostics=diagnostics,
                 max_rows=min(48, max(0, settings().agent_classification_max_calls -

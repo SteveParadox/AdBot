@@ -8,6 +8,7 @@ import re
 from urllib.parse import urlsplit
 
 from .capture_review import projection_fields
+from .inventory_request import inventory_request
 from .contracts import Decision
 from .routing import words, semantic_terms
 from .research import destination_key
@@ -180,7 +181,7 @@ def _field_label(segment):
     return " ".join(words(segment.get("label", "")))
 
 
-def automatic_capture(observation, groups, objective, *, rejected=(), max_rows=48, diagnostics=None):
+def automatic_capture(observation, groups, objective, *, rejected=(), max_rows=48, diagnostics=None, criteria=()):
     """Map explicit, coherent repeated identities, not arbitrary page headings.
 
     Validate against full observed rows, not their clipped summaries. Semantic
@@ -191,6 +192,7 @@ def automatic_capture(observation, groups, objective, *, rejected=(), max_rows=4
     ):
         return None
     offered = {group["id"] for group in observation.get("record_groups", [])}
+    request = inventory_request(objective, criteria)
     choices = []
     diagnostics = diagnostics if diagnostics is not None else {}
     diagnostics.update(record_groups=len(offered), candidate_rows=0, mapping_rejections={})
@@ -278,7 +280,7 @@ def automatic_capture(observation, groups, objective, *, rejected=(), max_rows=4
             # Relevance uses the full description, even for a projection that
             # asks only for other fields. Do not silently substitute defaults.
             try:
-                requested = projection_fields(objective, [segment["label"] for segment in example])
+                requested = projection_fields(request, [segment["label"] for segment in example])
                 if requested:
                     capture = RecordCapture(group=group["id"], identity=identity, fields=requested,
                                             restrict_to_objective=True)

@@ -1,32 +1,17 @@
 """Deterministic publication checks for model-selected structured observations."""
 
 import json
-import operator
 import re
 from datetime import date
 from decimal import Decimal
 from unicodedata import normalize
 
 from ..research.shopping import price_value
-from .classification import _forms, same_label
-from .routing import exhaustive_request, inventory_subject, requested_operation, words
+from .classification import _forms, literal_label_equal, safe_excerpt, same_label
+from .inventory_request import COMPARISONS, inventory_request
+from .routing import exhaustive_request, words
 
 
-_FIELDS = re.compile(r"\b(?:with|including|include|showing)\s+(.+)", re.I)
-_COUNT_NUMBER = r"(?:[0-9]{1,3}(?:,[0-9]{3}){1,2}|[0-9]{1,9})"
-_COUNT_PREFIX = re.compile(
-    r"\b(?:(?P<kind>at least|at most|up to|exactly|the first|first|no more than|no fewer than) "
-    rf"|between (?P<minimum>{_COUNT_NUMBER}) and )?(?P<limit>{_COUNT_NUMBER}) (?=\w)", re.I,
-)
-_COMPARE = {
-    "under": operator.lt, "below": operator.lt, "less than": operator.lt, "before": operator.lt,
-    "over": operator.gt, "above": operator.gt, "more than": operator.gt, "after": operator.gt,
-    "at most": operator.le, "up to": operator.le, "at least": operator.ge,
-}
-_FILTER = re.compile(
-    r"\b(except|excluding|without|in|within|near|where|whose|located in|based in|between|"
-    + "|".join(_COMPARE) + r")\s+(.+)", re.I,
-)
 _EXCLUDES = {"except", "excluding", "without"}
 _LOCATION = {"city", "country", "location", "region", "based in", "located in", "place"}
 _PRICE_FIELDS = {"price", "unit price", "cost", "current price", "sale price"}
@@ -61,93 +46,57 @@ def column_role(header):
     return "context"
 
 
-def _counted_subject(objective):
-    """Separate a leading record count from price and date predicates."""
-    text = " ".join(objective.split()).rstrip(".?!")
-    count = _COUNT_PREFIX.search(text)
-    if not count or inventory_subject(text[:count.start()] + "entries") != "semantic:entries":
-        return text, None
-    value = int(count["limit"].replace(",", ""))
-    minimum = int(count["minimum"].replace(",", "")) if count["minimum"] else None
-    return text[:count.start()] + text[count.end():], ((count["kind"] or "").casefold(), value, minimum)
-
-
 def inventory_size_met(objective, records):
-    """Guard only explicit numeric inventory prefixes on structured publication."""
-    _, count = _counted_subject(objective)
-    if not count:
+    """Enforce each explicit bound on the same independently verified identities."""
+    request = inventory_request(objective)
+    if not request.supported:
+        return False
+    if not request.counts:
         return True
-    kind, target, minimum = count
     identities = [normalize("NFKC", " ".join(row.get("identity", key).casefold().split()))
                   for key, row in records.items() if row.get("classification", "match") == "match"]
-    if not target or not identities or len(set(identities)) != len(identities):
+    if not identities or len(set(identities)) != len(identities):
         return False
-    if minimum is not None:
-        return minimum <= len(identities) <= target
-    if kind in {"first", "the first"}:
+    return all(_meets_bound(len(identities), *count) for count in request.counts)
+
+
+def _meets_bound(size, kind, target, minimum):
+    if not target or kind in {"first", "the first"}:
         # A set of qualifying records does not prove ordering.
         return False
+    if minimum is not None:
+        return minimum <= size <= target
     if kind in {"at most", "up to", "no more than"}:
-        return len(identities) <= target
-    return len(identities) == target if kind in {"", "exactly"} else len(identities) >= target
-
-
-def _clauses(objective):
-    """Separate user fields and conditions in either order, independent of coverage."""
-    text, _ = _counted_subject(objective)
-    fields = _FIELDS.search(text)
-    base = text[:fields.start()] if fields else text
-    projection = fields[1] if fields else None
-    before = _FILTER.search(base)
-    after = _FILTER.search(projection or "")
-    if before:
-        base = base[:before.start()]
-    if not (exhaustive_request(objective) or requested_operation(objective) == "enumeration"
-            or inventory_subject(base.rstrip(" ,"))):
-        return objective, None, None
-    if after:
-        projection = projection[:after.start()]
-    condition = before or after
-    scope = None
-    if condition and inventory_subject(objective) != "table rows":
-        kind = condition[1].casefold()
-        target = condition[2].strip(" ,")
-        if kind not in _COMPARE:
-            target = " ".join(words(target))
-        scope = ("unsupported", "") if before and after else (kind, target)
-    return base.rstrip(" ,"), projection, scope
+        return size <= target
+    return size == target if kind in {"", "exactly"} else size >= target
 
 
 def observed_subject(objective):
     """Parse the entity independently of its projection and predicates."""
-    base, projection, scope = _clauses(objective)
-    subject = inventory_subject(base)
-    if projection is None and scope is None:
-        return subject
-    # "entries for <source> with <columns>" is a structural operation.
-    if subject and re.fullmatch(r"semantic:(?:entries|records|rows|items)(?: for .+)?", subject):
-        return ""
-    return subject
+    return inventory_request(objective).subject
 
 
 def scoped_condition(objective):
     """Only use the user's literal scope, never a model-selected narrowing."""
-    return _clauses(objective)[2]
+    conditions = inventory_request(objective).conditions
+    if len(conditions) > 1:
+        return "conjunction", conditions
+    return conditions[0] if conditions else None
 
 
 def projection_fields(objective, headers):
     """Bind each requested field to exactly one complete observed header."""
-    projection = _clauses(objective)[1]
-    if projection is None:
+    request = inventory_request(objective)
+    if not request.supported:
+        raise ValueError("The requested subject or condition cannot be verified unambiguously")
+    if not request.fields:
         return []
-    required = [re.sub(r"^(?:a|an|the|their)\s+", "", field.strip(), flags=re.I)
-                for field in re.split(r",|\band\b", projection, flags=re.I) if field.strip()]
     result = []
-    for field in required:
+    for field in request.fields:
         positions = [n for n, header in enumerate(headers, 1) if same_label(field, header)]
         if len(positions) != 1:
             raise ValueError("The requested condition cannot be verified from the observed columns")
-        result.append({"name": field, "position": positions[0]})
+        result.append({"name": headers[positions[0] - 1], "position": positions[0]})
     if not result or len({item["position"] for item in result}) != len(result):
         raise ValueError("The requested fields are ambiguous")
     return result
@@ -158,27 +107,37 @@ def bind_projection(objective, capture, group):
     if not group.get("records"):
         return capture
     headers = [segment["label"] for segment in group["records"][0]["segments"]]
-    required = projection_fields(objective, headers)
+    request = inventory_request(objective)
+    required = projection_fields(request, headers)
     if not required:
         return capture
     for field in capture.fields:
         if field.position > len(headers) or not same_label(field.name, headers[field.position - 1]):
             raise ValueError("The proposed field does not match its observed column")
+    # An additive request such as "include prices" must not leave a table
+    # with anonymous amounts. Retain only an observed, typed identity column.
+    if (request.include_identity and capture.identity <= len(headers)
+            and column_role(headers[capture.identity - 1]) == "identity"
+            and all(field["position"] != capture.identity for field in required)):
+        required.insert(0, {"name": headers[capture.identity - 1], "position": capture.identity})
     return type(capture).model_validate({**capture.model_dump(), "fields": required})
 
 
-def check_scope(objective, restricted, *, category=False, headers=(), projection=()):
+def check_scope(objective, restricted, *, category=False, headers=(), projection=(), source="", request=None):
     """A model may propose a projection, but may not silently weaken the request."""
-    if inventory_subject(objective) == "table rows" and restricted:
+    request = request or inventory_request(objective)
+    if request.source and request.source != " ".join(source.casefold().split()):
+        raise ValueError("The observed heading does not match the requested source")
+    if request.subject == "table rows" and restricted:
         raise ValueError("The requested rows cannot be filtered by a classification proposal")
-    scope = scoped_condition(objective)
+    scope = scoped_condition(request)
     if scope and not restricted:
         raise ValueError("The requested condition needs verification for every record")
     if exhaustive_request(objective) and restricted and not category and not scope:
         raise ValueError("An unfiltered inventory cannot be reduced by a classification proposal")
     # A compound request can miss simple category routing. Requested columns
     # must occur in the observed headers, not in model-supplied field aliases.
-    if projection_fields(objective, headers) and (len(headers) != len(projection) or any(
+    if projection_fields(request, headers) and (len(headers) != len(projection) or any(
             not same_label(name, header) for name, header in zip(projection, headers))):
         raise ValueError("The requested condition cannot be verified from the observed columns")
 
@@ -226,7 +185,7 @@ def _measure(raw, temporal):
 
 
 def _measured_condition(kind, target, fields):
-    temporal = kind in {"before", "after"}
+    temporal = kind in {"before", "after", "from"}
     if temporal and not re.fullmatch(r"[0-9]{4}", target):
         return "unknown", ""
     threshold = _measure(target, temporal)
@@ -260,7 +219,7 @@ def _measured_condition(kind, target, fields):
     actual, proof = next(iter(observations.items()))
     if not proof:
         return "unknown", ""
-    return ("match" if _COMPARE[kind](actual, threshold[1]) else "excluded"), proof
+    return ("match" if COMPARISONS[kind](actual, threshold[1]) else "excluded"), proof
 
 
 def scope_verdict(scope, row):
@@ -272,11 +231,16 @@ def scope_verdict(scope, row):
     kind, target = scope
     if not target:
         return "unknown", ""
+    if kind == "conjunction":
+        checks = [scope_verdict(condition, row) for condition in target]
+        if all(check[0] == "match" for check in checks):
+            return checks[0]
+        return next((check for check in checks if check[0] == "excluded"), ("unknown", ""))
     assertions = {}
     fields = row.get("observed_columns", [])
     if not fields:
         fields = [("", s) for s in row.get("observed_excerpts", []) if s != row.get("identity")]
-    if kind in _COMPARE:
+    if kind in COMPARISONS:
         return _measured_condition(kind, target, fields)
     for header, value in fields:
         label = " ".join(words(header))
@@ -304,12 +268,20 @@ def scope_verdict(scope, row):
 
 def satisfies_scope(objective, row):
     """Recheck the original conditions and each field after restoration."""
-    scope = scoped_condition(objective)
+    request = inventory_request(objective)
+    if request.literal:
+        key, target = request.literal
+        quote = row.get("classification_evidence")
+        observed = "\n".join((*row.get("observed_excerpts", ()), *row.get("observed_tags", ())))
+        if (quote not in row.get(key, ()) or not safe_excerpt(quote, observed)
+                or not literal_label_equal(quote, target)):
+            return False
+    scope = scoped_condition(request)
     if scope and scope_verdict(scope, row)[0] != "match":
         return False
     columns = row.get("observed_columns", [])
     try:
-        required = projection_fields(objective, [header for header, _ in columns])
+        required = projection_fields(request, [header for header, _ in columns])
     except ValueError:
         return False
     for field in required:
@@ -320,10 +292,11 @@ def satisfies_scope(objective, row):
 
 
 def check_record_scope(objective, records):
-    if _clauses(objective)[1:] == (None, None):
+    request = inventory_request(objective)
+    if not (request.fields or request.conditions or request.literal):
         return
     for row in records.values():
-        if row.get("classification") == "match" and not satisfies_scope(objective, row):
+        if row.get("classification") == "match" and not satisfies_scope(request, row):
             raise ValueError("The requested scope is not established for every qualifying record")
 
 
