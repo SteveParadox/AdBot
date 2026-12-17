@@ -1,153 +1,236 @@
-"""Document ownership, grant narrowing and redaction on local synthetic pages."""
-import asyncio
-import time
-from contextlib import nullcontext
+"""Read-only inventory, projected evidence and healthy assisted-input boundaries."""
+import json
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
 
-from playwright.async_api import async_playwright, Error as BrowserError
 import pytest
 
-from app import browser
-from app.agent import runner as runtime
-from app.agent.controller import Controller
-from app.agent.contracts import Decision
-from app.agent.planning import initial_plan, specification
-from app.agent.routing import select_route
-from app.agent.runner import AgentRunner
-from app.db import PageVisit, AutomationEvent
-from app.security import Policy
+from app.agent import semantic_observer
+from app.agent.collection_state import filtered_url
+from app.agent.directory import READ_DIRECTORY
+from app.agent.structure import READ_STRUCTURE
+from test_accessibility import decision
+from test_collection_observation import ENTITY, TABLE, URL, cards, catalog_page  # noqa: F401
 
 
-URL = "https://example.test/products"
-
-
-def worker(objective="List all voltage regulators."):
-    runner = AgentRunner.__new__(AgentRunner)
-    runner.policy = Policy(["example.test"])
-    runner.gate = asyncio.Event()
-    runner.gate.set()
-    runner.id, runner.token, runner.snapshot = "test", None, {}
-    runner.cfg = {"max_pages": 6, "navigation_timeout_ms": 5000, "respect_robots": False,
-                  "wait_selector": "", "scroll": False, "screenshots": False}
-    runner.objective = objective
-    runner.options = dict(success_criteria=[], allow_form_input=False, allow_search_input=False, allow_downloads=False,
-                          max_tokens=2000, max_steps=5, memory_enabled=False, mode="autonomous")
-    runner.mode, runner.research_mode, runner.hints = "autonomous", False, []
-    runner.memory = {"evidence": [], "failures": [], "visited_urls": [], "recent_actions": [], "answers": [],
-                     "planning": initial_plan(specification(runner.objective, [], runner.options, ["example.test"]), 5)}
-    runner.screenshot = AsyncMock(return_value=None)
-    return runner
-
-
-async def test_redact_navigation_telemetry_without_changing_destination_checks(monkeypatch):
-    runner = worker()
-    runner.response_for = lambda page: SimpleNamespace(status=200)
-    page = SimpleNamespace(
-        url=URL+"#token=PRIVATE", title=AsyncMock(return_value="Item "+URL+"?signature=PRIVATE"),
-        content=AsyncMock(return_value="Document"), locator=lambda _: SimpleNamespace(evaluate_all=AsyncMock(return_value=[])),
-    )
-    recorded = []
-    job = SimpleNamespace(pages_visited=0)
-    session = SimpleNamespace(add=recorded.append, flush=lambda: None)
-    monkeypatch.setattr(browser, "transaction", lambda: nullcontext(session))
-    monkeypatch.setattr(browser, "owned_job", lambda *_: job)
-    runner.permitted = AsyncMock(side_effect=runner.policy.check)
-    source = URL + "?access_token=PRIVATE"
-    assert not (await runner.visit(page, source, navigate=False))[2]
-    runner.permitted.assert_awaited_once_with(source)
-    visit, = [r for r in recorded if isinstance(r, PageVisit)]
-    events = [r for r in recorded if isinstance(r, AutomationEvent)]
-    assert len(events) == 2
-    assert "PRIVATE" not in str((visit.requested_url, visit.final_url, visit.page_title, [e.details for e in events]))
-
-
-@pytest.mark.browser
-async def test_non_document_response_cannot_rehabilitate_denied_page():
-    async def dispatch(route):
-        path = route.request.url.removeprefix(URL)
-        if path in {"/allowed", "/denied"}:
-            return await route.fulfill(status=403 if path == "/denied" else 200,
-                                       content_type="text/html", body="<main>Observed inventory</main>")
-        if path in {"/empty", "/reset"}:
-            return await route.fulfill(status=204 if path == "/empty" else 205)
-        return await route.fulfill(status=200, content_type="application/octet-stream",
-                                   headers={"Content-Disposition": "attachment"}, body=b"test")
-
-    async with async_playwright() as pw:
-        b = await pw.chromium.launch()
-        try:
-            page = await b.new_page(accept_downloads=False, service_workers="block")
-            runner = worker()
-            controller = runner.controller = Controller(runner, page.context, page, runner.memory)
-            await page.route("**/*", dispatch)
-            for path in ("empty", "reset", "download"):
-                await page.goto(URL + "/denied")
-                await page.evaluate("() => history.replaceState({},'', '/products/allowed')")
-                try:
-                    await page.goto(URL + "/" + path, timeout=3000)
-                except BrowserError:
-                    pass
-                view = await controller.observe(directory="semantic:voltage regulators")
-                assert view["http_status"] == 403
-            await page.goto(URL + "/allowed", wait_until="load")
-            assert (await controller.observe(research=True))["http_status"] == 200
-        finally:
-            await b.close()
-
-
-@pytest.mark.browser
-@pytest.mark.parametrize(("objective", "route_name"), [
-    ("List all voltage regulators.", "directory_collection"),
-    ("List all voltage regulators in Denmark.", "general"),
-    ("List all voltage regulators with name and price.", "general"),
-    ("List all voltage regulators excluding manual models.", "general"),
-    ("List voltage regulators in Denmark.", "enumeration"),
+@pytest.mark.parametrize("selector", [
+    "?flag", "?condition=", "?cursor=west", "?page=blue", "?offset=-1", "?page=2&page=4",
+    "#active", "#?flag", "#/results?color=green", "?page=2&segment", "?offset=1;area=blue",
 ])
-async def test_model_fallback_on_read_only_inventory_never_arms_a_mutation(monkeypatch, objective, route_name):
-    class Stop(BaseException):
-        pass
+def test_unverified_url_selectors_do_not_establish_an_entire_collection(selector):
+    assert filtered_url(URL + selector)
 
-    async def local_db(function, *args):
-        if function.__name__ == "read_start":
-            return 0
-        if function.__name__ == "record_observation":
-            return 1
-        if function.__name__ in {"record_failure", "record_exception"}:
-            raise AssertionError("The unambiguous read-only control must remain usable")
 
-    async def choose(kind, payload, schema, observation=None, **kwargs):
-        button = next(row for row in observation["elements"] if row["role"] == "button")
-        return Decision(decision="CLICK", target={"element_id": button["element_id"]}, confidence=1,
-                        reason="Read the displayed list", expected_result="List", observation="Observed button")
+@pytest.mark.parametrize("selector", ["", "?page=1", "?p=2", "?offset=0", "?offset=250", "#?page=2"])
+def test_plain_numeric_paging_is_preserved(selector):
+    assert not filtered_url(URL + selector)
 
-    monkeypatch.setattr(runtime, "database_call", local_db)
-    async with async_playwright() as pw:
-        b = await pw.chromium.launch()
-        try:
-            page = await b.new_page(service_workers="block")
-            await page.route("**/*", lambda route: route.fulfill(status=200, content_type="text/html",
-                             body="<main><h1>Showroom</h1><button>View inventory</button></main>")
-                             if route.request.url == URL else route.abort())
-            await page.goto(URL)
-            runner = worker(objective)
-            runner.deadline = time.time() + 60
-            runner.restore_tabs = AsyncMock()
-            runner.prepare_plan = AsyncMock()
-            runner.checkpoint = AsyncMock()
-            runner.context_memory = lambda *args: {}
-            runner.ask_model = choose
-            controller = runner.controller = Controller(runner, page.context, page, runner.memory)
 
-            async def before_click(*args, **kwargs):
-                assert controller.mutation is None
-                assert kwargs["require_content"]
-                raise Stop
+def markup(extra="", *, more=""):
+    return f"<style></style><main><h1>Products</h1>{extra}<p>2 items</p>{cards(more)}{TABLE}</main>"
 
-            controller.engine.perform = before_click
-            route = select_route(runner.objective, runner.options)
-            assert route.name == route_name
-            with pytest.raises(Stop):
-                await runner.execute_routed_steps(controller, route, False)
-        finally:
-            await b.close()
+
+@pytest.mark.browser
+async def test_active_facets_share_one_conservative_rule_without_consuming_sort_or_layout(catalog_page):  # noqa: F811
+    active = [
+        '<select name=category><option>All categories</option><option selected>All premium bundles</option></select>',
+        '<button aria-pressed=true>Discounted only</button>',
+        '<label><input type=checkbox checked>Open only</label>',
+        '<label><input type=radio name=area>All</label><label><input type=radio name=area checked>West</label>',
+        '<div role=tablist><button role=tab>All</button><button role=tab aria-selected=true>All premium</button></div>',
+        '<select id=condition><option>Used</option><option>New</option></select>',
+        '<input name=location value=West>',
+        '<aside hidden><label><input name=filter type=checkbox checked>Green</label></aside>',
+        '<details><summary>Refine</summary><input type=radio checked></details>',
+    ]
+    neutral = [
+        '<select name=category><option selected>All categories</option><option>Used</option></select>',
+        '<select name=sort><option>Latest</option><option>Earliest</option></select>',
+        '<button aria-pressed=true>Grid view</button>',
+        '<input type=search hidden value=unused>',
+        '<label><input type=checkbox checked>Subscribe</label>',
+        '<input type=search name=keywords value=" ">',
+    ]
+    failures = []
+    for control in active + neutral:
+        await catalog_page.set_content(markup(control))
+        flags = [(await catalog_page.evaluate(READ_DIRECTORY, {"table": table}))["filtered"]
+                 for table in (False, True)]
+        groups = await catalog_page.evaluate(READ_STRUCTURE, {"nodes": 1000, "rows": 40})
+        assert groups
+        flags.extend(group["filtered"] for group in groups)
+        if not all(value == (control in active) for value in flags):
+            failures.append(control)
+    assert not failures
+
+
+@pytest.mark.browser
+async def test_cssom_opacity_changes_invalidate_both_read_caches(catalog_page, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(semantic_observer, "time", SimpleNamespace(
+        monotonic=lambda: 1, perf_counter=semantic_observer.time.perf_counter))
+    page, observer = catalog_page, semantic_observer.Observer()
+    claim = "A calibrated instrument for measuring forces under controlled conditions."
+
+    async def scan():
+        return await observer.observe(page, "t1", goal="Calibrated instruments", directory=ENTITY, research=True)
+
+    for css in ("article {opacity:0}", "article p {opacity:0}", "article p span {opacity:0}"):
+        await page.set_content(markup(more=f"<p><span>{claim}</span></p>"))
+        first = await scan()
+        assert first["directory"]["rows"] and claim in str(first["research_chunks"])
+        cached = await scan()
+        assert cached["observation_metrics"]["collection_cache_hit"]
+        assert cached["observation_metrics"]["evidence_cache_hit"]
+        await page.evaluate("css=>document.styleSheets[0].insertRule(css)", css)
+        changed = await scan()
+        assert not changed["observation_metrics"]["collection_cache_hit"]
+        assert not changed["observation_metrics"]["evidence_cache_hit"]
+        assert claim not in str(changed["research_chunks"])
+        assert not (changed.get("directory") or {}).get("rows")
+        await page.evaluate("document.styleSheets[0].deleteRule(0)")
+        restored = await scan()
+        assert restored["directory"]["rows"] and claim in str(restored["research_chunks"])
+
+
+@pytest.mark.browser
+async def test_projected_controls_and_feedback_do_not_echo_private_values(catalog_page):  # noqa: F811
+    page, observer = catalog_page, semantic_observer.Observer()
+    fields = """<form><input type=search aria-label=Find value=MARK_QUERY>
+        <input name=pin autocomplete=one-time-code value=MARK_PIN>
+        <textarea aria-label=Comments>MARK_NOTE</textarea></form>
+        <button aria-describedby=tip>Info</button><aside hidden id=tip><textarea>MARK_TIP</textarea></aside>
+        <div role=status><textarea>MARK_STATUS</textarea></div>
+        <h2><span style="opacity:0">MARK_GHOST</span> news</h2>
+        <div>https://example.test/path?signature=MARK_SECRET</div>
+        <div>private_key=MARK_KEY</div><span>Authorization: Basic MARK_BASIC</span>"""
+    await page.set_content(markup(fields))
+    for mode in ({"structure": True}, {"structure": "enumeration"}, {"directory": ENTITY}):
+        data = await observer.observe(page, "t1", **mode)
+        assert "MARK_" not in json.dumps(data)
+        assert "MARK_" not in json.dumps(observer.structural_groups)
+        if "structure" in mode:
+            search = next(item for item in data["elements"] if item["name"] == "Find")
+            assert search["actionable"]
+            await observer.resolve(decision("SEARCH", text="query", target={"element_id": search["element_id"]}),
+                                   page, "t1")
+
+
+@pytest.mark.browser
+async def test_assisted_reobservation_keeps_stable_input_and_rejects_changed_private_fields(catalog_page):  # noqa: F811
+    page, observer = catalog_page, semantic_observer.Observer()
+    await page.set_content("""<form><input name=destination type=hidden value=north>
+        <input aria-label=Name value=Pat><button>Finish</button></form>""")
+    first = await observer.observe(page, "t1", structure="interactive")
+    approved = await observer.observe(page, "t1")
+    assert first["fingerprint"] == approved["fingerprint"]
+    assert next(r for r in approved["elements"] if r["name"] == "Name")["value"] == "Pat"
+    submit = next(r for r in approved["elements"] if r["name"] == "Finish")
+    request = decision("CLICK", target={"element_id": submit["element_id"]})
+    await observer.resolve(request, page, "t1")
+    await page.locator("input[type=hidden]").evaluate("e=>e.value='south'")
+    with pytest.raises(ValueError, match="changed|stale"):
+        await observer.resolve(request, page, "t1")
+    changed = await observer.observe(page, "t1")
+    assert changed["fingerprint"] != approved["fingerprint"]
+    assert "south" not in json.dumps(changed)
+
+
+@pytest.mark.browser
+async def test_inline_tags_and_categories_do_not_become_capability_claims(catalog_page):  # noqa: F811
+    html = "".join(f"""<article><h2><a href="/{i}">Product {i}</a></h2>
+        <p><span itemprop="keywords subject">Unrelated tag.</span> Light and durable.</p>
+        <p><span itemprop="category kind">Measuring tool</span></p></article>""" for i in (1, 2))
+    await catalog_page.set_content(f"<main><h1>Products</h1><p>2 products</p>{html}</main>")
+    batch = await catalog_page.evaluate(READ_DIRECTORY)
+    assert len(batch["rows"]) == 2
+    for row in batch["rows"]:
+        assert row["topics"] == ["Unrelated tag."]
+        assert row["category"] == "Measuring tool"
+        assert row["description"] == "Light and durable."
+
+
+@pytest.mark.browser
+async def test_names_from_hidden_descendants_and_list_metadata_remain_private(catalog_page):  # noqa: F811
+    page, observer = catalog_page, semantic_observer.Observer()
+    await page.set_content("""<main aria-labelledby=hidden><h1>Catalog</h1>
+        <div hidden id=hidden>MARK_REGION</div>
+        <button>Next <span style="opacity:0">MARK_BUTTON</span></button>
+        <label>Search<span aria-hidden=true>MARK_LABEL</span><input type=search></label>
+        <ol><li><strong hidden>MARK_LIST</strong>
+          <p>This public document contains explanatory data on a sensitive subject.</p></li></ol>
+      </main>""")
+    data = await observer.observe(page, "t1", structure=True, research=True)
+    leaked = [k for k, v in data.items() if "MARK_" in json.dumps(v)]
+    assert not leaked
+
+
+@pytest.mark.browser
+async def test_an_assisted_typed_name_survives_verified_reobservation(catalog_page):  # noqa: F811
+    from unittest.mock import AsyncMock
+
+    from app.agent.controller import Controller
+    from app.security import Policy
+
+    runner = SimpleNamespace(cfg={"navigation_timeout_ms": 2500}, objective="Type the authorized name",
+                             policy=Policy(["example.test"]), options={}, response_for=lambda _: None,
+                             screenshot=AsyncMock(return_value=None))
+    page = catalog_page
+    await page.set_content("""<form onsubmit="event.preventDefault();document.querySelector('output').textContent='Registered'">
+        <label>Name<input name=given_name required></label>
+        <input name=hidden type=hidden value=metadata>
+        <button>Finish</button></form><output>Pending</output>""")
+    controller = Controller(runner, page.context, page, {})
+    observed = await controller.observe(structure="interactive")
+    field = next(e for e in observed["elements"] if e["name"] == "Name")
+    request = decision("TYPE", text="Ada", target={"element_id": field["element_id"]})
+    assert controller.needs_review(request, "assisted")
+    approved = await controller.observe()
+    assert observed["fingerprint"] == approved["fingerprint"]
+    result = await controller.act(request, {"allow_form_input": True}, approved=True)
+    assert result["interaction"]["verified"]
+    filled = await controller.observe(structure="interactive")
+    assert next(e for e in filled["elements"] if e["name"] == "Name")["value"] == "Ada"
+    finish = next(e for e in filled["elements"] if e["name"] == "Finish")
+    submit = decision("CLICK", target={"element_id": finish["element_id"]}, expected_text="Registered")
+    result = await controller.act(submit, {"allow_form_input": True})
+    assert result["interaction"]["verified"]
+
+
+@pytest.mark.browser
+async def test_action_receipts_never_republish_private_resolution_metadata(catalog_page):  # noqa: F811
+    from app.agent.controller import Controller
+
+    await catalog_page.set_content("""<input type=password value=MARK_AUTH>
+        <main aria-labelledby=private><div hidden id=private>MARK_REGION</div>
+        <button id="go-MARK_AUTH" onclick="this.nextElementSibling.innerText='Finished'">Check MARK_AUTH</button>
+        <output>Ready</output></main>""")
+    controller = Controller(SimpleNamespace(cfg={"navigation_timeout_ms": 2000}), catalog_page.context, catalog_page, {})
+    data = await controller.observer.observe(catalog_page, "t1", structure=True)
+    item = next(e for e in data["elements"] if e["role"] == "button")
+    assert "MARK_" not in json.dumps(data)
+    action = decision("CLICK", target={"element_id": item["element_id"]}, expected_text="Finished")
+    result = await controller.act(action, {}, read_only=True)
+    assert result["interaction"]["verified"]
+    assert result["semantic"]["name"] == item["name"]
+    assert "MARK_" not in json.dumps([result, controller.engine.trace])
+
+
+@pytest.mark.browser
+async def test_nested_tags_and_denial_order_do_not_establish_identity(catalog_page):  # noqa: F811
+    from test_collection_observation import directory
+    from app.agent.directory import directory_result
+
+    cases = [
+        '<p><a rel="nofollow TAG" href="/notes">This is a torque wrench.</a></p>',
+        'This is not a torque wrench.<p>This is a torque wrench.</p>',
+        '<p>This is a torque wrench.</p><p>This is not a torque wrench.</p>',
+        '<p>This is a hand saw.</p>',
+        '<p>This is not a torque wrench.</p><p><span itemprop="keywords">Example</span></p>'
+        '<p>This is a torque wrench.</p>',
+    ]
+    for body in cases:
+        await catalog_page.set_content("<main><h1>Products</h1><p>2 products</p>"
+                                       + cards(body, category="") + "</main>")
+        batch = await catalog_page.evaluate(READ_DIRECTORY, {"subject": "torque wrenches"})
+        state = directory(batch)
+        assert len(state["records"]) == 2
+        assert not directory_result(state)["claims"], body

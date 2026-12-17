@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import re
-from urllib.parse import parse_qsl, urlsplit
+from urllib.parse import urlsplit
 
 from .classification import classification_scope, direct_assessment, same_label, verdict_digest
 from .collection_state import COLLECTION_STATE, filtered_url, sensitive_url
@@ -140,6 +140,28 @@ READ_DIRECTORY = r"""options => {
  const groups = new Map();
  const suppressed = new Set();
  const skipped = [];
+ // Align rendered runs in DOM order before using any inline prose. Removing
+ // every occurrence of a tag string would also erase a genuine statement.
+ const metadataRanges=(card,quote,typed)=>{
+   if(!typed.size)return [];
+   const offsets=[], walker=document.createTreeWalker(card,NodeFilter.SHOW_TEXT);
+   const range=document.createRange();
+   let offset=0,count=0;
+   for(let node=walker.nextNode();node;node=walker.nextNode()){
+     if(++count>512)return null;
+     const value=clean(node.data);
+     if(!value)continue;
+     range.selectNodeContents(node);
+     if(!range.getClientRects().length)continue;
+     const start=quote.indexOf(value,offset);
+     if(start<0)return null;
+     offset=start+value.length;
+     for(let owner=node.parentElement;owner&&owner!==card;owner=owner.parentElement){
+       if(typed.has(owner)){offsets.push([start,offset]);break;}
+     }
+   }
+   return offsets;
+ };
  for (const card of cards.slice(0, scanLimit)) {
    if (suppressed.has(card)) continue;
    if (!readable(card)) {skipped.push(card); continue;}
@@ -162,6 +184,8 @@ READ_DIRECTORY = r"""options => {
    const tagNodes = [...card.querySelectorAll(topicSelector)]
      .filter(e=>visible(e) && topicLink(e));
    const topics = tagNodes.map(e=>clean(e.innerText)).filter(Boolean);
+   const ranges=metadataRanges(card,quote,new Set([...labelNodes,...tagNodes]));
+   const conflictingTypes=tagNodes.some(tag=>labelNodes.some(label=>label.contains(tag)||tag.contains(label)));
    // Cards often repeat their accessible title between badges and prose.
    // Joining across an omitted title or tag would invent a non-verbatim
    // citation. Keep adjacent lines together, including nearby disclaimers.
@@ -181,10 +205,24 @@ READ_DIRECTORY = r"""options => {
      if (current.length) passages.push(current.join(' '));
      current = [];
    };
+   let offset=0;
    for (const line of card.innerText.split('\n').map(clean).filter(Boolean)) {
+     const start=quote.indexOf(line,offset);
+     offset=start+line.length;
      if (line===name || labels.includes(line) || topics.includes(line) || metadataOnly(line) ||
          /^(?:category|type|tags?|keywords?):\s*/i.test(line)) flush();
-     else current.push(line);
+     else if (ranges!==null) {
+       let position=start;
+       for(const [left,right] of ranges){
+         if(left<start||right>offset)continue;
+         const part=clean(quote.slice(position,left));
+         if(part && part!==name)current.push(part);
+         flush();
+         position=right;
+       }
+       const tail=clean(quote.slice(position,offset));
+       if(tail && tail!==name)current.push(tail);
+     }
    }
    flush();
    const description = passages.sort((a,b)=>b.length-a.length)[0] || '';
@@ -194,7 +232,8 @@ READ_DIRECTORY = r"""options => {
      /\b(?:is|are|was|were|not|no|never|without|only|instead|cannot|can['’]t)\b/i.test(s));
    const href = anchor.href;
    if (!/^https?:\/\//i.test(href) || href.length > 1800) {skipped.push(card); continue;}
-   const ambiguous = competing || !quote.includes(description) || titles.some(e=>clean(e.innerText)!==name) ||
+   const ambiguous = conflictingTypes || ranges===null || competing || !quote.includes(description) ||
+     titles.some(e=>clean(e.innerText)!==name) ||
      links.some(e=>(!named || title.contains(e)) && e.href!==href) ||
      [...labels,...inline].some(value=>value.toLowerCase()!==category.toLowerCase());
    const truncated = name.length>180 || quote.length>1400 || category.length>160 ||
@@ -383,8 +422,7 @@ class DirectoryCollection:
             return None, "A dialog obstructs the directory" if state["pages"] else None
         wrong_kind = batch and not matching_collection(self.entity, batch)
         parsed = urlsplit(url)
-        query = {name.casefold() for name, _ in parse_qsl(parsed.query)}
-        filtered = batch and (batch["filtered"] or bool(query & {"q", "query", "search", "filter", "category", "topic", "tag"}))
+        filtered = batch and (batch["filtered"] or filtered_url(url))
         narrow = batch and narrower_heading(self.entity, batch)
         if not batch or wrong_kind or filtered or narrow:
             if state["pages"]:
@@ -431,7 +469,7 @@ class DirectoryCollection:
         state["source_relevance"] = True
         state["collection_kind"] = batch.get("kind")
         state["collection_url"] = url
-        state["filtered"] = state.get("filtered", False) or bool(filtered or narrow or filtered_url(url))
+        state["filtered"] = state.get("filtered", False) or bool(filtered or narrow)
         state["truncated"] = state.get("truncated", False) or batch["truncated"]
         if batch["total"] is not None and batch["total"] not in state["totals"]:
             state["totals"].append(batch["total"])
