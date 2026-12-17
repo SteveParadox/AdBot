@@ -18,7 +18,7 @@ def _approved(session, job, objective, table):
             or not cfg.memory_enabled or not cfg.agent_memory_enabled or not table):
         return None
     task = session.get(AgentTask, job.id)
-    if (not task or task.objective != objective or not eligible(task.objective, task.options)
+    if (not task or task.mode != "autonomous" or task.objective != objective or not eligible(task.objective, task.options)
             or task.pending_step_id is not None or not policy(session, job.owner, lock=True).enabled):
         return None
     fields = sorted(table.fields)

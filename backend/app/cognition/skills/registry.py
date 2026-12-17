@@ -7,7 +7,7 @@ from fastapi import HTTPException
 from sqlalchemy import func, select, update
 
 from ...config import settings
-from ...db import AgentTask, Job, MemoryEntry, MemoryTombstone, SkillRevision
+from ...db import AgentTask, Job, MemoryEntry, MemoryTombstone, SkillRevision, Website
 from ..memory.service import enforce_quota, policy, safe
 from . import table_mapping
 from .contracts import SkillCandidate, SkillOperation, eligible_for_review
@@ -35,6 +35,7 @@ def _source(owner):
     return select(Job, AgentTask, MemoryEntry).join(AgentTask, AgentTask.job_id == Job.id).join(
         MemoryEntry, MemoryEntry.source_job_id == Job.id).where(
         Job.owner == owner, Job.job_type == "agent", Job.status == "completed",
+        Job.website_id.in_(select(Website.id).where(Website.owner == owner)),
         Job.cancel_requested.is_(False), Job.website_id == MemoryEntry.namespace,
         MemoryEntry.owner == owner, MemoryEntry.category == "episodic", MemoryEntry.kind == "observation",
         MemoryEntry.state == "active", MemoryEntry.access == "workspace", MemoryEntry.expires_at > now,

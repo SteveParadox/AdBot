@@ -14,6 +14,7 @@ from urllib.parse import urlsplit
 from fastapi import HTTPException
 from sqlalchemy import Integer, Text, and_, delete, func, or_, select, text, update
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import aliased
 
 from ...config import settings
 from ...db import (Job, MemoryEmbedding, MemoryEntry, MemoryLink, MemoryPolicy,
@@ -132,13 +133,14 @@ def enforce_quota(session, owner):
 # Conflict checks are write integrity constraints. The retrieval candidate
 # setting must never decide how many existing facts can be contradicted.
 MAX_CONFLICT_PEERS = 256
+_Hint = aliased(MemoryEntry, name="selected_hint")
 
 
 def _peers(row, now):
     return and_(
         MemoryEntry.owner == row.owner, MemoryEntry.namespace == row.namespace,
         MemoryEntry.access == row.access, MemoryEntry.agent_id == row.agent_id,
-        MemoryEntry.task_id == row.task_id, MemoryEntry.subject == row.subject,
+        MemoryEntry.task_id.is_not_distinct_from(row.task_id), MemoryEntry.subject == row.subject,
         MemoryEntry.predicate == row.predicate, MemoryEntry.object != row.object,
         MemoryEntry.state.in_(["active", "disputed"]), MemoryEntry.expires_at > now,
     )
@@ -164,19 +166,21 @@ def uncontested(session, rows, now):
     graph_rows = [row for row in rows if row.subject]
     if not graph_rows:
         return rows
-    alternatives = session.scalars(select(MemoryEntry).where(
-        or_(*(_peers(row, now) for row in graph_rows)), MemoryEntry.valid_from <= now,
-        or_(MemoryEntry.valid_until.is_(None), MemoryEntry.valid_until > now)
+    # One indexed self-join over the already authorized IDs avoids building
+    # a separate predicate tree and loading entire records for every hint.
+    properties = {row.id: row.properties for row in graph_rows}
+    alternatives = session.execute(select(_Hint.id, MemoryEntry.properties).join_from(
+        _Hint, MemoryEntry, _peers(_Hint, now)
+    ).where(
+        _Hint.owner == graph_rows[0].owner, _Hint.namespace == graph_rows[0].namespace,
+        _Hint.id.in_(list(properties)), MemoryEntry.valid_from <= now,
+        or_(MemoryEntry.valid_until.is_(None), MemoryEntry.valid_until > now),
     ).limit(MAX_CONFLICT_PEERS + 1)).all()
     if len(alternatives) > MAX_CONFLICT_PEERS:
         return [row for row in rows if not row.subject]
 
-    def identity(row):
-        return (row.owner, row.namespace, row.access, row.agent_id, row.task_id,
-                row.subject, row.predicate, row.properties)
-
-    return [row for row in rows if not row.subject or not any(
-        alt.object != row.object and identity(alt) == identity(row) for alt in alternatives)]
+    disputed = {identifier for identifier, other in alternatives if other == properties[identifier]}
+    return [row for row in rows if row.id not in disputed]
 
 
 def ingest(session, owner, candidate, *, trusted=False):

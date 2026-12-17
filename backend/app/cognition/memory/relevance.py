@@ -49,10 +49,20 @@ class Terms:
             # A query can mix changed and unchanged forms. Remap whole
             # document tokens for the secondary lane without altering BM25.
             replacements = {alt: word for word, alt in self.aliases.items() if alt not in self.words}
-            documents = [tokens(text) for text in texts]
-            if not any(replacements.keys() & set(doc) for doc in documents):
+            documents = None
+            for index, text in enumerate(texts):
+                folded = text.casefold()
+                if not any(alias in folded for alias in replacements):
+                    continue
+                doc = tokens(text)
+                if not replacements.keys() & set(doc):
+                    continue
+                if documents is None:
+                    documents = texts.copy()
+                documents[index] = " ".join(replacements.get(w, w) for w in doc)
+            if documents is None:
                 return scores
-            fallback = lexical_scores(query, [" ".join(replacements.get(w, w) for w in doc) for doc in documents])
+            fallback = lexical_scores(query, documents)
             scores = [max(exact, .85 * variant) for exact, variant in zip(scores, fallback)]
         return scores
 

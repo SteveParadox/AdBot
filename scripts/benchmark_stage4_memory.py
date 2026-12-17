@@ -113,6 +113,44 @@ def memory():
             "poisoning": {"rejected": rejected, "safe_accepted": accepted, "safe_total": len(allowed)}}
 
 
+def latency(repeats):
+    """Measure CPU and wall time separately for API search and agent context."""
+    from app.cognition.memory import service
+    from app.cognition.memory.schemas import Candidate, Search
+    from app.config import settings
+    from app.db import transaction
+
+    settings().memory_candidates = 100
+    scope = service.Scope("local-profile")
+    samples, expected = [], {}
+    with transaction() as session:
+        for index in range(240):
+            name = f"station{index:03d}"
+            row = service.ingest(session, scope.owner, Candidate(
+                kind="user", category="semantic", subject=name, predicate="maintenance", object="monthly",
+                content=f"Inspect the power unit at {name} every month.",
+                provenance=[{"type": "user", "reference": "local procedure"}]))
+            if index % 10 == 0:
+                expected[f"Check the power unit maintenance at {name}"] = row.id
+    for trial in range(repeats + 1):  # exclude one complete warmup sweep
+        for i, (objective, identifier) in enumerate(expected.items()):
+            for mode in (("search", "context") if (trial + i) % 2 else ("context", "search")):
+                with transaction() as session:
+                    start = time.perf_counter_ns()
+                    cpu = time.process_time_ns()
+                    if mode == "search":
+                        result = service.retrieve(session, scope, Search(query=objective, limit=3))
+                    else:
+                        result = service.context(session, scope, objective)
+                    elapsed_cpu = time.process_time_ns() - cpu
+                    elapsed = time.perf_counter_ns() - start
+                    if trial:
+                        samples.append({"mode": mode, "trial": trial, "query_index": i,
+                                        "wall_ms": round(elapsed / 1e6, 3), "cpu_ms": round(elapsed_cpu / 1e6, 3),
+                                        "top_hit": bool(result["items"]) and result["items"][0]["id"] == identifier})
+    return {"records": 240, "queries": len(expected), "warmup_sweeps": 1, "samples": samples}
+
+
 def browser(repeats):
     from fastapi.testclient import TestClient
     from app.main import app
@@ -130,15 +168,22 @@ def browser(repeats):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tree", type=Path, default=Path.cwd())
-    parser.add_argument("--browser", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--browser", action="store_true")
+    modes.add_argument("--latency", action="store_true")
     parser.add_argument("--repeats", type=int, choices=range(1, 6), default=1)
     args = parser.parse_args()
     started = time.perf_counter()
     with tempfile.TemporaryDirectory(prefix="adbot-memory-probe-") as directory:
         config = configure(args.tree.resolve(), Path(directory))
-        if args.browser:
+        if args.latency:
+            config["candidate_limit"] = 100
+            suite, data = "stage4-memory-latency-v1", latency(args.repeats)
+        elif args.browser:
             config["models"] = "simulated"
-        print(json.dumps({"suite": "stage4-skills-development-v1" if args.browser else "stage4-memory-development-v1",
-                          "environment": config, **(browser(args.repeats) if args.browser else memory()),
+            suite, data = "stage4-skills-development-v1", browser(args.repeats)
+        else:
+            suite, data = "stage4-memory-development-v1", memory()
+        print(json.dumps({"suite": suite, "environment": config, **data,
                           "peak_rss_os_units": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
                           "elapsed_ms": round((time.perf_counter() - started) * 1000, 3)}, indent=2))
