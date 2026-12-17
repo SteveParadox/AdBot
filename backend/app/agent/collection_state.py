@@ -140,6 +140,26 @@ RENDERED_EVIDENCE = PAINTED_EVIDENCE + r"""
 # Form values are live properties. Reading attributes or all option text
 # cannot establish the active result set. Return only a filter indicator.
 COLLECTION_STATE = RENDERED_EVIDENCE + r"""
+ // CSS may change case or expand a single character into several glyphs.
+ // Prefer the browser's exact rendered leaf. In mixed markup use the
+ // enclosing rendered text only when the run can be aligned unambiguously.
+ const renderedRun = node => {
+   const parent=node.parentElement;
+   const raw=clean(node.data);
+   if(!raw || !parent)return '';
+   if(parent.childNodes.length===1 && typeof parent.innerText==='string')return clean(parent.innerText);
+   const transform=getComputedStyle(parent).textTransform;
+   if(transform==='none')return raw;
+   const text=clean(parent.innerText);
+   if(text.length>8192 || raw.length>text.length)return null;
+   const exact=transform==='uppercase' ? raw.toUpperCase() : transform==='lowercase' ? raw.toLowerCase() : '';
+   if(exact && text.includes(exact) && text.indexOf(exact)===text.lastIndexOf(exact))return exact;
+   const folded=text.toLowerCase(),needle=raw.toLowerCase();
+   const first=folded.indexOf(needle);
+   if(first<0 || folded.length!==text.length || needle.length!==raw.length ||
+      folded.indexOf(needle,first+1)>=0)return null;
+   return text.slice(first,first+raw.length);
+ };
  // Microdata and link relations are token lists. A wrapper or an extra
  // itemprop must not silently demote a tag into ordinary descriptive prose.
  const ariaLabels=(...labels)=>labels.map(label=>'[aria-label="'+label+'" i]').join(',');

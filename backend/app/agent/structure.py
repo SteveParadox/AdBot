@@ -15,7 +15,7 @@ from .table_coverage import TABLE_COVERAGE, interval_count, table_progress
 
 # Reclassifying an old capture cannot recover omitted roles or pagination
 # evidence. Require fresh observations before publication.
-SOURCE_GENERATION = "capture-v6"
+SOURCE_GENERATION = "capture-v7"
 
 
 
@@ -56,7 +56,8 @@ READ_STRUCTURE = r"""({rows, nodes, individual=false}) => {
    const visit=(node,label='',depth=0)=>{
      if (++visits>256 || depth>12) {truncated=true;return;}
      if (node.nodeType===Node.TEXT_NODE) {
-       const value=clean(node.data);
+       const value=renderedRun(node);
+       if (value===null) {truncated=true;return;}
        if (!value) return;
        if (!text(node.parentElement).includes(value)) {truncated=true;return;}
        addPart(value,label);

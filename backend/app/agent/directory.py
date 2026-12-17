@@ -143,6 +143,30 @@ READ_DIRECTORY = r"""options => {
  const groups = new Map();
  const suppressed = new Set();
  const skipped = [];
+ // A link covering a repeated card can contain a visually clipped copy
+ // of its accessible name. Do not read the clipped subtree as evidence.
+ // Accept the single visible sibling only when it independently supplies
+ // the same title. Extra statements, children and mixed controls veto it.
+ const cardContent=(card,overlay)=>{
+   if(readable(card))return card;
+   if(!overlay || card.children.length!==2 || [...card.childNodes].some(n=>n.nodeType===3&&clean(n.data)))return null;
+   const {anchor,name}=overlay;
+   const content=[...card.children].find(n=>n!==anchor);
+   if(!content || !readable(content) || clean(anchor.getAttribute('aria-label'))!==name ||
+      clean(anchor.innerText)!==name || anchor.children.length!==1 ||
+      anchor.querySelector('form,input,select,textarea,[contenteditable],button,[role=button],[rel~=tag]'))return null;
+   const copy=anchor.firstElementChild;
+   if(copy.childElementCount || !copy.getClientRects().length || painted(copy) ||
+      clean(copy.innerText)!==name || copy.closest('[hidden],[inert],[aria-hidden=true]'))return null;
+   const titles=[...content.querySelectorAll(titleSelector)].filter(visible);
+   if(titles.length)return titles.every(e=>clean(e.innerText)===name) ? content : null;
+   // Some cards use an untyped block instead of a heading. The name must
+   // be a complete, independently readable line, never part of a sentence
+   // or a metadata value. It is removed from the prose below.
+   const labels=[...content.querySelectorAll(categorySelector+','+topicSelector)];
+   if(labels.some(e=>clean(e.innerText)===name))return null;
+   return content.innerText.split('\n').map(clean).filter(line=>line===name).length===1 ? content : null;
+ };
  // Align rendered runs in DOM order before using any inline prose. Removing
  // every occurrence of a tag string would also erase a genuine statement.
  const metadataRanges=(card,quote,typed)=>{
@@ -152,12 +176,12 @@ READ_DIRECTORY = r"""options => {
    let offset=0,count=0;
    for(let node=walker.nextNode();node;node=walker.nextNode()){
      if(++count>512)return null;
-     const value=clean(node.data);
-     if(!value)continue;
+     if(!clean(node.data))continue;
      range.selectNodeContents(node);
      if(!range.getClientRects().length)continue;
-     const start=quote.indexOf(value,offset);
-     if(start<0)return null;
+     const value=renderedRun(node);
+     const start=offset+Number(quote[offset]===' ');
+     if(!value || !quote.startsWith(value,start))return null;
      offset=start+value.length;
      for(let owner=node.parentElement;owner&&owner!==card;owner=owner.parentElement){
        if(typed.has(owner)){offsets.push([start,offset]);break;}
@@ -167,27 +191,28 @@ READ_DIRECTORY = r"""options => {
  };
  for (const card of cards.slice(0, scanLimit)) {
    if (suppressed.has(card)) continue;
-   if (!readable(card)) {skipped.push(card); continue;}
-   const titles = [...card.querySelectorAll(titleSelector+',th[scope=row],td:first-child')].filter(visible);
-   const title = titles[0];
    const overlay = overlays.get(card);
+   const content = cardContent(card,overlay);
+   if (!content) {skipped.push(card); continue;}
+   const titles = [...content.querySelectorAll(titleSelector+',th[scope=row],td:first-child')].filter(visible);
+   const title = titles[0];
    const links = [...card.querySelectorAll('a[href]')].filter(e=>visible(e) && !topicLink(e));
    const named = title?.closest('a[href]') || links.find(e=>title?.contains(e));
    const anchor = named || overlay?.anchor || links[0];
    if (!anchor || !visible(anchor) || topicLink(anchor)) {skipped.push(card); continue;}
    const name = clean(title?.innerText || overlay?.name || anchor.innerText);
-   const quote = clean(card.innerText);
+   const quote = clean(content.innerText);
    if (!name || !quote.includes(name)) {skipped.push(card); continue;}
-   const labelNodes = [...card.querySelectorAll(categorySelector)].filter(visible);
+   const labelNodes = [...content.querySelectorAll(categorySelector)].filter(visible);
    const labels = labelNodes.map(e=>clean(e.innerText)).filter(Boolean);
-   const inline = [...card.innerText.matchAll(/(?:^|\n)\s*(?:category|type):\s*([^\n]+)/gi)].map(m=>clean(m[1]));
+   const inline = [...content.innerText.matchAll(/(?:^|\n)\s*(?:category|type):\s*([^\n]+)/gi)].map(m=>clean(m[1]));
    const category = labels[0] || inline[0] || '';
    // A label or tag can itself be marked up as a paragraph. Keep metadata
    // separate from claims about the record's function, even under wrappers.
-   const tagNodes = [...card.querySelectorAll(topicSelector)]
+   const tagNodes = [...content.querySelectorAll(topicSelector)]
      .filter(e=>visible(e) && topicLink(e));
    const topics = tagNodes.map(e=>clean(e.innerText)).filter(Boolean);
-   const ranges=metadataRanges(card,quote,new Set([...labelNodes,...tagNodes,...titles]));
+   const ranges=metadataRanges(content,quote,new Set([...labelNodes,...tagNodes,...titles]));
    const conflictingTypes=tagNodes.some(tag=>labelNodes.some(label=>label.contains(tag)||tag.contains(label)));
    // Cards often repeat their accessible title between badges and prose.
    // Joining across an omitted title or tag would invent a non-verbatim
@@ -209,7 +234,7 @@ READ_DIRECTORY = r"""options => {
      current = [];
    };
    let offset=0;
-   for (const line of card.innerText.split('\n').map(clean).filter(Boolean)) {
+   for (const line of content.innerText.split('\n').map(clean).filter(Boolean)) {
      const start=quote.indexOf(line,offset);
      offset=start+line.length;
      if (line===name || labels.includes(line) || topics.includes(line) || metadataOnly(line) ||
@@ -270,7 +295,7 @@ READ_DIRECTORY = r"""options => {
    truncated:incomplete || cards.length>scanLimit || overlayLinks.length>scanLimit || rows.length>limit || batches.length>1 ||
      rows.some(row=>row.truncated) || allCards.some(e=>e.parentElement===batches[0]?.[0] && !visible(e)) ||
      skipped.some(e=>collectionRegion.contains(e) &&
-       (e.parentElement===batches[0]?.[0] || e.matches('article,[role=listitem],[itemscope]'))),
+       (e.parentElement===batches[0]?.[0] || overlays.has(e) || e.matches('article,[role=listitem],[itemscope]'))),
    current_page:current, forward_enabled:new Set(pagers.filter(e=>collectionRegion.contains(e) && enabled(e))).size, busy};
 }"""
 
@@ -347,7 +372,7 @@ def _collection_path(path):
 # Change this whenever the reader changes which content counts as public
 # evidence or how it distinguishes metadata, prose and coverage. Re-running a
 # classifier cannot recover a lost role or determine if old text was visible.
-_SOURCE_GENERATION = "directory-v5"
+_SOURCE_GENERATION = "directory-v6"
 
 
 def _observation_digest(state):
