@@ -5,6 +5,7 @@ role locators supply that. DOM labels below are disclosed fallback metadata.
 """
 
 from .dom_context import ACTIVE_MODAL, RECORD_CONTEXT, RELATION_IDENTITY
+from .rendering import PAINTED_LABEL
 
 CONTROL_SELECTOR = (
     "a[href],button,input:not([type=hidden]),textarea,select,summary,dialog,table,output,[contenteditable=true],"
@@ -53,16 +54,16 @@ SAFE_IMPLICIT_SUBMIT = """e=>{
 
 
 METADATA = r"""(e,scan) => {
+""" + PAINTED_LABEL + r"""
  const text = v => String(v||'').trim().replace(/\s+/g,' ').slice(0,200);
  const refs = a => (e.getAttribute(a)||'').split(/\s+/).filter(Boolean);
  const labels = [...(e.labels||[])].map(l=>text(l.textContent));
  const type=(e.type||'').toLowerCase(),tag=e.tagName.toLowerCase();
  const fallback_name=text(refs('aria-labelledby').map(id=>e.getRootNode().getElementById(id)?.textContent||'').join(' ')||e.getAttribute('aria-label')||labels.join(' ')||e.getAttribute('alt')||e.innerText||e.getAttribute('placeholder')||(type==='submit'?e.value:'')||e.title);
  const role=e.getAttribute('role')?.split(/\s+/)[0]||({a:e.hasAttribute('href')?'link':'generic',button:'button',textarea:'textbox',select:e.multiple||e.size>1?'listbox':'combobox',summary:'button',dialog:'dialog'}[tag])||(tag==='input'?({checkbox:'checkbox',radio:'radio',number:'spinbutton',range:'slider',search:'searchbox',button:'button',submit:'button',reset:'button'}[type]||'textbox'):e.isContentEditable?'textbox':'generic');
- const r=e.getBoundingClientRect(),s=getComputedStyle(e);
- const rendered=node=>!node.checkVisibility ||
-   node.checkVisibility({checkOpacity:true,opacityProperty:true,checkVisibilityCSS:true,visibilityProperty:true});
- const visible=!!(r.width&&r.height)&&s.visibility==='visible'&&s.display!=='none'&&rendered(e)&&!e.closest('[hidden],[aria-hidden=true]');
+ const r=e.getBoundingClientRect();
+ const named=e.matches('button,a[href],summary,[role=button],[role=link],[role=menuitem],[role=tab],[role=option]');
+ const visible=!e.closest('[hidden],[aria-hidden=true]') && (named?paintedLabel(e,true):painted(e));
  const bool=a=> e.hasAttribute(a)?e.getAttribute(a)==='true':null;
  const form=e.form||e.closest('form');
  const submitter=form && e.matches('button,input') && ['submit','image'].includes(type);
@@ -76,7 +77,7 @@ METADATA = r"""(e,scan) => {
    invalidCount=(FORM_INVALID_COUNT)(form);
    scan?.forms?.set(form,invalidCount);
  }
- const readable=node=>node&&node.getClientRects().length&&getComputedStyle(node).visibility==='visible'&&rendered(node)&&
+ const readable=node=>node&&paintedLabel(node)&&
    !node.closest('[hidden],[inert],[aria-hidden=true],input,textarea,select,[contenteditable=true]')&&
    !node.querySelector('input,textarea,select,[contenteditable=true]');
  const searchScope=e.closest('search,[role=search]');

@@ -5,6 +5,8 @@ document's execution context and returns only opaque revision numbers. Form
 contents, including hidden values, never enter the binding receipt.
 """
 
+from .rendering import PAINTED_EVIDENCE
+
 
 FOCUSED_CONTROL = """doc => {
  let e=doc.activeElement;
@@ -47,6 +49,7 @@ ACTIVE_MODAL = r"""doc => {
 # Checking layout and accessibility separately prevents hidden status strings
 # and text from a background scope from becoming action confirmations.
 RENDERED_SURFACE = r"""(mode='text') => {
+""" + PAINTED_EVIDENCE + r"""
  const modal=(ACTIVE_MODAL)(document);
  let busy=modal.present&&!modal.active;
  const excluded='script,style,template,textarea,select,[hidden],[inert],[aria-hidden=true],[aria-busy=true],[contenteditable]:not([contenteditable=false])'+
@@ -85,8 +88,7 @@ RENDERED_SURFACE = r"""(mode='text') => {
      count++;
      const e=n.parentElement || root.host, run=n.data.slice(0,18000).trim();
      if(!run || !e || e.closest(excluded) || getComputedStyle(e).visibility!=='visible')continue;
-     if(e.checkVisibility && !e.checkVisibility({checkOpacity:true,opacityProperty:true,
-                                                 checkVisibilityCSS:true,visibilityProperty:true}))continue;
+     if(!painted(e))continue;
      range.selectNodeContents(n);
      const r=range.getBoundingClientRect();
      if(!r.width || !r.height)continue;

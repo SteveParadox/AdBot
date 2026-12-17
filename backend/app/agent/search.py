@@ -13,6 +13,7 @@ from pydantic import Field, model_validator
 from ..schemas import Strict
 from ..security import normalize
 from .dom_context import RENDERED_SURFACE
+from .rendering import PAINTED_LABEL
 
 
 class ApprovedPostSearch(Strict):
@@ -121,6 +122,7 @@ def search_interface(element, endpoints=()):
 # null means the field's suggestions cannot be disambiguated within the
 # inspection budget. Never fall through to implicit Enter in that state.
 SUGGESTION_OPTIONS = r"""e => {
+""" + PAINTED_LABEL + r"""
  const visible=n=>!!n.getClientRects().length && getComputedStyle(n).visibility==='visible' &&
    !n.closest('[hidden],[inert],[aria-hidden=true],[aria-disabled=true]') &&
    (!n.checkVisibility||n.checkVisibility({opacityProperty:true,visibilityProperty:true,
@@ -152,6 +154,7 @@ SUGGESTION_OPTIONS = r"""e => {
    if(nodes.length>24)return null;
    for(const n of nodes){
      if(!visible(n))continue;
+     if(!paintedLabel(n))return null;
      if(n.matches('a[href]')&&!n.closest('[role=listbox],[role=menu]'))return null;
      if(n.matches(':disabled,[download],input[type=file],input[type=image]')||
         ['formaction','formmethod','formtarget','formenctype','formnovalidate'].some(a=>n.hasAttribute(a)))return null;
@@ -165,7 +168,7 @@ SUGGESTION_OPTIONS = r"""e => {
        for(const id of ids){
          if(!id)return null;
          const matches=root.querySelectorAll('#'+CSS.escape(id));
-         if(matches.length!==1)return null;
+         if(matches.length!==1||!paintedLabel(matches[0]))return null;
          parts.push(matches[0].textContent);
        }
        if(norm(parts.join(' '))!==label)return null;
@@ -204,11 +207,12 @@ CAN_SUBMIT_SEARCH = """e => {
 
 
 SEARCH_BUTTON = r"""e => {
+""" + PAINTED_LABEL + r"""
  const scope=e.closest('[role=search],search,form');
  if(!scope||!(CAN_SUBMIT_SEARCH)(e)) return null;
  const found=[...scope.querySelectorAll('button,[role=button],input[type=submit]')]
    .filter(n=>!!n.getClientRects().length&&getComputedStyle(n).visibility==='visible'&&!n.matches(':disabled')&&!n.closest('[hidden],[inert],[aria-hidden=true],[aria-disabled=true]')&&/^(search|find|go|submit search)$/i.test((n.getAttribute('aria-label')||n.innerText||n.value||'').trim())&&!['formaction','formmethod','formtarget','formenctype','formnovalidate'].some(a=>n.hasAttribute(a)));
- return found.length===1?found[0]:null;
+ return found.length===1&&paintedLabel(found[0])?found[0]:null;
 }""".replace("CAN_SUBMIT_SEARCH", CAN_SUBMIT_SEARCH)
 
 

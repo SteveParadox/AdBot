@@ -104,6 +104,26 @@ async def test_negative_or_partial_confirmation_is_not_success(lab, message):  #
         await lab.act(choice(control(obs, "Change"), expected_text="accepted"), {})
 
 
+@pytest.mark.parametrize("css", ["color:transparent", "clip-path:inset(100%)"])
+async def test_unpainted_confirmation_never_verifies_a_click(lab, css):  # noqa: F811
+    obs = await read(lab, f"""<button onclick="this.nextElementSibling.textContent='Updated'">Change</button>
+      <output style="display:block;{css}">Pending</output>""")
+    with pytest.raises(ValueError, match="Expected UI text"):
+        await lab.act(choice(control(obs, "Change"), expected_text="Updated"), {})
+
+
+@pytest.mark.parametrize("label", [
+    '<span style="color:transparent">Catalog</span>',
+    '<span style="display:block;clip-path:inset(100%)">Catalog</span>',
+    '<span aria-hidden=true>Catalog</span>',
+])
+async def test_unpainted_suggestion_is_not_a_visible_search_choice(lab, label):  # noqa: F811
+    await lab.page.set_content(f"""<input type=search aria-controls=popup>
+      <div role=listbox id=popup><div role=option>{label}</div></div>""")
+    field = lab.page.locator("input")
+    assert not await field.evaluate(SUGGESTION_TARGET, "Catalog")
+
+
 async def test_conflicting_form_validation_vetoes_new_confirmation(lab):  # noqa: F811
     obs = await read(lab, """<form onsubmit="event.preventDefault();this.querySelector('input').ariaInvalid='true';
         this.querySelector('output').textContent='Submitted'">

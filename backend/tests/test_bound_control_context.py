@@ -11,6 +11,31 @@ from test_environment_intelligence import choice, control, lab, read  # noqa: F4
 pytestmark = [pytest.mark.browser, pytest.mark.usefixtures("lab")]
 
 
+@pytest.mark.parametrize("selector,css", [
+    ("button", "clip-path:inset(100%)"),
+    ("button", "filter:opacity(0)"),
+    ("span", "color:transparent"),
+    ("span", "font-size:0"),
+])
+async def test_unpainted_labels_disable_targets_between_observation_and_dispatch(lab, selector, css):  # noqa: F811
+    obs = await read(lab, '<button onclick="document.title=1"><span>Change</span></button>')
+    target = choice(control(obs, "Change"))
+    await lab.page.locator(selector).evaluate("(e,css)=>e.style.cssText=css", css)
+    with pytest.raises(ValueError, match="changed|hidden|stale"):
+        await lab.observer.resolve(target, lab.page, lab.active)
+    assert not any(e["actionable"] for e in (await read(lab))["elements"])
+    assert not await lab.page.title()
+
+
+async def test_visible_controls_keep_accessible_icon_and_decorative_labels(lab):  # noqa: F811
+    obs = await read(lab, """<button><span aria-hidden=true>+</span> Add</button>
+        <button aria-label="Inspect"><svg width="8" height="8"><circle r="4" cx="4" cy="4"/></svg></button>
+        <input value="North" aria-invalid="true" aria-errormessage="message" aria-label="Zone">
+        <div id=message style="color:transparent">Invalid area</div>""")
+    assert control(obs, "Add")["actionable"] and control(obs, "Inspect")["actionable"]
+    assert not control(obs, "Zone")["validation_message"]
+
+
 @pytest.mark.parametrize("html,label", [
     ('<ul><li><span>East</span>{a}</li><li><span>West</span>{b}</li></ul>', "item_label"),
     ('<table><tr><td>East</td><td>{a}</td></tr><tr><td>West</td><td>{b}</td></tr></table>', "item_label"),
