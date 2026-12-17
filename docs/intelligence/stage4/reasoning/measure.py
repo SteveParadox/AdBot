@@ -20,12 +20,14 @@ HERE = Path(__file__).resolve().parent
 PANEL = HERE / "questions-v1.json"
 REPEATS = 3
 WORKER = """
-import json, resource, sys, time
+import json, os, resource, secrets, sys, time
 from pathlib import Path
 
+os.environ.update(ADBOT_API_KEYS=secrets.token_hex(32), ADBOT_DATABASE_URL="sqlite:///:memory:")
 sys.path.insert(0, str(Path.cwd() / 'backend'))
 from app.cognition.solver import solve
-from app.research.contracts import Mode, Question, route
+from app.research.contracts import Question, route
+from app.research import memory
 
 queries = json.load(sys.stdin)
 data = []
