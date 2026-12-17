@@ -573,6 +573,33 @@ class AgentRunner(Runner):
             if not capture_check or not required_proofs <= set(capture_check.evidence_ids):
                 problems.append("Not every qualifying record has a cited capture source")
                 valid = False
+        from .outcomes import backed_by_capture, quantity_request, quantity_verdict
+        quantity = quantity_request(self.objective, objective_criteria)
+        retainable = True
+        if quantity:
+            # Counts are independently computed from observed identities. Do
+            # not give the verifier an opportunity to rewrite the target.
+            offered = qualified.values() if enumeration else (
+                row for row in (structured or {}).get("records", {}).values()
+                if row.get("classification", "match") == "match"
+            )
+            accepted = {key for check in checks if check.met and check.criterion == capture_criterion
+                        for key in check.evidence_ids}
+            dataset_size = None
+            if self.snapshot.get("extraction"):
+                dataset_size = (artifact_context["rows"] if artifact_context
+                                else await database_call(self.dataset_count))
+            bindings = self.memory.get("capture_receipts", {})
+            review_count = quantity_verdict(quantity, records=offered, observations=list(evidence.values()), bindings=bindings,
+                                            supported=accepted, dataset_size=dataset_size)
+            self.memory["quantity_review"] = review_count
+            if review_count["missing"]:
+                verified_count = review_count["verified_count"]
+                problems.append(f"Observed {verified_count} distinct qualifying records. "
+                                f"Required minimum {quantity['minimum']}. "
+                                f"Missing checks: {', '.join(review_count['missing'])}")
+                retainable = not set(review_count["missing"]) - {"record_count", "source_binding"}
+                valid = False
         if not valid:
             verification.complete = False
             if not research and not enumeration:
@@ -593,9 +620,12 @@ class AgentRunner(Runner):
                 }
                 await self.checkpoint(self.controller)
             if enumeration:
-                if capture_check and capture_check.met and capture_check.evidence_ids and set(capture_check.evidence_ids) <= verification_ids:
+                if (retainable and capture_check and capture_check.met and capture_check.evidence_ids
+                        and set(capture_check.evidence_ids) <= verification_ids):
                     cited = set(capture_check.evidence_ids)
-                    verified_records = [row for row in qualified.values() if f"capture-{row['step_id']}" in cited]
+                    verified_records = [row for row in qualified.values() if f"capture-{row['step_id']}" in cited
+                                        and (not quantity or backed_by_capture(
+                                            row, evidence[f"capture-{row['step_id']}"], bindings))]
                     if verified_records:
                         from .structure import merge_qualified_records
                         old = self.memory.get("research_partial", {})
@@ -759,6 +789,9 @@ class AgentRunner(Runner):
         self.memory["structured_capture"] = state
         self.memory["planning"]["route"] = "structured_discovery"
         self.memory["evidence"].append(record_evidence)
+        from .outcomes import bind_capture, quantity_request
+        if quantity_request(self.objective, self.options.get("success_criteria", [])):
+            bind_capture(self.memory, record_evidence, state["records"].values())
         return {"records": len(state["records"]), "expected_count": state["expected_count"], **record_evidence}
 
     async def restore_tabs(self, controller):
@@ -1084,7 +1117,8 @@ class AgentRunner(Runner):
                 self.remember_discovery(observation)
             def record_observation():
                 with transaction() as session:
-                    owned_job(session, self.id, self.token)
+                    job = owned_job(session, self.id, self.token, write=True)
+                    job.execution_state = {**job.execution_state, "observed_steps": number}
                     step = AgentStep(job_id=self.id, number=number, observation=observation)
                     session.add(step)
                     session.flush()
@@ -2389,10 +2423,11 @@ class AgentRunner(Runner):
             self.objective, self.options["success_criteria"], self.options, self.snapshot["allowed_domains"]
         )
         state = self.memory.get("planning")
+        restoring = state is not None and not getattr(self, "_plan_checked", False)
         if state is None:
             state = initial_plan(expected, self.options["max_steps"], bool(self.snapshot.get("extraction")))
             self.memory["planning"] = state
-        elif not getattr(self, "_plan_checked", False):
+        elif restoring:
             from .planning import restore_contract
             restore_contract(state, expected, self.options["max_steps"])
         self._plan_checked = True
@@ -2447,8 +2482,23 @@ class AgentRunner(Runner):
                     )
             state["initialized"] = True
         inventory = deterministic and not getattr(self, "research_mode", False)
+        count = await database_call(self.dataset_count)
+        if restoring:
+            from .planning import reconcile_observations
+
+            intact = False
+            if self.memory.get("export_artifact") and self.snapshot.get("extraction") and count:
+                try:
+                    intact = bool(await database_call(self.artifact_verification_context))
+                except ValueError:
+                    # Record integrity and the lease are checked before this
+                    # branch. A missing or expired export must be regenerated.
+                    intact = False
+            if not intact:
+                self.memory.pop("export_artifact", None)
+            reconcile_observations(state, self.memory["evidence"], dataset_count=count, artifact=intact)
         evaluate(
-            state, observation, self.memory["evidence"], await database_call(self.dataset_count),
+            state, observation, self.memory["evidence"], count,
             bool(self.memory.get("export_artifact")),
             collection_complete=False if inventory else None,
             source_verified=bool(self.memory.get("directory", {}).get("source_relevance")) if inventory else None,

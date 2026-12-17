@@ -31,6 +31,11 @@ def task_output(job, task):
     elapsed = max(0, now - job.started_at) if job.started_at else 0
     adaptive = task.memory.get("adaptive_budget") or {}
     maximum_calls = adaptive.get("max_model_calls")
+    submitted = task.options.get("max_steps", settings().agent_max_steps)
+    step_ceiling = min(submitted, adaptive.get("max_steps", submitted))
+    steps = (job.execution_state or {}).get("observed_steps")
+    if steps is None and not job.started_at:
+        steps = 0
     directory = task.memory.get("directory") or {}
     structured = task.memory.get("structured_capture") or {}
     records = directory.get("records", {})
@@ -72,7 +77,8 @@ def task_output(job, task):
         "options": task.options,
         "result": result,
         "pending_step_id": task.pending_step_id,
-        "memory": {**task.memory, "planning": planning} if planning else task.memory,
+        "memory": {key: planning if key == "planning" else value for key, value in task.memory.items()
+                   if key != "capture_receipts"},
         "prompt_tokens": task.prompt_tokens,
         "completion_tokens": task.completion_tokens,
         "model_calls": task.model_calls,
@@ -104,6 +110,8 @@ def task_output(job, task):
             "coverage_verified": confirmed,
             "assessment": {
                 "outcome": outcome,
+                "objective_outcome": (job.execution_state or {}).get("objective_outcome"),
+                "record_review": task.memory.get("quantity_review"),
                 "runtime": task.memory.get("runtime_kind", "unknown"),
                 "review": review,
                 "model": provider_request.get("model"),
@@ -117,6 +125,8 @@ def task_output(job, task):
                 if task.memory.get("first_evidence_at") and job.started_at else None,
         },
         "budget": {
+            "effective_max_steps": step_ceiling,
+            "remaining_steps": max(0, step_ceiling - steps) if steps is not None else None,
             "elapsed_seconds": elapsed,
             "remaining_seconds": max(0, min(job.snapshot["configuration"]["max_duration_seconds"] - elapsed,
                                             adaptive.get("deadline", float("inf")) - now)),

@@ -54,6 +54,11 @@ def requested_operation(objective):
     tokens = words(objective)
     prefix = {"please", "could", "would", "can", "you", "me", "a", "the"}
     leading = next((token for token in tokens if token not in prefix), "")
+    if leading in {"find", "gather", "locate", "identify", "show", "give", "provide", "compile", "return"}:
+        from .outcomes import quantity_request
+        bounds = quantity_request(objective)
+        if bounds and (bounds["minimum"] > 1 or bounds["maximum"] is not None):
+            return "enumeration"
     if leading in {"list", "enumerate", "catalog", "catalogue", "collect", "extract", "inventory"} or re.match(
         r"\s*(?:please\s+)?(?:give|show|provide)\s+(?:me\s+)?(?:a\s+|the\s+)?list\b", objective, re.I,
     ):

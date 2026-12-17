@@ -92,6 +92,7 @@ class TaskPlan(Strict):
 
 
 def specification(objective, criteria, options, domains):
+    from .outcomes import quantity_request
     # Keep exact fragments: these are user requirements, not inferred facts.
     clauses = [part.strip() for part in re.split(r"(?<=[.;\n])\s+|\s+(?:and then|then)\s+", objective) if part.strip()]
     constraints = [
@@ -153,6 +154,7 @@ def specification(objective, criteria, options, domains):
         "constraints": constraints[:32],
         "success_criteria": list(criteria),
         "allowed_domains": list(domains),
+        "quantity": quantity_request(objective, criteria),
         "permissions": {
             "form_input": bool(options.get("allow_form_input")) and not form_forbidden(objective, criteria),
             **({"read_search": read_search_permission(objective, options, intent["category"], criteria)}
@@ -318,6 +320,51 @@ def restore_contract(state, expected, maximum):
     state["specification"] = expected
 
 
+def _source_digest(row):
+    # An assessment may change. The underlying observation cannot.
+    values = [row.get(k) for k in ("id", "url", "source_url", "step_id", "quote", "record_id")]
+    return hashlib.sha256(json.dumps(values, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+
+def reconcile_observations(state, evidence, *, dataset_count=0, artifact=False):
+    """Revalidate a restored branch against current inputs, preserving consumed budgets.
+
+    A recorded ID is not a receipt for a different passage under the same
+    ID. A legacy plan without bindings can re-derive research progress from
+    surviving observations. This routine never schedules a browser action.
+    """
+    proofs = state.get("observation_receipts") or {}
+    sources = {row["id"]: _source_digest(row) for row in evidence}
+    if len(sources) != len(evidence):
+        raise ValueError("Duplicate observation identifiers in checkpoint")
+    changed = {key for key in proofs if key in sources and proofs[key] != sources[key]}
+    if changed:
+        raise ValueError("Checkpoint contains a substituted observation")
+    nodes = {node["id"]: node for node in state["plan"]["subtasks"]}
+    completed, reopened = set(), []
+    for key in TopologicalSorter({k: n["dependencies"] for k, n in nodes.items()}).static_order():
+        node = nodes[key]
+        if node["status"] != "completed":
+            continue
+        kind, required = node["kind"], node["evidence_ids"]
+        supported = (
+            kind in {"research", "collect"} and bool(required)
+            and all(k in proofs and k in sources for k in required)
+            or kind == "dataset" and dataset_count > 0
+            or kind == "export" and artifact and dataset_count > 0
+        )
+        if supported and set(node["dependencies"]) <= completed:
+            completed.add(key)
+        else:
+            reopened.append(key)
+            node.update(status="pending", evidence_ids=[], outcome="")
+    if reopened:
+        state["active_subtask"] = None
+        state["ready_subtasks"] = [node["id"] for node in ready(state)]
+        state["restored_dependencies"] = reopened
+    return reopened
+
+
 def decompose_collection(state):
     """Split independent criteria without generating or multiplying tool grants."""
     nodes = state["plan"]["subtasks"]
@@ -476,6 +523,8 @@ def evaluate(state, observation, evidence, dataset_count=0, artifact=False, veri
                 if node["kind"] == "verify"
                 else "Observed checkpoint; final semantic verification is still required"
             )
+    retained = {key for node in nodes.values() if node["status"] == "completed" for key in node["evidence_ids"]}
+    state["observation_receipts"] = {row["id"]: _source_digest(row) for row in evidence if row["id"] in retained}
     available = ready(state)
     state["ready_subtasks"] = [node["id"] for node in available]
     state["active_subtask"] = available[0]["id"] if available else None
@@ -697,6 +746,8 @@ def track_progress(state, decision, observation, evidence_count):
 
 def context(state):
     return {
+        **({"adaptive_choice": {key: state["adaptation"][key] for key in ("strategy", "reason", "steps_left")}}
+           if state.get("adaptation") else {}),
         "complex_plan": bool(state.get("complex_plan")),
         "specification": state["specification"],
         "active_subtask": state["active_subtask"],

@@ -194,7 +194,11 @@ async def _execute(job_id, token):
                         result = getattr(runner, "verified_result", None)
                         from .agent.claim_review import publishable
                         task = session.get(AgentTask, job_id)
-                        if not publishable(result, task.memory, require_receipt=True):
+                        from .agent.outcomes import receipt_for
+                        confirmed = publishable(result, task.memory, require_receipt=True)
+                        adjudication = receipt_for(task, job, result, publishable=confirmed)
+                        job.execution_state = {**job.execution_state, "objective_outcome": adjudication}
+                        if not confirmed or adjudication["outcome"] != "verified_complete":
                             job.status = "failed"
                             status, error = "failed", "Agent stopped without a durable verified result"
                             from .failures import diagnose
@@ -255,6 +259,11 @@ async def _execute(job_id, token):
                                     **job.execution_state,
                                     "failure": diagnose(session, job, "Task stopped during input; external outcome is uncertain"),
                                 }
+                    if kind == "agent" and job.status in {"failed", "cancelled"}:
+                        from .agent.outcomes import receipt_for
+                        task = session.get(AgentTask, job_id)
+                        receipt = receipt_for(task, job, task.result, publishable=False)
+                        job.execution_state = {**job.execution_state, "objective_outcome": receipt}
                     if kind == "agent" and job.status == "failed" and settings().memory_enabled:
                         from .cognition.memory.experience import record_failed
                         from .cognition.memory.service import best_effort

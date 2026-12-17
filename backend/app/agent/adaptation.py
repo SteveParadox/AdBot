@@ -1,0 +1,124 @@
+"""Bounded advisory choices for the existing plan and browser owner.
+
+The selector consumes measured signals, never model confidence or a permission
+proposal. Its output is a strategy hint. All actions still use the normal guards.
+"""
+import hashlib
+from math import isfinite
+import re
+
+
+def recommend(params):
+    def choice(strategy, reason):
+        return {"strategy": strategy, "reason": reason}
+
+    failure = params.get("failure", "")
+    if failure == "uncertain_effect":
+        return choice("reconcile", "Check the original receipt before any further external action")
+    if failure == "authorization":
+        return choice("seek_authorization", "The requested action needs authorization")
+    if params.get("verified") is True and not params.get("contradictions") and not failure:
+        return choice("finish", "The independent completion check passed")
+    steps, calls = params.get("steps_left", 0), params.get("requests_left", 0)
+    coverage = params.get("coverage", 0)
+    if (type(steps) is not int or type(calls) is not int or steps < 1 or calls < 0
+            or type(coverage) not in (int, float) or not isfinite(coverage) or not 0 <= coverage <= 1):
+        return choice("stop", "No usable execution budget or invalid progress state")
+    failed = set(params.get("failed_strategies", [])[-16:])
+    # Only the caller can name available read strategies. An alternative name
+    # is never interpreted as a tool, an argument, or an authorization grant.
+    alternatives = [s for s in params.get("alternatives", [])[:16] if isinstance(s, str)
+                    and re.fullmatch("[a-z][a-z0-9_]{0,47}", s) and s not in failed
+                    and s not in {"finish", "reconcile", "seek_authorization"}]
+    alternative = next(iter(alternatives), None)
+    if failure in {"permanent", "unsupported"}:
+        return choice(alternative or "stop", "The current method cannot satisfy the request")
+    if params.get("needs_model") and calls < 1:
+        return choice("stop", "The required model call is outside the remaining budget")
+    stale = max(params.get("stagnant_steps", 0), params.get("repeated_actions", 0))
+    if stale >= 10:
+        return choice("stop", "The bounded recovery window has elapsed")
+    if failure == "crash":
+        return choice("restore", "Restore observed work and recheck pending dependencies")
+    if failure in {"stale_element", "missing_element"} and stale < 2:
+        return choice("reobserve", "Refresh the target in its original authorized scope")
+    if failure in {"timeout", "rate_limit"} and stale < 2:
+        return choice("backoff", "Use a bounded retry after the service interval")
+    if failure in {"invalid_response", "provider"} and calls and stale < 2:
+        return choice("switch_provider" if failure == "provider" else "revise",
+                      "Use an eligible fallback or repair the rejected contract")
+    if params.get("contradictions") or (params.get("risk") == "high" and params.get("evidence_count")):
+        return choice("verify", "Check competing evidence independently before acting")
+    if stale >= 2 or failure:
+        return choice(alternative or ("revise" if "revise" not in failed else "stop"),
+                      "No measurable improvement from repeating the current method")
+    if coverage >= 1 and params.get("evidence_count"):
+        return choice("verify", "All requirements have candidate support")
+    if steps == 1 and params.get("evidence_count"):
+        return choice("verify", "Use the last step to verify supported work")
+    if params.get("complexity", 1) >= 4 and not params.get("evidence_count") and steps >= 3:
+        return choice("decompose", "Several requirements can be evaluated separately")
+    if params.get("complexity", 1) > 1 or coverage or params.get("evidence_count"):
+        return choice("gather", "Fill an unmet evidence requirement")
+    return choice("direct", "Use the current observation and the simplest available method")
+
+
+def progress(memory, *, step, remaining, research, controls):
+    """Record an observation delta once. An extra URL or repeated quote is not progress."""
+    state = memory["planning"]
+    spec = state["specification"]
+    envelope = memory.get("adaptive_budget", {})
+    evidence = memory.get("evidence", [])
+    # Exclude the source URL and ID so syndicated content is counted only once.
+    observations = {hashlib.sha256(" ".join(row.get("quote", "").casefold().split()).encode()).digest()
+                    for row in evidence if row.get("quote")}
+    criteria = spec.get("success_criteria", [])
+    coverage = memory.get("research_coverage", {}).get("criteria", {})
+    covered = sum(bool(coverage.get(key)) for key in criteria)
+    plan = state.get("plan", {}).get("subtasks", [])
+    reviewed = sum(node["status"] == "completed" for node in plan)
+    quantity = memory.get("quantity_review", {})
+    matches = quantity.get("verified_count", 0)
+    inventory = memory.get("directory") or memory.get("structured_capture") or {}
+    rows = len(inventory.get("records", {}))
+    high = state.setdefault("observed_progress", {})
+    before = high.get("high_water", {})
+    now = {"observations": len(observations), "criteria": covered, "dependencies": reviewed,
+           "observed_records": rows, "verified_records": matches}
+    gains = [key for key, value in now.items() if value > before.get(key, 0)]
+    new_step = step > high.get("step", 0)
+    if new_step:
+        if not high.get("step") or gains:
+            high["stagnation"] = 0
+        else:
+            high["stagnation"] = high.get("stagnation", 0) + 1
+        high["coverage_stalls"] = (0 if not high.get("step") or (set(gains) - {"observations"})
+                                   else high.get("coverage_stalls", 0) + 1)
+        high.update(step=step, gains=gains, high_water={k: max(v, before.get(k, 0)) for k, v in now.items()})
+    high["current"] = now
+    portfolio = state.setdefault("methods", {})
+    last = state.get("strategy", {}).get("method")
+    if last and last in {"discover", "synthesize", "compare", "alternative_source", "observe_change", "follow_plan"}:
+        if new_step and high.get("last_scored") != step:
+            entry = portfolio.setdefault(last, {"attempts": 0, "gains": 0})
+            entry["attempts"] += 1
+            entry["gains"] += bool(gains)
+            high["last_scored"] = step
+    stagnant = max(high.get("stagnation", 0), memory.get("evidence_progress", {}).get("stagnant_actions", 0))
+    if research and criteria and covered < len(criteria) and high.get("coverage_stalls", 0) >= 4:
+        stagnant = max(3, stagnant)
+    complexity = min(5, 1 + int(state.get("complex_plan", False)) + max(0, len(criteria)-1)
+                     + int(len(plan) > 3) + int((spec.get("quantity") or {}).get("minimum", 0) >= 10))
+    call_limit = envelope.get("max_model_calls")
+    calls = max(0, (50 if call_limit is None else call_limit) - len(memory.get("model_requests", [])))
+    stalled = [name for name, score in portfolio.items() if score["attempts"] >= 3 and not score["gains"]]
+    note = recommend({
+        "steps_left": remaining, "requests_left": calls, "evidence_count": len(observations),
+        "stagnant_steps": stagnant, "complexity": complexity, "coverage": covered / max(1, len(criteria)),
+        "risk": "high" if spec.get("permissions", {}).get("form_input") else "low",
+        "contradictions": int(bool((memory.get("claim_review") or {}).get("disputed"))),
+        "failed_strategies": stalled, "alternatives": ["alternative_source", "reobserve"] if controls else ["alternative_source"],
+    })
+    state["adaptation"] = {**note, "step": step, "steps_left": remaining, "requests_left": calls,
+                           "stagnation": stagnant, "complexity": complexity}
+    return state["adaptation"]
