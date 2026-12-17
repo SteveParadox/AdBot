@@ -73,6 +73,10 @@ async def assess_directory(runner, directory, controller, cfg):
         item = observed_item(directory.entity, directory.objective, row)
         # Never drop a separate disclaimer merely because a DOM paragraph was selected.
         remainder = row["quote"].removeprefix(row["name"]).replace(item["description"], "", 1)
+        # Labels are evaluated separately, including labels that describe
+        # a related product type. They are not unexamined disclaimers.
+        if item["label"]:
+            remainder = remainder.replace(item["label"], "", 1)
         if (relationship(remainder, item["subject"]) or has_denial(remainder)
                 or status_only(remainder) or "?" in remainder):
             continue

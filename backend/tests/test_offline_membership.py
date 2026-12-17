@@ -148,3 +148,21 @@ async def test_cancellation_signals_the_native_worker_before_the_next_dispatch(m
     release.set()
     assert await asyncio.to_thread(joined.wait, 5)
     assert not calls and runner.memory["offline_semantics"]["reserved_pairs"] > 0
+
+
+async def test_typed_role_label_reaches_assessor_but_unseen_denial_does_not(monkeypatch):
+    received = []
+
+    async def classify(_runner, _controller, batch, _cfg):
+        received.extend(batch)
+        return {}
+
+    rows = {key: dict(id=key, classification="unknown", name="Brook", category="Connector",
+                      quote=f"Brook Connector {text}Sold individually.", description="Sold individually.")
+            for key, text in (("clean", ""), ("conflict", "Not for surveys. "))}
+    directory = SimpleNamespace(state={"records": rows}, entity="semantic:survey cameras",
+                                objective="List all survey cameras.")
+    monkeypatch.setattr(offline_collection, "classify_local", classify)
+    await offline_collection.assess_directory(SimpleNamespace(memory={}), directory, None, None)
+    assert [row["id"] for row in received] == ["clean"]
+    assert received[0]["label"] == "Connector"
