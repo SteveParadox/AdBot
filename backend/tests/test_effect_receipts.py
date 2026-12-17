@@ -6,6 +6,7 @@ import time
 from types import SimpleNamespace
 
 import pytest
+from playwright.async_api import async_playwright
 
 from app.agent import effects
 from app.agent.effect_policy import confirmation_digest
@@ -336,6 +337,60 @@ def test_subject_must_match_the_form_the_wire_and_the_new_acknowledgement(live, 
     for text in ("Registration received for Eve.", "Registration received for Jo Lee last month.",
                  "Registration received for Jo Lee May.", "Registration received.\nReport for Jo Lee."):
         assert confirmation_digest("register", {}, {"text": text}, objective=objective) is None
+
+
+def test_prefilled_actor_is_only_a_limit_on_an_explicitly_requested_operation(live):
+    from app.agent.submission_subject import _PREFILLED
+
+    request = "Submit the registration for Jo Lee and verify confirmation."
+    with transaction() as session:
+        session.get(AgentTask, live[0]).objective = request
+    for payload in (b"name=Else", b"name=Jo+Lee&name=Jo+Lee", b"name=Jo+Lee&customer=Else",
+                    b"name=Jo+Lee&recipient=someone", b"unused=Jo+Lee", b"nonce=once"):
+        with pytest.raises(PolicyError):
+            effects.reserve(*live, "POST", SUBMIT, TYPE, payload, _PREFILLED)
+    # A string or model-selected key cannot substitute for the live
+    # structural observation. A prefilled control cannot satisfy typing.
+    with pytest.raises(PolicyError):
+        effects.reserve(*live, "POST", SUBMIT, TYPE, b"name=Jo+Lee", "name")
+    with transaction() as session:
+        session.get(AgentTask, live[0]).objective = "Enter Jo Lee in the Name field, then submit the registration."
+    with pytest.raises(PolicyError):
+        effects.reserve(*live, "POST", SUBMIT, TYPE, b"name=Jo+Lee", _PREFILLED)
+    with transaction() as session:
+        session.get(AgentTask, live[0]).objective = request
+    assert effects.reserve(*live, "POST", SUBMIT, TYPE, b"nonce=once&name=Jo+Lee", _PREFILLED)
+    assert "Jo Lee" not in json.dumps(state(live)["effect_ledger"])
+    assert "once" not in json.dumps(state(live)["effect_ledger"])
+
+
+@pytest.mark.browser
+async def test_no_hidden_value_is_an_observation_or_a_grant_to_type():
+    from app.agent.submission_subject import _PREFILLED, observe_subject, verify_subject
+
+    request = "Submit one registration for Jo Lee."
+    typing = "Enter Jo Lee in the name field and submit the registration."
+    async with async_playwright() as playwright:
+        browser = await playwright.chromium.launch()
+        try:
+            page = await browser.new_page()
+            for extra in ("", "<input name=recipient>", "<input type=hidden name=name value='Jo Lee'>",
+                          "<input type=hidden name=contact>"):
+                await page.set_content("<form method=post><input type=hidden name=name value=Other>"
+                                       f"<input type=hidden name=nonce>{extra}<button>Submit</button></form>")
+                control = page.get_by_role("button")
+                with pytest.raises(PolicyError):
+                    await observe_subject(control, typing)
+                if extra:
+                    with pytest.raises(PolicyError):
+                        await observe_subject(control, request)
+                else:
+                    identity = await observe_subject(control, request)
+                    assert identity is _PREFILLED
+                    with pytest.raises(PolicyError):
+                        verify_subject(request, [], {"method": "POST"}, identity, TYPE, b"name=Other")
+        finally:
+            await browser.close()
 
 
 def test_confirmation_requires_the_original_step_outcome_in_the_same_job(live):
