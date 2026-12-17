@@ -11,7 +11,7 @@ from ..db import uid
 from ..security import PolicyError
 from .observe import Observer
 from .dom_context import FOCUSED_CONTROL
-from .interaction import InteractionEngine, ActionabilityTimeout
+from .interaction import InteractionEngine, ActionabilityTimeout, editing_identity
 from .semantics import METADATA
 
 
@@ -458,7 +458,7 @@ class Controller:
         # editing keys based on the apparent permissions of the outer host.
         focused = await self.page.evaluate_handle(f"() => ({FOCUSED_CONTROL})(document)")
         try:
-            async def check_focus():
+            async def inspect_focus():
                 current = await focused.evaluate(
                     """e => {
                         if (!e?.isConnected || e!==(FOCUSED_CONTROL)(document))return null;
@@ -474,8 +474,14 @@ class Controller:
                 if unresolved and decision.key not in {"Tab", "Shift+Tab", "Escape"}:
                     raise ValueError("Keyboard input in an opaque scope requires an observed focused target")
                 await self.keyboard_policy(decision, options, current)
+                return editing_identity(current)
 
-            await check_focus()
+            original = await inspect_focus()
+
+            async def check_focus():
+                if original != await inspect_focus():
+                    raise ValueError("Focused control changed; inspect before sending a key")
+
             return await self.engine.perform(self.page, decision, tab_id=self.active, revalidate=check_focus)
         finally:
             await focused.dispose()
@@ -503,6 +509,8 @@ class Controller:
             "option",
         }
         if editing and decision.key not in {"Tab", "Shift+Tab", "Escape"}:
+            if element.get("disabled") or element.get("visible") is False:
+                raise ValueError("Keyboard target is unavailable or disabled")
             if options.get("block_forms"):
                 raise PermissionError("Explicit task prohibition blocks form input")
             if not options.get("allow_form_input", False):

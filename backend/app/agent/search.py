@@ -146,14 +146,30 @@ SUGGESTION_OPTIONS = r"""e => {
    if(roots.length>1)return null;
  }
  const options=new Set();
+ const norm=s=>String(s||'').trim().replace(/\s+/g,' ').toLowerCase();
  for(const popup of roots){
    const nodes=popup.querySelectorAll('[role=option],[role=menuitem],a[href]');
    if(nodes.length>24)return null;
    for(const n of nodes){
      if(!visible(n))continue;
-     if(n.matches('a[href]')&&!n.closest('[role=listbox],[role=menu]'))continue;
+     if(n.matches('a[href]')&&!n.closest('[role=listbox],[role=menu]'))return null;
      if(n.matches(':disabled,[download],input[type=file],input[type=image]')||
-        ['formaction','formmethod','formtarget','formenctype','formnovalidate'].some(a=>n.hasAttribute(a)))continue;
+        ['formaction','formmethod','formtarget','formenctype','formnovalidate'].some(a=>n.hasAttribute(a)))return null;
+     const label=norm(n.getAttribute('aria-label')||n.innerText);
+     if(!label||label.length>180||norm(n.innerText)&&norm(n.innerText)!==label)return null;
+     const refs=n.getAttribute('aria-labelledby');
+     if(refs){
+       if(refs.length>1024)return null;
+       const ids=refs.trim().split(/\s+/), parts=[];
+       if(ids.length>4)return null;
+       for(const id of ids){
+         if(!id)return null;
+         const matches=root.querySelectorAll('#'+CSS.escape(id));
+         if(matches.length!==1)return null;
+         parts.push(matches[0].textContent);
+       }
+       if(norm(parts.join(' '))!==label)return null;
+     }
      options.add(n);
      if(options.size>24)return null;
    }
@@ -342,6 +358,12 @@ async def execute_scoped_search(controller, decision, locator, element, binding,
             if (not metadata["actionable"] or metadata["sensitive"] or metadata["blocked_by_modal"]
                     or metadata["role"] not in {"option", "menuitem", "link", "button"}):
                 return False
+            # A visible string can disagree with the linked accessible name.
+            label = " ".join(metadata["name"].split()).casefold()
+            if arg is not None and label != " ".join(arg.split()).casefold():
+                return False
+            if arg is None and label not in {"search", "find", "go", "submit search"}:
+                return False
             if metadata.get("href"):
                 await controller.runner.permitted(metadata["href"])
             form = metadata.get("form")
@@ -393,15 +415,11 @@ async def execute_scoped_search(controller, decision, locator, element, binding,
                     raise ValueError("Search control changed since observation")
             if time.monotonic() >= scope["until"]:
                 raise ValueError("Search time budget expired before input")
-            engine.dispatch_started = True
             async def enter_query():
                 if decision.input_method == "keyboard":
-                    await target.fill("", timeout=engine.timeout_ms)
-                    if binding is not None:
-                        await binding.type(query, timeout=engine.timeout_ms)
-                    else:
-                        await locator.press_sequentially(query, timeout=engine.timeout_ms)
+                    await engine.type_keys(target, query, bound=binding is not None)
                 else:
+                    engine.dispatch_started = True
                     await target.fill(query, timeout=engine.timeout_ms)
 
             await asyncio.wait_for(enter_query(), timeout=max(0.001, scope["until"]-time.monotonic()))

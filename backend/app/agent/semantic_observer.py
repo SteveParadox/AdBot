@@ -104,14 +104,15 @@ class Observer:
         scanned = 0
         # Share the former 12 x 500 ms ceiling. A slow but permitted child
         # can consume more of the window without extending the total budget.
-        deadline = time.monotonic() + 6
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + 6
         while (pending and scanned < 12 and nodes < 6000 and len(data["elements"]) < 2000
-               and time.monotonic() < deadline):
+               and loop.time() < deadline):
             frame, depth = pending.pop(0)
             scanned += 1
             doc = None
             try:
-                async with asyncio.timeout(min(1.5, deadline - time.monotonic())):
+                async with asyncio.timeout_at(min(loop.time() + 1.5, deadline)):
                     path, after = [], []
                     if depth > 3 or not await self.frame_allowed(frame, path):
                         blocked += 1

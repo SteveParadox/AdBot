@@ -66,6 +66,33 @@ def verification_method(action, activation, expected_text, expected_control, req
     return methods.get(action, "URL or visible text change" if require_content else "observable UI change")
 
 
+EDIT_FIELDS = ("tag", "type", "role", "name", "context", "labels", "labelledby", "placeholder",
+               "disabled", "sensitive", "readonly", "blocked_by_modal")
+OWNER_FIELDS = ("name", "method", "action", "target")
+
+# Keep the per-key check next to the physical node. The check only
+# returns a boolean, without copying field contents across the bridge.
+KEY_GUARD = """e=>{
+ const inspect=METADATA, form=e.form||e.closest('form'), root=e.getRootNode();
+ const identity=m=>JSON.stringify([EDIT_FIELDS.map(k=>m[k]),OWNER_FIELDS.map(k=>m.form?.[k])]);
+ const original=identity(inspect(e));
+ return focus=>{
+   if(!e.isConnected||root!==e.getRootNode()||form!==(e.form||e.closest('form')))return false;
+   if(focus&&(!document.hasFocus()||e!==(FOCUSED_CONTROL)(document)))return false;
+   const current=inspect(e);
+   return current.actionable&&!current.readonly&&identity(current)===original;
+ };
+}""".replace("METADATA", METADATA).replace("EDIT_FIELDS", json.dumps(EDIT_FIELDS)).replace(
+    "OWNER_FIELDS", json.dumps(OWNER_FIELDS)
+).replace("FOCUSED_CONTROL", FOCUSED_CONTROL)
+
+
+def editing_identity(element):
+    """Stable context across keystrokes. The value and validation can change."""
+    form = element.get("form") or {}
+    return tuple(element.get(k) for k in EDIT_FIELDS), tuple(form.get(k) for k in OWNER_FIELDS)
+
+
 def confirmation_count(visible, expected):
     """Count literal, whole-phrase UI signals, rejecting obvious negations.
 
@@ -143,6 +170,37 @@ class InteractionEngine:
             except PlaywrightTimeout as exc:
                 raise ActionabilityTimeout("Target could not receive pointer input before the action deadline") from exc
 
+    async def type_keys(self, target, text, *, bound):
+        # A single page-level keyboard.type() can continue into a second
+        # field when an input handler moves focus. Keep each real keystroke
+        # bound to one control under the original type operation's timeout.
+        handle = target if bound else await target.element_handle(timeout=self.timeout_ms)
+        if handle is None:
+            raise ValueError("Keyboard target is missing")
+        guard = None
+        try:
+            frame = await handle.owner_frame()
+            guard = await handle.evaluate_handle(KEY_GUARD)
+            if frame is None or not await guard.evaluate("allowed=>allowed(false)"):
+                raise ValueError("Keyboard target is no longer editable")
+            self.dispatch_started = True
+            await handle.fill("", timeout=self.timeout_ms)
+            await asyncio.sleep(polymorph.get_random_wait_time(0.05, 0.15))
+            async with asyncio.timeout(self.timeout_ms / 1000):
+                for char in text:
+                    if not await guard.evaluate("allowed=>allowed(true)"):
+                        raise ValueError("Keyboard target or focus changed while typing; inspect before continuing")
+                    await frame.page.keyboard.type(char)
+                if not await guard.evaluate("allowed=>allowed(false)"):
+                    raise ValueError("Keyboard target changed after input; inspect before continuing")
+        except TimeoutError as exc:
+            raise ValueError("Keyboard input timed out; inspect the partial value") from exc
+        finally:
+            if guard is not None:
+                await guard.dispose()
+            if not bound:
+                await handle.dispose()
+
     async def slider_state(self, target):
         meta = await target.evaluate(METADATA)
         slider = meta.get("slider")
@@ -152,12 +210,12 @@ class InteractionEngine:
             current = Decimal(slider["current"])
             if not current.is_finite():
                 raise ValueError("Invalid slider value")
-            return slider, current
+            return slider, current, editing_identity(meta)
         except InvalidOperation as exc:
             raise ValueError("Slider has no readable numeric value") from exc
 
     async def set_slider(self, target, value):
-        slider, current = await self.slider_state(target)
+        slider, current, identity = await self.slider_state(target)
         desired = Decimal(str(value))
         try:
             low, high = Decimal(slider["min"]), Decimal(slider["max"])
@@ -187,8 +245,8 @@ class InteractionEngine:
                 key = "ArrowUp" if desired > current else "ArrowDown"
                 self.dispatch_started = True
                 await target.press(key, timeout=self.timeout_ms)
-                updated, actual = await self.slider_state(target)
-                if any(updated[k] != slider[k] for k in ("min", "max", "step", "native")):
+                updated, actual, latest = await self.slider_state(target)
+                if identity != latest or any(updated[k] != slider[k] for k in ("min", "max", "step", "native")):
                     raise ValueError("Slider changed during adjustment")
                 if actual == desired:
                     return False
@@ -300,15 +358,10 @@ class InteractionEngine:
                 self.dispatch_started = True
                 await target.click(timeout=self.timeout_ms)
             elif action in {"TYPE", "SEARCH"}:
-                self.dispatch_started = True
                 if decision.input_method == "keyboard":
-                    await target.fill("", timeout=self.timeout_ms)
-                    await asyncio.sleep(polymorph.get_random_wait_time(0.05, 0.15))
-                    if binding is not None:
-                        await binding.type(decision.text, timeout=self.timeout_ms)
-                    else:
-                        await target.press_sequentially(decision.text, timeout=self.timeout_ms)
+                    await self.type_keys(target, decision.text, bound=binding is not None)
                 else:
+                    self.dispatch_started = True
                     await target.fill(decision.text, timeout=self.timeout_ms)
                 if action == "SEARCH":
                     from .search import CAN_SUBMIT_SEARCH
@@ -460,7 +513,7 @@ class InteractionEngine:
                     "(e,value)=>e.isConnected&&(e.isContentEditable?e.textContent:e.value)===value", decision.text
                 )
             elif action == "SET_SLIDER":
-                _, actual = await self.slider_state(target)
+                _, actual, _ = await self.slider_state(target)
                 verified = actual == Decimal(str(decision.slider_value))
             elif action == "SET_CHECKED":
                 verified = await target.evaluate(
