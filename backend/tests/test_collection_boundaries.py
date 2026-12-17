@@ -113,6 +113,35 @@ async def test_cssom_opacity_changes_invalidate_both_read_caches(catalog_page, m
 
 
 @pytest.mark.browser
+async def test_unpainted_text_cannot_certify_a_record_or_survive_style_changes(catalog_page, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(semantic_observer, "time", SimpleNamespace(
+        monotonic=lambda: 1, perf_counter=semantic_observer.time.perf_counter))
+    page, observer = catalog_page, semantic_observer.Observer()
+    fact = "Each product is measured by a calibrated laboratory instrument."
+    controls = [
+        "transform:scale(0)", "font-size:0", "clip-path:inset(100%)", "height:0;overflow:hidden",
+        "color:transparent", "width:0;overflow:clip", "filter:opacity(0)", "-webkit-text-fill-color:transparent",
+    ]
+    await page.set_content(markup(more=f"<p><span>{fact}</span></p>"))
+
+    async def scan():
+        return await observer.observe(page, "t1", goal="Measure records", directory=ENTITY,
+                                      structure=True, research=True)
+
+    for rule in controls:
+        first = await scan()
+        assert first["directory"]["rows"] and fact in str(first["research_chunks"])
+        await page.evaluate("css=>document.styleSheets[0].insertRule('article span {display:block;'+css+'}')", rule)
+        changed = await scan()
+        assert not changed["observation_metrics"]["collection_cache_hit"], rule
+        assert not changed["observation_metrics"]["evidence_cache_hit"], rule
+        assert not (changed.get("directory") or {}).get("rows"), rule
+        assert fact not in str(changed["research_chunks"]) and fact not in changed["text"], rule
+        assert fact not in str(observer.structural_groups), rule
+        await page.evaluate("document.styleSheets[0].deleteRule(0)")
+
+
+@pytest.mark.browser
 async def test_projected_controls_and_feedback_do_not_echo_private_values(catalog_page):  # noqa: F811
     page, observer = catalog_page, semantic_observer.Observer()
     fields = """<form><input type=search aria-label=Find value=MARK_QUERY>

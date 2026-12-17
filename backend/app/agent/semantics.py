@@ -239,7 +239,7 @@ DOM = r"""(state,budget) => {
      const p=n.parentElement;
      if(!p||!n.data.slice(0,6001).trim()||p.closest(unavailable)||
        getComputedStyle(p).visibility!=='visible')continue;
-     if(budget.collection && !p.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}))continue;
+     if(budget.collection && !painted(p))continue;
      range.selectNodeContents(n);
      const r=range.getBoundingClientRect();
      if(budget.collection&&r.width&&r.height&&collectionText.length<12000){

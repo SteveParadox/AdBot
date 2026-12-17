@@ -71,9 +71,55 @@ def same_partial_view(previous, current):
     return bool(source) and source == selectors(current)
 
 
+# Use the same conservative test for the cache stamp and evidence itself.
+# checkVisibility() alone accepts zero-area boxes and transparent glyphs.
+# Unknown clip geometry cannot prove that the underlying text was rendered.
+PAINTED_EVIDENCE = r"""
+ const paintBounds=new WeakMap(),paintedNodes=new WeakMap();
+ const bounds=(node,depth=0)=>{
+   if(!node)return [-Infinity,-Infinity,Infinity,Infinity];
+   if(paintBounds.has(node))return paintBounds.get(node);
+   if(depth>=64)return null;
+   const parent=node.parentElement || node.getRootNode().host;
+   let area=bounds(parent,depth+1);
+   if(area){
+     const s=getComputedStyle(node);
+     if(s.contentVisibility==='hidden'||(s.clipPath&&s.clipPath!=='none')||(s.clip&&s.clip!=='auto')||
+        /\bopacity\(0(?:\.0+)?%?\)/i.test(s.filter))area=null;
+     else{
+       const x=/^(?:hidden|clip)$/.test(s.overflowX),y=/^(?:hidden|clip)$/.test(s.overflowY);
+       if(x||y){
+         const r=node.getBoundingClientRect();
+         area=[x?Math.max(r.left,area[0]):area[0],y?Math.max(r.top,area[1]):area[1],
+               x?Math.min(r.right,area[2]):area[2],y?Math.min(r.bottom,area[3]):area[3]];
+       }
+     }
+   }
+   paintBounds.set(node,area);
+   return area;
+ };
+ const painted=e=>{
+   if(paintedNodes.has(e))return paintedNodes.get(e);
+   const area=e.checkVisibility({checkOpacity:true,opacityProperty:true,
+     checkVisibilityCSS:true,visibilityProperty:true})&&bounds(e);
+   let ok=false;
+   if(area){
+     const box=e.getBoundingClientRect(),style=getComputedStyle(e);
+     const ink=style.webkitTextFillColor||style.color;
+     ok=Math.min(box.right,area[2])>Math.max(box.left,area[0]) &&
+        Math.min(box.bottom,area[3])>Math.max(box.top,area[1]) && parseFloat(style.fontSize)>0 &&
+        !/^(?:transparent|rgba\([^)]*,\s*0(?:\.0+)?\)|.*\/\s*0(?:\.0+)?%?\))$/i.test(ink);
+   }
+   paintedNodes.set(e,ok);
+   return ok;
+ };
+"""
+
+
 # CSSOM changes do not necessarily mutate the tree or change innerText.
 # A cache entry is valid only when the complete bounded rendering agrees.
 RENDER_REVISION = """s=>{
+""" + PAINTED_EVIDENCE + """
  const roots=[document], flags=[];
  const text=document.body?.innerText ?? '';
  let complete=text.length<=131072;
@@ -82,9 +128,7 @@ RENDER_REVISION = """s=>{
    for(let node=walker.nextNode();node;node=walker.nextNode()){
      if(flags.length>=6000 || (node.shadowRoot&&roots.length>=64)){complete=false;break;}
      if(node.shadowRoot)roots.push(node.shadowRoot);
-     flags.push(node.getClientRects().length && node.checkVisibility({
-       checkOpacity:true,opacityProperty:true,checkVisibilityCSS:true,visibilityProperty:true
-     }) ? '1':'0');
+     flags.push(painted(node) ? '1':'0');
    }
  }
  const signature=complete ? flags.join('') : null;
@@ -97,11 +141,9 @@ RENDER_REVISION = """s=>{
 }"""
 
 
-RENDERED_EVIDENCE = r"""
+RENDERED_EVIDENCE = PAINTED_EVIDENCE + r"""
  const shownIn = (e,dialog) => !e.closest('[hidden],[inert],[aria-hidden=true]') &&
-   e.closest('dialog,[role=dialog],[role=alertdialog]')===dialog &&
-   e.getClientRects().length && e.checkVisibility({checkOpacity:true,opacityProperty:true,
-      checkVisibilityCSS:true,visibilityProperty:true});
+   e.closest('dialog,[role=dialog],[role=alertdialog]')===dialog && painted(e);
  const shown = e => shownIn(e,null);
  const readableIn = (e,dialog) => {
    const privateRegion = 'form,input,select,textarea,[contenteditable]:not([contenteditable=false])';
