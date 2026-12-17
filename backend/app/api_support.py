@@ -69,7 +69,7 @@ def output(item):
     if isinstance(result.get("execution_state"), dict):
         result["execution_state"] = {
             key: value for key, value in result["execution_state"].items()
-            if key not in {"agent_record_scope", "research_checkpoint", "effect_ledger"}
+            if key not in {"agent_record_scope", "research_checkpoint", "review_ledger", "effect_ledger"}
         }
     if hasattr(item, "job_type"):
         result["failure"] = (item.execution_state or {}).get("failure")

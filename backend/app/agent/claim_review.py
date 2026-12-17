@@ -1,41 +1,30 @@
 """Independent, read-only checks at the agent's publication boundary.
 
-Only a frozen projection crosses into the two local specialists. They cannot
+Only a frozen projection crosses into the local specialists. They cannot
 delegate, dispatch a tool, see prompts or issue a positive completion verdict.
 """
-import asyncio
 import hashlib
 import json
-from dataclasses import asdict, dataclass
-import time
+from dataclasses import asdict
+from functools import partial
+from threading import Lock
+from types import MappingProxyType
 
-from ..concurrency import database_call
-from ..db import AgentTask, transaction
-from ..jobs import owned_job
+from ..config import settings
 from ..research.graph import Observations, subject_supported
-from ..research.integrity import quoted_support
+from ..research.integrity import quantities, quoted_support
+from ..research.statements import statements as split_statements
+from .coordination import dispatch, reserve as reserve
 from .research import comparison_number_supported
+from .review_protocol import Assertion, Finding, Review, digest, publication
 
 
-@dataclass(frozen=True, slots=True)
-class Assertion:
-    number: int
-    text: str
-    references: tuple[str, ...]
-
-
-@dataclass(frozen=True, slots=True)
-class Finding:
-    role: str
-    claim: int
-    problem: str
-    evidence: tuple[str, ...]
-
-
-def analyze(assertions, excerpts, subjects, factual=True):
+def analyze(assertions, excerpts, subjects, factual=True, checkpoint=None):
     """The analyst sees only the final cited subset, never unrelated numbers."""
     findings = []
     for item in assertions:
+        if checkpoint:
+            checkpoint()
         quotes = [excerpts[key] for key in item.references]
         supported = comparison_number_supported(item.text, quotes, subjects)
         if (not supported or not quoted_support(item.text, quotes)
@@ -44,48 +33,79 @@ def analyze(assertions, excerpts, subjects, factual=True):
     return findings
 
 
-def challenge(statements, observations):
+class _Counterevidence:
+    """Build the deterministic index once, after admission, even for concurrent readers."""
+
+    def __init__(self, observations):
+        self._rows = observations
+        self._lock = Lock()
+        self._index = None
+
+    def contrary(self, text, checkpoint):
+        with self._lock:
+            if self._index is None:
+                self._index = Observations({key: {"quote": quote} for key, quote in self._rows}, checkpoint=checkpoint)
+        return self._index.contrary(text)
+
+
+def challenge(statements, observations, checkpoint=None):
     """The critic sees counterevidence even when the answer omitted it."""
-    index = Observations({key: {"quote": quote} for key, quote in observations})
+    index = observations if isinstance(observations, _Counterevidence) else _Counterevidence(tuple(observations))
     findings = []
     for number, text in statements:
-        contrary = index.contrary(text)
+        if checkpoint:
+            checkpoint()
+        contrary = index.contrary(text, checkpoint)
         if contrary:
             findings.append(Finding("critic", number, "conflicting_observation", tuple(contrary)))
     return findings
 
 
-def reserve(job_id, token):
-    """Debit both specialists in one fenced transaction, even on interruption."""
-    with transaction() as session:
-        job = owned_job(session, job_id, token, write=True)
-        if job.cancel_requested:
-            raise asyncio.CancelledError
-        task = session.get(AgentTask, job.id)
-        budget = task.memory["adaptive_budget"]
-        if budget["deadline"] <= time.time():
-            raise TimeoutError("Independent review deadline exhausted")
-        if job.status == "paused" or job.pause_requested or task.pending_step_id is not None:
-            return None
-        if job.status not in {"running", "waiting_user"}:
-            raise ValueError("Review requires an active task")
-        maximum = 2 * min(20, budget["max_steps"], task.options["max_steps"])
-        used = job.execution_state.get("review_units", 0)
-        if type(used) is not int or used < 0 or used + 2 > maximum:
-            raise ValueError("Independent review budget exhausted")
-        job.execution_state = {**job.execution_state, "review_units": used + 2}
-        return used + 2, maximum
+def investigate(assertions, excerpts, index, checkpoint=None):
+    """Search for disputes phrased like the source instead of the answer."""
+    probes = []
+    for item in assertions:
+        if checkpoint:
+            checkpoint()
+        if len(item.references) != 1:
+            continue
+        quote = excerpts[item.references[0]]
+        if quote == item.text or len(list(split_statements(quote))) != 1:
+            continue
+        values = quantities(item.text)
+        if values and values == quantities(quote):
+            probes.append((item.number, quote))
+    if not probes:
+        return []
+    # The researcher independently tests the cited wording. Specialist
+    # agreement supplies no additional source and cannot remove a veto.
+    findings = []
+    for number, quote in probes:
+        if checkpoint:
+            checkpoint()
+        if contrary := index.contrary(quote, checkpoint):
+            findings.append(Finding("researcher", number, "disputed_attribution", tuple(contrary)))
+    return findings
 
 
-def delegate_review(assertions, observations):
+def delegate_review(assertions, observations, enabled=True):
     # Small submissions pay more for coordination than for both checks.
     # Retain the same checks in either path. No child can authorize execution.
-    return bool(assertions) and (len(assertions) > 1 or len(observations) > 2
+    return enabled and bool(assertions) and (len(assertions) > 1 or len(observations) > 2
                                  or sum(len(text) for _, text in observations) > 4096)
+
+
+def _current(rows, evidence):
+    return len(rows) == len(evidence) and {row["id"]: row for row in rows} == evidence
 
 
 async def review(runner, claims, verification, claim_checks, evidence, subjects=()):
     """Reconcile the verifier with objective citations and independent vetoes."""
+    runner.memory["claim_review"] = {"version": 2, "mode": "pending", "vetoes": 1}
+    runner.memory["review_stamp"] = "pending"
+    if (len(claims) > 30 or len(evidence) > 200 or sum(len(row["quote"]) for row in evidence.values()) > 1_000_000
+            or any(type(key) is not str or row.get("id", key) != key for key, row in evidence.items())):
+        raise ValueError("Evidence exceeds bounded review capacity or has an invalid identity")
     checked = {row.criterion: row for row in verification.checks if row.met}
     supported = {key for row in checked.values() for key in row.evidence_ids}
     assertions, findings = [], []
@@ -104,40 +124,38 @@ async def review(runner, claims, verification, claim_checks, evidence, subjects=
             continue
         assertions.append(Assertion(number, claim.text, refs))
 
-    # Task limits are 30 claims and up to 200 evidence rows. Reject overflow
-    # instead of silently losing possible contradictions during compaction.
-    if len(evidence) > 200 or sum(len(row["quote"]) for row in evidence.values()) > 1_000_000:
-        raise ValueError("Evidence exceeds bounded review capacity")
     assertions = tuple(assertions)
-    excerpts = {key: evidence[key]["quote"] for item in assertions for key in item.references}
-    statements = tuple((item.number, item.text) for item in assertions)
     observations = tuple((key, row["quote"]) for key, row in evidence.items())
-    parallel = hasattr(runner, "token") and delegate_review(assertions, observations)
+    parallel = hasattr(runner, "token") and delegate_review(assertions, observations, settings().agent_parallel_review)
     factual = bool(getattr(runner, "research_mode", False))
-    receipt = {"version": 1, "mode": "paired" if parallel else "inline",
+    receipt = {"version": 2, "mode": "paired" if parallel else "inline",
                "assertions": len(assertions), "observations": len(observations)}
-    if parallel:
-        async with asyncio.timeout(max(0, runner.deadline - time.time())):
-            while True:
-                await runner.gate.wait()
-                if admission := await database_call(reserve, runner.id, runner.token):
-                    break
-                await asyncio.sleep(0.25)
-        receipt.update(used=admission[0], maximum=admission[1])
-        # Reuse the worker's bounded pool. No clients or mutable task state cross threads.
-        results = await asyncio.gather(
-            database_call(analyze, assertions, excerpts, tuple(subjects), factual),
-            database_call(challenge, statements, observations),
-        )
-        for group in results:
-            findings.extend(group)
-    elif assertions:
-        findings.extend(analyze(assertions, excerpts, tuple(subjects), factual))
-        findings.extend(challenge(statements, observations))
+    if assertions:
+        attached = bool(runner.memory.get("evidence"))
+        if attached and not _current(runner.memory["evidence"], evidence):
+            raise ValueError("Review evidence changed before verification")
+        assignment = Review(assertions, observations, tuple(subjects), factual)
+        binding = assignment.binding(claims, verification, evidence)
+        excerpts = MappingProxyType({key: evidence[key]["quote"] for item in assertions for key in item.references})
+        statements = tuple((item.number, item.text) for item in assertions)
+        counterevidence = _Counterevidence(observations)
+        calls = {"analyst": partial(analyze, assertions, excerpts, tuple(subjects), factual),
+                 "critic": partial(challenge, statements, counterevidence)}
+        if "researcher" in assignment.roles:
+            calls["researcher"] = partial(investigate, assertions, excerpts, counterevidence)
+        reports, usage = await dispatch(runner, assignment, binding, calls, parallel=parallel)
+        if (assignment.binding(claims, verification, evidence) != binding
+                or (attached and not _current(runner.memory.get("evidence", []), evidence))):
+            raise ValueError("Review inputs changed during verification")
+        receipt.update(usage)
+        receipt["roles"] = list(assignment.roles)
+        for role in assignment.roles:
+            findings.extend(assignment.decode(role, reports[role]))
+        receipt["publication"] = publication(((item.text, item.references) for item in assertions), evidence)
     # A fabricated assertion contradicting its sole citation does not make
     # the source disputed. Require two different observed statements.
     unsupported = {item.claim for item in findings if item.role == "analyst"}
-    if any(item.problem == "conflicting_observation" and item.claim not in unsupported for item in findings):
+    if any(item.role in {"critic", "researcher"} and item.claim not in unsupported for item in findings):
         # A general objective verdict cannot overrule a specific contradiction.
         # Invalidate earlier positive summaries, keeping the original observations.
         runner.memory.pop("research_partial", None)
@@ -147,6 +165,7 @@ async def review(runner, claims, verification, claim_checks, evidence, subjects=
     receipt["findings"] = [asdict(item) for item in findings][:12]
     receipt["vetoes"] = len(findings)
     runner.memory["claim_review"] = receipt
+    runner.memory["review_stamp"] = digest(receipt)
     for issue in findings:
         name = f"Claim {issue.claim}: {claims[issue.claim - 1].text}"
         if name in checked:
@@ -173,6 +192,46 @@ def publishable(result, memory, *, require_receipt=False):
     except (TypeError, ValueError, KeyError, AttributeError, IndexError):
         # Incomplete and incompatible legacy snapshots cannot promote skills.
         return False
+
+
+def _recheck_legacy(claims, stored, *, verbatim_only):
+    """Old receipts have no input digest. Check their present evidence anew."""
+    if (len(claims) > 30 or len(stored) > 200 or sum(len(row["quote"]) for row in stored.values()) > 1_000_000):
+        return False
+    assertions = []
+    for number, item in enumerate(claims, 1):
+        refs = tuple(item["evidence_ids"])
+        if not 1 <= len(refs) <= 20 or not set(refs) <= stored.keys() or not 1 <= len(item["text"]) <= 2000:
+            return False
+        if verbatim_only and (len(refs) != 1
+                              or " ".join(item["text"].split()) != " ".join(stored[refs[0]]["quote"].split())):
+            return False
+        assertions.append(Assertion(number, item["text"], refs))
+    counterevidence = _Counterevidence(tuple((key, row["quote"]) for key, row in stored.items()))
+    excerpts = {ref: stored[ref]["quote"] for item in assertions for ref in item.references}
+    return (not analyze(assertions, excerpts, ())
+            and not challenge(((item.number, item.text) for item in assertions), counterevidence)
+            and not investigate(assertions, excerpts, counterevidence))
+
+
+def _reviewed(claims, memory, stored):
+    # Directory and structured-only submissions have distinct coverage gates.
+    if not claims:
+        return True
+    review = memory.get("claim_review")
+    if "review_stamp" not in memory and "claim_review" not in memory:
+        return _recheck_legacy(claims, stored, verbatim_only=True)
+    if (not isinstance(review, dict) or review.get("assertions") != len(claims) or review.get("vetoes") != 0
+            or review.get("findings") != [] or review.get("disputed") or review.get("mode") not in {"paired", "inline"}):
+        return False
+    if type(review.get("version")) is not int:
+        return False
+    if review["version"] == 1 and "review_stamp" not in memory:
+        return (review.get("observations") == len(stored)
+                and _recheck_legacy(claims, stored, verbatim_only=False))
+    return (review.get("version") == 2 and memory.get("review_stamp") == digest(review)
+            and review.get("publication") == publication(
+                ((claim["text"], claim["evidence_ids"]) for claim in claims), stored))
 
 
 def _confirmed(result, memory):
@@ -207,6 +266,8 @@ def _confirmed(result, memory):
     if any(not row.get("step_id") or row["id"] not in stored or any(
         stored[row["id"]].get(key) != row.get(key) for key in ("step_id", "url", "quote")
     ) for row in evidence):
+        return False
+    if not _reviewed(claims, memory, stored):
         return False
     checks = verification.get("checks") or []
     if not checks or any(c.get("met") is not True or not c.get("evidence_ids")
