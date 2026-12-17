@@ -871,10 +871,15 @@ class Research:
         conflicts = len(self.evidence_graph["conflicts"])
         self.metrics.update(evidence_conflicts=conflicts, disputed_claims=disputed,
                             context_only_citations=contextual)
+        # Reapply the answer-wide source requirement after citation pruning
+        # and on recovered final batches, including quick and technical modes.
+        used = {i for claim in valid for i in claim["evidence"]}
+        if used and len(supporting_groups(used, retained, self.sources)) < 2:
+            self.result_quality = "partial"
+            note = "The answer relies on fewer than two potentially independent source groups."
+            if note not in self.notes:
+                self.notes.append(note)
         if contextual:
-            if len({origin for node in self.evidence_graph["claims"]
-                    for origin in node["potential_origins"]}) < 2:
-                self.result_quality = "partial"
             self.notes.append("Passages that provided only context were removed from factual citations.")
         if conflicts:
             self.result_quality = "partial"

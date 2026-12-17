@@ -325,8 +325,9 @@ def test_paraphrase_cannot_hide_a_disputed_measurement():
 
 
 @pytest.mark.parametrize("legacy", [True, False])
-async def test_recovery_recomputes_potential_origins_for_finished_synthesis(legacy):
-    engine = research(CAPACITY, LAB)
+@pytest.mark.parametrize("mode", [Mode.FACT_CHECK, Mode.QUICK])
+async def test_recovery_recomputes_potential_origins_for_finished_synthesis(legacy, mode):
+    engine = research(CAPACITY, LAB, mode=mode)
     engine.search_done = engine.synthesis_done = True
     for source in engine.sources.values():
         source["metadata"] = {"og:site_name": "Same News Service"}
@@ -335,9 +336,49 @@ async def test_recovery_recomputes_potential_origins_for_finished_synthesis(lega
     if legacy:
         state.update(version=2, policy=policy_stamp(2))
         state.pop("scope")
-    resumed = research(saved=state)
+    resumed = research(saved=state, mode=mode)
     assert resumed.resumed
     result = await resumed.run()
     assert result["quality"] == "partial"
     assert result["claims"][0]["independent_sources"] == 1
     assert result["metrics"]["shared_origin_sources"] == 2
+
+
+@pytest.mark.parametrize(
+    "claim,observations",
+    [
+        ("Alpha grew 1,23%.", ["Alpha grew 5%.", "Yesterday Alpha grew 5%."]),
+        (
+            "Alpha costs $100 and Beta costs $50.",
+            ["Alpha costs $50 Beta costs $100.", "Beta costs $100 Alpha costs $50."],
+        ),
+        ("The Alpha test failed.", ["The Alpha test passed.", "An independent review found the Alpha test passed."]),
+        ("The Alpha test passed.", ["Our Alpha test failed.", "The Alpha test failed."]),
+        ("The Alpha test failed.", ["Yesterday the Alpha test passed.", "We report that Alpha passed."]),
+    ],
+)
+def test_wrong_outcome_or_misbound_measurement_is_not_publishable(claim, observations):
+    engine = research(*observations)
+    engine.claims = [{"text": claim, "kind": "fact", "evidence": ["0", "1"]}]
+    engine.audit_final_claims()
+    assert engine.result_quality == "partial"
+    assert all(row["kind"] != "fact" for row in engine.claims)
+
+
+@pytest.mark.parametrize(
+    "claim,observations",
+    [
+        ("Alpha grew 1,23%.", ["Alpha grew 1,23%.", "Yesterday Alpha grew 1.23%."]),
+        (
+            "Alpha costs $100 and Beta costs $50.",
+            ["Alpha costs $100 Beta costs $50.", "Beta costs $50 Alpha costs $100."],
+        ),
+        ("The Alpha test failed.", ["The Alpha test failed.", "Our Alpha test failed."]),
+    ],
+)
+def test_attributed_literal_controls_remain_eligible(claim, observations):
+    engine = research(*observations)
+    engine.claims = [{"text": claim, "kind": "fact", "evidence": ["0", "1"]}]
+    engine.audit_final_claims()
+    assert engine.result_quality == "complete"
+    assert engine.claims[0]["text"] == claim

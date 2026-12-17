@@ -25,7 +25,7 @@ UNITS = (
 NUMBER = re.compile(
     r"(?<![\w.,])(?=\S)(?P<sign>[+\-−])?\s*(?P<symbol>₦|€|£|\$)?\s*"
     r"(?P<currency>USD|NGN|EUR|GBP|CAD|AUD|JPY|INR|ZAR)?\s*"
-    r"(?P<value>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+)(?![\d.,]\d)"
+    r"(?P<value>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+,\d+|\d+(?:\.\d+)?|\.\d+)(?![\d.,]\d)"
     r"(?:\s*(?P<scale>thousand|million|billion|trillion)\b)?"
     r"(?:\s*(?P<unit>" + UNITS + r")(?=\b|(?<=%)))?", re.I
 )
@@ -160,7 +160,12 @@ def quantities(text):
             # Build the exponent directly. Multiplying even by one under
             # the default decimal context can round long identifiers.
             exponent = SCALE_EXPONENTS.get((match["scale"] or "").casefold(), 0)
-            digits = match["value"].replace(",", "")
+            # Preserve conventional grouped thousands. A single comma
+            # with a non-three-digit fraction is a decimal separator.
+            raw = match["value"]
+            fraction = raw.partition(",")[2]
+            comma_decimal = fraction.isdigit() and len(fraction) != 3
+            digits = raw.replace(",", "." if comma_decimal else "")
             value = Decimal(f"{digits}e{exponent}")
             if match["sign"] in {"-", "−"}:
                 value = value.copy_negate()
@@ -184,11 +189,28 @@ def quantities(text):
     return found
 
 
+def _clauses(text):
+    for part in re.split(r"(?<=[.!?;,])\s+|\s+(?i:and|while|whereas|but)\s+", text):
+        # Rendered lists can omit both punctuation and conjunctions.
+        # Split repeated same-unit amounts at intervening subject labels.
+        amounts = quantities(part)
+        start = 0
+        if len({unit for unit, _ in amounts}) < len(amounts):
+            matches = list(NUMBER.finditer(part))
+            for left, right in zip(matches, matches[1:]):
+                gap = part[left.end():right.start()]
+                labels = re.findall(r"[^\W\d_]+", gap.casefold())
+                if set(labels) - {"to", "or", "through", "until", "vs", "versus"}:
+                    yield part[start:left.end()]
+                    start = left.end()
+        yield part[start:]
+
+
 def _measurements(text):
     """Keep distinguishable entity, date and column tokens beside their values."""
     # Split independent observations before matching. Retain a date or year
     # as a local anchor so it cannot migrate to a neighbouring observation.
-    for part in re.split(r"(?<=[.!?;,])\s+|\s+(?i:and|while|whereas|but)\s+", text):
+    for part in _clauses(text):
         values = quantities(part)
         if not values:
             continue

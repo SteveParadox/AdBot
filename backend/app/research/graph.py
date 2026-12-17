@@ -16,13 +16,33 @@ NEGATION = re.compile(r"\bnot\b(?!\s+(?:only|less|more|necessarily)\b)", re.I)
 COUNT = re.compile(r"\b(?:is|was|were|are|costs?|has|had|reached|totalled|totaled)\s*$", re.I)
 
 
+OUTCOMES = {
+    "passed": ("test", True),
+    "failed": ("test", False),
+    "approved": ("approval", True),
+    "rejected": ("approval", False),
+    "enabled": ("enabled", True),
+    "disabled": ("enabled", False),
+    "available": ("available", True),
+    "unavailable": ("available", False),
+}
+
+
 def _statements(text):
     for sentence in re.split(r"(?<=[.!?])\s+", text):
         if "?" in sentence or not sentence.strip():
             continue
         words = tuple(re.findall(r"\w+|[%$£₦€]", NEGATION.sub("", sentence).casefold()))
         if 2 <= len(words) <= 48:
-            yield ("opposite_polarity", words), bool(NEGATION.search(sentence))
+            negated = bool(NEGATION.search(sentence))
+            yield ("opposite_polarity", words), negated
+            status = [word for word in words if word in OUTCOMES]
+            if len(status) == 1:
+                family, positive = OUTCOMES[status[0]]
+                # Match status opposites on the same ordered subject,
+                # preserving time and location qualifiers.
+                frame = tuple("#" if word in OUTCOMES else word for word in words if word not in {"a", "an", "the"})
+                yield ("opposite_polarity", family, frame), positive != negated
         matches = list(NUMBER.finditer(sentence))
         if len(matches) != 1 or NEGATION.search(sentence):
             continue
@@ -73,8 +93,24 @@ def _named(text):
     return {word.casefold() for word in re.findall(r"\b[A-Z][\w-]+", text)} & _anchors(text)
 
 
+def _outcomes(text):
+    for sentence in re.split(r"(?<=[.!?])\s+", text):
+        states = [OUTCOMES[word] for word in tokens(sentence) if word in OUTCOMES]
+        if len(states) == 1:
+            family, positive = states[0]
+            yield family, positive != bool(NEGATION.search(sentence))
+
+
 def subject_supported(text, quotes):
-    """Reject an ungrounded named subject when the same predicate names another."""
+    """Reject direct subject swaps and outcomes contradicted by every cited status."""
+    expected = set(_outcomes(text))
+    if expected:
+        observed_states = {state for quote in quotes for state in _outcomes(quote)}
+        if any(
+            (family, not value) in observed_states and (family, value) not in observed_states
+            for family, value in expected
+        ):
+            return False
     named = _named(text)
     if not named:
         return True
