@@ -140,12 +140,10 @@ READ_DIRECTORY = r"""options => {
  const groups = new Map();
  const suppressed = new Set();
  const skipped = [];
- const topicLink = e => e.matches('[rel~=tag],[itemprop=keywords],[data-tag-label]') ||
-   /\/(?:tags?|topics?|categor(?:y|ies))\/[^/]+\/?$/i.test(e.pathname || '');
  for (const card of cards.slice(0, scanLimit)) {
    if (suppressed.has(card)) continue;
    if (!readable(card)) {skipped.push(card); continue;}
-   const titles = [...card.querySelectorAll('h2,h3,h4,[itemprop=name],th[scope=row],td:first-child')].filter(visible);
+   const titles = [...card.querySelectorAll(titleSelector+',th[scope=row],td:first-child')].filter(visible);
    const title = titles[0];
    const overlay = overlays.get(card);
    const links = [...card.querySelectorAll('a[href]')].filter(e=>visible(e) && !topicLink(e));
@@ -155,13 +153,13 @@ READ_DIRECTORY = r"""options => {
    const name = clean(title?.innerText || overlay?.name || anchor.innerText);
    const quote = clean(card.innerText);
    if (!name || !quote.includes(name)) {skipped.push(card); continue;}
-   const labelNodes = [...card.querySelectorAll('[itemprop=category],[data-category-label],.category')].filter(visible);
+   const labelNodes = [...card.querySelectorAll(categorySelector)].filter(visible);
    const labels = labelNodes.map(e=>clean(e.innerText)).filter(Boolean);
    const inline = [...card.innerText.matchAll(/(?:^|\n)\s*(?:category|type):\s*([^\n]+)/gi)].map(m=>clean(m[1]));
    const category = labels[0] || inline[0] || '';
    // A label or tag can itself be marked up as a paragraph. Keep metadata
    // separate from claims about the record's function, even under wrappers.
-   const tagNodes = [...card.querySelectorAll('a[href],[itemprop=keywords],[data-tag-label]')]
+   const tagNodes = [...card.querySelectorAll(topicSelector)]
      .filter(e=>visible(e) && topicLink(e));
    const topics = tagNodes.map(e=>clean(e.innerText)).filter(Boolean);
    // Cards often repeat their accessible title between badges and prose.
