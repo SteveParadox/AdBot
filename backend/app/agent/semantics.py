@@ -9,7 +9,7 @@ CONTROL_SELECTOR = (
     "[role],[tabindex],[aria-live]"
 )
 
-METADATA = r"""e => {
+METADATA = r"""(e,scan) => {
  const text = v => String(v||'').trim().replace(/\s+/g,' ').slice(0,200);
  const refs = a => (e.getAttribute(a)||'').split(/\s+/).filter(Boolean);
  const labels = [...(e.labels||[])].map(l=>text(l.textContent));
@@ -20,6 +20,24 @@ METADATA = r"""e => {
  const visible=!!(r.width&&r.height)&&s.visibility!=='hidden'&&s.display!=='none'&&!e.closest('[hidden],[aria-hidden=true]');
  const bool=a=> e.hasAttribute(a)?e.getAttribute(a)==='true':null;
  const form=e.form||e.closest('form');
+ const invalid=x=>!!(x.willValidate&&!x.validity.valid)||
+   !['','false'].includes((x.getAttribute('aria-invalid')||'').trim().toLowerCase());
+ // Share form summaries only within a single synchronous observation.
+ let invalidCount=scan?.forms?.get(form);
+ if(form&&invalidCount===undefined){
+   const fields=new Set(form.elements);
+   for(const field of form.querySelectorAll('[aria-invalid]')){
+     if(!field.form||field.form===form)fields.add(field);
+   }
+   invalidCount=0;
+   for(const field of fields){
+     if(invalid(field)&&!field.matches(':disabled')&&!field.closest('[aria-disabled=true]'))invalidCount++;
+   }
+   scan?.forms?.set(form,invalidCount);
+ }
+ const readable=node=>node&&node.getClientRects().length&&getComputedStyle(node).visibility==='visible'&&
+   !node.closest('[hidden],[inert],[aria-hidden=true],input,textarea,select,[contenteditable=true]')&&
+   !node.querySelector('input,textarea,select,[contenteditable=true]');
  const searchScope=e.closest('search,[role=search]');
  const searchName=[fallback_name,e.getAttribute('placeholder'),e.getAttribute('name')].filter(Boolean).join(' ');
  const searchSemantics=role==='searchbox'||type==='search'||!!searchScope||
@@ -27,7 +45,21 @@ METADATA = r"""e => {
  const landmark=e.closest('dialog,[role=dialog],[role=alertdialog],form,section[aria-label],section[aria-labelledby],section:has(> :is(h1,h2,h3,h4,h5,h6,[role=heading])),[role=region],article,nav,main');
  const heading=landmark?.querySelector(':scope > :is(h1,h2,h3,h4,h5,h6,[role=heading])')||
    landmark?.querySelector('h1,h2,h3,h4,h5,h6,[role=heading]');
- const context=landmark?{tag:landmark.tagName.toLowerCase(),id:landmark.id||null,role:landmark.getAttribute('role')||({form:'form',dialog:'dialog',nav:'navigation',main:'main',article:'article'}[landmark.tagName.toLowerCase()])||'region',name:text((landmark.getAttribute('aria-labelledby')||'').split(/\s+/).map(id=>e.getRootNode().getElementById(id)?.textContent||'').join(' ')||landmark.getAttribute('aria-label')),heading:text(heading?.textContent)}:null;
+ let context=landmark?{tag:landmark.tagName.toLowerCase(),id:landmark.id||null,role:landmark.getAttribute('role')||({form:'form',dialog:'dialog',nav:'navigation',main:'main',article:'article'}[landmark.tagName.toLowerCase()])||'region',name:text((landmark.getAttribute('aria-labelledby')||'').split(/\s+/).map(id=>e.getRootNode().getElementById(id)?.textContent||'').join(' ')||landmark.getAttribute('aria-label')),heading:text(heading?.textContent)}:null;
+ const row=e.closest('tr,[role=row]'), item=e.closest('[aria-posinset]');
+ const legend=e.closest('fieldset')?.querySelector(':scope > legend');
+ const local={};
+ if(row){
+   const headers=row.querySelectorAll(':scope > th[scope=row],:scope > [role=rowheader]');
+   if(headers.length===1&&readable(headers[0]))local.row_header=text(headers[0].innerText);
+   if(row.hasAttribute('aria-rowindex'))local.row_index=text(row.getAttribute('aria-rowindex'));
+ }
+ if(item){
+   local.position=text(item.getAttribute('aria-posinset'));
+   local.set_size=text(item.getAttribute('aria-setsize'));
+ }
+ if(readable(legend))local.legend=text(legend.innerText);
+ if(Object.keys(local).length)context={name:'',heading:'',...context,...local};
  let modalBlocked=false,hostBlocked=false;
  for(let node=e;node;node=node.getRootNode().host){
  const root=node.getRootNode();
@@ -40,6 +72,8 @@ METADATA = r"""e => {
  if(modals.length>0&&(!modal||!modal.contains(node)))modalBlocked=true;
  }
  const sensitive=['password','file','hidden'].includes(type)||((['input','textarea','select'].includes(tag)||e.isContentEditable)&&(/password|credit.?card|card.?number|cvc|cvv|api.?key|access.?token|secret/i.test([fallback_name,e.name,e.autocomplete].join(' '))||/^cc-/.test(e.autocomplete||'')));
+ const error=invalid(e)&&!sensitive?refs('aria-errormessage').slice(0,4)
+   .map(id=>e.getRootNode().getElementById(id)).filter(readable).map(n=>text(n.innerText)).join(' '):'';
  const disabled=hostBlocked||!!e.matches(':disabled')||!!e.closest('[aria-disabled=true],[inert]');
  const readonly=!!e.readOnly||e.getAttribute('aria-readonly')==='true';
  const value=sensitive?'[redacted]':text(e.value??e.getAttribute('aria-valuenow')??(e.isContentEditable?e.textContent:''));
@@ -52,12 +86,14 @@ METADATA = r"""e => {
    current:nativeRange?e.value:text(e.getAttribute('aria-valuenow')),
    value_text:text(e.getAttribute('aria-valuetext'))}:null;
  return {...(slider?{slider}:{}),role,name:fallback_name,accessible_name:fallback_name,text:['status','alert','dialog','alertdialog','tabpanel','progressbar'].includes(role)||e.hasAttribute('aria-live')?text(e.innerText):'',description:text(refs('aria-describedby').map(id=>e.getRootNode().getElementById(id)?.textContent||'').join(' ')||e.getAttribute('aria-description')),labels,placeholder:text(e.getAttribute('placeholder')),tag,type,visible,disabled,enabled:!disabled,readonly,sensitive,
- focusable:(e.tabIndex>=0||e.hasAttribute('tabindex')||e.isContentEditable)&&!disabled,tabbable:e.tabIndex>=0&&!disabled,focused:e.getRootNode().activeElement===e,expanded:bool('aria-expanded'),pressed:e.getAttribute('aria-pressed'),checked:e.hasAttribute('aria-checked')?e.getAttribute('aria-checked'):['checkbox','radio'].includes(type)?e.checked:null,selected:e.hasAttribute('aria-selected')?bool('aria-selected'):tag==='option'?e.selected:null,
- required:!!e.required||e.getAttribute('aria-required')==='true',invalid:e.getAttribute('aria-invalid')==='true'||!!(e.willValidate&&!e.validity.valid),validation_message:sensitive?'':text(e.validationMessage),value,
+ focusable:(e.tabIndex>=0||e.hasAttribute('tabindex')||e.isContentEditable)&&!disabled,tabbable:e.tabIndex>=0&&!disabled,focused:e.getRootNode().activeElement===e,
+ expanded:tag==='summary'&&e.parentElement?.tagName==='DETAILS'?e.parentElement.open:bool('aria-expanded'),
+ pressed:e.getAttribute('aria-pressed'),checked:e.hasAttribute('aria-checked')?e.getAttribute('aria-checked'):['checkbox','radio'].includes(type)?e.checked:null,selected:e.hasAttribute('aria-selected')?bool('aria-selected'):tag==='option'?e.selected:null,
+ required:!!e.required||e.getAttribute('aria-required')==='true',invalid:invalid(e),validation_message:sensitive?'':text(error||e.validationMessage),value,
  controls:refs('aria-controls'),labelledby:refs('aria-labelledby'),describedby:refs('aria-describedby'),active_descendant:e.getAttribute('aria-activedescendant'),busy:bool('aria-busy'),live:e.getAttribute('aria-live')||(['status','alert'].includes(role)?role:null),
  href:tag==='a'?e.href:null,rel:tag==='a'?(e.getAttribute('rel')||''):'',dom_id:e.id||null,test_id:e.getAttribute('data-testid'),context,
  search_interface:{search_semantics:searchSemantics,editable:!!e.isContentEditable,scope:!!searchScope},
- form:form?{method:(form.method||'get').toUpperCase(),action:form.action||location.href,search:!!(form.querySelector('input[type=search]')||form.getAttribute('role')==='search'||searchSemantics),name:text(form.getAttribute('aria-label')||form.name),invalid_count:[...form.elements].filter(x=>x.willValidate&&!x.validity.valid).length}:null,
+ form:form?{method:(form.method||'get').toUpperCase(),action:form.action||location.href,search:!!(form.querySelector('input[type=search]')||form.getAttribute('role')==='search'||searchSemantics),name:text(form.getAttribute('aria-label')||form.name),invalid_count:invalidCount}:null,
  safe:e.dataset.adbotSafe==='true',in_view:r.top<innerHeight&&r.bottom>0&&r.left<innerWidth&&r.right>0,
  blocked_by_modal:modalBlocked,
  actionable:visible&&!disabled&&!sensitive&&!modalBlocked&&(e.matches('a[href],button,input,textarea,select,summary,[contenteditable=true],[tabindex]')||['button','link','checkbox','radio','switch','menuitem','menuitemcheckbox','menuitemradio','option','tab','combobox','listbox','slider','spinbutton','treeitem','gridcell'].includes(role)),
@@ -69,8 +105,12 @@ DOM = r"""(state,budget) => {
  state ||= {nodes:new WeakMap(),next:0};
  budget ||= {nodes:6000, controls:2000};
  const metadata=METADATA_FUNCTION;
- const scope=document.querySelector('main,article,[role=main]')||document.body;
+ const modal=[...document.querySelectorAll('dialog[open],[role=dialog][aria-modal=true],[role=alertdialog][aria-modal=true]')]
+   .find(e=>e.getClientRects().length&&getComputedStyle(e).visibility==='visible'&&
+     (e.tagName!=='DIALOG'||e.matches(':modal')||e.getAttribute('aria-modal')==='true'));
+ const scope=modal||document.querySelector('main,article,[role=main]')||document.body||document.documentElement;
  const roots=[[document,0]],elements=[],sensitive_values=[];
+ const scan={forms:new WeakMap()};
  const end=performance.now()+500;
  let visited=0,limited=false;
  for(let i=0;i<roots.length;i++){
@@ -84,14 +124,34 @@ DOM = r"""(state,budget) => {
        else limited=true;
      }
      if(!e.matches(CONTROL_QUERY))continue;
-     const item=metadata(e);
+     const item=metadata(e,scan);
      if(item.sensitive&&e.value)sensitive_values.push(e.value);
      if(!state.nodes.has(e))state.nodes.set(e,++state.next);
      elements.push({...item,index:elements.length,identity:state.nodes.get(e),shadow_depth:depth});
    }
    if(limited&&(visited>=budget.nodes||elements.length>=budget.controls||performance.now()>end))break;
  }
- return {source_url:location.href,title:document.title,text:(scope.innerText||'').slice(0,12000),viewport_text:(scope.innerText||'').slice(0,6000),
+ // The viewport is a sample of intersecting rendered text runs, not the
+ // beginning of the full document. Avoid another walk of child frame text.
+ let viewport='',viewport_limited=false;
+ if(window===window.top){
+   const walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);
+   const range=document.createRange();
+   let count=0;
+   for(let n=walker.nextNode();n;n=walker.nextNode()){
+     if(++count>1500||viewport.length>=6000||performance.now()>end){viewport_limited=true;break}
+     const p=n.parentElement;
+     if(!p||!n.data.slice(0,6001).trim()||p.closest('script,style,textarea,select,[hidden],[inert],[aria-hidden=true],[contenteditable=true]')||
+       getComputedStyle(p).visibility!=='visible')continue;
+     range.selectNodeContents(n);
+     const r=range.getBoundingClientRect();
+     if(r.width&&r.height&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth){
+       viewport+=(viewport?'\n':'')+n.data.slice(0,6001).trim();
+     }
+   }
+ }
+ return {source_url:location.href,title:document.title,text:(scope.innerText||'').slice(0,12000),viewport_text:viewport.slice(0,6000),
+ viewport_limited:viewport_limited||viewport.length>6000,blocking_modal:!!modal,
  headings:[...document.querySelectorAll('h1,h2,h3,[role=heading]')].slice(0,30).map(e=>e.textContent.slice(0,200)),elements,
  candidate_limit:limited,sensitive_values,visited,open_shadow_roots:roots.length-1,
  scroll:{y:Math.round(scrollY),height:document.documentElement.scrollHeight,viewport:innerHeight,at_end:scrollY+innerHeight>=document.documentElement.scrollHeight-5}};

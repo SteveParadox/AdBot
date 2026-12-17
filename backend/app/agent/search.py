@@ -121,7 +121,7 @@ SUGGESTIONS = r"""e => {
  const norm=s=>String(s||'').trim().replace(/\s+/g,' ');
  const visible=n=>!!n.getClientRects().length&&getComputedStyle(n).visibility==='visible'&&!n.closest('[hidden],[inert],[aria-hidden=true],[aria-disabled=true]');
  const roots=[...(e.getAttribute('aria-controls')||'').split(/\s+/),...(e.getAttribute('aria-owns')||'').split(/\s+/)]
-   .filter(Boolean).map(id=>document.getElementById(id)).filter(Boolean);
+   .filter(Boolean).map(id=>e.getRootNode().getElementById(id)).filter(Boolean);
  const scope=e.closest('[role=search],search,form');
  if(scope) roots.push(...scope.querySelectorAll('[role=listbox],[role=menu]'));
  const options=[...new Set(roots.flatMap(r=>[...r.querySelectorAll('[role=option],[role=menuitem],a[href]')]))]
@@ -133,7 +133,7 @@ SUGGESTIONS = r"""e => {
 SUGGESTION_TARGET = r"""(e,query) => {
  const norm=s=>String(s||'').trim().replace(/\s+/g,' ').toLowerCase();
  const roots=[...(e.getAttribute('aria-controls')||'').split(/\s+/),...(e.getAttribute('aria-owns')||'').split(/\s+/)]
-   .filter(Boolean).map(id=>document.getElementById(id)).filter(Boolean);
+   .filter(Boolean).map(id=>e.getRootNode().getElementById(id)).filter(Boolean);
  const scope=e.closest('[role=search],search,form');
  if(scope) roots.push(...scope.querySelectorAll('[role=listbox],[role=menu]'));
  const found=[...new Set(roots.flatMap(r=>[...r.querySelectorAll('[role=option],[role=menuitem],a[href]')]))]
@@ -207,10 +207,12 @@ async def execute_scoped_search(controller, decision, locator, element, binding,
             raise ValueError("Search control detached; reobserve")
         current = await target.evaluate(METADATA)
         form = current.get("form") or {}
-        if (search_interface(current, endpoints) != kind
+        if (search_interface(current, endpoints) != kind or current["context"] != live["context"]
                 or (form.get("method"), form.get("action")) != initial_destination
                 or not await target.evaluate(SAFE_FORM)):
             raise ValueError("Search control or form changed; reobserve")
+        if filled and (current["invalid"] or form.get("invalid_count")):
+            raise ValueError("Search form validation is unresolved; reobserve")
         if filled and not await target.evaluate(
             "(e,q)=>(e.isContentEditable?e.textContent:e.value)===q", query
         ):

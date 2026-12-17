@@ -22,6 +22,49 @@ STATE = """() => JSON.stringify({url:location.href,ready:document.readyState,
  [e.tagName,e.type==='password'||e.type==='file'?'':e.value,e.checked,e.disabled,e===e.getRootNode().activeElement,e.getAttribute('aria-expanded'),e.getAttribute('aria-checked'),e.getAttribute('aria-selected'),e.getAttribute('aria-valuenow'),e.getAttribute('aria-activedescendant'),e.getAttribute('aria-busy'),!!e.getClientRects().length])})""".replace("VISIBLE_TEXT", VISIBLE_TEXT)
 
 
+CONTROL_OUTCOME = r"""(e,{state,value,controls}) => {
+ if(!e.isConnected)return false;
+ const native=state==='checked'&&e.matches('input[type=checkbox],input[type=radio]');
+ const summary=state==='expanded'&&e.tagName==='SUMMARY'&&e.parentElement?.tagName==='DETAILS';
+ const actual=native?String(e.checked):summary?String(e.parentElement.open):e.getAttribute('aria-'+state);
+ if(actual!==String(value))return false;
+ const ids=(e.getAttribute('aria-controls')||'').split(/\s+/).filter(Boolean);
+ if(ids.length>16 || (controls.length && JSON.stringify(ids)!==JSON.stringify(controls)))return false;
+ return ids.every(id=>{
+   const matches=e.getRootNode().querySelectorAll('#'+CSS.escape(id));
+   if(matches.length!==1)return false;
+   if(!['selected','expanded'].includes(state))return true;
+   const node=matches[0];
+   const visible=!!node.getClientRects().length&&getComputedStyle(node).visibility==='visible'&&
+     (!node.checkVisibility||node.checkVisibility({opacityProperty:true,visibilityProperty:true}));
+   return value?visible&&!node.closest('[hidden],[inert],[aria-hidden=true]'):!visible;
+ });
+}"""
+
+
+def expected_state(control):
+    """Infer only explicit binary transitions and single-choice selection."""
+    if control["role"] in {"checkbox", "radio", "switch"} and control["checked"] in {True, False, "true", "false"}:
+        return {"state": "checked", "value": control["role"] == "radio" or control["checked"] not in {True, "true"}}
+    if control["role"] in {"tab", "option"} and control["selected"] is not None:
+        return {"state": "selected", "value": True}
+    if control["expanded"] is not None:
+        return {"state": "expanded", "value": not control["expanded"]}
+    if control["pressed"] in {"true", "false"}:
+        return {"state": "pressed", "value": control["pressed"] == "false"}
+    return None
+
+
+def verification_method(action, activation, expected_text, expected_control, require_content):
+    if expected_text:
+        return "new expected text" if activation else "expected text"
+    if expected_control:
+        return "semantic control state"
+    methods = {"TYPE": "input value", "FOCUS": "focus", "SET_SLIDER": "slider value",
+               "SET_CHECKED": "checked state", "SELECT_OPTION": "selected option"}
+    return methods.get(action, "URL or visible text change" if require_content else "observable UI change")
+
+
 class ActionabilityTimeout(PlaywrightTimeout):
     """The trial timed out before a real input action was dispatched."""
 
@@ -136,28 +179,22 @@ class InteractionEngine:
                 current = actual
         raise ValueError("Slider adjustment exceeded the keyboard budget")
 
-    async def perform(self, page, decision, locator=None, tab_id="t1", binding=None, *, require_content=False):
+    async def perform(self, page, decision, locator=None, tab_id="t1", binding=None, *, require_content=False,
+                      revalidate=None):
         self.dispatch_started = False
         action = decision.decision
         idempotent = False
         target = binding if binding is not None else locator
-        expected_control = None
-        if action == "CLICK" and target is not None:
-            control = await target.evaluate(METADATA)
-            if control["role"] in {"checkbox", "radio", "switch"} and control["checked"] in {
-                True,
-                False,
-                "true",
-                "false",
-            }:
-                expected_control = {
-                    "state": "checked",
-                    "value": True if control["role"] == "radio" else control["checked"] not in {True, "true"},
-                }
-            elif control["role"] in {"tab", "option"} and control["selected"] is not None:
-                expected_control = {"state": "selected", "value": True}
-            elif control["expanded"] is not None:
-                expected_control = {"state": "expanded", "value": not control["expanded"]}
+        activation = action in {"CLICK", "SEARCH"} or action == "PRESS_KEY" and decision.key in {"Enter", "Space"}
+        if decision.expected_text and not decision.expected_text.strip():
+            raise ValueError("Expected UI text must be meaningful")
+        control = await target.evaluate(METADATA) if activation and target is not None else None
+        expected_control = expected_state(control) if control and action != "SEARCH" and (
+            action == "CLICK" or control["role"] in {"button", "tab", "option", "switch", "checkbox", "radio"}
+        ) else None
+        # A pointer trial can scroll and a click can focus an inert button.
+        # Neither is evidence that activation produced the requested effect.
+        require_content = require_content or (activation and not expected_control)
         before = await self.state(page)
         if action == "PRESS_KEY" and decision.key in {"Tab", "Shift+Tab"}:
             self.keyboard_hops[tab_id] = self.keyboard_hops.get(tab_id, 0) + 1
@@ -190,13 +227,24 @@ class InteractionEngine:
         with self.phase("action", action=action, input_method=decision.input_method):
             if locator is not None:
                 await self.actionable(locator, action in {"CLICK", "HOVER"})
+            if action == "CLICK":
+                await asyncio.sleep(polymorph.get_random_wait_time(0.01, 0.03))
+            elif action == "HOVER":
+                await asyncio.sleep(polymorph.get_random_wait_time(0.01, 0.05))
+            elif action in {"TYPE", "SEARCH"} and decision.input_method != "keyboard":
+                await asyncio.sleep(polymorph.get_random_wait_time(0.05, 0.1))
+            if revalidate is not None:
+                await revalidate()
             if binding is not None and not await binding.evaluate("e=>e.isConnected"):
                 raise ValueError("Target detached before input dispatch; reobserve")
+            if activation:
+                # Exclude any unrelated change during trial, scroll or waiting.
+                before = await self.state(page)
+            initial = json.loads(before)
             # Trial checks above dispatch no input. From this point a failed write
             # may have reached the page even if its confirmation was not observed.
             self.dispatch_started = False
             if action == "HOVER":
-                await asyncio.sleep(polymorph.get_random_wait_time(0.01, 0.05))
                 await target.hover(timeout=self.timeout_ms)
             elif action == "FOCUS":
                 idempotent = await target.evaluate("e=>e===e.getRootNode().activeElement")
@@ -205,35 +253,47 @@ class InteractionEngine:
                 else:
                     await target.focus(timeout=self.timeout_ms)
             elif action == "CLICK":
-                await asyncio.sleep(polymorph.get_random_wait_time(0.01, 0.03))
                 self.dispatch_started = True
                 await target.click(timeout=self.timeout_ms)
             elif action in {"TYPE", "SEARCH"}:
                 self.dispatch_started = True
                 if decision.input_method == "keyboard":
-                    await target.fill("")
+                    await target.fill("", timeout=self.timeout_ms)
                     await asyncio.sleep(polymorph.get_random_wait_time(0.05, 0.15))
                     if binding is not None:
                         await binding.type(decision.text, timeout=self.timeout_ms)
                     else:
                         await target.press_sequentially(decision.text, timeout=self.timeout_ms)
                 else:
-                    await asyncio.sleep(polymorph.get_random_wait_time(0.05, 0.1))
                     await target.fill(decision.text, timeout=self.timeout_ms)
                 if action == "SEARCH":
                     await asyncio.sleep(polymorph.get_random_wait_time(0.1, 0.2))
+                    updated = await target.evaluate(METADATA)
+                    if (not updated["actionable"] or updated["readonly"] or updated["invalid"]
+                            or any(updated[k] != control[k] for k in ("type", "context", "role"))
+                            or any((updated["form"] or {}).get(k) != (control["form"] or {}).get(k)
+                                   for k in ("action", "method"))
+                            or (updated["form"] or {}).get("invalid_count")
+                            or not await target.evaluate(
+                                "(e,q)=>e.isConnected&&(e.isContentEditable?e.textContent:e.value)===q", decision.text)):
+                        raise ValueError("Search input changed or failed validation; submission withheld")
                     await target.press("Enter", timeout=self.timeout_ms)
             elif action == "SELECT_OPTION":
-                options = await target.evaluate(
-                    "e=>[...e.options].map(o=>({label:o.label,value:o.value,disabled:o.disabled||!!o.closest('optgroup[disabled]')}))"
-                )
-                matches = [o for o in options if not o["disabled"] and decision.option in {o["label"], o["value"]}]
-                if len(matches) != 1:
+                option = await target.evaluate("""(e,query)=>{
+                    let found=null;
+                    for(const o of e.options){
+                        if(o.disabled||o.closest('optgroup[disabled]')||!(o.label===query||o.value===query))continue;
+                        if(found)return null;
+                        found={label:o.label,value:o.value,index:o.index,selected:o.selected};
+                    }
+                    return found;
+                }""", decision.option)
+                if option is None:
                     raise ValueError("Native option is unavailable or ambiguous")
-                idempotent = await target.evaluate("(e,value)=>e.value===value", matches[0]["value"])
+                idempotent = option["selected"]
                 if not idempotent:
                     self.dispatch_started = True
-                    await target.select_option(value=matches[0]["value"], timeout=self.timeout_ms)
+                    await target.select_option(index=option["index"], timeout=self.timeout_ms)
             elif action == "SET_SLIDER":
                 try:
                     idempotent = await self.set_slider(target, decision.slider_value)
@@ -285,7 +345,9 @@ class InteractionEngine:
                         )
             elif action != "WAIT":
                 raise ValueError("Unsupported interaction")
-        changed = False if idempotent else await self.changed(page, before, require_content=require_content)
+        # Explicit outcome waits supersede a second, generic change wait.
+        specific_wait = expected_control or decision.expected_text and activation
+        changed = False if idempotent or specific_wait else await self.changed(page, before, require_content=require_content)
         focus_recovery = None
         if action == "PRESS_KEY" and decision.key in {"Tab", "Shift+Tab"}:
             dialogs = await self.dialogs(page)
@@ -330,11 +392,12 @@ class InteractionEngine:
                 except PlaywrightTimeout:
                     pass
         if decision.expected_text:
+            previous_count = initial["text"].count(decision.expected_text) if activation else 0
             with self.phase("waiting", condition="expected text", timeout_ms=self.timeout_ms):
                 try:
                     await page.wait_for_function(
-                        "text => document.body.innerText.includes(text)",
-                        arg=decision.expected_text,
+                        f"([text,count]) => {VISIBLE_TEXT}.split(text).length-1 > count",
+                        arg=[decision.expected_text, previous_count],
                         timeout=self.timeout_ms,
                     )
                 except PlaywrightTimeout:
@@ -342,35 +405,32 @@ class InteractionEngine:
         with self.phase("inspection"):
             after = await self.state(page)
             data = json.loads(after)
-            verified = changed
+            verified = (data["url"] != initial["url"] or data["text"] != initial["text"]) if require_content else changed
             if action == "FOCUS":
                 verified = await target.evaluate("e => e.getRootNode().activeElement===e")
             elif action == "TYPE":
                 verified = await target.evaluate(
-                    "(e,value)=>(e.isContentEditable?e.textContent:e.value)===value", decision.text
+                    "(e,value)=>e.isConnected&&(e.isContentEditable?e.textContent:e.value)===value", decision.text
                 )
             elif action == "SET_SLIDER":
                 _, actual = await self.slider_state(target)
                 verified = actual == Decimal(str(decision.slider_value))
             elif action == "SET_CHECKED":
                 verified = await target.evaluate(
-                    "(e,value)=>e.matches('input[type=checkbox],input[type=radio]')?e.checked===value:e.getAttribute('aria-checked')===String(value)",
+                    "(e,value)=>e.isConnected&&(e.matches('input[type=checkbox],input[type=radio]')?e.checked===value:e.getAttribute('aria-checked')===String(value))",
                     decision.checked,
                 )
             elif action == "SELECT_OPTION":
                 verified = await target.evaluate(
-                    "(e,value)=>[...e.selectedOptions].some(o=>o.value===value||o.label===value)", decision.option
+                    """(e,option)=>e.isConnected&&[...e.selectedOptions].some(o=>
+                        o.index===option.index&&o.value===option.value&&o.label===option.label)""",
+                    option,
                 )
             if expected_control:
                 end = time.monotonic() + self.timeout_ms / 1000
                 while True:
                     verified = await target.evaluate(
-                        r"""(e,expect) => {
-                        const value=expect.state==='checked'&&e.matches('input[type=checkbox],input[type=radio]')?e.checked:expect.state==='expanded'&&e.tagName==='SUMMARY'?e.parentElement.open:e.getAttribute('aria-'+expect.state)==='true';
-                        const controlled=(e.getAttribute('aria-controls')||'').split(/\s+/).filter(Boolean).map(id=>document.getElementById(id));
-                        return value===expect.value&&controlled.every(node=>node&&(['selected','expanded'].includes(expect.state)?!!node.getClientRects().length===expect.value:true));
-                    }""",
-                        expected_control,
+                        CONTROL_OUTCOME, {**expected_control, "controls": control["controls"]},
                     )
                     if verified or time.monotonic() >= end:
                         break
@@ -378,32 +438,20 @@ class InteractionEngine:
                 after = await self.state(page)
                 data = json.loads(after)
             if decision.expected_text:
-                verified = decision.expected_text in data["text"] and (
+                verified = data["text"].count(decision.expected_text) > previous_count and (
                     verified
                     if action in {"TYPE", "FOCUS", "SET_SLIDER", "SET_CHECKED", "SELECT_OPTION"} or expected_control
                     else True
                 )
+            if specific_wait:
+                changed = after != before if expected_control else data["text"] != initial["text"] or data["url"] != initial["url"]
             if action == "SCROLL" and not changed:
                 history.pop()
             outcome = {
                 "changed": changed,
-                "content_changed": data["text"] != json.loads(before)["text"],
+                "content_changed": data["text"] != initial["text"],
                 "verified": verified,
-                "verification": "expected text"
-                if decision.expected_text
-                else "input value"
-                if action == "TYPE"
-                else "focus"
-                if action == "FOCUS"
-                else "slider value"
-                if action == "SET_SLIDER"
-                else "checked state"
-                if action == "SET_CHECKED"
-                else "selected option"
-                if action == "SELECT_OPTION"
-                else "URL or visible text change"
-                if require_content
-                else "observable UI change",
+                "verification": verification_method(action, activation, decision.expected_text, expected_control, require_content),
                 "state_digest": hashlib.sha256(after.encode()).hexdigest(),
                 "scroll": {"y": data["y"], "height": data["height"]},
                 "key": decision.key if action == "PRESS_KEY" else None,
@@ -432,7 +480,7 @@ class InteractionEngine:
                 "focus_restored": restored,
             }
         if decision.expected_text and not verified:
-            raise ValueError("Expected UI text did not appear; inspect and replan")
+            raise ValueError("Expected UI text did not establish a new confirmation; inspect and replan")
         if action in {"SET_SLIDER", "SET_CHECKED", "SELECT_OPTION", "TYPE", "FOCUS"} and not verified:
             raise ValueError("Control state did not match the intended outcome; inspect and replan")
         if expected_control and not verified:

@@ -199,7 +199,12 @@ class Observer:
         self.observed_url = page.url
         data = await self.document.evaluate(DOM)
         coverage = await self.collect_scopes(page, data)
-        if research:
+        # Guard extraction before reading background data, even when a scoped
+        # control expansion omits the dialog itself.
+        modal = data.pop("blocking_modal")
+        coverage["blocking_modal"] = modal
+        coverage["viewport_truncated"] = data.pop("viewport_limited")
+        if research and not modal:
             from .research import READ_RESEARCH, terms
             revision = await self.document.evaluate("""s => {
                 if (!s.researchWatch) {
@@ -236,7 +241,7 @@ class Observer:
                                       "removed": len(self.previous_research - signatures),
                                       "unchanged": signatures == self.previous_research}
             self.previous_research = signatures
-        if structure:
+        if structure and not modal:
             from ..config import settings
             from .structure import READ_STRUCTURE
 
@@ -245,7 +250,7 @@ class Observer:
                 "individual": structure == "enumeration",
             })
         directory_cache_hit = False
-        if directory:
+        if directory and not modal:
             from ..config import settings
             from .directory import READ_DIRECTORY, directory_link, pagination_element
             limit = settings().agent_collection_batch_rows
@@ -273,17 +278,6 @@ class Observer:
         secrets = data.pop("sensitive_values")
         self.secrets = secrets
 
-        def clean(value):
-            if isinstance(value, str):
-                for secret in secrets:
-                    value = value.replace(secret, "[redacted]")
-                return redact(value)
-            if isinstance(value, list):
-                return [clean(item) for item in value]
-            if isinstance(value, dict):
-                return {key: clean(item) for key, item in value.items()}
-            return value
-
         all_elements = data.pop("elements")
         def node_key(e):
             return f"{self.generation}:{e.get('frame', {}).get('id', 'top')}:{e['identity']}"
@@ -298,7 +292,8 @@ class Observer:
                 e["role"] not in {"dialog", "alertdialog"},
                 not e["focused"],
                 not e["actionable"],
-                bool(directory) and not pagination_element(e),
+                not e["invalid"],
+                bool(directory) and not modal and not pagination_element(e),
                 not (bool(research or structure or directory) and e.get("role") in {"searchbox", "textbox", "combobox"}
                      and (e.get("search_interface", {}).get("search_semantics")
                           or e.get("form", {}) and e["form"].get("search"))),
@@ -326,6 +321,7 @@ class Observer:
                 context = e.get("context") or {}
                 frame = e.get("frame") or {}
                 label = " ".join((e["name"], e["role"], context.get("heading") or "", context.get("name") or "",
+                                  context.get("row_header") or "", context.get("legend") or "",
                                   frame.get("name") or "", frame.get("title") or ""))
                 return len(query.intersection(re.findall(r"\w+", label.casefold())))
 
@@ -436,12 +432,12 @@ class Observer:
                 sort_keys=True,
             ).encode()
         ).hexdigest()
-        data = clean(data)
+        data = self.sanitize(data)
         self.structural_groups = {}
-        if structure and not any(dialog.get("visible") for dialog in data.get("dialogs", [])):
+        if structure and not modal:
             from .structure import summarize_structure
 
-            groups = clean(structural_groups)
+            groups = self.sanitize(structural_groups)
             self.structural_groups = {group["id"]: group for group in groups}
             data["record_groups"] = summarize_structure(groups, goal if structure == "enumeration" else None)
         data["accessibility"] = "\n".join(
@@ -457,18 +453,9 @@ class Observer:
             # metadata stays in this bounded, observation-scoped private map.
             self.private_targets[public["element_id"]] = {**private, "element_id": public["element_id"]}
         data["fingerprint"] = fingerprint(data)
-        states = {
-            e["node_token"]: {
-                k: e[k] for k in ("role", "name", "focused", "expanded", "pressed", "checked", "selected", "invalid", "value")
-            }
-            for e in data["elements"]
-        }
-        previous = self.previous if same_document else {}
-        data["semantic_changes"] = [v for k, v in states.items() if previous.get(k) != v][:12]
-        data["removed_controls"] = [
-            {"role": value["role"], "name": value["name"]} for key, value in previous.items() if key not in states
-        ][:8]
-        self.previous = states
+        coverage["control_changes"] = self.control_changes(
+            data, same_document, {node_key(e) for e in all_elements}, not data["candidate_limit"]
+        )
         data["focus"] = next((e["element_id"] for e in data["elements"] if e["focused"]), None)
         data["dialogs"] = [
             {k: e[k] for k in ("element_id", "role", "name", "focused", "visible")}
@@ -478,14 +465,14 @@ class Observer:
         data["feedback"] = [
             {"role": e["role"], "name": e["name"], "text": e["text"], "busy": e["busy"]}
             for e in data["elements"]
-            if e["live"]
+            if e["live"] and e["visible"] and not e["blocked_by_modal"]
         ][:10]
         data["observation_metrics"] = {
             "evidence_cache_hit": data.pop("research_cache_hit", False),
             **coverage, **expansion, "expansions_remaining": 6 - self.expansions,
             "candidates": len(all_elements),
             "included": len(data["elements"]),
-            "truncated": data.pop("candidate_limit") or sum(not e["sensitive"] for e in all_elements) > limit,
+            "truncated": data.pop("candidate_limit") or sum(not e["sensitive"] for e in all_elements) > len(inspected),
             "withheld_sensitive": sum(e["sensitive"] for e in all_elements),
             "changed_during_inspection": len(candidates) - len(data["elements"]),
             "read_attempts": _retry + 1,
@@ -495,6 +482,27 @@ class Observer:
         }
         data["observation_metrics"]["characters"] = len(json.dumps(data, ensure_ascii=False))
         return data
+
+    def control_changes(self, data, same_document, scanned, complete):
+        """Compare bounded, sanitized states. A different top-k window is not evidence of removal."""
+        previous = self.previous if same_document else {}
+        fields = ("role", "name", "focused", "expanded", "pressed", "checked", "selected",
+                  "invalid", "validation_message", "value", "disabled", "busy", "visible", "context")
+        states = {self.private_targets[e["element_id"]]["node_token"]: {key: e[key] for key in fields}
+                  for e in data["elements"]}
+        changed = [value for key, value in states.items() if previous.get(key) != value]
+        removed = [v for k, v in previous.items() if k not in scanned] if complete else []
+        outside = {k: v for k, v in previous.items() if k not in states and k in scanned}
+        # Do not report stale values from uninspected controls. Only retain
+        # their prior states in memory to compare against a later window.
+        self.previous = dict([*outside.items(), *states.items()][-128:])
+        data["semantic_changes"] = changed[:12]
+        data["removed_controls"] = self.sanitize([
+            {"role": v["role"], "name": v["name"]} for v in removed[:8]
+        ])
+        first_seen = len(states.keys() - previous.keys())
+        return {"first_seen": first_seen, "updated": len(changed) - first_seen,
+                "removed": len(removed), "outside_window": len(outside), "scan_complete": complete}
 
     async def locate(self, page, fallback, handle, element):
         name, role = element["name"], element["role"]
@@ -512,6 +520,11 @@ class Observer:
                     "context heading + ",
                 ),
             )
+        if context and context.get("legend"):
+            scopes.insert(0, (page.get_by_role("group", name=context["legend"], exact=True), "fieldset + "))
+        if context and context.get("row_header"):
+            header = page.get_by_role("rowheader", name=context["row_header"], exact=True)
+            scopes.insert(0, (page.get_by_role("row").filter(has=header), "row header + "))
         attempts = []
         for scope, prefix in scopes:
             if name and role != "generic":
@@ -558,17 +571,23 @@ class Observer:
                 raise ValueError("Frame changed or detached; reobserve") from exc
         if element["ambiguous"]:
             raise ValueError("Ambiguous semantic target; inspect context or request clarification")
-        if self.page != page or self.tab_id != tab_id or not await handle.evaluate("e=>e.isConnected"):
+        if (self.page != page or self.tab_id != tab_id or self.observed_url != page.url
+                or not await handle.evaluate("e=>e.isConnected")):
             raise ValueError("Target changed or detached since observation; reobserve")
-        if not await locator.evaluate("(e,original)=>e===original", handle):
+        if not await locator.evaluate_all("(nodes,original)=>nodes.length===1&&nodes[0]===original", handle):
             raise ValueError("Target changed: locator resolved to a replaced control")
         current = await handle.evaluate(METADATA)
         role, name, _ = native_semantics(await locator.aria_snapshot(timeout=1500), current)
-        keys = ("disabled", "readonly", "href", "form", "expanded", "checked", "selected", "value", "blocked_by_modal")
+        keys = ("type", "safe", "disabled", "readonly", "href", "form", "expanded", "checked", "selected", "value", "blocked_by_modal",
+                "context", "controls", "pressed", "busy", "required", "invalid", "validation_message")
         if decision.decision == "SET_SLIDER" and current.get("slider") != element.get("slider"):
             raise ValueError("Slider limits changed since observation; reobserve")
         if decision.decision == "SEARCH":
-            keys = (*keys, "search_interface", "controls", "active_descendant")
+            keys = (*keys, "search_interface", "active_descendant")
+        if decision.decision == "SELECT_OPTION":
+            keys = (*keys, "options")
+        if decision.decision == "PRESS_KEY":
+            keys = (*keys, "focused", "active_descendant")
         if role != element["role"] or name != element["name"] or any(current[k] != element[k] for k in keys):
             raise ValueError("Target changed since observation; reobserve")
         if not current["actionable"]:

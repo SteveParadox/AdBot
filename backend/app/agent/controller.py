@@ -12,7 +12,6 @@ from ..security import PolicyError
 from .observe import Observer
 from .interaction import InteractionEngine, ActionabilityTimeout
 from .semantics import METADATA
-from .semantic_observer import native_semantics
 
 
 class NavigationFailed(RuntimeError):
@@ -29,6 +28,7 @@ class Controller:
         self.active = "t1"
         self.memory = memory
         self.mutation = None
+        self.dispatched_write = self.write_status = None
         self.egress_grant = None
         self.search_scope = None
         self.creating = False
@@ -60,6 +60,8 @@ class Controller:
                 del self.tabs[key]
 
     def remember_response(self, response):
+        if response.request == self.dispatched_write:
+            self.write_status = response.status
         if response.request.is_navigation_request():
             for tab in self.tabs.values():
                 if response.frame == tab["page"].main_frame:
@@ -168,6 +170,7 @@ class Controller:
                     actual = urlsplit(request.url)
                     if (
                         not permit
+                        or not self.engine.dispatch_started
                         or time.monotonic() > permit["until"]
                         or (permit["method"] is not None and request.method != permit["method"])
                         or (
@@ -178,6 +181,7 @@ class Controller:
                         raise PolicyError("This request requires an active click submission")
                     self.egress_grant = (request.method, request.url, time.monotonic() + 5)
                     self.mutation = None
+                    self.dispatched_write = request
             if request.is_navigation_request():
                 await self.runner.permitted(request.url)
             await route.continue_()
@@ -194,19 +198,11 @@ class Controller:
             return True
         return False
 
-    async def inspect_target(self, locator):
-        live = await locator.evaluate(METADATA, timeout=self.engine.timeout_ms)
-        _, name, _ = native_semantics(await locator.aria_snapshot(timeout=self.engine.timeout_ms), live)
-        return {
-            **{k: live[k] for k in ("disabled", "safe", "type", "href")},
-            "name": name,
-            "form": {k: live["form"][k] for k in ("method", "action")} if live["form"] else None,
-        }
-
     async def act(self, decision, options, approved=False, *, read_only=False, prefer_navigation=False,
                   open_search=False):
         self.check_page()
         self.prune_tabs()
+        self.engine.dispatch_started = False
         action = decision.decision
         result = {}
         before_url = self.page.url
@@ -229,38 +225,32 @@ class Controller:
                 actionable=observed.get("actionable"),
             ):
                 locator, element, binding = await self.observer.resolve(decision, self.page, self.active)
-            live = await self.inspect_target(locator)
-            expected_form = element.get("form")
-            if (
-                live["name"] != element["name"]
-                or live["disabled"] != element["disabled"]
-                or live["safe"] != element["safe"]
-                or live["type"] != element["type"]
-                or live["href"] != element.get("href")
-                or live["form"] != ({k: expected_form[k] for k in ("method", "action")} if expected_form else None)
-            ):
-                raise ValueError("Target changed since observation; inspect and replan")
-            if element["disabled"]:
-                raise ValueError("Element is disabled")
-            if (not element.get("frame") and prefer_navigation and read_only and action == "CLICK" and live.get("href")
-                    and element.get("role") == "link" and not live.get("form")
-                    and decision.input_method == "auto" and not decision.expected_text
-                    and not urlsplit(live["href"]).fragment
-                    and not self.needs_review(decision, "autonomous")):
-                ordinary = await locator.evaluate(
+
+            async def revalidate():
+                # Trials, scrolling and policy checks can yield to a virtualized
+                # list. Check the original semantic and physical identity again.
+                _, _, current = await self.observer.resolve(decision, self.page, self.active)
+                if current is not binding:
+                    raise ValueError("Target changed since observation; inspect and replan")
+
+            async def ordinary_link():
+                if (action != "CLICK" or element.get("frame") or element.get("role") != "link"
+                        or element.get("form") or not element.get("href") or urlsplit(element["href"]).fragment
+                        or decision.input_method != "auto" or decision.expected_text
+                        or self.needs_review(decision, "autonomous")):
+                    return False
+                return await binding.evaluate(
                     "e=>e.matches('a[href]:not([download]):not([onclick]):not([role=button])') "
-                    "&& (!e.target || e.target==='_self') && !e.closest('form,dialog,[role=dialog]')",
-                    timeout=self.engine.timeout_ms,
+                    "&& (!e.target || e.target==='_self') && !e.closest('form,dialog,[role=dialog],[role=alertdialog]')"
                 )
-                if ordinary:
-                    # Recheck the live binding after the extra DOM inspection.
-                    if await self.inspect_target(locator) != live:
-                        raise ValueError("Target changed before direct navigation; reobserve")
-                    await self.navigate(live["href"])
-                    return {"navigation_direct": True, "interaction": {
-                        "changed": self.page.url != before_url, "verified": self.page.url != before_url,
-                        "verification": "Authorized ordinary hyperlink navigated directly",
-                    }}
+
+            if prefer_navigation and read_only and await ordinary_link():
+                await revalidate()
+                await self.navigate(element["href"])
+                return {"navigation_direct": True, "interaction": {
+                    "changed": self.page.url != before_url, "verified": self.page.url != before_url,
+                    "verification": "Authorized ordinary hyperlink navigated directly",
+                }}
             if action == "CLICK" and element["role"] in {"checkbox", "radio", "switch", "option", "slider"}:
                 if not options.get("allow_form_input", False):
                     raise ValueError("Enable form input before changing a selection control")
@@ -348,8 +338,17 @@ class Controller:
             try:
                 result = await self.engine.perform(
                     self.observer.scope_for(element, self.page), decision, locator, self.active, binding=binding,
+                    revalidate=revalidate,
                     require_content=read_only and action == "CLICK" and not open_search,
                 )
+                if self.dispatched_write is not None:
+                    # A dispatched write with no observed result is ambiguous.
+                    # Raising here preserves the runner's existing no-replay fence.
+                    outcome = result["interaction"]
+                    if (self.write_status is None or self.write_status >= 400 or not outcome["verified"]
+                            or not (decision.expected_text or self.dispatched_write.is_navigation_request())):
+                        raise ValueError("Write dispatched without confirmed UI response; inspect before retrying")
+                    outcome["write_response_status"] = self.write_status
                 result["semantic"] = {
                     "role": element["role"],
                     "name": element["name"],
@@ -361,21 +360,13 @@ class Controller:
             except ActionabilityTimeout:
                 # The trial dispatched no click. Only an unchanged ordinary link
                 # can recover through the normal authorized navigation path.
-                if (
-                    action != "CLICK"
-                    or element.get("frame")
-                    or not live.get("href")
-                    or live.get("form")
-                    or self.needs_review(decision, "autonomous")
-                ):
+                if not await ordinary_link():
                     raise
                 try:
-                    current = await self.inspect_target(locator)
+                    await revalidate()
                 except PlaywrightTimeout as exc:
                     raise ValueError("Target changed after the failed click trial; reobserve") from exc
-                if current != live:
-                    raise ValueError("Target changed after the failed click trial; reobserve") from None
-                await self.navigate(live["href"])
+                await self.navigate(element["href"])
                 return {
                     "navigation_recovery": True,
                     "interaction": {
@@ -387,6 +378,7 @@ class Controller:
             finally:
                 self.mutation = None
                 self.egress_grant = None
+                self.dispatched_write = self.write_status = None
             if self.page.url != before_url:
                 self.runner.policy.check(self.page.url)
                 await self.runner.visit(self.page, self.page.url, navigate=False)

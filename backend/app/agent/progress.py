@@ -62,8 +62,11 @@ def action_signature(decision, page):
                 " ".join((decision.text or "").split())]
     if action == "CLICK":
         context = target.get("context") or {}
-        return ["click", canonical_url(page["url"]), target.get("role"), target.get("name"),
-                context.get("name"), context.get("heading")]
+        signature = ["click", canonical_url(page["url"]), target.get("role"), target.get("name"),
+                     context.get("name"), context.get("heading")]
+        if context.get("row_header") or context.get("legend"):
+            signature.extend([context.get("row_header"), context.get("legend")])
+        return signature
     return None
 
 
