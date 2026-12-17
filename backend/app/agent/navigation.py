@@ -2,13 +2,49 @@
 import asyncio
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from fnmatch import fnmatchcase
+from functools import lru_cache
 import time
 from urllib.parse import urljoin, urlsplit
+import zlib
 
+import httpx
 from playwright.async_api import Error as BrowserError
 
 from ..security import PolicyError, normalize
 from .interaction import VISIBLE_TEXT
+
+_RESOURCE_LIMIT = 8 * 1024 * 1024
+_HOP_HEADERS = {"connection", "content-length", "keep-alive", "proxy-authenticate", "proxy-authorization",
+                "te", "trailer", "transfer-encoding", "upgrade"}
+
+
+@lru_cache(maxsize=1)
+def _tls():
+    return httpx.create_ssl_context(trust_env=False)
+
+
+async def _asset_body(response, method):
+    """Bound both wire bytes and expanded bytes, including chunked replies."""
+    if method == "HEAD" or response.status_code in {204, 205, 304}:
+        return b""
+    if int(response.headers.get("content-length", "0")) > _RESOURCE_LIMIT:
+        raise PolicyError("Asset exceeds byte limit")
+    encoding = response.headers.get("content-encoding", "identity").lower()
+    if encoding not in {"identity", "gzip"}:
+        raise PolicyError("Unexpected asset encoding")
+    decoder = zlib.decompressobj(zlib.MAX_WBITS | 16) if encoding == "gzip" else None
+    body, received = bytearray(), 0
+    async for block in response.aiter_raw(65536):
+        received += len(block)
+        if received > _RESOURCE_LIMIT:
+            raise PolicyError("Asset exceeds byte limit")
+        body.extend(decoder.decompress(block, _RESOURCE_LIMIT - len(body) + 1) if decoder else block)
+        if len(body) > _RESOURCE_LIMIT:
+            raise PolicyError("Expanded asset exceeds byte limit")
+    if decoder and (not decoder.eof or decoder.unused_data or decoder.unconsumed_tail):
+        raise PolicyError("Invalid compressed asset")
+    return bytes(body)
 
 
 def redirect_target(current, location):
@@ -72,6 +108,44 @@ class Documents:
         self.runner = runner
         self.pending = {}
         self.active = {}
+        self.assets = asyncio.Semaphore(4)
+
+    async def resource(self, route):
+        """Deliver one checked GET/HEAD without a browser-managed redirect.
+
+        Sending a redirected response body at the original URL can change
+        its origin. Reject that case. Use the pinned transport once, without
+        a client cookie jar, a second send, or an unbounded route.fetch().
+        """
+        request = route.request
+        proxy = getattr(self.runner, "proxy", None)
+        if not proxy or request.method not in {"GET", "HEAD"} or request.post_data_buffer:
+            raise PolicyError("A proxied, read-only asset request is required")
+        # Static dependencies may live outside document include patterns.
+        # The job's explicit exclusions still apply to background requests.
+        url = normalize(request.url)
+        if any(fnmatchcase(url, pattern) for pattern in self.runner.cfg.get("excluded_patterns", ())):
+            raise PolicyError("Background resource excluded by target patterns")
+        async with asyncio.timeout(self.runner.cfg["navigation_timeout_ms"] / 1000), self.assets:
+            fields = await request.all_headers()
+            headers = {k: v for k, v in fields.items() if k not in _HOP_HEADERS and k != "host"}
+            headers["accept-encoding"] = "gzip, identity"
+            outgoing = httpx.Request(request.method, request.url, headers=headers)
+            if str(outgoing.url) != request.url:
+                raise PolicyError("Unexpected resource URL normalization")
+            async with httpx.AsyncHTTPTransport(proxy=proxy, retries=0, trust_env=False, verify=_tls()) as transport:
+                response = await transport.handle_async_request(outgoing)
+                try:
+                    if 300 <= response.status_code < 400 and "location" in response.headers:
+                        raise PolicyError("Redirecting background resources are unavailable")
+                    body = await _asset_body(response, request.method)
+                    headers = {k: v for k, v in response.headers.items()
+                               if k not in _HOP_HEADERS and k != "content-encoding"}
+                    if "set-cookie" in headers:
+                        headers["set-cookie"] = "\n".join(response.headers.get_list("set-cookie"))
+                    await route.fulfill(status=response.status_code, headers=headers, body=body)
+                finally:
+                    await response.aclose()
 
     @asynccontextmanager
     async def activation(self, controller, element, enabled=True, *, expected_text=None):
@@ -159,7 +233,7 @@ class Documents:
         # hops and leave rejected content accessible to the observer.
         response = await route.fetch(max_redirects=0, max_retries=0, timeout=_remaining(deadline))
         try:
-            if 300 <= response.status < 400 and response.headers.get("location"):
+            if 300 <= response.status < 400 and "location" in response.headers:
                 if owner and not chain:
                     owner.redirected = True
                 if not (chain or owner) or response.status not in {301, 302, 303, 307, 308}:

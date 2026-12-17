@@ -221,7 +221,7 @@ class Controller:
                     return
             if request.is_navigation_request():
                 return await self.documents.read(route)
-            await route.continue_()
+            await self.documents.resource(route)
         except Exception:
             await route.abort("blockedbyclient")
         finally:

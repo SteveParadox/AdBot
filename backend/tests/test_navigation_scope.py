@@ -2,12 +2,14 @@
 
 import asyncio
 from collections import Counter
+import gzip
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 from types import SimpleNamespace
 from urllib.parse import urlsplit
 from unittest.mock import AsyncMock
 
+import httpx
 from playwright.async_api import Error as BrowserError, async_playwright
 import pytest
 
@@ -28,12 +30,16 @@ async def redirects(monkeypatch):
             path = urlsplit(self.path).path
             calls[self.command, path] += 1
             code, extras, content = pages.get(path, (404, {}, "missing"))
+            if callable(content):
+                content = content(self.headers)
             self.send_response(code)
             for key, value in extras.items():
-                self.send_header(key, value)
-            self.send_header("Content-Type", "text/html; charset=UTF-8")
+                for part in value if isinstance(value, list) else [value]:
+                    self.send_header(key, part)
+            if "Content-Type" not in extras:
+                self.send_header("Content-Type", "text/html; charset=UTF-8")
             self.end_headers()
-            self.wfile.write(content.encode())
+            self.wfile.write(content.encode() if isinstance(content, str) else content)
 
         do_POST = do_GET = dispatch
 
@@ -175,3 +181,79 @@ async def test_cancelled_activation_cannot_start_a_late_navigation():
     route.fetch.assert_not_called()
     page.goto.assert_not_called()
     assert not docs.pending and not docs.active
+
+
+@pytest.mark.browser
+async def test_subresource_redirect_cannot_skip_patterns(redirects):
+    ctrl, origin, pages, calls = redirects
+    pages["/"] = (200, {}, '<main>Home</main><img src="/denied-image">')
+    pages["/denied-image"] = (307, {"Location": "/excluded"}, "")
+    await ctrl.goto_document(origin + "/")
+    data = await ctrl.page.evaluate("""async () => {
+        const plain = await (await fetch('/allowed')).text();
+        const inspect = async url => {
+            try { return (await fetch(url)).status } catch { return 0 }
+        };
+        return {plain, redirect: await inspect('/deny'), unowned: await inspect('/hop'),
+            direct: await inspect('/excluded')};
+    }""")
+    assert "Open for collection." in data["plain"]
+    assert calls["GET", "/denied-image"] == calls["GET", "/deny"] == calls["GET", "/hop"] == 1
+    assert not calls["GET", "/excluded"] and not data["redirect"] and not data["direct"]
+    # A fetch cannot be turned into a new top-level visit nor assigned a
+    # misleading origin by proxying a redirect body as the initial response.
+    assert not data["unowned"] and calls["GET", "/allowed"] == 1
+    assert ctrl.page.url == origin + "/"
+
+
+@pytest.mark.browser
+async def test_subresource_keeps_browser_cookies_and_bounded_decoding(redirects, monkeypatch):
+    from app.agent import navigation
+
+    ctrl, origin, pages, calls = redirects
+    pages["/"] = (200, {}, '<main>Home</main><script src="/app.js"></script>')
+    pages["/app.js"] = (200, {"Content-Type": "text/javascript", "Content-Encoding": "gzip"},
+                        gzip.compress(b"document.querySelector('main').textContent = 'Ready';"))
+    pages["/set"] = (200, {"Set-Cookie": ["app1=one; Path=/", "app2=two; Path=/"]}, "Updated")
+    pages["/omitted"] = (200, {"Set-Cookie": "ignored=on; Path=/"}, "Updated")
+    pages["/read"] = (200, {}, lambda headers: headers.get("Cookie", "absent"))
+    pages["/large"] = (200, {"Content-Encoding": "gzip"}, gzip.compress(b"1"*9000))
+    monkeypatch.setattr(navigation, "_RESOURCE_LIMIT", 4096)
+    await ctrl.goto_document(origin + "/")
+    assert await ctrl.page.inner_text("main") == "Ready"
+    data = await ctrl.page.evaluate("""async () => {
+        await fetch('/set');
+        await fetch('/omitted', {credentials:'omit'});
+        const first = await (await fetch('/read')).text();
+        const second = await (await fetch('/read',{credentials:'omit'})).text();
+        let tooLarge;
+        try { tooLarge = (await fetch('/large')).status } catch { tooLarge = 0 }
+        return [first,second,tooLarge];
+    }""")
+    assert set(data[0].split("; ")) == {"app1=one", "app2=two"}
+    assert data[1:] == ["absent", 0]
+    assert calls["GET", "/read"] == 2 and calls["GET", "/large"] == 1
+
+
+@pytest.mark.parametrize(("body", "headers"), [
+    (b"one", {"Content-Length": "10000"}),
+    (b"many" * 5000, {}),
+    (gzip.compress(b"small")[:-1], {"Content-Encoding": "gzip"}),
+    (gzip.compress(b"none") + b"bad", {"Content-Encoding": "gzip"}),
+    (b"one", {"Content-Encoding": "other"}),
+])
+async def test_resource_wire_and_decoder_bounds(body, headers, monkeypatch):
+    from app.agent import navigation
+
+    monkeypatch.setattr(navigation, "_RESOURCE_LIMIT", 1024)
+    reply = httpx.Response(200, headers=headers, stream=httpx.ByteStream(body))
+    with pytest.raises(PolicyError):
+        await navigation._asset_body(reply, "GET")
+
+
+async def test_no_direct_resource_fallback_if_egress_is_missing():
+    owner = Documents(SimpleNamespace(cfg={"navigation_timeout_ms": 500}))
+    route = SimpleNamespace(request=SimpleNamespace(method="GET"), continue_=AsyncMock())
+    with pytest.raises(PolicyError, match="proxied"):
+        await owner.resource(route)
+    route.continue_.assert_not_called()
