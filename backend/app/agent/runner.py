@@ -1370,7 +1370,7 @@ class AgentRunner(Runner):
                         prevented = True
                         self.memory["prevented_repetitions"] = self.memory.get("prevented_repetitions", 0) + 1
                         raise ValueError("Blocked a repeated action with no new evidence; choose a different observed route")
-                from .planning import guard
+                from .planning import guard, interaction_options
 
                 if (research or enumeration or use_directory or general_discovery or opener_key
                     or reassessing_blocker or decision.decision == "FAIL") and (
@@ -1464,7 +1464,8 @@ class AgentRunner(Runner):
                     self.memory["summary"] = [c.model_dump() for c in decision.claims]
                     outcome = {"summary": self.memory["summary"]}
                 else:
-                    read_link = (research or enumeration) and self.mode == "autonomous" and not self.options["allow_form_input"] and (
+                    effective = interaction_options(self.memory["planning"]["specification"], self.options)
+                    read_link = (research or enumeration) and self.mode == "autonomous" and not effective["allow_form_input"] and (
                         decision.decision == "CLICK" and decision.target and any(
                             element.get("element_id") == decision.target.element_id
                             and element.get("role") == "link" and element.get("href") and not element.get("form")
@@ -1472,15 +1473,15 @@ class AgentRunner(Runner):
                         )
                     )
                     if scoped_search:
-                        outcome = await controller.act(decision, {**self.options, "allow_read_search": True,
+                        outcome = await controller.act(decision, {**effective, "allow_read_search": True,
                                                                   "approved_post_search": approved_posts},
                                                        approved, read_only=True)
                     elif read_link or (opener_key is not None and decision.decision == "CLICK"):
-                        outcome = await controller.act(decision, self.options, approved, read_only=True,
+                        outcome = await controller.act(decision, effective, approved, read_only=True,
                                                        prefer_navigation=opener_key is None, open_search=opener_key is not None)
                     else:
-                        outcome = (await controller.act(decision, self.options, approved, read_only=True)
-                                   if deterministic else await controller.act(decision, self.options, approved))
+                        outcome = (await controller.act(decision, effective, approved, read_only=True)
+                                   if deterministic else await controller.act(decision, effective, approved))
                 # COMPLETE has no browser side effect; the current observation
                 # already grounds its evidence. Do not add a fallible browser read.
                 no_browser_action = decision.decision in {"COMPLETE", "CAPTURE_RECORDS", "EXTRACT", "SUMMARIZE"}

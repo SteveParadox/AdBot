@@ -486,8 +486,43 @@ def evaluate(state, observation, evidence, dataset_count=0, artifact=False, veri
         available[0]["status"] = "active"
 
 
+def interaction_options(spec, options):
+    """Narrow execution options without mutating the submitted task or checkpoint."""
+    from .discovery import form_forbidden, search_forbidden
+
+    objective, criteria = spec["objective"], spec["success_criteria"]
+    return {
+        **options,
+        "allow_form_input": bool(options.get("allow_form_input") and spec["permissions"]["form_input"]),
+        "block_forms": form_forbidden(objective, criteria),
+        "block_text": form_forbidden(objective, criteria, text_entry=True),
+        "block_search": search_forbidden(objective, criteria),
+    }
+
+
+def check_input_restrictions(decision, target, options):
+    """Apply literal exclusions to both planned and live controls, including keyboard edits."""
+    action, role = decision.decision, target.get("role")
+    key_edit = action == "PRESS_KEY" and decision.key not in {"Tab", "Shift+Tab", "Escape"}
+    value_edit = action in {"TYPE", "SEARCH", "SET_SLIDER", "SET_CHECKED", "SELECT_OPTION"}
+    if not (key_edit or value_edit or action == "CLICK"):
+        return
+    form = target.get("form") or {}
+    text_role = role in {"textbox", "combobox", "searchbox", "spinbutton"}
+    search = (role == "searchbox" or target.get("type") == "search" or form.get("search")
+              or (target.get("search_interface") or {}).get("search_semantics"))
+    if options.get("block_search") and (action == "SEARCH" or search):
+        raise PermissionError("Explicit task prohibition blocks site search")
+    if options.get("block_forms") and (form or value_edit or text_role or role in {
+        "checkbox", "radio", "switch", "option", "slider", "listbox",
+    }):
+        raise PermissionError("Explicit task prohibition blocks form input")
+    if options.get("block_text") and (action == "TYPE" or (key_edit and text_role)):
+        raise PermissionError("Explicit task prohibition blocks form input")
+
+
 def guard(state, decision, observation):
-    from .discovery import form_forbidden, search_control, search_forbidden, search_query_allowed
+    from .discovery import search_control, search_query_allowed
 
     nodes = ready(state)
     if decision.subtask_id and decision.subtask_id not in {n["id"] for n in nodes}:
@@ -521,14 +556,9 @@ def guard(state, decision, observation):
         raise PermissionError("Explicit task prohibition blocks downloads")
     spec = state["specification"]
     post_search = spec["permissions"].get("approved_post_search", [])
-    if (decision.decision == "SEARCH" or decision.decision == "TYPE" and search_control(target, post_search)) and (
-        search_forbidden(spec["objective"], spec["success_criteria"])
-    ):
-        raise PermissionError("Explicit task prohibition blocks site search")
-    if decision.decision in {"TYPE", "SEARCH", "SET_SLIDER", "SET_CHECKED", "SELECT_OPTION"} and form_forbidden(
-        spec["objective"], spec["success_criteria"], text_entry=decision.decision in {"TYPE", "SEARCH"},
-    ):
-        raise PermissionError("Explicit task prohibition blocks form input")
+    if decision.decision == "PRESS_KEY" and not decision.target:
+        target = next((e for e in observation.get("elements", []) if e.get("focused")), {})
+    check_input_restrictions(decision, target, interaction_options(spec, {}))
     ambiguities = state["specification"]["ambiguities"] + state["plan"]["intent"]["ambiguities"]
     if any(a["category"] == "clarify" for a in ambiguities):
         if (activation and not target.get("href") or decision.decision in {"EXPORT_DATASET", "COMPLETE", "SEARCH"}):

@@ -225,6 +225,8 @@ class Controller:
                 actionable=observed.get("actionable"),
             ):
                 locator, element, binding = await self.observer.resolve(decision, self.page, self.active)
+                from .planning import check_input_restrictions
+                check_input_restrictions(decision, element, options)
 
             async def revalidate():
                 # Trials, scrolling and policy checks can yield to a virtualized
@@ -450,6 +452,8 @@ class Controller:
         return result
 
     async def keyboard_policy(self, decision, options, element):
+        from .planning import check_input_restrictions
+        check_input_restrictions(decision, element, options)
         if element["sensitive"] and decision.key not in {"Tab", "Shift+Tab", "Escape"}:
             raise ValueError("Secret, payment and file fields are unavailable")
         if element["blocked_by_modal"] and decision.key not in {"Tab", "Shift+Tab", "Escape"}:

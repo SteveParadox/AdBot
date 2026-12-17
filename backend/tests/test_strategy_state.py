@@ -143,3 +143,33 @@ def test_explicit_restrictions_override_search_and_form_grants(restriction, bloc
                 guard(state, entry, observation)
         else:
             assert guard(state, entry, observation)
+
+
+@pytest.mark.parametrize(("restriction", "role", "action", "key", "targeted"), [
+    ("Never fill out a form.", "checkbox", "CLICK", None, True),
+    ("Never fill out a form.", "checkbox", "PRESS_KEY", "Space", True),
+    ("Never fill out a form.", "slider", "PRESS_KEY", "ArrowUp", False),
+    ("Do not enter text.", "textbox", "PRESS_KEY", "Space", True),
+    ("Do not enter text.", "textbox", "PRESS_KEY", "Enter", False),
+    ("You mustn't use the site search.", "searchbox", "PRESS_KEY", "Enter", True),
+])
+async def test_restrictions_reach_activation_and_live_keyboard(restriction, role, action, key, targeted):
+    from app.agent.controller import Controller
+    from app.agent.planning import interaction_options
+
+    options = {"allow_form_input": True, "allow_search_input": True, "mode": "autonomous"}
+    spec = specification("Review this listing.", [restriction], options, [])
+    state = initial_plan(spec, 10)
+    target = {"element_id": "a", "focused": True, "role": role, "sensitive": False,
+              "readonly": False, "blocked_by_modal": False}
+    decision = Decision(decision=action, key=key, target={"element_id": "a"} if targeted else None,
+                        observation="page", reason="entry", expected_result="changed", confidence=1)
+    with pytest.raises(PermissionError, match="Explicit task prohibition"):
+        guard(state, decision, {"elements": [target]})
+    effective = interaction_options(spec, options)
+    assert effective["allow_form_input"] == spec["permissions"]["form_input"]
+    assert options["allow_form_input"] is True
+    if key:
+        with pytest.raises(PermissionError, match="Explicit task prohibition"):
+            await Controller.keyboard_policy(None, decision, effective, target)
+        await Controller.keyboard_policy(None, decision.model_copy(update={"key": "Tab"}), effective, target)
