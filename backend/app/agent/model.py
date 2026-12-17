@@ -18,10 +18,12 @@ from pydantic import ValidationError
 from ..outbound import model_clients
 from ..config import settings
 from ..retry import retry_delay
+from .model_accounting import Admission
 from .model_context import bounded_request_text, request_estimate, request_system
 from .provider_routing import reviewed_order
 from .model_contract import (
-    ModelContextExceeded, ModelError, ModelRefusal, completion_text, explicit_refusal, parse_envelope,
+    ModelContextExceeded, ModelError, ModelRefusal, completion_text, contract_id, explicit_refusal, parse_envelope,
+    rejection_diagnostic,
     record_usage, response_schema, structured_response_format, validate_response,
 )
 
@@ -154,7 +156,10 @@ class ModelClient:
             try:
                 result = account(*args)
                 return await result if inspect.isawaitable(result) else result
-            except (ValueError, TypeError, TimeoutError, KeyError, IndexError, RecursionError) as exc:
+            except (ModelBudgetExceeded, ModelDeadlineExceeded):
+                raise
+            except (ValueError, TypeError, TimeoutError, KeyError, IndexError, RecursionError,
+                    httpx.TransportError, ModelError) as exc:
                 # The transport handles these exceptions as provider failures.
                 # A local ledger error must instead stop the inference.
                 raise ModelAccountingError("Model usage accounting interrupted") from exc
@@ -202,11 +207,16 @@ class ModelClient:
                 if cloud_chain:
                     self.provider_cooldowns[provider_index] = (until, reason)
             if self.on_provider_event is not None:
-                result = self.on_provider_event({**failure, "retry_after": delay})
-                if inspect.isawaitable(result):
-                    await result
+                try:
+                    result = self.on_provider_event({**failure, "retry_after": delay})
+                    if inspect.isawaitable(result):
+                        await result
+                except (ValueError, TypeError, TimeoutError, KeyError, IndexError, RecursionError,
+                        httpx.TransportError, ModelError) as exc:
+                    raise ModelAccountingError("Provider event persistence interrupted") from exc
 
         system = request_system(kind, payload, system_prompt)
+        contract = contract_id(kind, schema)
         # Wire schemas and prompt schemas are mutually exclusive. Cache only
         # within this request so fallbacks cannot reuse another task's context.
         text_variants = {}
@@ -288,11 +298,11 @@ class ModelClient:
                         raise ModelError(reason)
                     await record_unavailable(reason, failure_category="credentials")
                     continue
-                health_key = identity(base + "|model:" + model + "|contract:" + schema.__name__, key.get_secret_value())
+                health_key = identity(base + "|model:" + model + "|contract:" + contract, key.get_secret_value())
                 # Contract health is a routing hint for choosing an alternative.
                 # A bad generation must not disable the only configured model
                 # for the next task. The actual rate-limit ledger still applies.
-                can_handoff = len(providers) > 1
+                can_handoff = len(provider_indices) > 1
                 health_delay = await database_call(cooldown_remaining, health_key) if can_handoff else 0
                 if health_delay > 0:
                     retry_at.append(time.monotonic() + health_delay)
@@ -327,7 +337,7 @@ class ModelClient:
                                 else "max_tokens")
                 if output_field != "max_tokens":
                     provider_body.pop("max_tokens", None)
-                contract_key = (provider_index, model, schema)
+                contract_key = (provider_index, model, contract)
                 adaptations = self.request_adaptations.get(capability_scope)
                 if self.contract_cooldowns.get(contract_key, 0) > time.monotonic():
                     failures.append({"provider": provider_name, "model": model, "purpose": kind,
@@ -564,7 +574,7 @@ class ModelClient:
                         raise ModelProvidersUnavailable([*failures, {"provider": provider_name, "purpose": kind,
                             "reason": "Per-inference provider attempt budget exhausted", "failure_category": "budget"}])
                     try:
-                        from ..provider_quota import identity, reserve, settle, release, cooldown, QuotaBlocked
+                        from ..provider_quota import identity, reserve, release, cooldown, QuotaBlocked
                         from ..concurrency import database_call
                         quota_key = identity(base, key.get_secret_value())
                         try:
@@ -572,8 +582,8 @@ class ModelClient:
                                 reserve, quota_key, provider_estimate + output_limit,
                                 cfg.ai_provider_rpm, cfg.ai_provider_tpm,
                             )
-                        except ValueError as invalid_quota:
-                            raise ModelQuotaExceeded(str(invalid_quota)) from None
+                        except ValueError:
+                            raise ModelQuotaExceeded("Model request exceeds configured provider token quota") from None
                         except QuotaBlocked as blocked:
                             raise ModelQuotaExceeded(
                                 f"Provider throttling: shared quota; retry after {blocked.retry_after:.1f}s",
@@ -602,10 +612,10 @@ class ModelClient:
                              "estimated_input_tokens": provider_estimate},
                         )
                     except (ModelCallBudgetExceeded, ModelDeadlineExceeded):
-                        await database_call(release, quota_key, quota_receipt)
+                        await quota_update(release, quota_key, quota_receipt)
                         raise
                     except ModelBudgetExceeded as exc:
-                        await database_call(release, quota_key, quota_receipt)
+                        await quota_update(release, quota_key, quota_receipt)
                         remaining_limit = exc.available_tokens
                         if context_limit is not None:
                             remaining_limit = min(context_limit, remaining_limit) if remaining_limit is not None else context_limit
@@ -634,14 +644,24 @@ class ModelClient:
                         raise
                     except (Exception, asyncio.CancelledError):
                         # The task ledger rejected admission before entering the HTTP stream.
-                        await database_call(release, quota_key, quota_receipt)
+                        await quota_update(release, quota_key, quota_receipt)
                         raise
                     # A later provider was able to reserve this request. Do not
                     # report an earlier provider's stale budget rejection.
                     budget_failure = None
-                    dispatched_attempts += 1
                     started = time.monotonic()
-                    settled = False
+                    admission = Admission(charge, quota_update, reservation, quota_key, quota_receipt,
+                                          provider_estimate, output_limit, self.usage_totals, started)
+                    # Local admission may have waited for a task lock or write.
+                    # No wire request was made, so the shared RPM is refundable.
+                    if any(started >= end for end in (deadline, chain_deadline, provider_deadline) if end is not None):
+                        await admission.reject(unissued=True)
+                        if deadline is not None and started >= deadline:
+                            raise ModelDeadlineExceeded("Task time budget exhausted during model admission")
+                        await record_unavailable("Provider time slice exhausted", failure_category="timeout")
+                        unavailable = True
+                        break
+                    dispatched_attempts += 1
                     shared_reset = None
                     provider_retry_after = cfg.ai_failure_cooldown_seconds
                     retryable = True
@@ -666,25 +686,19 @@ class ModelClient:
                             if response.status_code != 200:
                                 category = feature = None
                                 generation_failure = False
-                                if response.status_code in {401, 403}:
-                                    self.authentication_rejections[provider_index] = response.status_code
                                 if response.status_code == 413:
                                     size_retry = True
                                     raise ModelContextExceeded("Provider returned HTTP 413 for the request payload")
-                                if response.status_code in {400, 413, 422}:
+                                if response.status_code in {400, 403, 422}:
                                     detail = bytearray()
                                     async for chunk in response.aiter_bytes():
                                         detail.extend(chunk[:8192 - len(detail)])
                                         if len(detail) >= 8192:
                                             break
-                                    diagnostic = detail.decode("utf-8", errors="replace")
-                                    # Groq includes the failed generation in the error body. Its
-                                    # contents say nothing about endpoint capabilities or limits.
-                                    for code in ("tool_use_failed", "json_validate_failed"):
-                                        if code in diagnostic:
-                                            generation_failure = True
-                                            diagnostic = code
-                                            break
+                                    diagnostic, generation_failure, blocked = rejection_diagnostic(detail)
+                                    if blocked:
+                                        await admission.retain()
+                                        raise ModelRefusal("Provider declined to return a usable response")
                                     if context_rejection(response.status_code, diagnostic):
                                         raise ModelContextExceeded("Provider rejected the request context size")
                                     category = provider_rejection_category(diagnostic)
@@ -693,6 +707,12 @@ class ModelClient:
                                         category = ("reasoning parameter" if feature == "reasoning_parameter"
                                                     else "structured output")
                                         registry.observe(capability_scope, feature, supported=False)
+                                if response.status_code in {401, 403}:
+                                    self.authentication_rejections[provider_index] = response.status_code
+                                if generation_failure or response.status_code >= 500 or response.status_code == 408:
+                                    await admission.retain()
+                                else:
+                                    await admission.reject()
                                 if ((response.status_code == 400 or response.status_code == 422 and feature)
                                         and format_retries < 2
                                         and (category == "structured output" and "response_format" in provider_body
@@ -746,9 +766,6 @@ class ModelClient:
                                         provider_estimate = estimate()
                                     if not generation_failure:
                                         self.request_adaptations.record(capability_scope, category)
-                                    await quota_update(settle, quota_key, quota_receipt, 0)
-                                    await charge(0, 0, (time.monotonic() - started) * 1000, False, reservation)
-                                    settled = True
                                     format_retries += 1
                                     context_retry = True
                                     await record_unavailable("Provider rejected a request feature; retrying with compatible JSON settings",
@@ -759,14 +776,6 @@ class ModelClient:
                                     response.status_code == 429 or response.status_code >= 500
                                 ):
                                     if attempt + 1 < attempts:
-                                        await charge(
-                                            0,
-                                            0,
-                                            (time.monotonic() - started) * 1000,
-                                            False,
-                                            reservation,
-                                        )
-                                        settled = True
                                         await backoff(response.headers.get("retry-after"), attempt)
                                         continue
                                 reason = f"Model provider returned HTTP {response.status_code}"
@@ -815,12 +824,7 @@ class ModelClient:
                             prompt, completion = provider_estimate, output_limit
                             self.usage_totals["estimated_input"] += prompt
                             self.usage_totals["estimated_output"] += completion
-                        # The provider already reported usage. Cancellation during
-                        # settlement must not add a second estimated response.
-                        settled = True
-                        if prompt + completion != quota_receipt[1]:
-                            await quota_update(settle, quota_key, quota_receipt, prompt + completion)
-                        await charge(prompt, completion, (time.monotonic() - started) * 1000, False, reservation)
+                        await admission.record(prompt, completion)
                         message = completion_text(data, native=native)
                         if message is None:
                             ceiling = min(maximum_output, context_limit - provider_estimate) if context_limit else maximum_output
@@ -852,15 +856,13 @@ class ModelClient:
                     except ModelRefusal:
                         raise
                     except ModelDeadlineExceeded:
-                        if not settled:
-                            await charge(0, 0, (time.monotonic() - started) * 1000, False, reservation)
+                        # request_timeout can also expire immediately before stream entry.
+                        await admission.reject(unissued=True)
                         raise
                     except ModelContextExceeded as exc:
                         # A rejected payload used one request. Release only the token
                         # estimate so a smaller retry still respects the RPM ceiling.
-                        await quota_update(settle, quota_key, quota_receipt, 0)
-                        if not settled:
-                            await charge(0, 0, (time.monotonic() - started) * 1000, False, reservation)
+                        await admission.reject()
                         if not context_retry and rebuild(context_limit, aggressive=True, drop_image=size_retry):
                             context_retry = True
                             provider_estimate = estimate()
@@ -888,12 +890,7 @@ class ModelClient:
                             self.contract_cooldowns[contract_key] = time.monotonic() + cfg.ai_failure_cooldown_seconds
                             await quota_update(cooldown, health_key, cfg.ai_failure_cooldown_seconds)
                         await record_unavailable(str(exc), max(provider_retry_after, cfg.ai_failure_cooldown_seconds) if retryable else None)
-                        if not settled:
-                            if response_received:
-                                self.usage_totals["estimated_input"] += provider_estimate
-                                self.usage_totals["estimated_output"] += output_limit
-                            await charge(provider_estimate if response_received else 0, output_limit if response_received else 0,
-                                         (time.monotonic() - started) * 1000, False, reservation)
+                        await admission.retain()
                         if has_fallback or cloud_chain:
                             self.fallback_active = True
                             self.active_provider_index = next_provider_index
@@ -902,10 +899,7 @@ class ModelClient:
                             break
                         raise
                     except asyncio.CancelledError:
-                        if not settled:
-                            self.usage_totals["estimated_input"] += provider_estimate
-                            self.usage_totals["estimated_output"] += output_limit
-                            await charge(provider_estimate, output_limit, (time.monotonic() - started) * 1000, False, reservation)
+                        await admission.retain()
                         raise
                     except (httpx.TransportError, TimeoutError) as exc:
                         if has_fallback or cloud_chain:
@@ -913,9 +907,7 @@ class ModelClient:
                         await record_unavailable(exc.__class__.__name__, cfg.ai_failure_cooldown_seconds)
                         # Dispatch may incur usage even without a response.
                         # Retain its admitted estimate instead of claiming zero.
-                        self.usage_totals["estimated_input"] += provider_estimate
-                        self.usage_totals["estimated_output"] += output_limit
-                        await charge(provider_estimate, output_limit, (time.monotonic() - started) * 1000, False, reservation)
+                        await admission.retain()
                         if deadline is not None and time.monotonic() >= deadline:
                             raise ModelDeadlineExceeded("Task time budget exhausted during model request") from exc
                         if has_fallback or cloud_chain:
@@ -945,10 +937,7 @@ class ModelClient:
                         else:
                             reason = "Invalid provider response envelope"
                         await record_unavailable(reason, validation_errors=validation_errors, failure_category="response_contract")
-                        if not settled:
-                            self.usage_totals["estimated_input"] += provider_estimate
-                            self.usage_totals["estimated_output"] += output_limit
-                            await charge(provider_estimate, output_limit, (time.monotonic() - started) * 1000, False, reservation)
+                        await admission.retain()
                         malformed_reply = isinstance(exc, (ValidationError, json.JSONDecodeError, KeyError, IndexError, TypeError))
                         if malformed_reply and not context_retry and not cloud_chain and (has_fallback or attempt + 1 < attempts):
                             correction = "Return one JSON object matching the response schema. Use the required keys and types."
