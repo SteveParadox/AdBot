@@ -46,6 +46,19 @@ _FREQUENCY = {"hourly": "hour", "daily": "day", "weekly": "week", "monthly": "mo
               "quarterly": "quarter", "annual": "year", "annually": "year", "yearly": "year"}
 _RATE = re.compile(r"\b(" + "|".join(_FREQUENCY) + r")\b|(?:/|\b(?:per|each|every|an?)\s+)"
                    r"(hour|day|week|month|quarter|year)\b", re.I)
+# A frequency may modify a publication or an observation used as the
+# source. Only bind it to an amount in a local rate construction.
+_PREFIX = re.compile(r"\s*(?:(?:[\w-]+\s+)?[\w-]+(?:\s+(?:for|of|on|at|from)"
+                     r"(?:\s+[\w-]+){1,2})?\s*(?:\b(?:is|are|was|were|equals?|of)\b|[:=]))?\s*", re.I)
+_TAIL = re.compile(r"\s*,?\s*(?:(?:paid|payable|billed|charged)\s+)?", re.I)
+_BOUND = re.compile(r"\b(?:(?P<maximum>up to|at most|no more than|not more than)|"
+                    r"(?P<minimum>at least|no less than|not less than|start(?:s|ing)? (?:at|from))|"
+                    r"(?P<under>less than|below|under)|(?P<over>more than|above|over))\s+"
+                    r"(?=(?:(?:USD|NGN|EUR|GBP|CAD|AUD|JPY|INR|ZAR)\s*)?[$£€₦\d])|"
+                    r"(?P<operator><=|>=|[<>≤≥])", re.I)
+_OPERATORS = {"<": "under", ">": "over", "<=": "maximum", ">=": "minimum", "≤": "maximum", "≥": "minimum"}
+_DATE_RELATION = re.compile(r"\b(before|after|since|until|by|prior to|earlier than|later than)\s+(?="
+                            + PERIOD.pattern + ")", re.I)
 SCALE_EXPONENTS = {"thousand": 3, "million": 6, "billion": 9, "trillion": 12}
 ALIASES = {"percent": "%", "percentage": "%", "percentage point": "pp", "percentage points": "pp",
            "basis point": "bps", "basis points": "bps", "watts": "w", "watt": "w",
@@ -64,16 +77,21 @@ for short, names in {
 def qualifiers(text):
     """Keep limitations attached to the same statement as its observation."""
     flags = set()
-    if re.search(r"\bnot\b(?!\s+only\b)|n['’]t\b|\bnever\b", text, re.I):
+    if re.search(r"\bnot\b(?!\s+(?:only|less than|more than)\b)|n['’]t\b|\bnever\b", text, re.I):
         flags.add("negated")
     if re.search(r"\b(?:if|could|would|might|possibly|potentially|hypothetically)\b|\bmay\s+[a-z]", text, re.I):
         flags.add("conditional")
-    if re.search(r"\b(?:approximately|approx\.?|about|roughly|estimated)\s+[$£€₦\d]|[~≈]\s*\d", text, re.I):
+    if re.search(r"\b(?:proposed|expected|scheduled|plans? to|planned to|hopes? to)\b", text, re.I):
+        flags.add("prospective")
+    if re.search(r"\b(?:previously|formerly|historically)\b", text, re.I):
+        flags.add("historical")
+    for relation in _DATE_RELATION.finditer(text):
+        flags.add("time_" + relation[1].casefold())
+    if re.search(r"\b(?:approximately|approx\.?|about|around|roughly|estimated)\s+[$£€₦\d]|[~≈]\s*\d", text, re.I):
         flags.add("approximate")
-    if re.search(r"\b(?:less than|below|under|up to|at most|no more than)\s+[$£€₦\d]|[<≤]", text, re.I):
-        flags.add("upper")
-    if re.search(r"\b(?:more than|above|over|at least|starting (?:at|from))\s+[$£€₦\d]|[>≥]", text, re.I):
-        flags.add("lower")
+    # Strict and inclusive bounds on the same value are not interchangeable.
+    for match in _BOUND.finditer(text):
+        flags.add(_OPERATORS[match["operator"]] if match["operator"] else match.lastgroup)
     if re.search(r"\d\s*(?:[-–—]|to|through)\s*[$£€₦]?\d", ISO_DATE.sub("", text), re.I):
         flags.add("range")
     return frozenset(flags)
@@ -181,10 +199,34 @@ def observed_offer_time(retrieved, headers):
     return retrieved - int(age)
 
 
+def _rate_bindings(text):
+    """Map amount offsets to periods using adjacent amounts in a single pass."""
+    if not _RATE.search(text):
+        return set(), {}
+    periods, bindings = set(), {}
+    amounts = iter(NUMBER.finditer(text))
+    left, right, end = None, next(amounts, None), 0
+    for marker in _RATE.finditer(text):
+        period = _FREQUENCY[marker[1].casefold()] if marker[1] else marker[2].casefold()
+        while right and right.start() < marker.start():
+            left, right = right, next(amounts, None)
+            end = left.end()
+        if left and (end > marker.start() or _TAIL.fullmatch(text, end, marker.start())):
+            # "per day" can already be part of the preceding NUMBER.
+            bindings[left.start()] = period
+            end = max(end, marker.end())
+        elif marker[1] and right and _PREFIX.fullmatch(text, marker.end(), right.start()):
+            bindings[right.start()] = period
+        elif left or right:
+            continue
+        # Keep an explicit interval on an amount-free comparison request.
+        periods.add(period)
+    return periods, bindings
+
+
 def rate_periods(text):
     """Keep explicit intervals apart. No monthly/annual conversion is implicit."""
-    return {_FREQUENCY[match[1].casefold()] if match[1] else match[2].casefold()
-            for match in _RATE.finditer(text)}
+    return _rate_bindings(text)[0]
 
 
 def same_measure_role(left, right, values):
@@ -210,6 +252,12 @@ def quantities(text):
     # independent numbers that happen to match unrelated facts.
     for pattern, kind in ((ISO_DATE, "date"), (VERSION, "version")):
         for match in pattern.finditer(text):
+            if kind == "date":
+                try:
+                    datetime.fromisoformat(match.group())
+                except ValueError:
+                    found.add(("ambiguous_date", match.group()))
+                    continue
             found.add((kind, match.group()))
         text = pattern.sub(" ", text)
     # A malformed thousands group must not yield two independently
@@ -225,7 +273,7 @@ def quantities(text):
     for token in DECIMAL_TOKEN.finditer(text):
         if not NUMBER.fullmatch(token.group()):
             found.add(("ambiguous_number", token.group()))
-    intervals = rate_periods(text)
+    intervals, bindings = _rate_bindings(text)
     for match in NUMBER.finditer(text):
         if match.end() < len(text) and text[match.end()].isalnum():
             # Unknown attached unit or scientific notation. A numeric prefix
@@ -270,10 +318,8 @@ def quantities(text):
         if match["per"]:
             denominator = match["per"].casefold()
             unit += "/" + ALIASES.get(denominator, denominator)
-        elif intervals and _RATE.match(text[match.end():].lstrip()) and (unit or not PERIOD.fullmatch(match["value"])):
-            # The interval must qualify this amount. An annual report
-            # mentioning a price is not evidence of an annual price.
-            unit += "/" + next(iter(intervals))
+        elif match.start() in bindings and (unit or not PERIOD.fullmatch(match["value"])):
+            unit += "/" + bindings[match.start()]
         found.add((unit, value))
     return found
 

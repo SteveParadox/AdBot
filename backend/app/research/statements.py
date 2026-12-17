@@ -6,7 +6,7 @@ its own. The separate verifier still has to inspect the source and claim.
 
 import re
 
-from .integrity import NUMBER, qualifiers, quantities, rate_periods, same_measure_role
+from .integrity import NUMBER, PERIOD, qualifiers, quantities, rate_periods, same_measure_role
 from .ranking import tokens
 
 
@@ -34,6 +34,12 @@ _BINDING = re.compile(r"\b(\w+)\s+(in|at|from|to|within|near|across|outside)\s+(
 _FINITE = re.compile(r"\b(?:is|are|was|were|has|have|had|can|will)\b", re.I)
 _COORDINATION = re.compile(r"\s+and\s+", re.I)
 _OBJECT = re.compile(r"\b(?:for|to)\s+(?:the\s+)?([^\W\d_]{3,})\b", re.I)
+_PRESENT = re.compile(r"\b(?:is|are|currently)\b", re.I)
+_PAST = re.compile(r"\b(?:was|were)\b", re.I)
+_LABEL = re.compile(r"\b([^\W\d_]+)\s+(?:is|was|are|were|of)\s+(?=" + NUMBER.pattern + ")", re.I)
+_COUNTED = re.compile(r"\s+([^\W\d_]+)(?:\s+([^\W\d_]+))?")
+_BREAKS = {"as", "at", "by", "for", "from", "in", "into", "is", "of", "on", "or",
+           "per", "to", "was", "with", "and", "are", "were", "each", "every"}
 
 
 def statements(text):
@@ -69,6 +75,50 @@ def _outcomes(text):
             yield family, positive != bool(NEGATION.search(sentence))
 
 
+def _count_labels(text):
+    """Keep the counted item attached to an otherwise unitless amount."""
+    for number in NUMBER.finditer(text):
+        if (number["currency"] or number["symbol"] or number["unit"] or number["per"]
+                or PERIOD.fullmatch(number["value"])):
+            continue
+        if descriptor := _COUNTED.match(text, number.end()):
+            for word in descriptor.groups():
+                if not word or word.casefold() in _BREAKS:
+                    break
+                yield word.casefold()
+
+
+def _metric_labels(text):
+    return {match[1].casefold() for match in _LABEL.finditer(text)}
+
+
+def _swapped_actor(words, names, other):
+    """Detect explicit reversals of a named subject, predicate and object."""
+    if len(names) < 2:
+        return False
+    reversals = {(b, verb, a) for a, verb, b in zip(words, words[1:], words[2:])
+                 if a != b and a in names and b in names and verb not in names}
+    return any(triple in reversals for triple in zip(other, other[1:], other[2:]))
+
+
+def _substituted(words, other, missing, observed, values, snippet):
+    """Check an otherwise identical frame, including a source introduction."""
+    if len(words) < 2 or len(words) > len(other) or not missing:
+        return False
+    frames = [other] if len(words) == len(other) else [other[-len(words):], other[:len(words)]]
+    for frame in frames:
+        if len(words) != len(other) and (words[0] != frame[0] or words[-1] != frame[-1]):
+            continue
+        changed = [(a, b) for a, b in zip(words, frame) if a != b]
+        if len(changed) != 1:
+            continue
+        a, b = changed[0]
+        if a in missing and (len(words) == len(other) or (b in observed and b not in _BREAKS)):
+            if not values or not same_measure_role(a, b, values & quantities(snippet)):
+                return True
+    return False
+
+
 def _statement_supported(claim, excerpts, subjects):
     words = tokens(claim)
     expected = anchors(claim)
@@ -78,6 +128,10 @@ def _statement_supported(claim, excerpts, subjects):
     values = quantities(claim)
     numeric = bool(values)
     intervals = rate_periods(claim) if numeric else set()
+    present = _PRESENT.search(claim)
+    counted = set(_count_labels(claim)) & expected if numeric else set()
+    metrics = (_metric_labels(claim) & expected) - names if numeric else set()
+    clauses = [anchors(clause) for clause in _COORDINATION.split(claim)] if _COORDINATION.search(claim) else []
     objects = {word.casefold() for word in _OBJECT.findall(claim)} & expected
     relations = [(verb.casefold(), prep, place.casefold()) for verb, prep, place in _BINDING.findall(claim)]
     if _COMPARATIVE.search(claim):
@@ -94,7 +148,19 @@ def _statement_supported(claim, excerpts, subjects):
         observed = anchors(snippet)
         if not names <= observed or scope != qualifiers(snippet):
             continue
+        if present and _PAST.search(snippet) and PERIOD.search(snippet) and not _PRESENT.search(snippet):
+            continue
         if numeric and intervals != rate_periods(snippet):
+            continue
+        if counted - observed:
+            continue
+        # An explicitly competing metric is suspicious. A measured unit
+        # can still be described without naming a metric in both sources.
+        if metrics - observed and (reported := (_metric_labels(snippet) & observed) - names):
+            if any(not any(same_measure_role(label, other, values) for other in reported)
+                   for label in metrics - observed):
+                continue
+        if any(clause and clause.isdisjoint(observed) for clause in clauses):
             continue
         # A shared name alone is insufficient to support an asserted
         # predicate. A number has its own separate attribution test.
@@ -106,7 +172,7 @@ def _statement_supported(claim, excerpts, subjects):
             continue
         if states and not states <= set(_outcomes(snippet)):
             continue
-        if any(names & anchors(exclusion) for exclusion in _EXCLUSION.findall(snippet)):
+        if any((names | objects) & anchors(exclusion) for exclusion in _EXCLUSION.findall(snippet)):
             continue
         if relations:
             # A different place elsewhere in the same sentence cannot
@@ -115,14 +181,9 @@ def _statement_supported(claim, excerpts, subjects):
             if any((verb, prep, place) not in sites and any((v, p) == (verb, prep) for v, p, _ in sites)
                    for verb, prep, place in relations):
                 continue
-        # A frame with a single substituted content word can preserve
-        # subject and predicate while changing the object of the claim.
         other = tokens(snippet)
-        if len(words) == len(other) and len(words) >= 2:
-            changed = [(a, b) for a, b in zip(words, other) if a != b]
-            if len(changed) == 1 and changed[0][0] in expected - observed:
-                if not numeric or not same_measure_role(*changed[0], values & quantities(snippet)):
-                    continue
+        if _swapped_actor(words, names, other) or _substituted(words, other, expected - observed, observed, values, snippet):
+            continue
         return True
     return False
 
