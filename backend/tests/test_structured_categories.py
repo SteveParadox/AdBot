@@ -254,3 +254,61 @@ def test_extra_columns_cannot_hide_a_conflicting_identity():
     }
     pending = prepare_classification("List all ceramic kilns.", {"records": {"Kova": row}}, "semantic:ceramic kilns", True)
     assert not pending and row["classification"] == "unknown"
+
+
+@pytest.mark.parametrize("target,labels,expected", [
+    ("C", ("C++", "C"), "Icepack"),
+    ("C++", ("C++", "C#"), "Channel"),
+    ("C#", ("C++", "C#"), "Icepack"),
+])
+async def test_literal_labels_preserve_distinct_symbols(target, labels, expected):
+    runner = fallback(f"List all entries labeled {target}.", header="Category", descriptions=labels)
+    runner.ask_model = AsyncMock(side_effect=optimistic_provider)
+    result = await finish(runner)
+    assert [row["identity"] for row in result["structured_records"]] == [expected]
+    assert [call.args[0] for call in runner.ask_model.await_args_list] == ["verify"]
+
+
+@pytest.mark.parametrize("subject", ["tools", "pottery tools"])
+async def test_equipment_projection_requires_record_type_evidence(subject):
+    descriptions = ("Turns wet clay on a wheel for shaping pottery.", "A collection of decorative glazed bowls.")
+    runner = fallback(f"List all {subject}.", descriptions=descriptions, labels=("Pottery", "Pottery"))
+
+    async def classify(kind, payload, schema, **kwargs):
+        if kind == "classify":
+            assert {record["name"] for record in payload["records"]} == {"Channel", "Icepack"}
+            return schema(records=[
+                {"id": item["id"], "classification": "match" if item["name"] == "Channel" else "excluded",
+                 "evidence": item["excerpts"].index(descriptions[0 if item["name"] == "Channel" else 1]) + 1}
+                for item in payload["records"]
+            ])
+        return await optimistic_provider(kind, payload, schema, **kwargs)
+
+    runner.ask_model = AsyncMock(side_effect=classify)
+    result = await finish(runner)
+    assert [row["identity"] for row in result["structured_records"]] == ["Channel"]
+    assert [call.args[0] for call in runner.ask_model.await_args_list] == ["classify", "verify"]
+
+
+async def test_exhaustive_table_projection_keeps_every_row_without_classification():
+    runner = fallback("Extract all rows from the table.")
+    runner.ask_model = AsyncMock(side_effect=optimistic_provider)
+    result = await finish(runner)
+    assert [row["fields"] for row in result["structured_records"]] == [{"Item": "Channel"}, {"Item": "Icepack"}]
+    assert [call.args[0] for call in runner.ask_model.await_args_list] == ["verify"]
+
+
+@pytest.mark.parametrize("header", ["Tag", "Tags"])
+async def test_incidental_tags_cannot_establish_category_membership(header):
+    runner = fallback(header=header, descriptions=("Tidal gauge", "Tidal gauge"))
+
+    async def classify(kind, payload, schema, **kwargs):
+        assert kind == "classify"
+        assert all(record["excerpts"] == [record["name"]] for record in payload["records"])
+        return schema(records=[{"id": record["id"], "classification": "unknown", "evidence": 0}
+                               for record in payload["records"]])
+
+    runner.ask_model = AsyncMock(side_effect=classify)
+    with pytest.raises(ValueError, match="could not be classified"):
+        await finish(runner)
+    runner.ask_model.assert_awaited_once()

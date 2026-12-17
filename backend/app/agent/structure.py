@@ -253,11 +253,16 @@ def map_group(group, capture, *, preserve_context=False, strict=False, labels=No
             if preserve_context and not strict:
                 continue
             raise
-        excerpts = list(dict.fromkeys(segment["value"] for segment in segments if segment["value"] and not segment.get("truncated")))
+        # Preserve requested tag fields in values, but never present an incidental
+        # tag as a category label or as standalone evidence to the classifier.
+        excerpts = list(dict.fromkeys(
+            s["value"] for s in segments if s["value"] and not s.get("truncated")
+            and s["label"].strip().casefold() not in {"tag", "tags"}
+        ))
         if labels is not None:
             # Trust only observed headers, never model-generated output field names.
             labels[identity] = [s["value"] for s in segments if not s.get("truncated") and s["value"] in excerpts[:12]
-                                and s["label"].strip().casefold() in {"category", "categories", "tag", "tags", "label", "labels"}]
+                                and s["label"].strip().casefold() in {"category", "categories", "label", "labels"}]
         records[identity] = (values, excerpts[:12]) if preserve_context else values
     return records
 
@@ -326,10 +331,14 @@ def add_capture(previous, group, capture, observation, step_id, *, max_rows, max
 
 def category_entity(objective, route):
     """Classify category requests even when a directory uses structured capture."""
-    from .routing import collection_topic, inventory_subject
+    from .routing import collection_role, collection_topic, inventory_subject
 
     entity = inventory_subject(objective) or (route or {}).get("entity")
-    return entity if entity and collection_topic(entity) else ""
+    # Table rows describe the structure itself. Filtering can silently drop rows.
+    if entity == "table rows":
+        return ""
+    # A projected group may have no reliable source type, even for bare roles.
+    return entity if entity and (collection_topic(entity) or collection_role(entity)) else ""
 
 
 def capture_digest(objective, capture, evidence):
@@ -347,7 +356,7 @@ def capture_digest(objective, capture, evidence):
     proofs = [[e["id"], e["step_id"], e["url"], e["quote"]] for e in evidence if e["id"] in ids]
     scope = [capture.get(k) for k in ("scope", "source_url", "expected_count", "count_quote",
                                       "exhaustive", "restrict_to_objective", "partial", "claims", "verification")]
-    data = ["capture-v1", objective, scope, records, sorted(proofs)]
+    data = ["capture-v2", objective, scope, records, sorted(proofs)]
     return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
@@ -360,7 +369,7 @@ def capture_intact(objective, capture, evidence):
 
 def classification_key(objective, row):
     """Invalidate old decisions if the objective, source or observed inputs changed."""
-    data = ["structured-v2", objective, row.get("identity"), row.get("source_url"), row.get("step_id"),
+    data = ["structured-v3", objective, row.get("identity"), row.get("source_url"), row.get("step_id"),
             row.get("fields"), row.get("observed_excerpts"), row.get("observed_labels"),
             row.get("classification"), row.get("classification_evidence")]
     return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
@@ -368,11 +377,11 @@ def classification_key(objective, row):
 
 def prepare_classification(objective, capture, entity, category):
     """Use exact observed labels first. Reuse only decisions bound to the same inputs."""
-    from .classification import direct_assessment, safe_excerpt, same_label
-    from .routing import collection_topic, literal_category, words
+    from .classification import direct_assessment, literal_label_equal, membership_topic, safe_excerpt, same_label
+    from .routing import literal_category
 
     literal = literal_category(objective)
-    subject, topic = entity.removeprefix("semantic:"), collection_topic(entity)
+    subject = entity.removeprefix("semantic:")
     pending = []
     for identity, row in capture["records"].items():
         if category:
@@ -385,10 +394,11 @@ def prepare_classification(objective, capture, entity, category):
         excerpts = row.get("observed_excerpts", row["fields"].values())
         observed = "\n".join(excerpts)
         labels = [v for v in row.get("observed_labels", []) if safe_excerpt(v, observed)]
+        topic = membership_topic(entity, row) if entity else ""
         labelled = any(same_label(v, topic) or same_label(v, subject) for v in labels)
         if literal:
             if labels:
-                quote = next((v for v in labels if words(v) == words(literal)), None)
+                quote = next((v for v in labels if literal_label_equal(v, literal)), None)
                 row.update(classification="match" if quote else "excluded", classification_evidence=quote or labels[0])
         elif entity and len(labels) <= 1:
             descriptions = [v for v in excerpts if v != identity and v not in labels]
@@ -407,8 +417,8 @@ def prepare_classification(objective, capture, entity, category):
 
 
 def apply_classification(objective, row, assessment, excerpts, category, entity):
-    from .classification import admissible_match, safe_excerpt
-    from .routing import collection_topic, words
+    from .classification import admissible_match, membership_topic, safe_excerpt
+    from .routing import words
 
     if assessment.evidence:
         quote = excerpts[assessment.evidence - 1]
@@ -418,7 +428,8 @@ def apply_classification(objective, row, assessment, excerpts, category, entity)
             valid = valid and quote != row["identity"]
             if assessment.classification == "match":
                 valid = (valid and len(set(words(quote)) - set(words(row["identity"]))) >= 3
-                         and admissible_match(quote, observed, collection_topic(entity), entity.removeprefix("semantic:")))
+                         and admissible_match(quote, observed, membership_topic(entity, row) if entity else "",
+                                              entity.removeprefix("semantic:")))
         if valid:
             row.update(classification=assessment.classification, classification_evidence=quote)
     row["classification_key"] = classification_key(objective, row)

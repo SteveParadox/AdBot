@@ -7,7 +7,7 @@ from urllib.parse import parse_qsl, urlsplit
 
 from .classification import classification_scope, direct_assessment, same_label, verdict_digest
 from .contracts import Decision, Target
-from .routing import collection_kinds, collection_topic, directory_intent, words  # noqa: F401
+from .routing import collection_kinds, collection_role, collection_topic, directory_intent, words  # noqa: F401
 
 _FORWARD = re.compile(r"(?:next(?: page| results| products| tools| articles| prompts)?(?:[ \u2192\u203a\u00bb]+)?|(?:load|show) more(?: results| tools| products| articles| prompts| entries)?)", re.I)
 _PAGE = re.compile(r"(?:page\s+)?(\d+)", re.I)
@@ -193,7 +193,7 @@ def directory_link(element, entity=None):
     )
     if not match:
         return False
-    if match[1] and (not entity or not set(words(match[1])) <= set(words(_subject(entity)))):
+    if match[1] and (not entity or not set(match[1].split()) <= set(_subject(entity).split())):
         return False
     kind = "rows" if match[2] == "tables" else match[2]
     expected = collection_kinds(entity)
@@ -216,7 +216,7 @@ def matching_collection(entity, batch):
 
 
 def narrower_heading(entity, batch):
-    label = " ".join(words(batch.get("label", "")))
+    label = " ".join(batch.get("label", "").casefold().split())
     if not label or entity == "table rows" or _CATALOG_LABEL.fullmatch(label):
         return False
     terms = label.split()
@@ -228,9 +228,9 @@ def narrower_heading(entity, batch):
         return False
     kind = batch.get("kind")
     if kind and terms and terms[-1] in {kind, kind.removesuffix("s")}:
-        return not set(terms[:-1]) <= set(words(_subject(entity)))
+        return not set(terms[:-1]) <= set(_subject(entity).split())
     # Generic result counts cannot prove coverage of a narrower heading.
-    return bool(collection_topic(entity))
+    return bool(collection_topic(entity) or collection_role(entity))
 
 
 def _collection_path(path):
@@ -342,8 +342,9 @@ class DirectoryCollection:
                 if batch.get("unpaginated"):
                     key += f":{row['row_index']}"
             record_ids.add(key)
-            observed, classification_quote = _classify(self.entity, row)
             entry = {key: row[key] for key in ("name", "category", "description", "quote")}
+            entry["collection_kind"] = batch.get("kind")
+            observed, classification_quote = _classify(self.entity, entry)
             if row.get("topics"):
                 entry["topics"] = row["topics"]
             if self.entity == "table rows":
@@ -355,7 +356,7 @@ class DirectoryCollection:
                 entry["classification_quote"] = classification_quote
             prior = state["records"].get(key)
             if prior:
-                if (any(prior.get(field) != entry.get(field) for field in ("name", "category", "quote", "topics"))
+                if (any(prior.get(field) != entry.get(field) for field in ("name", "category", "quote", "topics", "collection_kind"))
                         or (observed != "unknown" and observed != prior["classification"])):
                     prior.update(classification="unknown", classification_conflict=True, method="visible_directory")
                     prior.pop("classification_quote", None)
@@ -478,7 +479,7 @@ class DirectoryCollection:
 
     def save_classification(self, row, verdict):
         if (not _supported(self.state, verdict) or row.get("classification_conflict")
-                or any(row.get(k) != verdict.get(k) for k in ("name", "category", "topics", "description", "quote"))):
+                or any(row.get(k) != verdict.get(k) for k in ("name", "category", "topics", "description", "quote", "collection_kind"))):
             return
         fields = {key: verdict[key] for key in ("classification", "method", "classification_quote") if key in verdict}
         if fields.get("method") == "semantic_directory":

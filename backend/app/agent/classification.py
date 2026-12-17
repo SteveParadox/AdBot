@@ -7,7 +7,7 @@ from typing import Literal
 from pydantic import Field
 
 from ..schemas import Strict
-from .routing import collection_kinds, collection_topic, literal_category, words
+from .routing import collection_role, collection_topic, literal_category, words
 
 
 class RecordAssessment(Strict):
@@ -34,7 +34,7 @@ _INSTRUCTION = re.compile(
 
 def _forms(phrase):
     """Inflect only the head noun. Preserve modifiers, word order and scope."""
-    terms = words(phrase)
+    terms = phrase.casefold().split()
     if not terms:
         return set()
     head = terms[-1]
@@ -52,16 +52,27 @@ def same_label(label, subject):
     return bool(_forms(label) & _forms(subject))
 
 
+def literal_label_equal(label, literal):
+    return " ".join(label.casefold().split()) == " ".join(literal.casefold().split())
+
+
+def membership_topic(entity, row):
+    """A topic label proves the full request only on a collection of the right type."""
+    role = collection_role(entity)
+    if role and role != "table rows" and row.get("collection_kind") != role:
+        return entity.removeprefix("semantic:")
+    return collection_topic(entity)
+
+
 def _denied(observed, topic, subject=""):
     # Only veto when negation and the target occur together. A negation of
     # an unrelated feature must not establish a negative classification.
     forms = _forms(topic) | _forms(subject)
-    head = words(subject or topic)[-1:]
-    heads = _forms(" ".join(head))
+    heads = _forms((subject or topic).rpartition(" ")[2])
     for sentence in re.split(r"[.!?;]", observed):
         for denial in _DENIAL.finditer(sentence):
-            before = " ".join(words(sentence[:denial.start()])[-12:])
-            after = " ".join(words(sentence[denial.end():])[:16])
+            before = " ".join(re.findall(r"[\w+#'-]+", sentence[:denial.start()].casefold())[-12:])
+            after = " ".join(re.findall(r"[\w+#'-]+", sentence[denial.end():].casefold())[:16])
             if heads.intersection(after.split()[:5]):
                 return True
             if any(f" {form} " in f" {after} " or re.search(
@@ -135,15 +146,21 @@ def explicit_topic(row, topic, *, subject=None):
 
 
 def direct_assessment(entity, row):
-    topic = collection_topic(entity)
+    topic = membership_topic(entity, row)
     if row.get("classification_conflict"):
         return "unknown", None
     if not topic:
+        if collection_role(entity) and entity != "table rows":
+            subject = entity.removeprefix("semantic:")
+            positive, negative, other = _identity(row, subject)
+            if negative or other or _denied(row["quote"], subject) or _INSTRUCTION.search(row["quote"]):
+                return "unknown", None
+            return "match", positive
         return "match", None
     if literal_category(entity):
         label = _label(row)
         if label and safe_excerpt(label, row["quote"]):
-            return ("match" if words(label) == words(topic) else "excluded"), label
+            return ("match" if literal_label_equal(label, topic) else "excluded"), label
         return "unknown", None
     return explicit_topic(row, topic, subject=entity.removeprefix("semantic:"))
 
@@ -159,7 +176,7 @@ def admissible_match(quote, observed, topic="", subject=""):
 
 def reviewable(entity, row):
     """Do not ask a model to override conflicting explicit evidence."""
-    subject, topic = entity.removeprefix("semantic:"), collection_topic(entity)
+    subject, topic = entity.removeprefix("semantic:"), membership_topic(entity, row)
     category = _label(row)
     return (not row.get("classification_conflict") and not _INSTRUCTION.search(row["quote"])
             and not (same_label(category, topic) or same_label(category, subject))
@@ -170,7 +187,8 @@ def classification_groups(records):
     groups = {}
     for row in records:
         if not row.get("classification_conflict"):
-            key = (*[row.get(field, "") for field in ("name", "category", "description", "quote")], tuple(row.get("topics", [])))
+            fields = ("name", "category", "description", "quote", "collection_kind")
+            key = (*(row.get(field, "") for field in fields), tuple(row.get("topics", [])))
             groups.setdefault(key, []).append(row)
     return groups.values()
 
@@ -179,6 +197,7 @@ def _record(index, row, expanded):
     return {
         "id": index, "name": row["name"], "category": row["category"],
         "topics": list(row.get("topics", [])), "excerpts": excerpts(row, expanded=expanded),
+        **({"collection_kind": row["collection_kind"]} if row.get("collection_kind") else {}),
     }
 
 
@@ -187,7 +206,7 @@ def assessment_payload(entity, rows, *, expanded=False, objective=None):
     return {
         "objective": objective or subject,
         "entity": subject,
-        "record_types": sorted(collection_kinds(entity)),
+        "record_types": [role] if (role := collection_role(entity)) else [],
         "topic": collection_topic(entity),
         "phase": "classify",
         "instructions": (
@@ -230,13 +249,13 @@ def validate_assessments(payload, result):
 
 
 def classification_scope(entity, objective):
-    data = ["objective-v1", entity.removeprefix("semantic:"), objective]
+    data = ["objective-v2", entity.removeprefix("semantic:"), objective]
     return hashlib.sha256(json.dumps(data).encode()).hexdigest()
 
 
 def verdict_digest(scope, row):
     """Detect stale checkpoint evidence. This is a consistency check, not authentication."""
-    data = [scope, row.get("source_url"), row.get("observed_url"), row.get("step_id"), row.get("id"),
+    data = [scope, row.get("collection_kind"), row.get("source_url"), row.get("observed_url"), row.get("step_id"), row.get("id"),
             row["name"], row["category"], row.get("topics", []), row.get("description", ""),
             row["quote"], row["classification"], row.get("classification_quote")]
     return hashlib.sha256(json.dumps(data, ensure_ascii=False).encode()).hexdigest()
@@ -262,7 +281,7 @@ def apply_assessments(rows, payload, result, *, review=None):
         quote = record["excerpts"][assessment.evidence - 1]
         if not safe_excerpt(quote, row["quote"]):
             continue
-        topic = payload.get("topic", "")
+        topic = membership_topic(payload["entity"], row)
         if assessment.classification == "match":
             if (len(set(words(quote)) - set(words(row["name"]))) < 3
                     or not admissible_match(quote, row["quote"], topic, payload["entity"])):

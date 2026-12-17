@@ -78,9 +78,13 @@ def exhaustive_request(objective):
     return bool(terms & _EXHAUSTIVE and terms & _INVENTORY)
 
 
+def _wording(value):
+    return " ".join(value.casefold().split()).rstrip(".?!")
+
+
 def task_text_only(objective, options):
     return options.get("output_format") in {None, "answer"} and all(
-        words(criterion) == words(objective) for criterion in options.get("success_criteria", [])
+        _wording(criterion) == _wording(objective) for criterion in options.get("success_criteria", [])
     )
 
 
@@ -92,7 +96,9 @@ def directory_intent(objective, options, has_dataset=False):
 
 def inventory_subject(objective):
     """Extract a simple literal category for either kind of inventory."""
-    terms = words(objective)
+    wording = _wording(objective)
+    tokens = list(re.finditer(r"[^\W_]+", wording))
+    terms = [token[0] for token in tokens]
     start = next((i for i, term in enumerate(terms) if term not in _PREFIX), len(terms))
     if start == len(terms) or terms[start] not in _INVENTORY:
         return None
@@ -113,13 +119,16 @@ def inventory_subject(objective):
         start += 1
     if terms[start:start + 1] == ["the"]:
         start += 1
-    phrase = " ".join(terms[start:])
+    # Retain punctuation in category names such as C++, C# and A-frame.
+    phrase = wording[tokens[start - 1].end():].strip()
+    if not phrase or len(phrase) > 160 or not re.fullmatch(r"[\w\s'+#-]+", phrase):
+        return None
     for entity, aliases in _COLLECTIONS.items():
         if phrase in aliases:
             return entity
     # Keep the entire subject. Stripping internal words or replacing it with
     # a familiar synonym can silently change which records qualify.
-    if (_simple_subject(terms[start:]) and re.fullmatch(r"[\w\s'-]+[.?!]?", objective.strip())):
+    if _simple_subject(terms[start:]):
         return "semantic:" + phrase
     return None
 
@@ -138,16 +147,18 @@ def literal_category(entity):
     return match[1] if match else ""
 
 
-def collection_kinds(entity):
+def collection_role(entity):
+    """Requested record type, independent of the broader catalogs to inspect."""
     if not entity or literal_category(entity):
-        return set()
+        return ""
     if entity in _KINDS:
-        return _KINDS[entity]
-    terms = words(entity.removeprefix("semantic:"))
-    for kind, singular in _NOUNS.items():
-        if terms and terms[-1] in {kind, singular}:
-            return _KINDS[kind]
-    return set()
+        return entity
+    terms = entity.removeprefix("semantic:").split()
+    return next((kind for kind, singular in _NOUNS.items() if terms and terms[-1] in {kind, singular}), "")
+
+
+def collection_kinds(entity):
+    return _KINDS.get(collection_role(entity), set())
 
 
 def collection_topic(entity):
@@ -155,8 +166,8 @@ def collection_topic(entity):
         return ""
     if label := literal_category(entity):
         return label
-    terms = words(entity.removeprefix("semantic:"))
-    return " ".join(terms[:-1] if collection_kinds(entity) else terms)
+    subject = entity.removeprefix("semantic:")
+    return subject.rpartition(" ")[0] if collection_role(entity) else subject
 
 
 def semantic_terms(value):
@@ -220,18 +231,18 @@ def assessed_entity(objective, assessment):
     if not assessment.exhaustive_inventory or not phrase or not exhaustive_request(objective):
         return None
     before, found, after = objective.casefold().partition(phrase.casefold())
-    if not found or not re.fullmatch(r"[\w -]+", phrase) or len(words(phrase)) > 8:
+    if not found or not re.fullmatch(r"[\w +#-]+", phrase) or len(words(phrase)) > 8:
         return None
     if after.strip(" .?!") or set(words(before)) - _FRAME:
         return None
     if not _simple_subject(words(phrase)):
         return None
     literal = inventory_subject(objective)
-    if literal and literal != "semantic:" + " ".join(words(phrase)):
+    if literal and literal != "semantic:" + _wording(phrase):
         return None
     # Require evidence-based filtering for inferred entity types. Do not treat
     # the directory contents themselves as proof that they match this phrase.
-    return "semantic:" + " ".join(words(phrase))
+    return "semantic:" + _wording(phrase)
 
 
 def informational_question(objective):
