@@ -19,23 +19,12 @@ from fixtures import AGING, FAULTS, FIELDS, Handler, auth, interrupt, inventory,
 
 
 def memory(pids):
-    """Sample descendants of these workers only. Shared pages can be counted more than once."""
-    pending = list(pids)
-    seen = set()
+    """The Linux environment need not expose per-task child lists. Sum only worker PIDs."""
     total = misses = 0
-    while pending:
-        pid = pending.pop()
-        if pid in seen:
-            continue
-        seen.add(pid)
-        root = Path(f"/proc/{pid}")
+    for pid in pids:
         try:
-            total += int((root / "statm").read_text().split()[1]) * (os.sysconf("SC_PAGE_SIZE") // 1024)
-            for task in (root / "task").iterdir():
-                try:
-                    pending.extend(int(s) for s in (task / "children").read_text().split())
-                except FileNotFoundError:
-                    continue
+            pages = int(Path(f"/proc/{pid}/statm").read_text().split()[1])
+            total += pages * (os.sysconf("SC_PAGE_SIZE") // 1024)
         except (FileNotFoundError, ProcessLookupError):
             misses += 1
     return total, misses
@@ -82,7 +71,7 @@ def load(workers, count):
     if any(p.returncode for p in procs):
         raise RuntimeError("Worker interrupted")
     return start, dict(drain_s=elapsed, cold_s=clock - cold, teardown_s=time.monotonic() - clock - elapsed,
-                       sampled_tree_rss_kib=max((x[1] for x in samples), default=None), samples=len(samples),
+                       sampled_workers_rss_kib=max((x[1] for x in samples), default=None), samples=len(samples),
                        missed_pids=sum(x[2] for x in samples),
                        meters=[json.loads(Path(f"meter-{i}.json").read_text()) for i in range(workers)])
 
@@ -132,7 +121,8 @@ def inspect_job(client, keys, server, job, session):
                       steps=[s.decision.get("decision") for s in steps], citations=0)
         result = read.json().get("result", {}) if read.status_code == 200 else {}
         values.update(complete=result.get("verification", {}).get("complete"), pending=bool(task.pending_step_id),
-                      agrees=task.result == result)
+                      agrees=task.result == result, partial=result.get("partial"),
+                      final_step=steps[-1].status if steps else None)
         directory = result.get("directory", {})
         records = directory.get("records", [])
         claims, evidence = result.get("claims", []), result.get("evidence", [])

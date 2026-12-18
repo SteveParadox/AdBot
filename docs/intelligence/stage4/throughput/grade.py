@@ -18,10 +18,11 @@ def accepted(job):
             and job["correct"] == job["rows"] == job["expected"] == n and job["duplicates"] == 0):
         return False
     if job["kind"] == "agent":
-        return (job["complete"] is True and job["pending"] is False
+        return (job["complete"] is True and job["pending"] is False and job["agrees"] is True
+                and job["partial"] is False and job["final_step"] == "succeeded"
                 and job["unknown"] == job["calls"] == job["input_tokens"] == job["output_tokens"] == 0
                 and job["claims"] == job["evidence"] == job["citations"] == n
-                and job["steps"] and job["steps"][-1] == "VERIFY_COLLECTION")
+                and bool(job["steps"]) and job["steps"][-1] == "VERIFY_COLLECTION")
     if job["kind"] == "extraction":
         return (job["source"] is True and job["visited"] == 1 and job["extracted"] == n
                 and job["extraction_status"] == "completed")
@@ -103,7 +104,8 @@ def aggregate(rows):
         cpu_per_verified_s=round(cpu / verified, 5) if verified else None, occupancy=round(busy / (slots * duration), 4),
         busy_s=round(busy, 4), charged_slot_s=round(slots * duration, 4),
         sql=sum(sum(w["sql"].values()) for c in costs for w in c["meters"]),
-        peak_tree_mib=round(max(c["sampled_tree_rss_kib"] or 0 for c in costs) / 1024, 1),
+        peak_workers_mib=round(max(c["sampled_workers_rss_kib"] or 0 for c in costs) / 1024, 1),
+        peak_child_mib=round(max(w["child_rss_kib"] for c in costs for w in c["meters"]) / 1024, 1),
         peak_delivery=max(c["peak"] for c in checks),
         wait_s=interval([x[0] for x in times]), service_s=interval([x[1] for x in times]),
         total_s=interval([x[2] for x in times]),
