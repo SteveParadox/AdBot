@@ -103,6 +103,7 @@ def verify(path):
         "browser_unique_objectives": len({x["objective"] for x in designed.values()}),
         "verified_positive_controls": rate(successful["passed"], successful["cases"]),
         "false_complete_over_all_browser_cases": rate(stats["false_complete"], len(designed)),
+        "false_complete_over_admitted_requests": rate(stats["false_complete"], len(accepted)),
         "false_complete_over_positive_verdicts": rate(stats["false_complete"], stats["positive"]),
         "supported_rows_returned": rate(stats["supported"], rows),
         "duplicates": rate(stats["duplicates"], rows),
