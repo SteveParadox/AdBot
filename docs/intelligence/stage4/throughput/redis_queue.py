@@ -162,6 +162,17 @@ def run(args):
                                   single_connection=after["connections"] == before["connections"] + 1)
                     print(json.dumps(dict(checks=checks, **row), separators=(",", ":")), file=out, flush=True)
                     print(sha[:7], sum(checks.values()), len(checks), round(row["costs"]["drain_s"], 3), flush=True)
+            if args.verify_backend:
+                test = "tests/test_concurrency_audit.py::"
+                proc = subprocess.run([
+                    sys.executable, "-m", "pytest", "-q", "--tb=short",
+                    test + "test_real_redis_atomic_rate_counter_across_clients",
+                    test + "test_real_parallel_browser_context_storage_isolation",
+                ], cwd=args.verify_backend, text=True, capture_output=True,
+                   env={**{k: os.environ[k] for k in ENVIRONMENT if k in os.environ}, "ADBOT_TEST_REDIS_URL": url})
+                if proc.returncode or not proc.stdout.splitlines()[-1].startswith("2 passed"):
+                    raise RuntimeError("Service or browser confirmation failed")
+                print("Separate smoke tests:", proc.stdout.splitlines()[-1])
         print("Server removed.")
 
 
@@ -172,4 +183,5 @@ if __name__ == "__main__":
         cli = argparse.ArgumentParser()
         cli.add_argument("output", type=Path)
         cli.add_argument("correction")
+        cli.add_argument("--verify-backend", type=Path)
         run(cli.parse_args())
