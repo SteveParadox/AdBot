@@ -1,0 +1,29 @@
+[
+  {
+    "asset": "membership-v1-596d35055680d64f",
+    "pairs": 504,
+    "cache_hits": 0,
+    "tokens": 12845,
+    "cpu_ms": 51661,
+    "elapsed_ms": 91330,
+    "unavailable": 0
+  },
+  {
+    "asset": "membership-v1-596d35055680d64f",
+    "pairs": 504,
+    "cache_hits": 0,
+    "tokens": 14482,
+    "cpu_ms": 48301,
+    "elapsed_ms": 89481,
+    "unavailable": 0
+  },
+  {
+    "asset": "membership-v1-596d35055680d64f",
+    "pairs": 380,
+    "cache_hits": 4,
+    "tokens": 10724,
+    "cpu_ms": 35806,
+    "elapsed_ms": 58419,
+    "unavailable": 0
+  }
+]
