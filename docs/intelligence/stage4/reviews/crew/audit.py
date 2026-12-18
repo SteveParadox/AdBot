@@ -171,7 +171,9 @@ def evaluate(file):
         return {"n": n, "false_approvals": sum(r["quoted_actor"] != r["subject"] and r["publishable"] for r in rows),
                 "retained_valid": sum(r["quoted_actor"] == r["subject"] and r["publishable"] for r in rows)}
     if file.stem.endswith("-format-worker"):
-        verify(len(rows) == 18 and len({(r["layout"], r["variant"], r["proposal"]) for r in rows}) == 18,
+        expected = {(layout, variant, proposal) for layout in ("vertical", "horizontal", "field")
+                    for variant in ("same", "disputed", "unrelated") for proposal in ("display", "prose")}
+        verify(len(rows) == 18 and {(r["layout"], r["variant"], r["proposal"]) for r in rows} == expected,
                "Missing Chromium controls")
         verify(all(r["page_loads"] == 1 and (r["status"] == "completed") == r["publishable"]
                    and (not r["publishable"] or r["published"]) for r in rows), "Inconsistent publication")
@@ -193,16 +195,27 @@ def evaluate(file):
                 "false_approvals": sum(r["requested"] != r["observed"] and r["publishable"] for r in rows)}
     if file.stem.endswith(("-rates", "-cycles")):
         n = 30 if file.stem.endswith("-rates") else 24
-        verify(len(rows) == n and len({(r.get("label"), r.get("amount"), r["offered"], r["additional"], r["value"])
-                                       for r in rows}) == n, "Incomplete rate controls")
+        formats = {("Monthly price", "€18"), ("Price (monthly)", "€18"), ("Price (per month)", "€18"),
+                   ("Price", "€18 per month"), ("Price", "€18/month")} if n == 30 else {(None, None)}
+        layouts = {"prose"} if n == 30 else {"vertical", "horizontal", "field", "prose"}
+        expected = {(label, price, left, right, amount) for label, price in formats
+                    for left in ("vertical", "horizontal") for right in layouts
+                    for amount in ("€18 per month", "€63 per month", "€63 per year")}
+        verify(len(rows) == n and {(r.get("label"), r.get("amount"), r["offered"], r["additional"], r["value"])
+                                  for r in rows if r["same_actor"]} == expected, "Incomplete rate controls")
         verify(all(r["expected_dispute"] == (r["value"] == "€63 per month") for r in rows),
                "Changed denominator controls")
         return {"n": n, "matched": sum(r["detected"] == r["expected_dispute"] for r in rows),
                 "false_approvals": sum(r["expected_dispute"] and r["publishable"] for r in rows),
                 "retained_valid": sum(not r["expected_dispute"] and r["publishable"] for r in rows)}
     if file.stem.endswith("-formats"):
-        verify(len(rows) == 48 and len({(r["offered"], r["additional"], r["same_actor"], r["value"])
-                                       for r in rows}) == 48, "Incomplete format controls")
+        layouts = {"vertical", "horizontal", "field", "prose"}
+        expected = {(left, right, same, amount) for left in layouts for right in layouts
+                    for same, amount in ((True, "€18.00"), (True, "€63"), (False, "€63"))}
+        verify(len(rows) == 48 and {(r["offered"], r["additional"], r["same_actor"], r["value"])
+                                   for r in rows} == expected, "Incomplete format controls")
+        verify(all(r["expected_dispute"] == (r["same_actor"] and r["value"] == "€63") for r in rows),
+               "Changed format controls")
         return {"matched": sum(r["detected"] == r["expected_dispute"] for r in rows),
                 "false_approvals": sum(r["expected_dispute"] and r["publishable"] for r in rows),
                 "retained_valid": sum(not r["expected_dispute"] and r["publishable"] for r in rows)}
