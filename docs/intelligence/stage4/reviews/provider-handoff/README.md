@@ -32,3 +32,11 @@ The harness records only allowlisted fields and counts. It checks random synthet
 ## Reading the receipts
 
 The wire and interruption samples list the endpoint, response format and byte length per request in `wire`. The `reserved` rows contain input and output estimates. Each `charged` row contains the admission number, input and output tokens. The `sql` rows contain request count, token debit and remaining cooldown in seconds. Usage counters separate reported and estimated tokens. The durable samples list task admissions, input and output tokens in `task`, alongside shared requests and tokens in `quota`. An empty `failed_checks` array indicates that all required assertions for that case passed. Worker exit status alone does not imply passing grades.
+
+## Runtime identity
+
+| Revision | Commit | Git tree for `backend/app` |
+| --- | --- | --- |
+| Baseline | `9a09ff009cc2bb5a1290d7a39f9cf33cd9446595` | `8b8fb9d1d110523510fd7bd91e1b8b4c6f422391` |
+| Initial candidate | `943c5f46a7879905d585d11b2206429255b66b70` | `a48758d597cb63b32d23574ec03302ba3b32004d` |
+| Metadata correction | `e849b9ed1047d23ddf10fc0661dc2730e3c71108` | `daa0ed7d297dcc7270f959364be01c9bc3bdba53` |
