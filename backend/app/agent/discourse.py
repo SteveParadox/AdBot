@@ -70,6 +70,21 @@ def other_actor(name, text, subject):
     return tuple(remaining) if len(remaining) < len(parts) else ()
 
 
+def _direct_offers(name, offers):
+    """Do not equate actions by different speakers just because both sell something."""
+    actors = {"i", "we"}
+    if name:
+        actors.add(" ".join(name.casefold().split()))
+    for part in offers:
+        lead = part[:signals._CURRENT_OFFER.search(part).start()]
+        if " ".join(lead.casefold().split()) in actors:
+            yield part
+
+
+def _content(text):
+    return _roots(signals._CURRENT_OFFER.sub(" ", text))
+
+
 def attributable_claims(name, text, subject):
     """Bound the amount of prose that can support a weak identity score.
 
@@ -82,9 +97,13 @@ def attributable_claims(name, text, subject):
         return ()
     offers = [part for part in parts if signals._CURRENT_OFFER.search(part)]
     if offers:
-        core = _roots(subject) | _roots(" ".join(offers))
+        # When the listing identifies its own activity, a different
+        # speaker must share content or refer back to that claim. The
+        # full description still supplies all counterevidence.
+        primary = list(_direct_offers(name, offers)) or offers
+        core = _roots(subject) | _content(" ".join(primary))
         relevant = tuple(part for part in parts if (
-            part in offers or _roots(part) & core or _REFERENCE.search(part.casefold())
+            part in primary or _content(part) & core or _REFERENCE.search(part.casefold())
         ))
         if len(relevant) < len(parts):
             return relevant

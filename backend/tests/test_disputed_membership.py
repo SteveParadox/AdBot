@@ -52,6 +52,26 @@ def test_unrelated_mentions_cannot_supply_a_rerankers_support(name, subject, bas
             assert result["prediction"] != "match", (args, result["method"])
 
 
+@pytest.mark.parametrize(("subject", "activity", "extra"), [
+    ("needlework classes", "We sell thread.",
+     "The council offers free parking at its nearby municipal lot during the festival."),
+    ("repair workshops", "We offer paint.",
+     "The annual newsletter offers several recipes donated by readers each spring."),
+    ("studio rentals", "We supply tiles.",
+     "Our local newsletter includes a greeting from the mayor each week."),
+    ("recovery services", "North Works provides tape.",
+     "The venue provides free admission for volunteers throughout the summer season."),
+])
+@pytest.mark.parametrize("before", [True, False])
+def test_another_actors_offer_cannot_raise_confidence(subject, activity, extra, before):
+    text = " ".join((extra, activity) if before else (activity, extra))
+    for args in itertools.product((.05, .1, .2, .4), (.05, .1, .35, .8, .9), (.05, .1, .35, .8)):
+        prior = decision(activity, Model(*args), subject=subject)
+        result = decision(text, Model(*args), subject=subject)
+        if prior["prediction"] != "match":
+            assert result["prediction"] != "match", (args, result["method"])
+
+
 @pytest.mark.parametrize("objection", [
     "The two accounts have yet to be reconciled.",
     "The supplier has not reconciled these statements.",
