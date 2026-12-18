@@ -14,7 +14,8 @@ from sqlalchemy import bindparam, select
 from ..automation import policy_for_control
 from ..concurrency import database_call, finish_after_cancellation
 from ..db import AgentTask, AutomationControl, transaction, uid
-from ..jobs import owned_job
+from ..jobs import claim_deadline, owned_job
+from .publication import commit_fence
 from .review_protocol import digest
 
 
@@ -56,8 +57,16 @@ class Parent:
             raise ValueError("Review scope changed during verification")
 
 
-def _capacity(session, job_id, token, parent=None, *, release=False, inline=False):
-    job = owned_job(session, job_id, token, write=not inline)
+def _capacity(session, job_id, token, parent=None, *, release=False):
+    job = owned_job(session, job_id, token, write=True)
+    # A live worker owns a bundle of execution, browser, domain and network
+    # resources. Any one can expire before the next heartbeat. The standalone
+    # review API has only a parent lease until a worker has actually started.
+    lease_until = job.lease_until
+    if job.execution_state.get("worker_started"):
+        lease_until = claim_deadline(session, job, token)
+        if lease_until is None:
+            raise InterruptedError("Independent review lost its worker assignment")
     # Keep large evidence collections, session state and memory outside admission.
     task = session.execute(_ADMISSION, {"review_job": job.id}).one_or_none()
     if not task or job.job_type != "agent" or (parent and (
@@ -75,13 +84,18 @@ def _capacity(session, job_id, token, parent=None, *, release=False, inline=Fals
     if (type(deadline) not in (float, int) or not math.isfinite(deadline)
             or any(type(v) is not int or v <= 0 for v in limits) or type(used) is not int or used < 0):
         raise ValueError("Invalid review budget")
-    if not release and (deadline <= time.time() or (parent and parent.deadline <= time.time())):
+    now = time.time()
+    if lease_until <= now:
+        raise InterruptedError("Independent review lease expired")
+    if parent:
+        deadline = min(deadline, parent.deadline)
+    if not release and deadline <= now:
         raise TimeoutError("Independent review deadline exhausted")
     if not release and (policy.paused or job.status == "paused" or job.pause_requested or task.pending_step_id is not None):
         return None
     if not release and job.status not in {"running", "waiting_user"}:
         raise ValueError("Review requires an active task")
-    return job, used, 2 * min(20, *limits)
+    return job, used, 2 * min(20, *limits), lease_until, None if release else deadline
 
 
 def _charge(job, used, maximum, count):
@@ -114,19 +128,20 @@ def reserve(job_id, token):
     with transaction() as session:
         capacity = _capacity(session, job_id, token)
         if capacity:
-            job, used, maximum = capacity
+            job, used, maximum, lease_until, deadline = capacity
             _ledger(job, used)
-            return _charge(job, used, maximum, 2), maximum
+            used = _charge(job, used, maximum, 2)
+            commit_fence(session, lease_until, deadline)
+            return used, maximum
 
 
 def _transition(parent, operation, role=None, message=None):
     """The existing worker lease is the sole authority to admit, checkpoint or reconcile."""
     with transaction() as session:
-        capacity = _capacity(session, parent.job_id, parent.token, parent,
-                             release=operation == "interrupt", inline=operation == "inline")
+        capacity = _capacity(session, parent.job_id, parent.token, parent, release=operation == "interrupt")
         if not capacity:
             return None
-        job, used, maximum = capacity
+        job, used, maximum, lease_until, deadline = capacity
         if operation == "inline":
             return used, maximum
         # Bind work to the submitted contract and the explicitly installed
@@ -169,6 +184,7 @@ def _transition(parent, operation, role=None, message=None):
         record = {"version": VERSION, "active": active, "done": done, "spent": used,
                   "seal": digest([VERSION, job.id, job.owner, active, done, used])}
         job.execution_state = {**job.execution_state, "review_ledger": record}
+        commit_fence(session, lease_until, deadline)
         return used, maximum, reports
 
 
