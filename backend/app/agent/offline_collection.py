@@ -245,6 +245,17 @@ async def assess_structured(runner, pending, entity, cfg):
         items.append({"id": index, "name": row["identity"], "description": descriptions[0],
                       "objective": runner.objective, "subject": entity.removeprefix("semantic:"),
                       "label": labels[0] if labels else ""})
+    # Only a label matching the objective itself is guaranteed to stay
+    # ineligible for paired votes across route and provider changes. Bind
+    # this conflict to the observed row and policy before yielding to inference.
+    from .capture_review import observed_subject
+    conflicts = {}
+    if items and observed_subject(runner.objective) == entity:
+        for item in items:
+            row = pending[item["id"]]
+            if (row.get("classification") == "unknown" and same_label(item["label"], item["subject"])
+                    and safe_excerpt(item["label"], "\n".join(row.get("observed_excerpts", ())))):
+                conflicts[item["id"]] = item["description"], classification_key(runner.objective, row)
     resolved = set()
 
     def apply_batch(decisions):
@@ -252,7 +263,15 @@ async def assess_structured(runner, pending, entity, cfg):
             index = decision["id"]
             row = pending[index]
             verdict = {"match": "match", "nonmatch": "excluded"}.get(decision["prediction"])
-            if not verdict or not supported_membership(row, entity, verdict, decision["evidence"]):
+            if not verdict:
+                continue
+            if not supported_membership(row, entity, verdict, decision["evidence"]):
+                # A definitive local exclusion and an aligned category are
+                # unresolved together. Never cache a timeout or abstention.
+                if verdict == "excluded" and index in conflicts:
+                    excerpt, key = conflicts[index]
+                    if decision["evidence"] == excerpt:
+                        row["classification_key"] = key
                 continue
             row.update(classification=verdict, classification_evidence=decision["evidence"])
             row["classification_key"] = classification_key(runner.objective, row)
