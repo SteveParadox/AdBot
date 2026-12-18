@@ -218,6 +218,7 @@ def _revalidate(session, row):
     candidate, manifest = _candidate(session, job, task, episode, report, row.version, existing=row.manifest)
     if candidate.content_digest() != row.digest or manifest != row.manifest or candidate.skill_id != row.skill_id:
         raise ValueError("Skill version or source changed")
+    return report
 
 
 def _insert(session, p, job, task, episode, report):
@@ -306,7 +307,7 @@ def on_verified_capture(session, job, task, episode):
         "skill_id": active.skill_id, "version": active.version, **presentation}}
 
 
-def public(row):
+def public(row, *, adverse=False):
     data = {key: getattr(row, key) for key in (
         "id", "skill_id", "version", "revision", "digest", "state", "created_at", "last_action",
         "reviewed_at", "website_id", "source_job_id", "uses")}
@@ -321,9 +322,21 @@ def public(row):
             "strategy", "identity_field", "row_limit", "proposal_limit", "evaluation")}
     if "lookup" in row.manifest:
         data["lookup"] = dict(row.manifest["lookup"])
-    return {**data, "compatible": True, **{k: row.manifest[k] for k in (
+    if adverse:
+        data["unavailable_reason"] = "negative_source_feedback"
+    return {**data, "compatible": not adverse, **{k: row.manifest[k] for k in (
         "engine", "fields", "operations", "permission", "capability", "budget", "fixture_count",
         "failed_fixtures", "evidence_ids")}}
+
+
+def presented(session, owner, rows):
+    """Reflect the live feedback gate in discovery and mutation responses."""
+    if not rows:
+        return []
+    rejected = set(session.scalars(select(MemoryEntry.id).where(
+        MemoryEntry.owner == owner, MemoryEntry.id.in_([row.episode_id for row in rows]),
+        MemoryEntry.usefulness < 0)))
+    return [public(row, adverse=row.episode_id in rejected) for row in rows]
 
 
 def discover(session, owner, offset, limit, website_id=None):
@@ -332,8 +345,8 @@ def discover(session, owner, offset, limit, website_id=None):
     q = _eligible(session, owner)
     if website_id:
         q = q.where(SkillRevision.website_id == website_id)
-    rows = session.scalars(q.order_by(SkillRevision.version.desc()).offset(offset).limit(limit))
-    return {"items": [public(r) for r in rows],
+    rows = session.scalars(q.order_by(SkillRevision.version.desc()).offset(offset).limit(limit)).all()
+    return {"items": presented(session, owner, rows),
             "total": session.scalar(select(func.count()).select_from(q.subquery()))}
 
 

@@ -56,7 +56,7 @@ def source(session, job, task):
     step = steps[0]
     origin = scope(session, job, task, step.observation["url"])
     reading = lookup.read(task.objective, step.observation, task.memory["evidence"], step.id)
-    if reading is None:
+    if reading is None or reading.context is None:
         raise ValueError("No compatible literal field")
     row = next(e for e in task.memory["evidence"] if e["id"] == reading.reference)
     refs = [reading.reference]
