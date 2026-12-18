@@ -212,6 +212,17 @@ def claim():
     return None
 
 
+def _locked_leases(session, token):
+    # Match claim's agent slot, sorted domains and browser slot. A bulk UPDATE
+    # can instead lock in physical row order after staggered expiry updates.
+    # C collation keeps domain ordering consistent with Python's sorted().
+    order = Lease.name.collate("C") if session.get_bind().dialect.name == "postgresql" else Lease.name
+    return session.scalars(
+        select(Lease).where(Lease.token == token).order_by(order)
+        .with_for_update().execution_options(populate_existing=True)
+    ).all()
+
+
 def release_lease(session, job_id, token):
     """Release only this delivery's resources while holding the job lock."""
     if not token:
@@ -219,7 +230,8 @@ def release_lease(session, job_id, token):
     session.execute(update(NetworkAssignment).where(
         NetworkAssignment.job_id == job_id, NetworkAssignment.token == token
     ).values(active=False, expires_at=0))
-    session.execute(update(Lease).where(Lease.token == token).values(expires_at=0))
+    for lease in _locked_leases(session, token):
+        lease.expires_at = 0
 
 
 def recover_expired():
@@ -307,8 +319,7 @@ def _locked_claim(session, job, token, require_execution):
     if not token or job.lease_token != token or job.status not in LEASED:
         return None
     network = session.get(NetworkAssignment, job.id, with_for_update=True, populate_existing=True)
-    leases = session.scalars(select(Lease).where(Lease.token == token)
-                             .order_by(Lease.name).with_for_update().execution_options(populate_existing=True)).all()
+    leases = _locked_leases(session, token)
     if not _complete_claim(job, leases, require_execution):
         return None
     # A slot may have passed to a different job during any of the lock waits.
