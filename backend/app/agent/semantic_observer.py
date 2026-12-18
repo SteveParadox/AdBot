@@ -16,6 +16,7 @@ from .semantics import (
 
 NEW_SCOPE = "({document,root:document.documentElement,nodes:new WeakMap(),next:0})"
 SAME_SCOPE = "s=>s.document===document && s.root===document.documentElement"
+CONTROL_WINDOW = 80
 
 ARIA_ROLES = set(
     "alert alertdialog application article banner blockquote button caption cell checkbox code columnheader combobox complementary contentinfo definition deletion dialog directory document emphasis feed figure form generic grid gridcell group heading img insertion link list listbox listitem log main marquee math menu menubar menuitem menuitemcheckbox menuitemradio meter navigation none note option paragraph presentation progressbar radio radiogroup region row rowgroup rowheader scrollbar search searchbox separator slider spinbutton status strong subscript superscript switch tab table tablist tabpanel term textbox time timer toolbar tooltip tree treegrid treeitem".split()
@@ -135,6 +136,8 @@ class Observer:
                     nodes += extra["visited"]
                     roots += extra["open_shadow_roots"]
                     data["candidate_limit"] |= extra["candidate_limit"]
+                    if extra.get("control_deadline"):
+                        data["control_deadline"] = True
                     data["sensitive_values"].extend(extra["sensitive_values"])
                     data["elements"].extend({**entry, "frame": info} for entry in extra["elements"])
                     pending.extend((child, depth + 1) for child in frame.child_frames[:13])
@@ -198,7 +201,11 @@ class Observer:
                     return await document.evaluate(COHERENT_SCOPE)
                 targets = [[index, e["identity"]] for _, e, index in entries]
                 updates = await scope.locator(CONTROL_SELECTOR).evaluate_all(INSPECT_CONTROLS, [document, targets])
-            except (BrowserError, ValueError, TimeoutError):
+            except BrowserError:
+                if page.is_closed():
+                    raise
+                return False
+            except (ValueError, TimeoutError):
                 return False
             if updates is None or len(updates) != len(entries):
                 return False
@@ -249,6 +256,28 @@ class Observer:
         self.observed_url = page.url
         data = await self.document.evaluate(DOM)
         coverage = await self.collect_scopes(page, data)
+        deadline = data.pop("control_deadline", False)
+
+        async def retry():
+            self.pending_query = query
+            result = await self.observe(
+                page, tab_id, goal, _retry=1, directory=directory, structure=structure, research=research,
+            )
+            metrics = result["observation_metrics"]
+            if deadline:
+                metrics["control_scan_timeouts"] = 1 + metrics.get("control_scan_timeouts", 0)
+            metrics["duration_ms"] = round((time.perf_counter() - start) * 1000, 2)
+            metrics.pop("characters")
+            metrics["characters"] = len(json.dumps(result, ensure_ascii=False))
+            return result
+
+        # A busy renderer can hit the time guard even on a small form. Use
+        # the existing single retry before extraction or ARIA work. Node,
+        # control and shadow limits by themselves never justify another scan.
+        if deadline:
+            if not _retry and (query or sum(not e["sensitive"] for e in data["elements"]) < CONTROL_WINDOW):
+                return await retry()
+            coverage["control_scan_timeouts"] = 1
         # Guard extraction before reading background data, even when a scoped
         # control expansion omits the dialog itself.
         modal = data.pop("blocking_modal")
@@ -361,7 +390,7 @@ class Observer:
         # A directory-only observation deliberately binds few controls. When
         # the scan found no batch, retain ordinary discovery controls instead.
         compact_directory = bool(directory and data.get("directory"))
-        limit = 12 if compact_directory else 80
+        limit = 12 if compact_directory else CONTROL_WINDOW
         eligible = [element for element in all_elements if not element["sensitive"]]
         if compact_directory and not query:
             # Bind forward controls and directory routes. Record extraction reads
@@ -449,10 +478,7 @@ class Observer:
         coherent = not retry_required and await self.confirm_controls(page, candidates, results) and page.url == source_url
         inspected = [item for item in results if item]
         if (not coherent or len(inspected) < len(candidates)) and _retry < 1:
-            self.pending_query = query
-            retried = await self.observe(page, tab_id, goal, _retry=1, directory=directory, structure=structure, research=research)
-            retried["observation_metrics"]["duration_ms"] = round((time.perf_counter() - start) * 1000, 2)
-            return retried
+            return await retry()
         if not coherent:
             raise ValueError("Page changed repeatedly during semantic observation; no coherent evidence available")
         if query:
@@ -653,23 +679,22 @@ class Observer:
             raise ValueError("Ambiguous semantic control target; inspect context or request clarification")
         if self.page != page or self.tab_id != tab_id or self.observed_url != page.url:
             raise ValueError("Target changed or detached since observation; reobserve")
-        try:
-            if not await locator.evaluate_all(MATCH_CONTROL, [document, element["identity"]]):
-                raise ValueError("Target changed or detached since observation; reobserve")
-            aria = await locator.aria_snapshot(timeout=1500)
-            if element["locator_strategy"] in {"unique DOM identifier", "test identifier", "bound DOM fallback"}:
-                scope = self.scope_for(element, page)
-                if element["role"] != "generic" and await scope.get_by_role(
-                    element["role"], name=element["name"], exact=True
-                ).count() > 1:
-                    raise ValueError("Ambiguous semantic control after observation; reobserve")
-            # The document can remain attached while its host becomes hidden,
-            # moves to another record or falls behind a modal during lookup.
-            if frame:
-                await self.current_frame(frame)
-            handle, (current, binding) = await self.bound_control(locator, document, element)
-        except BrowserError as exc:
-            raise ValueError("Target changed or detached since observation; reobserve") from exc
+        # A failed identity check is stale. Let actual Playwright failures,
+        # including native lookup timeouts, reach the controller's recovery path.
+        if not await locator.evaluate_all(MATCH_CONTROL, [document, element["identity"]]):
+            raise ValueError("Target changed or detached since observation; reobserve")
+        aria = await locator.aria_snapshot(timeout=1500)
+        if element["locator_strategy"] in {"unique DOM identifier", "test identifier", "bound DOM fallback"}:
+            scope = self.scope_for(element, page)
+            if element["role"] != "generic" and await scope.get_by_role(
+                element["role"], name=element["name"], exact=True
+            ).count() > 1:
+                raise ValueError("Ambiguous semantic control after observation; reobserve")
+        # The document can remain attached while its host becomes hidden,
+        # moves to another record or falls behind a modal during lookup.
+        if frame:
+            await self.current_frame(frame)
+        handle, (current, binding) = await self.bound_control(locator, document, element)
         if self.observed_url != page.url or self.private_targets.get(decision.target.element_id) is not element:
             raise ValueError("Target changed or detached since observation; reobserve")
         if binding != element["association"]:
