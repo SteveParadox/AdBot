@@ -56,8 +56,8 @@ python -B audit.py "$directory/refill.jsonl"
 python -B audit.py "$directory/combined.jsonl"
 python -B controls.py queue "$directory/backlog.jsonl"
 python -B controls.py queue "$directory/backlog-after.jsonl"
-python -B controls.py redis "$directory/redis.jsonl"
-python -B controls.py redis "$directory/redis-after.jsonl"
+python -B controls.py redis "$directory/redis.jsonl" > "$out/redis.summary.json"
+python -B controls.py redis "$directory/redis-after.jsonl" > "$out/redis-after.summary.json"
 python -B - "$directory/restart.jsonl" <<'PY'
 import json, sys
 from restart import checks
@@ -66,6 +66,9 @@ with open(sys.argv[1]) as source:
         assert checks(sample) == sample["checks"]
         print(sample["sha"], sample["profile"], sample["checks"])
 PY
+python -B validate.py "$directory"
 ~~~
+
+`validate.py` checks exact revision order, application trees for the four SQL worker comparisons, presence of both rounds, the separate control sequences and reproduction of the archived summaries. Use `python -B validate.py` without arguments to check the committed recordings directly. This command requires the measured Git objects locally. An intact recording can document a failed check. The earlier pilot predates the final instrumentation and is excluded.
 
 `grade.py` preserves the original decisions and metrics. `traces.py` adds a supplementary accounting of observed spare capacity on clean traces. At each event it takes the lesser of remaining slots and distinct waiting domains with satisfied dependencies and no current holder, and multiplies by the interval to the next event. This excludes time before the first delivery. These intervals include legitimate SQL, lease and scheduling overhead and cannot all be reclaimed. In one-slot trials it also measures the interval from completion to the next start. The archived outputs allow evaluating schedules and multiple owners without observing any customer's job. `audit.py` mutates representative projected records and verifies that deficient evidence loses credit.
