@@ -6,7 +6,7 @@ from ...agent.review_protocol import digest
 from . import recovery
 
 
-SUITE = "passive-render-transfer-v2"
+SUITE = "passive-render-transfer-v3"
 FRESH = ("new_subject", "different_order", "new_field")
 REJECT = ("changed_label", "changed_destination", "changed_signal", "changed_role", "changed_busy", "hidden", "ambiguous", "form",
           "wrong_subject", "extra_work", "extra_control", "foreign", "clipped", "warning", "modal",

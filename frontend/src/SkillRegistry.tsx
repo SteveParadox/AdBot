@@ -95,11 +95,11 @@ export function VersionReview({ skill, site, disabled, review }: {
   const recovery = skill.recovery;
   const scopeSafe = recovery ? !mapping && !skill.lookup && ["link", "button"].includes(recovery.control) &&
     typeof recovery.busy === "boolean" && skill.permission === "propose_one_passive_observation" &&
-    skill.capability === "render_recovery" && skill.engine === "passive-render-v2" && skill.fields.length === 0 &&
+    skill.capability === "render_recovery" && skill.engine === "passive-render-v3" && skill.fields.length === 0 &&
     skill.operations.length === 1 && skill.operations[0] === "propose_render_refresh" &&
     skill.budget.proposals === 1 && skill.budget.observations === 1 && skill.budget.wait_ms === 300 &&
     skill.budget.verified_examples === 2 && Object.keys(skill.budget).length === 4 &&
-    checks?.suite === "passive-render-transfer-v2" && checks.challenges === 27 && checks.baseline_passed >= 24 &&
+    checks?.suite === "passive-render-transfer-v3" && checks.challenges === 27 && checks.baseline_passed >= 24 &&
     checks.challenges === skill.fixture_count :
     skill.lookup ? !!format && !mapping && skill.permission === "propose_observed_field_for_verification" &&
     skill.operations.length === 1 && skill.operations[0] === "propose_field_citation" && skill.capability === "rendered_field" &&
@@ -140,7 +140,8 @@ export function VersionReview({ skill, site, disabled, review }: {
           The initial page must match the observed status, busy flag ({String(recovery.busy)}) and one {recovery.control},
           including its visible label and any link path.
           This spends a step and waits up to 300 ms. It cannot click, reload, navigate or supply an answer.
-          The step limit must cover the model call limit. Existing deterministic routes take priority.
+          Only an unavailable first model decision can trigger it. An existing call or token limit must block
+          the decision before any model request is admitted. Ordinary routes take priority.
           Fresh evidence and independent verification are required.</dd>
         <dt>Eligible tasks</dt><dd>Use autonomous mode with memory enabled. Turn off form input, search input,
           downloads and session persistence. Leave the dataset and output format unset.</dd>
@@ -183,7 +184,7 @@ export function VersionReview({ skill, site, disabled, review }: {
     </dl>
     {action ? <div role="group" aria-label="Confirm review">
       <p>{action === "retire" ? "Retirement permanently prevents reuse of this version." : recovery ?
-        "This replaces the active version for this render pattern. Allow one passive recheck before a model decision. It uses the existing step and time budgets. It cannot authorize another action or verify a result." : skill.lookup ?
+        "This replaces the active version for this render pattern. Allow one passive recheck if the first model decision cannot fit the budget. It uses the existing step and time limits. It cannot authorize another action or verify a result." : skill.lookup ?
         "This version replaces the active version for this field on this site. It can select one observed excerpt before verification. It cannot authorize an action or verify an answer." : mapping ?
         "This version replaces the active version for these fields on this site. It can propose a read-only mapping before model selection. Each row still requires fresh classification and verification." :
         "This version will replace any active version for these fields on this site. It can only process verified captures."}</p>

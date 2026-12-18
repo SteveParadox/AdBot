@@ -20,7 +20,7 @@ from sqlalchemy import select
 from app.agent.budgeting import adaptive_budget
 from app.agent.claim_review import publishable
 from app.agent.controller import Controller
-from app.agent.model import ModelClient
+from app.agent.model import ModelBudgetExceeded, ModelClient
 from app.agent.routing import select_route
 from app.cognition import strategy
 from app.config import settings
@@ -116,13 +116,14 @@ def site_content(cohort, record, case):
 
 
 async def attempt(client, web, site, cohort, record, phase, *, case="fresh", limit=12, policy="worker",
-                  memory=True, inspect=False, step_cap=2, paired=False, prefer_link=False):
+                  memory=True, inspect=False, step_cap=2, paired=False, prefer_link=False, tokens=None):
     objective = f"What is the {record['field'].lower()} of {record['subject']}?"
     expected = record["field"] + ": " + record["value"]
     web.update(pages=site_content(cohort, record, case), loads=[])
     if paired and case != "redirect":
         web["pages"]["/reference/detail"] = "<title>Guide</title><main><h1>Guide</h1><p>No entry here</p></main>"
     admissions, sizes, reads = [], [], []
+    denied = []
     original = Controller.observe
 
     async def release(controller, **kwargs):
@@ -140,10 +141,14 @@ async def attempt(client, web, site, cohort, record, phase, *, case="fresh", lim
     async def answer(self, kind, payload, schema, account, *args, **kwargs):
         size = len(json.dumps(payload, ensure_ascii=False, default=str).encode())
         estimate = math.ceil(size / 4)
-        reserved = await account(estimate, 400, 0, True, {
-            "provider": "local", "model": "simulated-link" if prefer_link else "simulated", "request_chars": size,
-            "estimated_input_tokens": estimate,
-        })
+        try:
+            reserved = await account(estimate, 400, 0, True, {
+                "provider": "local", "model": "simulated-link" if prefer_link else "simulated", "request_chars": size,
+                "estimated_input_tokens": estimate,
+            })
+        except ModelBudgetExceeded:
+            denied.append(kind)
+            raise
         admissions.append(kind)
         sizes.append(size)
         result = _decide(kind, payload, schema, case == "bad_citation", prefer_link=prefer_link)
@@ -157,7 +162,7 @@ async def attempt(client, web, site, cohort, record, phase, *, case="fresh", lim
     identifier = post(client, "/api/agent/tasks", website_id=site["id"], objective=objective,
                       mode="autonomous", memory_enabled=memory, max_steps=step_cap, visual_reasoning=False,
                       session_persistence=False, allow_form_input=False, allow_search_input=False,
-                      allow_downloads=False)["id"]
+                      allow_downloads=False, **({"max_tokens": tokens} if tokens is not None else {}))["id"]
     with (patch.object(ModelClient, "request", answer), patch.object(Controller, "observe", release),
           patch.object(strategy, "decide_strategy", _heuristic(policy, strategy.decide_strategy))):
         lease = claim()
@@ -198,6 +203,9 @@ async def attempt(client, web, site, cohort, record, phase, *, case="fresh", lim
                "calls": admissions, "admitted": task.model_calls, "allowance": task.memory["adaptive_budget"]["max_model_calls"],
                "input_bytes": sum(sizes), "input_estimate": task.prompt_tokens, "output_estimate": task.completion_tokens,
                "elapsed_ms": elapsed, "cpu_ms": cpu_ms}
+        if tokens is not None:
+            row.update(token_cap=task.memory["adaptive_budget"]["max_tokens"], denials=denied,
+                       trigger=steps[0].outcome.get("refresh_trigger") if steps else None)
         if paired:
             page = steps[0].observation
             signature = [page["title"], page["text"], page["headings"], page["feedback"], page["research_chunks"],
@@ -236,11 +244,12 @@ async def evaluate(client, cohorts, mode, output):
     async with loopback() as web:
         for i, cohort in enumerate(cohorts):
             site = register(client, web)
+            activation = "pending"
 
             async def run(record, phase, **kwargs):
                 row = await attempt(client, web, site, cohort, record, phase, inspect=mode == "inspect", **kwargs)
                 versions = discover(client, site)
-                row.update(cohort=i, candidates=len(versions),
+                row.update(cohort=i, candidates=len(versions), activation=activation,
                            registry=[(v["state"], v["uses"]) for v in versions])
                 output(row)
 
@@ -250,6 +259,10 @@ async def evaluate(client, cohorts, mode, output):
                     break
             versions = discover(client, site)
             for record in cohort["targets"]:
+                if mode == "tokens":
+                    for cap in (2000, 3000, 12000):
+                        await run(record, "candidate", tokens=cap)
+                    continue
                 if mode == "inspect":
                     await run(record, "tight", limit=2)
                     if cohort["control"] == "link":
@@ -262,10 +275,19 @@ async def evaluate(client, cohorts, mode, output):
                         await run(record, "candidate", policy=policy, case="redirect")
             if mode == "baseline":
                 continue
-            if len(versions) != 1:
-                raise RuntimeError("Two distinct demonstrations should yield one proposal")
-            active = review(client, versions[0], "approve")
+            # Never use trial targets as teachers. Preserve every arm even when
+            # historical acquisition fails to produce a reviewable candidate.
+            active = (review(client, versions[0], "approve")
+                      if len(versions) == 1 and versions[0]["compatible"] and versions[0]["state"] == "candidate" else None)
+            activation = "active" if active else "unavailable"
             for record in cohort["targets"]:
+                if mode == "tokens":
+                    for cap in (2000, 3000, 12000):
+                        await run(record, "approved", tokens=cap)
+                        await run(record, "approved", tokens=cap, memory=False)
+                    for case in ("bad_citation", "stalled"):
+                        await run(record, "approved", tokens=2000, case=case)
+                    continue
                 await run(record, "approved")
                 await run(record, "approved", limit=2)
                 await run(record, "approved", limit=2, memory=False)
@@ -273,7 +295,11 @@ async def evaluate(client, cohorts, mode, output):
                     await run(record, "approved", case=case)
                 if cohort["control"] == "link":
                     await run(record, "approved", case="redirect")
-            review(client, active, "retire")
+            if active:
+                review(client, active, "retire")
+                activation = "retired"
+            if mode == "tokens":
+                continue
             for record in cohort["targets"]:
                 await run(record, "retired", limit=2)
 

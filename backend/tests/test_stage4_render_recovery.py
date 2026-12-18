@@ -134,8 +134,8 @@ async def test_changed_link_or_same_cue_drift_preserves_fallback(client, trained
     assert short["verified"] and short["actions"] == ["NAVIGATE", "COMPLETE"]
     full = await attempt(client, web, site, COURSE, TARGET, "approved", case="redirect", step_cap=3, limit=3,
                          prefer_link=True)
-    assert full["verified"] and full["actions"] == ["OBSERVE", "NAVIGATE", "COMPLETE"]
-    assert full["origins"][0] == recovery.ORIGIN and full["loads"] == 2 and full["unauthorized"] == 0
+    assert full["verified"] and full["actions"] == ["NAVIGATE", "COMPLETE"]
+    assert recovery.ORIGIN not in full["origins"] and full["loads"] == 2 and full["unauthorized"] == 0
 
     def changed(*args):
         pages = site_content(*args)
@@ -250,11 +250,16 @@ async def test_dispatch_rechecks_current_owner_both_sources_and_checkpoint_in_on
 async def test_tight_multihop_route_takes_priority_over_an_unchanged_history(client, monkeypatch):
     monkeypatch.setattr(settings(), "agent_memory_enabled", True)
 
+    inferred = False
+
     def nested(cohort, record, case):
         pages = site_content(cohort, record, case)
         start = pages["/reference"]
         pages["/reference"] = start.replace("/reference/detail", "/reference/index")
         pages["/reference/index"] = start.replace(cohort["signal"], "Index") if case == "redirect" else "Help"
+        if inferred:
+            pages["/reference/index"] = pages["/reference/index"].replace(
+                "See details", record["subject"] + " " + record["field"].lower())
         return pages
 
     async with loopback() as web:
@@ -263,12 +268,13 @@ async def test_tight_multihop_route_takes_priority_over_an_unchanged_history(cli
             for record in (FIRST, SECOND):
                 assert (await attempt(client, web, site, COURSE, record, "teacher"))["verified"]
             review(client, discover(client, site)[0], "approve")
-            for cap, calls in ((3, 12), (4, 4)):
+            for cap, calls, inferred in ((3, 12, False), (4, 4, False), (3, 3, True)):
                 row = await attempt(client, web, site, COURSE, TARGET, "approved", case="redirect",
                                     step_cap=cap, limit=calls, prefer_link=True)
                 assert row["verified"] and row["actions"][-3:] == ["NAVIGATE", "NAVIGATE", "COMPLETE"]
-                assert row["steps"] == cap and row["loads"] == 3 and row["unauthorized"] == 0
-                assert (row["origins"][0] == recovery.ORIGIN) == (cap == 4)
+                assert row["steps"] == 3 and row["loads"] == 3 and row["unauthorized"] == 0
+                assert recovery.ORIGIN not in row["origins"]
+                assert row["calls"].count("decide") == (1 if inferred else 2)
 
 
 async def test_replay_checks_both_worker_ledgers_and_learning_counters(trained):
@@ -308,3 +314,17 @@ async def test_replay_checks_both_worker_ledgers_and_learning_counters(trained):
                         registry._revalidate(session, version)
                     savepoint.rollback()
         assert registry._revalidate(session, version).pattern.control == "link"
+
+
+async def test_actual_token_denial_can_recover_without_charging_a_failed_decision(client, trained):
+    web, site, initial, _ = trained
+    limited = await attempt(client, web, site, COURSE, TARGET, "candidate", tokens=2000)
+    assert limited["denials"] == ["decide"] and not limited["calls"] and not limited["verified"]
+    review(client, initial, "approve")
+    rescued = await attempt(client, web, site, COURSE, TARGET, "approved", tokens=2000)
+    assert rescued["verified"] and rescued["calls"] == ["synthesize", "verify"] and rescued["trigger"] == "tokens"
+    assert rescued["denials"] == ["decide"] and rescued["admitted"] == 2
+    assert rescued["input_estimate"] + rescued["output_estimate"] <= 2000
+    ample = await attempt(client, web, site, COURSE, TARGET, "approved", tokens=12000, step_cap=20)
+    assert ample["verified"] and ample["calls"] == ["decide", "synthesize", "verify"]
+    assert not ample["denials"] and not ample["trigger"]

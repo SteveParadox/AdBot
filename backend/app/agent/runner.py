@@ -1413,18 +1413,14 @@ class AgentRunner(Runner):
                             )
                             if reviewed_mapping:
                                 decision, decision_origin = reviewed_mapping.decision, "reviewed_table_skill"
-                        if (decision is None and research and self.factual_lookup and strategy.method == "discover"
-                                and self.options.get("memory_enabled") and cfg.memory_enabled
-                                and number == 1 and number < self.options["max_steps"]):
-                            from ..cognition.skills import recovery, recovery_runtime
+                        can_refresh = (decision is None and research and self.factual_lookup
+                                       and strategy.method == "discover" and self.options.get("memory_enabled")
+                                       and cfg.memory_enabled and number == 1 and number < self.options["max_steps"])
+                        if can_refresh and not model_call_available(self.memory.get("adaptive_budget"), 0, "decide"):
+                            from ..cognition.skills import recovery_runtime
 
                             reviewed_refresh = await database_call(recovery_runtime.propose, self, step_id, observation)
-                            if reviewed_refresh:
-                                decision, decision_origin = reviewed_refresh.decision, recovery.ORIGIN
-                                self.memory["render_probe"] = True
-                                remember_strategy(self.memory["planning"], replace(
-                                    strategy, method="observe_change", reason=decision.reason, alternatives=("discover",)))
-                        if decision is None:
+                        if decision is None and reviewed_refresh is None:
                             decision_origin = "model"
                             if self.options.get("memory_enabled") and settings().memory_enabled:
                                 from ..cognition.memory.embeddings import recall
@@ -1434,34 +1430,51 @@ class AgentRunner(Runner):
                             elif self.options.get("memory_enabled") and self.hints:
                                 # A workspace may have revoked or erased history since the previous turn.
                                 self.hints = await database_call(self._legacy_hints)
-                            decision = await self.ask_model(
-                                "decide",
-                                {
-                                    "objective": self.objective,
-                                    "success_criteria": self.options["success_criteria"],
-                                    "current_page": (self.research_model_page(observation)
-                                                     if research or enumeration or use_directory or general_discovery else observation),
-                                    "session_memory": self.context_memory(observation, plan),
-                                    "execution_route": {"name": route.name, "guidance": route.guidance},
-                                    "historical_hints": self.hints,
-                                    "steps_remaining": self.options["max_steps"] - number,
-                                    "form_input_enabled": self.options["allow_form_input"],
-                                    "read_search_enabled": read_search,
-                                    "approved_post_search": approved_posts,
-                                    "task_plan": plan,
-                                    **({"discovery": self.discovery_context(observation)}
-                                       if research or enumeration or use_directory or general_discovery else {}),
-                                    **({"rejected_collection_sources": self.memory.get("rejected_collection_sources", [])[-8:],
-                                        "rejected_collection_scopes": self.memory.get("rejected_collection_scopes", [])[-8:],
-                                        "verified_partial_record_count": len(self.memory.get("research_partial", {}).get("structured_records", []))}
-                                       if enumeration else {}),
-                                    **({"captured_record_count": len(self.memory["structured_capture"]["records"]),
-                                        "expected_record_count": self.memory["structured_capture"]["expected_count"]}
-                                       if "structured_capture" in self.memory else {}),
-                                },
-                                Decision,
-                                observation,
-                            )
+                            try:
+                                decision = await self.ask_model(
+                                    "decide",
+                                    {
+                                        "objective": self.objective,
+                                        "success_criteria": self.options["success_criteria"],
+                                        "current_page": (self.research_model_page(observation)
+                                                         if research or enumeration or use_directory or general_discovery else observation),
+                                        "session_memory": self.context_memory(observation, plan),
+                                        "execution_route": {"name": route.name, "guidance": route.guidance},
+                                        "historical_hints": self.hints,
+                                        "steps_remaining": self.options["max_steps"] - number,
+                                        "form_input_enabled": self.options["allow_form_input"],
+                                        "read_search_enabled": read_search,
+                                        "approved_post_search": approved_posts,
+                                        "task_plan": plan,
+                                        **({"discovery": self.discovery_context(observation)}
+                                           if research or enumeration or use_directory or general_discovery else {}),
+                                        **({"rejected_collection_sources": self.memory.get("rejected_collection_sources", [])[-8:],
+                                            "rejected_collection_scopes": self.memory.get("rejected_collection_scopes", [])[-8:],
+                                            "verified_partial_record_count": len(self.memory.get("research_partial", {}).get("structured_records", []))}
+                                           if enumeration else {}),
+                                        **({"captured_record_count": len(self.memory["structured_capture"]["records"]),
+                                            "expected_record_count": self.memory["structured_capture"]["expected_count"]}
+                                           if "structured_capture" in self.memory else {}),
+                                    },
+                                    Decision,
+                                    observation,
+                                )
+                            except ModelBudgetExceeded as denied:
+                                if not can_refresh or type(denied) is not ModelBudgetExceeded:
+                                    raise
+                                from ..cognition.skills import recovery_runtime
+
+                                reviewed_refresh = await database_call(
+                                    recovery_runtime.propose, self, step_id, observation, denied.available_tokens)
+                                if not reviewed_refresh:
+                                    raise
+                        if reviewed_refresh:
+                            from ..cognition.skills import recovery
+
+                            decision, decision_origin = reviewed_refresh.decision, recovery.ORIGIN
+                            self.memory["render_probe"] = True
+                            remember_strategy(self.memory["planning"], replace(
+                                strategy, method="observe_change", reason=decision.reason, alternatives=("discover",)))
                 if terminal is not None:
                     await self.finish_directory(directory, controller, observation, step_id, number, terminal)
                     return
@@ -1785,6 +1798,7 @@ class AgentRunner(Runner):
                     outcome["lookup_version"] = self.reviewed_field.version
                 if reviewed_refresh:
                     outcome["refresh_version"] = reviewed_refresh.version
+                    outcome["refresh_trigger"] = reviewed_refresh.trigger
                 if research and decision.decision == "OBSERVE":
                     outcome["same_document"] = (type(document_generation) is int
                                                 and controller.observer.generation == document_generation)

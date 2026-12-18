@@ -16,7 +16,7 @@ from benchmark_stage4_memory import configure
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tree", type=Path, default=Path.cwd())
-    parser.add_argument("--mode", choices=["inspect", "baseline", "full", "contrast", "capacity"], required=True)
+    parser.add_argument("--mode", choices=["inspect", "baseline", "full", "contrast", "capacity", "tokens"], required=True)
     parser.add_argument("--panel", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()

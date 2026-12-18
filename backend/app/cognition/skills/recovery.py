@@ -10,7 +10,7 @@ from ..memory.screening import screened
 from . import field_lookup as lookup
 
 
-ENGINE = "passive-render-v2"
+ENGINE = "passive-render-v3"
 PERMISSION = "propose_one_passive_observation"
 CAPABILITY = "render_recovery"
 ORIGIN = "reviewed_render_skill"

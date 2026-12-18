@@ -16,19 +16,38 @@ from .contracts import lookup_dispatch_stamp
 _INVALID = (AttributeError, KeyError, TypeError, ValueError, IndexError, StopIteration)
 
 
-def has_room(budget):
-    """Preserve every potential model decision plus a publication step.
-
-    A simple lookup reserves two calls for synthesis and verification in one
-    step. Rechecking consumes the extra step only if the remaining model-led
-    path would still fit. Deterministic navigation always retains priority.
-    """
+def blocked(budget, denied_tokens):
+    """Never replace a feasible model choice. Later deterministic work can need every step."""
     calls, steps = budget.get("max_model_calls"), budget.get("max_steps")
-    return (budget.get("tier") == "simple" and type(calls) is int and type(steps) is int
-            and calls >= 2 and steps >= calls)
+    if (budget.get("tier") != "simple" or type(calls) is not int or type(steps) is not int
+            or calls < 2 or steps < 2):
+        return False
+    if denied_tokens is None:
+        return not model_call_available(budget, 0, "decide")
+    # This is the allowance on the actual pre-dispatch token rejection,
+    # after any ordinary provider compaction attempt has been exhausted.
+    return (type(denied_tokens) is int and 0 <= denied_tokens < budget["max_tokens"]
+            and model_call_available(budget, 0, "decide"))
 
 
-def _current(session, job, runner, step_id, observation):
+def _unused(runner, task, denied_tokens):
+    if (any(type(n) is not int or n != 0 for n in (task.model_calls, task.prompt_tokens, task.completion_tokens))
+            or task.model_latency_ms != 0 or "model_usage" in task.memory
+            or any("model_requests" in m for m in (task.memory, runner.memory))):
+        return False
+    if "model_usage" not in runner.memory:
+        return True
+    # ask_model records a client snapshot in finally even on a rejected
+    # admission. Only the exact, unused client is valid in this case.
+    totals = runner.model.usage_totals
+    expected = {"reported_input", "reported_output", "estimated_input", "estimated_output",
+                "reasoning_tokens", "cached_tokens"}
+    return (denied_tokens is not None and set(totals) == expected
+            and all(type(n) is int and n == 0 for n in totals.values())
+            and digest(runner.memory["model_usage"]) == digest({runner.model.usage_id: totals}))
+
+
+def _current(session, job, runner, step_id, observation, denied_tokens):
     scope = field_runtime.current_scope(session, job, runner, step_id, status="observed")
     if not scope:
         return None
@@ -36,15 +55,16 @@ def _current(session, job, runner, step_id, observation):
     budget = task.memory["adaptive_budget"]
     if (settings().ai_provider == "disabled" or job.retry_count or job.snapshot.get("extraction")
             or step.approved is not None or step.user_answer != "" or step.outcome
-            or any(type(n) is not int or n != 0 for n in (task.model_calls, task.prompt_tokens, task.completion_tokens))
+            or not _unused(runner, task, denied_tokens)
             or any(m.get(k) for m in (task.memory, runner.memory)
-                   for k in ("evidence", "recent_actions", "model_requests", "model_usage", "search_attempts"))
+                   for k in ("evidence", "recent_actions", "search_attempts"))
             or any(k in job.execution_state for k in ("lookup_proposed", "refresh_dispatched", "refresh_counted"))
             or not recovery.eligible(task.objective, task.options, task.memory)
             or not recovery.eligible(runner.objective, runner.options, runner.memory)
             or task.memory.get("render_probe") or step.observation != observation
             or budget != runner.memory["adaptive_budget"]
-            or not has_room(budget) or min(task.options["max_steps"], runner.options["max_steps"]) < budget["max_steps"]
+            or not blocked(budget, denied_tokens)
+            or min(task.options["max_steps"], runner.options["max_steps"]) < budget["max_steps"]
             or min(task.options["max_tokens"], runner.options["max_tokens"], budget["max_tokens"])
             <= task.prompt_tokens + task.completion_tokens
             or not model_call_available(budget, task.model_calls, "synthesize")
@@ -66,7 +86,7 @@ def _current(session, job, runner, step_id, observation):
             or min(lease_end, runner.deadline - 5, budget["deadline"] - 5)
             <= time.time() + recovery.BUDGET["wait_ms"] / 1000):
         return None
-    binding = digest([field_runtime._binding(job, task), step.observation, budget])
+    binding = digest([field_runtime._binding(job, task), step.observation, budget, denied_tokens])
     return active, step, binding
 
 
@@ -78,11 +98,16 @@ class Selection:
     step_id: int
     binding: str
     lease: bytes = field(repr=False)
+    denied_tokens: int | None = None
+
+    @property
+    def trigger(self):
+        return "calls" if self.denied_tokens is None else "tokens"
 
     @property
     def decision(self):
         return Decision(decision="OBSERVE", observation="One visible status and no observed field",
-                        reason="Recheck a reviewed render pattern once before model selection",
+                        reason="Recheck a reviewed render pattern once after decision admission was unavailable",
                         confidence=1, expected_result="Check for new rendered evidence")
 
     @property
@@ -92,7 +117,7 @@ class Selection:
     def recheck(self, session, job, runner, decision, observation):
         """Fence the executing transition. This stamp never authorizes a later action."""
         try:
-            current = _current(session, job, runner, self.step_id, observation)
+            current = _current(session, job, runner, self.step_id, observation, self.denied_tokens)
             if not current:
                 return False
             active, step, binding = current
@@ -108,11 +133,11 @@ class Selection:
             return False
 
 
-def propose(runner, step_id, observation):
+def propose(runner, step_id, observation, denied_tokens=None):
     if not settings().memory_enabled or not settings().agent_memory_enabled:
         return None
     try:
-        if (runner.memory.get("render_probe") or not has_room(runner.memory["adaptive_budget"])
+        if (runner.memory.get("render_probe") or not blocked(runner.memory["adaptive_budget"], denied_tokens)
                 or not recovery.eligible(runner.objective, runner.options, runner.memory)
                 or not recovery.profile(runner.objective, observation)):
             return None
@@ -120,14 +145,14 @@ def propose(runner, step_id, observation):
             job = owned_job(session, runner.id, runner.token, write=True)
             if "refresh_proposed" in job.execution_state:
                 return None
-            current = _current(session, job, runner, step_id, observation)
+            current = _current(session, job, runner, step_id, observation, denied_tokens)
             if not current:
                 return None
             active, step, binding = current
             if step.decision:
                 return None
             selection = Selection(active.version, active.revision, active.digest, step_id, binding,
-                                  sha256(runner.token.encode()).digest())
+                                  sha256(runner.token.encode()).digest(), denied_tokens)
             job.execution_state = {**job.execution_state, "refresh_proposed": selection.receipt}
             return selection
     except _INVALID:
