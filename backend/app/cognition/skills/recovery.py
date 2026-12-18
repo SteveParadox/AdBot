@@ -10,7 +10,7 @@ from ..memory.screening import screened
 from . import field_lookup as lookup
 
 
-ENGINE = "passive-render-v1"
+ENGINE = "passive-render-v2"
 PERMISSION = "propose_one_passive_observation"
 CAPABILITY = "render_recovery"
 ORIGIN = "reviewed_render_skill"
@@ -23,11 +23,26 @@ class Pattern:
     control: Literal["link", "button"]
     busy: bool
     status_digest: str
+    control_digest: str
 
     def __post_init__(self):
         if (self.control not in {"link", "button"} or type(self.busy) is not bool
-                or not isinstance(self.status_digest, str) or not re.fullmatch("[a-f0-9]{64}", self.status_digest)):
+                or any(not isinstance(value, str) or not re.fullmatch("[a-f0-9]{64}", value)
+                       for value in (self.status_digest, self.control_digest))):
             raise ValueError("Invalid render signature")
+
+
+@dataclass(frozen=True, slots=True)
+class Display:
+    """Transient validation input, excluded from every manifest and event."""
+    marker: str
+    label: str
+    path: str
+
+
+def display(page):
+    control = next(e for e in page["elements"] if e["actionable"])
+    return Display(page["feedback"][0]["text"], control["name"], urlsplit(control.get("href") or "").path)
 
 
 def eligible(objective, options, memory):
@@ -85,5 +100,5 @@ def profile(objective, page):
     elif (control.get("role") != "button" or control.get("tag") != "button"
           or control.get("type") != "button" or control.get("href")):
         return None
-    return Pattern(control["role"], busy, digest([ENGINE, text]))
+    return Pattern(control["role"], busy, digest([ENGINE, text]), digest([ENGINE, label, display(page).path]))
 

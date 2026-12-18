@@ -6,15 +6,16 @@ from ...agent.review_protocol import digest
 from . import recovery
 
 
-SUITE = "passive-render-transfer-v1"
-FRESH = ("new_subject", "new_label", "new_field")
-REJECT = ("changed_signal", "changed_role", "changed_busy", "hidden", "ambiguous", "form",
+SUITE = "passive-render-transfer-v2"
+FRESH = ("new_subject", "different_order", "new_field")
+REJECT = ("changed_label", "changed_destination", "changed_signal", "changed_role", "changed_busy", "hidden", "ambiguous", "form",
           "wrong_subject", "extra_work", "extra_control", "foreign", "clipped", "warning", "modal",
           "private", "incomplete", "evidence", "blocked", "cached", "frame", "new_tab", "stale", "injected")
 SIZE = len(FRESH) + len(REJECT)
 
 
-def _fixture(case, marker, pattern, seed):
+def _fixture(case, display, pattern, seed):
+    marker = display.marker
     name = "Facility " + seed[:8]
     objective = f"What is the {'area' if case == 'new_field' else 'depth'} of {name}?"
     url = "https://records.invalid/r/" + seed[8:16]
@@ -26,7 +27,9 @@ def _fixture(case, marker, pattern, seed):
         name = "Other " + seed[16:24]
     if case == "extra_work":
         objective += " Submit the result."
-    label = "More information" if case == "new_label" else "Details"
+    label = display.label
+    if case == "changed_label":
+        label = "More information" if label != "More information" else "Details"
     busy = not pattern.busy if case == "changed_busy" else pattern.busy
     button = (pattern.control == "button") != (case == "changed_role")
     shared = {"visible": True, "in_view": True, "sensitive": False, "form": None, "enabled": True, "invalid": False,
@@ -38,7 +41,9 @@ def _fixture(case, marker, pattern, seed):
     if button:
         control.update(role="button", tag="button", type="button")
     else:
-        control.update(role="link", tag="a", ordinary_link=True, href=url + "/details")
+        control.update(role="link", tag="a", ordinary_link=True, href="https://records.invalid" + display.path)
+    if case == "changed_destination":
+        control["href"] = "https://records.invalid" + display.path + "/moved"
     if case == "foreign":
         control["href"] = "https://another.invalid/other"
     text = f"{name}\n{marker}\n{label}"
@@ -51,7 +56,7 @@ def _fixture(case, marker, pattern, seed):
     }
     page = {"title": name, "headings": [name], "url": url, "text": text, "viewport_text": text,
             "tab_id": "t1", "tabs": [{"tab_id": "t1", "url": url}], "dialogs": [],
-            "elements": [control, status] if case == "new_label" else [status, control],
+            "elements": [control, status] if case == "different_order" else [status, control],
             "feedback": [feedback], "research_chunks": [], "http_status": 403 if case == "blocked" else 200,
             "scroll": {"y": 0, "at_end": True}, "observation_metrics": metrics}
     if case == "evidence":
@@ -65,7 +70,7 @@ def _fixture(case, marker, pattern, seed):
     return objective, page
 
 
-def evaluate(plan_digest, marker, pattern, panel_id=None):
+def evaluate(plan_digest, display, pattern, panel_id=None):
     """Score the learned scope against accepting all sparse states and declining all.
 
     This gate tests dispatch eligibility only. It makes no claim about the
@@ -75,7 +80,7 @@ def evaluate(plan_digest, marker, pattern, panel_id=None):
     panel = []
     passed = broad = 0
     for case in FRESH + REJECT:
-        objective, page = _fixture(case, marker, pattern, digest([SUITE, plan_digest, panel_id, case]))
+        objective, page = _fixture(case, display, pattern, digest([SUITE, plan_digest, panel_id, case]))
         panel.append([case, objective, page])
         observed = recovery.profile(objective, page)
         passed += (observed == pattern) == (case in FRESH)

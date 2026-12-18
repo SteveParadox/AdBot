@@ -29,7 +29,7 @@ def _actions(session, job):
     refresh = job.execution_state.get("refresh_proposed")
     for status, action, origin, number, lookup, recovered, step_id in rows:
         if action == "OBSERVE" and (stamp := lookup_dispatch_stamp(job, step_id, refresh)):
-            attempted = (status == "failed" or status == "succeeded" and origin == "reviewed_render_skill"
+            attempted = (status in {"failed", "interrupted"} or status == "succeeded" and origin == "reviewed_render_skill"
                          and str(refresh["version"]) == str(recovered))
             if attempted and job.execution_state.get("refresh_dispatched") == stamp:
                 strategy, version = "reviewed_render_skill", str(refresh["version"])

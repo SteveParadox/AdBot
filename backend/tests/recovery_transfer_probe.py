@@ -142,11 +142,15 @@ async def attempt(client, web, site, cohort, record, phase, *, case="fresh", lim
         estimate = math.ceil(size / 4)
         reserved = await account(estimate, 400, 0, True, {
             "provider": "local", "model": "simulated-link" if prefer_link else "simulated", "request_chars": size,
+            "estimated_input_tokens": estimate,
         })
         admissions.append(kind)
         sizes.append(size)
         result = _decide(kind, payload, schema, case == "bad_citation", prefer_link=prefer_link)
-        await account(estimate, math.ceil(len(result.model_dump_json().encode()) / 4), 0, False, reserved)
+        output = math.ceil(len(result.model_dump_json().encode()) / 4)
+        self.usage_totals["estimated_input"] += estimate
+        self.usage_totals["estimated_output"] += output
+        await account(estimate, output, 0, False, reserved)
         return result
 
     start, cpu = time.perf_counter(), time.process_time()

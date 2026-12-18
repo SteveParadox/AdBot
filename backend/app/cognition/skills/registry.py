@@ -195,14 +195,14 @@ def _projection(task):
     return report
 
 
-def _material(session, job, task):
+def _material(session, job, task, *, existing=None):
     if not isinstance(task.result, dict):
         raise ValueError("Missing source result")
     if task.result.get("structured_records"):
         return _projection(task)
     try:
         if job.execution_state.get("observed_steps") == 2:
-            return recovery_registry.source(session, job, task)
+            return recovery_registry.source(session, job, task, required_peer=(existing or {}).get("peer_key"))
         return field_registry.source(session, job, task)
     except (KeyError, TypeError, AttributeError, IndexError, StopIteration) as exc:
         raise ValueError("Incomplete lookup source") from exc
@@ -219,7 +219,7 @@ def _version_source(session, row):
 
 def _revalidate(session, row):
     job, task, episode = _version_source(session, row)
-    report = _material(session, job, task)
+    report = _material(session, job, task, existing=row.manifest)
     # Preserve the permission of legacy approvals, even if the historical
     # worker trace would now qualify for a new type of reviewed proposal.
     candidate, manifest = _candidate(session, job, task, episode, report, row.version, existing=row.manifest)
@@ -365,7 +365,18 @@ def presented(session, owner, rows):
     rejected = set(session.scalars(select(MemoryEntry.id).where(
         MemoryEntry.owner == owner, MemoryEntry.id.in_([row.episode_id for row in rows]),
         MemoryEntry.usefulness < 0)))
-    return [public(row, adverse=row.episode_id in rejected) for row in rows]
+    batches = {}
+    items = []
+    for row in rows:
+        item = public(row, adverse=row.episode_id in rejected)
+        if item["compatible"] and "recovery" in item:
+            if row.website_id not in batches:
+                batches[row.website_id] = recovery_registry.recent(session, owner, row.website_id)
+            peers = recovery_registry.peers(batches[row.website_id], row.source_job_id)
+            if not any(key == row.manifest["peer_key"] and score >= 0 for _, _, score, key in peers):
+                item.update(compatible=False, unavailable_reason="missing_render_example")
+        items.append(item)
+    return items
 
 
 def discover(session, owner, offset, limit, website_id=None):

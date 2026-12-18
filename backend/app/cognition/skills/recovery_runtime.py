@@ -22,14 +22,21 @@ def _current(session, job, runner, step_id, observation):
         return None
     task, step, origin, lease_end = scope
     budget = task.memory["adaptive_budget"]
+    steps = min(task.options["max_steps"], runner.options["max_steps"], budget["max_steps"])
+    # If ordinary selection could run, leave room for it on a stale status.
+    # A two-call envelope already excludes that decision and permits only
+    # synthesis and verification. Never preempt inferred navigation there.
     if (settings().ai_provider == "disabled" or job.retry_count or job.snapshot.get("extraction")
-            or runner.memory.get("evidence") or runner.memory.get("recent_actions") or task.model_calls
+            or step.approved is not None or step.user_answer != "" or step.outcome
+            or any(type(n) is not int or n != 0 for n in (task.model_calls, task.prompt_tokens, task.completion_tokens))
+            or any(m.get(k) for m in (task.memory, runner.memory)
+                   for k in ("evidence", "recent_actions", "model_requests", "model_usage", "search_attempts"))
             or any(k in job.execution_state for k in ("lookup_proposed", "refresh_dispatched", "refresh_counted"))
             or not recovery.eligible(task.objective, task.options, task.memory)
             or not recovery.eligible(runner.objective, runner.options, runner.memory)
             or task.memory.get("render_probe") or step.observation != observation
             or budget != runner.memory["adaptive_budget"]
-            or min(task.options["max_steps"], runner.options["max_steps"], budget["max_steps"]) < 2
+            or steps < 2 or steps < 3 and model_call_available(budget, task.model_calls, "decide")
             or min(task.options["max_tokens"], runner.options["max_tokens"], budget["max_tokens"])
             <= task.prompt_tokens + task.completion_tokens
             or not model_call_available(budget, task.model_calls, "synthesize")
@@ -48,7 +55,8 @@ def _current(session, job, runner, step_id, observation):
     # Replay the compact scope panel and recheck both live episodes at each boundary.
     material = registry._revalidate(session, active)
     if (not isinstance(material, recovery_registry.Source) or material.origin != origin or material.pattern != pattern
-            or min(lease_end, runner.deadline, budget["deadline"]) <= time.time() + recovery.BUDGET["wait_ms"] / 1000):
+            or min(lease_end, runner.deadline - 5, budget["deadline"] - 5)
+            <= time.time() + recovery.BUDGET["wait_ms"] / 1000):
         return None
     binding = digest([field_runtime._binding(job, task), step.observation, budget])
     return active, step, binding

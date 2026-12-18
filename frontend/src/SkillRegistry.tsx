@@ -13,7 +13,7 @@ export type SkillVersion = {
   website_id: string; source_job_id: string; evidence_ids: string[]; uses: number;
   created_at: number; reviewed_at: number | null; last_action: string;
   engine: string; operations: string[]; fields: string[]; compatible: boolean;
-  unavailable_reason?: "negative_source_feedback";
+  unavailable_reason?: "negative_source_feedback" | "missing_render_example";
   permission: string; capability: string; budget: Record<string, number>;
   fixture_count: number; failed_fixtures: number;
   validation?: {
@@ -95,11 +95,11 @@ export function VersionReview({ skill, site, disabled, review }: {
   const recovery = skill.recovery;
   const scopeSafe = recovery ? !mapping && !skill.lookup && ["link", "button"].includes(recovery.control) &&
     typeof recovery.busy === "boolean" && skill.permission === "propose_one_passive_observation" &&
-    skill.capability === "render_recovery" && skill.engine === "passive-render-v1" && skill.fields.length === 0 &&
+    skill.capability === "render_recovery" && skill.engine === "passive-render-v2" && skill.fields.length === 0 &&
     skill.operations.length === 1 && skill.operations[0] === "propose_render_refresh" &&
     skill.budget.proposals === 1 && skill.budget.observations === 1 && skill.budget.wait_ms === 300 &&
     skill.budget.verified_examples === 2 && Object.keys(skill.budget).length === 4 &&
-    checks?.suite === "passive-render-transfer-v1" && checks.challenges === 25 && checks.baseline_passed >= 22 &&
+    checks?.suite === "passive-render-transfer-v2" && checks.challenges === 27 && checks.baseline_passed >= 24 &&
     checks.challenges === skill.fixture_count :
     skill.lookup ? !!format && !mapping && skill.permission === "propose_observed_field_for_verification" &&
     skill.operations.length === 1 && skill.operations[0] === "propose_field_citation" && skill.capability === "rendered_field" &&
@@ -123,22 +123,27 @@ export function VersionReview({ skill, site, disabled, review }: {
     skill.state === "superseded" && skill.reviewed_at ? "rollback" : null;
   return <details className="skill-version" onToggle={event => {if (!event.currentTarget.open) setAction(undefined);}}>
     <summary><Badge status={skill.state} /> v{skill.version} · {site?.name || skill.website_id} · {recovery ? "Render recovery" : skill.fields.join(", ")}
-      {skill.unavailable_reason === "negative_source_feedback" && " · Unavailable after negative feedback"}</summary>
+      {skill.unavailable_reason === "negative_source_feedback" && " · Unavailable after negative feedback"}
+      {skill.unavailable_reason === "missing_render_example" && " · Missing corroborating example"}</summary>
     <p>{skill.fixture_count - skill.failed_fixtures} of {skill.fixture_count} fixtures passed · {skill.uses} uses
       {skill.reviewed_at && <> · Last review {new Date(skill.reviewed_at * 1000).toLocaleString()}</>}</p>
     {!eligible && <p role="status">{skill.unavailable_reason === "negative_source_feedback"
       ? "Negative feedback on the source prevents activation and reuse."
+      : skill.unavailable_reason === "missing_render_example"
+      ? "The second demonstration is no longer eligible. Activation and reuse are blocked."
       : "This version cannot be activated. Check compatibility and validation results."}</p>}
     <dl>
       <dt>Operations</dt><dd>{skill.operations.map(readable).join(" → ")}</dd>
       <dt>Scope</dt><dd>{readable(skill.permission)} · {readable(skill.capability)} · {skill.engine}</dd>
       {recovery && <>
         <dt>Passive observation</dt><dd>One recheck on the same origin for a single requested field.
-          The initial page must match the observed status, busy flag ({String(recovery.busy)}) and one {recovery.control}.
+          The initial page must match the observed status, busy flag ({String(recovery.busy)}) and one {recovery.control},
+          including its visible label and any link path.
           This spends a step and waits up to 300 ms. It cannot click, reload, navigate or supply an answer.
+          A fallback step is reserved whenever ordinary selection can run.
           Fresh evidence and independent verification are required.</dd>
         <dt>Live prerequisites</dt><dd>Approval and use require the retained source and another current verified
-          example for a different subject. The second example must be among the eight most recent eligible
+          example for a different subject. That exact second example must be among the eight most recent eligible
           three-call tasks on this site.</dd>
         <dt>Comparison</dt><dd>Synthetic checks measure when to recheck a page. The baseline takes the better
           result from always declining and accepting every eligible sparse state. A match does not guarantee

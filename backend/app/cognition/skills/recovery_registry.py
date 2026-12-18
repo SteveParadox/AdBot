@@ -8,7 +8,7 @@ from sqlalchemy import select
 
 from ...agent.claim_review import publishable
 from ...agent.review_protocol import digest
-from ...db import AgentStep, AgentTask, Job
+from ...db import AgentStep, AgentTask, Job, MemoryEntry
 from . import field_registry, recovery, recovery_validation as validation
 from .contracts import SkillCandidate, SkillOperation, SkillValidation, eligible_for_review
 
@@ -24,21 +24,49 @@ class Source:
     trace: str
     reference: str
     subject: str
-    marker: str
+    display: recovery.Display
     peer_expiry: float | None = None
+    peer_key: str = ""
+    peer_trace: str = ""
 
 
-def source(session, job, task, *, corroborate=True):
+def _settled(task):
+    requests = task.memory.get("model_requests", [])
+    usage = list(task.memory.get("model_usage", {}).values())
+    if (not usage or len(usage) > 3 or type(task.model_calls) is not int or task.model_calls != 3
+            or [r.get("purpose") for r in requests] != ["decide", "synthesize", "verify"]
+            or not all(isinstance(r.get(k), str) and r[k].strip() for r in requests for k in ("provider", "model"))
+            or not all(type(r.get(k)) is int and r[k] > 0 for r in requests for k in (
+                "request_chars", "estimated_input_tokens"))):
+        return False
+    for direction, total in (("input", task.prompt_tokens), ("output", task.completion_tokens)):
+        counters = [row[k + direction] for row in usage for k in ("reported_", "estimated_")]
+        if (type(total) is not int or total <= 0 or not all(type(v) is int and v >= 0 for v in counters)
+                or sum(counters) != total):
+            return False
+    return True
+
+
+def _confirmed(episode):
+    p = episode.properties
+    return (episode.usefulness >= 0 and p.get("worker_receipt") == "confirmed" and p.get("outcome") == "verified"
+            and p.get("route") == "informational" and p.get("strategy") == "default" and p.get("model_calls") == "3"
+            and p.get("failed_steps") == "0" and p.get("successful_steps") == "2"
+            and not any(p.get(k) for k in ("lookup_version", "mapping_version", "refresh_version")))
+
+
+def source(session, job, task, *, corroborate=True, required_peer=None):
     """Use the worker's first action and its *post*-action evidence, never a model rationale."""
     if (job.status != "completed" or job.retry_count or job.execution_state.get("objective_outcome", {}).get(
             "outcome") != "verified_complete" or task.model_calls != 3
             or any(key in job.execution_state for key in ("lookup_proposed", "refresh_proposed", "refresh_dispatched"))
             or task.memory.get("render_probe") or not recovery.eligible(task.objective, task.options, task.memory)
             or not task.memory.get("review_stamp") or not publishable(task.result, task.memory, require_receipt=True)
-            or [r.get("purpose") for r in task.memory.get("model_requests", [])] != ["decide", "synthesize", "verify"]):
+            or not _settled(task)):
         raise ValueError("A worker-confirmed render transition is required")
     steps = session.scalars(select(AgentStep).where(AgentStep.job_id == job.id).order_by(AgentStep.number).limit(3)).all()
-    if [s.number for s in steps] != [1, 2] or any(s.status != "succeeded" or s.user_answer for s in steps):
+    if [s.number for s in steps] != [1, 2] or any(
+            s.status != "succeeded" or s.user_answer != "" or s.approved is not None for s in steps):
         raise ValueError("Expected exactly two autonomous steps")
     first, last = steps
     before, after = first.observation, last.observation
@@ -61,30 +89,46 @@ def source(session, job, task, *, corroborate=True):
     trace = digest([reading.fingerprint, task.memory["completion_digest"], job.execution_state["objective_outcome"],
                     task.options, job.snapshot, task.objective, task.mode, first.id, last.id, before, result])
     subject = re.sub("[^a-z0-9]", "", before["title"].lower())
-    material = Source(pattern, origin, trace, reading.reference, subject, before["feedback"][0]["text"])
-    return replace(material, peer_expiry=_peer_expiry(session, job, material)) if corroborate else material
+    material = Source(pattern, origin, trace, reading.reference, subject, recovery.display(before))
+    return _bind_peer(session, job, material, required_peer) if corroborate else material
 
 
-def _peer_expiry(session, job, material):
-    """A live prerequisite. Retain no copies or identifiers of other episodes.
-
-    Removing, expiring or downvoting the last corroborating episode disables
-    the recipe. A new verified example can satisfy this prerequisite again.
-    """
+def recent(session, owner, website_id):
+    """Only short retention metadata enters discovery. No task or page bodies."""
     from . import registry
 
-    recent = registry._source(job.owner).where(Job.id != job.id, Job.website_id == job.website_id,
-                                               AgentTask.model_calls == 3).order_by(Job.completed_at.desc(), Job.id)
-    for peer, task, episode in session.execute(recent.limit(PEER_LIMIT)):
+    candidates = registry._source(owner).where(Job.website_id == website_id, AgentTask.model_calls == 3)
+    compact = candidates.with_only_columns(Job.id, MemoryEntry.id, MemoryEntry.usefulness)
+    return [(job_id, episode_id, score, digest([recovery.ENGINE, owner, website_id, episode_id]))
+            for job_id, episode_id, score in session.execute(
+                compact.order_by(Job.completed_at.desc(), Job.id, MemoryEntry.id).limit(PEER_LIMIT + 1))]
+
+
+def peers(recent_rows, source_job_id):
+    return [row for row in recent_rows if row[0] != source_job_id][:PEER_LIMIT]
+
+
+def _bind_peer(session, job, material, required):
+    """Pin the corroborating trace at proposal. Never substitute a different teacher."""
+    from . import registry
+
+    for peer_id, episode_id, score, key in peers(recent(session, job.owner, job.website_id), job.id):
+        if score < 0 or required is not None and required != key:
+            continue
         try:
-            if (episode.properties.get("worker_receipt") != "confirmed"
-                    or episode.properties.get("outcome") != "verified"):
+            current = session.execute(registry._source(job.owner).where(
+                Job.id == peer_id, Job.website_id == job.website_id, MemoryEntry.id == episode_id)).first()
+            if not current:
+                continue
+            peer, task, episode = current
+            if not _confirmed(episode):
                 continue
             registry._check_episode(session, peer, task, episode)
             other = source(session, peer, task, corroborate=False)
             if (other.origin == material.origin and other.pattern == material.pattern
                     and other.subject != material.subject and other.reference != material.reference):
-                return min(episode.expires_at, episode.valid_until or episode.expires_at)
+                expiry = min(episode.expires_at, episode.valid_until or episode.expires_at)
+                return replace(material, peer_expiry=expiry, peer_key=key, peer_trace=other.trace)
         except (ValueError, KeyError, TypeError, AttributeError, IndexError, StopIteration):
             continue
     raise ValueError("A second current verified demonstration on a different subject is required")
@@ -95,8 +139,7 @@ def stream(site, origin, pattern):
 
 
 def candidate(session, job, episode, material, version, *, existing):
-    if (episode.properties.get("worker_receipt") != "confirmed" or episode.properties.get("outcome") != "verified"
-            or existing is not None and not compatible_manifest(existing)):
+    if not _confirmed(episode) or existing is not None and not compatible_manifest(existing):
         raise ValueError("A compatible verified source is required")
     peer_expiry = material.peer_expiry
     if peer_expiry is None:
@@ -104,12 +147,13 @@ def candidate(session, job, episode, material, version, *, existing):
     manifest = {"fields": [], "engine": recovery.ENGINE, "permission": recovery.PERMISSION,
                 "capability": recovery.CAPABILITY, "budget": recovery.BUDGET, "operations": [op.value for op in OPERATIONS],
                 "episode": episode.id, "site": job.website_id, "source_digest": material.trace,
+                "peer_key": material.peer_key, "peer_trace": material.peer_trace,
                 "origin_digest": material.origin, "recovery": asdict(material.pattern)}
     key = stream(job.website_id, material.origin, material.pattern)
     plan = SkillCandidate(key, version, job.owner, json.dumps(manifest, sort_keys=True),
                           job.id, (material.reference,), OPERATIONS)
     panel_id = existing["validation"]["panel_id"] if existing is not None else None
-    tests = validation.evaluate(plan.content_digest(), material.marker, material.pattern, panel_id)
+    tests = validation.evaluate(plan.content_digest(), material.display, material.pattern, panel_id)
     manifest["validation"] = tests
     result = replace(plan, objective=json.dumps(manifest, sort_keys=True))
     record = SkillValidation(key, version, tests["challenges"], tests["challenges"] - tests["passed"],
@@ -126,7 +170,10 @@ def compatible_manifest(m):
     return (m.get("engine") == recovery.ENGINE and m.get("capability") == recovery.CAPABILITY
             and m.get("operations") == [op.value for op in OPERATIONS] and m.get("permission") == recovery.PERMISSION
             and m.get("budget") == recovery.BUDGET and validation.compatible(m.get("validation"))
-            and m.get("fixture_count") == validation.SIZE and m.get("failed_fixtures") == 0
+            and all(type(m.get(k)) is int for k in ("fixture_count", "failed_fixtures"))
+            and all(isinstance(m.get(k), str) and re.fullmatch("[a-f0-9]{64}", m[k])
+                    for k in ("peer_key", "peer_trace", "origin_digest", "source_digest"))
+            and m["fixture_count"] == validation.SIZE and m["failed_fixtures"] == 0
             and m.get("fields") == [] and "mapping" not in m and "lookup" not in m)
 
 
