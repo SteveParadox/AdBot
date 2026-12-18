@@ -64,3 +64,7 @@ Using the same structured provider, [main](legacy-quality.json) at `ff0219185305
 Run `python -IB check.py` here to validate the frozen inputs and public diagnostics. [attempts.md](attempts.md) explains the harness correction, price formatting projection and canonical input hash. These evaluation files are excluded from runtime code.
 
 [Process resources](resources.json) records UTC start times, application SHAs, elapsed times, CPU seconds and Linux child high-water RSS in KiB for each arm, including the initial aborted invocation. The structured decimal replay used 196,076 KiB peak process RSS and 110.6 s elapsed over 52 jobs including initialization and preparation. The corresponding legacy replay used 196,120 KiB and 117.3 s. This accounting uses the Linux child-process high-water statistic, not simultaneous aggregate machine usage. Cache state and host contention were uncontrolled.
+
+## Independent retest
+
+The [first corrected review](retest-e547b6a/README.md) includes both 48-request replays and the first exercise of a separately frozen 24-request transfer panel, as well as the original and newly observed memory controls. Both public panels were clean at the reviewed revision. Five new transfer cases remained false confirmations. See that report for the exact SHA, source-bound symptoms and replay commands.
