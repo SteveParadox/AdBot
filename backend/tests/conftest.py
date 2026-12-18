@@ -42,6 +42,24 @@ OTHER_AUTH = {"Authorization": "Bearer " + OTHER_KEY}
 
 
 @pytest.fixture(autouse=True)
+def isolated_provider_capabilities(monkeypatch):
+    # A simulated upstream can reject a feature for five minutes. Keep the
+    # observation shared by clients inside the test that saw it, never by
+    # unrelated transports reusing the same simulated endpoint and model.
+    from app.agent import capability_registry
+    monkeypatch.setattr(capability_registry, "registry", capability_registry.CapabilityRegistry())
+
+
+@pytest.fixture(autouse=True)
+def isolated_redaction_registry(monkeypatch):
+    # A synthetic outbound manager adds its own values for the lifetime of
+    # the process. Preserve existing operator protections while keeping each
+    # test's additional registrations local to that test.
+    from app import privacy
+    monkeypatch.setattr(privacy, "_extra_secrets", privacy._extra_secrets.copy())
+
+
+@pytest.fixture(autouse=True)
 def database():
     from app.user_agents import invalidate
     invalidate()

@@ -68,7 +68,10 @@ def output(item):
     result = {c.key: getattr(item, c.key) for c in inspect(item).mapper.column_attrs if c.key not in excluded}
     if isinstance(result.get("execution_state"), dict):
         result["execution_state"] = {
-            key: value for key, value in result["execution_state"].items() if key not in {"agent_record_scope", "research_checkpoint"}
+            key: value for key, value in result["execution_state"].items()
+            if key not in {"agent_record_scope", "agent_record_receipts", "research_checkpoint",
+                           "review_ledger", "effect_ledger", "worker_started", "network_identity_bound",
+                           "export_filename", "export_intent", "export_request", "export_receipt"}
         }
     if hasattr(item, "job_type"):
         result["failure"] = (item.execution_state or {}).get("failure")
