@@ -4,7 +4,6 @@ from contextlib import contextmanager
 import os
 from pathlib import Path
 import time
-from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
 import pytest
