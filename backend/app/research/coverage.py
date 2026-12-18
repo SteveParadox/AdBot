@@ -96,6 +96,13 @@ class Part:
             return False
         if facet.subject_order and facet.kind == "detail" and facet.predicate:
             owner, requested = self.measured.owner, facet.subject_order
+            if (self.field_owner == requested and self.field_label == facet.predicate
+                    and not facet.predicate & (_PRICE | _DIMENSIONS)
+                    and ordered_subject(self.text.partition(":")[0]) == facet.property_order):
+                # A multi-word label can also parse as an independent noun
+                # phrase. Only the exact requested property of the exact
+                # rendered owner may use the shorter label/value syntax.
+                owner = self.field_owner
             if owner != requested:
                 if facet.predicate & (_PRICE | _DIMENSIONS):
                     return False

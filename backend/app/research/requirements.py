@@ -229,6 +229,7 @@ class Facet:
     status: tuple = ()
     parent: frozenset[str] = frozenset()
     subject_order: tuple[str, ...] = ()
+    property_order: tuple[str, ...] = ()
 
 
 def _facet(subject, label, question, auxiliary=""):
@@ -250,7 +251,7 @@ def _facet(subject, label, question, auxiliary=""):
     if precision and question in {"what", "which", ""}:
         kind = precision[0].removesuffix("s")
     return Facet(subject, terms(label), temporal, when, question in {"how many", "how much"},
-                 kind=kind, auxiliary=auxiliary)
+                 kind=kind, auxiliary=auxiliary, property_order=ordered_subject(label) if kind == "detail" else ())
 
 
 def _scope(phrase, previous, kind="detail", auxiliary=""):

@@ -79,17 +79,26 @@ def observed_fields(session, job_id, evidence):
     if not steps or len(steps) > 200:
         return confirmed
     obs = AgentStep.observation
+    result = AgentStep.outcome
     rows = session.execute(select(
-        AgentStep.id, obs["url"], obs["title"], obs["http_status"], obs["research_chunks"]
+        AgentStep.id, obs["url"], obs["title"], obs["http_status"], obs["research_chunks"],
+        result["after_url"], result["evidence_observation"],
     ).where(AgentStep.job_id == job_id, AgentStep.status == "succeeded",
             AgentStep.id.in_(steps)).execution_options(yield_per=8))
-    for step, url, title, status, chunks in rows:
-        if not usable_document(status) or not isinstance(chunks, list) or len(chunks) > 200:
-            continue
-        fragments = [provenance({**chunk, "step_id": step, "url": url, "source_title": title,
-                                 "extraction_method": chunk.get("method", "rendered_dom")})
-                     for chunk in chunks if isinstance(chunk, dict)]
-        confirmed.update(s["id"] for s in steps[step] if provenance(s) in fragments)
+    for step, url, title, status, chunks, destination, after in rows:
+        # Navigating stores the destination on the action that reached it.
+        # A subsequent step can observe a changed page. Never join across
+        # steps or combine the title of one document with another's chunks.
+        origins = [(url, title, status, chunks)]
+        if isinstance(after, dict) and isinstance(destination, str) and destination and after.get("url") == destination:
+            origins.append((destination, after.get("title"), after.get("http_status"), after.get("research_chunks")))
+        for address, heading, code, excerpts in origins:
+            if not usable_document(code) or not isinstance(excerpts, list) or len(excerpts) > 200:
+                continue
+            fragments = [provenance({**chunk, "step_id": step, "url": address, "source_title": heading,
+                                     "extraction_method": chunk.get("method", "rendered_dom")})
+                         for chunk in excerpts if isinstance(chunk, dict)]
+            confirmed.update(s["id"] for s in steps[step] if provenance(s) in fragments)
     return confirmed
 
 
