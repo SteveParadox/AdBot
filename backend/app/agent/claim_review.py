@@ -316,14 +316,14 @@ def _confirmed(result, memory, *, assisted_projection=False):
         return False
     questions = planning.get("specification", {})
     if ("report" in result or "report_capture" in memory or planning.get("route") == "report"):
-        from .report_language import after_row_citations
+        from .report_language import after_verified_rows
         from .report_review import publishable as reviewed_report
 
         if not reviewed_report(result, memory):
             return False
-        # A checked URL for each record is a delivery requirement. Preserve
-        # separate questions, permissions, source counts and all other checks.
-        questions = after_row_citations(questions)
+        # Reconstructed row conditions and requested links have their own
+        # proofs. Preserve separate questions and all other checks.
+        questions = after_verified_rows(questions)
     if "directory" in result:
         from .directory import directory_result
 

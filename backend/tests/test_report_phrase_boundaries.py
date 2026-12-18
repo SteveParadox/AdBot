@@ -1,6 +1,9 @@
 """Additional development tests, outside the registered comparison."""
 
 from copy import deepcopy
+from fractions import Fraction
+from itertools import product
+import operator
 
 import pytest
 
@@ -10,6 +13,7 @@ from app.agent.deliverables import missing_outputs
 from app.agent.planning import evaluate
 from app.agent.report_contract import compile_report
 from app.agent.report_review import build
+from app.agent.reports import _projection
 from test_qualification_report import capture, setup, table, SOURCE
 
 
@@ -122,3 +126,44 @@ def test_non_ascii_operator_lookalikes_are_not_dictionary_keys(operator):
 def test_pricing_basis_is_distinct_from_a_quota(clause, distributed):
     request = quantity_request(f"Find 3 {clause}.")
     assert request["minimum"] == 3 and bool(request.get("unresolved_scope")) is distributed
+
+
+def test_multiple_locations_require_an_explicit_field_choice():
+    rows = [("Dawn", "Ridge", "Reef"), ("Dusk", "Ridge", "Tide")]
+    source = table(rows, ("Reserve", "Country", "Region"), label="Reserves")
+    implicit = compile_report("Find 2 reserves in Ridge. Include Reserve and Country.", {})
+    assert not _projection(implicit, source)
+    runner, explicit = setup("Find 2 reserves where Country is Ridge. Include Reserve and Country.")
+    assert capture(runner, explicit, source)["records"] == 2
+
+
+def test_decimal_predicates_against_independent_rational_arithmetic():
+    # One generated boundary test. These spellings do not represent distinct tasks.
+    operators = {
+        "<": operator.lt, "<=": operator.le, ">": operator.gt, ">=": operator.ge, "=": operator.eq, "!=": operator.ne,
+        "≤": operator.le, "≥": operator.ge, "is": operator.eq, "is not": operator.ne,
+        "is at least": operator.ge, "at most": operator.le, "less than": operator.lt, "greater than": operator.gt,
+        "is above": operator.gt, "no fewer than": operator.ge, "below": operator.lt, "no more than": operator.le,
+    }
+    limits = ["-9999999999999999.9999999999", "-1.5", "-0.0000000001", "0", "1.0000000001", "9999999999999999.9999999999"]
+    probes = {s: Fraction(s) for s in [*limits, "-0.00", "2", "-1.4999999999", "99.11", "0.0000000001"]}
+
+    def check(clause, possible, expected):
+        objective = f"Find 2 pumps where Flow {clause}. Include Pump and Flow."
+        contract = compile_report(objective, {})
+        assert bool(contract) == possible, clause
+        if contract:
+            assert quantity_request(objective) == {"minimum": 2, "maximum": None}
+            for text, number in probes.items():
+                assert all(r.met(text) for r in contract.filters) == expected(number), (clause, text)
+
+    for (op, compare), threshold in product(operators.items(), limits):
+        target = Fraction(threshold)
+        # Both domain endpoints are in the probe set.
+        check(f"{op} {threshold}", any(compare(v, target) for v in probes.values()), lambda n: compare(n, target))
+    for low, high, word in product(limits, limits, ("inclusive", "exclusive")):
+        left, right = Fraction(low), Fraction(high)
+        closed = word == "inclusive"
+        possible = left <= right if closed else right - left > Fraction(1, 10**10)
+        check(f"is between {low} and {high} {word}", possible,
+              lambda n: left <= n <= right if closed else left < n < right)

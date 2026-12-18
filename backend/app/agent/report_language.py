@@ -65,8 +65,12 @@ SOURCE = re.compile(
     re.I,
 )
 VERIFY = re.compile(r"verify these conditions for each (.{1,80})", re.I)
+CONTACT = re.compile(
+    r"(?:identify|show|provide|include) (?:a|one) public(?:ly available)? (?:business |company )?"
+    r"contact channel for each (.{1,80})", re.I,
+)
 _CONTINUATION = re.compile(
-    r"(?:, (?:and )?| and )(?=(?:only include|require|verify these conditions|include|show|return|provide|"
+    r"(?:, (?:and )?| and )(?=(?:only include|require|verify these conditions|include|identify|show|return|provide|"
     r"cite|prepare|compose|write|create|draft|never send|do not send) )", re.I,
 )
 
@@ -86,11 +90,18 @@ def clauses(text):
     return result
 
 
-def after_row_citations(spec):
-    """For the question checker only, after row-level citations have been proved."""
+def after_verified_rows(spec):
+    """Keep unconsumed questions separate from independently checked table obligations.
+
+    Only called for a full reconstruction against the original objective.
+    Do not change the spec used for source counts, policy or publication.
+    """
+    header = clauses(spec["objective"])[0]
+
     def remaining(text):
         parts = clauses(text)
-        rest = [part for part in parts if not SOURCE.fullmatch(part)]
+        rest = [part for part in parts if part != header and not any(
+            rule.fullmatch(part) for rule in (SOURCE, VERIFY, CONTACT, QUALIFICATION))]
         return text if len(rest) == len(parts) else ". ".join(rest)
 
     return {**spec, "objective": remaining(spec["objective"]),

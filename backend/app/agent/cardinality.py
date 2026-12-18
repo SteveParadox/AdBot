@@ -49,8 +49,15 @@ _TERMINATOR = re.compile(
     r"\b(?:in|on|about|regarding|from|by|at|where|under|over|within|with|who|whose|that|which|and|but|or|plus|to|"
     r"for|across|based|located|including|excluding|using|near|per|each|every)\b|[.!?,;:]"
 )
-_GROUP_QUOTA = re.compile(r"(?:per|every|(?:for|in|from|within|at|on|across|by|near) (?:each|every)) \w")
-_PRICE_BASIS = re.compile(r"\b(?:priced|billed|charged|quoted) per (?:units?|items?|persons?|hours?|days?|weeks?|months?|years?)\b")
+_GROUP_CUE = r"(?:for|in|from|within|at|on|across|by|near) (?:each|every)"
+_GROUP_PREFIX = re.compile(rf"(?:^|[.!?;] )(?:please )?(?:per|{_GROUP_CUE}) [^,.;!?:]{{1,100}}[,:]?$")
+_GROUP_QUOTA = re.compile(rf"\b(?:per|{_GROUP_CUE}) (?=\w)")
+_OUTPUT_START = re.compile(
+    r"(?:, (?:and )?| and | then )(?=(?:include|show|return|provide|give|prepare|draft|compose|"
+    r"write|create|cite|report|verify|display|supply|generate|output|identify) )"
+)
+_PRICE_BASIS = re.compile(r"(?:\b(?:priced|billed|charged|quoted|prices?|costs?|fees?|rates?)|[$£€]\d+(?:\.\d+)?)$")
+_DENOMINATOR = re.compile(r"(?:unit|item|person|user|seat|gram|kilogram|litre|liter)s?\b")
 _OUTPUT = re.compile(r"(?:(?:single|summary|final|combined|structured) )?(?:reports?|files?|tables?|"
                      r"summar(?:y|ies)|spreadsheets?|paragraphs?|drafts?|columns?|formats?|documents?)$")
 _GENERIC = frozenset("things entries items results records rows matches examples".split())
@@ -78,6 +85,24 @@ class Bound:
     maximum: int | None
     subject: str
     needs_review: bool
+
+
+def _distributed(prefix, subject, fragment):
+    """Recognize group qualifiers on either side of the count, apart from outputs and pricing."""
+    if _GROUP_PREFIX.search(prefix.rstrip()) or fragment.startswith(("per ", "each ")):
+        return True
+    scope = _OUTPUT_START.split(fragment, maxsplit=1)[0]
+    if scope[len(subject):].lstrip().startswith("every "):
+        return True
+    for qualifier in _GROUP_QUOTA.finditer(scope):
+        if qualifier[0] == "per ":
+            before, after = scope[:qualifier.start()].rstrip(), scope[qualifier.end():]
+            if ((_PRICE_BASIS.search(before) or _MEASURE.fullmatch(before.rpartition(" ")[2]))
+                    and (_DENOMINATOR.match(after) or _MEASURE.match(after))):
+                # A second qualifier may still impose a quota on the same inventory.
+                continue
+        return True
+    return False
 
 
 def requested_bounds(instruction):
@@ -126,13 +151,9 @@ def requested_bounds(instruction):
             continue
         if last >= 0 and _OUTPUT.fullmatch(subject):
             continue
-        # Only a modifier on the counted noun distributes this quota.
-        # Later prices per unit and evidence for each row are separate.
-        quota = _GROUP_QUOTA.match(tail[len(subject):].lstrip())
-        if tail.startswith(("per ", "each ")) or quota and not _PRICE_BASIS.match(
-                tail, max(0, subject.rfind(" ") + 1)):
+        fragment = re.split(r"\.(?!\d)|[;!?]", tail, maxsplit=1)[0]
+        if _distributed(text[:hit.start()], subject, fragment):
             unresolved = True
-        fragment = re.split(r"[.;!?]", tail, maxsplit=1)[0]
         for count in _DISTRIBUTED.finditer(fragment):
             if calendar_adjunct(fragment[count.start():]):
                 continue
@@ -161,7 +182,7 @@ def _obligations(instructions):
         from .report_contract import compile_report
 
         report = compile_report(instructions[0], {"success_criteria": instructions[1:]})
-        if report and report.filters:
+        if report and report.inventory_clauses:
             bounds = [item for text in report.inventory_clauses for item in requested_bounds(text)]
     units = {item.subject.split()[-1] for item in bounds if item.subject}
     if units & _ORIGIN and units <= (_ORIGIN | _CLAIM):

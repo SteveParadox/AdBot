@@ -35,18 +35,23 @@ _NAME = re.compile(r"[\w][\w '’-]{0,79}")
 _UNSUPPORTED = re.compile(
     r"\b(?:all|every|or|except|unless|including|exclude|excluding|but|then|first|top|last|only|"
     r"before|after|sorted|sort|ranked|limit|most|least|send|submit|drafts?|write|download|apply|"
-    r"must|avoid|ignore|not|never|none|any|where|requires?|password|secret|token)\b",
+    r"must|avoid|ignore|not|never|none|any|where|requires?|password|secret|token|"
+    r"whether|why|when|what|which|how|who|compare|explain|verify|confirm)\b",
     re.I,
 )
 _SCOPE = re.compile(
     r"\b(?:and|across|from|independent|verified by|with|without|in|at|per|each|near|within|"
-    r"whose|where|who|qualifying|eligible|plus|between|either|located|based|having)\b", re.I,
+    r"whose|where|who|that|qualifying|eligible|plus|between|either|located|based|having)\b", re.I,
 )
 _MODIFIER = re.compile(
     r"\b(?:between|exclusive|inclusive|(?:greater|fewer|less|more|earlier|later) than|over|under|above|below|"
     r"through|approximately|around|roughly|about|minimum|maximum)\b", re.I,
 )
 _PUBLIC_ADDRESS = re.compile(r"public(?:ly available)? (?:business |company |contact )?e-?mail(?: address)?", re.I)
+_CONTACT_LABEL = re.compile(
+    r"(?:public(?:ly (?:available|listed))? )?(?:business |company )?"
+    r"contacts?(?: (?:channels?|details?|information|person|names?|addresses?))?", re.I,
+)
 _SENSITIVE = re.compile(
     r"\b(?:private|personal|medical|national id|tax id|api key|password|credential|birth|phone|mobile|"
     r"passport|bank|credit card|home address|student id|social security)\b", re.I,
@@ -59,7 +64,8 @@ _MEASURE = re.compile(r"measure (.{1,80}) in ([a-zA-Zµμ°%]{1,12})", re.I | re
 _LABEL = re.compile(r"([^\W\d_]+)(?: [0-9]{1,12})?")
 _UNSURE = re.compile(
     r"(?:unknown|unconfirmed|uncertain|unsure|unverified|unavailable|unspecified|undetermined|"
-    r"missing|maybe|possible|pending|partial|mixed|other|null|tbd|na|none)", re.I,
+    r"missing|maybe|possible|pending|partial|mixed|other|null|tb[acd]|na|none|unreported|undisclosed|"
+    r"unlisted|unresolved|indeterminate|unclear|nan|nil)", re.I,
 )
 
 
@@ -290,13 +296,18 @@ def compile_report(objective, options, has_dataset=False):
     inventory = [first.inventory]
     targets = _subject_keys(subject) | {"row", "record"}
     columns, topic, recheck, requested = (), None, False, None
-    drafting = explicit_report = cite_rows = requires_filters = False
+    drafting = explicit_report = cite_rows = requires_filters = requires_contact = False
     units = {}
     for clause in clauses[1:]:
         if qualification := language.QUALIFICATION.fullmatch(clause):
             if qualification[1] and label_key(qualification[1]) != label_key(subject):
                 return None
             conditions.append(qualification[2])
+            continue
+        if contact_clause := language.CONTACT.fullmatch(clause):
+            if normalized(contact_clause[1]) not in targets:
+                return None
+            requires_contact = True
             continue
         inventory.append(clause)
         projection = language.PROJECTION.fullmatch(clause)
@@ -336,12 +347,14 @@ def compile_report(objective, options, has_dataset=False):
     if (not 2 <= len(columns) <= 12 or len(set(map(normalized, columns))) != len(columns)
             or requested is not None and requested not in names
             or any(not _NAME.fullmatch(name) or _SENSITIVE.search(name) or _UNSUPPORTED.search(name)
-                   or (re.search(r"\be-?mail\b", name, re.I) and not _PUBLIC_ADDRESS.fullmatch(name))
+                   or _CONTACT_LABEL.fullmatch(name)
+                   or (re.search(r"\be-?mails?\b", name, re.I) and not _PUBLIC_ADDRESS.fullmatch(name))
                    for name in columns)):
         return None
     addresses = [name for name in columns if _PUBLIC_ADDRESS.fullmatch(name)]
     contact = addresses[0] if addresses else None
-    if len(addresses) > 1 or topic is not None and (not contact or topic not in names or names[topic] == contact):
+    if (len(addresses) > 1 or requires_contact and not contact
+            or topic is not None and (not contact or topic not in names or names[topic] == contact)):
         return None
     rules = []
     location_column = None
@@ -360,7 +373,8 @@ def compile_report(objective, options, has_dataset=False):
                 rules.append(_requirement(column, comparison, literal, units.get(label_key(label))))
     except ValueError:
         return None
-    if not rules and (first.needs_filter or requires_filters or not (drafting or explicit_report or recheck or cite_rows)):
+    if not rules and (first.needs_filter or requires_filters
+                      or not (drafting or explicit_report or recheck or cite_rows or requires_contact)):
         return None
     if any(not _compatible([r for r in rules if r.field == field]) for field in {r.field for r in rules}):
         return None

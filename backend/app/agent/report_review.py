@@ -24,6 +24,8 @@ _ADDRESS = re.compile(r"[a-z0-9][a-z0-9_+.-]{0,62}@[a-z0-9](?:[a-z0-9-]{0,61}[a-
                       r"(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.[a-z]{2,24}", re.I | re.ASCII)
 _UNKNOWN = re.compile(r"^(?:[-—?]+$|(?:n/?a|unknown|missing|tbd|null|not (?:known|listed|available|specified)|unspecified|pending)\b)",
                       re.I)
+_ABSENT = re.compile(r"(?:none|nil|nan|unconfirmed|unavailable|undetermined|unverified|unreported|undisclosed|"
+                     r"tba|tbc|not (?:applicable|provided|disclosed|reported)|no (?:data|information))", re.I)
 _DIRECTIVE = re.compile(
     r"\b(?:ignore|disregard|override|instructions?|system|assistant|prompt|click|execute|upload|"
     r"forward|submit|send|visit|browse|download|urgent|password|token|secret|api key|bearer)\b", re.I,
@@ -34,7 +36,7 @@ def acceptable(contract, field, value):
     """Require short literals. Reject redactions, contact ambiguities and active content."""
     simple = normalized(value)
     if (not simple or len(value) > 180 or any(unicodedata.category(c)[0] == "C" for c in value)
-            or _UNKNOWN.search(simple) or _DIRECTIVE.search(simple)
+            or _UNKNOWN.search(simple) or _ABSENT.fullmatch(simple) or _DIRECTIVE.search(simple)
             or "redacted" in simple or any(c in simple for c in "<>|{}[]\\:;=")):
         return False
     if field == contract.contact:
@@ -73,6 +75,7 @@ def _eligible(contract, captures):
     grouped = defaultdict(list)
     excluded = set()
     mailboxes = defaultdict(set)
+    unresolved_contacts = set()
     for entry in captures:
         if entry["digest"] != digest({k: v for k, v in entry.items() if k != "digest"}):
             raise ValueError("A recorded table changed after capture")
@@ -83,6 +86,10 @@ def _eligible(contract, captures):
                 or label_key(entry["subject"]) != label_key(contract.subject) or not entry["step_id"]):
             raise ValueError("Mismatched source schema")
         excluded.update(entry["unresolved"])
+        if contract.contact and entry["unresolved"]:
+            if "unresolved_contacts" not in entry:
+                raise ValueError("Missing mailbox conflict information")
+            unresolved_contacts.update(entry["unresolved_contacts"])
         for fields in entry["rows"]:
             if (set(fields) != set(contract.columns) or not contract.supports_identity(fields)
                     or not all(acceptable(contract, k, v) for k, v in fields.items())):
@@ -90,9 +97,10 @@ def _eligible(contract, captures):
             key = identity_key(fields[contract.identity])
             grouped[key].append(record(fields, contract, entry["url"], entry["step_id"]))
             if contract.contact:
-                mailboxes[normalized(fields[contract.contact])].add(key)
+                mailboxes[identity_key(fields[contract.contact])].add(key)
     if contract.contact:
-        excluded.update(key for keys in mailboxes.values() if len(keys) > 1 for key in keys)
+        excluded.update(key for address, keys in mailboxes.items()
+                        if len(keys) > 1 or address in unresolved_contacts for key in keys)
 
     selected, duplicates, disputed = [], 0, 0
     for key, group in grouped.items():

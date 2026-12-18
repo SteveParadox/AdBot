@@ -61,6 +61,7 @@ def _projection(spec, group):
     headings = sorted(mapping, key=mapping.get)
     projected = []
     unresolved = set()
+    unresolved_contacts = set()
     for row in rows:
         segments = row["segments"]
         if row.get("truncated") or [label_key(cell["label"]) for cell in segments] != labels:
@@ -74,11 +75,15 @@ def _projection(spec, group):
             # Retain an opaque conflict marker. Do not copy instructions or a
             # private address into the proposal, even as contrary evidence.
             unresolved.add(identity_key(fields[spec.identity]))
+            if spec.contact and acceptable(spec, spec.contact, fields[spec.contact]):
+                # Another unusable cell cannot make a shared mailbox exclusive.
+                unresolved_contacts.add(identity_key(fields[spec.contact]))
     return {
         "group": group["id"], "subject": group["label"], "headings": headings,
         "observed_headers": [rows[0]["segments"][mapping[name]]["label"] for name in headings],
         "positions": mapping, "rows": projected, "unresolved": sorted(unresolved), "identity_column": spec.identity,
         **({"location_column": spec.location_column} if spec.location_column else {}),
+        **({"unresolved_contacts": sorted(unresolved_contacts)} if spec.contact and unresolved else {}),
     }
 
 
