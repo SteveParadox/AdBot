@@ -184,6 +184,13 @@ def evaluate(file):
                 "disputed_published": sum(r["variant"] == "disputed" and r["publishable"] for r in rows),
                 "p95_ms": sorted(r["elapsed_ms"] for r in rows)[-1],
                 "median_ms": round(median(r["elapsed_ms"] for r in rows), 3)}
+    if file.stem.endswith("-basis"):
+        expected = {(layout, a, b) for layout in ("vertical", "horizontal", "field", "prose")
+                    for a in ("month", "year") for b in ("month", "year")}
+        verify(len(rows) == 16 and {(r["offered"], r["requested"], r["observed"]) for r in rows} == expected,
+               "Incomplete interval controls")
+        return {"n": 16, "retained_valid": sum(r["requested"] == r["observed"] and r["publishable"] for r in rows),
+                "false_approvals": sum(r["requested"] != r["observed"] and r["publishable"] for r in rows)}
     if file.stem.endswith(("-rates", "-cycles")):
         n = 30 if file.stem.endswith("-rates") else 24
         verify(len(rows) == n and len({(r.get("label"), r.get("amount"), r["offered"], r["additional"], r["value"])
