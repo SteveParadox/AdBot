@@ -40,11 +40,14 @@ def single_arm(archive, reference, arm):
         if case.initial:
             check_match(record["preparation"], baseline[code]["initial"])
             primary.insert(0, record["preparation"])
-        jobs.extend([*primary, repeated])
+        jobs.extend({**job, "code": code + "-" + phase}
+                    for phase, job in (("preparation", record.get("preparation")), ("original", initial),
+                                       ("repeat", repeated)) if job)
         details[code] = {}
         for source, item in enumerate(case.listings):
             bucket = "relevant" if source == 0 or code == "S01" else "other"
             original = [locations(case, r)["fields"][item.name] for r in primary]
+            follow = locations(case, repeated)["fields"][item.name]
             flags = {
                 "raw_product_observed": any(x["structured"] for x in original),
                 "credited": any(x["cited"] for x in original),
@@ -52,6 +55,8 @@ def single_arm(archive, reference, arm):
                 "stored": any(x["in_semantic_rows"] for x in original),
                 "fresh_research_hint": delivered(repeated, source, "research_hint"),
                 "fresh_current_evidence": delivered(repeated, source, "current_evidence"),
+                "fresh_in_facts": follow["in_facts"],
+                "fresh_stored": follow["in_semantic_rows"],
                 "fresh_answer_context": delivered(repeated, source, "prior_answer"),
                 "fresh_product_names": delivered(repeated, source, "prior_names"),
             }
