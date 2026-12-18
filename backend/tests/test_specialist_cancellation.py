@@ -84,17 +84,17 @@ async def test_queued_interrupt_is_joined_and_cannot_clear_a_replacement(runner,
     attempts = []
 
     async def delayed(function, *args):
-        if function is coordination._transition and args[1] == "start":
-            # Pause right after the debit, before launching a child.
-            receipt = await original(function, *args)
-            runner.gate.clear()
-            reserved.set()
-            return receipt
         if function is coordination._transition and args[1] == "interrupt":
             attempts.append(args[0].ticket)
             interrupt.set()
             await release.wait()
-        return await original(function, *args)
+        receipt = await original(function, *args)
+        if not reserved.is_set():
+            # Pause right after the debit, before launching a child.
+            assert state(runner)["review_ledger"]["active"]
+            runner.gate.clear()
+            reserved.set()
+        return receipt
 
     with monkeypatch.context() as patch:
         patch.setattr(coordination, "database_call", delayed)
@@ -128,3 +128,40 @@ async def test_queued_interrupt_is_joined_and_cannot_clear_a_replacement(runner,
         runner.gate.set()
         assert not await claim_review.review(runner, *inputs(runner))
         assert state(runner)["review_units"] == 4
+
+
+async def test_stop_before_a_slot_is_available_cannot_incur_a_new_debit(runner, monkeypatch):  # noqa: F811
+    original = coordination.database_call
+    queued, release = asyncio.Event(), threading.Event()
+    entered = threading.Event()
+
+    def occupied():
+        entered.set()
+        assert release.wait(10)
+
+    async def observe(function, *args):
+        queued.set()
+        return await original(function, *args)
+
+    async with IOExecutor(1) as pool:
+        token = active_io.set(pool)
+        blocker = asyncio.create_task(pool.run(occupied))
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(coordination, "database_call", observe)
+                try:
+                    assert await asyncio.to_thread(entered.wait, 5)
+                    task = asyncio.create_task(claim_review.review(runner, *inputs(runner)))
+                    await asyncio.wait_for(queued.wait(), 5)
+                    await cancel_repeatedly(task)
+                finally:
+                    release.set()
+                await blocker
+                with pytest.raises(asyncio.CancelledError):
+                    await asyncio.wait_for(task, 5)
+                assert not pool.pending
+        finally:
+            active_io.reset(token)
+    assert "review_ledger" not in state(runner) and state(runner).get("review_units", 0) == 0
+    assert not await claim_review.review(runner, *inputs(runner))
+    assert state(runner)["review_units"] == 2
