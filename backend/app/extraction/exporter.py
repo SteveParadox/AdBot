@@ -10,7 +10,7 @@ from sqlalchemy import select
 
 from ..config import settings
 from ..db import Dataset, DatasetExport, ExtractedRecord, RecordRevision, Job, transaction, uid
-from ..jobs import owned_job
+from ..jobs import admission_deadline, owned_job
 from ..concurrency import IOExecutor
 
 
@@ -57,14 +57,60 @@ def intact(artifact, *, allow_legacy=False):
         return False
 
 
+def _request(job, artifact, dataset):
+    """A staged export cannot acquire a new audience or selection on retry."""
+    from ..agent.review_protocol import digest
+    return digest({
+        "version": 1, "job": job.id, "owner": job.owner, "site": job.website_id, "kind": job.job_type,
+        "dataset": dataset.id, "version_id": dataset.version, "schema_id": dataset.schema_id, "active": dataset.active,
+        "definition": job.snapshot.get("export_schema") if job.job_type == "export" else job.snapshot.get("extraction"),
+        "partial_scope": job.snapshot.get("partial_record_scope"),
+        "format": artifact.format, "options": {k: v for k, v in artifact.options.items() if k != "content_sha256"},
+    })
+
+
+def _receipt(request, artifact):
+    from ..agent.review_protocol import digest
+    return digest({
+        "request": request, "filename": artifact.filename, "hash": artifact.options.get("content_sha256"),
+        "rows": artifact.rows, "bytes": artifact.bytes, "expires": artifact.expires_at,
+    })
+
+
+def published(session, job):
+    """A lost worker acknowledgement is safe to recover only from these same bytes."""
+    receipt = job.execution_state.get("export_receipt")
+    artifact = session.get(DatasetExport, job.id, with_for_update=True)
+    if (not receipt or not artifact or not artifact.filename
+            or artifact.filename != job.execution_state.get("export_filename")):
+        return False
+    dataset = session.get(Dataset, artifact.dataset_id, with_for_update={"read": True})
+    if not dataset or dataset.owner != job.owner or dataset.website_id != job.website_id:
+        return False
+    request = _request(job, artifact, dataset)
+    return (request == job.execution_state.get("export_request") and receipt == _receipt(request, artifact)
+            and intact(artifact) and artifact.expires_at > time.time())
+
+
+def _admit(session, job):
+    lease = admission_deadline(session, job)
+    deadline = job.started_at + job.snapshot["configuration"]["max_duration_seconds"]
+    if job.cancel_requested:
+        raise InterruptedError("Export cancelled")
+    if deadline <= time.time():
+        raise TimeoutError("Session duration limit exceeded")
+    return lease, deadline
+
+
 def export(job_id, token, stop=None):
     root = settings().artifact_dir / "exports"
     root.mkdir(parents=True, exist_ok=True)
     with transaction() as session:
-        job = owned_job(session, job_id, token)
+        job = owned_job(session, job_id, token, write=True)
+        _admit(session, job)
         artifact = session.get(DatasetExport, job_id)
         dataset = session.get(Dataset, artifact.dataset_id)
-        if not dataset or dataset.owner != job.owner:
+        if not dataset or dataset.owner != job.owner or dataset.website_id != job.website_id:
             raise ValueError("Dataset unavailable")
         version = dataset.version
         dataset_id, kind, options = dataset.id, artifact.format, artifact.options
@@ -80,6 +126,11 @@ def export(job_id, token, stop=None):
             definition = source["definition"]
         else:
             definition = job.snapshot["export_schema"]
+        if artifact.filename or "export_receipt" in job.execution_state:
+            if not published(session, job):
+                raise ValueError("Prior export no longer matches its verified receipt")
+            _admit(session, job)
+            return
         columns = options["columns"] or list(definition["fields"])
         batch_size = 1 if options["include_revisions"] else 100
         selected_ids = None
@@ -102,12 +153,14 @@ def export(job_id, token, stop=None):
             selected_hashes = {row.id: row.content_hash for row in selected}
             if not partial:
                 artifact.options = {**options, "selected_record_hashes": selected_hashes, "selected_record_ids": selected_ids}
+        request = _request(job, artifact, dataset)
+        if job.execution_state.get("export_request", request) != request:
+            raise ValueError("Interrupted export no longer matches its original selection")
+        filename = uid() + "." + kind
+        _admit(session, job)
+        job.execution_state = {**job.execution_state, "export_filename": filename, "export_request": request}
 
-    filename = uid() + "." + kind
     path = root / filename
-    with transaction() as session:
-        job = owned_job(session, job_id, token)
-        job.execution_state = {**job.execution_state, "export_filename": filename}
     written = rows = 0
     checksum = hashlib.sha256()
 
@@ -141,8 +194,7 @@ def export(job_id, token, stop=None):
                     raise InterruptedError("Export worker stopped")
                 with transaction() as session:
                     job = owned_job(session, job_id, token)
-                    if job.cancel_requested:
-                        raise ValueError("Export cancelled")
+                    _admit(session, job)
                     from ..automation import get_policy
 
                     paused = job.pause_requested or get_policy(session).paused
@@ -212,23 +264,39 @@ def export(job_id, token, stop=None):
                 cursor = next_cursor
                 selected_offset += len(batch)
                 with transaction() as session:
-                    owned_job(session, job_id, token)
+                    job = owned_job(session, job_id, token, write=True)
+                    _admit(session, job)
+                    if job.execution_state.get("export_filename") != filename:
+                        raise InterruptedError("Export writer changed")
                     artifact = session.get(DatasetExport, job_id)
                     artifact.rows, artifact.bytes = rows, written
             if kind == "json":
                 write(file, "]}")
         with transaction() as session:
+            from ..agent.publication import commit_fence, lock_controls
+            from ..automation import get_policy
+            lock_controls(session)
             job = owned_job(session, job_id, token, write=True)
-            if job.cancel_requested or (stop is not None and stop.is_set()):
+            lease, deadline = _admit(session, job)
+            policy = get_policy(session)
+            if (policy.emergency_stop or job.job_type in policy.disabled or job.website_id in policy.disabled_websites
+                    or job.execution_state.get("export_filename") != filename
+                    or "export_receipt" in job.execution_state or (stop is not None and stop.is_set())):
                 raise InterruptedError("Export cancelled before publication")
-            if session.get(Dataset, dataset_id).version != version:
+            artifact = session.get(DatasetExport, job_id, with_for_update=True)
+            dataset = session.get(Dataset, dataset_id, with_for_update={"read": True})
+            if (not dataset or dataset.version != version or dataset.owner != job.owner
+                    or dataset.website_id != job.website_id or artifact.dataset_id != dataset_id):
                 raise ValueError("Dataset changed during export; retry")
-            artifact = session.get(DatasetExport, job_id)
+            if job.execution_state.get("export_request") != request or request != _request(job, artifact, dataset):
+                raise ValueError("Export selection changed before publication")
             if scope is not None and rows != len(selected_ids if selected_ids is not None else scope):
                 raise ValueError("Task record scope changed during export")
             artifact.filename, artifact.rows, artifact.bytes = filename, rows, written
             artifact.options = {**artifact.options, "content_sha256": checksum.hexdigest()}
             artifact.expires_at = time.time() + settings().extraction_export_ttl_seconds
+            job.execution_state = {**job.execution_state, "export_receipt": _receipt(request, artifact)}
+            commit_fence(session, lease, deadline)
     except BaseException:
         path.unlink(missing_ok=True)
         raise

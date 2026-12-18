@@ -102,17 +102,19 @@ async def _execute(job_id, token, *, retire=False):
             job = owned_job(session, job_id, token, write=True)
             if not ready(session, job):
                 return None
-            budget = max(0.1, runner.cfg["max_duration_seconds"] - (time.time() - job.started_at))
+            # Redelivery, initialization and the pause gate spend the same
+            # wall-clock budget. Never give an overdue job a fresh slice.
+            deadline = job.started_at + runner.cfg["max_duration_seconds"]
             model = publication.TASK_MODELS.get(kind)
             authority = publication.Authority.bind(job, session.get(model, job.id), runner) if model else None
-        return runner, kind, budget, authority
+        return runner, kind, deadline, authority
 
     # Cancellation can arrive after claiming the execution slot but before
     # the initializer returns. Retire that lease without starting the runner.
     initialized, stopping = await _settle(asyncio.create_task(database_call(initialize)))
     if initialized is None:
         return
-    runner, kind, budget, authority = initialized
+    runner, kind, deadline, authority = initialized
     # A pause, cancellation or emergency stop may have arrived after claim.
     # Let the existing monitor validate ownership and controls before run()
     # can open a browser, send a request or write an artifact.
@@ -120,6 +122,8 @@ async def _execute(job_id, token, *, retire=False):
 
     async def dispatch():
         await runner.gate.wait()
+        if time.time() >= deadline:
+            raise TimeoutError
         await runner.run()
 
     last_beat = 0
@@ -179,6 +183,9 @@ async def _execute(job_id, token, *, retire=False):
     try:
         if stopping or retire:
             raise asyncio.CancelledError
+        budget = deadline - time.time()
+        if budget <= 0:
+            raise TimeoutError
         browser_task = asyncio.create_task(dispatch())
         children.append(browser_task)
         children.append(asyncio.create_task(watch(browser_task)))
@@ -220,15 +227,18 @@ async def _execute(job_id, token, *, retire=False):
         def finalize():
             nonlocal status, error
             with transaction() as session:
-                if authority and status:
+                if status:
                     publication.lock_controls(session)
                 try:
                     job = owned_job(session, job_id, token, write=True)
                 except InterruptedError:
                     return
                 lease_until = job.lease_until
+                limit = min(deadline, job.started_at + runner.cfg["max_duration_seconds"])
                 if status and job and job.lease_token == token and job.lease_until > time.time():
                     withheld = False
+                    if status in {"completed", "retry_browser"} and (time.time() >= limit or publication_denied):
+                        status, error = "failed", "Session duration limit exceeded"
                     if authority:
                         if stop.is_set():
                             status = "cancelled"
@@ -257,6 +267,28 @@ async def _execute(job_id, token, *, retire=False):
                             status = override
                             error = (None if status == "cancelled"
                                      else f"{kind.title()} publication authority changed or expired")
+                    elif status == "completed":
+                        from .automation import get_policy
+                        from .jobs import holds_site
+                        policy = get_policy(session)
+                        if (stop.is_set() or job.cancel_requested or policy.emergency_stop
+                                or kind in policy.disabled or job.website_id in policy.disabled_websites):
+                            status, error = "cancelled", None
+                        elif job.job_type != kind or not holds_site(session, job):
+                            status, error = "failed", "Job publication authority changed"
+                        elif (lease_until := ready(session, job)) is None:
+                            status = None
+                            return
+                        elif job.pause_requested or policy.paused:
+                            if job.status != "paused":
+                                job.status = "paused"
+                                emit(session, job_id, "paused", "Publication paused")
+                            publication.commit_fence(session, lease_until, limit)
+                            return True
+                        elif kind == "export":
+                            from .extraction.exporter import published
+                            if not published(session, job):
+                                status, error = "failed", "Export receipt could not be verified"
                     if error:
                         from .failures import diagnose
                         diagnostic = diagnose(session, job, error, failure_exception)
@@ -400,8 +432,9 @@ async def _execute(job_id, token, *, retire=False):
                     # publishable status. Revoke it before returning capacity.
                     job.lease_until = 0
                 release_lease(session, job_id, token)
-                if authority:
-                    publication.commit_fence(session, lease_until, runner.deadline if status == "completed" else None,
+                if status:
+                    end = min(limit, runner.deadline) if authority and status == "completed" else limit
+                    publication.commit_fence(session, lease_until, end if status in {"completed", "queued"} else None,
                                              research=runner if kind == "research" and status == "completed" else None)
                     if status and status != "cancelled" and stop.is_set():
                         # A stop during storage still has one safe rollback
