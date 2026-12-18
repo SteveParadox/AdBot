@@ -24,8 +24,10 @@ from .routing import (ExecutionRoute, InformationalAssessment, RouteAssessment, 
                       collection_kinds, exhaustive_request, factual_question, inventory_route, requested_operation, select_route,
                       task_text_only, title_lookup, words)
 from .memory import action_key, decrypt_session, encrypt_session, relevant_memories, semantic_action_key
-from .model import (ModelDeadlineExceeded, ModelBudgetExceeded, ModelCallBudgetExceeded, ModelClient,
-                    ModelContextExceeded, ModelError, ModelProvidersUnavailable)
+from .model import (ModelAccountingError, ModelDeadlineExceeded, ModelBudgetExceeded, ModelCallBudgetExceeded,
+                    ModelClient, ModelContextExceeded, ModelError, ModelProvidersUnavailable,
+                    ModelRefusal, ModelUnclearRejection)
+from .model_accounting import check_model_admission
 from .budgeting import adaptive_budget, model_call_available
 from .structure import add_capture, classification_request
 from .discovery import (
@@ -136,13 +138,14 @@ class AgentRunner(Runner):
         # Controller attaches one handler to every agent tab, including the first.
         pass
 
-    def account(self, prompt, completion, latency, reserve, reservation=None, *, session=None):
+    def account(self, prompt, completion, latency, reserve, reservation=None, *, session=None, usage=None):
         if session is None:
             with transaction() as current:
-                return self.account(prompt, completion, latency, reserve, reservation, session=current)
-        owned_job(session, self.id, self.token, write=True)
+                return self.account(prompt, completion, latency, reserve, reservation, session=current, usage=usage)
+        job = owned_job(session, self.id, self.token, write=True)
         task = session.get(AgentTask, self.id)
         if reserve:
+            check_model_admission(session, job, self.gate)
             envelope = task.memory.get("adaptive_budget")
             if envelope and envelope["deadline"] <= time.time():
                 raise ModelDeadlineExceeded("Task time budget exhausted before provider dispatch")
@@ -207,22 +210,45 @@ class AgentRunner(Runner):
         task.prompt_tokens += prompt - reservation[0]
         task.completion_tokens += completion - reservation[1]
         task.model_latency_ms += latency
+        if usage is not None:
+            identifier, totals = usage
+            task.memory = {**task.memory, "model_usage": {
+                **task.memory.get("model_usage", {}), identifier: totals,
+            }}
 
     async def provider_notice(self, kind, message, **details):
         def save_notice():
             with transaction() as session:
-                owned_job(session, self.id, self.token)
+                failure = kind == "model_provider_unavailable"
+                owned_job(session, self.id, self.token, write=failure)
                 emit(session, self.id, kind, message, **details)
-        await database_call(save_notice)
+                if failure:
+                    # A terminal provider failure can end the job before any
+                    # subsequent browser checkpoint. Commit telemetry atomically.
+                    task = session.get(AgentTask, self.id)
+                    fields = ("provider", "model", "failure_category", "retry_after")
+                    entry = {k: details[k] for k in fields if k in details}
+                    history = [*task.memory.get("provider_failures", []), entry][-30:]
+                    task.memory = {**task.memory, "provider_failures": history}
+                    return history
+        return await database_call(save_notice)
 
     async def report_provider_failure(self, event):
-        self.memory["provider_failures"] = [*self.memory.get("provider_failures", []),
-                                            {k: event[k] for k in ("provider", "model", "failure_category", "retry_after") if k in event}][-30:]
-        await self.provider_notice(
-            "model_provider_unavailable",
-            f"{event['provider']}: {event['reason']}",
-            **event,
-        )
+        async with self.classification_account_lock:
+            self.memory["provider_failures"] = await self.provider_notice(
+                "model_provider_unavailable",
+                f"{event['provider']}: {event['reason']}",
+                **event,
+            )
+
+    def check_retry_capacity(self, purpose):
+        with transaction() as session:
+            job = owned_job(session, self.id, self.token)
+            if job.cancel_requested:
+                raise asyncio.CancelledError
+            task = session.get(AgentTask, self.id)
+            if not model_call_available(task.memory.get("adaptive_budget"), task.model_calls, purpose):
+                raise ModelCallBudgetExceeded("No task calls remain for provider recovery")
 
     async def ask_model(self, kind, payload, schema, observation=None, *, wait_for_provider=True, client=None):
         research = getattr(self, "research_mode", False)
@@ -241,7 +267,11 @@ class AgentRunner(Runner):
                 args = (*args[:4], {**args[4], "purpose": kind})
             # All model purposes share one serialized admission/accounting path.
             async with self.classification_account_lock:
-                result = await database_call(self.account, *args)
+                if not args[3] and hasattr(selected_client, "usage_totals"):
+                    snapshot = (selected_client.usage_id, dict(selected_client.usage_totals))
+                    result = await database_call(self.account, *args, usage=snapshot)
+                else:
+                    result = await database_call(self.account, *args)
                 if args[3]:
                     inference_admissions += 1
                 return result
@@ -282,6 +312,14 @@ class AgentRunner(Runner):
                 if (not wait_for_provider or exc.retry_after is None or provider_waits >= 2
                         or provider_waits and exc.retry_after > 1):
                     raise
+                if inference_admissions >= attempt_limit:
+                    if selected_client.provider_attempt_limit == 0:
+                        raise
+                    # Surface the transport's exhausted-attempt result before
+                    # opening any client or waiting out an irrelevant cooldown.
+                    continue
+                if self.memory.get("adaptive_budget", {}).get("max_model_calls") is not None:
+                    await database_call(self.check_retry_capacity, kind)
                 if kind == "decide" and getattr(self, "comparison_mode", False) and exc.retry_after > 8:
                     raise
                 remaining = self.deadline - time.time() - 5
@@ -1084,6 +1122,10 @@ class AgentRunner(Runner):
     async def execute_page(self, page, context):
         try:
             await self.execute_steps(page, context)
+        except ModelAccountingError:
+            # The local ledger outcome is unknown. No further generation,
+            # including partial-result verification, is safe in this attempt.
+            raise
         except (RuntimeError, ValueError) as exc:
             recent = self.memory.get("recent_actions", [])
             if (getattr(self, "research_mode", False) and self.memory["evidence"]
@@ -1830,7 +1872,8 @@ class AgentRunner(Runner):
                 last_fingerprint = progress
                 if stagnant >= 5:
                     raise RuntimeError("Agent stopped after repeated actions without observable progress")
-            except (ModelContextExceeded, ModelDeadlineExceeded, ModelProvidersUnavailable):
+            except (ModelContextExceeded, ModelDeadlineExceeded, ModelProvidersUnavailable,
+                    ModelRefusal, ModelUnclearRejection):
                 raise
             except (ValueError, PermissionError, ModelError, BrowserError, BrowserCrashed, NavigationFailed) as exc:
                 if report and isinstance(exc, BrowserCrashed):

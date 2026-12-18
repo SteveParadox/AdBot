@@ -177,18 +177,32 @@ class Research:
 
     async def account(self, prompt, completion, latency, reserve, previous):
         if reserve:
+            from ..agent.model_accounting import AdmissionPaused
+
             estimate = prompt + completion
             if self.metrics["model_calls"] >= self.budget.calls or self.token_count + estimate > self.budget.tokens:
                 raise ModelBudgetExceeded("Research model budget exhausted")
             self.metrics["model_calls"] += 1
             self.token_count += estimate
-            await self.charge_usage(model_calls=1, tokens_charged=estimate)
+            try:
+                await self.charge_usage(model_calls=1, tokens_charged=estimate)
+            except AdmissionPaused:
+                # The durable transaction refused this admission. The model
+                # can retry the same request after the worker resumes.
+                self.metrics["model_calls"] -= 1
+                self.token_count -= estimate
+                raise
             return estimate
-        # An ambiguous transport outcome keeps its conservative reservation.
-        if prompt or completion:
-            delta = prompt + completion - previous
-            self.token_count += delta
+        # The transport settles unknown outcomes with the original estimate.
+        # A zero receipt is a definite rejection and still consumed one call.
+        delta = prompt + completion - previous
+        if delta:
+            if delta > 0:
+                self.token_count += delta
             await self.charge_usage(tokens_charged=delta)
+            if delta < 0:
+                # Do not reopen local capacity until the refund is durable.
+                self.token_count += delta
         self.metrics["prompt_tokens"] += prompt
         self.metrics["completion_tokens"] += completion
         self.metrics["model_ms"] += round(latency)

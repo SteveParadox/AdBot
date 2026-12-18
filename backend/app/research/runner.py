@@ -5,6 +5,7 @@ import time
 
 from sqlalchemy import select
 
+from ..agent.model_accounting import check_model_admission
 from ..concurrency import database_call
 from ..config import ResearchBudget, settings
 from ..db import Job, ResearchConversation, ResearchTask, Session, emit, transaction
@@ -74,7 +75,9 @@ class ResearchRunner:
     def record_usage(self, delta):
         with transaction() as session:
             job = owned_job(session, self.id, self.token, write=True)
-            if job.cancel_requested:
+            if delta.get("model_calls"):
+                check_model_admission(session, job, self.gate)
+            elif job.cancel_requested and delta.keys() != {"tokens_charged"}:
                 raise asyncio.CancelledError
             task = session.get(ResearchTask, self.id)
             task.usage = {**task.usage, **{key: task.usage.get(key, 0) + value for key, value in delta.items()}}
