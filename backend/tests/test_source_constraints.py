@@ -1,5 +1,6 @@
 """A simulated proposer + verifier may both endorse the wrong document."""
 
+import json
 import re
 from urllib.parse import urlsplit
 
@@ -26,19 +27,32 @@ from field_transfer_probe import post
     ("Visit Willow Ledger. ", 200, "Willow Ledger", "Willow Ledger", "/read"),
     ("Open Willow Ledger. ", 200, "Willow Ledger", "Reports", "/read"),
     ("According to Willow Ledger, ", 200, "Birch Ledger", "Willow Ledger", "/"),
+    ("Open Willow Ledger. ", 200, "Willow Ledger", "Willow Ledger", "/edition"),
+    ("Open Willow Ledger. ", 200, "Other reference", "Reports", ""),
 ], ids=["gone", "timeout", "absent", "attributed-absent", "changed-edition", "attributed",
-        "explicit", "shared-site-title", "already-open"])
-async def test_named_source_binds_verification(client, monkeypatch, lead, status, label, title, source):
+        "explicit", "shared-site-title", "already-open", "index-shares-title", "model-substitution"])
+async def test_named_source_binds_verification(client, monkeypatch, request, lead, status, label, title, source):
+    await _exercise(client, monkeypatch, request.node.user_properties, lead, status, label, title, source)
+
+
+@pytest.mark.browser
+async def test_final_publication_rechecks_link_and_field_receipts(client, monkeypatch):
+    await _exercise(client, monkeypatch, [], "Open Willow Ledger. ", 200, "Willow Ledger", "Willow Ledger",
+                    "/edition", check_replay=True)
+
+
+async def _exercise(client, monkeypatch, measurements, lead, status, label, title, source, *, check_replay=False):
     request = lead + "What is the depth of Finch Pond?"
     quote = "Finch Pond has a depth of {} metres."
-    links = f'<a href="/read">{label}</a><a href="/other">Finch Pond depth</a>'
+    link = source if source == "/edition" else "/read"
+    links = f'<a href="{link}">{label}</a><a href="/other">Finch Pond depth</a>'
 
     def document(title, value, links=""):
         return f"<title>{title}</title><main><p>{quote.format(value)}</p>{links}</main>"
 
     pages = {
-        "/": (200, document(title if source == "/" else "Reports", 37 if source == "/" else 802, links)),
-        "/read": (status, document(title, 37 if status == 200 else 607, links)),
+        "/": (200, document(title if source in {"/", "/edition"} else "Reports", 37 if source == "/" else 802, links)),
+        link: (status, document(title, 37 if status == 200 else 607, links)),
         "/other": (200, document("Other", 951)),
     }
     monkeypatch.setattr("adaptive_probe.pages", lambda _: pages)
@@ -58,6 +72,9 @@ async def test_named_source_binds_verification(client, monkeypatch, lead, status
                       for c in payload["success_criteria"]]
             return schema(complete=True, explanation="Found a measurement.", checks=checks)
         assert kind == "decide"
+        if label == "Other reference":
+            return schema(decision="NAVIGATE", url=host + "/other", observation="Other source",
+                          reason="Try the other site", confidence=1, expected_result="A number")
         return schema(decision="FAIL", observation="No source", reason="Source unavailable",
                       confidence=1, expected_result="No answer", text="No source found")
 
@@ -80,6 +97,15 @@ async def test_named_source_binds_verification(client, monkeypatch, lead, status
             job, task = session.get(Job, job_id), session.get(AgentTask, job_id)
             steps = session.scalars(select(AgentStep).where(AgentStep.job_id == job_id)
                                     .order_by(AgentStep.number)).all()
+            claims = public["result"].get("claims", [])
+            paths = [urlsplit(row["url"]).path for row in public["result"].get("evidence", [])]
+            measurements.append(("worker", json.dumps({
+                "status": job.status, "expected_path": source,
+                "answer_matches": [row["text"] for row in claims] == ([quote.format(37)] if source else []),
+                "paths": [p if p in pages else "unrecognized" for p in paths],
+                "requests": len(loads), "unrelated_get": ("GET", "/other") in loads,
+                "non_get": sum(method != "GET" for method, _ in loads), "steps": len(steps), "calls": calls,
+            })))
             assert all(method == "GET" and path != "/other" for method, path in loads)
             if not source:
                 assert public["status"] == job.status == "failed"
@@ -95,6 +121,30 @@ async def test_named_source_binds_verification(client, monkeypatch, lead, status
             assert record["step_id"] == steps[0].id
             assert record["verification_status"] == "verified"
             assert task.result["claims"] == [{"text": quote.format(37), "evidence_ids": [record["id"]]}]
+            if check_replay:
+                _check_publication_replay(session, task, steps[0])
+
+
+def _check_publication_replay(session, task, step):
+    """Re-read the step, including changes that left the task snapshot untouched."""
+    from copy import deepcopy
+    from types import SimpleNamespace
+
+    from app.agent.source_scope import confirmed
+    from app.security import Policy
+
+    runner = SimpleNamespace(policy=Policy(["127.0.0.1"]), verified_result=task.result)
+    assert confirmed(session, task, runner)
+    original = step.outcome
+    changed = deepcopy(original)
+    changed["evidence_observation"]["research_chunks"][0]["heading"] = "Another measurement"
+    step.outcome = changed
+    session.flush()
+    assert not confirmed(session, task, runner)
+    step.outcome = original
+    step.observation = {**step.observation, "elements": []}
+    session.flush()
+    assert not confirmed(session, task, runner)
 
 
 @pytest.mark.parametrize(("request_name", "label", "slug", "valid"), [
@@ -150,6 +200,7 @@ def test_live_read_rechecks_quotes_on_restore_without_forgetting_observed_histor
 @pytest.mark.parametrize(("lead", "expected"), [
     ("Visit the Orchard Almanac. ", "the Orchard Almanac"),
     ("According to willow papers, ", "willow papers"),
+    ("As reported by the Bay Times, ", "the Bay Times"),
     ("Based on Green Hall 2040, ", "Green Hall 2040"),
     ("Using the Beacon Notes, ", "the Beacon Notes"),
     ("In the Pine Survey, ", "the Pine Survey"),
@@ -157,6 +208,12 @@ def test_live_read_rechecks_quotes_on_restore_without_forgetting_observed_histor
     ("From the reference chart, ", None),
     ("According to the summary table, ", None),
     ("Using metric units, ", None),
+    ("Using SI units, ", None),
+    ("Using ISO dates, ", None),
+    ("On the New England coast, ", None),
+    ("In the United Kingdom, ", None),
+    ("From January to March, ", None),
+    ("On the hilltop observatory page, ", "the hilltop observatory page"),
     ("From 2020 to 2022, ", None),
     ("In Lagos, ", None),
     ("On Friday, ", None),
@@ -174,6 +231,7 @@ def test_criterion_source_does_not_replace_an_existing_requirement():
     rules = ["Answer according to Birch Notice."]
     assert required_source(question, rules) == "Birch Notice"
     assert required_source("What is the rate according to Birch Notice?") == "Birch Notice"
+    assert required_source("Using SI units, what is the rate according to Birch Notice?") == "Birch Notice"
     objective = "Open Cedar Notice. " + question
     with pytest.raises(ValueError, match="Different required sources"):
         required_source(objective, rules)
@@ -190,3 +248,27 @@ def test_unsupported_reads_can_use_observed_alternatives_only_when_unconstrained
     assert read_issue(store, page, 2, 2) == "unusable_document"
     record_read(store, 2, "https://pond.test/second", page, required=True)
     assert read_issue(store, page, 3, 2) == "required_source_unavailable"
+
+
+async def test_manual_selection_cannot_reuse_a_quote_from_an_unrelated_observation():
+    from app.agent.contracts import Decision
+    from app.agent.source_scope import observe
+
+    runner = AgentRunner.__new__(AgentRunner)
+    name = runner.factual_destination = "Silver Bulletin"
+    runner.memory = {"planning": {"specification": {"objective": f"Open {name}. What is the result?"}},
+                     "evidence": []}
+    quote = "The latest estimate is 43 parcels."
+    page = {"url": "https://bulletin.test/final", "title": name, "http_status": 200,
+            "research_chunks": [{"quote": quote, "heading": "Orders"}]}
+    assert observe(runner.memory, name, page)
+    proposal = Decision(decision="EXTRACT", text=quote, source_quote=quote,
+                        reason="Observe the result", observation="A literal number", confidence=1,
+                        expected_result="A citation")
+    for wrong in ({"url": "https://bulletin.test/other"}, {"title": "Silver Bulletin draft"},
+                  {"research_chunks": [], "text": quote}, {"research_chunks": []}):
+        with pytest.raises(ValueError):
+            await runner.extract(proposal, {**page, **wrong}, 1)
+        assert not runner.memory["evidence"]
+    row = await runner.extract(proposal, page, 2)
+    assert row["step_id"] == 2 and row["source_title"] == name and row["heading"] == "Orders"

@@ -225,7 +225,7 @@ def informational_question(objective):
 
 QUESTION_PREFIX = (
     r"^(?:please )?(?:(?:open|visit|go to|navigate to) (?P<destination>[^.!?;]{1,160})[.;] )?"
-    r"(?:(?P<attribution>according to|based on|using|from|in|on) (?P<reference>[^,?!;]{1,140}), )?"
+    r"(?:(?P<attribution>according to|based on|as reported by|using|from|in|on) (?P<reference>[^,?!;]{1,140}), )?"
 )
 
 

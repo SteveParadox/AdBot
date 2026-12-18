@@ -1310,6 +1310,14 @@ class AgentRunner(Runner):
                 return step_id
 
             step_id = await database_call(record_observation)
+            requested_read = None
+            if (self.factual_destination and self.mode == "autonomous" and not self.options["allow_form_input"]
+                    and not self.memory.get("source_anchor", {}).get("identity") and len(self.memory["visited_urls"]) == 1):
+                requested_read = requested_link(
+                    observation, self.factual_destination, self.policy, self.discovery_exclusions(observation),
+                )
+                if requested_read and not source_scope.expect_link(self.memory, requested_read.url):
+                    requested_read = None
             if research and not reused_observation:
                 before_capture = len(self.memory["evidence"])
                 await self.save_research_observation(observation, step_id, controller)
@@ -1335,7 +1343,6 @@ class AgentRunner(Runner):
                     raise RuntimeError(strategy.reason)
                 raise RuntimeError("Research stopped after repeated actions without new evidence or objective progress")
             decision = None
-            requested_read = None
             destination = None
             checked_destination = None
             decision_origin = "deterministic"
@@ -1370,11 +1377,8 @@ class AgentRunner(Runner):
                     if self.title_lookup_mode and not self.memory["evidence"]:
                         decision = title_navigation_candidate(observation, self.objective, self.policy,
                                                               self.discovery_exclusions())
-                    if (self.factual_destination and self.mode == "autonomous" and not self.options["allow_form_input"]
-                            and not self.memory.get("source_anchor") and len(self.memory["visited_urls"]) == 1):
-                        decision = requested_read = requested_link(
-                            observation, self.factual_destination, self.policy, self.discovery_exclusions(observation),
-                        )
+                    if requested_read:
+                        decision = requested_read
                     if decision is None and read_search and general_discovery and not self.memory["evidence"]:
                         decision, opener_key = self.discover_search(observation, approved_posts)
                     if general_discovery and decision is None and not self.memory["evidence"]:

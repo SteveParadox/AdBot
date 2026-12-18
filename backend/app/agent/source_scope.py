@@ -31,17 +31,26 @@ def _reference(prefix):
     if not value or _GENERIC.fullmatch(value):
         return None
     marker = prefix["attribution"].lower()
-    if marker in {"according to", "based on"}:
+    if marker in {"according to", "based on", "as reported by"}:
         return value
     # "From", "using", "on" and "in" can introduce a time range, unit,
     # place or format. Require a literal name before using these to bind a URL.
-    quoted = value[0] in "\"'“‘"
     parts = value.split()
-    proper = [word for word in parts if word[0].isupper() and word.lower() != "the"]
-    if not (quoted or proper):
+    if value[0] in "\"'“‘" or _GENERIC.fullmatch(parts[-1]):
+        return value
+    proper = sum(word[0].isupper() and word.lower() != "the" for word in parts)
+    if not proper or marker == "on" or re.fullmatch(r"units?|formats?|dates?|notation|precision", parts[-1], re.I):
         return None
-    if marker in {"on", "in"} and not (quoted or _GENERIC.fullmatch(parts[-1])
-                                        or parts[0].lower() == "the" and len(proper) > 1):
+    if marker in {"in", "from"}:
+        from ..research.evidence import COUNTRY_PATTERN
+        from ..research.integrity import event_precision
+
+        if COUNTRY_PATTERN.fullmatch(value.casefold().removeprefix("the ")):
+            return None
+        if all(word.isdigit() or word.casefold() in {"to", "through", "until", "and"}
+               or event_precision(word, "month") or event_precision(word, "day") for word in parts):
+            return None
+    if marker == "in" and not (parts[0].lower() == "the" and proper > 1):
         return None
     return value
 
@@ -73,6 +82,16 @@ def _location(page):
     return digest(destination_key(page["url"]))
 
 
+def expect_link(memory, destination):
+    """Pin a distinct requested link before reading evidence from its index.
+
+    The index may share its title with the destination. A failed read or a
+    changed link after restoration cannot make the index a substitute.
+    """
+    location = digest(destination_key(destination))
+    return memory.setdefault("source_anchor", {"location": location})["location"] == location
+
+
 def _matches(name, page, anchor):
     if not usable_document(page.get("http_status")):
         return False
@@ -93,7 +112,8 @@ def _matches(name, page, anchor):
         return (qualifiers[-1] in {"profile", "page"} and set(qualifiers[:-1]) <= set(source_names(parent)[0])
                 or any(f" {' '.join(full)} " in f" {' '.join(source_names(chunk['quote'])[0])} "
                        for chunk in page.get("research_chunks", ())))
-    return bool(anchor and anchor.get("link_step") and (
+    full, short = source_names(name)
+    return bool(full == short and anchor and anchor.get("link_step") and (
         not title or anchor["shared_title"] == digest(title)
     ))
 
@@ -175,7 +195,10 @@ def confirmed(session, task, runner):
     anchor = memory.get("source_anchor")
     if not anchor:
         return False
-    if key := anchor.get("link_step"):
+    if "link_step" in anchor:
+        key = anchor["link_step"]
+        if type(key) is not int or not 0 < key <= 2**31 - 1:
+            return False
         step = session.get(AgentStep, key)
         if not step or step.job_id != task.job_id or step.status != "succeeded":
             return False
