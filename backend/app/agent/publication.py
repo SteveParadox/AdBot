@@ -155,6 +155,9 @@ class Authority:
                 return "failed"
             if job.pause_requested or policy.paused:
                 return "paused"
+            from .source_scope import confirmed
+            if not confirmed(session, task, runner):
+                return "failed"
             # An approval may be retired while the independent verifier is
             # working. Hold the owner's policy lock through final publication.
             selected = getattr(runner, "reviewed_field", None)

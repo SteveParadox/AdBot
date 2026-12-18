@@ -1,0 +1,212 @@
+"""Bind a single-source factual request to a rendered, authorized document.
+
+The source comes from the literal task, never a proposed plan or a quote.
+A link can identify an opaque path on a site with a shared document title.
+Retain its step for independent replay at publication, not a second raw URL.
+"""
+
+import re
+from urllib.parse import unquote, urlsplit
+
+from ..document_status import usable_document
+from .discovery import requested_link, source_identity, source_names
+from .research import destination_key, rendered_context
+from .review_protocol import digest, observed_context
+from .routing import QUESTION_PREFIX, factual_question
+
+_REFERENCE = re.compile(
+    r"\b(?:according to|based on|as reported by|(?:use|cite) only|only (?:use|cite)) "
+    r"([^.,?!;]{1,140})[.?!]?$", re.I,
+)
+# A reference to a presentation format alone supplies no document identity.
+_GENERIC = re.compile(
+    r"(?:(?:the|a|this|that|current|provided|summary|reference|above|following) )*"
+    r"(?:table|page|chart|data|source|document|site|website|text|profile|article|report)", re.I,
+)
+_LIVE = re.compile(r"\b(?:current(?:ly)?|now|today|latest|presently|up[- ]to[- ]date|right now)\b", re.I)
+
+
+def _reference(prefix):
+    value = prefix["reference"]
+    if not value or _GENERIC.fullmatch(value):
+        return None
+    marker = prefix["attribution"].lower()
+    if marker in {"according to", "based on"}:
+        return value
+    # "From", "using", "on" and "in" can introduce a time range, unit,
+    # place or format. Require a literal name before using these to bind a URL.
+    quoted = value[0] in "\"'“‘"
+    parts = value.split()
+    proper = [word for word in parts if word[0].isupper() and word.lower() != "the"]
+    if not (quoted or proper):
+        return None
+    if marker in {"on", "in"} and not (quoted or _GENERIC.fullmatch(parts[-1])
+                                        or parts[0].lower() == "the" and len(proper) > 1):
+        return None
+    return value
+
+
+def required_source(objective, criteria=()):
+    """Read the open directive and attribution separately from the route.
+
+    Multiple distinct named requirements are never silently reduced to the
+    first one. This shortcut only supports a single identifiable document.
+    """
+    if not objective or ("?" not in objective and not factual_question(objective, compound=True)):
+        return None
+    names = {}
+    for text in dict.fromkeys((objective, *criteria)):
+        text = " ".join(text.split())
+        prefix = re.match(QUESTION_PREFIX, text, re.I)
+        candidates = [prefix["destination"], _reference(prefix)]
+        if (match := _REFERENCE.search(text.split("?", 1)[0])) and not _GENERIC.fullmatch(match[1]):
+            candidates.append(match[1])
+        for value in candidates:
+            if value:
+                names.setdefault(tuple(source_names(value)[0]), value)
+    if len(names) > 1:
+        raise ValueError("Different required sources need separate evidence checks")
+    return next(iter(names.values()), None)
+
+
+def _location(page):
+    return digest(destination_key(page["url"]))
+
+
+def _matches(name, page, anchor):
+    if not usable_document(page.get("http_status")):
+        return False
+    if anchor and _location(page) != anchor["location"]:
+        return False
+    title = page.get("title", "")
+    match = source_identity(name, title, page["url"])
+    if match == "conflict":
+        return False
+    if match == "full":
+        return True
+    if match == "short":
+        full, short = source_names(name)
+        qualifiers = full[len(short):]
+        parent = unquote(urlsplit(page["url"]).path.rstrip("/").rsplit("/", 1)[0])
+        # A request may append a page type to a proper name. Require an
+        # observed qualifier outside that closed presentation vocabulary.
+        return (qualifiers[-1] in {"profile", "page"} and set(qualifiers[:-1]) <= set(source_names(parent)[0])
+                or any(f" {' '.join(full)} " in f" {' '.join(source_names(chunk['quote'])[0])} "
+                       for chunk in page.get("research_chunks", ())))
+    return bool(anchor and anchor.get("link_step") and (
+        not title or anchor["shared_title"] == digest(title)
+    ))
+
+
+def bind_link(memory, before, after, step_id, destination):
+    """Only called after executing the unique requested ordinary link."""
+    if (usable_document(before.get("http_status")) and usable_document(after.get("http_status"))
+            and destination_key(after["url"]) == destination_key(destination)):
+        memory["source_anchor"] = {
+            "location": _location(after), "link_step": step_id,
+            "shared_title": digest(before.get("title", "")),
+        }
+
+
+def _fingerprint(row):
+    return digest([row["quote"], observed_context(row)])
+
+
+def _observed(page):
+    return {_fingerprint({"quote": chunk["quote"], **rendered_context(chunk, page.get("title", ""))})
+            for chunk in page.get("research_chunks", ())}
+
+
+def selection_context(memory, name, page, quote):
+    """Manual extraction has the same source and field constraints as automatic capture."""
+    anchor = memory.get("source_anchor")
+    chunks = [chunk for chunk in page.get("research_chunks", ()) if chunk["quote"] == quote]
+    if not anchor or not _matches(name, page, anchor) or len(chunks) != 1:
+        raise ValueError("Choose one observed excerpt on the requested source")
+    return rendered_context(chunks[0], page.get("title", ""))
+
+
+def observe(memory, name, page):
+    """Track the latest read of a required URL without replacing history."""
+    if not name:
+        return True
+    anchor = memory.get("source_anchor")
+    accepted = _matches(name, page, anchor)
+    if accepted and not anchor:
+        anchor = memory["source_anchor"] = {"location": _location(page)}
+    if anchor:
+        if accepted:
+            anchor["identity"] = digest(name)
+        spec = memory["planning"]["specification"]
+        if _LIVE.search(" ".join((spec["objective"], *spec.get("success_criteria", ())))):
+            anchor["current"] = sorted(_observed(page)) if accepted else []
+    return accepted
+
+
+def supported(spec, memory, rows):
+    """A stored citation must still point at the user's requested source."""
+    objective, criteria = spec.get("objective", ""), spec.get("success_criteria", ())
+    try:
+        name = required_source(objective, criteria)
+    except ValueError:
+        return False
+    if not name:
+        return True
+    anchor = memory.get("source_anchor")
+    if not anchor or anchor.get("identity") != digest(name):
+        return False
+    live = _LIVE.search(" ".join((objective, *criteria)))
+    return bool(rows) and all(_location(row) == anchor["location"] and (
+        not live or _fingerprint(row) in anchor.get("current", ())
+    ) for row in rows)
+
+
+def confirmed(session, task, runner):
+    """Reconstruct named-source identity from this job's durable steps."""
+    from sqlalchemy import select
+
+    from ..db import AgentStep
+
+    spec = {"objective": task.objective, "success_criteria": task.options.get("success_criteria", ())}
+    name = required_source(task.objective, spec["success_criteria"])
+    if not name:
+        return True
+    memory = task.memory
+    anchor = memory.get("source_anchor")
+    if not anchor:
+        return False
+    if key := anchor.get("link_step"):
+        step = session.get(AgentStep, key)
+        if not step or step.job_id != task.job_id or step.status != "succeeded":
+            return False
+        decision = requested_link(step.observation, name, runner.policy, ())
+        if (not decision or step.decision.get("decision") != "NAVIGATE"
+                or step.decision.get("url") != decision.url
+                or digest(destination_key(decision.url)) != anchor["location"]
+                or digest(step.observation.get("title", "")) != anchor["shared_title"]):
+            return False
+    rows = (runner.verified_result or {}).get("evidence", ())
+    if not supported(spec, memory, rows):
+        return False
+    pending = {}
+    for row in rows:
+        key = row["step_id"]
+        if type(key) is not int or not 0 < key <= 2**31 - 1:
+            return False
+        pending.setdefault(key, set()).add(_fingerprint(row))
+    if _LIVE.search(" ".join((task.objective, *spec["success_criteria"]))):
+        latest = session.scalar(select(AgentStep.observation).where(
+            AgentStep.job_id == task.job_id).order_by(AgentStep.number.desc()).limit(1))
+        if (not latest or not _matches(name, latest, anchor)
+                or not set().union(*pending.values()) <= _observed(latest)):
+            return False
+    # The source of an excerpt may be the read performed by its step rather
+    # than that step's starting page. Resolve both sides in one bounded query.
+    observations = session.execute(select(
+        AgentStep.id, AgentStep.observation, AgentStep.outcome["evidence_observation"],
+    ).where(AgentStep.job_id == task.job_id, AgentStep.id.in_(pending.keys())).execution_options(yield_per=8))
+    for key, before, after in observations:
+        for page in (before, after):
+            if page and _matches(name, page, anchor):
+                pending[key].difference_update(_observed(page))
+    return not any(pending.values())

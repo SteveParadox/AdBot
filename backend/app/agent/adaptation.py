@@ -51,7 +51,7 @@ def record_read(memory, step, destination, after=None, *, required=False):
     """
     if after is None:
         cause = "navigation_failed"
-    elif after.get("http_status") in {202, 206, 404, 410, 500, 502, 504}:
+    elif after.get("http_status") in {202, 206, 400, 404, 410, 500, 501, 502, 504}:
         cause = "unusable_document"
     elif (after.get("http_status") == 200 and not memory.get("evidence")
           and after.get("relevance", {}).get("category") == "irrelevant_page"):

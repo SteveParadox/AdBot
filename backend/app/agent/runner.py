@@ -16,7 +16,7 @@ from ..concurrency import database_call
 from ..db import AgentStep, AgentTask, Website, emit, transaction
 from ..document_status import usable_document
 from ..jobs import owned_job
-from . import qualification
+from . import qualification, source_scope
 from .adaptation import limited_recovery, observed_frontier, read_issue, record_read, retired_sources
 from .contracts import AnswerDraft, Decision, ExcerptSelection, Verification
 from .controller import Controller, NavigationFailed
@@ -455,6 +455,9 @@ class AgentRunner(Runner):
 
         selection = Selection(decision)
         selection.add(observation, step_id)
+        name = getattr(self, "factual_destination", None)
+        if name and not selection.resolved():
+            raise ValueError("A named-source request requires a literal excerpt from its current observation")
         for item in reversed(self.memory["evidence"]):
             if selection.resolved():
                 break
@@ -478,6 +481,8 @@ class AgentRunner(Runner):
         for match in matches:
             url, source_step_id, quote = match
             context = selection.metadata(match)
+            if name:
+                context = source_scope.selection_context(self.memory, name, observation, quote)
             scope = evidence_scope({"quote": quote, **context})
             existing = known.get((url, quote, scope))
             if not context:
@@ -509,6 +514,9 @@ class AgentRunner(Runner):
         from .planning import can_reconcile_read_denial, evaluate
 
         evidence = {e["id"]: e for e in self.memory["evidence"]}
+        if not source_scope.supported(self.memory.get("planning", {}).get("specification", {}),
+                                      self.memory, list(evidence.values())):
+            raise ValueError("Required source has no matching observed evidence")
         if any(key not in evidence for claim in decision.claims for key in claim.evidence_ids):
             if getattr(self, "research_mode", False):
                 from .partial_review import withhold_unbound
@@ -1241,7 +1249,8 @@ class AgentRunner(Runner):
         question = (self.informational_mode and self.mode == "autonomous" and not self.options["allow_form_input"]
                     and task_text_only(self.objective, self.options) and factual_question(self.objective))
         self.factual_lookup = bool(question)
-        self.factual_destination = question["destination"] if question else None
+        self.factual_destination = (source_scope.required_source(self.objective, self.options["success_criteria"])
+                                    if self.informational_mode else None)
         self.comparison_mode = route.name == "comparison"
         self.recommendation_mode = research and requested_operation(self.objective) == "recommendation"
         enumeration = route.name == "enumeration"
@@ -1287,7 +1296,9 @@ class AgentRunner(Runner):
             ))
             permissions = self.memory["planning"]["specification"]["permissions"]
             read_search = bool(permissions.get("read_search"))
-            auto_search = read_search and not self.factual_destination
+            auto_search = read_search and not self.factual_destination and (
+                not self.factual_lookup or usable_document(observation.get("http_status"))
+            )
             approved_posts = permissions.get("approved_post_search", []) if read_search else []
             if research and not reused_observation:
                 self.rank_research(observation)
@@ -1329,6 +1340,9 @@ class AgentRunner(Runner):
                 await self.save_research_observation(observation, step_id, controller)
                 if len(self.memory["evidence"]) > before_capture:
                     consecutive_failures = 0
+            if (self.factual_destination and self.memory["evidence"] and not source_scope.supported(
+                    self.memory["planning"]["specification"], self.memory, self.memory["evidence"])):
+                raise RuntimeError("Earlier excerpts no longer establish the requested source's current answer")
             from ..cognition.strategy import decide_strategy, remember_strategy
 
             issue = (read_issue(self.memory, observation, number, self.options["max_steps"] - number + 1)
@@ -1381,8 +1395,8 @@ class AgentRunner(Runner):
                     if self.title_lookup_mode and not self.memory["evidence"]:
                         decision = title_navigation_candidate(observation, self.objective, self.policy,
                                                               self.discovery_exclusions())
-                    if (self.factual_destination and len(self.memory["visited_urls"]) == 1
-                            and not self.memory["planning"].get("complex_plan")):
+                    if (self.factual_destination and self.mode == "autonomous" and not self.options["allow_form_input"]
+                            and not self.memory.get("source_anchor") and len(self.memory["visited_urls"]) == 1):
                         decision = requested_read = requested_link(
                             observation, self.factual_destination, self.policy, self.discovery_exclusions(observation),
                         )
@@ -1613,6 +1627,12 @@ class AgentRunner(Runner):
                 if decision.decision == "CLICK" and decision.target:
                     destination = next((element.get("href") for element in observation.get("elements", [])
                                         if element.get("element_id") == decision.target.element_id), None)
+                if self.factual_destination and decision is not requested_read and (
+                        destination or decision.decision in {"SEARCH", "OPEN_TAB", "CAPTURE_RECORDS"}):
+                    raise ValueError("A substitute cannot satisfy the requested source")
+                if (self.factual_lookup and not usable_document(observation.get("http_status"))
+                        and decision_origin == "model" and (destination or decision.decision == "SEARCH")):
+                    raise ValueError("An unusable document cannot supply a new navigation target")
                 if destination and destination != checked_destination:
                     from .policy_memory import preflight
                     await preflight(self.memory, destination, self.permitted)
@@ -1813,6 +1833,8 @@ class AgentRunner(Runner):
                     outcome["interaction"]["confirmed_operation"] = controller.effect_operation
                 if research and not no_browser_action:
                     self.rank_research(after)
+                    if decision is requested_read:
+                        source_scope.bind_link(self.memory, observation, after, step_id, decision.url)
                     await self.save_research_observation(after, step_id, controller, persist=False)
                     if self.factual_lookup and decision.decision == "NAVIGATE":
                         record_read(self.memory, number, decision.url, after, required=decision is requested_read)
@@ -2572,6 +2594,8 @@ class AgentRunner(Runner):
 
     async def verify_research_partial(self):
         evidence = self.verification_evidence({row["id"]: row for row in self.memory["evidence"]})
+        if not source_scope.supported(self.memory.get("planning", {}).get("specification", {}), self.memory, evidence):
+            return
         criteria = self.research_criteria()
         try:
             verification = await self.ask_model("verify", {
@@ -2594,7 +2618,8 @@ class AgentRunner(Runner):
             for title in [observation.get("title", ""), *observation.get("headings", [])[:1]]
         )
         discovery = list(dict.fromkeys((self.objective, *criteria)))
-        if title_supported and capture_evidence(observation, store, step_id, entities, discovery,
+        allowed = source_scope.observe(self.memory, getattr(self, "factual_destination", None), observation)
+        if allowed and title_supported and capture_evidence(observation, store, step_id, entities, discovery,
                             max_records=settings().agent_max_evidence_records):
             from .answer_scope import observed_coverage
             self.memory["research_coverage"] = observed_coverage(
