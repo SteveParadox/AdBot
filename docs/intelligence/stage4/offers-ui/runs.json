@@ -1,0 +1,72 @@
+[
+  {
+    "slug": "offers-ui-before-build",
+    "sha": "0c00f7aabceab1f5815f07725ed0ee9ada31ce37",
+    "at": "2026-12-18T04:52:36+00:00",
+    "rc": 0,
+    "elapsed_s": 41.727,
+    "max_rss_kib": 638688,
+    "user_s": 31.986,
+    "system_s": 4.395
+  },
+  {
+    "slug": "offers-ui-before",
+    "sha": "0c00f7aabceab1f5815f07725ed0ee9ada31ce37",
+    "at": "2026-12-18T04:53:22+00:00",
+    "rc": 0,
+    "elapsed_s": 33.374,
+    "max_rss_kib": 134548,
+    "user_s": 11.636,
+    "system_s": 3.709
+  },
+  {
+    "slug": "offers-ui-second",
+    "sha": "ed325267b66c44cc83045495f2e954bac74b47df",
+    "at": "2026-12-18T04:58:50+00:00",
+    "rc": 0,
+    "elapsed_s": 25.494,
+    "max_rss_kib": 136376,
+    "user_s": 11.556,
+    "system_s": 3.553
+  },
+  {
+    "slug": "offers-ui-focused-c",
+    "sha": "9131f412f94238cdbb0f64dc6d62d4c7fce058d4",
+    "at": "2026-12-18T05:02:08+00:00",
+    "rc": 0,
+    "elapsed_s": 10.894,
+    "max_rss_kib": 195264,
+    "user_s": 7.026,
+    "system_s": 2.994
+  },
+  {
+    "slug": "offers-ui-after",
+    "sha": "9131f412f94238cdbb0f64dc6d62d4c7fce058d4",
+    "at": "2026-12-18T05:02:23+00:00",
+    "rc": 0,
+    "elapsed_s": 23.733,
+    "max_rss_kib": 136636,
+    "user_s": 11.923,
+    "system_s": 4.121
+  },
+  {
+    "slug": "offers-ui-unit-final",
+    "sha": "9131f412f94238cdbb0f64dc6d62d4c7fce058d4",
+    "at": "2026-12-18T05:02:52+00:00",
+    "rc": 0,
+    "elapsed_s": 12.993,
+    "max_rss_kib": 164632,
+    "user_s": 12.438,
+    "system_s": 3.496
+  },
+  {
+    "slug": "offers-ui-build-final",
+    "sha": "9131f412f94238cdbb0f64dc6d62d4c7fce058d4",
+    "at": "2026-12-18T05:03:05+00:00",
+    "rc": 0,
+    "elapsed_s": 27.578,
+    "max_rss_kib": 681800,
+    "user_s": 40.442,
+    "system_s": 8.24
+  }
+]
