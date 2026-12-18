@@ -263,3 +263,96 @@ async def test_sensitive_controls_are_excluded_before_storage(start):
         assert_public(session)
         assert [row.data["name"] for row in session.scalars(select(ExtractedRecord))] == ["Public"]
         assert session.get(ExtractionRun, runner.id).truncated
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("depth", [1, 2])
+async def test_selected_pager_inherits_crawl_depth_across_document_change(start, depth):
+    runner = start(pagination_selector="a[rel=next]")
+    runner.cfg.update(respect_robots=False, screenshots=False, scroll=False, wait_until="domcontentloaded")
+    with transaction() as session:
+        parent = session.scalar(select(Frontier))
+        parent.depth = depth
+        identifier = parent.id
+    doc = """
+    <script>history.replaceState({}, "", "/current#details")</script>
+    <article class=product><h2 class=name>Plain</h2><a class=product-url href="/a">View</a></article>
+    <a rel=next href="/next">Continue</a>"""
+    async with async_playwright() as pw:
+        browser = await pw.chromium.launch()
+        try:
+            page = await browser.new_page(service_workers="block")
+            await page.route("**/*", lambda route: route.fulfill(body=doc, content_type="text/html"))
+            _, _, error = await runner.visit(page, SOURCE, frontier_id=identifier)
+            assert not error and page.url.endswith("/current#details")
+        finally:
+            await browser.close()
+    with Session() as session:
+        run = session.get(ExtractionRun, runner.id)
+        assert run.valid_count == 1 and run.invalid_count == 0
+        child = session.scalar(select(Frontier).where(Frontier.id != identifier))
+        if depth < runner.cfg["max_depth"]:
+            assert child.depth == depth + 1 and not run.truncated
+        else:
+            assert child is None and run.truncated
+
+
+@pytest.mark.parametrize("links", [[SIGNED], [SOURCE + "#token=" + MARK], [SOURCE] * 51])
+async def test_pager_omission_alone_invalidates_complete_coverage(start, monkeypatch, links):
+    runner = start(pagination_selector="a.next")
+
+    class Links:
+        async def evaluate_all(self, *_args):
+            return links
+
+    async def capture(*args):
+        return {"text": "", "truncated": False, "records": [{"name": "Current", "product_url": "/one"}]}
+
+    monkeypatch.setattr("app.extraction.service.capture", capture)
+    await extract_page(runner, SimpleNamespace(url=SOURCE, locator=lambda _selector: Links()))
+    with Session() as session:
+        run = session.get(ExtractionRun, runner.id)
+        assert run.valid_count == 1 and run.truncated
+        assert list(session.scalars(select(Frontier.normalized_url))) == [SOURCE]
+        assert_public(session)
+
+
+@pytest.mark.browser
+async def test_credential_named_hidden_controls_do_not_become_field_values(start):
+    schema = definition()
+    schema["fields"]["name"]["attribute"] = "value"
+    runner = start(schema=schema)
+    doc = f"""
+    <article class=product><input type=hidden name=product_id class=name value="Public"><a class=product-url href="/p">a</a></article>
+    <article class=product><input type=hidden name=access_token class=name value="{MARK}"><a class=product-url href="/q">b</a></article>
+    <article class=product><input type=hidden name=csrf class=name value="{MARK}"><a class=product-url href="/r">c</a></article>"""
+    async with async_playwright() as pw:
+        browser = await pw.chromium.launch()
+        try:
+            page = await browser.new_page(service_workers="block")
+            await page.route("**/*", lambda route: route.fulfill(body=doc, content_type="text/html"))
+            await page.goto(SOURCE)
+            await extract_page(runner, page)
+        finally:
+            await browser.close()
+    with Session() as session:
+        assert_public(session)
+        assert [row.data["name"] for row in session.scalars(select(ExtractedRecord))] == ["Public"]
+        assert session.get(ExtractionRun, runner.id).truncated
+
+
+@pytest.mark.parametrize("text", ["Note auth=\n", "Note auth\n=", "Note auth:  \n"])
+async def test_ambiguous_wrapped_access_value_stays_out_of_model(start, monkeypatch, text):
+    runner = start(ai_fallback=True)
+    runner.extraction_source = SOURCE
+    snap = runner.snapshot["extraction"]
+    payloads = []
+
+    async def response(self, kind, payload, *args, **kwargs):
+        payloads.append(payload)
+        return AIRecord(values={})
+
+    monkeypatch.setattr(ModelClient, "request", response)
+    with pytest.raises(ValueError, match="private"):
+        await enrich(runner, snap["definition"], {}, text + MARK, snap["options"])
+    assert not payloads
