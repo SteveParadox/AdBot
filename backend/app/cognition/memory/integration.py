@@ -5,7 +5,7 @@ from sqlalchemy import select
 
 from ...config import settings
 from ...db import AgentTask, MemoryEntry, transaction
-from .attribution import UNDATED, attribute
+from .attribution import UNDATED, attribute, observed_fields
 from .schemas import Candidate, NativeEpisode
 from .service import Scope, best_effort, context, forget, ingest
 
@@ -89,6 +89,8 @@ def task_outcome(session, job, objective, result, conversation_id=None, *, requi
     evidence = {e["id"]: e for e in result.get("evidence", []) if isinstance(e, dict) and e.get("id")}
     if len(evidence) != len(result.get("evidence", [])):
         return  # Ambiguous or missing identifiers cannot support a durable fact.
+    observed = (observed_fields(session, job.id, evidence)
+                if modern and properties.get("worker_receipt") == "confirmed" else set())
     verification = result.get("verification") or {}
     supported = {key for check in verification.get("checks", []) if check.get("met") is True
                  for key in check.get("evidence_ids", [])}
@@ -117,8 +119,7 @@ def task_outcome(session, job, objective, result, conversation_id=None, *, requi
             exact = all(" ".join(evidence[i].get("quote", "").split()) == " ".join(content.split()) for i in ids)
             if not exact and checked.get(f"Claim {number}: {content}") != set(ids):
                 continue
-        binding = attribute(content, [evidence[i] for i in ids], objective,
-                            confirmed=modern and properties.get("worker_receipt") == "confirmed")
+        binding = attribute(content, [evidence[i] for i in ids], objective, observed)
         if binding is None:
             continue
         if claim.get("freshness") == "unknown":

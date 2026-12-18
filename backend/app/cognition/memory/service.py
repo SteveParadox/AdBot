@@ -20,7 +20,7 @@ from ...config import settings
 from ...db import (AgentTask, Job, MemoryEmbedding, MemoryEntry, MemoryLink, MemoryPolicy,
                    MemoryTombstone, MemoryVersion, ResearchConversation, SkillRevision, Website)
 from ...research.ranking import tokens
-from .attribution import relevant
+from .attribution import relevant, target
 from .relevance import WARNING, Terms, context_identity, pack, subjects
 from .schemas import Candidate, NativeEpisode, Search
 from .screening import safe
@@ -408,7 +408,14 @@ def retrieve(session, scope, query, *, embedding=None, model=None, for_context=F
     predicates = [MemoryEntry.search_text.regexp_match(terms.pattern(word, dialect)) for word in q]
     lexical_filter = or_(*predicates)
     lexical_order = sum(predicate.cast(Integer) for predicate in predicates)
-    rows = list(session.scalars(base.where(lexical_filter).order_by(lexical_order.desc(), MemoryEntry.id).limit(cap)))
+    focused = target(query.query) if for_context else None
+    order = [lexical_order.desc(), MemoryEntry.id]
+    if focused:
+        # Many similarly named entities can share every token. Keep the
+        # exact observed relationship eligible before truncating the pool.
+        order.insert(0, and_(MemoryEntry.subject == focused[0], MemoryEntry.predicate == focused[1],
+                             MemoryEntry.kind == "research", MemoryEntry.category == "semantic").desc())
+    rows = list(session.scalars(base.where(lexical_filter).order_by(*order).limit(cap)))
     lists = []
     if dialect == "postgresql":
         vector = func.to_tsvector(text("'simple'"), MemoryEntry.search_text)
@@ -441,7 +448,11 @@ def retrieve(session, scope, query, *, embedding=None, model=None, for_context=F
     # Exact entity lane and RRF; repeated IDs within a lane contribute once.
     entity_rows = subjects(query.query, rows)
     lists.append(entity_rows)
-    if entity_rows:
+    # Walking the neighbors of an already resolved field adds unrelated
+    # entities. Conflict checks still cover all peers in the eligible scope.
+    resolved = focused and any((row.subject, row.predicate) == focused and row.kind == "research"
+                               and row.category == "semantic" for row in entity_rows)
+    if entity_rows and not resolved:
         found = graph(session, scope, entity_rows[0].subject, query.at, cfg.memory_graph_depth, query.known_at)
         ids = [r["id"] for r in found["facts"]]
         expanded = list(session.scalars(base.where(MemoryEntry.id.in_(ids)).limit(cfg.memory_graph_budget)))
