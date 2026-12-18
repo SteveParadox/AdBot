@@ -4,6 +4,7 @@ import re
 import time
 from urllib.parse import urlsplit
 
+from ..document_status import usable_document
 from ..research.comparison import comparison_number_supported as comparison_number_supported
 from .routing import semantic_terms, words
 
@@ -313,7 +314,7 @@ def ranked_chunks(chunks, objective, title, entities=(), criteria=(), *, prefer_
 def capture_evidence(observation, store, step_id, entities, criteria, *, max_records=40):
     if len(store) >= max_records:
         return 0
-    if observation.get("http_status") == 206 or (observation.get("http_status") or 0) >= 400:
+    if not usable_document(observation.get("http_status")):
         return 0
     url = observation["url"]
     seen = {(source["url"].split("#", 1)[0], source["quote"], source.get("item_name", "")) for source in store}

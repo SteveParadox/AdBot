@@ -6,6 +6,7 @@ import re
 from urllib.parse import parse_qsl, urlsplit
 
 from .classification import explicit_topic, non_prompt_excerpt, primary_chatbot_role
+from ..document_status import usable_document
 from .contracts import Decision, Target
 from .routing import collection_kinds, collection_topic, directory_intent, words  # noqa: F401
 
@@ -248,6 +249,8 @@ class DirectoryCollection:
         url = observation["url"]
         state.setdefault("entity", self.entity)
         state["terminal"] = False
+        if not usable_document(observation.get("http_status")):
+            return None, "Incomplete directory response" if state["pages"] else None
         if "record_bytes" not in state:
             state["record_bytes"] = sum(self.record_size(row) for row in state["records"].values())
         controls = [e for e in observation.get("elements", []) if e.get("visible") and not e.get("blocked_by_modal")]

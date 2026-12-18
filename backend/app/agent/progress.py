@@ -3,6 +3,7 @@ import hashlib
 import json
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
+from ..document_status import usable_document
 from .research import topic_terms, research_terms
 
 
@@ -29,7 +30,7 @@ def assess_page(page, objective, known=()):
     heading = " ".join([page.get("title", ""), *page.get("headings", [])[:12]])
     content = " ".join(row["quote"] for row in page.get("research_chunks", [])) or page.get("text", "")
     score = len(wanted & research_terms(heading + " " + content)) / max(1, len(wanted))
-    if (page.get("http_status") or 0) >= 400:
+    if not usable_document(page.get("http_status")):
         category = "inaccessible_source"
     elif fingerprint in known:
         category = "duplicate_source"

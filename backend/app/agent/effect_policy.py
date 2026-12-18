@@ -6,6 +6,7 @@ These checks cannot lift a policy, browser, destination or approval gate.
 from hashlib import sha256
 import re
 
+from ..document_status import usable_document
 from .discovery import form_forbidden
 
 
@@ -265,7 +266,7 @@ def confirmation_digest(operation, before, after, *, objective=""):
     fresh = [line for line in lines(after) if line not in previous]
     feedback = [item.get("text", "") for item in after.get("feedback", []) if isinstance(item, dict)]
     if (not fresh or any(_NEGATIVE.search(text) for text in (*fresh, *feedback))
-            or (after.get("http_status") or 200) >= 400):
+            or not usable_document(after.get("http_status"))):
         return None
     if operation not in {"cancel", "unsubscribe"} and any(
         re.search(r"\b(?:cancelled|canceled|rescinded)\b", line, re.I) for line in (*fresh, *feedback)

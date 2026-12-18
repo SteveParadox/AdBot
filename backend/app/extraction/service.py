@@ -8,6 +8,7 @@ from sqlalchemy import select
 from ..agent.model_accounting import check_model_admission
 from ..concurrency import database_call
 from ..db import Dataset, ExtractionSchema, ExtractionRun, transaction
+from ..document_status import usable_document
 from ..jobs import owned_job
 from ..public_urls import redact_url, sensitive_url
 from .engine import capture, digest, normalize_record
@@ -258,6 +259,10 @@ async def _capture_windows(runner, page, definition, options, required, limited=
                 await database_call(save_page, runner.id, runner.token, source, [], True, scroll_stop="button_navigation")
                 return True
             raise ValueError("Page changed during structured capture")
+        response_for = getattr(runner, "response_for", None)
+        document = response_for(page) if response_for else None
+        if document is not None and not usable_document(document.status):
+            raise ValueError("Incomplete document cannot supply dataset records")
         captured = await capture(page, definition, limit)
         if clicked:
             # Allow delayed replacement without dispatching another click.
@@ -269,6 +274,8 @@ async def _capture_windows(runner, page, definition, options, required, limited=
                 await asyncio.sleep(.25)
                 await runner.gate.wait()
                 captured = await capture(page, definition, limit)
+        if response_for and response_for(page) is not document:
+            raise ValueError("Document replaced during structured capture")
         if page.url != source:
             if clicked:
                 await database_call(save_page, runner.id, runner.token, source, [], True, scroll_stop="button_navigation")
@@ -343,6 +350,8 @@ async def _capture_windows(runner, page, definition, options, required, limited=
         # No new rows within the observation interval is not proof of an
         # exhaustive inventory, even when the scrollbar appears to be at the end.
         truncated = captured["truncated"] or reason in {"record_limit", "scroll_limit", "button_limit", "rate_limited", "no_new_records"}
+        if page.url != source or response_for and response_for(page) is not document:
+            raise ValueError("Document replaced before persisting structured capture")
         await database_call(save_page, runner.id, runner.token, source, results, truncated or masked_gap,
                             empty_confirmed=confirmed, scroll_stop=reason, private_count=private_count)
         if reason or not steps:

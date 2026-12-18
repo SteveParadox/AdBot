@@ -14,6 +14,7 @@ from sqlalchemy import select
 
 from .config import settings
 from .db import Frontier, PageVisit, emit, transaction, uid
+from .document_status import usable_document
 from .egress import egress_proxy
 from .jobs import owned_job
 from .security import Policy, PolicyError
@@ -173,7 +174,7 @@ class Runner:
                     await asyncio.sleep(polymorph.get_random_wait_time(0.05, 0.15))
             title = (await page.title())[:2000]
             if self.snapshot.get("extraction"):
-                if response is None or response.status < 400:
+                if response is None or usable_document(response.status):
                     from .extraction.service import extract_page
 
                     await extract_page(self, page, required=self.job_type == "crawl", frontier_id=frontier_id)

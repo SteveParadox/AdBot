@@ -8,6 +8,7 @@ from playwright.async_api import Error as BrowserError
 from ..config import settings
 from ..browser import BrowserCrashed
 from ..db import uid
+from ..document_status import usable_document
 from ..public_urls import redact_url
 from ..security import PolicyError
 from .observe import Observer
@@ -82,6 +83,8 @@ class Controller:
     async def observe(self, *, directory=False, structure=False, research=False):
         self.check_page()
         self.prune_tabs()
+        tab = self.tabs[self.active]
+        response = tab.get("last_response")
         planning = self.memory.get("planning", {})
         active = next(
             (n for n in planning.get("plan", {}).get("subtasks", []) if n["id"] == planning.get("active_subtask")), {}
@@ -92,9 +95,14 @@ class Controller:
             **({"structure": structure} if structure else {}),
             **({"research": True} if research else {}),
         )
-        if research or structure in ("enumeration", "report"):
-            response = self.runner.response_for(self.page)
-            data["http_status"] = response.status if response and response.url == data["url"] else None
+        if response is not tab.get("last_response") or tab is not self.tabs.get(self.active):
+            raise ValueError("Document changed during observation")
+        # All routes, including general EXTRACT and directory traversal, use
+        # the main document response. A fragment or history change cannot
+        # turn a partial/error response into a fresh source.
+        status = response.status if response is not None else None
+        same = response is not None and response.url.partition("#")[0] == data["url"].partition("#")[0]
+        data["http_status"] = status if same or not usable_document(status) else None
         data["tabs"] = [
             {"tab_id": key, "url": redact_url(tab["page"].url), "purpose": tab["purpose"]} for key, tab in self.tabs.items()
         ]

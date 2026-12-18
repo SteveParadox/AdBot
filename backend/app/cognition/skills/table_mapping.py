@@ -13,6 +13,7 @@ from ...agent.claim_review import publishable
 from ...agent.routing import exhaustive_request, requested_operation, task_text_only, words
 from ...agent.structure import RecordCapture, map_group, rejected_group, summarize_structure
 from ...db import AgentStep
+from ...document_status import usable_document
 from ..memory.screening import screened
 from .projection import MAX_COLUMNS, comparison_key
 
@@ -77,7 +78,7 @@ def _digest(value):
 def inspect_table(objective, observation, groups, *, limit, rejected=()):
     """Require a single, complete native table identical to its offered summary."""
     if (not observation.get("url") or type(observation.get("http_status")) is not int
-            or not 200 <= observation["http_status"] < 300
+            or not usable_document(observation["http_status"])
             or any(dialog.get("visible") for dialog in observation.get("dialogs", []))
             or len(groups) != 1 or type(next(iter(groups))) is not int
             or len(observation.get("record_groups", ())) != 1):
