@@ -18,6 +18,10 @@ _SUB = "(?:" + "|".join(_TENS) + ")"
 _SUB = rf"(?:{_SUB}(?:[ -]{_UNIT})?|{'|'.join(_SMALL)})"
 _GROUP = rf"(?:(?:{_UNIT}|a) hundred(?: (?:and )?{_SUB})?|{_SUB})"
 COUNT_PATTERN = rf"(?:\d{{1,3}}(?:,\d{{3}})+|\d{{1,12}}|{_GROUP} thousand(?: (?:and )?{_GROUP})?|{_GROUP})\b"
+SOURCE_MODIFIERS = (
+    r"(?:(?:independent|separate|different|distinct|reliable|credible|authoritative|"
+    r"primary|official|verified|trusted|public|other) ){0,5}"
+)
 _REQUEST = re.compile(
     r"(?:\b(?P<verb>list|collect|identify|extract|return|show|gather|find|provide|give|locate|compile|include|"
     r"verify|retrieve|obtain|supply|enumerate|contain|contains|comprise|require|deliver|output|what are|which are)\s+|"
@@ -33,7 +37,7 @@ _SUFFIX = re.compile(r"(?: or (more|fewer|less)\b|\+)")
 _ALTERNATE = re.compile(rf" (?:or|and) {COUNT_PATTERN}")
 _DISTRIBUTED = re.compile(
     rf"\b(?:each (?:with|having|including)|per (?:\w+ )?|from|across) "
-    rf"(?:(?:exactly|at least|at most) )?{COUNT_PATTERN} +(\w+)"
+    rf"(?:(?:exactly|at least|at most) )?{COUNT_PATTERN} +{SOURCE_MODIFIERS}(\w+)"
 )
 _MEASURE = re.compile(
     r"(?:years?|months?|weeks?|days?|hours?|minutes?|seconds?|percent|am|pm|km|kg|miles?|meters?|"
@@ -47,6 +51,7 @@ _OUTPUT = re.compile(r"(?:(?:single|summary|final|combined|structured) )?(?:repo
                      r"summar(?:y|ies)|spreadsheets?|paragraphs?|drafts?|columns?|formats?|documents?)$")
 _GENERIC = frozenset("things entries items results records rows matches examples".split())
 _CLAIM = frozenset("fact facts detail details".split())
+_ORIGIN = frozenset("source sources reference references citation citations".split())
 
 
 def _number(raw):
@@ -103,7 +108,7 @@ def _bounds(instruction):
         if _MEASURE.match(tail) or re.match(r"(?:[/%]|\b(?:is|was|equals|times)\b)", tail):
             continue
         subject = _TERMINATOR.split(tail, maxsplit=1)[0].strip()
-        if hit["verb"] in {"what are", "which are"} and subject not in _CLAIM:
+        if hit["verb"] in {"what are", "which are"} and (not subject or subject.split()[-1] not in _CLAIM):
             continue
         # A calendar modifier before a singular noun is often a date.
         # Grouped digits, a comparison or an explicit plural indicate a count.
@@ -117,32 +122,61 @@ def _bounds(instruction):
         if tail.startswith(("per ", "each ")):
             unresolved = True
         for count in _DISTRIBUTED.finditer(re.split(r"[.;!?]", tail, maxsplit=1)[0]):
-            if not _MEASURE.fullmatch(count[1]) and count[1] not in {"pages", "sources"}:
+            if not _MEASURE.fullmatch(count[1]) and count[1] not in {"pages", *_ORIGIN}:
                 unresolved = True
         last = pos
         yield Bound(max(1, low), high, subject, unresolved or value == 0 or hit["also"] == "or ")
 
 
+def count_limits(count):
+    """Interpret one isolated quantifier, including ranges and upper bounds."""
+    item = next(_bounds(count + " items"), None)
+    if not item:
+        return 1, None, True
+    return item.minimum, item.maximum, item.needs_review
+
+
+def _obligations(instructions):
+    bounds = [item for text in instructions for item in _bounds(text)]
+    if not bounds:
+        return []
+    units = {item.subject.split()[-1] for item in bounds if item.subject}
+    if units & _ORIGIN and units <= (_ORIGIN | _CLAIM):
+        # Supporting citations answer a different question than an inventory
+        # of named sources. The research verifier checks citation lineages.
+        from ..research.requirements import citation_qualifier
+        if citation_qualifier(instructions):
+            return [item for item in bounds if not item.subject or item.subject.split()[-1] not in _ORIGIN]
+    return bounds
+
+
 def quantity_request(objective, criteria=()):
-    """Intersect bounds on one inventory. Separately counted groups require review."""
+    """Intersect inventory bounds. Explicit factual topics have separate proofs."""
     lower, upper, review = 0, None, False
     subjects = set()
-    for text in dict.fromkeys((objective, *criteria)):
-        for item in _bounds(text):
-            noun = item.subject.split()[-1] if item.subject else ""
-            if noun and noun not in _GENERIC:
-                # Do not pool disjoint groups sharing a final noun. Only
-                # remove modifiers that describe verification or counting.
-                subjects.add(re.sub(r"^(?:(?:distinct|unique|qualifying|verified|eligible|listed) )+", "", item.subject))
-            lower = max(lower, item.minimum)
-            if item.maximum is not None:
-                upper = min(upper, item.maximum) if upper is not None else item.maximum
-            review |= item.needs_review
+    instructions = tuple(dict.fromkeys((objective, *criteria)))
+    for item in _obligations(instructions):
+        noun = item.subject.split()[-1] if item.subject else ""
+        if noun and noun not in _GENERIC:
+            # Do not pool disjoint groups sharing a final noun. Only
+            # remove modifiers that describe verification or counting.
+            subjects.add(re.sub(r"^(?:(?:distinct|unique|qualifying|verified|eligible|listed) )+", "", item.subject))
+        lower = max(lower, item.minimum)
+        if item.maximum is not None:
+            upper = min(upper, item.maximum) if upper is not None else item.maximum
+        review |= item.needs_review
     if not lower:
         return None
     result = {"minimum": lower, "maximum": upper}
     if subjects and all(subject.split()[-1] in _CLAIM for subject in subjects):
+        from ..research.requirements import fact_limits
+
         result["unit"] = "claims"
-    if review or len(subjects) > 1:
+        groups = [item for item in fact_limits(instructions) if item.topic]
+        if len(groups) > 1:
+            result["minimum"] = max(lower, sum(item.minimum for item in groups))
+            result["maximum"] = (sum(item.maximum for item in groups)
+                                 if all(item.maximum is not None for item in groups) else None)
+    if review or (len(subjects) > 1 and result.get("unit") != "claims"):
         result["unresolved_scope"] = True
     return result

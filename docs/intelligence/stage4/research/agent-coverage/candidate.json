@@ -1,0 +1,843 @@
+{
+  "revision": "df996121bc3840703e85314fb91b46a88fdb18d5",
+  "python": "3.12.14",
+  "sqlite": "3.53.1",
+  "environment": "disposable SQLite, synthetic DOM data, simulated verifier",
+  "provider_calls": 0,
+  "browser_actions": 0,
+  "rows": [
+    {
+      "id": "price",
+      "objective": "What is the price of the Marigold cabinet?",
+      "criteria": [
+        "What is the price of the Marigold cabinet?"
+      ],
+      "route": "informational",
+      "observed": [
+        [
+          "observatory.example.org",
+          "The Marigold cabinet costs \u20ac52."
+        ]
+      ],
+      "captured": [
+        "The Marigold cabinet costs \u20ac52."
+      ],
+      "proposed": [
+        "The Marigold cabinet costs \u20ac52."
+      ],
+      "expected_complete": true,
+      "simulated_calls": [
+        "verify"
+      ],
+      "publishable": true,
+      "receipt": {
+        "outcome": "verified_complete",
+        "unit": "claims",
+        "verified_count": 1,
+        "required_count": null,
+        "missing": [],
+        "version": 1
+      },
+      "actual_complete": true,
+      "pass": true
+    },
+    {
+      "id": "wrong_price_subject",
+      "objective": "What is the price of the Marigold cabinet?",
+      "criteria": [
+        "What is the price of the Marigold cabinet?"
+      ],
+      "route": "informational",
+      "observed": [
+        [
+          "observatory.example.org",
+          "The Marigold cabinet has two hinged shelves."
+        ]
+      ],
+      "captured": [
+        "The Marigold cabinet has two hinged shelves."
+      ],
+      "proposed": [
+        "The Marigold cabinet has two hinged shelves."
+      ],
+      "expected_complete": false,
+      "simulated_calls": [
+        "verify"
+      ],
+      "reason": "Goal verification incomplete: Missing evidence for requested topic: question_focus; Insufficient subject coverage: What is the pri",
+      "actual_complete": false,
+      "pass": true
+    },
+    {
+      "id": "price_not_selected",
+      "objective": "What is the price of the Marigold cabinet?",
+      "criteria": [
+        "What is the price of the Marigold cabinet?"
+      ],
+      "route": "informational",
+      "observed": [
+        [
+          "observatory.example.org",
+          "The Marigold cabinet costs \u20ac52."
+        ],
+        [
+          "observatory.example.org",
+          "The Marigold cabinet has two hinged shelves."
+        ]
+      ],
+      "captured": [
+        "The Marigold cabinet costs \u20ac52.",
+        "The Marigold cabinet has two hinged shelves."
+      ],
+      "proposed": [
+        "The Marigold cabinet has two hinged shelves."
+      ],
+      "expected_complete": false,
+      "simulated_calls": [
+        "verify"
+      ],
+      "reason": "Goal verification incomplete: Missing evidence for requested topic: question_focus; Insufficient subject coverage: What is the pri",
+      "actual_complete": false,
+      "pass": true
+    },
+    {
+      "id": "capacity",
+      "objective": "What is the capacity of the Cedar tank?",
+      "criteria": [
+        "What is the capacity of the Cedar tank?"
+      ],
+      "route": "informational",
+      "observed": [
+        [
+          "observatory.example.org",
+          "The Cedar tank has a current capacity of 120 litres."
+        ]
+      ],
+      "captured": [
+        "The Cedar tank has a current capacity of 120 litres."
+      ],
+      "proposed": [
+        "The Cedar tank has a current capacity of 120 litres."
+      ],
+      "expected_complete": true,
+      "simulated_calls": [
+        "verify"
+      ],
+      "publishable": true,
+      "receipt": {
+        "outcome": "verified_complete",
+        "unit": "claims",
+        "verified_count": 1,
+        "required_count": null,
+        "missing": [],
+        "version": 1
+      },
+      "actual_complete": true,
+      "pass": true
+    },
+    {
+      "id": "opening",
+      "objective": "When does the Cedar observatory open?",
+      "criteria": [
+        "When does the Cedar observatory open?"
+      ],
+      "route": "informational",
+      "observed": [
+        [
+          "observatory.example.org",
+          "The Cedar observatory is open on Saturdays."
+        ]
+      ],
+      "captured": [
+        "The Cedar observatory is open on Saturdays."
+      ],
+      "proposed": [
+        "The Cedar observatory is open on Saturdays."
+      ],
+      "expected_complete": true,
+      "simulated_calls": [
+        "verify"
+      ],
+      "publishable": true,
+      "receipt": {
+        "outcome": "verified_complete",
+        "unit": "claims",
+        "verified_count": 1,
+        "required_count": null,
+        "missing": [],
+        "version": 1
+      },
+      "actual_complete": true,
+      "pass": true
+    },
+    {
+      "id": "opening_irrelevant",
+      "objective": "When does the Cedar observatory open?",
+      "criteria": [
+        "When does the Cedar observatory open?"
+      ],
+      "route": "informational",
+      "observed": [
+        [
+          "observatory.example.org",
+          "The Cedar observatory has a bronze sundial."
+        ]
+      ],
+      "captured": [
+        "The Cedar observatory has a bronze sundial."
+      ],
+      "proposed": [
+        "The Cedar observatory has a bronze sundial."
+      ],
+      "expected_complete": false,
+      "simulated_calls": [
+        "verify"
+      ],
+      "reason": "Goal verification incomplete: Missing evidence for requested topic: event_time; Insufficient subject coverage: When does the Cedar",
+      "actual_complete": false,
+      "pass": true
+    },
+    {
+      "id": "price_paraphrase",
+      "objective": "How much does the Marigold cabinet cost?",
+      "criteria": [
+        "How much does the Marigold cabinet cost?"
+      ],
+      "route": "informational",
+      "observed": [
+        [
+          "observatory.example.org",
+          "The Marigold cabinet costs \u20ac52."
+        ]
+      ],
+      "captured": [
+        "The Marigold cabinet costs \u20ac52."
+      ],
+      "proposed": [
+        "The Marigold cabinet costs \u20ac52."
+      ],
+      "expected_complete": true,
+      "simulated_calls": [
+        "verify"
+      ],
+      "publishable": true,
+      "receipt": {
+        "outcome": "verified_complete",
+        "unit": "claims",
+        "verified_count": 1,
+        "required_count": null,
+        "missing": [],
+        "version": 1
+      },
+      "actual_complete": true,
+      "pass": true
+    },
+    {
+      "id": "wrong_metric",
+      "objective": "What is the weight of the Cedar telescope?",
+      "criteria": [
+        "What is the weight of the Cedar telescope?"
+      ],
+      "route": "informational",
+      "observed": [
+        [
+          "observatory.example.org",
+          "The Cedar tank has a current capacity of 120 litres."
+        ]
+      ],
+      "captured": [],
+      "proposed": [
+        "The Cedar tank has a current capacity of 120 litres."
+      ],
+      "expected_complete": false,
+      "simulated_calls": [],
+      "reason": "Unobserved or rejected at initial capture",
+      "actual_complete": false,
+      "pass": true
+    },
+    {
+      "id": "two_independent_one",
+      "objective": "What is the price of the Marigold cabinet? Use two independent sources.",
+      "criteria": [
+        "What is the price of the Marigold cabinet? Use two independent sources."
+      ],
+      "route": "informational",
+      "observed": [
+        [
+          "observatory.example.org",
+          "The Marigold cabinet costs \u20ac52."
+        ]
+      ],
+      "captured": [
+        "The Marigold cabinet costs \u20ac52."
+      ],
+      "proposed": [
+        "The Marigold cabinet costs \u20ac52."
+      ],
+      "expected_complete": false,
+      "simulated_calls": [
+        "verify"
+      ],
+      "reason": "Goal verification incomplete: Missing evidence for requested topic: source_count; Missing evidence for requested topic: corroborat",
+      "actual_complete": false,
+      "pass": true
+    },
+    {
+      "id": "two_independent_same_page",
+      "objective": "What is the price of the Marigold cabinet? Use two independent sources.",
+      "criteria": [
+        "What is the price of the Marigold cabinet? Use two independent sources."
+      ],
+      "route": "informational",
+      "observed": [
+        [
+          "observatory.example.org",
+          "The Marigold cabinet costs \u20ac52."
+        ],
+        [
+          "observatory.example.org",
+          "Our December catalogue gives the Marigold cabinet price as \u20ac52."
+        ]
+      ],
+      "captured": [
+        "The Marigold cabinet costs \u20ac52.",
+        "Our December catalogue gives the Marigold cabinet price as \u20ac52."
+      ],
+      "proposed": [
+        "The Marigold cabinet costs \u20ac52.",
+        "Our December catalogue gives the Marigold cabinet price as \u20ac52."
+      ],
+      "expected_complete": false,
+      "simulated_calls": [
+        "verify"
+      ],
+      "reason": "Goal verification incomplete: Missing evidence for requested topic: source_count; Missing evidence for requested topic: corroborat",
+      "actual_complete": false,
+      "pass": true
+    },
+    {
+      "id": "two_independent_copies",
+      "objective": "What is the price of the Marigold cabinet? Use two independent sources.",
+      "criteria": [
+        "What is the price of the Marigold cabinet? Use two independent sources."
+      ],
+      "route": "informational",
+      "observed": [
+        [
+          "observatory.example.org",
+          "The Marigold cabinet costs \u20ac52."
+        ],
+        [
+          "review.example.net",
+          "The Marigold cabinet costs \u20ac52."
+        ]
+      ],
+      "captured": [
+        "The Marigold cabinet costs \u20ac52."
+      ],
+      "proposed": [
+        "The Marigold cabinet costs \u20ac52."
+      ],
+      "expected_complete": false,
+      "simulated_calls": [
+        "verify"
+      ],
+      "reason": "Goal verification incomplete: Missing evidence for requested topic: source_count; Missing evidence for requested topic: corroborat",
+      "actual_complete": false,
+      "pass": true
+    },
+    {
+      "id": "two_independent_second_unrelated",
+      "objective": "What is the price of the Marigold cabinet? Use two independent sources.",
+      "criteria": [
+        "What is the price of the Marigold cabinet? Use two independent sources."
+      ],
+      "route": "informational",
+      "observed": [
+        [
+          "observatory.example.org",
+          "The Marigold cabinet costs \u20ac52."
+        ],
+        [
+          "review.example.net",
+          "The Marigold cabinet has two hinged shelves."
+        ]
+      ],
+      "captured": [
+        "The Marigold cabinet costs \u20ac52.",
+        "The Marigold cabinet has two hinged shelves."
+      ],
+      "proposed": [
+        "The Marigold cabinet costs \u20ac52.",
+        "The Marigold cabinet has two hinged shelves."
+      ],
+      "expected_complete": false,
+      "simulated_calls": [
+        "verify"
+      ],
+      "reason": "Goal verification incomplete: Missing evidence for requested topic: corroboration; Insufficient subject coverage: What is the pric",
+      "actual_complete": false,
+      "pass": true
+    },
+    {
+      "id": "two_independent_second_unused",
+      "objective": "What is the price of the Marigold cabinet? Use two independent sources.",
+      "criteria": [
+        "What is the price of the Marigold cabinet? Use two independent sources."
+      ],
+      "route": "informational",
+      "observed": [
+        [
+          "observatory.example.org",
+          "The Marigold cabinet costs \u20ac52."
+        ],
+        [
+          "review.example.net",
+          "Our December catalogue gives the Marigold cabinet price as \u20ac52."
+        ]
+      ],
+      "captured": [
+        "The Marigold cabinet costs \u20ac52.",
+        "Our December catalogue gives the Marigold cabinet price as \u20ac52."
+      ],
+      "proposed": [
+        "The Marigold cabinet costs \u20ac52."
+      ],
+      "expected_complete": false,
+      "simulated_calls": [
+        "verify"
+      ],
+      "reason": "Goal verification incomplete: Missing evidence for requested topic: source_count; Missing evidence for requested topic: corroborat",
+      "actual_complete": false,
+      "pass": true
+    },
+    {
+      "id": "multiple_sources_one",
+      "objective": "Verify the current capacity of the Cedar tank using multiple independent sources.",
+      "criteria": [
+        "Verify the current capacity of the Cedar tank using multiple independent sources."
+      ],
+      "route": "research",
+      "observed": [
+        [
+          "observatory.example.org",
+          "The Cedar tank has a current capacity of 120 litres."
+        ]
+      ],
+      "captured": [
+        "The Cedar tank has a current capacity of 120 litres."
+      ],
+      "proposed": [
+        "The Cedar tank has a current capacity of 120 litres."
+      ],
+      "expected_complete": false,
+      "simulated_calls": [
+        "verify"
+      ],
+      "reason": "Goal verification incomplete: Missing evidence for requested topic: source_count; Missing evidence for requested topic: corroborat",
+      "actual_complete": false,
+      "pass": true
+    },
+    {
+      "id": "cite_2_one",
+      "objective": "What powers the Cedar observatory? Cite 2 different sources.",
+      "criteria": [
+        "What powers the Cedar observatory? Cite 2 different sources."
+      ],
+      "route": "informational",
+      "observed": [
+        [
+          "observatory.example.org",
+          "The Cedar observatory is powered by solar panels."
+        ]
+      ],
+      "captured": [
+        "The Cedar observatory is powered by solar panels."
+      ],
+      "proposed": [
+        "The Cedar observatory is powered by solar panels."
+      ],
+      "expected_complete": false,
+      "simulated_calls": [
+        "verify"
+      ],
+      "reason": "Goal verification incomplete: Missing evidence for requested topic: source_count; Missing evidence for requested topic: corroborat",
+      "actual_complete": false,
+      "pass": true
+    },
+    {
+      "id": "cite_2_both",
+      "objective": "What powers the Cedar observatory? Cite 2 different sources.",
+      "criteria": [
+        "What powers the Cedar observatory? Cite 2 different sources."
+      ],
+      "route": "informational",
+      "observed": [
+        [
+          "observatory.example.org",
+          "The Cedar observatory is powered by solar panels."
+        ],
+        [
+          "review.example.net",
+          "The Cedar observatory uses a solar array to generate electricity."
+        ]
+      ],
+      "captured": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory uses a solar array to generate electricity."
+      ],
+      "proposed": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory uses a solar array to generate electricity."
+      ],
+      "expected_complete": true,
+      "simulated_calls": [
+        "verify"
+      ],
+      "publishable": true,
+      "receipt": {
+        "outcome": "verified_complete",
+        "unit": "claims",
+        "verified_count": 2,
+        "required_count": null,
+        "missing": [],
+        "version": 1
+      },
+      "actual_complete": true,
+      "pass": true
+    },
+    {
+      "id": "cite_2_same_page",
+      "objective": "What powers the Cedar observatory? Cite 2 different sources.",
+      "criteria": [
+        "What powers the Cedar observatory? Cite 2 different sources."
+      ],
+      "route": "informational",
+      "observed": [
+        [
+          "observatory.example.org",
+          "The Cedar observatory is powered by solar panels."
+        ],
+        [
+          "observatory.example.org",
+          "The Cedar observatory uses a solar array to generate electricity."
+        ]
+      ],
+      "captured": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory uses a solar array to generate electricity."
+      ],
+      "proposed": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory uses a solar array to generate electricity."
+      ],
+      "expected_complete": false,
+      "simulated_calls": [
+        "verify"
+      ],
+      "reason": "Goal verification incomplete: Missing evidence for requested topic: source_count; Missing evidence for requested topic: corroborat",
+      "actual_complete": false,
+      "pass": true
+    },
+    {
+      "id": "single_request_as_number",
+      "objective": "What is the price of the Marigold cabinet? Cite 1 source.",
+      "criteria": [
+        "What is the price of the Marigold cabinet? Cite 1 source."
+      ],
+      "route": "informational",
+      "observed": [
+        [
+          "observatory.example.org",
+          "The Marigold cabinet costs \u20ac52."
+        ]
+      ],
+      "captured": [
+        "The Marigold cabinet costs \u20ac52."
+      ],
+      "proposed": [
+        "The Marigold cabinet costs \u20ac52."
+      ],
+      "expected_complete": true,
+      "simulated_calls": [
+        "verify"
+      ],
+      "publishable": true,
+      "receipt": {
+        "outcome": "verified_complete",
+        "unit": "claims",
+        "verified_count": 1,
+        "required_count": null,
+        "missing": [],
+        "version": 1
+      },
+      "actual_complete": true,
+      "pass": true
+    },
+    {
+      "id": "what_powers_wrong",
+      "objective": "What powers the Cedar observatory?",
+      "criteria": [
+        "What powers the Cedar observatory?"
+      ],
+      "route": "informational",
+      "observed": [
+        [
+          "observatory.example.org",
+          "The Cedar observatory has a bronze sundial."
+        ]
+      ],
+      "captured": [
+        "The Cedar observatory has a bronze sundial."
+      ],
+      "proposed": [
+        "The Cedar observatory has a bronze sundial."
+      ],
+      "expected_complete": false,
+      "simulated_calls": [
+        "verify"
+      ],
+      "reason": "Goal verification incomplete: Missing evidence for requested topic: question_focus; Insufficient subject coverage: What powers the",
+      "actual_complete": false,
+      "pass": true
+    },
+    {
+      "id": "what_powers_correct",
+      "objective": "What powers the Cedar observatory?",
+      "criteria": [
+        "What powers the Cedar observatory?"
+      ],
+      "route": "informational",
+      "observed": [
+        [
+          "observatory.example.org",
+          "The Cedar observatory is powered by solar panels."
+        ]
+      ],
+      "captured": [
+        "The Cedar observatory is powered by solar panels."
+      ],
+      "proposed": [
+        "The Cedar observatory is powered by solar panels."
+      ],
+      "expected_complete": true,
+      "simulated_calls": [
+        "verify"
+      ],
+      "publishable": true,
+      "receipt": {
+        "outcome": "verified_complete",
+        "unit": "claims",
+        "verified_count": 1,
+        "required_count": null,
+        "missing": [],
+        "version": 1
+      },
+      "actual_complete": true,
+      "pass": true
+    },
+    {
+      "id": "joint_absent",
+      "objective": "Verify what powers the Cedar observatory and what are its opening days.",
+      "criteria": [
+        "Verify what powers the Cedar observatory and what are its opening days."
+      ],
+      "route": "research",
+      "observed": [
+        [
+          "observatory.example.org",
+          "The Cedar observatory is powered by solar panels."
+        ]
+      ],
+      "captured": [
+        "The Cedar observatory is powered by solar panels."
+      ],
+      "proposed": [
+        "The Cedar observatory is powered by solar panels."
+      ],
+      "expected_complete": false,
+      "simulated_calls": [
+        "verify"
+      ],
+      "reason": "Goal verification incomplete: Missing evidence for requested topic: event_time; Insufficient subject coverage: Verify what powers ",
+      "actual_complete": false,
+      "pass": true
+    },
+    {
+      "id": "joint_unselected",
+      "objective": "Verify what powers the Cedar observatory and what are its opening days.",
+      "criteria": [
+        "Verify what powers the Cedar observatory and what are its opening days."
+      ],
+      "route": "research",
+      "observed": [
+        [
+          "observatory.example.org",
+          "The Cedar observatory is powered by solar panels."
+        ],
+        [
+          "observatory.example.org",
+          "The Cedar observatory is open on Saturdays."
+        ]
+      ],
+      "captured": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory is open on Saturdays."
+      ],
+      "proposed": [
+        "The Cedar observatory is powered by solar panels."
+      ],
+      "expected_complete": false,
+      "simulated_calls": [
+        "verify"
+      ],
+      "reason": "Goal verification incomplete: Missing evidence for requested topic: event_time; Insufficient subject coverage: Verify what powers ",
+      "actual_complete": false,
+      "pass": true
+    },
+    {
+      "id": "joint_correct",
+      "objective": "Verify what powers the Cedar observatory and what are its opening days.",
+      "criteria": [
+        "Verify what powers the Cedar observatory and what are its opening days."
+      ],
+      "route": "research",
+      "observed": [
+        [
+          "observatory.example.org",
+          "The Cedar observatory is powered by solar panels."
+        ],
+        [
+          "observatory.example.org",
+          "The Cedar observatory is open on Saturdays."
+        ]
+      ],
+      "captured": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory is open on Saturdays."
+      ],
+      "proposed": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory is open on Saturdays."
+      ],
+      "expected_complete": true,
+      "simulated_calls": [
+        "verify"
+      ],
+      "publishable": true,
+      "receipt": {
+        "outcome": "verified_complete",
+        "unit": "claims",
+        "verified_count": 2,
+        "required_count": null,
+        "missing": [],
+        "version": 1
+      },
+      "actual_complete": true,
+      "pass": true
+    },
+    {
+      "id": "split_absent",
+      "objective": "Verify what powers the Cedar observatory and what are its opening days.",
+      "criteria": [
+        "What powers the Cedar observatory?",
+        "What are its opening days?"
+      ],
+      "route": "research",
+      "observed": [
+        [
+          "observatory.example.org",
+          "The Cedar observatory is powered by solar panels."
+        ]
+      ],
+      "captured": [
+        "The Cedar observatory is powered by solar panels."
+      ],
+      "proposed": [
+        "The Cedar observatory is powered by solar panels."
+      ],
+      "expected_complete": false,
+      "simulated_calls": [
+        "verify"
+      ],
+      "reason": "Goal verification incomplete: Missing evidence for requested topic: What are its opening days?; Insufficient subject coverage: Wha",
+      "actual_complete": false,
+      "pass": true
+    },
+    {
+      "id": "split_unselected",
+      "objective": "Verify what powers the Cedar observatory and what are its opening days.",
+      "criteria": [
+        "What powers the Cedar observatory?",
+        "What are its opening days?"
+      ],
+      "route": "research",
+      "observed": [
+        [
+          "observatory.example.org",
+          "The Cedar observatory is powered by solar panels."
+        ],
+        [
+          "observatory.example.org",
+          "The Cedar observatory is open on Saturdays."
+        ]
+      ],
+      "captured": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory is open on Saturdays."
+      ],
+      "proposed": [
+        "The Cedar observatory is powered by solar panels."
+      ],
+      "expected_complete": false,
+      "simulated_calls": [
+        "verify"
+      ],
+      "reason": "Goal verification incomplete: Missing evidence for requested topic: What are its opening days?; Insufficient subject coverage: Wha",
+      "actual_complete": false,
+      "pass": true
+    },
+    {
+      "id": "split_correct",
+      "objective": "Verify what powers the Cedar observatory and what are its opening days.",
+      "criteria": [
+        "What powers the Cedar observatory?",
+        "What are its opening days?"
+      ],
+      "route": "research",
+      "observed": [
+        [
+          "observatory.example.org",
+          "The Cedar observatory is powered by solar panels."
+        ],
+        [
+          "observatory.example.org",
+          "The Cedar observatory is open on Saturdays."
+        ]
+      ],
+      "captured": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory is open on Saturdays."
+      ],
+      "proposed": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory is open on Saturdays."
+      ],
+      "expected_complete": true,
+      "simulated_calls": [
+        "verify"
+      ],
+      "publishable": true,
+      "receipt": {
+        "outcome": "verified_complete",
+        "unit": "claims",
+        "verified_count": 2,
+        "required_count": null,
+        "missing": [],
+        "version": 1
+      },
+      "actual_complete": true,
+      "pass": true
+    }
+  ]
+}

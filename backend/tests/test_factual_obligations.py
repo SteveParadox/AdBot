@@ -76,3 +76,31 @@ def test_repeated_assertions_and_unselected_citations_cannot_make_up_a_count():
                            "The Monsoon survey studied 800 villages in 2012.")
     assert coverage_gaps(question, [], [*claims, claims[0]], rows) == ["fact_count"]
     assert fact_audit(question, [], claims, rows)[0]["verified"] == 1
+
+
+def test_one_relation_cannot_be_counted_twice_and_assignment_need_not_be_greedy():
+    question = "Give one fact about the Sintra mine and one fact about the Mica cave."
+    claims, rows = fixture("The Sintra mine and the Mica cave share an access route.",
+                           "The Sintra mine closed in 1964.")
+    assert coverage_gaps(question, [], claims[:1], rows) == ["fact_allocation"]
+    assert not coverage_gaps(question, [], claims, rows)
+
+
+def test_reordered_terms_in_duplicate_citations_do_not_add_facts():
+    question = "Give two facts about the Yukon library."
+    claims, rows = fixture("The Yukon library has a workshop.", "A workshop is at the Yukon library.")
+    assert coverage_gaps(question, [], claims, rows) == ["fact_count"]
+
+
+@pytest.mark.parametrize(("question", "answer", "covered"), [
+    ("What is the price of the Lattice trellis?", "The Lattice trellis has a $7 installation fee.", False),
+    ("What is the price of the Lattice trellis?", "The Lattice trellis is $59.", True),
+    ("How much does the Lattice trellis cost?", "The price of the Lattice trellis is $61.", True),
+    ("When does Hawthorne Gallery close?", "Hawthorne Gallery does not close on Sundays.", False),
+    ("When does Hawthorne Gallery close?", "Hawthorne Gallery closes daily at 6 pm.", True),
+    ("Who designed the Mellor monument?", "Y. Flynn did not design the Mellor monument.", False),
+    ("Who designed the Mellor monument?", "D. Holt designed the Mellor monument.", True),
+])
+def test_the_answer_must_bind_the_dimension_and_assert_the_requested_event(question, answer, covered):
+    claims, rows = fixture(answer)
+    assert (not coverage_gaps(question, [], claims, rows)) is covered

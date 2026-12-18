@@ -11,7 +11,7 @@ import re
 from .integrity import MONEY, NUMBER, quantities
 from .ranking import TOKEN, domain_group, supporting_lineages
 from .requirements import fact_limits, facets, normalized, source_limit, terms
-from .statements import statements
+from .statements import NEGATION, statements
 
 
 _TIME = re.compile(
@@ -26,7 +26,7 @@ _TIME = re.compile(
 _CONDITION = re.compile(r"\b(?:if|once|upon|after|before|during|whenever|when|until)\b", re.I)
 _FIELD = re.compile(r"^[^:]{1,60}:\s+\S")
 _UNKNOWN = re.compile(r"\b(?:unknown|unconfirmed|unspecified|not (?:yet )?(?:available|known|confirmed|stated|given|specified))\b", re.I)
-_PRICE = terms("price")
+_PRICE = terms("price cost")
 _FREE = terms("free")
 _WEAK = terms("only also both latest current currently use used very all some now report according here")
 _MAX_REQUIREMENTS = 32
@@ -40,17 +40,24 @@ class Part:
     temporal: bool
     condition: bool
     values: frozenset
+    currency_label: frozenset[str] | None
+    negative: bool
+
+    def about(self, facet, context):
+        requested_denial = "not" in facet.subject or "not" in facet.predicate
+        return facet.subject <= (self.words | context) and self.negative == requested_denial
 
     def answers(self, facet, context):
-        if not facet.subject <= (self.words | context) or not facet.predicate <= self.words:
+        if not self.about(facet, context) or not (facet.predicate - _PRICE) <= self.words:
             return False
         if facet.temporal and not (self.temporal or facet.conditional and self.condition):
             return False
-        if facet.numeric and not self.values:
-            return False
-        if _PRICE <= facet.predicate and not (self.values or _FREE <= self.words):
-            return False
-        return True
+        if facet.predicate & _PRICE:
+            # Currency elsewhere in a sentence could be an ancillary fee.
+            # Accept a bare amount only if its label is the requested subject.
+            bare = self.currency_label is not None and self.currency_label <= facet.subject
+            return _FREE <= self.words or bool(self.values and (bare or self.words & _PRICE))
+        return not facet.numeric or bool(self.values)
 
 
 def _parts(text):
@@ -59,10 +66,11 @@ def _parts(text):
             continue
         values = frozenset(quantities(part)) if NUMBER.search(part) else frozenset()
         money = any(unit.split("/")[0] in MONEY for unit, _ in values)
-        words = terms(part) | (_PRICE if money else set())
+        words = terms(part)
         if words:
             yield Part(words, tuple(TOKEN.findall(normalized(part))), bool(_TIME.search(part)),
-                       bool(_CONDITION.search(part)), values)
+                       bool(_CONDITION.search(part)), values, terms(NUMBER.sub(" ", part)) if money else None,
+                       bool(NEGATION.search(part)))
 
 
 def _context(row):
@@ -113,16 +121,16 @@ def _within_budget(pairs, obligations):
     return comparisons * obligations <= _MAX_COMPARISONS
 
 
-def _count(subject, pairs):
+def _facts(subject, pairs):
     """At most one fact per claim and one use per supporting statement.
 
     Match within the same assertion, not across unrelated sentences in one
     quote. Prefer the strongest match before deduplication, so a repeated
     claim cannot switch to a weaker citation to increment the counter.
     """
-    used, accepted = set(), set()
-    for answers, citations in pairs:
-        candidates = []
+    used, accepted, matches = set(), set(), set()
+    for index, (answers, citations) in enumerate(pairs):
+        best = None
         for _, context, parts in citations:
             for answer in answers:
                 if not subject <= answer.words | context:
@@ -132,31 +140,60 @@ def _count(subject, pairs):
                         continue
                     overlap = (part.words & answer.words) - subject - _WEAK
                     if overlap:
-                        candidates.append((len(overlap), part.identity, answer.identity))
-        if candidates:
-            _, source, assertion = max(candidates)
+                        score = (len(overlap), part.identity, answer.identity)
+                        if best is None or score > best[0]:
+                            best = (score, part.words - _WEAK, answer.words - _WEAK)
+        if best:
+            _, source, assertion = best
             if source not in used and assertion not in accepted:
                 used.add(source)
                 accepted.add(assertion)
-    return len(accepted)
+                matches.add(index)
+    return matches
 
 
 def count_distinct(claims, evidence):
     pairs = list(_pairs(claims, evidence))
-    return _count(frozenset(), pairs) if _within_budget(pairs, 1) else 0
+    return len(_facts(frozenset(), pairs)) if _within_budget(pairs, 1) else 0
+
+
+def _separate(groups):
+    """Match each minimum to its own claim without greedy topic-order errors."""
+    owners = {}
+
+    def assign(topic, seen):
+        # Every slot within a topic has the same options. Visit that
+        # group once per augmentation, bounding depth by the topic cap.
+        if topic in seen:
+            return False
+        seen.add(topic)
+        for claim in groups[topic][1]:
+            if claim not in owners or assign(owners[claim], seen):
+                owners[claim] = topic
+                return True
+        return False
+
+    # Never loop over or allocate an array from an unbounded requested count.
+    if sum(n for n, _ in groups) > len(set().union(*(matches for _, matches in groups))):
+        return False
+    return all(assign(topic, set()) for topic, (minimum, _) in enumerate(groups) for _ in range(minimum))
 
 
 def _audit(limits, pairs):
-    for item in limits:
-        topic = terms(item.topic)
-        count = _count(topic, pairs)
+    matches = [(item, _facts(terms(item.topic), pairs)) for item in limits]
+    groups = [(item.minimum, ids) for item, ids in matches if item.topic]
+    disjoint = len(groups) < 2 or any(n > len(ids) for n, ids in groups) or _separate(groups)
+    for item, ids in matches:
+        count = len(ids)
         gap = None
-        if item.unresolved or (item.topic and not topic):
+        if item.unresolved or (item.topic and not terms(item.topic)):
             gap = "unresolved_fact_scope"
         elif count < item.minimum:
             gap = "fact_count"
         elif item.maximum is not None and count > item.maximum:
             gap = "maximum_fact_count"
+        elif item.topic and not disjoint:
+            gap = "fact_allocation"
         yield {"topic": item.topic, "minimum": item.minimum, "maximum": item.maximum,
                "verified": count, "gap": gap}
 
@@ -189,13 +226,13 @@ def _witnesses(facet, pairs, *, corroborate):
     for proposals, citations in pairs:
         for key, context, parts in citations:
             for proposal in proposals:
-                if not facet.subject <= proposal.words | context:
+                if not proposal.about(facet, context):
                     continue
                 direct = proposal.answers(facet, context)
                 if not direct and not corroborate:
                     continue
                 for part in parts:
-                    if not facet.subject <= part.words | context:
+                    if not part.about(facet, context):
                         continue
                     overlap = (proposal.words & part.words) - facet.subject - facet.predicate - _WEAK
                     if not overlap:

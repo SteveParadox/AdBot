@@ -5,7 +5,7 @@ The agent additionally requires named verification checks and durable steps.
 """
 
 from ..research.coverage import answers_time, count_distinct, coverage_gaps, facet_hits, fact_audit, passages
-from ..research.requirements import facets
+from ..research.requirements import fact_limits, facets, source_limit
 from .research import STOP, coverage, ranking_gap, research_terms
 
 
@@ -50,6 +50,20 @@ def _matching(requested, excerpts):
     return set.union(*groups) if groups and all(groups) else set()
 
 
+def _bounded(spec, criterion, rows, claims=None):
+    """Test count and origin requirements on their own evidence subset."""
+    if criterion not in spec.get("success_criteria", ()) or not (source_limit([criterion]) or fact_limits([criterion])):
+        return None
+    if claims is None:
+        # Check only whether these observed excerpts can supply the requested
+        # evidence. This discovery hint never grants a positive verdict, and
+        # additional alternatives on the page need not appear in the answer.
+        excerpts = [{"text": row["quote"], "evidence_ids": [key]} for key, row in rows.items()]
+        gaps = coverage_gaps(criterion, (), excerpts, rows)
+        return not set(gaps) - {"maximum_fact_count", "maximum_source_count"}
+    return not coverage_gaps(criterion, (), claims, rows)
+
+
 def observed_coverage(spec, evidence, entities, criteria):
     """Re-derive branch progress from present observations, including after resume."""
     progress = coverage(evidence, entities, criteria)
@@ -57,6 +71,10 @@ def observed_coverage(spec, evidence, entities, criteria):
     topics, excerpts = {}, None
     for rule, candidates in progress["criteria"].items():
         requested = _requested(spec, rule)
+        bounded = _bounded(spec, rule, rows)
+        if bounded is not None:
+            progress["criteria"][rule] = list(rows) if bounded else []
+            continue
         if requested:
             # Morphological variants can answer the question even if the
             # discovery ranker missed them. A topical page alone cannot.
@@ -78,13 +96,16 @@ def observed_coverage(spec, evidence, entities, criteria):
 def requirement_supported(spec, criterion, citations, evidence, claims=None):
     """Check the criterion's own citations before any aggregate decision."""
     requested = _requested(spec, criterion)
+    rows = {row["id"]: row for row in evidence if row["id"] in citations}
+    bounded = _bounded(spec, criterion, rows, claims)
+    if bounded is not None:
+        return bounded
     if requested:
-        rows = {row["id"]: row for row in evidence if row["id"] in citations}
         return bool(_matching(requested, passages(rows)))
     distinct = distinguishing_terms(spec, criterion)
     if not distinct:
         return True
-    relevant = {row["id"] for row in evidence if row["id"] in citations and distinct & _topics(row["quote"])}
+    relevant = {key for key, row in rows.items() if distinct & _topics(row["quote"])}
     if not relevant:
         return False
     if claims is None:
@@ -115,13 +136,21 @@ def research_gaps(spec, checks, evidence, claims):
     rules = spec.get("success_criteria", ())
     citations = {key for item in claims for key in item.get("evidence_ids", [])}
     rows = {row["id"]: row for row in evidence if row["id"] in citations}
+    objective = spec.get("objective", "")
+    if len(rules) == 1 and rules[0] == objective:
+        assigned = by_criterion.get(objective, set())
+        if not assigned:
+            return [objective]
+        # The sole criterion is the full request. Evaluate once and report
+        # the exact gap, using only the verified citation intersection.
+        return coverage_gaps(objective, (), claims, {key: row for key, row in rows.items() if key in assigned})
     missing = [key for key in rules if key not in by_criterion
                or not requirement_supported(spec, key, by_criterion[key], rows.values(), claims)]
     if missing:
         return missing
-    if ranking_gap(spec.get("objective", ""), rows.values()):
+    if ranking_gap(objective, rows.values()):
         return ["Rankings require cited descriptions of each alternative and support for the requested use"]
-    return coverage_gaps(spec.get("objective", ""), rules, claims, rows)
+    return coverage_gaps(objective, rules, claims, rows)
 
 
 def _observations(evidence, supported):
@@ -130,11 +159,28 @@ def _observations(evidence, supported):
     return by_id if len(by_id) == len(rows) else {}
 
 
-def count_facts(objective, claims, evidence, supported):
+def _fact_counts(objective, criteria, claims, evidence, supported):
     observations = _observations(evidence, supported)
     items = list(claims)
-    audit = fact_audit(objective, (), items, observations)
+    audit = fact_audit(objective, criteria, items, observations)
     if len(audit) == 1:
-        return audit[0]["verified"]
+        return audit[0]["verified"], audit
     distinct = count_distinct(items, observations)
-    return min(distinct, sum(row["verified"] for row in audit)) if audit else distinct
+    verified = min(distinct, sum(row["verified"] for row in audit)) if audit else distinct
+    return verified, audit
+
+
+def count_facts(objective, claims, evidence, supported):
+    return _fact_counts(objective, (), claims, evidence, supported)[0]
+
+
+def fact_verdict(quantity, objective, criteria, claims, evidence, supported):
+    """Use the same per-topic and aggregate checks at completion and worker handoff."""
+    from .outcomes import quantity_verdict
+
+    count, audit = _fact_counts(objective, criteria, claims, evidence, supported)
+    checked = quantity_verdict(quantity, dataset_size=count)
+    checked["missing"].extend(dict.fromkeys(row["gap"] for row in audit if row["gap"]))
+    if checked["missing"] and checked["outcome"] == "verified_complete":
+        checked["outcome"] = "verified_partial"
+    return checked
