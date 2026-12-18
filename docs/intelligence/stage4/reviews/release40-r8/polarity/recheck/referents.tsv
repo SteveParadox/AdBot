@@ -1,0 +1,7 @@
+header	answer	permit
+Accessory only	Yes	0
+Accessory only	Confirmed	0
+Accessory only	It is confirmed.	0
+Accessory only	This is correct.	0
+Accessory only	That is correct.	0
+Accessory only	No	1
