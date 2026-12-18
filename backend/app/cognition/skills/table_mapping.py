@@ -12,8 +12,9 @@ from unicodedata import normalize
 from ...agent.claim_review import publishable
 from ...agent.routing import exhaustive_request, requested_operation, task_text_only, words
 from ...agent.structure import RecordCapture, map_group, rejected_group, summarize_structure
-from ...db import AgentStep
+from ...db import AgentStep, Job, Website
 from ...document_status import usable_document
+from ...security import Policy
 from ..memory.screening import screened
 from .projection import MAX_COLUMNS, comparison_key
 
@@ -147,9 +148,19 @@ def learn(session, task):
             or task.memory["structured_capture"].get("exhaustive")):
         return None
     step = session.get(AgentStep, records[0]["step_id"])
-    if (not step or step.job_id != task.job_id or step.status != "succeeded"
+    if (not step or type(records[0]["step_id"]) is not int or step.job_id != task.job_id or step.status != "succeeded"
             or step.decision.get("decision") != "CAPTURE_RECORDS" or step.outcome.get("decision_origin") != "model"):
         return None
+    # Replay requires the training source still to be in bounds, even when
+    # only its field names would be transferred. Check both scopes without
+    # navigating or contacting the historical site.
+    job = session.get(Job, task.job_id)
+    site = session.get(Website, job.website_id)
+    if not site or site.owner != job.owner:
+        return None
+    source = step.observation["url"]
+    Policy(job.snapshot["allowed_domains"], job.snapshot["configuration"]).check(source)
+    Policy(site.allowed_domains, site.configuration).check(source)
     capture = RecordCapture.model_validate(step.decision["capture"])
     if capture.exhaustive or capture.total_quote or len(step.observation.get("record_groups", [])) != 1:
         return None
@@ -165,7 +176,7 @@ def learn(session, task):
     for record in records:
         fields = record["fields"]
         key = fields[identity]
-        if (record.get("identity") != key or stored.get(key) != record
+        if (type(record.get("step_id")) is not int or record.get("identity") != key or stored.get(key) != record
                 or record.get("classification_evidence") not in fields.values()
                 or len(set(words(record["classification_evidence"])) - set(words(key))) < 3
                 or record["source_url"] != step.observation["url"]):
@@ -184,4 +195,5 @@ def learn(session, task):
     if checked_capture(table, groups, identity) is None:
         return None
     return {"strategy": STRATEGY, "identity_field": identity, "proposal_limit": 1, "row_limit": MAX_ROWS,
-            "trace_digest": _digest([step.id, table.fingerprint, capture.model_dump(), task.memory["completion_digest"]])}
+            "trace_digest": _digest([step.id, table.fingerprint, capture.model_dump(), task.memory["completion_digest"],
+                                     job.execution_state["objective_outcome"], source, job.owner, job.website_id])}

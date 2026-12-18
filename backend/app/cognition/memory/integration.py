@@ -17,7 +17,9 @@ def terminal_receipt_allows_learning(session, job, task):
     if not isinstance(state, dict) or uncertain(state):
         return False
     if "objective_outcome" not in state:
-        return not state.get("effect_ledger")
+        # Neither half of a modern terminal receipt may be discarded to
+        # reinterpret the remaining task as pre-verification history.
+        return not state.get("effect_ledger") and not (task and "completion_digest" in (task.memory or {}))
     receipt = state["objective_outcome"]
     if not task or task.job_id != job.id or not isinstance(receipt, dict) or receipt.get("outcome") != "verified_complete":
         return False

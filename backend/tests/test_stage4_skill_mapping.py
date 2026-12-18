@@ -7,7 +7,7 @@ import pytest
 from sqlalchemy import select
 
 from app.agent.claim_review import completion_digest
-from app.agent.outcomes import bind_capture
+from app.agent.outcomes import bind_capture, receipt_for
 from app.agent.qualification import refresh
 from app.agent.structure import add_capture, RecordCapture, summarize_structure
 from app.cognition.memory import integration, service
@@ -42,7 +42,10 @@ def page(source=False):
 def training(site, *, receipt=True, origin="model", criterion=SOURCE, mode="autonomous", unrelated=False):
     observation, groups = page(True)
     with transaction() as session:
-        job = Job(owner=OWNER, website_id=site, job_type="agent", status="completed", snapshot={})
+        website = session.get(Website, site)
+        observation["url"] = website.base_url.rstrip("/") + "/list"
+        job = Job(owner=OWNER, website_id=site, job_type="agent", status="completed",
+                  snapshot={"allowed_domains": website.allowed_domains, "configuration": website.configuration})
         session.add(job)
         session.flush()
         task = AgentTask(job_id=job.id, mode=mode, objective=SOURCE, options=OPTIONS)
@@ -81,6 +84,9 @@ def training(site, *, receipt=True, origin="model", criterion=SOURCE, mode="auto
         refresh(SOURCE, memory, settings())
         task.memory = memory
         session.flush()
+        if receipt:
+            job.execution_state = {"objective_outcome": receipt_for(task, job, task.result, publishable=True)}
+            session.flush()
         integration.task_outcome(session, job, task.objective, task.result)
         return job.id
 
@@ -139,7 +145,8 @@ def test_approved_mapper_has_a_separate_permission_and_independent_fixtures(clie
 
 
 @pytest.mark.parametrize("change", ["expired", "deleted", "disputed", "tampered", "failed_fixtures", "retired",
-                                      "opt_out", "quarantined", "source_cancelled", "source_receipt", "source_trace"])
+                                      "opt_out", "quarantined", "source_cancelled", "source_receipt", "source_trace",
+                                      "dropped_outcome", "dropped_both", "changed_count", "source_excluded"])
 def test_revalidate_at_selection_and_immediately_before_execution(client, target, change):
     site = target["id"]
     item = active(client, site)
@@ -158,9 +165,22 @@ def test_revalidate_at_selection_and_immediately_before_execution(client, target
             service.forget(session, service.Scope(OWNER, site), [episode.id])
         if change == "source_cancelled":
             session.get(Job, item["source_job_id"]).cancel_requested = True
+        if change == "source_excluded":
+            website = session.get(Website, site)
+            website.configuration = {**website.configuration, "excluded_patterns": ["*/list"]}
         if change == "source_receipt":
             task = session.get(AgentTask, item["source_job_id"])
             task.memory = {**task.memory, "completion_digest": "0" * 64}
+        if change in ("dropped_outcome", "dropped_both", "changed_count"):
+            job = session.get(Job, item["source_job_id"])
+            if change == "changed_count":
+                job.execution_state = {"objective_outcome": {
+                    **job.execution_state["objective_outcome"], "verified_count": 1000}}
+            else:
+                job.execution_state = {}
+            if change == "dropped_both":
+                task = session.get(AgentTask, job.id)
+                task.memory = {k: v for k, v in task.memory.items() if k != "completion_digest"}
         if change == "source_trace":
             step = session.scalar(select(AgentStep).where(AgentStep.job_id == item["source_job_id"]))
             step.outcome = {"decision_origin": "unknown"}

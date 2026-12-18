@@ -62,8 +62,9 @@ def _check_episode(session, job, task, episode):
     if (not terminal_receipt_allows_learning(session, job, task) or episode.usefulness < 0
             or episode.properties.get("outcome") in {"partial", "failed"}):
         raise ValueError("Source requires current verification or feedback review")
-    if "objective_outcome" in job.execution_state and (
-            not (task.memory or {}).get("completion_digest") or episode.properties.get("worker_receipt") != "confirmed"
+    if ("objective_outcome" in job.execution_state or episode.properties.get("worker_receipt") == "confirmed") and (
+            "objective_outcome" not in job.execution_state or not (task.memory or {}).get("completion_digest")
+            or episode.properties.get("worker_receipt") != "confirmed"
             or episode.properties.get("outcome") != "verified"):
         raise ValueError("Current worker receipt missing")
 
