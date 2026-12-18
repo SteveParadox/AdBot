@@ -90,7 +90,16 @@ async def _execute(job_id, token):
     if initialized is None:
         return
     runner, kind, budget = initialized
-    browser_task = asyncio.create_task(runner.run())
+    # A pause, cancellation or emergency stop may have arrived after claim.
+    # Let the existing monitor validate ownership and controls before run()
+    # can open a browser, send a request or write an artifact.
+    runner.gate.clear()
+
+    async def dispatch():
+        await runner.gate.wait()
+        await runner.run()
+
+    browser_task = asyncio.create_task(dispatch())
 
     last_beat = 0
 
