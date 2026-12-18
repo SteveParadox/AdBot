@@ -286,12 +286,46 @@ def _complete_claim(job, leases, require_execution):
     names.discard(execution)
     # Every claim has exactly one browser slot and an agent has a second,
     # independent slot. The number originally allocated survives cap changes.
-    for prefix in ("slot:", "agent-slot:") if job.job_type == "agent" else ("slot:",):
+    required_slots = ("slot:", "agent-slot:") if job.job_type == "agent" else ("slot:",)
+    for prefix in required_slots:
         slots = {key for key in names if re.fullmatch(prefix + r"[0-9]+", key)}
         if len(slots) != 1:
             return False
         names -= slots
     return names == _domain_leases(job.snapshot["allowed_domains"])
+
+
+def _locked_claim(session, job, token, require_execution):
+    """Lock in the same order as release_lease, after the caller locks Job."""
+    if not token or job.lease_token != token or job.status not in LEASED:
+        return None
+    network = session.get(NetworkAssignment, job.id, with_for_update=True, populate_existing=True)
+    leases = session.scalars(select(Lease).where(Lease.token == token)
+                             .order_by(Lease.name).with_for_update().execution_options(populate_existing=True)).all()
+    if not _complete_claim(job, leases, require_execution):
+        return None
+    # A slot may have passed to a different job during any of the lock waits.
+    now = time.time()
+    deadlines = [job.lease_until, *(row.expires_at for row in leases)]
+    if network is not None:
+        if network.token == token:
+            if not network.active:
+                return None
+            deadlines.append(network.expires_at)
+        elif network.active and network.expires_at > now:
+            return None
+        else:
+            # A recovered identity can await rebinding by the new delivery.
+            network = None
+    if not all(deadline > now for deadline in deadlines):
+        return None
+    return min(deadlines), network, leases
+
+
+def claim_deadline(session, job, token, *, require_execution=True):
+    """Earliest live deadline under owned_job(write=True). Never renews a claim."""
+    current = _locked_claim(session, job, token, require_execution)
+    return current[0] if current else None
 
 
 def heartbeat(job_id, token, require_execution=False):
@@ -301,28 +335,18 @@ def heartbeat(job_id, token, require_execution=False):
             job = owned_job(session, job_id, token, write=True)
         except InterruptedError:
             return False
-        # An assignment is optional before a browser starts. Recovery can
-        # retain an inactive identity from a previous delivery for rebinding.
-        network = session.get(NetworkAssignment, job_id, with_for_update=True)
-        leases = session.scalars(select(Lease).where(Lease.token == token)
-                                 .order_by(Lease.name).with_for_update()).all()
-        # All blocking reads precede this timestamp. A slot may have passed
-        # to a different job while we were waiting for any of these locks.
+        current = _locked_claim(session, job, token, require_execution)
         now = time.time()
-        current_network = network is not None and network.token == token
-        conflict = network is not None and not current_network and network.active and network.expires_at > now
-        valid = (job.lease_until > now and _complete_claim(job, leases, require_execution)
-                 and all(row.expires_at > now for row in leases) and not conflict
-                 and (not current_network or network.active and network.expires_at > now))
-        if not valid:
+        if not current or current[0] <= now:
             # Fence follow-up actions immediately, even if the job row itself
             # had a later deadline than its missing or expired slot.
             job.lease_until = 0
             release_lease(session, job_id, token)
             return False
+        _, network, leases = current
         deadline = now + settings().lease_seconds
         job.lease_until = deadline
-        if current_network:
+        if network is not None:
             network.expires_at = deadline
         for row in leases:
             row.expires_at = deadline
