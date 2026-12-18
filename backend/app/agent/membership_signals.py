@@ -32,7 +32,7 @@ _NEEDS_DETAIL = _pattern(
 # description never names the class. Distinguish this from a present
 # capability triggered by an event ("sounds if the level is low").
 _PREREQUISITE = _pattern(
-    r"(?:subject to|pending|(?:up)?on) (?:approval|authori[sz]ation|completion|funding|conversion|modification)|"
+    r"(?:subject to|pending|after|(?:up)?on) (?:approval|authori[sz]ation|completion|funding|conversion|modification)|"
     r"(?:if|after|when|once|unless|provided(?: that)?|subject to) [^.!?;]{0,96}\b"
     r"(?:planned|proposed|future|pending|upcoming|(?:is|are|be|been|gets?) "
     r"(?:completed?|approved|commissioned|funded|secured|converted|upgraded|installed|modified|authori[sz]ed))"
@@ -90,7 +90,18 @@ _PRESENT = _pattern(r"now|at present|currently|current|today")
 _DISTANCE = _pattern(r"(?:(?:kilo)?met(?:er|re)s?|miles?|km|mi|yds?|yards?)(?: away)? from")
 _IRREALIS = _pattern(r"may|might|will|would|if|unless|could|planned|proposed|used to|pending")
 _TRANSFER = _pattern(r"(?:for|to|by|from|with) (?:[\w'-]+ ){1,5}who(?:se|m)?")
-_HOST = re.compile(r"\b(?:on|in|inside|into|through) (?:[\w'-]+ ){0,3}[\w-]+['’]s$")
+_HOST = re.compile(
+    r"\b(?:(?:on|in|inside|into|onto|through|with) (?:your|their|his|her|"
+    r"(?:[\w'-]+ ){0,3}(?:[\w-]+(?:['’]s|s['’])|existing))|"
+    r"(?:mounted|attached|fitted|installed|plugged) (?:in|inside|on|onto|into|to)(?: (?:an?|the))?)$"
+)
+_INTERFACE = _pattern(
+    r"(?:interfac(?:es?|ing)|communicat(?:es?|ing)|interact(?:s|ing)|pair(?:s|ing|ed)) (?:directly )?with"
+)
+_HISTORICAL = re.compile(
+    r"\b(?:formerly|previously)(?: (?:offered|marketed|sold|known|advertised|listed) as)?(?: (?:an?|the))?$"
+)
+_PAST_USE = re.compile(r"^\s+(?:was|were|had been) (?:used|employed|installed)\b")
 _ACCOMPANIMENT = re.compile(
     r"^(?P<primary>[\w'-]+(?: [\w'-]+){0,4}) with (?:an?|the)(?: [\w'-]+){0,3}$"
 )
@@ -121,7 +132,7 @@ _SCOPE_SUFFIX = re.compile(
     r"may not apply|cannot apply|need not apply)\b"
 )
 _OWN_OFFER = re.compile(
-    r"^(?:we|this(?: (?:product|service|package))?) (?:also |additionally )?"
+    r"^(?:we|this(?: (?:product|service|package))?) (?:also |additionally |now |currently )?"
     r"(?:offers?|sells?|provides?|supply|supplies|includes?)(?: (?:an?|the))?$"
 )
 _CONNECTIVE = frozenset(
@@ -614,10 +625,11 @@ def read(item, subject):
     relation = lead[offer_end:].strip()
     # "A cabinet with a basin" can offer both objects. A compatibility
     # statement or a part for use with another object still cannot.
+    host = _HOST.search(relation) or _INTERFACE.search(relation)
     coupled = _ACCOMPANIMENT.fullmatch(relation)
-    if coupled and not role:
+    if coupled and not role and not host:
         relation = coupled["primary"]
-    external = bool(_OTHER.search(relation) or _HOST.search(relation) or _TRANSFER.search(lead.rsplit(",", 1)[-1]))
+    external = bool(host or _OTHER.search(relation) or _TRANSFER.search(lead.rsplit(",", 1)[-1]))
     tail = text[mention.end():] if mention else ""
     has_boundary = re.match(
         r"$|[.,;:!?]|\s+(?:for|with|that|which|and|or|from|by|to|in|as|including|combined|included|together|"
@@ -633,6 +645,8 @@ def read(item, subject):
     conditional = "if" in text and _conditional_identity(text, subject)
     incomplete = bool(conditional or _PREREQUISITE.search(text) or "?" in text or status_only(text) or _needs_detail(text)
                       or len(missing) > 1 or any(_topic_only(text, value) for value in audiences))
+    if mention and (_HISTORICAL.search(lead) or _PAST_USE.match(tail)) and not _also_offered(text, noun):
+        incomplete = True
     inquiry = _UNANSWERED.search(text)
     if inquiry:
         if not direct and (missing_scope or _terms(subject) - seen):
@@ -648,7 +662,14 @@ def read(item, subject):
     availability = _availability(text, subject)
     incomplete = incomplete or availability == "unresolved"
     pending = availability == "pending"
-    secondary = external or bool(not direct and not incomplete and (role or _other_actor(text, subject)))
+    # A nominal bundle can have separate components. Retain actor checks
+    # for a larger dependent phrase such as "used in conjunction with".
+    component = words(coupled["primary"])[1:] if coupled else []
+    bundle = bool(component and not _CONNECTIVE.intersection(component)
+                  and not any(w.endswith(("ing", "ed")) for w in component))
+    secondary = external or bool(
+        not direct and not incomplete and (role or (not bundle and _other_actor(text, subject)))
+    )
     conflict = retracted(text) or _conflicting(
         text, denied, mention, direct=direct, secondary=secondary, subject=subject, audiences=audiences,
     )

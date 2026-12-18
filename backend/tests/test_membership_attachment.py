@@ -162,3 +162,47 @@ def test_ambiguous_intent_does_not_force_a_participle_challenge():
     # A noun phrase followed by "plans to" can also announce future work.
     text = "An office role selling rental plans to van owners."
     assert assess(text, "van rental roles", model=object())["prediction"] == "unknown"
+
+
+@pytest.mark.parametrize("text", [
+    "A temperature monitor reporting progress inside customers' drying ovens.",
+    "A wireless timer that controls the heat in your drying oven.",
+    "A power module installed in an existing drying oven.",
+    "A display that interfaces directly with the buyer’s drying oven.",
+    "A display that interfaces directly with the buyer's drying oven.",
+    "A cartridge interacting with a separate drying oven.",
+    "A status meter used in tandem with a separate drying oven.",
+    "A monitor linked with a separate drying oven.",
+    "A cartridge mounted in drying ovens.",
+    "A sensor attached to an operator's drying oven.",
+])
+def test_an_external_host_needs_detection_before_interpreting_a_bundle(text):
+    result = assess(text, "drying ovens", model=object())
+    assert result["prediction"] == "nonmatch"
+
+
+@pytest.mark.parametrize("text", [
+    "A drying oven. This listing is no longer active.",
+    "A drying oven. The offer has expired.",
+    "A drying oven. New shipments will start after approval.",
+    "We produce drying ovens. They are only a proposal.",
+    "Formerly a drying oven. It is now a cupboard.",
+    "A drying oven was used while testing this sample.",
+])
+def test_a_stale_or_unestablished_activity_cannot_be_made_current_by_a_confident_model(text):
+    assert assess(text, "drying ovens", model=Scores(supports=True))["prediction"] != "match"
+
+
+@pytest.mark.parametrize("text", [
+    "A drying oven. Temperature logging is available as an optional extra.",
+    "A drying oven and temperature monitor are included together.",
+    "A cupboard with a separate drying oven.",
+    "A cabinet with a separate drying oven included.",
+    "Formerly a drying oven supplier. We now sell drying ovens.",
+    "We provide a module for a buyer’s drying oven. We also sell drying ovens.",
+    "We sell drying ovens. A legacy offer for replacement parts has expired.",
+    "A drying oven that measures heat inside the chamber.",
+    "A drying oven with a status display.",
+])
+def test_narrow_attachment_and_status_guards_allow_a_real_primary_offering(text):
+    assert assess(text, "drying ovens", model=Scores(supports=True))["prediction"] == "match"

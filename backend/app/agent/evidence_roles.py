@@ -47,6 +47,10 @@ _NEGATIVE = re.compile(
 # listing needs an independently observed, unambiguous current statement.
 _RETRACTION = re.compile(
     r"(?:^|[.!?;\n])\s*(?:correction|retraction|erratum|disclaimer)\s*(?:[:.,!]|[-—]\s)|"
+    r"(?:^|[.!?;\n])\s*(?:(?:this|that|the|our) )?(?:listing|offer|item|product|service|entry) "
+    r"(?:(?:is|was) (?:inactive|no longer (?:active|valid|current))|(?:has )?expired)\b|"
+    r"\b(?:it|this|that|these|they) (?:is|are|remains?) (?:only|just|merely) "
+    r"(?:an? )?(?:proposals?|plans?|concepts?|illustrations?|examples?)\b|"
     r"(?:^|[.!?;\n])\s*(?:the )?(?:revised|corrected|replacement|superseding) "
     r"(?:listing|offering|product|item|service|description|claim)(?: is\b|[:—])|"
     r"\b(?:unverified|unsubstantiated|"
