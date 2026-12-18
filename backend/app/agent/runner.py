@@ -2707,13 +2707,13 @@ class AgentRunner(Runner):
             artifact = session.get(DatasetExport, self.id)
             source_scope = job.execution_state.get("agent_record_scope", {})
             scope = artifact.options.get("selected_record_hashes", source_scope) if artifact else source_scope
-            from ..extraction.exporter import intact
+            from ..extraction.exporter import checked_snapshot
             if (
                 not artifact
                 or not artifact.filename
                 or artifact.format != state["specification"]["output_format"]
                 or artifact.expires_at <= time.time()
-                or not intact(artifact, allow_legacy=True)
+                or not checked_snapshot(job, artifact, allow_legacy=True)
                 or not scope
                 or artifact.rows != len(scope)
                 or artifact.options.get("source_record_hashes") != source_scope
@@ -2845,8 +2845,8 @@ class AgentRunner(Runner):
                 try:
                     intact = bool(await database_call(self.artifact_verification_context))
                 except ValueError:
-                    # Record integrity and the lease are checked before this
-                    # branch. A missing or expired export must be regenerated.
+                    # Discard stale progress. The writer independently checks
+                    # the original receipt before any replay or new write.
                     intact = False
             if not intact:
                 self.memory.pop("export_artifact", None)
@@ -2880,7 +2880,7 @@ class AgentRunner(Runner):
         if state["specification"]["output_format"] not in {"csv", "json"}:
             raise ValueError("Select an explicit JSON or CSV output format")
         from ..db import DatasetExport, ExtractionRun
-        from ..extraction.exporter import export
+        from ..extraction.exporter import bind_intent, export
         from ..concurrency import IOExecutor
         import threading
 
@@ -2901,15 +2901,15 @@ class AgentRunner(Runner):
                     "query": self.options.get("dataset_query"),
                 }
                 if artifact is None:
-                    session.add(
-                        DatasetExport(
-                            job_id=self.id,
-                            dataset_id=snap["dataset_id"],
-                            format=state["specification"]["output_format"],
-                            options=options,
-                            expires_at=time.time() + settings().extraction_export_ttl_seconds,
-                        )
+                    artifact = DatasetExport(
+                        job_id=self.id,
+                        dataset_id=snap["dataset_id"],
+                        format=state["specification"]["output_format"],
+                        options=options,
+                        expires_at=time.time() + settings().extraction_export_ttl_seconds,
                     )
+                    bind_intent(job, artifact)
+                    session.add(artifact)
                 elif (artifact.format != state["specification"]["output_format"]
                       or artifact.dataset_id != snap["dataset_id"]
                       or any(artifact.options.get(k) != v for k, v in options.items())):

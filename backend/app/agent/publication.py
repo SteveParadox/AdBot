@@ -158,6 +158,11 @@ class Authority:
             from .source_scope import confirmed
             if not confirmed(session, task, runner):
                 return "failed"
+            if ("export_request" in job.execution_state or "export_receipt" in job.execution_state
+                    or (getattr(runner, "verified_result", None) or {}).get("artifact")):
+                from ..extraction.exporter import published
+                if not published(session, job):
+                    return "failed"
             # An approval may be retired while the independent verifier is
             # working. Hold the owner's policy lock through final publication.
             selected = getattr(runner, "reviewed_field", None)

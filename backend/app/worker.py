@@ -198,8 +198,8 @@ async def _execute(job_id, token, *, retire=False):
     except InterruptedError:
         # A cancelled approval can interrupt the runner before the watcher
         # polls. Re-enter the ownership fence before deciding the outcome.
-        if kind == "agent":
-            status, error = "failed", "Agent execution interrupted"
+        if kind in {"agent", "export"}:
+            status, error = "failed", f"{kind.title()} execution interrupted"
         else:
             status = None
     except TimeoutError:
@@ -460,11 +460,13 @@ async def _execute(job_id, token, *, retire=False):
             except _StopBeforeCommit:
                 # Only record cancellation after a confirmed rollback.
                 status, error = "cancelled", None
-            except (publication.DeadlineExpired, publication.ProjectionChanged):
+            except (publication.DeadlineExpired, publication.ProjectionChanged) as exc:
                 # SQL rolled back. Report a failure without publishing the
                 # proposal, entering learning, or restarting the browser.
                 publication_denied = True
                 status = "failed"
+                error = ("Session duration limit exceeded" if isinstance(exc, publication.DeadlineExpired)
+                         else "Publication inputs changed")
             except InterruptedError:
                 status = None
                 break
