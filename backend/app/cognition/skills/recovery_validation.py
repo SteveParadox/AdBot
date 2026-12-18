@@ -99,4 +99,3 @@ def compatible(receipt):
             all(type(receipt.get(key)) is int for key in ("passed", "challenges", "required", "baseline_passed"))
             and receipt["challenges"] == receipt["required"] == receipt["passed"] == SIZE
             and len(REJECT) <= receipt["baseline_passed"] < SIZE)
-

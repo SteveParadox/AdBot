@@ -206,4 +206,3 @@ def compatible(row):
                 and row.skill_id == stream(row.website_id, m["origin_digest"], pattern))
     except (KeyError, ValueError, TypeError):
         return False
-

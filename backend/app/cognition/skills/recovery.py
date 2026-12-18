@@ -101,4 +101,3 @@ def profile(objective, page):
           or control.get("type") != "button" or control.get("href")):
         return None
     return Pattern(control["role"], busy, digest([ENGINE, text]), digest([ENGINE, label, display(page).path]))
-

@@ -103,4 +103,3 @@ def test_altered_conditions_cannot_use_same_proposal(change):
     elif change == "blocked":
         screen["http_status"] = 401
     assert recovery.profile(question, screen) != expected
-

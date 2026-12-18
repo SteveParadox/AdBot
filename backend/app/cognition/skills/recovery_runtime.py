@@ -158,4 +158,3 @@ def propose(runner, step_id, observation, denied_tokens=None):
     except _INVALID:
         # An unavailable pattern leaves the ordinary model fallback intact.
         return None
-
