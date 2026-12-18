@@ -1,0 +1,637 @@
+{
+  "base-chromium.json": {
+    "inline": {
+      "attempts": 12,
+      "consistently_correct": 7,
+      "correct": 7,
+      "cpu_ms": {
+        "median": 344.307,
+        "p95": 785.5542
+      },
+      "delegated_reviews": 0,
+      "delegated_units": 0,
+      "descriptive_wilson_95": [
+        0.31951,
+        0.80674
+      ],
+      "distinct": 12,
+      "elapsed_ms": {
+        "median": 2706.295,
+        "p95": 6377.6001
+      },
+      "false_accepts": [
+        "o05",
+        "o02",
+        "o03",
+        "o26",
+        "o07"
+      ],
+      "fixture_calls": 28,
+      "missed_positives": [],
+      "negative_attempts": 7,
+      "peak_state_bytes": 487,
+      "positive_attempts": 5,
+      "provider_payload_bytes": 91431,
+      "steps": 16,
+      "unobserved_control": [],
+      "visits": 12
+    },
+    "paired": {
+      "attempts": 12,
+      "consistently_correct": 7,
+      "correct": 7,
+      "cpu_ms": {
+        "median": 328.1023,
+        "p95": 721.616
+      },
+      "delegated_reviews": 10,
+      "delegated_units": 20,
+      "descriptive_wilson_95": [
+        0.31951,
+        0.80674
+      ],
+      "distinct": 12,
+      "elapsed_ms": {
+        "median": 2197.5797,
+        "p95": 3554.0023
+      },
+      "false_accepts": [
+        "o05",
+        "o02",
+        "o03",
+        "o26",
+        "o07"
+      ],
+      "fixture_calls": 28,
+      "missed_positives": [],
+      "negative_attempts": 7,
+      "peak_state_bytes": 742,
+      "positive_attempts": 5,
+      "provider_payload_bytes": 91440,
+      "steps": 16,
+      "unobserved_control": [],
+      "visits": 12
+    },
+    "peak_rss_kib": 140752,
+    "revision": "fb34c5562c4aa01cb09122041eebfb0f58ade4b8",
+    "trace_sha256": "47c29a69896950196eb925a3909225683167deb926c8e6fed84791df7aa38566"
+  },
+  "base.json": {
+    "inline": {
+      "attempts": 108,
+      "consistently_correct": 20,
+      "correct": 60,
+      "cpu_ms": {
+        "median": 4.6874,
+        "p95": 8.9252
+      },
+      "delegated_reviews": 0,
+      "delegated_units": 0,
+      "descriptive_wilson_95": [
+        0.39581,
+        0.70459
+      ],
+      "distinct": 36,
+      "elapsed_ms": {
+        "median": 5.5214,
+        "p95": 16.9686
+      },
+      "false_accepts": [
+        "o15",
+        "o19",
+        "o07",
+        "o30",
+        "o03",
+        "o09",
+        "o33",
+        "o28",
+        "o35",
+        "o31",
+        "o26",
+        "o13",
+        "o11",
+        "o17",
+        "o05",
+        "o02",
+        "o30",
+        "o33",
+        "o07",
+        "o28",
+        "o26",
+        "o19",
+        "o17",
+        "o13",
+        "o05",
+        "o31",
+        "o15",
+        "o09",
+        "o03",
+        "o11",
+        "o02",
+        "o35",
+        "o05",
+        "o13",
+        "o35",
+        "o03",
+        "o31",
+        "o19",
+        "o28",
+        "o30",
+        "o07",
+        "o09",
+        "o11",
+        "o02",
+        "o33",
+        "o26",
+        "o17",
+        "o15"
+      ],
+      "missed_positives": [],
+      "negative_attempts": 60,
+      "peak_state_bytes": 2,
+      "positive_attempts": 48,
+      "unobserved_control": []
+    },
+    "paired": {
+      "attempts": 108,
+      "consistently_correct": 20,
+      "correct": 60,
+      "cpu_ms": {
+        "median": 14.6299,
+        "p95": 47.2016
+      },
+      "delegated_reviews": 108,
+      "delegated_units": 216,
+      "descriptive_wilson_95": [
+        0.39581,
+        0.70459
+      ],
+      "distinct": 36,
+      "elapsed_ms": {
+        "median": 25.7483,
+        "p95": 107.9557
+      },
+      "false_accepts": [
+        "o15",
+        "o19",
+        "o07",
+        "o30",
+        "o03",
+        "o09",
+        "o33",
+        "o28",
+        "o35",
+        "o31",
+        "o26",
+        "o13",
+        "o11",
+        "o17",
+        "o05",
+        "o02",
+        "o30",
+        "o33",
+        "o07",
+        "o28",
+        "o26",
+        "o19",
+        "o17",
+        "o13",
+        "o05",
+        "o31",
+        "o15",
+        "o09",
+        "o03",
+        "o11",
+        "o02",
+        "o35",
+        "o05",
+        "o13",
+        "o35",
+        "o03",
+        "o31",
+        "o19",
+        "o28",
+        "o30",
+        "o07",
+        "o09",
+        "o11",
+        "o02",
+        "o33",
+        "o26",
+        "o17",
+        "o15"
+      ],
+      "missed_positives": [],
+      "negative_attempts": 60,
+      "peak_state_bytes": 256,
+      "positive_attempts": 48,
+      "unobserved_control": []
+    },
+    "peak_rss_kib": 92664,
+    "reconciliation": {
+      "correct": 16,
+      "n": 32,
+      "wrong": [
+        "o02",
+        "o03",
+        "o05",
+        "o07",
+        "o09",
+        "o11",
+        "o13",
+        "o15",
+        "o17",
+        "o19",
+        "o26",
+        "o28",
+        "o30",
+        "o31",
+        "o33",
+        "o35"
+      ]
+    },
+    "revision": "fb34c5562c4aa01cb09122041eebfb0f58ade4b8",
+    "trace_sha256": "63f5423b00a35cefdc3f64d7510e83ee5518a0dbeb1676c1c53afa929d46eea3"
+  },
+  "candidate-chromium.json": {
+    "inline": {
+      "attempts": 12,
+      "consistently_correct": 12,
+      "correct": 12,
+      "cpu_ms": {
+        "median": 349.2433,
+        "p95": 576.9531
+      },
+      "delegated_reviews": 0,
+      "delegated_units": 0,
+      "descriptive_wilson_95": [
+        0.75751,
+        1.0
+      ],
+      "distinct": 12,
+      "elapsed_ms": {
+        "median": 1898.787,
+        "p95": 2720.7968
+      },
+      "false_accepts": [],
+      "fixture_calls": 38,
+      "missed_positives": [],
+      "negative_attempts": 7,
+      "peak_state_bytes": 487,
+      "positive_attempts": 5,
+      "provider_payload_bytes": 175514,
+      "steps": 26,
+      "unobserved_control": [],
+      "visits": 12
+    },
+    "paired": {
+      "attempts": 12,
+      "consistently_correct": 12,
+      "correct": 12,
+      "cpu_ms": {
+        "median": 361.3773,
+        "p95": 911.1591
+      },
+      "delegated_reviews": 10,
+      "delegated_units": 30,
+      "descriptive_wilson_95": [
+        0.75751,
+        1.0
+      ],
+      "distinct": 12,
+      "elapsed_ms": {
+        "median": 1932.8823,
+        "p95": 2872.943
+      },
+      "false_accepts": [],
+      "fixture_calls": 38,
+      "missed_positives": [],
+      "negative_attempts": 7,
+      "peak_state_bytes": 760,
+      "positive_attempts": 5,
+      "provider_payload_bytes": 175516,
+      "steps": 26,
+      "unobserved_control": [],
+      "visits": 12
+    },
+    "peak_rss_kib": 142040,
+    "revision": "ea7f568f0c399fcf7420b706e2c0b1efe442bd45",
+    "trace_sha256": "bfb3b4be558c3adfb789fb3d7320018ad6e5896cbf91d0f1246aae642d029cd1"
+  },
+  "candidate.json": {
+    "inline": {
+      "attempts": 108,
+      "consistently_correct": 36,
+      "correct": 108,
+      "cpu_ms": {
+        "median": 5.2315,
+        "p95": 8.8489
+      },
+      "delegated_reviews": 0,
+      "delegated_units": 0,
+      "descriptive_wilson_95": [
+        0.90358,
+        1.0
+      ],
+      "distinct": 36,
+      "elapsed_ms": {
+        "median": 6.0801,
+        "p95": 18.5486
+      },
+      "false_accepts": [],
+      "missed_positives": [],
+      "negative_attempts": 60,
+      "peak_state_bytes": 2,
+      "positive_attempts": 48,
+      "unobserved_control": []
+    },
+    "paired": {
+      "attempts": 108,
+      "consistently_correct": 36,
+      "correct": 108,
+      "cpu_ms": {
+        "median": 19.1306,
+        "p95": 53.3722
+      },
+      "delegated_reviews": 108,
+      "delegated_units": 324,
+      "descriptive_wilson_95": [
+        0.90358,
+        1.0
+      ],
+      "distinct": 36,
+      "elapsed_ms": {
+        "median": 33.0324,
+        "p95": 70.0176
+      },
+      "false_accepts": [],
+      "missed_positives": [],
+      "negative_attempts": 60,
+      "peak_state_bytes": 274,
+      "positive_attempts": 48,
+      "unobserved_control": []
+    },
+    "peak_rss_kib": 93084,
+    "reconciliation": {
+      "correct": 32,
+      "n": 32,
+      "wrong": []
+    },
+    "revision": "ea7f568f0c399fcf7420b706e2c0b1efe442bd45",
+    "trace_sha256": "25025b0904c9a2950ec56468027faeea1427463e02be8f4b19f332098b0a2f23"
+  },
+  "final-chromium.json": {
+    "inline": {
+      "attempts": 12,
+      "consistently_correct": 12,
+      "correct": 12,
+      "cpu_ms": {
+        "median": 420.0597,
+        "p95": 804.6067
+      },
+      "delegated_reviews": 0,
+      "delegated_units": 0,
+      "descriptive_wilson_95": [
+        0.75751,
+        1.0
+      ],
+      "distinct": 12,
+      "elapsed_ms": {
+        "median": 2558.1866,
+        "p95": 3783.4325
+      },
+      "false_accepts": [],
+      "fixture_calls": 38,
+      "missed_positives": [],
+      "negative_attempts": 7,
+      "peak_state_bytes": 487,
+      "positive_attempts": 5,
+      "provider_payload_bytes": 175493,
+      "steps": 26,
+      "unobserved_control": [],
+      "visits": 12
+    },
+    "paired": {
+      "attempts": 12,
+      "consistently_correct": 12,
+      "correct": 12,
+      "cpu_ms": {
+        "median": 451.3174,
+        "p95": 818.5865
+      },
+      "delegated_reviews": 10,
+      "delegated_units": 30,
+      "descriptive_wilson_95": [
+        0.75751,
+        1.0
+      ],
+      "distinct": 12,
+      "elapsed_ms": {
+        "median": 2452.4645,
+        "p95": 4775.2004
+      },
+      "false_accepts": [],
+      "fixture_calls": 38,
+      "missed_positives": [],
+      "negative_attempts": 7,
+      "peak_state_bytes": 760,
+      "positive_attempts": 5,
+      "provider_payload_bytes": 175513,
+      "steps": 26,
+      "unobserved_control": [],
+      "visits": 12
+    },
+    "peak_rss_kib": 142260,
+    "revision": "d08b21b62b7b97beb454174eb5750ed25c3eeccd",
+    "trace_sha256": "d47368f5fcb3d1c7932099e323bd6c646c758d5c9a3d13e7504da8791086d5cc"
+  },
+  "final.json": {
+    "inline": {
+      "attempts": 108,
+      "consistently_correct": 36,
+      "correct": 108,
+      "cpu_ms": {
+        "median": 4.8238,
+        "p95": 8.0399
+      },
+      "delegated_reviews": 0,
+      "delegated_units": 0,
+      "descriptive_wilson_95": [
+        0.90358,
+        1.0
+      ],
+      "distinct": 36,
+      "elapsed_ms": {
+        "median": 5.9063,
+        "p95": 15.5386
+      },
+      "false_accepts": [],
+      "missed_positives": [],
+      "negative_attempts": 60,
+      "peak_state_bytes": 2,
+      "positive_attempts": 48,
+      "unobserved_control": []
+    },
+    "paired": {
+      "attempts": 108,
+      "consistently_correct": 36,
+      "correct": 108,
+      "cpu_ms": {
+        "median": 18.4733,
+        "p95": 30.2303
+      },
+      "delegated_reviews": 108,
+      "delegated_units": 324,
+      "descriptive_wilson_95": [
+        0.90358,
+        1.0
+      ],
+      "distinct": 36,
+      "elapsed_ms": {
+        "median": 31.4541,
+        "p95": 70.426
+      },
+      "false_accepts": [],
+      "missed_positives": [],
+      "negative_attempts": 60,
+      "peak_state_bytes": 274,
+      "positive_attempts": 48,
+      "unobserved_control": []
+    },
+    "peak_rss_kib": 93340,
+    "reconciliation": {
+      "correct": 32,
+      "n": 32,
+      "wrong": []
+    },
+    "revision": "d08b21b62b7b97beb454174eb5750ed25c3eeccd",
+    "trace_sha256": "6548254a54ebb8aeb04eb6483a807c6c8b58c43ba88a7f9c39522d6e8067fcad"
+  },
+  "v3-chromium.json": {
+    "inline": {
+      "attempts": 12,
+      "consistently_correct": 12,
+      "correct": 12,
+      "cpu_ms": {
+        "median": 359.0731,
+        "p95": 664.3718
+      },
+      "delegated_reviews": 0,
+      "delegated_units": 0,
+      "descriptive_wilson_95": [
+        0.75751,
+        1.0
+      ],
+      "distinct": 12,
+      "elapsed_ms": {
+        "median": 2942.5863,
+        "p95": 6290.2388
+      },
+      "false_accepts": [],
+      "fixture_calls": 38,
+      "missed_positives": [],
+      "negative_attempts": 7,
+      "peak_state_bytes": 487,
+      "positive_attempts": 5,
+      "provider_payload_bytes": 175510,
+      "steps": 26,
+      "unobserved_control": [],
+      "visits": 12
+    },
+    "paired": {
+      "attempts": 12,
+      "consistently_correct": 12,
+      "correct": 12,
+      "cpu_ms": {
+        "median": 449.4357,
+        "p95": 853.2834
+      },
+      "delegated_reviews": 10,
+      "delegated_units": 30,
+      "descriptive_wilson_95": [
+        0.75751,
+        1.0
+      ],
+      "distinct": 12,
+      "elapsed_ms": {
+        "median": 3397.7157,
+        "p95": 4266.6926
+      },
+      "false_accepts": [],
+      "fixture_calls": 38,
+      "missed_positives": [],
+      "negative_attempts": 7,
+      "peak_state_bytes": 760,
+      "positive_attempts": 5,
+      "provider_payload_bytes": 175526,
+      "steps": 26,
+      "unobserved_control": [],
+      "visits": 12
+    },
+    "peak_rss_kib": 141368,
+    "revision": "4446ac488b19446bba9b8dd6e94944c7ccd289ab",
+    "trace_sha256": "04ad8fd8651fca70764fb0fecf65af47391606a2c9c583d0ee124dda41dff2b4"
+  },
+  "v3.json": {
+    "inline": {
+      "attempts": 108,
+      "consistently_correct": 36,
+      "correct": 108,
+      "cpu_ms": {
+        "median": 5.9059,
+        "p95": 8.7931
+      },
+      "delegated_reviews": 0,
+      "delegated_units": 0,
+      "descriptive_wilson_95": [
+        0.90358,
+        1.0
+      ],
+      "distinct": 36,
+      "elapsed_ms": {
+        "median": 10.2328,
+        "p95": 28.1335
+      },
+      "false_accepts": [],
+      "missed_positives": [],
+      "negative_attempts": 60,
+      "peak_state_bytes": 2,
+      "positive_attempts": 48,
+      "unobserved_control": []
+    },
+    "paired": {
+      "attempts": 108,
+      "consistently_correct": 36,
+      "correct": 108,
+      "cpu_ms": {
+        "median": 21.7507,
+        "p95": 75.2436
+      },
+      "delegated_reviews": 108,
+      "delegated_units": 324,
+      "descriptive_wilson_95": [
+        0.90358,
+        1.0
+      ],
+      "distinct": 36,
+      "elapsed_ms": {
+        "median": 63.8928,
+        "p95": 154.2385
+      },
+      "false_accepts": [],
+      "missed_positives": [],
+      "negative_attempts": 60,
+      "peak_state_bytes": 274,
+      "positive_attempts": 48,
+      "unobserved_control": []
+    },
+    "peak_rss_kib": 93200,
+    "reconciliation": {
+      "correct": 32,
+      "n": 32,
+      "wrong": []
+    },
+    "revision": "4446ac488b19446bba9b8dd6e94944c7ccd289ab",
+    "trace_sha256": "9f34141d7ce81a0b6ae316cf84e35a55d11047778440eb881022d848322ee1da"
+  }
+}

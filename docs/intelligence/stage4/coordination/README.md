@@ -1,5 +1,7 @@
 # Bounded specialist review
 
+The later [comparison review](../team-review/README.md) adds a fourth role for disputed inputs, stricter arithmetic support and a paired interruption study. The original scheduling measurements below describe the earlier revisions.
+
 **Keep parallel review off by default.** The same deterministic checks made the same decisions inline and in parallel. On the candidate, median review time was 5.791 ms inline and 31.569 ms in parallel. The measured benefit came from stronger checks and reliable recovery. This experiment covers website claim review under a worker lease. It establishes no general Stage 4 completion rate.
 
 ## What changed
