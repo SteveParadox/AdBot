@@ -221,6 +221,17 @@ def evaluate(file):
                 "disputed_published": sum(r["variant"] == "disputed" and r["publishable"] for r in rows),
                 "p95_ms": sorted(r["elapsed_ms"] for r in rows)[-1],
                 "median_ms": round(median(r["elapsed_ms"] for r in rows), 3)}
+    if file.stem.endswith("-units"):
+        labels = {"weight": ("35 kg", "35 cm"), "mass": ("350 g", "350 m"),
+                  "height": ("140 cm", "140 g"), "width": ("0.8 m", "€35"), "length": ("12 mm", "12 kg"),
+                  "depth": ("45 cm", "45 kg"), "price": ("€35", "35 m")}
+        expected = {(name, kind, "The " + name + " of {} is " + value + ".") for name, (x, y) in labels.items()
+                    for kind, value in (("valid", x), ("incompatible", y), ("negative", "not " + x))}
+        verify(len(rows) == 21 and {(r["attribute"], r["relation"], r["pattern"]) for r in rows} == expected,
+               "Incomplete unit checks")
+        return {"n": 21, "retained_valid": sum(r["relation"] == "valid" and r["publishable"] for r in rows),
+                "accepted_negated": sum(r["relation"] == "negative" and r["publishable"] for r in rows),
+                "accepted_wrong_units": sum(r["relation"] == "incompatible" and r["publishable"] for r in rows)}
     if file.stem.endswith("-basis"):
         expected = {(layout, a, b) for layout in ("vertical", "horizontal", "field", "prose")
                     for a in ("month", "year") for b in ("month", "year")}

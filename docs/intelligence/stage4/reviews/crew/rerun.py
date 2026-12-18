@@ -17,7 +17,7 @@ from audit import archive, evaluate  # noqa: E402
 
 SUITES = (
     "direct", "followup", "scheduling", "capacity", "interruptions", "cleanup", "aliases", "fields", "labels",
-    "dimensions", "subjects", "properties", "cross", "basis", "rates", "cycles", "formats", "format-worker",
+    "dimensions", "subjects", "properties", "cross", "units", "basis", "rates", "cycles", "formats", "format-worker",
     "dynamic", "observed", "literal", "passage", "browser", "alias-browser",
 )
 
