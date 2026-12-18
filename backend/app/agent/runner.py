@@ -1348,9 +1348,20 @@ class AgentRunner(Runner):
                             retry_navigation and strategy.method != "finalize"
                         ):
                             decision = self.discovery_alternative(observation)
-                        decision = decision or await self.research_decision(observation)
+                        final = strategy.method == "finalize"
+                        decision = decision or await self.research_decision(observation, final=final)
                         if decision is None and self.informational_mode:
-                            decision = await self.informational_decision(observation)
+                            decision = await self.informational_decision(observation, final=final)
+                        if (final and decision is None and not self.memory["planning"].get("complex_plan")
+                                and not observation.get("dialogs")):
+                            # No further observation can enter verification in
+                            # this step. Keep any independently supported subset.
+                            decision = Decision(
+                                decision="FAIL", text="Insufficient evidence to complete the requested answer",
+                                observation="No supported answer from the final evidence set",
+                                reason="Insufficient evidence to complete the requested answer",
+                                expected_result="Retain verified partial work", confidence=1,
+                            )
                         if decision is None and auto_search and not self.memory["evidence"]:
                             decision, opener_key = self.discover_search(observation, approved_posts)
                     if enumeration:
@@ -2176,7 +2187,7 @@ class AgentRunner(Runner):
             raise ValueError("Accumulated verified collection exceeds its resource budget")
         return records
 
-    async def informational_decision(self, observation):
+    async def informational_decision(self, observation, *, final=False):
         if any(dialog.get("visible") for dialog in observation.get("dialogs", [])):
             return None
         if self.memory["planning"].get("complex_plan"):
@@ -2214,17 +2225,17 @@ class AgentRunner(Runner):
                 return Decision(decision="COMPLETE", observation="Relevant rendered source passages captured",
                                 reason="Verify a concise answer from the collected source passages", confidence=1,
                                 expected_result="Verified answer or identified evidence gaps", claims=draft.claims)
-        if getattr(self, "factual_destination", None):
+        if final or getattr(self, "factual_destination", None):
             return None
         if not evidence or signature == self.memory.get("informational_evidence"):
             return navigation_candidate(observation, self.objective, self.policy, excluded=self.discovery_exclusions())
         return None
 
-    async def research_decision(self, observation):
+    async def research_decision(self, observation, *, final=False):
         if any(dialog.get("visible") for dialog in observation.get("dialogs", [])):
             return None
         evidence = self.memory["evidence"]
-        if self.recommendation_mode and (not evidence or
+        if not final and self.recommendation_mode and (not evidence or
             len(evidence) == 1 and len(evidence[0].get("quote", "")) < 160 or any(
             not ids for ids in coverage(evidence, [], self.verification_criteria())["criteria"].values()
         )):
@@ -2233,7 +2244,7 @@ class AgentRunner(Runner):
                 return candidate
         if not self.comparison_mode:
             if not getattr(self, "informational_mode", False) and evidence:
-                return await self.informational_decision(observation)
+                return await self.informational_decision(observation, final=final)
             return None
         entities = comparison_entities(self.objective, self.memory["planning"]["plan"]["intent"].get("entities", []))
         if len(entities) < 2:
@@ -2244,7 +2255,9 @@ class AgentRunner(Runner):
         self.memory["comparison_coverage"] = cells
         missing = {name for name, ids in by_entity.items() if not ids or any(not value for value in cells[name].values())}
         needs_depth = not dimensions and any(len(ids) < 2 for ids in by_entity.values())
-        if missing or needs_depth:
+        if final and missing:
+            return None
+        if not final and (missing or needs_depth):
             focus = missing or set(entities)
             ranked = []
             sources = self.memory.setdefault("comparison_links", {})
