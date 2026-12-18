@@ -18,7 +18,7 @@ from .retrieval import clean
 from .ranking import lexical_scores, source_signals, supporting_groups
 from .statements import subject_supported
 from .search import terms
-from .shopping import budget_constraint, comparable_identity, condition_value, suitability
+from .shopping import comparable_identity, condition_value, price_ceiling, suitability
 
 
 def source_domain(url):
@@ -268,7 +268,7 @@ def rank_products(products, question, country=None):
     # Exact offer identity preserves storage, memory, condition and seller
     # differences. The same variation can still be compared across retailers.
     text = question.casefold()
-    budget_requested, target = budget_constraint(question, country_from(question, country))
+    budget_requested, target = price_ceiling(question, country_from(question, country))
     unique = {}
     for product in products:
         if "offer_observed_at" in product and not offer_is_current(product["offer_observed_at"], product.get("offer_valid_until")):
@@ -279,7 +279,7 @@ def rank_products(products, question, country=None):
                json.dumps(product["variant"], sort_keys=True), json.dumps(product["specifications"], sort_keys=True))
         price = Decimal(product["price"]) if product["price"] else None
         product["budget_requested"] = budget_requested
-        product["within_budget"] = price <= target[1] if target and target[0] == product["currency"] and price is not None else None
+        product["within_budget"] = target.permits(price, product["currency"]) if target else None
         product["suitability"] = suitability(product, question)
         product["comparison_group"] = comparable_identity(product)
         unique.setdefault(key, product)

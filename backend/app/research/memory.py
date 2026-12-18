@@ -4,7 +4,7 @@ import re
 from decimal import Decimal
 
 from .evidence import country_from
-from .shopping import budget_constraint, requirements
+from .shopping import price_ceiling, requirements
 from .search import terms
 
 MAX_TURNS = 32
@@ -91,9 +91,10 @@ def relevant_turns(text, history):
 
 def user_slots(text, country):
     slots = {}
-    requested, budget = budget_constraint(text, country)
+    requested, budget = price_ceiling(text, country)
     if requested:
-        slots["budget"] = [budget[0], format(budget[1], "f")] if budget else None
+        slots["budget"] = [budget.currency, format(budget.value, "f")] if budget else None
+        slots["budget_strict"] = budget.strict if budget else None
     for key, op, target in requirements(text):
         slots.setdefault(key, []).append([op, format(target, "f")])
     for key, regex in (("gpu", GPU), ("category", CATEGORY), ("condition", CONDITION), ("workload", WORKLOAD)):
@@ -104,6 +105,8 @@ def user_slots(text, country):
         name = {"RAM": "ram", "VRAM": "vram", "Storage": "(?:storage|ssd)"}.get(key, key)
         if re.search(rf"\b(?:remove|drop|ignore|no|without) (?:the |my )?{name}(?: (?:limit|requirement|constraint))?\b", text, re.I):
             slots[key] = None
+            if key == "budget":
+                slots["budget_strict"] = None
     return slots
 
 
@@ -111,7 +114,8 @@ def constraint_text(slots):
     parts = []
     if slots.get("budget"):
         currency, limit = slots["budget"]
-        parts.append(f"budget {currency} {limit}")
+        relation = "under" if slots.get("budget_strict") else "budget"
+        parts.append(f"{relation} {currency} {limit}")
     for key in ("RAM", "VRAM", "Storage"):
         for op, target in slots.get(key) or []:
             phrase = {"min": "at least", "max": "up to", "exact": "exactly"}[op]
@@ -185,6 +189,12 @@ def build_context(question, history, intent, mode):
     if re.search(r"\b(?:any date|no date limit|remove (?:the )?freshness)\b", text, re.I) and not question.freshness:
         freshness = None
     slots = dict(old.get("slots", {})) if old else user_slots(anchor.get("question", ""), country) if anchor else {}
+    if slots.get("budget") and "budget_strict" not in slots:
+        # Recover the relation in an older conversation when the actual
+        # prior user turn establishes the very same saved amount.
+        original = user_slots(anchor.get("question", ""), country)
+        if original.get("budget") == slots["budget"]:
+            slots["budget_strict"] = original["budget_strict"]
     updates = user_slots(text, country)
     # Common short budget revisions inherit currency only when a previous
     # explicit monetary budget exists.
@@ -197,6 +207,7 @@ def build_context(question, history, intent, mode):
     if prior_country and country != prior_country and "budget" not in updates:
         # Do not silently apply an old market's price limit to a new market.
         slots.pop("budget", None)
+        slots.pop("budget_strict", None)
     for key, value in updates.items():
         if value is None:
             slots.pop(key, None)
