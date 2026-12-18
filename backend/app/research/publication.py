@@ -56,15 +56,20 @@ def publishable(runner, now):
     result = runner.result
     if not matches_result(runner, result):
         return False
-    if result["quality"] not in {"complete", "partial"}:
+    if result.get("quality") not in ("complete", "partial"):
         return False
     verdict = result.get("verification")
     complete = result["quality"] == "complete"
-    if (not verdict or verdict["complete"] is not complete
-            or (verdict["outcome"] == "verified_complete") != complete):
+    if (not isinstance(verdict, dict) or "outcome" not in verdict or verdict.get("complete") is not complete
+            or (verdict.get("outcome") == "verified_complete") != complete):
         return False
-    if runner.mode == Mode.SHOPPING and not current_review(runner):
-        return False
+    if runner.mode == Mode.SHOPPING:
+        try:
+            if not current_review(runner):
+                return False
+        except (KeyError, TypeError, AttributeError, ValueError, ArithmeticError, RecursionError):
+            # A malformed projection cannot bypass the evidence fence.
+            return False
     return observations_current(runner, now)
 
 

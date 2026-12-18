@@ -6,7 +6,7 @@ import json
 import re
 
 from .coverage import fact_audit
-from .evidence import _offer_url, market_hint, rank_products, valid_reference
+from .evidence import _offer_url, citation_markdown, claim_supported, market_hint, rank_products, valid_reference
 from .graph import Observations
 from .integrity import NUMBER
 from .measurement_frame import field_measurement
@@ -172,14 +172,26 @@ def current_review(runner):
     products = result["products"]
     evidence = {row["id"]: row for row in result["evidence"]}
     sources = {row["id"]: row for row in result["sources"]}
+    if len(evidence) != len(result["evidence"]) or len(sources) != len(result["sources"]):
+        return False
     if not bound_inventory(products, evidence, sources, country, 20):
         return False
     if rank_products([p.copy() for p in products], question, country) != products:
         return False
-    expected = objective_checks(question, products, result["claims"], evidence, sources)
+    claims = result["claims"]
+    for claim in claims:
+        ids = claim["evidence"]
+        if not isinstance(ids, list) or not 1 <= len(ids) <= 4 or len(set(ids)) != len(ids):
+            return False
+        if not claim_supported(claim["kind"], claim["text"], [evidence[i]["quote"] for i in ids]):
+            return False
+    if citation_markdown(claims, evidence, sources, require_all=True) != result["answer"]:
+        return False
+    expected = objective_checks(question, products, claims, evidence, sources)
     verdict = result["verification"]
     return (expected == result["evidence_graph"]["objective_checks"]
             and verdict["shopping"] == expected["shopping"]
+            and verdict["fact_requirements"] == expected["fact_requirements"]
             and (not expected["shopping"]["price_conflicts"] or verdict["outcome"] == "unresolved")
             and (not result["evidence_graph"]["conflicts"] or not verdict["complete"])
             and set(expected["missing"]) <= set(verdict["missing"])

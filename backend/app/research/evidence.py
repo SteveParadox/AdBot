@@ -479,11 +479,13 @@ def verified_claims(proposals, checked, evidence, sources, freshness=None):
     return result
 
 
-def citation_markdown(claims, evidence, sources):
+def citation_markdown(claims, evidence, sources, *, require_all=False):
     numbers = {source: i for i, source in enumerate(sources, 1)}
     lines = []
     for claim in claims:
         if not claim.get("evidence") or any(not valid_reference(i, evidence, sources) for i in claim["evidence"]):
+            if require_all:
+                raise ValueError("Cannot render an unbound citation")
             continue
         references = []
         for identifier in claim["evidence"]:
