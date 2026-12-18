@@ -196,7 +196,8 @@ def measurement(text, amounts, field_owner):
                 return measured_field(field_owner, label, value)
             prefix = label + " is"
         identity = frame(prefix, text[number.end():], typed[0])
-        dimension = (identity.dimension or "") if identity else ""
+        # A physical rate can describe change, never a scalar dimension.
+        dimension = (identity.dimension or "") if identity and "/" not in typed[0] else ""
         for syntax in (_NOMINAL, _POSSESSION, _POSSESSIVE):
             if match := syntax.fullmatch(prefix):
                 label = match["label"].strip().removeprefix("measured ")

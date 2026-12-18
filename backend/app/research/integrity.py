@@ -58,6 +58,9 @@ _INTRODUCTION = re.compile(r"\b(?:in|from|during|according to|based on|per)\s+"
                            r"(?:(?:a|an|the|this|that|its|our|their|your)\s+)?$", re.I)
 _PREFIX = re.compile(r"\s*(?:(?:(?P<modifier>[\w-]+)\s+)?[\w-]+(?:\s+(?:for|of|on|at|from)"
                      r"(?:\s+[\w-]+){1,2})?\s*(?:\b" + _MEASURE + r"\b|[:=]))?\s*", re.I)
+_RATE_NAME = r"(?:[\w'.+#&()/-]+(?<!\.)|(?:[^\W\d_]\.){2,9})"
+_NAMED_PRICE = re.compile(rf"(?<!\s)\s+(?:price|cost)\s+of(?:\s+{_RATE_NAME}){{1,12}}?"
+                          r"\s+(?:is|was|equals?|totals?)\s+", re.I)
 _BILLING = r"(?:paid|payable|billed|charged)"
 _TAIL = re.compile(r"\s*,?\s*(?:" + _BILLING + r"\s+)?", re.I)
 _ITEM_WORD = (r"(?!(?:a|an|at|by|for|from|in|into|on|to|of|during|as|and|or|the|each|every|"
@@ -236,6 +239,21 @@ def counted_labels(text):
             yield from (word.casefold() for word in item.groups() if word)
 
 
+def _rate_price(text, marker):
+    """A numbered model can intervene before the actual monetary value.
+
+    Only the complete local price construction may skip numeric tokens.
+    Preserve the narrower adjacent-number rule for unrelated predicates.
+    """
+    phrase = _NAMED_PRICE.match(text, marker.end(), marker.end() + 220)
+    if not phrase or _INTRODUCTION.search(text, max(0, marker.start() - 48), marker.start()):
+        return None
+    if value := NUMBER.match(text, phrase.end()):
+        suffix = value["unit"] or ""
+        if value["symbol"] or value["currency"] or suffix.upper() in MONEY or suffix.casefold() in CURRENCIES:
+            return value
+
+
 def _rate_bindings(text):
     """Map amount offsets to periods using adjacent amounts in a single pass."""
     if not _RATE.search(text):
@@ -256,6 +274,8 @@ def _rate_bindings(text):
         if left and (end > marker.start() or _TAIL.fullmatch(text, end, marker.start()) or counted):
             bindings[left.start()] = period
             end = max(end, marker.end())
+        elif marker[1] and right and (price := _rate_price(text, marker)):
+            bindings[price.start()] = period
         elif marker[1] and right and (phrase := _PREFIX.fullmatch(text, marker.end(), right.start())):
             # An introductory source phrase can end immediately before
             # the measured subject. Do not bind across that boundary.
@@ -381,6 +401,10 @@ def quantities(text):
 def _clauses(text):
     boundaries = (r"(?<=[.!?;])\s+|(?<!\d{4})(?<!\d\d-\d\d),(?!\s+(?i:" + _BILLING
                   + r")\b)\s+|\s+(?i:and|while|whereas|but)\s+")
+    if re.search(r"\.[^\W\d_]\.\s", text) and _RATE.search(text):
+        # A period before whitespace inside this grammar can only close
+        # dotted initials. Splitting there would orphan the price interval.
+        text = _NAMED_PRICE.sub(lambda match: re.sub(r"\.(?=\s)", "", match[0]), text)
     for part in re.split(boundaries, text):
         # Rendered lists can omit both punctuation and conjunctions.
         # Split repeated same-unit amounts at intervening subject labels.
