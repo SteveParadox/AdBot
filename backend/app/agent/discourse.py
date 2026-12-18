@@ -8,7 +8,7 @@ Nothing in this module establishes that a request has been satisfied.
 import re
 
 from . import membership_signals as signals
-from .evidence_roles import has_denial, retracted
+from .evidence_roles import has_denial, retracted, secondary_role
 
 
 _SENTENCE = re.compile(r"(?<=[.!?;])\s+")
@@ -52,10 +52,11 @@ def _distinct_proposal(item, subject, reading, parts, requested):
         if (now.needs_detail or now.pending or now.conflict or now.excluded_audience
                 or now.features["scope_gap"] or reading.conflict or reading.secondary):
             return None
-        relevant = _roots(subject) & _roots(present)
+        sought = _roots(subject)
         negative_only = (
-            now.secondary or now.excluded or has_denial(present) or signals._IRREALIS.search(present)
-            or (not signals._noun(subject).search(present) and len(relevant) < 2)
+            now.secondary or now.excluded or has_denial(present) or bool(signals._IRREALIS.search(present))
+            or bool(signals._CONTRARY.search(present)) or bool(secondary_role(present, subject))
+            or not any(sought <= _roots(sentence) for sentence in _SENTENCE.split(present))
         )
         return now, present, negative_only
     return None
