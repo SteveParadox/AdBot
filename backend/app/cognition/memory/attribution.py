@@ -16,8 +16,9 @@ from ...public_urls import credential_name
 UNDATED = "Undated finding, recheck before use: "
 _FIELD = re.compile(r"^([^:=\r\n]{1,80})(?::[ \t]+|(?<!\d):(?!//)|=[ \t]*)(\S[^\r\n]*)$")
 _LEAD = re.compile(
-    r"^(?:please )?(?:(?:what(?: is| are|'s)|which|show(?: me)?|tell me|find|look up|get) )?(?:the )?"
+    r"^(?:please )?(?:(?:what(?: is| are|'s)|which|show(?: me)?|tell me|find|look up|get) )?"
 )
+_CONNECTOR = re.compile(r" of | for |'s |: ")
 
 
 def _words(text):
@@ -29,21 +30,35 @@ def _core(query):
     return _LEAD.sub("", request, count=1)
 
 
-def target(query):
-    """Resolve an explicit subject and label for ordering before candidate limits."""
+def targets(query):
+    """Bound candidate interpretations, then compare against observed pairs.
+
+    A subject or a field may itself contain an article and connectors. The
+    first occurrence need not be the boundary between the two.
+    """
     core = _core(query)
-    for marker in (" of ", " for ", "'s ", ": "):
-        left, separator, right = core.partition(marker)
-        if separator and left and right:
-            return (right, left) if marker in (" of ", " for ") else (left, right)
+    if len(core) > 250:
+        return ()
+    choices = []
+    for marker in _CONNECTOR.finditer(core):
+        left, right = core[:marker.start()], core[marker.end():]
+        if left and right:
+            choices.append((right, left.removeprefix("the ")) if marker[0] in (" of ", " for ") else (left, right))
+        if len(choices) > 8:
+            return ()
+    return tuple(choices)
 
 
-def _requested(query, subject, label):
+def _requested(query, subject, label, choices=None):
     """Preserve modifiers, name order and suffixes."""
     subject = subject.replace("’", "'")
     label = label.replace("’", "'")
-    pair = target(query)
-    return pair == (subject, label) if pair else _core(query) == f"{subject} {label}"
+    if choices is None:
+        choices = targets(query)
+    if choices:
+        return (subject, label) in choices
+    core = _core(query)
+    return not _CONNECTOR.search(core) and core == f"{subject} {label}"
 
 
 def observed_fields(session, job_id, evidence):
@@ -79,7 +94,7 @@ def observed_fields(session, job_id, evidence):
 
 
 def _subject(source):
-    if (source.get("extraction_method") != "rendered_dom"
+    if (source.get("row", False) is not False or source.get("extraction_method") != "rendered_dom"
             or source.get("verification_status") != "verified"
             or type(source.get("step_id")) is not int or source["step_id"] < 1):
         return ""
@@ -93,11 +108,19 @@ def _subject(source):
     return heading
 
 
+def _field_source(source):
+    # Public table excerpts are JSON objects. The separator between keys
+    # and values does not make a citation a standalone label/value line.
+    if source.get("kind") == "structured" and source.get("source_id") and "step_id" not in source:
+        return False
+    quote = source.get("quote")
+    return bool(source.get("row") or isinstance(quote, str) and _FIELD.fullmatch(quote))
+
+
 def attribute(content, sources, objective, observed):
     """Return graph fields, an empty mapping for prose, or abstain on ambiguity."""
     field = _FIELD.fullmatch(content)
-    if not field and not any(s.get("row") or isinstance(s.get("quote"), str) and _FIELD.fullmatch(s["quote"])
-                             for s in sources):
+    if not field and not any(_field_source(s) for s in sources):
         return {}
     if not field or not sources or any(s["id"] not in observed or s.get("quote") != content for s in sources):
         return None
@@ -112,7 +135,7 @@ def attribute(content, sources, objective, observed):
     return {"subject": subject, "predicate": label, "object": value}
 
 
-def relevant(row, query):
+def relevant(row, query, choices=None):
     """Exclude detached or mismatched literals, including pre-upgrade backups."""
     if row["kind"] != "research" or row["category"] != "semantic":
         return True
@@ -122,4 +145,4 @@ def relevant(row, query):
     subject = row.get("subject")
     label = _words(field[1])
     return bool(isinstance(subject, str) and subject and label and row.get("predicate") == label
-                and row.get("object") == field[2] and _requested(query, subject, label))
+                and row.get("object") == field[2] and _requested(query, subject, label, choices))
