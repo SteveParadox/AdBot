@@ -1,0 +1,8 @@
+{"panel": "counts", "attempts": 20, "expected_attempts": 20, "exit_code": 0, "sha": "9e9940be7a887306d0ac32388c3b3b12d2a19f50", "wall_seconds": 3.7267, "cpu_seconds": 1.4282, "peak_rss_kib": 53984}
+{"panel": "completion", "attempts": 20, "expected_attempts": 20, "exit_code": 0, "sha": "9e9940be7a887306d0ac32388c3b3b12d2a19f50", "wall_seconds": 5.1879, "cpu_seconds": 1.9923, "peak_rss_kib": 69500}
+{"panel": "facts", "attempts": 16, "expected_attempts": 16, "exit_code": 0, "sha": "9e9940be7a887306d0ac32388c3b3b12d2a19f50", "wall_seconds": 5.9837, "cpu_seconds": 1.8604, "peak_rss_kib": 68864}
+{"panel": "branches", "attempts": 10, "expected_attempts": 10, "exit_code": 0, "sha": "9e9940be7a887306d0ac32388c3b3b12d2a19f50", "wall_seconds": 4.7824, "cpu_seconds": 1.9284, "peak_rss_kib": 69956}
+{"panel": "carryover", "attempts": 24, "expected_attempts": 24, "exit_code": 0, "sha": "9e9940be7a887306d0ac32388c3b3b12d2a19f50", "wall_seconds": 4.2782, "cpu_seconds": 2.0126, "peak_rss_kib": 70640}
+{"panel": "steps", "attempts": 21, "expected_attempts": 21, "exit_code": 0, "sha": "9e9940be7a887306d0ac32388c3b3b12d2a19f50", "wall_seconds": 4.5111, "cpu_seconds": 1.8512, "peak_rss_kib": 70088}
+{"panel": "reasoning", "attempts": 385, "expected_attempts": 385, "exit_code": 0, "sha": "9e9940be7a887306d0ac32388c3b3b12d2a19f50", "wall_seconds": 3.5924, "cpu_seconds": 2.0043, "peak_rss_kib": 75376}
+{"panel": "reports4", "attempts": 17, "expected_attempts": 17, "exit_code": 0, "sha": "9e9940be7a887306d0ac32388c3b3b12d2a19f50", "wall_seconds": 4.1828, "cpu_seconds": 1.6071, "peak_rss_kib": 59112}

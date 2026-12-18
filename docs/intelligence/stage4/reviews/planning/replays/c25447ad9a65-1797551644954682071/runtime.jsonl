@@ -1,0 +1,8 @@
+{"panel": "counts", "attempts": 20, "expected_attempts": 20, "exit_code": 0, "sha": "c25447ad9a652ffd82c457c6784b4826ed86c698", "wall_seconds": 1.4147, "cpu_seconds": 1.2967, "peak_rss_kib": 55680}
+{"panel": "completion", "attempts": 20, "expected_attempts": 20, "exit_code": 0, "sha": "c25447ad9a652ffd82c457c6784b4826ed86c698", "wall_seconds": 3.2101, "cpu_seconds": 2.0303, "peak_rss_kib": 72872}
+{"panel": "facts", "attempts": 16, "expected_attempts": 16, "exit_code": 0, "sha": "c25447ad9a652ffd82c457c6784b4826ed86c698", "wall_seconds": 2.1642, "cpu_seconds": 1.5179, "peak_rss_kib": 73100}
+{"panel": "branches", "attempts": 10, "expected_attempts": 10, "exit_code": 0, "sha": "c25447ad9a652ffd82c457c6784b4826ed86c698", "wall_seconds": 2.359, "cpu_seconds": 1.6817, "peak_rss_kib": 72472}
+{"panel": "carryover", "attempts": 24, "expected_attempts": 24, "exit_code": 0, "sha": "c25447ad9a652ffd82c457c6784b4826ed86c698", "wall_seconds": 2.7527, "cpu_seconds": 1.8578, "peak_rss_kib": 74376}
+{"panel": "steps", "attempts": 21, "expected_attempts": 21, "exit_code": 0, "sha": "c25447ad9a652ffd82c457c6784b4826ed86c698", "wall_seconds": 1.9249, "cpu_seconds": 1.5881, "peak_rss_kib": 72672}
+{"panel": "reasoning", "attempts": 385, "expected_attempts": 385, "exit_code": 0, "sha": "c25447ad9a652ffd82c457c6784b4826ed86c698", "wall_seconds": 2.2132, "cpu_seconds": 1.8433, "peak_rss_kib": 75816}
+{"panel": "reports4", "attempts": 17, "expected_attempts": 17, "exit_code": 0, "sha": "c25447ad9a652ffd82c457c6784b4826ed86c698", "wall_seconds": 1.5126, "cpu_seconds": 1.3189, "peak_rss_kib": 59744}
