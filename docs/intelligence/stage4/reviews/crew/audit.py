@@ -199,6 +199,19 @@ def evaluate(file):
     if file.stem.endswith(("-dynamic", "-observed")):
         verify(len(rows) == 5, "Incomplete dynamic controls")
         return {"passed": sum(r["ok"] for r in rows), "misses": [r["name"] for r in rows if not r["ok"]]}
+    if file.stem.endswith("-owners"):
+        verify(digest("owners.tsv") == "0845f5ed1e2072e10a2d294c8f2af90918b4af8cca8205c99e67fee8f62454ce",
+               "Changed held-back owner panel")
+        with (HERE / "owners.tsv").open(encoding="utf-8") as source:
+            frozen = list(csv.DictReader(source, delimiter="\t"))
+        verify(len(rows) == len(frozen) == len(set(r["test"] for r in rows)) == 20, "Missing owner controls")
+        verify([(r["test"], r["subject"], r["quoted_actor"], r["pattern"]) for r in rows]
+               == [(r["id"], r["subject"], r["actor"], r["pattern"]) for r in frozen], "Changed owner observations")
+        verify(sum(r["subject"] == r["actor"] for r in frozen) == 10, "Unbalanced owner probes")
+        missed = [r["test"] for r in rows if r["publishable"] != (r["subject"] == r["quoted_actor"])]
+        return {"n": 20, "correct": 20 - len(missed), "misses": missed,
+                "false_approvals": sum(r["quoted_actor"] != r["subject"] and r["publishable"] for r in rows),
+                "retained_valid": sum(r["quoted_actor"] == r["subject"] and r["publishable"] for r in rows)}
     if file.stem.endswith(("-subjects", "-properties")):
         n = 48 if file.stem.endswith("-subjects") else 32
         verify(len(rows) == n and len({(r["subject"], r["quoted_actor"], r["pattern"]) for r in rows}) == n,

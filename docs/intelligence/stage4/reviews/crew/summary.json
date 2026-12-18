@@ -367,6 +367,23 @@
     "passed": 5,
     "misses": []
   },
+  "52dd353-owners": {
+    "n": 20,
+    "correct": 11,
+    "misses": [
+      "scaffold",
+      "shipping",
+      "sport",
+      "altitude",
+      "lamp",
+      "engine",
+      "accessory",
+      "petals",
+      "frame"
+    ],
+    "false_approvals": 9,
+    "retained_valid": 10
+  },
   "52dd353-properties": {
     "n": 32,
     "false_approvals": 16,
@@ -388,6 +405,51 @@
     "debit": 4,
     "accepted_on_resume": false,
     "accepted_fresh": false
+  },
+  "53261f7-basis": {
+    "n": 16,
+    "retained_valid": 8,
+    "false_approvals": 0
+  },
+  "53261f7-cycles": {
+    "n": 24,
+    "matched": 24,
+    "false_approvals": 0,
+    "retained_valid": 16
+  },
+  "53261f7-formats": {
+    "matched": 48,
+    "false_approvals": 0,
+    "retained_valid": 32
+  },
+  "53261f7-properties": {
+    "n": 32,
+    "false_approvals": 0,
+    "retained_valid": 16
+  },
+  "53261f7-rates": {
+    "n": 30,
+    "matched": 30,
+    "false_approvals": 0,
+    "retained_valid": 20
+  },
+  "53261f7-subjects": {
+    "n": 48,
+    "false_approvals": 0,
+    "retained_valid": 24
+  },
+  "53261f7-units": {
+    "n": 21,
+    "retained_valid": 7,
+    "accepted_negated": 0,
+    "accepted_wrong_units": 0
+  },
+  "6c8c851-owners": {
+    "n": 20,
+    "correct": 20,
+    "misses": [],
+    "false_approvals": 0,
+    "retained_valid": 10
   },
   "8a4c036-basis": {
     "n": 16,

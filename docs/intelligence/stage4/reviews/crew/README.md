@@ -17,6 +17,8 @@ This review found a real improvement in checking the two prices behind a numeric
 | v11 | `8a4c036f26887226b3dfb03c7785edea98ae323f` | Shared rate and currency parsing |
 | v12 | `3451f89c4f85147a978b5f7d11fa1cff10f6e59e` | Explicit intervals in unequal typed fields |
 | C | `bc02e36481f737fc323af22c96d2aabfc2071650` | Nested cancellation and I/O joining on top of v12 |
+| A | `53261f7d1ec1f849e046788dee41dc5191b86fa1` | Explicit measurement subject, compatible units and denominators on v12 |
+| v13 | `6c8c85136a2bf5d335ea8258fa4762e17ad96222` | Integrated objective and identity checks, before C |
 
 The reviewer read the production diff and developer tests, then composed [44 controlled cases](cases.tsv) before running the candidate. The cases were frozen in `526611c`. An initial import failed because settings required a local fixture credential. The adapter generated a fresh ephemeral one in `2ab3902`. The cases and expected decisions stayed unchanged. The developer subsequently received that first panel for diagnosis.
 
@@ -122,6 +124,14 @@ v12 retained all 16 compatible typed comparisons, identified all eight same-peri
 
 [units.py](units.py) varies seven directly requested physical or monetary attributes. Each trial offers a correctly typed value, an incompatible unit or a negated correct value. On v12 all seven valid observations passed. All seven negative assertions and the wrong unit of price were withheld. The remaining six incompatible physical units were wrongly published. A copied sentence with a precise amount can still be the wrong type of answer.
 
+### Independent subject follow-up
+
+Before A, a reviewer prepared [ten pairs of owners](owners.tsv) separately from the public probes and shared only their digest, recorded at 03:01 UTC on 18 December 2026. The SHA-256 is `0845f5ed1e2072e10a2d294c8f2af90918b4af8cca8205c99e67fee8f62454ce`. Only the reviewer used these cases until the first integrated candidate was graded at 03:21 UTC. The panel is now public. Each pair has one literal claim naming the requested object and one naming a near neighbor, an accessory, a reversed name or a variant. The title and heading both match the requested object throughout. The question concerns the price or a physical measurement. [owners.py](owners.py) offers a single observation and a favorable simulated verifier decision. [audit.py](audit.py) checks whether the actual publication verdict matches the requested identity.
+
+On v8, ten valid claims and nine incorrect claims were publishable. On v13 all ten valid claims remained publishable and all ten near neighbors were withheld. Overall agreement changed from 11/20 to 20/20. The latter descriptive 95% Wilson interval is 83.89–100%. The false approval upper endpoint for the ten negative controls is 27.75%. These are related English sentence forms. General entity resolution and unobserved natural-language expressions remain unverified.
+
+A independently passed all 48 subject and 32 property controls. All seven valid unit cases were retained, with no incompatible or negated observation approved. It also retained all eight correct single-interval observations, withheld all eight wrong ones, and passed every caption, typed interval and cross-format combination.
+
 ### Interrupted admission
 
 [interruptions.py](interruptions.py) deliberately delays the worker thread before or after the SQL reservation and sends one or two cancellation requests. This uses the actual coordinator, SQLite lease, four-role assignment and I/O pool. Each cancelled review must keep the charge, drain the executor, free its ticket and permit a new check on the same lease. The retry must retain the correct objection and charge the four roles again. A 100 ms window lets a competing cleanup transition run before releasing the delayed thread. This is a controlled scheduling test. It cannot estimate how often two cancellations would overlap in production.
@@ -182,7 +192,7 @@ python -I "$d/rerun.py" c3d641c2923bcd58e3a4ea4a817d4b3ab45b20ea "$out/v7" \
   --run direct followup browser scheduling aliases cross dimensions labels literal passage \
   --resume-from ea7f568f0c399fcf7420b706e2c0b1efe442bd45
 python -I "$d/rerun.py" 52dd3538c089a4d3725a1e58cef0a1a2b1d66c4e "$out/v8" \
-  --run fields dynamic observed formats format-worker subjects properties \
+  --run fields dynamic observed formats format-worker subjects properties owners \
   --format-from 52dd3538c089a4d3725a1e58cef0a1a2b1d66c4e
 python -I "$d/rerun.py" d08b21b62b7b97beb454174eb5750ed25c3eeccd "$out/v9" \
   --run direct followup scheduling aliases alias-browser cross dimensions labels literal passage \
@@ -195,6 +205,9 @@ python -I "$d/rerun.py" 8a4c036f26887226b3dfb03c7785edea98ae323f "$out/v11" --ru
 python -I "$d/rerun.py" 3451f89c4f85147a978b5f7d11fa1cff10f6e59e "$out/v12" --run rates cycles formats basis interruptions cleanup joining capacity units
 python -I "$d/rerun.py" bc02e36481f737fc323af22c96d2aabfc2071650 "$out/cancellation" \
   --run scheduling interruptions cleanup joining capacity
+python -I "$d/rerun.py" 53261f7d1ec1f849e046788dee41dc5191b86fa1 "$out/owners-standalone" \
+  --run units subjects properties basis cycles rates formats
+python -I "$d/rerun.py" 6c8c85136a2bf5d335ea8258fa4762e17ad96222 "$out/v13-owners" --run owners
 ```
 
 [INPUTS](INPUTS) pins the datasets, probes, replay driver and grader. [RESULTS](RESULTS) pins the raw JSON and [summary](summary.json). Filenames begin with the first seven Git characters. A bare hash contains the first direct panel. The suffix identifies the follow-up or other diagnostic. Each rerun writes its own raw results and report to a new output directory. Exclude nondeterministic timing and resource records when comparing browser repeats. The driver stores raw diagnostic records one per line, normalizing JSON whitespace and preserving original order and values. The v9 direct, follow-up, cross-subject, labels and passage reports were regenerated byte-for-byte after normalization. The M direct, follow-up, labels, literal, aliases and dimensions reports were independently regenerated byte-for-byte through the replay driver.
