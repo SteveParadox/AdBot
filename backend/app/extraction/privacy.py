@@ -17,10 +17,14 @@ class PrivateObservation(ValueError):
 # submit a scrubbed URL as a substitute for a real observation or destination.
 _PARAMETER = re.compile(r"""(?:^|[?&;#\s"'{}])([\w.-]+)["']?\s*[:=]""")
 _AUTHORITY = re.compile(r"""(?<!:)//[^\s/"'?#]*@""")
+# Plain fields and dates need no decoding. Keep all assignment markers,
+# escape sequences, user information and bearer prefixes on the full path.
+_POSSIBLE = re.compile(r"[@=%&]|[^\d]:|bearer\s", re.I | re.ASCII)
 
 
 def private_text(text):
-    if not any(c in text for c in (":", "=", "%", "&", "@")) and "bearer" not in text.lower() and text.isascii():
+    offset = text.index(":") + 1 if text.startswith(("http://", "https://")) else 0
+    if text.isascii() and not _POSSIBLE.search(text, offset):
         return False
     decoded = unicodedata.normalize("NFKC", unquote(html.unescape(text)))
     return (redact_text(decoded) != decoded or bool(_AUTHORITY.search(decoded))
@@ -32,8 +36,12 @@ def private_fields(value):
     if isinstance(value, str):
         return private_text(value)
     if isinstance(value, dict):
-        return any(key == "_private_control" or credential_name(key) or private_text(key)
-                   or private_fields(child) for key, child in value.items())
+        for key, child in value.items():
+            if not isinstance(key, str) or key == "_private_control" or credential_name(key):
+                return True
+            if (not key.isidentifier() and private_text(key)) or private_fields(child):
+                return True
+        return False
     return isinstance(value, list) and any(private_fields(item) for item in value)
 
 

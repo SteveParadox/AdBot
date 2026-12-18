@@ -208,7 +208,8 @@ def normalize_value(value, rule, source_url, zone):
 def process_record(raw, definition, source_url, methods=None):
     schema = SchemaDefinition.model_validate(definition)
     bounded_json(raw)
-    require_public(source_url, raw)
+    if raw.get("_private_control"):
+        raise PrivateObservation()
     data, errors, original = {}, {}, {}
     for name, rule in schema.fields.items():
         value = raw.get(name)
@@ -240,8 +241,9 @@ def process_record(raw, definition, source_url, methods=None):
     if raw.get("_evidence"):
         provenance["evidence"] = raw["_evidence"]
     bounded_json(data)
-    # Structured fields can contain nested links or access keys after decoding.
-    require_public(source_url, [data, provenance])
+    # Check every retained value once, including nested content decoded by
+    # the schema, originals retained across transformations and exact quotes.
+    require_public(source_url, [data, original, provenance])
     return {
         "data": data,
         "original": original,
