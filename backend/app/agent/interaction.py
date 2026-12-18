@@ -9,7 +9,7 @@ import re
 import time
 from contextlib import contextmanager
 
-from playwright.async_api import TimeoutError as PlaywrightTimeout
+from playwright.async_api import Error as BrowserError, TimeoutError as PlaywrightTimeout
 from .. import polymorph
 from .dom_context import ACTIVE_MODAL, FOCUSED_CONTROL, RENDERED_SURFACE
 from .semantics import FORM_INVALID_COUNT, METADATA, SAFE_IMPLICIT_SUBMIT
@@ -143,6 +143,28 @@ class InteractionEngine:
 
     async def state(self, page):
         return await page.evaluate(STATE)
+
+    async def wait_for_confirmation(self, page, text, previous_count):
+        """Read through a document transition. Never repeat an input event."""
+        with self.phase("waiting", condition="expected text", timeout_ms=self.timeout_ms):
+            try:
+                async with asyncio.timeout(self.timeout_ms / 1000):
+                    while True:
+                        try:
+                            content = await page.evaluate(VISIBLE_TEXT)
+                        except BrowserError as exc:
+                            message = str(exc).lower()
+                            if getattr(page, "page", page).is_closed() or not any(marker in message for marker in (
+                                "execution context was destroyed", "cannot find context with specified id",
+                                "execution context is not available",
+                            )):
+                                raise
+                        else:
+                            if confirmation_count(content, text) > previous_count:
+                                return
+                        await asyncio.sleep(0.075)
+            except TimeoutError:
+                pass  # Inspect a final snapshot, even if the text just arrived.
 
     async def changed(self, page, before, *, require_content=False):
         predicate = f"before => ({STATE})() !== before"
@@ -495,13 +517,13 @@ class InteractionEngine:
                     pass
         if decision.expected_text:
             previous_count = confirmation_count(initial["text"], decision.expected_text) if activation else 0
-            try:
-                with self.phase("waiting", condition="expected text", timeout_ms=self.timeout_ms):
-                    async with asyncio.timeout(self.timeout_ms / 1000):
-                        while confirmation_count(await page.evaluate(VISIBLE_TEXT), decision.expected_text) <= previous_count:
-                            await asyncio.sleep(0.075)
-            except TimeoutError:
-                pass  # Inspect a final snapshot before deciding the outcome.
+            await self.wait_for_confirmation(page, decision.expected_text, previous_count)
+        elif value_check and not idempotent:
+            # Resolve focus and value transitions on a render turn. This
+            # avoids waiting for an unrelated mutation of the visible text.
+            with self.phase("waiting", condition="rendered control state", timeout_ms=self.timeout_ms):
+                async with asyncio.timeout(self.timeout_ms / 1000):
+                    await page.evaluate("() => document.hidden || new Promise(resolve => requestAnimationFrame(() => resolve()))")
         with self.phase("inspection"):
             after = await self.state(page)
             data = json.loads(after)
