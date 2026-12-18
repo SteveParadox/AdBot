@@ -45,6 +45,8 @@ def retry_delay(value, attempt):
 class Runner:
     def __init__(self, job_id, token):
         self.id, self.token = job_id, token
+        self.last_response = None
+        self.tracking_navigation = False
         self.user_agent = settings().user_agent_default
         with transaction() as session:
             job = owned_job(session, job_id, token)
@@ -498,6 +500,7 @@ class Runner:
                     self.last_response = response
 
             page.on("response", remember_response)
+            self.tracking_navigation = True
             page.set_default_timeout(self.cfg["navigation_timeout_ms"])
             context.on("page", lambda popup: self.handle_popup(popup, page))
             page.on("dialog", self.handle_dialog)

@@ -76,6 +76,20 @@ async def test_no_window_saved_from_partial_or_replaced_document(monkeypatch, re
         await service._capture_windows(runner, page, definition(), options, required=True)
 
 
+@pytest.mark.parametrize("response", [None, SimpleNamespace(status=None)])
+async def test_observed_browser_must_have_a_document_receipt(monkeypatch, response):
+    from app.extraction import service
+    from test_extraction import definition
+
+    runner = SimpleNamespace(gate=AsyncMock(), tracking_navigation=True, response_for=lambda _: response)
+    options = {"max_records_per_page": 10, "max_scrolls": 0, "ai_fallback": False}
+    capture = AsyncMock()
+    monkeypatch.setattr(service, "capture", capture)
+    with pytest.raises(ValueError, match="Missing main document"):
+        await service._capture_windows(runner, SimpleNamespace(url=URL), definition(), options, required=True)
+    capture.assert_not_awaited()
+
+
 def test_an_approved_table_needs_a_complete_observation():
     from app.cognition.skills.table_mapping import inspect_table
     from test_stage4_skill_mapping import GOAL, page

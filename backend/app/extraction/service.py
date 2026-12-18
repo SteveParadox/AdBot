@@ -261,6 +261,8 @@ async def _capture_windows(runner, page, definition, options, required, limited=
             raise ValueError("Page changed during structured capture")
         response_for = getattr(runner, "response_for", None)
         document = response_for(page) if response_for else None
+        if getattr(runner, "tracking_navigation", False) and (document is None or document.status is None):
+            raise ValueError("Missing main document response for structured capture")
         if document is not None and not usable_document(document.status):
             raise ValueError("Incomplete document cannot supply dataset records")
         captured = await capture(page, definition, limit)
