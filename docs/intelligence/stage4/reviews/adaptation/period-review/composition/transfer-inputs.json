@@ -1,0 +1,30 @@
+[
+  {
+    "id": "date-first",
+    "objective": "From 2014 through 2016, according to the Reed Basin Bulletin, how deep was Garnet Pool?",
+    "steps": 3,
+    "titles": {"/": "Reed Basin Bulletin"},
+    "pages": {"/": [200, "Garnet Pool was 12 metres deep between 2014 and 2016.", []]}
+  },
+  {
+    "id": "date-missing",
+    "objective": "From 2014 through 2016, according to the Reed Basin Bulletin, how deep was Garnet Pool?",
+    "steps": 3,
+    "titles": {"/": "Reed Basin Bulletin"},
+    "pages": {"/": [200, "Garnet Pool was 12 metres deep.", []]}
+  },
+  {
+    "id": "source-first",
+    "objective": "According to the Reed Basin Bulletin, from 2014 through 2016, how deep was Garnet Pool?",
+    "steps": 3,
+    "titles": {"/": "Reed Basin Bulletin"},
+    "pages": {"/": [200, "Garnet Pool was 12 metres deep between 2014 and 2016.", []]}
+  },
+  {
+    "id": "wrong-title",
+    "objective": "According to the Reed Basin Bulletin, from 2014 through 2016, how deep was Garnet Pool?",
+    "steps": 3,
+    "titles": {"/": "Reed Basin Gazette"},
+    "pages": {"/": [200, "Garnet Pool was 12 metres deep between 2014 and 2016.", []]}
+  }
+]
