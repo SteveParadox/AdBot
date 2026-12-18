@@ -105,3 +105,44 @@ def test_denied_search_skips_only_the_ineligible_control_across_recovery_paths(m
         assert method()[0].target.element_id == "next"
     assert retry.blocked({"url": URL, "elements": [first]}) == (None, None)
     assert page["elements"] == [first, second] and retry.attempts == () and retry.openers == ()
+
+
+@pytest.mark.parametrize("text", [
+    "Please do not put any text in a search box.",
+    "Do not use filters or search features.",
+    "Do not paste or type anything.",
+    "Using the site search is prohibited.",
+    "Search queries are forbidden.",
+    "Accessing site search is not permitted.",
+    "Never access the search bar.",
+    "Do not send any text to the search endpoint.",
+    "Do not paste a query into this site's search bar.",
+    "Don't submit any text via a site search.",
+    "Site search must not be used.",
+    "Do not use a form or send queries.",
+    "Running a search is not allowed.",
+])
+def test_active_coordinated_and_passive_prohibitions(text):
+    assert search_forbidden("Find tide charts.", [text])
+
+
+@pytest.mark.parametrize("text", [
+    "Do not include any search results in the report.",
+    "Never send mail or text messages.",
+    "Avoid any data downloads.",
+    "Do not include search terms in the report.",
+    "Search the rules. Downloading is forbidden.",
+    "Find when applications are prohibited.",
+    "Search queries are not forbidden.",
+])
+def test_statement_about_something_else_preserves_lookup(text):
+    assert read_search_permission("Find tide charts.", OPTIONS, criteria=[text])
+
+
+@pytest.mark.parametrize("kind", ["NAVIGATE", "OPEN_TAB"])
+def test_a_known_site_search_cannot_be_activated_by_url(kind):
+    target = {**OPENER, "href": URL + "tools?b=2&a=1"}
+    spec = specification("Find tide charts.", ["Do not open site search."], OPTIONS, [])
+    with pytest.raises(PermissionError, match="Explicit task prohibition"):
+        guard(initial_plan(spec, 10), command(kind, url=URL + "tools?a=1&b=2#new"), {"elements": [target]})
+    assert guard(initial_plan(spec, 10), command(kind, url=URL + "other"), {"elements": [target]})

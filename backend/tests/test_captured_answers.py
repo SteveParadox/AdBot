@@ -122,3 +122,11 @@ async def test_a_legitimate_longer_value_remains_evidence(client, target, agent_
     agent, decision = await observe(client, target, region=value)
     result = await agent.complete(decision)
     assert result["verification"]["complete"] and publishable(result, agent.memory)
+
+
+@pytest.mark.parametrize("verb", ["Report", "Return", "Show", "Give me", "Please provide", "Output"])
+async def test_valid_columns_do_not_answer_a_different_collection(client, target, agent_config, verb):  # noqa: F811
+    goal = f"{verb} Code and Region for {TITLE}."
+    agent, decision = await observe(client, target, goal=goal, heading="Overseas terminals")
+    with pytest.raises(ValueError, match="Goal verification incomplete"):
+        await agent.complete(decision)

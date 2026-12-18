@@ -35,7 +35,7 @@ class AtReview(Exception):
     pass
 
 
-async def choose(client, target, objective, *elements, groups=(), model=None, seed=None, steps=4, **options):
+async def choose(client, target, objective, *elements, groups=(), model=None, seed=None, steps=4, preflight_errors=(), **options):
     job = new_task(client, target, objective, mode="autonomous", memory_enabled=False, max_steps=steps, **options)
     runner = AgentRunner(*claim())
     assert runner.id == job["id"]
@@ -52,8 +52,12 @@ async def choose(client, target, objective, *elements, groups=(), model=None, se
         return dict(url=ROOT, title="Index", text="", headings=[], elements=list(elements), record_groups=groups,
                     http_status=200, fingerprint="index", screenshot_path=None)
 
+    failures = iter(preflight_errors)
+
     async def permitted(url):
         events.append(url)
+        if failure := next(failures, None):
+            raise failure
         return runner.policy.check(url)
 
     async def decide(kind, payload, schema, observation):
@@ -196,3 +200,28 @@ async def test_unanswered_final_lookup_declines_to_spend_the_last_step_searching
     decision, events, saved = await choose(client, target, QUESTION, SEARCH, seed=seed, steps=1)
     assert decision.decision == "FAIL" and "Insufficient evidence" in decision.text
     assert not events and saved["evidence"] == [prior] and not saved.get("search_attempts")
+
+
+@pytest.mark.parametrize("opener", [False, True])
+async def test_transient_preflight_is_not_a_failed_action(client, target, opener):
+    from app.security import PolicyError
+
+    link = dict(CATALOG, name="Site search") if opener else CATALOG
+    selected, events, saved = await choose(
+        client, target, GENERAL, link,
+        preflight_errors=[PolicyError("robots.txt unavailable")],
+    )
+    assert selected.decision == ("CLICK" if opener else "NAVIGATE")
+    assert events.count(link["href"]) == 2
+    assert len(saved.get("search_openers", [])) == int(opener)
+    assert saved.get("policy_restrictions", {}) == {}
+
+
+async def test_search_link_excluded_from_the_saved_frontier(client, target):
+    link = dict(CATALOG, name="Site search")
+    eligible = dict(CATALOG, element_id="inventory", href=ROOT + "second")
+    seed = {"discovery_frontier": {link["href"]: {"url": link["href"], "score": 100}}}
+    decision, events, saved = await choose(client, target, GENERAL, link, eligible, seed=seed,
+                                            success_criteria=["Do not open site search."])
+    assert decision.decision == "NAVIGATE" and decision.url == eligible["href"]
+    assert link["href"] not in events and link["href"] not in saved.get("discovery_frontier", {})
