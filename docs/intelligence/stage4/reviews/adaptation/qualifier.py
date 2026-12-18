@@ -17,7 +17,15 @@ if __name__ == "__main__":
     args = parser.parse_args()
     with TemporaryDirectory() as directory:
         destination = Path(directory)
-        for name in ("collect.py", "plans.py", "transfer.py", "grade.py", "grade_transfer.py"):
+        for name in (
+            "web.json",
+            "math.json",
+            "collect.py",
+            "plans.py",
+            "transfer.py",
+            "grade.py",
+            "grade_transfer.py",
+        ):
             copyfile(HERE / name, destination / name)
         copyfile(HERE / "qualifier-inputs.json", destination / "transfer-inputs.json")
         copyfile(HERE / "expected-qualifier.json", destination / "expected-transfer.json")
