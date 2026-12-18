@@ -174,10 +174,19 @@ def _terms(text):
     return {_stem(w) for w in words(text) if w not in _CONNECTIVE}
 
 
+def _length(count):
+    return math.log1p(min(12, count))
+
+
 def detail(text, seen=None):
     """The calibrated length feature, capped even for long descriptions."""
     terms = _terms(text) if seen is None else seen
-    return math.log1p(min(12, (len(terms) + len(words(text))) / 2))
+    return _length((len(terms) + len(words(text))) / 2)
+
+
+def detail_bound(text):
+    """Upper bound when every observed word could add information."""
+    return _length(len(words(text)))
 
 
 def _noun(subject):

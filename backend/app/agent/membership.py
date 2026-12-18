@@ -272,13 +272,6 @@ def _perspectives(subject):
     return " ".join(subject.split()[1:]), " ".join(noun[1:-1])
 
 
-def _detail_checks(model, supporting, kind):
-    return {
-        "detail_offering": log_odds(model.score(supporting, f"This offering is {kind}.")),
-        "detail_function": log_odds(model.score(supporting, f"You can use this as {kind}.")),
-    }
-
-
 def signals(model, review):
     """Six bounded probes plus at most two checks for one unresolved condition."""
     premise, subject = review.evidence, review.subject
@@ -314,7 +307,8 @@ def signals(model, review):
     if supporting and (review.exclusion_only or not features["scope_gap"]):
         # Inspect either a separate functional claim or a primary offer
         # without an incidental reference. Neither can create a positive.
-        features.update(_detail_checks(model, supporting, kind))
+        features["detail_offering"] = log_odds(model.score(supporting, f"This offering is {kind}."))
+        features["detail_function"] = log_odds(model.score(supporting, f"You can use this as {kind}."))
     category_support = False
     if (review.aligned_category and not features["scope_gap"] and not features["denial"]
             and not features["limited_claim"] and not features["promotional"]
@@ -345,16 +339,8 @@ def _semantic(item, model):
             return _result(item, "nonmatch", review.evidence, "scope")
         scores = distribution(features)
         decision = verdict(features, scores, audience, category_support)
-        if decision == "match":
-            claims = disputed_support(item.get("name"), review, features, audience, category_support)
-            if claims:
-                # A single observed statement can corroborate the full
-                # premise. Never truncate, join or bypass the check.
-                if len(claims) != 1 or probes.remaining < 2:
-                    return _result(item)
-                detail = _detail_checks(probes, claims[0], _kind(review.subject))
-                if verdict({**features, **detail}, scores, audience, category_support) != "match":
-                    return _result(item)
+        if decision == "match" and disputed_support(item.get("name"), review, features, audience, category_support):
+            return _result(item)
         if decision != "match" and corroborates(probes, review, features, scores, audience, category_support):
             return _result(item, "match", review.evidence, "reranked_entailment")
         method = "entailment" if decision == "match" else "different_offering"

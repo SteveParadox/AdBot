@@ -74,20 +74,22 @@ def disputed_support(name, review, features, audience, category):
     """Can unrelated detail alone account for a provisional positive?"""
     if (review.confirmation_only or features["assertion"] or "detail_offering" in features
             or max(features["offering"], features["function"], features["role_entailment"]) >= 0):
-        return ()
+        return False
     statements = other_actor(name, review.evidence, review.subject)
     if not statements:
-        return ()
+        return False
     sought = _roots(review.subject)
     claims = tuple(part for part in statements if (
         _roots(part) & sought or signals._CURRENT_OFFER.search(part)
-    )) or (max(statements, key=signals.detail),)
-    # Retain every full-text signal and scope check. Vary only the amount
-    # of attributed detail, never manufacture an edited model premise.
-    adjusted = dict(features, detail=signals.detail(" ".join(claims)))
-    if verdict(adjusted, distribution(adjusted), audience, category) == "match":
-        return ()
-    return claims
+    )) or (max(statements, key=signals.detail_bound),)
+    # Count every word here, even repeats and grammatical particles. If
+    # this can explain the positive, the attribution is inconclusive.
+    # Only the length feature varies. All full-text checks stay intact.
+    bound = signals.detail_bound(" ".join(claims))
+    if bound >= features["detail"]:
+        return False
+    adjusted = dict(features, detail=bound)
+    return verdict(adjusted, distribution(adjusted), audience, category) != "match"
 
 
 def _distinct_proposal(item, subject, reading, parts, requested):
