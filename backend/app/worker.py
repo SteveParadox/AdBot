@@ -2,6 +2,7 @@ import asyncio
 import json
 import logging
 import signal
+import threading
 import time
 
 from sqlalchemy import update, select
@@ -22,11 +23,17 @@ install_redaction()
 logger = logging.getLogger("adbot.worker")
 
 
-async def _settle(pending):
+class _StopBeforeCommit(Exception):
+    """The SQL publication rolled back before acknowledging a worker stop."""
+
+
+async def _settle(pending, *, stop=None):
     """Return an owned operation's one result and whether shutdown interrupted the wait."""
     try:
         return await asyncio.shield(pending), False
     except asyncio.CancelledError:
+        if stop is not None:
+            stop.set()
         return await finish_after_cancellation(pending), True
 
 
@@ -208,6 +215,7 @@ async def _execute(job_id, token):
             if stopping:
                 status = "cancelled"
         publication_denied = False
+        stop = threading.Event()
 
         def finalize():
             nonlocal status, error
@@ -222,6 +230,8 @@ async def _execute(job_id, token):
                 if status and job and job.lease_token == token and job.lease_until > time.time():
                     withheld = False
                     if authority:
+                        if stop.is_set():
+                            status = "cancelled"
                         task = session.get(publication.TASK_MODELS[kind], job_id, with_for_update=True)
                         override = authority.gate(session, job, task, runner, status)
                         if publication_denied and override != "cancelled":
@@ -391,13 +401,17 @@ async def _execute(job_id, token):
                 if authority:
                     publication.commit_fence(session, lease_until, runner.deadline if status == "completed" else None,
                                              research=runner if kind == "research" and status == "completed" else None)
+                    if status and status != "cancelled" and stop.is_set():
+                        # A stop during storage still has one safe rollback
+                        # boundary. The job, memory and stream are one write.
+                        raise _StopBeforeCommit
         # A completed run is never restarted to honor a late pause.
         # Keep its lease alive and recheck all controls in a fresh transaction.
         while True:
             try:
-                paused, stopping = await _settle(asyncio.create_task(database_call(finalize)))
-                # Publication may already have committed. Only a confirmed
-                # pause leaves a live lease for a cancellation transaction.
+                paused, stopping = await _settle(asyncio.create_task(database_call(finalize)), stop=stop)
+                # An acknowledged publication may already be visible. Never
+                # retry it just because the parent was cancelled.
                 if not paused:
                     break
                 if not stopping:
@@ -408,6 +422,9 @@ async def _execute(job_id, token):
                         stopping = True
                 if stopping:
                     status = "cancelled"
+            except _StopBeforeCommit:
+                # Only record cancellation after a confirmed rollback.
+                status, error = "cancelled", None
             except (publication.DeadlineExpired, publication.ProjectionChanged):
                 # SQL rolled back. Report a failure without publishing the
                 # proposal, entering learning, or restarting the browser.
