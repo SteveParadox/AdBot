@@ -47,12 +47,15 @@ def other_actor(name, text, subject):
     A name as subject, a role connected to the request or a second reference
     can link the clauses. In those cases leave the original evidence intact.
     """
-    if not name or not 3 <= len(name) <= len(text):
+    if not name or len(name) > len(text):
+        return ()
+    name = " ".join(name.casefold().split())
+    if len(name) < 3 or not signals._terms(name):
         return ()
     parts = _SENTENCE.split(text, maxsplit=8)
     if not 2 <= len(parts) <= 8:
         return ()
-    title = re.compile(rf"(?<!\w){re.escape(' '.join(name.casefold().split()))}(?!\w)")
+    title = re.compile(rf"(?<!\w){re.escape(name)}(?!\w)")
     remaining = []
     for part in parts:
         clause = " ".join(part.casefold().split())
