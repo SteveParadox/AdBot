@@ -1,0 +1,200 @@
+"""Scope a status to its assertion or object before judging the underlying prose.
+
+A field can withdraw a claim or be incidental to it. It cannot prove membership.
+Both HTML cards and structured captures use this rule. Return an original,
+contiguous evidence span, never rewritten text or a join across omitted facts.
+"""
+from itertools import chain, pairwise
+import re
+from unicodedata import normalize
+
+from .evidence_roles import ADVERSE_ASSERTION, assertion_reference, context_veto, retracted, secondary_role
+
+
+_ASSERTION = re.compile(
+    r"(?:(?:item|product|service|listing|offer|primary|principal|main) )?"
+    r"(?:claim|assertion|statement|description|entry|listing|information|offer(?:ing)?|product|item|service|units?|it|they)"
+)
+# Use the same predicates as headings and values. A Boolean answer only
+# changes polarity when the predicate itself has negative polarity.
+_STATUS = r"status|validity|verification|accuracy|confirmation"
+_AFFIRMED = r"verified|confirmed|accurate|correct|valid|active|current|included|supplied|provided|bundled|available|approved"
+_REVERSED = (
+    rf"{ADVERSE_ASSERTION}|withdrawn|retracted|retired|discontinued|cancell?ed|unverified|unconfirmed|"
+    r"rejected|inactive|expired|unknown|uncertain|pending|unavailable|excluded|omitted|disputed|"
+    r"(?:sold|supplied|offered|available|purchased) separately"
+)
+_FIELD = re.compile(
+    rf"(?:(.+?) )??(?:(?:is|are|was|were) )?((?:no longer|not) )?({_STATUS}|{_AFFIRMED}|{_REVERSED})"
+    r"(?: (?:with|in) (?:the |this |your )?(?:package|purchase|order|box|offer|bundle|price))?"
+)
+_BOOLEAN = {"true": True, "yes": True, "y": True, "1": True, "false": False, "no": False, "n": False, "0": False}
+_POSITIVE = re.compile(rf"{_AFFIRMED}|not (?:{_REVERSED})")
+_AFFIRMATIVE = re.compile(
+    rf"(?:the |this |that )?{_ASSERTION.pattern} (?:is|was|has been) (?:{_POSITIVE.pattern})"
+)
+_NEGATIVE = re.compile(rf"{_REVERSED}|(?:no longer|not) (?:{_STATUS}|{_AFFIRMED})")
+_STATEMENT = re.compile(
+    rf"([\w '’]{{1,160}}?) (?:is|are|was|were|has been|have been) ({_NEGATIVE.pattern}|{_POSITIVE.pattern})"
+)
+_DETERMINERS = re.compile(
+    r"^(?:(?:is|are|the|an?|this|that|our|actual|listed|requested|current|original|above|previous|prior|earlier) )+"
+)
+_ADDITIONAL = re.compile(
+    r"(?:(?:we|they|it|this) )?(?:also|additionally) (?:suppl(?:y|ies)|provides?|offers?|sells?|includes?) "
+    r"(?:(?:an?|the|optional|extra|spare) ){0,3}(?:accessor(?:y|ies)|attachments?|parts?|add ons?)"
+)
+_BOUNDARY = re.compile(r"(?<=[.!?;])\s+|\n+|\|\s*")
+_CLAUSE = re.compile(r"\b(?:it|that|which|who|what|is|are|was|were|has|have|not|never|no|instead|but)\b")
+_RESTRICTS = re.compile(r"\b(?:only|solely|exclusively|neither|nor|except|unless|without|whether)\b")
+_EXCLUSIVE = re.compile(r"\b(?:only|solely|exclusively)\b")
+_DENIES_OBJECT = re.compile(r"not (?:included|supplied|provided|bundled)|excluded|omitted")
+
+
+def _normalized(value):
+    text = normalize("NFKC", value).casefold()
+    return " ".join(re.sub(r"[-_‐‑–—]", " ", text).split()).strip(" .!?:;")
+
+
+def _field(header, value, subject, name):
+    """True means separate metadata, False means conflict, None means ordinary prose."""
+    key, atom = _normalized(header), _normalized(value)
+    note = key in {"note", "notes", "remark", "remarks", "comment", "comments"}
+    # A confirmation may refer to the heading. Independently inspect the
+    # value for its own restrictions. Either part can veto the assertion.
+    heading = _answer(key, atom, subject, name) if key and not note else None
+    if heading is False:
+        return False
+    if (not key or note) and _ADDITIONAL.fullmatch(atom):
+        return True
+    if statement := _STATEMENT.fullmatch(atom):
+        return _statement(statement, subject, name, prose=not key)
+    return False if note and context_veto(value, subject) else heading
+
+
+def _statement(statement, subject, name, *, prose):
+    from .classification import same_label
+
+    owner = _DETERMINERS.sub("", statement[1])
+    if owner.startswith("no "):
+        # Negation belongs to the noun. Preserve unrelated negative
+        # information for the ordinary scope assessment.
+        target = owner.removeprefix("no ")
+        if (_ASSERTION.fullmatch(target) or same_label(target, _normalized(name))
+                or same_label(target.rpartition(" ")[2], _normalized(subject).rpartition(" ")[2])):
+            return False
+        return None
+    if _RESTRICTS.search(owner) or (not _ASSERTION.fullmatch(owner) and _CLAUSE.search(owner)):
+        return False
+    return _answer(statement[1] + " status", statement[2], subject, name, prose=prose)
+
+
+def _answer(key, atom, subject, name, *, prose=False):
+    from .classification import same_label
+
+    flag = _BOOLEAN.get(atom)
+    key = _DETERMINERS.sub("", key)
+    # Parse either "status of X" or "X status", retaining the full object.
+    key = re.sub(r"^(status|validity|verification|accuracy|confirmation) (?:of|for) (.+)$", r"\2 \1", key)
+    match = _FIELD.fullmatch(key)
+    if match:
+        target, negated, predicate = match.groups()
+        target = _DETERMINERS.sub("", target or "").removesuffix(" itself")
+        reversed_field = bool(negated) != bool(re.fullmatch(_REVERSED, predicate))
+        # "No X supplied" and "X not supplied" have equal polarity.
+        # Determine it before deciding whether X is a different object.
+        if target.startswith("no "):
+            target = _DETERMINERS.sub("", target.removeprefix("no "))
+            reversed_field = not reversed_field
+        if _EXCLUSIVE.search(target):
+            owner = _DETERMINERS.sub("", _EXCLUSIVE.sub("", target).strip())
+            if not owner or reversed_field or flag is None:
+                return False
+            # Only a restriction to a *different* object disputes this
+            # offer. A denied restriction cannot establish membership.
+            return flag is False or same_label(owner, _normalized(subject)) or owner == _normalized(name)
+        if _RESTRICTS.search(target) or (_CLAUSE.search(target) and not _ASSERTION.fullmatch(target)):
+            return False
+    elif _ASSERTION.fullmatch(key) or key == "correction":
+        target, reversed_field = key, False
+    elif _EXCLUSIVE.search(key) and secondary_role(key, subject):
+        return flag is False
+    else:
+        return None
+    if flag is None and (_POSITIVE.fullmatch(atom) or _AFFIRMATIVE.fullmatch(atom)):
+        flag = True
+    if flag is None and _NEGATIVE.fullmatch(atom):
+        flag = False
+        reversed_field = False
+    if flag is None:
+        # A validity or inclusion question requires a definite answer.
+        # Plain status and description columns also contain ordinary prose.
+        if match and (match[3] != "status" or _ASSERTION.fullmatch(target)):
+            return False
+        return None
+    if target and target != "correction" and not (_ASSERTION.fullmatch(target) or assertion_reference(target)):
+        # A shortened reference to the requested object remains relevant.
+        # It can veto, but never establish, membership. A distinct object's
+        # own status cannot invalidate this one.
+        requested = _normalized(subject)
+        named = _normalized(name)
+        if (target != named and not same_label(target, requested)
+                and not same_label(target.rpartition(" ")[2], requested.rpartition(" ")[2])):
+            # Without a field heading this is an assertion about a
+            # capability, potentially a paraphrase of the requirement.
+            # Leave it attached for the ordinary assessment.
+            if prose:
+                return None
+            if not _CLAUSE.search(target) and re.fullmatch(r"[a-z'’]+(?: [a-z'’]+){0,5}", target):
+                return True
+    return flag != reversed_field
+
+
+def qualified_text(text, subject, *, header="", name=""):
+    """Veto adverse fields anywhere, leaving only independently citable prose.
+
+    Table headings are separately observed. A card can print the same pair
+    inline. Check every bounded field, even after a full-length claim.
+    """
+    if header:
+        effect = _field(header, text, subject, name)
+        if effect is not None:
+            return "" if effect else None
+    if not re.search(r"[:=：]|\b(?:also|additionally|is|are|was|were|been)\b", text, re.I):
+        return text
+    if not header and (statement := _STATEMENT.fullmatch(_normalized(text))) and _DENIES_OBJECT.fullmatch(statement[2]):
+        # A whole sentence denying the requested object is evidence in
+        # its own right. A second, contradictory clause still vetoes it.
+        from .classification import same_label
+
+        if same_label(_DETERMINERS.sub("", statement[1]), _normalized(subject)):
+            return text
+    start = 0
+    first = last = None
+    for end in chain(_BOUNDARY.finditer(text), (None,)):
+        stop = end.start() if end else len(text)
+        clause = text[start:stop]
+        fields = re.split(r"[:=：]", clause)
+        if len(fields) == 1:
+            fields.insert(0, "")
+        effects = [_field(key, value, subject, name) for key, value in pairwise(fields)]
+        if False in effects:
+            return None
+        if effects != [True] and clause.strip():
+            first = start if first is None else first
+            last = stop
+        start = end.end() if end else stop
+    return "" if first is None else text[first:last]
+
+
+def evidence_view(row, subject):
+    """Check both the entire card and the selected passage before any vote."""
+    quote = row["quote"]
+    description = row.get("description", "")
+    observed = qualified_text(quote, subject, name=row["name"])
+    prose = observed if quote == description else qualified_text(description, subject, name=row["name"])
+    if observed is None or prose is None or (description and not prose) or retracted(observed):
+        return None
+    if observed == quote and prose == description:
+        return row
+    return dict(row, quote=observed, description=prose)

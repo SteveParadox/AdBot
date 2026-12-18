@@ -151,6 +151,10 @@ class Settings(BaseSettings):
     agent_classification_batch_rows: int = Field(24, ge=1, le=40)
     agent_classification_max_calls: int = Field(32, ge=0, le=40)
     agent_classification_concurrency: int = Field(2, ge=1, le=4)
+    # Requires an explicit administrator install. This never enables a provider.
+    offline_semantics: Literal["installed", "disabled"] = "installed"
+    offline_semantic_max_pairs: int = Field(256, ge=0, le=1024)
+    offline_semantic_seconds: int = Field(60, ge=1, le=180)
     agent_max_steps: int = Field(500, ge=1, le=500)
     agent_max_tokens: int = Field(250000, ge=2000, le=1000000)
     agent_max_tabs: int = Field(6, ge=1, le=10)

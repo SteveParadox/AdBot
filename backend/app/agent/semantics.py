@@ -4,23 +4,46 @@ This does not implement accessible-name computation: native aria_snapshot and
 role locators supply that. DOM labels below are disclosed fallback metadata.
 """
 
+from .collection_state import RENDERED_EVIDENCE
+
 CONTROL_SELECTOR = (
     "a[href],button,input:not([type=hidden]),textarea,select,summary,dialog,table,output,[contenteditable=true],"
     "[role],[tabindex],[aria-live]"
 )
 
-ACTIVE_MODAL = r"""root => {
- const dialogs=[...root.querySelectorAll('dialog[open],[role=dialog][aria-modal=true],[role=alertdialog][aria-modal=true]')]
-   .filter(d=>d.getClientRects().length&&getComputedStyle(d).visibility!=='hidden'&&
-     (d.tagName!=='DIALOG'||d.matches(':modal')||d.getAttribute('aria-modal')==='true'));
- // DOM order alone does not establish top-layer authority.
- const active=dialogs.reverse().find(d=>d.contains(root.activeElement))||(dialogs.length===1?dialogs[0]:null);
- return {present:dialogs.length>0,active};
+ACTIVE_MODAL = r"""doc => {
+ // An open shadow dialog can block the entire document, including sibling
+ // frames. Use the same bounded open roots as the control observer.
+ const roots=[[doc,0]],dialogs=[];
+ const selector='dialog[open],[role=dialog][aria-modal=true],[role=alertdialog][aria-modal=true]';
+ let visited=0;
+ for(let i=0;i<roots.length;i++){
+   const [root,depth]=roots[i];
+   for(const d of root.querySelectorAll(selector)){
+     if(d.getClientRects().length && getComputedStyle(d).visibility==='visible' &&
+        (d.tagName!=='DIALOG'||d.matches(':modal')||d.getAttribute('aria-modal')==='true'))dialogs.push(d);
+     if(dialogs.length>32)return {present:true,active:null};
+   }
+   if(depth>=4 || roots.length>=33)continue;
+   const walker=doc.createTreeWalker(root,NodeFilter.SHOW_ELEMENT);
+   for(let n;visited<6000 && roots.length<33 && (n=walker.nextNode());){
+     visited++;
+     if(n.shadowRoot)roots.push([n.shadowRoot,depth+1]);
+   }
+ }
+ let focus=doc.activeElement;
+ for(let i=0;i<4&&focus?.shadowRoot?.activeElement;i++)focus=focus.shadowRoot.activeElement;
+ for(let n=focus;n;n=n.getRootNode().host){
+   const dialog=n.closest?.(selector);
+   if(dialogs.includes(dialog))return {present:true,active:dialog};
+ }
+ return {present:dialogs.length>0,active:dialogs.length===1?dialogs[0]:null};
 }"""
 
 COHERENT_SCOPE = """s => {
  const modal=(ACTIVE_MODAL)(document);
- return s.document===document&&s.modal.present===modal.present&&s.modal.active===modal.active;
+ return s.document===document&&(!s.root||s.root===document.documentElement)&&
+   s.modal.present===modal.present&&s.modal.active===modal.active;
 }""".replace("ACTIVE_MODAL", ACTIVE_MODAL)
 
 ORDINARY_LINK = """e=>e.matches('a[href]:not([download]):not([onclick]):not([role=button])')
@@ -34,7 +57,8 @@ METADATA = r"""(e,scan) => {
  const fallback_name=text(refs('aria-labelledby').map(id=>e.getRootNode().getElementById(id)?.textContent||'').join(' ')||e.getAttribute('aria-label')||labels.join(' ')||e.getAttribute('alt')||e.innerText||e.getAttribute('placeholder')||(type==='submit'?e.value:'')||e.title);
  const role=e.getAttribute('role')?.split(/\s+/)[0]||({a:e.hasAttribute('href')?'link':'generic',button:'button',textarea:'textbox',select:e.multiple||e.size>1?'listbox':'combobox',summary:'button',dialog:'dialog'}[tag])||(tag==='input'?({checkbox:'checkbox',radio:'radio',number:'spinbutton',range:'slider',search:'searchbox',button:'button',submit:'button',reset:'button'}[type]||'textbox'):e.isContentEditable?'textbox':'generic');
  const r=e.getBoundingClientRect(),s=getComputedStyle(e);
- const visible=!!(r.width&&r.height)&&s.visibility!=='hidden'&&s.display!=='none'&&!e.closest('[hidden],[aria-hidden=true]');
+ const visible=!!(r.width&&r.height)&&s.visibility==='visible'&&s.display!=='none'&&!e.closest('[hidden],[aria-hidden=true]')&&
+   e.checkVisibility({checkOpacity:true,opacityProperty:true,checkVisibilityCSS:true,visibilityProperty:true});
  const bool=a=> e.hasAttribute(a)?e.getAttribute(a)==='true':null;
  const form=e.form||e.closest('form');
  const invalid=x=>!!(x.willValidate&&!x.validity.valid)||
@@ -77,16 +101,23 @@ METADATA = r"""(e,scan) => {
  }
  if(readable(legend))local.legend=text(legend.innerText);
  if(Object.keys(local).length)context={name:'',heading:'',...context,...local};
- let modalBlocked=false,hostBlocked=false;
+ const modal=scan?.modal || (ACTIVE_MODAL)(document);
+ let modalBlocked=modal.present,hostBlocked=false;
  for(let node=e;node;node=node.getRootNode().host){
- const root=node.getRootNode();
- if(!root.querySelectorAll){modalBlocked=true;break;}
- if(node!==e && node.closest('[hidden],[aria-hidden=true],[inert],[aria-disabled=true]'))hostBlocked=true;
- const modal=scan?.modals?.get(root)||(ACTIVE_MODAL)(root);
- scan?.modals?.set(root,modal);
- if(modal.present&&!modal.active?.contains(node))modalBlocked=true;
+   if(node!==e && node.closest('[hidden],[aria-hidden=true],[inert],[aria-disabled=true]'))hostBlocked=true;
+   if(modal.active?.contains(node))modalBlocked=false;
  }
- const sensitive=['password','file','hidden'].includes(type)||((['input','textarea','select'].includes(tag)||e.isContentEditable)&&(/password|credit.?card|card.?number|cvc|cvv|api.?key|access.?token|secret/i.test([fallback_name,e.name,e.autocomplete].join(' '))||/^cc-/.test(e.autocomplete||'')));
+ const credentialHint=[fallback_name,e.name,e.autocomplete,e.id].join(' ').replace(/[_-]+/g,' ');
+ // A generic accessible name must not suppress a more specific field hint.
+ // Match whole hints to avoid hiding ordinary searches about authentication.
+ const credentialField = () => [fallback_name,e.name,e.id,e.placeholder,e.title,e.getAttribute('aria-label'),
+   e.getAttribute('autocomplete'),...labels].some(hint=>{
+     const field=text(hint).replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[_\s-]+/g,' ');
+     return /^(?:(?:enter|paste|your|current|new|confirm|repeat) )*(?:authorization(?: header| code)?|(?:auth|refresh|access|session|api|id|bearer)? ?token|pass ?(?:word|code)|private ?key|api ?key|otp|pin|one ?time ?code|secret)\s*[:*]?$/i.test(field);
+   });
+ const sensitive=['password','file','hidden'].includes(type)||((['input','textarea','select'].includes(tag)||e.isContentEditable)&&
+   (/password|passcode|credit.?card|card.?number|cvc|cvv|api.?key|private.?key|access.?token|secret|\b(?:otp|pin|one time code)\b/i.test(credentialHint)||
+    /(?:^|\s)cc-/.test(e.autocomplete||'')||credentialField()));
  const error=invalid(e)&&!sensitive?refs('aria-errormessage').slice(0,4)
    .map(id=>e.getRootNode().getElementById(id)).filter(readable).map(n=>text(n.innerText)).join(' '):'';
  const disabled=hostBlocked||!!e.matches(':disabled')||!!e.closest('[aria-disabled=true],[inert]');
@@ -117,16 +148,59 @@ METADATA = r"""(e,scan) => {
  options:tag==='select'?[...e.options].slice(0,40).map(o=>({label:text(o.label),value:sensitive?'[redacted]':text(o.value),selected:o.selected,disabled:o.disabled||!!o.closest('optgroup[disabled]')})):[]};
 }""".replace("ACTIVE_MODAL", ACTIVE_MODAL).replace("ORDINARY_LINK", ORDINARY_LINK)
 
+# Keep full values and owner identity in the document handle, never in the
+# public approval fingerprint. A clipped observation cannot authorize reuse.
+FORM_REVISION = r"""state=>{
+ const fields=[];
+ const token=e=>{
+   if(!e)return 0;
+   if(!state.nodes.has(e))state.nodes.set(e,++state.next);
+   return state.nodes.get(e);
+ };
+ let size=0;
+ for(const root of state.formRoots){
+   const controls=root.querySelectorAll('form,form button,button[form],input,textarea,select,[contenteditable]:not([contenteditable=false])');
+   if(controls.length+fields.length>1000)return ++state.revisionForm;
+   for(const e of controls){
+     const value=e.isContentEditable ? e.textContent : e.value;
+     const selected=e.tagName==='SELECT' ? [...e.selectedOptions].map(o=>o.index) : null;
+     const row=[token(e),token(e.form),e.name,e.type,value,e.checked,e.disabled,e.readOnly,e.required,selected,
+       e.getAttribute('action'),e.getAttribute('method'),e.getAttribute('target'),e.getAttribute('enctype'),
+       e.getAttribute('formaction'),e.getAttribute('formmethod'),e.getAttribute('formtarget'),e.formNoValidate];
+     size+=row.reduce((n,v)=>n+(typeof v==='string' ? v.length : 1),0);
+     if(size>65536||selected?.length>1000)return ++state.revisionForm;
+     fields.push(row);
+   }
+ }
+ const signature=JSON.stringify(fields);
+ if(signature!==state.observedFields){
+   state.observedFields=signature;
+   state.revisionForm++;
+ }
+ return state.revisionForm;
+}"""
+
+
 DOM = r"""(state,budget) => {
  state ||= {nodes:new WeakMap(),next:0};
  budget ||= {nodes:6000, controls:2000};
+""" + RENDERED_EVIDENCE + r"""
  const metadata=METADATA_FUNCTION;
+ const visibleLabel=(node,field)=>{
+   if(!shownIn(node,modal.active))return '';
+   const children=node.querySelectorAll('*');
+   if(children.length>64)return '';
+   for(const n of children){
+     if(n!==field&&(!shownIn(n,modal.active)||n.matches('input,textarea,select,[contenteditable]')))return '';
+   }
+   return node.innerText||'';
+ };
  const modal=state.modal=(ACTIVE_MODAL)(document);
  const scope=modal.present?modal.active:document.querySelector('main,article,[role=main]')||document.body||document.documentElement;
  const roots=[[document,0]],elements=[],sensitive_values=[];
- const scan={forms:new WeakMap(),modals:new WeakMap([[document,modal]])};
+ const scan={forms:new WeakMap(),modal};
  const end=performance.now()+500;
- let visited=0,limited=false;
+ let visited=0,limited=false,privateEditor=false;
  for(let i=0;i<roots.length;i++){
    const [root,depth]=roots[i];
    const walker=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT);
@@ -137,17 +211,58 @@ DOM = r"""(state,budget) => {
        if(depth<4&&roots.length<33)roots.push([e.shadowRoot,depth+1]);
        else limited=true;
      }
-     if(!e.matches(CONTROL_QUERY))continue;
+     const control=e.matches(CONTROL_QUERY);
+     if(!control && !(e.hasAttribute('contenteditable')&&e.isContentEditable))continue;
      const item=metadata(e,scan);
      if(item.sensitive&&e.value)sensitive_values.push(e.value);
+     if(item.sensitive&&e.isContentEditable){
+       // Rich-text editors have no value property. Protect their rendered
+       // and DOM representations as well as truncated page-text projections.
+       privateEditor=true;
+       for(const value of new Set([e.innerText,e.textContent]))if(value)sensitive_values.push(value);
+     }
+     if(!control)continue;
+     if(budget.collection){
+       // Accessible names can include editors, hidden linked text or a
+       // contenteditable's current value. Keep the raw metadata private.
+       const editable=e.matches('input,textarea,select')||e.isContentEditable;
+       const nested=e.querySelector('input,textarea,select,[contenteditable]:not([contenteditable=false])');
+       const privateReference=item.labelledby.some(id=>{
+         const n=e.getRootNode().getElementById(id);
+         return !n||!readableIn(n,modal.active);
+       });
+       const profile={value:'',description:'',validation_message:'',labels:[],options:[]};
+       if(item.context?.name && item.context.tag){
+         const landmark=e.closest(CSS.escape(item.context.tag));
+         if(!landmark || landmark.hasAttribute('aria-labelledby')){
+           profile.context={...item.context,name:''};
+         }
+       }
+       if(editable||nested||privateReference||!readableIn(e,modal.active)){
+         const labels=[...(e.labels||[])].slice(0,8).map(l=>visibleLabel(l,e));
+         const name=e.getAttribute('aria-label') || (!privateReference&&item.labelledby.length ?
+           item.name : labels.join(' ')) || item.placeholder ||
+           (e.matches('button,a,summary')&&!nested ? visibleLabel(e) : '');
+         profile.name=profile.accessible_name=String(name||'').trim().replace(/\s+/g,' ').slice(0,200);
+         profile.text='';
+       }
+       item.publication=profile;
+     }
      if(!state.nodes.has(e))state.nodes.set(e,++state.next);
      elements.push({...item,index:elements.length,identity:state.nodes.get(e),shadow_depth:depth});
    }
    if(limited&&(visited>=budget.nodes||elements.length>=budget.controls||performance.now()>end))break;
  }
+ state.formRoots=roots.map(([root])=>root);
+ state.revisionForm ||= 0;
+ state.formReader=FORM_REVISION;
+ state.observedForm=state.formReader(state);
  // The viewport is a sample of intersecting rendered text runs, not the
  // beginning of the full document. Avoid another walk of child frame text.
- let viewport='',viewport_limited=false;
+ let viewport='',viewport_limited=false,collectionText='';
+ const excluded='script,style,textarea,select,[hidden],[inert],[aria-hidden=true],[contenteditable]:not([contenteditable=false])';
+ const unavailable=budget.collection?excluded+',form':excluded;
+ const projectText=budget.collection||privateEditor||(limited&&scope?.querySelector('[contenteditable]'));
  if(scope&&window===window.top){
    const walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);
    const range=document.createRange();
@@ -155,21 +270,27 @@ DOM = r"""(state,budget) => {
    for(let n=walker.nextNode();n;n=walker.nextNode()){
      if(++count>1500||viewport.length>=6000||performance.now()>end){viewport_limited=true;break}
      const p=n.parentElement;
-     if(!p||!n.data.slice(0,6001).trim()||p.closest('script,style,textarea,select,[hidden],[inert],[aria-hidden=true],[contenteditable=true]')||
+     if(!p||!n.data.slice(0,6001).trim()||p.closest(unavailable)||
        getComputedStyle(p).visibility!=='visible')continue;
+     if(budget.collection && !painted(p))continue;
      range.selectNodeContents(n);
      const r=range.getBoundingClientRect();
+     if(projectText&&r.width&&r.height&&collectionText.length<12000){
+       collectionText+=(collectionText?'\n':'')+n.data.slice(0,12000).trim();
+     }
      if(r.width&&r.height&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth){
        viewport+=(viewport?'\n':'')+n.data.slice(0,6001).trim();
      }
    }
  }
  const headingScope=modal.present?modal.active:document;
- return {source_url:location.href,title:document.title,text:(scope?.innerText||'').slice(0,12000),viewport_text:viewport.slice(0,6000),
+ const headings=Array.from(headingScope?.querySelectorAll('h1,h2,h3,[role=heading]')||[]).slice(0,30)
+   .filter(e=>!budget.collection || readableIn(e,modal.active));
+ return {source_url:location.href,title:document.title,text:(projectText?collectionText:(scope?.innerText||'')).slice(0,12000),viewport_text:viewport.slice(0,6000),
  viewport_limited:viewport_limited||viewport.length>6000,blocking_modal:modal.present,
- headings:Array.from(headingScope?.querySelectorAll('h1,h2,h3,[role=heading]')||[]).slice(0,30).map(e=>e.textContent.slice(0,200)),elements,
- candidate_limit:limited,sensitive_values,visited,open_shadow_roots:roots.length-1,
+ headings:headings.map(e=>((budget.collection?e.innerText:e.textContent)||'').slice(0,200)),elements,
+ candidate_limit:limited,sensitive_values,visited,open_shadow_roots:roots.length-1,form_revisions:[state.observedForm],
  scroll:{y:Math.round(scrollY),height:document.documentElement.scrollHeight,viewport:innerHeight,at_end:scrollY+innerHeight>=document.documentElement.scrollHeight-5}};
 }""".replace("ACTIVE_MODAL", ACTIVE_MODAL).replace("METADATA_FUNCTION", METADATA).replace(
     "CONTROL_QUERY", __import__("json").dumps(CONTROL_SELECTOR)
-)
+).replace("FORM_REVISION", FORM_REVISION)

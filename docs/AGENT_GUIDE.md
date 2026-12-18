@@ -104,8 +104,12 @@ the provider and triggering HTTP 413.
 For Docker, use a host address reachable inside the backend container instead of
 `127.0.0.1`.
 
-`ADBOT_AI_PROVIDER=disabled` preserves crawl/workflow functionality without an
-LLM. Agent creation then returns 503 with configuration instructions. Enabling a
+`ADBOT_AI_PROVIDER=disabled` permits crawls, workflows and supported directory
+requests. Agent creation returns 503 for tasks requiring a generative provider.
+The [optional offline classifier](intelligence/stage4/semantics/README.md)
+can interpret indirect descriptions when installed on the worker.
+Set `ADBOT_OFFLINE_SEMANTICS=disabled` to keep only deterministic evidence
+checks on a provider-disabled worker. Enabling a generative
 provider requires a model ID and, except for local endpoints, its API key at
 startup. Restart both the API and worker after changing provider settings.
 

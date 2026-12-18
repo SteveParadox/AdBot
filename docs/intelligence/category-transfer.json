@@ -1,0 +1,684 @@
+{
+  "base": "ea05abb13052bb1f57d6a589ee0c7863bf084838",
+  "candidate": "2db66b4d415973216fa277d224ae0a57ab653ba9",
+  "environment": {
+    "python": "3.12.16",
+    "pytest": "8.4.2",
+    "playwright": "1.56.0",
+    "database": "SQLite",
+    "provider": "disabled, fixture double or fixed replay per test",
+    "external_inference_requests": 0
+  },
+  "tests": {
+    "test_classification_replay": {
+      "sha256": "eeda601d29c645cf89427bfaad955b685658e77afda6f2aedbb3d9c6b236e3d7",
+      "results": [
+        {
+          "id": "test_replay_objective_switch[clinometers-EMEEUM-MUEEME-expected0]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.146,
+          "candidate_seconds": 0.035
+        },
+        {
+          "id": "test_replay_objective_switch[anemometers-MEEEUE-EUEEEM-expected1]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.031,
+          "candidate_seconds": 0.031
+        },
+        {
+          "id": "test_replay_objective_switch[ceilometers-EEMEUE-EUEMEE-expected2]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.03,
+          "candidate_seconds": 0.021
+        }
+      ]
+    },
+    "test_objective_category_browser": {
+      "sha256": "424846d5c2adf484e49f6c058d938ebbbb3cae1593e56456b38a6fc7e4d5d9a7",
+      "results": [
+        {
+          "id": "test_objective_controls_catalog_membership[labels-desalination-names0]",
+          "main": true,
+          "candidate": true,
+          "main_seconds": 1.498,
+          "candidate_seconds": 1.541
+        },
+        {
+          "id": "test_objective_controls_catalog_membership[mixed-desalination-names1]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 1.153,
+          "candidate_seconds": 1.071
+        },
+        {
+          "id": "test_objective_controls_catalog_membership[mixed-avalanche forecasting-names2]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 1.214,
+          "candidate_seconds": 1.318
+        },
+        {
+          "id": "test_objective_controls_catalog_membership[partial-desalination-names3]",
+          "main": true,
+          "candidate": true,
+          "main_seconds": 1.442,
+          "candidate_seconds": 1.132
+        },
+        {
+          "id": "test_objective_controls_catalog_membership[dispute-desalination-names4]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 1.213,
+          "candidate_seconds": 1.109
+        }
+      ]
+    },
+    "test_structured_categories": {
+      "sha256": "109c5940f1b4712cff509126de94f13134f2ba6962c7d44ba86924d4069329eb",
+      "results": [
+        {
+          "id": "test_exhaustive_directory_fallback_enforces_category_on_name_only_projection",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.048,
+          "candidate_seconds": 0.04
+        },
+        {
+          "id": "test_reobserving_same_identity_supersedes_only_the_same_source[excluded]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.038,
+          "candidate_seconds": 0.03
+        },
+        {
+          "id": "test_reobserving_same_identity_supersedes_only_the_same_source[unknown]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.045,
+          "candidate_seconds": 0.033
+        },
+        {
+          "id": "test_reobserving_same_identity_supersedes_only_the_same_source[None]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.084,
+          "candidate_seconds": 0.03
+        },
+        {
+          "id": "test_changed_observation_cannot_be_certified_by_an_optimistic_model[step]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.037,
+          "candidate_seconds": 0.033
+        },
+        {
+          "id": "test_changed_observation_cannot_be_certified_by_an_optimistic_model[quote]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.025,
+          "candidate_seconds": 0.031
+        },
+        {
+          "id": "test_changed_observation_cannot_be_certified_by_an_optimistic_model[field]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.023,
+          "candidate_seconds": 0.031
+        },
+        {
+          "id": "test_changed_observation_cannot_be_certified_by_an_optimistic_model[label]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.023,
+          "candidate_seconds": 0.037
+        },
+        {
+          "id": "test_changed_observation_cannot_be_certified_by_an_optimistic_model[excerpt]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.022,
+          "candidate_seconds": 0.035
+        },
+        {
+          "id": "test_changed_observation_cannot_be_certified_by_an_optimistic_model[source]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.023,
+          "candidate_seconds": 0.035
+        },
+        {
+          "id": "test_changed_observation_cannot_be_certified_by_an_optimistic_model[count]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.022,
+          "candidate_seconds": 0.035
+        }
+      ]
+    },
+    "test_unseen_category_transfer": {
+      "sha256": "3a2801f9670e22a344d822e4998d80c8e9a73e2cfc8b0454b55d877c98ae179a",
+      "results": [
+        {
+          "id": "test_visible_category_label[novel-1]",
+          "main": true,
+          "candidate": true,
+          "main_seconds": 0.021,
+          "candidate_seconds": 0.038
+        },
+        {
+          "id": "test_visible_category_label[novel-2]",
+          "main": true,
+          "candidate": true,
+          "main_seconds": 0.02,
+          "candidate_seconds": 0.036
+        },
+        {
+          "id": "test_visible_category_label[novel-3]",
+          "main": true,
+          "candidate": true,
+          "main_seconds": 0.021,
+          "candidate_seconds": 0.035
+        },
+        {
+          "id": "test_visible_category_label[novel-4]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.025,
+          "candidate_seconds": 0.038
+        },
+        {
+          "id": "test_visible_category_label[novel-5]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.03,
+          "candidate_seconds": 0.035
+        },
+        {
+          "id": "test_visible_identity[novel-1]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.031,
+          "candidate_seconds": 0.038
+        },
+        {
+          "id": "test_visible_identity[novel-2]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.03,
+          "candidate_seconds": 0.038
+        },
+        {
+          "id": "test_visible_identity[novel-3]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.023,
+          "candidate_seconds": 0.038
+        },
+        {
+          "id": "test_visible_identity[novel-4]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.028,
+          "candidate_seconds": 0.036
+        },
+        {
+          "id": "test_visible_identity[novel-5]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.023,
+          "candidate_seconds": 0.027
+        },
+        {
+          "id": "test_conflicting_label_cannot_override_denial[novel-1]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.027,
+          "candidate_seconds": 0.027
+        },
+        {
+          "id": "test_conflicting_label_cannot_override_denial[novel-2]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.026,
+          "candidate_seconds": 0.032
+        },
+        {
+          "id": "test_conflicting_label_cannot_override_denial[novel-3]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.031,
+          "candidate_seconds": 0.033
+        },
+        {
+          "id": "test_conflicting_label_cannot_override_denial[novel-4]",
+          "main": true,
+          "candidate": true,
+          "main_seconds": 0.022,
+          "candidate_seconds": 0.021
+        },
+        {
+          "id": "test_conflicting_label_cannot_override_denial[novel-5]",
+          "main": true,
+          "candidate": true,
+          "main_seconds": 0.022,
+          "candidate_seconds": 0.026
+        },
+        {
+          "id": "test_simulated_functional_paraphrase[novel-1]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.03,
+          "candidate_seconds": 0.035
+        },
+        {
+          "id": "test_simulated_functional_paraphrase[novel-2]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.032,
+          "candidate_seconds": 0.056
+        },
+        {
+          "id": "test_simulated_functional_paraphrase[novel-3]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.026,
+          "candidate_seconds": 0.201
+        },
+        {
+          "id": "test_simulated_functional_paraphrase[novel-4]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.025,
+          "candidate_seconds": 0.051
+        },
+        {
+          "id": "test_simulated_functional_paraphrase[novel-5]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.024,
+          "candidate_seconds": 0.042
+        },
+        {
+          "id": "test_simulated_match_cannot_reverse_negation[novel-1]",
+          "main": true,
+          "candidate": true,
+          "main_seconds": 0.024,
+          "candidate_seconds": 0.034
+        },
+        {
+          "id": "test_simulated_match_cannot_reverse_negation[novel-2]",
+          "main": true,
+          "candidate": true,
+          "main_seconds": 0.023,
+          "candidate_seconds": 0.036
+        },
+        {
+          "id": "test_simulated_match_cannot_reverse_negation[novel-3]",
+          "main": true,
+          "candidate": true,
+          "main_seconds": 0.024,
+          "candidate_seconds": 0.029
+        },
+        {
+          "id": "test_simulated_match_cannot_reverse_negation[novel-4]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.024,
+          "candidate_seconds": 0.047
+        },
+        {
+          "id": "test_simulated_match_cannot_reverse_negation[novel-5]",
+          "main": false,
+          "candidate": true,
+          "main_seconds": 0.023,
+          "candidate_seconds": 0.041
+        },
+        {
+          "id": "test_simulated_match_must_still_be_observed[novel-1]",
+          "main": true,
+          "candidate": true,
+          "main_seconds": 0.024,
+          "candidate_seconds": 0.051
+        },
+        {
+          "id": "test_simulated_match_must_still_be_observed[novel-2]",
+          "main": true,
+          "candidate": true,
+          "main_seconds": 0.034,
+          "candidate_seconds": 0.038
+        },
+        {
+          "id": "test_simulated_match_must_still_be_observed[novel-3]",
+          "main": true,
+          "candidate": true,
+          "main_seconds": 0.031,
+          "candidate_seconds": 0.043
+        },
+        {
+          "id": "test_simulated_match_must_still_be_observed[novel-4]",
+          "main": true,
+          "candidate": true,
+          "main_seconds": 0.032,
+          "candidate_seconds": 0.053
+        },
+        {
+          "id": "test_simulated_match_must_still_be_observed[novel-5]",
+          "main": true,
+          "candidate": true,
+          "main_seconds": 0.031,
+          "candidate_seconds": 0.043
+        }
+      ]
+    }
+  },
+  "directory_workflows": {
+    "notes": "Candidate only. Each double call is counted as simulated_calls. The mock bypasses real inference, token and cost accounting.",
+    "receipts": [
+      {
+        "case": "normal",
+        "mode": "label",
+        "steps": 20,
+        "seconds": 5.76,
+        "verified": true,
+        "simulated_calls": 0,
+        "unknown": 0,
+        "max_observation_characters": 12810,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 2034.8899999999999,
+          "decision": 35.620000000000005,
+          "loading": 94.4,
+          "resolution": 396.33000000000004,
+          "action": 1489.0699999999997,
+          "waiting": 165.52,
+          "verification": 116.8
+        }
+      },
+      {
+        "case": "cycle",
+        "mode": "label",
+        "steps": 20,
+        "seconds": 4.35,
+        "verified": false,
+        "simulated_calls": 0,
+        "unknown": 0,
+        "max_observation_characters": 13157,
+        "unique_records": 105,
+        "matched_records": 21,
+        "evidence": 21,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 2212.5,
+          "decision": 46.25,
+          "loading": 801.2700000000001,
+          "action": 13.16,
+          "waiting": 20.69,
+          "verification": 101.15
+        }
+      },
+      {
+        "case": "normal",
+        "mode": "label",
+        "steps": 3,
+        "seconds": 2.34,
+        "verified": false,
+        "simulated_calls": 0,
+        "unknown": 0,
+        "max_observation_characters": 10702,
+        "unique_records": 30,
+        "matched_records": 6,
+        "evidence": 6,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 771.5999999999999,
+          "decision": 7.99,
+          "loading": 226.14,
+          "resolution": 77.08,
+          "action": 341.09000000000003,
+          "waiting": 41.41
+        }
+      },
+      {
+        "case": "recovery",
+        "mode": "label",
+        "steps": 20,
+        "seconds": 4.35,
+        "verified": true,
+        "simulated_calls": 0,
+        "unknown": 0,
+        "max_observation_characters": 12813,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 2546.46,
+          "decision": 41.33,
+          "loading": 689.2599999999999,
+          "verification": 111.9
+        }
+      },
+      {
+        "case": "rankings",
+        "mode": "label",
+        "steps": 20,
+        "seconds": 5.3,
+        "verified": true,
+        "simulated_calls": 0,
+        "unknown": 0,
+        "max_observation_characters": 13976,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 2411.07,
+          "decision": 32.260000000000005,
+          "loading": 89.72,
+          "resolution": 195.89000000000001,
+          "action": 1070.64,
+          "waiting": 137.64999999999998,
+          "verification": 189.2
+        }
+      },
+      {
+        "case": "reload",
+        "mode": "label",
+        "steps": 20,
+        "seconds": 16.56,
+        "verified": true,
+        "simulated_calls": 0,
+        "unknown": 0,
+        "max_observation_characters": 13896,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 3771.7500000000005,
+          "decision": 61.940000000000005,
+          "resolution": 443.27000000000004,
+          "action": 1295.4,
+          "waiting": 9193.580000000002,
+          "loading": 70.13,
+          "verification": 159.68
+        }
+      },
+      {
+        "case": "normal",
+        "mode": "simulated",
+        "steps": 20,
+        "seconds": 5.09,
+        "verified": true,
+        "simulated_calls": 28,
+        "unknown": 0,
+        "max_observation_characters": 10766,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 2349.64,
+          "decision": 42.230000000000004,
+          "loading": 93.70000000000002,
+          "resolution": 167.75000000000003,
+          "action": 1072.09,
+          "waiting": 117.41999999999999,
+          "verification": 123.89
+        }
+      },
+      {
+        "case": "cycle",
+        "mode": "simulated",
+        "steps": 20,
+        "seconds": 3.94,
+        "verified": false,
+        "simulated_calls": 24,
+        "unknown": 0,
+        "max_observation_characters": 12950,
+        "unique_records": 105,
+        "matched_records": 21,
+        "evidence": 21,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 2056.07,
+          "decision": 32.83,
+          "loading": 539.66,
+          "action": 9.69,
+          "waiting": 13.47,
+          "verification": 252.0
+        }
+      },
+      {
+        "case": "normal",
+        "mode": "simulated",
+        "steps": 3,
+        "seconds": 2.13,
+        "verified": false,
+        "simulated_calls": 0,
+        "unknown": 30,
+        "max_observation_characters": 10664,
+        "unique_records": 30,
+        "matched_records": 0,
+        "evidence": 0,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 673.4599999999999,
+          "decision": 7.140000000000001,
+          "loading": 71.98,
+          "resolution": 83.14,
+          "action": 314.34000000000003,
+          "waiting": 38.22
+        }
+      },
+      {
+        "case": "recovery",
+        "mode": "simulated",
+        "steps": 20,
+        "seconds": 3.44,
+        "verified": true,
+        "simulated_calls": 28,
+        "unknown": 0,
+        "max_observation_characters": 13934,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 1962.0800000000002,
+          "decision": 31.3,
+          "loading": 569.64,
+          "verification": 166.74
+        }
+      },
+      {
+        "case": "rankings",
+        "mode": "simulated",
+        "steps": 20,
+        "seconds": 5.46,
+        "verified": true,
+        "simulated_calls": 28,
+        "unknown": 0,
+        "max_observation_characters": 10836,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 2221.7400000000002,
+          "decision": 42.36000000000001,
+          "loading": 72.29,
+          "resolution": 263.66,
+          "action": 1105.17,
+          "waiting": 151.77000000000004,
+          "verification": 324.63
+        }
+      },
+      {
+        "case": "reload",
+        "mode": "simulated",
+        "steps": 20,
+        "seconds": 15.09,
+        "verified": true,
+        "simulated_calls": 28,
+        "unknown": 0,
+        "max_observation_characters": 13340,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 2657.3199999999993,
+          "decision": 43.96000000000001,
+          "resolution": 243.59999999999997,
+          "action": 1340.21,
+          "waiting": 9144.86,
+          "loading": 93.88,
+          "verification": 157.95
+        }
+      },
+      {
+        "case": "normal",
+        "mode": "disabled",
+        "steps": 20,
+        "seconds": 5.12,
+        "verified": false,
+        "simulated_calls": 0,
+        "unknown": 119,
+        "max_observation_characters": 13895,
+        "unique_records": 119,
+        "matched_records": 0,
+        "evidence": 0,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 1993.6999999999998,
+          "decision": 192.32000000000002,
+          "loading": 78.15,
+          "resolution": 186.42,
+          "action": 1248.35,
+          "waiting": 142.05,
+          "verification": 139.19
+        }
+      }
+    ]
+  }
+}

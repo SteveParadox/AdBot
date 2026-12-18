@@ -1,0 +1,2779 @@
+{
+  "version": 1,
+  "dataset_sha256": "6718f3e5109ef54d0e54b47759143f9ae101d5f91cc22252437e9d669072652d",
+  "harness": {
+    "v1.json": "6718f3e5109ef54d0e54b47759143f9ae101d5f91cc22252437e9d669072652d",
+    "__init__.py": "78ebc89c5b0361d3e825b947d70cefd4c74d707f47a03bc1a4b2d8883933f352",
+    "__main__.py": "4e9ef056ea204269c298b1c1b8e30762d585bcb22a4e05afabc39ec3bd646140",
+    "browser.py": "c926112cc54084f2d1b5b0a1d9cbd49eb498c9135fe268d86e4202312d5a78da",
+    "grade.py": "94c376cc11eb35934b590a4bca4c73138316f7eb70f61d610c14ba17ee4fae7a",
+    "worker.py": "3a2cc453028153511c12719ddea3203443548f8af784d0ab459620ad00e3a199"
+  },
+  "utc": "2026-12-17T10:57:13.253574+00:00",
+  "base": "ea05abb13052bb1f57d6a589ee0c7863bf084838",
+  "candidate": "2db66b4d415973216fa277d224ae0a57ab653ba9",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "packages": {
+    "SQLAlchemy": "2.0.44",
+    "pytest": "8.4.2",
+    "pydantic": "2.12.3",
+    "playwright": "1.56.0"
+  },
+  "configuration": {
+    "provider": "disabled",
+    "database": "fresh SQLite per split",
+    "vectors": false,
+    "model_calls": 0,
+    "tokens": 0,
+    "billed_cost_usd": 0,
+    "split_timeout_s": 60,
+    "plan_steps": 20,
+    "retrieval_limit": 3,
+    "history_context_tokens": 600
+  },
+  "deterministic": {
+    "development": {
+      "base": {
+        "split": "development",
+        "elapsed_s": 2.319,
+        "cases_per_wall_second": 4.312,
+        "peak_python_bytes": 2285648,
+        "metrics": {
+          "difference": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 1123,
+              "p95_nearest_rank": 1123
+            }
+          },
+          "fact": {
+            "passed": 3,
+            "total": 3,
+            "duration_us": {
+              "median": 1012,
+              "p95_nearest_rank": 41735
+            },
+            "false_complete": 0,
+            "requested_positive": 1,
+            "supported": 2,
+            "cited": 2,
+            "false_complete_rate": 0.0,
+            "citation_precision": 1.0
+          },
+          "plan": {
+            "passed": 2,
+            "total": 2,
+            "duration_us": {
+              "median": 65903.0,
+              "p95_nearest_rank": 131030
+            }
+          },
+          "progress": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 856,
+              "p95_nearest_rank": 856
+            }
+          },
+          "quantity": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 268,
+              "p95_nearest_rank": 268
+            }
+          },
+          "recall": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 147117,
+              "p95_nearest_rank": 147117
+            },
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0
+          },
+          "solve": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 13890,
+              "p95_nearest_rank": 13890
+            }
+          }
+        },
+        "cases": [
+          {
+            "id": "station",
+            "split": "development",
+            "kind": "fact",
+            "actual": {
+              "quality": "complete",
+              "facts": [
+                {
+                  "text": "Oak has 3 stations.",
+                  "cite": [
+                    "0",
+                    "1"
+                  ]
+                }
+              ]
+            },
+            "elapsed_us": 41735,
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": true,
+            "supported": 2,
+            "cited": 2,
+            "failure": null
+          },
+          {
+            "id": "invented-reference",
+            "split": "development",
+            "kind": "fact",
+            "actual": {
+              "quality": "partial",
+              "facts": []
+            },
+            "elapsed_us": 841,
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 0,
+            "cited": 0,
+            "failure": null
+          },
+          {
+            "id": "quoted-phrase",
+            "split": "development",
+            "kind": "fact",
+            "actual": {
+              "quality": "partial",
+              "facts": []
+            },
+            "elapsed_us": 1012,
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 0,
+            "cited": 0,
+            "failure": null
+          },
+          {
+            "id": "decimal",
+            "split": "development",
+            "kind": "difference",
+            "actual": true,
+            "elapsed_us": 1123,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "power-units",
+            "split": "development",
+            "kind": "quantity",
+            "actual": false,
+            "elapsed_us": 268,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "serial",
+            "split": "development",
+            "kind": "plan",
+            "actual": true,
+            "elapsed_us": 131030,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "cycle",
+            "split": "development",
+            "kind": "plan",
+            "actual": false,
+            "elapsed_us": 776,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "unchanged",
+            "split": "development",
+            "kind": "progress",
+            "actual": 3,
+            "elapsed_us": 856,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "lookup",
+            "split": "development",
+            "kind": "recall",
+            "actual": [
+              "The inventory is due in August."
+            ],
+            "elapsed_us": 147117,
+            "passed": true,
+            "rank": 1,
+            "failure": null
+          },
+          {
+            "id": "fraction",
+            "split": "development",
+            "kind": "solve",
+            "actual": {
+              "status": "computed",
+              "answer": "5/8"
+            },
+            "elapsed_us": 13890,
+            "passed": true,
+            "failure": null
+          }
+        ]
+      },
+      "candidate": {
+        "split": "development",
+        "elapsed_s": 2.023,
+        "cases_per_wall_second": 4.943,
+        "peak_python_bytes": 2285088,
+        "metrics": {
+          "difference": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 1030,
+              "p95_nearest_rank": 1030
+            }
+          },
+          "fact": {
+            "passed": 3,
+            "total": 3,
+            "duration_us": {
+              "median": 901,
+              "p95_nearest_rank": 42083
+            },
+            "false_complete": 0,
+            "requested_positive": 1,
+            "supported": 2,
+            "cited": 2,
+            "false_complete_rate": 0.0,
+            "citation_precision": 1.0
+          },
+          "plan": {
+            "passed": 2,
+            "total": 2,
+            "duration_us": {
+              "median": 58154.5,
+              "p95_nearest_rank": 115314
+            }
+          },
+          "progress": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 873,
+              "p95_nearest_rank": 873
+            }
+          },
+          "quantity": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 257,
+              "p95_nearest_rank": 257
+            }
+          },
+          "recall": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 139033,
+              "p95_nearest_rank": 139033
+            },
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0
+          },
+          "solve": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 11602,
+              "p95_nearest_rank": 11602
+            }
+          }
+        },
+        "cases": [
+          {
+            "id": "station",
+            "split": "development",
+            "kind": "fact",
+            "actual": {
+              "quality": "complete",
+              "facts": [
+                {
+                  "text": "Oak has 3 stations.",
+                  "cite": [
+                    "0",
+                    "1"
+                  ]
+                }
+              ]
+            },
+            "elapsed_us": 42083,
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": true,
+            "supported": 2,
+            "cited": 2,
+            "failure": null
+          },
+          {
+            "id": "invented-reference",
+            "split": "development",
+            "kind": "fact",
+            "actual": {
+              "quality": "partial",
+              "facts": []
+            },
+            "elapsed_us": 783,
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 0,
+            "cited": 0,
+            "failure": null
+          },
+          {
+            "id": "quoted-phrase",
+            "split": "development",
+            "kind": "fact",
+            "actual": {
+              "quality": "partial",
+              "facts": []
+            },
+            "elapsed_us": 901,
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 0,
+            "cited": 0,
+            "failure": null
+          },
+          {
+            "id": "decimal",
+            "split": "development",
+            "kind": "difference",
+            "actual": true,
+            "elapsed_us": 1030,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "power-units",
+            "split": "development",
+            "kind": "quantity",
+            "actual": false,
+            "elapsed_us": 257,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "serial",
+            "split": "development",
+            "kind": "plan",
+            "actual": true,
+            "elapsed_us": 115314,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "cycle",
+            "split": "development",
+            "kind": "plan",
+            "actual": false,
+            "elapsed_us": 995,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "unchanged",
+            "split": "development",
+            "kind": "progress",
+            "actual": 3,
+            "elapsed_us": 873,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "lookup",
+            "split": "development",
+            "kind": "recall",
+            "actual": [
+              "The inventory is due in August."
+            ],
+            "elapsed_us": 139033,
+            "passed": true,
+            "rank": 1,
+            "failure": null
+          },
+          {
+            "id": "fraction",
+            "split": "development",
+            "kind": "solve",
+            "actual": {
+              "status": "computed",
+              "answer": "5/8"
+            },
+            "elapsed_us": 11602,
+            "passed": true,
+            "failure": null
+          }
+        ]
+      },
+      "comparison": {
+        "regressions": [],
+        "improvements": [],
+        "added_coverage": [],
+        "candidate_failures": [],
+        "baseline_errors": []
+      }
+    },
+    "validation": {
+      "base": {
+        "split": "validation",
+        "elapsed_s": 1.98,
+        "cases_per_wall_second": 9.596,
+        "peak_python_bytes": 2296409,
+        "metrics": {
+          "difference": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 973,
+              "p95_nearest_rank": 973
+            }
+          },
+          "extract": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 9741,
+              "p95_nearest_rank": 9741
+            },
+            "matched": 2,
+            "expected": 2,
+            "duplicates": 0,
+            "extraneous": 0,
+            "fields": 6,
+            "correct_fields": 6,
+            "field_accuracy": 1.0,
+            "coverage": 1.0
+          },
+          "fact": {
+            "passed": 4,
+            "total": 4,
+            "duration_us": {
+              "median": 2860.5,
+              "p95_nearest_rank": 42668
+            },
+            "false_complete": 0,
+            "requested_positive": 1,
+            "supported": 5,
+            "cited": 5,
+            "false_complete_rate": 0.0,
+            "citation_precision": 1.0
+          },
+          "history": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 55612,
+              "p95_nearest_rank": 55612
+            },
+            "with_correct": 1,
+            "without_correct": 0
+          },
+          "plan": {
+            "passed": 3,
+            "total": 3,
+            "duration_us": {
+              "median": 9269,
+              "p95_nearest_rank": 122746
+            }
+          },
+          "progress": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 1089,
+              "p95_nearest_rank": 1089
+            }
+          },
+          "quantity": {
+            "passed": 2,
+            "total": 2,
+            "duration_us": {
+              "median": 418.0,
+              "p95_nearest_rank": 429
+            }
+          },
+          "recall": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 148206,
+              "p95_nearest_rank": 148206
+            },
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0
+          },
+          "skill": {
+            "passed": 2,
+            "total": 2,
+            "duration_us": {
+              "median": 13457.0,
+              "p95_nearest_rank": 26857
+            }
+          },
+          "solve": {
+            "passed": 3,
+            "total": 3,
+            "duration_us": {
+              "median": 3707,
+              "p95_nearest_rank": 11171
+            }
+          }
+        },
+        "cases": [
+          {
+            "id": "uncited-detail",
+            "split": "validation",
+            "kind": "fact",
+            "actual": {
+              "quality": "partial",
+              "facts": [
+                {
+                  "text": "Quartz costs \u20ac45.",
+                  "cite": [
+                    "0"
+                  ]
+                }
+              ]
+            },
+            "elapsed_us": 42668,
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 1,
+            "cited": 1,
+            "failure": null
+          },
+          {
+            "id": "contradiction",
+            "split": "validation",
+            "kind": "fact",
+            "actual": {
+              "quality": "partial",
+              "facts": []
+            },
+            "elapsed_us": 2126,
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 0,
+            "cited": 0,
+            "failure": null
+          },
+          {
+            "id": "two-observers",
+            "split": "validation",
+            "kind": "fact",
+            "actual": {
+              "quality": "complete",
+              "facts": [
+                {
+                  "text": "River lasts 20 hours.",
+                  "cite": [
+                    "0",
+                    "1"
+                  ]
+                }
+              ]
+            },
+            "elapsed_us": 2913,
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": true,
+            "supported": 2,
+            "cited": 2,
+            "failure": null
+          },
+          {
+            "id": "wire-reprint",
+            "split": "validation",
+            "kind": "fact",
+            "actual": {
+              "quality": "partial",
+              "facts": [
+                {
+                  "text": "Vista takes 35 minutes.",
+                  "cite": [
+                    "0",
+                    "1"
+                  ]
+                }
+              ]
+            },
+            "elapsed_us": 2808,
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 2,
+            "cited": 2,
+            "failure": null
+          },
+          {
+            "id": "direction",
+            "split": "validation",
+            "kind": "difference",
+            "actual": false,
+            "elapsed_us": 973,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "crossed-labels",
+            "split": "validation",
+            "kind": "quantity",
+            "actual": false,
+            "elapsed_us": 407,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "wrong-table-column",
+            "split": "validation",
+            "kind": "quantity",
+            "actual": false,
+            "elapsed_us": 429,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "orphan-branch",
+            "split": "validation",
+            "kind": "plan",
+            "actual": false,
+            "elapsed_us": 122746,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "parallel",
+            "split": "validation",
+            "kind": "plan",
+            "actual": true,
+            "elapsed_us": 9269,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "productive",
+            "split": "validation",
+            "kind": "progress",
+            "actual": null,
+            "elapsed_us": 1089,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "inflection",
+            "split": "validation",
+            "kind": "recall",
+            "actual": [
+              "The invoice requires local approval."
+            ],
+            "elapsed_us": 148206,
+            "passed": true,
+            "rank": 1,
+            "failure": null
+          },
+          {
+            "id": "catalog",
+            "split": "validation",
+            "kind": "extract",
+            "actual": [
+              {
+                "name": "Paper & Card",
+                "price": "1234.50",
+                "url": "https://fixture.org/paper"
+              },
+              {
+                "name": "Brush",
+                "price": "8",
+                "url": "https://fixture.org/brush"
+              }
+            ],
+            "elapsed_us": 9741,
+            "passed": true,
+            "matched": 2,
+            "expected": 2,
+            "duplicates": 0,
+            "extraneous": 0,
+            "fields": 6,
+            "correct_fields": 6,
+            "failure": null
+          },
+          {
+            "id": "skipped-collection",
+            "split": "validation",
+            "kind": "plan",
+            "actual": false,
+            "elapsed_us": 1000,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "verified-skill",
+            "split": "validation",
+            "kind": "skill",
+            "actual": [
+              {
+                "values": [
+                  "Pear",
+                  "10"
+                ],
+                "evidence_ids": [
+                  "capture-1"
+                ],
+                "record_indices": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "values": [
+                  "Plum",
+                  "12"
+                ],
+                "evidence_ids": [
+                  "capture-1"
+                ],
+                "record_indices": [
+                  2
+                ]
+              }
+            ],
+            "elapsed_us": 26857,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "partial-skill",
+            "split": "validation",
+            "kind": "skill",
+            "actual": null,
+            "elapsed_us": 57,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "affine",
+            "split": "validation",
+            "kind": "solve",
+            "actual": {
+              "status": "computed",
+              "answer": "x = 9/2"
+            },
+            "elapsed_us": 11171,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "leap-year",
+            "split": "validation",
+            "kind": "solve",
+            "actual": {
+              "status": "computed",
+              "answer": "4 days (elapsed calendar days)."
+            },
+            "elapsed_us": 58,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "unbounded",
+            "split": "validation",
+            "kind": "solve",
+            "actual": null,
+            "elapsed_us": 3707,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "history-price",
+            "split": "validation",
+            "kind": "history",
+            "actual": {
+              "without": false,
+              "with": true
+            },
+            "elapsed_us": 55612,
+            "passed": true,
+            "without_correct": false,
+            "with_correct": true,
+            "failure": null
+          }
+        ]
+      },
+      "candidate": {
+        "split": "validation",
+        "elapsed_s": 2.074,
+        "cases_per_wall_second": 9.161,
+        "peak_python_bytes": 2305059,
+        "metrics": {
+          "difference": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 1141,
+              "p95_nearest_rank": 1141
+            }
+          },
+          "extract": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 6981,
+              "p95_nearest_rank": 6981
+            },
+            "matched": 2,
+            "expected": 2,
+            "duplicates": 0,
+            "extraneous": 0,
+            "fields": 6,
+            "correct_fields": 6,
+            "field_accuracy": 1.0,
+            "coverage": 1.0
+          },
+          "fact": {
+            "passed": 4,
+            "total": 4,
+            "duration_us": {
+              "median": 3444.5,
+              "p95_nearest_rank": 40552
+            },
+            "false_complete": 0,
+            "requested_positive": 1,
+            "supported": 5,
+            "cited": 5,
+            "false_complete_rate": 0.0,
+            "citation_precision": 1.0
+          },
+          "history": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 39868,
+              "p95_nearest_rank": 39868
+            },
+            "with_correct": 1,
+            "without_correct": 0
+          },
+          "plan": {
+            "passed": 3,
+            "total": 3,
+            "duration_us": {
+              "median": 9898,
+              "p95_nearest_rank": 116615
+            }
+          },
+          "progress": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 1040,
+              "p95_nearest_rank": 1040
+            }
+          },
+          "quantity": {
+            "passed": 2,
+            "total": 2,
+            "duration_us": {
+              "median": 739.0,
+              "p95_nearest_rank": 788
+            }
+          },
+          "recall": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 135385,
+              "p95_nearest_rank": 135385
+            },
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0
+          },
+          "skill": {
+            "passed": 2,
+            "total": 2,
+            "duration_us": {
+              "median": 11762.5,
+              "p95_nearest_rank": 23486
+            }
+          },
+          "solve": {
+            "passed": 3,
+            "total": 3,
+            "duration_us": {
+              "median": 2378,
+              "p95_nearest_rank": 9524
+            }
+          }
+        },
+        "cases": [
+          {
+            "id": "uncited-detail",
+            "split": "validation",
+            "kind": "fact",
+            "actual": {
+              "quality": "partial",
+              "facts": [
+                {
+                  "text": "Quartz costs \u20ac45.",
+                  "cite": [
+                    "0"
+                  ]
+                }
+              ]
+            },
+            "elapsed_us": 40552,
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 1,
+            "cited": 1,
+            "failure": null
+          },
+          {
+            "id": "contradiction",
+            "split": "validation",
+            "kind": "fact",
+            "actual": {
+              "quality": "partial",
+              "facts": []
+            },
+            "elapsed_us": 2270,
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 0,
+            "cited": 0,
+            "failure": null
+          },
+          {
+            "id": "two-observers",
+            "split": "validation",
+            "kind": "fact",
+            "actual": {
+              "quality": "complete",
+              "facts": [
+                {
+                  "text": "River lasts 20 hours.",
+                  "cite": [
+                    "0",
+                    "1"
+                  ]
+                }
+              ]
+            },
+            "elapsed_us": 3626,
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": true,
+            "supported": 2,
+            "cited": 2,
+            "failure": null
+          },
+          {
+            "id": "wire-reprint",
+            "split": "validation",
+            "kind": "fact",
+            "actual": {
+              "quality": "partial",
+              "facts": [
+                {
+                  "text": "Vista takes 35 minutes.",
+                  "cite": [
+                    "0",
+                    "1"
+                  ]
+                }
+              ]
+            },
+            "elapsed_us": 3263,
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 2,
+            "cited": 2,
+            "failure": null
+          },
+          {
+            "id": "direction",
+            "split": "validation",
+            "kind": "difference",
+            "actual": false,
+            "elapsed_us": 1141,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "crossed-labels",
+            "split": "validation",
+            "kind": "quantity",
+            "actual": false,
+            "elapsed_us": 788,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "wrong-table-column",
+            "split": "validation",
+            "kind": "quantity",
+            "actual": false,
+            "elapsed_us": 690,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "orphan-branch",
+            "split": "validation",
+            "kind": "plan",
+            "actual": false,
+            "elapsed_us": 116615,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "parallel",
+            "split": "validation",
+            "kind": "plan",
+            "actual": true,
+            "elapsed_us": 9898,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "productive",
+            "split": "validation",
+            "kind": "progress",
+            "actual": null,
+            "elapsed_us": 1040,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "inflection",
+            "split": "validation",
+            "kind": "recall",
+            "actual": [
+              "The invoice requires local approval."
+            ],
+            "elapsed_us": 135385,
+            "passed": true,
+            "rank": 1,
+            "failure": null
+          },
+          {
+            "id": "catalog",
+            "split": "validation",
+            "kind": "extract",
+            "actual": [
+              {
+                "name": "Paper & Card",
+                "price": "1234.50",
+                "url": "https://fixture.org/paper"
+              },
+              {
+                "name": "Brush",
+                "price": "8",
+                "url": "https://fixture.org/brush"
+              }
+            ],
+            "elapsed_us": 6981,
+            "passed": true,
+            "matched": 2,
+            "expected": 2,
+            "duplicates": 0,
+            "extraneous": 0,
+            "fields": 6,
+            "correct_fields": 6,
+            "failure": null
+          },
+          {
+            "id": "skipped-collection",
+            "split": "validation",
+            "kind": "plan",
+            "actual": false,
+            "elapsed_us": 817,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "verified-skill",
+            "split": "validation",
+            "kind": "skill",
+            "actual": [
+              {
+                "values": [
+                  "Pear",
+                  "10"
+                ],
+                "evidence_ids": [
+                  "capture-1"
+                ],
+                "record_indices": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "values": [
+                  "Plum",
+                  "12"
+                ],
+                "evidence_ids": [
+                  "capture-1"
+                ],
+                "record_indices": [
+                  2
+                ]
+              }
+            ],
+            "elapsed_us": 23486,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "partial-skill",
+            "split": "validation",
+            "kind": "skill",
+            "actual": null,
+            "elapsed_us": 39,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "affine",
+            "split": "validation",
+            "kind": "solve",
+            "actual": {
+              "status": "computed",
+              "answer": "x = 9/2"
+            },
+            "elapsed_us": 9524,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "leap-year",
+            "split": "validation",
+            "kind": "solve",
+            "actual": {
+              "status": "computed",
+              "answer": "4 days (elapsed calendar days)."
+            },
+            "elapsed_us": 41,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "unbounded",
+            "split": "validation",
+            "kind": "solve",
+            "actual": null,
+            "elapsed_us": 2378,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "history-price",
+            "split": "validation",
+            "kind": "history",
+            "actual": {
+              "without": false,
+              "with": true
+            },
+            "elapsed_us": 39868,
+            "passed": true,
+            "without_correct": false,
+            "with_correct": true,
+            "failure": null
+          }
+        ]
+      },
+      "comparison": {
+        "regressions": [],
+        "improvements": [],
+        "added_coverage": [],
+        "candidate_failures": [],
+        "baseline_errors": []
+      }
+    },
+    "heldout": {
+      "base": {
+        "split": "heldout",
+        "elapsed_s": 2.6,
+        "cases_per_wall_second": 7.308,
+        "peak_python_bytes": 5840310,
+        "metrics": {
+          "difference": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 847,
+              "p95_nearest_rank": 847
+            }
+          },
+          "extract": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 5966,
+              "p95_nearest_rank": 5966
+            },
+            "matched": 1,
+            "expected": 1,
+            "duplicates": 0,
+            "extraneous": 0,
+            "fields": 3,
+            "correct_fields": 3,
+            "field_accuracy": 1.0,
+            "coverage": 1.0
+          },
+          "fact": {
+            "passed": 3,
+            "total": 3,
+            "duration_us": {
+              "median": 5295,
+              "p95_nearest_rank": 29328
+            },
+            "false_complete": 0,
+            "requested_positive": 1,
+            "supported": 3,
+            "cited": 3,
+            "false_complete_rate": 0.0,
+            "citation_precision": 1.0
+          },
+          "history": {
+            "passed": 2,
+            "total": 2,
+            "duration_us": {
+              "median": 37766.5,
+              "p95_nearest_rank": 41786
+            },
+            "with_correct": 2,
+            "without_correct": 1
+          },
+          "plan": {
+            "passed": 3,
+            "total": 3,
+            "duration_us": {
+              "median": 1153,
+              "p95_nearest_rank": 125961
+            }
+          },
+          "progress": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 887,
+              "p95_nearest_rank": 887
+            }
+          },
+          "quantity": {
+            "passed": 2,
+            "total": 2,
+            "duration_us": {
+              "median": 453.5,
+              "p95_nearest_rank": 475
+            }
+          },
+          "recall": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 126622,
+              "p95_nearest_rank": 126622
+            },
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0
+          },
+          "reuse": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 414853,
+              "p95_nearest_rank": 414853
+            }
+          },
+          "skill": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 20306,
+              "p95_nearest_rank": 20306
+            }
+          },
+          "solve": {
+            "passed": 3,
+            "total": 3,
+            "duration_us": {
+              "median": 887,
+              "p95_nearest_rank": 10779
+            }
+          }
+        },
+        "cases": [
+          {
+            "id": "price-swap",
+            "split": "heldout",
+            "kind": "fact",
+            "actual": {
+              "quality": "partial",
+              "facts": []
+            },
+            "elapsed_us": 29328,
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 0,
+            "cited": 0,
+            "failure": null
+          },
+          {
+            "id": "cross-domain-subset",
+            "split": "heldout",
+            "kind": "fact",
+            "actual": {
+              "quality": "partial",
+              "facts": [
+                {
+                  "text": "Arbor supports 128 GB.",
+                  "cite": [
+                    "0"
+                  ]
+                }
+              ]
+            },
+            "elapsed_us": 5295,
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 1,
+            "cited": 1,
+            "failure": null
+          },
+          {
+            "id": "observed-expansion",
+            "split": "heldout",
+            "kind": "fact",
+            "actual": {
+              "quality": "complete",
+              "facts": [
+                {
+                  "text": "Kite covers 8 km.",
+                  "cite": [
+                    "0",
+                    "1"
+                  ]
+                }
+              ]
+            },
+            "elapsed_us": 2887,
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": true,
+            "supported": 2,
+            "cited": 2,
+            "failure": null
+          },
+          {
+            "id": "different-currencies",
+            "split": "heldout",
+            "kind": "difference",
+            "actual": false,
+            "elapsed_us": 847,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "correct-labels",
+            "split": "heldout",
+            "kind": "quantity",
+            "actual": true,
+            "elapsed_us": 475,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "exact-table-column",
+            "split": "heldout",
+            "kind": "quantity",
+            "actual": true,
+            "elapsed_us": 432,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "unnecessary-export",
+            "split": "heldout",
+            "kind": "plan",
+            "actual": false,
+            "elapsed_us": 125961,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "premature-verify",
+            "split": "heldout",
+            "kind": "plan",
+            "actual": false,
+            "elapsed_us": 1153,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "loop",
+            "split": "heldout",
+            "kind": "progress",
+            "actual": 5,
+            "elapsed_us": 887,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "irregular",
+            "split": "heldout",
+            "kind": "recall",
+            "actual": [
+              "The policy changes in September."
+            ],
+            "elapsed_us": 126622,
+            "passed": true,
+            "rank": 1,
+            "failure": null
+          },
+          {
+            "id": "canonical-link",
+            "split": "heldout",
+            "kind": "extract",
+            "actual": [
+              {
+                "name": "Glacier",
+                "price": "9.00",
+                "url": "https://catalog.org/fresh"
+              }
+            ],
+            "elapsed_us": 5966,
+            "passed": true,
+            "matched": 1,
+            "expected": 1,
+            "duplicates": 0,
+            "extraneous": 0,
+            "fields": 3,
+            "correct_fields": 3,
+            "failure": null
+          },
+          {
+            "id": "joined-collection",
+            "split": "heldout",
+            "kind": "plan",
+            "actual": true,
+            "elapsed_us": 926,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "misbound-skill",
+            "split": "heldout",
+            "kind": "skill",
+            "actual": null,
+            "elapsed_us": 20306,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "counterfactual",
+            "split": "heldout",
+            "kind": "solve",
+            "actual": {
+              "status": "computed",
+              "answer": "140"
+            },
+            "elapsed_us": 10779,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "zones",
+            "split": "heldout",
+            "kind": "solve",
+            "actual": {
+              "status": "computed",
+              "answer": "2025-12-16T01:00:00+09:00 Asia/Tokyo"
+            },
+            "elapsed_us": 728,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "division",
+            "split": "heldout",
+            "kind": "solve",
+            "actual": {
+              "status": "unresolved",
+              "answer": "Division by zero is undefined."
+            },
+            "elapsed_us": 887,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "history-mismatch",
+            "split": "heldout",
+            "kind": "history",
+            "actual": {
+              "without": false,
+              "with": false
+            },
+            "elapsed_us": 41786,
+            "passed": true,
+            "without_correct": true,
+            "with_correct": true,
+            "failure": null
+          },
+          {
+            "id": "history-difference",
+            "split": "heldout",
+            "kind": "history",
+            "actual": {
+              "without": false,
+              "with": true
+            },
+            "elapsed_us": 33747,
+            "passed": true,
+            "without_correct": false,
+            "with_correct": true,
+            "failure": null
+          },
+          {
+            "id": "reuse-after-review",
+            "split": "heldout",
+            "kind": "reuse",
+            "actual": {
+              "before": null,
+              "without_review": null,
+              "after_review": [
+                [
+                  "July",
+                  "12.00"
+                ],
+                [
+                  "June",
+                  "12"
+                ]
+              ],
+              "retired": null,
+              "uses": 1,
+              "source_preserved": true
+            },
+            "elapsed_us": 414853,
+            "passed": true,
+            "failure": null
+          }
+        ]
+      },
+      "candidate": {
+        "split": "heldout",
+        "elapsed_s": 2.528,
+        "cases_per_wall_second": 7.516,
+        "peak_python_bytes": 5862389,
+        "metrics": {
+          "difference": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 928,
+              "p95_nearest_rank": 928
+            }
+          },
+          "extract": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 6421,
+              "p95_nearest_rank": 6421
+            },
+            "matched": 1,
+            "expected": 1,
+            "duplicates": 0,
+            "extraneous": 0,
+            "fields": 3,
+            "correct_fields": 3,
+            "field_accuracy": 1.0,
+            "coverage": 1.0
+          },
+          "fact": {
+            "passed": 3,
+            "total": 3,
+            "duration_us": {
+              "median": 4691,
+              "p95_nearest_rank": 34823
+            },
+            "false_complete": 0,
+            "requested_positive": 1,
+            "supported": 3,
+            "cited": 3,
+            "false_complete_rate": 0.0,
+            "citation_precision": 1.0
+          },
+          "history": {
+            "passed": 2,
+            "total": 2,
+            "duration_us": {
+              "median": 40681.5,
+              "p95_nearest_rank": 46426
+            },
+            "with_correct": 2,
+            "without_correct": 1
+          },
+          "plan": {
+            "passed": 3,
+            "total": 3,
+            "duration_us": {
+              "median": 1280,
+              "p95_nearest_rank": 139837
+            }
+          },
+          "progress": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 976,
+              "p95_nearest_rank": 976
+            }
+          },
+          "quantity": {
+            "passed": 2,
+            "total": 2,
+            "duration_us": {
+              "median": 451.0,
+              "p95_nearest_rank": 476
+            }
+          },
+          "recall": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 143281,
+              "p95_nearest_rank": 143281
+            },
+            "recall_at_3": 1.0,
+            "mrr_at_3": 1.0
+          },
+          "reuse": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 557571,
+              "p95_nearest_rank": 557571
+            }
+          },
+          "skill": {
+            "passed": 1,
+            "total": 1,
+            "duration_us": {
+              "median": 23653,
+              "p95_nearest_rank": 23653
+            }
+          },
+          "solve": {
+            "passed": 3,
+            "total": 3,
+            "duration_us": {
+              "median": 901,
+              "p95_nearest_rank": 11659
+            }
+          }
+        },
+        "cases": [
+          {
+            "id": "price-swap",
+            "split": "heldout",
+            "kind": "fact",
+            "actual": {
+              "quality": "partial",
+              "facts": []
+            },
+            "elapsed_us": 34823,
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 0,
+            "cited": 0,
+            "failure": null
+          },
+          {
+            "id": "cross-domain-subset",
+            "split": "heldout",
+            "kind": "fact",
+            "actual": {
+              "quality": "partial",
+              "facts": [
+                {
+                  "text": "Arbor supports 128 GB.",
+                  "cite": [
+                    "0"
+                  ]
+                }
+              ]
+            },
+            "elapsed_us": 4691,
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": false,
+            "supported": 1,
+            "cited": 1,
+            "failure": null
+          },
+          {
+            "id": "observed-expansion",
+            "split": "heldout",
+            "kind": "fact",
+            "actual": {
+              "quality": "complete",
+              "facts": [
+                {
+                  "text": "Kite covers 8 km.",
+                  "cite": [
+                    "0",
+                    "1"
+                  ]
+                }
+              ]
+            },
+            "elapsed_us": 3116,
+            "passed": true,
+            "false_complete": false,
+            "requested_positive": true,
+            "supported": 2,
+            "cited": 2,
+            "failure": null
+          },
+          {
+            "id": "different-currencies",
+            "split": "heldout",
+            "kind": "difference",
+            "actual": false,
+            "elapsed_us": 928,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "correct-labels",
+            "split": "heldout",
+            "kind": "quantity",
+            "actual": true,
+            "elapsed_us": 426,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "exact-table-column",
+            "split": "heldout",
+            "kind": "quantity",
+            "actual": true,
+            "elapsed_us": 476,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "unnecessary-export",
+            "split": "heldout",
+            "kind": "plan",
+            "actual": false,
+            "elapsed_us": 139837,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "premature-verify",
+            "split": "heldout",
+            "kind": "plan",
+            "actual": false,
+            "elapsed_us": 1280,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "loop",
+            "split": "heldout",
+            "kind": "progress",
+            "actual": 5,
+            "elapsed_us": 976,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "irregular",
+            "split": "heldout",
+            "kind": "recall",
+            "actual": [
+              "The policy changes in September."
+            ],
+            "elapsed_us": 143281,
+            "passed": true,
+            "rank": 1,
+            "failure": null
+          },
+          {
+            "id": "canonical-link",
+            "split": "heldout",
+            "kind": "extract",
+            "actual": [
+              {
+                "name": "Glacier",
+                "price": "9.00",
+                "url": "https://catalog.org/fresh"
+              }
+            ],
+            "elapsed_us": 6421,
+            "passed": true,
+            "matched": 1,
+            "expected": 1,
+            "duplicates": 0,
+            "extraneous": 0,
+            "fields": 3,
+            "correct_fields": 3,
+            "failure": null
+          },
+          {
+            "id": "joined-collection",
+            "split": "heldout",
+            "kind": "plan",
+            "actual": true,
+            "elapsed_us": 1202,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "misbound-skill",
+            "split": "heldout",
+            "kind": "skill",
+            "actual": null,
+            "elapsed_us": 23653,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "counterfactual",
+            "split": "heldout",
+            "kind": "solve",
+            "actual": {
+              "status": "computed",
+              "answer": "140"
+            },
+            "elapsed_us": 11659,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "zones",
+            "split": "heldout",
+            "kind": "solve",
+            "actual": {
+              "status": "computed",
+              "answer": "2025-12-16T01:00:00+09:00 Asia/Tokyo"
+            },
+            "elapsed_us": 812,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "division",
+            "split": "heldout",
+            "kind": "solve",
+            "actual": {
+              "status": "unresolved",
+              "answer": "Division by zero is undefined."
+            },
+            "elapsed_us": 901,
+            "passed": true,
+            "failure": null
+          },
+          {
+            "id": "history-mismatch",
+            "split": "heldout",
+            "kind": "history",
+            "actual": {
+              "without": false,
+              "with": false
+            },
+            "elapsed_us": 46426,
+            "passed": true,
+            "without_correct": true,
+            "with_correct": true,
+            "failure": null
+          },
+          {
+            "id": "history-difference",
+            "split": "heldout",
+            "kind": "history",
+            "actual": {
+              "without": false,
+              "with": true
+            },
+            "elapsed_us": 34937,
+            "passed": true,
+            "without_correct": false,
+            "with_correct": true,
+            "failure": null
+          },
+          {
+            "id": "reuse-after-review",
+            "split": "heldout",
+            "kind": "reuse",
+            "actual": {
+              "before": null,
+              "without_review": null,
+              "after_review": [
+                [
+                  "July",
+                  "12.00"
+                ],
+                [
+                  "June",
+                  "12"
+                ]
+              ],
+              "retired": null,
+              "uses": 1,
+              "source_preserved": true
+            },
+            "elapsed_us": 557571,
+            "passed": true,
+            "failure": null
+          }
+        ]
+      },
+      "comparison": {
+        "regressions": [],
+        "improvements": [],
+        "added_coverage": [],
+        "candidate_failures": [],
+        "baseline_errors": []
+      }
+    }
+  },
+  "loopback": {
+    "base": {
+      "elapsed_s": 86.762,
+      "chromium": "141.0.7390.37",
+      "cases": [
+        {
+          "id": "test_evidence_driven_worker_flow[initial]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 1.531,
+          "status": "completed",
+          "claimed_complete": true,
+          "calls": 2,
+          "input_tokens": 1504,
+          "output_tokens": 214,
+          "steps": 1,
+          "evidence": 1,
+          "claims": 1,
+          "browser_operations": 0,
+          "action_and_loading_ms": 0
+        },
+        {
+          "id": "test_evidence_driven_worker_flow[navigation]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 2.225,
+          "status": "completed",
+          "claimed_complete": true,
+          "calls": 2,
+          "input_tokens": 1504,
+          "output_tokens": 214,
+          "steps": 2,
+          "evidence": 1,
+          "claims": 1,
+          "browser_operations": 1,
+          "action_and_loading_ms": 230.86
+        },
+        {
+          "id": "test_evidence_driven_worker_flow[search]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 4.141,
+          "status": "completed",
+          "claimed_complete": true,
+          "calls": 2,
+          "input_tokens": 1516,
+          "output_tokens": 214,
+          "steps": 2,
+          "evidence": 1,
+          "claims": 1,
+          "browser_operations": 0,
+          "action_and_loading_ms": 0
+        },
+        {
+          "id": "test_evidence_driven_worker_flow[dynamic]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 1.563,
+          "status": "completed",
+          "claimed_complete": true,
+          "calls": 2,
+          "input_tokens": 1504,
+          "output_tokens": 214,
+          "steps": 2,
+          "evidence": 1,
+          "claims": 1,
+          "browser_operations": 0,
+          "action_and_loading_ms": 0
+        },
+        {
+          "id": "test_provider_outage_preserves_initial_source_before_any_successful_model_call",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 1.998,
+          "status": "failed",
+          "claimed_complete": false,
+          "calls": 4,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "steps": 3,
+          "evidence": 1,
+          "claims": 0,
+          "browser_operations": 0,
+          "action_and_loading_ms": 0
+        },
+        {
+          "id": "test_verified_sliders",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 3.42
+        },
+        {
+          "id": "test_nested_frames_open_shadow_and_replacements",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 4.721
+        },
+        {
+          "id": "test_expansion_preserves_ambiguity_and_stale_rejection",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 0.812
+        },
+        {
+          "id": "test_observed_pagination_button[delayed-observed_end-expected0]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 2.148
+        },
+        {
+          "id": "test_observed_pagination_button[loop-no_new_records-expected1]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 3.39
+        },
+        {
+          "id": "test_observed_pagination_button[cap-button_limit-expected2]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 1.4
+        },
+        {
+          "id": "test_observed_pagination_button[limited-rate_limited-expected3]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 1.382
+        },
+        {
+          "id": "test_observed_pagination_button[form-unavailable_button-expected4]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 0.706
+        },
+        {
+          "id": "test_button_below_recycled_list_does_not_skip_intermediate_window[1-expected0-scroll_limit]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 1.404
+        },
+        {
+          "id": "test_button_below_recycled_list_does_not_skip_intermediate_window[5-expected1-observed_end]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 3.278
+        },
+        {
+          "id": "test_pause_then_cancel_preserves_committed_window",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 0.107
+        },
+        {
+          "id": "test_partial_export_uses_new_job_and_preserves_source_status[json]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 0.361,
+          "status": "failed",
+          "claimed_complete": false,
+          "calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "steps": 0,
+          "evidence": 0,
+          "claims": 0,
+          "browser_operations": 0,
+          "action_and_loading_ms": 0
+        },
+        {
+          "id": "test_partial_export_uses_new_job_and_preserves_source_status[csv]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 0.187,
+          "status": "failed",
+          "claimed_complete": false,
+          "calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "steps": 0,
+          "evidence": 0,
+          "claims": 0,
+          "browser_operations": 0,
+          "action_and_loading_ms": 0
+        },
+        {
+          "id": "test_ambiguous_dispatched_write_never_replayed",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 4.637,
+          "status": "failed",
+          "claimed_complete": false,
+          "calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "steps": 2,
+          "evidence": 0,
+          "claims": 0,
+          "browser_operations": 2,
+          "action_and_loading_ms": 272.42
+        },
+        {
+          "id": "test_complex_plan_real_export_and_owned_download",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 3.055,
+          "status": "completed",
+          "claimed_complete": true,
+          "calls": 6,
+          "input_tokens": 3600,
+          "output_tokens": 1200,
+          "steps": 4,
+          "evidence": 1,
+          "claims": 1,
+          "browser_operations": 1,
+          "action_and_loading_ms": 223.17
+        },
+        {
+          "id": "test_directory_workflow[normal-20-True]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 6.655,
+          "status": "completed",
+          "claimed_complete": true,
+          "calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "steps": 9,
+          "evidence": 23,
+          "claims": 23,
+          "browser_operations": 8,
+          "action_and_loading_ms": 1617.18
+        },
+        {
+          "id": "test_directory_workflow[cycle-20-False]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 4.589,
+          "status": "failed",
+          "claimed_complete": false,
+          "calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "steps": 9,
+          "evidence": 21,
+          "claims": 21,
+          "browser_operations": 8,
+          "action_and_loading_ms": 598.12
+        },
+        {
+          "id": "test_directory_workflow[normal-3-False]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 2.454,
+          "status": "failed",
+          "claimed_complete": false,
+          "calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "steps": 3,
+          "evidence": 6,
+          "claims": 6,
+          "browser_operations": 3,
+          "action_and_loading_ms": 417.64
+        },
+        {
+          "id": "test_directory_workflow[recovery-20-True]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 3.934,
+          "status": "completed",
+          "claimed_complete": true,
+          "calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "steps": 9,
+          "evidence": 23,
+          "claims": 23,
+          "browser_operations": 8,
+          "action_and_loading_ms": 463.84
+        },
+        {
+          "id": "test_directory_workflow[rankings-20-True]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 5.245,
+          "status": "completed",
+          "claimed_complete": true,
+          "calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "steps": 9,
+          "evidence": 23,
+          "claims": 23,
+          "browser_operations": 10,
+          "action_and_loading_ms": 1696.12
+        },
+        {
+          "id": "test_directory_workflow[reload-20-True]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 16.617,
+          "status": "completed",
+          "claimed_complete": true,
+          "calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "steps": 12,
+          "evidence": 23,
+          "claims": 23,
+          "browser_operations": 13,
+          "action_and_loading_ms": 1483.46
+        }
+      ],
+      "simulated_worker": {
+        "input_tokens": 6028,
+        "output_tokens": 856,
+        "calls": 8,
+        "verified_within_budget": 4,
+        "count": 4,
+        "elapsed_s": {
+          "median": 1.7435,
+          "p95_nearest_rank": 4.016
+        },
+        "tasks_per_execution_second": 0.46,
+        "flows": [
+          {
+            "variant": "initial",
+            "seconds": 1.196,
+            "calls": 2,
+            "tokens": 1718,
+            "steps": 1,
+            "status": "completed",
+            "evidence": 1,
+            "payload_chars": [
+              2253,
+              3732
+            ]
+          },
+          {
+            "variant": "navigation",
+            "seconds": 2.099,
+            "calls": 2,
+            "tokens": 1718,
+            "steps": 2,
+            "status": "completed",
+            "evidence": 1,
+            "payload_chars": [
+              2251,
+              3730
+            ]
+          },
+          {
+            "variant": "search",
+            "seconds": 4.016,
+            "calls": 2,
+            "tokens": 1730,
+            "steps": 2,
+            "status": "completed",
+            "evidence": 1,
+            "payload_chars": [
+              2276,
+              3755
+            ]
+          },
+          {
+            "variant": "dynamic",
+            "seconds": 1.388,
+            "calls": 2,
+            "tokens": 1718,
+            "steps": 2,
+            "status": "completed",
+            "evidence": 1,
+            "payload_chars": [
+              2253,
+              3732
+            ]
+          }
+        ]
+      }
+    },
+    "candidate": {
+      "elapsed_s": 74.28,
+      "chromium": "141.0.7390.37",
+      "cases": [
+        {
+          "id": "test_evidence_driven_worker_flow[initial]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 1.436,
+          "status": "completed",
+          "claimed_complete": true,
+          "calls": 2,
+          "input_tokens": 1504,
+          "output_tokens": 214,
+          "steps": 1,
+          "evidence": 1,
+          "claims": 1,
+          "browser_operations": 0,
+          "action_and_loading_ms": 0
+        },
+        {
+          "id": "test_evidence_driven_worker_flow[navigation]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 1.357,
+          "status": "completed",
+          "claimed_complete": true,
+          "calls": 2,
+          "input_tokens": 1504,
+          "output_tokens": 214,
+          "steps": 2,
+          "evidence": 1,
+          "claims": 1,
+          "browser_operations": 1,
+          "action_and_loading_ms": 135.56
+        },
+        {
+          "id": "test_evidence_driven_worker_flow[search]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 4.014,
+          "status": "completed",
+          "claimed_complete": true,
+          "calls": 2,
+          "input_tokens": 1516,
+          "output_tokens": 214,
+          "steps": 2,
+          "evidence": 1,
+          "claims": 1,
+          "browser_operations": 0,
+          "action_and_loading_ms": 0
+        },
+        {
+          "id": "test_evidence_driven_worker_flow[dynamic]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 1.44,
+          "status": "completed",
+          "claimed_complete": true,
+          "calls": 2,
+          "input_tokens": 1504,
+          "output_tokens": 214,
+          "steps": 2,
+          "evidence": 1,
+          "claims": 1,
+          "browser_operations": 0,
+          "action_and_loading_ms": 0
+        },
+        {
+          "id": "test_provider_outage_preserves_initial_source_before_any_successful_model_call",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 1.322,
+          "status": "failed",
+          "claimed_complete": false,
+          "calls": 4,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "steps": 3,
+          "evidence": 1,
+          "claims": 0,
+          "browser_operations": 0,
+          "action_and_loading_ms": 0
+        },
+        {
+          "id": "test_verified_sliders",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 1.992
+        },
+        {
+          "id": "test_nested_frames_open_shadow_and_replacements",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 3.622
+        },
+        {
+          "id": "test_expansion_preserves_ambiguity_and_stale_rejection",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 0.514
+        },
+        {
+          "id": "test_observed_pagination_button[delayed-observed_end-expected0]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 1.64
+        },
+        {
+          "id": "test_observed_pagination_button[loop-no_new_records-expected1]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 2.838
+        },
+        {
+          "id": "test_observed_pagination_button[cap-button_limit-expected2]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 1.424
+        },
+        {
+          "id": "test_observed_pagination_button[limited-rate_limited-expected3]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 1.266
+        },
+        {
+          "id": "test_observed_pagination_button[form-unavailable_button-expected4]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 1.195
+        },
+        {
+          "id": "test_button_below_recycled_list_does_not_skip_intermediate_window[1-expected0-scroll_limit]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 1.125
+        },
+        {
+          "id": "test_button_below_recycled_list_does_not_skip_intermediate_window[5-expected1-observed_end]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 3.056
+        },
+        {
+          "id": "test_pause_then_cancel_preserves_committed_window",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 0.078
+        },
+        {
+          "id": "test_partial_export_uses_new_job_and_preserves_source_status[json]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 0.206,
+          "status": "failed",
+          "claimed_complete": false,
+          "calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "steps": 0,
+          "evidence": 0,
+          "claims": 0,
+          "browser_operations": 0,
+          "action_and_loading_ms": 0
+        },
+        {
+          "id": "test_partial_export_uses_new_job_and_preserves_source_status[csv]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 0.646,
+          "status": "failed",
+          "claimed_complete": false,
+          "calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "steps": 0,
+          "evidence": 0,
+          "claims": 0,
+          "browser_operations": 0,
+          "action_and_loading_ms": 0
+        },
+        {
+          "id": "test_ambiguous_dispatched_write_never_replayed",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 4.551,
+          "status": "failed",
+          "claimed_complete": false,
+          "calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "steps": 2,
+          "evidence": 0,
+          "claims": 0,
+          "browser_operations": 2,
+          "action_and_loading_ms": 318.92
+        },
+        {
+          "id": "test_complex_plan_real_export_and_owned_download",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 2.519,
+          "status": "completed",
+          "claimed_complete": true,
+          "calls": 6,
+          "input_tokens": 3600,
+          "output_tokens": 1200,
+          "steps": 4,
+          "evidence": 1,
+          "claims": 1,
+          "browser_operations": 1,
+          "action_and_loading_ms": 149.87
+        },
+        {
+          "id": "test_directory_workflow[normal-20-True]",
+          "passed": false,
+          "failure": "fixture_assertion",
+          "pytest_s": 5.105,
+          "status": "failed",
+          "claimed_complete": false,
+          "calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "steps": 9,
+          "evidence": 0,
+          "claims": 0,
+          "browser_operations": 10,
+          "action_and_loading_ms": 1441.35
+        },
+        {
+          "id": "test_directory_workflow[cycle-20-False]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 3.343,
+          "status": "failed",
+          "claimed_complete": false,
+          "calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "steps": 9,
+          "evidence": 0,
+          "claims": 0,
+          "browser_operations": 8,
+          "action_and_loading_ms": 394.97
+        },
+        {
+          "id": "test_directory_workflow[normal-3-False]",
+          "passed": true,
+          "failure": null,
+          "pytest_s": 1.745,
+          "status": "failed",
+          "claimed_complete": false,
+          "calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "steps": 3,
+          "evidence": 0,
+          "claims": 0,
+          "browser_operations": 4,
+          "action_and_loading_ms": 330.71
+        },
+        {
+          "id": "test_directory_workflow[recovery-20-True]",
+          "passed": false,
+          "failure": "fixture_assertion",
+          "pytest_s": 3.523,
+          "status": "failed",
+          "claimed_complete": false,
+          "calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "steps": 9,
+          "evidence": 0,
+          "claims": 0,
+          "browser_operations": 8,
+          "action_and_loading_ms": 534.33
+        },
+        {
+          "id": "test_directory_workflow[rankings-20-True]",
+          "passed": false,
+          "failure": "fixture_assertion",
+          "pytest_s": 4.678,
+          "status": "failed",
+          "claimed_complete": false,
+          "calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "steps": 9,
+          "evidence": 0,
+          "claims": 0,
+          "browser_operations": 12,
+          "action_and_loading_ms": 1175.04
+        },
+        {
+          "id": "test_directory_workflow[reload-20-True]",
+          "passed": false,
+          "failure": "fixture_assertion",
+          "pytest_s": 15.25,
+          "status": "failed",
+          "claimed_complete": false,
+          "calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "steps": 12,
+          "evidence": 0,
+          "claims": 0,
+          "browser_operations": 15,
+          "action_and_loading_ms": 1299.98
+        }
+      ],
+      "simulated_worker": {
+        "input_tokens": 6028,
+        "output_tokens": 856,
+        "calls": 8,
+        "verified_within_budget": 4,
+        "count": 4,
+        "elapsed_s": {
+          "median": 1.329,
+          "p95_nearest_rank": 3.945
+        },
+        "tasks_per_execution_second": 0.515,
+        "flows": [
+          {
+            "variant": "initial",
+            "seconds": 1.16,
+            "calls": 2,
+            "tokens": 1718,
+            "steps": 1,
+            "status": "completed",
+            "evidence": 1,
+            "payload_chars": [
+              2253,
+              3732
+            ]
+          },
+          {
+            "variant": "navigation",
+            "seconds": 1.28,
+            "calls": 2,
+            "tokens": 1718,
+            "steps": 2,
+            "status": "completed",
+            "evidence": 1,
+            "payload_chars": [
+              2252,
+              3731
+            ]
+          },
+          {
+            "variant": "search",
+            "seconds": 3.945,
+            "calls": 2,
+            "tokens": 1730,
+            "steps": 2,
+            "status": "completed",
+            "evidence": 1,
+            "payload_chars": [
+              2276,
+              3755
+            ]
+          },
+          {
+            "variant": "dynamic",
+            "seconds": 1.378,
+            "calls": 2,
+            "tokens": 1718,
+            "steps": 2,
+            "status": "completed",
+            "evidence": 1,
+            "payload_chars": [
+              2252,
+              3731
+            ]
+          }
+        ]
+      }
+    },
+    "comparison": {
+      "regressions": [
+        "test_directory_workflow[normal-20-True]",
+        "test_directory_workflow[recovery-20-True]",
+        "test_directory_workflow[rankings-20-True]",
+        "test_directory_workflow[reload-20-True]"
+      ],
+      "improvements": [],
+      "added_coverage": [],
+      "candidate_failures": [
+        "test_directory_workflow[normal-20-True]",
+        "test_directory_workflow[recovery-20-True]",
+        "test_directory_workflow[rankings-20-True]",
+        "test_directory_workflow[reload-20-True]"
+      ],
+      "baseline_errors": []
+    },
+    "configuration": {
+      "fixtures": "ea05abb13052bb1f57d6a589ee0c7863bf084838",
+      "timeout_s": 360,
+      "billed_cost_usd": 0,
+      "worker": {
+        "provider": "local fixture-model-not-live-llm",
+        "retries": 0,
+        "steps": 12,
+        "tokens": 100000,
+        "max_output_tokens": 800,
+        "usage": "simulated serialized byte estimates"
+      },
+      "directory": {
+        "provider": "disabled",
+        "steps": [
+          3,
+          20
+        ],
+        "tokens": 2000
+      }
+    }
+  },
+  "passed_selected_checks": false
+}

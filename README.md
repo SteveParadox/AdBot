@@ -18,6 +18,8 @@ Integrated long-term memory: [implementation and operations](docs/memory/IMPLEME
 
 See the [intelligence architecture audit](docs/intelligence/AUDIT.md) for the implemented behavior, [dashboard guide](docs/intelligence/dashboard.md) for review controls and [evaluation record](docs/intelligence/VERIFICATION.md) for measured results. Run [AdBotGym](docs/intelligence/gym.md) to compare two local revisions without paid inference.
 
+For catalog searches, see [how AdBot classifies records from your objective](docs/intelligence/category-classification.md), including when an exact label is enough and when a model is needed.
+
 ## Vision and development roadmap
 
 AdBot's long-term vision is to evolve from an authorized browser automation and web research workspace into a **model-independent, adaptive AI operating platform for a coordinated digital workforce**. An operator should be able to define legitimate objectives, delegate work to specialized agents, monitor execution, and continuously improve outcomes without replacing the underlying infrastructure whenever new models or tools become available.
@@ -250,7 +252,11 @@ is allowed; arbitrary private networks remain blocked. Fixture mode is forbidden
 
 ## 3. Optional AI setup
 
-Crawls work with AI disabled. For goal-driven browsing configure an approved provider/model on the server:
+Crawls and supported directory requests work with the generative provider disabled.
+Direct evidence and literal label filters need no model. To classify indirect
+descriptions offline, [install the optional CPU classifier](docs/intelligence/stage4/semantics/README.md)
+on the worker. Unresolved records prevent an exhaustive result. Other goal-driven
+tasks need an approved provider and model on the server.
 
 - `groq`: uses `ADBOT_GROQ_BASE_URL`, `ADBOT_GROQ_API_KEY`, `ADBOT_AI_MODEL`.
 - `openrouter`, `google` (AI Studio), `nvidia`, and `groq_secondary` use their named API key/base URL settings.

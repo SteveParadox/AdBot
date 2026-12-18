@@ -193,8 +193,12 @@ async def _execute(job_id, token):
                     if kind == "agent" and job.status == "completed":
                         result = getattr(runner, "verified_result", None)
                         from .agent.claim_review import publishable
+                        from .agent.structure import capture_intact
                         task = session.get(AgentTask, job_id)
-                        if not publishable(result, task.memory, require_receipt=True):
+                        if not publishable(result, task.memory, require_receipt=True) or (
+                            "structured_records" in result and not capture_intact(
+                                task.objective, task.memory.get("structured_capture"), task.memory.get("evidence", []))
+                        ):
                             job.status = "failed"
                             status, error = "failed", "Agent stopped without a durable verified result"
                             from .failures import diagnose
@@ -214,12 +218,19 @@ async def _execute(job_id, token):
                         task = session.get(AgentTask, job_id)
                         directory = task.memory.get("directory", {})
                         captured = task.memory.get("structured_capture")
-                        if task.memory.get("research_partial"):
-                            task.result = task.memory["research_partial"]
-                        elif captured and (task.memory.get("execution_route") or {}).get("name") != "enumeration":
+                        from .agent.structure import capture_intact, retained_partial, unfiltered_partial_rows
+
+                        route = task.memory.get("execution_route") or {}
+                        evidence = task.memory.get("evidence", [])
+                        criteria = task.options.get("success_criteria", ())
+                        partial = retained_partial(task.memory.get("research_partial"), task.objective, captured,
+                                                   evidence, criteria=criteria)
+                        if partial:
+                            task.result = partial
+                        elif route.get("name") != "enumeration" and capture_intact(task.objective, captured, evidence):
                             task.result = {
                                 "strategy": "structured_discovery", "partial": True, "claims": [],
-                                "structured_records": list(captured["records"].values()),
+                                "structured_records": unfiltered_partial_rows(task.objective, criteria, route, captured),
                                 "evidence": task.memory.get("evidence", []),
                                 "verification": {"complete": False, "explanation": error or "Structured discovery stopped before verification"},
                             }

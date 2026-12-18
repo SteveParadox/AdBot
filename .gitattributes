@@ -1,0 +1,3 @@
+# Preserve the immutable independent release, including its Markdown hard break.
+docs/intelligence/stage4/semantics/released-newdev/original/comparison-v1/SUMMARY.md whitespace=-blank-at-eol
+docs/intelligence/stage4/semantics/**/attempts/**/*.json linguist-generated=true

@@ -3,8 +3,11 @@
 import hashlib
 from pathlib import Path
 import runpy
+from unittest.mock import Mock
 
-from app.agent.directory import directory_result
+from app.agent.classification import AssessmentBatch, apply_assessments, assessment_payload
+from app.agent.directory import DirectoryCollection, directory_result
+from app.agent.routing import directory_intent
 
 benchmark = runpy.run_path(str(Path(__file__).resolve().parents[2] / "scripts/benchmark_xavkit.py"))
 grade = benchmark["grade"]
@@ -23,12 +26,23 @@ def sample():
                       "support_sha256": digest("example is an ai assistant")}],
     }
     excerpt = "Example is an AI assistant for conversation."
-    state = {
-        "source_relevance": True, "collection_url": catalog, "pages": ["page"], "terminal": True, "totals": [1],
-        "records": {url: {"id": "e-1", "name": "Example", "classification": "match", "step_id": 2,
-                          "observed_url": catalog, "source_url": url, "observed_at": "2026-12-17",
-                          "method": "visible_directory", "quote": excerpt, "classification_quote": excerpt}},
-    }
+    state = {}
+    # Supply a valid reviewed record through the production evidence contract.
+    # The external reference and all grading checks remain independent.
+    objective = benchmark["TASK"]["objective"]
+    directory = DirectoryCollection(directory_intent(objective, {}), state, objective=objective)
+    directory.advance({
+        "url": catalog, "elements": [], "directory": {
+            "kind": "tools", "filtered": False, "busy": False, "truncated": False, "total": 1,
+            "rows": [{"name": "Example", "href": url, "quote": excerpt, "description": excerpt, "category": ""}],
+        },
+    }, 2, Mock(check=lambda value: value))
+    row = state["records"][url]
+    payload = assessment_payload(directory.entity, [row], objective=objective)
+    proposal = AssessmentBatch(records=[{"id": 1, "classification": "match", "evidence": 1}])
+    verdict = dict(row)
+    assert apply_assessments([verdict], payload, proposal, review=proposal.model_copy(deep=True)) == 1
+    directory.save_classification(row, verdict)
     return {"status": "completed", "memory": {"directory": state}, "result": directory_result(state)}, reference
 
 
