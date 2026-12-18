@@ -169,3 +169,29 @@ def test_negation_of_a_dispute_cannot_establish_a_positive_by_itself(text):
 def test_changing_dispute_topic_position_preserves_scope(topic, outcome, syntax):
     text = "We offer electric motor repairs. " + syntax.format(topic=topic)
     assert decision(text)["prediction"] == outcome
+
+
+@pytest.mark.parametrize(("subject", "topic", "expected"), [
+    ("electric motor repairs", "whether we do so", "unknown"),
+    ("evening language courses", "whether we actually provide them", "unknown"),
+    ("wooden dining tables", "whether this is accurate", "unknown"),
+    ("solar panel installations", "whether that is still true", "unknown"),
+    ("rail season tickets", "whether these are offered", "unknown"),
+    ("public accountancy services", "whether we still do", "unknown"),
+    ("used sewing machines", "whether we sell any", "unknown"),
+    ("residential plumbing services", "whether the statement remains valid", "unknown"),
+    ("office space rentals", "whether it can still be booked", "unknown"),
+    ("green waste collections", "green paint on the building", "match"),
+    ("electric motor repairs", "electric vehicle parking", "match"),
+    ("wooden dining tables", "wooden spoons in the canteen", "match"),
+    ("home nursing positions", "home delivery of uniforms", "match"),
+    ("portable power tools", "whether portable cabins have seating", "match"),
+    ("used audio components", "used furniture on the premises", "match"),
+    ("residential plumbing services", "services", "unknown"),
+    ("electronic circuit boards", "electronic circuits", "unknown"),
+])
+@pytest.mark.parametrize("front", (True, False))
+def test_disputes_follow_references_not_shared_modifiers(subject, topic, expected, front):
+    note = f"Regarding {topic}, the reports disagree." if front else f"The reports disagree about {topic}."
+    text = f"We offer {subject}. {note}"
+    assert decision(text, subject=subject)["prediction"] == expected
