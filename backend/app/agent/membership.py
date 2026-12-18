@@ -10,12 +10,14 @@ from .classification import (
 )
 from .evidence_roles import has_denial, label_needs_review, secondary_role, status_only
 from .membership_calibration import distribution, log_odds, verdict
-from .membership_signals import Reading, principal_offer, read, recipient_missing, supporting_claims
+from .membership_signals import (
+    Reading, dependent_offer, principal_offer, read, recipient_missing, separate_activity, supporting_claims,
+)
 from .offline_nli import COUNTER, LocalInference, Unavailable, installed
 from .routing import literal_category, literal_tag, words
 
 
-POLICY_VERSION = "membership-v4.1"
+POLICY_VERSION = "membership-v4.2"
 
 
 def _result(item, verdict="unknown", evidence="", method="insufficient"):
@@ -85,6 +87,8 @@ class Review:
     label_only: bool
     aligned_category: str = ""
     supporting: str = ""
+    dependent: str = ""
+    exclusion_only: bool = False
 
 
 def _label_only(description):
@@ -118,7 +122,14 @@ def prepare(item):
     )
     reading = read(item, subject)
     denied = has_denial(description)
-    if (reading.conflict or item.get("conflict") or ambiguous or (negative and (positive or other))):
+    if item.get("conflict") or ambiguous or (negative and (positive or other)):
+        return _result(item, method="conflict")
+    unresolved = reading.conflict or (reading.needs_detail and not reading.secondary)
+    if (unresolved and not (positive or negative or reading.excluded_audience)
+            and len(description) <= 480 and not same_label(label, subject)):
+        if current := separate_activity(description, subject, reading):
+            return Review(subject, description, reading, False, supporting=current, exclusion_only=True)
+    if reading.conflict:
         return _result(item, method="conflict")
     if reading.excluded_audience:
         return _result(item, "nonmatch", description, "scope")
@@ -160,9 +171,12 @@ def prepare(item):
     if category and other and not reading.features["assertion"]:
         return _result(item, method="conflict")
     separate = ""
+    dependent = ""
     if not category and not any(reading.features[k] for k in ("scope_gap", "assertion", "denial", "limited_claim")):
         separate = supporting_claims(description, subject, other) or principal_offer(description, subject)
-    return Review(subject, description, reading, False, category, separate)
+        if not separate:
+            dependent = dependent_offer(description, subject)
+    return Review(subject, description, reading, False, category, separate, dependent)
 
 
 def _label_verdict(model, review):
@@ -260,15 +274,23 @@ def signals(model, review):
             raw[f"{name}_{relation}"] = score
     features = {**review.reading.features, **{k: log_odds(v) for k, v in raw.items()}}
     audience = "match"
-    if features["scope_gap"]:
+    if review.exclusion_only:
+        # The unresolved clause remains a veto for membership. Spend the
+        # two optional probes on the independent activity instead of
+        # asking a model to resolve the conflicting qualifier.
+        audience = "unknown"
+    elif features["scope_gap"]:
         audience = _scope(model, review)
         if audience == "unknown" and recipient_missing(premise, subject, review.reading.audience):
             features["missing_recipient"] = 1.
-    elif review.supporting:
+    supporting = review.supporting
+    if review.dependent and (features["function"] < log_odds(.10) or max(features["function"], features["offering"]) < 0):
+        supporting = review.dependent
+    if supporting and (review.exclusion_only or not features["scope_gap"]):
         # Inspect either a separate functional claim or a primary offer
         # without an incidental reference. Neither can create a positive.
-        features["detail_offering"] = log_odds(model.score(review.supporting, f"This offering is {kind}."))
-        features["detail_function"] = log_odds(model.score(review.supporting, f"You can use this as {kind}."))
+        features["detail_offering"] = log_odds(model.score(supporting, f"This offering is {kind}."))
+        features["detail_function"] = log_odds(model.score(supporting, f"You can use this as {kind}."))
     category_support = False
     if (review.aligned_category and not features["scope_gap"] and not features["denial"]
             and not features["limited_claim"] and not features["promotional"]

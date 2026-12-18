@@ -51,6 +51,7 @@ _RETRACTION = re.compile(
     r"(?:listing|offering|product|item|service|description|claim)(?: is\b|[:—])|"
     r"\b(?:unverified|unsubstantiated|"
     r"retracted|withdrawn|discontinued|no longer available|not (?:available|confirmed|verified|offered) yet|"
+    r"not yet (?:available|confirmed|verified|offered)|"
     r"not (?:our|the actual) (?:offering|product|item|service)|(?:not|does not) exist yet|"
     r"(?:claim|assertion|statement|description|information|listing|that|this)"
     r" (?:is|was|proved|remains) (?:a |an |actually |expressly |entirely )?(?:incorrect|inaccurate|mistake|false|error|misleading)|"
