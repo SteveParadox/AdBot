@@ -7,6 +7,20 @@ from contextvars import ContextVar
 from concurrent.futures import ThreadPoolExecutor
 
 
+async def finish_after_cancellation(pending):
+    """Join one already owned operation through further cancellation requests.
+
+    Only for cleanup of a finite local operation. Keep a strong reference,
+    never resubmit it and let the caller propagate its original stop.
+    """
+    while not pending.done():
+        try:
+            await asyncio.shield(pending)
+        except asyncio.CancelledError:
+            continue
+    return pending.result()
+
+
 class IOExecutor:
     def __init__(self, workers):
         self.workers = workers

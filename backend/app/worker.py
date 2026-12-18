@@ -2,6 +2,7 @@ import asyncio
 import json
 import logging
 import signal
+import threading
 import time
 
 from sqlalchemy import update, select
@@ -9,7 +10,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from .browser import BrowserCrashed, Runner
 from .config import settings
-from .concurrency import IOExecutor, active_io, database_call
+from .concurrency import IOExecutor, active_io, database_call, finish_after_cancellation
 from .resources import ResourceMonitor, pressured
 from .privacy import install_redaction
 from .outbound import manager
@@ -22,18 +23,32 @@ install_redaction()
 logger = logging.getLogger("adbot.worker")
 
 
-async def execute(job_id, token, io=None):
+class _StopBeforeCommit(Exception):
+    """The SQL publication rolled back before acknowledging a worker stop."""
+
+
+async def _settle(pending, *, stop=None):
+    """Return an owned operation's one result and whether shutdown interrupted the wait."""
+    try:
+        return await asyncio.shield(pending), False
+    except asyncio.CancelledError:
+        if stop is not None:
+            stop.set()
+        return await finish_after_cancellation(pending), True
+
+
+async def execute(job_id, token, io=None, *, retire=False):
     if io is None:
         async with IOExecutor(settings().max_io_threads) as owned_io:
-            return await execute(job_id, token, owned_io)
+            return await execute(job_id, token, owned_io, retire=retire)
     binding = active_io.set(io)
     try:
-        return await _execute(job_id, token)
+        return await _execute(job_id, token, retire=retire)
     finally:
         active_io.reset(binding)
 
 
-async def _execute(job_id, token):
+async def _execute(job_id, token, *, retire=False):
     def ready(session, job):
         deadline = claim_deadline(session, job, token)
         if deadline is not None:
@@ -92,7 +107,9 @@ async def _execute(job_id, token):
             authority = publication.Authority.bind(job, session.get(model, job.id), runner) if model else None
         return runner, kind, budget, authority
 
-    initialized = await database_call(initialize)
+    # Cancellation can arrive after claiming the execution slot but before
+    # the initializer returns. Retire that lease without starting the runner.
+    initialized, stopping = await _settle(asyncio.create_task(database_call(initialize)))
     if initialized is None:
         return
     runner, kind, budget, authority = initialized
@@ -105,8 +122,6 @@ async def _execute(job_id, token):
         await runner.gate.wait()
         await runner.run()
 
-    browser_task = asyncio.create_task(dispatch())
-
     last_beat = 0
 
     async def maintain_lease():
@@ -116,7 +131,7 @@ async def _execute(job_id, token):
                 raise InterruptedError("Worker lease lost")
             last_beat = time.monotonic()
 
-    async def watch():
+    async def watch(browser_task):
         while not browser_task.done():
             await maintain_lease()
             def control_state():
@@ -158,12 +173,17 @@ async def _execute(job_id, token):
                 runner.gate.set()
             await asyncio.sleep(0.25)
 
-    watcher = asyncio.create_task(watch())
+    children = []
     status, error = "completed", None
     failure_exception = None
     try:
+        if stopping or retire:
+            raise asyncio.CancelledError
+        browser_task = asyncio.create_task(dispatch())
+        children.append(browser_task)
+        children.append(asyncio.create_task(watch(browser_task)))
         async with asyncio.timeout(budget):
-            done, _ = await asyncio.wait([browser_task, watcher], return_when=asyncio.FIRST_COMPLETED)
+            done, _ = await asyncio.wait(children, return_when=asyncio.FIRST_COMPLETED)
             for task in done:
                 task.result()
     except asyncio.CancelledError:
@@ -186,10 +206,16 @@ async def _execute(job_id, token):
             str(exc)[:500] if isinstance(exc, (ValueError, RuntimeError, AssertionError)) else type(exc).__name__,
         )
     finally:
-        browser_task.cancel()
-        watcher.cancel()
-        await asyncio.gather(browser_task, watcher, return_exceptions=True)
+        for child in children:
+            child.cancel()
+        if children:
+            # A second stop must not abandon specialist cleanup or skip the
+            # final transaction while the original worker still owns the job.
+            _, stopping = await _settle(asyncio.gather(*children, return_exceptions=True))
+            if stopping:
+                status = "cancelled"
         publication_denied = False
+        stop = threading.Event()
 
         def finalize():
             nonlocal status, error
@@ -204,6 +230,8 @@ async def _execute(job_id, token):
                 if status and job and job.lease_token == token and job.lease_until > time.time():
                     withheld = False
                     if authority:
+                        if stop.is_set():
+                            status = "cancelled"
                         task = session.get(publication.TASK_MODELS[kind], job_id, with_for_update=True)
                         override = authority.gate(session, job, task, runner, status)
                         if publication_denied and override != "cancelled":
@@ -374,20 +402,30 @@ async def _execute(job_id, token):
                 if authority:
                     publication.commit_fence(session, lease_until, runner.deadline if status == "completed" else None,
                                              research=runner if kind == "research" and status == "completed" else None)
+                    if status and status != "cancelled" and stop.is_set():
+                        # A stop during storage still has one safe rollback
+                        # boundary. The job, memory and stream are one write.
+                        raise _StopBeforeCommit
         # A completed run is never restarted to honor a late pause.
         # Keep its lease alive and recheck all controls in a fresh transaction.
         while True:
-            handoff = asyncio.create_task(database_call(finalize))
             try:
-                if not await asyncio.shield(handoff):
+                paused, stopping = await _settle(asyncio.create_task(database_call(finalize)), stop=stop)
+                # An acknowledged publication may already be visible. Never
+                # retry it just because the parent was cancelled.
+                if not paused:
                     break
-                await asyncio.sleep(.25)
-                await maintain_lease()
-            except asyncio.CancelledError:
-                # A database commit already in progress cannot be recalled.
-                if not await handoff:
-                    break
-                status = "cancelled"
+                if not stopping:
+                    try:
+                        await asyncio.sleep(.25)
+                        await maintain_lease()
+                    except asyncio.CancelledError:
+                        stopping = True
+                if stopping:
+                    status = "cancelled"
+            except _StopBeforeCommit:
+                # Only record cancellation after a confirmed rollback.
+                status, error = "cancelled", None
             except (publication.DeadlineExpired, publication.ProjectionChanged):
                 # SQL rolled back. Report a failure without publishing the
                 # proposal, entering learning, or restarting the browser.
@@ -399,19 +437,57 @@ async def _execute(job_id, token):
         logger.info(json.dumps({"event": "job_finished", "job_id": job_id, "status": status, "error": "job_failed" if error else None}))
 
 
+async def _shutdown(tasks, config_task, routing, io, redis):
+    """Let running jobs finish their cancellation transactions before closing I/O."""
+    await asyncio.gather(*tasks, return_exceptions=True)
+    if config_task is not None:
+        config_task.cancel()
+        await asyncio.gather(config_task, return_exceptions=True)
+    try:
+        await routing.close()
+    finally:
+        try:
+            await io.close()
+        finally:
+            if redis:
+                await redis.aclose()
+
+
+async def _retire_pickup(pickup, io):
+    """Drain a claim that could have committed just before shutdown."""
+    if item := await pickup:
+        await execute(*item, io=io, retire=True)
+
+
 async def main():
     routing = manager()
-    stop = asyncio.Event()
     loop = asyncio.get_running_loop()
+    stop = threading.Event()
+    stopping = loop.create_future()
+
+    def notify():
+        if not stopping.done():
+            stopping.set_result(None)
+
+    def request_stop():
+        stop.set()
+        loop.call_soon_threadsafe(notify)
+
+    def claim_if_running():
+        # Do not take fresh work if a saturated I/O slot opened after a stop.
+        if not stop.is_set():
+            return claim()
+
     for sig in (signal.SIGTERM, signal.SIGINT):
         try:
-            loop.add_signal_handler(sig, stop.set)
+            loop.add_signal_handler(sig, request_stop)
         except NotImplementedError:
-            signal.signal(sig, lambda *_: loop.call_soon_threadsafe(stop.set))
+            signal.signal(sig, lambda *_: request_stop())
     io = IOExecutor(settings().max_io_threads)
     resources = ResourceMonitor()
     resource_sample = {}
     tasks = set()
+    pickup = None
     redis = None
     config_task = None
     from .automation import pulse
@@ -428,7 +504,6 @@ async def main():
         config_task = asyncio.create_task(watch_configuration())
         from .agent.model import warm_local_fallback
         warmup=asyncio.create_task(warm_local_fallback())
-        stopping=asyncio.create_task(stop.wait())
         try:
             while not warmup.done() and not stop.is_set():
                 await io.run(pulse, identifier, 'worker', {'active_jobs':0,'fallback_ready':False,'phase':'warming_fallback', **io.snapshot()})
@@ -438,8 +513,9 @@ async def main():
             fallback_ready=warmup.result()
         finally:
             warmup.cancel()
-            stopping.cancel()
-            await asyncio.gather(warmup,stopping,return_exceptions=True)
+            _, interrupted = await _settle(asyncio.gather(warmup, return_exceptions=True))
+            if interrupted:
+                raise asyncio.CancelledError
         failures=0
         while not stop.is_set():
             try:
@@ -457,10 +533,19 @@ async def main():
                 from .automation import get_policy
                 capacity = (await io.run(get_policy)).concurrency
                 while len(tasks) < capacity and not stop.is_set() and not pressured(resource_sample, settings()):
-                    item = await io.run(claim)
+                    # Retain the pending claim, but don't delay cancellation
+                    # of live jobs behind a blocked SQL query.
+                    pickup = asyncio.create_task(io.run(claim_if_running))
+                    await asyncio.wait((pickup, stopping), return_when=asyncio.FIRST_COMPLETED)
+                    if stop.is_set():
+                        break
+                    delivered, pickup = pickup, None
+                    item = delivered.result()
                     if item is None:
                         break
                     tasks.add(asyncio.create_task(execute(*item, io=io)))
+                if stop.is_set():
+                    break
                 if redis:
                     # Redis is a wakeup accelerator; the SQL queue is authoritative.
                     try:
@@ -478,22 +563,16 @@ async def main():
                 await asyncio.sleep(min(30,2**failures))
 
     finally:
-        # Cancel browser activity promptly. Expired leases recover on restart;
-        # operator-requested process shutdown is recorded as cancellation.
+        stop.set()
         for task in tasks:
             task.cancel()
-        await asyncio.gather(*tasks, return_exceptions=True)
-        if config_task is not None:
-            config_task.cancel()
-            await asyncio.gather(config_task,return_exceptions=True)
-        try:
-            await routing.close()
-        finally:
-            try:
-                await io.close()
-            finally:
-                if redis:
-                    await redis.aclose()
+        if pickup is not None:
+            # The normal worker finalizer retains all lease, publication and
+            # uncertainty checks. No browser or model dispatch is permitted.
+            tasks.add(asyncio.create_task(_retire_pickup(pickup, io)))
+        _, interrupted = await _settle(asyncio.create_task(_shutdown(tasks, config_task, routing, io, redis)))
+        if interrupted:
+            raise asyncio.CancelledError
 
 
 if __name__ == "__main__":
