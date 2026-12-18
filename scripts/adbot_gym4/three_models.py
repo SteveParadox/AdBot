@@ -44,6 +44,7 @@ NOTICES = {
 }
 GRADER = "112fe9ddcc5d6eff575caacc07e1094051640f84f9dfd0d812fa3ef22215415a"
 WORKER = "7de2a7d0cae1ce5d7c427bdc104662331423ed44b77bf1066595ca4c4ce9323c"
+BASE_LIBRARIES = "66f49bf73ef8e962ff22537b2fc5b8e7912d16a9f589a4868a9660281ec90a75"
 LIBRARIES = "3db572608659822084a95b0ad2942e4c8691bfb1f6575b1cafad3c0968876dbb"
 LOCKS = "b41c48496ed15e5f1127c315697664f3e838867684f233cfebce9027cb3be302"
 
@@ -132,12 +133,20 @@ def diagnostic_worker():
     )
 
 
+def mode(enabled):
+    return "installed" if enabled else "no_assets"
+
+
 def check_build(build, diagnostic):
     require(set(build) == {"worker", "libraries", "app_tree", "revision", "asset", "image", "limits"})
     require(build["worker"] == (diagnostic_worker() if diagnostic else WORKER))
-    require(grade.exact(build["asset"], HASHES) and build["image"] == sandbox.IMAGE)
+    enabled = build["asset"] is not None
+    require(grade.exact(build["asset"], HASHES if enabled else None) and build["image"] == sandbox.IMAGE)
     require(grade.exact(build["limits"], sandbox.LIMITS))
-    require(re.fullmatch("[a-f0-9]{40}", build["revision"]) and build["libraries"] == LIBRARIES)
+    require(
+        re.fullmatch("[a-f0-9]{40}", build["revision"])
+        and build["libraries"] == (LIBRARIES if enabled else BASE_LIBRARIES)
+    )
     listing = application_git("ls-tree", "-lr", "-z", build["revision"], "--", "backend/app")
     for filename in ("offline_nli.py", "membership.py"):
         require(f"\tbackend/app/agent/{filename}\0".encode() in listing)
@@ -146,12 +155,17 @@ def check_build(build, diagnostic):
 
 def stage(root, revision, prefix, diagnostic):
     module = transport()
-    source = prefix.resolve(strict=True) / "share" / "adbot" / BUNDLE
-    require(source.resolve(strict=True) == source)
-    inventory(source)
+    if prefix is not None:
+        source = prefix.resolve(strict=True) / "share" / "adbot" / BUNDLE
+        require(source.resolve(strict=True) == source)
+        inventory(source)
     # stage() verifies each copied graph and tokenizer against HASHES, as well as the locked wheel records.
     build = module.stage(root, revision, prefix)
-    inventory(root / "asset")
+    if prefix is None:
+        require(build["asset"] is None and not (root / "asset").exists())
+    else:
+        require(build["asset"] is not None)
+        inventory(root / "asset")
     submission = root / "submission"
     install_notices(submission)
     if diagnostic:
@@ -190,8 +204,10 @@ def seconds(value):
 
 
 def check_probe(report):
+    enabled = report["build"]["asset"] is not None
     expected = identity() | {
         "kind": "unscored_installation",
+        "installation": mode(enabled),
         "input_sha256": frozen.digest(frozen.canonical(public_input())),
     }
     require(set(report) == {*expected, "build", "reply", "container_seconds"})
@@ -209,17 +225,38 @@ def check_probe(report):
     require(monitor["peak_sampled_rss_kib"] <= sandbox.LIMITS["memory_mib"] * 1024)
     seconds(monitor["wall_seconds"])
     worker = reply["worker"]
-    require(set(worker) == {"bundle", "models", "scores", "direct_usage", "decision"})
+    require(set(worker) == {"bundle", "models", "scores", "direct_usage", "decision", "access"})
     require(type(worker["scores"]) is list and len(worker["scores"]) == 3)
     require(worker["bundle"] == BUNDLE and worker["models"] == list(REVISIONS))
-    first, second, rank = worker["scores"]
-    require(type(second) is list and len(second) == 3)
-    require(all(type(v) is float and math.isfinite(v) for v in [first, *second, rank]))
-    require(all(0 <= v <= 1 for v in [first, *second]) and abs(sum(second) - 1) < 1e-6)
+    require(
+        grade.exact(
+            worker["access"],
+            {
+                "directory": enabled,
+                "marker": enabled,
+                "onnxruntime_visible": enabled,
+                "tokenizers_visible": enabled,
+                "attempted": 3,
+                "completed": 3 if enabled else 0,
+                "refused": 0 if enabled else 3,
+            },
+        )
+    )
+    if enabled:
+        first, second, rank = worker["scores"]
+        require(type(second) is list and len(second) == 3)
+        require(all(type(v) is float and math.isfinite(v) for v in [first, *second, rank]))
+        require(all(0 <= v <= 1 for v in [first, *second]) and abs(sum(second) - 1) < 1e-6)
+    else:
+        require(grade.exact(worker["scores"], [None, None, None]))
     usage = worker["direct_usage"]
     require(set(usage) == {"asset", "pairs", "cache_hits", "tokens", "cpu_ms", "elapsed_ms", "unavailable"})
     require(usage["asset"] == BUNDLE and all(type(v) is int and v >= 0 for k, v in usage.items() if k != "asset"))
-    require(usage["pairs"] == 3 and 0 < usage["tokens"] <= 480 and usage["unavailable"] == usage["cache_hits"] == 0)
+    require(usage["unavailable"] == usage["cache_hits"] == 0)
+    if enabled:
+        require(usage["pairs"] == 3 and 0 < usage["tokens"] <= 480)
+    else:
+        require(usage["pairs"] == usage["tokens"] == 0)
     item = worker["decision"]
     require(
         set(item) == {"method", "evidence", "prediction"} and item["prediction"] in ("match", "nonmatch", "unknown")
@@ -237,9 +274,10 @@ def probe(revision, prefix):
     with tempfile.TemporaryDirectory(prefix="gym4-model-check-") as name:
         root = Path(name).resolve()
         module, build = stage(root, revision, prefix, True)
-        reply, elapsed = module.isolated(root, item, semantic=True)
+        reply, elapsed = module.isolated(root, item, semantic=prefix is not None)
     data = identity() | {
         "kind": "unscored_installation",
+        "installation": mode(prefix is not None),
         "build": build,
         "input_sha256": frozen.digest(frozen.canonical(item)),
         "reply": reply,
@@ -271,10 +309,11 @@ def run(revision, split, prefix, preflight, sealed, trials):
     require(type(trials) is int and 1 <= trials <= 10)
     diagnostic = probe(revision, prefix) if preflight is None else read(preflight)[0]
     check_probe(diagnostic)
-    require(diagnostic["build"]["revision"] == revision)
+    require(diagnostic["build"]["revision"] == revision and diagnostic["installation"] == mode(prefix is not None))
     cases = frozen.load(split, sealed if split == "heldout" else None)
     data = identity() | {
         "kind": "trials",
+        "installation": diagnostic["installation"],
         "preflight": diagnostic,
         "split": split,
         "started": runner.now(),
@@ -287,7 +326,7 @@ def run(revision, split, prefix, preflight, sealed, trials):
         data["build"] = build
         for number in range(1, trials + 1):
             requests = [dict(**case.submission(), mode=mode) for case, mode in runner.schedule(cases, number)]
-            reply, elapsed = module.isolated(root, requests, semantic=True)
+            reply, elapsed = module.isolated(root, requests, semantic=prefix is not None)
             data["trials"].append(trial_data(cases, number, reply, elapsed))
     return data | {"finished": runner.now()}
 
@@ -300,7 +339,7 @@ def replay(path, sealed=None):
     if report.get("kind") == "unscored_installation":
         check_probe(report)
         return report, digest
-    expected = identity() | {"kind": "trials"}
+    expected = identity() | {"kind": "trials", "installation": mode(report["build"]["asset"] is not None)}
     require(set(report) == {*expected, "preflight", "build", "split", "trials", "started", "finished"})
     require(all(report[k] == v for k, v in expected.items()))
     check_build(report["build"], False)
@@ -347,6 +386,10 @@ def compare(left, right, sealed=None):
         "right_sha256": last_id,
         "changed_factors": changes,
         "profiles": [data.get("profile", "frozen_v1") for data in (before, after)],
+        "installations": [
+            data.get("installation", "legacy_installed" if data["build"]["asset"] else "no_assets")
+            for data in (before, after)
+        ],
         "trials": pairs,
     }
 
@@ -358,7 +401,9 @@ def main():
     measure = actions.add_parser("run", help="Run a frozen trial in a new worker")
     for sub in (diagnostic, measure):
         sub.add_argument("--revision", required=True)
-        sub.add_argument("--assets", required=True, type=Path)
+        asset = sub.add_mutually_exclusive_group(required=True)
+        asset.add_argument("--assets", type=Path, help="Trusted prefix containing the pinned three-model installation")
+        asset.add_argument("--no-assets", action="store_true", help="Mount no models and omit the optional packages")
     measure.add_argument("--preflight", type=Path, help="Reuse a public installation check on this exact build")
     measure.add_argument("--trials", type=int, default=1)
     measure.add_argument("--split", choices=frozen.SPLITS, required=True)

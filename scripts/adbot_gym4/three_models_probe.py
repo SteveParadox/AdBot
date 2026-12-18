@@ -1,5 +1,6 @@
 """Unscored installation check, isolated from both reference keys and scored trials."""
 
+import importlib.util
 import json
 import os
 import sys
@@ -12,15 +13,31 @@ def check(item):
     engine = nli.LocalInference(3, 180)
     statement = f"This is an example of {item['subject']}."
     description = item["description"]
-    scores = [
-        engine.score(description, statement, nli.PRIMARY),
-        engine.score(description, statement, nli.COUNTER),
-        engine.score(f"Find {item['subject']}.", description, nli.RERANKER),
-    ]
+    scores, refusals = [], 0
+    for asset in nli.ASSETS:
+        premise, hypothesis = (
+            (f"Find {item['subject']}.", description) if asset == nli.RERANKER else (description, statement)
+        )
+        try:
+            scores.append(engine.score(premise, hypothesis, asset))
+        except nli.Unavailable:
+            # A missing installation rejects the request before producing a token or scoring a pair.
+            refusals += 1
+            scores.append(None)
+    access = {
+        "directory": nli.ASSET_DIR.is_dir(),
+        "marker": nli.installed(),
+        "onnxruntime_visible": importlib.util.find_spec("onnxruntime") is not None,
+        "tokenizers_visible": importlib.util.find_spec("tokenizers") is not None,
+        "attempted": len(scores),
+        "refused": refusals,
+        "completed": sum(score is not None for score in scores),
+    }
     # Check the ordinary application interface too, without injecting a replacement engine.
     (outcome,) = membership.evaluate([item])
     return {
         "bundle": nli.REVISION,
+        "access": access,
         "models": [a.revision for a in nli.ASSETS],
         "scores": scores,
         "direct_usage": engine.usage,
