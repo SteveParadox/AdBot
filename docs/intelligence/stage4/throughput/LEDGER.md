@@ -36,7 +36,12 @@ The focused run used `tests/test_worker_refill.py` before the final policy-shrin
 Run the following from the backend of `56f5dd4`. The preliminary red run used only `tests/test_queue_contention.py` staged on `3162cc1` without the final two parametrized tests. The focused 11-case run preceded return-value normalization for a missing external hold. The broad run included all 15 queue tests on the final patch.
 
 ~~~sh
-python -m pytest -q --tb=short -m 'not browser'   tests/test_queue_contention.py tests/test_concurrency.py tests/test_concurrency_audit.py   tests/test_stage4_lease_coordination.py tests/test_stage4_assignment_recovery.py   tests/test_stage4_redelivery.py tests/test_stage4_release_batch.py   tests/test_stage4_release_order.py tests/test_worker*.py tests/test_export_recovery.py   tests/test_automation.py
+python -m pytest -q --tb=short -m 'not browser' \
+  tests/test_queue_contention.py tests/test_concurrency.py tests/test_concurrency_audit.py \
+  tests/test_stage4_lease_coordination.py tests/test_stage4_assignment_recovery.py \
+  tests/test_stage4_redelivery.py tests/test_stage4_release_batch.py \
+  tests/test_stage4_release_order.py tests/test_worker*.py tests/test_export_recovery.py \
+  tests/test_automation.py
 ~~~
 
 ## First two comparisons
@@ -44,3 +49,15 @@ python -m pytest -q --tb=short -m 'not browser'   tests/test_queue_contention.py
 * 06:28 UTC, `45d81736c191feebb7c3d47708adea9b67b30771` retains the full 48 SQL-only measurements including 560 normal deliveries and 16 controlled interruptions. Both revisions had one extra file on each persisted-loss repeat. The overdue condition failed once on main and passed both timed trials on the initial integration. Its earlier pilot failure remains separately recorded.
 * 06:28–06:30 UTC, Redis server version 7.4.12 on `sha256:bb8953020f6597e47d5d699a9910a25d77a69608dbd58e0f722940598ed85fc0`. The 64 file jobs succeeded and the initial combined-connection expectation failed on each of four trials. Separate queue and heartbeat clients were observed in all four. Chromium storage isolation and the two-client Redis atomic counter check on `56f5dd4` passed in 6.29 seconds after metering. The server was removed.
 * 06:30 UTC, scheduler-only ablation began on `1b994f5` and `8aec5bf` with the same burst and mixed queues. A supervisor reconnect left the original launcher active. Its data and process were retained without relaunch.
+
+## Follow-up controls
+
+* [Actual process loss](PROCESS.md) was registered at `72f49ce0c2df28d675abb3c2d4da3aac38c3ea36`. The launcher at `c60154c21bfa305cca731ce74e2e65af68c722cc` and archive guard at `baa4d1f86f75508bb276030b5486c06f58913d9b` were committed before running it. Only the isolated child exits abruptly.
+* 06:37–06:40 UTC, a controlled Redis timeout and a failed read followed by reconnection backoff both caused the original scheduler correction to scan SQL again immediately after the ordinary idle poll. Each of the two new tests observed three scans instead of two. The listener correction `fed13905aad86af724b766c45c503aeb55840771` only wakes the scheduler on a real notification. It throttles immediate empty replies and keeps the bounded SQL fallback independent. The focused run passed 25/25. The same broad command above under Test reproduction passed 166 with one service skip and one browser exclusion in 70.68 seconds. Neither suite ran a throughput profile. They did share a host with the later scheduler trials.
+
+To reproduce the two failures, copy `tests/test_worker_refill.py` from `fed13905` into a separate backend at `8aec5bf` and run the following command. Repeating it directly at `fed13905` exercises the correction.
+
+~~~sh
+python -m pytest -q --tb=short -m 'not browser' \
+  tests/test_worker_refill.py::test_empty_redis_reply_just_after_sql_fallback_does_not_repoll
+~~~
