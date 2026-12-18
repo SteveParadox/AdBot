@@ -131,7 +131,8 @@ export function ProductResults({products, sources, result, confirmed}: ProductPr
         <strong>{total.currency} {total.amount}</strong> · Order limit {priceLimits(total)}</span>}
     </div> : <p className="research-partial">Selection unverified. Listings show retailer observations only.</p>}
     <div className="research-table" role="group" aria-label="Offer table, scroll horizontally" tabIndex={0}><table>
-      <thead><tr><th>Product</th><th>Retailer</th><th>Listed price</th><th>Reported availability</th><th>Review</th><th>Observed</th></tr></thead>
+      <thead><tr>{["Product", "Listed price", "Review", "Reported availability", "Retailer", "Observed"].map(title =>
+        <th key={title} scope="col">{title}</th>)}</tr></thead>
       <tbody>{rows.map(({product, disputes, selected}, index) => {
         const stale = product.offer_freshness === "stale_or_unknown";
         const fit = product.suitability?.status;
@@ -139,16 +140,16 @@ export function ProductResults({products, sources, result, confirmed}: ProductPr
           <th scope="row"><SourceLink href={sources.find(s => s.id === product.source_id)?.url || ""}>{index + 1}. {product.name}</SourceLink>
             <small>{[product.model, ...Object.entries(product.variant).filter(([key]) =>
               key !== "condition" || !disputes.length).map(([, value]) => value)].filter(Boolean).join(" · ")}</small>
-            {disputes.map(issue => <span className="research-disputed" key={issue.reason}>{conflictLabel(issue.reason)}</span>)}
+            {disputes.map((issue, i) => <span className="research-disputed" key={i}>{conflictLabel(issue.reason)}</span>)}
           </th>
-          <td>{product.retailer}<small>{labels[product.geographic_match] || ""}</small></td>
           <td><OfferPrice product={product} selected={selected} disputed={disputes.some(d => d.reason === "offer_price")}/></td>
-          <td>{stale ? "Unknown" : disputes.some(d => d.reason === "offer_availability") ? "Disputed" : product.availability || "Unknown"}</td>
           <td>{disputes.length ? "Excluded from count" : stale ? "Observation expired or unavailable" :
             selected ? <><strong>Selected at review</strong>{fit === "met" && <small>Observed requirements met</small>}</> :
             fit === "not_met" ? "Requirements unmet" : fit === "unknown" ? "Specifications incomplete" :
             selection ? "Outside selection" : "Unverified"}
             {(product.comparable_sources || 0) > 1 && <small>Matching identifier/configuration at {product.comparable_sources} retailer domains</small>}</td>
+          <td>{stale ? "Unknown" : disputes.some(d => d.reason === "offer_availability") ? "Disputed" : product.availability || "Unknown"}</td>
+          <td>{product.retailer}<small>{labels[product.geographic_match] || ""}</small></td>
           <td>{readDate(product.offer_observed_at ?? product.last_verified)}</td>
         </tr>;
       })}</tbody>

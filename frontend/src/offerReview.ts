@@ -96,31 +96,38 @@ function consistentCosts(selected: Product[], total: PriceLimit | null) {
   return !total || (sum > 0n && sum === micros(total.amount) && insideLimit(sum, total));
 }
 
-export function offerReview(products: Product[], sources: {id: string; retrieved_at: number}[], result: Result, confirmed: boolean) {
-  const verdict = result.verification;
+function reviewedSelection(verdict: ResearchVerification | undefined, conflicts: Conflict[]) {
   const receipt = verdict?.shopping;
+  if (!receipt || verdict?.basis !== "cited_observations" || verdict.missing?.includes("purchase_scope")) return;
+  if (!["verified_complete", "verified_partial", "unresolved", "insufficient_evidence"].includes(verdict.outcome) ||
+      verdict.complete !== (verdict.outcome === "verified_complete")) return;
+  if (verdict.complete && (receipt.shortfall || conflicts.length || verdict.missing?.length)) return;
+  if (!["products", "offers", "sellers"].includes(receipt.unit) ||
+      !Number.isSafeInteger(receipt.minimum) || receipt.minimum < 1 ||
+      !Array.isArray(receipt.evidence_ids) || receipt.evidence_ids.length !== receipt.verified ||
+      new Set(receipt.evidence_ids).size !== receipt.verified ||
+      receipt.shortfall !== Math.max(receipt.minimum - receipt.verified, 0)) return;
+  if (receipt.maximum != null && (!Number.isSafeInteger(receipt.maximum) ||
+      receipt.maximum < Math.max(receipt.verified, receipt.minimum))) return;
+  return receipt;
+}
+
+export function offerReview(products: Product[], sources: {id: string; retrieved_at: number}[], result: Result, confirmed: boolean) {
   const conflicts = disagreements(result);
+  const receipt = confirmed ? reviewedSelection(result.verification, conflicts) : undefined;
   const rows = products.map(product => {
     const disputes = conflicts.filter(conflict => conflict.evidence.includes(product.evidence_id));
     return {product, disputes};
   });
-  const chosen = new Set(Array.isArray(receipt?.evidence_ids) ? receipt.evidence_ids : []);
+  const chosen = new Set(receipt?.evidence_ids);
   const selection = rows.filter(({product}) => chosen.has(product.evidence_id));
   // A partial result can retain individually selected witnesses. Never promote a
   // duplicate, a stale observation, a missing source or a disputed offer.
-  const valid = confirmed && verdict?.basis === "cited_observations" && receipt &&
-    ["verified_complete", "verified_partial", "unresolved", "insufficient_evidence"].includes(verdict.outcome) &&
-    (verdict.complete === (verdict.outcome === "verified_complete")) &&
-    (!verdict.complete || !receipt.shortfall && !conflicts.length && !verdict.missing?.length) &&
-    !verdict.missing?.includes("purchase_scope") &&
-    ["products", "offers", "sellers"].includes(receipt.unit) &&
-    Number.isSafeInteger(receipt.minimum) && receipt.minimum >= 1 &&
-    (receipt.maximum == null || Number.isSafeInteger(receipt.maximum) && receipt.maximum >= receipt.verified) &&
-    Array.isArray(receipt.evidence_ids) && chosen.size === receipt.verified && receipt.evidence_ids.length === chosen.size &&
-    receipt.shortfall === Math.max(receipt.minimum - receipt.verified, 0) &&
+  const valid = receipt &&
     selection.length === chosen.size && new Set(selection.map(row => row.product.evidence_id)).size === chosen.size &&
     selection.every(({product, disputes}) =>
-      !disputes.length && product.offer_freshness === "recent_observation" &&
+      !disputes.length && product.evidence_id && product.offer_freshness === "recent_observation" &&
+      sources.filter(source => source.id === product.source_id).length === 1 &&
       sources.some(source => source.id === product.source_id && source.retrieved_at === product.last_verified) &&
       (product.suitability?.status === "met" || product.suitability?.status === "not_requested")) &&
     consistentCosts(selection.map(row => row.product), receipt.selected_total);
