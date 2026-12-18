@@ -5,14 +5,24 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 
 from app.agent.contracts import Decision
+from app.agent.model import ModelClient
 from app.agent.runner import AgentRunner
 from app.agent.structure import merge_qualified_records
+from app.config import settings
 
 
+pytestmark = pytest.mark.usefixtures("simulated_generation")
 URL = "https://example.test/equipment"
 OBJECTIVE = "List every tidal gauge"
 PURPOSE = "Records tidal heights and measures changes in sea level."
 OTHER = "Insulates refrigerated containers during transit."
+
+
+@pytest.fixture
+def simulated_generation(monkeypatch):
+    """These cases inject votes at ask_model. Never contact an actual provider."""
+    monkeypatch.setattr(settings(), "ai_provider", "local")
+    monkeypatch.setattr(ModelClient, "request", AsyncMock(side_effect=AssertionError("Unexpected provider request")))
 
 
 def decision(action, **kwargs):
@@ -355,8 +365,6 @@ async def test_large_projection_preserves_the_final_record_citation():
 async def test_classification_interruption_keeps_its_budget_reservation(monkeypatch):
     import asyncio
     from copy import deepcopy
-
-    from app.config import settings
 
     runner = fallback()
     monkeypatch.setattr(settings(), "agent_classification_max_calls", 1)
