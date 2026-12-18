@@ -260,3 +260,21 @@ def test_a_title_repeated_in_prose_cannot_be_the_independent_claim(opening):
     check = prepare(row)
     assert not isinstance(check, Review) or check.exclusion_only
     assert evaluate([row], model=Supporter())[0]["prediction"] != "match"
+
+
+@pytest.mark.parametrize("claim", [
+    "Our outdoor packages include a ceramic tabletop and a garden kiln.",
+    "We assemble outbuildings and provide a garden kiln.",
+    "These garden kilns are fired on site.",
+])
+def test_failure_to_verify_an_apparent_offer_is_not_an_exclusion(claim):
+    class Opposed(Supporter):
+        def score(self, left, right, asset=None):
+            self.calls.append((left, right))
+            return (.998, .001, .001) if asset == COUNTER else .001
+
+    row = item("garden kilns", claim + " A new edition is planned for September.")
+    model = Opposed()
+    result, = evaluate([row], model=model)
+    assert result["prediction"] == "unknown" and not result["evidence"]
+    assert len(model.calls) == 8
