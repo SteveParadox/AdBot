@@ -12,6 +12,7 @@ import brand_scope  # noqa: E402
 import check  # noqa: E402
 import conjunction_grade  # noqa: E402
 import context_grade  # noqa: E402
+import focus_compare  # noqa: E402
 import identity_grade  # noqa: E402
 import memory_query_review  # noqa: E402
 import merchant_compare  # noqa: E402
@@ -25,6 +26,7 @@ import selection_history  # noqa: E402
 import trace_grade  # noqa: E402
 import transmission  # noqa: E402
 import upper_count_grade  # noqa: E402
+import verify_focus  # noqa: E402
 
 PREVIOUS = "83d5aba569e7e406b62c943bee197e00e7570f70"
 CURRENT = "8a16d4267222ad6ce6565302556acd045cf863aa"
@@ -133,6 +135,13 @@ def validate():
     check.check(exclusions / "identity.json", identity)
     stats = json.loads((exclusions / "identity-resources.json").read_text())
     assert len(stats) == 1 and stats[0]["sha"] == EXCLUSIONS and stats[0]["rc"] == 0
+    focus = HERE / "focus-8abbcd5"
+    verify_focus.verify(focus, "8abbcd5f79fe4715379341d5ee6da7aa94435e55")
+    comparison = focus_compare.paired(exclusions, focus)
+    check.check(focus / "focus-compare.json", comparison)
+    for key, filename, item in (("primary", "focus-grade", "scored"), ("focus", "focus-probes", "job_usage"),
+                                ("identity", "identity", "usage")):
+        assert comparison["after"][key] == json.loads((focus / (filename + ".json")).read_text())[item]
     print("Shopping review comparisons, diagnostics and process snapshots verified")
 
 

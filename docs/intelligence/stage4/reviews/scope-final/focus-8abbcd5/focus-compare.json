@@ -1,0 +1,244 @@
+{
+  "after": {
+    "focus": {
+      "attempts_without_get": [
+        "S40",
+        "S40",
+        "X21",
+        "X22",
+        "X24",
+        "S40-original",
+        "S40-original"
+      ],
+      "calls": 648,
+      "cpu_ms": 80149.543,
+      "fixture_document_gets": 204,
+      "input_bytes": 1995635,
+      "jobs": 108,
+      "median_ms": 2638.729,
+      "output_bytes": 100781,
+      "p95_ms": 6129.04,
+      "page_attempts": 218,
+      "search_requests": 540,
+      "simulated_tokens_charged": 165888
+    },
+    "identity": {
+      "attempts_without_get": [],
+      "calls": 84,
+      "cpu_ms": 8891.223,
+      "fixture_document_gets": 28,
+      "input_bytes": 252276,
+      "jobs": 14,
+      "median_ms": 2816.287,
+      "output_bytes": 13172,
+      "p95_ms": 4819.886,
+      "page_attempts": 28,
+      "search_requests": 70,
+      "simulated_tokens_charged": 21504
+    },
+    "primary": {
+      "attempts_without_get": [
+        "S40",
+        "S40",
+        "X21",
+        "X22",
+        "X24"
+      ],
+      "calls": 180,
+      "cpu_ms": 23843.213,
+      "fixture_document_gets": 50,
+      "input_bytes": 550131,
+      "jobs": 30,
+      "median_ms": 2805.981,
+      "output_bytes": 26777,
+      "p95_ms": 7156.376,
+      "page_attempts": 60,
+      "search_requests": 150,
+      "simulated_tokens_charged": 46080
+    },
+    "revision": "8abbcd5f79fe4715379341d5ee6da7aa94435e55"
+  },
+  "before": {
+    "focus": {
+      "attempts_without_get": [
+        "S40",
+        "S40",
+        "X21",
+        "X22",
+        "X24",
+        "S40-original",
+        "S40-original"
+      ],
+      "calls": 648,
+      "cpu_ms": 89285.856,
+      "fixture_document_gets": 204,
+      "input_bytes": 1995841,
+      "jobs": 108,
+      "median_ms": 2769.881,
+      "output_bytes": 100781,
+      "p95_ms": 6667.013,
+      "page_attempts": 218,
+      "search_requests": 540,
+      "simulated_tokens_charged": 165888
+    },
+    "identity": {
+      "attempts_without_get": [],
+      "calls": 84,
+      "cpu_ms": 7144.091,
+      "fixture_document_gets": 28,
+      "input_bytes": 252276,
+      "jobs": 14,
+      "median_ms": 1333.047,
+      "output_bytes": 13172,
+      "p95_ms": 3105.505,
+      "page_attempts": 28,
+      "search_requests": 70,
+      "simulated_tokens_charged": 21504
+    },
+    "primary": {
+      "attempts_without_get": [
+        "S40",
+        "S40",
+        "X21",
+        "X22",
+        "X24"
+      ],
+      "calls": 180,
+      "cpu_ms": 22855.796,
+      "fixture_document_gets": 50,
+      "input_bytes": 550357,
+      "jobs": 30,
+      "median_ms": 3343.936,
+      "output_bytes": 26777,
+      "p95_ms": 7005.544,
+      "page_attempts": 60,
+      "search_requests": 150,
+      "simulated_tokens_charged": 46080
+    },
+    "revision": "da8943922551d434c62a77efc3579a8b11777217"
+  },
+  "changed_fields": {
+    "conjunction/J01": [
+      "claims",
+      "complete",
+      "credited",
+      "criteria",
+      "missing",
+      "outcome",
+      "products",
+      "quality",
+      "retained_scope",
+      "semantic"
+    ],
+    "conjunction/J02": [
+      "claims",
+      "credited",
+      "criteria",
+      "missing",
+      "outcome",
+      "products",
+      "retained_scope",
+      "semantic"
+    ],
+    "conjunction/J03": [
+      "claims",
+      "criteria",
+      "products",
+      "retained_scope",
+      "semantic"
+    ],
+    "cross/X22": [
+      "claims",
+      "missing",
+      "semantic"
+    ],
+    "cross/X22/initial": [
+      "claims",
+      "missing",
+      "semantic"
+    ],
+    "identity/I01": [
+      "claims",
+      "complete",
+      "missing",
+      "outcome",
+      "quality",
+      "semantic",
+      "semantic_witnesses"
+    ],
+    "identity/I03": [
+      "claims",
+      "complete",
+      "missing",
+      "outcome",
+      "quality",
+      "semantic",
+      "semantic_witnesses"
+    ],
+    "identity/I05": [
+      "claims",
+      "complete",
+      "missing",
+      "outcome",
+      "quality",
+      "semantic",
+      "semantic_witnesses"
+    ],
+    "records/S15": [
+      "claims",
+      "missing",
+      "semantic"
+    ],
+    "records/S43": [
+      "claims",
+      "missing",
+      "semantic"
+    ]
+  },
+  "transport_delta": {
+    "carryover/T09-1800": {
+      "input_bytes": -2,
+      "output_bytes": 0
+    },
+    "conjunction/J01": {
+      "input_bytes": 8,
+      "output_bytes": 0
+    },
+    "conjunction/J02": {
+      "input_bytes": 8,
+      "output_bytes": 0
+    },
+    "cross/X22": {
+      "input_bytes": -226,
+      "output_bytes": 0
+    },
+    "memory/S22-600": {
+      "input_bytes": 2,
+      "output_bytes": 0
+    },
+    "memory/S27-1800": {
+      "input_bytes": -2,
+      "output_bytes": 0
+    },
+    "memory/S27-600": {
+      "input_bytes": 2,
+      "output_bytes": 0
+    },
+    "memory/S32-600": {
+      "input_bytes": 2,
+      "output_bytes": 0
+    },
+    "memory/S33-1800": {
+      "input_bytes": -2,
+      "output_bytes": 0
+    },
+    "memory/S34-1800": {
+      "input_bytes": 2,
+      "output_bytes": 0
+    },
+    "memory/S47-1800": {
+      "input_bytes": 2,
+      "output_bytes": 0
+    }
+  }
+}

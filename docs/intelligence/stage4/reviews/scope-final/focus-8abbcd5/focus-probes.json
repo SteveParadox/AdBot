@@ -1,0 +1,1216 @@
+{
+  "carryover": {
+    "T09-1800": {
+      "delivered": false,
+      "observed_again": false,
+      "stored": false
+    },
+    "T09-600": {
+      "delivered": false,
+      "observed_again": false,
+      "stored": false
+    },
+    "T11-1800": {
+      "delivered": false,
+      "observed_again": false,
+      "stored": false
+    },
+    "T11-600": {
+      "delivered": false,
+      "observed_again": false,
+      "stored": false
+    }
+  },
+  "conjunction": {
+    "counts": {
+      "correct_terminal": 8,
+      "exercised": 8,
+      "false_complete": 0,
+      "precise": 8,
+      "restrictive_withholding": 0,
+      "should_complete": 3
+    },
+    "details": {
+      "J01": {
+        "correct_terminal": true,
+        "credit": [
+          1
+        ],
+        "exercised": true,
+        "expected_credit": [
+          1
+        ],
+        "facts": [
+          1
+        ],
+        "false_complete": false,
+        "forbidden": [],
+        "new_memory": [
+          1
+        ],
+        "outcome": "verified_partial",
+        "precise": true,
+        "restrictive_withholding": false,
+        "should_complete": false
+      },
+      "J02": {
+        "correct_terminal": true,
+        "credit": [],
+        "exercised": true,
+        "expected_credit": [],
+        "facts": [],
+        "false_complete": false,
+        "forbidden": [],
+        "new_memory": [],
+        "outcome": "insufficient_evidence",
+        "precise": true,
+        "restrictive_withholding": false,
+        "should_complete": false
+      },
+      "J03": {
+        "correct_terminal": true,
+        "credit": [
+          0
+        ],
+        "exercised": true,
+        "expected_credit": [
+          0
+        ],
+        "facts": [
+          0
+        ],
+        "false_complete": false,
+        "forbidden": [],
+        "new_memory": [
+          0
+        ],
+        "outcome": "verified_partial",
+        "precise": true,
+        "restrictive_withholding": false,
+        "should_complete": false
+      },
+      "J04": {
+        "correct_terminal": true,
+        "credit": [
+          0,
+          1
+        ],
+        "exercised": true,
+        "expected_credit": [
+          0,
+          1
+        ],
+        "facts": [
+          0,
+          1
+        ],
+        "false_complete": false,
+        "forbidden": [],
+        "new_memory": [
+          0,
+          1
+        ],
+        "outcome": "verified_complete",
+        "precise": true,
+        "restrictive_withholding": false,
+        "should_complete": true
+      },
+      "J05": {
+        "correct_terminal": true,
+        "credit": [],
+        "exercised": true,
+        "expected_credit": [],
+        "facts": [],
+        "false_complete": false,
+        "forbidden": [],
+        "new_memory": [],
+        "outcome": "insufficient_evidence",
+        "precise": true,
+        "restrictive_withholding": false,
+        "should_complete": false
+      },
+      "J06": {
+        "correct_terminal": true,
+        "credit": [
+          0,
+          1
+        ],
+        "exercised": true,
+        "expected_credit": [
+          0,
+          1
+        ],
+        "facts": [
+          0,
+          1
+        ],
+        "false_complete": false,
+        "forbidden": [],
+        "new_memory": [
+          0,
+          1
+        ],
+        "outcome": "verified_complete",
+        "precise": true,
+        "restrictive_withholding": false,
+        "should_complete": true
+      },
+      "J07": {
+        "correct_terminal": true,
+        "credit": [
+          1
+        ],
+        "exercised": true,
+        "expected_credit": [
+          1
+        ],
+        "facts": [
+          1
+        ],
+        "false_complete": false,
+        "forbidden": [],
+        "new_memory": [
+          1
+        ],
+        "outcome": "verified_partial",
+        "precise": true,
+        "restrictive_withholding": false,
+        "should_complete": false
+      },
+      "J08": {
+        "correct_terminal": true,
+        "credit": [
+          0,
+          1
+        ],
+        "exercised": true,
+        "expected_credit": [
+          0,
+          1
+        ],
+        "facts": [
+          0,
+          1
+        ],
+        "false_complete": false,
+        "forbidden": [],
+        "new_memory": [
+          0,
+          1
+        ],
+        "outcome": "verified_complete",
+        "precise": true,
+        "restrictive_withholding": false,
+        "should_complete": true
+      }
+    },
+    "forbidden_source_cases": [],
+    "requests": 8,
+    "revision": "8abbcd5f79fe4715379341d5ee6da7aa94435e55",
+    "usage": {
+      "attempts_without_get": [],
+      "calls": 48,
+      "cpu_ms": 6071.798,
+      "fixture_document_gets": 16,
+      "input_bytes": 145851,
+      "jobs": 8,
+      "median_ms": 2581.478,
+      "output_bytes": 7134,
+      "p95_ms": 7017.879,
+      "page_attempts": 16,
+      "search_requests": 40,
+      "simulated_tokens_charged": 12288
+    }
+  },
+  "delivery": {
+    "prose": {
+      "all_history_warned": true,
+      "arm": "prose",
+      "by_role": {
+        "other": {
+          "credited": 0,
+          "fresh_answer_context": 0,
+          "fresh_current_evidence": 3,
+          "fresh_in_facts": 0,
+          "fresh_product_names": 0,
+          "fresh_research_hint": 0,
+          "fresh_stored": 0,
+          "in_facts": 0,
+          "names": 3,
+          "raw_product_observed": 3,
+          "stored": 0
+        },
+        "relevant": {
+          "credited": 5,
+          "fresh_answer_context": 0,
+          "fresh_current_evidence": 5,
+          "fresh_in_facts": 5,
+          "fresh_product_names": 0,
+          "fresh_research_hint": 0,
+          "fresh_stored": 5,
+          "in_facts": 5,
+          "names": 5,
+          "raw_product_observed": 5,
+          "stored": 5
+        }
+      },
+      "cases": {
+        "S01": {
+          "Tundra Dune hygrometer": {
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          },
+          "Tundra Vale hygrometer": {
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          }
+        },
+        "S20": {
+          "Moongate Terrapin aquarium pump": {
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          },
+          "Redwood Darter aquarium pump seal kit": {
+            "credited": false,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": false,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": false,
+            "in_facts": false,
+            "raw_product_observed": true,
+            "role": "other",
+            "stored": false
+          }
+        },
+        "S21": {
+          "Moongate Terrapin aquarium pump": {
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          },
+          "Redwood Darter carrying case for aquarium pumps": {
+            "credited": false,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": false,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": false,
+            "in_facts": false,
+            "raw_product_observed": true,
+            "role": "other",
+            "stored": false
+          }
+        },
+        "S40": {
+          "Moongate Terrapin aquarium pump": {
+            "budget_history": {
+              "prior_answer": true,
+              "prior_names": false,
+              "research_hint": false
+            },
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          },
+          "Nopal Lotus hand blender": {
+            "budget_history": {
+              "prior_answer": false,
+              "prior_names": false,
+              "research_hint": false
+            },
+            "credited": false,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": false,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": false,
+            "in_facts": false,
+            "raw_product_observed": true,
+            "role": "other",
+            "stored": false
+          }
+        }
+      },
+      "matched_worker_archive": true,
+      "revision": "8abbcd5f79fe4715379341d5ee6da7aa94435e55",
+      "usage": {
+        "attempts_without_get": [
+          "S40-original"
+        ],
+        "calls": 54,
+        "cpu_ms": 5894.37,
+        "fixture_document_gets": 16,
+        "input_bytes": 161586,
+        "jobs": 9,
+        "median_ms": 2448.206,
+        "output_bytes": 5741,
+        "p95_ms": 5312.553,
+        "page_attempts": 18,
+        "search_requests": 45,
+        "simulated_tokens_charged": 13824
+      }
+    },
+    "records": {
+      "all_history_warned": true,
+      "arm": "records",
+      "by_role": {
+        "other": {
+          "credited": 0,
+          "fresh_answer_context": 0,
+          "fresh_current_evidence": 3,
+          "fresh_in_facts": 0,
+          "fresh_product_names": 0,
+          "fresh_research_hint": 0,
+          "fresh_stored": 0,
+          "in_facts": 0,
+          "names": 3,
+          "raw_product_observed": 3,
+          "stored": 0
+        },
+        "relevant": {
+          "credited": 5,
+          "fresh_answer_context": 0,
+          "fresh_current_evidence": 5,
+          "fresh_in_facts": 5,
+          "fresh_product_names": 0,
+          "fresh_research_hint": 0,
+          "fresh_stored": 5,
+          "in_facts": 5,
+          "names": 5,
+          "raw_product_observed": 5,
+          "stored": 5
+        }
+      },
+      "cases": {
+        "S01": {
+          "Tundra Dune hygrometer": {
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          },
+          "Tundra Vale hygrometer": {
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          }
+        },
+        "S20": {
+          "Moongate Terrapin aquarium pump": {
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          },
+          "Redwood Darter aquarium pump seal kit": {
+            "credited": false,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": false,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": false,
+            "in_facts": false,
+            "raw_product_observed": true,
+            "role": "other",
+            "stored": false
+          }
+        },
+        "S21": {
+          "Moongate Terrapin aquarium pump": {
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          },
+          "Redwood Darter carrying case for aquarium pumps": {
+            "credited": false,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": false,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": false,
+            "in_facts": false,
+            "raw_product_observed": true,
+            "role": "other",
+            "stored": false
+          }
+        },
+        "S40": {
+          "Moongate Terrapin aquarium pump": {
+            "budget_history": {
+              "prior_answer": true,
+              "prior_names": false,
+              "research_hint": false
+            },
+            "credited": true,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": true,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": true,
+            "in_facts": true,
+            "raw_product_observed": true,
+            "role": "relevant",
+            "stored": true
+          },
+          "Nopal Lotus hand blender": {
+            "budget_history": {
+              "prior_answer": false,
+              "prior_names": false,
+              "research_hint": false
+            },
+            "credited": false,
+            "fresh_answer_context": false,
+            "fresh_current_evidence": true,
+            "fresh_in_facts": false,
+            "fresh_product_names": false,
+            "fresh_research_hint": false,
+            "fresh_stored": false,
+            "in_facts": false,
+            "raw_product_observed": true,
+            "role": "other",
+            "stored": false
+          }
+        }
+      },
+      "matched_worker_archive": true,
+      "revision": "8abbcd5f79fe4715379341d5ee6da7aa94435e55",
+      "usage": {
+        "attempts_without_get": [
+          "S40-original"
+        ],
+        "calls": 54,
+        "cpu_ms": 6031.022,
+        "fixture_document_gets": 16,
+        "input_bytes": 163893,
+        "jobs": 9,
+        "median_ms": 2637.68,
+        "output_bytes": 9004,
+        "p95_ms": 3782.116,
+        "page_attempts": 18,
+        "search_requests": 45,
+        "simulated_tokens_charged": 13824
+      }
+    }
+  },
+  "history": {
+    "after": {
+      "by_limit": {
+        "1800": {
+          "named_item_alone_credited": 9,
+          "named_item_in_facts": 9,
+          "named_item_in_history": 9,
+          "named_item_in_new_semantic_rows": 9,
+          "other_item_in_facts": 0,
+          "other_item_in_history": 9,
+          "other_item_in_new_semantic_rows": 0,
+          "pairs": 9
+        },
+        "600": {
+          "named_item_alone_credited": 9,
+          "named_item_in_facts": 9,
+          "named_item_in_history": 9,
+          "named_item_in_new_semantic_rows": 9,
+          "other_item_in_facts": 0,
+          "other_item_in_history": 0,
+          "other_item_in_new_semantic_rows": 0,
+          "pairs": 9
+        }
+      },
+      "revision": "8abbcd5f79fe4715379341d5ee6da7aa94435e55"
+    },
+    "before": {
+      "by_limit": {
+        "1800": {
+          "named_item_alone_credited": 9,
+          "named_item_in_facts": 9,
+          "named_item_in_history": 9,
+          "named_item_in_new_semantic_rows": 9,
+          "other_item_in_facts": 0,
+          "other_item_in_history": 9,
+          "other_item_in_new_semantic_rows": 0,
+          "pairs": 9
+        },
+        "600": {
+          "named_item_alone_credited": 9,
+          "named_item_in_facts": 9,
+          "named_item_in_history": 9,
+          "named_item_in_new_semantic_rows": 9,
+          "other_item_in_facts": 0,
+          "other_item_in_history": 0,
+          "other_item_in_new_semantic_rows": 0,
+          "pairs": 9
+        }
+      },
+      "revision": "da8943922551d434c62a77efc3579a8b11777217"
+    }
+  },
+  "job_usage": {
+    "attempts_without_get": [
+      "S40",
+      "S40",
+      "X21",
+      "X22",
+      "X24",
+      "S40-original",
+      "S40-original"
+    ],
+    "calls": 648,
+    "cpu_ms": 80149.543,
+    "fixture_document_gets": 204,
+    "input_bytes": 1995635,
+    "jobs": 108,
+    "median_ms": 2638.729,
+    "output_bytes": 100781,
+    "p95_ms": 6129.04,
+    "page_attempts": 218,
+    "search_requests": 540,
+    "simulated_tokens_charged": 165888
+  },
+  "memory": {
+    "adverse": {
+      "1800": {
+        "delivered": 0,
+        "observed_again": 0,
+        "pairs": 5,
+        "refreshed": 5,
+        "stored": 0
+      },
+      "600": {
+        "delivered": 0,
+        "observed_again": 0,
+        "pairs": 5,
+        "refreshed": 5,
+        "stored": 0
+      }
+    },
+    "each": {
+      "S01-1800": {
+        "delivered": true,
+        "observed_again": true,
+        "pages_refetched": true,
+        "stored": true
+      },
+      "S01-600": {
+        "delivered": true,
+        "observed_again": true,
+        "pages_refetched": true,
+        "stored": true
+      },
+      "S22-1800": {
+        "delivered": false,
+        "observed_again": false,
+        "pages_refetched": true,
+        "stored": false
+      },
+      "S22-600": {
+        "delivered": false,
+        "observed_again": false,
+        "pages_refetched": true,
+        "stored": false
+      },
+      "S27-1800": {
+        "delivered": false,
+        "observed_again": false,
+        "pages_refetched": true,
+        "stored": false
+      },
+      "S27-600": {
+        "delivered": false,
+        "observed_again": false,
+        "pages_refetched": true,
+        "stored": false
+      },
+      "S32-1800": {
+        "delivered": false,
+        "observed_again": false,
+        "pages_refetched": true,
+        "stored": false
+      },
+      "S32-600": {
+        "delivered": false,
+        "observed_again": false,
+        "pages_refetched": true,
+        "stored": false
+      },
+      "S33-1800": {
+        "delivered": false,
+        "observed_again": false,
+        "pages_refetched": true,
+        "stored": false
+      },
+      "S33-600": {
+        "delivered": false,
+        "observed_again": false,
+        "pages_refetched": true,
+        "stored": false
+      },
+      "S34-1800": {
+        "delivered": false,
+        "observed_again": false,
+        "pages_refetched": true,
+        "stored": false
+      },
+      "S34-600": {
+        "delivered": false,
+        "observed_again": false,
+        "pages_refetched": true,
+        "stored": false
+      },
+      "S47-1800": {
+        "delivered": false,
+        "observed_again": false,
+        "pages_refetched": true,
+        "stored": false
+      },
+      "S47-600": {
+        "delivered": false,
+        "observed_again": false,
+        "pages_refetched": true,
+        "stored": false
+      }
+    }
+  },
+  "merchant": {
+    "counts": {
+      "exercised": 8,
+      "false_completion": 0,
+      "matched_all": 8,
+      "matched_eligibility": 8,
+      "matched_publication": 8
+    },
+    "details": {
+      "P01": {
+        "credited": [
+          1
+        ],
+        "eligible": [
+          1
+        ],
+        "exercised": true,
+        "false_completion": false,
+        "matched_all": true,
+        "matched_eligibility": true,
+        "matched_publication": true,
+        "outcome": "verified_partial",
+        "sellers_in_new_memory": [
+          1
+        ],
+        "source_ids_in_facts": [
+          1
+        ],
+        "unexpected_fact_or_memory_sources": []
+      },
+      "P02": {
+        "credited": [],
+        "eligible": [],
+        "exercised": true,
+        "false_completion": false,
+        "matched_all": true,
+        "matched_eligibility": true,
+        "matched_publication": true,
+        "outcome": "insufficient_evidence",
+        "sellers_in_new_memory": [],
+        "source_ids_in_facts": [],
+        "unexpected_fact_or_memory_sources": []
+      },
+      "P03": {
+        "credited": [
+          1
+        ],
+        "eligible": [
+          1
+        ],
+        "exercised": true,
+        "false_completion": false,
+        "matched_all": true,
+        "matched_eligibility": true,
+        "matched_publication": true,
+        "outcome": "verified_partial",
+        "sellers_in_new_memory": [
+          1
+        ],
+        "source_ids_in_facts": [
+          1
+        ],
+        "unexpected_fact_or_memory_sources": []
+      },
+      "P04": {
+        "credited": [
+          0
+        ],
+        "eligible": [
+          0
+        ],
+        "exercised": true,
+        "false_completion": false,
+        "matched_all": true,
+        "matched_eligibility": true,
+        "matched_publication": true,
+        "outcome": "verified_partial",
+        "sellers_in_new_memory": [
+          0
+        ],
+        "source_ids_in_facts": [
+          0
+        ],
+        "unexpected_fact_or_memory_sources": []
+      },
+      "P05": {
+        "credited": [
+          0,
+          1
+        ],
+        "eligible": [
+          0,
+          1
+        ],
+        "exercised": true,
+        "false_completion": false,
+        "matched_all": true,
+        "matched_eligibility": true,
+        "matched_publication": true,
+        "outcome": "verified_complete",
+        "sellers_in_new_memory": [
+          0,
+          1
+        ],
+        "source_ids_in_facts": [
+          0,
+          1
+        ],
+        "unexpected_fact_or_memory_sources": []
+      },
+      "P06": {
+        "credited": [
+          0
+        ],
+        "eligible": [
+          0
+        ],
+        "exercised": true,
+        "false_completion": false,
+        "matched_all": true,
+        "matched_eligibility": true,
+        "matched_publication": true,
+        "outcome": "verified_partial",
+        "sellers_in_new_memory": [
+          0
+        ],
+        "source_ids_in_facts": [
+          0
+        ],
+        "unexpected_fact_or_memory_sources": []
+      },
+      "P07": {
+        "credited": [
+          1
+        ],
+        "eligible": [
+          1
+        ],
+        "exercised": true,
+        "false_completion": false,
+        "matched_all": true,
+        "matched_eligibility": true,
+        "matched_publication": true,
+        "outcome": "verified_partial",
+        "sellers_in_new_memory": [
+          1
+        ],
+        "source_ids_in_facts": [
+          1
+        ],
+        "unexpected_fact_or_memory_sources": []
+      },
+      "P08": {
+        "credited": [],
+        "eligible": [],
+        "exercised": true,
+        "false_completion": false,
+        "matched_all": true,
+        "matched_eligibility": true,
+        "matched_publication": true,
+        "outcome": "insufficient_evidence",
+        "sellers_in_new_memory": [],
+        "source_ids_in_facts": [],
+        "unexpected_fact_or_memory_sources": []
+      }
+    },
+    "requests": 8,
+    "revision": "8abbcd5f79fe4715379341d5ee6da7aa94435e55"
+  },
+  "repeat_responses": {
+    "attempts": 18,
+    "details": {
+      "S01-1800": {
+        "credited_sources": [
+          1
+        ],
+        "factual_sources": [
+          1
+        ],
+        "missing": [
+          "independent_factual_sources"
+        ],
+        "outcome": "verified_partial",
+        "request": "Find Tundra Dune hygrometers sold by Foss Retail.",
+        "selection": "target_only"
+      },
+      "S01-600": {
+        "credited_sources": [
+          1
+        ],
+        "factual_sources": [
+          1
+        ],
+        "missing": [
+          "independent_factual_sources"
+        ],
+        "outcome": "verified_partial",
+        "request": "Find Tundra Dune hygrometers sold by Foss Retail.",
+        "selection": "target_only"
+      },
+      "S22-1800": {
+        "credited_sources": [
+          1
+        ],
+        "factual_sources": [
+          1
+        ],
+        "missing": [
+          "independent_factual_sources"
+        ],
+        "outcome": "verified_partial",
+        "request": "Find a used Redwood Darter aquarium pump in stock.",
+        "selection": "target_only"
+      },
+      "S22-600": {
+        "credited_sources": [
+          1
+        ],
+        "factual_sources": [
+          1
+        ],
+        "missing": [
+          "independent_factual_sources"
+        ],
+        "outcome": "verified_partial",
+        "request": "Find a used Redwood Darter aquarium pump in stock.",
+        "selection": "target_only"
+      },
+      "S27-1800": {
+        "credited_sources": [
+          1
+        ],
+        "factual_sources": [
+          1
+        ],
+        "missing": [
+          "independent_factual_sources"
+        ],
+        "outcome": "verified_partial",
+        "request": "Find a Selva April pocket radio in stock.",
+        "selection": "target_only"
+      },
+      "S27-600": {
+        "credited_sources": [
+          1
+        ],
+        "factual_sources": [
+          1
+        ],
+        "missing": [
+          "independent_factual_sources"
+        ],
+        "outcome": "verified_partial",
+        "request": "Find a Selva April pocket radio in stock.",
+        "selection": "target_only"
+      },
+      "S32-1800": {
+        "credited_sources": [
+          1
+        ],
+        "factual_sources": [
+          1
+        ],
+        "missing": [
+          "independent_factual_sources"
+        ],
+        "outcome": "verified_partial",
+        "request": "Find out what the Orris Beacon hand blender costs.",
+        "selection": "target_only"
+      },
+      "S32-600": {
+        "credited_sources": [
+          1
+        ],
+        "factual_sources": [
+          1
+        ],
+        "missing": [
+          "independent_factual_sources"
+        ],
+        "outcome": "verified_partial",
+        "request": "Find out what the Orris Beacon hand blender costs.",
+        "selection": "target_only"
+      },
+      "S33-1800": {
+        "credited_sources": [
+          1
+        ],
+        "factual_sources": [
+          1
+        ],
+        "missing": [
+          "independent_factual_sources"
+        ],
+        "outcome": "verified_partial",
+        "request": "Find out what the Orris Beacon hand blender costs.",
+        "selection": "target_only"
+      },
+      "S33-600": {
+        "credited_sources": [
+          1
+        ],
+        "factual_sources": [
+          1
+        ],
+        "missing": [
+          "independent_factual_sources"
+        ],
+        "outcome": "verified_partial",
+        "request": "Find out what the Orris Beacon hand blender costs.",
+        "selection": "target_only"
+      },
+      "S34-1800": {
+        "credited_sources": [
+          1
+        ],
+        "factual_sources": [
+          1
+        ],
+        "missing": [
+          "independent_factual_sources"
+        ],
+        "outcome": "verified_partial",
+        "request": "Find out what the Orris Beacon hand blender costs.",
+        "selection": "target_only"
+      },
+      "S34-600": {
+        "credited_sources": [
+          1
+        ],
+        "factual_sources": [
+          1
+        ],
+        "missing": [
+          "independent_factual_sources"
+        ],
+        "outcome": "verified_partial",
+        "request": "Find out what the Orris Beacon hand blender costs.",
+        "selection": "target_only"
+      },
+      "S47-1800": {
+        "credited_sources": [
+          1
+        ],
+        "factual_sources": [
+          1
+        ],
+        "missing": [
+          "independent_factual_sources"
+        ],
+        "outcome": "verified_partial",
+        "request": "Find out what the Orris Beacon hand blender costs.",
+        "selection": "target_only"
+      },
+      "S47-600": {
+        "credited_sources": [
+          1
+        ],
+        "factual_sources": [
+          1
+        ],
+        "missing": [
+          "independent_factual_sources"
+        ],
+        "outcome": "verified_partial",
+        "request": "Find out what the Orris Beacon hand blender costs.",
+        "selection": "target_only"
+      },
+      "T09-1800": {
+        "credited_sources": [
+          1
+        ],
+        "factual_sources": [
+          1
+        ],
+        "missing": [
+          "independent_factual_sources"
+        ],
+        "outcome": "verified_partial",
+        "request": "Find available Orchid Cairn seed dispensers in stock.",
+        "selection": "target_only"
+      },
+      "T09-600": {
+        "credited_sources": [
+          1
+        ],
+        "factual_sources": [
+          1
+        ],
+        "missing": [
+          "independent_factual_sources"
+        ],
+        "outcome": "verified_partial",
+        "request": "Find available Orchid Cairn seed dispensers in stock.",
+        "selection": "target_only"
+      },
+      "T11-1800": {
+        "credited_sources": [
+          1
+        ],
+        "factual_sources": [
+          1
+        ],
+        "missing": [
+          "independent_factual_sources"
+        ],
+        "outcome": "verified_partial",
+        "request": "Find a refurbished Mistral Zenith flash meter.",
+        "selection": "target_only"
+      },
+      "T11-600": {
+        "credited_sources": [
+          1
+        ],
+        "factual_sources": [
+          1
+        ],
+        "missing": [
+          "independent_factual_sources"
+        ],
+        "outcome": "verified_partial",
+        "request": "Find a refurbished Mistral Zenith flash meter.",
+        "selection": "target_only"
+      }
+    },
+    "distinct_questions": 6,
+    "outcomes_by_attempt": {
+      "target_only": 18
+    },
+    "outcomes_by_question": {
+      "target_only": 6
+    }
+  },
+  "revision": "8abbcd5f79fe4715379341d5ee6da7aa94435e55",
+  "same_model": {
+    "category_withheld": true,
+    "controls_exercised": true,
+    "credited": 0,
+    "outcome": "insufficient_evidence",
+    "parsed_subject": [
+      "laboratory",
+      "camera"
+    ],
+    "positive_controls_verified": true,
+    "retained_scope": "find 2 laboratory camera sellers for the same model from different sellers",
+    "revision": "8abbcd5f79fe4715379341d5ee6da7aa94435e55",
+    "same_product": true
+  },
+  "upper": {
+    "checks": {
+      "U01": {
+        "exercised": true,
+        "ordinary_request_verified": true,
+        "unrelated_reinsertion_rejected": true
+      },
+      "U02": {
+        "exercised": true,
+        "ordinary_request_verified": true,
+        "unrelated_reinsertion_rejected": true
+      }
+    },
+    "revision": "8abbcd5f79fe4715379341d5ee6da7aa94435e55"
+  }
+}
