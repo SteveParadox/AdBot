@@ -31,6 +31,8 @@ cmp export/dispatch.jsonl "$work/export/dispatch.jsonl"
 python -IB runtime.py --mode partial --backend "$work/candidate/backend" --revision "$candidate" --out "$work/partial"
 cmp partial/checks.jsonl "$work/partial/checks.jsonl"
 python -IB fixture_cost.py --backend "$work/candidate/backend" --revision "$candidate" > "$work/fixture.json"
+python -IB authored.py --backend "$work/candidate/backend" --revision "$candidate" --out "$work/authored"
+cmp authored/votes.jsonl "$work/authored/votes.jsonl"
 python -IB study_report.py "$work/initial" "$work/followup" "$work/checked.json"
 cmp checked.json "$work/checked.json"
 for phase in initial followup
