@@ -150,14 +150,22 @@ def shared_modifiers(subject):
     disjunctions and instructions joined to an inventory remain unresolved.
     """
     terms = words((subject or "").removeprefix("semantic:"))
-    if not (4 <= len(terms) <= 8 and terms.count("and") == 1 and terms[-1] in _NOUNS):
+    if not (4 <= len(terms) <= 8 and terms.count("and") == 1):
         return ()
     split = terms.index("and")
     left, right = terms[:split], terms[split+1:-1]
     if not (_simple_subject(left) and _simple_subject(right)):
         return ()
+    if terms[-1] not in _NOUNS:
+        # Coordinated nominalized actions can also qualify unseen plural
+        # heads. Do not infer this structure from two arbitrary nouns.
+        if (not terms[-1].endswith("s") or terms[-1].endswith(("ss", "us", "is"))
+                or terms[-1] in _SCOPE_MODIFIERS | _INVENTORY or not terms[-1].isalpha()
+                or right[-1].endswith("s")
+                or not left[-1].endswith(("ing", "ion", "ment", "ance", "ence", "ism"))):
+            return ()
     if any(term in _INVENTORY or term in _NOUNS or term in _NOUNS.values()
-           for term in left + right) or left[-1].endswith("s"):
+           for term in left + right) or (left[-1].endswith("s") and not left[-1].endswith(("is", "ss"))):
         return ()
     return left, right
 

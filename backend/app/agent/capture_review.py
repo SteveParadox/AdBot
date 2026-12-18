@@ -276,7 +276,9 @@ def scope_verdict(scope, row):
 def _word_root(token):
     # A narrow morphology check used only to *reject* missing clauses in a
     # coordinated request. This never grants a membership verdict.
-    for suffix in ("ing", "ion", "ism", "ist", "al", "ed", "es", "s", "e"):
+    if token.endswith(("ss", "is", "us")):
+        return token
+    for suffix in ("ment", "ison", "ing", "ion", "ism", "al", "ed", "es", "s", "e"):
         if len(token) >= len(suffix) + 3 and token.endswith(suffix):
             stem = token[:-len(suffix)]
             return stem[:-1] if len(stem) >= 4 and stem[-1] == stem[-2] and suffix in {"ing", "ed"} else stem
@@ -285,14 +287,20 @@ def _word_root(token):
 
 def _supported_modifiers(modifiers, quote):
     from .evidence_roles import has_denial
+    from .lexicon import related_activity
     if not quote or has_denial(quote):
         return False
     roots = {_word_root(term) for term in words(quote)}
-    # Noun and verb forms can have different endings. Require a substantial
-    # common stem or the complete term for short words.
-    return all(any(root == term or min(len(root), len(term)) >= 5 and (
-        term.startswith(root) or root.startswith(term)
-    ) for root in roots) for term in (_word_root(part[-1]) for part in modifiers))
+    # Do not substitute a longer word starting with the same letters.
+    # An occupation alone is not proof of a function.
+    missing = []
+    for part in modifiers:
+        term = _word_root(part[-1])
+        if not all(_word_root(word) in roots for word in part[:-1]):
+            return False
+        if term not in roots:
+            missing.append(part)
+    return not missing or len(missing) == 1 and related_activity(missing[0], quote)
 
 
 def satisfies_scope(objective, row):

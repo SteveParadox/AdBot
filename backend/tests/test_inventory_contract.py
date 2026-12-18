@@ -247,3 +247,46 @@ async def test_an_extra_criterion_cannot_make_a_single_excerpt_sufficient_for_a_
     with pytest.raises(ValueError, match="coverage"):
         await finish(runner)
     runner.ask_model.assert_not_awaited()
+
+
+@pytest.mark.parametrize(("goal", "observation"), [
+    ("List buying and tracking services.", "Buyers track shipments and purchase new stock in one place."),
+    ("List training and assessment facilities.", "Trainers assess progress and educate apprentices in a workshop."),
+    ("List analysis and reporting tools.", "Analysts report trends and examine original documents."),
+    ("List editing and translation platforms.", "Editors translate documents and redact private names."),
+])
+async def test_coordinated_activity_requires_an_actor_and_its_own_predicate(goal, observation):
+    result = await finish(listing(goal, description=observation))
+    assert len(result["structured_records"]) == 2
+    assert all(row["classification_evidence"] == observation for row in result["structured_records"])
+
+
+@pytest.mark.parametrize("description", [
+    "Track shipments and purchase equipment in one place.",
+    "Buyers track shipments and download information.",
+    "Suppliers track shipments and manage purchase documents for buyers.",
+    "Buyers track shipments and never purchase equipment.",
+    "Buyers track shipments and sellers purchase equipment.",
+    "Buyers track car parts. Staff purchase new stock.",
+    "Buyers track car parts and might purchase other vehicles.",
+    "Buyers track documents and purchase receipts are archived.",
+])
+async def test_an_occupation_or_a_possible_activity_cannot_cover_an_omitted_modifier(description):
+    with pytest.raises(ValueError):
+        await finish(listing("List buying and tracking services.", description=description))
+
+
+def test_action_index_does_not_trust_altered_or_absent_files(monkeypatch, tmp_path):
+    from app.agent import lexicon
+
+    quote = "Analysts report trends and examine original documents."
+    assert lexicon.related_activity(["analysis"], quote)
+    lexicon._index.cache_clear()
+    try:
+        monkeypatch.setattr(lexicon, "__file__", str(tmp_path / "__init__.py"))
+        assert not lexicon.related_activity(["analysis"], quote)
+        (tmp_path / "actions-v1.json").write_bytes(b"0" * lexicon._SIZE)
+        lexicon._index.cache_clear()
+        assert not lexicon.related_activity(["analysis"], quote)
+    finally:
+        lexicon._index.cache_clear()
