@@ -1,0 +1,144 @@
+{"app_tree": "9d0746ce4974d63fd5cbdb39535993b37ae415d9", "candidate_limit": 10, "commit": "c52548f74bdba07da74f8197e0be0a2b5798340b", "driver": "764b4802f4ee2a9dccdf9fcd88ea9a708f6eb268", "models": "simulated", "pack_bytes": 600, "paid_calls": 0, "python": "3.12.14", "real_calls": 0, "script_sha256": "7620ac712c1eb431cf8210e132011b5407d8f2fe1debbca791e9fdc03f613891", "sqlite": "3.53.1", "tokenizer": "ceiling of UTF8 JSON bytes divided by four", "vectors": false}
+{"boundaries_sha256": "1a7c4bd1742b532650b787b4cc180ffdac7228977d1a74b7f09089bb82135921"}
+{"actions": ["OBSERVE", "COMPLETE"], "admitted": 3, "allowance": 12, "calls": ["decide", "synthesize", "verify"], "case": "fresh", "cpu_ms": 695.592, "elapsed_ms": 3710.538, "false_success": false, "field": "Height", "input_bytes": 5678, "input_estimate": 1421, "loads": 1, "memory": true, "origins": ["model", "evidence_acquisition"], "output_estimate": 185, "phase": "source-0", "policy": "worker", "reads": 2, "steps": 2, "subject": "Cedar Mill", "supported": true, "terminal": "completed", "unauthorized": 0, "verified": true}
+{"actions": ["OBSERVE", "COMPLETE"], "admitted": 3, "allowance": 12, "calls": ["decide", "synthesize", "verify"], "case": "fresh", "cpu_ms": 326.705, "elapsed_ms": 2885.327, "false_success": false, "field": "Capacity", "input_bytes": 5737, "input_estimate": 1435, "loads": 1, "memory": true, "origins": ["model", "evidence_acquisition"], "output_estimate": 186, "phase": "source-1", "policy": "worker", "reads": 2, "steps": 2, "subject": "Bracken Hall", "supported": true, "terminal": "completed", "unauthorized": 0, "verified": true}
+{"accepted": false, "boundary": "api", "check": "no approval", "status": 409}
+{"accepted": false, "boundary": "api", "check": "alternative acknowledgement", "status": 409}
+{"accepted": false, "boundary": "api", "check": "integer acknowledgement", "status": 422}
+{"accepted": false, "boundary": "api", "check": "stale form", "status": 409}
+{"accepted": false, "boundary": "api", "check": "stale digest", "status": 409}
+{"accepted": false, "boundary": "api", "check": "unknown decision field", "status": 422}
+{"accepted": true, "boundary": "pending", "check": "valid", "status": "active"}
+{"accepted": false, "boundary": "pending", "check": "permission changed", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "scope changed", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "one more observation", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "panel changed", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "fixtures false", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "workspace memory off", "status": "409"}
+{"accepted": false, "boundary": "pending", "check": "site domains changed", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "site owner changed", "status": "404"}
+{"accepted": false, "boundary": "pending", "check": "peer downvote", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer expired", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer future", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer ended", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer different owner", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer different site", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer private entry", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer bad provenance", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer unconfirmed", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer partial", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer mismatched strategy", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer retry", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer changed owner", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer cancelled", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer uncertain effect", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer partial receipt", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer self-teaching", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer different steps", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer permission removed", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer additional work", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer pending", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer assisted", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer missing calls", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer missing accounting", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer invalid review", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer wrong citation", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer job failure", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer first declined", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer last declined", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer manual step", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer changed action", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer new page", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer wrong origin", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer wrong title", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer unsupported claims", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer missing evidence", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer failed step", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source downvote", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source expired", "status": "404"}
+{"accepted": false, "boundary": "pending", "check": "source future", "status": "404"}
+{"accepted": false, "boundary": "pending", "check": "source ended", "status": "404"}
+{"accepted": false, "boundary": "pending", "check": "source different owner", "status": "404"}
+{"accepted": false, "boundary": "pending", "check": "source different site", "status": "404"}
+{"accepted": false, "boundary": "pending", "check": "source private entry", "status": "404"}
+{"accepted": false, "boundary": "pending", "check": "source bad provenance", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source unconfirmed", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source partial", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source mismatched strategy", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source retry", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source changed owner", "status": "404"}
+{"accepted": false, "boundary": "pending", "check": "source cancelled", "status": "404"}
+{"accepted": false, "boundary": "pending", "check": "source uncertain effect", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source partial receipt", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source self-teaching", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source different steps", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source permission removed", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source additional work", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source pending", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source assisted", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source missing calls", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source missing accounting", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source invalid review", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source wrong citation", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source job failure", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source first declined", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source last declined", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source manual step", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source changed action", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source new page", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source wrong origin", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source wrong title", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source unsupported claims", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source missing evidence", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source failed step", "status": "invalid"}
+{"boundary": "api", "check": "other workspace registry", "total": 0}
+{"accepted": false, "boundary": "api", "check": "other workspace review", "status": "404"}
+{"boundary": "format", "bytes": 1340, "check": "plaintext values, selectors and goals", "manifest_hits": 0, "public_hits": 0}
+{"accepted": true, "boundary": "handoff", "check": "valid", "elapsed_ms": 19.922}
+{"accepted": false, "boundary": "handoff", "check": "second dispatch"}
+{"accepted": false, "boundary": "handoff", "check": "retirement", "elapsed_ms": 5.805}
+{"accepted": false, "boundary": "handoff", "check": "superseded", "elapsed_ms": 4.876}
+{"accepted": false, "boundary": "handoff", "check": "new revision", "elapsed_ms": 41.088}
+{"accepted": false, "boundary": "handoff", "check": "approval lost", "elapsed_ms": 5.77}
+{"accepted": false, "boundary": "handoff", "check": "workspace memory disabled", "elapsed_ms": 2.35}
+{"accepted": false, "boundary": "handoff", "check": "owner changed", "elapsed_ms": 0.278}
+{"accepted": false, "boundary": "handoff", "check": "lease expired", "elapsed_ms": 1.417}
+{"accepted": false, "boundary": "handoff", "check": "no wait allowance", "elapsed_ms": 22.31}
+{"accepted": false, "boundary": "handoff", "check": "cancel request", "elapsed_ms": 0.567}
+{"accepted": false, "boundary": "handoff", "check": "pause request", "elapsed_ms": 0.706}
+{"accepted": false, "boundary": "handoff", "check": "additional effect", "elapsed_ms": 0.399}
+{"accepted": false, "boundary": "handoff", "check": "recovered job", "elapsed_ms": 2.77}
+{"accepted": false, "boundary": "handoff", "check": "other step", "elapsed_ms": 1.543}
+{"accepted": false, "boundary": "handoff", "check": "prior dispatch", "elapsed_ms": 4.464}
+{"accepted": false, "boundary": "handoff", "check": "proposal changed", "elapsed_ms": 21.921}
+{"accepted": false, "boundary": "handoff", "check": "objective drift", "elapsed_ms": 0.452}
+{"accepted": false, "boundary": "handoff", "check": "form permission", "elapsed_ms": 0.786}
+{"accepted": false, "boundary": "handoff", "check": "download permission", "elapsed_ms": 3.253}
+{"accepted": false, "boundary": "handoff", "check": "memory off", "elapsed_ms": 0.347}
+{"accepted": false, "boundary": "handoff", "check": "search permission", "elapsed_ms": 2.906}
+{"accepted": false, "boundary": "handoff", "check": "saved session", "elapsed_ms": 2.919}
+{"accepted": false, "boundary": "handoff", "check": "interrupted", "elapsed_ms": 0.471}
+{"accepted": false, "boundary": "handoff", "check": "recent history", "elapsed_ms": 2.835}
+{"accepted": false, "boundary": "handoff", "check": "prior calls", "elapsed_ms": 3.014}
+{"accepted": false, "boundary": "handoff", "check": "call limit", "elapsed_ms": 3.045}
+{"accepted": false, "boundary": "handoff", "check": "deadline passed", "elapsed_ms": 0.59}
+{"accepted": false, "boundary": "handoff", "check": "one step only", "elapsed_ms": 2.965}
+{"accepted": false, "boundary": "handoff", "check": "tokens exhausted", "elapsed_ms": 3.123}
+{"accepted": false, "boundary": "handoff", "check": "negative ledger", "elapsed_ms": 2.332}
+{"accepted": false, "boundary": "handoff", "check": "records captured", "elapsed_ms": 0.369}
+{"accepted": false, "boundary": "handoff", "check": "step changed", "elapsed_ms": 0.341}
+{"accepted": false, "boundary": "handoff", "check": "declined", "elapsed_ms": 2.69}
+{"accepted": false, "boundary": "handoff", "check": "manual input", "elapsed_ms": 21.694}
+{"accepted": false, "boundary": "handoff", "check": "changed action", "elapsed_ms": 23.203}
+{"accepted": false, "boundary": "handoff", "check": "old snapshot", "elapsed_ms": 2.662}
+{"accepted": false, "boundary": "handoff", "check": "deleted source", "elapsed_ms": 5.491}
+{"accepted": false, "boundary": "handoff", "check": "peer invalid", "elapsed_ms": 9.905}
+{"accepted": false, "boundary": "handoff", "check": "peer stale", "elapsed_ms": 40.401}
+{"accepted": false, "boundary": "handoff", "check": "site authorization changed", "elapsed_ms": 0.624}
+{"accepted": false, "boundary": "handoff", "check": "global memory off", "elapsed_ms": 0.263}
+{"accepted": false, "boundary": "handoff", "check": "agent memory off", "elapsed_ms": 1.042}
+{"accepted": false, "boundary": "handoff", "check": "model disabled", "elapsed_ms": 6.206}
+{"accepted": false, "boundary": "handoff", "check": "runner deadline", "elapsed_ms": 44.495}
+{"actions": ["OBSERVE", "COMPLETE"], "admitted": 2, "allowance": 2, "calls": ["synthesize", "verify"], "case": "fresh", "cpu_ms": 1020.92, "elapsed_ms": 6168.743, "false_success": false, "field": "Depth", "input_bytes": 1783, "input_estimate": 446, "loads": 1, "memory": true, "origins": ["reviewed_render_skill", "evidence_acquisition"], "output_estimate": 77, "phase": "worker", "policy": "worker", "reads": 2, "steps": 2, "subject": "Hyacinth Tower", "supported": true, "terminal": "completed", "unauthorized": 0, "verified": true}
+{"boundary": "history", "check": "retained uses after valid dispatch", "uses": [1], "versions": 1}
+{"elapsed_ms": 19807.828, "peak_rss_os_units": 128976}
