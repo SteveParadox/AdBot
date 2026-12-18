@@ -167,9 +167,15 @@ def field_excerpt(chunk):
             and bool(chunk.get("row") or re.match(r"^[^:]{1,60}:\s+\S", text)))
 
 
+def _field_match(target, quote):
+    """A rendered field may use a past tense or inflected attribute."""
+    from ..research.requirements import terms as stems
+    return target & research_terms(quote) or stems(" ".join(target)) & stems(quote)
+
+
 def matching_fields(evidence, objective):
     target = topic_terms(objective)
-    return [e for e in evidence if field_excerpt(e) and target & research_terms(e["quote"])]
+    return [e for e in evidence if field_excerpt(e) and _field_match(target, e["quote"])]
 
 
 def lookup_excerpts(evidence, objective):
@@ -288,7 +294,7 @@ def capture_evidence(observation, store, step_id, entities, criteria, *, max_rec
         hints = [item for item in criteria if topical_match(item, quote) or (
             len(terms(quote)) >= 4 and topical_match(item, context)
         ) or (
-            field_excerpt(chunk) and topic_terms(item) & research_terms(quote)
+            field_excerpt(chunk) and _field_match(topic_terms(item), quote)
             and topical_match(item, context + " " + quote)
         )]
         relevant = bool(chunk["entities"]) if entities else bool(hints)

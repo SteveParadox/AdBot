@@ -182,6 +182,8 @@ def ambiguous_subject(objective):
 def title_lookup(objective):
     """Recognize a short heading while leaving commands to their normal routes."""
     tokens = words(objective)
+    if re.match(r"^(?:please )?(?:describe|explain|outline|summari[sz]e|research)\b", objective.strip(), re.I):
+        return False
     # Capitalized field names in a request are not a bare page title.
     if len(tokens) >= 5 and tokens[0] in {"report", "return", "give", "show", "provide", "retrieve"}:
         if "and" in tokens and set(tokens[tokens.index("and") + 2:]) & {"for", "from", "of", "in"}:
@@ -232,7 +234,9 @@ def factual_question(objective):
     return re.match(
         r"^(?:please )?(?:(?:open|visit|go to|navigate to) (?P<destination>[^.!?;]{1,160})[.;] )?"
         r"(?:(?:according to|based on|using|from|in|on) [^,?!;]{1,140}, )?"
-        r"(?:who|what|when|where|which|how (?:many|much|long|often|far))\b.+\?",
+        r"(?:(?:who|what|when|where|which|why|how (?:many|much|long|often|far|soon)|"
+        r"do(?:es)?|did|have|has|was|were|will|can)\b.+\?$|"
+        r"(?:describe|explain|outline|summari[sz]e)\s+[^.!?;]+[.!?]?$)",
         text, re.I,
     )
 
@@ -328,8 +332,8 @@ def select_route(objective, options, has_dataset=False):
         if len(comparison_entities(objective)) >= 2:
             return ExecutionRoute("comparison", "Gather independent sources for each entity and requested criterion. Identify missing evidence for either side.")
     if intent == "informational" or (
-        intent in {"general", "navigation"} and not options.get("allow_form_input")
-        and task_text_only(objective, options) and factual_question(objective)
+        intent in {"general", "navigation", "research"} and not options.get("allow_form_input")
+        and options.get("output_format") in {None, "answer"} and factual_question(objective)
     ):
         return ExecutionRoute("informational", "Find a relevant authorized source and answer with verified passages.")
     if intent == "document_retrieval":
