@@ -1,0 +1,67 @@
+{
+  "revision": "d9cc4efcb76f195a739fe181d6a8b82918f67fd1",
+  "database": "sqlite",
+  "version": "3.53.1",
+  "python": "3.12.14",
+  "suite": "redelivery-review-v1",
+  "model_calls": 0,
+  "browser_actions": 0,
+  "test_sha256": "660d9c2ac2d9d17be84a04b0840bf582d78a6729fbd40f6ec25cb9acc566467e",
+  "redelivery_sha256": "bc18210d845c5a01d9a819b799f5f689696d3b20f9d9f3d0963c08cd732b648c",
+  "pytest_exit": 1,
+  "elapsed_ms": 2955.958,
+  "outcomes": {
+    "failed": 7,
+    "passed": 1
+  },
+  "cases": [
+    {
+      "case": "tests/test_stage4_redelivery.py::test_duplicate_cannot_replace_a_lost_execution_under_the_same_delivery[expired]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 80.138
+    },
+    {
+      "case": "tests/test_stage4_redelivery.py::test_duplicate_cannot_replace_a_lost_execution_under_the_same_delivery[deleted]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 38.821
+    },
+    {
+      "case": "tests/test_stage4_redelivery.py::test_missing_previously_bound_assignment_fails_closed[renew]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 26.607
+    },
+    {
+      "case": "tests/test_stage4_redelivery.py::test_missing_previously_bound_assignment_fails_closed[failover]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 16.817
+    },
+    {
+      "case": "tests/test_stage4_redelivery.py::test_missing_previously_bound_assignment_fails_closed[rebind]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 20.977
+    },
+    {
+      "case": "tests/test_stage4_redelivery.py::test_individual_pause_survives_recovery_until_owner_resumes[True]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 32.205
+    },
+    {
+      "case": "tests/test_stage4_redelivery.py::test_individual_pause_survives_recovery_until_owner_resumes[False]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 33.015
+    },
+    {
+      "case": "tests/test_stage4_redelivery.py::test_unpaused_queued_job_rejects_pause_and_resume",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 3.202
+    }
+  ]
+}

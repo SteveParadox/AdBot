@@ -47,11 +47,14 @@ async def _execute(job_id, token):
             job = owned_job(session, job_id, token, write=True)
             kind = job.job_type
             # Claiming a job and starting its runner are separate boundaries.
-            # Duplicate delivery of the same token must not launch two browsers.
+            # An expired or lost execution row cannot authorize a second start.
+            if job.execution_state.get("worker_started"):
+                return None
             if not acquire(session, "execution:" + job_id, token, time.time(), deadline=job.lease_until):
                 return None
             if not ready(session, job):
                 return None
+            job.execution_state = {**job.execution_state, "worker_started": True}
         try:
             if kind == 'export':
                 from .extraction.exporter import ExportRunner
@@ -91,7 +94,16 @@ async def _execute(job_id, token):
     if initialized is None:
         return
     runner, kind, budget, authority = initialized
-    browser_task = asyncio.create_task(runner.run())
+    # A pause, cancellation or emergency stop may have arrived after claim.
+    # Let the existing monitor validate ownership and controls before run()
+    # can open a browser, send a request or write an artifact.
+    runner.gate.clear()
+
+    async def dispatch():
+        await runner.gate.wait()
+        await runner.run()
+
+    browser_task = asyncio.create_task(dispatch())
 
     last_beat = 0
 

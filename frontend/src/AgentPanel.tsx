@@ -7,6 +7,7 @@ import { confirmed, objectiveOutcome, type Assessment } from "./taskAssessment";
 import { displayedSource, displayText, sourceLink, units } from "./agentDisplay";
 import { useJobEvents } from "./useJobEvents";
 import { JobFailure } from "./JobFailure";
+import { JobPauseControl } from "./JobPauseControl";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BrainCircuit, Play, ArrowLeft, RefreshCw, LoaderCircle } from "lucide-react";
@@ -784,21 +785,12 @@ function AgentDetail({
         {task.error && <p className="error" role="alert">Showing the last task update. Refresh before reviewing an action.</p>}
         {!finished(t.status) && (
           <div className="button-row">
-              <Button
-                variant="outline"
-                disabled={busy || t.status === "queued"}
-                onClick={() =>
-                  run(() =>
-                    api(
-                      `/jobs/${id}/${t.status === "paused" ? "resume" : "pause"}`,
-                      token,
-                      "POST",
-                    ),
-                  )
-                }
-              >
-                {t.status === "paused" ? "Resume agent" : "Pause agent"}
-              </Button>
+              <JobPauseControl
+                job={t}
+                agent
+                busy={busy}
+                request={(action) => run(() => api(`/jobs/${id}/${action}`, token, "POST"))}
+              />
               <Button
                 variant="destructive"
                 disabled={busy}

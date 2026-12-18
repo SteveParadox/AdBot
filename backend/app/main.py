@@ -19,7 +19,7 @@ from sqlalchemy.exc import IntegrityError
 
 from .config import settings
 from .db import AutomationEvent, Frontier, Job, PageVisit, Schedule, Session, Website, Workflow, emit, transaction
-from .jobs import TERMINAL, check_capacity, make_job, next_occurrence
+from .jobs import LEASED, TERMINAL, check_capacity, make_job, next_occurrence
 from .schemas import JobInput, ScheduleInput, SchedulePatch, WebsiteInput, WorkflowInput
 from .security import Policy
 from .api_support import Limit, Offset, Owner, collection, output, owned, workflow_for
@@ -317,9 +317,18 @@ def resume_job(identifier: str, owner: Owner):
 def pause_resume(identifier, owner, pause):
     with transaction() as session:
         item = owned(session, Job, identifier, owner)
-        if item.status not in {"running", "paused", "waiting_user"}:
+        eligible = Job.status.in_(LEASED)
+        if not pause:
+            # A recovered or retried paused job has no worker to acknowledge
+            # resume. Only the owner can make this queue entry runnable again.
+            eligible |= (Job.status == "queued") & Job.pause_requested.is_(True)
+        changed = session.execute(
+            update(Job).where(Job.id == identifier, Job.owner == owner, eligible)
+            .values(pause_requested=pause).execution_options(synchronize_session=False)
+        ).rowcount
+        if not changed:
             raise HTTPException(409, "Job must be running or paused")
-        item.pause_requested = pause
+        session.refresh(item)
         emit(session, identifier, "pause_requested" if pause else "resume_requested", "Control requested")
         return output(item)
 
