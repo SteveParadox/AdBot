@@ -1,0 +1,23 @@
+{
+  "model": "debbase",
+  "projection_sha256": "1db1cafd6b7ee543da0295d880e672cfb1f7463585ba75d82294554d1de61b9e",
+  "results_sha256": "28051af8cfb0b951ec6015faa9248f80e93843a5a1470d0fcca45b1580effec2",
+  "n": 828,
+  "input_limit": 160,
+  "totals": {
+    "pairs": 1537,
+    "tokens": 45343,
+    "skipped": 0
+  },
+  "versions": {
+    "ort": "1.22.1",
+    "numpy": "2.2.6",
+    "tokenizers": "0.22.2"
+  },
+  "setup_cpu_s": 3.76157057,
+  "cpu_s": 102.175137626,
+  "wall_s": 162.62324500799878,
+  "rss_kib": 743392,
+  "median_us": 124297.5,
+  "p95_us": 548198
+}
