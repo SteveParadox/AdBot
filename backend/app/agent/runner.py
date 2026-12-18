@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 
 from playwright.async_api import Error as BrowserError
 
-from sqlalchemy import func, select
+from sqlalchemy import event as sql_event, func, select
 
 from ..browser import BrowserCrashed, Runner
 from ..config import settings
@@ -29,6 +29,7 @@ from .model import (ModelAccountingError, ModelDeadlineExceeded, ModelBudgetExce
                     ModelClient, ModelContextExceeded, ModelError, ModelProvidersUnavailable,
                     ModelRefusal, ModelUnclearRejection)
 from .model_accounting import AdmissionScopeChanged, HintsRevoked, check_model_admission
+from .publication import commit_fence, lock_controls
 from .budgeting import adaptive_budget, model_call_available
 from .structure import add_capture, classification_request
 from .discovery import (
@@ -152,10 +153,12 @@ class AgentRunner(Runner):
     def account(self, prompt, completion, latency, reserve, reservation=None, *, session=None, usage=None):
         if session is None:
             with transaction() as current:
+                if reserve:
+                    lock_controls(current)
                 return self.account(prompt, completion, latency, reserve, reservation, session=current, usage=usage)
         job = owned_job(session, self.id, self.token, write=True)
         if reserve:
-            check_model_admission(session, job, self.gate)
+            lease_until = check_model_admission(session, job, self.gate)
             task = _scoped_task(session, job)
             if (task is None or job.job_type != "agent"
                     or (job.owner, job.website_id) != (self.memory_owner, self.memory_namespace)):
@@ -167,8 +170,6 @@ class AgentRunner(Runner):
                     raise HintsRevoked
                 binding.require(session, Scope(job.owner, job.website_id, self.id),
                                 objective=self.objective, lease_token=self.token)
-                if job.lease_until <= time.time():
-                    raise InterruptedError("Worker lease expired during model admission")
             envelope = task.memory.get("adaptive_budget")
             if envelope and envelope["deadline"] <= time.time():
                 raise ModelDeadlineExceeded("Task time budget exhausted before provider dispatch")
@@ -218,10 +219,8 @@ class AgentRunner(Runner):
                     provider=provider,
                     model=settings().model_providers()[provider_index][2],
                 )
-                if not selected:
-                    self.fallback_notified = provider_index
             task.model_calls += 1
-            metrics = self.memory.setdefault("model_requests", [])
+            metrics = list(task.memory.get("model_requests", self.memory.get("model_requests", ())))
             metrics.append({k: v for k, v in (reservation or {}).items() if k in {
                 "purpose", "provider", "model", "request_chars", "estimated_input_tokens", "routing",
             }})
@@ -229,6 +228,19 @@ class AgentRunner(Runner):
             task.memory = {**task.memory, "current_stage": self.memory.get("current_stage"), "model_requests": list(metrics)}
             task.prompt_tokens += prompt
             task.completion_tokens += completion
+            commit_fence(session, lease_until, envelope.get("deadline") if envelope else None)
+            # The caller may still roll back this transaction (e.g. shared
+            # extraction accounting). Do not leak a refused reservation into
+            # a future checkpoint or disable the fallback budget.
+            current = session.get_transaction()
+
+            @sql_event.listens_for(session, "after_commit", once=True)
+            def publish_admission(committed):
+                if committed.get_transaction() is current and not committed.in_nested_transaction():
+                    self.memory["model_requests"] = metrics
+                    if not selected:
+                        self.fallback_notified = provider_index
+
             return (prompt, completion)
         # Already issued work still needs its original ledger reconciled.
         task = session.get(AgentTask, self.id)
@@ -1748,6 +1760,8 @@ class AgentRunner(Runner):
                 # Mark in-flight before any interaction, for ambiguity detection.
                 def mark_executing():
                     with transaction() as session:
+                        if reviewed_mapping or self.reviewed_field or reviewed_refresh:
+                            lock_controls(session)
                         job = owned_job(session, self.id, self.token,
                                         write=any((reviewed_mapping, self.reviewed_field, reviewed_refresh)))
                         if reviewed_refresh and not reviewed_refresh.recheck(session, job, self, decision, observation):
@@ -1756,9 +1770,11 @@ class AgentRunner(Runner):
                                 session, job, self, decision=decision, observation=observation):
                             raise ValueError("The reviewed field selection or its source changed")
                         if reviewed_mapping:
-                            reviewed_mapping.recheck(session, job, self.objective, self.memory, observation,
-                                                     controller.observer.structural_groups, decision)
+                            until = reviewed_mapping.recheck(session, job, self.objective, self.memory, observation,
+                                                            controller.observer.structural_groups, decision)
                         session.get(AgentStep, step_id).status = "executing"
+                        if reviewed_mapping:
+                            commit_fence(session, until)
 
                 await database_call(mark_executing)
                 controller.effect_step = step_id

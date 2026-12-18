@@ -6,7 +6,7 @@ import time
 from sqlalchemy import select
 
 from ..agent.model_accounting import AdmissionScopeChanged, check_model_admission
-from ..agent.publication import ProjectionChanged
+from ..agent.publication import ProjectionChanged, commit_fence, lock_controls
 from ..agent.review_protocol import digest
 from ..concurrency import database_call
 from ..config import ResearchBudget, settings
@@ -45,7 +45,8 @@ def previous_turns(session, conversation_id, owner, before=float("inf")):
 def _scoped_task(session, job):
     return session.scalar(select(ResearchTask).join(
         ResearchConversation, ResearchConversation.id == ResearchTask.conversation_id
-    ).where(ResearchTask.job_id == job.id, ResearchConversation.owner == job.owner))
+    ).where(ResearchTask.job_id == job.id, ResearchConversation.owner == job.owner)
+        .with_for_update(read=True, of=ResearchConversation))
 
 
 class ResearchRunner:
@@ -89,9 +90,11 @@ class ResearchRunner:
 
     def record_usage(self, delta, hint_binding=None):
         with transaction() as session:
+            if delta.get("model_calls"):
+                lock_controls(session)
             job = owned_job(session, self.id, self.token, write=True)
             if delta.get("model_calls"):
-                check_model_admission(session, job, self.gate)
+                lease_until = check_model_admission(session, job, self.gate)
                 task = _scoped_task(session, job)
                 if (task is None or job.job_type != "research" or job.owner != self.owner
                         or task.conversation_id != self.conversation):
@@ -99,13 +102,13 @@ class ResearchRunner:
                 if hint_binding is not None:
                     from ..cognition.memory.service import Scope
                     hint_binding.require(session, Scope(job.owner))
-                    if job.lease_until <= time.time():
-                        raise AdmissionScopeChanged("Worker lease expired during model admission")
             else:
                 if job.cancel_requested and delta.keys() != {"tokens_charged"}:
                     raise asyncio.CancelledError
                 task = session.get(ResearchTask, self.id)
             task.usage = {**task.usage, **{key: task.usage.get(key, 0) + value for key, value in delta.items()}}
+            if delta.get("model_calls"):
+                commit_fence(session, lease_until, self.deadline)
 
     async def charge(self, *, hint_binding=None, **delta):
         async with self.usage_lock:

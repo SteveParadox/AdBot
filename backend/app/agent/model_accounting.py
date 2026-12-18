@@ -44,6 +44,7 @@ def check_model_admission(session, job, gate):
     even when the next dispatch has been canceled or paused.
     """
     from ..automation import get_policy
+    from ..jobs import admission_deadline
 
     control = get_policy(session)
     if (job.cancel_requested or control.emergency_stop or job.job_type in control.disabled
@@ -52,6 +53,7 @@ def check_model_admission(session, job, gate):
     if (job.pause_requested or control.paused or job.status == "paused"
             or gate is not None and not gate.is_set()):
         raise AdmissionPaused(gate)
+    return admission_deadline(session, job)
 
 
 async def reserve_shared(key, tokens, rpm, tpm):

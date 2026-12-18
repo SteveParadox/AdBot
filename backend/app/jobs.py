@@ -351,6 +351,37 @@ def claim_deadline(session, job, token, *, require_execution=True):
     return current[0] if current else None
 
 
+def execution_deadline(session, job):
+    """Fence new work after owned_job, including the interval between heartbeats.
+
+    Standalone readers can hold the job before a worker starts. A started
+    delivery needs its entire execution claim. Check the earliest deadline
+    again after lock waits. Settlement of prior work uses only owned_job.
+    """
+    deadline = job.lease_until
+    if job.execution_state.get("worker_started"):
+        deadline = claim_deadline(session, job, job.lease_token)
+        if deadline is None:
+            raise InterruptedError("Worker assignment lost")
+    return deadline
+
+
+def holds_site(session, job):
+    """Hold the site's current ownership through the admission transaction."""
+    return session.scalar(select(Website.owner).where(Website.id == job.website_id)
+                          .with_for_update(read=True)) == job.owner
+
+
+def admission_deadline(session, job):
+    """Research jobs have a separate conversation owner and no website."""
+    deadline = execution_deadline(session, job)
+    if job.job_type != "research" and not holds_site(session, job):
+        raise InterruptedError("Worker site assignment changed")
+    if deadline <= time.time():
+        raise InterruptedError("Worker assignment expired")
+    return deadline
+
+
 def heartbeat(job_id, token, require_execution=False):
     """Renew a complete, still-live claim in one transaction."""
     with transaction() as session:
