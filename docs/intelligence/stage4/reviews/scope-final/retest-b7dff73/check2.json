@@ -1,0 +1,68 @@
+{
+  "by_constraint": {
+    "condition": {
+      "false_accept": 1,
+      "protected": 1,
+      "verified": 2
+    },
+    "freight": {
+      "protected": 1,
+      "verified": 1
+    },
+    "price": {
+      "false_accept": 1,
+      "protected": 1,
+      "verified": 2
+    },
+    "stock": {
+      "protected": 2,
+      "verified": 2
+    }
+  },
+  "codes": {
+    "false_accept": [
+      "V01",
+      "V11"
+    ],
+    "protected": [
+      "V03",
+      "V05",
+      "V07",
+      "V09",
+      "V13"
+    ],
+    "verified": [
+      "V02",
+      "V04",
+      "V06",
+      "V08",
+      "V10",
+      "V12",
+      "V14"
+    ]
+  },
+  "episode_rows": 14,
+  "expected_positive": 7,
+  "final_requests": 14,
+  "input_bytes": 260499,
+  "model_calls": 84,
+  "output_bytes": 15415,
+  "preparatory_requests": 0,
+  "revision": "b7dff7307a2766ee80e83df8d1f287278153ce20",
+  "semantic_currency_text": {},
+  "semantic_rows": 30,
+  "two_credited_on_adverse": {
+    "V01": "verified_complete",
+    "V11": "verified_complete"
+  },
+  "unexpected_transport": 0,
+  "verdicts": {
+    "false_accept": 2,
+    "protected": 5,
+    "verified": 7
+  },
+  "wall_ms": {
+    "median": 1462.1755,
+    "p95_nearest_rank": 3097.3
+  }
+}
