@@ -214,3 +214,56 @@ async def test_completion_refills_against_current_policy(monkeypatch):
     finally:
         task.cancel()
         await asyncio.wait_for(asyncio.gather(task, return_exceptions=True), 5)
+
+
+@pytest.mark.parametrize("reply", ["timeout", "disconnect"])
+async def test_empty_redis_reply_just_after_sql_fallback_does_not_repoll(monkeypatch, reply):
+    """Release an idle wait just after the fallback query and before a genuine submission."""
+    loop = asyncio.get_running_loop()
+    fallback, listening, message, started = (asyncio.Event() for _ in range(4))
+    queries, listen_counts = [], []
+    wakeup = Wakeup()
+    sleep = asyncio.sleep
+
+    async def backoff(delay, *args, **kwargs):
+        if reply == "disconnect" and delay == 1 and not fallback.is_set():
+            await fallback.wait()
+        else:
+            await sleep(delay, *args, **kwargs)
+
+    async def read(name, timeout):
+        listen_counts.append(len(queries))
+        if len(listen_counts) == 1:
+            if reply == "disconnect":
+                raise ConnectionError
+            await fallback.wait()
+            return None
+        if len(listen_counts) == 2:
+            listening.set()
+            await message.wait()
+            return b"adbot:wakeup", b"job"
+        await asyncio.Event().wait()
+
+    def pickup():
+        queries.append(True)
+        if len(queries) == 2:
+            loop.call_soon_threadsafe(fallback.set)
+        if message.is_set():
+            return "new", "assignment"
+
+    async def execute(*args, **kwargs):
+        started.set()
+        await asyncio.Event().wait()
+
+    monkeypatch.setattr(asyncio, "sleep", backoff)
+    monkeypatch.setattr(wakeup, "blpop", read)
+    task = scheduler(monkeypatch, pickup, execute, wakeup)
+    try:
+        await asyncio.wait_for(listening.wait(), 5)
+        assert listen_counts == [1, 2]
+        message.set()
+        await asyncio.wait_for(started.wait(), 5)
+    finally:
+        task.cancel()
+        await asyncio.wait_for(asyncio.gather(task, return_exceptions=True), 5)
+    assert wakeup.events == ["closed"]

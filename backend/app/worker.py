@@ -498,12 +498,22 @@ async def _serve(stop):
             return claim()
 
     async def redis_wakeup():
-        try:
-            # A Redis server timeout does not bound a stalled connection.
-            async with asyncio.timeout(3):
-                await redis.blpop("adbot:wakeup", timeout=1)
-        except Exception:
-            await asyncio.sleep(1)
+        # Idle SQL polling has its own timer. An empty reply or a completed
+        # reconnect backoff must not trigger a second scan moments later.
+        while not stop.is_set():
+            retry_at = time.monotonic() + 1
+            try:
+                # A Redis server timeout does not bound a stalled connection.
+                async with asyncio.timeout(3):
+                    if await redis.blpop("adbot:wakeup", timeout=1):
+                        return
+            except Exception:
+                await asyncio.sleep(1)
+            else:
+                # Keep even an immediately empty response from spinning.
+                remaining = retry_at - time.monotonic()
+                if remaining > 0:
+                    await asyncio.sleep(remaining)
 
     routing = manager()
     io = IOExecutor(settings().max_io_threads)
