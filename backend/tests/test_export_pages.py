@@ -314,3 +314,24 @@ def test_receipt_and_cleanup_require_exclusive_file_identity(records, monkeypatc
         assert filename == (next(iter(expected)) if change in {"claim", "both"} else None)
     root = settings().artifact_dir / "exports"
     assert {p.name: p.read_bytes() for p in root.iterdir()} == expected
+
+
+def test_replacement_during_receipt_flush_is_unresolved(records, monkeypatch):
+    key, token = records()
+    root = settings().artifact_dir / "exports"
+    flush = publication.commit_fence
+
+    def replace(*args, **kwargs):
+        flush(*args, **kwargs)
+        target, = root.iterdir()
+        pending = target.with_suffix(".part")
+        pending.write_bytes(b"[]")
+        pending.replace(target)
+
+    monkeypatch.setattr(publication, "commit_fence", replace)
+    with pytest.raises(InterruptedError):
+        exporter.export(key, token)
+    with transaction() as db:
+        assert "export_receipt" not in db.get(Job, key).execution_state
+        assert not db.get(DatasetExport, key).filename
+    assert [p.read_bytes() for p in root.iterdir()] == [b"[]"]
