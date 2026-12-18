@@ -33,9 +33,10 @@ _PROPERTY = re.compile(
 _BOUNDARY = re.compile(
     r" (?:below|under|up(?: to)?|at most|costing|priced?|less than|no more than|cheaper than|"
     r"above|over|more than|greater than|no less than|not less than|between|"
-    r"(?:not )?(?:sold|offered|listed|supplied)(?= (?:by|from)\b|$)|not from|"
+    r"(?:not )?(?:sold|offered|listed|supplied)(?= (?:by|from)\b|$)|not from|(?:not )?through|"
     r"budget|within|in|from|with|for|that|and|near|by|across|available|each|to|including|at|"
     r"not more than|not exceeding|maximum|costs?|which|where|on|per|except|excluding|exclude|other than|"
+    r"without|avoid(?:ing)?|"
     r"(?:not )?(?:made|manufactured|produced))\b|[.!?,;:<>≤]")
 _IDENTITY = r"(?:(?:exact )?same|identical)"
 _ITEM = r"(?:product|model|item)"
