@@ -37,18 +37,18 @@ async def _settle(pending, *, stop=None):
         return await finish_after_cancellation(pending), True
 
 
-async def execute(job_id, token, io=None):
+async def execute(job_id, token, io=None, *, retire=False):
     if io is None:
         async with IOExecutor(settings().max_io_threads) as owned_io:
-            return await execute(job_id, token, owned_io)
+            return await execute(job_id, token, owned_io, retire=retire)
     binding = active_io.set(io)
     try:
-        return await _execute(job_id, token)
+        return await _execute(job_id, token, retire=retire)
     finally:
         active_io.reset(binding)
 
 
-async def _execute(job_id, token):
+async def _execute(job_id, token, *, retire=False):
     def ready(session, job):
         deadline = claim_deadline(session, job, token)
         if deadline is not None:
@@ -177,7 +177,7 @@ async def _execute(job_id, token):
     status, error = "completed", None
     failure_exception = None
     try:
-        if stopping:
+        if stopping or retire:
             raise asyncio.CancelledError
         browser_task = asyncio.create_task(dispatch())
         children.append(browser_task)
@@ -465,6 +465,7 @@ async def main():
     resources = ResourceMonitor()
     resource_sample = {}
     tasks = set()
+    undelivered = None
     redis = None
     config_task = None
     from .automation import pulse
@@ -512,10 +513,17 @@ async def main():
                 from .automation import get_policy
                 capacity = (await io.run(get_policy)).concurrency
                 while len(tasks) < capacity and not stop.is_set() and not pressured(resource_sample, settings()):
-                    item = await io.run(claim)
-                    if item is None:
+                    # A committed pickup remains ours through shutdown, even
+                    # if cancellation interrupts delivery from the I/O pool.
+                    undelivered, interrupted = await _settle(asyncio.create_task(io.run(claim)))
+                    if interrupted:
+                        raise asyncio.CancelledError
+                    if undelivered is None or stop.is_set():
                         break
-                    tasks.add(asyncio.create_task(execute(*item, io=io)))
+                    tasks.add(asyncio.create_task(execute(*undelivered, io=io)))
+                    undelivered = None
+                if stop.is_set():
+                    break
                 if redis:
                     # Redis is a wakeup accelerator; the SQL queue is authoritative.
                     try:
@@ -535,6 +543,10 @@ async def main():
     finally:
         for task in tasks:
             task.cancel()
+        if undelivered is not None:
+            # The normal worker finalizer retains all lease, publication and
+            # uncertainty checks. No browser or model dispatch is permitted.
+            tasks.add(asyncio.create_task(execute(*undelivered, io=io, retire=True)))
         _, interrupted = await _settle(asyncio.create_task(_shutdown(tasks, config_task, routing, io, redis)))
         if interrupted:
             raise asyncio.CancelledError
