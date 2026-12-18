@@ -232,6 +232,28 @@ def checksums(path):
     return {"revision": first["rev"], "fixture": history_probe.FIXTURE, "observations": observed}
 
 
+def repeated(outputs):
+    """Keep both complete trials. Verify identical application, requests, adapter and CPU bounds."""
+    before, after = "delivery", "delivery-repeat"
+    if after not in outputs:
+        return {}
+    starts, restored = [], []
+    for label in (before, after):
+        stream = [json.loads(x) for x in (RESULTS / (label + ".jsonl")).read_text().splitlines()]
+        starts.append({k: v for k, v in stream[0]["start"].items() if k != "utc"})
+        event = next(x["trial"] for x in stream[1:-1] if x["trial"]["id"] == "w26")
+        restored.append({"label": label, "attempts": event["attempts"], "elapsed_ms": event["elapsed_ms"],
+                         "status": event["status"], "outcome": event["outcome"], "released": event["released"],
+                         "rows": len(event["rows"]), "drafts": len(event["drafts"])})
+    assert starts[0] == starts[1]
+    a, b = (set(outputs[k]["incident_ids"]) for k in (before, after))
+    return {
+        "revision": starts[0]["rev"], "primary_repeat": restored,
+        "original_only_misses": sorted(a - b), "repeat_only_misses": sorted(b - a),
+        "persistent_misses": sorted(a & b),
+    }
+
+
 def compare():
     outputs = {path.stem: verify(path) for path in sorted(RESULTS.glob("*.jsonl"))}
     comparisons = {}
@@ -264,7 +286,7 @@ def compare():
     summary = {path.stem: summaries(path) for path in sorted(RESULTS.glob("*-summary.ndjson"))}
     seals = {path.stem: checksums(path) for path in sorted(RESULTS.glob("*-checksum.ndjson"))}
     return {"receipts": outputs, "comparisons": comparisons, "history": traces, "post_commit": followup,
-            "syntax": scope, "summaries": summary, "issuance": seals}
+            "syntax": scope, "summaries": summary, "issuance": seals, "repeated": repeated(outputs)}
 
 
 if __name__ == "__main__":
