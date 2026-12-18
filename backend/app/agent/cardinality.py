@@ -38,8 +38,9 @@ _REQUEST = re.compile(
 _RANGE = re.compile(rf"(?: (and|to|through) | *[-–—] *)(?P<value>{COUNT_PATTERN})")
 _SUFFIX = re.compile(r"(?: or (more|fewer|less)\b|\+)")
 _ALTERNATE = re.compile(rf" (?:or|and) {COUNT_PATTERN}")
+_ROW_ATTACHMENT = r"(?:with|having|including|containing)"
 _DISTRIBUTED = re.compile(
-    rf"\b(?:each (?:with|having|including)|per (?:\w+ )?|from|across) "
+    rf"\b(?:each {_ROW_ATTACHMENT}|per (?:\w+ )?|from|across) "
     rf"(?:(?:exactly|at least|at most) )?{COUNT_PATTERN} +{SOURCE_MODIFIERS}(\w+)"
 )
 _MEASURE = re.compile(
@@ -50,7 +51,7 @@ _TERMINATOR = re.compile(
     r"\b(?:in|on|about|regarding|from|by|at|where|under|over|within|with|who|whose|that|which|and|but|or|plus|to|"
     r"for|across|based|located|including|excluding|using|near|per|each|every)\b|[.!?,;:]"
 )
-_GROUP_CUE = r"(?:per|every|each(?! (?:with|including|having|containing) ))"
+_GROUP_CUE = rf"(?:per|every|each(?! {_ROW_ATTACHMENT} ))"
 _GROUP_PREFIX = re.compile(
     rf"(?:^|[.!?;] )(?:please )?(?:(?:for|in|from|within|at|on|across|by|near) )?{_GROUP_CUE} [^,.;!?:]{{1,100}}[,:]?$"
 )

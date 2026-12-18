@@ -100,3 +100,10 @@ def test_per_item_price_or_filter_cannot_erase_a_nested_or_later_inventory(text)
     bounds = quantity_request(text)
     assert bounds["unresolved_scope"]
     assert "count_scope" in quantity_verdict(bounds, dataset_size=10)["missing"]
+
+
+@pytest.mark.parametrize("link", ["with", "having", "including", "containing"])
+def test_attachments_preserve_their_own_explicit_cardinality(link):
+    stem = f"Collect 2 files each {link}"
+    assert quantity_request(f"{stem} a signed form.") == {"minimum": 2, "maximum": None}
+    assert quantity_request(f"{stem} exactly 3 signatures.")["unresolved_scope"]
