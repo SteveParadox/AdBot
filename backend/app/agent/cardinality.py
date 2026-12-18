@@ -92,7 +92,9 @@ def _distributed(prefix, subject, fragment):
     if _GROUP_PREFIX.search(prefix.rstrip()) or fragment.startswith(("per ", "each ")):
         return True
     scope = _OUTPUT_START.split(fragment, maxsplit=1)[0]
-    if scope[len(subject):].lstrip().startswith("every "):
+    # "Each day" is a repeated quota. "Each with a receipt" attaches an
+    # output to a row. Explicit numeric subgroups are checked separately.
+    if re.match(r"(?:every |each (?!(?:with|including|having|containing) ))", scope[len(subject):].lstrip()):
         return True
     for qualifier in _GROUP_QUOTA.finditer(scope):
         if qualifier[0] == "per ":

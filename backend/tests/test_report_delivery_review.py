@@ -203,3 +203,11 @@ def test_a_per_row_channel_is_an_output_even_without_a_filter():
     assert compile_report(goal, {})
     assert quantity_request(goal) == {"minimum": 2, "maximum": None}
     assert not compile_report(goal + " When did these depots open?", {})
+
+
+@pytest.mark.parametrize("modifier,grouped", [
+    ("each month", True), ("each semester", True), ("every hour", True),
+    ("each with a reference", False), ("each including a timestamp", False), ("each with 2 signatures", True),
+])
+def test_recurring_quantity_differs_from_per_row_output(modifier, grouped):
+    assert bool(quantity_request(f"Collect 4 observations {modifier}.").get("unresolved_scope")) is grouped
