@@ -21,6 +21,39 @@
       "declared_title"
     ]
   },
+  "3451f89-basis": {
+    "n": 16,
+    "retained_valid": 4,
+    "false_approvals": 0
+  },
+  "3451f89-cleanup": {
+    "n": 9,
+    "queued": 9,
+    "stranded": 6,
+    "passed": 3
+  },
+  "3451f89-cycles": {
+    "n": 24,
+    "matched": 24,
+    "false_approvals": 0,
+    "retained_valid": 16
+  },
+  "3451f89-formats": {
+    "matched": 48,
+    "false_approvals": 0,
+    "retained_valid": 32
+  },
+  "3451f89-interruptions": {
+    "n": 8,
+    "stranded": 1,
+    "passed": 7
+  },
+  "3451f89-rates": {
+    "n": 30,
+    "matched": 30,
+    "false_approvals": 0,
+    "retained_valid": 20
+  },
   "4446ac4-alias-browser": {
     "serial": {
       "n": 10,
