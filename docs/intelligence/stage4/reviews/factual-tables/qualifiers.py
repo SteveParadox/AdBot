@@ -182,3 +182,13 @@ def periods():
             question=f"What is the {period} price of Linden Pass?",
             rows=[(label, value), AVAIL],
         )
+
+
+def brief():
+    """Presentation request with the same facts, including the adverse drafts."""
+    for item in drafts():
+        yield dict(
+            item,
+            key=item["key"].removesuffix("_plain") + "_brief",
+            question=item["question"] + "? Answer briefly.",
+        )

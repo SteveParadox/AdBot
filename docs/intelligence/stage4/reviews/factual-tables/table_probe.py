@@ -9,7 +9,7 @@ import traceback
 from pathlib import Path
 
 from more_tables import generated
-from qualifiers import drafts, periods, qualified
+from qualifiers import brief, drafts, periods, qualified
 from table_cases import inputs, page
 
 
@@ -65,6 +65,7 @@ def main():
         "qualifiers": qualified,
         "drafts": drafts,
         "periods": periods,
+        "brief": brief,
     }
     group = parser.add_mutually_exclusive_group()
     parser.set_defaults(panel="tables")
