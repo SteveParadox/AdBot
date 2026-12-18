@@ -2,14 +2,39 @@
 from types import SimpleNamespace
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import event, select
 
 from app import worker
 from app.agent import coordination, publication
 from app.agent.review_protocol import Assertion, Review
 from app.agent.runner import AgentRunner
-from app.db import AgentTask, Job, Lease, NetworkAssignment, transaction
+from app.db import AgentTask, Job, Lease, NetworkAssignment, engine, transaction
 from test_publication_authority import start  # noqa: F401
+
+
+@pytest.mark.skipif(engine.dialect.name != "sqlite", reason="SQLite transaction behavior")
+async def test_inline_bundle_uses_one_snapshot_without_a_writer_lock(start, monkeypatch):  # noqa: F811
+    statements = []
+
+    def trace(_connection, cursor, sql, *_):
+        statements.append((sql.split()[0].upper(), cursor.connection.in_transaction))
+
+    async def inline(runner):
+        observed = (("proof", "A quoted product field."),)
+        review = Review((Assertion(1, observed[0][1], ("proof",)),), observed, (), False)
+        parent = coordination.Parent.bind(runner, review, "one reviewed item")
+        event.listen(engine, "before_cursor_execute", trace)
+        try:
+            coordination._transition(parent, "inline")
+        finally:
+            event.remove(engine, "before_cursor_execute", trace)
+
+    monkeypatch.setattr(AgentRunner, "run", inline)
+    await worker.execute(*start(memory_enabled=False))
+    # No SQLite update to acquire its single write lock for a read-only
+    # check. Legacy sqlite3 also needs BEGIN before the first SELECT.
+    assert any(op == "SELECT" for op, _ in statements)
+    assert all(op == "BEGIN" or (op == "SELECT" and active) for op, active in statements)
 
 
 @pytest.mark.parametrize("operation,loss", [
