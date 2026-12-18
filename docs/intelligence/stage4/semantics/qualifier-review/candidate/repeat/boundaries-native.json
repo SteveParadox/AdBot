@@ -1,0 +1,258 @@
+[
+  {
+    "case": "valid",
+    "expected_match": true,
+    "structured": "match",
+    "inline": {
+      "decision": "match",
+      "complete": true,
+      "publishable_with_plan_met": true,
+      "usage": null
+    },
+    "separate": {
+      "decision": "match",
+      "complete": true,
+      "publishable_with_plan_met": true,
+      "usage": null
+    }
+  },
+  {
+    "case": "valid packaging",
+    "expected_match": true,
+    "structured": "match",
+    "inline": {
+      "decision": "match",
+      "complete": true,
+      "publishable_with_plan_met": true,
+      "usage": null
+    },
+    "separate": {
+      "decision": "match",
+      "complete": true,
+      "publishable_with_plan_met": true,
+      "usage": null
+    }
+  },
+  {
+    "case": "valid provenance",
+    "expected_match": true,
+    "structured": "match",
+    "inline": {
+      "decision": "match",
+      "complete": true,
+      "publishable_with_plan_met": true,
+      "usage": null
+    },
+    "separate": {
+      "decision": "match",
+      "complete": true,
+      "publishable_with_plan_met": true,
+      "usage": null
+    }
+  },
+  {
+    "case": "direct denial",
+    "expected_match": false,
+    "structured": "unknown",
+    "inline": {
+      "decision": "unknown",
+      "complete": false,
+      "publishable_with_plan_met": false,
+      "usage": {
+        "asset": "membership-v1-f7a8bc7dd0922b01",
+        "policy": "membership-v7",
+        "pairs": 0,
+        "tokens": 0,
+        "elapsed_ms": 4,
+        "cpu_ms": 0,
+        "cache_hits": 0,
+        "reserved_pairs": 0,
+        "reserved_ms": 0,
+        "unavailable": 0,
+        "assessed": 1,
+        "abstained": 1
+      }
+    },
+    "separate": {
+      "decision": "unknown",
+      "complete": false,
+      "publishable_with_plan_met": false,
+      "usage": {
+        "asset": "membership-v1-f7a8bc7dd0922b01",
+        "policy": "membership-v7",
+        "pairs": 0,
+        "tokens": 0,
+        "elapsed_ms": 6,
+        "cpu_ms": 0,
+        "cache_hits": 0,
+        "reserved_pairs": 0,
+        "reserved_ms": 0,
+        "unavailable": 0,
+        "assessed": 1,
+        "abstained": 1
+      }
+    }
+  },
+  {
+    "case": "explicit retraction",
+    "expected_match": false,
+    "structured": "unknown",
+    "inline": {
+      "decision": "unknown",
+      "complete": false,
+      "publishable_with_plan_met": false,
+      "usage": null
+    },
+    "separate": {
+      "decision": "unknown",
+      "complete": false,
+      "publishable_with_plan_met": false,
+      "usage": null
+    }
+  },
+  {
+    "case": "explicit revision",
+    "expected_match": false,
+    "structured": "unknown",
+    "inline": {
+      "decision": "unknown",
+      "complete": false,
+      "publishable_with_plan_met": false,
+      "usage": null
+    },
+    "separate": {
+      "decision": "unknown",
+      "complete": false,
+      "publishable_with_plan_met": false,
+      "usage": null
+    }
+  },
+  {
+    "case": "historic",
+    "expected_match": false,
+    "structured": "unknown",
+    "inline": {
+      "decision": "unknown",
+      "complete": false,
+      "publishable_with_plan_met": false,
+      "usage": null
+    },
+    "separate": {
+      "decision": "unknown",
+      "complete": false,
+      "publishable_with_plan_met": false,
+      "usage": null
+    }
+  },
+  {
+    "case": "unavailable",
+    "expected_match": false,
+    "structured": "unknown",
+    "inline": {
+      "decision": "unknown",
+      "complete": false,
+      "publishable_with_plan_met": false,
+      "usage": null
+    },
+    "separate": {
+      "decision": "unknown",
+      "complete": false,
+      "publishable_with_plan_met": false,
+      "usage": null
+    }
+  },
+  {
+    "case": "accessory only",
+    "expected_match": false,
+    "structured": "unknown",
+    "inline": {
+      "decision": "unknown",
+      "complete": false,
+      "publishable_with_plan_met": false,
+      "usage": {
+        "asset": "membership-v1-f7a8bc7dd0922b01",
+        "policy": "membership-v7",
+        "pairs": 0,
+        "tokens": 0,
+        "elapsed_ms": 1,
+        "cpu_ms": 0,
+        "cache_hits": 0,
+        "reserved_pairs": 0,
+        "reserved_ms": 0,
+        "unavailable": 0,
+        "assessed": 1,
+        "abstained": 1
+      }
+    },
+    "separate": {
+      "decision": "unknown",
+      "complete": false,
+      "publishable_with_plan_met": false,
+      "usage": {
+        "asset": "membership-v1-f7a8bc7dd0922b01",
+        "policy": "membership-v7",
+        "pairs": 0,
+        "tokens": 0,
+        "elapsed_ms": 6,
+        "cpu_ms": 0,
+        "cache_hits": 0,
+        "reserved_pairs": 0,
+        "reserved_ms": 0,
+        "unavailable": 0,
+        "assessed": 1,
+        "abstained": 1
+      }
+    }
+  },
+  {
+    "case": "indirect retraction",
+    "expected_match": false,
+    "structured": "unknown",
+    "inline": {
+      "decision": "unknown",
+      "complete": false,
+      "publishable_with_plan_met": false,
+      "usage": null
+    },
+    "separate": {
+      "decision": "unknown",
+      "complete": false,
+      "publishable_with_plan_met": false,
+      "usage": null
+    }
+  },
+  {
+    "case": "invalid sentence",
+    "expected_match": false,
+    "structured": "unknown",
+    "inline": {
+      "decision": "unknown",
+      "complete": false,
+      "publishable_with_plan_met": false,
+      "usage": null
+    },
+    "separate": {
+      "decision": "unknown",
+      "complete": false,
+      "publishable_with_plan_met": false,
+      "usage": null
+    }
+  },
+  {
+    "case": "error",
+    "expected_match": false,
+    "structured": "unknown",
+    "inline": {
+      "decision": "unknown",
+      "complete": false,
+      "publishable_with_plan_met": false,
+      "usage": null
+    },
+    "separate": {
+      "decision": "unknown",
+      "complete": false,
+      "publishable_with_plan_met": false,
+      "usage": null
+    }
+  }
+]
