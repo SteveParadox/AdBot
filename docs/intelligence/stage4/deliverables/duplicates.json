@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "environment": "SQLite, synthetic normalized records, real scope and worker receipt functions, no browser or provider",
+  "tests": "backend/tests/test_output_dataset.py",
+  "tests_sha256": "183ae55dc47ee3a6c3fb9e3c51a01c0b3b5689473f125b72981953b87e30e236",
+  "pytest_k": "duplicate or ignored_field_change or revision_policy or conflicting_observation",
+  "runs": [
+    {
+      "revision": "e712f70611b8362ef1c66b492077fd4010bab423",
+      "passed": 1,
+      "cases": [
+        {
+          "name": "test_equal_duplicate_on_another_page_keeps_its_first_verified_source",
+          "seconds": 0.831,
+          "passed": false
+        },
+        {
+          "name": "test_conflicting_observation_suppressed_by_dataset_policy_invalidates_previous_proof[skip]",
+          "seconds": 0.186,
+          "passed": false
+        },
+        {
+          "name": "test_conflicting_observation_suppressed_by_dataset_policy_invalidates_previous_proof[review]",
+          "seconds": 0.176,
+          "passed": false
+        },
+        {
+          "name": "test_ignored_field_change_on_the_same_page_cannot_reuse_an_earlier_price",
+          "seconds": 0.178,
+          "passed": false
+        },
+        {
+          "name": "test_repeating_an_old_value_cannot_clear_a_pending_duplicate_review",
+          "seconds": 0.181,
+          "passed": false
+        },
+        {
+          "name": "test_revision_policy_still_accepts_the_record_it_really_updated",
+          "seconds": 0.217,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "revision": "6ccaedac25a5a2ac6aa2363b2abd8de6b42933d6",
+      "passed": 6,
+      "cases": [
+        {
+          "name": "test_equal_duplicate_on_another_page_keeps_its_first_verified_source",
+          "seconds": 0.991,
+          "passed": true
+        },
+        {
+          "name": "test_conflicting_observation_suppressed_by_dataset_policy_invalidates_previous_proof[skip]",
+          "seconds": 0.247,
+          "passed": true
+        },
+        {
+          "name": "test_conflicting_observation_suppressed_by_dataset_policy_invalidates_previous_proof[review]",
+          "seconds": 0.212,
+          "passed": true
+        },
+        {
+          "name": "test_ignored_field_change_on_the_same_page_cannot_reuse_an_earlier_price",
+          "seconds": 0.195,
+          "passed": true
+        },
+        {
+          "name": "test_repeating_an_old_value_cannot_clear_a_pending_duplicate_review",
+          "seconds": 0.379,
+          "passed": true
+        },
+        {
+          "name": "test_revision_policy_still_accepts_the_record_it_really_updated",
+          "seconds": 0.482,
+          "passed": true
+        }
+      ]
+    }
+  ]
+}
