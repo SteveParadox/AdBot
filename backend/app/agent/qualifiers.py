@@ -8,32 +8,32 @@ from itertools import chain, pairwise
 import re
 from unicodedata import normalize
 
-from .evidence_roles import assertion_reference, context_veto, retracted, secondary_role
+from .evidence_roles import ADVERSE_ASSERTION, assertion_reference, context_veto, retracted, secondary_role
 
 
 _ASSERTION = re.compile(
     r"(?:(?:item|product|service|listing|offer|primary|principal|main) )?"
     r"(?:claim|assertion|statement|description|entry|listing|information|offer|product|item|service|units?|it|they)"
 )
-_STATUS = r"status|validity|verification|accuracy|confirmation|verified|confirmed|accurate|correct|valid|active"
-_INCLUSION = r"included|supplied|provided|bundled"
-_REVERSED = r"withdrawn|retracted|incorrect|invalid|false|excluded|(?:sold|supplied|offered|available|purchased) separately"
+# Use the same predicates as headings and values. A Boolean answer only
+# changes polarity when the predicate itself has negative polarity.
+_STATUS = r"status|validity|verification|accuracy|confirmation"
+_AFFIRMED = r"verified|confirmed|accurate|correct|valid|active|current|included|supplied|provided|bundled|available|approved"
+_REVERSED = (
+    rf"{ADVERSE_ASSERTION}|withdrawn|retracted|retired|discontinued|cancell?ed|unverified|unconfirmed|"
+    r"rejected|inactive|expired|unknown|uncertain|pending|unavailable|excluded|omitted|disputed|"
+    r"(?:sold|supplied|offered|available|purchased) separately"
+)
 _FIELD = re.compile(
-    rf"(?:(.+?) )?(?:(?:is|are|was|were) )?(not )?({_STATUS}|{_INCLUSION}|{_REVERSED})"
+    rf"(?:(.+?) )?(?:(?:is|are|was|were) )?((?:no longer|not) )?({_STATUS}|{_AFFIRMED}|{_REVERSED})"
     r"(?: (?:with|in) (?:the |this |your )?(?:package|purchase|order|box|offer|bundle|price))?"
 )
 _BOOLEAN = {"true": True, "yes": True, "y": True, "1": True, "false": False, "no": False, "n": False, "0": False}
-_POSITIVE = re.compile(
-    rf"verified|confirmed|accurate|correct|valid|active|current|included|available|approved|not (?:{_REVERSED})"
-)
+_POSITIVE = re.compile(rf"{_AFFIRMED}|not (?:{_REVERSED})")
 _AFFIRMATIVE = re.compile(
     rf"(?:the |this |that )?{_ASSERTION.pattern} (?:is|was|has been) (?:{_POSITIVE.pattern})"
 )
-_NEGATIVE = re.compile(
-    rf"{_REVERSED}|wrong|inaccurate|misleading|discontinued|cancelled|unverified|unconfirmed|"
-    r"rescinded|rejected|inactive|expired|unknown|uncertain|pending|unavailable|"
-    rf"(?:no longer|not) (?:{_STATUS}|{_INCLUSION})"
-)
+_NEGATIVE = re.compile(rf"{_REVERSED}|(?:no longer|not) (?:{_STATUS}|{_AFFIRMED})")
 _STATEMENT = re.compile(
     rf"([\w '’]{{1,160}}?) (?:is|are|was|were|has been|have been) ({_NEGATIVE.pattern}|{_POSITIVE.pattern})"
 )

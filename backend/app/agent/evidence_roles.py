@@ -72,14 +72,17 @@ _RETRACTION = re.compile(
 _REFERENT = r"(?:line|sentence|statement|description|claim|assertion|listing|entry|information|text|announcement)"
 _DEICTIC = r"(?:the|this|that|our|my|its|above|original|prior|previous|earlier|preceding|last|initial|first)"
 _REFERENCE = rf"(?:{_DEICTIC} ){{0,2}}{_REFERENT}"
+ADVERSE_ASSERTION = (
+    r"wrong|erroneous|incorrect|false|invalid|inaccurate|misleading|"
+    r"rescinded|superseded|disavowed|disregarded|revoked|invalidated|void|ignored"
+)
 _WITHDRAWN = re.compile(
     rf"\b(?:(?=^{_REFERENT}\b|(?<=[.!?;:]\s){_REFERENT}\b|{_DEICTIC}\b|{_REFERENT} (?:is|was|has|had)\b)"
     rf"{_REFERENCE} "
     r"(?:(?:is|was|remains|proved|has (?:since )?been|had been|should be|must be|can be|to be) )?"
     r"(?:(?:now|since|formally|officially|entirely|actually) )?"
     r"(?:(?:dismissed|rejected|ruled|marked|declared|found|judged|proven)(?: as| to be)? )?"
-    r"(?:wrong|erroneous|incorrect|false|invalid|inaccurate|misleading|no longer (?:correct|valid|current)|"
-    r"rescinded|superseded|disavowed|disregarded|revoked|invalidated|void|ignored|"
+    rf"(?:{ADVERSE_ASSERTION}|no longer (?:correct|valid|current)|"
     r"(?:made|issued|entered|posted|published|provided|included) (?:in error|by mistake))|"
     rf"(?:disregard|ignore|retract|rescind|disavow|withdraw|revoke)s? {_REFERENCE}|"
     rf"(?:dismissed|rejected|ruled|marked|declared|found|judged|proven) {_REFERENCE} "
