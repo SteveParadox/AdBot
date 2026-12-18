@@ -3,15 +3,58 @@ import copy
 import json
 import re
 
-from .model_contract import ModelContextExceeded, response_schema
+from .model_contract import ModelContextExceeded, ModelError, response_schema
+
+
+HISTORY_FIELDS = ("historical_hints", "long_term_hints_untrusted")
+
+
+def packed_history(body, *, remove=False):
+    """Inspect the exact wire projection, including native and vision prompts."""
+    message = body["messages"][1]
+    content = message["content"]
+    packed = json.loads(content[0]["text"] if isinstance(content, list) else content)
+    items = [packed.pop(key) for key in HISTORY_FIELDS if packed.get(key)]
+    if remove:
+        # Keep the negotiated schema, size reduction, image and retry feedback.
+        # Never rebuild from an earlier, potentially larger observation.
+        text = json.dumps(packed, ensure_ascii=False, separators=(",", ":"))
+        message["content"] = ([{**content[0], "text": text}, *content[1:]]
+                              if isinstance(content, list) else text)
+    elif items:
+        from ..cognition.memory.dispatch import HintBinding
+        # The two consumers have disjoint contracts. Never validate one
+        # history field while sending a second, unchecked group alongside.
+        return HintBinding.capture(items[0] if len(items) == 1 else None)
 
 
 def _clip(value, limit):
     return value[:limit] if isinstance(value, str) else value
 
 
+def _evidence_window(rows, objective, limit):
+    """Retain the original and latest observations plus objective-relevant evidence.
+
+    This is for working memory in decision prompts. The verifier's evidence
+    list and its citation IDs never pass through this lossy projection.
+    """
+    rows = [row for row in rows if isinstance(row, dict)]
+    if len(rows) <= limit:
+        return rows
+    query = set(re.findall(r"\w{3,}", objective.casefold()))
+
+    def priority(index):
+        text = str(rows[index].get("quote", ""))[:1200].casefold()
+        return len(query.intersection(re.findall(r"\w{3,}", text))), index
+
+    best = sorted(range(1, len(rows) - 1), key=priority, reverse=True)[:limit - 2]
+    return [rows[0], *(rows[i] for i in sorted(best)), rows[-1]]
+
+
 def bounded_request_text(system, kind, payload, schema, max_chars, *, reduced=False, include_schema=True):
     """Keep an observation useful while enforcing a strict serialized prompt limit."""
+    if "schema" in payload or "purpose" in payload:
+        raise ModelError("Payload cannot redefine reserved model request fields")
     compact = copy.deepcopy(payload)
     current_page = compact.get("current_page")
     contract = response_schema(schema)
@@ -30,6 +73,10 @@ def bounded_request_text(system, kind, payload, schema, max_chars, *, reduced=Fa
     if isinstance(current_page, dict):
         # The collection payload is read directly by the deterministic route.
         current_page.pop("directory", None)
+        if (isinstance(current_page.get("text"), str) and len(current_page["text"]) > 64
+                and current_page["text"] == current_page.get("viewport_text")):
+            current_page.pop("viewport_text")
+            current_page["viewport_matches_text"] = True
         candidates = current_page.get("directory_candidates")
         if isinstance(candidates, dict):
             candidates["rows"] = [
@@ -130,11 +177,7 @@ def bounded_request_text(system, kind, payload, schema, max_chars, *, reduced=Fa
                 for claim in feedback["claims"]:
                     claim["candidates"] = claim.get("candidates", [])[:1]
         memory["visited_urls"] = [_clip(url, 400) for url in memory.get("visited_urls", [])[-10:]]
-        memory["evidence"] = [
-            item
-            for item in memory.get("evidence", [])[:8]
-            if isinstance(item, dict)
-        ]
+        memory["evidence"] = _evidence_window(memory.get("evidence", []), compact.get("objective", ""), 8)
         memory["failures"] = memory.get("failures", [])[-3:]
         memory["recent_actions"] = memory.get("recent_actions", [])[-3:]
         memory["recent_actions"] = [{"action":a.get("action"),"reason":_clip(a.get("reason"),160),
@@ -196,7 +239,7 @@ def bounded_request_text(system, kind, payload, schema, max_chars, *, reduced=Fa
         if isinstance(current_page.get("directory_candidates"), dict):
             current_page["directory_candidates"]["rows"] = current_page["directory_candidates"].get("rows", [])[:1]
     if isinstance(memory, dict):
-        memory["evidence"] = memory.get("evidence", [])[:2]
+        memory["evidence"] = _evidence_window(memory.get("evidence", []), compact.get("objective", ""), 2)
         for key in ("summary", "answers", "research_coverage"):
             memory.pop(key, None)
     plan = compact.get("task_plan")

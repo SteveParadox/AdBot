@@ -1,7 +1,10 @@
 """Provider wire contracts. Validate untrusted envelopes before accepting model content."""
 import copy
 from functools import lru_cache
+import hashlib
+from itertools import chain
 import json
+import math
 import re
 
 
@@ -19,6 +22,13 @@ class ModelRefusal(ModelError):
     """An explicit refusal is terminal. Never retry it through a different provider."""
 
 
+class ModelUnclearRejection(ModelError):
+    """A rejection exceeded the inspection bound and may contain a refusal."""
+
+
+MAX_REJECTION_BYTES = 64 * 1024
+
+
 def unique_fields(pairs):
     result = {}
     for field, value in pairs:
@@ -26,6 +36,17 @@ def unique_fields(pairs):
             raise ValueError("Duplicate JSON response fields are ambiguous")
         result[field] = value
     return result
+
+
+def _number(value):
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError("Invalid JSON number")
+    return number
+
+
+def _json(raw):
+    return json.loads(raw, object_pairs_hook=unique_fields, parse_constant=_number, parse_float=_number)
 
 
 @lru_cache(maxsize=32)
@@ -46,6 +67,13 @@ def response_schema(schema):
 
     compact(document)
     return document
+
+
+@lru_cache(maxsize=64)
+def contract_id(purpose, schema):
+    """A class name alone is not a stable response contract across tasks."""
+    inputs = [purpose, schema.__module__, schema.__qualname__, response_schema(schema)]
+    return hashlib.sha256(json.dumps(inputs, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
 @lru_cache(maxsize=32)
@@ -92,7 +120,7 @@ def validate_response(message, schema):
         fenced = re.fullmatch(r"\s*```(?:json)?\s*\n([\s\S]*?)\n```\s*", message, re.I)
         if fenced:
             message = fenced[1]
-    value = json.loads(message, object_pairs_hook=unique_fields)
+    value = _json(message)
     if isinstance(value, dict):
         for name, field in schema.model_fields.items():
             if name in value and value[name] is None and not field.is_required():
@@ -103,21 +131,111 @@ def validate_response(message, schema):
     return schema.model_validate_json(json.dumps(value, allow_nan=False))
 
 
-def parse_envelope(raw):
-    data = json.loads(raw, object_pairs_hook=unique_fields)
-    if not isinstance(data, dict) or data.get("error") is not None:
+def _invalid_metadata(raw):
+    """Preserve repeated fields only for refusal and generated-cost signals.
+
+    No output, capability hints or usage counts from this path can be accepted.
+    Skip numeric conversion entirely, including oversized integers.
+    """
+    def discard(_):
+        return None
+
+    try:
+        return json.loads(raw, object_pairs_hook=tuple,
+                          parse_constant=discard, parse_float=discard, parse_int=discard)
+    except (ValueError, RecursionError):
+        return None
+
+
+def _fields(value, *names):
+    # Strict JSON objects are dicts. The read-only metadata pass uses tuples
+    # of pairs to retain every occurrence without conflating them with arrays.
+    if isinstance(value, dict):
+        for name in names:
+            if name in value:
+                yield value[name]
+    elif isinstance(value, tuple):
+        for name, item in value:
+            if name in names:
+                yield item
+
+
+def parse_envelope(raw, *, native=False):
+    try:
+        data = _json(raw)
+    except ValueError:
+        if explicit_refusal(_invalid_metadata(raw), native=native):
+            raise ModelRefusal("Model declined to return a usable response") from None
+        raise
+    if not isinstance(data, dict) or (data.get("error") is not None and not explicit_refusal(data, native=native)):
         raise TypeError("Invalid model response envelope")
     return data
 
 
+def _blocked(value):
+    return isinstance(value, str) and value.strip().casefold() in {
+        "content_filter", "content_policy_violation", "safety", "blocked", "refusal", "refused",
+    }
+
+
+def _generated(value):
+    for item in chain((value,), _fields(value, "error")):
+        if any(code in ("tool_use_failed", "json_validate_failed") for code in _fields(item, "code")):
+            return True
+        if any(True for _ in _fields(item, "failed_generation", "generation", "output", "completion")):
+            return True
+    return False
+
+
+def rejection_diagnostic(raw):
+    """Separate endpoint diagnostics from arbitrary generated text in an error.
+
+    Only use complete, bounded error metadata. The returned text is transient
+    and must never be emitted to a log, event or another model.
+    """
+    if len(raw) > MAX_REJECTION_BYTES:
+        raise ModelUnclearRejection("Provider rejection exceeds inspection limit")
+    if not raw:
+        return "", False, False
+    try:
+        value = _json(raw)
+    except (ValueError, RecursionError):
+        markers = _invalid_metadata(raw)
+        if explicit_refusal(markers, native=False):
+            return "", False, True
+        if _generated(markers):
+            return "", True, False
+        # Several compatible endpoints use plain text for unsupported parameters.
+        text = raw.decode("utf-8", errors="replace").strip()
+        return (text if len(text) <= 512 and not any(c in text for c in "{}[]\n") else ""), False, False
+    if not isinstance(value, dict):
+        return "", False, False
+    error = value.get("error", value)
+    if explicit_refusal(value, native=False):
+        return "", False, True
+    if isinstance(error, dict) and error.get("code") in ("tool_use_failed", "json_validate_failed"):
+        return error["code"], True, False
+    if _generated(value):
+        return "", True, False
+    if not isinstance(error, dict):
+        return "", False, False
+    fields = (error.get(k) for k in ("code", "type", "param", "message"))
+    return " ".join(value for value in fields if isinstance(value, str) and len(value) <= 512), False, False
+
+
 def explicit_refusal(data, *, native):
-    choices = [data] if native else data.get("choices")
-    if isinstance(choices, list):
-        for choice in choices:
-            if isinstance(choice, dict):
-                message = choice.get("message")
-                stop = choice.get("done_reason" if native else "finish_reason")
-                if stop == "content_filter" or (isinstance(message, dict) and message.get("refusal")):
+    for envelope in chain((data,), _fields(data, "error")):
+        if any(_fields(envelope, "refusal")) or any(
+                _blocked(token) for token in _fields(envelope, "status", "code", "type", "reason")):
+            return True
+        groups = ([envelope],) if native else _fields(envelope, "choices")
+        for choices in groups:
+            if not isinstance(choices, list):
+                continue
+            for choice in choices:
+                if any(_blocked(v) for v in _fields(choice, "done_reason" if native else "finish_reason")):
+                    return True
+                if any(any(_fields(msg, "refusal")) for msg in _fields(choice, "message")):
                     return True
     return False
 
@@ -126,6 +244,8 @@ def completion_text(data, *, native):
     """Return a single terminal answer, never a tool request or a streamed fragment."""
     if explicit_refusal(data, native=native):
         raise ModelRefusal("Model declined to return a usable response")
+    if data.get("status") not in (None, "completed", "success", "ok"):
+        raise ValueError("Unfinished model envelope")
     if native:
         if data.get("done", True) is not True:
             raise ValueError("Incomplete native response")
@@ -140,6 +260,8 @@ def completion_text(data, *, native):
         # The transport may retry within the existing output ceiling.
         return None
     if (stop not in (None, "stop", "end_turn", "eos_token") or not isinstance(message, dict)
+            or message.get("role", "assistant") != "assistant"
+            or message.get("status") not in (None, "completed")
             or message.get("tool_calls") or message.get("function_call")
             or not isinstance(message.get("content"), str)):
         raise ValueError("Expected a completed textual response")
@@ -159,12 +281,32 @@ def record_usage(data, totals, *, native, estimated_input, estimated_output):
     # the wire schema and a thumbnail fit comfortably within this guard.
     if any(type(value) is not int or not 0 <= value <= 1_000_000 for value in (prompt, output)):
         raise ModelError("Invalid model usage metadata")
-    totals["reported_input" if input_key in usage else "estimated_input"] += prompt
-    totals["reported_output" if output_key in usage else "estimated_output"] += output
+    if not native and "total_tokens" in usage:
+        total = usage["total_tokens"]
+        known = usage.get(input_key, 0) + usage.get(output_key, 0)
+        if (type(total) is not int or not known <= total <= 2_000_000
+                or input_key in usage and output_key in usage and total != known):
+            raise ModelError("Inconsistent model usage total")
+        # In a partial receipt a total can raise but never erase the missing
+        # dimension's estimate. No inferred dimension is called reported.
+        if input_key in usage:
+            output = max(output, total - prompt)
+        else:
+            prompt = max(prompt, total - output)
+    subsets = {}
     for key, field, limit in (("completion_tokens_details", "reasoning_tokens", output),
                               ("prompt_tokens_details", "cached_tokens", prompt)):
         detail = usage.get(key)
-        value = detail.get(field) if isinstance(detail, dict) else None
-        if type(value) is int and 0 <= value <= limit:
-            totals[field] += value
+        if detail is not None and not isinstance(detail, dict):
+            raise ModelError("Invalid model usage detail")
+        value = (detail or {}).get(field)
+        if value is not None:
+            if type(value) is not int or not 0 <= value <= limit:
+                raise ModelError("Invalid model usage subset")
+            subsets[field] = value
+    # Validate the entire receipt before modifying even one aggregate.
+    totals["reported_input" if input_key in usage else "estimated_input"] += prompt
+    totals["reported_output" if output_key in usage else "estimated_output"] += output
+    for field, value in subsets.items():
+        totals[field] += value
     return prompt, output
