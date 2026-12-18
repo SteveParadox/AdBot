@@ -4,6 +4,7 @@ import re
 
 from pydantic import Field
 
+from ..research.periods import WINDOW_PATTERN
 from ..research.requirements import leading_question, question_text as _question_text
 from ..schemas import Strict
 
@@ -225,6 +226,7 @@ def informational_question(objective):
 
 QUESTION_PREFIX = (
     r"^(?:please )?(?:(?:open|visit|go to|navigate to) (?P<destination>[^.!?;]{1,160})[.;] )?"
+    rf"(?:{WINDOW_PATTERN}, )?"
     r"(?:(?P<attribution>according to|based on|as reported by|using|from|in|on) (?P<reference>[^,?!;]{1,140}), )?"
 )
 
@@ -244,7 +246,7 @@ def factual_question(objective, *, compound=False):
         text = leading_question(text)
     return re.match(
         QUESTION_PREFIX +
-        r"(?:(?:who|what|when|where|which|why|how (?:many|much|long|often|far|soon)|"
+        r"(?:(?:who|what|when|where|which|why|how (?:many|much|long|often|far|soon|deep|tall|wide|high)|"
         r"do(?:es)?|did|have|has|was|were|will|can)\b.+\?$|"
         # Without a question mark, require an interrogative construction
         # and only one clause. The whole-objective exclusions above apply.

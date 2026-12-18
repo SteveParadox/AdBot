@@ -7,6 +7,8 @@ from dataclasses import dataclass
 import re
 from unicodedata import normalize
 
+from ..research.periods import calendar_adjunct
+
 
 _SMALL = {word: i for i, word in enumerate((
     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
@@ -83,6 +85,8 @@ def requested_bounds(instruction):
     for hit in _REQUEST.finditer(text):
         if hit.start() < last or hit["also"] and last < 0:
             continue
+        if not hit["verb"] and calendar_adjunct(text[hit.start():].lstrip(",; ")):
+            continue
         op, value, pos = hit["op"], _number(hit["value"]), hit.end()
         interval = _RANGE.match(text, pos)
         suffix = _SUFFIX.match(text, pos)
@@ -122,7 +126,10 @@ def requested_bounds(instruction):
             continue
         if tail.startswith(("per ", "each ")):
             unresolved = True
-        for count in _DISTRIBUTED.finditer(re.split(r"[.;!?]", tail, maxsplit=1)[0]):
+        fragment = re.split(r"[.;!?]", tail, maxsplit=1)[0]
+        for count in _DISTRIBUTED.finditer(fragment):
+            if calendar_adjunct(fragment[count.start():]):
+                continue
             if not _MEASURE.fullmatch(count[1]) and count[1] not in {"pages", *_ORIGIN}:
                 unresolved = True
         last = pos

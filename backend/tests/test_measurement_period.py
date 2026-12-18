@@ -4,8 +4,11 @@ from types import SimpleNamespace
 import pytest
 
 from app.agent.answer_scope import question_gaps, research_gaps
+from app.agent.cardinality import quantity_request
 from app.agent.claim_review import investigate
 from app.agent.review_protocol import Assertion
+from app.agent.routing import factual_question
+from app.agent.source_scope import required_source
 from app.research.coverage import coverage_gaps
 from app.research.graph import Observations
 from test_factual_obligations import fixture
@@ -86,6 +89,53 @@ def test_time_qualifier_does_not_migrate_between_questions():
     claims, rows = fixture(SUPPORTED, "Grey Crane is 40 m high.")
     assert not coverage_gaps(question, [], claims, rows)
     assert coverage_gaps(question, [], *fixture(SUPPORTED, "In 2017, Grey Crane is 40 m high."))
+
+
+@pytest.mark.parametrize("prefix,suffix", [
+    ("In 1870", "during 1870"),
+    ("On 14 February 2020", "on 2020-02-14"),
+    ("On October 6, 2023", "on 2023-10-06"),
+    ("In March 2020", "in 2020-03"),
+    ("During Q2 2021", "in Q2 2021"),
+    ("During 2020–2022", "between 2020 and 2022"),
+    ("From March 2020 through May 2021", "from 2020-03 to 2021-05"),
+    ("From 2020-01-14 to 2021-04-26", "between 2020-01-14 and 2021-04-26"),
+])
+def test_calendar_precision_cannot_be_discarded_at_a_clause_boundary(prefix, suffix):
+    question = f"{prefix}, how wide was Daisy Dam?"
+    assert factual_question(question)
+    assert not required_source(question)
+    claim = "Daisy Dam was 50 m wide"
+    statement = f"{claim} {suffix}."
+    assert assess(question, statement)
+    assert not assess(question, claim + ".")
+    assert not assess(question, claim + " in 2019.")
+    assert not assess(question, statement, claim + ".")
+    assert not assess(question, statement, statement.replace("50 m", "45 m"))
+
+
+@pytest.mark.parametrize("adjective", ["deep", "tall", "high", "wide"])
+def test_temporal_measurement_route_never_discards_other_instructions(adjective):
+    question = f"How {adjective} was Lake Station on 2020-03-08?"
+    assert factual_question(question)
+    assert not factual_question(question + " Then submit a form.")
+    request = "Open the Channel Handbook. In May 2020, " + question.split(" on ")[0].lower() + "?"
+    assert factual_question(request)
+    assert required_source(request) == "the Channel Handbook"
+
+
+@pytest.mark.parametrize("scope", ["In late 2015", "By the end of 2018", "Before 2016", "During winter 2020"])
+def test_unresolved_calendar_modifier_must_not_be_dropped(scope):
+    assert not assess(f"{scope}, how wide was Daisy Dam?", "Daisy Dam was 50 m wide.")
+
+
+@pytest.mark.parametrize("scope", ["From 2015 to 2022", "Between 2019 and 2020", "From 1890 through 1912"])
+def test_year_range_never_becomes_a_minimum_record_count(scope):
+    assert quantity_request(f"{scope}, what was the weight of Marble Rock?") is None
+    assert quantity_request(f"{scope}, list 5 stations.") == {"minimum": 5, "maximum": None}
+    assert quantity_request(f"List 5 stations {scope}.") == {"minimum": 5, "maximum": None}
+    assert quantity_request(f"List {scope} applications.") == {
+        "minimum": int(scope.split()[1]), "maximum": int(scope.split()[3])}
 
 
 @pytest.mark.parametrize("scope,disputed", [

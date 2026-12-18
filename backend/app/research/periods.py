@@ -1,36 +1,60 @@
-"""Bind one explicit observation window, separately from dates inside entity names."""
+"""Bind explicit observation windows separately from dates inside entity names."""
 from datetime import date
 import re
 
-from .integrity import PERIOD
 
-
-# Boundaries are part of the grammar. A printed edition or number inside
-# a product title is not an independent statement of its validity.
-_PHRASE = re.compile(
-    rf"\b(?P<kind>in|on|during|as of|from|between) (?P<start>{PERIOD.pattern})"
-    rf"(?: (?P<link>through|to|and) (?P<end>{PERIOD.pattern}))?", re.I,
+# English month names are independent of the worker's locale.
+_MONTHS = {month: number for number, month in enumerate(
+    "january february march april may june july august september october november december".split(), start=1)}
+_MONTH = "(?:" + "|".join(_MONTHS) + ")"
+_STAMP = (rf"(?:\d{{4}}(?:-\d\d(?:-\d\d)?)?|q[1-4] \d{{4}}|{_MONTH} (?:\d{{1,2}},? )?\d{{4}}|"
+          rf"\d{{1,2}} {_MONTH} \d{{4}})\b")
+WINDOW_PATTERN = (
+    rf"\b(?P<window_kind>in|on|during|as of|from|between) (?P<start>{_STAMP})"
+    rf"(?:(?P<link> through | to | and | *[-–—] *)(?P<end>{_STAMP}))?"
+)
+_PHRASE = re.compile(WINDOW_PATTERN, re.I)
+_UNRESOLVED = re.compile(
+    r"(?:in|by|on|as of|during|for|from|through|before|after|between|at|since|until) "
+    r"[^?!;]{0,48}\b\d{4}\b", re.I,
 )
 
 
+def _stamp(text):
+    text = text.casefold().replace(",", "")
+    parts = text.split()
+    if len(parts) == 1:
+        if len(text) == 10:
+            return date.fromisoformat(text).isoformat()
+        if len(text) == 7:
+            return date.fromisoformat(text + "-01").isoformat()[:7]
+        return date(int(text), 1, 1).isoformat()[:4]
+    year = int(parts[-1])
+    if parts[0].startswith("q"):
+        return f"{year:04d}-{parts[0].upper()}"
+    if len(parts) == 2:
+        return date(year, _MONTHS[parts[0]], 1).isoformat()[:7]
+    month, day = parts[:2]
+    if month.isdigit():
+        month, day = day, month
+    return date(year, _MONTHS[month], int(day)).isoformat()
+
+
 def _key(match):
-    kind = match["kind"].casefold()
-    start, end = match["start"], match["end"]
-    if (kind in {"from", "between"}) != bool(end):
+    kind = match["window_kind"].casefold()
+    try:
+        start = _stamp(match["start"])
+        end = _stamp(match["end"]) if match["end"] else None
+    except (ValueError, KeyError):
         return None
     if end:
-        if (kind == "between") != (match["link"].casefold() == "and"):
+        if (kind == "between") != (match["link"].strip().casefold() == "and"):
             return None
-        if len(start) != len(end) or start > end:
+        if len(start) != len(end) or ("Q" in start) != ("Q" in end) or start > end:
             return None
-    for stamp in (start, end):
-        if stamp and len(stamp) > 4:
-            try:
-                date.fromisoformat(stamp)
-            except ValueError:
-                return None
-    if end:
         return f"{start}..{end}"
+    if kind in {"from", "between"}:
+        return None
     return f"as of {start}" if kind == "as of" else start
 
 
@@ -47,12 +71,16 @@ def observation_window(text):
         before, after = text[:match.start()].strip(), text[match.end():]
         if before and after.strip(" .?!,;"):
             continue
-        if window or window is None:
+        if window != "":
             return None, text
         if not before and after and after[0] not in " ,.!?;":
             continue
         window = _key(match)
         body = before.rstrip(",") + after.lstrip(" ,")
+    if window == "":
+        intro, comma, remainder = text.partition(",")
+        if comma and _UNRESOLVED.fullmatch(intro):
+            return None, remainder.lstrip()
     return window, body
 
 
@@ -60,8 +88,14 @@ def question_clauses(parts):
     """Keep the prefix that a comma splitter detached from its question."""
     result = []
     for part in parts:
-        if result and _PHRASE.fullmatch(result[-1]):
+        if result and (_PHRASE.fullmatch(result[-1]) or _UNRESOLVED.fullmatch(result[-1])):
             result[-1] += ", " + part
         else:
             result.append(part)
     return result
+
+
+def calendar_adjunct(text):
+    """A delimited window with no count noun, such as 'from 2010 to 2020,'."""
+    match = _PHRASE.match(text)
+    return bool(match and _key(match) and not text[match.end():].lstrip()[:1].isalnum())

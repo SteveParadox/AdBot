@@ -16,7 +16,7 @@ from .field_values import (
     price_terms, priced, stated_policy, supplied_by,
 )
 from .integrity import MONEY, NUMBER, event_precision, quantities, rate_periods
-from .measurement_frame import _PHYSICAL, scalar_units
+from .measurement_frame import _PHYSICAL, canonical_quantity, scalar_units
 from .ordering import order_request, ordered
 from .periods import observation_window
 from .ranking import TOKEN, domain_group, supporting_lineages
@@ -66,7 +66,13 @@ class Part:
 
     @cached_property
     def measures(self):
+        if self.window[0]:
+            return answer_values(self.window[1], quantities(self.window[1]))
         return answer_values(self.text, self.values)
+
+    @cached_property
+    def magnitudes(self):
+        return frozenset(canonical_quantity(unit, amount) for unit, amount in self.measures if unit)
 
     @cached_property
     def field_label(self):
@@ -465,6 +471,9 @@ def _witnesses(facet, pairs, *, corroborate):
                     continue
                 for part in parts:
                     if not part.about(facet, context):
+                        continue
+                    if (facet.kind == "detail" and facet.subject_order and facet.predicate & _DIMENSIONS
+                            and not proposal.magnitudes & part.magnitudes):
                         continue
                     if facet.kind == "policy" and proposal.negative != part.negative:
                         continue
