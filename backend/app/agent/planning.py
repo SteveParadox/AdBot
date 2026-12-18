@@ -659,6 +659,10 @@ def guard(state, decision, observation):
     if decision.subtask_id and decision.subtask_id not in {n["id"] for n in nodes}:
         raise ValueError("Requested subtask has unfinished dependencies or is no longer active")
     active = next((n for n in nodes if n["id"] == decision.subtask_id), nodes[0] if nodes else None)
+    # Exactly one export phase owns the artifact and its action budget.
+    # A parallel branch cannot pay for an omitted or misdirected phase ID.
+    if decision.decision == "EXPORT_DATASET" and not decision.subtask_id:
+        active = next((n for n in nodes if n["kind"] == "export"), active)
     if not active and decision.decision not in {"ASK_USER", "FAIL"}:
         raise ValueError("No executable subtask remains with satisfied dependencies")
     if active and active.get("actions", active["attempts"]) >= active["step_budget"]:
@@ -694,6 +698,8 @@ def guard(state, decision, observation):
     if any(a["category"] == "clarify" for a in ambiguities):
         if (activation and not target.get("href") or decision.decision in {"EXPORT_DATASET", "COMPLETE", "SEARCH"}):
             raise PermissionError("Critical task ambiguity requires clarification before this action")
+    if decision.decision == "EXPORT_DATASET" and active["kind"] != "export":
+        raise ValueError("Requested export subtask has unfinished dependencies or an incorrect subtask ID")
     if (
         decision.decision in {"TYPE", "SEARCH", "SET_SLIDER", "SET_CHECKED", "SELECT_OPTION"}
         and not state["specification"]["permissions"]["form_input"]

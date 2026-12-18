@@ -6,8 +6,8 @@ import time
 import pytest
 
 from app.agent.contracts import Decision
-from app.agent.planning import (decompose_collection, evaluate, guard, initial_plan, reconcile_observations,
-                                replan, restore_contract, specification)
+from app.agent.planning import (TaskPlan, accept_model_plan, decompose_collection, evaluate, guard, initial_plan,
+                                reconcile_observations, replan, restore_contract, specification)
 from app.db import AgentTask, Job, transaction
 from app.jobs import claim, recover_expired
 
@@ -28,9 +28,9 @@ def split_plan():
     return state
 
 
-def observe(branch):
-    return Decision(decision="OBSERVE", subtask_id=branch, observation="Current listing", confidence=1,
-                    reason="Read available information", expected_result="Evidence for the missing field")
+def action(kind, branch=None):
+    return Decision(decision=kind, subtask_id=branch, observation="Current listing", confidence=1,
+                    reason="Continue the requested workflow", expected_result="Progress on the current branch")
 
 
 def assert_selection(state, selected, ready):
@@ -44,7 +44,7 @@ def assert_selection(state, selected, ready):
 def test_live_evidence_loss_reopens_only_affected_branch_and_descendants(reviewed):
     state = split_plan()
     evaluate(state, PAGE, ROWS[:1])
-    guard(state, observe("collect_1"), PAGE)
+    guard(state, action("OBSERVE", "collect_1"), PAGE)
     evaluate(state, PAGE, ROWS, verified=reviewed, verified_criteria={"Capacity": ["a"], "Price": ["b"]})
     root, kept, missing, check = state["plan"]["subtasks"]
     assert missing["status"] == "completed"
@@ -60,7 +60,7 @@ def test_live_evidence_loss_reopens_only_affected_branch_and_descendants(reviewe
         assert (missing["actions"], missing["attempts"], missing["step_budget"]) == (1, 1, 8)
         assert set(state["observation_receipts"]) == {"a"}
     with pytest.raises(ValueError, match="dependencies"):
-        guard(state, observe("verify"), PAGE)
+        guard(state, action("OBSERVE", "verify"), PAGE)
     evaluate(state, PAGE, [ROWS[0], dict(ROWS[1], id="new", step_id=3)])
     assert_selection(state, "verify", ["verify"])
     assert missing["evidence_ids"] == ["new"]
@@ -81,13 +81,13 @@ def test_live_evidence_checks_identity_before_updating_receipts(duplicate):
 def test_live_dependency_loss_prevents_export_or_verification_without_resetting_charges():
     state = initial_plan(specification("Export the carriers as CSV", [], {}, ["archive.invalid"]), 8, True)
     evaluate(state, PAGE, ROWS, dataset_count=1)
-    guard(state, observe("export"), PAGE)
+    guard(state, action("OBSERVE", "export"), PAGE)
     evaluate(state, PAGE, ROWS, dataset_count=1, artifact=True)
     assert_selection(state, "verify", ["verify"])
     evaluate(state, PAGE, ROWS, dataset_count=0, artifact=True)
     assert_selection(state, "dataset", ["dataset"])
     with pytest.raises(ValueError, match="dependencies"):
-        guard(state, observe("export"), PAGE)
+        guard(state, action("OBSERVE", "export"), PAGE)
     evaluate(state, PAGE, ROWS, dataset_count=1, artifact=True)
     assert_selection(state, "verify", ["verify"])
     evaluate(state, PAGE, ROWS, dataset_count=1, artifact=True, source_verified=False)
@@ -117,8 +117,44 @@ def test_explicit_alternative_moves_the_single_active_marker():
     state.pop("research_requirements")
     evaluate(state, PAGE, [])
     assert_selection(state, "collect_0", ["collect_0", "collect_1"])
-    guard(state, observe("collect_1"), PAGE)
+    guard(state, action("OBSERVE", "collect_1"), PAGE)
     assert_selection(state, "collect_1", ["collect_0", "collect_1"])
+
+
+def test_premature_export_does_not_spend_collection_actions():
+    spec = specification(GOAL, RULES, {"output_format": "csv"}, ["archive.invalid"])
+    state = initial_plan(spec, 8, True)
+    evaluate(state, PAGE, [])
+    assert_selection(state, "collect", ["collect"])
+    with pytest.raises(ValueError, match="dependencies"):
+        guard(state, action("EXPORT_DATASET"), PAGE)
+    assert not any(node["actions"] for node in state["plan"]["subtasks"])
+
+
+def test_export_cannot_spend_a_parallel_collection_budget():
+    spec = specification(GOAL, RULES, {"output_format": "csv"}, ["archive.invalid"])
+    state = initial_plan(spec, 8, True)
+    draft = TaskPlan.model_validate(state["plan"])
+    _, collect, _, export, barrier = draft.subtasks
+    collect.criteria = RULES[:1]
+    other = collect.model_copy(update={"id": "other", "criteria": RULES[1:]})
+    draft.subtasks.insert(2, other)
+    barrier.dependencies.append(other.id)
+    export.step_budget = 1
+    accept_model_plan(state, draft, 8)
+    state["research_requirements"] = {"entities": [], "criteria": RULES}
+    evaluate(state, PAGE, ROWS[:1], dataset_count=1)
+    assert_selection(state, "other", ["other", "export"])
+    with pytest.raises(ValueError, match="subtask"):
+        guard(state, action("EXPORT_DATASET", "other"), PAGE)
+    assert guard(state, action("EXPORT_DATASET"), PAGE)["id"] == "export"
+    restore_contract(state, deepcopy(spec), 8)
+    reconcile_observations(state, ROWS[:1], dataset_count=1)
+    evaluate(state, PAGE, ROWS[:1], dataset_count=1)
+    with pytest.raises(ValueError, match="budget exhausted"):
+        guard(state, action("EXPORT_DATASET"), PAGE)
+    actions = {node["id"]: node["actions"] for node in state["plan"]["subtasks"]}
+    assert actions["export"] == 1 and actions["other"] == 0
 
 
 def submit(client, target):
@@ -137,7 +173,7 @@ def test_public_plan_reflects_execution_without_rewriting_the_checkpoint(client,
         task = session.get(AgentTask, identifier)
         state = deepcopy(task.memory["planning"])
         evaluate(state, PAGE, ROWS)
-        guard(state, observe("verify"), PAGE)
+        guard(state, action("OBSERVE", "verify"), PAGE)
         task.memory = {**task.memory, "planning": state}
     data = client.get(f"/api/agent/tasks/{identifier}").json()
     plan = data["planning"]
