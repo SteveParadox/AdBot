@@ -10,6 +10,8 @@ from decimal import Decimal, InvalidOperation
 from urllib.parse import urljoin, urlsplit, urlunsplit, quote
 from zoneinfo import ZoneInfo
 
+from ..public_urls import sensitive_url
+from .privacy import PrivateObservation, require_public
 from .schemas import SchemaDefinition, bounded_json
 
 
@@ -49,7 +51,13 @@ CAPTURE = r"""({schema,limit}) => {
      else if(rule.method==='meta')v=Array.from(document.querySelectorAll('meta')).find(m=>m.name===rule.selector||m.getAttribute('property')===rule.selector)?.content;
      else if(rule.method!=='ai'){
        const nodes=select(root,rule.selector,rule.method);
-       const read=n=>rule.attribute?n.getAttribute?.(rule.attribute):(n.innerText??n.textContent??'');
+       const read=n=>{
+         if(n.matches?.('input[type=password i], [autocomplete~="one-time-code" i], [autocomplete~="current-password" i], [autocomplete~="new-password" i], [autocomplete~="cc-number" i], [autocomplete~="cc-csc" i]')){
+           values._private_control=true;
+           return null;
+         }
+         return rule.attribute?n.getAttribute?.(rule.attribute):(n.innerText??n.textContent??'');
+       };
        v=rule.multiple?nodes.slice(0,100).map(read):nodes[0]?read(nodes[0]):null;
      }
      // Bound transfer as well as persisted output. Oversized values fail, not truncate silently.
@@ -125,9 +133,13 @@ def normalize_value(value, rule, source_url, zone):
         else:
             raise ValueError("Expected explicit boolean")
     elif kind == "url":
-        parts = urlsplit(urljoin(source_url, text))
+        resolved = urljoin(source_url, text)
+        parts = urlsplit(resolved)
         if parts.scheme not in {"http", "https"} or not parts.hostname or parts.username or parts.password:
             raise ValueError("Expected HTTP(S) URL without credentials")
+        # Fragments disappear during normalization but survive in originals.
+        if sensitive_url(resolved):
+            raise PrivateObservation()
         host = parts.hostname.rstrip(".").lower().encode("idna").decode()
         host = "[" + host + "]" if ":" in host else host
         netloc = (
@@ -175,6 +187,7 @@ def normalize_value(value, rule, source_url, zone):
 def process_record(raw, definition, source_url, methods=None):
     schema = SchemaDefinition.model_validate(definition)
     bounded_json(raw)
+    require_public(source_url, raw)
     data, errors, original = {}, {}, {}
     for name, rule in schema.fields.items():
         value = raw.get(name)
@@ -182,6 +195,8 @@ def process_record(raw, definition, source_url, methods=None):
             data[name] = normalize_value(value, rule, source_url, schema.timezone)
             if data[name] != value:
                 original[name] = value
+        except PrivateObservation:
+            raise
         except (ValueError, TypeError, InvalidOperation, OverflowError):
             data[name] = None
             errors[name] = "Missing, invalid or oversized " + rule.type
@@ -204,6 +219,8 @@ def process_record(raw, definition, source_url, methods=None):
     if raw.get("_evidence"):
         provenance["evidence"] = raw["_evidence"]
     bounded_json(data)
+    # Structured fields can contain nested links or access keys after decoding.
+    require_public(source_url, [data, provenance])
     return {
         "data": data,
         "original": original,

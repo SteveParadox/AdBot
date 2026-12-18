@@ -14,6 +14,11 @@ _CREDENTIAL = re.compile(
 )
 
 
+def credential_name(name: str) -> bool:
+    """Use the same parameter restrictions in structured and URL observations."""
+    return bool(_CREDENTIAL.search(name.strip()))
+
+
 def sensitive_url(url: str) -> bool:
     """Flag credential-bearing destinations before admission to public history."""
     if not isinstance(url, str) or not url or "[redacted]" in url or any(c in url for c in "\r\n\t"):
@@ -30,7 +35,7 @@ def sensitive_url(url: str) -> bool:
         # percent-encoded names. Never serialize values for these destinations.
         for component in (page.query, page.fragment):
             for name in re.findall(r"(?:^|[?&;#])([^?&;#=]+)=", unquote(component)):
-                if _CREDENTIAL.search(name.strip()):
+                if credential_name(name):
                     return True
         return False
     except ValueError:

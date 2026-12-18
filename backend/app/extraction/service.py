@@ -8,8 +8,10 @@ from sqlalchemy import select
 from ..concurrency import database_call
 from ..db import Dataset, ExtractionSchema, ExtractionRun, transaction
 from ..jobs import owned_job
+from ..public_urls import redact_url, sensitive_url
 from .engine import capture, digest, process_record
 from .persistence import issue, save_page
+from .privacy import PrivateObservation, public_evidence, require_public
 
 
 def snapshot(session, job, dataset_id):
@@ -47,6 +49,9 @@ class AIRecord(BaseModel):
 async def enrich(runner, definition, raw, text, options):
     from ..agent.model import ModelClient, ModelBudgetExceeded
 
+    require_public(runner.extraction_source, [raw, definition["ai_instructions"], definition["fields"]])
+    observed = text
+    text = public_evidence(observed)
     if not hasattr(runner, "extraction_model"):
         runner.extraction_model = getattr(runner, "model", None) or ModelClient()
 
@@ -100,8 +105,10 @@ async def enrich(runner, definition, raw, text, options):
             continue
         if candidate.value is None:
             continue
-        if not candidate.quote or candidate.quote not in text or candidate.value not in candidate.quote:
+        if (not candidate.quote or "[redacted]" in candidate.quote or candidate.quote not in text
+                or candidate.quote not in observed or candidate.value not in candidate.quote):
             raise ValueError("AI extraction rejected: value lacks exact observed evidence")
+        require_public(runner.extraction_source, [candidate.value, candidate.quote])
         raw[name] = candidate.value
         evidence = raw.setdefault("_evidence", {})
         if sum(len(v) for v in evidence.values()) + len(candidate.quote) > 8000:
@@ -194,6 +201,8 @@ async def _capture_windows(runner, page, definition, options, required, limited=
     steps = scrolls + (options.get("max_button_clicks", 5) if button else 0)
     clicks = moves = 0
     source = page.url
+    if sensitive_url(source):
+        raise PrivateObservation()
     container = options.get("scroll_container")
     surface = page.locator(container) if container and scrolls else None
     seen = set()
@@ -265,6 +274,7 @@ async def _capture_windows(runner, page, definition, options, required, limited=
         ):
             await database_call(issue, runner.id, runner.token, source, "metadata", {"errors": captured["metadataErrors"]})
         results = []
+        private_count = 0
         for raw in captured["records"]:
             observed_text = raw.pop("_observed_text", captured["text"])
             if steps:
@@ -279,10 +289,13 @@ async def _capture_windows(runner, page, definition, options, required, limited=
                 await database_call(issue, runner.id, runner.token, source, "validation",
                                     {"error": "Record exceeds transfer budget"})
                 continue
-            if any(raw.get(k) in (None, "") and (options["ai_fallback"] or rule["method"] == "ai")
-                   for k, rule in definition["fields"].items()):
-                raw = await enrich(runner, definition, raw, observed_text, options)
-            results.append(process_record(raw, definition, source))
+            try:
+                if any(raw.get(k) in (None, "") and (options["ai_fallback"] or rule["method"] == "ai")
+                       for k, rule in definition["fields"].items()):
+                    raw = await enrich(runner, definition, raw, observed_text, options)
+                results.append(process_record(raw, definition, source))
+            except PrivateObservation:
+                private_count += 1
         reason = None
         if steps:
             end = options.get("scroll_end_selector")
@@ -294,11 +307,11 @@ async def _capture_windows(runner, page, definition, options, required, limited=
                 reason = "observed_end"
             elif len(seen) >= limit:
                 reason = "record_limit"
-            elif clicked and not results:
+            elif clicked and not results and not private_count:
                 reason = "no_new_records"
             elif confirmed or (not seen and index == steps):
                 reason = "empty"
-            elif index and seen and not results:
+            elif index and seen and not results and not private_count:
                 # A row can span multiple viewports. Keep the original step
                 # ceiling, but allow forward motion through an unchanged batch.
                 if index < steps:
@@ -309,13 +322,13 @@ async def _capture_windows(runner, page, definition, options, required, limited=
                 reason = "no_new_records"
             elif index == steps:
                 reason = "button_limit" if clicked else "scroll_limit"
-            elif not results:
+            elif not results and not private_count:
                 continue
         # No new rows within the observation interval is not proof of an
         # exhaustive inventory, even when the scrollbar appears to be at the end.
         truncated = captured["truncated"] or reason in {"record_limit", "scroll_limit", "button_limit", "rate_limited", "no_new_records"}
         await database_call(save_page, runner.id, runner.token, source, results, truncated,
-                            empty_confirmed=confirmed, scroll_stop=reason)
+                            empty_confirmed=confirmed, scroll_stop=reason, private_count=private_count)
         if reason or not steps:
             return True
     return False
@@ -326,8 +339,11 @@ async def extract_page(runner, page, *, required=True):
     if not snap:
         return
     definition, options = snap["definition"], snap["options"]
-    runner.extraction_source = page.url
+    source = page.url
+    runner.extraction_source = redact_url(source)
     try:
+        if sensitive_url(source):
+            raise PrivateObservation()
         async with asyncio.timeout(min(30, runner.cfg["navigation_timeout_ms"] / 1000)):
             if options["ready_selector"]:
                 ready = page.locator(options["ready_selector"]).filter(visible=True)
@@ -336,12 +352,18 @@ async def extract_page(runner, page, *, required=True):
                 if not required and await ready.count() == 0:
                     return
                 await ready.first.wait_for(state="visible")
+            if page.url != source:
+                raise ValueError("Page changed before structured capture")
             if not await capture_windows(runner, page, definition, options, required):
                 return
             if options["pagination_selector"]:
+                if page.url != source:
+                    raise ValueError("Page changed before pagination")
                 links = await page.locator(options["pagination_selector"]).evaluate_all(
-                    "els=>els.slice(0,50).map(e=>e.href).filter(Boolean)"
+                    "els=>els.slice(0,51).map(e=>typeof e.href==='string' && e.href.length<=1800 ? e.href : null)"
                 )
+                if page.url != source:
+                    raise ValueError("Page changed during pagination")
                 # Feed the existing frontier; normal URL/robots/domain checks still apply.
                 from ..db import Frontier
 
@@ -351,20 +373,31 @@ async def extract_page(runner, page, *, required=True):
                     depth = (
                         session.scalar(
                             select(Frontier.depth)
-                            .where(Frontier.job_id == runner.id, Frontier.normalized_url == page.url)
+                            .where(Frontier.job_id == runner.id, Frontier.normalized_url == source)
                             .limit(1)
                         )
                         or 0
                     )
-                    for link in links:
+                    run = session.get(ExtractionRun, runner.id)
+                    if len(links) > 50:
+                        run.truncated = True
+                    for link in links[:50]:
+                        # Check before policy normalization drops a fragment.
+                        if sensitive_url(link):
+                            run.truncated = True
+                            continue
                         try:
                             url = runner.policy.check(link)
                         except ValueError:
+                            run.truncated = True
+                            continue
+                        if sensitive_url(url):
+                            run.truncated = True
                             continue
                         if url not in seen and (
                             depth >= runner.cfg["max_depth"] or len(seen) >= runner.cfg["max_pages"] * 10
                         ):
-                            session.get(ExtractionRun, runner.id).truncated = True
+                            run.truncated = True
                         if (
                             url not in seen
                             and len(seen) < runner.cfg["max_pages"] * 10
@@ -374,6 +407,8 @@ async def extract_page(runner, page, *, required=True):
                                 Frontier(job_id=runner.id, discovered_url=url, normalized_url=url, depth=depth + 1)
                             )
                             seen.add(url)
+    except PrivateObservation:
+        await database_call(issue, runner.id, runner.token, runner.extraction_source, "privacy", {})
     except (ValueError, RuntimeError, TimeoutError, BrowserError) as exc:
         await database_call(issue, runner.id, runner.token, runner.extraction_source, "extraction", {"error": type(exc).__name__})
         runner.log("extraction_failed", "Page extraction failed; inspect dataset diagnostics")

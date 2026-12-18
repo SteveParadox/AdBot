@@ -17,13 +17,19 @@ from ..db import (
     transaction,
 )
 from ..jobs import owned_job
+from ..public_urls import redact_url, sensitive_url
 from .engine import digest
+from .privacy import private_fields
 
 
 def issue(job_id, token, source_url, kind, details):
     with transaction() as session:
         owned_job(session, job_id, token)
         run = session.get(ExtractionRun, job_id)
+        if sensitive_url(source_url) or private_fields(details) or kind == "privacy":
+            kind, details = "privacy", {"error": "Private observation omitted"}
+            source_url = redact_url(source_url)
+            run.truncated = True
         # Bound diagnostic growth independently of hostile page repetition.
         if (
             session.scalar(select(func.count()).select_from(ExtractionIssue).where(ExtractionIssue.job_id == job_id))
@@ -33,7 +39,14 @@ def issue(job_id, token, source_url, kind, details):
         run.invalid_count += 1
 
 
-def save_page(job_id, token, source_url, records, truncated=False, *, empty_confirmed=False, scroll_stop=None):
+def save_page(job_id, token, source_url, records, truncated=False, *, empty_confirmed=False, scroll_stop=None,
+              private_count=0):
+    # Recheck the actual payload. An earlier validation result cannot make
+    # a changed field, a retained original or a revised quote safe to publish.
+    blocked_source = sensitive_url(source_url)
+    public = [] if blocked_source else [row for row in records if not private_fields(row)]
+    private_count += max(int(blocked_source), len(records) - len(public))
+    records = public
     with transaction() as session:
         job = owned_job(session, job_id, token, write=True)
         if job.cancel_requested:
@@ -46,6 +59,16 @@ def save_page(job_id, token, source_url, records, truncated=False, *, empty_conf
         if not dataset or dataset.owner != job.owner:
             raise ValueError("Dataset is unavailable")
         run = session.get(ExtractionRun, job_id)
+        if private_count:
+            if run.invalid_count < 1000:
+                session.add(ExtractionIssue(
+                    job_id=job_id, source_url=redact_url(source_url), kind="privacy",
+                    details={"error": "Private observations omitted", "count": private_count},
+                ))
+            run.truncated = True
+            run.invalid_count += private_count
+            if not records:
+                return
         fingerprint = digest(
             [source_url, [(r["identity"], r["content_hash"], r["errors"]) for r in records], empty_confirmed]
         )
