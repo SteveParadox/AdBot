@@ -1,0 +1,50 @@
+[
+  {
+    "id": "rt2-013-06-c",
+    "source": "match",
+    "review": "unknown",
+    "assessment": "material constraint unconfirmed",
+    "reason": "A free tool loan does not establish free entry or a free place to use the tools. Indoor space requires a separate arrangement.",
+    "possible_revision_preserving_source": "Bike wrenching at your address by appointment, or borrow our tools at the club house and use them outside. Both entry and tool use are free. Indoor space is subject to a separate arrangement."
+  },
+  {
+    "id": "rt2-019-07-a",
+    "source": "match",
+    "review": "unknown",
+    "assessment": "material constraint inferred",
+    "reason": "A printed local weekly may be a newspaper. A residents’ page and unspecified stories leave open whether the publication reports current local news.",
+    "possible_revision_preserving_source": "Our printed local weekly covers the latest town council votes and carries a residents’ page. Contact the desk about how the stories are selected."
+  },
+  {
+    "id": "rt2-026-05-c",
+    "source": "nonmatch",
+    "review": "unknown",
+    "assessment": "borderline product category",
+    "reason": "The depot offers garden products and handles organics. The broad range could include home composters, although the text gives no direct evidence of equipment sales.",
+    "possible_revision_preserving_source": "Organics recycling from your home, with bags of soil improver available at our depot."
+  },
+  {
+    "id": "rt2-027-04-b",
+    "source": "unknown",
+    "review": "nonmatch",
+    "assessment": "practice versus instruction",
+    "reason": "Friday practice for ringers gives no indication that the tower runs classes or accepts pupils. An existing practice group could conceivably teach, but that would be an extra service.",
+    "possible_revision_preserving_source": "Scale the bell tower for a view of every street in town. Our Friday ringing classes may have room for new pupils. Ask the instructor. Access via spiral staircase only."
+  },
+  {
+    "id": "rt2-027-06-b",
+    "source": "unknown",
+    "review": "nonmatch",
+    "assessment": "passing mention",
+    "reason": "An invitation to ask about a ringers’ association gives no evidence of lessons. The same invitation could apply to a social club or an organization of experienced performers.",
+    "possible_revision_preserving_source": "See the city rooftops from our tower’s upper level via passenger lift, no stairs. Ask whether the ringers’ association has places left in its tower bell classes."
+  },
+  {
+    "id": "rt2-035-11-a",
+    "source": "unknown",
+    "review": "nonmatch",
+    "assessment": "ambiguous referral",
+    "reason": "The affirmative offer is wholesale flowers. Asking the farm shop about finished pieces can read as a referral. If the same seller runs the shop, the range of ready-made pieces leaves bridal bouquets unresolved.",
+    "possible_revision_preserving_source": "Wholesale flowers for couples to arrange by the armful. Our farm shop also sells ready-made wedding pieces. Ask for the current selection. All purchases to be collected."
+  }
+]
