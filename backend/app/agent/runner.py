@@ -2895,28 +2895,25 @@ class AgentRunner(Runner):
                         "Structured capture is partial or invalid; resolve dataset diagnostics before claiming a complete export"
                     )
                 artifact = session.get(DatasetExport, self.id)
+                options = {
+                    "columns": [], "include_revisions": False,
+                    "source_record_hashes": job.execution_state.get("agent_record_scope", {}),
+                    "query": self.options.get("dataset_query"),
+                }
                 if artifact is None:
                     session.add(
                         DatasetExport(
                             job_id=self.id,
                             dataset_id=snap["dataset_id"],
                             format=state["specification"]["output_format"],
-                            options={
-                                "columns": [],
-                                "include_revisions": False,
-                                "source_record_hashes": job.execution_state.get("agent_record_scope", {}),
-                                "query": self.options.get("dataset_query"),
-                            },
+                            options=options,
                             expires_at=time.time() + settings().extraction_export_ttl_seconds,
                         )
                     )
-                else:
-                    artifact.options = {
-                        "columns": [],
-                        "include_revisions": False,
-                        "source_record_hashes": job.execution_state.get("agent_record_scope", {}),
-                        "query": self.options.get("dataset_query"),
-                    }
+                elif (artifact.format != state["specification"]["output_format"]
+                      or artifact.dataset_id != snap["dataset_id"]
+                      or any(artifact.options.get(k) != v for k, v in options.items())):
+                    raise ValueError("Prior task export has a different selection")
 
         await database_call(persist)
         stop = threading.Event()
