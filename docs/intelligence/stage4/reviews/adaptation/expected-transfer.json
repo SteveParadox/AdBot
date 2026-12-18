@@ -1,0 +1,26 @@
+{
+  "matching-title": {
+    "source": "/",
+    "quote": "Albion Dock has a length of 380 metres."
+  },
+  "wrong-title": {
+    "source": null,
+    "quote": null
+  },
+  "variant": {
+    "source": "/north",
+    "quote": "Beech Dock has a depth of 19 metres."
+  },
+  "replacement": {
+    "source": null,
+    "quote": null
+  },
+  "competing": {
+    "source": "/new",
+    "quote": "Willow Dock has a width of 154 metres."
+  },
+  "trailing": {
+    "source": null,
+    "quote": null
+  }
+}
