@@ -4,7 +4,7 @@ import re
 
 from pydantic import Field
 
-from ..research.requirements import question_text as _question_text
+from ..research.requirements import leading_question, question_text as _question_text
 from ..schemas import Strict
 
 
@@ -223,7 +223,7 @@ def informational_question(objective):
     ))
 
 
-def factual_question(objective):
+def factual_question(objective, *, compound=False):
     """Recognize a read-only question, optionally preceded by a source to open."""
     from .semantic_routing import read_only_candidate
 
@@ -232,6 +232,10 @@ def factual_question(objective):
             or re.search(r"\b(?:then|afterwards|compare|recommend|write|draft|create|generate|export|"
                          r"filter|sort|select|choose|press|type|navigate away|switch|should|would)\b", text, re.I)):
         return None
+    if compound:
+        # Recognize the route only after vetting the whole request. The
+        # runner's direct lookup path stays limited to simple questions.
+        text = leading_question(text)
     return re.match(
         r"^(?:please )?(?:(?:open|visit|go to|navigate to) (?P<destination>[^.!?;]{1,160})[.;] )?"
         r"(?:(?:according to|based on|using|from|in|on) [^,?!;]{1,140}, )?"
@@ -334,7 +338,7 @@ def select_route(objective, options, has_dataset=False):
             return ExecutionRoute("comparison", "Gather independent sources for each entity and requested criterion. Identify missing evidence for either side.")
     if intent == "informational" or (
         intent in {"general", "navigation", "research"} and not options.get("allow_form_input")
-        and options.get("output_format") in {None, "answer"} and factual_question(objective)
+        and options.get("output_format") in {None, "answer"} and factual_question(objective, compound=True)
     ):
         return ExecutionRoute("informational", "Find a relevant authorized source and answer with verified passages.")
     if intent == "document_retrieval":
