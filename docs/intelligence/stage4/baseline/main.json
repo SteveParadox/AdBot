@@ -1,0 +1,176 @@
+{
+  "tag": "main",
+  "source_trees": {
+    "ff02191853056399a96a5e8b033ed2bd6a4c2821": {
+      "backend": "b3e395c3c5e3398fd16e5732854a083c1b3587ac",
+      "frontend": "33721a24285569ebccb725316cdc5d1c2bec5dea",
+      "scripts": "feee5caa6f662e5258f42e02076907c2fd012347"
+    }
+  },
+  "calls": {
+    "main-lint": {
+      "rc": 0,
+      "sha": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+      "at": "2026-12-17T20:54:45+00:00",
+      "elapsed_s": 0.137,
+      "max_rss_kib": 20208,
+      "user_s": 0.23,
+      "system_s": 0.085
+    },
+    "main-deps": {
+      "rc": 0,
+      "sha": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+      "at": "2026-12-17T20:54:46+00:00",
+      "elapsed_s": 0.521,
+      "max_rss_kib": 30912,
+      "user_s": 0.483,
+      "system_s": 0.041
+    },
+    "main-unit": {
+      "rc": 0,
+      "sha": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+      "at": "2026-12-17T20:54:46+00:00",
+      "elapsed_s": 3.96,
+      "max_rss_kib": 150508,
+      "user_s": 7.364,
+      "system_s": 1.825,
+      "passed": 82
+    },
+    "main-build": {
+      "rc": 0,
+      "sha": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+      "at": "2026-12-17T20:54:50+00:00",
+      "elapsed_s": 15.666,
+      "max_rss_kib": 712948,
+      "user_s": 22.162,
+      "system_s": 2.898
+    },
+    "main-migration": {
+      "rc": 0,
+      "sha": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+      "at": "2026-12-17T20:55:06+00:00",
+      "elapsed_s": 1.147,
+      "max_rss_kib": 62172,
+      "user_s": 0.962,
+      "system_s": 0.166
+    },
+    "main-schema": {
+      "rc": 0,
+      "sha": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+      "at": "2026-12-17T20:55:07+00:00",
+      "elapsed_s": 1.165,
+      "max_rss_kib": 61340,
+      "user_s": 1.042,
+      "system_s": 0.086
+    },
+    "main-backend": {
+      "rc": 0,
+      "sha": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+      "at": "2026-12-17T20:55:08+00:00",
+      "elapsed_s": 177.024,
+      "max_rss_kib": 229564,
+      "user_s": 113.746,
+      "system_s": 14.962,
+      "passed": 1100,
+      "pytest_seconds": 171.865,
+      "outcomes": {
+        "passed": 1100,
+        "skipped": 4
+      }
+    },
+    "gym-start": {
+      "rc": 1,
+      "sha": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+      "at": "2026-12-17T20:54:38+00:00",
+      "elapsed_s": 296.605,
+      "max_rss_kib": 169492,
+      "user_s": 146.091,
+      "system_s": 33.009
+    },
+    "gym-start-verify": {
+      "rc": 1,
+      "sha": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+      "at": "2026-12-17T20:59:35+00:00",
+      "elapsed_s": 0.635,
+      "max_rss_kib": 25728,
+      "user_s": 0.489,
+      "system_s": 0.107
+    },
+    "main-browser": {
+      "rc": 0,
+      "sha": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+      "at": "2026-12-17T20:59:36+00:00",
+      "elapsed_s": 859.161,
+      "max_rss_kib": 264016,
+      "user_s": 553.679,
+      "system_s": 105.426,
+      "passed": 182,
+      "pytest_seconds": 850.749,
+      "outcomes": {
+        "passed": 182
+      }
+    },
+    "main-browser-restricted": {
+      "rc": 1,
+      "sha": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+      "at": "2026-12-17T21:14:53+00:00",
+      "elapsed_s": 52.74,
+      "max_rss_kib": 307924,
+      "user_s": 14.02,
+      "system_s": 3.726,
+      "passed": 3,
+      "pytest_seconds": 43.647,
+      "outcomes": {
+        "error": 2,
+        "passed": 3
+      }
+    },
+    "main-e2e": {
+      "rc": 0,
+      "sha": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+      "at": "2026-12-17T21:13:55+00:00",
+      "elapsed_s": 275.591,
+      "max_rss_kib": 350776,
+      "user_s": 129.303,
+      "system_s": 40.051,
+      "passed": 30
+    },
+    "main-retry-browser-restricted": {
+      "rc": 0,
+      "sha": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+      "at": "2026-12-17T21:18:41+00:00",
+      "elapsed_s": 386.78,
+      "max_rss_kib": 356332,
+      "user_s": 188.201,
+      "system_s": 29.383,
+      "passed": 5,
+      "pytest_seconds": 372.328,
+      "outcomes": {
+        "passed": 5
+      }
+    }
+  },
+  "services": {
+    "revision": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+    "migrate-pg": {
+      "rc": 0,
+      "elapsed_s": 2.043
+    },
+    "check-pg": {
+      "rc": 0,
+      "elapsed_s": 1.31
+    },
+    "pg-redis": {
+      "rc": 0,
+      "elapsed_s": 34.531,
+      "passed": 37,
+      "deselected": 0
+    }
+  },
+  "checks": {
+    "main-backend.jsonl": "62c1b56d73cdb1bdd8232042bc8b86e616bc0b1f007a2feef4e577e4531de6e7",
+    "main-browser.jsonl": "d3ba1980d2fc93a5a104db7b068b3891a380ee570fcbc518142a0644a28a02b3",
+    "main-browser-restricted.jsonl": "8aeeabacabde4eb0af91428bc2f2d49d3dd8c7c4f73aafbe7a9c45f5e1d2fe70",
+    "main-retry-browser-restricted.jsonl": "3bad20c7bf4cf6dd6c4deaa27d96f4dfbc955fd9c1633e45b104ed708fec75bb"
+  }
+}

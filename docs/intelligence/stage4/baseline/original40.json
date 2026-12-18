@@ -1,0 +1,86 @@
+{
+  "tag": "original40",
+  "source_trees": {
+    "e11e8fc4a064bcb6bb59eb1e77e997b00daf2f95": {
+      "backend": "73b47f21cc4d4cf35d9f4e121c8ef8282bb60b03",
+      "frontend": "33721a24285569ebccb725316cdc5d1c2bec5dea",
+      "scripts": "feee5caa6f662e5258f42e02076907c2fd012347"
+    }
+  },
+  "calls": {
+    "original40-lint": {
+      "rc": 0,
+      "sha": "e11e8fc4a064bcb6bb59eb1e77e997b00daf2f95",
+      "at": "2026-12-17T20:58:06+00:00",
+      "elapsed_s": 0.257,
+      "max_rss_kib": 20028,
+      "user_s": 0.25,
+      "system_s": 0.071
+    },
+    "original40-deps": {
+      "rc": 0,
+      "sha": "e11e8fc4a064bcb6bb59eb1e77e997b00daf2f95",
+      "at": "2026-12-17T20:58:06+00:00",
+      "elapsed_s": 0.983,
+      "max_rss_kib": 30752,
+      "user_s": 0.549,
+      "system_s": 0.125
+    },
+    "original40-unit": {
+      "rc": 0,
+      "sha": "e11e8fc4a064bcb6bb59eb1e77e997b00daf2f95",
+      "at": "2026-12-17T20:58:07+00:00",
+      "elapsed_s": 9.365,
+      "max_rss_kib": 144988,
+      "user_s": 8.831,
+      "system_s": 2.116,
+      "passed": 82
+    },
+    "original40-build": {
+      "rc": 0,
+      "sha": "e11e8fc4a064bcb6bb59eb1e77e997b00daf2f95",
+      "at": "2026-12-17T20:58:17+00:00",
+      "elapsed_s": 24.603,
+      "max_rss_kib": 670496,
+      "user_s": 26.534,
+      "system_s": 4.189
+    },
+    "original40-migration": {
+      "rc": 0,
+      "sha": "e11e8fc4a064bcb6bb59eb1e77e997b00daf2f95",
+      "at": "2026-12-17T20:58:41+00:00",
+      "elapsed_s": 2.499,
+      "max_rss_kib": 62120,
+      "user_s": 1.6,
+      "system_s": 0.227
+    },
+    "original40-schema": {
+      "rc": 0,
+      "sha": "e11e8fc4a064bcb6bb59eb1e77e997b00daf2f95",
+      "at": "2026-12-17T20:58:44+00:00",
+      "elapsed_s": 1.944,
+      "max_rss_kib": 61268,
+      "user_s": 1.394,
+      "system_s": 0.105
+    },
+    "original40-backend": {
+      "rc": 0,
+      "sha": "e11e8fc4a064bcb6bb59eb1e77e997b00daf2f95",
+      "at": "2026-12-17T20:58:46+00:00",
+      "elapsed_s": 219.116,
+      "max_rss_kib": 225100,
+      "user_s": 129.778,
+      "system_s": 13.995,
+      "passed": 1161,
+      "pytest_seconds": 211.431,
+      "outcomes": {
+        "passed": 1161,
+        "skipped": 4
+      }
+    }
+  },
+  "services": {},
+  "checks": {
+    "original40-backend.jsonl": "78c3485b562b2def2313cee9c90cbc35f61f18a3f300dfd955dce5ba363a6a86"
+  }
+}
