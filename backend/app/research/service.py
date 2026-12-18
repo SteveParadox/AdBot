@@ -944,7 +944,11 @@ class Research:
                 self.result_quality = "partial"
                 continue
             valid.append(claim)
-        valid, self.evidence_graph, disputed, contextual = reconcile(valid, retained, self.sources)
+        if self.mode == Mode.SHOPPING:
+            review = shopping_review.reconcile_offers(valid, retained, self.sources, self.products)
+        else:
+            review = reconcile(valid, retained, self.sources)
+        valid, self.evidence_graph, disputed, contextual = review
         self.claims = valid
         conflicts = len(self.evidence_graph["conflicts"])
         self.metrics.update(evidence_conflicts=conflicts, disputed_claims=disputed,
