@@ -10,7 +10,7 @@ import math
 import re
 
 from .classification import _forms
-from .evidence_roles import has_denial, retracted, secondary_role, status_only
+from .evidence_roles import denial_spans, has_denial, retracted, secondary_role, status_only
 from .routing import words
 
 
@@ -44,7 +44,7 @@ _PROMOTIONAL = _pattern(
     r"solutions?|assistance|specialists?|options?|information|range|bundle"
 )
 _CONTRARY = _pattern(
-    r"neither|forbids?|denies|disallows?|ineligible|disabled|unavailable|disregarded|rather than|"
+    r"neither|forbids?|denies|disallows?|ineligible|disabled|unavailable|excluded|disregarded|rather than|"
     r"instead|without|not permitted|exclusive(?:ly)?|roadmap|except|nowhere|restricted to"
 )
 _ATTRIBUTED = _pattern(
@@ -212,13 +212,53 @@ def _also_offered(text, noun):
     return False
 
 
-def _conflicting(text, denied, mention, *, direct, secondary):
+_ADJUNCT = re.compile(
+    r"(?:without(?: (?:needing|requiring|having to|the need for))?|instead of|rather than|"
+    r"exclud(?:es?|ing)|(?:not|never|n['’]t) (?:need|require)(?: to)?|no need (?:to|for))\s+"
+)
+_REVERSAL = _pattern(
+    r"(?:that|this|it|these|those) (?:is|are|was|were) (?:actually )?not "
+    r"(?:possible|true|provided|included|offered|available|correct|supported|allowed)"
+)
+
+
+def _separate_condition(text, subject):
+    """Test the scope of an adjunct, leaving the entire premise visible to review.
+
+    'Maps parcels. Parcels can be mapped without a permit' repeats an
+    object outside the denial. 'Sold without maps' denies the object.
+    Keep the veto for an unresolved referent or any additional negation.
+    """
+    spans = {m.start() for m in denial_spans(text)} | {m.start() for m in _CONTRARY.finditer(text)}
+    if not spans or not subject:
+        return False
+    for start in spans:
+        qualifier = _ADJUNCT.match(text, start)
+        if not qualifier:
+            return False
+        complement = re.split(r"[.;!?]|\s+(?:but|however|although)\s+", text[qualifier.end():], maxsplit=1)
+        ref = _terms(complement[0]) - {"any", "other", "such", "them", "those", "one", "that"}
+        if not ref or re.match(r"^(?:it|them|that|this|those|these|either|any such)\b", complement[0]):
+            return False
+        remainder = text[:start] + " " + (complement[1] if len(complement) == 2 else "")
+        if ref & (_terms(subject) | _terms(remainder)):
+            return False
+    return True
+
+
+def _conflicting(text, denied, mention, *, direct, secondary, subject=""):
     parts = re.split(r"(?<=[.!?;])\s+|\s+(?:but|however|although)\s+", text, maxsplit=1, flags=re.I)
     if len(parts) < 2:
         return False
     first, second = parts
+    if _REVERSAL.search(second):
+        return True
     incompatible = _INCOMPATIBLE.search(second)
-    if (_ATTRIBUTED.search(second) and (denied or incompatible)) or (mention and incompatible and denied):
+    if _ATTRIBUTED.search(second) and (denied or incompatible):
+        return True
+    if denied and _separate_condition(text, subject):
+        return False
+    if mention and incompatible and denied:
         return True
     repeated = (_terms(first) & _terms(second)) - {"item", "model", "one", "product", "service"}
     reversed_claim = mention and mention.start() > len(first) and has_denial(first)
@@ -288,7 +328,7 @@ def read(item, subject):
     incomplete = bool(conditional or _PREREQUISITE.search(text) or "?" in text or status_only(text) or _needs_detail(text)
                       or len(missing) > 1 or any(_topic_only(text, value) for value in audiences))
     secondary = external or bool(role and not direct and not incomplete)
-    conflict = retracted(text) or _conflicting(text, denied, mention, direct=direct, secondary=secondary)
+    conflict = retracted(text) or _conflicting(text, denied, mention, direct=direct, secondary=secondary, subject=subject)
     weak = bool(_PROMOTIONAL.search(lead if direct else text))
     explicit = bool(direct and offer and not denied and not role and
                     lead[:offer.start()].strip() in {"", "a", "an", "we", "this", "the"} and

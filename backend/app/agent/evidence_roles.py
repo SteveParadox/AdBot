@@ -126,6 +126,11 @@ def has_denial(text):
     return bool(_NEGATIVE.search(text))
 
 
+def denial_spans(text):
+    """Locations of explicit negatives for clause-level scope checks."""
+    return _NEGATIVE.finditer(text)
+
+
 _SUPPLY = re.compile(
     r"^(?:it|this|we|they) (?:(?:only|solely|exclusively) )?"
     r"(?:offers?|sells?|provides?|supply|supplies)\b", re.I,
