@@ -11,10 +11,9 @@ from threading import Lock
 from types import MappingProxyType
 
 from ..config import settings
-from ..research.graph import Observations, subject_supported
-from ..research.integrity import quantities, quoted_support
-from ..research.statements import anchors, named, statements as split_statements
-from .coordination import dispatch, reserve as reserve
+from ..research.graph import Observations, cited_measurements, subject_supported
+from ..research.integrity import quoted_support
+from .coordination import VERSION, dispatch, reserve as reserve
 from .research import comparison_number_supported
 from .review_protocol import Assertion, Finding, Review, digest, publication
 
@@ -70,33 +69,12 @@ def investigate(assertions, excerpts, index, checkpoint=None):
     for item in assertions:
         if checkpoint:
             checkpoint()
-        values = quantities(item.text)
-        if not values:
-            continue
         contrary = {}
-        entities = named(item.text)
-        for ref in item.references:
-            quote = excerpts[ref]
-            if quote == item.text:
-                continue
-            if ref not in sources:
-                parsed = []
-                for part in split_statements(quote):
-                    if checkpoint:
-                        checkpoint()
-                    if numbers := quantities(part):
-                        parsed.append((part, numbers))
-                sources[ref] = parsed
-            for part, numbers in sources[ref]:
-                if part == item.text or not values.intersection(numbers):
-                    continue
-                # A citation may also give the same number for another
-                # entity. Do not transfer that entity's disputes.
-                if entities and not entities.intersection(anchors(part)) and named(part):
-                    continue
-                if checkpoint:
-                    checkpoint()
-                contrary.update(index.contrary(part, checkpoint))
+        citations = ((ref, excerpts[ref]) for ref in item.references)
+        for part in cited_measurements(item.text, citations, sources, checkpoint):
+            contrary.update(index.contrary(part, checkpoint))
+            if len(contrary) >= 20:
+                break
         if contrary:
             # One bounded finding per claim even with duplicate citations.
             findings.append(Finding("researcher", item.number, "disputed_attribution", tuple(contrary)[:20]))
@@ -116,7 +94,7 @@ def _current(rows, evidence):
 
 async def review(runner, claims, verification, claim_checks, evidence, subjects=()):
     """Reconcile the verifier with objective citations and independent vetoes."""
-    runner.memory["claim_review"] = {"version": 3, "mode": "pending", "vetoes": 1}
+    runner.memory["claim_review"] = {"version": VERSION, "mode": "pending", "vetoes": 1}
     runner.memory["review_stamp"] = "pending"
     if (len(claims) > 30 or len(evidence) > 200 or sum(len(row["quote"]) for row in evidence.values()) > 1_000_000
             or any(type(key) is not str or row.get("id", key) != key for key, row in evidence.items())):
@@ -143,7 +121,7 @@ async def review(runner, claims, verification, claim_checks, evidence, subjects=
     observations = tuple((key, row["quote"]) for key, row in evidence.items())
     parallel = hasattr(runner, "token") and delegate_review(assertions, observations, settings().agent_parallel_review)
     factual = bool(getattr(runner, "research_mode", False))
-    receipt = {"version": 3, "mode": "paired" if parallel else "inline",
+    receipt = {"version": VERSION, "mode": "paired" if parallel else "inline",
                "assertions": len(assertions), "observations": len(observations)}
     if assertions:
         attached = bool(runner.memory.get("evidence"))
@@ -244,7 +222,7 @@ def _reviewed(claims, memory, stored, verification):
     if review["version"] == 1 and "review_stamp" not in memory:
         return (review.get("observations") == len(stored)
                 and _recheck_legacy(claims, stored, verbatim_only=False))
-    return (review.get("version") == 3 and memory.get("review_stamp") == digest(review)
+    return (review.get("version") == VERSION and memory.get("review_stamp") == digest(review)
             and review.get("verifier") == digest(verification)
             and review.get("publication") == publication(
                 ((claim["text"], claim["evidence_ids"]) for claim in claims), stored))

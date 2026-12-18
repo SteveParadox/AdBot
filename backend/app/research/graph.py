@@ -106,6 +106,61 @@ def _supports(text, quotes):
             and quoted_support(text, quotes))
 
 
+def _measurement_scope(text):
+    """A year shared by two measured statements is not a shared measurement."""
+    values = quantities(text)
+    dates = set(PERIOD.findall(text)) if values else set()
+    if dates and len(values) > 1:
+        values = {(u, v) for u, v in values if u not in ("", "date") or str(v) not in dates} or values
+    return values, dates
+
+
+def cited_measurements(text, citations, cache, checkpoint=None):
+    """Find alternate wording worth checking against all observations.
+
+    Use each source sentence separately. Other entities and unrelated
+    periods in the same passage must not lend their disputes to this claim.
+    The parse cache belongs only to this frozen set of observations.
+    """
+    values, dates = _measurement_scope(text)
+    if not values:
+        return
+    entities = named(text)
+    dated, direct = [], set()
+    for identifier, quote in citations:
+        if quote == text:
+            direct.update(values)
+            continue  # The whole assertion is already checked verbatim.
+        if identifier not in cache:
+            parts = []
+            for part in statements(quote):
+                if checkpoint:
+                    checkpoint()
+                amounts, periods = _measurement_scope(part)
+                if amounts:
+                    parts.append((part, amounts, periods))
+            cache[identifier] = parts
+        for part, amounts, periods in cache[identifier]:
+            overlap = values.intersection(amounts)
+            if not overlap or (dates and dates.isdisjoint(periods)):
+                continue
+            if entities and not entities.intersection(anchors(part)) and named(part):
+                continue
+            if checkpoint:
+                checkpoint()
+            if periods and not dates:
+                dated.append((part, overlap))
+            else:
+                direct.update(overlap)
+                if part != text:
+                    yield part
+    # A dated observation can be the sole basis for a paraphrase. When
+    # an undated witness exists, do not also use a historic price match.
+    for part, overlap in dated:
+        if overlap - direct:
+            yield part
+
+
 def claim_links(claim, evidence, sources):
     """Whole-claim corroboration must be assessed per source before grouping.
 
@@ -153,6 +208,7 @@ def reconcile(claims, evidence, sources):
     """Recheck conflicts across batches, keep disputed observations out of memory."""
     observations = Observations(evidence)
     conflicts = {}
+    parsed = {}
     resolved, nodes, seen = [], [], set()
     disputed = context_only = 0
 
@@ -200,20 +256,17 @@ def reconcile(claims, evidence, sources):
         opposing = {}
         if claim["kind"] == "fact":
             opposing = observations.contrary(claim["text"])
-            # The model may paraphrase a disputed measurement. If the cited
-            # observation is a single sentence with that exact quantity, also
-            # check its own wording against the rest of the corpus.
-            expected = quantities(claim["text"])
-            if expected and not opposing:
+            if not opposing:
+                citations = ((i, evidence[i]["quote"]) for i in ids if evidence[i].get("kind") != "structured")
+                for part in cited_measurements(claim["text"], citations, parsed):
+                    opposing = observations.contrary(part)
+                    if opposing:
+                        break
+            if not opposing:
                 for i in ids:
                     row = evidence[i]
-                    if row.get("kind") == "structured":
+                    if row.get("kind") == "structured" and quantities(claim["text"]):
                         opposing = observations.contrary(row["quote"], table=True, claim=claim["text"])
-                    elif (
-                        not re.search(r"(?<=[.!?])\s+", row["quote"])
-                        and expected == quantities(row["quote"])
-                    ):
-                        opposing = observations.contrary(row["quote"])
                     if opposing:
                         break
         if opposing:
