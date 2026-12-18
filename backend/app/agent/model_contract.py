@@ -210,16 +210,11 @@ def rejection_diagnostic(raw, *, native=False):
     if not raw:
         return "", False, False
 
-    def refused(data):
-        # Native backends can return either a native failure or the
-        # surrounding gateway's OpenAI-compatible error envelope.
-        return explicit_refusal(data, native=False) or (native and explicit_refusal(data, native=True))
-
     try:
         value = _json(raw)
     except (ValueError, RecursionError):
         markers = _invalid_metadata(raw)
-        if refused(markers):
+        if explicit_refusal(markers, native=native):
             return "", False, True
         if _generated(markers):
             return "", True, False
@@ -229,7 +224,7 @@ def rejection_diagnostic(raw, *, native=False):
     if not isinstance(value, dict):
         return "", False, False
     error = value.get("error", value)
-    if refused(value):
+    if explicit_refusal(value, native=native):
         return "", False, True
     if isinstance(error, dict) and error.get("code") in ("tool_use_failed", "json_validate_failed"):
         return error["code"], True, False
@@ -241,20 +236,28 @@ def rejection_diagnostic(raw, *, native=False):
     return " ".join(value for value in fields if isinstance(value, str) and len(value) <= 512), False, False
 
 
+def _declined(item):
+    return any(_fields(item, "refusal")) or any(
+        _blocked(token) for token in _fields(item, "status", "code", "type", "reason", "finish_reason", "done_reason")
+    )
+
+
 def explicit_refusal(data, *, native):
+    """Check both endpoint and gateway metadata, never parse the generated text."""
     for envelope in chain((data,), _fields(data, "error")):
-        if any(_fields(envelope, "refusal")) or any(
-                _blocked(token) for token in _fields(envelope, "status", "code", "type", "reason")):
-            return True
-        groups = ([envelope],) if native else _fields(envelope, "choices")
-        for choices in groups:
-            if not isinstance(choices, list):
-                continue
-            for choice in choices:
-                if any(_blocked(v) for v in _fields(choice, "done_reason" if native else "finish_reason")):
+        choices = (item for group in _fields(envelope, "choices") if isinstance(group, list) for item in group)
+        # Check the configured shape first. A valid response in that shape
+        # cannot override a refusal attached by a proxy in the other shape.
+        candidates = chain((envelope,), choices) if native else chain(choices, (envelope,))
+        for candidate in candidates:
+            if _declined(candidate):
+                return True
+            for message in _fields(candidate, "message"):
+                if _declined(message):
                     return True
-                if any(any(_fields(msg, "refusal")) for msg in _fields(choice, "message")):
-                    return True
+                for content in _fields(message, "content"):
+                    if isinstance(content, list) and any(_declined(part) for part in content):
+                        return True
     return False
 
 
