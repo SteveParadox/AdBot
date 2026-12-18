@@ -8,7 +8,7 @@ from app import worker
 from app.agent import coordination, publication
 from app.agent.review_protocol import Assertion, Review
 from app.agent.runner import AgentRunner
-from app.db import Job, Lease, NetworkAssignment, transaction
+from app.db import AgentTask, Job, Lease, NetworkAssignment, transaction
 from test_publication_authority import start  # noqa: F401
 
 
@@ -64,16 +64,14 @@ async def test_partial_lease_loss_between_heartbeats(start, monkeypatch, operati
             assert session.scalar(select(Lease.name).where(Lease.token == "replacement"))
 
 
-def test_expiry_while_writing_cannot_commit_a_new_debit(client, target, monkeypatch):
-    from app.jobs import claim
-    from test_agent import new_task
-    from app.config import settings
-
-    monkeypatch.setattr(settings(), "ai_provider", "local")
-    new_task(client, target, memory_enabled=False)
-    runner = AgentRunner(*claim())
+@pytest.mark.parametrize("expired", ["lease", "task"])
+@pytest.mark.parametrize("operation", ["reserve", "start"])
+def test_expiry_while_writing_cannot_commit_a_new_debit(start, monkeypatch, expired, operation):  # noqa: F811
+    runner = AgentRunner(*start(memory_enabled=False))
     with transaction() as session:
         deadline = session.get(Job, runner.id).lease_until
+        task = session.get(AgentTask, runner.id)
+        task.memory = {**task.memory, "adaptive_budget": {**task.memory["adaptive_budget"], "deadline": deadline - 1}}
     charge = coordination._charge
     clock = SimpleNamespace(time=coordination.time.time)
     monkeypatch.setattr(coordination, "time", clock)
@@ -81,11 +79,17 @@ def test_expiry_while_writing_cannot_commit_a_new_debit(client, target, monkeypa
 
     def expire(*args):
         debit = charge(*args)
-        clock.time = lambda: deadline + 1
+        clock.time = lambda: deadline + (1 if expired == "lease" else -.5)
         return debit
 
     monkeypatch.setattr(coordination, "_charge", expire)
-    with pytest.raises(InterruptedError):
-        coordination.reserve(runner.id, runner.token)
+    with pytest.raises(InterruptedError if expired == "lease" else publication.DeadlineExpired):
+        if operation == "reserve":
+            coordination.reserve(runner.id, runner.token)
+        else:
+            observed = (("proof", "A quoted product field."),)
+            review = Review((Assertion(1, observed[0][1], ("proof",)),), observed, (), False)
+            coordination._transition(coordination.Parent.bind(runner, review, "review"), "start")
     with transaction() as session:
-        assert "review_units" not in session.get(Job, runner.id).execution_state
+        ledger = session.get(Job, runner.id).execution_state
+        assert not {"review_units", "review_ledger"} & ledger.keys()
