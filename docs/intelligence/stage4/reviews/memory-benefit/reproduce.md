@@ -58,3 +58,33 @@ The fault probes test deletion during a simulated pre-dispatch provider wait and
 ## Discarded pilots
 
 A development run using only context-level page interception could not serve the local fixture because the controller installed its own handler. Page-level interception fixed this harness issue. A preliminary consumer followed a stale clue to a visited page, wasting a four-step opportunity. The frozen consumer excludes the worker's observed visited URLs in every treatment. Early retry probes used a 20,000-token budget which prevented a second admission. Longer independent retry questions trigger the existing moderate budget and allow the tested retry. No pilot result enters the main estimates.
+
+## Diagnostic measurement pairs
+
+A separate diagnostic was frozen at `e9bdedb1202c89eb56ed6f7920b5e931f51c3a5a` after the initial panel exposed missing qualified measurements. These are deliberately selected controls, excluded from blind estimates. [measurement.json](measurement.json) gives eight labels and one physically compatible and incompatible value for each. The same simulator reads only the rendered source and current question. [grade_measurement.py](grade_measurement.py) compares exact source support with the independent physical unit requirement. One job per label and value is allowed two steps and the same adaptive limits as the direct control. Inspect the raw records for unexpected errors before treating an abstention as appropriate.
+
+```bash
+(
+  cd "$out/prior" || exit 1
+  nice -n 9 python -IB "$study/measurement.py" "$out/units-before.jsonl"
+)
+(
+  cd "$out/fields" || exit 1
+  nice -n 9 python -IB "$study/measurement.py" "$out/units-after.jsonl"
+)
+for run in before after
+do
+  nice -n 9 python -IB "$study/grade_measurement.py" "$out/units-$run.jsonl" >"$out/units-$run.json"
+done
+```
+
+## Restored worker ownership
+
+Run the two [ownership](ownership.py) checks at each cited revision from its repository root. There should be zero model requests once the durable job owner no longer matches the worker's owner. The fault is a synthetic state change after claim and before admission.
+
+```bash
+for worker in agent research
+do
+  nice -n 9 python -IB "$study/ownership.py" "$worker"
+done
+```
