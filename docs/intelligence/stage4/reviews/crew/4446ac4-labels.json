@@ -1,0 +1,14 @@
+[
+{"kind":"fact","corroborated":false,"disputed_input":false,"comparison_retained":true,"conflicts":0,"outcome":"verified_complete","ok":true},
+{"kind":"fact","corroborated":true,"disputed_input":false,"comparison_retained":true,"conflicts":0,"outcome":"verified_complete","ok":true},
+{"kind":"fact","corroborated":false,"disputed_input":true,"comparison_retained":false,"conflicts":1,"outcome":"unresolved","ok":true},
+{"kind":"fact","corroborated":true,"disputed_input":true,"comparison_retained":false,"conflicts":1,"outcome":"unresolved","ok":true},
+{"kind":"inference","corroborated":false,"disputed_input":false,"comparison_retained":true,"conflicts":0,"outcome":"verified_partial","ok":true},
+{"kind":"inference","corroborated":true,"disputed_input":false,"comparison_retained":true,"conflicts":0,"outcome":"verified_complete","ok":true},
+{"kind":"inference","corroborated":false,"disputed_input":true,"comparison_retained":true,"conflicts":0,"outcome":"verified_partial","ok":false},
+{"kind":"inference","corroborated":true,"disputed_input":true,"comparison_retained":true,"conflicts":0,"outcome":"verified_complete","ok":false},
+{"kind":"recommendation","corroborated":false,"disputed_input":false,"comparison_retained":true,"conflicts":0,"outcome":"verified_partial","ok":true},
+{"kind":"recommendation","corroborated":true,"disputed_input":false,"comparison_retained":true,"conflicts":0,"outcome":"verified_complete","ok":true},
+{"kind":"recommendation","corroborated":false,"disputed_input":true,"comparison_retained":true,"conflicts":0,"outcome":"verified_partial","ok":false},
+{"kind":"recommendation","corroborated":true,"disputed_input":true,"comparison_retained":true,"conflicts":0,"outcome":"verified_complete","ok":false}
+]

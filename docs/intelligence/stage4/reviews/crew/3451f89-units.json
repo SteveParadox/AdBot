@@ -1,0 +1,23 @@
+[
+{"attribute":"weight","relation":"valid","subject":"Oak Gate","quoted_actor":"Oak Gate","pattern":"The weight of {} is 35 kg.","gaps":[],"publishable":true,"feedback":[]},
+{"attribute":"weight","relation":"incompatible","subject":"Oak Gate","quoted_actor":"Oak Gate","pattern":"The weight of {} is 35 cm.","gaps":[],"publishable":true,"feedback":[]},
+{"attribute":"weight","relation":"negative","subject":"Oak Gate","quoted_actor":"Oak Gate","pattern":"The weight of {} is not 35 kg.","gaps":["question_focus"],"publishable":false,"feedback":[]},
+{"attribute":"mass","relation":"valid","subject":"Oak Gate","quoted_actor":"Oak Gate","pattern":"The mass of {} is 350 g.","gaps":[],"publishable":true,"feedback":[]},
+{"attribute":"mass","relation":"incompatible","subject":"Oak Gate","quoted_actor":"Oak Gate","pattern":"The mass of {} is 350 m.","gaps":[],"publishable":true,"feedback":[]},
+{"attribute":"mass","relation":"negative","subject":"Oak Gate","quoted_actor":"Oak Gate","pattern":"The mass of {} is not 350 g.","gaps":["question_focus"],"publishable":false,"feedback":[]},
+{"attribute":"height","relation":"valid","subject":"Oak Gate","quoted_actor":"Oak Gate","pattern":"The height of {} is 140 cm.","gaps":[],"publishable":true,"feedback":[]},
+{"attribute":"height","relation":"incompatible","subject":"Oak Gate","quoted_actor":"Oak Gate","pattern":"The height of {} is 140 g.","gaps":[],"publishable":true,"feedback":[]},
+{"attribute":"height","relation":"negative","subject":"Oak Gate","quoted_actor":"Oak Gate","pattern":"The height of {} is not 140 cm.","gaps":["question_focus"],"publishable":false,"feedback":[]},
+{"attribute":"width","relation":"valid","subject":"Oak Gate","quoted_actor":"Oak Gate","pattern":"The width of {} is 0.8 m.","gaps":[],"publishable":true,"feedback":[]},
+{"attribute":"width","relation":"incompatible","subject":"Oak Gate","quoted_actor":"Oak Gate","pattern":"The width of {} is €35.","gaps":[],"publishable":true,"feedback":[]},
+{"attribute":"width","relation":"negative","subject":"Oak Gate","quoted_actor":"Oak Gate","pattern":"The width of {} is not 0.8 m.","gaps":["question_focus"],"publishable":false,"feedback":[]},
+{"attribute":"length","relation":"valid","subject":"Oak Gate","quoted_actor":"Oak Gate","pattern":"The length of {} is 12 mm.","gaps":[],"publishable":true,"feedback":[]},
+{"attribute":"length","relation":"incompatible","subject":"Oak Gate","quoted_actor":"Oak Gate","pattern":"The length of {} is 12 kg.","gaps":[],"publishable":true,"feedback":[]},
+{"attribute":"length","relation":"negative","subject":"Oak Gate","quoted_actor":"Oak Gate","pattern":"The length of {} is not 12 mm.","gaps":["question_focus"],"publishable":false,"feedback":[]},
+{"attribute":"depth","relation":"valid","subject":"Oak Gate","quoted_actor":"Oak Gate","pattern":"The depth of {} is 45 cm.","gaps":[],"publishable":true,"feedback":[]},
+{"attribute":"depth","relation":"incompatible","subject":"Oak Gate","quoted_actor":"Oak Gate","pattern":"The depth of {} is 45 kg.","gaps":[],"publishable":true,"feedback":[]},
+{"attribute":"depth","relation":"negative","subject":"Oak Gate","quoted_actor":"Oak Gate","pattern":"The depth of {} is not 45 cm.","gaps":["question_focus"],"publishable":false,"feedback":[]},
+{"attribute":"price","relation":"valid","subject":"Oak Gate","quoted_actor":"Oak Gate","pattern":"The price of {} is €35.","gaps":[],"publishable":true,"feedback":[]},
+{"attribute":"price","relation":"incompatible","subject":"Oak Gate","quoted_actor":"Oak Gate","pattern":"The price of {} is 35 m.","gaps":["question_focus"],"publishable":false,"feedback":[]},
+{"attribute":"price","relation":"negative","subject":"Oak Gate","quoted_actor":"Oak Gate","pattern":"The price of {} is not €35.","gaps":["question_focus"],"publishable":false,"feedback":[]}
+]

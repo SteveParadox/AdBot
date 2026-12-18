@@ -1,0 +1,9 @@
+[
+{"stage":"control","reached":true,"runs":1,"pending":0,"status":"completed","lease_open":false,"outcome":"NoneType","units":2,"ticket":false,"staged_memory":1,"final_memory":1,"verified_events":1,"completed_events":1,"result":true},
+{"stage":"handoff","reached":true,"runs":1,"pending":0,"status":"completed","lease_open":false,"outcome":"CancelledError","units":2,"ticket":false,"staged_memory":0,"final_memory":1,"verified_events":1,"completed_events":1,"result":true},
+{"stage":"memory","reached":true,"runs":1,"pending":0,"status":"completed","lease_open":false,"outcome":"CancelledError","units":2,"ticket":false,"staged_memory":1,"final_memory":1,"verified_events":1,"completed_events":1,"result":true},
+{"stage":"committed","reached":true,"runs":1,"pending":0,"status":"completed","lease_open":false,"outcome":"CancelledError","units":2,"ticket":false,"staged_memory":1,"final_memory":1,"verified_events":1,"completed_events":1,"result":true},
+{"stage":"startup","reached":true,"runs":0,"pending":0,"status":"running","lease_open":true,"outcome":"CancelledError","units":0,"ticket":false,"staged_memory":0,"final_memory":0,"verified_events":0,"completed_events":0,"result":false},
+{"stage":"admission","reached":true,"runs":1,"pending":0,"status":"running","lease_open":true,"outcome":"CancelledError","units":2,"ticket":true,"staged_memory":0,"final_memory":0,"verified_events":0,"completed_events":0,"result":false},
+{"stage":"child","reached":true,"runs":1,"pending":0,"status":"running","lease_open":true,"outcome":"CancelledError","units":2,"ticket":false,"staged_memory":0,"final_memory":0,"verified_events":0,"completed_events":0,"result":false}
+]

@@ -1,0 +1,10 @@
+[
+{"test":"clean","all_cited":false,"expected":true,"agent":true,"quick":true,"feedback":[]},
+{"test":"clean","all_cited":false,"expected":false,"agent":false,"quick":false,"feedback":["conflicting_observation for claim 1"]},
+{"test":"before","all_cited":false,"expected":true,"agent":true,"quick":true,"feedback":[]},
+{"test":"before","all_cited":false,"expected":false,"agent":false,"quick":false,"feedback":["conflicting_observation for claim 1"]},
+{"test":"after","all_cited":false,"expected":true,"agent":true,"quick":true,"feedback":[]},
+{"test":"after","all_cited":false,"expected":false,"agent":false,"quick":false,"feedback":["conflicting_observation for claim 1"]},
+{"test":"both","all_cited":false,"expected":true,"agent":true,"quick":true,"feedback":[]},
+{"test":"both","all_cited":false,"expected":false,"agent":false,"quick":false,"feedback":["conflicting_observation for claim 1"]}
+]
