@@ -177,9 +177,29 @@ def field_excerpt(chunk):
             and bool(chunk.get("row") or re.match(r"^[^:]{1,60}:\s+\S", text)))
 
 
+def _field_match(target, quote):
+    """A rendered field may use a past tense or inflected attribute."""
+    from ..research.requirements import terms as stems
+    return target & research_terms(quote) or stems(" ".join(target)) & stems(quote)
+
+
+def _field_warnings(chunks, criteria):
+    """Preserve adverse context on short fields without giving it positive credit."""
+    from ..research.integrity import adjacent_field_conflict
+
+    if len(chunks) < 2 or not criteria:
+        return set()
+    focus = set().union(*(topic_terms(rule) for rule in criteria))
+    fields = [c for c in chunks[:200] if field_excerpt(c) and ":" in c["quote"]]
+    targets = [c for c in fields if _field_match(focus, c["quote"])][:12]
+    return {id(other) for c in targets for other in fields
+            if c is not other and c.get("heading") == other.get("heading")
+            and adjacent_field_conflict(c["quote"], other["quote"])}
+
+
 def matching_fields(evidence, objective):
     target = topic_terms(objective)
-    return [e for e in evidence if field_excerpt(e) and target & research_terms(e["quote"])]
+    return [e for e in evidence if field_excerpt(e) and _field_match(target, e["quote"])]
 
 
 def lookup_excerpts(evidence, objective):
@@ -320,6 +340,7 @@ def capture_evidence(observation, store, step_id, entities, criteria, *, max_rec
     seen = {(source["url"].split("#", 1)[0], source["quote"], source.get("item_name", "")) for source in store}
     quotes = {(source["quote"], tuple(sorted(source.get("entities", []))), source.get("item_name", "")) for source in store}
     added = 0
+    warnings = _field_warnings(observation.get("research_chunks", ()), criteria)
     batch_limit = max(8, sum(bool(chunk.get("ranked_item") or chunk.get("collection_item")) for chunk in observation.get("research_chunks", ())))
     for chunk in observation.get("research_chunks", ()):
         quote = chunk["quote"]
@@ -329,10 +350,10 @@ def capture_evidence(observation, store, step_id, entities, criteria, *, max_rec
         hints = [item for item in criteria if topical_match(item, quote) or (
             len(terms(quote)) >= 4 and topical_match(item, context)
         ) or (
-            field_excerpt(chunk) and topic_terms(item) & research_terms(quote)
+            field_excerpt(chunk) and _field_match(topic_terms(item), quote)
             and topical_match(item, context + " " + quote)
         )]
-        relevant = bool(chunk["entities"]) if entities else bool(hints)
+        relevant = (bool(chunk["entities"]) if entities else bool(hints)) or id(chunk) in warnings
         quote_scope = (quote, tuple(sorted(chunk["entities"])), chunk.get("item_name", ""))
         if quote_scope in quotes and key not in seen and relevant:
             original = next((item for item in store if item["quote"] == quote
