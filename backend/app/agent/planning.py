@@ -479,6 +479,28 @@ def ready(state):
     ))
 
 
+def _research_content(evidence):
+    """Page reloads, new step IDs and mirrored excerpts do not change an answer."""
+    return {hashlib.sha256(" ".join(row.get("quote", "").casefold().split()).encode()).hexdigest()
+            for row in evidence}
+
+
+def reopen_research(state, evidence):
+    """Retract tentative discovery progress after no part of the answer survives.
+
+    Keep observations and action counts for audit and retries. Never rewind a
+    workflow that could have staged a dataset, a write or an artifact.
+    """
+    nodes = state["plan"]["subtasks"]
+    if any(node["kind"] not in {"research", "collect", "verify"} for node in nodes):
+        return
+    state["rejected_content"] = sorted(_research_content(evidence))
+    for node in nodes:
+        if node["status"] in {"completed", "active"}:
+            node.update(status="pending", evidence_ids=[], outcome="Additional research required")
+    _select_ready(state)
+
+
 def evaluate(state, observation, evidence, dataset_count=0, artifact=False, verified=False,
              *, collection_complete=None, source_verified=None, verified_criteria=None):
     research_ids = collect_ids = None
@@ -500,6 +522,12 @@ def evaluate(state, observation, evidence, dataset_count=0, artifact=False, veri
             for ids in by_criterion.values()
         )
         collect_ids = research_ids & set().union(*map(set, by_criterion.values())) if criteria else research_ids
+    if previous := state.get("rejected_content"):
+        if verified or _research_content(evidence).difference(previous):
+            state.pop("rejected_content")
+        else:
+            _select_ready(state)
+            return
     nodes = {node["id"]: node for node in state["plan"]["subtasks"]}
     observed_ids = {row["id"] for row in evidence}
     # Final verification is a fresh evaluation, including restored plans.
@@ -563,10 +591,14 @@ def evaluate(state, observation, evidence, dataset_count=0, artifact=False, veri
             )
     retained = {key for node in nodes.values() if node["status"] == "completed" for key in node["evidence_ids"]}
     state["observation_receipts"] = {row["id"]: _source_digest(row) for row in evidence if row["id"] in retained}
+    _select_ready(state)
+
+
+def _select_ready(state):
     available = ready(state)
     state["ready_subtasks"] = [node["id"] for node in available]
     state["active_subtask"] = available[0]["id"] if available else None
-    for node in nodes.values():
+    for node in state["plan"]["subtasks"]:
         if node["status"] == "active" and node["id"] != state["active_subtask"]:
             node["status"] = "pending"
     if available:

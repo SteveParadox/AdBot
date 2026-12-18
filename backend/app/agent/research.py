@@ -95,6 +95,18 @@ READ_RESEARCH = r"""(query) => {
      if (!section || (section[1] && ![...table.rows].some(row=>
          label(row.cells[0]).toLowerCase().startsWith(section[1].toLowerCase()+' ')))) owner='';
    }
+   // A compact display may repeat a field verbatim in its own heading.
+   // Only bind the adjacent row, never a running heading across sections.
+   const previous=table.previousElementSibling;
+   if (!owner && table.rows.length===1 && key.matches('td') && !table.caption && !table.tHead &&
+       !table.matches('[aria-label],[aria-labelledby],[summary]') &&
+       !table.closest('table table,li,[role=listitem]') && left.split(' ').length>=2 &&
+       previous?.matches('h1,h2,h3,h4,h5,h6,[role=heading]') &&
+       previous.getClientRects().length && getComputedStyle(previous).visibility==='visible' &&
+       label(previous)===heading && heading.toLowerCase().endsWith(' '+left.toLowerCase())) {
+     const subject=heading.slice(0,-left.length).trim();
+     if (/^[\p{L}\p{N}][\p{L}\p{N} -]*$/u.test(subject)) owner=subject;
+   }
    // Keep an explicit column heading distinct from the local value.
    // Null means an ambiguous mapping, not a headerless table.
    let header='';
@@ -169,7 +181,11 @@ READ_RESEARCH = r"""(query) => {
    const item = listItem ? {ranked_item:true, item_name:label(listItem.querySelector('h2,h3,h4,strong,b')),
        rank:[...listItem.parentElement.children].indexOf(listItem)+1} : rankedHeading;
    // A short label and value can be the complete answer to a field lookup.
-   if (quote.length >= 35 || (row && quote.length >= 3) || /^[^:]{1,32}:\s+\S/.test(quote)) {
+   // A concise sentence can carry the only measured value on a record.
+   // Retain its local heading and let the ordinary relevance ranker decide.
+   const measurement = node.matches('p,dd') && quote.length >= 8 &&
+     /\p{N}/u.test(quote) && /\p{L}/u.test(quote) && (hits(heading) || hits(quote));
+   if (quote.length >= 35 || measurement || (row && quote.length >= 3) || /^[^:]{1,32}:\s+\S/.test(quote)) {
      for (const [start, excerpt] of excerpts(quote)) {
        // A running page heading can outlive its card. Only attach a subject
        // to the first description inside the same unambiguous owner.

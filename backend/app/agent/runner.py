@@ -707,6 +707,11 @@ class AgentRunner(Runner):
                 from .research import citation_candidates
 
                 self.keep_research_partial(verification, objective_criteria, verification_ids, claim_checks)
+                partial = self.memory.get("research_partial") or {}
+                if (planning and not partial.get("claims")
+                        and not partial.get("verification", {}).get("supported_criteria")):
+                    from .planning import reopen_research
+                    reopen_research(planning, self.memory["evidence"])
                 previous_attempts = completion.get("attempts", []) if completion.get("evidence_ids") == sorted(evidence) else []
                 self.memory["failed_completion"] = {"evidence_ids": sorted(evidence), "attempts": [*previous_attempts, attempt][-12:]}
                 self.memory["verification_feedback"] = {
@@ -1132,7 +1137,12 @@ class AgentRunner(Runner):
                 # budget failure. Literal excerpts remain explicitly unverified.
                 # A revoked or rejected single-field proposal has no smaller
                 # claim to verify. Keep only the observed source excerpts.
-                if (not getattr(self, "reviewed_field", None)
+                # A rejected answer has already had a criterion-by-criterion
+                # review. Never resubmit the same material without its claims
+                # to obtain a weaker verdict.
+                reviewed = self.memory.get("failed_completion", {}).get("evidence_ids")
+                if (reviewed != sorted(row["id"] for row in self.memory["evidence"])
+                        and not getattr(self, "reviewed_field", None)
                         and not isinstance(exc, (ModelError, ModelBudgetExceeded)) and self.deadline - time.time() > 8):
                     await self.verify_research_partial()
                 if not self.memory.get("research_partial"):
@@ -2472,7 +2482,8 @@ class AgentRunner(Runner):
         try:
             verification = await self.ask_model("verify", {
                 "objective": self.objective, "success_criteria": criteria, "evidence": evidence, "claims": [],
-                "instructions": "Verify each criterion independently. Retain supported source excerpts even when other criteria are incomplete.",
+                "instructions": "Verify each criterion independently. Withhold conclusions where sources disagree. "
+                                "Retain supported source excerpts even when other criteria are incomplete.",
             }, Verification, wait_for_provider=False)
         except (ModelError, ModelBudgetExceeded):
             return

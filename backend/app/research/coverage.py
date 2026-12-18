@@ -15,7 +15,7 @@ from .integrity import MONEY, NUMBER, quantities
 from .ordering import order_request, ordered
 from .ranking import TOKEN, domain_group, supporting_lineages
 from .requirements import comparison_facets, fact_limits, facets, normalized, proposition, source_limit, terms
-from .statements import DENIAL, NEGATION, declared_status, statements
+from .statements import DENIAL, NEGATION, declared_status, record_supported, statements
 from .table_fields import TableField
 
 
@@ -52,6 +52,7 @@ class Part:
     tentative: bool
     location: bool
     field: TableField | None = None
+    record_subject: str = ""
 
     @cached_property
     def measures(self):
@@ -171,10 +172,11 @@ class Part:
         return False
 
 
-def _parts(text, field=None):
+def _parts(text, field=None, record_subject=""):
     # Do not split at a period inside a parenthesized field qualifier.
     # The exact two-cell shape still has to pass the field-specific guard.
     for part in ([text] if field else statements(text)):
+        owner, record_subject = record_subject, ""
         if "?" in part or _UNKNOWN.search(part):
             continue
         values = frozenset(quantities(part)) if NUMBER.search(part) else frozenset()
@@ -185,7 +187,7 @@ def _parts(text, field=None):
                        bool(_CONDITION.search(part)), values, terms(NUMBER.sub(" ", part)) if money else None,
                        bool(DENIAL.search(part) or NEGATION.search(part) or re.search(r"\b(?:never|no longer)\b", part, re.I)),
                        bool(_REASON.search(part)), bool(_TENTATIVE.search(part)),
-                       any(not event_time(m[1]) for m in _WHERE.finditer(part)), field)
+                       any(not event_time(m[1]) for m in _WHERE.finditer(part)), field, owner)
 
 
 def _context(row):
@@ -208,7 +210,10 @@ def passages(evidence):
     for key, row in evidence.items():
         field = TableField.read(row)
         context = terms(field.owner) if field and field.owner else _context(row)
-        result[key] = context, tuple(_parts(row["quote"], field))
+        subject = row.get("record_subject", "")
+        owned = (subject and row.get("extraction_method") == "rendered_dom"
+                 and subject == row.get("heading") and not row.get("row"))
+        result[key] = context, tuple(_parts(row["quote"], field, subject if owned else ""))
     return result
 
 
@@ -378,6 +383,12 @@ def _witnesses(facet, pairs, *, corroborate):
                         # ("center() Center..."). Agreement must include
                         # the entire signature and its literal description.
                         overlap = {proposal.field.label}
+                    elif (not overlap and part.record_subject and facet.kind == "detail"
+                          and not (facet.predicate or facet.numeric or facet.temporal or part.tentative)
+                          and record_supported(proposal.text, [part.text], [part.record_subject])):
+                        # The missing answer is the owner of this specific description.
+                        # Never add a free-standing page heading to the evidence body.
+                        overlap = {part.record_subject}
                     elif not overlap:
                         continue
                     if direct and part.answers(facet, context):
@@ -402,7 +413,11 @@ def _witnesses(facet, pairs, *, corroborate):
 
 def _comparison_witness(facet, distinctive, part, context, row):
     """A shortened subject can only use its own observed label."""
+    if part.field and part.field.owner and not facet.subject <= part.words and facet.subject != context:
+        return False
     if not facet.subject <= part.words | context:
+        if "table_header" in row or "table_owner" in row:
+            return False
         if row.get("extraction_method") != "rendered_dom":
             return False
         # A leading noun may repeat the heading's head without its modifiers.
