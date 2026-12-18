@@ -25,7 +25,9 @@ Combined review `8c14f11bead9dc382e728ad085303608bb52f1a3`, application `c09ccfc
 
 Combined retest `576a89e29de3a7fe5a9c9ed306c8ad58d2bfe9cf`, backend application tree `150ffa726ed58d6fcf66abca55288d2d2e90e98c`, passed all 14 independent replay, dashboard and cohort checks. Two repeated native saves for each reviewed operation left one use and one episode per task.
 
-The ordinary claim-review workstream reported 98 focused checks passing after `ef76634fee90531b65e7d58bab5dfefd0d5ffa32` and `d4397ab98340d9af4de5ec65a75da6b140670b84`, including 23 ordinary field checks. This is a separate integration dependency. Independent retesting of the combined adverse matrix is required before considering that ordinary-path defect closed.
+The ordinary claim-review workstream reported 98 focused checks passing after `ef76634fee90531b65e7d58bab5dfefd0d5ffa32` and `d4397ab98340d9af4de5ec65a75da6b140670b84`, including 23 ordinary field checks. These ordinary verification changes are a separate integration dependency. Independent combined retest `e464a301c36dbe9e5589e0636507934294da8b41`, backend application tree `1cfcec7bf1fc1130982490fd3902d0942998e7bf`, withheld all nine adverse answers in all three conditions. Ordinary and approved full-budget arms each verified 3/3 clean controls. Approved one-call verified 1/3 and continued to defer on both benign annotations. The ordinary fallback fix in that combined tree must accompany the skill changes.
+
+Independent testing also found a calendar-label regression in the combined tree. Its first date retest passed 0/6. All three training cases and three transfers succeeded on the isolated field branch. A permanent browser regression now covers inspection, issue and calibration dates with independent typed secondary fields. The ordinary coverage workstream supplied `cbad17990f4947283e9c73a0c08655dc4ee9eaa6` separately to preserve the calendar attribute through coverage checks. In combination with `883ed46e34d21f284f87b62038c036d7808e6f3e`, independent retest `91c7edc58cdb19b57e0d0588ffc6a77174db708e` (backend application tree `776e1247e9d011d013c82c17c55e03fedfdd5a92`) then verified 6/6 temporal controls with eligible candidates. The combined retest does not isolate the effect of each companion commit.
 
 ## Local gates
 
@@ -40,7 +42,7 @@ python -m pytest -q --tb=short -rs -m 'not browser' tests/test_*skill*.py tests/
 python -m pytest -q --tb=short -rs -m browser tests/test_stage4_field_review.py tests/test_stage4_field_runtime.py
 ```
 
-The first command is the pre-change gate. The final non-browser command passed 463 tests in 95.42 s. Three explicit PostgreSQL/pgvector checks were skipped on disposable SQLite and 31 browser tests were deselected. The separate field-only Chromium slice passed all 23 tests in 206.63 s, leaving eight other browser tests outside these worktree checks. Each Python run reported three dependency warnings. This slice supplies no PostgreSQL, Redis or production-service pass claim.
+The first command is the pre-change gate. At `6dae1e719628eb701a9c5085d5d41c9d65698491` the non-browser command passed 463 tests in 95.42 s. Three explicit PostgreSQL/pgvector checks were skipped on disposable SQLite and 31 browser tests were deselected. The separate field-only Chromium slice passed all 23 tests in 206.63 s, leaving eight other browser tests outside these worktree checks. The subsequent date regression passed separately in 19.24 s with `python -m pytest -q --tb=short tests/test_stage4_field_runtime.py -k calendar_fields`. It adds one browser test and no runtime changes. Each Python run reported three dependency warnings. This slice supplies no PostgreSQL, Redis or production-service pass claim.
 
 From the checkout root, the Python changes and dashboard can be checked with the following commands. The dashboard used already-installed locked dependencies with npm offline.
 
