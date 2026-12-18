@@ -173,6 +173,16 @@
     "retained_disputed": 4,
     "verified_complete_disputed": 2
   },
+  "4446ac4-literal": {
+    "agent": {
+      "accepted_consistent_or_unrelated": 13,
+      "accepted_contradicted": 10
+    },
+    "quick": {
+      "accepted_consistent_or_unrelated": 13,
+      "accepted_contradicted": 10
+    }
+  },
   "4446ac4-scheduling": {
     "drained": true,
     "passed": 20,

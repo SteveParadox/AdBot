@@ -115,6 +115,14 @@ def evaluate(file):
                 "accepted_on_resume": rows["resume"]["accepted"], "accepted_fresh": rows["clean"]["accepted"]}
     if file.stem.endswith("-browser"):
         return browser(rows, "-alias-browser" in file.stem)
+    if file.stem.endswith("-literal"):
+        verify(len(rows) == 24 and len({(r["test"], r["all_cited"]) for r in rows}) == 24,
+               "Missing literal cases")
+        summary = {}
+        for route in ("agent", "quick"):
+            summary[route] = {"accepted_consistent_or_unrelated": sum(r["expected"] and r[route] for r in rows),
+                              "accepted_contradicted": sum(not r["expected"] and r[route] for r in rows)}
+        return summary
     if file.stem.endswith("-labels"):
         verify(len(rows) == 12, "Missing claim-label controls")
         return {"retained_clean": sum(not r["disputed_input"] and r["comparison_retained"] for r in rows),

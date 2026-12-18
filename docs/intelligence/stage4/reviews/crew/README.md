@@ -1,0 +1,90 @@
+# Independent review of comparisons and specialist coordination
+
+This review found a real improvement in checking the two prices behind a numerical conclusion. It also reproduced unsupported product comparisons in the complete browser worker, a dropped counterexample under another heading, an approval reused after the review logic changed, and new verification gaps outside the first two panels. All examples use invented names, local fixtures and synthetic proposals. These figures do not measure autonomous research on the open web.
+
+## Revisions
+
+| Short label | Exact Git commit | Scope |
+|---|---|---|
+| B | `fb34c5562c4aa01cb09122041eebfb0f58ade4b8` | Starting integration, before the reconciler |
+| R | `ea7f568f0c399fcf7420b706e2c0b1efe442bd45` | First candidate, operand reconciliation |
+| M | `4446ac488b19446bba9b8dd6e94944c7ccd289ab` | Revised subject and measurement binding |
+| F | `17bd8a592738c151f313be9afbb8d346399a724e` | Independent integration change to owner-scoped observation capture |
+
+The reviewer read the production diff and developer tests, then composed [44 controlled cases](cases.tsv) before running the candidate. The cases were frozen in `526611c`. An initial import failed because settings required a local fixture credential. The adapter generated a fresh ephemeral one in `2ab3902`. The cases and expected decisions stayed unchanged. The developer subsequently received that first panel for diagnosis.
+
+The reviewer separately prepared [44 follow-up probes](followup.tsv), froze their SHA-256 at 02:22 UTC on 18 December 2026, and disclosed only the digest to the implementation team before M was frozen. The digest is `72cf05b3a836f90ced6172bd981e354388aef1e8b0c0006300b0b4f687dc6313`. Both panels are now public regression examples. The follow-up probes use new claims and observations from related families. They share a test designer, English phrasing and templates with the first panel. They are distinct from the Stage 4 acceptance set.
+
+## Proposal-level comparison
+
+Every synthetic proposal cites the first two passages and receives a favorable simulated verifier vote. A third observed passage can contradict an operand or provide context. Each panel contains 13 accurate claims, 16 unsupported claims and 15 claims whose premises or conclusions are disputed. The labels are deliberately balanced for diagnostic value. An unsupported assertion must be rejected. A disputed assertion should preserve the conflict explicitly. An accurate assertion with no material conflict should pass.
+
+[probe.py](probe.py) exercises both the agent review and durable publication check, and Quick research claim support followed by graph reconciliation. It supplies candidate assertions directly after retrieval and constructs the minimum completed plan state. It does not execute the browser, model, planner or full Quick answer workflow. The two paths share underlying comparison primitives. Repeating them does not double the independent sample count.
+
+| Revision | First panel | Follow-up | Valid accepted per panel | False approvals, first / follow-up |
+|---|---:|---:|---:|---:|
+| B | 18/44 | 16/44 | 13/13 | 26 / 28 |
+| R | 24/44 | 24/44 | 13/13 | 20 / 20 |
+| M | 44/44 | 44/44 | 13/13 | 0 / 0 |
+
+Both routes agreed on all these decisions. M's follow-up agreement has a descriptive 95% Wilson interval of 91.97–100%. A hand-selected panel with related observations cannot establish population accuracy. For instance, the first candidate treated a saving of €7 as a purchase price, and treated width and length as evidence of height. M rejected both. The broader probes below found errors after the two perfect scores.
+
+## Full browser worker
+
+[browser.py](browser.py) exercises a selected subset of the first panel in live local Chromium. The selection includes eight disputed comparisons, ten unsupported comparisons and six valid controls. Each objective names both subjects and the requested metric. A short neutral sentence makes each paragraph long enough for ordinary page extraction. The provider adapter returns the ordinary seed plan if requested, submits the candidate using matching observed IDs and optimistically approves all requested criteria. It declines to invent any additional action when evidence runs out. Only model responses are simulated. The worker must discover the page content, capture evidence, check coverage, schedule verification, commit results and expose consistent completion through the API.
+
+Each arm ran 24 distinct fixtures. Each application revision therefore has 48 attempts and 24 distinct fixtures. An arm with parallel review enabled still uses the ordinary routing policy. One load of the local page and both proposed operands were observed in every job. All three paragraphs were captured in 15/24 jobs per arm. Four opt-in jobs used inline review because only two observations remained. Seven jobs in each arm stopped before specialist review, including two valid cases. No credited publication was inferred from a status alone. The returned exact assertion, both citation identities, full verification flag, worker outcome and receipt-based publication check had to agree.
+
+| Revision | Valid published | False publications | Reviewer vetoes of invalid cases | Other invalid cases withheld | Simulated requests / agent steps per arm |
+|---|---:|---:|---:|---:|---:|
+| B | 4/6 | 12/24 | 1/18 | 5/18 | 57 / 33 |
+| R | 4/6 | 10/24 | 3/18 | 5/18 | 61 / 37 |
+| M | 4/6 | 0/24 | 13/18 | 5/18 | 81 / 57 |
+
+The two settings produced identical publication sets. The zero observed false publications on M have a Wilson upper endpoint of 13.8% per 24-job arm. A withheld invalid case that failed before review does not count as a specialist success. Even when the revised reviewer rejected a bad proposal, follow-up model requests and agent steps increased. This is an opportunity to avoid repeating a proposal when the environment offers no new evidence.
+
+| Revision | Serial median / p95 ms | Opt-in median / p95 ms | Actual delegated jobs | Delegation units |
+|---|---:|---:|---:|---:|
+| B | 3378 / 4815 | 2950 / 4864 | 13/24 | 26 |
+| R | 2366 / 5657 | 2358 / 5352 | 13/24 | 39 |
+| M | 4609 / 9206 | 4358 / 8159 | 13/24 | 39 |
+
+Times measure worker execution, excluding API setup, per-episode pacing and subsequent inspection. The test machine ran other local suites during the study. Arm order was randomized within each case with seed 205. Percentiles use nearest rank. Shared-host timing cannot isolate a scheduling speedup. Driver-process peak RSS is recorded per revision and excludes the browser tree. No real model was used. Provider calls, provider tokens and billed inference cost were all zero. Simulated requests have no meaningful token or billing estimate. Human intervention was not modeled. Keep parallel dispatch opt-in.
+
+The first partial run of R stopped at final retrieval because the local fixture client exceeded its default API rate. It was excluded. The successful script spaces starts by at least 2.4 seconds and preserves the original configured rate. All 48 attempts were repeated. No local or external rate limit was disabled.
+
+## Adversarial follow-up
+
+* [scheduling.py](scheduling.py) uses an actual AgentRunner lease and SQLite database with four deterministic roles, a four-thread I/O pool and a separate four-way admission race. R and M each passed 20/20. Exactly one parent was admitted. Partial admission spent nothing. Cancellation retained the debit. Lease recovery retained the prior dissent, fenced the old parent and charged two missing roles. A changed URL on an uncited observation invalidated reuse. An in-flight quotation change stopped publication. The durable ledger held compact indices, without fixture evidence, owner, lease token, site identity or objective text. These tests do not establish distributed PostgreSQL fairness, tenant isolation across every interface or behavior of independent remote agents.
+* [fields.py](fields.py) found same-URL deduplication losing an equal field under a distinct heading. Losing one observation let a conflicting price appear unopposed. R passed 2/6. F passed 6/6, preserving both owners, both input orders of the disagreement and zero added rows on repeat.
+* [aliases.py](aliases.py) and [alias_browser.py](alias_browser.py) test ten further subjects with abbreviated evidence under explicit headings. M matched 8/10 direct publication decisions. Each browser arm published 3/4 valid cases and one false positive. A short name under a product heading supported arithmetic, yet a conflicting price using the full name went undetected. An unrelated owner also produced a missed legitimate result in a different control. These jobs are separate from the 24-job panel.
+* [dimensions.py](dimensions.py) isolates seven supported price, weight and height statements. M passed 7/7 arithmetic checks, 5/7 initial dimension checks and 2/7 across both plus final comparison coverage. The worker missed two valid weight and height comparisons before any specialist could assess them. A product name containing “Plus” was also misread.
+* [resume.py](resume.py) reproduced a stale approval across upgrades. R accepted a purchase-price difference based on an amount saved. After lease expiry, M reused all three R review results and approved it again. The same M code rejected a fresh request. Both builds used review version 6. This is a local simulation of an upgrade between candidate revisions.
+* [labels.py](labels.py) tests a proposed price difference inside Quick research using typed claim and verifier inputs followed by final claim and objective audits. The proposal varied only by its label, the presence of a contradicting price and an extra witness for the requested base price. M retained all six valid comparisons but also four of six disputed ones. The two disputed comparisons labeled as inference or recommendation beside a corroborated fact even received verified-complete outcomes.
+* [literal.py](literal.py) tests twelve explicit comparative quotations, each once with its direct citation and once with the two measured values also cited. M accepted all ten contradicted trials in both routes, including a price direction incompatible with the actual prices. It accepted thirteen of fourteen matching or differently scoped trials. The remaining one involved a negated observation included as an extra citation. Conservative refusal on that additional citation is reported separately from false approval.
+
+These controls target deterministic agreement, privacy of the tested projection and reliable coordination. They cannot assess broad independent discovery, subjective recommendations, source truth or the behavior of a real generative verifier.
+
+## Reproduction
+
+The measured setup used Python 3.12.14, Playwright 1.56.0, SQLite 3.53.1 and Linux x86-64 with glibc 2.41. Use a clean environment with the repository's backend test dependencies and Chromium already installed. Use a full local checkout containing the audited commits. Run from the repository root. The replay driver unsets AdBot environment overrides, exports the selected backend via Git into a temporary directory and initializes an ephemeral local database. No external source or provider is needed. Browser runs use a loopback server on an ephemeral port.
+
+The direct script omits the labels from application calls. The separate grader reads the expected decisions after execution. These are public diagnostics. This arrangement does not provide a security boundary against malicious application code reading the public test files.
+
+```bash
+d=docs/intelligence/stage4/reviews/crew
+(cd "$d" && sha256sum -c INPUTS && sha256sum -c RESULTS)
+python -I "$d/audit.py" | cmp - "$d/summary.json"
+
+out=$(mktemp -d)
+python -I "$d/rerun.py" fb34c5562c4aa01cb09122041eebfb0f58ade4b8 "$out/base" \
+  --run direct followup browser
+python -I "$d/rerun.py" ea7f568f0c399fcf7420b706e2c0b1efe442bd45 "$out/first" \
+  --run direct followup browser fields scheduling
+python -I "$d/rerun.py" 4446ac488b19446bba9b8dd6e94944c7ccd289ab "$out/measurement" \
+  --run direct followup browser scheduling aliases alias-browser dimensions labels literal \
+  --resume-from ea7f568f0c399fcf7420b706e2c0b1efe442bd45
+python -I "$d/rerun.py" 17bd8a592738c151f313be9afbb8d346399a724e "$out/fields" --run fields
+```
+
+[INPUTS](INPUTS) pins the datasets, probes, replay driver and grader. [RESULTS](RESULTS) pins the raw JSON and [summary](summary.json). Filenames begin with the first seven Git characters. A bare hash contains the first direct panel. The suffix identifies the follow-up or other diagnostic. Each rerun writes its own raw results and report to a new output directory. Exclude nondeterministic timing and resource records when comparing browser repeats. The M direct, follow-up, labels, literal, aliases and dimensions reports were independently regenerated byte-for-byte through the replay driver.
