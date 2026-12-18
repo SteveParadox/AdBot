@@ -38,3 +38,9 @@ Run the following from the backend of `56f5dd4`. The preliminary red run used on
 ~~~sh
 python -m pytest -q --tb=short -m 'not browser'   tests/test_queue_contention.py tests/test_concurrency.py tests/test_concurrency_audit.py   tests/test_stage4_lease_coordination.py tests/test_stage4_assignment_recovery.py   tests/test_stage4_redelivery.py tests/test_stage4_release_batch.py   tests/test_stage4_release_order.py tests/test_worker*.py tests/test_export_recovery.py   tests/test_automation.py
 ~~~
+
+## First two comparisons
+
+* 06:28 UTC, `45d81736c191feebb7c3d47708adea9b67b30771` retains the full 48 SQL-only measurements including 560 normal deliveries and 16 controlled interruptions. Both revisions had one extra file on each persisted-loss repeat. The overdue condition failed once on main and passed both timed trials on the initial integration. Its earlier pilot failure remains separately recorded.
+* 06:28–06:30 UTC, Redis server version 7.4.12 on `sha256:bb8953020f6597e47d5d699a9910a25d77a69608dbd58e0f722940598ed85fc0`. The 64 file jobs succeeded and the initial combined-connection expectation failed on each of four trials. Separate queue and heartbeat clients were observed in all four. Chromium storage isolation and the two-client Redis atomic counter check on `56f5dd4` passed in 6.29 seconds after metering. The server was removed.
+* 06:30 UTC, scheduler-only ablation began on `1b994f5` and `8aec5bf` with the same burst and mixed queues. A supervisor reconnect left the original launcher active. Its data and process were retained without relaunch.

@@ -43,3 +43,14 @@ Across these normal queues, SQL volume rose from 23,366 to 27,215 statements. Re
 | Browser ceiling and held domain | 3,613 | 18 | 2.072 / 0.024 | 8.493 / 0.056 |
 
 The first run also recorded 8,120 statements on `3162cc1` for the multi-site case. Its wall time was just 4.698 seconds. The statement count is a more stable result than the timing ratio. Jobs still need to be scanned and loaded. Beyond 256 distinct held origins the scheduler falls back to ordinary checks for new entries. Cached refusals last at most one scan, the earliest observed expiration or half a second, whichever comes first. A newly available site can wait for the next scan. A provisional reservation made by this claim is never an external holder. A cache miss still requires the original lease acquisition and the job state update to succeed.
+
+## With Redis wakeups enabled
+
+The [Redis protocol](REDIS.md) used one worker and two delivery slots. The [recordings](redis.jsonl) and [summary](redis.summary.json) come from Redis 7.4.12 over a temporary private Unix socket, without published ports or external network interfaces. No notifications were injected. The 16 queued exports must drain from SQL even with an empty wakeup list.
+
+| Revision | Verified | Jobs/s | Median / p95 seconds | Drain seconds by round | Worker CPU seconds | SQL statements |
+|---|---:|---:|---:|---:|---:|---:|
+| `1b994f5` | 32/32 | 1.526 | 6.470 / 11.433 | 11.490, 9.483 | 4.015 | 2,173 |
+| `8aec5bf` | 32/32 | 2.830 | 3.992 / 5.775 | 5.337, 5.971 | 3.946 | 2,228 |
+
+**The original total-connection expectation failed in all four trials.** We initially expected one Redis connection from the worker process. Reviewing the server integration before the first trial identified the separate outbound manager and motivated a second, recorded check. Each worker created exactly two connections. The sampler observed one client waiting on `BLPOP` for queue traffic and one distinct publisher using `SET` for the egress heartbeat. The worker retained its pending queue read through local completions. No trial ended with a blocked reader. All job, receipt, ownership and concurrency checks passed in each trial. The separate browser isolation and real Redis counter tests both passed after metering. The disposable server was stopped and its removal checked.
