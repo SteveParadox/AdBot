@@ -1,0 +1,6 @@
+# Offline synthetic artifact grader. No application imports or production credentials.
+FROM python:3.12-slim
+WORKDIR /gym
+COPY app/cognition/learning/fixture_grader.py /gym/fixture_grader.py
+USER 65534:65534
+ENTRYPOINT ["python", "-I", "-B", "/gym/fixture_grader.py"]
