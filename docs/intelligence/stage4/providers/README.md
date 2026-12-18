@@ -1,5 +1,7 @@
 # Provider dispatch, resource accounting and failure isolation
 
+See the [independent review and corrections](independent-review.md) for the subsequent 93-case comparison, the safety and accounting defects it exposed, and the measured fixes.
+
 The original and upgraded runtimes met **6 of 26** and **26 of 26** development contracts respectively. Among the same 23 runnable probes, five repeats used 175 and 155 mock HTTP requests. These outcomes measure transport, policy and accounting behavior. They establish no model quality, answer accuracy, cost savings or Stage 4 task completion rate.
 
 ## Revisions and scope
