@@ -259,5 +259,19 @@ def test_entity_articles_and_connectors_are_part_of_the_subject(target):
         question = f"What is the workshop venue for {name}?"
         row = record(session, scope, name, "Workshop venue: Summit Hall", question=question)
         assert row and row.subject == name.casefold()
-        item, = service.context(session, scope, question)["items"]
-        assert item["subject"] == row.subject
+        for query in (question, f"{name}'s workshop venue", f"{name}: Workshop venue"):
+            item, = service.context(session, scope, query)["items"]
+            assert item["subject"] == row.subject
+
+
+def test_ambiguous_subject_boundary_with_two_observed_facts_requires_clarification(target):
+    scope = service.Scope(OWNER, target["id"])
+    with transaction() as session:
+        assert record(session, scope, "Wall of Stone", "Height: 20 m", question="Height for Wall of Stone")
+        assert record(session, scope, "Stone", "Height of wall: 15 m", question="Stone's height of wall")
+        ambiguous = service.context(session, scope, "Height of Wall of Stone")
+        assert not any(entry["kind"] == "research" for entry in ambiguous["items"])
+        for name in ("Wall of Stone", "Stone"):
+            query = "Height for Wall of Stone" if name == "Wall of Stone" else "Stone's height of wall"
+            item, = service.context(session, scope, query)["items"]
+            assert item["subject"] == name.casefold()

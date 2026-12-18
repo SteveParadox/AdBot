@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from urllib.parse import urlsplit
 
 from fastapi import HTTPException
-from sqlalchemy import Integer, Text, and_, delete, func, or_, select, text, update
+from sqlalchemy import Integer, Text, and_, delete, func, or_, select, text, tuple_, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import aliased
 
@@ -20,7 +20,7 @@ from ...config import settings
 from ...db import (AgentTask, Job, MemoryEmbedding, MemoryEntry, MemoryLink, MemoryPolicy,
                    MemoryTombstone, MemoryVersion, ResearchConversation, SkillRevision, Website)
 from ...research.ranking import tokens
-from .attribution import relevant, target
+from .attribution import relevant, targets
 from .relevance import WARNING, Terms, context_identity, pack, subjects
 from .schemas import Candidate, NativeEpisode, Search
 from .screening import safe
@@ -408,12 +408,12 @@ def retrieve(session, scope, query, *, embedding=None, model=None, for_context=F
     predicates = [MemoryEntry.search_text.regexp_match(terms.pattern(word, dialect)) for word in q]
     lexical_filter = or_(*predicates)
     lexical_order = sum(predicate.cast(Integer) for predicate in predicates)
-    focused = target(query.query) if for_context else None
+    focused = targets(query.query) if for_context else ()
     order = [lexical_order.desc(), MemoryEntry.id]
     if focused:
         # Many similarly named entities can share every token. Keep the
         # exact observed relationship eligible before truncating the pool.
-        order.insert(0, and_(MemoryEntry.subject == focused[0], MemoryEntry.predicate == focused[1],
+        order.insert(0, and_(tuple_(MemoryEntry.subject, MemoryEntry.predicate).in_(focused),
                              MemoryEntry.kind == "research", MemoryEntry.category == "semantic").desc())
     rows = list(session.scalars(base.where(lexical_filter).order_by(*order).limit(cap)))
     lists = []
@@ -450,7 +450,7 @@ def retrieve(session, scope, query, *, embedding=None, model=None, for_context=F
     lists.append(entity_rows)
     # Walking the neighbors of an already resolved field adds unrelated
     # entities. Conflict checks still cover all peers in the eligible scope.
-    resolved = focused and any((row.subject, row.predicate) == focused and row.kind == "research"
+    resolved = focused and any((row.subject, row.predicate) in focused and row.kind == "research"
                                and row.category == "semantic" for row in entity_rows)
     if entity_rows and not resolved:
         found = graph(session, scope, entity_rows[0].subject, query.at, cfg.memory_graph_depth, query.known_at)
@@ -503,11 +503,16 @@ def retrieve(session, scope, query, *, embedding=None, model=None, for_context=F
             score *= .5
         ranked.append({**data, "score": round(score, 5), "explanation": components,
                        "warning": WARNING})
+    if for_context:
+        ranked = [r for r in ranked if r["state"] != "disputed" and relevant(r, query.query, focused)]
+        # A single request can name multiple valid relations depending on
+        # where the subject begins. Ranking is not evidence for either one.
+        bindings = {(r["subject"], r["predicate"]) for r in ranked if r["kind"] == "research" and r["subject"]}
+        if len(bindings) > 1:
+            ranked = [r for r in ranked if r["kind"] != "research" or not r["subject"]]
     ranked.sort(key=lambda r: (-r["score"], r["id"]))
     selected, fingerprints = [], set()
     for row in ranked:
-        if for_context and (row["state"] == "disputed" or not relevant(row, query.query)):
-            continue
         key = context_identity(row) if for_context else (*context_identity(row), row["valid_from"])
         if key not in fingerprints:
             fingerprints.add(key)
