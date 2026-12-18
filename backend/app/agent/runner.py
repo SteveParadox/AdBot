@@ -3,7 +3,7 @@ import asyncio
 import json
 import hashlib
 from asyncio import Lock
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from urllib.parse import urlsplit
 
 from playwright.async_api import Error as BrowserError
@@ -1316,6 +1316,8 @@ class AgentRunner(Runner):
             checked_destination = None
             decision_origin = "deterministic"
             reviewed_mapping = None
+            reviewed_refresh = None
+            document_generation = getattr(getattr(controller, "observer", None), "generation", None)
             self.reviewed_field = None
             deterministic = False
             opener_key = None
@@ -1430,7 +1432,14 @@ class AgentRunner(Runner):
                             )
                             if reviewed_mapping:
                                 decision, decision_origin = reviewed_mapping.decision, "reviewed_table_skill"
-                        if decision is None:
+                        can_refresh = (decision is None and research and self.factual_lookup
+                                       and strategy.method == "discover" and self.options.get("memory_enabled")
+                                       and cfg.memory_enabled and number == 1 and number < self.options["max_steps"])
+                        if can_refresh and not model_call_available(self.memory.get("adaptive_budget"), 0, "decide"):
+                            from ..cognition.skills import recovery_runtime
+
+                            reviewed_refresh = await database_call(recovery_runtime.propose, self, step_id, observation)
+                        if decision is None and reviewed_refresh is None:
                             decision_origin = "model"
                             if self.options.get("memory_enabled") and settings().memory_enabled:
                                 from ..cognition.memory.embeddings import recall
@@ -1440,34 +1449,51 @@ class AgentRunner(Runner):
                             elif self.options.get("memory_enabled") and self.hints:
                                 # A workspace may have revoked or erased history since the previous turn.
                                 self.hints = await database_call(self._legacy_hints)
-                            decision = await self.ask_model(
-                                "decide",
-                                {
-                                    "objective": self.objective,
-                                    "success_criteria": self.options["success_criteria"],
-                                    "current_page": (self.research_model_page(observation)
-                                                     if research or enumeration or use_directory or general_discovery else observation),
-                                    "session_memory": self.context_memory(observation, plan),
-                                    "execution_route": {"name": route.name, "guidance": route.guidance},
-                                    "historical_hints": self.hints,
-                                    "steps_remaining": self.options["max_steps"] - number,
-                                    "form_input_enabled": self.options["allow_form_input"],
-                                    "read_search_enabled": read_search,
-                                    "approved_post_search": approved_posts,
-                                    "task_plan": plan,
-                                    **({"discovery": self.discovery_context(observation)}
-                                       if research or enumeration or use_directory or general_discovery else {}),
-                                    **({"rejected_collection_sources": self.memory.get("rejected_collection_sources", [])[-8:],
-                                        "rejected_collection_scopes": self.memory.get("rejected_collection_scopes", [])[-8:],
-                                        "verified_partial_record_count": len(self.memory.get("research_partial", {}).get("structured_records", []))}
-                                       if enumeration else {}),
-                                    **({"captured_record_count": len(self.memory["structured_capture"]["records"]),
-                                        "expected_record_count": self.memory["structured_capture"]["expected_count"]}
-                                       if "structured_capture" in self.memory else {}),
-                                },
-                                Decision,
-                                observation,
-                            )
+                            try:
+                                decision = await self.ask_model(
+                                    "decide",
+                                    {
+                                        "objective": self.objective,
+                                        "success_criteria": self.options["success_criteria"],
+                                        "current_page": (self.research_model_page(observation)
+                                                         if research or enumeration or use_directory or general_discovery else observation),
+                                        "session_memory": self.context_memory(observation, plan),
+                                        "execution_route": {"name": route.name, "guidance": route.guidance},
+                                        "historical_hints": self.hints,
+                                        "steps_remaining": self.options["max_steps"] - number,
+                                        "form_input_enabled": self.options["allow_form_input"],
+                                        "read_search_enabled": read_search,
+                                        "approved_post_search": approved_posts,
+                                        "task_plan": plan,
+                                        **({"discovery": self.discovery_context(observation)}
+                                           if research or enumeration or use_directory or general_discovery else {}),
+                                        **({"rejected_collection_sources": self.memory.get("rejected_collection_sources", [])[-8:],
+                                            "rejected_collection_scopes": self.memory.get("rejected_collection_scopes", [])[-8:],
+                                            "verified_partial_record_count": len(self.memory.get("research_partial", {}).get("structured_records", []))}
+                                           if enumeration else {}),
+                                        **({"captured_record_count": len(self.memory["structured_capture"]["records"]),
+                                            "expected_record_count": self.memory["structured_capture"]["expected_count"]}
+                                           if "structured_capture" in self.memory else {}),
+                                    },
+                                    Decision,
+                                    observation,
+                                )
+                            except ModelBudgetExceeded as denied:
+                                if not can_refresh or type(denied) is not ModelBudgetExceeded:
+                                    raise
+                                from ..cognition.skills import recovery_runtime
+
+                                reviewed_refresh = await database_call(
+                                    recovery_runtime.propose, self, step_id, observation, denied.available_tokens)
+                                if not reviewed_refresh:
+                                    raise
+                        if reviewed_refresh:
+                            from ..cognition.skills import recovery
+
+                            decision, decision_origin = reviewed_refresh.decision, recovery.ORIGIN
+                            self.memory["render_probe"] = True
+                            remember_strategy(self.memory["planning"], replace(
+                                strategy, method="observe_change", reason=decision.reason, alternatives=("discover",)))
                 if terminal is not None:
                     await self.finish_directory(directory, controller, observation, step_id, number, terminal)
                     return
@@ -1663,7 +1689,9 @@ class AgentRunner(Runner):
                 def mark_executing():
                     with transaction() as session:
                         job = owned_job(session, self.id, self.token,
-                                        write=reviewed_mapping is not None or self.reviewed_field is not None)
+                                        write=any((reviewed_mapping, self.reviewed_field, reviewed_refresh)))
+                        if reviewed_refresh and not reviewed_refresh.recheck(session, job, self, decision, observation):
+                            raise ValueError("The reviewed render recovery or its source changed")
                         if self.reviewed_field and not self.reviewed_field.recheck(
                                 session, job, self, decision=decision, observation=observation):
                             raise ValueError("The reviewed field selection or its source changed")
@@ -1702,7 +1730,7 @@ class AgentRunner(Runner):
                         outcome = self.capture_records(decision, observation, controller, step_id)
                 elif decision.decision == "EXTRACT":
                     outcome = await self.extract(decision, observation, step_id)
-                elif decision_origin == "render_probe" and decision.decision == "OBSERVE":
+                elif (decision_origin == "render_probe" or reviewed_refresh) and decision.decision == "OBSERVE":
                     with controller.engine.phase("waiting", condition="sparse render", timeout_ms=300):
                         await asyncio.sleep(min(0.3, max(0, self.deadline - time.time())))
                         await self.gate.wait()
@@ -1787,6 +1815,12 @@ class AgentRunner(Runner):
                     outcome["mapping_version"] = reviewed_mapping.version
                 if self.reviewed_field:
                     outcome["lookup_version"] = self.reviewed_field.version
+                if reviewed_refresh:
+                    outcome["refresh_version"] = reviewed_refresh.version
+                    outcome["refresh_trigger"] = reviewed_refresh.trigger
+                if research and decision.decision == "OBSERVE":
+                    outcome["same_document"] = (type(document_generation) is int
+                                                and controller.observer.generation == document_generation)
                 if research and after is not observation:
                     # A post-navigation excerpt belongs to the action's step,
                     # whose pre-action observation may have a different URL.

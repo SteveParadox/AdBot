@@ -12,7 +12,7 @@ from ...db import AgentStep, AgentTask, Job, MemoryEntry, MemoryTombstone, Skill
 from ..memory.integration import terminal_receipt_allows_learning
 from ..memory.schemas import episode_bound
 from ..memory.service import enforce_quota, policy, safe
-from . import field_registry, identity, table_mapping, validation as transfer
+from . import field_registry, identity, recovery_registry, table_mapping, validation as transfer
 from .contracts import SkillCandidate, SkillOperation, eligible_for_review, lookup_dispatch_stamp
 from .fixtures import MAPPING_NEGATIVE, MAPPING_POSITIVE, PROJECTION_CASES, validate_mapping, validate_projection
 from .projection import ENGINE, MAX_BYTES, MAX_COLUMNS, MAX_REFERENCES, MAX_ROWS, OPERATIONS, field_names, project
@@ -73,6 +73,8 @@ def _candidate(session, job, task, episode, report, version, *, existing=None):
     _check_episode(session, job, task, episode)
     if isinstance(report, field_registry.Source):
         return field_registry.candidate(job, episode, report, version, existing=existing)
+    if isinstance(report, recovery_registry.Source):
+        return recovery_registry.candidate(session, job, task, episode, report, version, existing=existing)
     fields = report.columns
     safe(fields)
     references = sorted({ref for row in report.rows for ref in row.evidence_ids})
@@ -131,6 +133,8 @@ def _compatible(row):
     m = row.manifest
     if not isinstance(m, dict):
         return False
+    if "recovery" in m:
+        return recovery_registry.compatible(row)
     if "lookup" in m:
         return field_registry.compatible(row)
     mapper = "mapping" in m
@@ -191,12 +195,15 @@ def _projection(task):
     return report
 
 
-def _material(session, job, task):
+def _material(session, job, task, *, existing=None, finalizing=False):
     if not isinstance(task.result, dict):
         raise ValueError("Missing source result")
     if task.result.get("structured_records"):
         return _projection(task)
     try:
+        if job.execution_state.get("observed_steps") == 2:
+            return recovery_registry.source(session, job, task, required_peer=(existing or {}).get("peer_key"),
+                                            finalizing=finalizing)
         return field_registry.source(session, job, task)
     except (KeyError, TypeError, AttributeError, IndexError, StopIteration) as exc:
         raise ValueError("Incomplete lookup source") from exc
@@ -213,7 +220,7 @@ def _version_source(session, row):
 
 def _revalidate(session, row):
     job, task, episode = _version_source(session, row)
-    report = _material(session, job, task)
+    report = _material(session, job, task, existing=row.manifest)
     # Preserve the permission of legacy approvals, even if the historical
     # worker trace would now qualify for a new type of reviewed proposal.
     candidate, manifest = _candidate(session, job, task, episode, report, row.version, existing=row.manifest)
@@ -254,36 +261,43 @@ def on_verified_lookup(session, job, task, episode):
             or episode.source_job_id != job.id or episode.owner != job.owner or episode.namespace != job.website_id):
         return
     _check_episode(session, job, task, episode)
-    prior = job.execution_state.get("lookup_proposed")
-    if prior is not None:
-        if isinstance(prior, dict) and episode.properties.get("strategy") == "reviewed_field_skill":
+    refresh = "refresh_proposed" in job.execution_state
+    tag = "refresh" if refresh else "lookup"
+    if tag + "_proposed" in job.execution_state:
+        prior = job.execution_state[tag + "_proposed"]
+        origin = "reviewed_render_skill" if refresh else "reviewed_field_skill"
+        if isinstance(prior, dict) and episode.properties.get("strategy") == origin:
             # Read fresh state under the existing owner lock. Duplicate
             # ingestion can return an already retained episode.
             state = session.scalar(select(Job.execution_state).where(
                 Job.id == job.id, Job.owner == job.owner, Job.website_id == job.website_id, Job.status == "completed"))
-            if (not state or "lookup_counted" in state or state != job.execution_state
-                    or episode.properties.get("lookup_version") != str(prior.get("version"))):
+            if (not state or tag + "_counted" in state or state != job.execution_state
+                    or episode.properties.get(tag + "_version") != str(prior.get("version"))):
                 return
             step_id = session.scalar(select(AgentStep.id).where(
                 AgentStep.job_id == job.id, AgentStep.number == 1, AgentStep.status == "succeeded"))
             stamp = lookup_dispatch_stamp(job, step_id, prior)
-            if not stamp or stamp != state.get("lookup_dispatched"):
+            if not stamp or stamp != state.get(tag + "_dispatched"):
                 return
             current = session.scalar(_eligible(session, job.owner).where(
                 SkillRevision.website_id == job.website_id, SkillRevision.state == "active",
                 SkillRevision.digest == prior.get("digest"), SkillRevision.revision == prior.get("revision"),
                 SkillRevision.version == prior.get("version")))
-            if current and _compatible(current) and "lookup" in current.manifest:
+            if current and _compatible(current) and ("recovery" if refresh else "lookup") in current.manifest:
                 current.uses += 1
-                job.execution_state = {**state, "lookup_counted": stamp}
+                job.execution_state = {**state, tag + "_counted": stamp}
         return
     try:
-        material = _material(session, job, task)
+        material = _material(session, job, task, finalizing=True)
     except ValueError:
         return  # General research answers need not have a reusable field.
-    if (isinstance(material, field_registry.Source)
-            and not session.scalar(_eligible(session, job.owner).where(
-                SkillRevision.skill_id == field_registry.stream(job.website_id, material.reading.label)).limit(1))):
+    if isinstance(material, field_registry.Source):
+        key = field_registry.stream(job.website_id, material.reading.label)
+    elif isinstance(material, recovery_registry.Source):
+        key = recovery_registry.stream(job.website_id, material.origin, material.pattern)
+    else:
+        return
+    if not session.scalar(_eligible(session, job.owner).where(SkillRevision.skill_id == key).limit(1)):
         _insert(session, p, job, task, episode, material)
 
 
@@ -336,6 +350,8 @@ def public(row, *, adverse=False):
             "strategy", "identity_field", "row_limit", "proposal_limit", "evaluation")}
     if "lookup" in row.manifest:
         data["lookup"] = dict(row.manifest["lookup"])
+    if "recovery" in row.manifest:
+        data["recovery"] = {key: row.manifest["recovery"][key] for key in ("control", "busy")}
     if adverse:
         data["unavailable_reason"] = "negative_source_feedback"
     return {**data, "compatible": not adverse, **{k: row.manifest[k] for k in (
@@ -350,7 +366,18 @@ def presented(session, owner, rows):
     rejected = set(session.scalars(select(MemoryEntry.id).where(
         MemoryEntry.owner == owner, MemoryEntry.id.in_([row.episode_id for row in rows]),
         MemoryEntry.usefulness < 0)))
-    return [public(row, adverse=row.episode_id in rejected) for row in rows]
+    items = [public(row, adverse=row.episode_id in rejected) for row in rows]
+    checks = [(item, row.website_id, row.manifest["peer_key"]) for item, row in zip(items, rows)
+              if item["compatible"] and "recovery" in item]
+    if checks:
+        pairs = set(session.execute(_source(owner).where(
+            AgentTask.model_calls == 3, MemoryEntry.usefulness >= 0,
+            MemoryEntry.dedupe_key.in_([key for _, _, key in checks])
+        ).with_only_columns(Job.website_id, MemoryEntry.dedupe_key)))
+        for item, site, key in checks:
+            if (site, key) not in pairs:
+                item.update(compatible=False, unavailable_reason="missing_render_example")
+    return items
 
 
 def discover(session, owner, offset, limit, website_id=None):
@@ -385,6 +412,8 @@ def review(session, owner, identifier, decision):
             raise HTTPException(409, "Read-only mapping requires explicit acknowledgement")
         if "lookup" in row.manifest and not decision.acknowledge_lookup:
             raise HTTPException(409, "Read-only field selection requires explicit acknowledgement")
+        if "recovery" in row.manifest and not decision.acknowledge_recovery:
+            raise HTTPException(409, "Passive render recovery requires explicit acknowledgement")
         _revalidate(session, row)
         active = session.scalar(select(SkillRevision).where(SkillRevision.owner == owner,
                                 SkillRevision.skill_id == row.skill_id, SkillRevision.state == "active"))

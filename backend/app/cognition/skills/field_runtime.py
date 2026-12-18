@@ -22,7 +22,7 @@ def _binding(job, task):
     return digest([job.id, job.owner, job.website_id, job.snapshot, task.job_id, task.objective, task.options, task.mode])
 
 
-def _current(session, job, runner, step_id, expected, *, status, prior=None):
+def current_scope(session, job, runner, step_id, *, status):
     """Read under the delivery's write lock. Never load a source before controls pass."""
     task = session.get(AgentTask, job.id)
     control = get_policy(session)
@@ -45,6 +45,15 @@ def _current(session, job, runner, step_id, expected, *, status, prior=None):
     deadline = claim_deadline(session, job, runner.token)
     if deadline is None or not policy(session, job.owner, lock=True).enabled:
         return None
+    return task, step, origin, deadline
+
+
+def _current(session, job, runner, step_id, expected, *, status, prior=None):
+    scope = current_scope(session, job, runner, step_id, status=status)
+    if not scope:
+        return None
+    task, step, origin, deadline = scope
+    evidence = task.memory.get("evidence", [])
     active = session.scalar(registry._eligible(session, job.owner).where(
         SkillRevision.website_id == job.website_id,
         SkillRevision.skill_id == field_registry.stream(job.website_id, expected.label),
