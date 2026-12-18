@@ -658,10 +658,12 @@ class Research:
         if self.mode == Mode.SHOPPING:
             question = self.shopping_question()
             request = purchase_request(question)
+            if request.unresolved or len(self.products) < max(5, request.minimum):
+                return False
             offers = rank_products(self.products, question, self.country)
-            eligible = [p for p in offers if request.eligible(p)]
+            eligible, _ = shopping_review.reviewed_offers(request, offers, self.evidence)
             domains = {self.sources[p["source_id"]]["independence_group"] for p in eligible}
-            return (not request.unresolved and len(domains) >= 3 and len(eligible) >= 5
+            return (len(domains) >= 3 and len(eligible) >= 5
                     and len(distinct(request, eligible)) >= request.minimum)
         if self.mode == Mode.FACT_CHECK:
             return False

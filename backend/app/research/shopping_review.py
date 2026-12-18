@@ -114,12 +114,18 @@ def _price_conflicts(eligible, evidence):
     return conflicts
 
 
+def reviewed_offers(request, products, evidence):
+    """Apply the same evidence standard to early stopping and final verification."""
+    eligible = [p for p in products if request.eligible(p)]
+    conflicts = _price_conflicts(eligible, evidence)
+    return [p for p in eligible if p["evidence_id"] not in conflicts], conflicts
+
+
 def objective_checks(question, products, claims, evidence, sources):
     """Count direct, ranked observation witnesses separately from narrative claims."""
     request = purchase_request(question)
-    eligible = [p for p in products if request.eligible(p)]
-    conflicts = _price_conflicts(eligible, evidence)
-    selected = distinct(request, [p for p in eligible if p["evidence_id"] not in conflicts])
+    eligible, conflicts = reviewed_offers(request, products, evidence)
+    selected = distinct(request, eligible)
     missing = []
     if conflicts:
         missing.append("conflicting_evidence")

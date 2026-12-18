@@ -285,7 +285,7 @@ def rank_products(products, question, country=None):
             product["price"] = product["currency"] = product["availability"] = None
             product["offer_freshness"] = "stale_or_unknown"
         key = (canonical_key(product["url"]), product["retailer"], product["price"], product["currency"],
-               product["availability"], product["name"], product["model"], product["gtin"],
+               product["availability"], product["name"], product.get("brand"), product["model"], product["gtin"],
                json.dumps(product["variant"], sort_keys=True), json.dumps(product["specifications"], sort_keys=True))
         price = Decimal(product["price"]) if product["price"] else None
         product["budget_requested"] = budget_requested

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import re
 from urllib.parse import urlsplit
 
-from ..agent.cardinality import requested_bounds
+from ..agent.cardinality import Bound, requested_bounds
 from .ranking import domain_group
 from .shopping import norm, valid_gtin
 
@@ -20,11 +20,15 @@ _MODIFIERS = re.compile(
 _COMMAND = re.compile(
     r"\b(?:compare|recommend|shortlist|suggest|buy|get|shop for|search for|i (?:need|want|would like)|"
     r"i(?:'m| am) looking for|what are|which are) ")
+_HEAD = re.compile(
+    r"^(?:please )?(?:find|show|give|list|choose|locate|identify|provide) (?:me )?"
+    r"(?:(?:a |the )?list of )?(?:(?:a|an|the) )?")
 _PROPERTY = re.compile(
     r"\b\d+(?:\.\d+)?\s*(?:[gmtk]i?b|[kmg]?hz|[km]g|mm|cm|inches|years?|hours?|watts?)\b")
 _BOUNDARY = re.compile(
     r" (?:below|under|up(?: to)?|at most|costing|priced?|less than|no more than|cheaper than|"
-    r"budget|within|in|from|with|for|that|and|near|by|across|available|each|to|including|at)\b|[.!?,;:<>≤]")
+    r"budget|within|in|from|with|for|that|and|near|by|across|available|each|to|including|at|"
+    r"not more than|not exceeding|maximum|costs?|which|where|on|per)\b|[.!?,;:<>≤]")
 _SAME = re.compile(r"\b(?:the )?same (?:product|model|item)\b")
 _SEPARATE = re.compile(r"\b(?:distinct|different|separate|unique) (?:" + "|".join(sorted(_SELLERS)) + r")s\b")
 _STOCK = re.compile(r"\b(?:in[ -]stock|immediately available|available (?:now|immediately))\b")
@@ -58,14 +62,20 @@ def _named(product, subject):
     """An explicit noun phrase may veto eligibility. Never infer a category from similarity."""
     if not subject:
         return True
+    model = _label(product["model"])
+    matched = False
     for field in ("category", "name"):
         label = _label(product.get(field))
+        if field == "name" and model and label[-len(model):] == model and label[-len(subject):] != subject:
+            label = label[:-len(model)]
         if label[-len(subject):] == subject:
-            return True
+            if set(label[:-len(subject)]) & {"for", "with", "without", "not", "non", "except"}:
+                return False
+            matched = True
     # Preserve a previously satisfied, explicitly typed category constraint.
-    return any(c["status"] == "met" and c["requirement"].startswith("Product category: ")
-               and _label(c["requirement"].partition(": ")[2]) == subject
-               for c in product["suitability"]["requirements"])
+    return matched or any(c["status"] == "met" and c["requirement"].startswith("Product category: ")
+                          and _label(c["requirement"].partition(": ")[2]) == subject
+                          for c in product["suitability"]["requirements"])
 
 
 @dataclass(frozen=True)
@@ -80,6 +90,9 @@ class Purchase:
     separate_sellers: bool
 
     def eligible(self, item):
+        if self.same_product and not (valid_gtin(item["gtin"]) or _key(item["model"])
+                                      or _key(item.get("brand")) and _key(item["variant"].get("mpn"))):
+            return False
         return (bool(item["price"]) and (not item["budget_requested"] or item["within_budget"] is True)
                 and item["availability"] not in {"Out of stock", "Sold out", "Discontinued"}
                 and (not self.stock or item["availability"] in {"In stock", "Limited availability"})
@@ -105,7 +118,10 @@ def purchase_request(question):
     request = _RELATION.sub(relation, " ".join(request.split()))
     minimum, maximum, unresolved = 1, None, bool(_DISTRIBUTED.search(text))
     kinds, subjects = set(), set()
-    for bound in requested_bounds(request):
+    bounds = list(requested_bounds(request))
+    if not bounds and (head := _HEAD.match(request)):
+        bounds.append(Bound(1, None, request[head.end():], False))
+    for bound in bounds:
         phrase = _BOUNDARY.split(bound.subject, 1)[0].strip()
         label = _label(phrase)
         noun = label[-1] if label else ""
@@ -144,7 +160,7 @@ def _models(products):
             index = roots[index]
         return index
 
-    weak = []
+    weak, known, unbranded = [], {}, []
     for index, p in enumerate(products):
         brand, model, mpn = _key(p.get("brand")), _key(p["model"]), _key(p["variant"].get("mpn"))
         keys = []
@@ -152,6 +168,10 @@ def _models(products):
             keys.append(("gtin", gtin))
         if model:
             keys.append(("model", brand, model))
+            if brand:
+                known.setdefault(model, index)
+            elif not gtin:
+                unbranded.append((index, model))
         if mpn and brand:
             keys.append(("mpn", brand, mpn))
         name = _key(p["name"])
@@ -161,6 +181,11 @@ def _models(products):
         names.setdefault(name, index)
         for key in keys:
             roots[root(index)] = root(identifiers.setdefault(key, index))
+    # Missing brand metadata cannot create an extra model or
+    # bridge two explicitly different manufacturers.
+    for index, model in unbranded:
+        if model in known:
+            roots[root(index)] = root(known[model])
     for index, name in weak:
         roots[index] = root(names.setdefault(name, index))
     return [root(i) for i in range(len(products))]

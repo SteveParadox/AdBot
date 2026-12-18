@@ -78,3 +78,59 @@ def test_distributed_or_disjoint_groups_cannot_be_verified_by_one_total():
     for text in ("Find two clocks and three umbrellas", "Find two clocks per seller",
                  "Find one item from each of three stores"):
         assert purchase_request(text).unresolved
+
+
+@pytest.mark.parametrize("prompt,subject", [
+    ("Find optical clocks under £100.", ("optical", "clock")),
+    ("Please show me lanterns priced below £50.", ("lantern",)),
+    ("List the best drafting tables from UK merchants.", ("drafting", "table")),
+    ("Recommend vendors selling garden shears near me.", ("garden", "shear")),
+    ("Find a list of mechanical pencils that cost at most £10.", ("mechanical", "pencil")),
+])
+def test_unspecified_quantity_still_has_a_product_scope(prompt, subject):
+    assert purchase_request(prompt).subject == subject
+
+
+@pytest.mark.parametrize("observed,valid", [
+    ("Valley fountain R28", True),
+    ("Valley fountain R29", False),
+    ("Replacement head for a fountain", False),
+    ("Controls compatible with Valley fountain", False),
+    ("Valley non-fountain", False),
+    ("Valley fountain LED controller", False),
+    ("Valley stone fountain", True),
+])
+async def test_unquantified_object_cannot_use_an_incidental_or_unrelated_mention(observed, valid):
+    session = purchase("Find fountains under €50.")
+    add(session, 1, name=observed)
+    add(session, 2, name=observed)
+    await assert_verdict(session, int(valid), valid)
+
+
+@pytest.mark.parametrize("brands,count", [
+    (("Orchard", ""), 1),
+    (("", "Orchard"), 1),
+    (("Orchard", "Heath"), 2),
+    (("Orchard", "Heath", ""), 2),
+])
+async def test_unknown_brand_cannot_create_an_extra_product_or_merge_two_known_brands(brands, count):
+    session = purchase("Find two fountains below €50.")
+    for index, brand in enumerate(brands):
+        add(session, index, brand=brand)
+    await assert_verdict(session, count, count == 2)
+
+
+async def test_weak_title_match_alone_cannot_prove_a_common_model():
+    session = purchase("Find 2 offers for the same model under €50.")
+    add(session, 1, model="", claim="The Valley fountain ships from the mainland supplier.")
+    add(session, 2, model="", claim="The Valley fountain is supplied with free installation.")
+    await assert_verdict(session, 0, False, unit="offers")
+
+
+def test_disputed_price_does_not_signal_early_discovery_completion():
+    session = purchase("Find two fountains below €50.")
+    name = "Valley Exposition Art Nouveau fountain"
+    add(session, 0, name=name, model="S3", claim=f"The {name} costs €96.")
+    for index in range(1, 6):
+        add(session, index)
+    assert not session.sufficient()
