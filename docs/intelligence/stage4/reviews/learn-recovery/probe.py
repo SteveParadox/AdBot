@@ -1,6 +1,6 @@
 """Independent, loopback-only lifecycle review of passive read recovery.
 
-Run from the git root. Disposable app archive and SQLite database. The prior
+Run from the git root. Disposable app archive and SQLite database. The accounting-aware
 development harness supplies the simulated model, accounting, worker, browser
 and external grader. The independent records, variations and probes below are
 not a random sample or a holdout.
@@ -22,7 +22,8 @@ import tempfile
 import time
 from unittest.mock import patch
 
-DRIVER = "04de62cf4ad36849ad0f20706dd87b715c83831c"
+BASE = "04de62cf4ad36849ad0f20706dd87b715c83831c"
+DRIVER = "764b4802f4ee2a9dccdf9fcd88ea9a708f6eb268"
 RECIPE = dict(signal="Reference service", redirect="Reference service", control="link", busy=False)
 TEACHERS = (
     dict(subject="Cedar Mill", field="Height", value="37 m"),
@@ -61,7 +62,7 @@ async def run(client, emit, baseline):
         history = []
 
         async def trial(phase, record=TARGET, *, link="See details", case="fresh", limit=12, memory=True,
-                        destination=None):
+                        destination=None, steps=2, prefer_link=False):
             original = harness.site_content
 
             def fixture(*args):
@@ -73,13 +74,14 @@ async def run(client, emit, baseline):
 
             with patch.object(harness, "site_content", fixture):
                 row = await harness.attempt(client, web, site, RECIPE, record, phase,
-                                            case=case, limit=limit, memory=memory)
+                                            case=case, limit=limit, memory=memory, step_cap=steps,
+                                            prefer_link=prefer_link)
             with Session() as session:
                 job = session.scalar(select(Job).where(Job.website_id == site["id"]).order_by(Job.created_at.desc()))
                 episode = session.scalar(select(MemoryEntry).where(MemoryEntry.source_job_id == job.id,
                                                                   MemoryEntry.category == "episodic"))
                 history.append((job.id, episode.id if episode else None))
-                row.update(link=link, proposed="refresh_proposed" in job.execution_state,
+                row.update(link=link, cap=steps, prefer_link=prefer_link, proposed="refresh_proposed" in job.execution_state,
                            dispatched="refresh_dispatched" in job.execution_state,
                            counted="refresh_counted" in job.execution_state,
                            episode_strategy=episode.properties.get("strategy") if episode else None,
@@ -101,6 +103,11 @@ async def run(client, emit, baseline):
         await trial("unchanged-tight", limit=2)
         await trial("record-moved", link="Moved record", case="redirect")
         await trial("record-moved-memory-off", link="Moved record", case="redirect", memory=False)
+        await trial("ordinary-three", steps=3)
+        await trial("moved-three", steps=3, link="Moved record", case="redirect")
+        await trial("new-path-three", steps=3, destination="/reference/manual")
+        await trial("link-first-two", case="redirect", prefer_link=True)
+        await trial("link-first-three", case="redirect", prefer_link=True, steps=3)
         if baseline:
             return
         response = client.delete("/api/memory/v1/memories/" + history[0][1], params={"namespace": site["id"]})
@@ -140,7 +147,7 @@ def main():
         try:
             with TestClient(app) as client:
                 client.headers.update({"Authorization": "Bearer " + os.environ["ADBOT_API_KEYS"]})
-                asyncio.run(run(client, emit, rev == DRIVER))
+                asyncio.run(run(client, emit, rev == BASE))
             emit(dict(peak_rss_os_units=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
                       elapsed_ms=round((time.perf_counter() - started) * 1000, 3)))
         finally:
