@@ -7,8 +7,19 @@ This review checks whether a website answer stays tied to its owner, row, column
 | `a080fae673bbbee18ad32b9fcb17f0b682dc16dd` | `b84e1ac9f5a7b018cb166331e998d200b5519845` | First 9 and additional 40 cases |
 | `ab2eda19decf17d1938dfdb956e2e80a7401d460` | `a6d52bd0851762d63017be1958a3bed873d1add7` | Same 49 cases after ownership and column changes |
 | `efc217cffb55db0107e02924bfb7ea1a1e816850` | `b32b9448abae3edfca0155ee36d9bbc09d972f3c` | Same 49 and new qualifier controls |
+| `87cfc489d8bba38aa8a7b2fba2be0227bfbabc5d` | `5465e2dc79a12333f2b3d7a9c17b5d9572663440` | The same 64 jobs and six additional billing controls |
 
-Join the [original nine](tables.expected.json), [additional forty](more.expected.json) or [qualifier manifest](qualifiers.expected.json) to the raw files by `key`. The records are grouped under [a080fae](a080fae/), [ab2eda1](ab2eda1/) and [efc217c](efc217c/). The [case index](index.tsv) includes both raw and reviewed decisions. The [summary](summary.json) contains counts and SHA-256 checksums.
+Join the [original nine](tables.expected.json), [additional forty](more.expected.json), [qualifier](qualifiers.expected.json), [draft](drafts.expected.json) or [billing-period](periods.expected.json) manifests to the raw files by `key`. The records are grouped under [a080fae](a080fae/), [ab2eda1](ab2eda1/), [efc217c](efc217c/) and [87cfc48](87cfc48/). The [case index](index.tsv) includes both raw and reviewed decisions. The [summary](summary.json) contains counts and SHA-256 checksums.
+
+## Follow-up after billing-period changes
+
+**At `87cfc48` the only remaining confirmed discrepancy was a missed valid fare when the question omitted punctuation.** The 64-case repeat produced 61 matching decisions, that single miss and two explicitly retained unused draft proposals. Those two cases reached the worker as excerpt indices and published the correct fare. The amounts and source references in the two actual invalid text drafts were rejected. No confirmed false completion recurred.
+
+All three monthly-price controls that failed at `efc217c` now pass, including the amount stated as “$18 per month.” Neither an annual charge nor an inconsistent currency qualifier was accepted as the requested price. The unpunctuated question `draft_exact_plain` still took a text extraction path without typed ownership. Its correctly cited fare stayed partial with `question_focus`. This is a distinct limitation from interval handling.
+
+The later [six-case period panel](periods.expected.json) was frozen before its own run. All six decisions matched. The worker verified agreeing monthly terms and an explicitly quarterly amount. It withheld two rows with opposing intervals in the label and value, an amount with no billing period when one was requested and a quarterly charge for an annual request.
+
+Across these 70 jobs, all 52 stored planning bindings matched their observations. Each of the 24 completed jobs had at least one binding. Sixteen completed jobs had more verified excerpts than published claims. No active semantic entries were recorded for this panel. Results are limited to these fixtures and this checkout.
 
 ## What changed on the first 49
 
@@ -19,8 +30,9 @@ The first nine checks paired ordinary fare, availability and function controls w
 | `a080fae` | 32 | 15 | 1 | 1 |
 | `ab2eda1` | 44 | 0 | 4 | 1 |
 | `efc217c` | 48 | 0 | 0 | 1 |
+| `87cfc48` | 48 | 0 | 0 | 1 |
 
-**The last revision resolved the 15 confirmed false completions on this panel.** All 48 evaluable cases matched, including the four briefly missed positives. In the separate 15-case follow-up, four valid answers remained partial and an additional fixture proposal never reached the worker. The other ten decisions matched their expectations.
+**The third revision resolved the 15 confirmed false completions on this panel.** All 48 evaluable cases matched, including the four briefly missed positives. In the separate 15-case follow-up, four valid answers remained partial and an additional fixture proposal never reached the worker. The other ten decisions matched their expectations.
 
 The first revision had 15 confirmed false completions. All had matching API and storage outcomes and published `goal_verified` followed by `completed`. These were failures of the answer decision despite intact publication checks.
 
@@ -39,7 +51,7 @@ The input `price_misassigned` attempted to replace $18 with the $3 replacement f
 
 An additional [12 frozen cases](qualifiers.expected.json) targeted amount and citation binding on `efc217c`. A euro label with a euro value passed. A USD label with a euro value stayed partial. A generic price question accepted “Price (monthly) | $18.” The worker correctly withheld an annual charge when asked for a monthly amount. A replacement fee beside an unstated fare was also insufficient.
 
-Three valid positive controls still produced partial answers with `question_focus`. For “What is the monthly price of Linden Pass?” both “Price (monthly) | $18” and “Price | $18 per month” were withheld. The latter row also failed for the generic price question. This is consistent with `TableField.price` stripping a monthly qualifier from the label before comparing it to a more specific predicate, and requiring the value itself to be a single monetary token. A fix should preserve the stated period and require the requested period to match, without inferring a monthly amount from an annual value.
+At `efc217c`, three valid positive controls produced partial answers with `question_focus`. For “What is the monthly price of Linden Pass?” both “Price (monthly) | $18” and “Price | $18 per month” were withheld. The latter row also failed for the generic price question. This is consistent with `TableField.price` stripping a monthly qualifier from the label before comparing it to a more specific predicate, and requiring the value itself to be a single monetary token. A fix should preserve the stated period and require the requested period to match, without inferring a monthly amount from an annual value.
 
 The bare amount proposal in `draft_swapped_value` again took the index-only path and published the real $18 excerpt. It is marked as an unused draft. In `draft_wrong_reference`, the worker did receive “Price $18” citing the $3 replacement fee. The worker rejected the proposed association. A fresh excerpt review then retained both original observations with the correct separate citations. The public execution showed two verified evidence items and the objective receipt recorded zero verified claims and insufficient evidence. Neither the job nor the objective was marked complete.
 
@@ -47,9 +59,9 @@ After observing the second index-only response I froze [three direct draft contr
 
 ## Interpreting publication and observation records
 
-The final run covered 64 jobs. Every complete website job had a verified objective receipt, a goal event immediately before completion and evidence references resolving to stored observations. The 42 retained planning bindings matched the current source digest of their stored observations when read after execution. Digest comparison used the runtime's `_source_digest` function. The independent audit separately checks the HTML hash, the exact label and value partition of each typed row, the same fields in the originating step and visible references on each returned claim. This is a consistency check at read-back, without a deliberate interruption or source substitution.
+The `efc217c` run covered 64 jobs. Every complete website job had a verified objective receipt, a goal event immediately before completion and evidence references resolving to stored observations. The 42 retained planning bindings matched the current source digest of their stored observations when read after execution. Digest comparison used the runtime's `_source_digest` function. The independent audit separately checks the HTML hash, the exact label and value partition of each typed row, the same fields in the originating step and visible references on each returned claim. This is a consistency check at read-back, without a deliberate interruption or source substitution.
 
-Eleven completed jobs had more verified evidence records than published claims. Planning receipts, verified evidence totals and the objective's claim count have different meanings. For example, the fare alone may be cited while a supporting availability row is retained. No active semantic entries were found for these short table examples in any of the three runs. These checks do not address storage of longer passages.
+Eleven completed jobs had more verified evidence records than published claims. Planning receipts, verified evidence totals and the objective's claim count have different meanings. For example, the fare alone may be cited while a supporting availability row is retained. No active semantic entries were found for these short table examples in any of the three earlier runs. These checks do not address storage of longer passages.
 
 The first revision's records preserve the three cell fields available at that revision. Capturing the new `table_header` field in the reviewer projection started with the 40-case rerun on `ab2eda1`. Its nine initial cases retain the rendered cell text, labels, values and owner. The separate planning-binding checks were added for `efc217c`. These reviewer additions read the persisted data after publication and leave model inputs and product behavior unchanged.
 
@@ -66,7 +78,7 @@ env -i PATH="$PATH" PLAYWRIGHT_BROWSERS_PATH="$PLAYWRIGHT_BROWSERS_PATH" \
   nice -n 8 python -B "$review/table_probe.py" "$backend" "$scratch/initial"
 env -i PATH="$PATH" PLAYWRIGHT_BROWSERS_PATH="$PLAYWRIGHT_BROWSERS_PATH" \
   nice -n 8 python -B "$review/table_probe.py" --more "$backend" "$scratch/additional"
-for panel in qualifiers drafts
+for panel in qualifiers drafts periods
 do
   env -i PATH="$PATH" PLAYWRIGHT_BROWSERS_PATH="$PLAYWRIGHT_BROWSERS_PATH" \
     nice -n 8 python -B "$review/table_probe.py" "--$panel" "$backend" "$scratch/$panel"

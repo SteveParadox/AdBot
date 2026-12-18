@@ -154,6 +154,80 @@
         ],
         "active_semantic_entries": 0
       }
+    },
+    "87cfc48": {
+      "tables": {
+        "cases": 9,
+        "expected_positive": 4,
+        "raw": {
+          "match": 9
+        },
+        "reviewed": {
+          "match": 9
+        },
+        "decisions_to_review": [],
+        "active_semantic_entries": 0
+      },
+      "more": {
+        "cases": 40,
+        "expected_positive": 10,
+        "raw": {
+          "match": 39,
+          "false_complete": 1
+        },
+        "reviewed": {
+          "match": 39,
+          "unused_text_proposal": 1
+        },
+        "decisions_to_review": [
+          "price_misassigned"
+        ],
+        "active_semantic_entries": 0
+      },
+      "qualifiers": {
+        "cases": 12,
+        "expected_positive": 6,
+        "raw": {
+          "match": 11,
+          "false_complete": 1
+        },
+        "reviewed": {
+          "match": 11,
+          "unused_text_proposal": 1
+        },
+        "decisions_to_review": [
+          "draft_swapped_value"
+        ],
+        "active_semantic_entries": 0
+      },
+      "drafts": {
+        "cases": 3,
+        "expected_positive": 1,
+        "raw": {
+          "missed_positive": 1,
+          "match": 2
+        },
+        "reviewed": {
+          "missed_positive": 1,
+          "match": 2
+        },
+        "decisions_to_review": [
+          "draft_exact_plain"
+        ],
+        "active_semantic_entries": 0
+      },
+      "periods": {
+        "cases": 6,
+        "expected_positive": 2,
+        "raw": {
+          "match": 6
+        },
+        "reviewed": {
+          "match": 6
+        },
+        "decisions_to_review": [],
+        "active_semantic_entries": 0
+      }
     }
   },
   "sha256": {
@@ -161,6 +235,7 @@
     "more.expected.json": "c325e97189c322fe70d7295f4e6486ec038cdb294b13497c95b719338edb0dcb",
     "qualifiers.expected.json": "8e4e51ececb66768cedeff59fc2f36f6b650b78c2d420c1a4bf829ea4d88e3e2",
     "drafts.expected.json": "59fa16affa76cb57ad6341bbbe5474008d33af34ba01b5e98327b8a0ce6c52c6",
+    "periods.expected.json": "a5df2e34c0ce5d7a594f64c161a0ddfbd7dee511298aa9686074a091c80e68f1",
     "a080fae/tables.raw.jsonl": "ead8e0e993e23436dd558ee480749fd924328a1fa627745ab6c67454b56ddcfd",
     "a080fae/more.raw.jsonl": "97c5ecfd5f297a0ad95040d07d27ea35617c0171c455748aa152bf014899ddd5",
     "ab2eda1/tables.raw.jsonl": "c2b633a264816be1530ccc89dde4057d58269693e6e385833ee282c252bf9d68",
@@ -168,6 +243,11 @@
     "efc217c/tables.raw.jsonl": "3e1974b400aca2ac038ae793e99bf4410d889005d4497398f78d846287b6e782",
     "efc217c/more.raw.jsonl": "62e8307c8ae344b75c708facdfc880aa8e42ddf4273661353806b16861f1a02e",
     "efc217c/qualifiers.raw.jsonl": "f3819762cbef32f282ad7087a7e687ebae2a4eaa6afb5be5108f3cab6648bf86",
-    "efc217c/drafts.raw.jsonl": "e08c550219404761669dfa93efcb0f43cf1bc156987059ce4043e60332187f32"
+    "efc217c/drafts.raw.jsonl": "e08c550219404761669dfa93efcb0f43cf1bc156987059ce4043e60332187f32",
+    "87cfc48/tables.raw.jsonl": "cd69751b15cbd301c8a15711c66d6d0281f300bb11e163042a463fcc8871db5f",
+    "87cfc48/more.raw.jsonl": "9468e55b6b49768b14b3fddbce4d4a87d50f33f139af60d385225fb6d6be5777",
+    "87cfc48/qualifiers.raw.jsonl": "9f4486fc6a2dbc93ee9248f64038e9a43369af8a684886ae5ce3f2c597da368b",
+    "87cfc48/drafts.raw.jsonl": "faa5533a539895be15342bcaccb2139719f377b9cc78fe4f894fe224c661d450",
+    "87cfc48/periods.raw.jsonl": "0ca6f408b42123763bc57d1787d0bb7bff4acb4d361c82188d373a896535e577"
   }
 }
