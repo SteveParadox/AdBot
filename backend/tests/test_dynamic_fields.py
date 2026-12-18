@@ -125,3 +125,14 @@ def test_same_dimension_and_amount_across_scales(other, conflict):
     b = {**a, "quote": other}
     assert disputed({"0": a, "1": b}) is conflict
     assert disputed({"0": b, "1": a}) is conflict
+
+
+@pytest.mark.parametrize("other,conflict", [
+    ("€35 per year", False), ("€35/month", True), ("€32/month", False),
+    ("€32 per day", False), ("€35", True), ("$32/month", True),
+])
+def test_explicit_periods_distinguish_prices(other, conflict):
+    a = row("Tropic", "€32/month")
+    b = row("Tropic", other, horizontal=True)
+    assert disputed({"0": a, "1": b}) is conflict
+    assert disputed({"0": b, "1": a}) is conflict

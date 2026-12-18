@@ -61,6 +61,19 @@ class Observation:
             if isinstance(amount, frozenset) and len(amount) == 1:
                 return field_measurement(self.heading, label, next(iter(amount)))
 
+    def disagrees(self, other):
+        """Compare the same property with compatible explicit denominators."""
+        if not self.field or not other.field or self.field[0] != other.field[0]:
+            return False
+        if self.measurement and other.measurement:
+            if self.measurement == other.measurement:
+                return False
+            left = self.measurement[1].partition("/")[2]
+            right = other.measurement[1].partition("/")[2]
+            if left and right and left != right:
+                return False
+        return self.field[1] != other.field[1]
+
 
 class FieldReview:
     def __init__(self, rows, assertions):
@@ -100,9 +113,8 @@ class FieldReview:
                 local = (target.url and target.step and target.url == other.url and target.step == other.step)
                 if not target.heading and not local:
                     continue
-                if other.field and other.field[0] == target.field[0] and other.field[1] != target.field[1]:
-                    if not target.measurement or target.measurement != other.measurement:
-                        contrary[other_key] = "different_value"
+                if target.disagrees(other):
+                    contrary[other_key] = "different_value"
                 elif local and adjacent_field_conflict(target.quote, other.quote):
                     contrary[other_key] = "invalid_record"
                 if len(contrary) >= 4:
