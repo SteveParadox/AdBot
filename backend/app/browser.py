@@ -14,6 +14,7 @@ from sqlalchemy import select
 
 from .config import settings
 from .db import Frontier, PageVisit, emit, transaction, uid
+from .document_status import usable_document
 from .egress import egress_proxy
 from .jobs import owned_job
 from .security import Policy, PolicyError
@@ -44,6 +45,8 @@ def retry_delay(value, attempt):
 class Runner:
     def __init__(self, job_id, token):
         self.id, self.token = job_id, token
+        self.last_response = None
+        self.tracking_navigation = False
         self.user_agent = settings().user_agent_default
         with transaction() as session:
             job = owned_job(session, job_id, token)
@@ -120,18 +123,28 @@ class Runner:
         await page.screenshot(
             path=str(root / name),
             full_page=False,
-            mask=[page.locator("input,textarea,select,[contenteditable=true]")],
+            # A parent locator cannot prove what an embedded document
+            # contains at capture time. Hide its entire surface. Open shadow
+            # roots are covered by Playwright's CSS locator.
+            mask=[page.locator("input,textarea,select,[contenteditable]:not([contenteditable=false i]),"
+                               "iframe,frame,object,embed")],
             timeout=self.cfg["navigation_timeout_ms"],
         )
         return name
 
+    async def goto_document(self, page, url, **options):
+        return await page.goto(url, **options)
+
     async def visit(self, page, url, frontier_id=None, navigate=True):
+        from .public_urls import redact_url, redact_text
+
         await self.gate.wait()
         url = await self.permitted(url)
         with transaction() as session:
             if owned_job(session, self.id, self.token).pages_visited >= self.cfg["max_pages"]:
                 raise ValueError("Session page limit reached")
-        self.log("navigation_started", "Opening permitted page", url=url)
+        public_url = redact_url(url)
+        self.log("navigation_started", "Opening permitted page", url=public_url)
         start, response, error, screenshot, title, content_hash = time.monotonic(), None, None, None, "", ""
         links = []
         research = getattr(self, "research_mode", False)
@@ -139,8 +152,8 @@ class Runner:
             if navigate:
                 for attempt in range(self.cfg["retries"] + 1):
                     try:
-                        response = await page.goto(
-                            url, wait_until=("domcontentloaded" if research and self.cfg["wait_until"] == "networkidle"
+                        response = await self.goto_document(
+                            page, url, wait_until=("domcontentloaded" if research and self.cfg["wait_until"] == "networkidle"
                                              else self.cfg["wait_until"]), timeout=self.cfg["navigation_timeout_ms"]
                         )
                         break
@@ -163,10 +176,10 @@ class Runner:
                     await asyncio.sleep(polymorph.get_random_wait_time(0.05, 0.15))
             title = (await page.title())[:2000]
             if self.snapshot.get("extraction"):
-                if response is None or response.status < 400:
+                if response is None or usable_document(response.status):
                     from .extraction.service import extract_page
 
-                    await extract_page(self, page, required=self.job_type == 'crawl')
+                    await extract_page(self, page, required=self.job_type == "crawl", frontier_id=frontier_id)
                 else:
                     from .extraction.persistence import issue
 
@@ -188,9 +201,9 @@ class Runner:
             visit = PageVisit(
                 job_id=self.id,
                 frontier_id=frontier_id,
-                requested_url=url,
-                final_url=final,
-                page_title=title,
+                requested_url=public_url,
+                final_url=redact_url(final),
+                page_title=redact_text(title)[:2000],
                 http_status=response.status if response else None,
                 navigation_duration_ms=(time.monotonic() - start) * 1000,
                 content_hash=content_hash,
@@ -207,7 +220,7 @@ class Runner:
                 self.id,
                 "navigation_failure" if error else "navigation_completed",
                 "Navigation failed" if error else "Page recorded",
-                url=url,
+                url=public_url,
                 http_status=visit.http_status,
                 error=error,
             )
@@ -215,6 +228,8 @@ class Runner:
         return links, visit_id, error
 
     async def crawl(self, page):
+        from .public_urls import redact_url, sensitive_url
+
         while True:
             await self.gate.wait()
             with transaction() as session:
@@ -236,7 +251,7 @@ class Runner:
                 if error:
                     # Navigation failures are persisted, allowing diagnosis; each
                     # URL consumes a page slot even on failure.
-                    self.log("page_failed", "Page failed without stopping crawl", url=url)
+                    self.log("page_failed", "Page failed without stopping crawl", url=redact_url(url))
                 if self.snapshot.get("extraction") and self.cfg["discover_links"] and depth >= self.cfg["max_depth"]:
                     from .db import ExtractionRun
 
@@ -267,6 +282,11 @@ class Runner:
                                 link = self.policy.check(urljoin(url, raw))
                             except ValueError:
                                 continue
+                            if sensitive_url(link) or sensitive_url(urljoin(url, raw)):
+                                if self.snapshot.get("extraction"):
+                                    from .db import ExtractionRun
+                                    session.get(ExtractionRun, self.id).truncated = True
+                                continue
                             if link in seen:
                                 continue
                             seen.add(link)
@@ -296,7 +316,7 @@ class Runner:
                 with transaction() as session:
                     owned_job(session, self.id, self.token)
                     session.get(Frontier, frontier_id).crawl_status = "blocked"
-                    emit(session, self.id, "policy_block", "Page denied by navigation or robots policy", url=url)
+                    emit(session, self.id, "policy_block", "Page denied by navigation or robots policy", url=redact_url(url))
             await asyncio.sleep(max(self.cfg["delay_seconds"], self.crawl_delay) * random.uniform(0.8, 1.3))
 
     async def workflow(self, page):
@@ -480,6 +500,7 @@ class Runner:
                     self.last_response = response
 
             page.on("response", remember_response)
+            self.tracking_navigation = True
             page.set_default_timeout(self.cfg["navigation_timeout_ms"])
             context.on("page", lambda popup: self.handle_popup(popup, page))
             page.on("dialog", self.handle_dialog)

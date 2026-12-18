@@ -5,9 +5,11 @@ membership or coverage. The existing capture, classifier and verifier remain
 authoritative. No site-specific selectors, paths or product names.
 """
 import re
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
+from ..document_status import usable_document
 from .contracts import Decision
+from .outcomes import normalized as normalized_identity
 from .routing import words, semantic_terms
 from .research import destination_key
 from .progress import canonical_url
@@ -40,7 +42,8 @@ def source_score(objective, element):
     except ValueError:
         return -100
     context = element.get("context")
-    context = " ".join(str(context.get(key, "")) for key in ("heading", "row_header", "legend")) if isinstance(context, dict) else ""
+    labels = ("heading", "row_header", "legend", "item_label", "column_header")
+    context = " ".join(str(context.get(key, "")) for key in labels) if isinstance(context, dict) else ""
     topical = relevance(objective, name)
     score = 5 * topical + 2 * relevance(objective, context) + relevance(objective, href)
     score += 8 * bool((label | path) & _CATALOG)
@@ -68,7 +71,7 @@ def source_eligible(objective, element, *, catalog_only=False):
             and not (label - broad_words))
 
 
-def observed_links(observation, objective, policy, *, excluded=(), catalog_only=False):
+def observed_links(observation, objective, policy, *, excluded=(), catalog_only=False, pagination=False):
     if any(dialog.get("visible") for dialog in observation.get("dialogs", [])):
         return []
     excluded = {canonical_url(url) for url in excluded} | {canonical_url(observation["url"])}
@@ -89,9 +92,14 @@ def observed_links(observation, objective, policy, *, excluded=(), catalog_only=
             continue
         if urlsplit(href).scheme not in {"http", "https"} or canonical_url(href) in excluded:
             continue
-        if not source_eligible(objective, {**element, "href": href}, catalog_only=catalog_only):
+        forward = False
+        if pagination and not catalog_only:
+            from .directory import pagination_element
+
+            forward = pagination_element(element)
+        if not forward and not source_eligible(objective, {**element, "href": href}, catalog_only=catalog_only):
             continue
-        score = source_score(objective, {**element, "href": href})
+        score = max(5 if forward else 0, source_score(objective, {**element, "href": href}))
         if score > 0 and score > candidates.get(destination_key(href), (0, ""))[0]:
             candidates[destination_key(href)] = (score, href)
     return sorted(candidates.values(), key=lambda item: (-item[0], item[1]))
@@ -114,7 +122,7 @@ def title_navigation_candidate(observation, objective, policy, excluded):
     return navigation_candidate({**observation, "elements": matching}, objective, policy, excluded=excluded)
 
 
-def _source_names(destination):
+def source_names(destination):
     """Keep distinguishing qualifiers, including numbers, in their original order."""
     tokens = re.findall(r"[^\W_]+", destination)
     if tokens and tokens[0].casefold() in {"the", "a", "an"}:
@@ -128,11 +136,47 @@ def _source_names(destination):
     return full, full
 
 
+def _source_suffix(full, part):
+    if not part:
+        return False
+    if len(part) == 2 and re.search(r"\d", full[-1]):
+        # A bare identifier may be explicitly marked as an edition. Other
+        # qualifiers, including publication status, remain distinguishing.
+        part = [token for token in part if token not in {"edition", "version", "revision"}]
+    return bool(part) and full[-len(part):] == part
+
+
+def source_identity(destination, label, url):
+    """Require one complete identity. A shorter suffix can only corroborate."""
+    full, short = source_names(destination)
+    if not full:
+        return "conflict"
+    name = source_names(label)[0]
+    leaf = unquote(urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1])
+    path = source_names(re.sub(r"\.html?$", "", leaf, flags=re.I))[0]
+    if any(value == full and _source_suffix(full, other)
+           for value, other in ((name, path), (path, name))):
+        return "full"
+    # A bare edition or version can disagree with the full name without
+    # sharing a single token. Keep this check symmetric across both surfaces.
+    if any(re.search(r"\d", word) for word in full) and any(
+        re.search(r"\d", word) and word not in full for word in (*name, *path)
+    ):
+        return "conflict"
+    if any(set(part).intersection(short) and part not in (short, full) for part in (name, path)):
+        return "conflict"
+    if full in (name, path):
+        return "full"
+    return "short" if short in (name, path) else "unknown"
+
+
 def requested_link(observation, destination, policy, excluded):
     """Navigate only a distinct, observed destination matching the requested source."""
-    if any(dialog.get("visible") for dialog in observation.get("dialogs", [])):
+    if not usable_document(observation.get("http_status")) or any(
+        dialog.get("visible") for dialog in observation.get("dialogs", [])
+    ):
         return None
-    full, wanted = _source_names(destination)
+    _, wanted = source_names(destination)
     if not wanted or not concepts(destination):
         return None
     skip = {canonical_url(url) for url in excluded} | {canonical_url(observation["url"])}
@@ -157,14 +201,13 @@ def requested_link(observation, destination, policy, excluded):
         # A generic link name may leave the identity to the path. Never
         # assemble a name from two different partial matches or ignore a
         # conflicting name, direction or version on either surface.
-        sources = [words(element.get("name") or ""), words(urlsplit(url).path)]
-        related = [tokens for tokens in sources if set(wanted).intersection(tokens)]
-        if not related:
-            continue
+        label = element.get("name") or ""
+        match = source_identity(destination, label, url)
         # An extended name can make a shorter name ambiguous, but is not
         # itself permission to choose that variant.
-        if any(tokens[-len(wanted):] != wanted and tokens[-len(full):] != full for tokens in related):
-            if any(f" {' '.join(wanted)} " in f" {' '.join(tokens)} " for tokens in related):
+        if match not in {"short", "full"}:
+            if any(f" {' '.join(wanted)} " in f" {' '.join(words(text))} "
+                   for text in (label, unquote(urlsplit(url).path))):
                 competing.add(url)
             continue
         choices.add(url)
@@ -179,16 +222,19 @@ def _field_label(segment):
     return " ".join(words(segment.get("label", "")))
 
 
-def automatic_capture(observation, groups, objective, *, rejected=(), max_rows=48, diagnostics=None):
+def automatic_capture(observation, groups, objective, *, rejected=(), max_rows=48, diagnostics=None, criteria=()):
     """Map explicit, coherent repeated identities, not arbitrary page headings.
 
     Validate against full observed rows, not their clipped summaries. Semantic
     classification still decides whether each individual candidate qualifies.
     """
-    if (observation.get("http_status") or 0) >= 400 or any(
+    if not usable_document(observation.get("http_status")) or any(
         dialog.get("visible") for dialog in observation.get("dialogs", [])
     ):
         return None
+    from .deliverables import additional_columns, requested_outputs
+
+    required = requested_outputs(objective, criteria).fields
     offered = {group["id"] for group in observation.get("record_groups", [])}
     choices = []
     diagnostics = diagnostics if diagnostics is not None else {}
@@ -229,9 +275,13 @@ def automatic_capture(observation, groups, objective, *, rejected=(), max_rows=4
         if not descriptions:
             reject("missing_description")
         matched_mapping = False
+        extras = additional_columns(example, required, ("Name", "Description")) if required else []
         for _, _, position in sorted(descriptions, reverse=True):
+            if any(field["position"] == position for field in extras):
+                continue
             capture = RecordCapture(group=group["id"], identity=identity, fields=[
                 {"name": "Name", "position": identity}, {"name": "Description", "position": position},
+                *extras,
             ], restrict_to_objective=True)
             try:
                 # Automatic mapping must not silently skip ambiguous rows.
@@ -239,10 +289,11 @@ def automatic_capture(observation, groups, objective, *, rejected=(), max_rows=4
                 mapped = map_group(group, capture, preserve_context=True)
             except ValueError:
                 continue
-            if len(strict) != len(rows) or set(strict) != set(mapped):
-                continue
-            if len({" ".join(name.casefold().split()) for name in mapped}) != len(mapped):
+            # The contextual view already withholds competing identities.
+            if len({normalized_identity(name) for name in strict}) != len(strict):
                 reject("duplicate_identity")
+                continue
+            if len(strict) != len(rows) or set(strict) != set(mapped):
                 continue
             if not _field_label(example[position - 1]) and any(
                 len(row.get("segments", [])) < position
@@ -355,7 +406,7 @@ def compact_page(observation, objective, *, elements, groups, actions=(), form_i
         if isinstance(row.get("context"), dict):
             row["context"] = {key: str(value)[:120] for key, value in row["context"].items()
                               if key in {"name", "heading", "region", "row_header", "row_index", "legend",
-                                         "position", "set_size"} and value}
+                                         "position", "set_size", "item_label", "column_header"} and value}
         concise.append(row)
     ranked = sorted(groups, key=lambda group: (
         group.get("kind") == "detail",
@@ -518,10 +569,10 @@ def search_opener(observation, policy, attempts):
     return None, None
 
 
-def update_frontier(frontier, observation, objective, policy, excluded):
+def update_frontier(frontier, observation, objective, policy, excluded, *, pagination=False):
     excluded = {canonical_url(url) for url in excluded} | {canonical_url(observation["url"])}
     candidates = {key: value for key, value in frontier.items() if canonical_url(key) not in excluded}
-    for score, url in observed_links(observation, objective, policy, excluded=excluded):
+    for score, url in observed_links(observation, objective, policy, excluded=excluded, pagination=pagination):
         key = destination_key(url)
         if score > candidates.get(key, {}).get("score", 0):
             candidates[key] = {"url": url, "score": score, "observed_on": observation["url"]}
