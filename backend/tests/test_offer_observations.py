@@ -217,14 +217,17 @@ async def test_relevant_alternative_can_supply_context_even_when_over_budget():
     assert any("Avon garden fountain" in row["text"] for row in session.claims if row["kind"] == "fact")
 
 
-async def test_recomputed_publication_rejects_unrelated_fact_on_an_otherwise_complete_result():
-    session = purchase("Find two garden fountains under €60.")
+@pytest.mark.parametrize("quantity", ["two", "exactly two", "at most two"])
+async def test_recomputed_publication_rejects_unrelated_fact_on_an_otherwise_complete_result(quantity):
+    session = purchase(f"Find {quantity} garden fountains under €60.")
     add_product(session, 1, name=TITLE)
     add_product(session, 2, name="Avon garden fountain", model="RT73")
     add_product(session, 3, name="Opal umbrella", model="G61")
     unrelated = deepcopy(session.claims[-1])
     result = await session.run()
     assert result["quality"] == "complete"
+    assert len(result["products"]) == (3 if quantity == "two" else 2)
+    assert publishable(runner(session, result), time.time())
     result["claims"].append(unrelated)
     result["answer"] = citation_markdown(result["claims"], session.evidence, session.sources, require_all=True)
     assert not publishable(runner(session, result), time.time())

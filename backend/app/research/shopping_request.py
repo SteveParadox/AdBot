@@ -89,7 +89,7 @@ def _named(product, subject):
     # Preserve a previously satisfied, explicitly typed category constraint.
     return matched or any(c["status"] == "met" and c["requirement"].startswith("Product category: ")
                           and _label(c["requirement"].partition(": ")[2]) == subject
-                          for c in product["suitability"]["requirements"])
+                          for c in product.get("suitability", {}).get("requirements", ()))
 
 
 @dataclass(frozen=True)

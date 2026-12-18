@@ -15,6 +15,9 @@ from .shopping import norm
 from .shopping_request import distinct, purchase_request
 
 
+_ORIGIN = re.compile(r"(dom|json-ld):Product\[\d+\]\.offers\[\d+\]")
+
+
 def shopping_question(question, context, intent):
     """Use only active user constraints. A retailer's name can never set a budget."""
     if intent != "follow_up":
@@ -28,7 +31,7 @@ def _bound(product, evidence, sources, country):
         return False
     row = evidence[key]
     source = sources[row["source_id"]]
-    origin = re.fullmatch(r"(dom|json-ld):Product\[\d+\]\.offers\[\d+\]", row["location"])
+    origin = _ORIGIN.fullmatch(row["location"])
     if not origin or row["kind"] != "structured" or source["id"] != product["source_id"]:
         return False
     observed = json.loads(row["quote"])
@@ -92,11 +95,29 @@ def _mentions(fact, product):
                if len(name) >= 2 and any(c.isalpha() for c in name))
 
 
+def _observed_identities(claims, evidence, products):
+    """A presentation cap can hide an item without changing who owns a citation."""
+    yield from products
+    visible = {p["evidence_id"] for p in products}
+    cited = {evidence[i]["source_id"] for c in claims if c["kind"] == "fact" for i in c["evidence"]}
+    for key, row in evidence.items():
+        if (key in visible or row["source_id"] not in cited or row["kind"] != "structured"
+                or not _ORIGIN.fullmatch(row["location"])):
+            continue
+        # Only the observed identity participates. Hidden records cannot
+        # establish eligibility, independent quantity or a purchase total.
+        raw = json.loads(row["quote"])
+        yield {"evidence_id": key, "source_id": row["source_id"], "name": raw["product"],
+               "model": raw["model"], "category": raw.get("category", "")}
+
+
 def _scoped_claims(request, claims, evidence, products):
     """Keep unrelated goods in observations, outside factual support and learning."""
+    if not request.subject:
+        return claims
     relevant = set()
     other = defaultdict(list)
-    for item in products:
+    for item in _observed_identities(claims, evidence, products):
         if request.relevant(item):
             relevant.add(item["source_id"])
         else:
