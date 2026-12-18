@@ -1,5 +1,7 @@
 # PR 40 clause polarity recheck
 
+**Follow-up.** The [Boolean recheck](recheck/README.md) shows the original restrictions fixed in `46c9986`. It also documents two new cases in which a full-sentence confirmation loses its adverse heading.
+
 **Hold `860bf9ca9a4917ac557551cb5075dcf3f5044391` for the remaining wrong publications.** This repair corrects all four reported regressions, including two unintended model dispatches, and preserves the earlier qualifier panel. The original and revised parsers both mistake certain restrictive Boolean headings for neutral metadata. This loses material evidence before the membership assessment.
 
 The comparison uses `fba31abb2923ed4814579798e5d83ead1840af30` and `860bf9ca9a4917ac557551cb5075dcf3f5044391` (backend tree `dbb476b2a6bf1a83acdc0c18dd793ac5d2384182`, `membership-v9`, `paired-v20`). The candidate changed the qualifier parser and the two policy versions. Both applications used the environment described in [the initial review](../README.md), with generation and fallback disabled. Chromium worked entirely offline. All new diagnostic controls used zero local inference pairs.
