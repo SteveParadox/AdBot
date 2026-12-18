@@ -359,10 +359,10 @@ def _confirmed(result, memory, *, assisted_projection=False):
             len({c["criterion"] for c in checks}) != len(checks) or any(not c["criterion"].strip() for c in checks)):
         return False
     if "research_requirements" in planning or planning.get("route") in {"research", "informational", "comparison"}:
-        if research_gaps(planning["specification"], checks, evidence, claims):
+        if research_gaps(planning["specification"], checks, stored.values(), claims):
             return False
     elif planning.get("route") != "enumeration" and question_gaps(
-            planning.get("specification", {}), checks, evidence, claims):
+            planning.get("specification", {}), checks, stored.values(), claims):
         return False
     supported = {key for c in checks for key in c["evidence_ids"]}
     for index, claim in enumerate(claims, 1):

@@ -34,14 +34,14 @@ def question_gaps(spec, checks, evidence, claims):
     if not questions:
         return [] if answers_question(objective, claims) else ["event_time"]
     cited = {key for claim in claims for key in claim.get("evidence_ids", ())}
-    rows = {row["id"]: row for row in evidence if row["id"] in cited}
+    observations = {row["id"]: row for row in evidence}
     assigned = {check["criterion"]: set(check["evidence_ids"]) for check in checks
                 if check.get("met") and check.get("criterion")}
     missing = []
     for question in questions:
-        eligible = assigned.get(question, cited)
-        missing.extend(coverage_gaps(question, (), claims,
-                                     {key: row for key, row in rows.items() if key in eligible}))
+        eligible = assigned.get(question, cited) & cited
+        rows = {key: row for key, row in observations.items() if key in eligible}
+        missing.extend(coverage_gaps(question, (), claims, rows, observations=observations))
     return list(dict.fromkeys(missing))
 
 
@@ -159,7 +159,8 @@ def research_gaps(spec, checks, evidence, claims):
     by_criterion = {check["criterion"]: set(check["evidence_ids"]) for check in checks if check.get("met") is True}
     rules = spec.get("success_criteria", ())
     citations = {key for item in claims for key in item.get("evidence_ids", [])}
-    rows = {row["id"]: row for row in evidence if row["id"] in citations}
+    observations = {row["id"]: row for row in evidence}
+    rows = {key: row for key, row in observations.items() if key in citations}
     objective = spec.get("objective", "")
     if len(rules) == 1 and rules[0] == objective:
         assigned = by_criterion.get(objective, set())
@@ -167,14 +168,15 @@ def research_gaps(spec, checks, evidence, claims):
             return [objective]
         # The sole criterion is the full request. Evaluate once and report
         # the exact gap, using only the verified citation intersection.
-        return coverage_gaps(objective, (), claims, {key: row for key, row in rows.items() if key in assigned})
+        return coverage_gaps(objective, (), claims, {key: row for key, row in rows.items() if key in assigned},
+                             observations=observations)
     missing = [key for key in rules if key not in by_criterion
                or not requirement_supported(spec, key, by_criterion[key], rows.values(), claims)]
     if missing:
         return missing
     if ranking_gap(objective, rows.values()):
         return ["Rankings require cited descriptions of each alternative and support for the requested use"]
-    return coverage_gaps(objective, rules, claims, rows)
+    return coverage_gaps(objective, rules, claims, rows, observations=observations)
 
 
 def _observations(evidence, supported):

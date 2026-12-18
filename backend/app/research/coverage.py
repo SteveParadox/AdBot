@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from functools import cached_property
 import re
 
+from . import rosters
 from .comparison import RELATION, supported_dimensions
 from .field_values import (
     RULE_NOUNS, answer_values, counted, event_time, measured_clauses, measured_field, measurement,
@@ -265,7 +266,14 @@ def passages(evidence):
 
 
 def facet_hits(facet, excerpts):
-    return {key for key, (context, parts) in excerpts.items() if any(p.answers(facet, context) for p in parts)}
+    required = rosters.expand(facet, (parts for _, parts in excerpts.values()), _MAX_REQUIREMENTS)
+    covered = set()
+    for need in required or ():
+        hits = {key for key, (context, parts) in excerpts.items() if any(p.answers(need, context) for p in parts)}
+        if not hits:
+            return set()
+        covered.update(hits)
+    return covered
 
 
 def answers_time(objective, claims):
@@ -521,7 +529,7 @@ def _compared(cells, pairs, evidence):
     return False
 
 
-def coverage_gaps(objective, criteria, claims, evidence, *, lineages=None, audit=None):
+def coverage_gaps(objective, criteria, claims, evidence, *, lineages=None, audit=None, observations=None):
     """Return stable missing-requirement codes without exposing user or source text."""
     instructions = dict.fromkeys((objective, *criteria))
     requirements = facets(objective)
@@ -541,6 +549,28 @@ def coverage_gaps(objective, criteria, claims, evidence, *, lineages=None, audit
     pairs = list(_pairs(claims, evidence))
     if not _within_budget(pairs, obligations):
         return ["coverage_limit"]
+    if any(map(rosters.quantified, requirements)):
+        excerpts = {key: parts for _, citations in pairs for key, _, parts in citations
+                    if evidence[key].get("extraction_method") != "metadata"}
+        # Uncited observations can invalidate a shorter list, never supply
+        # a missing entry or stand in for the cited inventory.
+        all_rows = observations if observations is not None else evidence
+        if len(all_rows) > 200 or sum(len(row["quote"]) for row in all_rows.values()) > 1_000_000:
+            return ["coverage_limit"]
+        extra = {key: row for key, row in all_rows.items() if key not in excerpts and ":" in row["quote"]}
+        complete = [*excerpts.values(), *(parts for _, parts in passages(extra).values())]
+        resolved = []
+        for requirement in requirements:
+            expanded = rosters.expand(requirement, excerpts.values(), _MAX_REQUIREMENTS)
+            if expanded is None:
+                return ["coverage_limit"]
+            if not expanded or extra and expanded != rosters.expand(requirement, complete, _MAX_REQUIREMENTS):
+                return ["roster_scope"]
+            obligations += len(expanded) - 1
+            if obligations > _MAX_REQUIREMENTS or not _within_budget(pairs, obligations):
+                return ["coverage_limit"]
+            resolved.extend(expanded)
+        requirements = resolved
     assessed = list(_audit(counts, pairs))
     if audit is not None:
         audit.extend(assessed)

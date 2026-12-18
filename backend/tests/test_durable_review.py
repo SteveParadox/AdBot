@@ -56,11 +56,15 @@ def state(runner):
 
 
 @pytest.mark.parametrize("enabled", [False, True])
-async def test_runner_verified_snapshot_reconciles_with_worker_publication(runner, enabled, monkeypatch):
+@pytest.mark.parametrize("roster", [None, "Listed cabinets: Birch, Slate.", "Listed cabinets: Birch, Slate, Ivory."])
+async def test_runner_verified_snapshot_reconciles_with_worker_publication(runner, enabled, monkeypatch, roster):
     monkeypatch.setattr(claim_review.settings(), "agent_parallel_review", enabled)
     address = runner.snapshot["base_url"]
     runner.controller = SimpleNamespace(page=SimpleNamespace(url=address), tabs={}, active="main")
     runner.memory["execution_route"] = {"name": "general"}
+    if roster:
+        first = runner.memory["evidence"][0]
+        first["quote"] = roster + " " + first["quote"]
 
     async def verifier(kind, payload, schema, **_):
         assert kind == "verify"
@@ -77,6 +81,12 @@ async def test_runner_verified_snapshot_reconciles_with_worker_publication(runne
                         decision="COMPLETE", expected_result="Supported prices", claims=[
                             {"text": "Birch is priced at €39.", "evidence_ids": ["a"]},
                             {"text": "Slate costs €53.", "evidence_ids": ["b"]}])
+    if roster != "Listed cabinets: Birch, Slate.":
+        # The two prices alone do not establish the scope of 'each'.
+        # An optimistic verifier cannot supply an absent list or item.
+        with pytest.raises(ValueError, match="Missing evidence for requested topic"):
+            await runner.complete(decision)
+        return
     result = await runner.complete(decision)
     runner.memory["completion_digest"] = claim_review.completion_digest(result)
     await runner.checkpoint(runner.controller)
