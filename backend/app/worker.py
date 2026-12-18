@@ -459,29 +459,43 @@ async def _retire_pickup(pickup, io):
 
 
 async def main():
-    routing = manager()
     loop = asyncio.get_running_loop()
     stop = threading.Event()
-    stopping = loop.create_future()
+    signalled = False
 
     def notify():
-        if not stopping.done():
-            stopping.set_result(None)
+        nonlocal signalled
+        if not stop.is_set() and not scheduler.done():
+            signalled = True
+            stop.set()
+            scheduler.cancel()
 
     def request_stop():
-        stop.set()
         loop.call_soon_threadsafe(notify)
-
-    def claim_if_running():
-        # Do not take fresh work if a saturated I/O slot opened after a stop.
-        if not stop.is_set():
-            return claim()
 
     for sig in (signal.SIGTERM, signal.SIGINT):
         try:
             loop.add_signal_handler(sig, request_stop)
         except NotImplementedError:
             signal.signal(sig, lambda *_: request_stop())
+
+    # A signal must interrupt scheduler waits too, including a stalled Redis
+    # wakeup, backoff or maintenance SQL. Only the scheduler owns teardown.
+    scheduler = asyncio.create_task(_serve(stop))
+    try:
+        await scheduler
+    except asyncio.CancelledError:
+        if not signalled or asyncio.current_task().cancelling():
+            raise
+
+
+async def _serve(stop):
+    def claim_if_running():
+        # Do not take fresh work if a saturated I/O slot opened after a stop.
+        if not stop.is_set():
+            return claim()
+
+    routing = manager()
     io = IOExecutor(settings().max_io_threads)
     resources = ResourceMonitor()
     resource_sample = {}
@@ -506,7 +520,7 @@ async def main():
         try:
             while not warmup.done() and not stop.is_set():
                 await io.run(pulse, identifier, 'worker', {'active_jobs':0,'fallback_ready':False,'phase':'warming_fallback', **io.snapshot()})
-                await asyncio.wait([warmup,stopping],timeout=10,return_when=asyncio.FIRST_COMPLETED)
+                await asyncio.wait([warmup],timeout=10)
             if stop.is_set():
                 return
             fallback_ready=warmup.result()
@@ -535,16 +549,11 @@ async def main():
                     # Retain the pending claim, but don't delay cancellation
                     # of live jobs behind a blocked SQL query.
                     pickup = asyncio.create_task(io.run(claim_if_running))
-                    await asyncio.wait((pickup, stopping), return_when=asyncio.FIRST_COMPLETED)
-                    if stop.is_set():
-                        break
-                    delivered, pickup = pickup, None
-                    item = delivered.result()
+                    item = await asyncio.shield(pickup)
+                    pickup = None
                     if item is None:
                         break
                     tasks.add(asyncio.create_task(execute(*item, io=io)))
-                if stop.is_set():
-                    break
                 if redis:
                     # Redis is a wakeup accelerator; the SQL queue is authoritative.
                     try:
