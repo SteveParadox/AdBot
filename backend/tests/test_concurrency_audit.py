@@ -4,6 +4,7 @@ import time
 import pytest
 
 from app.concurrency import IOExecutor
+from test_publication_authority import start  # noqa: F401
 
 
 async def test_cancelled_shutdown_keeps_running_thread_tracked():
@@ -69,30 +70,26 @@ def test_cancel_does_not_overwrite_completion_read_concurrently(client, target, 
     assert result.json()['status'] == 'completed'
 
 
-def test_review_cannot_overwrite_an_answer_committed_after_read(client, target, monkeypatch):
+def test_review_cannot_overwrite_an_answer_committed_after_read(client, start, monkeypatch):  # noqa: F811
     from app.agent import api
-    from app.db import AgentTask, AgentStep, Job, transaction
-    identifier = client.post('/api/jobs', json={'website_id': target['id']}).json()['id']
-    with transaction() as session:
-        job = session.get(Job, identifier)
-        job.job_type, job.status = 'agent', 'waiting_user'
-        task = AgentTask(job_id=identifier, objective='test', mode='assisted', options={})
-        session.add(task)
-        session.flush()
-        step = AgentStep(job_id=identifier, number=1, observation={}, status='waiting_user')
-        session.add(step)
-        session.flush()
-        task.pending_step_id = step.id
-        step_id = step.id
-    original = api.task_for
+    from app.db import AgentStep, transaction
+    from test_review_window import pending
+
+    identifier, step_id = pending(start)
+    original = api.owned
     retained = []
-    def stale_read(session, key, owner):
-        pair = original(session, key, owner)
+
+    def stale_read(session, model, key, owner):
+        job = original(session, model, key, owner)
+        # Keep an unanswered object in the identity map before review_window
+        # locks the job. A competing reviewer commits in that interval.
         retained.append(session.get(AgentStep, step_id))
+        assert retained[-1].approved is None
         with transaction() as competing:
             competing.get(AgentStep, step_id).approved = False
-        return pair
-    monkeypatch.setattr(api, 'task_for', stale_read)
+        return job
+
+    monkeypatch.setattr(api, 'owned', stale_read)
     result = client.post(f'/api/agent/tasks/{identifier}/review', json={'step_id':step_id, 'approved':True})
     assert result.status_code == 409
     with transaction() as session:
