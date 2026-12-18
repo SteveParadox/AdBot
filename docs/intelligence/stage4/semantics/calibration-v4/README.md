@@ -1,5 +1,7 @@
 # Offline catalog membership transfer study 4
 
+See the [v4.1 follow-up](temporal/README.md) for the later temporal correction, updated grouped scores, matched score reliability and the unsuccessful attempt to recover more paraphrases by replacing classifier probes.
+
 **Keep PR #40 open.** The candidate recovers substantial accuracy on the retired Newdev panel. Its balanced objective F1, utility and paraphrase recall on that panel still miss the [preregistered criteria](PROTOCOL.md). A pooled score above .90 cannot satisfy the per-panel requirement. No independent acceptance split, browser workflow, paid inference or production deployment is part of this study.
 
 | Semantic development data | Assessments | v3 | Parser | Roles | Scope | v4 | v4 catalog held out | v4 panel held out |
