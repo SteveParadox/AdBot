@@ -201,7 +201,7 @@ def _generated(value):
         # refund. They cannot supply a reported cost or prove a capability.
         if any(isinstance(choices, list) and choices for choices in _fields(item, "choices")):
             return True
-        if any(_fields(item, "tool_calls", "function_call")):
+        if any(_fields(item, "response", "tool_calls", "function_call")):
             return True
         if any(any(_fields(message, "content", "tool_calls", "function_call", "thinking",
                             "reasoning", "reasoning_content")) for message in _fields(item, "message")):
