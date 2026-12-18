@@ -47,6 +47,54 @@ def _plan_view(state, *, running, terminal, confirmed):
     return {**state, **selection, "plan": {**state["plan"], "subtasks": nodes}}
 
 
+def _report_task(task):
+    memory = task.memory
+    return ("report_capture" in memory or (memory.get("planning") or {}).get("route") == "report"
+            or (memory.get("execution_route") or {}).get("name") == "report")
+
+
+def step_output(job, task, row):
+    """The same owner-scoped view for paged history and realtime snapshots."""
+    decision, outcome = row.get("decision") or {}, row.get("outcome") or {}
+    if "report" not in outcome and not (decision.get("decision") == "COMPLETE" and _report_task(task)):
+        return row
+    from .claim_review import completion_digest
+
+    receipt = (job.execution_state or {}).get("objective_outcome") or {}
+    if (job.status == "completed" and receipt.get("outcome") == "verified_complete"
+            and row["status"] == "succeeded" and row["job_id"] == task.job_id == job.id
+            and completion_digest(outcome) == task.memory.get("completion_digest") == completion_digest(task.result)):
+        return row
+    # A proposal can be durable while publication is pending, revoked or
+    # rejected. Keep metrics visible without exposing unpublished content.
+    trace = {key: outcome[key] for key in ("trace", "traffic_kind", "decision_origin", "page_changed",
+                                           "content_changed", "url_changed") if key in outcome}
+    state = "withheld" if job.status in TERMINAL else "pending"
+    return {**row, "decision": {**decision, "claims": []},
+            "outcome": {**trace, "publication": state, "verification": {"complete": False}}}
+
+
+def _report_progress(job, task, confirmed):
+    if confirmed or not _report_task(task):
+        return task.memory
+    progress = dict(task.memory)
+    terminal = job.status in TERMINAL
+    if terminal and not (task.result or {}).get("partial"):
+        for key in ("quantity_review", "research_partial", "evidence"):
+            progress.pop(key, None)
+    elif (progress.get("quantity_review") or {}).get("outcome") == "verified_complete":
+        progress["quantity_review"] = {**progress["quantity_review"], "outcome": "unresolved",
+                                       "ready": False, "missing": ["publication"]}
+    progress.pop("completion_digest", None)
+    if "recent_actions" in progress:
+        message = "Report withheld" if terminal else "Report pending publication"
+        progress["recent_actions"] = [
+            {**item, "outcome": message} if item.get("action") == "COMPLETE" else item
+            for item in progress["recent_actions"]
+        ]
+    return progress
+
+
 def task_output(job, task):
     now = job.completed_at or time.time()
     elapsed = max(0, now - job.started_at) if job.started_at else 0
@@ -94,6 +142,9 @@ def task_output(job, task):
     effects = summary(job.execution_state or {})
     uncertain = bool(effects["uncertain"])
     confirmed = confirmed and not uncertain
+    progress = _report_progress(job, task, confirmed)
+    if not result and not progress.get("research_partial"):
+        report = None
     running = (job.status == "running" and job.lease_until > now
                and (job.execution_state or {}).get("worker_started") and not job.cancel_requested)
     lifecycle = {"running": running, "terminal": job.status in TERMINAL, "confirmed": confirmed}
@@ -110,7 +161,7 @@ def task_output(job, task):
         "options": task.options,
         "result": result,
         "pending_step_id": task.pending_step_id,
-        "memory": {key: planning if key == "planning" else value for key, value in task.memory.items()
+        "memory": {key: planning if key == "planning" else value for key, value in progress.items()
                    if key not in {"capture_receipts", "report_capture", "report_recheck_step"}},
         "prompt_tokens": task.prompt_tokens,
         "completion_tokens": task.completion_tokens,
@@ -138,7 +189,7 @@ def task_output(job, task):
                                      directory.get("classification_calls", 0)),
             "prevented_repetitions": task.memory.get("prevented_repetitions", 0) + directory.get("repeated_pages", 0),
             "evidence_count": (len(task.result.get("evidence", [])) if task.result else
-                               len(task.memory.get("evidence", [])) + sum(row.get("classification") == "match" for row in records.values())),
+                               len(progress.get("evidence", [])) + sum(row.get("classification") == "match" for row in records.values())),
             "verified_evidence_count": len(supported & available_ids),
             "phase": phase,
             "requirement_coverage": {key: bool(ids) for key, ids in task.memory.get("research_coverage", {}).get("criteria", {}).items()},
@@ -146,7 +197,7 @@ def task_output(job, task):
             "assessment": {
                 "outcome": outcome,
                 "objective_outcome": (job.execution_state or {}).get("objective_outcome"),
-                "record_review": task.memory.get("quantity_review"),
+                "record_review": progress.get("quantity_review"),
                 "effects": effects,
                 "runtime": task.memory.get("runtime_kind", "unknown"),
                 "review": review,
@@ -369,12 +420,14 @@ def task(identifier: str, owner: Owner):
 def steps(identifier: str, owner: Owner, offset: Offset = 0, limit: Limit = 100, after_id: int = 0,
           newest_first: bool = False, through_number: Annotated[int | None, Query(ge=1)] = None):
     with Session() as session:
-        task_for(session, identifier, owner)
+        job, task = task_for(session, identifier, owner)
         order = AgentStep.number.desc() if newest_first else AgentStep.number.asc()
         query = select(AgentStep).where(AgentStep.job_id == identifier, AgentStep.id > after_id)
         if through_number is not None:
             query = query.where(AgentStep.number <= through_number)
-        return collection(session, query.order_by(order), offset, limit)
+        page = collection(session, query.order_by(order), offset, limit)
+        page["items"] = [step_output(job, task, row) for row in page["items"]]
+        return page
 
 
 @router.post("/tasks/{identifier}/review")

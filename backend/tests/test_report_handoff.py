@@ -1,17 +1,19 @@
 """Worker publication after durable report steps change. No browser or model transport."""
 # ruff: noqa: F401, F811
+from collections import OrderedDict
 from copy import deepcopy
 from types import SimpleNamespace
 
 import pytest
 from sqlalchemy import select
 
+from app import realtime
 from app.agent import reports
 from app.agent.claim_review import completion_digest
 from app.agent.outcomes import bind_capture
 from app.agent.report_contract import compile_report
 from app.agent.runner import AgentRunner
-from app.db import AgentStep, AgentTask, AutomationEvent, transaction
+from app.db import AgentStep, AgentTask, AutomationEvent, Job, emit, transaction
 from test_qualification_browser import perform, site
 from test_qualification_report import table
 
@@ -45,10 +47,14 @@ async def _checkpoint(runner, enough):
         decision = reports.propose(runner, spec, page, projections)
         result = reports.complete(runner, spec, page)
         runner.memory["completion_digest"] = completion_digest(result)
+        runner.memory["recent_actions"].append({"action": "COMPLETE", "outcome": "Verified result"})
         runner.verified_result = result
         with transaction() as session:
-            session.add(AgentStep(job_id=runner.id, number=2, status="succeeded", observation=page,
-                                  decision=decision.model_dump(), outcome=result))
+            step = AgentStep(job_id=runner.id, number=2, status="succeeded", observation=page,
+                             decision=decision.model_dump(), outcome={**result, "trace": [{"phase": "read"}]})
+            session.add(step)
+            session.flush()
+            emit(session, runner.id, "agent_action_completed", "Report prepared", step_id=step.id)
     await runner.checkpoint(runner.controller)
     return key
 
@@ -114,3 +120,45 @@ async def test_final_transaction_rechecks_sources(client, site, monkeypatch, eno
         assert receipt["outcome"] == ("verified_complete" if enough else "verified_partial")
         assert receipt["verified_count"] == (2 if enough else 1)
         assert len(saved["result"]["report"]["drafts"]) == (2 if enough else 0)
+
+
+@pytest.mark.parametrize("withdrawn", [False, True])
+async def test_unpublished_step_is_a_trace_not_a_delivery(client, site, monkeypatch, withdrawn):
+    monkeypatch.setattr(realtime, "_batches", OrderedDict())
+    pending = []
+
+    def read(job_id, change_cursor):
+        with transaction() as session:
+            owner = session.get(Job, job_id).owner
+        messages, _ = realtime.read_batch(owner, 0, change_cursor)
+        pushed = next(message["resource"]["steps"] for message in messages if message.get("resource"))
+        path = f"/api/agent/tasks/{job_id}"
+        page = client.get(path + "/steps?newest_first=true&limit=1").json()
+        assert page["total"] == 2 and len(page["items"]) == 1
+        return page["items"][0], pushed[0], client.get(path).json()
+
+    async def run(runner):
+        key = await _checkpoint(runner, True)
+        pending.append(read(runner.id, 0))
+        if withdrawn:
+            with transaction() as session:
+                session.get(AgentStep, key).status = "failed"
+
+    monkeypatch.setattr(AgentRunner, "run", run)
+    saved = await perform(client, site, TASK)
+    assert pending and (saved["status"] == "completed") is not withdrawn, saved["error_message"]
+    for released, (step, pushed, task) in [(False, pending[0]), (not withdrawn, read(saved["id"], 1))]:
+        assert step == pushed
+        assert step["outcome"]["trace"] == [{"phase": "read"}]
+        if released:
+            assert len(step["outcome"]["report"]["drafts"]) == 2
+        else:
+            assert not {"report", "evidence", "structured_records", "claims"} & step["outcome"].keys()
+            assert not step["decision"].get("claims")
+            assert not step["outcome"].get("verification", {}).get("complete")
+            assert task["memory"]["recent_actions"][-1]["outcome"] != "Verified result"
+            assert (task["execution"]["assessment"].get("record_review") or {}).get("outcome") != "verified_complete"
+    # Projection never edits the durable audit receipt.
+    with transaction() as session:
+        step = session.scalar(select(AgentStep).where(AgentStep.job_id == saved["id"], AgentStep.number == 2))
+        assert len(step.outcome["report"]["drafts"]) == 2
