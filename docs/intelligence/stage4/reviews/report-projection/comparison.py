@@ -12,6 +12,7 @@ import cases
 import frequency_probe
 import history_probe
 import publication_probe
+import summary_probe
 import supplement
 import trial
 
@@ -196,6 +197,23 @@ def frequencies(path):
     }
 
 
+def summaries(path):
+    """Verify owner lists, details and historical views against the same sealed observations."""
+    data = [json.loads(line) for line in path.read_text().splitlines()]
+    first, last = data[0]["start"], data[-1]["exit"]
+    requests = summary_probe.inputs()[0]
+    assert first["inputs"] == sha256(trial.encoded(requests)).hexdigest()
+    assert first["adapter"] == sha256((HERE / "summary_adapter.py").read_bytes()).hexdigest()
+    assert last["code"] == 0 and last["records"] == len(requests) and not last["errors"]
+    tested = {}
+    for item, expected in zip(data[1:-1], requests, strict=True):
+        row = item["trial"]
+        assert row["id"] == expected["id"] and list(row["snapshots"]) == expected["events"]
+        tested[row["id"]] = {"interventions": len(expected["events"])-2, "positive_controls": 2,
+                             "failures": summary_probe.faults(row["id"], row["snapshots"])}
+    return {"revision": first["rev"], "fixture": history_probe.FIXTURE, "observations": tested}
+
+
 def compare():
     outputs = {path.stem: verify(path) for path in sorted(RESULTS.glob("*.jsonl"))}
     comparisons = {}
@@ -225,8 +243,9 @@ def compare():
     traces = {path.stem: history(path) for path in sorted(RESULTS.glob("*-history.ndjson"))}
     followup = {path.stem: published(path) for path in sorted(RESULTS.glob("*-publication.ndjson"))}
     scope = {path.stem: frequencies(path) for path in sorted(RESULTS.glob("*-frequency.json"))}
+    summary = {path.stem: summaries(path) for path in sorted(RESULTS.glob("*-summary.ndjson"))}
     return {"receipts": outputs, "comparisons": comparisons, "history": traces, "post_commit": followup,
-            "syntax": scope}
+            "syntax": scope, "summaries": summary}
 
 
 if __name__ == "__main__":
