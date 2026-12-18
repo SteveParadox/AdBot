@@ -7,7 +7,7 @@ import json
 import re
 import unicodedata
 from collections import defaultdict
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from time import time
 from typing import NamedTuple
@@ -589,6 +589,67 @@ _ADVERSE_FIELD = re.compile(
 )
 
 
+def _field_text(text):
+    text = unicodedata.normalize("NFKC", text).casefold()
+    return " ".join("".join(c for c in text if unicodedata.category(c) != "Cf").split())
+
+
+_DATE_ORDER = {"previous": -1, "prior": -1, "preceding": -1, "earlier": -1, "current": 0,
+               "following": 1, "subsequent": 1, "next": 1, "later": 1}
+
+
+class _CalendarField(NamedTuple):
+    event: tuple[str, ...]
+    explicit: bool
+    position: int
+    day: date | None
+
+
+def _calendar_field(quote):
+    if not isinstance(quote, str) or len(quote) > 300:
+        return None
+    field = _SHORT_FIELD.fullmatch(_field_text(quote))
+    if not field or not ISO_DATE.fullmatch(value := field[2].removesuffix(".")):
+        return None
+    words = re.findall(r"[^\W_]+|[/&]+", field[1])
+    position = _DATE_ORDER[words.pop(0)] if words and words[0] in _DATE_ORDER else None
+    if words[:2] == ["date", "of"]:
+        words = words[3:] if words[2:3] == ["the"] else words[2:]
+        explicit = True
+        if position is None and words and words[0] in _DATE_ORDER:
+            position = _DATE_ORDER[words.pop(0)]
+    else:
+        explicit = words[-1:] == ["date"]
+        if explicit:
+            words.pop()
+    if not words or words[0] in _DATE_ORDER:
+        return None
+    try:
+        # An event can be scheduled in the future. Publication recency
+        # rules and the local clock do not establish calendar validity.
+        day = date.fromisoformat(value)
+    except ValueError:
+        day = None
+    return _CalendarField(tuple(words), explicit, position or 0, day)
+
+
+def invalid_calendar_field(quote):
+    field = _calendar_field(quote)
+    return bool(field and field.explicit and field.day is None)
+
+
+def ordered_field_dates(quote, other):
+    """Compare dates for one named event. Return None when no order is stated."""
+    a, b = _calendar_field(quote), _calendar_field(other)
+    if (not a or not b or not (a.explicit or b.explicit)
+            or a.event != b.event or a.position == b.position):
+        return None
+    if a.day is None or b.day is None:
+        return False
+    # Day resolution alone cannot order two events within the same day.
+    return a.day <= b.day if a.position < b.position else b.day <= a.day
+
+
 def adjacent_field_conflict(quote: str, other: str) -> bool:
     """Veto a short field when an adjacent fact invalidates it or its record.
 
@@ -599,17 +660,15 @@ def adjacent_field_conflict(quote: str, other: str) -> bool:
     if not isinstance(quote, str) or not isinstance(other, str) or len(quote) > 300 or len(other) > 1000:
         return False
 
-    def normalize(text):
-        text = unicodedata.normalize("NFKC", text).casefold()
-        return " ".join("".join(c for c in text if unicodedata.category(c) != "Cf").split())
-
-    target = _SHORT_FIELD.fullmatch(normalize(quote))
+    target = _SHORT_FIELD.fullmatch(_field_text(quote))
     if not target:
         return False
-    row = normalize(other)
+    row = _field_text(other)
     if not row or row == target[0]:
         return False
     field, value = target[1].strip(), target[2]
+    if ISO_DATE.fullmatch(value.removesuffix(".")) and ordered_field_dates(quote, other) is False:
+        return True
     key, sep, description = row.partition(":")
     key = " ".join(re.findall(r"[^\W_]+", key))
     description = description.strip() if sep else row
