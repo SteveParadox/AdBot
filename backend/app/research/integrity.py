@@ -5,6 +5,7 @@ All date observations are publisher declarations, not independent validation.
 """
 import json
 import re
+import unicodedata
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
@@ -567,3 +568,56 @@ def quoted_support(claim, quotes):
         if not literal or not any(pattern.search(quote) for quote in normalized):
             return False
     return True
+
+
+_SHORT_FIELD = re.compile(r"([^\W\d_][\w /().&-]{0,79})\s*:\s*(?!//)(\S.{0,199})")
+_RECORD_SCOPE = re.compile(
+    r"(?:(?:record|document|entry|data|page|report|source|listing|item|information|publication) "
+    r")?(?:status|state|quality|validity|accuracy|reliability|verification|integrity|warning|notice|disclaimer)s?"
+)
+_ADVERSE_FIELD = re.compile(
+    r"\b(?:withdrawn|void(?:ed)?|invalid(?:ated)?|revoked|retracted|uncertain|unconfirmed|unverified|"
+    r"erroneous|wrong|errata|incorrect|false|inaccurate|disputed|questionable|missing|unreliable|"
+    r"deprecated|superseded|replaced|provisional|outdated|obsolete|expired|rejected|cancelled|canceled|"
+    r"discard(?:ed)?|ignore(?:d)?|misprint|in error|no longer|instead of|rather than|do not use)\b"
+)
+
+
+def adjacent_field_conflict(quote: str, other: str) -> bool:
+    """Veto a short field when an adjacent fact invalidates it or its record.
+
+    Callers must establish the same subject, observation and source first.
+    A negative statement about a different attribute is not record-wide.
+    Lack of a veto never proves support.
+    """
+    if not isinstance(quote, str) or not isinstance(other, str) or len(quote) > 300 or len(other) > 1000:
+        return False
+
+    def normalize(text):
+        text = unicodedata.normalize("NFKC", text).casefold()
+        return " ".join("".join(c for c in text if unicodedata.category(c) != "Cf").split())
+
+    target = _SHORT_FIELD.fullmatch(normalize(quote))
+    if not target:
+        return False
+    row = normalize(other)
+    if not row or row == target[0]:
+        return False
+    field, value = target[1].strip(), target[2]
+    key, sep, description = row.partition(":")
+    key = " ".join(re.findall(r"[^\W_]+", key))
+    description = description.strip() if sep else row
+    if re.fullmatch(r"(?:record |document |field |data )?(?:corrections?|errata|retractions?|amendments?)", key):
+        return description.strip(" .") not in {"none", "no", "n/a", "0", "not applicable"}
+    # A scoped counterstatement can refer to the label, the literal value
+    # or the whole record. Keep unrelated statuses outside this decision.
+    names_field = re.search(r"(?<!\w)" + re.escape(field) + r"(?!\w)", row)
+    names_value = len(value) >= 3 and re.search(r"(?<!\w)" + re.escape(value) + r"(?!\w)", description)
+    status = _RECORD_SCOPE.fullmatch(key) if sep else None
+    record = re.search(r"\b(?:record|document|entry|data|report|publication|listing|source)\b", description)
+    if not (names_field or names_value or status or record):
+        return False
+    if status and description.strip(" .") in {"0", "no", "low", "unknown", "failed"}:
+        return True
+    return bool(_ADVERSE_FIELD.search(row)
+                or qualifiers(description).intersection({"negated", "conditional", "prospective", "historical"}))
