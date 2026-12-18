@@ -10,7 +10,8 @@ from sqlalchemy.exc import IntegrityError
 from ..config import settings
 from ..db import AgentMemory, AgentStep, AgentTask, Job, PageVisit, Session, Website, emit, transaction
 from ..jobs import TERMINAL, make_job
-from ..api_support import Limit, Offset, Owner, collection, output, owned
+from ..api_support import Limit, Offset, Owner, collection, owned
+from . import report_views
 from .contracts import ReviewInput, TaskInput
 from .search import validate_post_endpoints
 from ..security import Policy
@@ -47,54 +48,6 @@ def _plan_view(state, *, running, terminal, confirmed):
     return {**state, **selection, "plan": {**state["plan"], "subtasks": nodes}}
 
 
-def _report_task(task):
-    memory = task.memory
-    return ("report_capture" in memory or (memory.get("planning") or {}).get("route") == "report"
-            or (memory.get("execution_route") or {}).get("name") == "report")
-
-
-def step_output(job, task, row):
-    """The same owner-scoped view for paged history and realtime snapshots."""
-    decision, outcome = row.get("decision") or {}, row.get("outcome") or {}
-    if "report" not in outcome and not (decision.get("decision") == "COMPLETE" and _report_task(task)):
-        return row
-    from .claim_review import completion_digest
-
-    receipt = (job.execution_state or {}).get("objective_outcome") or {}
-    if (job.status == "completed" and receipt.get("outcome") == "verified_complete"
-            and row["status"] == "succeeded" and row["job_id"] == task.job_id == job.id
-            and completion_digest(outcome) == task.memory.get("completion_digest") == completion_digest(task.result)):
-        return row
-    # A proposal can be durable while publication is pending, revoked or
-    # rejected. Keep metrics visible without exposing unpublished content.
-    trace = {key: outcome[key] for key in ("trace", "traffic_kind", "decision_origin", "page_changed",
-                                           "content_changed", "url_changed") if key in outcome}
-    state = "withheld" if job.status in TERMINAL else "pending"
-    return {**row, "decision": {**decision, "claims": []},
-            "outcome": {**trace, "publication": state, "verification": {"complete": False}}}
-
-
-def _report_progress(job, task, confirmed):
-    if confirmed or not _report_task(task):
-        return task.memory
-    progress = dict(task.memory)
-    terminal = job.status in TERMINAL
-    if terminal and not (task.result or {}).get("partial"):
-        for key in ("quantity_review", "research_partial", "evidence"):
-            progress.pop(key, None)
-    elif (progress.get("quantity_review") or {}).get("outcome") == "verified_complete":
-        progress["quantity_review"] = {**progress["quantity_review"], "outcome": "unresolved",
-                                       "ready": False, "missing": ["publication"]}
-    progress.pop("completion_digest", None)
-    if "recent_actions" in progress:
-        message = "Report withheld" if terminal else "Report pending publication"
-        progress["recent_actions"] = [
-            {**item, "outcome": message} if item.get("action") == "COMPLETE" else item
-            for item in progress["recent_actions"]
-        ]
-    return progress
-
-
 def task_output(job, task):
     now = job.completed_at or time.time()
     elapsed = max(0, now - job.started_at) if job.started_at else 0
@@ -110,8 +63,8 @@ def task_output(job, task):
     records = directory.get("records", {})
     route = task.memory.get("execution_route") or {}
     entity = route.get("entity") or directory.get("entity") or ""
-    result = task.result or {}
-    report = (result or task.memory.get("research_partial") or {}).get("report")
+    result, progress, receipt = report_views.read(job, task)
+    report = (result or progress.get("research_partial") or {}).get("report")
     if route.get("name") != "report" or not isinstance(report, dict) or report.get("version") != 1:
         report = None
     verification = result.get("verification") or {}
@@ -132,7 +85,7 @@ def task_output(job, task):
     supported.update(key for ids in verification.get("supported_criteria", {}).values() for key in ids)
     if verification.get("historical_unverified"):
         supported.clear()
-    available_ids = {row["id"] for row in result.get("evidence", task.memory.get("evidence", []))}
+    available_ids = {row["id"] for row in result.get("evidence", progress.get("evidence", []))}
     phase = ("partially_completed" if result.get("partial") else "completed" if job.status == "completed" else
              "failed" if job.status == "failed" else task.memory.get("current_stage", "inspecting_content"))
     provider_request = (task.memory.get("model_requests") or [{}])[-1]
@@ -142,9 +95,6 @@ def task_output(job, task):
     effects = summary(job.execution_state or {})
     uncertain = bool(effects["uncertain"])
     confirmed = confirmed and not uncertain
-    progress = _report_progress(job, task, confirmed)
-    if not result and not progress.get("research_partial"):
-        report = None
     running = (job.status == "running" and job.lease_until > now
                and (job.execution_state or {}).get("worker_started") and not job.cancel_requested)
     lifecycle = {"running": running, "terminal": job.status in TERMINAL, "confirmed": confirmed}
@@ -153,7 +103,7 @@ def task_output(job, task):
         result = {**result, "planning": _plan_view(result["planning"], **lifecycle)}
     outcome = ("unverified_effect" if uncertain else "verified" if confirmed else "partial" if result.get("partial")
                else "failed" if job.status == "failed" else "cancelled" if job.status == "cancelled" else "unresolved")
-    return output(job) | {
+    return report_views.job_output(job, receipt) | {
         "traffic_kind": "automated",
         "automation_session_id": job.id,
         "objective": task.objective,
@@ -188,7 +138,7 @@ def task_output(job, task):
             "classification_calls": (structured.get("classification_calls", 0) if structured else
                                      directory.get("classification_calls", 0)),
             "prevented_repetitions": task.memory.get("prevented_repetitions", 0) + directory.get("repeated_pages", 0),
-            "evidence_count": (len(task.result.get("evidence", [])) if task.result else
+            "evidence_count": (len(result.get("evidence", [])) if result else
                                len(progress.get("evidence", [])) + sum(row.get("classification") == "match" for row in records.values())),
             "verified_evidence_count": len(supported & available_ids),
             "phase": phase,
@@ -196,7 +146,7 @@ def task_output(job, task):
             "coverage_verified": confirmed,
             "assessment": {
                 "outcome": outcome,
-                "objective_outcome": (job.execution_state or {}).get("objective_outcome"),
+                "objective_outcome": receipt,
                 "record_review": progress.get("quantity_review"),
                 "effects": effects,
                 "runtime": task.memory.get("runtime_kind", "unknown"),
@@ -426,7 +376,8 @@ def steps(identifier: str, owner: Owner, offset: Offset = 0, limit: Limit = 100,
         if through_number is not None:
             query = query.where(AgentStep.number <= through_number)
         page = collection(session, query.order_by(order), offset, limit)
-        page["items"] = [step_output(job, task, row) for row in page["items"]]
+        result, _, _ = report_views.read(job, task)
+        page["items"] = [report_views.step_output(job, task, row, result=result) for row in page["items"]]
         return page
 
 
