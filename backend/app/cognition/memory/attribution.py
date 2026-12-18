@@ -18,7 +18,7 @@ _FIELD = re.compile(r"^([^:=\r\n]{1,80})(?::[ \t]+|(?<!\d):(?!//)|=[ \t]*)(\S[^\
 _LEAD = re.compile(
     r"^(?:please )?(?:(?:what(?: is| are|'s)|which|show(?: me)?|tell me|find|look up|get) )?"
 )
-_PAIR = re.compile(r"(.+?)( of | for |'s |: )(.+)")
+_CONNECTOR = re.compile(r" of | for |'s |: ")
 
 
 def _words(text):
@@ -30,23 +30,35 @@ def _core(query):
     return _LEAD.sub("", request, count=1)
 
 
-def target(query):
-    """Resolve an explicit subject and label for ordering before candidate limits."""
-    match = _PAIR.fullmatch(_core(query))
-    if not match:
-        return None
-    left, marker, right = match.groups()
-    # Remove an article before the field only. A subject's name can
-    # include both an article and more occurrences of the connectors.
-    return (right, left.removeprefix("the ")) if marker in (" of ", " for ") else (left, right)
+def targets(query):
+    """Bound candidate interpretations, then compare against observed pairs.
+
+    A subject or a field may itself contain an article and connectors. The
+    first occurrence need not be the boundary between the two.
+    """
+    core = _core(query)
+    if len(core) > 250:
+        return ()
+    choices = []
+    for marker in _CONNECTOR.finditer(core):
+        left, right = core[:marker.start()], core[marker.end():]
+        if left and right:
+            choices.append((right, left.removeprefix("the ")) if marker[0] in (" of ", " for ") else (left, right))
+        if len(choices) > 8:
+            return ()
+    return tuple(choices)
 
 
-def _requested(query, subject, label):
+def _requested(query, subject, label, choices=None):
     """Preserve modifiers, name order and suffixes."""
     subject = subject.replace("’", "'")
     label = label.replace("’", "'")
-    pair = target(query)
-    return pair == (subject, label) if pair else _core(query) == f"{subject} {label}"
+    if choices is None:
+        choices = targets(query)
+    if choices:
+        return (subject, label) in choices
+    core = _core(query)
+    return not _CONNECTOR.search(core) and core == f"{subject} {label}"
 
 
 def observed_fields(session, job_id, evidence):
@@ -123,7 +135,7 @@ def attribute(content, sources, objective, observed):
     return {"subject": subject, "predicate": label, "object": value}
 
 
-def relevant(row, query):
+def relevant(row, query, choices=None):
     """Exclude detached or mismatched literals, including pre-upgrade backups."""
     if row["kind"] != "research" or row["category"] != "semantic":
         return True
@@ -133,4 +145,4 @@ def relevant(row, query):
     subject = row.get("subject")
     label = _words(field[1])
     return bool(isinstance(subject, str) and subject and label and row.get("predicate") == label
-                and row.get("object") == field[2] and _requested(query, subject, label))
+                and row.get("object") == field[2] and _requested(query, subject, label, choices))
