@@ -4,8 +4,8 @@ import asyncio
 import httpx
 import pytest
 
-from app import concurrency
-from app.agent import runner as agent
+from app import concurrency, provider_quota
+from app.agent import model_accounting, runner as agent
 from app.agent.model import ModelClient
 from app.browser import Runner
 from app.db import AgentTask, ExtractionRun, Job, ResearchTask, transaction
@@ -124,6 +124,108 @@ async def test_custom_callback_is_cancelable_even_without_a_receipt(provider, mo
     assert request.cancelled() and attempts == ([True] if reserve else [True, False])
     assert len(calls) == int(not reserve)
     assert shared(provider) == ((0, 0) if reserve else (1, 30))
+
+
+@pytest.mark.parametrize("status", [200, 422])
+@pytest.mark.parametrize("callback", ["immediate", "suspended", "unknown_sql"])
+async def test_accounting_handoff_after_shared_sql_stop(provider, monkeypatch, status, callback):  # noqa: F811
+    calls = simulate(monkeypatch, reply() if status == 200 else httpx.Response(status), reply())
+    execute = concurrency.database_call
+    release = asyncio.Event()
+    settlements, after_wait, commits = [], [], []
+
+    async def interrupt(action, *args, **kwargs):
+        result = await execute(action, *args, **kwargs)
+        if action is provider_quota.settle:
+            commits.append(args[-1])
+            await cancel_twice(request)
+            if callback == "unknown_sql":
+                raise TimeoutError
+        return result
+
+    async def account(prompt, completion, elapsed, reserve, receipt):
+        if reserve:
+            return "admitted"
+        settlements.append((receipt, prompt, completion))
+        if callback == "suspended":
+            await release.wait()
+            after_wait.append(True)
+
+    monkeypatch.setattr(concurrency, "database_call", interrupt)
+    request = asyncio.create_task(ModelClient().request("route", {}, Reply, account))
+    try:
+        done, _ = await asyncio.wait([request], timeout=2)
+        assert done == {request}
+    finally:
+        release.set()
+        await asyncio.gather(request, return_exceptions=True)
+    assert request.cancelled() and len(calls) == 1 and not after_wait
+    tokens = (20, 10) if status == 200 else (0, 0)
+    assert commits == [sum(tokens)] and shared(provider) == (1, sum(tokens))
+    assert settlements == ([] if callback == "unknown_sql" else [("admitted", *tokens)])
+
+
+async def test_unmarked_callback_can_reject_arbitrary_introspection(provider, monkeypatch):  # noqa: F811
+    calls = simulate(monkeypatch, reply())
+
+    class Account:
+        def __getattr__(self, key):
+            raise TypeError("Only call this object")
+
+        async def __call__(self, *args):
+            return args[:2]
+
+    assert (await ModelClient().request("verify", {}, Reply, Account())).status == "ok"
+    assert len(calls) == 1
+
+
+async def test_cancellation_waiting_for_task_lock_cannot_admit_later(controlled, monkeypatch):  # noqa: F811
+    runner, config = controlled
+    entered = asyncio.Event()
+
+    class ObservedLock(asyncio.Lock):
+        async def acquire(self):
+            if self.locked():
+                entered.set()
+            return await super().acquire()
+
+    runner.classification_account_lock = ObservedLock()
+    monkeypatch.setattr(model_accounting, "_CLEANUP_SECONDS", 0.03)
+    calls = simulate(monkeypatch)
+    async with runner.classification_account_lock:
+        request = asyncio.create_task(runner.ask_model("verify", {}, Reply))
+        await asyncio.wait_for(entered.wait(), 2)
+        await cancel_twice(request)
+        done, _ = await asyncio.wait([request], timeout=1)
+    with pytest.raises(asyncio.CancelledError):
+        await request
+    assert done == {request} and not calls and shared(config) == (0, 0)
+    with transaction() as session:
+        assert session.get(AgentTask, runner.id).model_calls == 0
+
+
+async def test_two_settlement_waiters_cannot_replay_or_change_the_first_receipt():
+    calls = []
+    started, resume = asyncio.Event(), asyncio.Event()
+
+    async def quota(*args):
+        calls.append(("shared", args[-1]))
+        started.set()
+        await resume.wait()
+
+    async def account(*args):
+        calls.append(("task", *args[:2]))
+
+    admission = model_accounting.Admission(account, quota, object(), "anonymous", (1, 30), 20, 10, {}, 0,
+                                          local=True)
+    first = asyncio.create_task(admission.record(8, 4))
+    await asyncio.wait_for(started.wait(), 1)
+    await cancel_twice(first)
+    await asyncio.gather(admission.reject(), admission.record(9, 5), admission.retain())
+    resume.set()
+    with pytest.raises(asyncio.CancelledError):
+        await first
+    assert calls == [("shared", 12), ("task", 8, 4)]
 
 
 async def test_research_refunds_canceled_admission_and_local_tally(client, research, provider, monkeypatch):  # noqa: F811
