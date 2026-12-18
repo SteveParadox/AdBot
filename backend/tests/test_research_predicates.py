@@ -64,6 +64,8 @@ def test_verb_and_field_can_differ_in_tense_on_a_rendered_page():
     ("What year did Juniper Market close?", "Juniper Market closed on a Friday morning.", False),
     ("What year did Juniper Market close?", "Juniper Market might have closed in 2018.", False),
     ("What year did Juniper Market close?", "Juniper Market closed in 2018.", True),
+    ("What are the opening days of Juniper Market?", "Juniper Market is open on Tuesdays.", True),
+    ("Which day did Juniper Market close?", "Juniper Market closed in 2018.", False),
     ("Is Lumen Tower open for tours?", "Lumen Tower is closed for tours.", True),
     ("Is Lumen Tower open?", "Lumen Tower is publishing an open letter.", False),
     ("Is Lumen Tower open?", "Lumen Tower is an open air museum.", False),
