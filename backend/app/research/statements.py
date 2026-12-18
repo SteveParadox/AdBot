@@ -190,6 +190,42 @@ def _statement_supported(claim, excerpts, subjects):
     return False
 
 
+def record_supported(text, quotes, record_subjects):
+    """Resolve an omitted card subject without promoting its heading into a quoted fact.
+
+    The publisher binds both fields of each record. Require a full leading
+    subject and independent support from its own descriptive fragment. Keep
+    quantities, compound claims and explicit subjects on the ordinary path.
+    """
+    if (not record_subjects or len(quotes) != len(record_subjects) or quantities(text)
+            or len(list(statements(text))) != 1):
+        return False
+    for heading, quote in zip(record_subjects, quotes, strict=True):
+        if (not heading or not text.casefold().startswith(heading.casefold() + " ")
+                or not re.fullmatch(r"[\w -]{1,160}", heading)):
+            continue
+        # E.g. a description beginning with a third-person verb or "It".
+        # Reject a different explicitly named actor in the first clause.
+        if not re.match(r"^(?:It|[A-Za-z][a-z]{2,}s) [a-z]", quote):
+            continue
+        predicate = text[len(heading):].strip()
+        first = next(statements(quote), "")
+        if (not first or qualifiers(first) != qualifiers(text) or "?" in first
+                or _FINITE.match(first.partition(" ")[2]) and not first.startswith("It ")):
+            continue
+        # A different proper name can itself end in s. Do not discard an
+        # apparent actor to turn "Atlas runs ..." into "Iris runs ...".
+        source = tokens(first)
+        target = tokens(predicate)
+        if (not first.startswith("It ") and len(source) > 1 and target
+                and source[1] == target[0] and target[0].endswith("s")):
+            continue
+        details = (anchors(predicate) & anchors(first)) - _BREAKS
+        if len(details) >= 2 and subject_supported(predicate, [first]):
+            return True
+    return False
+
+
 def subject_supported(text, quotes, *, factual=True, subjects=()):
     """Reject subject swaps, unsupported assertions and omitted qualifications."""
     expected = set(_outcomes(text))

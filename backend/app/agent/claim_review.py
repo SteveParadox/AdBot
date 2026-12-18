@@ -13,6 +13,7 @@ from types import MappingProxyType
 from ..config import settings
 from ..research.graph import Observations, cited_measurements, subject_supported
 from ..research.integrity import quoted_support
+from ..research.statements import record_supported
 from .coordination import VERSION, dispatch, reserve as reserve
 from .research import comparison_number_supported
 from .review_protocol import Assertion, Finding, Review, digest, publication, provenance
@@ -27,7 +28,8 @@ def analyze(assertions, excerpts, subjects, factual=True, checkpoint=None):
         quotes = [excerpts[key] for key in item.references]
         supported = comparison_number_supported(item.text, quotes, subjects)
         if (not supported or not quoted_support(item.text, quotes)
-                or not subject_supported(item.text, quotes, factual=factual, subjects=subjects)):
+                or not (subject_supported(item.text, quotes, factual=factual, subjects=subjects)
+                        or (factual and record_supported(item.text, quotes, item.record_subjects)))):
             findings.append(Finding("analyst", item.number, "unsupported_detail", item.references))
     return findings
 
@@ -115,7 +117,12 @@ async def review(runner, claims, verification, claim_checks, evidence, subjects=
         if not refs or not set(refs) <= set(claim.evidence_ids) & evidence.keys():
             findings.append(Finding("verifier", number, "unverified_citation", ()))
             continue
-        assertions.append(Assertion(number, claim.text, refs))
+        records = tuple(evidence[key].get("record_subject") or "" for key in refs)
+        if any(value and (type(value) is not str or len(value) > 160 or value != evidence[key].get("heading")
+                          or evidence[key].get("extraction_method") != "rendered_dom")
+               for key, value in zip(refs, records, strict=True)):
+            raise ValueError("Record subject is inconsistent with its observed heading")
+        assertions.append(Assertion(number, claim.text, refs, records if any(records) else ()))
 
     assertions = tuple(assertions)
     observations = tuple((key, row["quote"]) for key, row in evidence.items())

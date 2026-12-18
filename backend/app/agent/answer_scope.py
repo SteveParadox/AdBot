@@ -6,7 +6,7 @@ The agent additionally requires named verification checks and durable steps.
 
 from ..research.coverage import answers_time, count_distinct, coverage_gaps, facet_hits, fact_audit, passages
 from ..research.requirements import facets
-from .research import STOP, coverage, research_terms
+from .research import STOP, coverage, ranking_gap, research_terms
 
 
 _FORMAT_WORDS = STOP | frozenset(
@@ -119,6 +119,8 @@ def research_gaps(spec, checks, evidence, claims):
                or not requirement_supported(spec, key, by_criterion[key], rows.values(), claims)]
     if missing:
         return missing
+    if ranking_gap(spec.get("objective", ""), rows.values()):
+        return ["Rankings require cited descriptions of each alternative and support for the requested use"]
     return coverage_gaps(spec.get("objective", ""), rules, claims, rows)
 
 

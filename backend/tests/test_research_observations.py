@@ -66,3 +66,25 @@ def test_partial_response_cannot_supply_a_complete_observation():
                                  "heading": "Freight", "entities": ["Freight"]}]}
     assert capture_evidence(page, captured, 1, ["Freight"], ["Freight"]) == 0
     assert not captured
+
+
+@pytest.mark.browser
+async def test_card_subject_applies_only_to_its_own_first_description():
+    async with async_playwright() as playwright:
+        browser = await playwright.chromium.launch(headless=True)
+        try:
+            page = await browser.new_page()
+            await page.set_content("""
+            <main><article><h2>Delta</h2>
+            <p>Inspects heating systems in commercial buildings.</p>
+            <p>Ships different machinery to a second location.</p></article>
+            <article><p>Delivers additional supplies to the south entrance.</p></article>
+            <article><h2>Lambda</h2><p>Raises funds for an educational project.</p>
+              <h3>Other work</h3></article>
+            <p>Provides sailing lessons for absolute beginners.</p></main>""")
+            rows = await page.evaluate(READ_RESEARCH, ["buildings"])
+            records = {row["quote"].split()[0]: row.get("record_subject") for row in rows}
+            assert records == {"Inspects": "Delta", "Ships": None, "Delivers": None,
+                               "Raises": None, "Provides": None}
+        finally:
+            await browser.close()

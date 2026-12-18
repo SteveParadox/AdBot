@@ -59,12 +59,13 @@ READ_RESEARCH = r"""(query) => {
  };
  let scanned = 0;
  for (let ri=0; ri<roots.length && ri<64; ri++) {
- let heading = '', rankedHeading = null, rankedLevel = 7;
+ let heading = '', rankedHeading = null, rankedLevel = 7, subjectCard = null;
  const walker = document.createTreeWalker(roots[ri], NodeFilter.SHOW_ELEMENT);
  for (let node = walker.nextNode(); node && scanned++ < 6000; node = walker.nextNode()) {
    if (!node.getClientRects().length || node.closest(excluded) || getComputedStyle(node).visibility !== 'visible') continue;
    if (node.shadowRoot && roots.length < 64) roots.push(node.shadowRoot);
    if (node.matches('h1,h2,h3,h4,h5,h6,[role=heading]')) {
+     subjectCard = null;
      heading = label(node);
      if (!heading) { rankedHeading=null; continue; }
      const numbered = heading.match(/^\s*(?:#\s*)?(\d{1,3})[.)\-:\s]+\S/);
@@ -72,6 +73,8 @@ READ_RESEARCH = r"""(query) => {
      const card = node.closest('article,li,[role=listitem]');
      const repeated = card && card.querySelector('h1,h2,h3,h4,h5,h6,[role=heading]') === node &&
        card.parentElement && [...card.parentElement.children].filter(e=>e.tagName===card.tagName).length >= 2;
+     if (repeated && card.querySelectorAll('h1,h2,h3,h4,h5,h6,[role=heading]').length === 1)
+       subjectCard = card;
      const rankNode = node.closest('[data-rank],[aria-posinset]');
      const explicitRank = Number(rankNode?.getAttribute('data-rank') || rankNode?.getAttribute('aria-posinset'));
      if (numbered) {
@@ -101,7 +104,13 @@ READ_RESEARCH = r"""(query) => {
    // A short label and value can be the complete answer to a field lookup.
    if (quote.length >= 35 || (row && quote.length >= 3) || /^[^:]{1,32}:\s+\S/.test(quote)) {
      for (const [start, excerpt] of excerpts(quote)) {
-       remember(heading, excerpt, row, `root:${ri}/block:${scanned}/offset:${start}`, 'rendered_dom', item);
+       // A running page heading can outlive its card. Only attach a subject
+       // to the first description inside the same unambiguous owner.
+       const owned = subjectCard && !start && node.matches('p') &&
+         node.closest('article,li,[role=listitem]') === subjectCard &&
+         node === subjectCard.querySelector('p') && item?.item_name === heading;
+       remember(heading, excerpt, row, `root:${ri}/block:${scanned}/offset:${start}`, 'rendered_dom',
+         owned ? {...item, record_subject:heading} : item);
      }
    }
  }
@@ -187,7 +196,7 @@ def lookup_excerpts(evidence, objective):
 def comparison_entities(objective, declared=()):
     literal = set(words(objective))
     names = [name for name in declared if terms(name) and terms(name) <= literal]
-    match = re.search(r"^\s*(?:please\s+)?compare\s+(.+)|\b(?:differences?|comparison)\s+between\s+(.+)",
+    match = re.search(r"^\s*(?:please\s+)?(?:compare|rank)\s+(.+)|\b(?:differences?|comparison)\s+between\s+(.+)",
                       objective, re.I)
     text = (match[1] or match[2]) if match else (
         objective if literal & {"vs", "versus"} else ""
@@ -210,6 +219,34 @@ def comparison_entities(objective, declared=()):
     return list({name.casefold(): name for name in names}.values())[:8]
 
 
+_RANK = re.compile(r"^\s*(?:please\s+)?rank\s+", re.I)
+_FIT = re.compile(r"^(?:fit|suitability|relevance)\s+(?:for|to)\s+(.+)", re.I)
+
+
+def ranking_gap(objective, rows):
+    """A judgment of relative fit requires evidence for every named alternative."""
+    if not _RANK.match(objective):
+        return False
+    requested = comparison_entities(objective)
+    if len(requested) < 2:
+        return False
+    evidence = tuple(rows)
+    for entity in requested:
+        name = terms(entity)
+        if not any(name <= terms(row.get("record_subject", "")) or name <= terms(row["quote"])
+                   for row in evidence):
+            return True
+    # Suitability is an inference about the described functions. Require
+    # positive evidence for the use case. Silence about a rival's capability
+    # cannot independently establish that the rival lacks that capability.
+    criterion = re.split(r"\s+(?:by|on|based on)\s+", objective, maxsplit=1, flags=re.I)
+    purpose = _FIT.match(criterion[-1]) if len(criterion) == 2 else None
+    return bool(purpose and not any(topical_match(purpose[1], row["quote"]) and any(
+        terms(entity) <= terms(row.get("record_subject", "")) or terms(entity) <= terms(row["quote"])
+        for entity in requested
+    ) for row in evidence))
+
+
 def comparison_dimensions(objective, criteria=()):
     if not re.match(r"\s*(?:please\s+)?compare\b", objective, re.I) and not comparison_entities(objective):
         return []
@@ -223,6 +260,9 @@ def comparison_dimensions(objective, criteria=()):
     for requirement in requirements:
         for part in re.split(r"\s+and\s+|,\s*", requirement, flags=re.I):
             name = part.strip()
+            if _RANK.match(objective) and _FIT.match(name):
+                # The objective-level ranking check covers this judgment.
+                continue
             if terms(name) and len(words(name)) <= 12:
                 fields.setdefault(name.casefold(), name)
     return list(fields.values())[:8]
@@ -307,7 +347,8 @@ def capture_evidence(observation, store, step_id, entities, criteria, *, max_rec
         store.append({"id": f"dom-{digest}", "url": url, "quote": quote, "step_id": step_id,
                       "entities": chunk["entities"], "heading": chunk["heading"],
                       "source_title": observation.get("title", ""),
-                      **{key: chunk[key] for key in ("ranked_item", "collection_item", "item_name", "rank", "row") if key in chunk},
+                      **{key: chunk[key] for key in ("ranked_item", "collection_item", "item_name", "rank", "row",
+                                                    "record_subject") if key in chunk},
                       "retrieved_at": time.time(), "content_fingerprint": hashlib.sha256(quote.encode()).hexdigest(),
                       "location": chunk.get("location", chunk.get("heading", "")),
                       "extraction_method": chunk.get("method", "rendered_dom"),

@@ -10,7 +10,7 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, separators=(",", ":"), sort_keys=True, allow_nan=False).encode()).hexdigest()
 
 
-FIELD_CONTEXT = ("heading", "source_title", "row", "extraction_method")
+FIELD_CONTEXT = ("heading", "source_title", "row", "extraction_method", "record_subject")
 
 
 def provenance(row):
@@ -29,6 +29,7 @@ class Assertion:
     number: int
     text: str
     references: tuple[str, ...]
+    record_subjects: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -74,7 +75,7 @@ class Review:
         """Recompute after asynchronous work to detect changed inputs, including source provenance."""
         return digest([
             self.roles, self.factual, self.subjects, verification.model_dump(),
-            [(item.number, item.text, item.references) for item in self.assertions],
+            [(item.number, item.text, item.references, item.record_subjects) for item in self.assertions],
             [(claim.text, claim.evidence_ids) for claim in claims],
             [(key, row.get("id"), provenance(row)) for key, row in evidence.items()],
         ])
