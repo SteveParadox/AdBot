@@ -36,6 +36,8 @@ def run(revision, suite):
         if path.exists():
             raise ValueError("Test filename in use")
         path.write_bytes(code)
+        if suite != "delivery":
+            path.with_name("audit_helpers.py").write_bytes((HERE / "delivery.py").read_bytes())
         raw = root / "observations.jsonl"
         receipt = root / "out.xml"
         env = {k: os.environ[k] for k in ("PATH", "LD_LIBRARY_PATH") if k in os.environ}
@@ -72,6 +74,7 @@ def run(revision, suite):
         assert not values
         return {
             "revision": sha, "application_tree": app, "harness_sha256": hashlib.sha256(code).hexdigest(),
+            "helpers_sha256": hashlib.sha256((HERE / "delivery.py").read_bytes()).hexdigest(),
             "python": sys.version.split()[0], "returncode": process.returncode,
             "elapsed_seconds": elapsed,
             "child_cpu_seconds": round(after.ru_utime + after.ru_stime - before.ru_utime - before.ru_stime, 3),

@@ -18,3 +18,12 @@ One result is a distinct synthetic fault or valid control, with its own blank da
 ## Reporting
 
 Preserve outcomes and measured timings in a sanitized per-case JSON record. No generated content, credentials, client headers or user data enter this archive. Timeouts are reported as inconclusive when the harness fails to complete a required setup step. No population estimates or assumptions of production concurrency follow from these controls. A material false release, lost durable artifact or deadline bypass blocks approval for this scope.
+
+## Handoff extension
+
+The first observations produced 9/23 and 18/23 passes. Register these follow-ups separately before running them. They isolate timing and data boundaries where receipt checks and full task state may differ.
+
+* Exercise an owner read after finalization with intact evidence, a different source dataset version and genuine legacy metadata. These three are valid historical reads. Change only one integrity requirement for the adverse controls. Verify that a missing digest cannot downgrade a newly receipted file to a historical one. Simulate storage replacement after validation, before the response opens the file. The response must either withhold the bytes or carry the agreed snapshot.
+* Check persisted selection between API creation and dispatch. Changes to the requested columns or format must not silently change the user's resulting download. Mutations are controlled in-process database fault injection, with no claim of a remotely reachable path to change stored metadata.
+* Verify completion immediately before and after the final transaction's deadline, and explicit cancellation or an operator stop at the final handoff. Require a reason on failed work. Simulate SQL time under lock using an injected publication clock only.
+* Follow reassigned-site interruption through the normal recovery and claim loop for at most six additional deliveries. Confirm that withheld publication reaches a bounded terminal decision. Repeat with the owner retained as the paired positive. Compare the cost of direct denial with retry.
