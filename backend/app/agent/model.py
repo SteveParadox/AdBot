@@ -6,27 +6,30 @@ import copy
 import json
 import logging
 import inspect
-import math
-import re
 import time
 import uuid
 from pathlib import Path
 from urllib.parse import urlsplit
 
 import httpx
-from pydantic import ValidationError
 
 from ..outbound import model_clients
 from ..config import settings
 from ..retry import retry_delay
 from .capabilities import capabilities, eligible_deployments
-from .model_accounting import Admission, AdmissionPaused, HintsRevoked, reserve_shared
+from .model_accounting import Admission, AdmissionPaused, HintsRevoked, is_local_ledger, reserve_shared, reserve_task
 from .model_context import HISTORY_FIELDS, bounded_request_text, packed_history, request_estimate, request_system
 from .provider_routing import reviewed_order
+from .model_response import (
+    classify_rejection, failure_category, quota_signals, response_bytes, validation_failure,
+    # Keep the established model module's diagnostic helpers importable.
+    context_rejection as context_rejection,
+    provider_rejection_category as provider_rejection_category,
+    provider_reset_seconds as provider_reset_seconds,
+)
 from .model_contract import (
-    MAX_REJECTION_BYTES, ModelContextExceeded, ModelError, ModelRefusal, ModelUnclearRejection,
+    ModelContextExceeded, ModelError, ModelRefusal, ModelUnclearRejection,
     completion_text, contract_id, explicit_refusal, parse_envelope,
-    rejection_diagnostic,
     record_usage, response_schema, structured_response_format, validate_response,
 )
 
@@ -66,52 +69,6 @@ class ModelCallBudgetExceeded(ModelBudgetExceeded):
 logger = logging.getLogger("adbot.agent.model")
 
 
-def failure_category(reason):
-    text = reason.casefold()
-    if "401" in text or "403" in text or "authentication" in text:
-        return "credentials"
-    if "429" in text or "quota" in text or "rate limit" in text:
-        return "rate_limit"
-    if "context" in text or "413" in text:
-        return "context"
-    if "schema" in text or "json" in text or "contract" in text or "envelope" in text:
-        return "response_contract"
-    if "connecttimeout" in text:
-        return "connection_timeout"
-    if "readtimeout" in text:
-        return "read_timeout"
-    if "timeout" in text or "time slice" in text:
-        return "timeout"
-    if any(code in text for code in ("400", "404", "422")):
-        return "configuration"
-    if re.search(r"\b5\d\d\b", text):
-        return "provider_outage"
-    if any(word in text for word in ("connect", "protocol", "network")):
-        return "network"
-    return "provider_error"
-
-
-def context_rejection(status, body):
-    return status in {400, 413, 422} and bool(re.search(
-        r"context[_ -](?:length|window|limit)|too many tokens|maximum (?:input|prompt) (?:length|tokens)|"
-        r"prompt (?:is )?too (?:long|large)|input (?:is )?too (?:long|large)", body, re.I,
-    ))
-
-
-def provider_rejection_category(body):
-    """Return only a fixed diagnostic label, never provider-supplied text."""
-    for category, pattern in (
-        ("structured output", r"json[_ ]schema|structured output|response_format|json_validate_failed"),
-        ("reasoning parameter", r"reasoning[_ ]effort|reasoning parameter"),
-        ("output token limit", r"max_(?:completion_)?tokens|output token limit"),
-        ("multimodal input", r"image_url|multimodal|vision input"),
-        ("model selection", r"model_not_found|unsupported model"),
-    ):
-        if re.search(pattern, body, re.I):
-            return category
-    return None
-
-
 def cloud_output_limit(kind, payload, maximum):
     if kind == "verify":
         criteria = payload.get("success_criteria", [])
@@ -123,34 +80,57 @@ def cloud_output_limit(kind, payload, maximum):
     return min(maximum, target)
 
 
-def provider_reset_seconds(value):
-    """Accept numeric seconds and provider durations such as 1m2.5s."""
-    if not value or len(value) > 96:
-        return None
-    if re.fullmatch(r"\d+(?:\.\d+)?", value):
-        return min(86400, float(value))
-    parts = re.findall(r"(\d+(?:\.\d+)?)(ms|s|m|h)", value)
-    if parts and "".join(amount + unit for amount, unit in parts) == value:
-        scale = {"ms": 0.001, "s": 1, "m": 60, "h": 3600}
-        return min(86400, sum(float(amount) * scale[unit] for amount, unit in parts))
-    return None
+def _wire_chars(body):
+    return len(json.dumps(body, ensure_ascii=False, separators=(",", ":")))
 
 
-def quota_signals(headers, request_tokens):
-    """Use the longest applicable window, even on errors or a malformed reply."""
-    low, reset = False, 0
-    for resource, threshold in (("requests", 1), ("tokens", request_tokens)):
-        try:
-            remaining = float(headers["x-ratelimit-remaining-" + resource])
-        except (KeyError, ValueError):
-            continue
-        if not math.isfinite(remaining):
-            continue
-        low = low or remaining <= threshold
-        if remaining <= 0:
-            delay = provider_reset_seconds(headers.get("x-ratelimit-reset-" + resource))
-            reset = max(reset, delay or 0)
-    return low, reset
+def _retry_format(body, system, kind, schema, max_chars, *, bounded, allow_object):
+    """Renegotiate only the compact request. Never restore a pre-413 observation."""
+    previous = _wire_chars(body) if bounded else None
+    strict = body["response_format"]["type"] == "json_schema"
+    if strict and allow_object:
+        body["response_format"] = {"type": "json_object"}
+    else:
+        body.pop("response_format")
+    body.pop("provider", None)
+
+    messages = list(body["messages"])
+    content = messages[1]["content"]
+    text = content[0]["text"] if isinstance(content, list) else content
+    compact = json.loads(text)
+    compact.pop("purpose", None)
+    compact.pop("schema", None)
+    if previous is not None:
+        # Moving the schema out of response_format frees space in the
+        # request. Do not spend more than that on the fallback prompt.
+        recovered = max(0, previous - _wire_chars(body))
+        max_chars = min(max_chars, len(system) + len(text) + recovered)
+    try:
+        text = bounded_request_text(system, kind, compact, schema, max_chars, reduced=True, include_schema=True)
+    except ModelError as exc:
+        raise ModelContextExceeded("Response schema cannot fit the learned request limit") from exc
+    updated = [{"type": "text", "text": text}, *content[1:]] if isinstance(content, list) else text
+    messages[1] = {**messages[1], "content": updated}
+    body["messages"] = messages
+    if previous is not None and _wire_chars(body) > previous:
+        raise ModelContextExceeded("Compatible response contract exceeds the learned wire payload limit")
+    return "structured output" if strict else "json object"
+
+
+def _validation_feedback(provider_body, validation_errors, *, native):
+    correction = "Return one JSON object matching the response schema. Use the required keys and types."
+    if validation_errors:
+        correction += " Validation errors: " + ", ".join(
+            f"{error['field']}: {error['type']}" for error in validation_errors
+        )
+    messages = provider_body["messages"]
+    if native:
+        provider_body["messages"] = [*messages, {"role": "user", "content": correction}]
+    else:
+        provider_body["messages"] = [
+            {**messages[0], "content": messages[0]["content"] + "\n" + correction},
+            *messages[1:],
+        ]
 
 
 class ModelClient:
@@ -185,6 +165,7 @@ class ModelClient:
                 raise ModelAccountingError("Model usage accounting interrupted") from exc
 
         cfg = settings()
+        local_account = is_local_ledger(account)
         deadline = time.monotonic() + timeout_cap_seconds if timeout_cap_seconds is not None else None
         # A caller may clear its local hint list during backoff. Bind the
         # same request-local snapshot that was used to build cached variants.
@@ -195,8 +176,11 @@ class ModelClient:
 
         async def backoff(value, attempt):
             delay = retry_delay(value, attempt)
-            if deadline is not None and delay >= deadline - time.monotonic():
+            now = time.monotonic()
+            if deadline is not None and delay >= deadline - now:
                 raise ModelDeadlineExceeded("Provider retry delay exceeds task time budget")
+            if delay >= provider_deadline - now:
+                raise ModelDeadlineExceeded("Provider retry delay exceeds provider time slice")
             await asyncio.sleep(delay)
 
         if cfg.ai_provider == "disabled":
@@ -222,14 +206,14 @@ class ModelClient:
 
         async def admit(key, prompt, completion, metadata, expires):
             nonlocal payload
-            from ..provider_quota import release, QuotaBlocked
+            from ..provider_quota import QuotaBlocked
 
             if any(payload.get(name) for name in HISTORY_FIELDS):
                 binding = packed_history(provider_body)
                 if binding is not None:
                     metadata["hint_binding"] = binding
             while True:
-                metadata["request_chars"] = len(json.dumps(provider_body, ensure_ascii=False, separators=(",", ":")))
+                metadata["request_chars"] = _wire_chars(provider_body)
                 metadata["estimated_input_tokens"] = prompt
                 try:
                     receipt = await reserve_shared(key, prompt + completion, cfg.ai_provider_rpm, cfg.ai_provider_tpm)
@@ -241,9 +225,10 @@ class ModelClient:
                         retry_after=blocked.retry_after,
                     ) from None
                 try:
-                    return await charge(prompt, completion, 0, True, metadata), receipt, prompt
-                except (Exception, asyncio.CancelledError) as exc:
-                    await quota_update(release, key, receipt)
+                    reservation = await reserve_task(charge, prompt, completion, metadata, quota_update,
+                                                     key, receipt, local=local_account)
+                    return reservation, receipt, prompt
+                except (HintsRevoked, AdmissionPaused) as exc:
                     if isinstance(exc, HintsRevoked) and "hint_binding" in metadata:
                         # A memory change is a local refusal before any charge.
                         # Shrink once, then reacquire both ledgers for this same
@@ -420,7 +405,7 @@ class ModelClient:
                 endpoint = base.rstrip("/") + "/chat/completions"
                 provider_body = {**body, "model": model}
                 provider_name = provider_names[provider_index]
-                from .capability_registry import registry, rejected_feature
+                from .capability_registry import registry
                 capability = capabilities(cfg, provider_name, model, native=native)
                 # Rejections apply to this deployment and resolved wire profile.
                 # A different combination of reasoning, output and format
@@ -735,7 +720,8 @@ class ModelClient:
                     budget_failure = None
                     started = time.monotonic()
                     admission = Admission(charge, quota_update, reservation, quota_key, quota_receipt,
-                                          provider_estimate, output_limit, self.usage_totals, started)
+                                          provider_estimate, output_limit, self.usage_totals, started,
+                                          local=local_account)
                     # Local admission may have waited for a task lock or write.
                     # No wire request was made, so the shared RPM is refundable.
                     if any(started >= end for end in (deadline, chain_deadline, provider_deadline) if end is not None):
@@ -748,140 +734,96 @@ class ModelClient:
                     dispatched_attempts += 1
                     provider_retry_after = cfg.ai_failure_cooldown_seconds
                     retryable = True
-                    response_received = False
+                    status = None
+                    rejection = None
                     try:
                         headers = (
                             {"Authorization": "Bearer " + key.get_secret_value()} if key.get_secret_value() else {}
                         )
-                        async with asyncio.timeout(request_timeout(provider_index)), clients[provider_index].stream(
+                        async with asyncio.timeout(request_timeout(provider_index)) as wire, clients[provider_index].stream(
                             "POST",
                             endpoint,
                             json=provider_body,
                             headers=headers,
                             timeout=httpx.Timeout(request_timeout(provider_index), connect=min(3, request_timeout(provider_index))),
                         ) as response:
-                            response_received = response.status_code == 200
+                            status = response.status_code
                             low_quota, shared_reset = quota_signals(response.headers, provider_estimate + output_limit)
-                            if response.status_code == 429 or (
-                                response.status_code >= 500 and response.headers.get("retry-after")
+                            if status == 429 or (
+                                status >= 500 and response.headers.get("retry-after")
                             ):
                                 shared_reset = max(shared_reset, retry_delay(response.headers.get("retry-after"), 0))
                             if shared_reset:
                                 provider_retry_after = shared_reset
+                                # Publish exhaustion before waiting for the body. A SQL
+                                # timeout must not be turned into a transport retry.
+                                expires = wire.when()
+                                wire.reschedule(None)
                                 await quota_update(cooldown, quota_key, shared_reset)
-                            if response.status_code != 200:
-                                category = feature = None
-                                # Refusal and generated-output metadata may come
-                                # after the echoed text, on any failure status.
-                                # An incomplete prefix cannot establish safety,
-                                # zero usage or a change in wire capability.
-                                detail = bytearray()
-                                async for chunk in response.aiter_bytes():
-                                    if len(detail) + len(chunk) > MAX_REJECTION_BYTES:
-                                        raise ModelUnclearRejection("Provider rejection exceeds inspection limit")
-                                    detail.extend(chunk)
-                                diagnostic, generation_failure, blocked = rejection_diagnostic(detail)
-                                if blocked:
-                                    raise ModelRefusal("Provider declined to return a usable response")
-                                if response.status_code == 413:
+                                if expires is not None and asyncio.get_running_loop().time() >= expires:
+                                    raise ModelDeadlineExceeded("Model reply deadline exhausted during quota update")
+                                wire.reschedule(expires)
+                            if status == 200:
+                                # Malformed output cannot establish an endpoint-wide outage.
+                                retryable = False
+                                if low_quota and (has_fallback or cloud_chain):
+                                    self.fallback_active = True
+                                    self.active_provider_index = next_provider_index
+                                    logger.warning("provider_quota_low; next model selected for remaining task")
+                            raw = await response_bytes(response)
+                        # Release the HTTP stream and deadline before any settlement,
+                        # compatibility negotiation, notification or retry.
+                        if status != 200:
+                            rejection = classify_rejection(status, raw, provider_body, native=native)
+                            if rejection.context:
+                                if rejection.status == 413:
                                     size_retry = True
                                     raise ModelContextExceeded("Provider returned HTTP 413 for the request payload")
-                                if response.status_code in {400, 403, 422}:
-                                    if context_rejection(response.status_code, diagnostic):
-                                        raise ModelContextExceeded("Provider rejected the request context size")
-                                    category = provider_rejection_category(diagnostic)
-                                    feature = rejected_feature(response.status_code, diagnostic, provider_body)
-                                    if feature:
-                                        category = ("reasoning parameter" if feature == "reasoning_parameter"
-                                                    else "structured output")
-                                        registry.observe(capability_scope, feature, supported=False)
-                                if response.status_code in {401, 403}:
-                                    self.authentication_rejections[provider_index] = response.status_code
-                                if generation_failure or response.status_code >= 500 or response.status_code == 408:
-                                    await admission.retain()
+                                raise ModelContextExceeded("Provider rejected the request context size")
+                            category = rejection.category
+                            if rejection.feature:
+                                registry.observe(capability_scope, rejection.feature, supported=False)
+                            if rejection.status in {401, 403}:
+                                self.authentication_rejections[provider_index] = rejection.status
+                            if rejection.uncertain_usage:
+                                await admission.retain()
+                            else:
+                                await admission.reject()
+                            if ((rejection.status == 400 or rejection.status == 422 and rejection.feature)
+                                    and format_retries < 2
+                                    and (category == "structured output" and "response_format" in provider_body
+                                         or category == "reasoning parameter"
+                                         and ("reasoning" in provider_body or "reasoning_effort" in provider_body))):
+                                if category == "structured output":
+                                    include_schema = True
+                                    category = _retry_format(
+                                        provider_body, system, kind, schema, cfg.ai_max_request_chars,
+                                        bounded=size_retry or learned_limit is not None,
+                                        allow_object=registry.get(capability_scope, "json_mode").state != "unsupported",
+                                    )
                                 else:
-                                    await admission.reject()
-                                if ((response.status_code == 400 or response.status_code == 422 and feature)
-                                        and format_retries < 2
-                                        and (category == "structured output" and "response_format" in provider_body
-                                             or category == "reasoning parameter"
-                                             and ("reasoning" in provider_body or "reasoning_effort" in provider_body))):
-                                    if category == "structured output":
-                                        previous_wire_chars = len(json.dumps(provider_body, ensure_ascii=False, separators=(",", ":")))
-                                        if provider_body["response_format"]["type"] == "json_schema":
-                                            if registry.get(capability_scope, "json_mode").state == "unsupported":
-                                                provider_body.pop("response_format")
-                                            else:
-                                                provider_body["response_format"] = {"type": "json_object"}
-                                        else:
-                                            provider_body.pop("response_format")
-                                            category = "json object"
-                                        provider_body.pop("provider", None)
-                                        messages = copy.deepcopy(provider_body["messages"])
-                                        value = messages[1]["content"]
-                                        include_schema = True
-                                        # Negotiate from the compact observation; moving the
-                                        # schema out of response_format may reuse its space,
-                                        # but must not restore the pre-413 observation.
-                                        current_text = value[0]["text"] if isinstance(value, list) else value
-                                        compact_payload = json.loads(current_text)
-                                        compact_payload.pop("purpose", None)
-                                        compact_payload.pop("schema", None)
-                                        recovered_chars = max(0, previous_wire_chars - len(json.dumps(
-                                            provider_body, ensure_ascii=False, separators=(",", ":"))))
-                                        bounded_wire = size_retry or learned_limit is not None
-                                        ceiling = min(cfg.ai_max_request_chars - len(system),
-                                                      len(current_text) + recovered_chars if bounded_wire else cfg.ai_max_request_chars)
-                                        try:
-                                            compatible_text = bounded_request_text(
-                                                system, kind, compact_payload, schema, ceiling + len(system),
-                                                reduced=True, include_schema=True,
-                                            )
-                                        except ModelError as exc:
-                                            raise ModelContextExceeded("Response schema cannot fit the learned request limit") from exc
-                                        messages[1]["content"] = ([{"type": "text", "text": compatible_text}, *value[1:]]
-                                                                  if isinstance(value, list) else compatible_text)
-                                        provider_body["messages"] = messages
-                                        if bounded_wire and len(json.dumps(provider_body, ensure_ascii=False, separators=(",", ":"))) > previous_wire_chars:
-                                            raise ModelContextExceeded("Compatible response contract exceeds the learned wire payload limit")
-                                    else:
-                                        provider_body.pop("reasoning_effort", None)
-                                        provider_body.pop("reasoning", None)
+                                    provider_body.pop("reasoning_effort", None)
+                                    provider_body.pop("reasoning", None)
+                                provider_estimate = estimate()
+                                if context_limit is not None and provider_estimate + output_limit > context_limit:
+                                    if not rebuild(context_limit):
+                                        raise ModelContextExceeded("Compatible response contract exceeds the provider context limit")
                                     provider_estimate = estimate()
-                                    if context_limit is not None and provider_estimate + output_limit > context_limit:
-                                        if not rebuild(context_limit):
-                                            raise ModelContextExceeded("Compatible response contract exceeds the provider context limit")
-                                        provider_estimate = estimate()
-                                    if not generation_failure:
-                                        self.request_adaptations.record(capability_scope, category)
-                                    format_retries += 1
-                                    context_retry = True
-                                    await record_unavailable("Provider rejected a request feature; retrying with compatible JSON settings",
-                                                             failure_category=category)
+                                if not rejection.generated:
+                                    self.request_adaptations.record(capability_scope, category)
+                                format_retries += 1
+                                context_retry = True
+                                await record_unavailable("Provider rejected a request feature; retrying with compatible JSON settings",
+                                                         failure_category=category)
+                                continue
+                            retryable = rejection.transient
+                            if not has_fallback and (
+                                rejection.status == 429 or rejection.status >= 500
+                            ):
+                                if attempt + 1 < attempts:
+                                    await backoff(shared_reset, attempt)
                                     continue
-                                retryable = response.status_code in {408, 429} or response.status_code >= 500
-                                if not has_fallback and (
-                                    response.status_code == 429 or response.status_code >= 500
-                                ):
-                                    if attempt + 1 < attempts:
-                                        await backoff(shared_reset, attempt)
-                                        continue
-                                reason = f"Model provider returned HTTP {response.status_code}"
-                                if category:
-                                    reason += f" (request rejection associated with {category})"
-                                raise ModelError(reason)
-                            # A malformed HTTP 200 body is a response failure. It
-                            # cannot establish an endpoint-wide outage or limit.
-                            retryable = False
-                            if low_quota and (has_fallback or cloud_chain):
-                                self.fallback_active = True
-                                self.active_provider_index = next_provider_index
-                                logger.warning("provider_quota_low; next model selected for remaining task")
-                            raw = bytearray()
-                            async for chunk in response.aiter_bytes():
-                                if len(raw) + len(chunk) > 2_000_000:
-                                    raise ModelError("Model response exceeds size limit")
-                                raw.extend(chunk)
+                            raise ModelError(rejection.reason)
                         data = parse_envelope(raw, native=native)
                         try:
                             prompt, completion = record_usage(
@@ -930,8 +872,11 @@ class ModelClient:
                         await admission.retain()
                         raise
                     except ModelDeadlineExceeded:
-                        # request_timeout can also expire immediately before stream entry.
-                        await admission.reject(unissued=True)
+                        # Only a deadline before stream entry is refundable.
+                        if status is None:
+                            await admission.reject(unissued=True)
+                        else:
+                            await admission.retain()
                         raise
                     except ModelContextExceeded as exc:
                         # A rejected payload used one request. Release only the token
@@ -956,15 +901,20 @@ class ModelClient:
                             break
                         raise
                     except ModelError as exc:
+                        # A failed or cancelled notification must not strand
+                        # a reservation or allow a second attempt to settle it.
+                        await admission.retain()
                         if retryable and (has_fallback or cloud_chain):
                             await quota_update(cooldown, quota_key, max(provider_retry_after, cfg.ai_failure_cooldown_seconds))
-                        elif not retryable and can_handoff and response_received:
+                        elif not retryable and can_handoff and status == 200:
                             # Request rejections (including bad generations) are
                             # local to the payload, not evidence of schema health.
                             self.contract_cooldowns[contract_key] = time.monotonic() + cfg.ai_failure_cooldown_seconds
                             await quota_update(cooldown, health_key, cfg.ai_failure_cooldown_seconds)
-                        await record_unavailable(str(exc), max(provider_retry_after, cfg.ai_failure_cooldown_seconds) if retryable else None)
-                        await admission.retain()
+                        await record_unavailable(
+                            str(exc), max(provider_retry_after, cfg.ai_failure_cooldown_seconds) if retryable else None,
+                            failure_category=rejection.failure_category if rejection else "response_contract",
+                        )
                         if has_fallback or cloud_chain:
                             self.fallback_active = True
                             self.active_provider_index = next_provider_index
@@ -972,16 +922,18 @@ class ModelClient:
                             unavailable = True
                             break
                         raise
-                    except asyncio.CancelledError:
-                        await admission.retain()
+                    except (asyncio.CancelledError, ModelAccountingError) as exc:
+                        await admission.retain(stopping=isinstance(exc, asyncio.CancelledError))
                         raise
                     except (httpx.TransportError, TimeoutError) as exc:
+                        # Dispatch may incur usage even without a response.
+                        await admission.retain()
+                        if status is not None and status != 200:
+                            # A partial diagnostic could omit a terminal refusal.
+                            raise ModelUnclearRejection("Provider rejection interrupted before inspection") from None
                         if has_fallback or cloud_chain:
                             await quota_update(cooldown, quota_key, cfg.ai_failure_cooldown_seconds)
                         await record_unavailable(exc.__class__.__name__, cfg.ai_failure_cooldown_seconds)
-                        # Dispatch may incur usage even without a response.
-                        # Retain its admitted estimate instead of claiming zero.
-                        await admission.retain()
                         if deadline is not None and time.monotonic() >= deadline:
                             raise ModelDeadlineExceeded("Task time budget exhausted during model request") from exc
                         if has_fallback or cloud_chain:
@@ -996,37 +948,11 @@ class ModelClient:
                         unavailable = True
                         break
                     except (ValueError, KeyError, IndexError, TypeError, RecursionError) as exc:
-                        validation_errors = []
-                        if isinstance(exc, ValidationError):
-                            validation_errors = [
-                                {"field": error["loc"][0] if error["loc"] and error["loc"][0] in schema.model_fields else "$",
-                                 "type": error["type"]}
-                                for error in exc.errors(include_input=False, include_context=False)[:5]
-                            ]
-                            reason = "Response schema validation failed: " + "; ".join(
-                                f"{error['field']} ({error['type']})" for error in validation_errors
-                            )
-                        elif isinstance(exc, json.JSONDecodeError):
-                            reason = "Invalid JSON response"
-                        else:
-                            reason = "Invalid provider response envelope"
-                        await record_unavailable(reason, validation_errors=validation_errors, failure_category="response_contract")
                         await admission.retain()
-                        malformed_reply = isinstance(exc, (ValidationError, json.JSONDecodeError, KeyError, IndexError, TypeError))
+                        reason, validation_errors, malformed_reply = validation_failure(exc, schema)
+                        await record_unavailable(reason, validation_errors=validation_errors, failure_category="response_contract")
                         if malformed_reply and not context_retry and not cloud_chain and (has_fallback or attempt + 1 < attempts):
-                            correction = "Return one JSON object matching the response schema. Use the required keys and types."
-                            if validation_errors:
-                                correction += " Validation errors: " + ", ".join(
-                                    f"{error['field']}: {error['type']}" for error in validation_errors
-                                )
-                            messages = provider_body["messages"]
-                            if native:
-                                provider_body["messages"] = [*messages, {"role": "user", "content": correction}]
-                            else:
-                                provider_body["messages"] = [
-                                    {**messages[0], "content": messages[0]["content"] + "\n" + correction},
-                                    *messages[1:],
-                                ]
+                            _validation_feedback(provider_body, validation_errors, native=native)
                             context_retry = True
                             continue
                         if can_handoff:

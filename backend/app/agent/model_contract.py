@@ -178,16 +178,43 @@ def _blocked(value):
     }
 
 
+def _possible_charge(value, depth=0):
+    """Only explicit zero counters can rule out spend in a usage record."""
+    if type(value) is int:
+        return value != 0
+    # Unknown structure or unexpectedly deep details cannot prove a refund.
+    if depth >= 4 or not isinstance(value, (dict, tuple)):
+        return True
+    # The metadata recovery parser keeps repeated keys in an ordered tuple.
+    items = value.items() if isinstance(value, dict) else value
+    return any(_possible_charge(counter, depth + 1) for _, counter in items)
+
+
 def _generated(value):
     for item in chain((value,), _fields(value, "error")):
         if any(code in ("tool_use_failed", "json_validate_failed") for code in _fields(item, "code")):
             return True
         if any(True for _ in _fields(item, "failed_generation", "generation", "output", "completion")):
             return True
+        # A provider can return a failure status after processing input
+        # or producing an answer. Even malformed counters can prevent a
+        # refund. They cannot supply a reported cost or prove a capability.
+        if any(isinstance(choices, list) and choices for choices in _fields(item, "choices")):
+            return True
+        if any(_fields(item, "response", "tool_calls", "function_call")):
+            return True
+        if any(any(_fields(message, "content", "tool_calls", "function_call", "thinking",
+                            "reasoning", "reasoning_content")) for message in _fields(item, "message")):
+            return True
+        direct = _fields(item, "prompt_eval_count", "eval_count", "input_tokens", "output_tokens",
+                         "prompt_tokens", "completion_tokens", "total_tokens")
+        usage = _fields(item, "usage", "usageMetadata", "usage_metadata")
+        if any(_possible_charge(value) for value in chain(direct, (entry for entry in usage if entry is not None))):
+            return True
     return False
 
 
-def rejection_diagnostic(raw):
+def rejection_diagnostic(raw, *, native=False):
     """Separate endpoint diagnostics from arbitrary generated text in an error.
 
     Only use complete, bounded error metadata. The returned text is transient
@@ -197,11 +224,12 @@ def rejection_diagnostic(raw):
         raise ModelUnclearRejection("Provider rejection exceeds inspection limit")
     if not raw:
         return "", False, False
+
     try:
         value = _json(raw)
     except (ValueError, RecursionError):
         markers = _invalid_metadata(raw)
-        if explicit_refusal(markers, native=False):
+        if explicit_refusal(markers, native=native):
             return "", False, True
         if _generated(markers):
             return "", True, False
@@ -211,7 +239,7 @@ def rejection_diagnostic(raw):
     if not isinstance(value, dict):
         return "", False, False
     error = value.get("error", value)
-    if explicit_refusal(value, native=False):
+    if explicit_refusal(value, native=native):
         return "", False, True
     if isinstance(error, dict) and error.get("code") in ("tool_use_failed", "json_validate_failed"):
         return error["code"], True, False
@@ -223,20 +251,28 @@ def rejection_diagnostic(raw):
     return " ".join(value for value in fields if isinstance(value, str) and len(value) <= 512), False, False
 
 
+def _declined(item):
+    return any(_fields(item, "refusal")) or any(
+        _blocked(token) for token in _fields(item, "status", "code", "type", "reason", "finish_reason", "done_reason")
+    )
+
+
 def explicit_refusal(data, *, native):
+    """Check both endpoint and gateway metadata, never parse the generated text."""
     for envelope in chain((data,), _fields(data, "error")):
-        if any(_fields(envelope, "refusal")) or any(
-                _blocked(token) for token in _fields(envelope, "status", "code", "type", "reason")):
-            return True
-        groups = ([envelope],) if native else _fields(envelope, "choices")
-        for choices in groups:
-            if not isinstance(choices, list):
-                continue
-            for choice in choices:
-                if any(_blocked(v) for v in _fields(choice, "done_reason" if native else "finish_reason")):
+        choices = (item for group in _fields(envelope, "choices") if isinstance(group, list) for item in group)
+        # Check the configured shape first. A valid response in that shape
+        # cannot override a refusal attached by a proxy in the other shape.
+        candidates = chain((envelope,), choices) if native else chain(choices, (envelope,))
+        for candidate in candidates:
+            if _declined(candidate):
+                return True
+            for message in _fields(candidate, "message"):
+                if _declined(message):
                     return True
-                if any(any(_fields(msg, "refusal")) for msg in _fields(choice, "message")):
-                    return True
+                for content in _fields(message, "content"):
+                    if isinstance(content, list) and any(_declined(part) for part in content):
+                        return True
     return False
 
 
