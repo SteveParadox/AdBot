@@ -1,0 +1,5 @@
+{"case": "clean", "observed": ["save_page", "Frontier"], "markers": [], "error": null}
+{"case": "signed_source", "observed": ["issue"], "markers": [], "error": null}
+{"case": "fragment_source", "observed": ["issue"], "markers": [], "error": null}
+{"case": "signed_field", "observed": ["save_page", "Frontier"], "markers": [], "error": null}
+{"case": "signed_pager", "observed": ["save_page"], "markers": [], "error": null}
