@@ -324,8 +324,12 @@ def restore_contract(state, expected, maximum):
 
 
 def _source_digest(row):
+    from .review_protocol import FIELD_CONTEXT
+
     # An assessment may change. The underlying observation cannot.
     values = [row.get(k) for k in ("id", "url", "source_url", "step_id", "quote", "record_id")]
+    if any(row.get(k) for k in FIELD_CONTEXT):
+        values.extend(row.get(k) for k in FIELD_CONTEXT)
     return hashlib.sha256(json.dumps(values, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
@@ -361,7 +365,13 @@ def reconcile_observations(state, evidence, *, dataset_count=0, artifact=False):
             or kind == "export" and artifact and dataset_count > 0
         )
         if supported and kind == "collect" and requirements is not None:
-            supported = all(set(required) & set(current["criteria"].get(c, ())) for c in node["criteria"])
+            # A different observation may now fill a gap, but the restored
+            # checkpoint is bound only to its own prior citations.
+            retained = set(required)
+            proof = current if retained == sources.keys() else observed_coverage(
+                state["specification"], [row for row in evidence if row["id"] in retained], **requirements,
+            )
+            supported = all(proof["criteria"].get(c) for c in node["criteria"])
         if supported and set(node["dependencies"]) <= completed:
             completed.add(key)
         else:

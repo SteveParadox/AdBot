@@ -315,6 +315,12 @@ def select_route(objective, options, has_dataset=False):
         return ExecutionRoute("comparison", "Gather independent sources for each entity and requested criterion. Identify missing evidence for either side.")
     if operation == "recommendation":
         return ExecutionRoute("research", "Gather relevant options and compare their observed merits against the requested ranking or recommendation criteria.")
+    if not operation:
+        from .cardinality import quantity_request
+        from .semantic_routing import read_only_candidate
+
+        if read_only_candidate(objective) and (quantity_request(objective) or {}).get("unit") == "claims":
+            return ExecutionRoute("research", "Gather distinct cited statements for each requested topic.")
     intent = execution_intent(objective)["category"]
     if intent == "comparison":
         from .research import comparison_entities

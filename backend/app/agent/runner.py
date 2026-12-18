@@ -650,12 +650,10 @@ class AgentRunner(Runner):
             problems.extend(await review(self, decision.claims, verification, claim_checks, evidence,
                                          subjects if research and comparison else ()))
         if research:
-            from .answer_scope import answers_question, research_gaps
-            answer = [claim.model_dump() for claim in decision.claims]
-            if not answers_question(self.objective, answer):
-                problems.append("The cited answer lacks the requested event and its timing")
-            gaps = research_gaps((planning or {}).get("specification", {}), [c.model_dump() for c in checks],
-                                 evidence.values(), answer)
+            from .answer_scope import approved_claims, research_gaps
+            answer = approved_claims(decision.claims, checks, claim_checks)
+            contract = {"objective": self.objective, "success_criteria": self.options.get("success_criteria", [])}
+            gaps = research_gaps(contract, [c.model_dump() for c in checks], evidence.values(), answer)
             problems.extend("Missing evidence for requested topic: " + gap[:160] for gap in gaps)
             problems.extend("Insufficient subject coverage: " + check.criterion[:160]
                             for check in checks if check.criterion not in claim_checks
@@ -676,14 +674,17 @@ class AgentRunner(Runner):
         quantity = quantity_request(self.objective, objective_criteria)
         retainable = True
         if quantity and quantity.get("unit") == "claims":
-            from .answer_scope import count_facts
+            from .answer_scope import approved_claims, fact_verdict
 
-            count = count_facts(self.objective, (claim.model_dump() for claim in decision.claims),
-                                list(evidence.values()), {k for check in checks if check.met for k in check.evidence_ids})
-            review_count = quantity_verdict(quantity, dataset_size=count)
+            review_count = fact_verdict(
+                quantity, self.objective, objective_criteria,
+                answer if research else approved_claims(decision.claims, checks, claim_checks),
+                evidence.values(), {k for check in checks if check.met for k in check.evidence_ids},
+            )
             self.memory["quantity_review"] = review_count
             if review_count["missing"]:
-                problems.append(f"Only {count} distinct cited statements satisfy the requested fact count")
+                problems.append(f"Observed {review_count['verified_count']} distinct cited statements. "
+                                f"Missing checks: {', '.join(review_count['missing'])}")
                 valid = False
         elif quantity:
             # Counts are independently computed from observed identities. Do
@@ -2741,13 +2742,14 @@ class AgentRunner(Runner):
 
         def persist():
             with transaction() as session:
-                job = owned_job(session, self.id, self.token)
+                job = owned_job(session, self.id, self.token, write=True)
+                if job.snapshot.get("extraction") != snap:
+                    raise ValueError("The authorized dataset changed before export")
                 run = session.get(ExtractionRun, self.id)
                 if run and (run.truncated or run.invalid_count):
                     raise ValueError(
                         "Structured capture is partial or invalid; resolve dataset diagnostics before claiming a complete export"
                     )
-                job.snapshot = {**job.snapshot, "export_schema": snap["definition"]}
                 artifact = session.get(DatasetExport, self.id)
                 if artifact is None:
                     session.add(
@@ -2759,7 +2761,7 @@ class AgentRunner(Runner):
                                 "columns": [],
                                 "include_revisions": False,
                                 "source_record_hashes": job.execution_state.get("agent_record_scope", {}),
-                        "query": self.options.get("dataset_query"),
+                                "query": self.options.get("dataset_query"),
                             },
                             expires_at=time.time() + settings().extraction_export_ttl_seconds,
                         )

@@ -68,7 +68,18 @@ def export(job_id, token, stop=None):
             raise ValueError("Dataset unavailable")
         version = dataset.version
         dataset_id, kind, options = dataset.id, artifact.format, artifact.options
-        definition = job.snapshot["export_schema"]
+        if job.job_type == "agent":
+            # The original extraction contract already froze this schema.
+            # Generating a file must not mutate the worker's authority snapshot.
+            source = job.snapshot["extraction"]
+            if (source["dataset_id"] != dataset_id or source["schema_id"] != dataset.schema_id
+                    or dataset.website_id != job.website_id or not dataset.active
+                    or not options.get("source_record_hashes")
+                    or options["source_record_hashes"] != job.execution_state.get("agent_record_scope")):
+                raise ValueError("Agent export no longer matches its authorized dataset scope")
+            definition = source["definition"]
+        else:
+            definition = job.snapshot["export_schema"]
         columns = options["columns"] or list(definition["fields"])
         batch_size = 1 if options["include_revisions"] else 100
         selected_ids = None

@@ -15,7 +15,7 @@ from ..research.graph import Observations, cited_measurements, subject_supported
 from ..research.integrity import quoted_support
 from .coordination import VERSION, dispatch, reserve as reserve
 from .research import comparison_number_supported
-from .review_protocol import Assertion, Finding, Review, digest, publication
+from .review_protocol import Assertion, Finding, Review, digest, publication, provenance
 
 
 def analyze(assertions, excerpts, subjects, factual=True, checkpoint=None):
@@ -267,16 +267,13 @@ def _confirmed(result, memory):
     stored = {row["id"]: row for row in memory.get("evidence", [])}
     if len(stored) != len(memory.get("evidence", [])):
         return False
-    if any(not row.get("step_id") or row["id"] not in stored or any(
-        stored[row["id"]].get(key) != row.get(key) for key in ("step_id", "url", "quote")
-    ) for row in evidence):
+    if any(not row.get("step_id") or row["id"] not in stored or
+           provenance(stored[row["id"]]) != provenance(row) for row in evidence):
         return False
     if not _reviewed(claims, memory, stored, verification):
         return False
     from .answer_scope import answers_question, research_gaps
 
-    if not answers_question(planning.get("specification", {}).get("objective", ""), claims):
-        return False
     checks = verification.get("checks") or []
     if not checks or any(c.get("met") is not True or not c.get("evidence_ids")
                          or not set(c["evidence_ids"]) <= observed for c in checks):
@@ -286,7 +283,10 @@ def _confirmed(result, memory):
     if (len(checks) != 1 or "criterion" in checks[0] or "review_stamp" in memory or "specification" in planning) and (
             len({c["criterion"] for c in checks}) != len(checks) or any(not c["criterion"].strip() for c in checks)):
         return False
-    if "research_requirements" in planning and research_gaps(planning["specification"], checks, evidence, claims):
+    if "research_requirements" in planning or planning.get("route") in {"research", "informational", "comparison"}:
+        if research_gaps(planning["specification"], checks, evidence, claims):
+            return False
+    elif not answers_question(planning.get("specification", {}).get("objective", ""), claims):
         return False
     supported = {key for c in checks for key in c["evidence_ids"]}
     for index, claim in enumerate(claims, 1):

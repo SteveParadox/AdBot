@@ -10,11 +10,18 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, separators=(",", ":"), sort_keys=True, allow_nan=False).encode()).hexdigest()
 
 
+FIELD_CONTEXT = ("heading", "source_title", "row", "extraction_method")
+
+
+def provenance(row):
+    """Label/value rows rely on observed field context as well as literal text."""
+    return tuple(row.get(k) for k in ("step_id", "url", "quote", *FIELD_CONTEXT))
+
+
 def publication(claims, evidence):
     """Bind accepted wording and the whole counterevidence set, including uncited rows."""
     selected = [(text, tuple(dict.fromkeys(refs))) for text, refs in claims]
-    return digest([selected, [(key, row.get("step_id"), row.get("url"), row["quote"])
-                              for key, row in evidence.items()]])
+    return digest([selected, [(key, provenance(row)) for key, row in evidence.items()]])
 
 
 @dataclass(frozen=True, slots=True)
@@ -69,7 +76,7 @@ class Review:
             self.roles, self.factual, self.subjects, verification.model_dump(),
             [(item.number, item.text, item.references) for item in self.assertions],
             [(claim.text, claim.evidence_ids) for claim in claims],
-            [(key, row.get("id"), row.get("step_id"), row.get("url"), row["quote"]) for key, row in evidence.items()],
+            [(key, row.get("id"), provenance(row)) for key, row in evidence.items()],
         ])
 
     def encode(self, role, findings):
