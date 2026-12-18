@@ -6,6 +6,7 @@ import time
 import pytest
 
 from app.research.publication import publishable
+from app.research.evidence import citation_markdown
 from app.research.retrieval import Response, extract
 from app.research.search import Hit
 from test_shopping_verification import add as add_product, assert_verdict, purchase, runner
@@ -189,6 +190,44 @@ async def test_short_current_product_statement_is_not_lost_to_article_line_lengt
     assert "The Peak is sold out." in instrument(session, ["The Peak is sold out."], title="Peak")
     add(session, 2, name="Island Breeze anemometer", price="24")
     await assert_verdict(session, 1, False)
+
+
+@pytest.mark.parametrize("title", ["Market Grove clock", "Gale fountain cover", "Gale filter for garden fountains"])
+@pytest.mark.parametrize("enough", [False, True])
+async def test_unrelated_catalog_rows_stay_out_of_factual_support_and_memory(title, enough):
+    session = purchase("Find two garden fountains under €60.")
+    add_product(session, 1, name=TITLE)
+    bad = f"The {title} appears in the retailer's main inventory."
+    add_product(session, 2, name=title, claim=bad, model="Q35")
+    if enough:
+        add_product(session, 3, name="Avon garden fountain", model="RT73")
+    await assert_verdict(session, 2 if enough else 1, enough)
+    assert any(row["quote"] == bad for row in session.evidence.values())
+    assert all(title not in row["text"] for row in session.claims if row["kind"] == "fact")
+    assert any(TITLE in row["text"] for row in session.claims if row["kind"] == "fact")
+    if not enough:
+        assert "independent_factual_sources" in session.evidence_graph["objective_checks"]["missing"]
+
+
+async def test_relevant_alternative_can_supply_context_even_when_over_budget():
+    session = purchase("Find two garden fountains under €60.")
+    add_product(session, 1, name=TITLE)
+    add_product(session, 2, name="Avon garden fountain", model="RT73", price="85")
+    await assert_verdict(session, 1, False)
+    assert any("Avon garden fountain" in row["text"] for row in session.claims if row["kind"] == "fact")
+
+
+async def test_recomputed_publication_rejects_unrelated_fact_on_an_otherwise_complete_result():
+    session = purchase("Find two garden fountains under €60.")
+    add_product(session, 1, name=TITLE)
+    add_product(session, 2, name="Avon garden fountain", model="RT73")
+    add_product(session, 3, name="Opal umbrella", model="G61")
+    unrelated = deepcopy(session.claims[-1])
+    result = await session.run()
+    assert result["quality"] == "complete"
+    result["claims"].append(unrelated)
+    result["answer"] = citation_markdown(result["claims"], session.evidence, session.sources, require_all=True)
+    assert not publishable(runner(session, result), time.time())
 
 
 async def test_volatile_prose_is_not_a_durable_fact_even_when_it_agrees_with_the_price():

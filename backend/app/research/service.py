@@ -979,7 +979,8 @@ class Research:
                 continue
             valid.append(claim)
         if self.mode == Mode.SHOPPING:
-            review = shopping_review.reconcile_offers(valid, retained, self.sources, self.products)
+            review = shopping_review.reconcile_offers(valid, retained, self.sources, self.products,
+                                                     self.shopping_question())
         else:
             review = reconcile(valid, retained, self.sources)
         valid, self.evidence_graph, disputed, contextual = review

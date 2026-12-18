@@ -118,6 +118,10 @@ class Purchase:
                  "from different sellers" if self.separate_sellers else ""]
         return " ".join(item for item in parts if item)
 
+    def relevant(self, item):
+        """A relevant alternative may still fail the price or availability checks."""
+        return _named(item, self.subject)
+
     def eligible(self, item):
         if self.same_product and not (valid_gtin(item["gtin"]) or _key(item["model"])
                                       or _key(item.get("brand")) and _key(item["variant"].get("mpn"))):
@@ -131,7 +135,7 @@ class Purchase:
                 and item["availability"] not in {"Out of stock", "Sold out", "Discontinued"}
                 and (not self.stock or item["availability"] in {"In stock", "Limited availability"})
                 and item["suitability"]["status"] in {"met", "not_requested"}
-                and _named(item, self.subject))
+                and self.relevant(item))
 
 
 def purchase_request(question):
