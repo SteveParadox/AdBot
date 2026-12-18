@@ -10,6 +10,7 @@ import sys
 
 import cases
 import history_probe
+import publication_probe
 import supplement
 import trial
 
@@ -141,6 +142,40 @@ def history(path):
             "withheld_views_checked": 5, "positive_views_checked": 1}
 
 
+def published(path):
+    """Compare the same owner's task, step and realtime views on committed snapshots."""
+    data = [json.loads(line) for line in path.read_text().splitlines()]
+    first, last = data[0]["start"], data[-1]["exit"]
+    inputs = publication_probe.inputs()[0]
+    assert first["inputs"] == sha256(trial.encoded(inputs)).hexdigest()
+    assert first["adapter"] == sha256((HERE / "publication_adapter.py").read_bytes()).hexdigest()
+    assert last["code"] == 0 and last["records"] == len(inputs) and not last["errors"]
+    assert [row["trial"]["id"] for row in data[1:-1]] == [item["id"] for item in inputs]
+    stale = {"task": [], "step": [], "raw_job_state": [], "realtime_disagreement": []}
+    for item in data[1:-1]:
+        row = item["trial"]
+        current, key = row["api"], row["id"]
+        if not row["same_live"]:
+            stale["realtime_disagreement"].append(key)
+        if key == "control":
+            assert all(current[x] == 2 for x in ("rows", "step_rows", "drafts", "step_drafts"))
+            assert current["verified"] and current["coverage"] and current["step_verified"]
+            assert current["assessment"] == "verified" and current["effective_receipt"] == "verified_complete"
+            continue
+        for view in (current, row.get("live", current)):
+            if (view["rows"] or view["drafts"] or view["verified"] or view["coverage"]
+                    or view["assessment"] == "verified" or view["effective_receipt"] == "verified_complete"
+                    or view["record_review"] == "verified_complete"):
+                stale["task"].append(key)
+            if view["step_rows"] or view["step_drafts"] or view["step_verified"]:
+                stale["step"].append(key)
+            if "verified_complete" in (view["raw_receipt"], row["live_job_receipt"]):
+                stale["raw_job_state"].append(key)
+    return {"revision": first["rev"], "fixture": history_probe.FIXTURE,
+            "withheld_cases": len(inputs) - 1, "positive_cases": 1,
+            "stale": {name: sorted(set(keys)) for name, keys in stale.items()}}
+
+
 def compare():
     outputs = {path.stem: verify(path) for path in sorted(RESULTS.glob("*.jsonl"))}
     comparisons = {}
@@ -168,7 +203,8 @@ def compare():
     for current in outputs.values():
         current.pop("timing", None)
     traces = {path.stem: history(path) for path in sorted(RESULTS.glob("*-history.ndjson"))}
-    return {"receipts": outputs, "comparisons": comparisons, "history": traces}
+    followup = {path.stem: published(path) for path in sorted(RESULTS.glob("*-publication.ndjson"))}
+    return {"receipts": outputs, "comparisons": comparisons, "history": traces, "post_commit": followup}
 
 
 if __name__ == "__main__":
