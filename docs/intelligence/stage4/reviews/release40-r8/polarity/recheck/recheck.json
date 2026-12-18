@@ -1,0 +1,41 @@
+{
+  "revision": "46c998602302e5d423a2f51b48a421d234118339",
+  "withdrawals_of_12": {
+    "disabled": {
+      "structured": 12,
+      "inline": 12,
+      "separate": 12
+    },
+    "native": {
+      "structured": 12,
+      "inline": 12,
+      "separate": 12
+    }
+  },
+  "restoration_of_3": {
+    "upgrade": 3,
+    "reobserve": 3
+  },
+  "answers": {
+    "r9": {
+      "revision": "860bf9ca9a4917ac557551cb5075dcf3f5044391",
+      "n": 6,
+      "wrong_positive_receipts": [],
+      "wrong_structured_approvals": [],
+      "correct_joint": 6
+    },
+    "r10": {
+      "revision": "46c998602302e5d423a2f51b48a421d234118339",
+      "n": 6,
+      "wrong_positive_receipts": [
+        "It is confirmed.",
+        "This is correct."
+      ],
+      "wrong_structured_approvals": [
+        "It is confirmed.",
+        "This is correct."
+      ],
+      "correct_joint": 4
+    }
+  }
+}
