@@ -922,8 +922,8 @@ class ModelClient:
                             unavailable = True
                             break
                         raise
-                    except (asyncio.CancelledError, ModelAccountingError):
-                        await admission.retain()
+                    except (asyncio.CancelledError, ModelAccountingError) as exc:
+                        await admission.retain(stopping=isinstance(exc, asyncio.CancelledError))
                         raise
                     except (httpx.TransportError, TimeoutError) as exc:
                         # Dispatch may incur usage even without a response.

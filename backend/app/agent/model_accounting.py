@@ -205,11 +205,19 @@ class Admission:
     async def reject(self, *, unissued=False):
         await self._settle(0, 0, unissued=unissued)
 
-    async def retain(self):
+    async def retain(self, *, stopping=False):
         if self.settled:
             return
         self.totals["estimated_input"] += self.prompt
         self.totals["estimated_output"] += self.completion
+        if stopping:
+            # A stop on the wire precedes settlement. Both ledgers already
+            # hold the estimate. Give only bounded time to finalize it,
+            # without requiring another cancellation to interrupt the wait.
+            self.settled = True
+            charge = self._charge if self.local else self._stopped_charge
+            await _reconcile(charge(self.prompt, self.completion))
+            return
         await self._settle(self.prompt, self.completion)
 
     async def record(self, prompt, completion):
