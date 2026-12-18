@@ -98,3 +98,24 @@ git diff --name-only -z "$base" "$tested" -- backend | xargs -0 git archive "$te
 cd "$folder/backend"
 python -m pytest -q tests/test_*reasoning.py tests/test_calendar_geometry.py tests/test_research*.py -m 'not browser' --tb=short
 ```
+
+## Independent branch retest
+
+The separate reasoning change keeps the original study history. It also extends the ambiguous-date check to short years. An explicit arithmetic directive still selects arithmetic. The runtime is independent of PR #40. No offline semantics assets, generation or external destinations are required.
+
+The evaluation harness and data digests match the original study. [Main](packaged-ff02191.json) scored 38/110 and the [packaged application](packaged-4e6528c.json) scored 110/110 on the first trial. Three repetitions yielded 114/330 and 330/330, respectively. These are 110 previously disclosed development questions, including 29 appropriate abstentions and 13 unresolved cases. The solver computed the other 68 exactly as graded. First-trial median / nearest-rank p95 rose from 0.043 / 0.298 ms to 0.098 / 0.513 ms. These timings cover local routing and calculation on a shared CPU. They exclude job queueing and HTTP. The small error-free sample leaves an upper 95% Wilson endpoint of 5.35% for error among computed results. The [scope and evaluation limits](protocol.md) still apply.
+
+On Python 3.12 with backend development dependencies installed, use the repository root and a separate output directory.
+
+```sh
+folder=$(mktemp -d)
+for sha in ff02191853056399a96a5e8b033ed2bd6a4c2821 4e6528c7dc6ac45e183bed1b2fd016c8c366b396
+do
+  python -IB docs/intelligence/stage4/reasoning/measure.py "$sha" "$folder/$sha.json"
+done
+ruff check backend scripts docs/intelligence/stage4/reasoning
+cd backend
+python -m pytest -q -m 'not browser' tests/test_*reasoning.py tests/test_calendar_geometry.py tests/test_research*.py --tb=short
+```
+
+The packaged code passed static analysis and 312 tests. Nine browser cases were excluded. The 84 focused checks are a subset of the 312.
