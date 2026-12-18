@@ -35,16 +35,16 @@ def _unused(runner, task, denied_tokens):
             or task.model_latency_ms != 0 or "model_usage" in task.memory
             or any("model_requests" in m for m in (task.memory, runner.memory))):
         return False
-    if "model_usage" not in runner.memory:
-        return True
     # ask_model records a client snapshot in finally even on a rejected
     # admission. Only the exact, unused client is valid in this case.
     totals = runner.model.usage_totals
     expected = {"reported_input", "reported_output", "estimated_input", "estimated_output",
                 "reasoning_tokens", "cached_tokens"}
-    return (denied_tokens is not None and set(totals) == expected
-            and all(type(n) is int and n == 0 for n in totals.values())
-            and digest(runner.memory["model_usage"]) == digest({runner.model.usage_id: totals}))
+    if set(totals) != expected or not all(type(n) is int and n == 0 for n in totals.values()):
+        return False
+    if denied_tokens is None:
+        return "model_usage" not in runner.memory
+    return digest(runner.memory.get("model_usage")) == digest({runner.model.usage_id: totals})
 
 
 def _current(session, job, runner, step_id, observation, denied_tokens):

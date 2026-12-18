@@ -38,6 +38,11 @@ def test_token_fallback_permits_only_the_same_unused_client_and_uncharged_worker
     task.memory = {}
     runner.model.usage_id = "other"
     assert not recovery_runtime._unused(runner, task, 1200)
+    runner.memory = {}
+    assert not recovery_runtime._unused(runner, task, 1200)
+    assert recovery_runtime._unused(runner, task, None)
+    totals["reported_output"] = 1
+    assert not recovery_runtime._unused(runner, task, None)
 
 
 @pytest.mark.parametrize("role,busy", [("link", False), ("link", True), ("button", True), ("button", False)])
