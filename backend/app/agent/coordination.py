@@ -57,8 +57,15 @@ class Parent:
             raise ValueError("Review scope changed during verification")
 
 
-def _capacity(session, job_id, token, parent=None, *, release=False):
-    job = owned_job(session, job_id, token, write=True)
+def _capacity(session, job_id, token, parent=None, *, release=False, inline=False):
+    if inline and session.get_bind().dialect.name == "sqlite":
+        # Inline review reads the complete claim and current policy twice,
+        # never changing either. Legacy sqlite3 starts no transaction for
+        # SELECT alone. Pin one snapshot without taking the sole writer lock.
+        connection = session.connection()
+        if not connection.connection.driver_connection.in_transaction:
+            connection.exec_driver_sql("BEGIN")
+    job = owned_job(session, job_id, token, write=not inline)
     # A live worker owns a bundle of execution, browser, domain and network
     # resources. Any one can expire before the next heartbeat. The standalone
     # review API has only a parent lease until a worker has actually started.
@@ -138,7 +145,8 @@ def reserve(job_id, token):
 def _transition(parent, operation, role=None, message=None):
     """The existing worker lease is the sole authority to admit, checkpoint or reconcile."""
     with transaction() as session:
-        capacity = _capacity(session, parent.job_id, parent.token, parent, release=operation == "interrupt")
+        capacity = _capacity(session, parent.job_id, parent.token, parent,
+                             release=operation == "interrupt", inline=operation == "inline")
         if not capacity:
             return None
         job, used, maximum, lease_until, deadline = capacity
