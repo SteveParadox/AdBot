@@ -76,3 +76,17 @@ def test_repeated_assertions_and_unselected_citations_cannot_make_up_a_count():
                            "The Monsoon survey studied 800 villages in 2012.")
     assert coverage_gaps(question, [], [*claims, claims[0]], rows) == ["fact_count"]
     assert fact_audit(question, [], claims, rows)[0]["verified"] == 1
+
+
+def test_one_relation_cannot_be_counted_twice_and_assignment_need_not_be_greedy():
+    question = "Give one fact about the Sintra mine and one fact about the Mica cave."
+    claims, rows = fixture("The Sintra mine and the Mica cave share an access route.",
+                           "The Sintra mine closed in 1964.")
+    assert coverage_gaps(question, [], claims[:1], rows) == ["fact_allocation"]
+    assert not coverage_gaps(question, [], claims, rows)
+
+
+def test_reordered_terms_in_duplicate_citations_do_not_add_facts():
+    question = "Give two facts about the Yukon library."
+    claims, rows = fixture("The Yukon library has a workshop.", "A workshop is at the Yukon library.")
+    assert coverage_gaps(question, [], claims, rows) == ["fact_count"]

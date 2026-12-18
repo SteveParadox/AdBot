@@ -236,13 +236,13 @@ def _adjudicate(task, job, result, *, publishable):
     missing = []
     try:
         if required and required.get("unit") == "claims":
-            from .answer_scope import count_facts
+            from .answer_scope import fact_verdict
 
             proofs = {key for check in result.get("verification", {}).get("checks", [])
                       if check.get("met") is True for key in check["evidence_ids"]}
-            count = count_facts(task.objective, result.get("claims", []), result.get("evidence", []), proofs)
-            checked = quantity_verdict(required, dataset_size=count)
-            missing = checked["missing"]
+            checked = fact_verdict(required, task.objective, task.options.get("success_criteria", []),
+                                   result.get("claims", []), result.get("evidence", []), proofs)
+            count, missing = checked["verified_count"], checked["missing"]
             if publishable:
                 outcome = checked["outcome"]
         elif required and result.get("structured_records"):

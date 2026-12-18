@@ -128,11 +128,28 @@ def _observations(evidence, supported):
     return by_id if len(by_id) == len(rows) else {}
 
 
-def count_facts(objective, claims, evidence, supported):
+def _fact_counts(objective, criteria, claims, evidence, supported):
     observations = _observations(evidence, supported)
     items = list(claims)
-    audit = fact_audit(objective, (), items, observations)
+    audit = fact_audit(objective, criteria, items, observations)
     if len(audit) == 1:
-        return audit[0]["verified"]
+        return audit[0]["verified"], audit
     distinct = count_distinct(items, observations)
-    return min(distinct, sum(row["verified"] for row in audit)) if audit else distinct
+    verified = min(distinct, sum(row["verified"] for row in audit)) if audit else distinct
+    return verified, audit
+
+
+def count_facts(objective, claims, evidence, supported):
+    return _fact_counts(objective, (), claims, evidence, supported)[0]
+
+
+def fact_verdict(quantity, objective, criteria, claims, evidence, supported):
+    """Use the same per-topic and aggregate checks at completion and worker handoff."""
+    from .outcomes import quantity_verdict
+
+    count, audit = _fact_counts(objective, criteria, claims, evidence, supported)
+    checked = quantity_verdict(quantity, dataset_size=count)
+    checked["missing"].extend(dict.fromkeys(row["gap"] for row in audit if row["gap"]))
+    if checked["missing"] and checked["outcome"] == "verified_complete":
+        checked["outcome"] = "verified_partial"
+    return checked

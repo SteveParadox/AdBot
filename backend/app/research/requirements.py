@@ -7,7 +7,7 @@ from dataclasses import dataclass
 import re
 from unicodedata import normalize
 
-from ..agent.cardinality import COUNT_PATTERN, quantity_request
+from ..agent.cardinality import COUNT_PATTERN, SOURCE_MODIFIERS, count_limits
 from .ranking import TOKEN
 
 
@@ -20,8 +20,7 @@ _SOURCE = re.compile(
     r"\b(?:(?:and )?(?:use|using|cite|with|from|across|consult|based on|according to|provide|"
     r"include|supported by|refer to) )?"
     rf"(?:(?P<count>{_BOUND}|multiple|several) )?"
-    r"(?P<modifiers>(?:(?:independent|separate|different|distinct|reliable|credible|authoritative|"
-    r"primary|official|verified|trusted|public|other) ){0,5})(?P<unit>sources?|references?|citations?)\b",
+    rf"(?P<modifiers>{SOURCE_MODIFIERS})(?P<unit>sources?|references?|citations?)\b",
     re.I,
 )
 _FACT = re.compile(
@@ -80,15 +79,6 @@ def _clean(text):
     return " ".join(text.split())
 
 
-def _limits(count, unit):
-    if count in {"multiple", "several"}:
-        return (2 if count == "multiple" else 3), None, False
-    bounds = quantity_request("list " + count + " " + unit)
-    if not bounds:
-        return 1, None, True
-    return bounds["minimum"], bounds["maximum"], bool(bounds.get("unresolved_scope"))
-
-
 @dataclass(frozen=True)
 class Limit:
     topic: str
@@ -118,8 +108,22 @@ def source_limit(instructions):
                     count = "multiple"
                 else:
                     continue
-            result = _combine(result, "", _limits(count, "sources"))
+            if count in {"multiple", "several"}:
+                limits = (2 if count == "multiple" else 3), None, False
+            else:
+                limits = count_limits(count)
+            result = _combine(result, "", limits)
     return result
+
+
+def citation_qualifier(instructions):
+    """A later question cannot turn an initial source inventory into a citation hint."""
+    if not source_limit(instructions):
+        return False
+    text = normalized(instructions[0])
+    first = next((hit.start() for hit in _SOURCE.finditer(text) if hit["count"]), len(text))
+    prefix = text[:first]
+    return bool(facets(prefix) or _FACT.search(prefix))
 
 
 def fact_limits(instructions):
@@ -133,8 +137,8 @@ def fact_limits(instructions):
             rest = re.split(r"[.!?;]|, (?:and )?| (?:and )?(?:cite|using|include|provide|with citations)\b",
                             text[request.end():end], 1)[0].strip()
             match = _TOPIC.match(re.sub(r" (?:and|or|plus)$", "", rest))
-            topic = match[1] if match else ""
-            limits = _limits(request["count"], "facts")
+            topic = match[1].removeprefix("the ") if match else ""
+            limits = count_limits(request["count"])
             topics[topic] = _combine(topics.get(topic), topic, limits)
     return list(topics.values())
 

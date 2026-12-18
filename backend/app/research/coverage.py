@@ -113,16 +113,16 @@ def _within_budget(pairs, obligations):
     return comparisons * obligations <= _MAX_COMPARISONS
 
 
-def _count(subject, pairs):
+def _facts(subject, pairs):
     """At most one fact per claim and one use per supporting statement.
 
     Match within the same assertion, not across unrelated sentences in one
     quote. Prefer the strongest match before deduplication, so a repeated
     claim cannot switch to a weaker citation to increment the counter.
     """
-    used, accepted = set(), set()
-    for answers, citations in pairs:
-        candidates = []
+    used, accepted, matches = set(), set(), set()
+    for index, (answers, citations) in enumerate(pairs):
+        best = None
         for _, context, parts in citations:
             for answer in answers:
                 if not subject <= answer.words | context:
@@ -132,31 +132,60 @@ def _count(subject, pairs):
                         continue
                     overlap = (part.words & answer.words) - subject - _WEAK
                     if overlap:
-                        candidates.append((len(overlap), part.identity, answer.identity))
-        if candidates:
-            _, source, assertion = max(candidates)
+                        score = (len(overlap), part.identity, answer.identity)
+                        if best is None or score > best[0]:
+                            best = (score, part.words - _WEAK, answer.words - _WEAK)
+        if best:
+            _, source, assertion = best
             if source not in used and assertion not in accepted:
                 used.add(source)
                 accepted.add(assertion)
-    return len(accepted)
+                matches.add(index)
+    return matches
 
 
 def count_distinct(claims, evidence):
     pairs = list(_pairs(claims, evidence))
-    return _count(frozenset(), pairs) if _within_budget(pairs, 1) else 0
+    return len(_facts(frozenset(), pairs)) if _within_budget(pairs, 1) else 0
+
+
+def _separate(groups):
+    """Match each minimum to its own claim without greedy topic-order errors."""
+    owners = {}
+
+    def assign(topic, seen):
+        # Every slot within a topic has the same options. Visit that
+        # group once per augmentation, bounding depth by the topic cap.
+        if topic in seen:
+            return False
+        seen.add(topic)
+        for claim in groups[topic][1]:
+            if claim not in owners or assign(owners[claim], seen):
+                owners[claim] = topic
+                return True
+        return False
+
+    # Never loop over or allocate an array from an unbounded requested count.
+    if sum(n for n, _ in groups) > len(set().union(*(matches for _, matches in groups))):
+        return False
+    return all(assign(topic, set()) for topic, (minimum, _) in enumerate(groups) for _ in range(minimum))
 
 
 def _audit(limits, pairs):
-    for item in limits:
-        topic = terms(item.topic)
-        count = _count(topic, pairs)
+    matches = [(item, _facts(terms(item.topic), pairs)) for item in limits]
+    groups = [(item.minimum, ids) for item, ids in matches if item.topic]
+    disjoint = len(groups) < 2 or any(n > len(ids) for n, ids in groups) or _separate(groups)
+    for item, ids in matches:
+        count = len(ids)
         gap = None
-        if item.unresolved or (item.topic and not topic):
+        if item.unresolved or (item.topic and not terms(item.topic)):
             gap = "unresolved_fact_scope"
         elif count < item.minimum:
             gap = "fact_count"
         elif item.maximum is not None and count > item.maximum:
             gap = "maximum_fact_count"
+        elif item.topic and not disjoint:
+            gap = "fact_allocation"
         yield {"topic": item.topic, "minimum": item.minimum, "maximum": item.maximum,
                "verified": count, "gap": gap}
 

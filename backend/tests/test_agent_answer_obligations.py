@@ -68,3 +68,46 @@ def test_unapproved_proposal_ids_cannot_supply_missing_corroboration():
     approved = approved_claims([claim], verify.checks, {label})
     assert approved[0]["evidence_ids"] == ["1"]
     assert "source_count" in research_gaps(plan(question)["specification"], verify.model_dump()["checks"], rows, approved)
+
+
+@pytest.mark.parametrize("correct", [True, False])
+def test_joint_counts_must_pass_per_subject_at_worker_publication(correct):
+    from types import SimpleNamespace
+
+    from app.agent.outcomes import quantity_request, receipt_for
+    from app.agent.routing import select_route
+
+    question = "List exactly two facts about Hudson Harbor and one fact about Byers Port."
+    assert select_route(question, {}).name == "research"
+    assert quantity_request(question) == {"unit": "claims", "minimum": 3, "maximum": None}
+    last = "Byers Port offers maintenance." if correct else "Hudson Harbor offers maintenance."
+    rows = [observed(quote, n) for n, quote in enumerate((
+        "Hudson Harbor operates daily.", "Hudson Harbor has 36 moorings.", last
+    ), 1)]
+    claims = [dict(text=row["quote"], evidence_ids=[row["id"]]) for row in rows]
+    checks = [{"criterion": question, "met": True, "evidence_ids": ["1", "2", "3"]}]
+    result = {"claims": claims, "evidence": rows, "verification": {"complete": True, "checks": checks}}
+    task = SimpleNamespace(memory={"planning": plan(question)}, objective=question, options={})
+    job = SimpleNamespace(execution_state={}, snapshot={})
+    receipt = receipt_for(task, job, result, publishable=True)
+    assert receipt["required_count"] == 3
+    assert (receipt["outcome"] == "verified_complete") is correct
+    assert ("fact_count" in receipt["missing"]) is not correct
+
+
+def test_citation_instructions_and_inventory_counts_remain_separate():
+    from app.agent.outcomes import quantity_request
+    from app.agent.routing import select_route
+
+    question = "What is the inscription of the Alpha plaque?"
+    for directive in ["Include two references.", "Provide two independent sources."]:
+        assert quantity_request(question + " " + directive) is None
+        assert quantity_request(question, [directive]) is None
+    assert quantity_request("List two facts about the Alpha plaque from two independent sources.") == {
+        "minimum": 2, "maximum": None, "unit": "claims",
+    }
+    for request in ["List two independent sources.", "Find two verified sources.",
+                    "List two sources for the museum. What is their title?"]:
+        assert quantity_request(request) == {"minimum": 2, "maximum": None}
+        assert select_route(request, {}).name == "enumeration"
+    assert select_route("List two facts about heritage buildings then submit a form.", {}).name == "workflow"

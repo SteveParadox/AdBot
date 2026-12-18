@@ -674,14 +674,17 @@ class AgentRunner(Runner):
         quantity = quantity_request(self.objective, objective_criteria)
         retainable = True
         if quantity and quantity.get("unit") == "claims":
-            from .answer_scope import count_facts
+            from .answer_scope import approved_claims, fact_verdict
 
-            count = count_facts(self.objective, (claim.model_dump() for claim in decision.claims),
-                                list(evidence.values()), {k for check in checks if check.met for k in check.evidence_ids})
-            review_count = quantity_verdict(quantity, dataset_size=count)
+            review_count = fact_verdict(
+                quantity, self.objective, objective_criteria,
+                answer if research else approved_claims(decision.claims, checks, claim_checks),
+                evidence.values(), {k for check in checks if check.met for k in check.evidence_ids},
+            )
             self.memory["quantity_review"] = review_count
             if review_count["missing"]:
-                problems.append(f"Only {count} distinct cited statements satisfy the requested fact count")
+                problems.append(f"Observed {review_count['verified_count']} distinct cited statements. "
+                                f"Missing checks: {', '.join(review_count['missing'])}")
                 valid = False
         elif quantity:
             # Counts are independently computed from observed identities. Do
