@@ -92,3 +92,58 @@ def test_addressed_exclusions_are_never_positive_candidates(subject, description
     review = prepare(row)
     assert not isinstance(review, Review) or review.exclusion_only
     assert evaluate([row], model=Supporter())[0]["prediction"] != "match"
+
+
+@pytest.mark.parametrize("subject,claim,notice", [
+    ("violin repairs", "Our violin repair service covers cracks and bridge adjustments.",
+     "An expanded feature is planned for November."),
+    ("cheese tours", "Cheese tours start outside the west gate.",
+     "A longer film is proposed for August."),
+    ("recorder lessons", "Recorder lessons run at weekends.", "A bilingual handout is under consideration."),
+    ("managed hosting", "Our managed hosting includes daily backups.", "A printed guide is planned for next season."),
+])
+@pytest.mark.parametrize("order", ("start", "end"))
+def test_future_information_is_checked_apart_from_the_current_claim(subject, claim, notice, order):
+    text = " ".join([claim, notice] if order == "end" else [notice, claim])
+    row = item(subject, text)
+    review = prepare(row)
+    assert isinstance(review, Review) and not review.exclusion_only
+    assert review.evidence == text and review.supporting == claim
+    assert evaluate([row], use_installed=False)[0]["prediction"] == "unknown"
+    model = Supporter()
+    result, = evaluate([row], model=model)
+    assert result["prediction"] == "match" and result["evidence"] == text
+    assert len(model.calls) == 8 and all(text in pair for pair in model.calls[:6])
+    assert all(claim in pair for pair in model.calls[6:])
+
+
+@pytest.mark.parametrize("text", [
+    "A replacement service is planned for next spring.",
+    "Only sheet music. A violin repair workshop is proposed for next spring.",
+    "We sell cleaning cloths. A string restoration service is proposed for next spring.",
+    "The violin repair service is on our roadmap. A new facility is planned for next spring.",
+    "We used to offer violin repairs. A new workshop is planned for next spring.",
+    "We teach customers how to do violin repairs. An expanded brochure is planned for December.",
+    "We refer customers to another violin repair company. A new branch is planned for spring.",
+    "We offer violin repairs if the permit is approved. A longer report is planned for August.",
+    "We advertise violin repairs. Launch is planned for November.",
+    "Violin repairs are on hold. An alternative is planned for March.",
+    "A notice will announce our prices. A violin restoration service is planned for March.",
+    "Our listing for violin repairs has been withdrawn. A new leaflet is proposed for summer.",
+])
+def test_current_activity_is_necessary_even_with_an_unrelated_future_notice(text):
+    row = item("violin repairs", text)
+    assert evaluate([row], model=Supporter())[0]["prediction"] != "match"
+
+
+@pytest.mark.parametrize("subject,description", [
+    ("bus shelters", "The transit centre has moved. We prepare a guide to bus shelters. A notice is proposed for Monday."),
+    ("pool tables", "We retired our pool tables last year. Replacement cushions are still available."),
+    ("debit card readers", "A training course for merchants. Includes a debit card device."),
+    ("small craft insurance", "An article about small craft insurance. Extra material is planned for later."),
+    ("verbal translation", "We offer verbal translation in this city. Translation is local. We never translate orally."),
+])
+def test_protected_indirect_denied_and_obsolete_claims_remain_blocked(subject, description):
+    check = prepare(item(subject, description))
+    assert not isinstance(check, Review) or check.exclusion_only
+    assert evaluate([item(subject, description)], model=Supporter())[0]["prediction"] != "match"
