@@ -28,6 +28,22 @@ _RULE_EFFECT = re.compile(
 _ABILITY = re.compile(
     r"\b(?:is|are|remains?|stays?) (?:not |fully |partially |only ){0,3}([a-z]{4,})able\b", re.I,
 )
+_SOURCE_LABELS = terms("source supply")
+_PASSIVE_SOURCE = re.compile(
+    r"\b(?:is|are|was|were) (?:[a-z]+ly )?([a-z]{3,}ed) (?:by|from|using|via) (.+)", re.I,
+)
+
+
+def supplied_by(text, subject, predicate, context):
+    """Bind a source attribute to an explicit supplier in the same assertion."""
+    if not predicate & _SOURCE_LABELS or not (match := _PASSIVE_SOURCE.search(text)):
+        return False
+    # "Funding source" can be answered by "X is funded by Y". A
+    # subsidiary, a reversed relationship or an omitted Y is insufficient.
+    owner = terms(text[:match.start()])
+    return (owner <= subject <= owner | context
+            and terms(match[1]) == predicate - _SOURCE_LABELS
+            and bool(terms(match[2]) - subject - predicate))
 
 
 def stated_policy(text, subject, predicate, context):

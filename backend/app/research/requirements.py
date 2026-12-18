@@ -277,7 +277,7 @@ def _broad(clause, previous):
     if previous and (supplement := _SUPPLEMENT.fullmatch(text)):
         # "What is the price of X? Include the weight and color." All
         # three answers must be about X. A named owner is parsed below.
-        body = supplement[1]
+        body = re.sub(rf"^(?:an? |the )?{_SUMMARY} (?:of|on|about) (?=(?:its|their) )", "", supplement[1])
         if (not _OUTPUT.match(body) and not re.search(r"\b(?:of|for|at|whether|if)\b", body)
                 and not re.match(rf"(?:{_QUESTION}|why|{_AUX})\b", body)):
             return [_facet(previous, re.sub(r"^(?:the|its|their) ", "", field), "")
@@ -295,8 +295,6 @@ def _broad(clause, previous):
 
 
 def _parse(clause, previous):
-    if _FACT.search(clause):
-        return []
     if broad := _broad(clause, previous):
         return broad
     text = _LEAD.sub("", clause).strip(" .!?,;")
@@ -351,6 +349,12 @@ def facets(instruction, *, context=()):
     for index, part in enumerate(parts):
         part = re.sub(r"^(?:and )?(?:please )?(?:also )?", "", part)
         if _CITATION_TRAILER.fullmatch(part):
+            continue
+        if _FACT.search(part):
+            # Counts have their own grader. A single quantified topic can
+            # also be the subject of the next clause's "its" or "their".
+            topics = fact_limits([part])
+            subject = terms(topics[0].topic) if len(topics) == 1 else frozenset()
             continue
         # In "when and where ...?" the two questions share the entire
         # event, including its subject, tense and predicate. Require both.
