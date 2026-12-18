@@ -1,5 +1,7 @@
 # Public research completion and release
 
+The [third review](clauses.md) measures follow-up requirements, counterevidence and citation wording on the leased public research worker.
+
 The [second round](#round-two) addresses broader factual questions, ranked alternatives, disagreements and partial publication. The two rounds use separate measured revisions. Neither establishes release readiness.
 
 ## Round one
