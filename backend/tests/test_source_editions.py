@@ -16,6 +16,10 @@ from app.security import Policy
     ("Moor Notice 7", "5", False),
     ("Tanner Reports 2011 2013", "2011 2013", True),
     ("Tanner Reports 2011 2013", "2013 2011", False),
+    ("Hilltop Scheme 2031", "2031 Edition", True),
+    ("Hilltop Scheme 2031", "Revision 2031", True),
+    ("Hilltop Scheme 2031", "2032 Edition", False),
+    ("Hilltop Scheme 2031", "2031 Draft", False),
 ])
 @pytest.mark.parametrize("short_title", [False, True])
 def test_edition_consistency_between_title_and_url(requested, short, valid, short_title):

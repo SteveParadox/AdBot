@@ -136,6 +136,16 @@ def source_names(destination):
     return full, full
 
 
+def _source_suffix(full, part):
+    if not part:
+        return False
+    if len(part) == 2 and re.search(r"\d", full[-1]):
+        # A bare identifier may be explicitly marked as an edition. Other
+        # qualifiers, including publication status, remain distinguishing.
+        part = [token for token in part if token not in {"edition", "version", "revision"}]
+    return bool(part) and full[-len(part):] == part
+
+
 def source_identity(destination, label, url):
     """Require one complete identity. A shorter suffix can only corroborate."""
     full, short = source_names(destination)
@@ -144,7 +154,7 @@ def source_identity(destination, label, url):
     name = source_names(label)[0]
     leaf = unquote(urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1])
     path = source_names(re.sub(r"\.html?$", "", leaf, flags=re.I))[0]
-    if any(value == full and other and full[-len(other):] == other
+    if any(value == full and _source_suffix(full, other)
            for value, other in ((name, path), (path, name))):
         return "full"
     # A bare edition or version can disagree with the full name without
