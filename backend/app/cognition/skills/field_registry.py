@@ -24,12 +24,13 @@ class Source:
     trace: str
 
 
-def scope(session, job, task, url):
+def scope(session, job, task, url, *, observations=1):
     """A matching site ID cannot expand the host, URL policy or task authority."""
     site = session.get(Website, job.website_id)
     if (not site or site.owner != job.owner or task.job_id != job.id or task.mode != "autonomous"
             or task.pending_step_id is not None or job.cancel_requested or job.pause_requested
-            or type(job.execution_state.get("observed_steps")) is not int or job.execution_state["observed_steps"] != 1
+            or type(job.execution_state.get("observed_steps")) is not int
+            or job.execution_state["observed_steps"] != observations
             or job.execution_state.get("effect_ledger")
             or task.memory.get("visited_urls") != [url] or not lookup.eligible(task.objective, task.options, task.memory)):
         raise ValueError("Field selection requires an eligible autonomous read")
@@ -55,7 +56,15 @@ def source(session, job, task):
         raise ValueError("A source must have one independently verified lookup")
     step = steps[0]
     origin = scope(session, job, task, step.observation["url"])
-    reading = lookup.read(task.objective, step.observation, task.memory["evidence"], step.id)
+    reading = verified_reading(task, step, step.id)
+    trace = digest([reading.fingerprint, task.memory["completion_digest"], job.execution_state["objective_outcome"],
+                    task.options, job.snapshot, task.objective, task.mode, step.id])
+    return Source(reading, origin, trace)
+
+
+def verified_reading(task, step, observation_step_id):
+    """The field can first appear in the observation following a passive step."""
+    reading = lookup.read(task.objective, step.observation, task.memory["evidence"], observation_step_id)
     if reading is None or reading.context is None:
         raise ValueError("No compatible literal field")
     row = next(e for e in task.memory["evidence"] if e["id"] == reading.reference)
@@ -70,9 +79,7 @@ def source(session, job, task):
             or task.result.get("verification") != step.outcome.get("verification")
             or row not in task.result.get("evidence", ()) or row not in step.outcome.get("evidence", ())):
         raise ValueError("The observed field, claim and verification disagree")
-    trace = digest([reading.fingerprint, task.memory["completion_digest"], job.execution_state["objective_outcome"],
-                    task.options, job.snapshot, task.objective, task.mode, step.id])
-    return Source(reading, origin, trace)
+    return reading
 
 
 def stream(site, label):

@@ -147,7 +147,7 @@ def _sole_line(text, subject, field):
     return found, tuple(sorted(context.items())) if clean else None
 
 
-def _stable(page):
+def stable_view(page):
     """Require a complete, visible, uncached single-document observation."""
     metrics = page.get("observation_metrics") or {}
     scroll = page.get("scroll") or {}
@@ -157,7 +157,7 @@ def _stable(page):
             and isinstance(text, str) and len(text) < BUDGET["characters"]
             and " ".join(viewport.split()) == " ".join(text.split())
             and type(scroll.get("y")) is int and scroll["y"] == 0 and scroll.get("at_end") is True
-            and page.get("dialogs") == [] and page.get("feedback") == []
+            and page.get("dialogs") == []
             and all(metrics.get(k) is False for k in (
                 "blocking_modal", "viewport_truncated", "truncated", "frame_limit", "evidence_cache_hit"))
             and all(type(metrics.get(k)) is int and metrics[k] == 0 for k in (
@@ -175,7 +175,7 @@ def read(objective, observation, evidence, step_id):
     chunks = observation.get("research_chunks", ())
     if (not url or sensitive_url(url) or urlsplit(url).query or urlsplit(url).fragment
             or type(observation.get("http_status")) is not int or observation["http_status"] != 200
-            or not _stable(observation)
+            or not stable_view(observation) or observation.get("feedback") != []
             or observation.get("title") != subject or observation.get("headings") != [subject]
             or not 1 <= len(chunks) <= BUDGET["fields"] or not 1 <= len(evidence) <= BUDGET["fields"]):
         return None

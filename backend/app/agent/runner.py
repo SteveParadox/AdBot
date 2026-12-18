@@ -3,7 +3,7 @@ import asyncio
 import json
 import hashlib
 from asyncio import Lock
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from urllib.parse import urlsplit
 
 from playwright.async_api import Error as BrowserError
@@ -1297,6 +1297,8 @@ class AgentRunner(Runner):
             checked_destination = None
             decision_origin = "deterministic"
             reviewed_mapping = None
+            reviewed_refresh = None
+            document_generation = getattr(getattr(controller, "observer", None), "generation", None)
             self.reviewed_field = None
             deterministic = False
             opener_key = None
@@ -1411,6 +1413,17 @@ class AgentRunner(Runner):
                             )
                             if reviewed_mapping:
                                 decision, decision_origin = reviewed_mapping.decision, "reviewed_table_skill"
+                        if (decision is None and research and self.factual_lookup and strategy.method == "discover"
+                                and self.options.get("memory_enabled") and cfg.memory_enabled
+                                and number == 1 and number < self.options["max_steps"]):
+                            from ..cognition.skills import recovery, recovery_runtime
+
+                            reviewed_refresh = await database_call(recovery_runtime.propose, self, step_id, observation)
+                            if reviewed_refresh:
+                                decision, decision_origin = reviewed_refresh.decision, recovery.ORIGIN
+                                self.memory["render_probe"] = True
+                                remember_strategy(self.memory["planning"], replace(
+                                    strategy, method="observe_change", reason=decision.reason, alternatives=("discover",)))
                         if decision is None:
                             decision_origin = "model"
                             if self.options.get("memory_enabled") and settings().memory_enabled:
@@ -1644,7 +1657,9 @@ class AgentRunner(Runner):
                 def mark_executing():
                     with transaction() as session:
                         job = owned_job(session, self.id, self.token,
-                                        write=reviewed_mapping is not None or self.reviewed_field is not None)
+                                        write=any((reviewed_mapping, self.reviewed_field, reviewed_refresh)))
+                        if reviewed_refresh and not reviewed_refresh.recheck(session, job, self, decision, observation):
+                            raise ValueError("The reviewed render recovery or its source changed")
                         if self.reviewed_field and not self.reviewed_field.recheck(
                                 session, job, self, decision=decision, observation=observation):
                             raise ValueError("The reviewed field selection or its source changed")
@@ -1683,7 +1698,7 @@ class AgentRunner(Runner):
                         outcome = self.capture_records(decision, observation, controller, step_id)
                 elif decision.decision == "EXTRACT":
                     outcome = await self.extract(decision, observation, step_id)
-                elif decision_origin == "render_probe" and decision.decision == "OBSERVE":
+                elif (decision_origin == "render_probe" or reviewed_refresh) and decision.decision == "OBSERVE":
                     with controller.engine.phase("waiting", condition="sparse render", timeout_ms=300):
                         await asyncio.sleep(min(0.3, max(0, self.deadline - time.time())))
                         await self.gate.wait()
@@ -1768,6 +1783,11 @@ class AgentRunner(Runner):
                     outcome["mapping_version"] = reviewed_mapping.version
                 if self.reviewed_field:
                     outcome["lookup_version"] = self.reviewed_field.version
+                if reviewed_refresh:
+                    outcome["refresh_version"] = reviewed_refresh.version
+                if research and decision.decision == "OBSERVE":
+                    outcome["same_document"] = (type(document_generation) is int
+                                                and controller.observer.generation == document_generation)
                 if research and after is not observation:
                     # A post-navigation excerpt belongs to the action's step,
                     # whose pre-action observation may have a different URL.
