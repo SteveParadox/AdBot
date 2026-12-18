@@ -1,0 +1,45 @@
+# What holds up the next job?
+
+Two delays occur at different points. A worker that has just finished a job may wait for the next idle poll even when another job is queued. Once awake, the scheduler may try to reserve the same busy site hundreds of times to reach a job with a different destination. The [worker change](../../../../backend/app/worker.py) wakes the existing loop on local completion. The [queue change](../../../../backend/app/jobs.py) remembers a short-lived refusal during one scan. SQL still determines every admission.
+
+A separate interruption experiment found two correctness defects. A resumed export could publish after its original deadline or write a second file after losing a completion acknowledgement. The worker now uses the original deadline and the [exporter](../../../../backend/app/extraction/exporter.py) reconciles the saved selection, bytes and receipt. Losing an acknowledgement in this study means a failure between local file persistence and the job's terminal commit. No external submission was attempted.
+
+## Study design
+
+The [protocol](PROTOCOL.md) predates the pilot. The [ledger](LEDGER.md) records which checks came later. See the [replay guide](REPLAY.md) for all launch commands. These are public systems diagnostics. None of these repeated jobs represents a new unseen acceptance task. No benchmark outcome is available to the worker through the task.
+
+* The burst contains 16 repeated CSV and JSON exports of 100 rows. The mixed queue adds two autonomous table collections and one configured extraction through real Chromium. The three browser jobs share one authorized loopback destination. They must run in sequence even with spare global capacity. Client workspaces and export site scopes vary.
+* A setting such as `2:2` means **two processes sharing a ceiling of two jobs**. Each comparison uses four settings, two rounds and opposing run orders. Within each revision there are 32 deliveries per burst setting or 38 per mixed setting. A complete run therefore has 280 normal delivery attempts and, where requested, eight separate interruptions. The shapes repeat the same logical workload, including attempted cross-owner reads on every job.
+* The host was shared Linux x86-64 with a four-CPU cgroup quota and 32 GiB memory ceiling. Python 3.12.14, SQLite 3.53.1, SQLAlchemy 2.0.44, Playwright 1.56.0, FastAPI 0.143.3, redis-py 6.4.0 and pytest 8.4.2 were used. No generation, embedding service, tokens or inference charges were incurred. Compute costs were not priced.
+* Jobs/s counts validated outputs over observed time from the common worker release to durable queue drain. The median and nearest-rank p95 are seconds from release to each job's terminal event, including waiting. They describe a batch and cannot predict interactive latency. The [supplementary analysis](traces.py) also records service-only time, CPU seconds, worker RSS, idle gaps, SQL volume and resource utilization.
+* Each cell pools two batches on a busy machine. Raw values show both rounds. No population confidence interval or independent sample of production traffic can be inferred from these repetitions. Host contention, provider costs and traffic patterns will change outcomes. A difference between two cells is descriptive.
+
+## Main and the initial integration
+
+The [paired measurements](paired.jsonl) and [replay](paired.summary.json) use main `ff02191853056399a96a5e8b033ed2bd6a4c2821` and the pre-repair integration `1b994f5d1664ab0b63e13d0ddf1c0fbbe75a3816`. Every normal check passed on each revision. That includes 280/280 validated deliveries, 25,600 exported rows, 192 table rows with 192 linked citations, 72 configured rows and 280 attempts by another owner returning 404. Each revision recorded 40 expected content reads, 32 agent steps, zero duplicate starts or rows and zero writes to the fixture. Both respected the observed domain and total slot limits, dependency order and aging priority.
+
+| Load | Processes and slots | Main jobs/s | Integrated jobs/s | Main median / p95 | Integrated median / p95 |
+|---|---|---:|---:|---:|---:|
+| Burst | 1:1 | 1.370 | 1.151 | 6.603 / 11.349 | 7.931 / 16.805 |
+| Burst | 1:2 | 1.949 | 1.924 | 4.595 / 9.768 | 5.343 / 8.204 |
+| Burst | 1:4 | 2.449 | 2.957 | 4.100 / 8.053 | 3.986 / 5.694 |
+| Burst | 2:2 | 4.023 | 2.337 | 2.551 / 4.348 | 4.592 / 7.250 |
+| Mixed | 1:1 | 0.571 | 0.675 | 18.559 / 45.821 | 18.033 / 35.356 |
+| Mixed | 1:2 | 0.695 | 0.673 | 8.863 / 25.247 | 9.461 / 29.569 |
+| Mixed | 1:4 | 0.914 | 0.783 | 5.526 / 17.019 | 5.458 / 22.081 |
+| Mixed | 2:2 | 0.592 | 0.644 | 10.453 / 29.660 | 11.140 / 27.420 |
+
+Across these normal queues, SQL volume rose from 23,366 to 27,215 statements. Recorded worker and child CPU totaled 98.62 and 95.30 seconds. The largest sampled sum of worker RSS rose from 201.8 to 210.2 MiB, excluding browser descendants. The integration drained some queues more slowly, including the two-worker burst. The independent interventions below separate specific mechanisms from the larger integration.
+
+## Contended queue
+
+[Raw prefixes](backlog.jsonl), [reverse-order comparison](backlog-after.jsonl) and [protocol](BACKLOG.md). The same 16 queue states each check selection, held leases, holder renewal, running jobs and remaining backlog. Main, the initial integration, `3162cc1d17b794c1d19009965f5082fb39a24f67` and the queue-only correction `56f5dd4d4bc31c5fa9654ae7cdb86df2511e0fa7` each scored 80/80 per trial. The reverse-order comparison below uses the same scheduler and file recovery logic on both revisions. It measures a single attempted claim in each state.
+
+| 900 blocked jobs | SQL before | SQL after | CPU seconds before / after | Wall seconds before / after |
+|---|---:|---:|---:|---:|
+| Held domain | 3,620 | 25 | 1.773 / 0.027 | 3.923 / 0.103 |
+| Two domains, one occupied | 8,120 | 30 | 3.958 / 0.027 | 10.534 / 0.038 |
+| Agent ceiling | 920 | 21 | 0.599 / 0.148 | 1.216 / 0.281 |
+| Browser ceiling and held domain | 3,613 | 18 | 2.072 / 0.024 | 8.493 / 0.056 |
+
+The first run also recorded 8,120 statements on `3162cc1` for the multi-site case. Its wall time was just 4.698 seconds. The statement count is a more stable result than the timing ratio. Jobs still need to be scanned and loaded. Beyond 256 distinct held origins the scheduler falls back to ordinary checks for new entries. Cached refusals last at most one scan, the earliest observed expiration or half a second, whichever comes first. A newly available site can wait for the next scan. A provisional reservation made by this claim is never an external holder. A cache miss still requires the original lease acquisition and the job state update to succeed.
