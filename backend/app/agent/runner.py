@@ -660,6 +660,9 @@ class AgentRunner(Runner):
         from .claim_review import review
 
         problems = verification_failures(verification, criteria, verification_ids, claim_checks)
+        offered = list(qualified.values()) if enumeration else [
+            row for row in (structured or {}).get("records", {}).values() if row.get("classification", "match") == "match"
+        ]
         if enumeration:
             # Enumeration publishes only grounded records. Bind the verifier's
             # checks and the captured evidence, omitting any proposed prose.
@@ -681,7 +684,8 @@ class AgentRunner(Runner):
 
             contract = {"objective": self.objective, "success_criteria": self.options.get("success_criteria", [])}
             gaps = question_gaps(contract, [c.model_dump() for c in checks], evidence.values(),
-                                 approved_claims(decision.claims, checks, claim_checks))
+                                 approved_claims(decision.claims, checks, claim_checks),
+                                 records=offered, memory=self.memory)
             problems.extend("Missing evidence for requested topic: " + gap for gap in gaps)
         valid = not problems
         if structured:
@@ -697,9 +701,6 @@ class AgentRunner(Runner):
                 valid = False
         from .outcomes import backed_by_capture, quantity_request, quantity_verdict
         from .deliverables import missing_outputs
-        offered = list(qualified.values()) if enumeration else [
-            row for row in (structured or {}).get("records", {}).values() if row.get("classification", "match") == "match"
-        ]
         dataset = (await database_call(self.dataset_review, True) if self.snapshot.get("extraction") else None)
         gaps = missing_outputs(
             self.objective, self.options.get("success_criteria", ()),
@@ -868,10 +869,7 @@ class AgentRunner(Runner):
             if not result["claims"] and not enumeration:
                 raise ValueError("Research completion requires independently reviewed claims")
         if structured:
-            result["structured_records"] = list(qualified.values()) if enumeration else [
-                record for record in structured["records"].values()
-                if record.get("classification", "match") == "match"
-            ]
+            result["structured_records"] = offered
         if enumeration:
             result["claims"] = []
         # Publication belongs to worker finalization, after the final checkpoint

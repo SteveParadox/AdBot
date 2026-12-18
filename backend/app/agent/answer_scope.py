@@ -21,7 +21,7 @@ def answers_question(objective, claims):
     return answers_time(objective, claims)
 
 
-def question_gaps(spec, checks, evidence, claims):
+def question_gaps(spec, checks, evidence, claims, *, records=None, memory=None):
     """Keep factual requests binding even outside the preferred research route.
 
     Workflow actions may have additional non-factual success checks. Only
@@ -41,7 +41,12 @@ def question_gaps(spec, checks, evidence, claims):
     for question in questions:
         eligible = assigned.get(question, cited) & cited
         rows = {key: row for key, row in observations.items() if key in eligible}
-        missing.extend(coverage_gaps(question, (), claims, rows, observations=observations))
+        gaps = coverage_gaps(question, (), claims, rows, observations=observations)
+        if "question_focus" in gaps and records:
+            from .deliverables import field_answer
+            if field_answer(question, rows, records, memory):
+                gaps.remove("question_focus")
+        missing.extend(gaps)
     return list(dict.fromkeys(missing))
 
 
