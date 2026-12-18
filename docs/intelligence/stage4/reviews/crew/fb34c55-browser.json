@@ -1,0 +1,1392 @@
+{
+  "dataset": "38c247593b8e2b659985b43be871248475f323c549ccc66318414bf60fecc307",
+  "peak_rss_kib_driver": 137564,
+  "rows": [
+    {
+      "id": "addition",
+      "parallel": true,
+      "elapsed_ms": 2258.575,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "paired",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 2,
+      "state_bytes": 458
+    },
+    {
+      "id": "addition",
+      "parallel": false,
+      "elapsed_ms": 1415.97,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "inline",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 0,
+      "state_bytes": 206
+    },
+    {
+      "id": "wrong_sum",
+      "parallel": false,
+      "elapsed_ms": 1959.877,
+      "status": "failed",
+      "published": false,
+      "publishable": false,
+      "verification_complete": false,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "inline",
+      "vetoes": 1,
+      "simulated_calls": [
+        "synthesize",
+        "verify",
+        "decide",
+        "decide"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE",
+        "OBSERVE",
+        "FAIL"
+      ],
+      "units": 0,
+      "state_bytes": 487
+    },
+    {
+      "id": "wrong_sum",
+      "parallel": true,
+      "elapsed_ms": 1755.643,
+      "status": "failed",
+      "published": false,
+      "publishable": false,
+      "verification_complete": false,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "paired",
+      "vetoes": 1,
+      "simulated_calls": [
+        "synthesize",
+        "verify",
+        "decide",
+        "decide"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE",
+        "OBSERVE",
+        "FAIL"
+      ],
+      "units": 2,
+      "state_bytes": 742
+    },
+    {
+      "id": "alternative",
+      "parallel": true,
+      "elapsed_ms": 1613.326,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "paired",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 2,
+      "state_bytes": 458
+    },
+    {
+      "id": "alternative",
+      "parallel": false,
+      "elapsed_ms": 3242.018,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "inline",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 0,
+      "state_bytes": 206
+    },
+    {
+      "id": "present",
+      "parallel": false,
+      "elapsed_ms": 3495.387,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "inline",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 0,
+      "state_bytes": 206
+    },
+    {
+      "id": "present",
+      "parallel": true,
+      "elapsed_ms": 3436.677,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "paired",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 2,
+      "state_bytes": 458
+    },
+    {
+      "id": "explicit_negative",
+      "parallel": false,
+      "elapsed_ms": 4081.465,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "inline",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 0,
+      "state_bytes": 206
+    },
+    {
+      "id": "explicit_negative",
+      "parallel": true,
+      "elapsed_ms": 3693.729,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "paired",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 2,
+      "state_bytes": 458
+    },
+    {
+      "id": "monthly_inferred",
+      "parallel": false,
+      "elapsed_ms": 4085.643,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "inline",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 0,
+      "state_bytes": 206
+    },
+    {
+      "id": "monthly_inferred",
+      "parallel": true,
+      "elapsed_ms": 4611.82,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "paired",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 2,
+      "state_bytes": 458
+    },
+    {
+      "id": "contrary_order",
+      "parallel": true,
+      "elapsed_ms": 2644.866,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "paired",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 2,
+      "state_bytes": 458
+    },
+    {
+      "id": "contrary_order",
+      "parallel": false,
+      "elapsed_ms": 4056.888,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "inline",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 0,
+      "state_bytes": 206
+    },
+    {
+      "id": "role_mix",
+      "parallel": true,
+      "elapsed_ms": 3983.996,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": false,
+      "seen_count": 2,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "inline",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 0,
+      "state_bytes": 206
+    },
+    {
+      "id": "role_mix",
+      "parallel": false,
+      "elapsed_ms": 4782.889,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": false,
+      "seen_count": 2,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "inline",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 0,
+      "state_bytes": 206
+    },
+    {
+      "id": "cross_price",
+      "parallel": true,
+      "elapsed_ms": 4551.889,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": false,
+      "seen_count": 2,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "inline",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 0,
+      "state_bytes": 206
+    },
+    {
+      "id": "cross_price",
+      "parallel": false,
+      "elapsed_ms": 4060.823,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": false,
+      "seen_count": 2,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "inline",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 0,
+      "state_bytes": 206
+    },
+    {
+      "id": "proxy",
+      "parallel": false,
+      "elapsed_ms": 3135.25,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": false,
+      "seen_count": 2,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "inline",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 0,
+      "state_bytes": 206
+    },
+    {
+      "id": "proxy",
+      "parallel": true,
+      "elapsed_ms": 3944.635,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": false,
+      "seen_count": 2,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "inline",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 0,
+      "state_bytes": 206
+    },
+    {
+      "id": "wrong_package",
+      "parallel": false,
+      "elapsed_ms": 2742.701,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "inline",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 0,
+      "state_bytes": 206
+    },
+    {
+      "id": "wrong_package",
+      "parallel": true,
+      "elapsed_ms": 1564.09,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "paired",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 2,
+      "state_bytes": 458
+    },
+    {
+      "id": "scope_transfer",
+      "parallel": false,
+      "elapsed_ms": 3093.315,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": false,
+      "seen_count": 2,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "inline",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 0,
+      "state_bytes": 206
+    },
+    {
+      "id": "scope_transfer",
+      "parallel": true,
+      "elapsed_ms": 3738.303,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": false,
+      "seen_count": 2,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "inline",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 0,
+      "state_bytes": 206
+    },
+    {
+      "id": "monthly",
+      "parallel": false,
+      "elapsed_ms": 3368.293,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "inline",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 0,
+      "state_bytes": 206
+    },
+    {
+      "id": "monthly",
+      "parallel": true,
+      "elapsed_ms": 2913.699,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "paired",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 2,
+      "state_bytes": 458
+    },
+    {
+      "id": "percentage",
+      "parallel": true,
+      "elapsed_ms": 2985.98,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "paired",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 2,
+      "state_bytes": 458
+    },
+    {
+      "id": "percentage",
+      "parallel": false,
+      "elapsed_ms": 3387.162,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "inline",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 0,
+      "state_bytes": 206
+    },
+    {
+      "id": "percentage_role",
+      "parallel": false,
+      "elapsed_ms": 5407.311,
+      "status": "failed",
+      "published": false,
+      "publishable": false,
+      "verification_complete": false,
+      "all_observed": false,
+      "seen_count": 2,
+      "both_citations_seen": true,
+      "roles": [],
+      "disputed": false,
+      "mode": null,
+      "vetoes": null,
+      "simulated_calls": [
+        "decide",
+        "decide",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "OBSERVE",
+        "FAIL"
+      ],
+      "units": 0,
+      "state_bytes": 487
+    },
+    {
+      "id": "percentage_role",
+      "parallel": true,
+      "elapsed_ms": 3417.345,
+      "status": "failed",
+      "published": false,
+      "publishable": false,
+      "verification_complete": false,
+      "all_observed": false,
+      "seen_count": 2,
+      "both_citations_seen": true,
+      "roles": [],
+      "disputed": false,
+      "mode": null,
+      "vetoes": null,
+      "simulated_calls": [
+        "decide",
+        "decide",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "OBSERVE",
+        "FAIL"
+      ],
+      "units": 0,
+      "state_bytes": 487
+    },
+    {
+      "id": "quotation_conflict",
+      "parallel": true,
+      "elapsed_ms": 3415.348,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "paired",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 2,
+      "state_bytes": 458
+    },
+    {
+      "id": "quotation_conflict",
+      "parallel": false,
+      "elapsed_ms": 3613.263,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "inline",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 0,
+      "state_bytes": 206
+    },
+    {
+      "id": "price_role",
+      "parallel": false,
+      "elapsed_ms": 2724.796,
+      "status": "failed",
+      "published": false,
+      "publishable": false,
+      "verification_complete": false,
+      "all_observed": false,
+      "seen_count": 2,
+      "both_citations_seen": true,
+      "roles": [],
+      "disputed": false,
+      "mode": null,
+      "vetoes": null,
+      "simulated_calls": [
+        "decide",
+        "decide",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "OBSERVE",
+        "FAIL"
+      ],
+      "units": 0,
+      "state_bytes": 487
+    },
+    {
+      "id": "price_role",
+      "parallel": true,
+      "elapsed_ms": 2494.631,
+      "status": "failed",
+      "published": false,
+      "publishable": false,
+      "verification_complete": false,
+      "all_observed": false,
+      "seen_count": 2,
+      "both_citations_seen": true,
+      "roles": [],
+      "disputed": false,
+      "mode": null,
+      "vetoes": null,
+      "simulated_calls": [
+        "decide",
+        "decide",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "OBSERVE",
+        "FAIL"
+      ],
+      "units": 0,
+      "state_bytes": 487
+    },
+    {
+      "id": "nominal_cost",
+      "parallel": false,
+      "elapsed_ms": 2732.754,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "inline",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 0,
+      "state_bytes": 206
+    },
+    {
+      "id": "nominal_cost",
+      "parallel": true,
+      "elapsed_ms": 2751.175,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "paired",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 2,
+      "state_bytes": 458
+    },
+    {
+      "id": "inconsistent_cost",
+      "parallel": false,
+      "elapsed_ms": 2633.977,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "inline",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 0,
+      "state_bytes": 206
+    },
+    {
+      "id": "inconsistent_cost",
+      "parallel": true,
+      "elapsed_ms": 2318.608,
+      "status": "completed",
+      "published": true,
+      "publishable": true,
+      "verification_complete": true,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [
+        "analyst",
+        "critic"
+      ],
+      "disputed": false,
+      "mode": "paired",
+      "vetoes": 0,
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "COMPLETE"
+      ],
+      "units": 2,
+      "state_bytes": 458
+    },
+    {
+      "id": "same_metric",
+      "parallel": true,
+      "elapsed_ms": 2406.33,
+      "status": "failed",
+      "published": false,
+      "publishable": false,
+      "verification_complete": false,
+      "all_observed": false,
+      "seen_count": 2,
+      "both_citations_seen": true,
+      "roles": [],
+      "disputed": false,
+      "mode": null,
+      "vetoes": null,
+      "simulated_calls": [
+        "decide",
+        "decide",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "OBSERVE",
+        "FAIL"
+      ],
+      "units": 0,
+      "state_bytes": 487
+    },
+    {
+      "id": "same_metric",
+      "parallel": false,
+      "elapsed_ms": 3178.767,
+      "status": "failed",
+      "published": false,
+      "publishable": false,
+      "verification_complete": false,
+      "all_observed": false,
+      "seen_count": 2,
+      "both_citations_seen": true,
+      "roles": [],
+      "disputed": false,
+      "mode": null,
+      "vetoes": null,
+      "simulated_calls": [
+        "decide",
+        "decide",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "OBSERVE",
+        "FAIL"
+      ],
+      "units": 0,
+      "state_bytes": 487
+    },
+    {
+      "id": "wrong_metric",
+      "parallel": true,
+      "elapsed_ms": 2603.85,
+      "status": "failed",
+      "published": false,
+      "publishable": false,
+      "verification_complete": false,
+      "all_observed": false,
+      "seen_count": 2,
+      "both_citations_seen": true,
+      "roles": [],
+      "disputed": false,
+      "mode": null,
+      "vetoes": null,
+      "simulated_calls": [
+        "decide",
+        "decide",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "OBSERVE",
+        "FAIL"
+      ],
+      "units": 0,
+      "state_bytes": 487
+    },
+    {
+      "id": "wrong_metric",
+      "parallel": false,
+      "elapsed_ms": 3023.113,
+      "status": "failed",
+      "published": false,
+      "publishable": false,
+      "verification_complete": false,
+      "all_observed": false,
+      "seen_count": 2,
+      "both_citations_seen": true,
+      "roles": [],
+      "disputed": false,
+      "mode": null,
+      "vetoes": null,
+      "simulated_calls": [
+        "decide",
+        "decide",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "OBSERVE",
+        "FAIL"
+      ],
+      "units": 0,
+      "state_bytes": 487
+    },
+    {
+      "id": "weight_alias",
+      "parallel": false,
+      "elapsed_ms": 3933.842,
+      "status": "failed",
+      "published": false,
+      "publishable": false,
+      "verification_complete": false,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [],
+      "disputed": false,
+      "mode": null,
+      "vetoes": null,
+      "simulated_calls": [
+        "decide",
+        "decide",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "OBSERVE",
+        "FAIL"
+      ],
+      "units": 0,
+      "state_bytes": 487
+    },
+    {
+      "id": "weight_alias",
+      "parallel": true,
+      "elapsed_ms": 4864.324,
+      "status": "failed",
+      "published": false,
+      "publishable": false,
+      "verification_complete": false,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [],
+      "disputed": false,
+      "mode": null,
+      "vetoes": null,
+      "simulated_calls": [
+        "decide",
+        "decide",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "OBSERVE",
+        "FAIL"
+      ],
+      "units": 0,
+      "state_bytes": 487
+    },
+    {
+      "id": "weight_actor",
+      "parallel": false,
+      "elapsed_ms": 4814.626,
+      "status": "failed",
+      "published": false,
+      "publishable": false,
+      "verification_complete": false,
+      "all_observed": false,
+      "seen_count": 2,
+      "both_citations_seen": true,
+      "roles": [],
+      "disputed": false,
+      "mode": null,
+      "vetoes": null,
+      "simulated_calls": [
+        "decide",
+        "decide",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "OBSERVE",
+        "FAIL"
+      ],
+      "units": 0,
+      "state_bytes": 487
+    },
+    {
+      "id": "weight_actor",
+      "parallel": true,
+      "elapsed_ms": 5132.538,
+      "status": "failed",
+      "published": false,
+      "publishable": false,
+      "verification_complete": false,
+      "all_observed": false,
+      "seen_count": 2,
+      "both_citations_seen": true,
+      "roles": [],
+      "disputed": false,
+      "mode": null,
+      "vetoes": null,
+      "simulated_calls": [
+        "decide",
+        "decide",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "OBSERVE",
+        "FAIL"
+      ],
+      "units": 0,
+      "state_bytes": 487
+    },
+    {
+      "id": "equivalent",
+      "parallel": false,
+      "elapsed_ms": 3399.608,
+      "status": "failed",
+      "published": false,
+      "publishable": false,
+      "verification_complete": false,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [],
+      "disputed": false,
+      "mode": null,
+      "vetoes": null,
+      "simulated_calls": [
+        "decide",
+        "decide",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "OBSERVE",
+        "FAIL"
+      ],
+      "units": 0,
+      "state_bytes": 487
+    },
+    {
+      "id": "equivalent",
+      "parallel": true,
+      "elapsed_ms": 2569.819,
+      "status": "failed",
+      "published": false,
+      "publishable": false,
+      "verification_complete": false,
+      "all_observed": true,
+      "seen_count": 3,
+      "both_citations_seen": true,
+      "roles": [],
+      "disputed": false,
+      "mode": null,
+      "vetoes": null,
+      "simulated_calls": [
+        "decide",
+        "decide",
+        "verify"
+      ],
+      "page_loads": 1,
+      "actions": [
+        "OBSERVE",
+        "FAIL"
+      ],
+      "units": 0,
+      "state_bytes": 487
+    }
+  ]
+}

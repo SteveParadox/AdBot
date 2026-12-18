@@ -1,0 +1,142 @@
+[
+  {
+    "test": "equal_prices",
+    "ok": true,
+    "ranked": 2,
+    "expected_scoped_observations": 2,
+    "captured": 2,
+    "added_on_repeat": 0,
+    "unique_refs": 2,
+    "all_covered": true,
+    "disputed": null,
+    "expected_dispute": false,
+    "retained": [
+      [
+        "Hollow",
+        "Price: €45"
+      ],
+      [
+        "Wild",
+        "Price: €45"
+      ]
+    ]
+  },
+  {
+    "test": "different_prices",
+    "ok": true,
+    "ranked": 2,
+    "expected_scoped_observations": 2,
+    "captured": 2,
+    "added_on_repeat": 0,
+    "unique_refs": 2,
+    "all_covered": true,
+    "disputed": false,
+    "expected_dispute": false,
+    "retained": [
+      [
+        "Hollow",
+        "Price: €45"
+      ],
+      [
+        "Wild",
+        "Price: €32"
+      ]
+    ]
+  },
+  {
+    "test": "same_heading_duplicate",
+    "ok": true,
+    "ranked": 2,
+    "expected_scoped_observations": 2,
+    "captured": 2,
+    "added_on_repeat": 0,
+    "unique_refs": 2,
+    "all_covered": true,
+    "disputed": false,
+    "expected_dispute": false,
+    "retained": [
+      [
+        "Hollow",
+        "Price: €45"
+      ],
+      [
+        "Wild",
+        "Price: €32"
+      ]
+    ]
+  },
+  {
+    "test": "scope_conflict",
+    "ok": true,
+    "ranked": 3,
+    "expected_scoped_observations": 3,
+    "captured": 3,
+    "added_on_repeat": 0,
+    "unique_refs": 3,
+    "all_covered": true,
+    "disputed": true,
+    "expected_dispute": true,
+    "retained": [
+      [
+        "Hollow",
+        "Price: €45"
+      ],
+      [
+        "Wild",
+        "Price: €45"
+      ],
+      [
+        "Wild",
+        "Price: €32"
+      ]
+    ]
+  },
+  {
+    "test": "scope_conflict_reordered",
+    "ok": true,
+    "ranked": 3,
+    "expected_scoped_observations": 3,
+    "captured": 3,
+    "added_on_repeat": 0,
+    "unique_refs": 3,
+    "all_covered": true,
+    "disputed": true,
+    "expected_dispute": true,
+    "retained": [
+      [
+        "Hollow",
+        "Price: €45"
+      ],
+      [
+        "Wild",
+        "Price: €45"
+      ],
+      [
+        "Wild",
+        "Price: €32"
+      ]
+    ]
+  },
+  {
+    "test": "equal_table_fields",
+    "ok": true,
+    "ranked": 2,
+    "expected_scoped_observations": 2,
+    "captured": 2,
+    "added_on_repeat": 0,
+    "unique_refs": 2,
+    "all_covered": true,
+    "disputed": null,
+    "expected_dispute": false,
+    "retained": [
+      [
+        "Hollow",
+        "Price €45"
+      ],
+      [
+        "Wild",
+        "Price €45"
+      ]
+    ]
+  }
+]
