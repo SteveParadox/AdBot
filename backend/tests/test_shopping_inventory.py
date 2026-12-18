@@ -1,5 +1,7 @@
 """Alternative purchase wording, unit composition and seller-to-item assignments."""
 
+from random import Random
+
 import pytest
 
 from app.research.evidence import rank_products
@@ -134,3 +136,29 @@ def test_disputed_price_does_not_signal_early_discovery_completion():
     for index in range(1, 6):
         add(session, index)
     assert not session.sufficient()
+
+
+async def test_equal_price_assignments_do_not_alternate_at_recovery_and_publication():
+    session = purchase("Find 2 fountains below €50 from different sellers.")
+    for index, (model, retailer) in enumerate(("AD", "AE", "BF", "CD", "CE")):
+        add(session, index, model=model, retailer=retailer)
+    await assert_verdict(session, 3, True)
+
+
+def test_ranking_fixed_point_with_ties_and_bounded_candidate_window():
+    rng = Random(34033)
+    session = purchase("Find two fountains below €50.")
+    add(session, 1)
+    offer = session.products[0]
+    changed = 0
+    for _ in range(250):
+        models, shops = rng.randint(2, 6), rng.randint(2, 8)
+        products = [{**offer, "price": str(rng.choice([22, 24, 25])),
+                     "model": f"M{rng.randint(1, models)}", "retailer": f"S{rng.randint(1, shops)}",
+                     "url": f"https://shop.example.org/offer/{i}", "evidence_id": f"offer{i}"}
+                    for i in range(rng.randint(4, 26))]
+        question = f"Find {rng.randint(2, 6)} fountains under €40 from different sellers"
+        ranked = rank_products(products, question)
+        assert len(ranked) <= 20
+        changed += ranked != rank_products([p.copy() for p in ranked], question)
+    assert changed == 0

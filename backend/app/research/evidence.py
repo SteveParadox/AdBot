@@ -274,6 +274,13 @@ def product_evidence(doc, source, country):
     return products, evidence
 
 
+def _prioritize_distinct(request, ordered):
+    """Do not let duplicates exhaust a window before another eligible unit is seen."""
+    selected = distinct(request, [item for item in ordered if request.eligible(item)])[:request.minimum]
+    keep = {id(item) for item in selected}
+    return [*selected, *(item for item in ordered if id(item) not in keep)]
+
+
 def rank_products(products, question, country=None):
     # Exact offer identity preserves storage, memory, condition and seller
     # differences. The same variation can still be compared across retailers.
@@ -307,14 +314,17 @@ def rank_products(products, question, country=None):
         0 if cheapest else -p["suitability"]["score"],
         p["currency"] or "~",
         Decimal(p["price"]) if p["price"] else Decimal("Infinity"),
+        p["url"], p.get("evidence_id", ""),
     ))
     request = purchase_request(question)
     if request.minimum > 1:
-        # Keep repeated seller listings from exhausting the bounded display
-        # or per-page evidence window before another eligible model is seen.
-        selected = distinct(request, [item for item in ordered if request.eligible(item)])[:request.minimum]
-        keep = {id(item) for item in selected}
-        ordered = [*selected, *(item for item in ordered if id(item) not in keep)]
+        prioritized = _prioritize_distinct(request, ordered)
+        if len(prioritized) > 20:
+            # Seller assignments can depend on offers outside the display.
+            # Resolve ties on the same retained pool seen at publication.
+            visible = {id(p) for p in prioritized[:20]}
+            prioritized = _prioritize_distinct(request, [p for p in ordered if id(p) in visible])
+        ordered = prioritized
     ordered = ordered[:20]
     groups = {}
     for item in ordered:
