@@ -37,7 +37,7 @@ def variants(m, item, signal):
     }
 
 
-def selection(root, backend):
+def selection(root, backend, cohort=None):
     head, m = application(backend)
     selected, inputs, grades, effects = {}, [], {}, {}
     counts = Counter()
@@ -65,6 +65,19 @@ def selection(root, backend):
         "baseline": SCOPE, "candidate": head, "data": digest(inputs), "changed": selected,
         "strategy": "A provisional full-text match would change when only attributed detail is counted.",
     }
+    if cohort:
+        # Recheck regressions on the two difficult positives as well as
+        # every new veto. Do not drop lost decisions from the comparison.
+        first = json.loads((cohort / "manifest.json").read_text())
+        assert first["baseline"] == SCOPE
+        assert all(first["changed"][key] == row for key, row in selected.items())
+        inputs = json.loads((cohort / "projection.json").read_text())
+        assert digest(inputs) == first["data"]
+        manifest.update({
+            "strategy": "Union of applicable cases in the first and final attribution trials.",
+            "additional_revision": first["candidate"], "applicable_in_candidate": list(selected),
+            "data": digest(inputs), "changed": first["changed"],
+        })
     labels = {
         name: Counter(grades[k] for k, obs in effects.items() if obs[name])
         for name in ("remove_title_clause", "longest_claim", "connected")
@@ -77,8 +90,9 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("backend", type=Path)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--cohort", type=Path)
     args = parser.parse_args()
-    diagnostics, manifest, projection = selection(args.source, args.backend)
+    diagnostics, manifest, projection = selection(args.source, args.backend, args.cohort)
     args.out.mkdir()
     for name, data in (("sensitivity", diagnostics), ("manifest", manifest), ("projection", projection)):
         (args.out / f"{name}.json").write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
