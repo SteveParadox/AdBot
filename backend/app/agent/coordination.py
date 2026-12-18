@@ -18,7 +18,7 @@ from ..jobs import owned_job
 from .review_protocol import digest
 
 
-VERSION = 2
+VERSION = 3
 # Read the current task and controls together, only after the ownership
 # lock has been acquired. Never cache the returned values between admissions.
 _ADMISSION = (

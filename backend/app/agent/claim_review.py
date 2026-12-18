@@ -13,7 +13,7 @@ from types import MappingProxyType
 from ..config import settings
 from ..research.graph import Observations, subject_supported
 from ..research.integrity import quantities, quoted_support
-from ..research.statements import statements as split_statements
+from ..research.statements import anchors, named, statements as split_statements
 from .coordination import dispatch, reserve as reserve
 from .research import comparison_number_supported
 from .review_protocol import Assertion, Finding, Review, digest, publication
@@ -63,28 +63,43 @@ def challenge(statements, observations, checkpoint=None):
 
 def investigate(assertions, excerpts, index, checkpoint=None):
     """Search for disputes phrased like the source instead of the answer."""
-    probes = []
+    findings = []
+    # Reuse the split and measurement parse across claims. Keep this cache
+    # strictly within the frozen, bounded observation set for this review.
+    sources = {}
     for item in assertions:
         if checkpoint:
             checkpoint()
-        if len(item.references) != 1:
-            continue
-        quote = excerpts[item.references[0]]
-        if quote == item.text or len(list(split_statements(quote))) != 1:
-            continue
         values = quantities(item.text)
-        if values and values == quantities(quote):
-            probes.append((item.number, quote))
-    if not probes:
-        return []
-    # The researcher independently tests the cited wording. Specialist
-    # agreement supplies no additional source and cannot remove a veto.
-    findings = []
-    for number, quote in probes:
-        if checkpoint:
-            checkpoint()
-        if contrary := index.contrary(quote, checkpoint):
-            findings.append(Finding("researcher", number, "disputed_attribution", tuple(contrary)))
+        if not values:
+            continue
+        contrary = {}
+        entities = named(item.text)
+        for ref in item.references:
+            quote = excerpts[ref]
+            if quote == item.text:
+                continue
+            if ref not in sources:
+                parsed = []
+                for part in split_statements(quote):
+                    if checkpoint:
+                        checkpoint()
+                    if numbers := quantities(part):
+                        parsed.append((part, numbers))
+                sources[ref] = parsed
+            for part, numbers in sources[ref]:
+                if part == item.text or not values.intersection(numbers):
+                    continue
+                # A citation may also give the same number for another
+                # entity. Do not transfer that entity's disputes.
+                if entities and not entities.intersection(anchors(part)) and named(part):
+                    continue
+                if checkpoint:
+                    checkpoint()
+                contrary.update(index.contrary(part, checkpoint))
+        if contrary:
+            # One bounded finding per claim even with duplicate citations.
+            findings.append(Finding("researcher", item.number, "disputed_attribution", tuple(contrary)[:20]))
     return findings
 
 
@@ -101,7 +116,7 @@ def _current(rows, evidence):
 
 async def review(runner, claims, verification, claim_checks, evidence, subjects=()):
     """Reconcile the verifier with objective citations and independent vetoes."""
-    runner.memory["claim_review"] = {"version": 2, "mode": "pending", "vetoes": 1}
+    runner.memory["claim_review"] = {"version": 3, "mode": "pending", "vetoes": 1}
     runner.memory["review_stamp"] = "pending"
     if (len(claims) > 30 or len(evidence) > 200 or sum(len(row["quote"]) for row in evidence.values()) > 1_000_000
             or any(type(key) is not str or row.get("id", key) != key for key, row in evidence.items())):
@@ -128,7 +143,7 @@ async def review(runner, claims, verification, claim_checks, evidence, subjects=
     observations = tuple((key, row["quote"]) for key, row in evidence.items())
     parallel = hasattr(runner, "token") and delegate_review(assertions, observations, settings().agent_parallel_review)
     factual = bool(getattr(runner, "research_mode", False))
-    receipt = {"version": 2, "mode": "paired" if parallel else "inline",
+    receipt = {"version": 3, "mode": "paired" if parallel else "inline",
                "assertions": len(assertions), "observations": len(observations)}
     if assertions:
         attached = bool(runner.memory.get("evidence"))
@@ -151,7 +166,8 @@ async def review(runner, claims, verification, claim_checks, evidence, subjects=
         receipt["roles"] = list(assignment.roles)
         for role in assignment.roles:
             findings.extend(assignment.decode(role, reports[role]))
-        receipt["publication"] = publication(((item.text, item.references) for item in assertions), evidence)
+    receipt["publication"] = publication(((item.text, item.references) for item in assertions), evidence)
+    receipt["verifier"] = digest(verification.model_dump())
     # A fabricated assertion contradicting its sole citation does not make
     # the source disputed. Require two different observed statements.
     unsupported = {item.claim for item in findings if item.role == "analyst"}
@@ -216,13 +232,10 @@ def _recheck_legacy(claims, stored, *, verbatim_only):
             and not investigate(assertions, excerpts, counterevidence))
 
 
-def _reviewed(claims, memory, stored):
-    # Directory and structured-only submissions have distinct coverage gates.
-    if not claims:
-        return True
+def _reviewed(claims, memory, stored, verification):
     review = memory.get("claim_review")
     if "review_stamp" not in memory and "claim_review" not in memory:
-        return _recheck_legacy(claims, stored, verbatim_only=True)
+        return not claims or _recheck_legacy(claims, stored, verbatim_only=True)
     if (not isinstance(review, dict) or review.get("assertions") != len(claims) or review.get("vetoes") != 0
             or review.get("findings") != [] or review.get("disputed") or review.get("mode") not in {"paired", "inline"}):
         return False
@@ -231,7 +244,8 @@ def _reviewed(claims, memory, stored):
     if review["version"] == 1 and "review_stamp" not in memory:
         return (review.get("observations") == len(stored)
                 and _recheck_legacy(claims, stored, verbatim_only=False))
-    return (review.get("version") == 2 and memory.get("review_stamp") == digest(review)
+    return (review.get("version") == 3 and memory.get("review_stamp") == digest(review)
+            and review.get("verifier") == digest(verification)
             and review.get("publication") == publication(
                 ((claim["text"], claim["evidence_ids"]) for claim in claims), stored))
 
@@ -267,6 +281,11 @@ def _confirmed(result, memory):
                 and evidence == current["evidence"] and result["directory"] == current["directory"])
     if not claims and not result.get("structured_records"):
         return False
+    if result.get("structured_records"):
+        from .qualification import consistent
+
+        if not consistent(planning.get("specification", {}).get("objective", ""), memory, result):
+            return False
     stored = {row["id"]: row for row in memory.get("evidence", [])}
     if len(stored) != len(memory.get("evidence", [])):
         return False
@@ -274,7 +293,7 @@ def _confirmed(result, memory):
         stored[row["id"]].get(key) != row.get(key) for key in ("step_id", "url", "quote")
     ) for row in evidence):
         return False
-    if not _reviewed(claims, memory, stored):
+    if not _reviewed(claims, memory, stored, verification):
         return False
     from .answer_scope import answers_question, research_gaps
 
@@ -283,6 +302,11 @@ def _confirmed(result, memory):
     checks = verification.get("checks") or []
     if not checks or any(c.get("met") is not True or not c.get("evidence_ids")
                          or not set(c["evidence_ids"]) <= observed for c in checks):
+        return False
+    # Older checkpoints may have one unnamed check and no objective
+    # specification. Modern verification must cover distinct named checks.
+    if (len(checks) != 1 or "criterion" in checks[0] or "review_stamp" in memory or "specification" in planning) and (
+            len({c["criterion"] for c in checks}) != len(checks) or any(not c["criterion"].strip() for c in checks)):
         return False
     if "research_requirements" in planning and research_gaps(planning["specification"], checks, evidence, claims):
         return False

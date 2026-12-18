@@ -593,7 +593,9 @@ class AgentRunner(Runner):
 
         problems = verification_failures(verification, criteria, verification_ids, claim_checks)
         if enumeration:
-            self.memory.pop("claim_review", None)
+            # Enumeration publishes only grounded records. Bind the verifier's
+            # checks and the captured evidence, omitting any proposed prose.
+            problems.extend(await review(self, [], verification, {}, evidence))
         else:
             problems.extend(await review(self, decision.claims, verification, claim_checks, evidence,
                                          subjects if research and comparison else ()))
@@ -765,11 +767,8 @@ class AgentRunner(Runner):
             result["claims"] = [claim.model_dump() for claim in decision.claims if set(claim.evidence_ids) <= supported_ids]
             if getattr(self, "comparison_mode", False):
                 result["evidence"] = [row for row in evidence.values() if row["id"] in supported_ids]
-            if not result["claims"]:
-                if getattr(self, "comparison_mode", False):
-                    raise ValueError("Comparison requires verified synthesized claims")
-                result["claims"] = [{"text": evidence[identifier]["quote"], "evidence_ids": [identifier]}
-                                    for identifier in evidence if identifier in supported_ids]
+            if not result["claims"] and not enumeration:
+                raise ValueError("Research completion requires independently reviewed claims")
         if structured:
             result["structured_records"] = list(qualified.values()) if enumeration else [
                 record for record in structured["records"].values()

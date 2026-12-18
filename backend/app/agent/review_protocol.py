@@ -1,7 +1,9 @@
 """Closed, immutable evidence messages for the website review specialists."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import hashlib
 import json
+
+from ..research.integrity import quantities
 
 
 def digest(value):
@@ -43,24 +45,30 @@ class Review:
     observations: tuple[tuple[str, str], ...]
     subjects: tuple[str, ...]
     factual: bool
+    roles: tuple[str, ...] = field(init=False)
 
-    @property
-    def roles(self):
-        # Inspect the cited wording independently when synthesis rephrased it.
-        if self.factual:
-            quotes = dict(self.observations)
-            if any(len(item.references) == 1 and item.text != quotes[item.references[0]]
-                   and any(c.isdigit() for c in item.text) for item in self.assertions):
-                return ("analyst", "critic", "researcher")
-        return ("analyst", "critic")
+    def __post_init__(self):
+        # The same numerical assertion needs the same counterevidence
+        # check on any route and regardless of how many sources cite it.
+        quotes = dict(self.observations)
+        roles = ("analyst", "critic")
+        # Literal mismatches are already checked by the analyst. A long
+        # passage goes straight to the metered review, never parsed here.
+        for item in self.assertions:
+            values = quantities(item.text)
+            if values and any(item.text != quotes[key] and
+                              (len(quotes[key]) > 256 or values.intersection(quantities(quotes[key])))
+                              for key in item.references):
+                roles += ("researcher",)
+                break
+        object.__setattr__(self, "roles", roles)
 
     def binding(self, claims, verification, evidence):
         """Recompute after asynchronous work to detect changed inputs, including source provenance."""
         return digest([
-            self.roles, self.factual, self.subjects, verification.complete,
+            self.roles, self.factual, self.subjects, verification.model_dump(),
             [(item.number, item.text, item.references) for item in self.assertions],
             [(claim.text, claim.evidence_ids) for claim in claims],
-            [(check.criterion, check.met, check.evidence_ids) for check in verification.checks],
             [(key, row.get("id"), row.get("step_id"), row.get("url"), row["quote"]) for key, row in evidence.items()],
         ])
 

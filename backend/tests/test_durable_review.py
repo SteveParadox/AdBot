@@ -492,3 +492,49 @@ def test_legacy_receipts_recheck_the_whole_current_observation_set(runner, text)
     assert claim_review.publishable(result, runner.memory, require_receipt=True)
     stored[1]["quote"] = "Birch costs €48."
     assert not claim_review.publishable(result, runner.memory, require_receipt=True)
+
+
+@pytest.mark.parametrize("paired", [False, True])
+@pytest.mark.parametrize("support", [
+    ["Birch costs €39. Shipping is included.", "Slate costs €73."],
+    ["Birch costs €39.", "Birch costs €39 with tax."],
+    ["Birch is priced at €39.", "Birch costs €39."],
+])
+async def test_check_each_cited_statement_for_disputes(runner, paired, support, monkeypatch):
+    monkeypatch.setattr(claim_review.settings(), "agent_parallel_review", paired)
+    for row, text in zip(runner.memory["evidence"], [*support, "Birch costs €62."], strict=True):
+        row["quote"] = text
+    args = inputs(runner, "Birch is priced at €39.")
+    args[0][0].evidence_ids = args[1].checks[0].evidence_ids = ["a", "b"]
+    issues = await claim_review.review(runner, *args)
+    assert "disputed_attribution for claim 1" in issues
+    assert runner.memory["claim_review"]["disputed"] and not args[1].checks[0].met
+    assert runner.memory["claim_review"]["mode"] == ("paired" if paired else "inline")
+
+
+async def test_same_measurement_for_another_product_cannot_transfer_its_disputes(runner):
+    runner.memory["evidence"][0]["quote"] = "Birch costs €39. Slate costs €39."
+    assert not await claim_review.review(runner, *inputs(runner, "Birch is priced at €39."))
+
+
+@pytest.mark.parametrize("change", ["explanation", "criterion", "insert", "omit"])
+async def test_publication_requires_original_verifier_snapshot(runner, change):
+    claims, proof, criteria, evidence = inputs(runner)
+    proof.checks.append(proof.checks[0].model_copy(update={"criterion": "Verify the listed price"}))
+    assert not await claim_review.review(runner, claims, proof, criteria, evidence)
+    evidence["a"]["verification_status"] = "verified"
+    result = {"claims": [claims[0].model_dump()], "verification": proof.model_dump(), "evidence": [dict(evidence["a"])]}
+    runner.memory["planning"] = {"plan": {"subtasks": [{"kind": "verify", "status": "completed"}]}}
+    runner.memory["completion_digest"] = claim_review.completion_digest(result)
+    assert claim_review.publishable(result, runner.memory, require_receipt=True)
+    checks = result["verification"]["checks"]
+    if change == "explanation":
+        result["verification"]["explanation"] = "Revised"
+    elif change == "criterion":
+        checks[-1]["criterion"] = "Other goal"
+    elif change == "insert":
+        checks.append({**checks[-1], "criterion": "Unreviewed check"})
+    else:
+        checks.pop()
+    runner.memory["completion_digest"] = claim_review.completion_digest(result)
+    assert not claim_review.publishable(result, runner.memory, require_receipt=True)

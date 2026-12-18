@@ -7,6 +7,8 @@ import pytest
 from sqlalchemy import select
 
 from app.agent.claim_review import completion_digest
+from app.agent.outcomes import bind_capture
+from app.agent.qualification import refresh
 from app.agent.structure import add_capture, RecordCapture, summarize_structure
 from app.cognition.memory import integration, service
 from app.cognition.skills import registry, runtime, table_mapping
@@ -70,9 +72,14 @@ def training(site, *, receipt=True, origin="model", criterion=SOURCE, mode="auto
             task.result["verification"]["checks"][0]["evidence_ids"] = ["heading"]
             task.result["verification"]["checks"].append(
                 {"met": True, "criterion": "Rows are visible", "evidence_ids": [key]})
-        task.memory = {"planning": {"plan": {"subtasks": [{"kind": "verify", "status": "completed"}]}},
-                       "evidence": deepcopy(evidence), "structured_capture": state,
-                       **({"completion_digest": completion_digest(task.result)} if receipt else {})}
+        memory = {"planning": {"specification": {"objective": SOURCE},
+                               "plan": {"subtasks": [{"kind": "verify", "status": "completed"}]}},
+                  "evidence": deepcopy(evidence), "structured_capture": state,
+                  **({"completion_digest": completion_digest(task.result)} if receipt else {})}
+        # Use the same observed row bindings and checkpoint as a live enumeration.
+        bind_capture(memory, evidence[0], records)
+        refresh(SOURCE, memory, settings())
+        task.memory = memory
         session.flush()
         integration.task_outcome(session, job, task.objective, task.result)
         return job.id
