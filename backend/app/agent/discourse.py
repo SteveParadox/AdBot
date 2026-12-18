@@ -9,6 +9,7 @@ import re
 
 from . import membership_signals as signals
 from .evidence_roles import has_denial, retracted, secondary_role
+from .membership_calibration import distribution, verdict
 
 
 _SENTENCE = re.compile(r"(?<=[.!?;])\s+")
@@ -22,6 +23,8 @@ _NOT_CURRENT = signals._pattern(
 )
 _INDEFINITE = re.compile(r"an? (?:[\w'’-]+ ){1,5}is ")
 _RELATIVE = re.compile(r" (?:that|which|who|whose|i|my|we|our|you|your|they|their|he|his|she|her) ")
+_OBJECT = re.compile(r"\b(?:about|at|for|from|of|to|with|[\w'’-]{2,}ed)$")
+_PREDICATE = re.compile(r"[,;:]|(?:who|that|which|whose|to (?!the |an? |this |those |these ))\b")
 
 
 def _roots(text):
@@ -36,6 +39,57 @@ def _outside_name(sentence, item):
     if name and name in clause:
         return re.sub(rf"(?<!\w){re.escape(name)}(?!\w)", " ", clause)
     return clause
+
+
+def other_actor(name, text, subject):
+    """Separate an oblique title reference from statements about the offer.
+
+    A name as subject, a role connected to the request or a second reference
+    can link the clauses. In those cases leave the original evidence intact.
+    """
+    if not name or len(name) > len(text):
+        return ()
+    name = " ".join(name.casefold().split())
+    if len(name) < 3 or not signals._terms(name):
+        return ()
+    parts = _SENTENCE.split(text, maxsplit=8)
+    if not 2 <= len(parts) <= 8:
+        return ()
+    title = re.compile(rf"(?<!\w){re.escape(name)}(?!\w)")
+    remaining = []
+    for part in parts:
+        clause = " ".join(part.casefold().split())
+        if not (mention := title.search(clause)):
+            remaining.append(part)
+            continue
+        lead, tail = clause[:mention.start()].strip(), clause[mention.end():].strip()
+        if (not _OBJECT.search(lead) or not signals._terms(lead) or _PREDICATE.match(tail)
+                or title.search(tail) or signals._COOFFER.search(clause)
+                or _roots(subject) & _roots(lead + " " + tail)):
+            return ()
+    return tuple(remaining) if len(remaining) == len(parts) - 1 else ()
+
+
+def disputed_support(name, review, features, audience, category):
+    """Can unrelated detail alone account for a provisional positive?"""
+    if (review.confirmation_only or features["assertion"] or "detail_offering" in features
+            or max(features["offering"], features["function"], features["role_entailment"]) >= 0):
+        return False
+    statements = other_actor(name, review.evidence, review.subject)
+    if not statements:
+        return False
+    sought = _roots(review.subject)
+    claims = tuple(part for part in statements if (
+        _roots(part) & sought or signals._CURRENT_OFFER.search(part)
+    )) or (max(statements, key=signals.detail_bound),)
+    # Count every word here, even repeats and grammatical particles. If
+    # this can explain the positive, the attribution is inconclusive.
+    # Only the length feature varies. All full-text checks stay intact.
+    bound = signals.detail_bound(" ".join(claims))
+    if bound >= features["detail"]:
+        return False
+    adjusted = dict(features, detail=bound)
+    return verdict(adjusted, distribution(adjusted), audience, category) != "match"
 
 
 def _distinct_proposal(item, subject, reading, parts, requested):

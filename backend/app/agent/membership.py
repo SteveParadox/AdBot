@@ -9,7 +9,7 @@ from .classification import (
     _denied, _forms, _label, direct_assessment, identity_signals, literal_label_equal, membership_topic, opposite_label,
     safe_excerpt, same_label,
 )
-from .discourse import independent_statement
+from .discourse import disputed_support, independent_statement
 from .evidence_roles import has_denial, label_needs_review, secondary_role, status_only
 from .membership_calibration import distribution, log_odds, verdict
 from .membership_rerank import Probes, corroborates
@@ -339,6 +339,8 @@ def _semantic(item, model):
             return _result(item, "nonmatch", review.evidence, "scope")
         scores = distribution(features)
         decision = verdict(features, scores, audience, category_support)
+        if decision == "match" and disputed_support(item.get("name"), review, features, audience, category_support):
+            return _result(item)
         if decision != "match" and corroborates(probes, review, features, scores, audience, category_support):
             return _result(item, "match", review.evidence, "reranked_entailment")
         method = "entailment" if decision == "match" else "different_offering"
