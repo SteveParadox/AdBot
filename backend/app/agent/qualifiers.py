@@ -25,7 +25,7 @@ _REVERSED = (
     r"(?:sold|supplied|offered|available|purchased) separately"
 )
 _FIELD = re.compile(
-    rf"(?:(.+?) )?(?:(?:is|are|was|were) )?((?:no longer|not) )?({_STATUS}|{_AFFIRMED}|{_REVERSED})"
+    rf"(?:(.+?) )??(?:(?:is|are|was|were) )?((?:no longer|not) )?({_STATUS}|{_AFFIRMED}|{_REVERSED})"
     r"(?: (?:with|in) (?:the |this |your )?(?:package|purchase|order|box|offer|bundle|price))?"
 )
 _BOOLEAN = {"true": True, "yes": True, "y": True, "1": True, "false": False, "no": False, "n": False, "0": False}
@@ -47,6 +47,7 @@ _ADDITIONAL = re.compile(
 _BOUNDARY = re.compile(r"(?<=[.!?;])\s+|\n+|\|\s*")
 _CLAUSE = re.compile(r"\b(?:it|that|which|who|what|is|are|was|were|has|have|not|never|no|instead|but)\b")
 _RESTRICTS = re.compile(r"\b(?:only|solely|exclusively|neither|nor|except|unless|without|whether)\b")
+_EXCLUSIVE = re.compile(r"\b(?:only|solely|exclusively)\b")
 _DENIES_OBJECT = re.compile(r"not (?:included|supplied|provided|bundled)|excluded|omitted")
 
 
@@ -61,7 +62,10 @@ def _field(header, value, subject, name):
 
     key, atom = _normalized(header), _normalized(value)
     prose = not key
-    if not key or key in {"note", "notes", "remark", "remarks", "comment", "comments"}:
+    note = key in {"note", "notes", "remark", "remarks", "comment", "comments"}
+    # A value may itself be a complete statement under an arbitrary
+    # heading. An unrecognized header must not erase its restrictions.
+    if not key or note or _STATEMENT.fullmatch(atom):
         if _ADDITIONAL.fullmatch(atom):
             return True
         if statement := _STATEMENT.fullmatch(atom):
@@ -82,8 +86,6 @@ def _field(header, value, subject, name):
         else:
             return False if key and context_veto(value, subject) else None
     flag = _BOOLEAN.get(atom)
-    if re.search(r"\b(?:only|exclusively|solely)\b", key) and secondary_role(key, subject):
-        return flag is False
     key = _DETERMINERS.sub("", key)
     # Parse either "status of X" or "X status", retaining the full object.
     key = re.sub(r"^(status|validity|verification|accuracy|confirmation) (?:of|for) (.+)$", r"\2 \1", key)
@@ -92,8 +94,24 @@ def _field(header, value, subject, name):
         target, negated, predicate = match.groups()
         target = _DETERMINERS.sub("", target or "").removesuffix(" itself")
         reversed_field = bool(negated) != bool(re.fullmatch(_REVERSED, predicate))
+        # "No X supplied" and "X not supplied" have equal polarity.
+        # Determine it before deciding whether X is a different object.
+        if target.startswith("no "):
+            target = _DETERMINERS.sub("", target.removeprefix("no "))
+            reversed_field = not reversed_field
+        if _EXCLUSIVE.search(target):
+            owner = _DETERMINERS.sub("", _EXCLUSIVE.sub("", target).strip())
+            if not owner or reversed_field or flag is None:
+                return False
+            # Only a restriction to a *different* object disputes this
+            # offer. A denied restriction cannot establish membership.
+            return flag is False or same_label(owner, _normalized(subject)) or owner == _normalized(name)
+        if _RESTRICTS.search(target) or (_CLAUSE.search(target) and not _ASSERTION.fullmatch(target)):
+            return False
     elif _ASSERTION.fullmatch(key) or key == "correction":
         target, reversed_field = key, False
+    elif _EXCLUSIVE.search(key) and secondary_role(key, subject):
+        return flag is False
     else:
         return None
     if flag is None and (_POSITIVE.fullmatch(atom) or _AFFIRMATIVE.fullmatch(atom)):

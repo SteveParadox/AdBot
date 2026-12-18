@@ -195,6 +195,38 @@ def test_negated_additional_objects_stay_attached_to_the_prose():
     assert qualified_text(text, "self-cleaning electric ovens") == text
 
 
+@pytest.mark.parametrize("heading", [
+    "Only lifejackets supplied", "Cases exclusively included", "Solely caps available",
+    "No marine radios supplied", "No radio included", "No main unit provided",
+])
+def test_restriction_in_heading_obeys_the_observed_answer(heading):
+    for answer, allowed in (("Yes", False), ("No", True), ("Pending", False)):
+        expected = ("match", CLAIM) if allowed else ("unknown", None)
+        assert classify(capture((heading, answer))) == expected
+        for separate in (False, True):
+            row = card(f"{heading}: {answer}", separate=separate)
+            assert direct_assessment(ENTITY, row) == expected
+            assert grounded_assessment("match", CLAIM, row, ENTITY) is allowed
+
+
+@pytest.mark.parametrize("heading", ["Specification", "Package", "Availability", "Qualifier"])
+def test_independent_heading_does_not_hide_a_restrictive_value(heading):
+    for status, allowed in (("Only batteries are supplied.", False), ("No radios are supplied.", False),
+                            ("The marine radio is supplied.", True)):
+        row = card(f"{heading}: {status}", separate=True)
+        expected = ("match", CLAIM) if allowed else ("unknown", None)
+        assert direct_assessment(ENTITY, row) == expected
+        assert classify(capture((heading, status))) == expected
+
+
+def test_negative_determiner_does_not_change_an_unrelated_object_or_authorize_a_match():
+    assert classify(capture(("No extended warranty provided", "Yes"))) == ("match", CLAIM)
+    status = "No marine radios supplied: No"
+    row = {"subject": SUBJECT, "name": "Delphi", "category": "", "quote": status, "description": status}
+    assert direct_assessment(ENTITY, row)[0] != "match"
+    assert evaluate([row], model=object())[0]["prediction"] != "match"
+
+
 def test_a_functional_paraphrase_remains_reviewable_only_without_a_material_qualification():
     prose = "Enables crews to exchange voice communications at sea."
     row = {"name": "Delphi", "category": "", "quote": "Delphi " + prose, "description": prose}
