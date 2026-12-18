@@ -108,12 +108,13 @@ def _observed_identities(claims, evidence, products):
         # establish eligibility, independent quantity or a purchase total.
         raw = json.loads(row["quote"])
         yield {"evidence_id": key, "source_id": row["source_id"], "name": raw["product"],
+               "retailer": raw["offer"].get("seller"),
                "model": raw["model"], "category": raw.get("category", "")}
 
 
 def _scoped_claims(request, claims, evidence, products):
     """Keep unrelated goods in observations, outside factual support and learning."""
-    if not request.subject:
+    if not request.subject and not request.criteria.seller:
         return claims
     relevant = set()
     other = defaultdict(list)

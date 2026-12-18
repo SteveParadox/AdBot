@@ -7,12 +7,17 @@ import re
 from .shopping import _CURRENCY_WORD, currency_code, norm, requirements
 
 
+SELLERS = {"seller", "shop", "vendor", "store", "retailer", "merchant", "supplier", "dealer", "distributor"}
+_MERCHANT = rf"(?:{'|'.join(sorted(SELLERS))})"
 _BRAND = r"(?:brands?|manufacturers?|makers?)"
 _LABEL = r"([\w&'-]+(?: [\w&'-]+){0,4}?)"
-_END = r"(?=$|[.!?,;]|\s+(?:and|or|priced?|costs?|each|below|above|over|under|up|at|for|with|from|in|that|excluding)\b)"
+_END = (r"(?=$|[.!?,;]|\s+(?:and|or|priced?|costs?|each|below|above|over|under|up|at|for|with|from|"
+        r"in|that|excluding|sold|offered|listed|supplied|available)\b)")
 _SPECIFIED = re.compile(rf"\b(?:from|by|of) (?:the )?{_LABEL} {_BRAND}{_END}")
 _BY = r"(?:manufactured|made|produced) by"
 _MAKER = re.compile(rf"\b(?:{_BY}|from (?:the )?{_BRAND}|brand[:=]) {_LABEL}{_END}")
+_SELLER = re.compile(
+    rf"\b(?:(?:sold|offered|listed|supplied) by|from (?:the )?{_MERCHANT}) {_LABEL}{_END}")
 _EXCLUDE = re.compile(
     rf"\b(?:except(?: for)?|excluding|exclude|other than|not(?= {_BY} )) "
     rf"(?:the )?(?:(?:products?|models?|items?) )?(?:(?:{_BY}|from) (?:the )?)?(?:{_BRAND} )?{_LABEL}"
@@ -87,10 +92,13 @@ class ItemRules:
     separate_brands: bool
     measurements: tuple[Measurement, ...]
     unresolved: bool
+    seller: str = ""
 
     def describe(self):
         if self.brand:
             yield f"from the {self.brand} brand"
+        if self.seller:
+            yield f"sold by {self.seller}"
         for excluded in self.exclusions:
             yield f"excluding {excluded} models"
         if self.separate_brands:
@@ -98,11 +106,17 @@ class ItemRules:
         for measurement in self.measurements:
             yield measurement.describe()
 
+    def matches_seller(self, product):
+        return not self.seller or identity(product.get("retailer")) == identity(self.seller)
+
     def checks(self, product):
         brand, model = product.get("brand"), product.get("model")
         known = identity(brand)
         if self.brand:
             yield _check("Brand " + self.brand, brand, known == identity(self.brand) if known else None)
+        if self.seller:
+            seller = product.get("retailer")
+            yield _check("Seller " + self.seller, seller, self.matches_seller(product) if seller else None)
         if self.separate_brands:
             yield _check("Identified manufacturer", brand, True if known else None)
         for label in self.exclusions:
@@ -120,9 +134,12 @@ def item_rules(question):
     # Remove negative clauses before extracting required names. A product
     # "excluding items made by X" must never be filtered down to X alone.
     positive = _EXCLUDE.sub(" ", lower)
+    sellers = {label for label in _SELLER.findall(positive)
+               if not re.fullmatch(rf"{_DISTINCT} {_MERCHANT}s", label)}
+    seller = next(iter(sellers)) if len(sellers) == 1 else ""
     brands = set(_SPECIFIED.findall(positive) + _MAKER.findall(positive)) - _SEPARATE
     brand = next(iter(brands)) if len(brands) == 1 else ""
-    unresolved = len(brands) > 1 or bool(brands.intersection(exclusions))
+    unresolved = len(brands) > 1 or len(sellers) > 1 or bool(brands.intersection(exclusions))
     measurements = []
     for match in _MEASURE.finditer(text):
         before, op, number, unit, after = match.groups()
@@ -133,4 +150,4 @@ def item_rules(question):
             unresolved = True
         measurements.append(Measurement(norm(before or after), op.casefold(),
                                         Decimal(number.replace(",", "")), _unit(unit)))
-    return ItemRules(brand, exclusions, bool(_DIFFERENT.search(positive)), tuple(measurements), unresolved)
+    return ItemRules(brand, exclusions, bool(_DIFFERENT.search(positive)), tuple(measurements), unresolved, seller)
