@@ -6,6 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm.attributes import flag_modified
 import pytest
 
+from app.agent.memory import save_memory
 from app.agent.runner import AgentRunner
 from app.cognition.memory import experience
 from app.cognition.memory.service import Scope, forget
@@ -171,7 +172,9 @@ async def test_validation_is_replayed_once_per_job_never_across_jobs(client, lab
     assert panels == [initial["validation"]["panel_digest"]] * 2
 
 
-@pytest.mark.parametrize("change", ("forget", "feedback", "source", "authority", "destination", "cancel", "attempt"))
+@pytest.mark.parametrize("change", (
+    "forget", "feedback", "source", "authority", "destination", "cancel", "attempt", "dispatch",
+))
 async def test_approval_cannot_outlive_its_source_actor_or_delivery(client, lab, monkeypatch, change):  # noqa: F811
     site, browser, initial = await training(client, lab)
     active = approve(client, initial)
@@ -203,6 +206,8 @@ async def test_approval_cannot_outlive_its_source_actor_or_delivery(client, lab,
                 site_row.configuration = {**site_row.configuration, "excluded_patterns": ["*/local"]}
             elif change == "attempt":
                 job.execution_state = {**job.execution_state, "lookup_proposed": {}}
+            elif change == "dispatch":
+                job.execution_state = {**job.execution_state, "lookup_dispatched": "0" * 64}
             else:
                 job.cancel_requested = True
         changed.append(change)
@@ -260,3 +265,23 @@ async def test_adverse_or_substituted_secondary_records_defer_before_dispatch(cl
     assert (await attempt(client, browser, site, CASES[0], "approved_limited"))["verified"]
     with transaction() as session:
         assert session.get(SkillRevision, active["id"]).uses == 1
+
+
+async def test_replaying_successful_memory_ingestion_counts_one_use_per_task(client, lab):  # noqa: F811
+    site, browser, initial = await training(client, lab)
+    active = approve(client, initial)
+    for expected in (1, 2):
+        result = await attempt(client, browser, site, CASES[0], "approved_limited")
+        assert result["verified"]
+        identifier = task_id(site)
+        for _ in range(2):
+            with transaction() as session:
+                job = session.get(Job, identifier)
+                save_memory(session, job, session.get(AgentTask, identifier))
+        with transaction() as session:
+            entry, = session.scalars(select(MemoryEntry).where(
+                MemoryEntry.source_job_id == identifier, MemoryEntry.category == "episodic")).all()
+            assert entry.properties["worker_receipt"] == "confirmed"
+            assert session.get(SkillRevision, active["id"]).uses == expected
+            state = session.get(Job, identifier).execution_state
+            assert state["lookup_counted"] == state["lookup_dispatched"]

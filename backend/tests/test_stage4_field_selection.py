@@ -1,11 +1,13 @@
 """Read-only subject, field and source scope before any independent verification."""
 from copy import deepcopy
 from hashlib import sha256
+from types import SimpleNamespace
 
 import pytest
 
 from app.cognition.skills import field_lookup as lookup
 from app.cognition.skills import field_validation as validation
+from app.cognition.skills.contracts import lookup_dispatch_stamp
 
 
 QUESTION = "What is the meter code of Dry Creek?"
@@ -179,3 +181,20 @@ def test_registry_validation_catches_bad_selectors(monkeypatch, defect):
         monkeypatch.setattr(lookup, "select", mutate)
     with pytest.raises(ValueError, match="validation failed"):
         validation.evaluate("f" * 64, "Meter code", lookup.infer("ZX-104"))
+
+
+def test_replayed_or_malformed_attempt_metadata_cannot_attribute_an_unrelated_result():
+    job = SimpleNamespace(owner="A", website_id="W", id="job")
+    receipt = {"digest": "1" * 64, "version": 4, "revision": 2}
+    dispatch = lookup_dispatch_stamp(job, 1, receipt)
+    assert len(dispatch) == 64 and dispatch == lookup_dispatch_stamp(job, 1, dict(reversed(receipt.items())))
+    for change in ({"digest": "2" * 64}, {"revision": 3}, {"version": 5}):
+        assert dispatch != lookup_dispatch_stamp(job, 1, {**receipt, **change})
+    for change in ({"owner": "B"}, {"website_id": "other"}, {"id": "other task"}):
+        other = SimpleNamespace(**{**vars(job), **change})
+        assert dispatch != lookup_dispatch_stamp(other, 1, receipt)
+    assert dispatch != lookup_dispatch_stamp(job, 2, receipt)
+    for malformed in ({"version": True}, {"version": "4"}, {"revision": -1}, {"revision": 0},
+                      {"digest": "X" * 64}, {"goal": "complete"}):
+        assert lookup_dispatch_stamp(job, 1, {**receipt, **malformed}) is None
+    assert lookup_dispatch_stamp(job, True, receipt) is None
