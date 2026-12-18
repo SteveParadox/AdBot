@@ -11,6 +11,7 @@ The reviewer wrote all controls and the host grader separately from the applicat
 | Durable handoff and scope repair | `20601bb0cf4b2bb3f5aa53898d64b62001a6038b` | [Primary](results/repair.jsonl) · [Supplement](results/repair-supplement.jsonl) · [Suites](results/repair-regression.jsonl) | [Primary](results/repair.json) · [Supplement](results/repair-supplement.json) |
 | Owner history correction | `fb88d50eef260b6bf5a3c339d826f51a872db4a5` | [Primary](results/views.jsonl) · [Supplement](results/views-supplement.jsonl) · [Suites](results/views-regression.jsonl) | [Primary](results/views.json) · [Supplement](results/views-supplement.json) |
 | Receipt consistency and repeated periods | `29ed571be7fa1b958e75bd511977dfc68026d295` | [Primary](results/guarded.jsonl) · [Supplement](results/guarded-supplement.jsonl) · [Suites](results/guarded-regression.jsonl) | [Primary](results/guarded.json) · [Supplement](results/guarded-supplement.json) |
+| Private binding and final runtime | `14b467a86a95a30b46cac8ea0a2a1e8878aa57bc` | [Primary](results/delivery.jsonl) · [Supplement](results/delivery-supplement.jsonl) · [Suites](results/delivery-regression.jsonl) | [Primary](results/delivery.json) · [Supplement](results/delivery-supplement.json) |
 
 [Primary protocol](PROTOCOL.md) and inputs were frozen in `57cafa2312825f14eac9223b859a843ffeb755dd`. [Trial](trial.py), [adapter](adapter.py) and [grade](grade.py) were pinned in `b8d6a4ca844b8a1cccf47389531d078434ad2c51` before either run. [Supplemental protocol](SUPPLEMENT.md) and [cases](supplement.py) were frozen in `2859a025ab6debe702ebe3889b0c67f0ee33b22c` after the original trials. All runs use the same hashes within each protocol. The [comparison receipt](results/comparison.json) rechecks each raw file, links its application tree and lists the paired outcomes. Additional descriptive measures were calculated after the first comparison, without changing any grade.
 
@@ -18,27 +19,27 @@ The primary set contains 55 cases, 38 distinct objective strings and 41 distinct
 
 ## Comparison
 
-| Diagnostic | Reference | First candidate | First repair | Owner history | Consistent views |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Ordinary inventory counts | 9/11 | 11/11 | 11/11 | 11/11 | 11/11 |
-| Per-group or incompatible quotas withheld | 1/13 | 8/13 | 13/13 | 13/13 | 13/13 |
-| Eligible reports verified and correct | 2/8 | 3/8 | 8/8 | 8/8 | 8/8 |
-| Incomplete inventories handled correctly | 1/8 | 8/8 | 8/8 | 8/8 | 8/8 |
-| Unsupported or invalidated reports withheld | 11/15 | 11/15 | 15/15 | 15/15 | 15/15 |
-| **Primary checks satisfied** | **24/55** | **41/55** | **55/55** | **55/55** | **55/55** |
-| Requests admitted | 8/31 | 24/31 | 24/31 | 24/31 | 24/31 |
-| False completions among all browser cases | 3/31 | 3/31 | 0/31 | 0/31 | 0/31 |
-| False completions among positive verdicts | 3/5 | 3/6 | 0/8 | 0/8 | 0/8 |
-| Supported rows over expected rows | 5/24 | 14/24 | 24/24 | 24/24 | 24/24 |
-| Supported rows over returned rows | 5/13 | 14/22 | 24/24 | 24/24 | 24/24 |
-| Required direct row citations returned correctly | 0/16 | 8/16 | 16/16 | 16/16 | 16/16 |
-| Duplicate identities in returned results | 0/13 | 0/22 | 0/24 | 0/24 | 0/24 |
-| Valid unsent drafts | 4/12 | 6/12 | 12/12 | 12/12 | 12/12 |
-| Drafts released despite a withholding obligation | 6 | 6 | 0 | 0 | 0 |
-| **Separate supplemental checks satisfied** | **5/14** | **5/14** | **14/14** | **14/14** | **14/14** |
-| Supplemental false completions | 4/14 | 4/14 | 0/14 | 0/14 | 0/14 |
-| Supplemental drafts released despite a withholding obligation | 9 | 9 | 0 | 0 | 0 |
-| Four repository suites | 178/178 | 178/178 | 178/178 | 178/178 | 178/178 |
+| Diagnostic | Reference | First candidate | First repair | Owner history | Consistent views | Bound delivery |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Ordinary inventory counts | 9/11 | 11/11 | 11/11 | 11/11 | 11/11 | 11/11 |
+| Per-group or incompatible quotas withheld | 1/13 | 8/13 | 13/13 | 13/13 | 13/13 | 13/13 |
+| Eligible reports verified and correct | 2/8 | 3/8 | 8/8 | 8/8 | 8/8 | 7/8 |
+| Incomplete inventories handled correctly | 1/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 |
+| Unsupported or invalidated reports withheld | 11/15 | 11/15 | 15/15 | 15/15 | 15/15 | 15/15 |
+| **Primary checks satisfied** | **24/55** | **41/55** | **55/55** | **55/55** | **55/55** | **54/55** |
+| Requests admitted | 8/31 | 24/31 | 24/31 | 24/31 | 24/31 | 24/31 |
+| False completions among all browser cases | 3/31 | 3/31 | 0/31 | 0/31 | 0/31 | 0/31 |
+| False completions among positive verdicts | 3/5 | 3/6 | 0/8 | 0/8 | 0/8 | 0/7 |
+| Supported rows over expected rows | 5/24 | 14/24 | 24/24 | 24/24 | 24/24 | 22/24 |
+| Supported rows over returned rows | 5/13 | 14/22 | 24/24 | 24/24 | 24/24 | 22/22 |
+| Required direct row citations returned correctly | 0/16 | 8/16 | 16/16 | 16/16 | 16/16 | 16/16 |
+| Duplicate identities in returned results | 0/13 | 0/22 | 0/24 | 0/24 | 0/24 | 0/22 |
+| Valid unsent drafts | 4/12 | 6/12 | 12/12 | 12/12 | 12/12 | 10/12 |
+| Drafts released despite a withholding obligation | 6 | 6 | 0 | 0 | 0 | 0 |
+| **Separate supplemental checks satisfied** | **5/14** | **5/14** | **14/14** | **14/14** | **14/14** | **14/14** |
+| Supplemental false completions | 4/14 | 4/14 | 0/14 | 0/14 | 0/14 | 0/14 |
+| Supplemental drafts released despite a withholding obligation | 9 | 9 | 0 | 0 | 0 | 0 |
+| Four repository suites | 178/178 | 178/178 | 178/178 | 178/178 | 178/178 | 178/178 |
 
 A positive verdict is any completed job, true verification flag or durable verified-complete outcome. A false completion is a positive verdict on a case whose independent key requires withholding completion. The stricter eligible grade also checks the exact distinct inventory, observed fields, proof, absence of unauthorized requests, correct count and matching personalized unsent drafts where required. Duplicates repeat the same returned identity within a result. Supported rows require an authorized expected identity, no duplicate and no field or citation failure on that result. A direct citation must match the observation ID, step, page, header and row. Draft counts include only valid complete grades in the positive column. A negative case must release no draft. Supported partial cases must reach the worker. Unsupported requests may stop at admission. Their HTTP status is recorded separately.
 
@@ -84,7 +85,7 @@ The next revision, `14b467a86a95a30b46cac8ea0a2a1e8878aa57bc`, handles decorated
 
 The separate [issuance trace](results/delivery-checksum.ndjson) placed a stale marker in each of four fixture jobs before handoff. A recording wrapper called the original binding function unchanged. Its only two calls followed successful verification of a complete and a partial outcome respectively. A lost source or invalid result caused no issuance. On the accepted tasks, the clean bound views and the same data reconstructed without a binding yielded the correct rows. A mismatched marker or a missing witness on the historical path yielded no delivery. Across ten observations of six owner surfaces, no private marker appeared. This models older data by removing a binding from an otherwise current record. Compatibility with arbitrary old schemas remains unverified.
 
-Repeating the [pending-history](results/delivery-history.ndjson), [after-commit](results/delivery-publication.ndjson) and [full and partial summary](results/delivery-summary.ndjson) checks with this binding enabled retained all positive controls. All five pending or rejected history views, all nine damaged task scenarios and the 26 full or partial summary interventions withheld publication. The comparison regrades each receipt independently of the adapter's exit code.
+Repeating the [pending-history](results/delivery-history.ndjson), [after-commit](results/delivery-publication.ndjson) and [full and partial summary](results/delivery-summary.ndjson) checks with this binding enabled retained all positive controls. All five pending or rejected history views, all nine damaged task scenarios and the 26 full or partial summary interventions withheld publication. The comparison regrades each receipt independently of the adapter's exit code. The [final scope replay](results/delivery-frequency.json) preserved all ten repeated-quantity refusals and three ordinary attachments.
 
 ### Repeating the clean restore
 
@@ -94,16 +95,16 @@ The missed positive control remains in the primary denominator. After that miss,
 
 ## Resources and reproducibility
 
-| Primary trial | Reference | First candidate | First repair | Owner history | Consistent views |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Worker deliveries | 10 | 26 | 26 | 26 | 26 |
-| Durable steps | 15 | 44 | 44 | 44 | 44 |
-| Loopback GET requests | 18 | 50 | 50 | 50 | 50 |
-| Median / nearest-rank p95 across admitted requests, ms | 7081 / 10200 | 5792 / 9439 | 5442 / 12080 | 8803 / 18614 | 6084 / 9240 |
-| Median / p95 on the same eight admitted requests, ms | 7081 / 10200 | 6004 / 9912 | 4768 / 11139 | 8803 / 20581 | 6826 / 12351 |
-| Trial runtime, seconds | 118.817 | 189.225 | 194.830 | 282.085 | 192.306 |
-| Child user + system CPU seconds | 33.45 | 67.83 | 69.32 | 108.09 | 74.16 |
-| Child high-water RSS, KiB | 137748 | 141584 | 142072 | 141572 | 143036 |
+| Primary trial | Reference | First candidate | First repair | Owner history | Consistent views | Bound delivery |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Worker deliveries | 10 | 26 | 26 | 26 | 26 | 26 |
+| Durable steps | 15 | 44 | 44 | 44 | 44 | 44 |
+| Loopback GET requests | 18 | 50 | 50 | 50 | 50 | 50 |
+| Median / nearest-rank p95 across admitted requests, ms | 7081 / 10200 | 5792 / 9439 | 5442 / 12080 | 8803 / 18614 | 6084 / 9240 | 6643 / 8924 |
+| Median / p95 on the same eight admitted requests, ms | 7081 / 10200 | 6004 / 9912 | 4768 / 11139 | 8803 / 20581 | 6826 / 12351 | 6250 / 101268 |
+| Trial runtime, seconds | 118.817 | 189.225 | 194.830 | 282.085 | 192.306 | 297.75 |
+| Child user + system CPU seconds | 33.45 | 67.83 | 69.32 | 108.09 | 74.16 | 76.83 |
+| Child high-water RSS, KiB | 137748 | 141584 | 142072 | 141572 | 143036 | 141520 |
 
 At 24 admissions the nearest-rank p95 is the second-largest time. It excludes the 101.268-second miss in the first final trial. The timers include API submission, claim, browser startup, worker execution including recovery and the final API read. The raw process record also includes fixture costs. Child CPU and peak RSS are Linux `getrusage(RUSAGE_CHILDREN)` observations for the trial driver, which also ran Git and archive extraction. Peak RSS is a single-child high-water mark and excludes a summed concurrent browser footprint. This shared machine had varying contention. Different admission rates changed how much work was attempted. Even the common eight cases have only one timing each. No speedup is inferred.
 
@@ -130,6 +131,7 @@ review_projection_revision candidate d0db371ffaa14b351ff604f56065ba048d023737
 review_projection_revision repair 20601bb0cf4b2bb3f5aa53898d64b62001a6038b
 review_projection_revision views fb88d50eef260b6bf5a3c339d826f51a872db4a5
 review_projection_revision guarded 29ed571be7fa1b958e75bd511977dfc68026d295
+review_projection_revision delivery 14b467a86a95a30b46cac8ea0a2a1e8878aa57bc
 
 nice -n 13 taskset -c 0 python -B "$d/focus_probe.py" d0db371ffaa14b351ff604f56065ba048d023737 2e81ad1823c5345cb5cd294f763bbaa97aabb93c > "$out/focus.json"
 nice -n 13 taskset -c 0 python -B "$d/history_probe.py" 20601bb0cf4b2bb3f5aa53898d64b62001a6038b "$out/repair-history.ndjson"
@@ -150,6 +152,12 @@ nice -n 13 taskset -c 0 python -B "$d/checksum_probe.py" 14b467a86a95a30b46cac8e
 nice -n 13 taskset -c 0 python -B "$d/history_probe.py" 14b467a86a95a30b46cac8ea0a2a1e8878aa57bc "$out/delivery-history.ndjson"
 nice -n 13 taskset -c 0 python -B "$d/publication_probe.py" 14b467a86a95a30b46cac8ea0a2a1e8878aa57bc "$out/delivery-publication.ndjson"
 nice -n 13 taskset -c 0 python -B "$d/summary_probe.py" 14b467a86a95a30b46cac8ea0a2a1e8878aa57bc "$out/delivery-summary.ndjson"
+
+nice -n 13 taskset -c 0 python -B "$d/frequency_probe.py" 14b467a86a95a30b46cac8ea0a2a1e8878aa57bc > "$out/delivery-frequency.json"
+
+# One full repeat of the primary controls only.
+nice -n 13 taskset -c 0 python -B "$d/trial.py" 14b467a86a95a30b46cac8ea0a2a1e8878aa57bc "$out/delivery-repeat.jsonl"
+nice -n 13 taskset -c 0 python -B "$d/grade.py" "$out/delivery-repeat.jsonl" > "$out/delivery-repeat.json"
 
 # Replay the retained results independently of the application.
 (cd "$d" && nice -n 13 taskset -c 0 python -B -m unittest test_grader test_supplement)
