@@ -159,7 +159,26 @@ async def test_browser_crash_retry_budget(client, target, monkeypatch):
         assert client.get(f"/api/jobs/{identifier}").json()["status"] == expected
 
 
+async def test_job_token_alone_cannot_start_another_browser(client, target, monkeypatch):
+    from app.browser import Runner
+    from app.db import Job, transaction, uid
+
+    identifier = client.post("/api/jobs", json={"website_id": target["id"]}).json()["id"]
+    token = uid()
+    with transaction() as session:
+        job = session.get(Job, identifier)
+        job.status, job.lease_token = "running", token
+        job.started_at, job.lease_until = time.time(), time.time() + 120
+    launches = []
+    monkeypatch.setattr(Runner, "__init__", lambda self, *args: launches.append(args))
+    await execute(identifier, token)
+    assert not launches
+    with transaction() as session:
+        assert session.get(Job, identifier).lease_until == 0
+
+
 async def test_concurrent_workers_keep_navigation_and_session_private(client, target, fixture_server, monkeypatch):
+    from app import jobs
     from app.browser import Runner
 
     body = {k: target[k] for k in ("name", "base_url", "allowed_domains", "configuration")}
@@ -167,16 +186,12 @@ async def test_concurrent_workers_keep_navigation_and_session_private(client, ta
     body["authorized"] = True
     assert client.patch("/api/websites/" + target["id"], json=body).status_code == 200
     identifiers = [client.post("/api/jobs", json={"website_id": target["id"]}).json()["id"] for _ in range(2)]
-    # Production domain leases serialize same-origin jobs. Seed a second valid
-    # execution lease to stress browser isolation independently of scheduling.
-    from app.db import Job, transaction, uid
-    claims = [claim()]
-    token = uid()
-    with transaction() as session:
-        job = session.get(Job, identifiers[1])
-        job.status, job.lease_token = "running", token
-        job.started_at, job.lease_until = time.time(), time.time() + 120
-    claims.append((identifiers[1], token))
+    # Exercise two same-origin contexts independently of the scheduler's
+    # domain exclusion. Both deliveries still need real queue and browser
+    # slots. A manually seeded job token must fail at worker admission.
+    monkeypatch.setattr(jobs, "_domain_leases", lambda domains: set())
+    claims = [claim(), claim()]
+    assert all(claims) and [item[0] for item in claims] == identifiers
     ready = {identifier: asyncio.Event() for identifier in identifiers}
     release = asyncio.Event()
     resources = {}
