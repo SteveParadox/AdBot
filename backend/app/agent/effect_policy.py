@@ -83,6 +83,8 @@ def _targets(text):
 
 def requested_changes(task):
     """Return a finite set of single-use permissions. Uncertainty grants none."""
+    if not isinstance(getattr(task, "options", None), dict):
+        return set()
     criteria = task.options.get("success_criteria", [])
     objective = task.objective.casefold().replace("’", "'")
     if (form_forbidden(objective, criteria) or _DESCRIPTIVE.search(objective)
@@ -163,6 +165,39 @@ def protect_activation(runner, control):
         raise PermissionError("An external action requires a verifiable submission boundary")
     if not control_operation(control, requested_changes(runner)):
         raise PermissionError("Action does not match a permitted external operation")
+
+
+async def local_form_preview(runner, page, binding, control, decision, options):
+    """Permit a rendered-only form interaction in a standalone UI context.
+
+    Task adapters always use the worker's authorization and receipt checks.
+    A standalone controller has no network policy or delivery lease. Only
+    an actionless client-side form is eligible. Permanently disconnect the
+    context *before* the trial. No handler or DOM attribute is trusted to
+    prevent sending a request.
+    """
+    form = control.get("form") or {}
+    if (any(hasattr(runner, field) for field in ("policy", "token", "options"))
+            or not options.get("allow_form_input") or options.get("block_forms")
+            or decision.decision != "CLICK" or not decision.expected_text
+            or not form or form.get("method") != "GET" or form.get("search")
+            or control.get("type") != "submit" or control.get("frame") or control.get("href")
+            or form_forbidden(runner.objective, options.get("success_criteria", ()))
+            or any(_DENIAL.search(rule) for rule in (runner.objective, *options.get("success_criteria", ())))):
+        return False
+    context = page.context
+    if (context.service_workers or page.workers or context.pages != [page]
+            or not await binding.evaluate("""e => {
+                const f=e.form;
+                return !!f && f.hasAttribute('onsubmit') && !f.matches('[action],[method],[target]') &&
+                    !e.matches('[formaction],[formtarget],[formmethod]') && f.action===location.href;
+            }""")):
+        return False
+    await context.set_offline(True)
+    await context.route("**/*", lambda route: route.abort())
+    await context.route_web_socket("**/*", lambda socket: socket.close())
+    await page.route("**/*", lambda route: route.abort())
+    return True
 
 
 _NEGATIVE = re.compile(

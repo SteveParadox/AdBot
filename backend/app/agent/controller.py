@@ -289,9 +289,22 @@ class Controller:
                 return await binding.evaluate(ORDINARY_LINK)
 
             activation = action == "CLICK" or action == "PRESS_KEY" and decision.key in {"Enter", "Space"}
+            preview = False
             if activation:
-                from .effect_policy import protect_activation
-                protect_activation(self.runner, element)
+                from .effect_policy import protect_activation, local_form_preview
+                form = element.get("form")
+                if (form and (element["type"] in {"submit", "image"} or action == "PRESS_KEY" and decision.key == "Enter")
+                        and form["invalid_count"]):
+                    raise ValueError(
+                        "Form validation is unresolved; inspect required fields and validation feedback before submission"
+                    )
+                try:
+                    protect_activation(self.runner, element)
+                except PermissionError:
+                    if read_only or not await local_form_preview(
+                            self.runner, self.page, binding, element, decision, options):
+                        raise
+                    preview = True
             if prefer_navigation and read_only and await ordinary_link():
                 await revalidate()
                 await self.navigate(element["href"])
@@ -366,14 +379,6 @@ class Controller:
                 if element.get("href"):
                     await self.runner.permitted(element["href"])
                 form = element.get("form")
-                if (
-                    form
-                    and (element["type"] in {"submit", "image"} or action == "PRESS_KEY" and decision.key == "Enter")
-                    and form["invalid_count"]
-                ):
-                    raise ValueError(
-                        "Form validation is unresolved; inspect required fields and validation feedback before submission"
-                    )
                 if read_only:
                     if form:
                         raise PermissionError("Directory pagination cannot submit forms")
@@ -404,6 +409,8 @@ class Controller:
                         revalidate=revalidate,
                         require_content=read_only and action == "CLICK" and not open_search,
                     )
+                if preview:
+                    result["interaction"]["scope"] = "offline_preview"
                 if self.write_blocked:
                     raise PermissionError("Browser submission was blocked before dispatch")
                 if self.dispatched_write is not None:
