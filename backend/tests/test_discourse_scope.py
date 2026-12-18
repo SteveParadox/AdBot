@@ -207,12 +207,16 @@ def test_independent_sentence_can_veto_but_never_replace_the_full_claim(support)
 @pytest.mark.parametrize("restriction", [
     "Our spare parts have a warranty only in the country of purchase.",
     "Replacement seals are shipped only on weekdays.",
-    "We sell spare parts exclusively online.",
 ])
 def test_restriction_on_secondary_delivery_does_not_cancel_a_separate_direct_offer(restriction):
     text = f"We supply door closers. {restriction}"
     decision, = evaluate([item("door closers", text)], use_installed=False)
     assert decision["prediction"] == "match" and decision["evidence"] == text
+
+
+def test_additional_channel_remains_reviewable_without_becoming_a_direct_match():
+    text = "We supply door closers. We sell spare parts exclusively online."
+    assert isinstance(prepare(item("door closers", text)), Review)
 
 
 @pytest.mark.parametrize("restriction", [
