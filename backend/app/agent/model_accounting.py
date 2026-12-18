@@ -7,8 +7,10 @@ can be released, and ambiguous generations retain both estimates.
 """
 import asyncio
 from dataclasses import dataclass
+from inspect import getattr_static
 import logging
 import time
+from types import MethodType
 from typing import Callable
 
 from ..concurrency import finish_after_cancellation
@@ -27,7 +29,10 @@ def local_ledger(callback):
 
 
 def is_local_ledger(callback):
-    return getattr(callback, "_local_ledger", None) is _LOCAL_LEDGER
+    # Do not execute a custom callback's attribute hooks during admission.
+    if isinstance(callback, MethodType):
+        callback = callback.__func__
+    return getattr_static(callback, "_local_ledger", None) is _LOCAL_LEDGER
 
 
 class HintsRevoked(RuntimeError):
@@ -82,15 +87,15 @@ async def _finish(pending):
         timer.cancel()
 
 
-async def _refund(operation):
+async def _reconcile(operation):
     try:
         await _finish(asyncio.create_task(operation))
     except (Exception, asyncio.CancelledError):
-        # The caller is already stopping. Never replay an uncertain refund.
-        logging.getLogger(__name__).error("Interrupted provider ledger refund")
+        # The caller is already stopping. Never replay an uncertain write.
+        logging.getLogger(__name__).error("Interrupted provider ledger reconciliation")
 
 
-async def _owned(operation, refund=None):
+async def _owned(operation, reconcile=None):
     """Hand off one local result or reconcile it before propagating a stop."""
     pending = asyncio.create_task(operation)
     try:
@@ -102,8 +107,8 @@ async def _owned(operation, refund=None):
             # A rejected or unknown reservation has no refundable receipt.
             pass
         else:
-            if refund is not None:
-                await _refund(refund(receipt))
+            if reconcile is not None:
+                await _reconcile(reconcile(receipt))
         raise
 
 
@@ -126,7 +131,7 @@ async def reserve_task(charge, prompt, completion, metadata, quota_update, key, 
             return await _owned(admission, lambda result: charge(0, 0, 0, False, result))
         return await admission
     except asyncio.CancelledError:
-        await _refund(quota_update(release, key, receipt))
+        await _reconcile(quota_update(release, key, receipt))
         raise
     except Exception:
         await _owned(quota_update(release, key, receipt))
@@ -162,10 +167,23 @@ class Admission:
     async def _commit(self, prompt, completion, unissued):
         from ..provider_quota import release, settle
 
-        if unissued:
-            await self.quota_update(release, self.quota_key, self.quota_receipt)
-        elif prompt + completion != self.quota_receipt[1]:
-            await self.quota_update(settle, self.quota_key, self.quota_receipt, prompt + completion)
+        if unissued or prompt + completion != self.quota_receipt[1]:
+            args = () if unissued else (prompt + completion,)
+            update = self.quota_update(release if unissued else settle, self.quota_key, self.quota_receipt, *args)
+            if self.local:
+                await update
+            else:
+                # A stop during shared SQL can still yield a confirmed
+                # receipt. Offer it to the caller once, without waiting on
+                # arbitrary external work after cancellation.
+                await _owned(update, lambda _: self._stopped_charge(prompt, completion))
+        await self._charge(prompt, completion)
+
+    async def _stopped_charge(self, prompt, completion):
+        async with asyncio.timeout(0):
+            await self._charge(prompt, completion)
+
+    async def _charge(self, prompt, completion):
         await self.task_charge(prompt, completion, (time.monotonic() - self.started) * 1000,
                                False, self.reservation)
 
