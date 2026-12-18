@@ -1,0 +1,136 @@
+"""Bind short, explicit measurement predicates without borrowing an entity or condition."""
+import re
+from typing import NamedTuple
+
+from .integrity import MONEY, _FREQUENCY, _RATE
+
+
+class Frame(NamedTuple):
+    subject: str
+    attribute: str
+    past: bool
+    scope: str
+
+
+_LENGTH = {"km", "m", "cm", "mm", "mile"}
+_MASS = {"g", "mg", "kg", "tonne", "ton"}
+_DIMENSIONS = {"tall": "height", "high": "height", "long": "length", "wide": "width", "deep": "depth"}
+_ALIASES = {"cost": "price", "costs": "price", "weighs": "weight", "weighed": "weight"}
+_NOUN = r"(?:price|cost|weight|mass|height|width|depth|length|elevation|altitude)"
+_NAME = r"[\w'-]+(?: [\w'-]+){0,11}"
+_OF = re.compile(rf"(?:(\w+) )?({_NOUN}) of ({_NAME}) (is|was)")
+_NAMED = re.compile(rf"({_NAME}?)(?:'s)? (?:({'|'.join(_FREQUENCY)}|current) )?({_NOUN}) (is|was)")
+_PRICED = re.compile(rf"({_NAME}) (is|was) priced at")
+_DIRECT = re.compile(rf"({_NAME}) ([a-z]+)")
+_ARTICLE = re.compile(r"^(?:the|an?) ")
+_CORRECTION = re.compile(r"^(?:correction|erratum|update):\s*")
+_ADVERB = re.compile(r"\b(?:currently|now) (?=(?:costs|weighs|is|priced at)\b)")
+
+
+def normalized(text):
+    return " ".join(text.replace("’", "'").casefold().split())
+
+
+def denied_frame(prefix, suffix, unit):
+    """A denied amount opposes that exact value only."""
+    if len(prefix) > 180:
+        return None
+    lead = normalized(prefix)
+    positive = re.sub(r"\bdoes not (cost|weigh)$", r"\1s", lead)
+    positive = re.sub(r"\b(is|was|are|were) not(?= priced at$|$)", r"\1", positive)
+    if positive != lead:
+        return frame(positive, suffix, unit)
+
+
+def name(text):
+    return _ARTICLE.sub("", normalized(text))
+
+
+def _label(noun, modifier, interval):
+    if modifier and modifier != "current" and _FREQUENCY.get(modifier) != interval:
+        return None
+    return _ALIASES.get(noun, noun)
+
+
+def frame(prefix, suffix, unit):
+    """Retain full ordered subjects and qualifiers outside a normalized rate.
+
+    A clause must identify its own actor. Unknown verbs remain distinct even
+    when both values have identical units. A number preceded by "saves" can
+    never be treated as the purchase price.
+    """
+    if len(prefix) > 180 or len(suffix) > 100:
+        return None
+    base, _, interval = (unit or "").partition("/")
+    lead = _ADVERB.sub("", _CORRECTION.sub("", normalized(prefix)))
+    scope = normalized(suffix.strip(" .!;"))
+    if interval and (rate := _RATE.match(scope)):
+        scope = scope[rate.end():].strip()
+    if match := _PRICED.fullmatch(lead):
+        who, attribute, past = match[1], "price", match[2] == "was"
+    elif match := _OF.fullmatch(_ARTICLE.sub("", lead)):
+        who, attribute, past = match[3], _label(match[2], match[1], interval), match[4] == "was"
+    elif match := _NAMED.fullmatch(lead):
+        who, attribute, past = match[1].removesuffix("'s"), _label(match[3], match[2], interval), match[4] == "was"
+    elif match := _DIRECT.fullmatch(lead):
+        who, verb = match.groups()
+        past = verb in {"was", "were", "weighed", "cost"}
+        attribute = _ALIASES.get(verb, verb)
+        if verb in {"is", "was", "are", "were"}:
+            adjective, _, rest = scope.partition(" ")
+            if adjective in _DIMENSIONS:
+                attribute, scope = _DIMENSIONS[adjective], rest
+            else:
+                attribute = "value"
+    else:
+        return None
+    if not attribute or not who:
+        return None
+    if unit and ((attribute == "price" and base not in MONEY)
+            or (attribute in _DIMENSIONS.values() and base not in _LENGTH)
+            or (attribute in {"weight", "mass"} and base not in _MASS)):
+        return None
+    return Frame(name(who), attribute, past, scope)
+
+
+def compatible(request, observed, unit):
+    if not request or request.past != observed.past:
+        return False
+    if request.attribute != "value":
+        return request.attribute == observed.attribute
+    base = unit.partition("/")[0]
+    # A higher linear measurement is not evidence of greater height
+    # when the observations only establish width or length.
+    if base in _LENGTH:
+        return observed.attribute in {"height", "altitude", "elevation"}
+    if base in _MASS:
+        return observed.attribute in {"mass", "weight", "value"}
+    if base in MONEY:
+        return observed.attribute == "price"
+    return observed.attribute in {"value", "has", "had"}
+
+
+def subject(label, subjects):
+    """A declared subject can be shortened only when its identity remains unique."""
+    if not subjects or label in subjects:
+        return label
+    chosen = [item for item in subjects if item.endswith(" " + label) or item.startswith(label + " ")]
+    if len(chosen) == 1:
+        return chosen[0]
+
+
+def price_label(frame):
+    """Align a named price and its seller without sorting product names."""
+    if "price" not in frame or frame.count("#") != 1 or set(frame) & {"and", "by", "than", "from", "to", "between"}:
+        return None
+    marker = frame.index("#")
+    head, tail = frame[:marker], frame[marker:]
+    if "charges" in head and "price" in head and head.index("charges") < head.index("price"):
+        # "X charges a Y price of ..." and "the Y price of X is ...".
+        pivot = head.index("charges")
+        head = head[pivot + 1:] + head[:pivot]
+    labels = tuple(w for w in head if w not in {"the", "a", "is", "of"})
+    if len(labels) >= 2 and "price" in labels:
+        if labels[-1] == "price":
+            labels = ("price", *labels[:-1])
+        return labels + tail
