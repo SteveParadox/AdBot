@@ -177,7 +177,7 @@ async def _execute(job_id, token):
         browser_task.cancel()
         watcher.cancel()
         await asyncio.gather(browser_task, watcher, return_exceptions=True)
-        publication_expired = False
+        publication_denied = False
 
         def finalize():
             nonlocal status, error
@@ -194,7 +194,7 @@ async def _execute(job_id, token):
                     if authority:
                         task = session.get(publication.TASK_MODELS[kind], job_id, with_for_update=True)
                         override = authority.gate(session, job, task, runner, status)
-                        if publication_expired and override != "cancelled":
+                        if publication_denied and override != "cancelled":
                             override = "failed"
                         # A denied task never releases output. For all other
                         # outcomes, check every allocated slot and assignment
@@ -375,10 +375,10 @@ async def _execute(job_id, token):
                 if not await handoff:
                     break
                 status = "cancelled"
-            except publication.DeadlineExpired:
+            except (publication.DeadlineExpired, publication.ProjectionChanged):
                 # SQL rolled back. Report a failure without publishing the
                 # proposal, entering learning, or restarting the browser.
-                publication_expired = True
+                publication_denied = True
                 status = "failed"
             except InterruptedError:
                 status = None

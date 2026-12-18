@@ -6,6 +6,7 @@ import time
 from sqlalchemy import select
 
 from ..agent.model_accounting import check_model_admission
+from ..agent.publication import ProjectionChanged
 from ..agent.review_protocol import digest
 from ..concurrency import database_call
 from ..config import ResearchBudget, settings
@@ -13,7 +14,7 @@ from ..db import Job, ResearchConversation, ResearchTask, Session, emit, transac
 from ..jobs import owned_job
 from .contracts import Mode, Question
 from .memory import MAX_ENTITIES, MAX_SOURCES, MAX_TURNS, build_context
-from .publication import within_budget
+from .publication import matches_result, within_budget
 from .service import Research
 
 
@@ -133,6 +134,11 @@ class ResearchRunner:
         from ..cognition.memory.service import best_effort
         best_effort(task_outcome, session, session.get(Job, self.id), self.question.question, self.result,
                     self.conversation, require_corroboration=self.mode == Mode.FACT_CHECK)
+        # The memory writer operates inside this transaction. Its writes
+        # and the stream must roll back together if the projection changed.
+        if not matches_result(self, self.result) or (
+                task.result is not self.result and not matches_result(self, task.result)):
+            raise ProjectionChanged
         for index, paragraph in enumerate(self.result["answer"].split("\n\n")[:30]):
             if paragraph:
                 emit(session, self.id, "answer_chunk", "Answer segment", index=index, text=paragraph)

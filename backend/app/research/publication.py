@@ -43,10 +43,17 @@ def authorized(session, job, task, runner, now):
     return owner == job.owner
 
 
+def matches_result(runner, result):
+    try:
+        return isinstance(result, dict) and digest(result) == runner.result_digest
+    except (TypeError, ValueError, OverflowError, RecursionError):
+        return False
+
+
 def publishable(runner, now):
     """Reject changed projections including partial answers and aged observations."""
     result = runner.result
-    if not isinstance(result, dict) or digest(result) != runner.result_digest:
+    if not matches_result(runner, result):
         return False
     if result["quality"] not in {"complete", "partial"}:
         return False

@@ -18,6 +18,10 @@ class DeadlineExpired(TimeoutError):
     """Final storage or recording steps exhausted the publication budget."""
 
 
+class ProjectionChanged(RuntimeError):
+    """Storage no longer agrees with the verified response."""
+
+
 def commit_fence(session, lease_until, deadline=None, *, research=None):
     """Flush all pending writes before checking time one last time under lock."""
     session.flush()

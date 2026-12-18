@@ -252,3 +252,22 @@ async def test_expiry_during_final_flush_rolls_back_answer_and_events(start, mon
     assert attempted == [True] and not result
     assert status == ("running" if expiry == "lease" else "failed")
     assert "answer_chunk" not in events and "completed" not in events
+
+
+@pytest.mark.parametrize("projection", ["answer", "task_record"])
+async def test_storage_cannot_substitute_text_between_authorization_and_streaming(start, monkeypatch, projection):
+    key, token = start(restore=True)
+    attempted = []
+
+    def record(session, job, objective, result, *args, **kwargs):
+        attempted.append(True)
+        if projection == "answer":
+            result["answer"] = "Changed after verification."
+        else:
+            session.get(ResearchTask, key).result = {**result, "answer": "Changed before storage."}
+
+    monkeypatch.setattr("app.cognition.memory.integration.task_outcome", record)
+    await worker.execute(key, token)
+    status, result, events = snapshot(key)
+    assert attempted == [True]
+    assert status == "failed" and not result and "answer_chunk" not in events and "completed" not in events
