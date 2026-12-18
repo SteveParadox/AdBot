@@ -191,6 +191,8 @@ def _projection(task):
 
 
 def _material(session, job, task):
+    if not isinstance(task.result, dict):
+        raise ValueError("Missing source result")
     if task.result.get("structured_records"):
         return _projection(task)
     try:
@@ -199,12 +201,17 @@ def _material(session, job, task):
         raise ValueError("Incomplete lookup source") from exc
 
 
-def _revalidate(session, row):
+def _version_source(session, row):
     source = session.execute(_source(row.owner).where(Job.id == row.source_job_id,
                                                         MemoryEntry.id == row.episode_id)).first()
-    if not source or source.AgentTask.options.get("memory_enabled") is not True:
+    if (not source or not isinstance(source.AgentTask.options, dict)
+            or source.AgentTask.options.get("memory_enabled") is not True):
         raise ValueError("Source no longer eligible")
-    job, task, episode = source
+    return source
+
+
+def _revalidate(session, row):
+    job, task, episode = _version_source(session, row)
     report = _material(session, job, task)
     # Preserve the permission of legacy approvals, even if the historical
     # worker trace would now qualify for a new type of reviewed proposal.

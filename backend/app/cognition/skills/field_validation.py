@@ -13,11 +13,12 @@ from ...agent.review_protocol import digest
 from . import field_lookup as lookup
 
 
-SUITE = "field-transfer-v1"
+SUITE = "field-transfer-v2"
 FRESH = ("new_subject", "different_order", "different_value", "different_location")
 REJECT = ("different_format", "ambiguous", "wrong_subject", "wrong_heading", "wrong_field", "metadata",
           "different_origin", "stale_step", "corrupt_block", "copied_citation", "dialog", "partial",
-          "stale_body", "more_work", "unselected_conflict", "negated")
+          "stale_body", "more_work", "unselected_conflict", "negated",
+          "different_type", "hidden", "sensitive", "changing", "busy", "clipped", "cached", "conditional")
 SIZE = len(FRESH) + len(REJECT)
 
 
@@ -26,7 +27,10 @@ def _value(shape, seed):
     if shape.kind == "date":
         return f"{1990 + raw[0] % 70}-{1 + raw[1] % 12:02}-{1 + raw[2] % 28:02}"
     if shape.kind == "identifier":
-        return "".join(chr(65 + raw[n] % 26) if c == "L" else str(raw[n] % 10) if c == "D" else c
+        # Generate opaque identifiers. Word-like prefixes such as an English
+        # conjunction can change a positive example into a conditional row.
+        letters = "BCDFGHJKLMNPQRSTVWXZ"
+        return "".join(letters[raw[n] % len(letters)] if c == "L" else str(raw[n] % 10) if c == "D" else c
                        for n, c in enumerate(shape.pattern))
     number = str(10 + int(seed[:4], 16))
     if shape.precision:
@@ -41,6 +45,8 @@ def _fixture(case, field, shape, seed):
     if case == "different_format":
         value = {"identifier": "4731", "date": "2025-02-29", "decimal": "9.0" if not shape.precision else "9",
                  "measurement": "125"}[shape.kind]
+    if case == "different_type":
+        value = "FC-086" if shape.kind != "identifier" else "237.14"
     label = field if case != "wrong_field" else "Prior " + field
     text = f"{label}: {value}"
     heading = "Other" if case == "wrong_subject" else subject
@@ -60,6 +66,8 @@ def _fixture(case, field, shape, seed):
         lines.append(text)
     elif case == "negated":
         lines.append("State: revoked")
+    elif case == "conditional":
+        lines.append("State: subject to approval")
     elif case == "unselected_conflict":
         lines.append(f"{field}: 31.05")
     elif case == "stale_body":
@@ -76,7 +84,15 @@ def _fixture(case, field, shape, seed):
         row["id"] = "unobserved"
     elif case == "corrupt_block":
         block["quote"] = "Other"
-    page = {"url": url, "title": heading, "headings": [heading], "text": "\n".join([heading, *lines]),
+    body = "\n".join([heading, *lines])
+    page = {"url": url, "title": heading, "headings": [heading], "text": body,
+            "viewport_text": heading if case == "hidden" else body, "scroll": {"y": 0, "at_end": True},
+            "feedback": [{"busy": True}] if case == "busy" else [],
+            "observation_metrics": {"truncated": case == "clipped", "viewport_truncated": False, "frame_limit": False,
+                                    "blocking_modal": False, "evidence_cache_hit": case == "cached",
+                                    "withheld_sensitive": int(case == "sensitive"),
+                                    "changed_during_inspection": int(case == "changing"), "blocked_frames": 0,
+                                    "frames_observed": 0, "frame_timeouts": 0, "open_shadow_roots": 0},
             "http_status": 206 if case == "partial" else 200,
             "dialogs": [{"visible": True}] if case == "dialog" else [], "research_chunks": [block]}
     return (prompt, page, [row], 31), ref if case in FRESH else None
@@ -97,7 +113,7 @@ def evaluate(plan_digest, label, shape, panel_id=None):
         panel_id = uuid4().hex
     if not isinstance(panel_id, str) or not re.fullmatch("[0-9a-f]{32}", panel_id):
         raise ValueError("Invalid field transfer panel")
-    scores, baseline_scores, panel = [], [], []
+    scores, literal_scores, untyped_scores, panel = [], [], [], []
     for case in FRESH + REJECT:
         seed = digest([SUITE, plan_digest, panel_id, case])
         data, expected = _fixture(case, label, shape, seed)
@@ -105,12 +121,16 @@ def evaluate(plan_digest, label, shape, panel_id=None):
         reading = lookup.select(label, shape, *example)
         actual = reading.reference if reading else None
         scores.append(actual == expected and data == example)
-        baseline_scores.append(_literal(*deepcopy(data)) == expected)
+        literal_scores.append(_literal(*deepcopy(data)) == expected)
+        # Also measure the same guarded observer without the learned type.
+        untyped = lookup.read(*deepcopy(data))
+        untyped_scores.append((untyped.reference if untyped else None) == expected)
         panel.append(digest([case, data, expected]))
-    if not all(scores) or all(baseline_scores):
+    baseline_passed = max(sum(literal_scores), sum(untyped_scores))
+    if not all(scores) or baseline_passed == SIZE:
         raise ValueError("Field selection validation failed or showed no transfer gain")
     return {"suite": SUITE, "panel_id": panel_id, "plan_digest": plan_digest, "panel_digest": digest(panel),
-            "challenges": SIZE, "required": SIZE, "passed": sum(scores), "baseline_passed": sum(baseline_scores)}
+            "challenges": SIZE, "required": SIZE, "passed": sum(scores), "baseline_passed": baseline_passed}
 
 
 def compatible(receipt):

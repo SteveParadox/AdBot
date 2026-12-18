@@ -29,7 +29,8 @@ def scope(session, job, task, url):
     site = session.get(Website, job.website_id)
     if (not site or site.owner != job.owner or task.job_id != job.id or task.mode != "autonomous"
             or task.pending_step_id is not None or job.cancel_requested or job.pause_requested
-            or job.execution_state.get("observed_steps") != 1 or job.execution_state.get("effect_ledger")
+            or type(job.execution_state.get("observed_steps")) is not int or job.execution_state["observed_steps"] != 1
+            or job.execution_state.get("effect_ledger")
             or task.memory.get("visited_urls") != [url] or not lookup.eligible(task.objective, task.options, task.memory)):
         raise ValueError("Field selection requires an eligible autonomous read")
     Policy(job.snapshot["allowed_domains"], job.snapshot["configuration"]).check(url)
@@ -43,7 +44,7 @@ def scope(session, job, task, url):
 def source(session, job, task):
     """Forbid learning a recipe from its own output, a partial result or a model assertion alone."""
     if (job.status != "completed" or "objective_outcome" not in job.execution_state
-            or job.execution_state.get("lookup_proposed") or task.model_calls != 2
+            or "lookup_proposed" in job.execution_state or task.model_calls != 2
             or not task.memory.get("review_stamp") or not publishable(task.result, task.memory, require_receipt=True)
             or [r.get("purpose") for r in task.memory.get("model_requests", [])] != ["synthesize", "verify"]):
         raise ValueError("A worker-confirmed, independently checked selection is required")
@@ -78,11 +79,10 @@ def stream(site, label):
     return digest([site, lookup.CAPABILITY, label])
 
 
-def candidate(job, episode, material, version, *, existing):
-    """The approved digest includes the replayable evaluation and excludes source values."""
-    if (episode.properties.get("worker_receipt") != "confirmed" or episode.properties.get("outcome") != "verified"
-            or existing is not None and not compatible_manifest(existing)):
-        raise ValueError("A confirmed episode and compatible version are required")
+def plan(job, episode, material, version):
+    """Rebuild the exact pre-validation plan, including its source trace."""
+    if episode.properties.get("worker_receipt") != "confirmed" or episode.properties.get("outcome") != "verified":
+        raise ValueError("A confirmed episode is required")
     recipe = material.reading
     manifest = {"fields": [recipe.label], "engine": lookup.ENGINE, "permission": lookup.PERMISSION,
                 "capability": lookup.CAPABILITY, "budget": lookup.BUDGET, "operations": [op.value for op in OPERATIONS],
@@ -90,6 +90,15 @@ def candidate(job, episode, material, version, *, existing):
                 "origin_digest": material.origin, "lookup": asdict(recipe.shape)}
     suggestion = SkillCandidate(stream(job.website_id, recipe.label), version, job.owner,
                                 json.dumps(manifest, sort_keys=True), job.id, (recipe.reference,), OPERATIONS)
+    return suggestion, manifest
+
+
+def candidate(job, episode, material, version, *, existing):
+    """The approved digest includes the replayable evaluation and excludes source values."""
+    if existing is not None and not compatible_manifest(existing):
+        raise ValueError("A compatible skill version is required")
+    suggestion, manifest = plan(job, episode, material, version)
+    recipe = material.reading
     panel_id = existing["validation"]["panel_id"] if existing is not None else None
     checks = validation.evaluate(suggestion.content_digest(), recipe.label, recipe.shape, panel_id)
     suggestion = replace(suggestion, objective=json.dumps({**manifest, "validation": checks}, sort_keys=True))

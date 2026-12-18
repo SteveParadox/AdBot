@@ -92,9 +92,10 @@ export function VersionReview({ skill, site, disabled, review }: {
   const format = fieldFormat(skill.lookup);
   const scopeSafe = skill.lookup ? !!format && !mapping && skill.permission === "propose_observed_field_for_verification" &&
     skill.operations.length === 1 && skill.operations[0] === "propose_field_citation" && skill.capability === "rendered_field" &&
-    skill.engine === "literal-field-v1" && skill.fields.length === 1 && skill.budget.proposals === 1 &&
-    skill.budget.references === 1 && skill.budget.observations === 1 && checks?.suite === "field-transfer-v1" &&
-    checks.challenges === skill.fixture_count :
+    skill.engine === "literal-field-v2" && skill.fields.length === 1 && skill.budget.proposals === 1 &&
+    skill.budget.references === 1 && skill.budget.observations === 1 && skill.budget.fields === 12 &&
+    skill.budget.characters === 4000 && Object.keys(skill.budget).length === 5 && checks?.suite === "field-transfer-v2" &&
+    checks.challenges === 28 && checks.challenges === skill.fixture_count :
     mapping ? skill.permission === "propose_read_only_mapping_and_project_verified_output" &&
     score && score.positive > 0 && score.negative > 0 &&
     score.candidate_correct === score.positive && score.candidate_correct > score.baseline_correct &&
@@ -119,7 +120,10 @@ export function VersionReview({ skill, site, disabled, review }: {
       {skill.lookup && <>
         <dt>Field format</dt><dd>{format || "Unavailable"}</dd>
         <dt>Read-only field selection</dt><dd>Proposes one source excerpt on this site for independent verification.
-          The named subject, field and observed value format must match. Changed or ambiguous fields follow normal review.</dd>
+          The visible page must match the requested subject, field and observed value format.
+          Changed or ambiguous fields follow normal review.</dd>
+        <dt>Comparison</dt><dd>The synthetic baseline uses the better result from literal field matching and
+          matching with all observation checks except the learned format.</dd>
       </>}
       {mapping && score && <>
         <dt>Identity field</dt><dd>{mapping.identity_field} · {mapping.strategy}</dd>

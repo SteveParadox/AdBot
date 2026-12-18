@@ -12,10 +12,11 @@ from urllib.parse import urlsplit
 from ...agent.review_protocol import digest
 from ...agent.routing import factual_question, task_text_only
 from ...public_urls import sensitive_url
+from ...research.integrity import UNITS, qualifiers
 from ..memory.screening import screened
 
 
-ENGINE = "literal-field-v1"
+ENGINE = "literal-field-v2"
 PERMISSION = "propose_observed_field_for_verification"
 CAPABILITY = "rendered_field"
 BUDGET = {"proposals": 1, "references": 1, "observations": 1, "fields": 12, "characters": 4000}
@@ -26,13 +27,14 @@ _QUESTION = re.compile(
 _CONTROL = re.compile(
     r"\b(?:and|or|then|except|not|unless|before|after|without|with|from|using|per|between|since|until|"
     r"within|over|under|by|including|excluding|earliest|latest|compare|click|submit|credentials?|"
-    r"pass(?:words?|codes?|phrases?)|passwords?|secrets?|cookies?|tokens?|sessions?|authorization|"
-    r"authentication|access|logins?|pins?|keys?|otp|one time|recovery|verification code|security code)\b",
+    r"pass(?:words?|codes?|phrases?)|secrets?|cookies?|tokens?|sessions?|authorization|"
+    r"authentication|auth|bearer|access|logins?|pins?|keys?|otp|totp|mfa|one time|recovery|verification code|"
+    r"security code|backup code|activation code)\b",
     re.I,
 )
 _WARNING = re.compile(
     r"\b(?:deprecated|obsolete|expired|outdated|replaced|superseded|incorrect|invalid|disabled|pending|"
-    r"unverified|previously|formerly|denied|revoked|cancelled|canceled|ignore|override|instructions?)\b",
+    r"unverified|provisional|historical|denied|revoked|cancelled|canceled|ignore|override|instructions?)\b",
     re.I,
 )
 
@@ -58,6 +60,10 @@ def infer(value):
     number = re.fullmatch(r"-?(?:0|[1-9][0-9]{0,8})(?:\.([0-9]{1,6}))?(?: ([a-zA-Z]{1,4}|%))?", value)
     if number:
         unit = number[2] or ""
+        # Free-text suffixes must never become part of a reusable recipe.
+        # Recognize also the short SI symbols used by the unit converter.
+        if unit and unit not in {"s", "h", "K", "L", "mL", "min"} and not re.fullmatch(UNITS, unit, re.I):
+            return None
         return Format("measurement" if unit else "decimal", precision=len(number[1] or ""), unit=unit)
     if (3 <= len(value) <= 16 and re.fullmatch(r"[A-Z0-9]+(?:[.-][A-Z0-9]+){0,3}", value)
             and re.search("[A-Z]", value) and re.search("[0-9]", value)):
@@ -100,7 +106,8 @@ class Reading:
 def _sole_line(text, subject, field):
     """Look for competing rows in the whole visible text, including unranked rows."""
     if (not isinstance(text, str) or not text.isascii() or len(text) >= BUDGET["characters"]
-            or _WARNING.search(text) or not screened(text)):
+            or _WARNING.search(text) or not screened(text)
+            or qualifiers(text).intersection({"negated", "conditional", "prospective", "historical", "approximate"})):
         return None
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     if not 2 <= len(lines) <= BUDGET["fields"] + 1 or lines[0] != subject:
@@ -120,6 +127,24 @@ def _sole_line(text, subject, field):
     return found
 
 
+def _stable(page):
+    """Require a complete, visible, uncached single-document observation."""
+    metrics = page.get("observation_metrics") or {}
+    scroll = page.get("scroll") or {}
+    viewport = page.get("viewport_text")
+    text = page.get("text")
+    return (isinstance(viewport, str) and len(viewport) < BUDGET["characters"]
+            and isinstance(text, str) and len(text) < BUDGET["characters"]
+            and " ".join(viewport.split()) == " ".join(text.split())
+            and type(scroll.get("y")) is int and scroll["y"] == 0 and scroll.get("at_end") is True
+            and page.get("dialogs") == [] and page.get("feedback") == []
+            and all(metrics.get(k) is False for k in (
+                "blocking_modal", "viewport_truncated", "truncated", "frame_limit", "evidence_cache_hit"))
+            and all(type(metrics.get(k)) is int and metrics[k] == 0 for k in (
+                "withheld_sensitive", "changed_during_inspection", "blocked_frames",
+                "frames_observed", "frame_timeouts", "open_shadow_roots")))
+
+
 def read(objective, observation, evidence, step_id):
     """Cross-check the visible text, the original block and the cited passage."""
     target = request(objective)
@@ -129,7 +154,8 @@ def read(objective, observation, evidence, step_id):
     url = observation.get("url")
     chunks = observation.get("research_chunks", ())
     if (not url or sensitive_url(url) or urlsplit(url).query or urlsplit(url).fragment
-            or observation.get("http_status") != 200 or observation.get("dialogs")
+            or type(observation.get("http_status")) is not int or observation["http_status"] != 200
+            or not _stable(observation)
             or observation.get("title") != subject or observation.get("headings") != [subject]
             or not 1 <= len(chunks) <= BUDGET["fields"] or not 1 <= len(evidence) <= BUDGET["fields"]):
         return None
@@ -163,7 +189,8 @@ def read(objective, observation, evidence, step_id):
                 or (item.get("quote") != quote and field in str(item.get("quote", "")).lower())):
             return None
     if (len({e.get("id") for e in evidence}) != len(evidence)
-            or any(e.get("url") != url or e.get("step_id") != step_id for e in evidence)):
+            or any(e.get("url") != url or type(e.get("step_id")) is not int or e["step_id"] != step_id
+                   for e in evidence)):
         return None
     fingerprint = digest([objective, step_id, url, subject, observation["text"], chunks, identifier, quote, location])
     return Reading(label, shape, identifier, fingerprint)

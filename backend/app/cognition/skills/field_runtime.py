@@ -21,7 +21,7 @@ def _binding(job, task):
     return digest([job.id, job.owner, job.website_id, job.snapshot, task.job_id, task.objective, task.options, task.mode])
 
 
-def _current(session, job, runner, step_id, *, status):
+def _current(session, job, runner, step_id, expected, *, status, prior=None):
     """Read under the delivery's write lock. Never load a source before controls pass."""
     task = session.get(AgentTask, job.id)
     control = get_policy(session)
@@ -41,24 +41,39 @@ def _current(session, job, runner, step_id, *, status):
     if runner.memory.get("evidence") != evidence:
         return None
     origin = field_registry.scope(session, job, task, step.observation["url"])
-    observed = lookup.read(task.objective, step.observation, evidence, step_id)
-    if not observed:
-        return None
     deadline = claim_deadline(session, job, runner.token)
     if deadline is None or not policy(session, job.owner, lock=True).enabled:
         return None
     active = session.scalar(registry._eligible(session, job.owner).where(
         SkillRevision.website_id == job.website_id,
-        SkillRevision.skill_id == field_registry.stream(job.website_id, observed.label),
+        SkillRevision.skill_id == field_registry.stream(job.website_id, expected.label),
         SkillRevision.state == "active", SkillRevision.source_job_id != job.id))
     if (not active or active.last_action not in {"approve", "rollback"} or not active.reviewed_at
             or not registry._compatible(active) or active.manifest.get("permission") != lookup.PERMISSION
             or active.manifest["origin_digest"] != origin):
         return None
-    registry._revalidate(session, active)
     shape = lookup.Format(**active.manifest["lookup"])
     reading = lookup.select(active.manifest["fields"][0], shape, task.objective, step.observation, evidence, step_id)
-    if not reading or min(deadline, task.memory["adaptive_budget"]["deadline"]) <= time.time():
+    if reading != expected:
+        return None
+    if prior is None:
+        registry._revalidate(session, active)
+    else:
+        # The pinned in-process selection already replayed this exact panel.
+        # Rebuild and verify the live source again at both later boundaries.
+        # A persisted job marker alone can never substitute for a replay.
+        if (active.version, active.revision, active.digest) != (prior.version, prior.revision, prior.digest):
+            return None
+        source, record, episode = registry._version_source(session, active)
+        registry._check_episode(session, source, record, episode)
+        material = field_registry.source(session, source, record)
+        plan, _ = field_registry.plan(source, episode, material, active.version)
+        if plan.content_digest() != active.manifest["validation"]["plan_digest"]:
+            return None
+        deadline = min(deadline, episode.expires_at)
+        if episode.valid_until is not None:
+            deadline = min(deadline, episode.valid_until)
+    if min(deadline, task.memory["adaptive_budget"]["deadline"]) <= time.time():
         return None
     return active, reading, step, _binding(job, task)
 
@@ -81,12 +96,12 @@ class Selection:
     def recheck(self, session, job, runner, *, publish=False, decision=None, observation=None):
         """Revalidate at dispatch and inside the final worker transaction."""
         try:
-            current = _current(session, job, runner, self.step_id, status="succeeded" if publish else "observed")
+            current = _current(session, job, runner, self.step_id, self.reading,
+                               status="succeeded" if publish else "observed", prior=self)
             if current is None:
                 return False
-            active, reading, step, binding = current
-            if ((active.version, active.revision, active.digest) != (self.version, self.revision, self.digest)
-                    or reading != self.reading or binding != self.binding
+            _, reading, step, binding = current
+            if (binding != self.binding
                     or job.execution_state.get("lookup_proposed") != self.receipt
                     or sha256(job.lease_token.encode()).digest() != self.lease):
                 return False
@@ -121,12 +136,10 @@ def propose(runner, observation, excerpts):
             job = owned_job(session, runner.id, runner.token, write=True)
             if "lookup_proposed" in job.execution_state:
                 return None
-            current = _current(session, job, runner, step_id, status="observed")
+            current = _current(session, job, runner, step_id, value, status="observed")
             if not current:
                 return None
             active, reading, _, binding = current
-            if reading != value:
-                return None
             selection = Selection(active.version, active.revision, active.digest, choices[0], step_id, reading,
                                   binding, sha256(runner.token.encode()).digest())
             job.execution_state = {**job.execution_state, "lookup_proposed": selection.receipt}

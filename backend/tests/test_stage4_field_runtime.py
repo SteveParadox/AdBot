@@ -2,11 +2,15 @@
 from copy import deepcopy
 
 from sqlalchemy import select
+from sqlalchemy.orm.attributes import flag_modified
 import pytest
 
 from app.agent.runner import AgentRunner
-from app.cognition.skills import registry
-from app.db import AgentStep, AgentTask, MemoryEntry, SkillRevision, Website, transaction
+from app.cognition.memory import experience
+from app.cognition.memory.service import Scope, forget
+from app.cognition.skills import field_validation, registry
+from app.config import settings
+from app.db import AgentStep, AgentTask, Job, MemoryEntry, SkillRevision, Website, transaction
 from field_transfer_probe import CASES, SKILLS, attempt, evaluate, post
 from test_stage4_field_review import form, lab, query, task_id, training  # noqa: F401
 
@@ -18,7 +22,9 @@ def approve(client, item):
     return post(client, f"{SKILLS}/{item['id']}/review", **form(item))
 
 
-async def test_worker_skips_only_selection_with_a_verified_reviewed_scope(client):
+async def test_worker_skips_only_selection_with_a_verified_reviewed_scope(client, monkeypatch):
+    monkeypatch.setattr(settings(), "memory_enabled", True)
+    monkeypatch.setattr(settings(), "agent_memory_enabled", True)
     metrics = {row["mode"]: row for row in await evaluate(client, cases=CASES[:1])}
     assert metrics["training"]["candidates"] == 1
     for phase, row in metrics.items():
@@ -41,6 +47,11 @@ async def test_worker_skips_only_selection_with_a_verified_reviewed_scope(client
         borrowed = [e for e in episodes if e.properties.get("strategy") == "reviewed_field_skill"]
         assert len(borrowed) == 2
         assert all(e.properties["lookup_version"] == str(row.version) for e in borrowed)
+        assert all(experience._valid(e.properties) for e in borrowed)
+        history = experience.summarize(session, Scope(row.owner, row.website_id))
+        cohort, = [c for group in history["groups"] for c in group["strategies"]
+                   if c["strategy"] == "reviewed_field_skill" and c["worker_verified"]]
+        assert cohort["version"] == row.version and cohort["worker_verified"] == 2
 
 
 async def test_site_and_format_bound_scope_rollback_feedback_and_restore(client, lab):  # noqa: F811
@@ -135,3 +146,71 @@ async def test_ineligible_or_substituted_active_version_cannot_consume_last_call
         assert result["terminal"] == "failed" and not result["calls"]
     if change in {"field", "validation"}:
         assert not query(client, site)[0]["compatible"]
+
+
+async def test_validation_is_replayed_once_per_job_never_across_jobs(client, lab, monkeypatch):  # noqa: F811
+    site, browser, initial = await training(client, lab)
+    approve(client, initial)
+    replay = field_validation.evaluate
+    panels = []
+
+    def record(*args, **kwargs):
+        verdict = replay(*args, **kwargs)
+        panels.append(verdict["panel_digest"])
+        return verdict
+
+    monkeypatch.setattr(field_validation, "evaluate", record)
+    for _ in range(2):
+        assert (await attempt(client, browser, site, CASES[0], "approved_limited"))["verified"]
+    assert panels == [initial["validation"]["panel_digest"]] * 2
+
+
+@pytest.mark.parametrize("change", ("forget", "feedback", "source", "authority", "destination", "cancel", "attempt"))
+async def test_approval_cannot_outlive_its_source_actor_or_delivery(client, lab, monkeypatch, change):  # noqa: F811
+    site, browser, initial = await training(client, lab)
+    active = approve(client, initial)
+    original = AgentRunner.verify_research
+    changed = []
+
+    async def mutate(runner, *args, **kwargs):
+        result = await original(runner, *args, **kwargs)
+        with transaction() as session:
+            row = session.get(SkillRevision, active["id"])
+            job = session.get(Job, runner.id)
+            if change == "forget":
+                forget(session, Scope(row.owner, row.website_id), [row.episode_id])
+            elif change == "feedback":
+                session.get(MemoryEntry, row.episode_id).usefulness = -1
+            elif change == "source":
+                source = session.get(Job, row.source_job_id)
+                source.execution_state = {**source.execution_state, "observed_steps": True}
+                # SQLAlchemy otherwise considers equal Python one and true
+                # equivalent assignments and leaves the stored JSON untouched.
+                flag_modified(source, "execution_state")
+                session.flush()
+                session.refresh(source)
+                assert source.execution_state["observed_steps"] is True
+            elif change == "authority":
+                runner.memory_owner = "different-principal"
+            elif change == "destination":
+                site_row = session.get(Website, row.website_id)
+                site_row.configuration = {**site_row.configuration, "excluded_patterns": ["*/local"]}
+            elif change == "attempt":
+                job.execution_state = {**job.execution_state, "lookup_proposed": {}}
+            else:
+                job.cancel_requested = True
+        changed.append(change)
+        return result
+
+    monkeypatch.setattr(AgentRunner, "verify_research", mutate)
+    metrics = await attempt(client, browser, site, CASES[0], "approved")
+    assert changed == [change] and metrics["calls"] == ["verify"]
+    assert not metrics["verified"] and metrics["terminal"] == ("cancelled" if change == "cancel" else "failed")
+    identifier = task_id(site)
+    with transaction() as session:
+        assert not session.get(AgentTask, identifier).result.get("verification", {}).get("complete")
+        row = session.get(SkillRevision, initial["id"])
+        if change == "forget":
+            assert row is None
+        else:
+            assert row.uses == 0
