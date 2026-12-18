@@ -3,7 +3,7 @@
 import pytest
 
 from app.agent.answer_scope import research_gaps
-from app.agent.routing import factual_question
+from app.agent.routing import factual_question, select_route
 from app.research.coverage import coverage_gaps
 from app.research.graph import Observations
 from app.research.requirements import facets
@@ -49,6 +49,44 @@ def test_follow_up_attributes_are_separate_even_when_in_one_clause():
     both_routes(question, passages, [0, 2], complete=False)
     both_routes(question, passages, [0, 1, 2], complete=True)
     both_routes(question, [PRICE, passages[1], "The Clover permit weight is 30 g."], [0, 1, 2], complete=False)
+
+
+@pytest.mark.parametrize("addition", [
+    "Include whether the Acorn permit is renewable.", "Please state whether it is renewable.",
+    "Provide whether it is renewable.", "Mention if the Acorn permit is renewable.",
+])
+def test_embedded_question_has_its_own_positive_or_negative_answer(addition):
+    question = QUESTION + " " + addition + " Cite your source."
+    both_routes(question, [PRICE, OTHER], [0, 1], complete=False)
+    both_routes(question, [PRICE, "The Clover permit is renewable."], [0, 1], complete=False)
+    both_routes(question, [PRICE, "The Acorn permit was renewable."], [0, 1], complete=False)
+    for statement in ["The Acorn permit is renewable.", "The Acorn permit is not renewable."]:
+        both_routes(question, [PRICE, statement], [0, 1], complete=True)
+
+
+@pytest.mark.parametrize("question", [
+    "Why did Grand Park close?", "Where was Grand Park built?",
+    "When did Grand Park open?", "Does South Ward own Grand Park?",
+])
+def test_follow_up_routes_to_research_without_enabling_single_field_lookup(question):
+    request = question + " Include the construction date. Cite your source."
+    assert select_route(request, {}).name == "informational"
+    assert not factual_question(request)
+    assert select_route(request, {"output_format": "json"}).name == "configured_extraction"
+    assert select_route(request, {"allow_form_input": True}).name != "informational"
+    for extra in ("Include the price and pay it.", "Include the amount. Email it.", "Include a citation and upload it."):
+        assert select_route(question + " " + extra, {}).name != "informational"
+
+
+def test_cause_in_a_followup_cannot_be_supplied_by_an_observed_event():
+    question = QUESTION + " Include why it expired."
+    both_routes(question, [PRICE, "The Acorn permit expired on Friday."], [0, 1], complete=False)
+    both_routes(question, [PRICE, "The Acorn permit expired because its term ended."], [0, 1], complete=True)
+
+
+def test_repeated_citation_instructions_do_not_add_an_answer_field():
+    question = QUESTION + " Please include a citation. Cite your source."
+    both_routes(question, [PRICE], [0], complete=True)
 
 
 @pytest.mark.parametrize(("statement", "complete"), [

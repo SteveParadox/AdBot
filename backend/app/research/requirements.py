@@ -42,6 +42,10 @@ _CITATION_TRAILER = re.compile(
 )
 _ATTRIBUTE = r"(?:include|specify|state|mention|supply|give(?: me)?|show|provide|report)"
 _SUPPLEMENT = re.compile(rf"^(?:please )?{_ATTRIBUTE} (.+)")
+_FOLLOW_UP = re.compile(
+    rf"(?<=\?) (?:please |also ){{0,2}}{_ATTRIBUTE} (?:the|its|their|whether|if|why|when|where)"
+    r"(?: (?!and\b|or\b|then\b|to\b)[\w-]+){1,6}[.!]?$", re.I,
+)
 _LEAD = re.compile(
     rf"^(?:please )?(?:(?:verify|confirm|determine|check|tell me|find|{_ATTRIBUTE}|identify|"
     r"calculate|review|examine|investigate)"
@@ -59,7 +63,8 @@ _TEMPORAL = re.compile(r"\b(?:day|date|time|year|month)s?\b")
 _WIDE = re.compile(r"\b(?:best|better|good|recommend(?:ed)?|suitable|top|compare|comparison|versus|vs)\b")
 _COMPARE = re.compile(r"\b(?:compare|comparison|differences? between|versus|vs|differ from|stack up against)\b", re.I)
 _BINARY = re.compile(
-    rf"^(?:(?P<aux>{_AUX})|(?:check|verify|confirm|determine|find out|tell me) (?:whether|if|that)) (?P<body>.+)"
+    rf"^(?:(?P<aux>{_AUX})|(?:check|verify|confirm|determine|find out|tell me|{_ATTRIBUTE}) "
+    r"(?:whether|if|that)) (?P<body>.+)"
 )
 _DESCRIPTION = re.compile(r"^(?:describe|outline|summari[sz]e|explain|tell me (?:more )?about|research) (.+)")
 _SUMMARY = r"(?:(?:main|key|core|general|brief|notable|important) )?(?:overview|summary|description|features?|characteristics?|details?|facts?|information)"
@@ -76,6 +81,11 @@ def question_text(objective):
     policy, permission and source-count checks use the original objective.
     """
     return _CITATION_TRAILER.sub("", " ".join(objective.split()))
+
+
+def leading_question(text):
+    """Identify the route of a question with one short read-only supplement."""
+    return _FOLLOW_UP.sub("", text)
 
 
 def normalized(value):
@@ -245,7 +255,10 @@ def _broad(clause, previous):
     if text.startswith("do not "):
         return []  # An instruction limiting behavior is not a factual claim.
     if match := _BINARY.match(text):
-        return [_scope(match["body"], previous, "proposition", match["aux"] or "")]
+        auxiliary = match["aux"]
+        if not auxiliary and (embedded := re.search(r"\b(is|are|was|were|will|can)\b", match["body"])):
+            auxiliary = embedded[1]
+        return [_scope(match["body"], previous, "proposition", auxiliary or "")]
     if re.fullmatch(r"(?:explain|provide|give) (?:the )?(?:evidence|reasons?|basis|justification) "
                     r"(?:for|behind) (?:the )?(?:ranking|order|recommendation)", text):
         return [Facet(frozenset(), frozenset(), kind="reason")]
@@ -253,7 +266,7 @@ def _broad(clause, previous):
         # The answer supplies the name. The stated operation and object
         # must appear in the selected assertion and its own evidence.
         return [_scope(match[1], previous)]
-    if match := re.fullmatch(r"(?:explain |tell me |determine )?why(?: (.*))?", text):
+    if match := re.fullmatch(rf"(?:(?:explain|tell me|determine|{_ATTRIBUTE}) )?why(?: (.*))?", text):
         return [_scope(match[1] or "", previous, "reason")]
     if match := re.fullmatch(r"(?:explain )?how (?:(?:does|do) )?(.+) (?:work|operate|function)s?", text):
         return [_scope(match[1], previous, "activity")]
@@ -337,6 +350,8 @@ def facets(instruction, *, context=()):
     parts = _SPLIT.split(factual_text(instruction))
     for index, part in enumerate(parts):
         part = re.sub(r"^(?:and )?(?:please )?(?:also )?", "", part)
+        if _CITATION_TRAILER.fullmatch(part):
+            continue
         # In "when and where ...?" the two questions share the entire
         # event, including its subject, tense and predicate. Require both.
         if part in {"when", "where"} and index + 1 < len(parts):
