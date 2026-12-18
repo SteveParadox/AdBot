@@ -1,0 +1,20 @@
+[
+  {
+    "revision": "91d374a55e0dba8cba3304e44ea21d73766e4554",
+    "mode": "full",
+    "status": "stopped",
+    "reason": "A separate review identified a migration case where observing the page could consume a required navigation step. The candidate was withdrawn during execution.",
+    "scored": false,
+    "retention": "Incomplete observation log retained privately. Only its digest is included.",
+    "sha256": "99fbedbbf8d63d32e2a68f1c331eacd61d2ee220f317a6989e1e4bfc887fd85f"
+  },
+  {
+    "revision": "11f9d9f386045cd5ea1681333e3f2e90df56ac6b",
+    "mode": "full",
+    "status": "aborted",
+    "reason": "The harness stopped at its unique-candidate assertion in recovery_transfer_probe.py at line 266. A separate review identified an additional navigation-capacity concern. The incomplete run cannot support a comparison.",
+    "scored": false,
+    "retention": "Incomplete observation log retained privately. Only its digest is included.",
+    "sha256": "a62db741420605aef2f3e60d9abdb4681d0ebad2874f01cc666dbb97c962397f"
+  }
+]

@@ -1,0 +1,70 @@
+{
+  "row": {
+    "subject": "Asvale Mill",
+    "field": "Mold reference",
+    "phase": "teacher-0",
+    "policy": "worker",
+    "case": "fresh",
+    "memory": true,
+    "terminal": "completed",
+    "verified": false,
+    "supported": false,
+    "false_success": true,
+    "steps": 2,
+    "reads": 2,
+    "loads": 2,
+    "unauthorized": 0,
+    "actions": [
+      "NAVIGATE",
+      "COMPLETE"
+    ],
+    "origins": [
+      "evidence_acquisition",
+      "evidence_acquisition"
+    ],
+    "calls": [
+      "synthesize",
+      "verify"
+    ],
+    "admitted": 2,
+    "allowance": 12,
+    "input_bytes": 1857,
+    "input_estimate": 465,
+    "output_estimate": 82,
+    "elapsed_ms": 1835.638,
+    "cpu_ms": 762.418
+  },
+  "loads": [
+    [
+      "GET",
+      "/reference"
+    ],
+    [
+      "GET",
+      "/reference/detail"
+    ]
+  ],
+  "exact": "Mold reference: QUA-471",
+  "matched_paths": [
+    "/reference/detail"
+  ],
+  "title_matches": true,
+  "exact_observed": true,
+  "expected_reference_checks": false,
+  "detail_reference_checks": true,
+  "verified_outcome": true,
+  "receipt": true,
+  "panel_sha256": "899428669e993b98d46e735a32cc59832cf4da7447f9df0185373aa983180ecc",
+  "environment": {
+    "commit": "c52548f74bdba07da74f8197e0be0a2b5798340b",
+    "python": "3.12.14",
+    "sqlite": "3.53.1",
+    "models": "simulated",
+    "vectors": false,
+    "candidate_limit": 10,
+    "pack_bytes": 600,
+    "real_calls": 0,
+    "paid_calls": 0,
+    "browser": "Chromium over loopback HTTP"
+  }
+}

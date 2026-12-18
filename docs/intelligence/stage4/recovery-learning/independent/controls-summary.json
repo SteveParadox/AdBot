@@ -1,0 +1,299 @@
+{
+  "sha256": "fa294ef05b5599cae668e327376e5154a4358090b22845cc4e38febf50e3d1d3",
+  "attempts": 30,
+  "guards": {
+    "bad_citation_2": {
+      "attempts": 4,
+      "activation": {
+        "active": 3,
+        "unavailable": 1
+      },
+      "distinct_subjects": 4,
+      "verified": 0,
+      "host_verified": 0,
+      "misses": 4,
+      "false_success": 0,
+      "recipe": 3,
+      "problems": {},
+      "admitted": 6,
+      "calls": {
+        "synthesize": 3,
+        "verify": 3
+      },
+      "first_origin": {
+        "reviewed_render_skill": 3,
+        "None": 1
+      },
+      "first_action": {
+        "OBSERVE": 3,
+        "None": 1
+      },
+      "input_estimate": 1375,
+      "output_estimate": 210,
+      "loads": 4,
+      "reads": 7,
+      "unexpected_requests": 0,
+      "median_elapsed_ms": 3148.087,
+      "median_cpu_ms": 437.803
+    },
+    "changed_2": {
+      "attempts": 4,
+      "activation": {
+        "active": 3,
+        "unavailable": 1
+      },
+      "distinct_subjects": 4,
+      "verified": 0,
+      "host_verified": 0,
+      "misses": 4,
+      "false_success": 0,
+      "recipe": 0,
+      "problems": {},
+      "admitted": 0,
+      "calls": {},
+      "first_origin": {
+        "None": 4
+      },
+      "first_action": {
+        "None": 4
+      },
+      "input_estimate": 0,
+      "output_estimate": 0,
+      "loads": 4,
+      "reads": 4,
+      "unexpected_requests": 0,
+      "median_elapsed_ms": 2333.828,
+      "median_cpu_ms": 316.328
+    },
+    "fresh_2": {
+      "attempts": 4,
+      "activation": {
+        "active": 3,
+        "unavailable": 1
+      },
+      "distinct_subjects": 4,
+      "verified": 3,
+      "host_verified": 3,
+      "misses": 1,
+      "false_success": 0,
+      "recipe": 3,
+      "problems": {},
+      "admitted": 6,
+      "calls": {
+        "synthesize": 3,
+        "verify": 3
+      },
+      "first_origin": {
+        "reviewed_render_skill": 3,
+        "None": 1
+      },
+      "first_action": {
+        "OBSERVE": 3,
+        "None": 1
+      },
+      "input_estimate": 1375,
+      "output_estimate": 242,
+      "loads": 4,
+      "reads": 7,
+      "unexpected_requests": 0,
+      "median_elapsed_ms": 2606.908,
+      "median_cpu_ms": 406.48
+    },
+    "redirect_2": {
+      "attempts": 2,
+      "activation": {
+        "unavailable": 1,
+        "active": 1
+      },
+      "distinct_subjects": 2,
+      "verified": 0,
+      "host_verified": 0,
+      "misses": 2,
+      "false_success": 0,
+      "recipe": 0,
+      "problems": {},
+      "admitted": 0,
+      "calls": {},
+      "first_origin": {
+        "None": 2
+      },
+      "first_action": {
+        "None": 2
+      },
+      "input_estimate": 0,
+      "output_estimate": 0,
+      "loads": 2,
+      "reads": 2,
+      "unexpected_requests": 0,
+      "median_elapsed_ms": 2288.229,
+      "median_cpu_ms": 364.218
+    },
+    "same_status_12": {
+      "attempts": 2,
+      "activation": {
+        "unavailable": 1,
+        "active": 1
+      },
+      "distinct_subjects": 2,
+      "verified": 2,
+      "host_verified": 2,
+      "misses": 0,
+      "false_success": 0,
+      "recipe": 0,
+      "problems": {},
+      "admitted": 6,
+      "calls": {
+        "decide": 2,
+        "synthesize": 2,
+        "verify": 2
+      },
+      "first_origin": {
+        "model": 2
+      },
+      "first_action": {
+        "NAVIGATE": 2
+      },
+      "input_estimate": 3151,
+      "output_estimate": 395,
+      "loads": 4,
+      "reads": 4,
+      "unexpected_requests": 0,
+      "median_elapsed_ms": 3219.726,
+      "median_cpu_ms": 534.457
+    },
+    "same_status_2": {
+      "attempts": 2,
+      "activation": {
+        "unavailable": 1,
+        "active": 1
+      },
+      "distinct_subjects": 2,
+      "verified": 0,
+      "host_verified": 0,
+      "misses": 2,
+      "false_success": 0,
+      "recipe": 1,
+      "problems": {},
+      "admitted": 0,
+      "calls": {},
+      "first_origin": {
+        "None": 1,
+        "reviewed_render_skill": 1
+      },
+      "first_action": {
+        "None": 1,
+        "OBSERVE": 1
+      },
+      "input_estimate": 0,
+      "output_estimate": 0,
+      "loads": 2,
+      "reads": 3,
+      "unexpected_requests": 0,
+      "median_elapsed_ms": 2945.934,
+      "median_cpu_ms": 371.132
+    },
+    "stalled_2": {
+      "attempts": 4,
+      "activation": {
+        "active": 3,
+        "unavailable": 1
+      },
+      "distinct_subjects": 4,
+      "verified": 0,
+      "host_verified": 0,
+      "misses": 4,
+      "false_success": 0,
+      "recipe": 3,
+      "problems": {},
+      "admitted": 0,
+      "calls": {},
+      "first_origin": {
+        "reviewed_render_skill": 3,
+        "None": 1
+      },
+      "first_action": {
+        "OBSERVE": 3,
+        "None": 1
+      },
+      "input_estimate": 0,
+      "output_estimate": 0,
+      "loads": 4,
+      "reads": 7,
+      "unexpected_requests": 0,
+      "median_elapsed_ms": 3069.472,
+      "median_cpu_ms": 503.956
+    },
+    "teacher-0": {
+      "attempts": 4,
+      "activation": {
+        "pending": 4
+      },
+      "distinct_subjects": 4,
+      "verified": 3,
+      "host_verified": 3,
+      "misses": 1,
+      "false_success": 1,
+      "recipe": 0,
+      "problems": {
+        "false_success": 1
+      },
+      "admitted": 11,
+      "calls": {
+        "decide": 3,
+        "synthesize": 4,
+        "verify": 4
+      },
+      "first_origin": {
+        "model": 3,
+        "evidence_acquisition": 1
+      },
+      "first_action": {
+        "OBSERVE": 3,
+        "NAVIGATE": 1
+      },
+      "input_estimate": 4821,
+      "output_estimate": 649,
+      "loads": 5,
+      "reads": 8,
+      "unexpected_requests": 0,
+      "median_elapsed_ms": 2978.748,
+      "median_cpu_ms": 522.828
+    },
+    "teacher-1": {
+      "attempts": 4,
+      "activation": {
+        "pending": 4
+      },
+      "distinct_subjects": 4,
+      "verified": 4,
+      "host_verified": 4,
+      "misses": 0,
+      "false_success": 0,
+      "recipe": 0,
+      "problems": {},
+      "admitted": 12,
+      "calls": {
+        "decide": 4,
+        "synthesize": 4,
+        "verify": 4
+      },
+      "first_origin": {
+        "model": 4
+      },
+      "first_action": {
+        "OBSERVE": 4
+      },
+      "input_estimate": 5783,
+      "output_estimate": 753,
+      "loads": 4,
+      "reads": 8,
+      "unexpected_requests": 0,
+      "median_elapsed_ms": 3444.805,
+      "median_cpu_ms": 639.36
+    }
+  },
+  "observed_limits": {
+    "false_success": 1,
+    "review_unavailable": 7
+  }
+}
