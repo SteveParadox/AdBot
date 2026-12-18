@@ -118,4 +118,3 @@ def grade(path):
 
 if __name__ == "__main__":
     print(json.dumps({Path(p).name: grade(Path(p)) for p in sys.argv[1:]}, indent=2, sort_keys=True))
-

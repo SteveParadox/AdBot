@@ -14,3 +14,4 @@ docs/intelligence/stage4/reviews/authority/*.json linguist-generated=true
 docs/intelligence/stage4/reviews/dispatch/*.json linguist-generated=true
 docs/intelligence/stage4/reviews/coordination/*.json linguist-generated=true
 docs/intelligence/stage4/reviews/effects/raw/**/* linguist-generated=true
+docs/intelligence/stage4/team-review/PROTOCOL.md whitespace=-blank-at-eof
