@@ -307,7 +307,14 @@ def facets(instruction, *, context=()):
     """Carry an explicit antecedent into coordinated questions, including split criteria."""
     subject = next((item.subject for item in context if item.subject), frozenset())
     result = []
-    for part in _SPLIT.split(_clean(instruction)):
+    parts = _SPLIT.split(_clean(instruction))
+    for index, part in enumerate(parts):
+        # In "when and where ...?" the two questions share the entire
+        # event, including its subject, tense and predicate. Require both.
+        if part in {"when", "where"} and index + 1 < len(parts):
+            second, _, event = parts[index + 1].partition(" ")
+            if second in {"when", "where"} and event:
+                part = f"{part} {event}"
         for facet in _parse(part.removeprefix("and "), subject):
             if facet.subject or facet.predicate or facet.temporal or facet.kind in {"unresolved", "reason"}:
                 result.append(facet)

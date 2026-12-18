@@ -222,11 +222,23 @@ def informational_question(objective):
     ))
 
 
+def _question_text(objective):
+    # A separate citation request belongs to the answer format. Only strip
+    # a closed noun phrase, e.g. "cite the register" is not a signup
+    # instruction. No following clause, conjunction or free text is allowed.
+    # Keep the original objective for planning, permissions and verification.
+    return re.sub(
+        r"(?<=[?.!]) (?:please )?(?:cite (?:sources?|references?|(?:the|your|this|that|an?) [\w-]+)"
+        r"|(?:include|provide|give) (?:an? |the |your )?(?:citations?|sources?|references?))[.!]?$",
+        "", " ".join(objective.split()), flags=re.I,
+    )
+
+
 def factual_question(objective):
     """Recognize a read-only question, optionally preceded by a source to open."""
     from .semantic_routing import read_only_candidate
 
-    text = " ".join(objective.split())
+    text = _question_text(objective)
     if (len(text) > 600 or not read_only_candidate(text) or requested_operation(text)
             or re.search(r"\b(?:then|afterwards|compare|recommend|write|draft|create|generate|export|"
                          r"filter|sort|select|choose|press|type|navigate away|switch|should|would)\b", text, re.I)):
@@ -325,7 +337,7 @@ def select_route(objective, options, has_dataset=False):
 
         if read_only_candidate(objective) and (quantity_request(objective) or {}).get("unit") == "claims":
             return ExecutionRoute("research", "Gather distinct cited statements for each requested topic.")
-    intent = execution_intent(objective)["category"]
+    intent = execution_intent(_question_text(objective))["category"]
     if intent == "comparison":
         from .research import comparison_entities
 
