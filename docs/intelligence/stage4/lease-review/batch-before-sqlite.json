@@ -1,0 +1,34 @@
+{
+  "revision": "aaaab2fc94d1f8d2a7154a9266497b3d2a4e3e6a",
+  "database": "sqlite",
+  "version": "3.53.1",
+  "python": "3.12.14",
+  "suite": "batch-review-v1",
+  "model_calls": 0,
+  "browser_actions": 0,
+  "test_sha256": "660d9c2ac2d9d17be84a04b0840bf582d78a6729fbd40f6ec25cb9acc566467e",
+  "batch_sha256": "87b57d5058f8f1eb5db10fb43ba0744e7caf7883f0c07aae60a4e2743e66eb4f",
+  "pytest_exit": 0,
+  "elapsed_ms": 3743.981,
+  "outcomes": {
+    "passed": 2
+  },
+  "cases": [
+    {
+      "case": "tests/test_stage4_release_batch.py::test_recovery_releases_each_expired_delivery_independently[agent]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 543.179,
+      "claim": "ok",
+      "recovery": "ok"
+    },
+    {
+      "case": "tests/test_stage4_release_batch.py::test_recovery_releases_each_expired_delivery_independently[crawl]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 615.635,
+      "claim": "ok",
+      "recovery": "ok"
+    }
+  ]
+}

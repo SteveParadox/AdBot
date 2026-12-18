@@ -27,6 +27,13 @@ EXTRA = {
     "assignment": Path("tests/test_stage4_assignment_recovery.py"),
     "redelivery": Path("tests/test_stage4_redelivery.py"),
     "dispatch": Path("tests/test_stage4_dispatch.py"),
+    "release": Path("tests/test_stage4_release_order.py"),
+    "batch": Path("tests/test_stage4_release_batch.py"),
+}
+COMBINED = {
+    "v1": ("assignment", "redelivery", "dispatch"),
+    "v2": ("assignment", "redelivery", "dispatch", "release"),
+    "v3": ("assignment", "redelivery", "dispatch", "release", "batch"),
 }
 ORIGINAL = [
     "tests/test_api.py::test_expired_worker_recovery_and_fencing",
@@ -91,7 +98,7 @@ def run():
     parser.add_argument("--database", required=True, choices=["sqlite", "postgres"])
     suite = parser.add_mutually_exclusive_group()
     suite.add_argument("--original", action="store_true")
-    suite.add_argument("--combined", action="store_true")
+    suite.add_argument("--combined", nargs="?", const="v1", choices=tuple(COMBINED))
     for name in EXTRA:
         suite.add_argument("--" + name, action="store_const", const=name, dest="additional")
     args = parser.parse_args()
@@ -113,7 +120,8 @@ def run():
         os.chdir(temp / "backend")
         sys.path.insert(0, os.getcwd())
         shutil.copyfile(ROOT / "backend" / TEST, TEST)
-        modules = {name: path for name, path in EXTRA.items() if args.combined or name == args.additional}
+        selected = COMBINED.get(args.combined, (args.additional,))
+        modules = {name: path for name, path in EXTRA.items() if name in selected}
         for extra in modules.values():
             shutil.copyfile(ROOT / "backend" / extra, extra)
         if args.combined:
@@ -139,7 +147,7 @@ def run():
         os.chdir(ROOT)
     print(json.dumps({
         "revision": sha, "database": args.database, "version": version, "python": platform.python_version(),
-        "suite": "original" if args.original else "combined-review-v1" if args.combined else
+        "suite": "original" if args.original else f"combined-review-{args.combined}" if args.combined else
                  f"{args.additional or 'lease'}-review-v1",
         "model_calls": 0, "browser_actions": 0,
         "test_sha256": hashlib.sha256((ROOT / "backend" / TEST).read_bytes()).hexdigest(),

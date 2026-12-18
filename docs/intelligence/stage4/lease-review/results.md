@@ -1,5 +1,7 @@
 # SQL ownership and recovery experiment
 
+This report covers the first two repair rounds. The [delivery and control follow-up](recovery.md) records additional cases with missing reservations and interrupted pauses. The [cleanup order report](release.md) contains the final combined run, including two PostgreSQL deadlocks discovered during review.
+
 The working branch was `study-leases-integration`. The starting revision was `18d23d9b786c69de1093ca932056ae10d40c5a8d`. The first repair was `11edb8d4bc2f888bc1cf1e35e38e3eb5f2a93f01`. The extended repair with the assignment and startup checks was `d9cc4efcb76f195a739fe181d6a8b82918f67fd1`. The [initial audit](audit.md) describes the failure mechanisms. These measurements cover the SQL coordination path and synthetic workers, with no live browser or model calls.
 
 ## Matched outcomes
