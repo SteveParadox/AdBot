@@ -15,7 +15,7 @@ from .offline_nli import COUNTER, LocalInference, Unavailable, installed
 from .routing import literal_category, literal_tag, words
 
 
-POLICY_VERSION = "membership-v4"
+POLICY_VERSION = "membership-v4.1"
 
 
 def _result(item, verdict="unknown", evidence="", method="insufficient"):
@@ -179,7 +179,7 @@ def _label_verdict(model, review):
 
 def _scope(model, review):
     description, reading = review.evidence, review.reading
-    if reading.unbounded_distance:
+    if reading.pending or reading.unbounded_distance:
         return "unknown"
     checks = [("This can be used without " if word == "without" else "It is near ") + value + "."
               for word, value in reading.conditions]

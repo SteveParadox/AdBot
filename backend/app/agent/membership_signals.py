@@ -79,10 +79,13 @@ _UNANSWERED = re.compile(
     r"\b(?:who|what|which|where|how|whether|about|if|to discuss)\b"
 )
 _CURRENT_OFFER = _pattern(r"offers?|includes?|provides?|sell(?:s)?|suppl(?:y|ies)")
-_NONCURRENT = _pattern(
-    r"(?:\w{3,}ed|was|were) (?:[\w'-]+ ){0,2}(?:in|during|until|before) [12]\d{3}|"
+_DATED = _pattern(
+    r"(?:\w{3,}ed|was|were) (?:[\w'-]+ ){0,2}(?:in|during|until|before) [12]\d{3}"
+)
+_PROPOSED = _pattern(
     r"on (?:[\w'-]+ ){0,2}roadmap|proposed for|under consideration|set to launch|planned for"
 )
+_PRESENT = _pattern(r"now|at present|currently|current|today")
 _DISTANCE = _pattern(r"(?:(?:kilo)?met(?:er|re)s?|miles?|km|mi|yds?|yards?)(?: away)? from")
 _IRREALIS = _pattern(r"may|might|will|would|if|unless|could|planned|proposed|used to|pending")
 _TRANSFER = _pattern(r"(?:for|to|by|from|with) (?:[\w'-]+ ){1,5}who(?:se|m)?")
@@ -189,19 +192,32 @@ def _conditional_identity(text, subject):
     return False
 
 
-def _noncurrent(text, subject):
-    """A dated introduction or a plan cannot establish current availability."""
-    if not _NONCURRENT.search(text):
-        return False
-    terms = _terms(subject)
-    stale = False
-    for statement in re.split(r"[.!?;]", text):
-        if not terms & _terms(statement):
-            continue
-        if not _NONCURRENT.search(statement):
-            return False
-        stale = True
-    return stale
+def _availability(text, subject):
+    """Identify present claims separately from proposals and past launches.
+
+    A plan alone establishes neither verdict. A different current activity
+    can justify rejection on the full evidence. A match needs independent
+    support for the requested activity in a present statement.
+    """
+    proposed = bool(_PROPOSED.search(text))
+    if not proposed and not _DATED.search(text):
+        return "ordinary"
+    terms, noun = _terms(subject), _noun(subject)
+    present = False
+    for clause in re.split(r"[.!?;]|\b(?:but|however|whereas)\b", text):
+        if _DATED.search(clause):
+            proposed |= bool(terms & _terms(clause))
+        elif not (_PROPOSED.search(clause) or _IRREALIS.search(clause) or has_denial(clause)):
+            # A repeated reference in a question or a dependent phrase
+            # does not make the requested offering current.
+            mention = noun.search(clause)
+            if (mention and _OWN_OFFER.fullmatch(clause[:mention.start()].strip())
+                    and not clause[mention.end():].strip()):
+                return "ordinary"
+            present |= bool(_CURRENT_OFFER.search(clause) or _PRESENT.search(clause))
+    if not present:
+        return "unresolved"
+    return "pending" if proposed else "ordinary"
 
 
 def recipient_missing(text, subject, audience):
@@ -399,6 +415,7 @@ class Reading:
     requirement: str
     conditions: tuple[tuple[str, str], ...]
     unbounded_distance: bool
+    pending: bool
     features: dict[str, float]
 
 
@@ -448,7 +465,9 @@ def read(item, subject):
     ):
         incomplete = True
     unbounded_distance = _unbounded_distance(text, conditions)
-    incomplete = incomplete or _noncurrent(text, subject)
+    availability = _availability(text, subject)
+    incomplete = incomplete or availability == "unresolved"
+    pending = availability == "pending"
     secondary = external or bool(not direct and not incomplete and (role or _other_actor(text, subject)))
     conflict = retracted(text) or _conflicting(text, denied, mention, direct=direct, secondary=secondary)
     weak = bool(_PROMOTIONAL.search(lead if direct else text))
@@ -466,7 +485,7 @@ def read(item, subject):
                       (not direct and _SELF_SERVICE.search(text) and _NOT_SUPPLIED.search(text)))
     features = {
         "assertion": float(direct),
-        "scope_gap": float(missing_scope),
+        "scope_gap": float(missing_scope or pending),
         "denial": float(denial_signal),
         "limited_claim": float(limitation),
         "detail": math.log1p(min(12, (len(seen) + len(words(text))) / 2)),
@@ -480,4 +499,4 @@ def read(item, subject):
             else:
                 excluded = True
     return Reading(conflict, incomplete, secondary, excluded, excluded_audience, explicit, audience, requirement,
-                   conditions, unbounded_distance, features)
+                   conditions, unbounded_distance, pending, features)

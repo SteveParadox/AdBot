@@ -329,3 +329,69 @@ def test_a_function_or_independent_offer_keeps_its_support(description):
     item = _request("handwritten note recognition software", description)
     result, = evaluate([item], model=IndependentConditions())
     assert result["prediction"] == "match"
+
+
+class RejectOffering:
+    def __init__(self):
+        self.calls = []
+
+    def score(self, premise, hypothesis, asset=None):
+        self.calls.append((premise, hypothesis))
+        return (.97, .01, .02) if asset else .01
+
+
+@pytest.mark.parametrize("description", [
+    "Deep cleaning is on the roadmap, but our current crew only removes rubbish.",
+    "We offer rubbish collection. Deep office cleaning is planned for later this year.",
+    "A deep cleaning service is under consideration. At present we only collect rubbish.",
+])
+def test_a_proposal_cannot_prevent_independent_rejection_of_a_different_current_activity(description):
+    from app.agent.membership import evaluate
+
+    row = _request("deep cleaning services", description)
+    model = RejectOffering()
+    result, = evaluate([row], model=model)
+    assert result["prediction"] == "nonmatch"
+    assert len(model.calls) == 6
+    assert all(description in query for query in model.calls)
+
+
+@pytest.mark.parametrize("subject", ["deep cleaning services", "deep cleaning services for families"])
+def test_the_proposed_activity_alone_cannot_authorize_a_positive_decision(subject):
+    from app.agent.membership import evaluate
+
+    description = "We provide waste disposal. Deep cleaning services for families are planned for next season."
+    result, = evaluate([_request(subject, description)], model=IndependentConditions())
+    assert result["prediction"] == "unknown"
+
+
+@pytest.mark.parametrize("description", [
+    "Our first commercial washer was launched in 1999. Explore our latest collection.",
+    "Self-service washers are on the roadmap. We might offer dryers later.",
+    "A commercial washer is under consideration. A second product is on the roadmap.",
+])
+def test_no_current_business_cannot_support_a_definite_judgment(description):
+    from app.agent.membership import evaluate
+
+    result, = evaluate([_request("commercial dryers", description)], model=object())
+    assert result["prediction"] == "unknown"
+
+
+def test_an_independent_active_offer_survives_a_related_proposal():
+    from app.agent.membership import evaluate
+
+    item = _request("deep cleaning services", "We provide deep cleaning services. Weekly cleaning is under consideration.")
+    result, = evaluate([item], use_installed=False)
+    assert result["prediction"] == "match"
+
+
+@pytest.mark.parametrize("description", [
+    "Deep cleaning services are planned for next winter. Our customers also ask about deep cleaning services.",
+    "Deep cleaning services are under consideration. We offer equipment for deep cleaning services.",
+    "We offer equipment today. Intensive washing is planned for next winter.",
+])
+def test_a_second_mention_or_different_wording_does_not_confirm_a_proposal(description):
+    from app.agent.membership import evaluate
+
+    result, = evaluate([_request("deep cleaning services", description)], model=IndependentConditions())
+    assert result["prediction"] != "match"
