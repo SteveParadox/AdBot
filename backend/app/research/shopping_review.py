@@ -48,6 +48,8 @@ def _bound(product, evidence, sources, country):
     }
     if stamp["valid_until"] != offer.get("priceValidUntil") or any(product[k] != v for k, v in expected.items()):
         return False
+    if "seller_observed" in product and product["seller_observed"] is not bool(offer.get("seller")):
+        return False
     if stamp["volatile_fields"] != bool(offer.get("price") or offer.get("availability")):
         return False
     # Expiry can redact volatile data. It cannot change an observed value or
@@ -108,13 +110,13 @@ def _observed_identities(claims, evidence, products):
         # establish eligibility, independent quantity or a purchase total.
         raw = json.loads(row["quote"])
         yield {"evidence_id": key, "source_id": row["source_id"], "name": raw["product"],
-               "retailer": raw["offer"].get("seller"),
+               "retailer": raw["offer"].get("seller"), "seller_observed": bool(raw["offer"].get("seller")),
                "model": raw["model"], "category": raw.get("category", "")}
 
 
 def _scoped_claims(request, claims, evidence, products):
     """Keep unrelated goods in observations, outside factual support and learning."""
-    if not request.subject and not request.criteria.seller:
+    if not request.subject and not request.criteria.seller_required:
         return claims
     relevant = set()
     other = defaultdict(list)

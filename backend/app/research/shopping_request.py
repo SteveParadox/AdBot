@@ -33,9 +33,9 @@ _PROPERTY = re.compile(
 _BOUNDARY = re.compile(
     r" (?:below|under|up(?: to)?|at most|costing|priced?|less than|no more than|cheaper than|"
     r"above|over|more than|greater than|no less than|not less than|between|"
-    r"(?:sold|offered|listed|supplied)(?= (?:by|from)\b|$)|"
+    r"(?:not )?(?:sold|offered|listed|supplied)(?= (?:by|from)\b|$)|not from|"
     r"budget|within|in|from|with|for|that|and|near|by|across|available|each|to|including|at|"
-    r"not more than|not exceeding|maximum|costs?|which|where|on|per|except|excluding|"
+    r"not more than|not exceeding|maximum|costs?|which|where|on|per|except|excluding|exclude|other than|"
     r"(?:not )?(?:made|manufactured|produced))\b|[.!?,;:<>≤]")
 _IDENTITY = r"(?:(?:exact )?same|identical)"
 _ITEM = r"(?:product|model|item)"
@@ -43,6 +43,7 @@ _SAME = re.compile(rf"\b(?:the )?{_IDENTITY} {_ITEM}\b")
 _SHARED_OBJECT = re.compile(rf"^{_IDENTITY} (?P<typed>{_ITEM} of (?:(?:an?|the) )?)?")
 _SHARED_SUFFIX = re.compile(rf" of (?:the )?{_IDENTITY} {_ITEM}\b")
 _SEPARATE = re.compile(r"\b(?:distinct|different|separate|unique) (?:" + "|".join(sorted(_SELLERS)) + r")s\b")
+_NOT_FROM_SELLER = re.compile(r"\bnot from (?=(?:the )?(?:" + "|".join(sorted(_SELLERS)) + r")\b)")
 _STOCK = re.compile(r"\b(?:in[ -]stock|immediately available|available(?: (?:now|immediately))?)\b")
 _RELATION = re.compile(
     r"\b((?:" + "|".join(sorted(_UNITS)) + r")s?) (?:(?:that|who|which) )?"
@@ -160,6 +161,9 @@ def purchase_request(question):
     text = question.casefold()
     request = _COST_QUESTION.sub("find ", text)
     request = _COMMAND.sub("find ", _PROPERTY.sub("", _STOCK.sub("", request)))
+    # Count parsing stops before "from". Keep its negation out of the
+    # product name while item_rules reads the original, unmodified relation.
+    request = _NOT_FROM_SELLER.sub("excluding ", request)
     # The general quantity grammar reserves "second" for durations.
     request = re.sub(r"\b(?:second[ -]hand|pre[ -]owned)\b", "used", request)
     request = re.sub(r"\b(find|show|give|locate) (?:me )?an? (?!list of )", r"\1 one ", request)

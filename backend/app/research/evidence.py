@@ -275,6 +275,7 @@ def product_evidence(doc, source, country):
                 "specifications": {k: v for k, v in raw["specs"].items() if v},
                 "price": price, "currency": currency if price is not None else None,
                 "retailer": offer.get("seller") or source["domain"], "availability": status, "url": product_url,
+                "seller_observed": bool(offer.get("seller")),
                 "warranty": offer.get("warranty") or None, "shipping": offer.get("shipping") or None,
                 "review_summary": raw["rating"], "last_verified": doc.retrieved,
                 "offer_observed_at": observed_at, "offer_valid_until": valid_until or None,
@@ -340,7 +341,8 @@ def rank_products(products, question, country=None):
             product["price"] = product["currency"] = product["availability"] = None
             product.pop("shipping_rate", None)
             product["offer_freshness"] = "stale_or_unknown"
-        key = (canonical_key(product["url"]), product["retailer"], product["price"], product["currency"],
+        key = (canonical_key(product["url"]), product["retailer"], product.get("seller_observed"),
+               product["price"], product["currency"],
                product["availability"], product["name"], product.get("brand"), product["model"], product["gtin"],
                json.dumps(product["variant"], sort_keys=True), json.dumps(product["specifications"], sort_keys=True),
                json.dumps(product.get("shipping_rate"), sort_keys=True))
