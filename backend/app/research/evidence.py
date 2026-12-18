@@ -107,7 +107,11 @@ def text_evidence(doc, source, question):
         for offset, quote in enumerate(re.split(r"(?<=[.!?])\s+", block), 1):
             quote = quote.strip()
             score = len(terms(quote) & keywords) * 2 + context_score
-            if score and 35 <= len(quote) <= 460:
+            # Preserve concise label/value facts. A matching paragraph
+            # cannot make an otherwise unrelated short field relevant.
+            field = (score > context_score and 8 <= len(quote) < 35
+                     and re.fullmatch(r"[^:]{2,}:\s+\S.*", quote))
+            if score and (35 <= len(quote) <= 460 or field):
                 scored.append((score, block_number, offset, quote))
     relevance = lexical_scores(question, [row[3] for row in scored])
     scored = [row for _, row in sorted(zip(relevance, scored), key=lambda pair: (-pair[0], -pair[1][0], pair[1][1], pair[1][2]))]

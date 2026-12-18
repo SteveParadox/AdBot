@@ -15,6 +15,7 @@ from ..research.graph import Observations, cited_measurements, subject_supported
 from ..research.integrity import quoted_support
 from ..research.statements import record_supported
 from .coordination import VERSION, dispatch, reserve as reserve
+from .field_review import FieldReview
 from .research import comparison_number_supported
 from .review_protocol import Assertion, Finding, Review, digest, publication, provenance
 
@@ -37,16 +38,17 @@ def analyze(assertions, excerpts, subjects, factual=True, checkpoint=None):
 class _Counterevidence:
     """Build the deterministic index once, after admission, even for concurrent readers."""
 
-    def __init__(self, observations):
+    def __init__(self, observations, evidence=None, assertions=()):
         self._rows = observations
         self._lock = Lock()
         self._index = None
+        self._fields = FieldReview(evidence or {}, assertions)
 
-    def contrary(self, text, checkpoint):
+    def contrary(self, text, checkpoint, number):
         with self._lock:
             if self._index is None:
                 self._index = Observations({key: {"quote": quote} for key, quote in self._rows}, checkpoint=checkpoint)
-        return self._index.contrary(text)
+        return self._fields.reconcile(number, text, self._index.contrary(text), checkpoint)
 
 
 def challenge(statements, observations, checkpoint=None):
@@ -56,7 +58,7 @@ def challenge(statements, observations, checkpoint=None):
     for number, text in statements:
         if checkpoint:
             checkpoint()
-        contrary = index.contrary(text, checkpoint)
+        contrary = index.contrary(text, checkpoint, number)
         if contrary:
             findings.append(Finding("critic", number, "conflicting_observation", tuple(contrary)))
     return findings
@@ -74,7 +76,7 @@ def investigate(assertions, excerpts, index, checkpoint=None):
         contrary = {}
         citations = ((ref, excerpts[ref]) for ref in item.references)
         for part in cited_measurements(item.text, citations, sources, checkpoint):
-            contrary.update(index.contrary(part, checkpoint))
+            contrary.update(index.contrary(part, checkpoint, item.number))
             if len(contrary) >= 20:
                 break
         if contrary:
@@ -138,7 +140,7 @@ async def review(runner, claims, verification, claim_checks, evidence, subjects=
         binding = assignment.binding(claims, verification, evidence)
         excerpts = MappingProxyType({key: evidence[key]["quote"] for item in assertions for key in item.references})
         statements = tuple((item.number, item.text) for item in assertions)
-        counterevidence = _Counterevidence(observations)
+        counterevidence = _Counterevidence(observations, evidence, assertions)
         calls = {"analyst": partial(analyze, assertions, excerpts, tuple(subjects), factual),
                  "critic": partial(challenge, statements, counterevidence)}
         if "researcher" in assignment.roles:
@@ -210,7 +212,7 @@ def _recheck_legacy(claims, stored, *, verbatim_only):
                               or " ".join(item["text"].split()) != " ".join(stored[refs[0]]["quote"].split())):
             return False
         assertions.append(Assertion(number, item["text"], refs))
-    counterevidence = _Counterevidence(tuple((key, row["quote"]) for key, row in stored.items()))
+    counterevidence = _Counterevidence(tuple((key, row["quote"]) for key, row in stored.items()), stored, assertions)
     excerpts = {ref: stored[ref]["quote"] for item in assertions for ref in item.references}
     return (not analyze(assertions, excerpts, ())
             and not challenge(((item.number, item.text) for item in assertions), counterevidence)

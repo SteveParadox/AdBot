@@ -1,0 +1,402 @@
+[
+  {
+    "objective": "Can you describe Snow Point?",
+    "quote": "Snow Point is a geological refuge.",
+    "expected": true,
+    "missing": [
+      "question_focus"
+    ],
+    "pass": false
+  },
+  {
+    "objective": "Could you summarize the conservation rules?",
+    "quote": "The watershed is near a mountain.",
+    "expected": false,
+    "missing": [],
+    "pass": false
+  },
+  {
+    "objective": "Give me the current exchange rate.",
+    "quote": "A reservoir stores water.",
+    "expected": false,
+    "missing": [],
+    "pass": false
+  },
+  {
+    "objective": "Report the current temperature.",
+    "quote": "The harbour offers canoe rentals.",
+    "expected": false,
+    "missing": [],
+    "pass": false
+  },
+  {
+    "objective": "Find the annual rainfall.",
+    "quote": "The city has four train stations.",
+    "expected": false,
+    "missing": [],
+    "pass": false
+  },
+  {
+    "objective": "Describe the agency and the courthouse.",
+    "quote": "The agency is located by the river.",
+    "expected": false,
+    "missing": [
+      "question_focus"
+    ],
+    "pass": true
+  },
+  {
+    "objective": "Tell me about the agency and the courthouse.",
+    "quote": "The agency was chartered in 2000. The courthouse opened in 2011.",
+    "expected": true,
+    "missing": [],
+    "pass": true
+  },
+  {
+    "objective": "Explain how the recorder works.",
+    "quote": "The recorder processes audio.",
+    "expected": true,
+    "missing": [
+      "question_focus"
+    ],
+    "pass": false
+  },
+  {
+    "objective": "What can the recorder do?",
+    "quote": "The recorder captures audio.",
+    "expected": true,
+    "missing": [],
+    "pass": true
+  },
+  {
+    "objective": "What are the recorder\u2019s main features?",
+    "quote": "The recorder has stereo microphones.",
+    "expected": true,
+    "missing": [
+      "question_focus"
+    ],
+    "pass": false
+  },
+  {
+    "objective": "Give a brief overview of Ember brewery.",
+    "quote": "Ember brewery opened in 1912.",
+    "expected": true,
+    "missing": [],
+    "pass": true
+  },
+  {
+    "objective": "Is Hazel Park open on Mondays?",
+    "quote": "Hazel Park is open on Mondays.",
+    "expected": true,
+    "missing": [],
+    "pass": true
+  },
+  {
+    "objective": "Is Hazel Park open on Mondays?",
+    "quote": "Hazel Park is closed on Mondays.",
+    "expected": false,
+    "missing": [
+      "question_focus"
+    ],
+    "pass": true
+  },
+  {
+    "objective": "Is Hazel Park open on Mondays?",
+    "quote": "Hazel Park might be open on Mondays.",
+    "expected": false,
+    "missing": [
+      "question_focus"
+    ],
+    "pass": true
+  },
+  {
+    "objective": "Is Hazel Park open on Mondays?",
+    "quote": "Hazel Park plans to open on Mondays.",
+    "expected": false,
+    "missing": [],
+    "pass": false
+  },
+  {
+    "objective": "Is Hazel Park open on Mondays?",
+    "quote": "Hazel Park used to open on Mondays.",
+    "expected": false,
+    "missing": [],
+    "pass": false
+  },
+  {
+    "objective": "Is Hazel Park open on Mondays?",
+    "quote": "Hazel Park open on Mondays",
+    "expected": false,
+    "missing": [],
+    "pass": false
+  },
+  {
+    "objective": "Does Willow transport freight?",
+    "quote": "Willow owns a transport freight agency.",
+    "expected": false,
+    "missing": [],
+    "pass": false
+  },
+  {
+    "objective": "Does Willow transport freight?",
+    "quote": "Willow will transport freight next week.",
+    "expected": false,
+    "missing": [],
+    "pass": false
+  },
+  {
+    "objective": "Does Willow transport freight?",
+    "quote": "Willow transports freight.",
+    "expected": true,
+    "missing": [],
+    "pass": true
+  },
+  {
+    "objective": "Does Willow transport freight?",
+    "quote": "Willow never transports freight.",
+    "expected": true,
+    "missing": [],
+    "pass": true
+  },
+  {
+    "objective": "Did the board ratify the agreement?",
+    "quote": "The board ratified the agreement.",
+    "expected": true,
+    "missing": [
+      "question_focus"
+    ],
+    "pass": false
+  },
+  {
+    "objective": "Did the press cost $5?",
+    "quote": "The press cost \u00a35.",
+    "expected": false,
+    "missing": [],
+    "pass": false
+  },
+  {
+    "objective": "Does the press cost $5?",
+    "quote": "The press costs $5.",
+    "expected": true,
+    "missing": [],
+    "pass": true
+  },
+  {
+    "objective": "Does the press cost $5?",
+    "quote": "The press costs $5 per month.",
+    "expected": false,
+    "missing": [],
+    "pass": false
+  },
+  {
+    "objective": "Does the press cost $5 per day?",
+    "quote": "The press costs $5 per day.",
+    "expected": true,
+    "missing": [],
+    "pass": true
+  },
+  {
+    "objective": "Is the centre licensed?",
+    "quote": "The centre is not licensed.",
+    "expected": true,
+    "missing": [],
+    "pass": true
+  },
+  {
+    "objective": "Verify whether Eagle Station has storage.",
+    "quote": "Eagle Station has parcel storage.",
+    "expected": true,
+    "missing": [],
+    "pass": true
+  },
+  {
+    "objective": "Where was the bridge built?",
+    "quote": "The bridge was built yesterday.",
+    "expected": false,
+    "missing": [],
+    "pass": false
+  },
+  {
+    "objective": "Why did the pier collapse?",
+    "quote": "The pier collapsed because of flooding.",
+    "expected": true,
+    "missing": [],
+    "pass": true
+  },
+  {
+    "objective": "Why did the pier collapse?",
+    "quote": "The pier collapsed because of unknown causes.",
+    "expected": false,
+    "missing": [
+      "question_focus"
+    ],
+    "pass": true
+  },
+  {
+    "objective": "Is this true?",
+    "quote": "The account is true.",
+    "expected": false,
+    "missing": [
+      "question_focus"
+    ],
+    "pass": true
+  },
+  {
+    "objective": "Should the components be frozen?",
+    "quote": "The report tracks exposure rates.",
+    "expected": false,
+    "missing": [],
+    "pass": false
+  },
+  {
+    "objective": "How do I reset a projector?",
+    "quote": "Projectors were invented in the nineteenth century.",
+    "expected": false,
+    "missing": [],
+    "pass": false
+  },
+  {
+    "objective": "Which of the two systems responds faster?",
+    "quote": "The pump uses solar power.",
+    "expected": false,
+    "missing": [
+      "question_focus"
+    ],
+    "pass": true
+  },
+  {
+    "objective": "Tell me whether the ORB can issue refunds.",
+    "quote": "The ORB can issue refunds.",
+    "expected": true,
+    "missing": [],
+    "pass": true
+  },
+  {
+    "objective": "Check if the ORB issues refunds.",
+    "quote": "The ORB can issue refunds.",
+    "expected": true,
+    "missing": [],
+    "pass": true
+  },
+  {
+    "objective": "Find out if the generator consumes water.",
+    "quote": "The generator does not consume water.",
+    "expected": true,
+    "missing": [],
+    "pass": true
+  },
+  {
+    "objective": "Will the train operate tomorrow?",
+    "quote": "The train will operate tomorrow.",
+    "expected": true,
+    "missing": [],
+    "pass": true
+  },
+  {
+    "objective": "Does the detector log requests?",
+    "quote": "The detector does not currently log requests.",
+    "expected": true,
+    "missing": [],
+    "pass": true
+  },
+  {
+    "objective": "Does the detector log requests?",
+    "quote": "The detector can log requests if monitoring is enabled.",
+    "expected": false,
+    "missing": [
+      "question_focus"
+    ],
+    "pass": true
+  },
+  {
+    "objective": "Does the detector log requests?",
+    "quote": "The detector has a log. Requests wait in the queue.",
+    "expected": false,
+    "missing": [
+      "question_focus"
+    ],
+    "pass": true
+  },
+  {
+    "objective": "Does the detector log requests?",
+    "quote": "The detector formerly logged requests.",
+    "expected": false,
+    "missing": [
+      "question_focus"
+    ],
+    "pass": true
+  },
+  {
+    "objective": "Is the grant available?",
+    "quote": "The grant is not available.",
+    "expected": true,
+    "missing": [
+      "question_focus"
+    ],
+    "pass": false
+  },
+  {
+    "objective": "Is the grant available?",
+    "quote": "The grant status is unknown.",
+    "expected": false,
+    "missing": [
+      "question_focus"
+    ],
+    "pass": true
+  },
+  {
+    "objective": "Show the height of Beacon Hill.",
+    "quote": "Beacon Hill has a height of 215 metres.",
+    "expected": true,
+    "missing": [],
+    "pass": true
+  },
+  {
+    "objective": "What is the definition of radiometry?",
+    "quote": "Radiometry measures optical radiation.",
+    "expected": true,
+    "missing": [
+      "question_focus"
+    ],
+    "pass": false
+  },
+  {
+    "objective": "Can you explain why the power failed?",
+    "quote": "The power failed due to a storm.",
+    "expected": true,
+    "missing": [
+      "question_focus"
+    ],
+    "pass": false
+  },
+  {
+    "objective": "How soon does the permit expire?",
+    "quote": "The permit contains a serial number.",
+    "expected": false,
+    "missing": [],
+    "pass": false
+  },
+  {
+    "objective": "Calculate the area of a square.",
+    "quote": "The ferry travels to the port.",
+    "expected": false,
+    "missing": [],
+    "pass": false
+  },
+  {
+    "objective": "Review grant eligibility.",
+    "quote": "An internal observatory publishes weather data.",
+    "expected": false,
+    "missing": [],
+    "pass": false
+  },
+  {
+    "objective": "Summary of the port expansion?",
+    "quote": "Regional power production expanded this year.",
+    "expected": false,
+    "missing": [
+      "question_focus"
+    ],
+    "pass": true
+  }
+]

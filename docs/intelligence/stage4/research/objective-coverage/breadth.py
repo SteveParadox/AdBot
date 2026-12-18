@@ -27,7 +27,7 @@ PANEL = (
 )
 
 
-async def run(probe, tree):
+def prepare(probe, tree):
     # Reuse the independent panel's isolated configuration and the candidate's
     # synthetic evidence fixture. No expected answer is passed to Research.
     if hashlib.sha256(probe.read_bytes()).hexdigest() != "5d71607519ec79a3cac3cec4844721d985ff30a9de2e758005ea27b4a9de5633":
@@ -35,6 +35,25 @@ async def run(probe, tree):
     sys.argv = [str(probe), str(tree)]
     runpy.run_path(str(probe))
     sys.path.insert(0, str(tree / "backend/tests"))
+
+
+def language():
+    """Replay frozen lexical development examples through the shared veto."""
+    from app.research.coverage import coverage_gaps
+    from test_factual_obligations import fixture
+
+    original = Path(__file__).with_name("language-before.json").read_bytes()
+    if hashlib.sha256(original).hexdigest() != "ad9e7a946f5e5d25c724e0b74156fd911d4b81b6e3d9459245a81b686fd3cbe1":
+        raise ValueError("Language panel changed")
+    rows = []
+    for example in json.loads(original):
+        claims, evidence = fixture(example["quote"])
+        gaps = coverage_gaps(example["objective"], [], claims, evidence)
+        rows.append({**example, "missing": gaps, "pass": (not gaps) == example["expected"]})
+    return rows
+
+
+async def run():
     from test_research_objective import OBSERVED, answer, engine
 
     rows = []
@@ -55,4 +74,6 @@ async def run(probe, tree):
 
 
 if __name__ == "__main__":
-    print(json.dumps(asyncio.run(run(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve())), indent=2))
+    lexical = sys.argv[3:] == ["--language"]
+    prepare(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve())
+    print(json.dumps(language() if lexical else asyncio.run(run()), indent=2))

@@ -6,28 +6,30 @@ topic is necessary for completion, never sufficient evidence of entailment.
 """
 from collections import defaultdict
 from dataclasses import dataclass
+from functools import cached_property
 import re
 
+from .comparison import RELATION
+from .field_values import answer_values, counted, event_time, priced
 from .integrity import MONEY, NUMBER, quantities
 from .ranking import TOKEN, domain_group, supporting_lineages
-from .requirements import fact_limits, facets, normalized, source_limit, terms
-from .statements import NEGATION, statements
+from .requirements import comparison_facets, fact_limits, facets, normalized, proposition, source_limit, terms
+from .statements import DENIAL, NEGATION, declared_status, statements
 
 
-_TIME = re.compile(
-    r"\b(?:[12]\d{3}|[01]?\d[.:][0-5]\d|2[0-3]:[0-5]\d|\d{1,2}\s*[ap]\.?m\.?|"
-    r"\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|"
-    r"(?:mon|tues|wednes|thurs|fri|satur|sun)days?|weekdays?|weekends?|"
-    r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may(?= \d)|jun(?:e)?|jul(?:y)?|"
-    r"aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|"
-    r"tomorrow|today|yesterday|noon|midnight|daily|monthly|annually|weekly|"
-    r"every (?:day|week|year|hour)|(?:next|this|last) (?:year|month|week))\b", re.I,
-)
 _CONDITION = re.compile(r"\b(?:if|once|upon|after|before|during|whenever|when|until)\b", re.I)
+_REASON = re.compile(r"\b(?:because|due to|owing to|caused by|as a result of|on account of)\s+\w", re.I)
+_TENTATIVE = re.compile(r"\b(?:if|unless|might|could|subject to|possibly|potentially|pending|proposed|scheduled|"
+                        r"may(?= [a-z])|plans? to|planned to|expected to|hopes? to|used to|formerly|previously)\b", re.I)
+_WHERE = re.compile(r"(?i:\b(?:at|in|near|from|on|inside|within|outside|across)\s+(?:the\s+)?)"
+                    r"([A-Z][^\W\d_]+(?:[- ][A-Z][^\W\d_]+){0,4}|"
+                    r"(?i:(?:north|south|east|west)(?:east|west)?(?:ern)?\s+[^\W\d_]+))")
 _FIELD = re.compile(r"^[^:]{1,60}:\s+\S")
-_UNKNOWN = re.compile(r"\b(?:unknown|unconfirmed|unspecified|not (?:yet )?(?:available|known|confirmed|stated|given|specified))\b", re.I)
+_UNKNOWN = re.compile(r"\b(?:unknown|unconfirmed|unspecified|undisclosed|not (?:yet )?(?:known|confirmed|stated|given|specified))\b"
+                      r"|:\s*(?:n/?a|tb[da]|pending|unavailable|not applicable)[.!]?\s*$", re.I)
 _PRICE = terms("price cost")
 _FREE = terms("free")
+_ACTIVITIES = terms("function activity purpose operations capability")
 _WEAK = terms("only also both latest current currently use used very all some now report according here")
 _MAX_REQUIREMENTS = 32
 _MAX_COMPARISONS = 100_000
@@ -35,6 +37,7 @@ _MAX_COMPARISONS = 100_000
 
 @dataclass(frozen=True)
 class Part:
+    text: str
     words: frozenset[str]
     identity: tuple[str, ...]
     temporal: bool
@@ -42,22 +45,106 @@ class Part:
     values: frozenset
     currency_label: frozenset[str] | None
     negative: bool
+    reason: bool
+    tentative: bool
+    location: bool
+
+    @cached_property
+    def measures(self):
+        return answer_values(self.text, self.values)
+
+    @cached_property
+    def field_label(self):
+        return terms(self.text.partition(":")[0]) if _FIELD.match(self.text) else frozenset()
+
+    @cached_property
+    def status(self):
+        return declared_status(self.text)
+
+    def denies(self, facet):
+        if facet.status and self.status:
+            return self.status[1] != facet.status[1]
+        return self.negative
 
     def about(self, facet, context):
+        if facet.kind == "unresolved" or not facet.subject <= self.words | context:
+            return False
+        if (not facet.subject <= self.words and self.field_label
+                and self.field_label - facet.predicate - facet.subject):
+            # A field label can name a different entity under a page heading.
+            return False
+        if facet.kind == "proposition":
+            return self.asserts(facet)
         requested_denial = "not" in facet.subject or "not" in facet.predicate
-        return facet.subject <= (self.words | context) and self.negative == requested_denial
+        return self.negative == requested_denial
 
     def answers(self, facet, context):
         if not self.about(facet, context) or not (facet.predicate - _PRICE) <= self.words:
             return False
-        if facet.temporal and not (self.temporal or facet.conditional and self.condition):
+        if facet.kind == "reason" and (not self.reason or self.tentative):
             return False
+        if facet.kind == "activity" and not self.activity(facet.subject):
+            return False
+        if facet.kind == "definition" and not (self.activity(facet.subject) or {"is", "are"} & set(self.identity)):
+            return False
+        if facet.kind == "location" and not self.location:
+            return False
+        if facet.temporal:
+            if facet.auxiliary in {"did", "was", "were"} and self.tentative:
+                return False
+            if not (self.temporal or facet.conditional and self.condition):
+                return False
+            if facet.kind == "year" and not re.search(r"\b[12]\d{3}\b", self.text):
+                return False
+            if facet.kind == "day" and not re.search(r"\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b", self.text, re.I):
+                return False
+        if facet.kind == "count":
+            return counted(self.text, self.measures, facet.predicate)
         if facet.predicate & _PRICE:
             # Currency elsewhere in a sentence could be an ancillary fee.
             # Accept a bare amount only if its label is the requested subject.
             bare = self.currency_label is not None and self.currency_label <= facet.subject
-            return _FREE <= self.words or bool(self.values and (bare or self.words & _PRICE))
-        return not facet.numeric or bool(self.values)
+            return _FREE <= self.words or bool((bare or self.words & _PRICE) and priced(self.text, self.measures))
+        return not facet.numeric or bool(self.measures)
+
+    @cached_property
+    def ordered(self):
+        return proposition(self.identity)
+
+    def asserts(self, facet):
+        """Reject altered units, tense, actors and merely hypothetical answers."""
+        if self.tentative or not facet.amounts <= self.values:
+            return False
+        words = set(self.identity)
+        if facet.auxiliary in {"is", "are", "do", "does", "can", "has", "have"} and words & {"will", "was", "were"}:
+            return False
+        if facet.auxiliary in {"is", "are", "was", "were", "will"} and facet.auxiliary not in words:
+            if not (facet.status and facet.auxiliary in {"is", "are"} and words & {"remains", "remain", "stay", "stays"}):
+                return False
+        if facet.status or facet.auxiliary in {"did", "do", "does"}:
+            # An intervening predicate can turn an action into a noun phrase.
+            order = self.ordered
+            if facet.status:
+                if not self.status or self.status[0] != facet.status[0]:
+                    return False
+                order = proposition(facet.status[2] if w == self.status[2] else w for w in self.identity
+                                    if w not in {"remains", "remain", "stay", "stays"})
+            content = " ".join(w for w in order if w not in _WEAK or w in facet.subject)
+            return " " + " ".join(facet.order) + " " in " " + content + " "
+        observed = iter(self.ordered)
+        return all(word in observed for word in facet.order)
+
+    def activity(self, subject):
+        """Require an action, not a bare description of the subject's appearance."""
+        if self.words & _ACTIVITIES:
+            return True
+        pending = set(subject)
+        for word in self.identity:
+            if pending:
+                pending.difference_update(terms(word))
+            elif not word.endswith("ly"):
+                return word == "can" or (word.endswith("s") and word not in {"is", "was", "has", "s"})
+        return False
 
 
 def _parts(text):
@@ -68,9 +155,11 @@ def _parts(text):
         money = any(unit.split("/")[0] in MONEY for unit, _ in values)
         words = terms(part)
         if words:
-            yield Part(words, tuple(TOKEN.findall(normalized(part))), bool(_TIME.search(part)),
+            yield Part(part, words, tuple(TOKEN.findall(normalized(part))), event_time(part),
                        bool(_CONDITION.search(part)), values, terms(NUMBER.sub(" ", part)) if money else None,
-                       bool(NEGATION.search(part)))
+                       bool(DENIAL.search(part) or NEGATION.search(part) or re.search(r"\b(?:never|no longer)\b", part, re.I)),
+                       bool(_REASON.search(part)), bool(_TENTATIVE.search(part)),
+                       any(not event_time(m[1]) for m in _WHERE.finditer(part)))
 
 
 def _context(row):
@@ -235,7 +324,10 @@ def _witnesses(facet, pairs, *, corroborate):
                     if not part.about(facet, context):
                         continue
                     overlap = (proposal.words & part.words) - facet.subject - facet.predicate - _WEAK
-                    if not overlap:
+                    if facet.kind == "proposition":
+                        if part.denies(facet) != proposal.denies(facet):
+                            continue
+                    elif not overlap:
                         continue
                     if direct and part.answers(facet, context):
                         primary.add(key)
@@ -243,15 +335,66 @@ def _witnesses(facet, pairs, *, corroborate):
                             return primary, answers
                     if corroborate:
                         # Matching the unit alone cannot corroborate a different value.
-                        if proposal.values or part.values:
+                        if facet.kind == "proposition":
+                            answers[("polarity", proposal.denies(facet))].add(key)
+                        elif proposal.values or part.values:
                             if direct and part.answers(facet, context):
-                                for value in proposal.values & part.values:
+                                for value in ((proposal.values & part.values) if facet.temporal
+                                              else (proposal.measures & part.measures)):
                                     answers[value].add(key)
                         else:
                             for term in overlap:
                                 if len(term) >= 4:
                                     answers[term].add(key)
     return primary, answers
+
+
+def _comparison_witness(facet, distinctive, part, context, row):
+    """A shortened subject can only use its own observed label."""
+    if not facet.subject <= part.words | context:
+        if row.get("extraction_method") != "rendered_dom":
+            return False
+        # A leading noun may repeat the heading's head without its modifiers.
+        # A conflicting modifier in the sentence cannot borrow that heading.
+        words = part.ordered
+        if not words or words[0] not in distinctive:
+            return False
+        context = terms(row.get("heading") or row.get("source_title") or "")
+    return part.answers(facet, context)
+
+
+def _compared(cells, pairs, evidence):
+    """Require a joint assertion citing each requested subject and dimension."""
+    subjects = {cell.subject for cell in cells}
+    labels = {s: s.difference(*(other for other in subjects if other != s)) for s in subjects}
+    if len(subjects) < 2 or not all(labels.values()):
+        return False
+    pending = set(cells)
+    for proposals, citations in pairs:
+        wording = set().union(*(p.words for p in proposals))
+        mentioned = {subject for subject, label in labels.items() if label & wording}
+        if len(mentioned) < 2:
+            continue
+        for cell in tuple(pending):
+            label = labels[cell.subject]
+            # A relative clause can state both sides without repeating
+            # either operand. Direction and amount are checked separately.
+            addressed = any(label & p.words and (p.answers(cell, cell.subject) or (
+                cell.predicate and cell.predicate <= _PRICE and RELATION.search(p.text)
+                and any(labels[s] & p.words for s in mentioned - {cell.subject})
+            )) for p in proposals)
+            if not addressed:
+                continue
+            for key, context, parts in citations:
+                if any((part.words - cell.subject - cell.predicate - _WEAK)
+                       and (cell.predicate or (part.words & wording) - cell.subject - _WEAK)
+                       and _comparison_witness(cell, labels[cell.subject], part, context, evidence[key])
+                       for part in parts):
+                    pending.remove(cell)
+                    break
+        if not pending:
+            return True
+    return False
 
 
 def coverage_gaps(objective, criteria, claims, evidence, *, lineages=None, audit=None):
@@ -262,11 +405,12 @@ def coverage_gaps(objective, criteria, claims, evidence, *, lineages=None, audit
         if criterion != objective:
             requirements.extend(facets(criterion, context=requirements))
     requirements = list(dict.fromkeys(requirements))
+    comparisons = comparison_facets(objective, criteria)
     counts = fact_limits(instructions)
     sources = source_limit(instructions)
-    if not (requirements or counts or sources):
+    if not (requirements or counts or sources or comparisons):
         return []
-    obligations = len(requirements) + len(counts)
+    obligations = len(requirements) + len(counts) + len(comparisons)
     if obligations > _MAX_REQUIREMENTS:
         return ["coverage_limit"]
     pairs = list(_pairs(claims, evidence))
@@ -276,6 +420,8 @@ def coverage_gaps(objective, criteria, claims, evidence, *, lineages=None, audit
     if audit is not None:
         audit.extend(assessed)
     gaps = [item["gap"] for item in assessed if item["gap"]]
+    if comparisons and not _compared(comparisons, pairs, evidence):
+        gaps.append("comparison_scope")
     if sources:
         cited = {key for _, citations in pairs for key, _, _ in citations}
         if lineages is None:

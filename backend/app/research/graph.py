@@ -9,11 +9,11 @@ from decimal import Decimal
 import re
 
 from .comparison import comparison_number_supported
-from .integrity import NUMBER, PERIOD, quantities, quoted_support, table_statements
+from .integrity import MONEY, NUMBER, PERIOD, quantities, quoted_support, table_statements
 from .ranking import supporting_lineages
-from .statements import NEGATION, OUTCOMES, anchors, named, statements, subject_supported
+from .statements import NEGATION, OUTCOMES, anchors, named, property_value, statements, subject_supported
 
-COUNT = re.compile(r"\b(?:is|was|were|are|costs?|has|had|reached|totalled|totaled)\s*$", re.I)
+COUNT = re.compile(r"\b(?:is|was|were|are|equals?|costs?|has|had|reached|totalled|totaled)\s*$", re.I)
 _TIME_PREFIX = re.compile(r"\b(?:in|on|during|for|as of)\s+$", re.I)
 _METRIC = {"mg": ("g", -3), "kg": ("g", 3), "tonne": ("g", 6),
            "mm": ("m", -3), "cm": ("m", -2), "km": ("m", 3)}
@@ -45,7 +45,11 @@ def _statements(text):
     for sentence in statements(text):
         if "?" in sentence or not sentence.strip():
             continue
-        words = tuple(re.findall(r"\w+|[%$£₦€]", NEGATION.sub("", sentence).casefold()))
+        if field := property_value(sentence):
+            yield ("different_value", "property", field[0]), field[1]
+        words = tuple("every" if word == "any" else word
+                      for word in re.findall(r"\w+|[%$£₦€]", NEGATION.sub("", sentence).casefold())
+                      if word != "currently")
         if 2 <= len(words) <= 48:
             negated = bool(NEGATION.search(sentence))
             yield ("opposite_polarity", words), negated
@@ -68,9 +72,17 @@ def _statements(text):
         prefix = sentence[: match.start()]
         if unit in {"version", "date"} or unit.startswith("ambiguous_") or not unit and not COUNT.search(prefix):
             continue
-        frame = tuple(re.findall(r"\w+|#", (prefix + " # " + sentence[match.end() :]).casefold()))
+        frame = tuple("is" if word in {"equals", "equal"} else word for word in
+                      re.findall(r"\w+|#", (prefix + " # " + sentence[match.end() :]).casefold()))
         if 3 <= len(frame) <= 48:
             yield ("different_value", frame, unit, period), value
+            if (unit.partition("/")[0] in MONEY and "price" in frame and
+                    not set(frame) & {"and", "by", "than", "from", "to", "between"}):
+                # Align active and possessive price labels without mixing
+                # periods, prices for different items or comparison roles.
+                labels = tuple(sorted(w for w in frame if w not in {"the", "a", "is", "of", "charges", "#"}))
+                if len(labels) >= 2:
+                    yield ("different_value", "price", labels, unit, period), value
 
 
 class Observations:
