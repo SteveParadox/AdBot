@@ -219,8 +219,8 @@ def test_observed_identity_cannot_be_replaced_to_remove_denials(identity):
     ("Purpose", "Carries soil between garden beds on two wooden wheels.", True),
 ])
 async def test_installed_review_requires_the_same_evidence(monkeypatch, header, text, admitted):
-    async def local(_runner, _controller, items, _cfg):
-        return {item["id"]: {"prediction": "match", "evidence": item["description"]} for item in items}
+    async def local(_runner, _controller, items, _cfg, *, on_batch):
+        on_batch([{"id": item["id"], "prediction": "match", "evidence": item["description"]} for item in items])
 
     monkeypatch.setattr(offline_collection, "classify_local", local)
     runner = capture([(header, text)])

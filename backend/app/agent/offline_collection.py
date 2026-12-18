@@ -7,13 +7,140 @@ from .classification import identity_signals, membership_topic, safe_excerpt, sa
 from .evidence_roles import has_denial, relationship, retracted, status_only
 from .membership import POLICY_VERSION, evaluate, observed_item
 from .offline_nli import LocalInference, Paused, REVISION, installed
+from .offline_order import partition, prioritize, role_scores, shortlist
 from .routing import literal_category, literal_tag
 
 
 METHOD = "offline_" + REVISION + "_" + POLICY_VERSION
 
 
-async def classify_local(runner, controller, items, cfg):
+class _Collection:
+    """A job-local cache with one durable accounting path for all work."""
+
+    def __init__(self, runner, controller, ledger, model, on_batch):
+        self.runner = runner
+        self.controller = controller
+        self.ledger = ledger
+        self.model = model
+        self.on_batch = on_batch
+        self.results = {}
+        self.gate = getattr(runner, "gate", None)
+        if self.gate is not None:
+            model.admission = self.gate.is_set
+
+    def record(self, decisions):
+        for decision in decisions:
+            self.ledger["assessed"] += 1
+            self.ledger["abstained"] += int(decision["prediction"] == "unknown")
+            self.results[decision["id"]] = decision
+        if self.on_batch and decisions:
+            self.on_batch(decisions)
+
+    async def _run(self, operation, batch):
+        model, gate = self.model, self.gate
+        while time.monotonic() < model.deadline:
+            if gate is not None and not gate.is_set():
+                async with asyncio.timeout(max(0, model.deadline - time.monotonic())):
+                    await gate.wait()
+                # A pause or lease change invalidates earlier admission.
+                await self.runner.checkpoint(self.controller)
+                continue
+            try:
+                async with asyncio.timeout(max(0, model.deadline - time.monotonic())):
+                    return await asyncio.to_thread(operation, batch, model=model)
+            except Paused:
+                # Finished pairs are cached until this invocation ends.
+                continue
+        raise TimeoutError
+
+    async def dispatch(self, operation, batch, pairs, accept):
+        model, ledger = self.model, self.ledger
+        before = model.usage.copy()
+        limit = model.limit
+        if time.monotonic() >= model.deadline or before["pairs"] >= limit:
+            return False
+        reservation = min(limit - before["pairs"], pairs * len(batch))
+        ledger["reserved_pairs"] += reservation
+        reserved_time = max(0, math.ceil((model.deadline - time.monotonic()) * 1000))
+        ledger["reserved_ms"] += reserved_time
+        await self.runner.checkpoint(self.controller)
+        if reservation:
+            model.limit = before["pairs"] + reservation
+        dispatched = time.monotonic()
+        try:
+            output = await self._run(operation, batch)
+        except TimeoutError:
+            # Native code could still be returning. Do not refund, accept
+            # results or transfer its reservation to another job.
+            model.cancelled.set()
+            ledger["unavailable"] += len(batch)
+            ledger["timed_out"] = True
+            await self.runner.checkpoint(self.controller)
+            return False
+        except asyncio.CancelledError:
+            model.cancelled.set()
+            raise
+        if model.limit:
+            model.limit = limit
+        ledger["reserved_pairs"] -= reservation
+        ledger["reserved_ms"] -= reserved_time
+        ledger["elapsed_ms"] += math.ceil(1000 * (time.monotonic() - dispatched))
+        for key in ("pairs", "tokens", "cpu_ms", "cache_hits", "unavailable"):
+            ledger[key] += model.usage[key] - before[key]
+        # Store successful verdicts in the *same* checkpoint as their charge.
+        # An interruption of the next batch must not discard current work.
+        accept(output)
+        await self.runner.checkpoint(self.controller)
+        return True
+
+    async def assess(self, rows, *, window=32, pairs=10):
+        start, mean = 0, 0
+        while start < len(rows):
+            size = window
+            if mean:
+                seconds = max(0, self.model.deadline - time.monotonic())
+                # Shrink as the deadline approaches. Do not strand an entire
+                # batch when the remaining time only permits one or two rows.
+                size = min(window, max(1, int(seconds / mean / 2)))
+            batch = rows[start:start + size]
+            begin = time.monotonic()
+            if not await self.dispatch(evaluate, batch, pairs, self.record):
+                return False
+            sample = (time.monotonic() - begin) / len(batch)
+            mean = sample if not mean else (sample + mean) / 2
+            start += len(batch)
+        return True
+
+    async def ordered(self, items):
+        labels, prose = [], []
+
+        def group(output):
+            fixed, typed, pending = output
+            self.record(fixed)
+            labels.extend(typed)
+            prose.extend(pending)
+
+        for start in range(0, len(items), 64):
+            if not await self.dispatch(partition, items[start:start+64], 0, group):
+                return
+        if not await self.assess(labels, pairs=2):
+            return
+        allowance = self.model.limit - self.model.usage["pairs"]
+        prose.sort(key=lambda row: -row.overlap)
+        pool = shortlist(len(prose), allowance)
+        scores = []
+
+        def retain(values):
+            scores.extend(values)
+            self.ledger["ranked"] = self.ledger.get("ranked", 0) + len(values)
+
+        for start in range(0, pool, 32):
+            if not await self.dispatch(role_scores, prose[start:min(pool, start+32)], 1, retain):
+                return
+        await self.assess(prioritize(prose, scores), window=8, pairs=8)
+
+
+async def classify_local(runner, controller, items, cfg, *, on_batch=None):
     """Reserve before dispatch and charge only executed pairs on a clean return."""
     if not items or not installed() or cfg.offline_semantics == "disabled":
         return {}
@@ -35,67 +162,13 @@ async def classify_local(runner, controller, items, cfg):
         return {}
     # The cache is discarded after this collection, including on cancellation.
     model = LocalInference(remaining, seconds)
-    gate = getattr(runner, "gate", None)
-    if gate is not None:
-        model.admission = gate.is_set
-    results = {}
-    for start in range(0, len(items), 32):
-        batch = items[start:start + 32]
-        if time.monotonic() >= model.deadline or model.usage["pairs"] >= model.limit:
-            break
-        before = model.usage.copy()
-        reservation = min(model.limit - before["pairs"], 10 * len(batch))
-        ledger["reserved_pairs"] += reservation
-        reserved_time = max(0, math.ceil((model.deadline - time.monotonic()) * 1000))
-        ledger["reserved_ms"] += reserved_time
-        await runner.checkpoint(controller)
-        limit = model.limit
-        model.limit = before["pairs"] + reservation
-        dispatched = time.monotonic()
-        try:
-            decisions = []
-            while time.monotonic() < model.deadline:
-                if gate is not None and not gate.is_set():
-                    try:
-                        await asyncio.wait_for(gate.wait(), timeout=max(0, model.deadline - time.monotonic()))
-                    except TimeoutError:
-                        break
-                    # Check lease ownership after any suspension.
-                    await runner.checkpoint(controller)
-                    continue
-                try:
-                    async with asyncio.timeout(max(0, model.deadline - time.monotonic())):
-                        decisions = await asyncio.to_thread(evaluate, batch, model=model)
-                    break
-                except TimeoutError:
-                    # A native operation may continue. Its budget was reserved
-                    # durably before dispatch. Never refund or accept it late.
-                    model.cancelled.set()
-                    ledger["unavailable"] += len(batch)
-                    ledger["timed_out"] = True
-                    await runner.checkpoint(controller)
-                    return results
-                except Paused:
-                    # Already scored pairs are cached in this invocation.
-                    continue
-        except asyncio.CancelledError:
-            # A native kernel already in progress can finish. Stop this job
-            # from dispatching another pair and retain its durable reservation.
-            model.cancelled.set()
-            raise
-        if model.limit:
-            model.limit = limit
-        ledger["reserved_pairs"] -= reservation
-        ledger["reserved_ms"] -= reserved_time
-        ledger["elapsed_ms"] += math.ceil(1000 * (time.monotonic() - dispatched))
-        for key in ("pairs", "tokens", "cpu_ms", "cache_hits", "unavailable"):
-            ledger[key] += model.usage[key] - before[key]
-        for decision in decisions:
-            ledger["assessed"] += 1
-            ledger["abstained"] += int(decision["prediction"] == "unknown")
-            results[decision["id"]] = decision
-        await runner.checkpoint(controller)
-    return results
+    work = _Collection(runner, controller, ledger, model, on_batch)
+    if (len(items) >= 4 and all(row.get("operation", "semantic") == "semantic"
+                                and row.get("subject") for row in items)):
+        await work.ordered(items)
+    else:
+        await work.assess(items)
+    return work.results
 
 
 async def assess_directory(runner, directory, controller, cfg, *, labels_only=False):
@@ -129,20 +202,24 @@ async def assess_directory(runner, directory, controller, cfg, *, labels_only=Fa
         items.append(item)
     if not items:
         return
-    results = await classify_local(runner, controller, items, cfg)
+
+    def apply_batch(decisions):
+        for decision in decisions:
+            key = decision["id"]
+            row = rows[key]
+            if labels_only and decision["prediction"] != "match":
+                # A disagreement between a label and prose is not an exclusion.
+                continue
+            if decision["prediction"] == "unknown" or not safe_excerpt(decision["evidence"], row["quote"]):
+                continue
+            verdict = dict(row, classification="match" if decision["prediction"] == "match" else "excluded",
+                           classification_quote=decision["evidence"], method=METHOD)
+            verdict["review_digest"] = verdict_digest(directory.state["classification_scope"], verdict)
+            directory.save_classification(row, verdict)
+
+    await classify_local(runner, controller, items, cfg, on_batch=apply_batch)
     if "offline_semantics" in runner.memory:
         directory.state["offline_semantics"] = dict(runner.memory["offline_semantics"])
-    for key, decision in results.items():
-        row = rows[key]
-        if labels_only and decision["prediction"] != "match":
-            # A disagreement between a label and prose is not an exclusion.
-            continue
-        if decision["prediction"] == "unknown" or not safe_excerpt(decision["evidence"], row["quote"]):
-            continue
-        verdict = dict(row, classification="match" if decision["prediction"] == "match" else "excluded",
-                       classification_quote=decision["evidence"], method=METHOD)
-        verdict["review_digest"] = verdict_digest(directory.state["classification_scope"], verdict)
-        directory.save_classification(row, verdict)
 
 
 async def assess_structured(runner, pending, entity, cfg):
@@ -158,14 +235,18 @@ async def assess_structured(runner, pending, entity, cfg):
         items.append({"id": index, "name": row["identity"], "description": descriptions[0],
                       "objective": runner.objective, "subject": entity.removeprefix("semantic:"),
                       "label": labels[0] if labels else ""})
-    results = await classify_local(runner, runner.controller, items, cfg)
-    unresolved = []
-    for index, row in enumerate(pending):
-        decision = results.get(index)
-        verdict = {"match": "match", "nonmatch": "excluded"}.get((decision or {}).get("prediction"))
-        if not verdict or not supported_membership(row, entity, verdict, decision["evidence"]):
-            unresolved.append(row)
-            continue
-        row.update(classification=verdict, classification_evidence=decision["evidence"])
-        row["classification_key"] = classification_key(runner.objective, row)
-    return unresolved
+    resolved = set()
+
+    def apply_batch(decisions):
+        for decision in decisions:
+            index = decision["id"]
+            row = pending[index]
+            verdict = {"match": "match", "nonmatch": "excluded"}.get(decision["prediction"])
+            if not verdict or not supported_membership(row, entity, verdict, decision["evidence"]):
+                continue
+            row.update(classification=verdict, classification_evidence=decision["evidence"])
+            row["classification_key"] = classification_key(runner.objective, row)
+            resolved.add(index)
+
+    await classify_local(runner, runner.controller, items, cfg, on_batch=apply_batch)
+    return [row for index, row in enumerate(pending) if index not in resolved]

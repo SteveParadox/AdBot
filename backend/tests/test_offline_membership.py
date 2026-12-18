@@ -202,7 +202,7 @@ async def test_cancellation_signals_the_native_worker_before_the_next_dispatch(m
 async def test_typed_role_label_reaches_assessor_but_unseen_denial_does_not(monkeypatch):
     received = []
 
-    async def classify(_runner, _controller, batch, _cfg):
+    async def classify(_runner, _controller, batch, _cfg, *, on_batch):
         received.extend(batch)
         return {}
 
