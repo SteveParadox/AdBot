@@ -51,6 +51,20 @@ _RESTRICTS = re.compile(r"\b(?:only|solely|exclusively|neither|nor|except|unless
 _EXCLUSIVE = re.compile(r"\b(?:only|solely|exclusively)\b")
 _DENIES_OBJECT = re.compile(r"not (?:included|supplied|provided|bundled)|excluded|omitted")
 
+# Require an explicit reference to incompatible accounts of the offer.
+# A discussion of reconciliation or a dispute over a separate topic is
+# insufficient. These references can withhold a decision, never prove one.
+_REPORTS = r"(?:statements|accounts|descriptions|claims|assertions|versions|reports)"
+_OPEN_DISPUTE = re.compile(
+    rf"\b(?:(?:the|both|these|those|our|its) (?:two |current )?{_REPORTS} "
+    r"(?:contradict (?:each other|one another)|(?:are|remain) (?:still )?(?:inconsistent|in conflict|"
+    r"contradictory|unreconciled|incompatible)|(?:have yet to be|have not been) reconciled)|"
+    rf"(?:has|have) (?:yet to reconcile|not reconciled) (?:the|these|our|those|both|its) (?:two )?{_REPORTS}|"
+    r"(?:the|this|that) (?:discrepancy|contradiction|disagreement) (?:remains|is still) unresolved|"
+    r"(?:neither \w+ has|no one has|has not|have not) resolved (?:the|this|that) "
+    r"(?:discrepancy|contradiction|disagreement))\b(?! (?:about|on|over|as to|regarding|concerning)\b)"
+)
+
 
 def _normalized(value):
     text = normalize("NFKC", value).casefold()
@@ -157,6 +171,8 @@ def qualified_text(text, subject, *, header="", name=""):
     Table headings are separately observed. A card can print the same pair
     inline. Check every bounded field, even after a full-length claim.
     """
+    if _OPEN_DISPUTE.search(" ".join(text.casefold().split())):
+        return None
     if header:
         effect = _field(header, text, subject, name)
         if effect is not None:

@@ -21,7 +21,7 @@ from .qualifiers import qualified_text
 from .routing import literal_category, literal_tag, words
 
 
-POLICY_VERSION = "membership-v12"
+POLICY_VERSION = "membership-v13"
 
 
 def _result(item, verdict="unknown", evidence="", method="insufficient"):
@@ -341,7 +341,8 @@ def _semantic(item, model):
         decision = verdict(features, scores, audience, category_support)
         if decision == "match" and disputed_support(item.get("name"), review, features, audience, category_support):
             return _result(item)
-        if decision != "match" and corroborates(probes, review, features, scores, audience, category_support):
+        if decision != "match" and corroborates(probes, review, features, scores, audience, category_support,
+                                                name=item.get("name")):
             return _result(item, "match", review.evidence, "reranked_entailment")
         method = "entailment" if decision == "match" else "different_offering"
     # A failed attempt to verify a possible current offer beside another
