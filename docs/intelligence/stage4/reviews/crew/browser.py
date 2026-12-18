@@ -119,6 +119,7 @@ async def exercise(server, client, identifier, aim, item, paired):
             "status": task["status"], "published": published, "publishable": current,
             "verification_complete": (answer.get("verification") or {}).get("complete") is True,
             "all_observed": set(snippets) <= set(seen.values()), "seen_count": len(seen),
+            "both_citations_seen": set(snippets[:2]) <= set(seen.values()),
             "roles": receipt.get("roles", []), "disputed": bool(receipt.get("disputed")),
             "mode": receipt.get("mode"), "vetoes": receipt.get("vetoes"),
             "simulated_calls": calls, "page_loads": server.hits,
@@ -153,8 +154,14 @@ def launch():
         try:
             with TestClient(app) as client:
                 client.headers.update({"Authorization": "Bearer " + cfg.api_keys.split(",")[0]})
+                # Four local API calls per job. Pace job starts under the normal rate limit.
+                interval = max(2.4, 300 / cfg.rate_per_minute)
+                next_start = time.monotonic()
                 for k, aim in tasks:
                     for paired in rng.sample([False, True], 2):
+                        if (remaining := next_start - time.monotonic()) > 0:
+                            time.sleep(remaining)
+                        next_start = time.monotonic() + interval
                         row = asyncio.run(exercise(server, client, k, aim, specimens[k], paired))
                         rows.append(row)
                         print(k, paired, row["status"], row["all_observed"], row["published"],
