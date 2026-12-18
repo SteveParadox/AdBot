@@ -35,6 +35,7 @@ price_price witnesses [1] evidence_fetches 1
 pre_receipt witnesses [] evidence_fetches 0
 control_interval witnesses [0, 1] evidence_fetches 0
 control_priced witnesses [0, 1] evidence_fetches 0
+lifecycle delayed response isolated, evidence offsets [0, 1] workspace expiry cleared history
 real requests_off_origin_or_unexpected 0
 sold_out selected 2 table_subtotal True note_subtotal True
 opposite_graph selected 2 table_subtotal True note_subtotal True

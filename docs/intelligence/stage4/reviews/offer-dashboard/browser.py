@@ -4,7 +4,7 @@ from copy import deepcopy
 import json
 from pathlib import Path
 import sys
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -55,6 +55,8 @@ def run(browser, root, fixtures, real):
     reads = Counter()
     blocked = []
     errors = []
+    delayed, offsets = [], []
+    lifecycle = False
     page = browser.new_page(viewport={"width": 390, "height": 844}, service_workers="block")
     page.set_default_timeout(10000)
     page.on("pageerror", lambda error: errors.append(error.name))
@@ -79,7 +81,17 @@ def run(browser, root, fixtures, real):
         if relative.startswith("tasks/") and relative.endswith("/evidence"):
             name = relative.split("/")[1]
             reads[name] += 1
-            return route.fulfill(json=fixtures[name]["quotes"])
+            quotes = fixtures[name]["quotes"]
+            if lifecycle and name == "availability":
+                delayed.append(route)
+                return
+            if lifecycle and name == "condition":
+                query = parse_qs(urlsplit(req.url).query)
+                offset = int(query["offset"][0])
+                offsets.append(offset)
+                items = quotes["items"][:1] if offset == 0 else quotes["items"][offset:]
+                return route.fulfill(json={**quotes, "items": items})
+            return route.fulfill(json=quotes)
         blocked.append("unknown")
         return route.abort()
 
@@ -195,6 +207,31 @@ def run(browser, root, fixtures, real):
                 assert values[2] == values[3] or values[-2]
             page.set_viewport_size({"width": 390, "height": 844})
         print(label, "witnesses", selected, "evidence_fetches", reads[label], flush=True)
+    if real:
+        # Reopen two real conversations with one delayed response, then a shorter
+        # synthetic first evidence page. The first task must not supply a quote
+        # to the second, even when both tasks use the same publisher and product.
+        lifecycle = True
+        page.get_by_role("button", name="availability", exact=True).click()
+        expect(comparison).to_contain_text("Conflicting availability")
+        summary = page.locator(".research-sources > summary").filter(has_text="Sources and evidence")
+        with page.expect_request("**/tasks/availability/evidence?*"):
+            summary.click()
+        expect(page.get_by_text("Loading evidence…")).to_be_visible()
+        page.get_by_role("button", name="condition", exact=True).click()
+        expect(comparison).to_contain_text("Conflicting condition")
+        assert len(delayed) == 1 and page.locator(".research-sources[open]").count() == 0
+        delayed.pop().fulfill(json=fixtures["availability"]["quotes"])
+        summary.click()
+        review = page.get_by_role("region", name="Claim review")
+        expect(review).to_be_visible()
+        assert offsets == [0, 1] and reads["condition"] == 3
+        quotes = review.locator("blockquote").all_text_contents()
+        assert any("is refurbished." in q for q in quotes) and all("is sold out." not in q for q in quotes)
+        page.evaluate("window.dispatchEvent(new CustomEvent('adbot:auth-expired'))")
+        expect(page.get_by_role("link", name="Connect workspace")).to_be_visible()
+        assert page.locator("article").count() == 0
+        print("lifecycle delayed response isolated, evidence offsets", offsets, "workspace expiry cleared history")
     assert not blocked and not errors
     print("real" if real else "damaged", "requests_off_origin_or_unexpected", len(blocked))
     page.close()
