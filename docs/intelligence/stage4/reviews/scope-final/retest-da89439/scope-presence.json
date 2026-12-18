@@ -1,0 +1,230 @@
+{
+  "prose": {
+    "S01": {
+      "fields": {
+        "Tundra Dune hygrometer": {
+          "cited": true,
+          "in_facts": true,
+          "in_semantic_rows": true,
+          "observed": true,
+          "structured": true
+        },
+        "Tundra Vale hygrometer": {
+          "cited": true,
+          "in_facts": true,
+          "in_semantic_rows": true,
+          "observed": true,
+          "structured": true
+        }
+      },
+      "missing": [],
+      "outcome": "verified_complete"
+    },
+    "S20": {
+      "fields": {
+        "Moongate Terrapin aquarium pump": {
+          "cited": true,
+          "in_facts": true,
+          "in_semantic_rows": true,
+          "observed": true,
+          "structured": true
+        },
+        "Redwood Darter aquarium pump seal kit": {
+          "cited": false,
+          "in_facts": false,
+          "in_semantic_rows": false,
+          "observed": true,
+          "structured": true
+        }
+      },
+      "missing": [
+        "purchase_count",
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial"
+    },
+    "S21": {
+      "fields": {
+        "Moongate Terrapin aquarium pump": {
+          "cited": true,
+          "in_facts": true,
+          "in_semantic_rows": true,
+          "observed": true,
+          "structured": true
+        },
+        "Redwood Darter carrying case for aquarium pumps": {
+          "cited": false,
+          "in_facts": false,
+          "in_semantic_rows": false,
+          "observed": true,
+          "structured": true
+        }
+      },
+      "missing": [
+        "purchase_count",
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial"
+    },
+    "S40": {
+      "fields": {
+        "Moongate Terrapin aquarium pump": {
+          "cited": true,
+          "in_facts": true,
+          "in_semantic_rows": true,
+          "observed": true,
+          "structured": true
+        },
+        "Nopal Lotus hand blender": {
+          "cited": false,
+          "in_facts": false,
+          "in_semantic_rows": false,
+          "observed": true,
+          "structured": true
+        }
+      },
+      "missing": [
+        "purchase_count",
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial"
+    },
+    "S40-preparation": {
+      "fields": {
+        "Moongate Terrapin aquarium pump": {
+          "cited": true,
+          "in_facts": true,
+          "in_semantic_rows": true,
+          "observed": true,
+          "structured": true
+        },
+        "Nopal Lotus hand blender": {
+          "cited": false,
+          "in_facts": false,
+          "in_semantic_rows": false,
+          "observed": true,
+          "structured": true
+        }
+      },
+      "missing": [
+        "purchase_count",
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial"
+    }
+  },
+  "records": {
+    "S01": {
+      "fields": {
+        "Tundra Dune hygrometer": {
+          "cited": true,
+          "in_facts": true,
+          "in_semantic_rows": true,
+          "observed": true,
+          "structured": true
+        },
+        "Tundra Vale hygrometer": {
+          "cited": true,
+          "in_facts": true,
+          "in_semantic_rows": true,
+          "observed": true,
+          "structured": true
+        }
+      },
+      "missing": [],
+      "outcome": "verified_complete"
+    },
+    "S20": {
+      "fields": {
+        "Moongate Terrapin aquarium pump": {
+          "cited": true,
+          "in_facts": true,
+          "in_semantic_rows": true,
+          "observed": true,
+          "structured": true
+        },
+        "Redwood Darter aquarium pump seal kit": {
+          "cited": false,
+          "in_facts": false,
+          "in_semantic_rows": false,
+          "observed": true,
+          "structured": true
+        }
+      },
+      "missing": [
+        "purchase_count",
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial"
+    },
+    "S21": {
+      "fields": {
+        "Moongate Terrapin aquarium pump": {
+          "cited": true,
+          "in_facts": true,
+          "in_semantic_rows": true,
+          "observed": true,
+          "structured": true
+        },
+        "Redwood Darter carrying case for aquarium pumps": {
+          "cited": false,
+          "in_facts": false,
+          "in_semantic_rows": false,
+          "observed": true,
+          "structured": true
+        }
+      },
+      "missing": [
+        "purchase_count",
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial"
+    },
+    "S40": {
+      "fields": {
+        "Moongate Terrapin aquarium pump": {
+          "cited": true,
+          "in_facts": true,
+          "in_semantic_rows": true,
+          "observed": true,
+          "structured": true
+        },
+        "Nopal Lotus hand blender": {
+          "cited": false,
+          "in_facts": false,
+          "in_semantic_rows": false,
+          "observed": true,
+          "structured": true
+        }
+      },
+      "missing": [
+        "purchase_count",
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial"
+    },
+    "S40-preparation": {
+      "fields": {
+        "Moongate Terrapin aquarium pump": {
+          "cited": true,
+          "in_facts": true,
+          "in_semantic_rows": true,
+          "observed": true,
+          "structured": true
+        },
+        "Nopal Lotus hand blender": {
+          "cited": false,
+          "in_facts": false,
+          "in_semantic_rows": false,
+          "observed": true,
+          "structured": true
+        }
+      },
+      "missing": [
+        "purchase_count",
+        "independent_factual_sources"
+      ],
+      "outcome": "verified_partial"
+    }
+  }
+}

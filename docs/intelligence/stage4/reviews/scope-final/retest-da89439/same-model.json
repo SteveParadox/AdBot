@@ -1,0 +1,14 @@
+{
+  "category_withheld": true,
+  "controls_exercised": true,
+  "credited": 0,
+  "outcome": "insufficient_evidence",
+  "parsed_subject": [
+    "laboratory",
+    "camera"
+  ],
+  "positive_controls_verified": true,
+  "retained_scope": "find 2 laboratory camera sellers for the same model from different sellers",
+  "revision": "da8943922551d434c62a77efc3579a8b11777217",
+  "same_product": true
+}

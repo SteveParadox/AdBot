@@ -1,0 +1,27 @@
+{
+  "check2": {
+    "absent": [],
+    "exact_quotes": 14,
+    "submitted_sentences": 14
+  },
+  "cross": {
+    "absent": [],
+    "exact_quotes": 7,
+    "submitted_sentences": 7
+  },
+  "prose": {
+    "absent": [],
+    "exact_quotes": 13,
+    "submitted_sentences": 13
+  },
+  "records": {
+    "absent": [],
+    "exact_quotes": 13,
+    "submitted_sentences": 13
+  },
+  "transfer": {
+    "absent": [],
+    "exact_quotes": 18,
+    "submitted_sentences": 18
+  }
+}
