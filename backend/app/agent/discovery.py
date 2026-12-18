@@ -460,10 +460,10 @@ _NO_TEXT = re.compile(
 _SEARCH_NAME = r"(?:search(?:es|ing|box(?:es)?)?|quer(?:y|ies|ying))\b"
 _SEARCH_VERB = (
     r"(?:use|using|perform(?:ing)?|fill(?:ing)?|run(?:ning)?|send(?:ing)?|enter(?:ing)?|"
-    r"input(?:ting)?|mak(?:e|ing)|execut(?:e|ing)|issu(?:e|ing)|open(?:ing)?|access(?:ing)?)\s+"
+    r"input(?:ting)?|submit(?:ting)?|mak(?:e|ing)|execut(?:e|ing)|issu(?:e|ing)|open(?:ing)?|access(?:ing)?)\s+"
 )
 _NO_SEARCH = re.compile(
-    _NEGATIVE_INPUT + rf"(?:{_SEARCH_VERB}(?:(?:in|into|out|through|via)\s+)?)?" + _OWNER +
+    _NEGATIVE_INPUT + rf"(?:(?P<operation>{_SEARCH_VERB})(?:(?:in|into|out|through|via)\s+)?)?" + _OWNER +
     r"(?:(?:(?:text|data|input|information|anything)\s+(?:to|through|via)|"
     r"(?:filters?|forms?)\s+(?:or|and|nor))\s+" + _OWNER + r")?"
     rf"(?:(?P<search>{_SEARCH_NAME})|(?:forms?|form input|submit(?:ting)?|submissions?)\b)", re.I,
@@ -497,10 +497,22 @@ def form_forbidden(objective, criteria, *, text_entry=False):
     return False
 
 
-def search_navigation_forbidden(objective, criteria):
-    """Plain links can share an endpoint with a form. Input bans alone do not ban those links."""
-    return any(match["search"] for text in (objective, *criteria) for rule in (_NO_SEARCH, _PASSIVE_DENIAL)
-               for match in rule.finditer(text))
+def search_navigation_limit(objective, criteria):
+    """A ban on input cannot prohibit ordinary navigation to a shared endpoint."""
+    limit = None
+    for text in (objective, *criteria):
+        for match in _NO_SEARCH.finditer(text):
+            if match["search"]:
+                verb = (match["operation"] or "").casefold()
+                if not verb.startswith(("enter", "input", "send", "submit", "fill")):
+                    return "access"
+                limit = "submission"
+        for match in _PASSIVE_DENIAL.finditer(text):
+            if match["search"]:
+                if not re.search(r"\b(?:quer(?:y|ies)|sent|entered|submitted)\b", match[0], re.I):
+                    return "access"
+                limit = "submission"
+    return limit
 
 
 def search_forbidden(objective, criteria):
@@ -585,7 +597,7 @@ def opens_search(element):
     )
 
 
-def search_destinations(observation):
+def search_destinations(observation, limit="access"):
     """Collect only URLs grounded by observed search controls or forms."""
     for element in observation.get("elements", ()):
         form = element.get("form") or {}
@@ -593,6 +605,10 @@ def search_destinations(observation):
         if not url and (form.get("search") or element.get("role") == "searchbox"
                         or (element.get("search_interface") or {}).get("search_semantics")):
             url = form.get("action")
+            # A bare form target can also be an ordinary collection. Keep
+            # explicit openers blocked and prohibit query-bearing targets.
+            if limit == "submission" and url and "?" not in url:
+                continue
         if url:
             try:
                 yield canonical_url(url)

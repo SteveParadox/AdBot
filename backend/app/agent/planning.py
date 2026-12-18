@@ -619,7 +619,7 @@ def _select_ready(state, preferred=None):
 
 def interaction_options(spec, options):
     """Narrow execution options without mutating the submitted task or checkpoint."""
-    from .discovery import form_forbidden, search_forbidden, search_navigation_forbidden
+    from .discovery import form_forbidden, search_forbidden, search_navigation_limit
 
     objective, criteria = spec["objective"], spec["success_criteria"]
     return {
@@ -628,7 +628,7 @@ def interaction_options(spec, options):
         "block_forms": form_forbidden(objective, criteria),
         "block_text": form_forbidden(objective, criteria, text_entry=True),
         "block_search": search_forbidden(objective, criteria),
-        "block_search_navigation": search_navigation_forbidden(objective, criteria),
+        "block_search_navigation": search_navigation_limit(objective, criteria),
     }
 
 
@@ -703,7 +703,7 @@ def guard(state, decision, observation):
         from .discovery import search_destinations
         from .progress import canonical_url
 
-        if canonical_url(decision.url) in search_destinations(observation):
+        if canonical_url(decision.url) in search_destinations(observation, effective["block_search_navigation"]):
             raise PermissionError("Explicit task prohibition blocks site search")
     ambiguities = state["specification"]["ambiguities"] + state["plan"]["intent"]["ambiguities"]
     if any(a["category"] == "clarify" for a in ambiguities):

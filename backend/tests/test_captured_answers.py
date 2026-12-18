@@ -133,7 +133,9 @@ async def test_valid_columns_do_not_answer_a_different_collection(client, target
 
 
 @pytest.mark.parametrize("verb", ["Output", "Report", "Provide", "Please show"])
-@pytest.mark.parametrize("tail", [". Do not send messages.", "; never submit forms.", "\nNever use site search."])
+@pytest.mark.parametrize("tail", [
+    ". Do not send messages.", "; never submit forms.", "\nNever use site search.", "!", "? Do not send messages.",
+])
 @pytest.mark.parametrize("valid_heading", [False, True])
 async def test_compound_projection_keeps_scope(client, target, agent_config, verb, tail, valid_heading):  # noqa: F811
     goal = f"{verb} Code and Region for {TITLE}{tail}"

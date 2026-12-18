@@ -228,7 +228,10 @@ async def test_search_link_excluded_from_the_saved_frontier(client, target):
 
 
 @pytest.mark.parametrize("method", ["GET", "POST"])
-@pytest.mark.parametrize("instruction", ["Never submit forms.", "Do not type text.", "Do not enter anything."])
+@pytest.mark.parametrize("instruction", [
+    "Never submit forms.", "Do not type text.", "Do not enter anything.", "Do not enter a search query.",
+    "Never send any search queries.", "Do not enter any queries.", "Search queries must not be entered.",
+])
 async def test_input_only_denial_preserves_a_separate_ordinary_link(client, target, instruction, method):
     # A server may render an inventory and accept a separate query on the same path.
     element = dict(SEARCH, form=dict(action=CATALOG["href"], method=method, search=True))

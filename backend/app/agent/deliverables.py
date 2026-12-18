@@ -42,7 +42,7 @@ _FIELD_LIST = re.compile(r"\b(?:(?:required |return |show |with |include )?(?:fi
                          r"(?:(?:the|their) )?(.+)")
 _COMMAND = r"(?:please )?(?:return|show|provide|give|output|report) (?:me )?(?:their |the )?"
 _RETURN = re.compile(r"(?:^|\band )" + _COMMAND + r"(.+)")
-_SCOPED_FIELDS = re.compile(_COMMAND + r"([^.!?;\n]+?) for ([^.!?;\n]+)\.?", re.I)
+_SCOPED_FIELDS = re.compile(_COMMAND + r"([^.!?;\n]+?) for ([^.!?;\n]+)[.!?]*", re.I)
 _FIELD_END = re.compile(r"(?:,? (?:and )?|\s+)(?:prepare|draft|generate|send|write|recheck|check again|"
                         r"verify|then|do not|never|for each|per (?:record|row)|from |across )\b")
 _INDEPENDENT = re.compile(r"\bindependent(?:ly)?\b.{0,50}\b(?:sources?|references?|corroborat\w+|citations?)\b")
