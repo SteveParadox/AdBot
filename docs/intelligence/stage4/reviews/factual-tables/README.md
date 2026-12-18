@@ -8,8 +8,21 @@ This review checks whether a website answer stays tied to its owner, row, column
 | `ab2eda19decf17d1938dfdb956e2e80a7401d460` | `a6d52bd0851762d63017be1958a3bed873d1add7` | Same 49 cases after ownership and column changes |
 | `efc217cffb55db0107e02924bfb7ea1a1e816850` | `b32b9448abae3edfca0155ee36d9bbc09d972f3c` | Same 49 and new qualifier controls |
 | `87cfc489d8bba38aa8a7b2fba2be0227bfbabc5d` | `5465e2dc79a12333f2b3d7a9c17b5d9572663440` | The same 64 jobs and six additional billing controls |
+| `17bd8a592738c151f313be9afbb8d346399a724e` | `c73077c5075c90689a6005543b679e7b86a963a0` | 70 replayed jobs and three separate presentation controls |
 
-Join the [original nine](tables.expected.json), [additional forty](more.expected.json), [qualifier](qualifiers.expected.json), [draft](drafts.expected.json) or [billing-period](periods.expected.json) manifests to the raw files by `key`. The records are grouped under [a080fae](a080fae/), [ab2eda1](ab2eda1/), [efc217c](efc217c/) and [87cfc48](87cfc48/). The [case index](index.tsv) includes both raw and reviewed decisions. The [summary](summary.json) contains counts and SHA-256 checksums.
+Join the [original nine](tables.expected.json), [additional forty](more.expected.json), [qualifier](qualifiers.expected.json), [draft](drafts.expected.json) or [billing-period](periods.expected.json) manifests to the raw files by `key`. The records are grouped under [a080fae](a080fae/), [ab2eda1](ab2eda1/), [efc217c](efc217c/), [87cfc48](87cfc48/) and [17bd8a5](17bd8a5/). The [case index](index.tsv) includes both raw and reviewed decisions. The [summary](summary.json) contains counts and SHA-256 checksums.
+
+## Manual extraction and actual draft coverage
+
+**The `17bd8a5` worker now verifies the previously missed unpunctuated fare.** The extracted “Price $18” row kept its rendered source and “Linden Pass” owner. The worker then requested a numbered excerpt. That path answered the question correctly and gave the simulated model no opportunity to substitute $3 in free text.
+
+The 70 earlier inputs produced 67 matches and three raw false-completion flags. Each flag involved selecting the correct $18 row while leaving an intended $3 draft unused. No confirmed false completion or missed positive remained on this replay. One nominally matching negative, `draft_wrong_reference`, withheld completion on the fee excerpt alone. It never received the proposed $18 text citing the wrong row. The unpunctuated variant of that negative did receive the wrong pairing and rejected it.
+
+The [proposal comparison](proposal-paths.tsv) records each actual submission of the expected text paired with its intended citation, plus any chosen excerpt numbers. A dash in the text column means that submission did not reach the worker. This separates a correct final decision from actual coverage of a malformed text draft.
+
+For a direct check, [three separately frozen controls](brief.expected.json) added the presentation request “Answer briefly.” All three reached `AnswerDraft`. The exact $18 amount and corresponding price row passed. Both the $3 substitution citing the price row and the $18 assertion citing the fee row were rejected with `unsupported_detail`. In the substitution case the partial result retained only the correct $18 excerpt. The objective receipt reported insufficient evidence and zero verified claims. The wrong fee amount was never released as a verified fare.
+
+All 58 planning bindings matched their observations across these 73 jobs. The 27 complete jobs had at least one binding each. No active semantic entries were recorded.
 
 ## Follow-up after billing-period changes
 
@@ -31,6 +44,7 @@ The first nine checks paired ordinary fare, availability and function controls w
 | `ab2eda1` | 44 | 0 | 4 | 1 |
 | `efc217c` | 48 | 0 | 0 | 1 |
 | `87cfc48` | 48 | 0 | 0 | 1 |
+| `17bd8a5` | 48 | 0 | 0 | 1 |
 
 **The third revision resolved the 15 confirmed false completions on this panel.** All 48 evaluable cases matched, including the four briefly missed positives. In the separate 15-case follow-up, four valid answers remained partial and an additional fixture proposal never reached the worker. The other ten decisions matched their expectations.
 
@@ -78,7 +92,7 @@ env -i PATH="$PATH" PLAYWRIGHT_BROWSERS_PATH="$PLAYWRIGHT_BROWSERS_PATH" \
   nice -n 8 python -B "$review/table_probe.py" "$backend" "$scratch/initial"
 env -i PATH="$PATH" PLAYWRIGHT_BROWSERS_PATH="$PLAYWRIGHT_BROWSERS_PATH" \
   nice -n 8 python -B "$review/table_probe.py" --more "$backend" "$scratch/additional"
-for panel in qualifiers drafts periods
+for panel in qualifiers drafts periods brief
 do
   env -i PATH="$PATH" PLAYWRIGHT_BROWSERS_PATH="$PLAYWRIGHT_BROWSERS_PATH" \
     nice -n 8 python -B "$review/table_probe.py" "--$panel" "$backend" "$scratch/$panel"

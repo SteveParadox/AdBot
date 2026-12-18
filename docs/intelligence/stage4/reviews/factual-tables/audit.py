@@ -9,7 +9,7 @@ from collections import Counter
 from pathlib import Path
 
 from more_tables import generated
-from qualifiers import drafts, periods, qualified
+from qualifiers import brief, drafts, periods, qualified
 from table_cases import inputs, page
 
 BASE = Path(__file__).resolve().parent
@@ -19,6 +19,7 @@ GROUPS = {
     "qualifiers": (qualified, "8e4e51ececb66768cedeff59fc2f36f6b650b78c2d420c1a4bf829ea4d88e3e2"),
     "drafts": (drafts, "59fa16affa76cb57ad6341bbbe5474008d33af34ba01b5e98327b8a0ce6c52c6"),
     "periods": (periods, "a5df2e34c0ce5d7a594f64c161a0ddfbd7dee511298aa9686074a091c80e68f1"),
+    "brief": (brief, "951c962a5b526e07f8ab219fd31a9104ce6ecbd792c8c0910009979c1a755c29"),
 }
 FIELDS = ["table_label", "table_value", "table_owner"]
 
@@ -72,17 +73,76 @@ def validate(c, r):
 
 def review(r):
     """Separate an unexercised proposal from an unsupported published answer."""
-    if r["key"] in {"price_misassigned", "draft_swapped_value"} and r["decision"] == "false_complete":
-        assert r["calls"][0]["schema"] == "ExcerptSelection"
-        assert r["calls"][0]["reply"] == {"numbers": [1]}
-        assert [c["text"] for c in r["claims"]] == ["Price $18"]
-        return "unused_text_proposal"
+    swap = r["key"] == "price_misassigned" or r["key"].startswith("draft_swapped_value")
+    if swap and r["decision"] == "false_complete":
+        selected = any(
+            call["schema"] == "ExcerptSelection" and call["reply"] == {"numbers": [1]}
+            for call in r["calls"]
+        )
+        proposed = any(
+            claim["text"] == "Price $3"
+            for call in r["calls"]
+            for claim in call["reply"].get("claims", [])
+        )
+        if selected and not proposed and [c["text"] for c in r["claims"]] == ["Price $18"]:
+            refs = r["claims"][0]["evidence_ids"]
+            assert [e["quote"] for e in r["evidence"] if e["id"] in refs] == ["Price $18"]
+            return "unused_text_proposal"
     return r["decision"]
+
+
+def inspect_draft(case, row):
+    """Distinguish text proposals from an instruction to select a numbered quote."""
+    key = case["key"]
+    if key != "price_misassigned" and not key.startswith("draft_"):
+        return None
+    kind = (
+        "wrong_row"
+        if "wrong_reference" in key
+        else "wrong_amount"
+        if "swapped_value" in key or key == "price_misassigned"
+        else "literal_control"
+    )
+    proposal = case["proposals"][0]
+    excerpts = [case["docs"][i] for i in proposal["docs"]]
+    evidence = {e["id"]: " ".join(e["quote"].split()) for e in row["evidence"]}
+    sent = []
+    indices = []
+    for call in row["calls"]:
+        if call["schema"] == "ExcerptSelection" and call["reply"].get("numbers"):
+            indices.extend(call["reply"]["numbers"])
+        for claim in call["reply"].get("claims", []):
+            refs = [evidence.get(ref) for ref in claim["evidence_ids"]]
+            if claim["text"] == proposal["text"] and refs == excerpts:
+                sent.append(call["schema"])
+    return [
+        key,
+        kind,
+        ",".join(sent) or "-",
+        ",".join(map(str, indices)) or "-",
+        row["decision"],
+        row["status"],
+        " | ".join(" ".join(c["text"].split()) for c in row["claims"]) or "-",
+    ]
 
 
 def main(write):
     summary = {}
     hashes = {}
+    proposals = io.StringIO()
+    paths = csv.writer(proposals, delimiter="\t", lineterminator="\n")
+    paths.writerow(
+        [
+            "revision",
+            "case",
+            "proposed",
+            "submitted_as_text",
+            "selected_excerpt_numbers",
+            "raw_decision",
+            "status",
+            "published_text",
+        ]
+    )
     index = io.StringIO()
     writer = csv.writer(index, delimiter="\t", lineterminator="\n")
     writer.writerow(
@@ -120,6 +180,7 @@ def main(write):
         ("ab2eda1", ["tables", "more"]),
         ("efc217c", ["tables", "more", "qualifiers", "drafts"]),
         ("87cfc48", ["tables", "more", "qualifiers", "drafts", "periods"]),
+        ("17bd8a5", ["tables", "more", "qualifiers", "drafts", "periods", "brief"]),
     ]:
         summary[revision] = {}
         for group in groups:
@@ -129,6 +190,8 @@ def main(write):
             cases = planned[group]
             for c, r in zip(cases, raw, strict=True):
                 decision = validate(c, r)
+                if trace := inspect_draft(c, r):
+                    paths.writerow([revision, *trace])
                 result = review(r)
                 typed = sum("table_label" in e for e in r["evidence"])
                 if "checkpoint_bindings" in r:
@@ -163,6 +226,7 @@ def main(write):
     for name, text in [
         ("summary.json", json.dumps(data, indent=2) + "\n"),
         ("index.tsv", index.getvalue()),
+        ("proposal-paths.tsv", proposals.getvalue()),
     ]:
         path = BASE / name
         if write:
