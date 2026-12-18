@@ -15,14 +15,18 @@ from sensitivity import sensitivity  # noqa: E402
 from transfer_memory_grade import summarize as transfer_memory  # noqa: E402
 
 
-def verify(root, candidate, *, write=False, additional=False):
+def verify(root, candidate, *, write=False, additional=False, cross=False):
     def save(name, value):
         path = root / (name + ".json")
         if write and not path.exists():
             path.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n")
         assert json.loads(path.read_text()) == value, path.name
 
-    panels = ["records", "prose", "transfer"] + (["check2"] if additional else [])
+    panels = ["records", "prose", "transfer"]
+    if additional or cross:
+        panels.append("check2")
+    if cross:
+        panels.append("cross")
     archives = [*panels, "memory", "carryover"]
     assert set(root.glob("*.jsonl")) == {root / (name + ".jsonl") for name in archives}
     for name in archives:
@@ -31,7 +35,7 @@ def verify(root, candidate, *, write=False, additional=False):
         assert all(r["revision"] == candidate for r in rows)
         assert all(not row.get("unexpected") for row in rows)
         if name in panels:
-            labels = HERE / name / "expected.tsv" if name in ("transfer", "check2") else HERE / "expected.tsv"
+            labels = HERE / "expected.tsv" if name in ("records", "prose") else HERE / name / "expected.tsv"
             count = grade(archive, labels)
             save(name, count)
             save(name + "-sensitivity", sensitivity(count, labels))
@@ -41,6 +45,8 @@ def verify(root, candidate, *, write=False, additional=False):
                 save(name + "-quality", quality(archive))
             elif name == "transfer" and not candidate.startswith("e547b6a"):
                 save(name + "-paired", compare(HERE / "retest-e547b6a/transfer.jsonl", archive))
+            elif name == "check2" and cross:
+                save(name + "-paired", compare(HERE / "retest-b7dff73/check2.jsonl", archive))
         elif name == "memory":
             save(name, memory(archive))
         elif name == "carryover":
@@ -60,5 +66,6 @@ if __name__ == "__main__":
     parser.add_argument("candidate")
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--additional", action="store_true")
+    parser.add_argument("--cross", action="store_true", help="Include both supplemental matched panels")
     args = parser.parse_args()
-    verify(args.directory, args.candidate, write=args.write, additional=args.additional)
+    verify(args.directory, args.candidate, write=args.write, additional=args.additional, cross=args.cross)
