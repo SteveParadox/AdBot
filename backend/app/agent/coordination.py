@@ -172,12 +172,14 @@ def _transition(parent, operation, role=None, message=None):
         return used, maximum, reports
 
 
-async def _owned_call(function, *args):
+async def _owned_call(function, *args, stop=None):
     """Do not retire a ticket while its debit, child or release can still run."""
     pending = asyncio.create_task(database_call(function, *args))
     try:
         return await asyncio.shield(pending)
     except asyncio.CancelledError:
+        if stop is not None:
+            stop.set()
         # IOExecutor retains the thread's slot if its waiter is cancelled.
         # Join the original operation instead, including when it faults.
         await finish_after_cancellation(asyncio.gather(pending, return_exceptions=True))
@@ -185,9 +187,20 @@ async def _owned_call(function, *args):
 
 
 async def _ready(gate, parent, operation, *args):
+    withdrawn = threading.Event() if operation == "start" else None
+
+    def admit():
+        # The executor may still be waiting for a slot when the parent
+        # stops. Once this dispatch point is crossed, always keep the debit.
+        if not withdrawn.is_set():
+            return _transition(parent, "start")
+
     while True:
         await gate.wait()
-        transition = await _owned_call(_transition, parent, operation, *args)
+        if withdrawn is not None:
+            transition = await _owned_call(admit, stop=withdrawn)
+        else:
+            transition = await _owned_call(_transition, parent, operation, *args)
         if transition:
             return transition
         await asyncio.sleep(.25)
