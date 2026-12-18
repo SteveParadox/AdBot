@@ -169,6 +169,8 @@ def propose(runner, spec, page, offers):
     candidate = frontier_candidate(memory.get("discovery_frontier", {}), page, runner.policy, memory["visited_urls"])
     if candidate and _safe_path(candidate.url):
         return candidate
+    if spec.multiple_sources and verified >= spec.count:
+        raise RuntimeError("The requested records came from only one source domain")
     if spec.multiple_pages and verified >= spec.count:
         raise RuntimeError("The requested records did not span multiple source pages")
     raise RuntimeError(f"Only {verified} of {spec.count} qualifying records verified on the available sources")
@@ -207,7 +209,9 @@ def retain(spec, memory):
     missing = []
     if count < spec.count:
         missing.append("record_count")
-    if spec.multiple_pages and report["sources"] < 2:
+    if spec.multiple_sources and report["source_families"] < 2:
+        missing.append("source_count")
+    elif spec.multiple_pages and report["sources"] < 2:
         missing.append("source_pages")
     if spec.recheck and report["rechecked"] < spec.count:
         missing.append("second_observation")
@@ -266,11 +270,17 @@ def reconcile(runner):
 
 
 def complete(runner, spec, page):
+    from .deliverables import missing_outputs
+
     reconcile(runner)
     memory = runner.memory
     result = build(spec, memory, final=True)
     if not result["verification"]["complete"]:
         raise ValueError("Qualification criteria remain unmet")
+    gaps = missing_outputs(runner.objective, runner.options.get("success_criteria", ()), result, memory,
+                           policy=runner.policy)
+    if gaps:
+        raise ValueError("Requested outputs are missing or unsupported: " + ", ".join(gaps))
     planning = memory["planning"]
     evaluate(planning, page, result["evidence"], verified=True, collection_complete=True, source_verified=True)
     if any(node["status"] != "completed" for node in planning["plan"]["subtasks"]):

@@ -10,6 +10,7 @@ import re
 import unicodedata
 
 from .report_contract import compile_report, label_key, literal_text, normalized
+from ..research.ranking import domain_group
 
 
 def digest(value):
@@ -61,6 +62,10 @@ def source(batch):
             "quote": "\n".join(text), "verification_status": "verified"}
 
 
+def _contributor(contract, url):
+    return domain_group(url) if contract.multiple_sources else url
+
+
 def _eligible(contract, captures):
     grouped = defaultdict(list)
     excluded = set()
@@ -99,9 +104,11 @@ def _eligible(contract, captures):
         if all(requirement.met(fields[requirement.field]) for requirement in contract.filters):
             selected.append(group[0])
     if contract.multiple_pages and selected:
-        # Two different URLs are separate observations, never a claim of
-        # independence. A syndicated copy with no new identity adds nothing.
-        other = next((i for i, row in enumerate(selected) if row["source_url"] != selected[0]["source_url"]), None)
+        # Pages may share a publisher. Require a distinct origin family when
+        # asked for sources. Neither establishes independent corroboration.
+        first = _contributor(contract, selected[0]["source_url"])
+        other = next((i for i, row in enumerate(selected)
+                      if _contributor(contract, row["source_url"]) != first), None)
         if other is not None and other >= contract.count:
             selected.insert(1, selected.pop(other))
     return selected, duplicates, disputed
@@ -152,7 +159,8 @@ def build(contract, memory, *, final=False):
     eligible, duplicates, disputed = _eligible(contract, original)
     selected = eligible[:contract.count]
     pages = list(dict.fromkeys(row["source_url"] for row in selected))
-    inventory_ready = len(selected) == contract.count and len(pages) >= (2 if contract.multiple_pages else 1)
+    contributors = {_contributor(contract, page) for page in pages}
+    inventory_ready = len(selected) == contract.count and len(contributors) >= (2 if contract.multiple_pages else 1)
     pending = pages[:] if contract.recheck and inventory_ready else []
     changes = []
     rechecked = 0
@@ -182,6 +190,7 @@ def build(contract, memory, *, final=False):
                    "disputed": disputed, "identity_column": contract.identity, "sources": len({r["url"] for r in evidence}),
                    "drafts": drafts, "capture_digest": digest(batches),
                    "multiple_pages": contract.multiple_pages, "rechecked": rechecked,
+                   **({"source_families": len(contributors)} if contract.multiple_sources else {}),
                    "pending_rechecks": pending, "changes": changes if complete else []},
         "evidence": evidence,
         "verification": {"complete": complete, "checks": checks,

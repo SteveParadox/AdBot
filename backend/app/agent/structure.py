@@ -340,12 +340,15 @@ def observed_total(group, capture):
 
 
 def add_capture(previous, group, capture, observation, step_id, *, max_rows, max_bytes, exhaustive, enumeration=False):
+    from .deliverables import verified_columns
+
     if (not enumeration or exhaustive) and (group["truncated"] or group["observed_count"] != len(group["records"])):
         raise ValueError("The selected region exceeds the observation limit")
     partial = enumeration and not exhaustive
     withheld, observations = {}, {}
     mapped = map_group(group, capture, preserve_context=partial, observations=observations if partial else None,
                        withheld=withheld, step_id=step_id)
+    matched_labels = verified_columns(group, capture)
     total = observed_total(group, capture)
     page = urlsplit(observation["url"])
     scope = [page.scheme, page.netloc, group["label"], [field.name for field in capture.fields]]
@@ -362,7 +365,8 @@ def add_capture(previous, group, capture, observation, step_id, *, max_rows, max
     for identity, record in mapped.items():
         key = normalized(identity) if partial else identity
         fields, excerpts = record if partial else (record, list(record.values()))
-        row = {"fields": fields, "source_url": observation["url"], "step_id": step_id}
+        row = {"fields": fields, "source_url": observation["url"], "step_id": step_id,
+               "observed_labels": matched_labels}
         if enumeration:
             row.update(identity=identity, observed_excerpts=excerpts)
         if partial:

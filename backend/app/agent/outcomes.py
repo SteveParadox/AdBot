@@ -254,12 +254,11 @@ def _adjudicate(task, job, result, *, publishable):
             if publishable:
                 outcome = checked["outcome"]
         elif required and job.snapshot.get("extraction"):
-            artifact = result.get("artifact") or {}
-            count, unit = artifact.get("rows", len(execution.get("agent_record_scope") or {})), "records"
-            checked = quantity_verdict(required, dataset_size=count)
-            missing = checked["missing"]
-            if publishable:
-                outcome = checked["outcome"]
+            # Only terminal_outputs can establish the exported selection.
+            # The task's complete capture may include unselected records.
+            unit = "records"
+            if not publishable:
+                missing = ["verification"]
         elif publishable:
             unit = "records" if "directory" in result or result.get("structured_records") else "claims"
             count = len(result.get("structured_records") or result["claims"])
@@ -277,16 +276,18 @@ def _adjudicate(task, job, result, *, publishable):
         verified = memory.get("quantity_review") or {}
         if (result.get("partial") and result.get("structured_records")
                 and result.get("structured_records") == retained.get("structured_records")
-                and required and verified.get("outcome") == "verified_partial"):
+                and verified.get("outcome") == "verified_partial"):
             retained_evidence = result.get("evidence", [])
             observed = {row["id"]: row for row in memory.get("evidence", [])}
             checked = quantity_verdict(
-                required, records=result["structured_records"], observations=retained_evidence,
+                required or {"minimum": 1, "maximum": None},
+                records=result["structured_records"], observations=retained_evidence,
                 bindings=memory.get("capture_receipts"),
                 supported={proof["id"] for proof in retained_evidence if observed.get(proof["id"]) == proof},
             )
             count = min(verified["verified_count"], checked["verified_count"])
-            outcome, missing, unit = "verified_partial" if count else "insufficient_evidence", checked["missing"], "records"
+            missing = list(dict.fromkeys([*checked["missing"], *verified.get("missing", ())]))
+            outcome, unit = "verified_partial" if count else "insufficient_evidence", "records"
         elif (memory.get("claim_review") or {}).get("disputed"):
             outcome, missing = "unresolved", ["contradictions"]
         elif (planning.get("replans") or [{}])[-1].get("classification") in {
@@ -300,6 +301,18 @@ def _adjudicate(task, job, result, *, publishable):
 
         if not consistent(task.objective, memory, result):
             outcome, missing, count, unit = "unresolved", ["listing_conflict"], 0, "records"
+    if publishable:
+        from .deliverables import terminal_outputs
+        dataset, outputs = terminal_outputs(task, job, result)
+        if dataset is not None:
+            count, unit = dataset.count, "records"
+            if required:
+                outputs.extend(quantity_verdict(required, dataset_size=count)["missing"])
+        if outputs:
+            missing = list(dict.fromkeys([*missing, *outputs]))
+            outcome = "unresolved"
+            if {"source_binding", "source_authorization", "report_integrity"} & set(outputs):
+                count = 0
     from .effects import requested_changes, uncertain
     if uncertain(execution):
         outcome, missing = "external_outcome_unknown", ["receipt"]
