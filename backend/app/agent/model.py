@@ -704,6 +704,8 @@ class ModelClient:
                                 expires = wire.when()
                                 wire.reschedule(None)
                                 await quota_update(cooldown, quota_key, shared_reset)
+                                if expires is not None and asyncio.get_running_loop().time() >= expires:
+                                    raise ModelDeadlineExceeded("Model reply deadline exhausted during quota update")
                                 wire.reschedule(expires)
                             if status == 200:
                                 # Malformed output cannot establish an endpoint-wide outage.
@@ -845,8 +847,11 @@ class ModelClient:
                         await admission.retain()
                         raise
                     except ModelDeadlineExceeded:
-                        # request_timeout can also expire immediately before stream entry.
-                        await admission.reject(unissued=True)
+                        # Only a deadline before stream entry is refundable.
+                        if status is None:
+                            await admission.reject(unissued=True)
+                        else:
+                            await admission.retain()
                         raise
                     except ModelContextExceeded as exc:
                         # A rejected payload used one request. Release only the token
