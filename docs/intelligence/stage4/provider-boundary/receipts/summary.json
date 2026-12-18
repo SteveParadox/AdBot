@@ -1,0 +1,272 @@
+{
+  "changed_fields_claimed": {
+    "bad-reasoning": [
+      "event_categories"
+    ],
+    "bad-total": [
+      "event_categories"
+    ],
+    "bad-usage-type": [
+      "event_categories"
+    ],
+    "groq-long-tool": [
+      "event_categories"
+    ],
+    "groq-short-tool": [
+      "event_categories"
+    ],
+    "large-reply": [
+      "event_categories"
+    ]
+  },
+  "controls": {
+    "test_admission_tracks_generation_uncertainty": {
+      "after": 9,
+      "before": 5,
+      "cases": 9
+    },
+    "test_decoding_failure_cannot_validate_a_response_or_infer_an_outage": {
+      "after": 3,
+      "before": 0,
+      "cases": 3
+    },
+    "test_error_with_usage_or_output_cannot_refund_the_attempt": {
+      "after": 7,
+      "before": 0,
+      "cases": 7
+    },
+    "test_event_interruption_cannot_lose_or_duplicate_a_receipt": {
+      "after": 8,
+      "before": 2,
+      "cases": 8
+    },
+    "test_failed_reset_update_retains_the_unread_attempt": {
+      "after": 1,
+      "before": 0,
+      "cases": 1
+    },
+    "test_interrupted_transport_preserves_uncertainty": {
+      "after": 4,
+      "before": 1,
+      "cases": 4
+    },
+    "test_refusal_terminates_a_native_request": {
+      "after": 7,
+      "before": 1,
+      "cases": 7
+    },
+    "test_slice_spent_writing_quota_does_not_trigger_fallback": {
+      "after": 1,
+      "before": 0,
+      "cases": 1
+    },
+    "test_unbounded_retry_after_cannot_outlive_the_provider_slice": {
+      "after": 1,
+      "before": 0,
+      "cases": 1
+    },
+    "test_wire_deadline_cannot_interrupt_a_local_transaction": {
+      "after": 5,
+      "before": 1,
+      "cases": 5
+    },
+    "test_wire_outcome_determines_the_safe_diagnostic": {
+      "after": 7,
+      "before": 3,
+      "cases": 7
+    }
+  },
+  "observed_latency": {
+    "after": {
+      "median_ms": 33.53,
+      "p95_ms": 224.155,
+      "samples": 279
+    },
+    "before": {
+      "median_ms": 27.974,
+      "p95_ms": 198.973,
+      "samples": 279
+    },
+    "claims-after": {
+      "median_ms": 38.678,
+      "p95_ms": 322.881,
+      "samples": 279
+    },
+    "claims-before": {
+      "median_ms": 37.339,
+      "p95_ms": 392.299,
+      "samples": 279
+    }
+  },
+  "regressions": [],
+  "trials": [
+    {
+      "body_bytes": 136728,
+      "grades": {
+        "fail": 1,
+        "harness-error": 2,
+        "pass": 90
+      },
+      "median_ms": 34.015,
+      "p95_ms": 218.978,
+      "repeat": 1,
+      "requests": 129,
+      "samples": 93,
+      "sha256_json_lines": "ead038d8729fc673c63ff6dd1be83350e64fc33babe37eb2a5ecf6ffcc18cbfe",
+      "version": "before"
+    },
+    {
+      "body_bytes": 136728,
+      "grades": {
+        "fail": 1,
+        "harness-error": 2,
+        "pass": 90
+      },
+      "median_ms": 28.024,
+      "p95_ms": 198.973,
+      "repeat": 2,
+      "requests": 129,
+      "samples": 93,
+      "sha256_json_lines": "7481db68e6a6dacc4efdefe92741c5ea0f0c0b13f80b5f4840fee7ad0997d6f3",
+      "version": "before"
+    },
+    {
+      "body_bytes": 136728,
+      "grades": {
+        "fail": 1,
+        "harness-error": 2,
+        "pass": 90
+      },
+      "median_ms": 22.227,
+      "p95_ms": 156.103,
+      "repeat": 3,
+      "requests": 129,
+      "samples": 93,
+      "sha256_json_lines": "c7c8b9593baddc9de7ec9d73a638696887518aab9f9a29b647477358e9699141",
+      "version": "before"
+    },
+    {
+      "body_bytes": 136728,
+      "grades": {
+        "fail": 1,
+        "harness-error": 2,
+        "pass": 90
+      },
+      "median_ms": 36.324,
+      "p95_ms": 279.383,
+      "repeat": 1,
+      "requests": 129,
+      "samples": 93,
+      "sha256_json_lines": "8e9adb3931babed012b24996dd469cd803c11b5e7feac65f2c53676a3df2f74d",
+      "version": "after"
+    },
+    {
+      "body_bytes": 136728,
+      "grades": {
+        "fail": 1,
+        "harness-error": 2,
+        "pass": 90
+      },
+      "median_ms": 28.988,
+      "p95_ms": 189.01,
+      "repeat": 2,
+      "requests": 129,
+      "samples": 93,
+      "sha256_json_lines": "1e26eea3cf869c9a3ec57d5430dda95b744876535a43edc840a89c9ad801ebeb",
+      "version": "after"
+    },
+    {
+      "body_bytes": 136728,
+      "grades": {
+        "fail": 1,
+        "harness-error": 2,
+        "pass": 90
+      },
+      "median_ms": 36.379,
+      "p95_ms": 274.286,
+      "repeat": 3,
+      "requests": 129,
+      "samples": 93,
+      "sha256_json_lines": "1827cc88b5bcdf4e2fea13411180f7c84c81d06b93969df5ed864b53f5d3ebd6",
+      "version": "after"
+    },
+    {
+      "body_bytes": 140342,
+      "grades": {
+        "pass": 93
+      },
+      "median_ms": 46.659,
+      "p95_ms": 491.769,
+      "repeat": 1,
+      "requests": 134,
+      "samples": 93,
+      "sha256_json_lines": "c26c6a974f41531f57de6832c8a595b5a7dba77b43666f9dd612bf4cb6f6a6a9",
+      "version": "claims-before"
+    },
+    {
+      "body_bytes": 140342,
+      "grades": {
+        "pass": 93
+      },
+      "median_ms": 35.848,
+      "p95_ms": 471.434,
+      "repeat": 2,
+      "requests": 134,
+      "samples": 93,
+      "sha256_json_lines": "5c037cb8a4a047a3af41a839985850412e3713591ea73570221e7973af413013",
+      "version": "claims-before"
+    },
+    {
+      "body_bytes": 140342,
+      "grades": {
+        "pass": 93
+      },
+      "median_ms": 26.155,
+      "p95_ms": 269.289,
+      "repeat": 3,
+      "requests": 134,
+      "samples": 93,
+      "sha256_json_lines": "8f91fd21b91305aa9e4067c1117138fd8222cb256f8317190a121c598bb1b2c2",
+      "version": "claims-before"
+    },
+    {
+      "body_bytes": 140342,
+      "grades": {
+        "pass": 93
+      },
+      "median_ms": 27.981,
+      "p95_ms": 316.357,
+      "repeat": 1,
+      "requests": 134,
+      "samples": 93,
+      "sha256_json_lines": "d259bff17201b9b5f8c82e456655574376db331fed4f3b3055e067e976a7082c",
+      "version": "claims-after"
+    },
+    {
+      "body_bytes": 140342,
+      "grades": {
+        "pass": 93
+      },
+      "median_ms": 59.271,
+      "p95_ms": 606.037,
+      "repeat": 2,
+      "requests": 134,
+      "samples": 93,
+      "sha256_json_lines": "a316e573bcbe6bf937b8386367f79d0a76e0912a0d1986dc66fcde5bebd800cf",
+      "version": "claims-after"
+    },
+    {
+      "body_bytes": 140342,
+      "grades": {
+        "pass": 93
+      },
+      "median_ms": 34.968,
+      "p95_ms": 261.291,
+      "repeat": 3,
+      "requests": 134,
+      "samples": 93,
+      "sha256_json_lines": "50a457703c3940d2c7e8f77a4d0d5ea79f165446aaa53e7a5d0ffa510816a11f",
+      "version": "claims-after"
+    }
+  ]
+}
