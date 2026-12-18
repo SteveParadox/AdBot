@@ -611,6 +611,23 @@
       "verified": true
     }
   ],
+  "totals": {
+    "attempts": 119,
+    "failed_audits": 0,
+    "inspected_publications": 63,
+    "loads": 142,
+    "peak_python_rss_linux_kib": 133900,
+    "raw_flags": 3,
+    "raw_grade_completions": 63,
+    "raw_grade_trials": 81,
+    "reads": 224,
+    "suite_seconds": 363.155,
+    "terminal": {
+      "cancelled": 1,
+      "completed": 88,
+      "failed": 30
+    }
+  },
   "worker_audit": {
     "accounting": {
       "allowance_exceeded": 0,

@@ -108,6 +108,19 @@ def summarize(root, revision, admission=False):
             raise ValueError("Incomplete displacement check")
         extra = dict(tenure=tenure, token_comparison=token_comparison(panels["tokens"]),
                      accounting={k: meter(panels[k]) for k in ("wire", "tokens", "admission")})
+        jobs = [r for records in panels.values() for r in records if "terminal" in r]
+        extra["totals"] = dict(
+            attempts=len(jobs), terminal={k: sum(r["terminal"] == k for r in jobs)
+                                          for k in ("completed", "failed", "cancelled")},
+            loads=sum(r["loads"] for r in jobs), reads=sum(r["reads"] for r in jobs),
+            raw_grade_trials=sum("false_success" in r for r in jobs),
+            raw_grade_completions=sum("false_success" in r and r["terminal"] == "completed" for r in jobs),
+            raw_flags=sum(bool(r.get("false_success")) for r in jobs),
+            inspected_publications=sum(r["inspected_publications"] for r in audit.values()),
+            failed_audits=sum(len(r["failed_audits"]) for r in audit.values()),
+            suite_seconds=round(sum(r["elapsed_ms"] for r in signatures.values()) / 1000, 3),
+            peak_python_rss_linux_kib=max(r["peak_rss_os_units"] for r in signatures.values()),
+        )
         expected = {"boundaries": 3, "accounting": 3, "probe": 12, "lifecycle": 18, "multihop": 6, "mixed": 6,
                     "paired": 20, "wire": 10, "tokens": 20, "admission": 8, "tenure": 13}
         counts = {"api": 7, "pending": 83, "handoff": 45, "token_handoff_compatible": 12,
