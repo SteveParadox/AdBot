@@ -8,12 +8,12 @@ from fastapi import HTTPException
 from sqlalchemy import func, select, update
 
 from ...config import settings
-from ...db import AgentTask, Job, MemoryEntry, MemoryTombstone, SkillRevision, Website
+from ...db import AgentStep, AgentTask, Job, MemoryEntry, MemoryTombstone, SkillRevision, Website
 from ..memory.integration import terminal_receipt_allows_learning
 from ..memory.schemas import episode_bound
 from ..memory.service import enforce_quota, policy, safe
 from . import field_registry, identity, table_mapping, validation as transfer
-from .contracts import SkillCandidate, SkillOperation, eligible_for_review
+from .contracts import SkillCandidate, SkillOperation, eligible_for_review, lookup_dispatch_stamp
 from .fixtures import MAPPING_NEGATIVE, MAPPING_POSITIVE, PROJECTION_CASES, validate_mapping, validate_projection
 from .projection import ENGINE, MAX_BYTES, MAX_COLUMNS, MAX_REFERENCES, MAX_ROWS, OPERATIONS, field_names, project
 
@@ -257,12 +257,25 @@ def on_verified_lookup(session, job, task, episode):
     prior = job.execution_state.get("lookup_proposed")
     if prior is not None:
         if isinstance(prior, dict) and episode.properties.get("strategy") == "reviewed_field_skill":
+            # Read fresh state under the existing owner lock. Duplicate
+            # ingestion can return an already retained episode.
+            state = session.scalar(select(Job.execution_state).where(
+                Job.id == job.id, Job.owner == job.owner, Job.website_id == job.website_id, Job.status == "completed"))
+            if (not state or "lookup_counted" in state or state != job.execution_state
+                    or episode.properties.get("lookup_version") != str(prior.get("version"))):
+                return
+            step_id = session.scalar(select(AgentStep.id).where(
+                AgentStep.job_id == job.id, AgentStep.number == 1, AgentStep.status == "succeeded"))
+            stamp = lookup_dispatch_stamp(job, step_id, prior)
+            if not stamp or stamp != state.get("lookup_dispatched"):
+                return
             current = session.scalar(_eligible(session, job.owner).where(
                 SkillRevision.website_id == job.website_id, SkillRevision.state == "active",
                 SkillRevision.digest == prior.get("digest"), SkillRevision.revision == prior.get("revision"),
                 SkillRevision.version == prior.get("version")))
-            if current and _compatible(current):
+            if current and _compatible(current) and "lookup" in current.manifest:
                 current.uses += 1
+                job.execution_state = {**state, "lookup_counted": stamp}
         return
     try:
         material = _material(session, job, task)
