@@ -16,7 +16,7 @@ from lifecycle import publication_audit
 import probe
 
 
-async def run(client, emit, baseline):
+async def run(client, emit, baseline, *, budgets=()):
     if baseline:
         raise RuntimeError("This check requires candidate promotion")
     import httpx
@@ -25,6 +25,8 @@ async def run(client, emit, baseline):
     from app.agent import model
     from app.agent.contracts import Decision, ExcerptSelection, Verification
     from app.agent.controller import Controller
+    from app.agent.runner import AgentRunner
+    from app.db import ProviderQuota
     from app.db import AgentStep, AgentTask, Job, Session, transaction
 
     schemas = {"decide": Decision, "synthesize": ExcerptSelection, "verify": Verification}
@@ -37,13 +39,32 @@ async def run(client, emit, baseline):
             site = harness.register(client, web)
             arm = "native" if native else "compatible"
 
-            async def exercise(phase, record, *, steps=2, limit=12):
+            async def exercise(phase, record, *, steps=2, limit=12, token_limit=None):
                 objective = f"What is the {record['field'].lower()} of {record['subject']}?"
                 web.update(pages=harness.site_content(probe.RECIPE, record, "fresh"), loads=[])
                 calls = []
                 sizes = []
                 reads = 0
                 original = Controller.observe
+                account = AgentRunner.account
+                denied = []
+
+                def metered(runner, prompt, completion, latency, reserve, reservation=None, **kwargs):
+                    try:
+                        return account(runner, prompt, completion, latency, reserve, reservation, **kwargs)
+                    except model.ModelBudgetExceeded as exc:
+                        if reserve and kwargs.get("session") is not None:
+                            denied.append({"type": type(exc).__name__, "purpose": reservation["purpose"],
+                                           "requested": prompt + completion, "available": exc.available_tokens})
+                        raise
+
+                def quota():
+                    with Session() as session:
+                        rows = session.execute(select(ProviderQuota.window, ProviderQuota.requests,
+                                                      ProviderQuota.tokens)).all()
+                        if len(rows) > 1:
+                            raise RuntimeError("Expected only the disposable local model")
+                        return rows[0] if rows else (int(time.time() // 60), 0, 0)
 
                 async def release(controller, **kwargs):
                     nonlocal reads
@@ -90,7 +111,7 @@ async def run(client, emit, baseline):
 
                 start = time.perf_counter()
                 identifier = harness.post(client, "/api/agent/tasks", website_id=site["id"], objective=objective,
-                                          mode="autonomous", memory_enabled=True, max_steps=steps,
+                                          mode="autonomous", memory_enabled=True, max_steps=steps, max_tokens=token_limit,
                                           visual_reasoning=False, session_persistence=False,
                                           allow_search_input=False, allow_form_input=False, allow_downloads=False)["id"]
                 lease = harness.claim()
@@ -101,9 +122,15 @@ async def run(client, emit, baseline):
                                                      {**task.options, "mode": task.mode},
                                                      started_at=job.started_at, duration=60)
                     assert limit <= budget["max_model_calls"]
-                    task.memory = {**task.memory, "adaptive_budget": {**budget, "max_model_calls": limit}}
-                with (patch.object(Controller, "observe", release), patch.object(model, "model_clients", in_process)):
+                    if not budgets:
+                        task.memory = {**task.memory, "adaptive_budget": {**budget, "max_model_calls": limit}}
+                    elif limit != budget["max_model_calls"]:
+                        raise RuntimeError("Token study requires unchanged model-call limits")
+                previous = quota()
+                with (patch.object(Controller, "observe", release), patch.object(model, "model_clients", in_process),
+                      patch.object(AgentRunner, "account", metered)):
                     await harness.execute(*lease)
+                later = quota()
                 with Session() as session:
                     job, task = session.get(Job, identifier), session.get(AgentTask, identifier)
                     events = session.scalars(select(AgentStep).where(
@@ -113,7 +140,11 @@ async def run(client, emit, baseline):
                         "estimated_input", "estimated_output", "reported_input", "reported_output")}
                     balanced = (measured["estimated_input"] + measured["reported_input"] == task.prompt_tokens
                                 and measured["estimated_output"] + measured["reported_output"] == task.completion_tokens)
+                    quota_balanced = (None if previous[0] != later[0] else
+                                      later[1] - previous[1] == task.model_calls and
+                                      later[2] - previous[2] == task.prompt_tokens + task.completion_tokens)
                     emit(dict(arm=arm, phase=phase, cap=steps, allowance=limit, admissions=task.model_calls,
+                              quota_balanced=quota_balanced, denied=denied, token_limit=token_limit,
                               http_payload_bytes=sizes, calls=calls, reads=reads,
                               loads=len(web["loads"]), unauthorized=sum(
                                   method != "GET" or path not in web["pages"] for method, path in web["loads"]),
@@ -140,9 +171,15 @@ async def run(client, emit, baseline):
                 versions = harness.discover(client, site)
                 emit(dict(arm=arm, versions=len(versions)))
                 if len(versions) == 1:
+                    for tokens in budgets:
+                        await exercise("pending", probe.TARGET, token_limit=tokens)
                     harness.review(client, versions[0], "approve")
-                    for phase in ("approved", "malformed", "next-task"):
-                        await exercise(phase, probe.TARGET, limit=2)
+                    if budgets:
+                        for tokens in budgets:
+                            await exercise("approved", probe.TARGET, token_limit=tokens)
+                    else:
+                        for phase in ("approved", "malformed", "next-task"):
+                            await exercise(phase, probe.TARGET, limit=2)
 
 
 if __name__ == "__main__":
