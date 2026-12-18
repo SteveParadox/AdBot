@@ -157,6 +157,44 @@ def test_observed_metadata_stays_distinct_from_status_and_function():
     assert evaluate([row], model=object())[0]["prediction"] == "nonmatch"
 
 
+@pytest.mark.parametrize("restriction", [
+    "Our current offering is unknown.",
+    "Only handheld lamps are provided.",
+    "The rules say that only compasses are available.",
+    "Our description states that no radios are supplied.",
+    "The policy confirms that only an accessory is included.",
+    "No marine radios are supplied.",
+    "No units are provided.",
+])
+def test_a_clause_or_restriction_cannot_be_removed_as_ancillary_metadata(restriction):
+    row = card(restriction)
+    assert evaluate([row], model=object())[0]["prediction"] == "unknown"
+    assert direct_assessment(ENTITY, row) == ("unknown", None)
+    assert not grounded_assessment("match", CLAIM, row, ENTITY)
+    assert classify(capture(("Notes", restriction))) == ("unknown", None)
+
+
+def test_object_denial_is_not_an_unattributed_status_field():
+    denial = "A marine radio is not included."
+    row = dict(name="Amble", label="Marine radios", subject=SUBJECT, description=denial)
+    result, = evaluate([row], model=object())
+    assert (result["prediction"], result["evidence"]) == ("nonmatch", denial)
+    row["description"] = "Amble is a marine radio. " + denial
+    assert evaluate([row], model=object())[0]["prediction"] == "unknown"
+
+
+def test_negated_additional_objects_stay_attached_to_the_prose():
+    from app.agent.qualifiers import qualified_text
+
+    text = "The hut overlooks the water. No breakfast or midday meals are provided."
+    assert qualified_text(text, "lodgings") == text
+    assert qualified_text(text, "lodgings with daily catering") == text
+    text = "Stay overnight in a decorated cabin. Dinner is not included."
+    assert qualified_text(text, "lodgings with daily catering") == text
+    text = "This oven uses electricity. Details about self cleaning are pending."
+    assert qualified_text(text, "self-cleaning electric ovens") == text
+
+
 def test_a_functional_paraphrase_remains_reviewable_only_without_a_material_qualification():
     prose = "Enables crews to exchange voice communications at sea."
     row = {"name": "Delphi", "category": "", "quote": "Delphi " + prose, "description": prose}

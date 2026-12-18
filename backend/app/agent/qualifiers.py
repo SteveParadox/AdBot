@@ -13,7 +13,7 @@ from .evidence_roles import ADVERSE_ASSERTION, assertion_reference, context_veto
 
 _ASSERTION = re.compile(
     r"(?:(?:item|product|service|listing|offer|primary|principal|main) )?"
-    r"(?:claim|assertion|statement|description|entry|listing|information|offer|product|item|service|units?|it|they)"
+    r"(?:claim|assertion|statement|description|entry|listing|information|offer(?:ing)?|product|item|service|units?|it|they)"
 )
 # Use the same predicates as headings and values. A Boolean answer only
 # changes polarity when the predicate itself has negative polarity.
@@ -45,7 +45,9 @@ _ADDITIONAL = re.compile(
     r"(?:(?:an?|the|optional|extra|spare) ){0,3}(?:accessor(?:y|ies)|attachments?|parts?|add ons?)"
 )
 _BOUNDARY = re.compile(r"(?<=[.!?;])\s+|\n+|\|\s*")
-_CLAUSE = re.compile(r"\b(?:it|that|which|is|are|was|were|has|have|not|never|no|instead|but)\b")
+_CLAUSE = re.compile(r"\b(?:it|that|which|who|what|is|are|was|were|has|have|not|never|no|instead|but)\b")
+_RESTRICTS = re.compile(r"\b(?:only|solely|exclusively|neither|nor|except|unless|without|whether)\b")
+_DENIES_OBJECT = re.compile(r"not (?:included|supplied|provided|bundled)|excluded|omitted")
 
 
 def _normalized(value):
@@ -58,10 +60,24 @@ def _field(header, value, subject, name):
     from .classification import same_label
 
     key, atom = _normalized(header), _normalized(value)
+    prose = not key
     if not key or key in {"note", "notes", "remark", "remarks", "comment", "comments"}:
         if _ADDITIONAL.fullmatch(atom):
             return True
         if statement := _STATEMENT.fullmatch(atom):
+            # The subject of a short status field must be an object, not
+            # an embedded proposition or a restriction on the entire offer.
+            owner = _DETERMINERS.sub("", statement[1])
+            if owner.startswith("no "):
+                # Negation belongs to the noun, not a Boolean metadata
+                # predicate. Preserve this sentence for scope assessment.
+                target = owner.removeprefix("no ")
+                if (_ASSERTION.fullmatch(target) or same_label(target, _normalized(name))
+                        or same_label(target.rpartition(" ")[2], _normalized(subject).rpartition(" ")[2])):
+                    return False
+                return None
+            if _RESTRICTS.search(owner) or (not _ASSERTION.fullmatch(owner) and _CLAUSE.search(owner)):
+                return False
             key, atom = statement[1] + " status", statement[2]
         else:
             return False if key and context_veto(value, subject) else None
@@ -98,9 +114,14 @@ def _field(header, value, subject, name):
         requested = _normalized(subject)
         named = _normalized(name)
         if (target != named and not same_label(target, requested)
-                and not same_label(target.rpartition(" ")[2], requested.rpartition(" ")[2])
-                and not _CLAUSE.search(target) and re.fullmatch(r"[a-z'’]+(?: [a-z'’]+){0,5}", target)):
-            return True
+                and not same_label(target.rpartition(" ")[2], requested.rpartition(" ")[2])):
+            # Without a field heading this is an assertion about a
+            # capability, potentially a paraphrase of the requirement.
+            # Leave it attached for the ordinary assessment.
+            if prose:
+                return None
+            if not _CLAUSE.search(target) and re.fullmatch(r"[a-z'’]+(?: [a-z'’]+){0,5}", target):
+                return True
     return flag != reversed_field
 
 
@@ -116,6 +137,13 @@ def qualified_text(text, subject, *, header="", name=""):
             return "" if effect else None
     if not re.search(r"[:=：]|\b(?:also|additionally|is|are|was|were|been)\b", text, re.I):
         return text
+    if not header and (statement := _STATEMENT.fullmatch(_normalized(text))) and _DENIES_OBJECT.fullmatch(statement[2]):
+        # A whole sentence denying the requested object is evidence in
+        # its own right. A second, contradictory clause still vetoes it.
+        from .classification import same_label
+
+        if same_label(_DETERMINERS.sub("", statement[1]), _normalized(subject)):
+            return text
     start = 0
     first = last = None
     for end in chain(_BOUNDARY.finditer(text), (None,)):
