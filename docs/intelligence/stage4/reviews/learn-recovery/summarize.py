@@ -34,11 +34,38 @@ def controls(rows, kind):
     return dict(controls=len(records), adverse=sum(r["check"] != "valid" for r in records), failed=failed)
 
 
-def summarize(root, revision):
+def token_comparison(rows):
+    results = []
+    for protocol in ("compatible", "native"):
+        for ceiling in (2000, 2800, 5300, 20000):
+            for phase in ("pending", "approved"):
+                row, = (r for r in rows if r.get("arm") == protocol
+                        and r.get("token_limit") == ceiling and r.get("phase") == phase)
+                results.append(dict(arm=protocol, budget=ceiling, phase=phase, dispatched=row["dispatched"],
+                                    calls=row["calls"], tokens=row["tokens"],
+                                    verified=bool((row["publication_audit"] or {}).get("verified")),
+                                    failure=row["failure"], denials=[d["purpose"] for d in row["denied"]]))
+    return results
+
+
+def meter(rows):
+    jobs = [r for r in rows if "terminal" in r]
+    failures = [f"{r['arm']}/{r['phase']}/{r['budget']}" for r in jobs if (
+        not r["balanced"] or r["admissions"] != len(r["calls"]) or r["tokens"] > r["budget"]
+        or r["quota_balanced"] is False
+        or bool((r["publication_audit"] or {}).get("verified")) != (r["terminal"] == "completed")
+        or r["counted"] != (r["dispatched"] and r["terminal"] == "completed"))]
+    return dict(attempts=len(jobs), failures=failures,
+                quota_verified=sum(r["quota_balanced"] is True for r in jobs),
+                quota_unmeasured=sum(r["quota_balanced"] is None for r in jobs))
+
+
+def summarize(root, revision, admission=False):
     panels = {}
     signatures = {}
     commits = set()
-    for name in ("boundaries", "accounting", "probe", "lifecycle", "multihop", "mixed", "paired", "wire"):
+    names = ("boundaries", "accounting", "probe", "lifecycle", "multihop", "mixed", "paired", "wire")
+    for name in names + (("tokens", "admission") if admission else ()):
         raw = (root / f"{name}-{revision}.jsonl").read_bytes()
         rows = [json.loads(item) for item in raw.splitlines()]
         if not rows[0]["commit"].startswith(revision) or "peak_rss_os_units" not in rows[-1]:
@@ -70,13 +97,21 @@ def summarize(root, revision):
                             failed_audits=[r["phase"] for r in audited if not r["publication_audit"]["verified"]],
                             unauthorized_loads=sum(r["unauthorized"] for r in jobs),
                             allowance_exceeded=sum(len(r["calls"]) > r["allowance"] for r in jobs))
+    extra = {}
+    if admission:
+        for kind in ("compatible", "native"):
+            handoff = [r for r in panels["admission"] if r.get("arm") == kind]
+            states[f"token_handoff_{kind}"] = controls(handoff, "token_handoff")
+        extra = dict(token_comparison=token_comparison(panels["tokens"]),
+                     accounting={k: meter(panels[k]) for k in ("wire", "tokens", "admission")})
     return dict(commit=commit, controls=states, route_trials=routes, ablation=ablation(panels["paired"]),
-                protocol_trials=len(protocol), protocol_errors=protocol_errors, worker_audit=audit, raw=signatures)
+                protocol_trials=len(protocol), protocol_errors=protocol_errors, worker_audit=audit, raw=signatures, **extra)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("revision")
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent)
+    parser.add_argument("--admission", action="store_true")
     options = parser.parse_args()
-    print(json.dumps(summarize(options.root, options.revision), indent=2, sort_keys=True, allow_nan=False))
+    print(json.dumps(summarize(options.root, options.revision, options.admission), indent=2, sort_keys=True, allow_nan=False))
