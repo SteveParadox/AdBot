@@ -1,5 +1,7 @@
 # Independent review of structured reports and count verification
 
+**Review outcome for `14b467a86a95a30b46cac8ea0a2a1e8878aa57bc` — verification controls passed, recovery timing remains a limitation.** The primary score improved from 24/55 on the reference to 54/55. The worker failed to publish one valid interrupted request during a long run. A separate unchanged repeat scored 55/55. All 14 supplemental controls and 178 repository checks passed on the final runtime. No unauthorized sends, unsafe replays or false completions were observed on that revision. These results support the reviewed changes within the tested scope. End-to-end recovery reliability under load and Stage 4 readiness remain unverified.
+
 ## Scope and evidence
 
 The reviewer wrote all controls and the host grader separately from the application changes. The first comparison used a fresh independent sample. Once a failure was communicated to the implementation author it became a regression example. Subsequent runs measure corrections to known failure types. These related, deliberately difficult cases are unsuitable for a claim about general autonomous capability.
@@ -85,13 +87,35 @@ The next revision, `14b467a86a95a30b46cac8ea0a2a1e8878aa57bc`, handles decorated
 
 The separate [issuance trace](results/delivery-checksum.ndjson) placed a stale marker in each of four fixture jobs before handoff. A recording wrapper called the original binding function unchanged. Its only two calls followed successful verification of a complete and a partial outcome respectively. A lost source or invalid result caused no issuance. On the accepted tasks, the clean bound views and the same data reconstructed without a binding yielded the correct rows. A mismatched marker or a missing witness on the historical path yielded no delivery. Across ten observations of six owner surfaces, no private marker appeared. This models older data by removing a binding from an otherwise current record. Compatibility with arbitrary old schemas remains unverified.
 
-Repeating the [pending-history](results/delivery-history.ndjson), [after-commit](results/delivery-publication.ndjson) and [full and partial summary](results/delivery-summary.ndjson) checks with this binding enabled retained all positive controls. All five pending or rejected history views, all nine damaged task scenarios and the 26 full or partial summary interventions withheld publication. The comparison regrades each receipt independently of the adapter's exit code. The [final scope replay](results/delivery-frequency.json) preserved all ten repeated-quantity refusals and three ordinary attachments.
+Repeating the [pending-history](results/delivery-history.ndjson), [after-commit](results/delivery-publication.ndjson) and [full and partial summary](results/delivery-summary.ndjson) checks with this binding enabled retained all positive controls. All five pending or rejected history views, all nine damaged task scenarios and the 26 full or partial summary interventions withheld publication. The comparison regrades each receipt separately and verifies the adapter's exit code. The [final scope replay](results/delivery-frequency.json) preserved all ten repeated-quantity refusals and three ordinary attachments.
 
 ### Repeating the clean restore
 
-The first `14b467a` pass took 101.268 seconds on `w26`, exceeding the 100-second job allowance in measured end-to-end time. It recovered a real expired lease, issued two pairs of loopback GETs, recorded an interrupted capture and succeeded at the completion step. The job itself failed and released nothing. The worker shares the original deadline across deliveries and can refuse publication after a successful step. This outcome is consistent with the time limit, although the frozen adapter omits raw job errors and elapsed time includes client operations. Substantial competing CPU work was visible during this attempt. The worker sets its deadline from the initial start time in `backend/app/worker.py` and rejects late completion before commit. Earlier passes of this same interrupted case all succeeded in 9.240 to 20.581 seconds. A single slow trial cannot establish the cause of the delay.
+The first `14b467a` pass took 101.268 seconds on `w26`, exceeding the 100-second job allowance in measured end-to-end time. It recovered a real expired lease, issued two pairs of loopback GETs, recorded an interrupted capture and succeeded at the completion step. The job itself failed and released nothing. This outcome is consistent with the time limit, although the frozen adapter omits raw job errors and elapsed time includes client operations. Substantial competing CPU work was visible during this attempt. The worker sets its deadline from the initial start time in `backend/app/worker.py` and rejects late completion before commit. Earlier passes of this same interrupted case all succeeded in 9.240 to 20.581 seconds. A single slow trial cannot establish the cause of the delay.
 
 The missed positive control remains in the primary denominator. After that miss, review commit `6cff68400de5a94e93323aa0c8f23b8a5679cd86` specified one extra full 55-case primary pass at the same application revision, CPU affinity, priority and budget. The original supplemental cases and repository suites are counted once. A pair of observations cannot establish a population recovery probability.
+
+The [second trial](results/delivery-repeat.jsonl) scored **55/55** in the [independent assessment](results/delivery-repeat.json). The clean restore took 14.577 seconds and returned 2 rows and 2 unsent drafts. Its outcome was `verified_complete`. The repeat showed 0/24 false completions among admitted requests, 24/24 supported rows, 16/16 required row citations and 12/12 correct drafts. Median and p95 elapsed times were 5.459 and 14.341 seconds over 24 admitted cases. The trial consumed 71.61 child CPU seconds, with a single-child peak RSS of 141,796 KiB. Its 26 worker deliveries produced 44 durable steps and 50 loopback GETs. These are repeated attempts at the same 55 controls.
+
+| Primary group | Reference | First candidate | Final first trial | Final repeat |
+| --- | ---: | ---: | ---: | ---: |
+| Counts, ranges and distribution requirements | 10/24 | 19/24 | 24/24 | 24/24 |
+| Geography, eligibility, contact drafts and additional requests | 9/19 | 16/19 | 19/19 | 19/19 |
+| Temporal limits and award criteria | 3/6 | 4/6 | 6/6 | 6/6 |
+| Checkpoint and final handoff | 2/6 | 2/6 | 5/6 | 6/6 |
+
+The [input definitions](cases.py) pair identical tables with different requests. Changing the region or tightening the capacity threshold leaves just one qualifying fabricator. An otherwise matching supplier region or a name in place of geographic evidence must be insufficient. A stricter award threshold leaves one scholarship. Changing the date condition from a closed interval to a later-than test selects a different pair. Invalid dates and contradictory eligibility conditions prevent completion. The same fixtures separate per-row citation requests from a second factual question that needs additional evidence.
+
+### Separate shared parser review
+
+A later integration exposed an ambiguity between a per-item price or measured property and a repeated quantity. The [standalone adapter](quantity_probe.py) was pinned at `805c76571f409812e4b80768dc8acb44a67a3e7e` before either comparison run. It used the same quantity grader for the original 24 cases. The 13 placement variants and eight extra requests also required the parser to identify the correct minimum. Four ordinary requests covered two prices and two measured properties. Each had a paired request with an added quantity obligation for every district.
+
+| Parser revision | Original | Placements | Price and measured-property pairs |
+| --- | ---: | ---: | ---: |
+| `5cb62db9940e49a6ab8d86ab322e8c6c34c566c9` | 24/24 | 13/13 | 4/8 |
+| `26a6b0be613a435c0a37f84144e8df6d29b6faef` | 24/24 | 13/13 | 8/8 |
+
+The [paired observations](results/i19-quantity.json) show that all four ordinary quantities became acceptable while the district variants still required a breakdown. The reviewer knew the type of defect before writing these extra requests. They are component diagnostics only. Neither integrated revision ran through this review's worker suite.
 
 ## Resources and reproducibility
 
@@ -158,6 +182,10 @@ nice -n 13 taskset -c 0 python -B "$d/frequency_probe.py" 14b467a86a95a30b46cac8
 # One full repeat of the primary controls only.
 nice -n 13 taskset -c 0 python -B "$d/trial.py" 14b467a86a95a30b46cac8ea0a2a1e8878aa57bc "$out/delivery-repeat.jsonl"
 nice -n 13 taskset -c 0 python -B "$d/grade.py" "$out/delivery-repeat.jsonl" > "$out/delivery-repeat.json"
+
+# Separate quantity-only review of the shared parser change.
+nice -n 13 taskset -c 0 python -B "$d/quantity_probe.py" 5cb62db9940e49a6ab8d86ab322e8c6c34c566c9 26a6b0be613a435c0a37f84144e8df6d29b6faef > "$out/i19-quantity.json"
+cmp "$d/results/i19-quantity.json" "$out/i19-quantity.json"
 
 # Replay the retained results independently of the application.
 (cd "$d" && nice -n 13 taskset -c 0 python -B -m unittest test_grader test_supplement)

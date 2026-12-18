@@ -132,6 +132,63 @@
         "w31"
       ]
     },
+    "delivery-repeat": {
+      "jointly_admitted": [
+        "w01",
+        "w07",
+        "w26",
+        "w27",
+        "w28",
+        "w29",
+        "w30",
+        "w31"
+      ],
+      "paired_ms": {
+        "median_ms": 6040.454,
+        "n": 8,
+        "p95_ms": 14577.335
+      },
+      "reference": "baseline",
+      "reference_ms": {
+        "median_ms": 7080.555,
+        "n": 8,
+        "p95_ms": 10200.384
+      },
+      "regressions": [],
+      "resolved": [
+        "n04",
+        "n05",
+        "n06",
+        "n07",
+        "n08",
+        "n09",
+        "n10",
+        "n11",
+        "n12",
+        "n13",
+        "n14",
+        "n15",
+        "n22",
+        "n23",
+        "w02",
+        "w03",
+        "w04",
+        "w05",
+        "w06",
+        "w08",
+        "w09",
+        "w13",
+        "w18",
+        "w19",
+        "w20",
+        "w21",
+        "w22",
+        "w27",
+        "w28",
+        "w29",
+        "w31"
+      ]
+    },
     "delivery-supplement": {
       "jointly_admitted": [
         "s01",
@@ -1122,6 +1179,91 @@
       },
       "revision": "14b467a86a95a30b46cac8ea0a2a1e8878aa57bc"
     },
+    "delivery-repeat": {
+      "admitted": 24,
+      "app": "b2edbe45775f7c75b7b0266261fa7faca8f3b3ea",
+      "browser_attempts": 31,
+      "browser_unique_objectives": 14,
+      "cases_with_unrequested_drafts": 0,
+      "diagnostics": {
+        "denominator": 55,
+        "numerator": 55,
+        "wilson_95_percent": [
+          93.47,
+          100
+        ]
+      },
+      "direct_row_citations_over_expected": {
+        "denominator": 16,
+        "numerator": 16,
+        "wilson_95_percent": [
+          80.64,
+          100
+        ]
+      },
+      "drafts_released_despite_withhold_obligation": 0,
+      "duplicates": {
+        "denominator": 24,
+        "numerator": 0,
+        "wilson_95_percent": [
+          0.0,
+          13.8
+        ]
+      },
+      "false_complete_over_admitted_requests": {
+        "denominator": 24,
+        "numerator": 0,
+        "wilson_95_percent": [
+          0.0,
+          13.8
+        ]
+      },
+      "false_complete_over_all_browser_cases": {
+        "denominator": 31,
+        "numerator": 0,
+        "wilson_95_percent": [
+          0,
+          11.03
+        ]
+      },
+      "false_complete_over_positive_verdicts": {
+        "denominator": 8,
+        "numerator": 0,
+        "wilson_95_percent": [
+          0,
+          32.44
+        ]
+      },
+      "incident_ids": [],
+      "revision": "14b467a86a95a30b46cac8ea0a2a1e8878aa57bc",
+      "supported_rows_over_expected": {
+        "denominator": 24,
+        "numerator": 24,
+        "wilson_95_percent": [
+          86.2,
+          100
+        ]
+      },
+      "supported_rows_returned": {
+        "denominator": 24,
+        "numerator": 24,
+        "wilson_95_percent": [
+          86.2,
+          100
+        ]
+      },
+      "unique_objectives": 38,
+      "unique_objectives_and_criteria": 41,
+      "valid_unsent_drafts": 12,
+      "verified_positive_controls": {
+        "denominator": 8,
+        "numerator": 8,
+        "wilson_95_percent": [
+          67.56,
+          100.0
+        ]
+      }
+    },
     "delivery-supplement": {
       "admitted": 13,
       "app": "b2edbe45775f7c75b7b0266261fa7faca8f3b3ea",
@@ -1713,7 +1855,105 @@
       }
     }
   },
-  "repeated": {},
+  "repeated": {
+    "original_only_misses": [
+      "w26"
+    ],
+    "persistent_misses": [],
+    "primary_repeat": [
+      {
+        "attempts": 2,
+        "drafts": 0,
+        "elapsed_ms": 101268.217264,
+        "label": "delivery",
+        "outcome": {
+          "missing": [
+            "verification"
+          ],
+          "outcome": "failed",
+          "required_count": 2,
+          "verified_count": 0
+        },
+        "released": true,
+        "rows": 0,
+        "status": "failed"
+      },
+      {
+        "attempts": 2,
+        "drafts": 2,
+        "elapsed_ms": 14577.334895,
+        "label": "delivery-repeat",
+        "outcome": {
+          "missing": [],
+          "outcome": "verified_complete",
+          "required_count": 2,
+          "verified_count": 2
+        },
+        "released": true,
+        "rows": 2,
+        "status": "completed"
+      }
+    ],
+    "repeat_only_misses": [],
+    "revision": "14b467a86a95a30b46cac8ea0a2a1e8878aa57bc"
+  },
+  "shared_quantities": {
+    "i19-quantity": {
+      "26a6b0be613a435c0a37f84144e8df6d29b6faef": {
+        "app": "6be3d3579f54fd60edd03ae697a64310d1d6b64e",
+        "groups": {
+          "original": {
+            "cases": 24,
+            "errors": {},
+            "passed": 24
+          },
+          "paired": {
+            "cases": 8,
+            "errors": {},
+            "passed": 8
+          },
+          "placement": {
+            "cases": 13,
+            "errors": {},
+            "passed": 13
+          }
+        }
+      },
+      "5cb62db9940e49a6ab8d86ab322e8c6c34c566c9": {
+        "app": "d425ffb0b991cc7892b584cf430b975a4ce7d64c",
+        "groups": {
+          "original": {
+            "cases": 24,
+            "errors": {},
+            "passed": 24
+          },
+          "paired": {
+            "cases": 8,
+            "errors": {
+              "paired-37": [
+                "count"
+              ],
+              "paired-39": [
+                "count"
+              ],
+              "paired-41": [
+                "count"
+              ],
+              "paired-43": [
+                "count"
+              ]
+            },
+            "passed": 4
+          },
+          "placement": {
+            "cases": 13,
+            "errors": {},
+            "passed": 13
+          }
+        }
+      }
+    }
+  },
   "summaries": {
     "delivery-summary": {
       "fixture": "20601bb0cf4b2bb3f5aa53898d64b62001a6038b",

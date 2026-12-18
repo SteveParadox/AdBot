@@ -13,6 +13,7 @@ import checksum_probe
 import frequency_probe
 import history_probe
 import publication_probe
+import quantity_probe
 import summary_probe
 import supplement
 import trial
@@ -254,6 +255,18 @@ def repeated(outputs):
     }
 
 
+def shared_quantities(path):
+    requests, _ = quantity_probe.inputs()
+    revisions = {}
+    for item in json.loads(path.read_text()):
+        assert item["child"] == sha256(quantity_probe.CHILD.encode()).hexdigest()
+        assert item["inputs"] == sha256(trial.encoded(requests)).hexdigest()
+        checks = quantity_probe.assess(item["observations"])
+        assert item["groups"] == checks and item["revision"] not in revisions
+        revisions[item["revision"]] = {"groups": checks, "app": item["app"]}
+    return revisions
+
+
 def compare():
     outputs = {path.stem: verify(path) for path in sorted(RESULTS.glob("*.jsonl"))}
     comparisons = {}
@@ -285,8 +298,10 @@ def compare():
     scope = {path.stem: frequencies(path) for path in sorted(RESULTS.glob("*-frequency.json"))}
     summary = {path.stem: summaries(path) for path in sorted(RESULTS.glob("*-summary.ndjson"))}
     seals = {path.stem: checksums(path) for path in sorted(RESULTS.glob("*-checksum.ndjson"))}
+    quantities = {path.stem: shared_quantities(path) for path in sorted(RESULTS.glob("*-quantity.json"))}
     return {"receipts": outputs, "comparisons": comparisons, "history": traces, "post_commit": followup,
-            "syntax": scope, "summaries": summary, "issuance": seals, "repeated": repeated(outputs)}
+            "syntax": scope, "summaries": summary, "issuance": seals, "repeated": repeated(outputs),
+            "shared_quantities": quantities}
 
 
 if __name__ == "__main__":
