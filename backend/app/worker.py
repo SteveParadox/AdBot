@@ -75,6 +75,8 @@ async def _execute(job_id, token):
                 job.lease_until = 0
                 from .failures import diagnose
                 job.execution_state = {**job.execution_state, "failure": diagnose(session, job, job.error_message)}
+                if kind == "research":
+                    job.execution_state = {k: v for k, v in job.execution_state.items() if k != "research_checkpoint"}
                 emit(session, job_id, "failed", job.error_message)
                 release_lease(session, job_id, token)
             return None
@@ -83,8 +85,8 @@ async def _execute(job_id, token):
             if not ready(session, job):
                 return None
             budget = max(0.1, runner.cfg["max_duration_seconds"] - (time.time() - job.started_at))
-            authority = (publication.Authority.bind(job, session.get(AgentTask, job.id))
-                         if kind == "agent" else None)
+            model = publication.TASK_MODELS.get(kind)
+            authority = publication.Authority.bind(job, session.get(model, job.id)) if model else None
         return runner, kind, budget, authority
 
     initialized = await database_call(initialize)
@@ -190,7 +192,7 @@ async def _execute(job_id, token):
                 if status and job and job.lease_token == token and job.lease_until > time.time():
                     withheld = False
                     if authority:
-                        task = session.get(AgentTask, job_id, with_for_update=True)
+                        task = session.get(publication.TASK_MODELS[kind], job_id, with_for_update=True)
                         override = authority.gate(session, job, task, runner, status)
                         if publication_expired and override != "cancelled":
                             override = "failed"
@@ -210,9 +212,11 @@ async def _execute(job_id, token):
                             return True
                         if override:
                             withheld = True
-                            task.result = {}
+                            if task is not None:
+                                task.result = {}
                             status = override
-                            error = None if status == "cancelled" else "Agent publication authority changed or expired"
+                            error = (None if status == "cancelled"
+                                     else f"{kind.title()} publication authority changed or expired")
                     if error:
                         from .failures import diagnose
                         diagnostic = diagnose(session, job, error, failure_exception)
@@ -355,8 +359,9 @@ async def _execute(job_id, token):
                     job.lease_until = 0
                 release_lease(session, job_id, token)
                 if authority:
-                    publication.commit_fence(session, lease_until, runner.deadline if status == "completed" else None)
-        # A completed browser run is never restarted to honor a late pause.
+                    publication.commit_fence(session, lease_until, runner.deadline if status == "completed" else None,
+                                             research=runner if kind == "research" and status == "completed" else None)
+        # A completed run is never restarted to honor a late pause.
         # Keep its lease alive and recheck all controls in a fresh transaction.
         while True:
             handoff = asyncio.create_task(database_call(finalize))

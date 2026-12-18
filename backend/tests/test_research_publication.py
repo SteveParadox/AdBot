@@ -1,6 +1,7 @@
 """The leased worker must authorize a research answer at publication time."""
 
 import asyncio
+from datetime import datetime, timezone
 import time
 from types import SimpleNamespace
 
@@ -13,6 +14,7 @@ from app.config import settings
 from app.db import AutomationControl, AutomationEvent, Job, Lease, ResearchConversation, ResearchTask, transaction
 from app.jobs import claim, recover_expired
 from app.research.checkpoint import freeze
+from app.research.publication import observations_current
 from app.research.runner import ResearchRunner
 from app.research.service import Research
 from test_research_objective import OBSERVED, add_source
@@ -23,9 +25,11 @@ def start(client, monkeypatch):
     monkeypatch.setattr(settings(), "research_enabled", True)
     monkeypatch.setattr(settings(), "ai_provider", "disabled")
 
-    def enqueue(*, restore=False):
-        request = ({"question": "Give three facts about the Gannet ferry.", "mode": "quick"} if restore
+    def enqueue(*, restore=False, fresh_until=None, count="three"):
+        request = ({"question": f"Give {count} facts about the Gannet ferry.", "mode": "quick"} if restore
                    else {"question": "Calculate 2 + 2", "mode": "direct"})
+        if fresh_until:
+            request["freshness"] = "day"
         response = client.post("/api/research/v1/query", json=request)
         assert response.status_code == 202
         key, token = claim()
@@ -38,6 +42,10 @@ def start(client, monkeypatch):
             engine.search_done = engine.synthesis_done = True
             for index, quote in enumerate(OBSERVED[:2]):
                 reference = add_source(engine, index, quote)
+                if fresh_until:
+                    stamp = datetime.fromtimestamp(fresh_until - 86400, timezone.utc).isoformat()
+                    row = engine.evidence[reference]
+                    row["published_at"] = engine.sources[row["source_id"]]["published_at"] = stamp
                 engine.claims.append({"text": quote, "kind": "fact", "evidence": [reference]})
             first.record_checkpoint(freeze(engine))
             with transaction() as session:
@@ -56,6 +64,34 @@ def snapshot(key):
         job, task = session.get(Job, key), session.get(ResearchTask, key)
         events = session.scalars(select(AutomationEvent.event_type).where(AutomationEvent.job_id == key))
         return job.status, task.result, list(events)
+
+
+@pytest.mark.parametrize("restore,count,complete", [(False, "", True), (True, "two", True), (True, "three", False)])
+async def test_authorized_results_preserve_the_verified_outcome(start, restore, count, complete):
+    key, token = start(restore=restore, count=count)
+    await worker.execute(key, token)
+    status, result, events = snapshot(key)
+    assert status == "completed" and events.count("completed") == 1
+    assert result["verification"]["complete"] is complete
+    assert result["quality"] == ("complete" if complete else "partial")
+    assert result["metrics"]["model_calls"] == 0
+    assert events.count("answer_chunk") == len(result["answer"].split("\n\n"))
+    with transaction() as session:
+        assert "research_checkpoint" not in session.get(Job, key).execution_state
+
+
+@pytest.mark.parametrize("projection", ["product", "claim"])
+def test_price_validity_is_checked_for_both_offer_and_claim_projections(projection):
+    result = {"claims": [], "products": [], "sources": [], "evidence": []}
+    if projection == "product":
+        result["products"] = [{"price": "12", "offer_observed_at": 1_735_689_611}]
+    else:
+        result["evidence"] = [{"id": "observation", "offer_observation": {
+            "volatile_fields": True, "observed_at": 1_735_689_611}}]
+        result["claims"] = [{"evidence": ["observation"]}]
+    runner = SimpleNamespace(result=result, context={"freshness": None})
+    assert observations_current(runner, 1_735_689_611 + 120)
+    assert not observations_current(runner, 1_735_689_611 + 121)
 
 
 @pytest.mark.parametrize("change", [
@@ -134,7 +170,17 @@ async def test_resumed_accounting_must_fit_original_budget(start, metric, limit)
         task.usage = {metric: task.budget[limit] + 1}
     await worker.execute(key, token)
     status, result, events = snapshot(key)
-    assert status == "failed" and not result and "answer_chunk" not in events
+    assert status == "failed" and not result and "answer_chunk" not in events and "understanding" not in events
+
+
+async def test_recovered_turn_needs_current_conversation_authority_before_dispatch(start):
+    key, token = start(restore=True)
+    with transaction() as session:
+        task = session.get(ResearchTask, key)
+        session.get(ResearchConversation, task.conversation_id).owner = "different"
+    await worker.execute(key, token)
+    status, result, events = snapshot(key)
+    assert status == "failed" and not result and "understanding" not in events
 
 
 @pytest.mark.parametrize("after", ["resume", "cancel", "disabled", "revoke", "replace"])
@@ -184,9 +230,10 @@ async def test_late_pause_holds_recovered_partial_without_redispatch(start, monk
         assert status in {"failed", "cancelled"} and not result
 
 
-@pytest.mark.parametrize("expiry", ["budget", "lease"])
+@pytest.mark.parametrize("expiry", ["budget", "lease", "citation"])
 async def test_expiry_during_final_flush_rolls_back_answer_and_events(start, monkeypatch, expiry):
-    key, token = start()
+    fresh_until = time.time() + 5 if expiry == "citation" else None
+    key, token = start(restore=bool(fresh_until), fresh_until=fresh_until)
     original = ResearchRunner.persist
     clock = SimpleNamespace(time=time.time)
     monkeypatch.setattr(publication, "time", clock)
@@ -196,12 +243,12 @@ async def test_expiry_during_final_flush_rolls_back_answer_and_events(start, mon
         original(runner, session)
         attempted.append(True)
         job = session.get(Job, key)
-        limit = job.lease_until if expiry == "lease" else runner.started + runner.budget.seconds
+        limit = fresh_until or (job.lease_until if expiry == "lease" else runner.started + runner.budget.seconds)
         clock.time = lambda: limit + 1
 
     monkeypatch.setattr(ResearchRunner, "persist", persist)
     await worker.execute(key, token)
     status, result, events = snapshot(key)
     assert attempted == [True] and not result
-    assert status == ("failed" if expiry == "budget" else "running")
+    assert status == ("running" if expiry == "lease" else "failed")
     assert "answer_chunk" not in events and "completed" not in events
