@@ -14,5 +14,8 @@
   "rev-period-combined-8d2bc0e": {"rc": 0, "elapsed_s": 3.914, "user_s": 1.28, "system_s": 0.318, "max_rss_kib": 63176},
   "rev-period-worker-a7fafd6": {"rc": 0, "elapsed_s": 34.202, "user_s": 13.665, "system_s": 4.853, "max_rss_kib": 221792},
   "rev-period-combined-a7fafd6": {"rc": 0, "elapsed_s": 3.906, "user_s": 1.662, "system_s": 0.427, "max_rss_kib": 63372},
-  "rev-month-worker-a7fafd6": {"rc": 0, "elapsed_s": 16.094, "user_s": 7.606, "system_s": 1.731, "max_rss_kib": 129600}
+  "rev-month-worker-a7fafd6": {"rc": 0, "elapsed_s": 16.094, "user_s": 7.606, "system_s": 1.731, "max_rss_kib": 129600},
+  "rev-period-combined-c45b63a": {"rc": 0, "elapsed_s": 2.314, "user_s": 1.494, "system_s": 0.595, "max_rss_kib": 63748},
+  "rev-period-composition-a7fafd6": {"rc": 0, "elapsed_s": 27.989, "user_s": 12.369, "system_s": 3.738, "max_rss_kib": 136928},
+  "rev-period-composition-c45b63a": {"rc": 0, "elapsed_s": 41.546, "user_s": 13.176, "system_s": 3.461, "max_rss_kib": 147052}
 }
