@@ -196,9 +196,9 @@ def performance(rows, answers):
     return grades, tuple(missed)
 
 
-def grade(rows, mode, tables):
+def grade(rows, mode, tables, *, proposals=decisions):
     cache, summary = {}, {}
-    for key, votes, cost in decisions(rows, mode, tables):
+    for key, votes, cost in proposals(rows, mode, tables):
         if votes not in cache:
             cache[votes] = performance(rows, votes)
         stats, initial = cache[votes]
