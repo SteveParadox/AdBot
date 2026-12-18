@@ -133,8 +133,52 @@ METADATA = r"""(e,scan) => {
     "RECORD_CONTEXT", RECORD_CONTEXT
 ).replace("FIELD_INVALID", FIELD_INVALID).replace("FORM_INVALID_COUNT", FORM_INVALID_COUNT)
 
+# Playwright resolves the locator in CSS/composed order and supplies the nodes.
+# Compare with the private document-local tokens rather than re-creating DOM
+# handles for all observed elements. A role/name match alone is insufficient.
+MATCH_CONTROL = """(nodes,[state,token]) => nodes.length===1 &&
+ state.document===document && state.root===document.documentElement &&
+ nodes[0].isConnected && nodes[0].ownerDocument===document && state.nodes.get(nodes[0])===token &&
+ (state.pins===null||state.pins[token]===nodes[0])"""
+
+# Recheck *after* the asynchronous native accessibility and locator queries.
+# Share summaries only within this single synchronous pass of at most 80 nodes.
+INSPECT_CONTROLS = """(nodes,[state,targets])=>{
+ if(!(COHERENT_SCOPE)(state))return null;
+ // A control added outside the selected window can make a previously
+ // unique choice ambiguous. Only compare counts after a complete scan.
+ if(state.controlCount!==null&&state.controlCount!==nodes.length)return targets.map(()=>null);
+ const metadata=METADATA_FUNCTION, bindings=RELATION_IDENTITY;
+ const scan={forms:new WeakMap(),modal:state.modal}, versions=new WeakMap();
+ // Retain the same physical nodes as private observation-scoped references.
+ // No node identifiers or attributes are added to the page.
+ const pins=state.pins={__proto__:null};
+ const end=performance.now()+500;
+ return targets.map(([index,token])=>{
+   const e=nodes[index];
+   if(performance.now()>end||!e?.isConnected||e.ownerDocument!==document||state.nodes.get(e)!==token)return null;
+   const item=metadata(e,scan);
+   if(item.sensitive)return null;
+   pins[token]=e;
+   return [item,bindings(e,state,versions)];
+ });
+}""".replace("COHERENT_SCOPE", COHERENT_SCOPE).replace("METADATA_FUNCTION", METADATA).replace(
+    "RELATION_IDENTITY", RELATION_IDENTITY
+)
+
+# At dispatch the observed token, live unique locator and exact bound handle
+# must all agree in the same browser turn. Recompute modal and form state.
+BOUND_METADATA = """(nodes,[state,token,original])=>{
+ if(!state.pins||!(MATCH_CONTROL)(nodes,[state,token])||nodes[0]!==original)return null;
+ const item=(METADATA_FUNCTION)(original);
+ return item.sensitive?null:[item,(RELATION_IDENTITY)(original,state)];
+}""".replace("MATCH_CONTROL", MATCH_CONTROL).replace("METADATA_FUNCTION", METADATA).replace(
+    "RELATION_IDENTITY", RELATION_IDENTITY
+)
+
 DOM = r"""(state,budget) => {
  state ||= {nodes:new WeakMap(),next:0};
+ state.pins=null;
  budget ||= {nodes:6000, controls:2000};
  const metadata=METADATA_FUNCTION;
  const bindings=RELATION_IDENTITY, formVersions=new WeakMap();
@@ -163,6 +207,7 @@ DOM = r"""(state,budget) => {
    }
    if(limited&&(visited>=budget.nodes||elements.length>=budget.controls||performance.now()>end))break;
  }
+ state.controlCount=limited?null:elements.length;
  // The viewport is a sample of intersecting rendered text runs, not the
  // beginning of the full document. Avoid another walk of child frame text.
  let viewport='',viewport_limited=false;
