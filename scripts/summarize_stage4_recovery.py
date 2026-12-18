@@ -200,4 +200,3 @@ if __name__ == "__main__":
     args = parser.parse_args()
     report = summarize(args.panel, args.results)
     args.out.write_text(json.dumps(report, indent=2, allow_nan=False, sort_keys=True) + "\n")
-

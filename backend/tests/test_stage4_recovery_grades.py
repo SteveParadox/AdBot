@@ -48,4 +48,3 @@ def test_a_false_success_is_recorded_as_a_miss():
     record = stats([false])
     assert record["false_success"] == 1 and record["verified"] == 0
     assert record["admissions_per_verified"] is None
-

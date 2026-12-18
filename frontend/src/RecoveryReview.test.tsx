@@ -40,4 +40,3 @@ it("does not offer broader recovery authority or bypass validation", () => {
     {validation: {...candidate.validation!, suite: "field-transfer-v3"}}, {engine: "passive-render-v4"},
   ]) expect(card(patch)).toMatch(withheld);
 });
-
