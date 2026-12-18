@@ -20,7 +20,7 @@ The [architecture audit](../architecture-audit.md) identified a large control lo
 
 [model.py](../../../../backend/app/agent/model.py) closes the stream before rejection settlement, negotiation and event writes. It suspends the wire timer during an early shared quota write, checks the original absolute deadline afterward and never grants a fresh slice. The existing one-way admission object settles each dispatched attempt once. An uncertain settlement never permits reissuing it. Recovery reuses the compact projection and keeps the schema within the previously learned limit. An ordinary unlimited format correction avoids two unnecessary full-body serializations.
 
-With the [audit counter](../reviews/architecture/structure.py), the request method shrank from 878 to 821 lines and from 210 to 196 syntactic decision sites. Await sites rose from 42 to 44. These are structural counts. The method still combines admission, context construction and routing. That remaining size warrants separate review before additional transport families are introduced.
+With the [audit counter](../reviews/architecture/structure.py), the request method shrank from 878 to 821 lines at the format candidate and 824 lines at the final accounting revision. Syntactic decision sites fell from 210 to 196 and await sites changed from 42 to 43. These are structural counts. The method still combines admission, context construction and routing. That remaining size warrants separate review before additional transport families are introduced.
 
 ## Revision and experiment ledger
 
@@ -62,12 +62,70 @@ The claim-aware median and nearest-rank p95 over 279 repeated observations were 
 
 The [summary](receipts/summary.json) and [observations](receipts/observations.jsonl) retain the failures, harness errors and every successful receipt. Each distinct observed object is stored once. Each occurrence lists the version, repeat number, zero-based row number and elapsed milliseconds. Restoring `snapshot` from the last component of the version and `elapsed_ms` from the occurrence reproduces the sorted JSON lines in each raw trial. All 1,116 original rows were reconstructed and their twelve trial hashes matched.
 
+## Independent review and accounting corrections
+
+Additional controls found that mixed native and compatible envelopes could mask typed refusals. An independent review reproduced refunds after generation when a gateway supplied only alternate usage counters, reasoning details or a tool call. A diagnostic from a generated response could change the next client's negotiated format. The final client honors explicit refusal metadata across supported envelopes, treats these generation signals as grounds for retaining the estimate and declines to infer a capability failure from the diagnostic. It still refunds a definite feature rejection with empty or zero counters. It never executes a tool call from the envelope.
+
+The review interrupted an agent immediately after the SQL transaction committed, before its receipt reached the caller. A stop at task admission could leave a full token charge with no wire request. A stop at shared settlement could leave the shared quota at the observed cost while the task retained the larger estimate. Repeating the fault against extraction and research reproduced the same admission problem.
+
+[model_accounting.py](../../../../backend/app/agent/model_accounting.py) owns each local write once. The existing agent, extraction and research callbacks explicitly identify bounded local ledgers. A custom research charge keeps the public callback behavior. The call count of a committed task admission remains spent. A canceled admission with a confirmed receipt releases its unissued tokens and shared request. After dispatch, reported usage or a definite rejection settles both ledgers. If the response is unknown, the estimate stays. Lost leases, failed SQL or missing receipts cannot authorize replay.
+
+After a stop, an owned operation has a five-second receipt window. Multiple cleanup operations can each need a window. An executor retains ownership of a late native write until it drains. There is no new request or automatic refund on that path. The window bounds waiting for a receipt, with usual event-loop scheduling variance. It cannot stop a native SQL thread, force a noncooperative callback to yield, guarantee shutdown latency or make two SQL transactions atomic across process loss. A public callback can consume a confirmed settlement once during cancellation. It receives no grace period to suspend further work. A canceled callback with an unknown outcome is never invoked again.
+
+| Matched controls | Before | After | Runtime revision |
+|---|---:|---:|---|
+| Typed native and gateway refusals | 5/18 | 18/18 | `943c5f46a7879905d585d11b2206429255b66b70` |
+| Partial usage and non-text generation | 4/18 | 18/18 | `e849b9ed1047d23ddf10fc0661dc2730e3c71108` |
+| Additional response aliases and three durable consumers | 25/34 | 34/34 | `ec76bdbcab013d6f0e72d3027ca4a8667584d562` |
+| Confirmed custom receipts and duplicate waiters | 17/22 | 22/22 | `2160bb6576a400b6dd7c3710c846c086149b6793` |
+| Managed and standalone SQL executor drain | 23/24 | 24/24 | `1408258a7c9a25f7dfd62cc3f12309404302e003` |
+| Finalization after a stop during dispatch | 0/2 | 2/2 | `f42ad20714c35f251c633490d150c1940bd87d2f` |
+
+Several rows extend earlier suites. [The follow-up record](receipts/followup.json) pins each prior commit, test selection and file hash. [Per-test observations](receipts/retests.jsonl) record both statuses and durations. A second run from fresh Git archives reproduced all 118 paired outcomes and all three 93-case grades. These are engineering controls selected during review. They cannot estimate a success rate on unseen objectives.
+
+## Final local verification
+
+The final runtime application tree was `aa90fc05a7c505b02a3cd15f92d0e55355bbf9ba`. **496 selected tests passed** and seven browser cases were excluded. The original 349 tests, 29 consumer checks, 53 response controls, 18 refusal controls, 21 rejection controls and 26 settlement controls account for the total. The test process took 130.61 seconds. [Resource measurements](receipts/resources.json) give the full wrapper wall time of 144.501 seconds, 55.856 user CPU seconds, 5.348 system CPU seconds and 138,928 KiB peak RSS. The earlier 349-test baseline used 141,776 KiB peak RSS. The suites differ in size and workload.
+
+The final claim-aware probe passed **93/93 in each of three trials**. All 134 mock requests per trial and 140,342 request bytes matched the baseline. Estimated input and output counters stayed at 15,715 and 15,104. Median and p95 latency across the 279 observations were 40.062 and 485.538 ms, both higher than the initial baseline. The third trial had a 681.688 ms p95. The same CPU hosted concurrent workloads, and the slowest cases include explicit pause and retry waits. These timings leave a possible latency regression unresolved.
+
+The historical concurrent-call probe records client usage from only the first of two runners. The second runner won in the third trial. The observed client totals fell from 7,335 / 712 to 7,284 / 704. The durable agent row still recorded exactly one 51 / 8 reply, one request and zero remaining calls. Completion order varied. Replaying earlier revisions reproduced the same telemetry gap. The original grader and client counters are unchanged.
+
+The [final probe records](receipts/recheck-observations.jsonl) reference exact earlier observations by one-based line in `observations.jsonl` or store a new observation in full. Each occurrence gives trial, zero-based position and elapsed milliseconds. Restoring `snapshot` to `after` and `elapsed_ms` to the recorded duration and encoding each object with Python's `json.dumps(sort_keys=True)` plus a newline reproduced all three trial SHA-256 digests. No paid inference or live provider traffic was used.
+
+## Timing check
+
+The investigation of the higher p95 used the same 93 independent predicates. The [timing protocol](timing.py) fixed the order before the run at `3ee7d71bee7202a65b4914dfc0728b04c41efda3`. Four pairs alternated which revision ran first. Each trial started from a fresh Git archive, used the same single CPU, and required identical ordered mock requests and grading criteria. The protocol captures every case time in milliseconds and measures whole-process wall time and CPU seconds separately. Startup contributes only to process timings.
+
+| Across four trials per revision | Baseline | Final accounting revision |
+|---|---:|---:|
+| Graded observations passed | 372/372 | 372/372 |
+| Distinct cases | 93 | 93 |
+| Pooled median latency | 44.179 ms | 52.525 ms |
+| Pooled nearest-rank p95 | 567.913 ms | 413.854 ms |
+| Median process wall time | 23.683 s | 25.402 s |
+| Median process CPU time | 8.664 s | 8.547 s |
+
+The [individual timings](receipts/timing.json) show a higher median in three pairs and a lower p95 in three pairs. The earlier p95 increase did not persist. Median latency remains a concern. With just four pairs, CPU contention, scheduled waits and different outcomes by pair, this check cannot establish either a speedup or the size of an application slowdown. Repeat on an isolated host before setting a latency target.
+
 ## Reproduction
 
 Use a complete clone containing the recorded commits, Linux, Python 3.12.14, SQLite 3.53.1, httpx 0.28.1, Pydantic 2.12.3, SQLAlchemy 2.0.44, pytest 8.4.2 and the backend test dependencies. The portable command runs the matrix on archived backends and executes the independent probe three times in each original and claim-aware configuration. Use an empty output location. The candidate flag accepts a different Git revision.
 
 ```sh
 python -B docs/intelligence/stage4/provider-boundary/replay.py "$(mktemp -d)/provider-review"
+```
+
+Replay the six paired accounting controls and the three final claim-aware trials in a separate directory. The script verifies that the selected tests did not change within each pair, checks all independent criteria and retains per-case outcomes.
+
+```sh
+python -B docs/intelligence/stage4/provider-boundary/recheck.py "$(mktemp -d)/provider-recheck"
+```
+
+For the alternating timing comparisons use
+
+```sh
+python -B docs/intelligence/stage4/provider-boundary/timing.py "$(mktemp -d)/provider-timing"
 ```
 
 For the combined regression run at the paired format revision, from `backend` use
@@ -78,3 +136,5 @@ python -m pytest --tb=short -q -m 'not browser' tests/test_provider_*.py \
   tests/test_cloud_failover.py tests/test_prompt_lookup_budget.py tests/test_research_recovery.py \
   tests/test_execution_orchestration.py tests/test_verification_incident.py
 ```
+
+At the final runtime revision also include `tests/test_model_refusal_metadata.py` and `tests/test_model_rejection_usage.py`. The provider glob includes the new settlement file.
