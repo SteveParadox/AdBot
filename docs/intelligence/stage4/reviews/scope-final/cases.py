@@ -39,7 +39,7 @@ E = Listing("Redwood Darter aquarium pump", "Darter", "160", "Marina Depot",
             category="Aquarium Pumps", brand="Redwood", condition="UsedCondition")
 H = Listing("Dazzle Pavilion projector", "Pavilion", "415", "Orion Instruments",
             category="Projectors", brand="Dazzle", specs=(("Brightness", "3600 lumens"),))
-I = Listing("Maple Field projector", "Field", "499", "Kora Store",
+PROJECTOR = Listing("Maple Field projector", "Field", "499", "Kora Store",
             category="Projectors", brand="Maple", specs=(("Brightness", "2900 lumens"),))
 K = Listing("Nopal Lotus hand blender", "Lotus", "29", "Sundial Goods",
             category="Hand Blenders", brand="Nopal")
@@ -95,8 +95,8 @@ CASES = [
     Request("S32", LIMIT, (K, replace(L, prose="The Orris Beacon hand blender costs $38."))),
     Request("S33", LIMIT, (K, replace(L, prose="The Orris Beacon hand blender costs $32. The spare whisk costs $38."))),
     Request("S34", LIMIT, (K, replace(L, prose="The Orris Beacon hand blender costs $32 per week to rent. Its purchase price is $95."))),
-    Request("S35", PROJECT, (H, I)),
-    Request("S36", PROJECT, (H, replace(I, specs=(("Brightness", "3800 lumens"),)))),
+    Request("S35", PROJECT, (H, PROJECTOR)),
+    Request("S36", PROJECT, (H, replace(PROJECTOR, specs=(("Brightness", "3800 lumens"),)))),
     Request("S37", "Change the budget to $165.", (D, E), USED),
     Request("S38", "Change the budget to $185.", (D, replace(E, condition="NewCondition")), USED),
     Request("S39", "Change the budget to $185.", (D, E), USED),
@@ -112,4 +112,3 @@ CASES = [
     Request("S48", "Find two hand blenders under $35 each.",
             (K, replace(L, prose="The old price of the Orris Beacon hand blender was $59. The Orris Beacon hand blender now costs $32."))),
 ]
-

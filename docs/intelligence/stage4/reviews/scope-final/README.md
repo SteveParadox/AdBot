@@ -56,3 +56,9 @@ python -IB "$review/currency_probe.py" "$tree"
 ```
 
 The `panel` arm uses the exact-decimal projection at `457d6a83b94393f71be24e0cd65dad42fa5ede86`. For the initial prose and structured text-only comparison, use the earlier review scripts at `3750dbb8fb2d31529152561496cce6915483f6fc` and invoke `run.py` and `records.py` separately with checkout and a fresh result file as positional arguments. Both historical JSONL files remain archived. Do not replace first results with replays.
+
+## Legacy quality flag comparison
+
+Using the same structured provider, [main](legacy-quality.json) at `ff02191853056399a96a5e8b033ed2bd6a4c2821` marked 16 of 16 answerable requests and 32 of 32 adverse requests complete. It returned no objective-level verification receipt. The [Stage 4 candidate](decimal-records-quality.json) marked 14 answerable and 10 adverse requests complete, emitting all 48 receipts. The candidate reduced false complete flags by 22 but withheld two valid answers. Each arm made 288 model calls with 44,925 response content bytes. Request bytes changed from 865,967 to 867,165. This comparison describes the legacy quality field, which does not establish audited objective completion. Use `bash replay.sh "$tree" "$out" main` on the historical checkout and run `legacy_quality.py` on the output. The [original legacy rows](legacy.jsonl) retain null verdicts.
+
+Run `python -IB check.py` here to validate the frozen inputs and public diagnostics. [attempts.md](attempts.md) explains the harness correction, price formatting projection and canonical input hash. These evaluation files are excluded from runtime code.

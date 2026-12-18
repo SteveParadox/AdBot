@@ -41,4 +41,3 @@ def sensitivity(scores, labels):
 if __name__ == "__main__":
     key_file = sys.argv[2] if len(sys.argv) > 2 else Path(__file__).with_name("expected.tsv")
     print(json.dumps(sensitivity(json.loads(Path(sys.argv[1]).read_text()), key_file), indent=2))
-
