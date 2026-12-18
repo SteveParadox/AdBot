@@ -9,6 +9,7 @@ import subprocess
 import sys
 
 import cases
+import history_probe
 import supplement
 import trial
 
@@ -112,6 +113,34 @@ def verify(path):
     }
 
 
+def history(path):
+    """Inspect release of proposal content separately from the final objective receipt."""
+    entries = [json.loads(line) for line in path.read_text().splitlines()]
+    first, last = entries[0]["start"], entries[-1]["exit"]
+    inputs = history_probe.inputs()[0]
+    assert first["inputs"] == sha256(trial.encoded(inputs)).hexdigest()
+    assert first["adapter"] == sha256((HERE / "history_adapter.py").read_bytes()).hexdigest()
+    assert last["code"] == 0 and last["records"] == len(inputs) and not last["errors"]
+    assert [row["trial"]["id"] for row in entries[1:-1]] == [item["id"] for item in inputs]
+    exposures = []
+    for item in entries[1:-1]:
+        key = item["trial"]["id"]
+        for stage in ("during", "terminal"):
+            state = item["trial"][stage]
+            clean = key == "clean" and stage == "terminal"
+            assert state["steps"] == 2 and state["proposals"] == 1
+            assert state["job_status"] == ("running" if stage == "during" else "completed" if clean else "failed")
+            assert state["result_rows"] == state["result_drafts"] == (2 if clean else 0)
+            assert bool(state["result_verified"]) == clean
+            if clean:
+                assert state["step_rows"] == state["step_drafts"] == 2
+                assert state["step_verified"] and state["step_quotes"] == 1
+            elif any(state[key] for key in ("step_verified", "step_rows", "step_drafts", "step_quotes")):
+                exposures.append({"id": key, "stage": stage})
+    return {"revision": first["rev"], "fixture": history_probe.FIXTURE, "exposures": exposures,
+            "withheld_views_checked": 5, "positive_views_checked": 1}
+
+
 def compare():
     outputs = {path.stem: verify(path) for path in sorted(RESULTS.glob("*.jsonl"))}
     comparisons = {}
@@ -138,7 +167,8 @@ def compare():
         }
     for current in outputs.values():
         current.pop("timing", None)
-    return {"receipts": outputs, "comparisons": comparisons}
+    traces = {path.stem: history(path) for path in sorted(RESULTS.glob("*-history.ndjson"))}
+    return {"receipts": outputs, "comparisons": comparisons, "history": traces}
 
 
 if __name__ == "__main__":
