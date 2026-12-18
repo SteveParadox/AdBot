@@ -10,12 +10,19 @@ from decimal import Decimal, InvalidOperation
 from urllib.parse import urljoin, urlsplit, urlunsplit, quote
 from zoneinfo import ZoneInfo
 
-from ..public_urls import sensitive_url
+from ..public_urls import CREDENTIAL_PATTERN, sensitive_url
 from .privacy import PrivateObservation, require_public
 from .schemas import SchemaDefinition, bounded_json
 
 
-CAPTURE = r"""({schema,limit}) => {
+CAPTURE = r"""({schema,limit,source,credentialPattern}) => {
+ if(location.href!==source)return null;
+ const credential=new RegExp(credentialPattern,'i');
+ const privateName=s=>typeof s==='string' && credential.test(s.trim());
+ const privateControl=n=>n.matches?.(
+   'input[type=password i], [autocomplete~="one-time-code" i], [autocomplete~="current-password" i], '+
+   '[autocomplete~="new-password" i], [autocomplete~="cc-number" i], [autocomplete~="cc-csc" i]'
+ ) || (n.matches?.('input,textarea,select') && (privateName(n.name)||privateName(n.id)));
  const select=(root,s,method)=> {
    if(typeof root?.querySelectorAll!=='function')root=document;
    if(!s)return [root];
@@ -45,6 +52,11 @@ CAPTURE = r"""({schema,limit}) => {
    let values={};
    for(const [name,rule] of Object.entries(schema.fields)){
      let v=null;
+     if(privateName(rule.attribute) || (rule.method==='meta'&&privateName(rule.selector)) ||
+        (rule.method==='jsonld'&&privateName(rule.path))){
+       values._private_control=true;
+       continue;
+     }
      if(rule.method==='source_url')v=location.href;
      else if(rule.method==='page_title')v=document.title;
      else if(rule.method==='jsonld')v=path(schema.record_method==='jsonld'?root:eligible[0],rule.path||name);
@@ -52,7 +64,7 @@ CAPTURE = r"""({schema,limit}) => {
      else if(rule.method!=='ai'){
        const nodes=select(root,rule.selector,rule.method);
        const read=n=>{
-         if(n.matches?.('input[type=password i], [autocomplete~="one-time-code" i], [autocomplete~="current-password" i], [autocomplete~="new-password" i], [autocomplete~="cc-number" i], [autocomplete~="cc-csc" i]')){
+         if(privateControl(n)){
            values._private_control=true;
            return null;
          }
@@ -69,12 +81,21 @@ CAPTURE = r"""({schema,limit}) => {
    if(outputBytes+bytes>1048576){truncated=true;break;}
    outputBytes+=bytes;records.push(values);
  }
+ if(location.href!==source)return null;
  return {records,truncated,metadataErrors, text:(document.body?.innerText||'').slice(0,14000)};
 }"""
 
 
 async def capture(page, definition, limit):
-    return await page.evaluate(CAPTURE, {"schema": definition, "limit": limit})
+    source = page.url
+    if sensitive_url(source):
+        raise PrivateObservation()
+    result = await page.evaluate(CAPTURE, {
+        "schema": definition, "limit": limit, "source": source, "credentialPattern": CREDENTIAL_PATTERN,
+    })
+    if result is None or page.url != source:
+        raise ValueError("Source changed during structured capture")
+    return result
 
 
 def digest(value):

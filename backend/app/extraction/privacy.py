@@ -46,7 +46,13 @@ def public_evidence(text):
     """Keep original substrings available for exact quotes, withholding private lines."""
     clean = redact_text(text)
     if private_text(clean):
+        # A line boundary could separate a credential name from its value.
+        # Removing only one side would still send the value to the model.
+        if re.search(r"[:=]\s*[\r\n]|[\r\n]\s*[:=]", clean):
+            raise PrivateObservation()
         clean = "\n".join("[redacted]" if private_text(line) else line for line in clean.splitlines())
-    if clean != text and (private_text(clean) or not clean.replace("[redacted]", "").strip()):
+        if private_text(clean):
+            raise PrivateObservation()
+    if clean != text and not clean.replace("[redacted]", "").strip():
         raise PrivateObservation()
     return clean

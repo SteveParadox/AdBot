@@ -334,7 +334,7 @@ async def _capture_windows(runner, page, definition, options, required, limited=
     return False
 
 
-async def extract_page(runner, page, *, required=True):
+async def extract_page(runner, page, *, required=True, frontier_id=None):
     snap = runner.snapshot.get("extraction")
     if not snap:
         return
@@ -370,15 +370,18 @@ async def extract_page(runner, page, *, required=True):
                 with transaction() as session:
                     owned_job(session, runner.id, runner.token)
                     seen = set(session.scalars(select(Frontier.normalized_url).where(Frontier.job_id == runner.id)))
-                    depth = (
-                        session.scalar(
-                            select(Frontier.depth)
-                            .where(Frontier.job_id == runner.id, Frontier.normalized_url == source)
-                            .limit(1)
-                        )
-                        or 0
-                    )
                     run = session.get(ExtractionRun, runner.id)
+                    # A redirect or history change cannot reset the depth
+                    # budget of the crawl entry that caused the navigation.
+                    parent = (Frontier.id == frontier_id if frontier_id is not None
+                              else Frontier.normalized_url == runner.policy.check(source))
+                    depth = session.scalar(
+                        select(Frontier.depth).where(Frontier.job_id == runner.id, parent).limit(1)
+                    )
+                    if depth is None:
+                        if links:
+                            run.truncated = True
+                        return
                     if len(links) > 50:
                         run.truncated = True
                     for link in links[:50]:

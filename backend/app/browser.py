@@ -173,7 +173,7 @@ class Runner:
                 if response is None or response.status < 400:
                     from .extraction.service import extract_page
 
-                    await extract_page(self, page, required=self.job_type == 'crawl')
+                    await extract_page(self, page, required=self.job_type == "crawl", frontier_id=frontier_id)
                 else:
                     from .extraction.persistence import issue
 

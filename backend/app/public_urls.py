@@ -7,11 +7,13 @@ import re
 from urllib.parse import unquote, urlsplit
 
 
-_CREDENTIAL = re.compile(
+# Keep this expression compatible with both Python and the DOM capture code.
+CREDENTIAL_PATTERN = (
     r"(?:^|[-_.])(?:api[-_]?key|(?:access|refresh|auth|id)?[-_]?token|pass[-_]?(?:word|wd|code)|secret|"
     r"otp|pin|one[-_]?time[-_]?code|"
-    r"session(?:[-_]?id)?|sid|sig(?:nature)?|credential|authorization|auth|private[-_]?key)$", re.I,
+    r"session(?:[-_]?id)?|sid|sig(?:nature)?|credential|authorization|auth|csrf|xsrf|private[-_]?key)$"
 )
+_CREDENTIAL = re.compile(CREDENTIAL_PATTERN, re.I)
 
 
 def credential_name(name: str) -> bool:
@@ -34,6 +36,8 @@ def sensitive_url(url: str) -> bool:
         # Check fragment parameters too, including client-side routing and
         # percent-encoded names. Never serialize values for these destinations.
         for component in (page.query, page.fragment):
+            if not component:
+                continue
             for name in re.findall(r"(?:^|[?&;#])([^?&;#=]+)=", unquote(component)):
                 if credential_name(name):
                     return True
