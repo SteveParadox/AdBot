@@ -16,8 +16,9 @@ from ...public_urls import credential_name
 UNDATED = "Undated finding, recheck before use: "
 _FIELD = re.compile(r"^([^:=\r\n]{1,80})(?::[ \t]+|(?<!\d):(?!//)|=[ \t]*)(\S[^\r\n]*)$")
 _LEAD = re.compile(
-    r"^(?:please )?(?:(?:what(?: is| are|'s)|which|show(?: me)?|tell me|find|look up|get) )?(?:the )?"
+    r"^(?:please )?(?:(?:what(?: is| are|'s)|which|show(?: me)?|tell me|find|look up|get) )?"
 )
+_PAIR = re.compile(r"(.+?)( of | for |'s |: )(.+)")
 
 
 def _words(text):
@@ -31,11 +32,13 @@ def _core(query):
 
 def target(query):
     """Resolve an explicit subject and label for ordering before candidate limits."""
-    core = _core(query)
-    for marker in (" of ", " for ", "'s ", ": "):
-        left, separator, right = core.partition(marker)
-        if separator and left and right:
-            return (right, left) if marker in (" of ", " for ") else (left, right)
+    match = _PAIR.fullmatch(_core(query))
+    if not match:
+        return None
+    left, marker, right = match.groups()
+    # Remove an article before the field only. A subject's name can
+    # include both an article and more occurrences of the connectors.
+    return (right, left.removeprefix("the ")) if marker in (" of ", " for ") else (left, right)
 
 
 def _requested(query, subject, label):
@@ -79,7 +82,7 @@ def observed_fields(session, job_id, evidence):
 
 
 def _subject(source):
-    if (source.get("extraction_method") != "rendered_dom"
+    if (source.get("row", False) is not False or source.get("extraction_method") != "rendered_dom"
             or source.get("verification_status") != "verified"
             or type(source.get("step_id")) is not int or source["step_id"] < 1):
         return ""
@@ -93,11 +96,19 @@ def _subject(source):
     return heading
 
 
+def _field_source(source):
+    # Public table excerpts are JSON objects. The separator between keys
+    # and values does not make a citation a standalone label/value line.
+    if source.get("kind") == "structured" and source.get("source_id") and "step_id" not in source:
+        return False
+    quote = source.get("quote")
+    return bool(source.get("row") or isinstance(quote, str) and _FIELD.fullmatch(quote))
+
+
 def attribute(content, sources, objective, observed):
     """Return graph fields, an empty mapping for prose, or abstain on ambiguity."""
     field = _FIELD.fullmatch(content)
-    if not field and not any(s.get("row") or isinstance(s.get("quote"), str) and _FIELD.fullmatch(s["quote"])
-                             for s in sources):
+    if not field and not any(_field_source(s) for s in sources):
         return {}
     if not field or not sources or any(s["id"] not in observed or s.get("quote") != content for s in sources):
         return None
