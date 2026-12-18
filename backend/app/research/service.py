@@ -180,7 +180,7 @@ class Research:
 
     async def account(self, prompt, completion, latency, reserve, previous):
         if reserve:
-            from ..agent.model_accounting import AdmissionPaused, HintsRevoked
+            from ..agent.model_accounting import AdmissionPaused, AdmissionScopeChanged, HintsRevoked
 
             estimate = prompt + completion
             if self.metrics["model_calls"] >= self.budget.calls or self.token_count + estimate > self.budget.tokens:
@@ -206,9 +206,9 @@ class Research:
             try:
                 await self.charge_usage(model_calls=1, tokens_charged=estimate,
                                         **({"hint_binding": binding} if binding is not None else {}))
-            except (AdmissionPaused, HintsRevoked):
-                # The durable transaction refused this admission. The model
-                # can retry after resumption or removal of optional history.
+            except (AdmissionPaused, AdmissionScopeChanged, HintsRevoked):
+                # Only an explicit refusal before any task charge can roll
+                # back this local estimate. A scope change is terminal.
                 self.metrics["model_calls"] -= 1
                 self.token_count -= estimate
                 raise

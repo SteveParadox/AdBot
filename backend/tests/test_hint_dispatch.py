@@ -12,7 +12,7 @@ from app.agent.model import ModelProvidersUnavailable
 from app.agent.model_context import request_estimate
 from app.agent.runner import AgentRunner
 from app.cognition.memory import embeddings, integration, service
-from app.db import AgentMemory, AgentTask, Job, MemoryEntry, ResearchTask, Website, transaction
+from app.db import AgentMemory, AgentTask, Job, MemoryEntry, ResearchConversation, ResearchTask, Website, transaction
 from app.jobs import claim
 from app.research.runner import ResearchRunner
 from app.research.service import Research
@@ -257,6 +257,11 @@ async def test_restored_hint_needs_current_authority(client, target, providers, 
         elif change == "legacy_deleted":
             session.delete(session.get(AgentMemory, item["id"]))
     calls = responses(monkeypatch)
+    if change in {"site", "legacy_site"}:
+        with pytest.raises(InterruptedError):
+            await runner.ask_model("decide", payload, Reply)
+        assert not calls and shared(providers) == shared(providers, True) == (0, 0)
+        return
     assert (await runner.ask_model("decide", payload, Reply)).status == "ok"
     assert len(calls) == 1
     assert (HISTORY in json.dumps(calls)) is (change == "legacy_stable")
@@ -353,3 +358,56 @@ async def test_revocation_never_overrides_worker_controls(client, target, provid
     with pytest.raises(asyncio.CancelledError if change == "cancel" else InterruptedError):
         await runner.ask_model("decide", payload, Reply)
     assert not calls and shared(providers) == shared(providers, True) == (0, 0)
+
+
+@pytest.mark.parametrize("scope", ["agent", "compacted", "site", "research", "conversation"])
+@pytest.mark.parametrize("during_retry", [False, True])
+async def test_history_free_requests_still_require_the_original_worker_scope(
+        client, target, providers, monkeypatch, scope, during_retry):
+    if scope in {"research", "conversation"}:
+        monkeypatch.setattr(providers, "research_enabled", True)
+        assert client.post("/api/research/v1/query", json={"question": GOAL, "mode": "direct"}).status_code == 202
+        runner = ResearchRunner(*claim())
+        research = Research(runner.owner, runner.question, runner.mode, runner.intent, runner.budget,
+                            time.monotonic() + 30, [], runner.publish, runner.gate, charge=runner.charge)
+
+        async def ask():
+            await research.ask("synthesize", "Return a status.", Reply, {"question": GOAL})
+    else:
+        runner, payload = worker(client, target)
+        if scope == "compacted":
+            payload["current_page"]["text"] = "road signs " * 900
+            for index, model in enumerate(("primary", "router")):
+                runner.model.request_text_limits[(index, model, "decide")] = 2200
+        else:
+            payload["historical_hints"] = []
+
+        async def ask():
+            await runner.ask_model("decide", payload, Reply)
+
+    def change_owner(_=None):
+        with transaction() as session:
+            if scope == "site":
+                session.get(Website, target["id"]).owner = "another-tenant"
+            elif scope == "conversation":
+                session.get(ResearchConversation, runner.conversation).owner = "another-tenant"
+            else:
+                session.get(Job, runner.id).owner = "another-tenant"
+        return httpx.Response(422)
+
+    calls = responses(monkeypatch, change_owner)
+    if not during_retry:
+        change_owner()
+    with pytest.raises(InterruptedError):
+        await ask()
+    issued = int(during_retry)
+    assert HISTORY not in json.dumps(calls) and len(calls) == issued
+    assert shared(providers) == (issued, 0) and shared(providers, True) == (0, 0)
+    with transaction() as session:
+        if scope in {"research", "conversation"}:
+            usage = session.get(ResearchTask, runner.id).usage
+            assert usage.get("model_calls", 0) == research.metrics["model_calls"] == issued
+            assert usage.get("tokens_charged", 0) == research.token_count == 0
+        else:
+            task = session.get(AgentTask, runner.id)
+            assert (task.model_calls, task.prompt_tokens, task.completion_tokens) == (issued, 0, 0)

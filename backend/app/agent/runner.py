@@ -13,7 +13,7 @@ from sqlalchemy import func, select
 from ..browser import BrowserCrashed, Runner
 from ..config import settings
 from ..concurrency import database_call
-from ..db import AgentStep, AgentTask, emit, transaction
+from ..db import AgentStep, AgentTask, Website, emit, transaction
 from ..document_status import usable_document
 from ..jobs import owned_job
 from . import qualification
@@ -28,7 +28,7 @@ from .memory import action_key, decrypt_session, encrypt_session, relevant_memor
 from .model import (ModelAccountingError, ModelDeadlineExceeded, ModelBudgetExceeded, ModelCallBudgetExceeded,
                     ModelClient, ModelContextExceeded, ModelError, ModelProvidersUnavailable,
                     ModelRefusal, ModelUnclearRejection)
-from .model_accounting import HintsRevoked, check_model_admission
+from .model_accounting import AdmissionScopeChanged, HintsRevoked, check_model_admission
 from .budgeting import adaptive_budget, model_call_available
 from .structure import add_capture, classification_request
 from .discovery import (
@@ -42,6 +42,14 @@ from .research import (
 )
 
 
+def _scoped_task(session, job):
+    """Check the current site owner while loading the leased task."""
+    return session.scalar(select(AgentTask).where(
+        AgentTask.job_id == job.id,
+        select(Website.id).where(Website.id == job.website_id, Website.owner == job.owner).exists(),
+    ))
+
+
 class AgentRunner(Runner):
     def __init__(self, job_id, token):
         super().__init__(job_id, token)
@@ -50,7 +58,9 @@ class AgentRunner(Runner):
         self.classification_account_lock = Lock()
         with transaction() as session:
             job = owned_job(session, self.id, self.token, write=True)
-            task = session.get(AgentTask, self.id)
+            task = _scoped_task(session, job)
+            if task is None or job.job_type != "agent":
+                raise PermissionError("Agent website unavailable")
             self.options = {
                 **task.options,
                 "memory_enabled": (task.options.get("memory_enabled") is True and settings().agent_memory_enabled
@@ -144,14 +154,15 @@ class AgentRunner(Runner):
             with transaction() as current:
                 return self.account(prompt, completion, latency, reserve, reservation, session=current, usage=usage)
         job = owned_job(session, self.id, self.token, write=True)
-        task = session.get(AgentTask, self.id)
         if reserve:
             check_model_admission(session, job, self.gate)
+            task = _scoped_task(session, job)
+            if (task is None or job.job_type != "agent"
+                    or (job.owner, job.website_id) != (self.memory_owner, self.memory_namespace)):
+                raise AdmissionScopeChanged("Worker scope changed during model admission")
             binding = (reservation or {}).get("hint_binding")
             if binding is not None:
                 from ..cognition.memory.service import Scope
-                if (job.owner, job.website_id) != (self.memory_owner, self.memory_namespace):
-                    raise InterruptedError("Worker scope changed during model admission")
                 if self.options.get("memory_enabled") is not True:
                     raise HintsRevoked
                 binding.require(session, Scope(job.owner, job.website_id, self.id),
@@ -219,6 +230,8 @@ class AgentRunner(Runner):
             task.prompt_tokens += prompt
             task.completion_tokens += completion
             return (prompt, completion)
+        # Already issued work still needs its original ledger reconciled.
+        task = session.get(AgentTask, self.id)
         task.prompt_tokens += prompt - reservation[0]
         task.completion_tokens += completion - reservation[1]
         task.model_latency_ms += latency

@@ -5,7 +5,7 @@ import time
 
 from sqlalchemy import select
 
-from ..agent.model_accounting import check_model_admission
+from ..agent.model_accounting import AdmissionScopeChanged, check_model_admission
 from ..agent.publication import ProjectionChanged
 from ..agent.review_protocol import digest
 from ..concurrency import database_call
@@ -42,6 +42,12 @@ def previous_turns(session, conversation_id, owner, before=float("inf")):
     } for row in reversed(rows)]
 
 
+def _scoped_task(session, job):
+    return session.scalar(select(ResearchTask).join(
+        ResearchConversation, ResearchConversation.id == ResearchTask.conversation_id
+    ).where(ResearchTask.job_id == job.id, ResearchConversation.owner == job.owner))
+
+
 class ResearchRunner:
     def __init__(self, job_id, token):
         self.id, self.token = job_id, token
@@ -50,10 +56,8 @@ class ResearchRunner:
         self.gate.set()
         with Session() as session:
             job = owned_job(session, job_id, token)
-            task = session.scalar(select(ResearchTask).join(
-                ResearchConversation, ResearchConversation.id == ResearchTask.conversation_id
-            ).where(ResearchTask.job_id == job_id, ResearchConversation.owner == job.owner))
-            if task is None:
+            task = _scoped_task(session, job)
+            if task is None or job.job_type != "research":
                 raise PermissionError("Research conversation unavailable")
             self.owner, self.mode, self.intent, self.started = job.owner, task.mode, task.intent, job.started_at
             self.question = Question.model_validate(task.question)
@@ -88,16 +92,19 @@ class ResearchRunner:
             job = owned_job(session, self.id, self.token, write=True)
             if delta.get("model_calls"):
                 check_model_admission(session, job, self.gate)
+                task = _scoped_task(session, job)
+                if (task is None or job.job_type != "research" or job.owner != self.owner
+                        or task.conversation_id != self.conversation):
+                    raise AdmissionScopeChanged("Worker scope changed during model admission")
                 if hint_binding is not None:
                     from ..cognition.memory.service import Scope
-                    if job.owner != self.owner:
-                        raise InterruptedError("Worker scope changed during model admission")
                     hint_binding.require(session, Scope(job.owner))
                     if job.lease_until <= time.time():
-                        raise InterruptedError("Worker lease expired during model admission")
-            elif job.cancel_requested and delta.keys() != {"tokens_charged"}:
-                raise asyncio.CancelledError
-            task = session.get(ResearchTask, self.id)
+                        raise AdmissionScopeChanged("Worker lease expired during model admission")
+            else:
+                if job.cancel_requested and delta.keys() != {"tokens_charged"}:
+                    raise asyncio.CancelledError
+                task = session.get(ResearchTask, self.id)
             task.usage = {**task.usage, **{key: task.usage.get(key, 0) + value for key, value in delta.items()}}
 
     async def charge(self, *, hint_binding=None, **delta):
