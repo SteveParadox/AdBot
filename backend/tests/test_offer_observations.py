@@ -143,6 +143,54 @@ async def test_short_adjacent_statement_keeps_original_quote_and_actor(following
     await assert_verdict(session, 1 if disputed else 2, not disputed)
 
 
+def instrument(session, paragraphs, *, title="Riverside Pearl anemometer"):
+    url = "https://weather.example.org/details"
+    product = {"@type": "Product", "name": title, "model": "E58", "brand": "Riverside", "category": "Anemometers",
+               "offers": {"@type": "Offer", "price": "25.00", "priceCurrency": "EUR", "availability": "InStock"}}
+    intro = f"The {title} appears in the anemometers catalog."
+    text = "".join(f"<p>{line}</p>" for line in [intro, *paragraphs])
+    html = f'<title>{title}</title><main>{text}</main><script type="application/ld+json">{json.dumps(product)}</script>'
+    doc = extract(Response(url, html.encode(), "text/html", "utf-8", {}), True)
+    hit = Hit(title, url, url, "", "synthetic", "weather.example.org", None, time.time(), 1, "text/html", {}, "anemometers")
+    session.collect_source(hit, doc)
+    ids = {r["quote"]: k for k, r in session.evidence.items() if r["source_url"] == url and r["kind"] == "quote"}
+    if intro in ids:
+        session.claims.append({"text": intro, "kind": "fact", "evidence": [ids[intro]]})
+    return ids
+
+
+@pytest.mark.parametrize("extra,count", [
+    ("costs €36 before applicable shipping charges.", 1),
+    ("costs €25 before local taxes.", 2),
+    ("costs €25. Its purchase price is €37.", 1),
+    ("costs €25. The mount costs €37 separately.", 2),
+    ("is sold out.", 1),
+])
+async def test_observed_item_identity_retains_commercial_terms_without_query_overlap(extra, count):
+    session = purchase("Find two anemometers under €30 each.")
+    statement = f"The Riverside Pearl anemometer {extra}"
+    filler = [f"The anemometers brochure lists different revisions for customer region {i}." for i in range(11)]
+    ids = instrument(session, [*filler, statement])
+    assert all(sentence + "." in ids for sentence in statement.rstrip(".").split(". "))
+    add(session, 2, name="Island Breeze anemometer", price="24")
+    await assert_verdict(session, count, count == 2)
+
+
+async def test_commercial_overflow_does_not_let_markup_override_unretained_terms():
+    session = purchase("Find two anemometers under €30 each.")
+    ids = instrument(session, [f"The Riverside Pearl anemometer costs €{i + 25}." for i in range(15)])
+    assert len(ids) <= 12
+    add(session, 2, name="Island Breeze anemometer", price="24")
+    await assert_verdict(session, 1, False)
+
+
+async def test_short_current_product_statement_is_not_lost_to_article_line_length():
+    session = purchase("Find two anemometers under €30 each.")
+    assert "The Peak is sold out." in instrument(session, ["The Peak is sold out."], title="Peak")
+    add(session, 2, name="Island Breeze anemometer", price="24")
+    await assert_verdict(session, 1, False)
+
+
 async def test_volatile_prose_is_not_a_durable_fact_even_when_it_agrees_with_the_price():
     session = purchase(TASK)
     claim = f"The {TITLE} costs $45.50."

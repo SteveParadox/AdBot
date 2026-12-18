@@ -655,13 +655,22 @@ class Research:
         # should not collapse independently observed offers.
         self.independence.add(source, doc.blocks, compare_content=self.mode != Mode.SHOPPING)
         self.metrics["shared_origin_sources"] = self.independence.apply(self.sources)
-        records = text_evidence(doc, source, self.contextual_question(), shopping=self.mode == Mode.SHOPPING)
         if self.mode == Mode.SHOPPING:
             products, structured = product_evidence(doc, source, self.country)
             structured_by_id = {item["id"]: item for item in structured}
             offers = rank_products(products, self.shopping_question(), self.country)[:12]
+            withheld = set()
+            records = text_evidence(doc, source, self.contextual_question(), shopping=True, offers=offers,
+                                    withheld_offers=withheld)
+            # Omitted clauses cannot be rechecked on publication. Withhold
+            # their owners while retaining the 24-row checkpoint limit.
+            if withheld:
+                offers = [item for item in offers if item["name"] not in withheld]
+                self.notes.append("Some offers were withheld because their commercial evidence exceeded the page limit.")
             self.products.extend(offers)
             records = [structured_by_id[item["evidence_id"]] for item in offers] + records
+        else:
+            records = text_evidence(doc, source, self.contextual_question())
         for record in records:
             self.evidence[record["id"]] = record
 

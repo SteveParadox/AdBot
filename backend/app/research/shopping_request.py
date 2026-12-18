@@ -30,6 +30,7 @@ _PROPERTY = re.compile(
     r"\b\d+(?:\.\d+)?\s*(?:[gmtk]i?b|[kmg]?hz|[km]g|mm|cm|inches|years?|hours?|watts?)\b")
 _BOUNDARY = re.compile(
     r" (?:below|under|up(?: to)?|at most|costing|priced?|less than|no more than|cheaper than|"
+    r"above|over|more than|greater than|no less than|not less than|between|"
     r"budget|within|in|from|with|for|that|and|near|by|across|available|each|to|including|at|"
     r"not more than|not exceeding|maximum|costs?|which|where|on|per|except|excluding|"
     r"(?:not )?(?:made|manufactured|produced))\b|[.!?,;:<>≤]")

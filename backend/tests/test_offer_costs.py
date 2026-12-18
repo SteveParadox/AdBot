@@ -24,6 +24,10 @@ from test_shopping_verification import add, assert_verdict, purchase, runner
     ("priced between €20 and €40", ("21", "40.01"), 1),
     ("priced under €40 and over €20", ("20", "25"), 1),
     ("priced above €20 and under €20", ("20", "20.01"), 0),
+    ("above €20 and under €40", ("20.000001", "39.999999"), 2),
+    ("over €20 and under €40", ("20", "39.999999"), 1),
+    ("more than €20 but less than €40", ("20.01", "39.99"), 2),
+    ("between €20 and €40", ("20", "40"), 2),
     ("priced between €20 and £40", ("20", "30"), 0),
 ])
 async def test_both_price_edges_apply_to_each_item(constraint, prices, count):

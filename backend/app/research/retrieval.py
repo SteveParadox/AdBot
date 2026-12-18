@@ -257,7 +257,8 @@ def extract(response, shopping):
     lines = text.splitlines()
     if len(lines) > 300:
         metadata["extraction_truncated"] = True
-    blocks = [value for line in lines[:300] if len(value := _observed_line(line, metadata)) >= 25]
+    minimum = 4 if shopping and products else 25
+    blocks = [value for line in lines[:300] if len(value := _observed_line(line, metadata)) >= minimum]
     title = metadata.get("og:title") or metadata.get("title") or urlsplit(response.url).hostname
     return Document(
         response.url, canonical, title[:200],

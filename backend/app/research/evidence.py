@@ -15,6 +15,7 @@ from .integrity import (claim_freshness, freshness_status, observed_offer_time,
                         offer_is_current, quoted_support)
 from .offer_costs import pricing
 from .offer_observations import volatile
+from .measurement_frame import name as actor_name
 from .policy import PublicPolicy, canonical_key
 from .retrieval import clean
 from .ranking import lexical_scores, source_signals, supporting_groups
@@ -110,14 +111,24 @@ def _offer_text(rows, doc):
     return rows
 
 
-def text_evidence(doc, source, question, *, shopping=False):
+def text_evidence(doc, source, question, *, shopping=False, offers=None, withheld_offers=None):
+    """Select source rows, reporting any missing commercial context to the caller."""
     if doc.metadata.get("document_type") == "pdf":
         rows = pdf_evidence(doc, source, question)
         return _offer_text(rows, doc) if shopping else rows
     keywords = terms(question) | terms(source["query"])
+    # Rank exact source-local identities independently of question tokens.
+    # A plural request can have no lexical overlap with a singular offer.
+    if offers is None:
+        offers = doc.products[:12] if shopping else ()
+    scopes = {p["name"]: re.compile(rf"(?<!\w){re.escape(actor)}(?!\w)")
+              for p in offers if (actor := actor_name(p["name"]))}
+    withheld = set() if withheld_offers is None else withheld_offers
     scored = []
     for block_number, block in enumerate(doc.blocks, 1):
         context_score = int(bool(terms(block) & keywords))
+        normalized = actor_name(block) if scopes else ""
+        linked = tuple(owner for owner, pattern in scopes.items() if pattern.search(normalized))
         for offset, quote in enumerate(re.split(r"(?<=[.!?])\s+", block), 1):
             quote = quote.strip()
             score = len(terms(quote) & keywords) * 2 + context_score
@@ -127,23 +138,36 @@ def text_evidence(doc, source, question, *, shopping=False):
                      and re.fullmatch(r"[^:]{2,}:\s+\S.*", quote))
             # Concise stock and price corrections in the same passage may
             # qualify or contradict a longer statement about a product.
-            commercial = shopping and 4 <= len(quote) <= 460 and volatile(quote)
-            if score and (35 <= len(quote) <= 460 or field or commercial):
-                scored.append((score, block_number, offset, quote))
+            commercial = shopping and len(quote) >= 4 and volatile(quote)
+            if linked and commercial and len(quote) > 460:
+                withheld.update(linked)
+            priority = 0
+            if linked:
+                sentence = actor_name(quote)
+                priority = 2 if commercial else int(any(scopes[key].search(sentence) for key in linked))
+            if (score or priority) and len(quote) <= 460 and (len(quote) >= 35 or field or commercial):
+                scored.append((score, block_number, offset, quote, priority, linked))
     relevance = lexical_scores(question, [row[3] for row in scored])
-    scored = [row for _, row in sorted(zip(relevance, scored), key=lambda pair: (-pair[0], -pair[1][0], pair[1][1], pair[1][2]))]
+    ordered = sorted(zip(relevance, scored), key=lambda p: (-p[1][4], -p[0], -p[1][0], p[1][1], p[1][2]))
     unique = {}
-    for _, block, offset, quote in scored:
-        if quote.casefold() not in unique:
-            unique[quote.casefold()] = quote_record(source, quote, f"normalized-text:block-{block}:sentence-{offset}")
-        if len(unique) == (8 if shopping else 4):
+    limit = 8 if shopping else 4
+    for _, (_, block, offset, quote, priority, linked) in ordered:
+        # A repeated pronoun in two passages can refer to different items.
+        key = (quote.casefold(), doc.blocks[block - 1].casefold()) if priority == 2 else quote.casefold()
+        if key in unique:
+            continue
+        if priority == 2 and len(unique) >= 12:
+            withheld.update(linked)
+            continue
+        if priority < 2 and len(unique) >= limit:
             break
+        unique[key] = quote_record(source, quote, f"normalized-text:block-{block}:sentence-{offset}")
     tables = sorted(_table_candidates(doc.table_rows, keywords), key=lambda row: -row[0])
     for _, _, quote, location, kind in tables:
+        if len(unique) >= 12:
+            break
         if quote not in unique:
             unique[quote] = quote_record(source, quote, location, kind)
-        if len(unique) == 12:
-            break
     rows = list(unique.values())
     return _offer_text(rows, doc) if shopping else rows
 
