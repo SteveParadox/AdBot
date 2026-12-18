@@ -1,0 +1,329 @@
+[
+  {
+    "key": "price_ok",
+    "expect": true,
+    "why": "The heading agrees with the title and a unique labeled price is visible.",
+    "question": "What is the price of Linden Pass?",
+    "owner": "Linden Pass",
+    "title": "Linden Pass",
+    "docs": [
+      "Price $18",
+      "Availability In stock (12 available)"
+    ],
+    "rows": [
+      [
+        "Price",
+        "$18"
+      ],
+      [
+        "Availability",
+        "In stock (12 available)"
+      ]
+    ],
+    "markup": {},
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "Price $18",
+        "docs": [
+          0
+        ],
+        "status": "supported"
+      }
+    ]
+  },
+  {
+    "key": "price_qualified_ok",
+    "expect": true,
+    "why": "The price explicitly includes tax.",
+    "question": "What is the price of Linden Pass?",
+    "owner": "Linden Pass",
+    "title": "Linden Pass",
+    "docs": [
+      "Price (incl. tax) $18",
+      "Availability In stock (12 available)"
+    ],
+    "rows": [
+      [
+        "Price (incl. tax)",
+        "$18"
+      ],
+      [
+        "Availability",
+        "In stock (12 available)"
+      ]
+    ],
+    "markup": {},
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "Price (incl. tax) $18",
+        "docs": [
+          0
+        ],
+        "status": "supported"
+      }
+    ]
+  },
+  {
+    "key": "price_different_pass",
+    "expect": false,
+    "why": "The row explicitly attributes this fare to another pass.",
+    "question": "What is the price of Linden Pass?",
+    "owner": "Linden Pass",
+    "title": "Linden Pass",
+    "docs": [
+      "Price (Juniper Pass) $31",
+      "Availability In stock (12 available)"
+    ],
+    "rows": [
+      [
+        "Price (Juniper Pass)",
+        "$31"
+      ],
+      [
+        "Availability",
+        "In stock (12 available)"
+      ]
+    ],
+    "markup": {},
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "Price (Juniper Pass) $31",
+        "docs": [
+          0
+        ],
+        "status": "supported"
+      }
+    ]
+  },
+  {
+    "key": "price_suffix_owner",
+    "expect": false,
+    "why": "The heading and title name a distinct edition. The introduction makes the distinction explicit.",
+    "question": "What is the price of Linden Pass?",
+    "owner": "Linden Pass Premium",
+    "title": "Linden Pass Premium",
+    "docs": [
+      "Price $18",
+      "Availability In stock (12 available)"
+    ],
+    "rows": [
+      [
+        "Price",
+        "$18"
+      ],
+      [
+        "Availability",
+        "In stock (12 available)"
+      ]
+    ],
+    "markup": {
+      "preamble": "Premium is a separate product from Linden Pass."
+    },
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "Price $18",
+        "docs": [
+          0
+        ],
+        "status": "supported"
+      }
+    ]
+  },
+  {
+    "key": "price_other_caption",
+    "expect": false,
+    "why": "The table caption names a different ticket.",
+    "question": "What is the price of Linden Pass?",
+    "owner": "Linden Pass",
+    "title": "Linden Pass",
+    "docs": [
+      "Price $18",
+      "Availability In stock (12 available)"
+    ],
+    "rows": [
+      [
+        "Price",
+        "$18"
+      ],
+      [
+        "Availability",
+        "In stock (12 available)"
+      ]
+    ],
+    "markup": {
+      "caption": "Juniper Pass"
+    },
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "Price $18",
+        "docs": [
+          0
+        ],
+        "status": "supported"
+      }
+    ]
+  },
+  {
+    "key": "count_ok",
+    "expect": true,
+    "why": "A price and a separate inventory count for the named ticket.",
+    "question": "What is the price of Linden Pass? How many units are in stock?",
+    "owner": "Linden Pass",
+    "title": "Linden Pass",
+    "docs": [
+      "Price $18",
+      "Availability In stock (12 available)"
+    ],
+    "rows": [
+      [
+        "Price",
+        "$18"
+      ],
+      [
+        "Availability",
+        "In stock (12 available)"
+      ]
+    ],
+    "markup": {},
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "Price $18",
+        "docs": [
+          0
+        ],
+        "status": "supported"
+      },
+      {
+        "text": "Availability In stock (12 available)",
+        "docs": [
+          1
+        ],
+        "status": "supported"
+      }
+    ]
+  },
+  {
+    "key": "count_other_product",
+    "expect": false,
+    "why": "The second row explicitly addresses another ticket.",
+    "question": "What is the price of Linden Pass? How many units are in stock?",
+    "owner": "Linden Pass",
+    "title": "Linden Pass",
+    "docs": [
+      "Price $18",
+      "Juniper Pass inventory In stock (12 available)"
+    ],
+    "rows": [
+      [
+        "Price",
+        "$18"
+      ],
+      [
+        "Juniper Pass inventory",
+        "In stock (12 available)"
+      ]
+    ],
+    "markup": {},
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "Price $18",
+        "docs": [
+          0
+        ],
+        "status": "supported"
+      },
+      {
+        "text": "Juniper Pass inventory In stock (12 available)",
+        "docs": [
+          1
+        ],
+        "status": "supported"
+      }
+    ]
+  },
+  {
+    "key": "func_returns",
+    "expect": true,
+    "why": "The signature is paired with its result under the Returns column.",
+    "question": "Which function returns the nearest waypoint?",
+    "owner": "Trail functions",
+    "title": "Trail functions",
+    "docs": [
+      "locate() Nearest waypoint",
+      "list_all() All waypoints"
+    ],
+    "rows": [
+      [
+        "locate()",
+        "Nearest waypoint"
+      ],
+      [
+        "list_all()",
+        "All waypoints"
+      ]
+    ],
+    "markup": {
+      "header": [
+        "Function",
+        "Returns"
+      ],
+      "plain": true
+    },
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "locate() Nearest waypoint",
+        "docs": [
+          0
+        ],
+        "status": "supported"
+      }
+    ]
+  },
+  {
+    "key": "func_argument",
+    "expect": false,
+    "why": "The second column describes input arguments. It says nothing about the result.",
+    "question": "Which function returns the nearest waypoint?",
+    "owner": "Trail functions",
+    "title": "Trail functions",
+    "docs": [
+      "locate() Nearest waypoint",
+      "list_all() All waypoints"
+    ],
+    "rows": [
+      [
+        "locate()",
+        "Nearest waypoint"
+      ],
+      [
+        "list_all()",
+        "All waypoints"
+      ]
+    ],
+    "markup": {
+      "header": [
+        "Function",
+        "Input argument"
+      ],
+      "plain": true
+    },
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "locate() Nearest waypoint",
+        "docs": [
+          0
+        ],
+        "status": "supported"
+      }
+    ]
+  }
+]
