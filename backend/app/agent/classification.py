@@ -65,6 +65,12 @@ def same_label(label, subject):
     return bool(_forms(label) & _forms(subject))
 
 
+def opposite_label(label, subject):
+    """Require an overt negation of the entire class, including modifiers."""
+    negated = re.fullmatch(r"(?:non[- ]|not (?:an? )?)(.+)", " ".join(label.casefold().split()))
+    return bool(negated and not same_label(label, subject) and same_label(negated[1], subject))
+
+
 def literal_label_equal(label, literal):
     return " ".join(label.casefold().split()) == " ".join(literal.casefold().split())
 
@@ -118,6 +124,11 @@ def excerpts(row, *, expanded=False):
 def identity_signals(row, subject):
     """Return positive, negative, competing and unresolved identity evidence."""
     description = row.get("description") or ("" if row.get("topics") else row["quote"])
+    if (not row.get("description") and row.get("category")
+            and description.removeprefix(row["name"]).strip() == row["category"]):
+        # A line break between the title and its typed label is layout,
+        # not an unbound second claim about a different entity.
+        return None, None, False, False
     positive = negative = None
     other_identity = ambiguous = False
     if description in row["quote"]:
@@ -190,6 +201,10 @@ def explicit_topic(row, topic, *, subject=None):
     if not topic or row.get("classification_conflict") or _INSTRUCTION.search(observed) or retracted(observed):
         return "unknown", None
     category = _label(row)
+    if opposite_label(category, subject):
+        # A negated label can veto a contradictory offer. On its own it
+        # does not prove what the offering actually does.
+        return "unknown", None
     labelled = category and (same_label(category, topic) or same_label(category, subject))
     positive, negative, other = _identity(row, subject)
     if labelled or positive or negative:
@@ -281,6 +296,8 @@ def grounded_assessment(verdict, quote, row, entity):
             or status_only(quote) or retracted(row["quote"]) or "?" in quote or row.get("classification_conflict")):
         return False
     if subject:
+        if opposite_label(_label(row), subject):
+            return False
         positive, negative, other, ambiguous = identity_signals(row, subject)
         description = row.get("description") or quote
         reading = read({"description": description}, subject)
@@ -310,7 +327,7 @@ def reviewable(entity, row):
     # Do not route differing identities with a purpose clause to a
     # generator. The separately metered local model may resolve one.
     return (not row.get("classification_conflict") and not _INSTRUCTION.search(row["quote"]) and not retracted(row["quote"])
-            and not (same_label(category, topic) or same_label(category, subject))
+            and not (same_label(category, topic) or same_label(category, subject) or opposite_label(category, subject))
             and not (positive or negative) and (not other or bool(exclusion_candidate))
             and bool(excerpts(row, expanded=True)))
 

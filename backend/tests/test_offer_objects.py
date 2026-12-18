@@ -70,3 +70,20 @@ def test_creation_and_processing_of_existing_inputs_need_independent_offering_ev
     row = fixture(subject, text, label="")
     assert evaluate([row], model=Optimistic())[0]["prediction"] != "match"
     assert not grounded_assessment("match", text, row, "semantic:" + subject)
+
+
+@pytest.mark.parametrize("label", ["Non-contact instrument", "Not a contact instrument", "Non-contact instruments"])
+def test_negated_labels_prevent_an_unqualified_positive_without_proving_exclusion(label):
+    item = fixture("contact instruments", "", label=label)
+    assert direct_assessment("semantic:contact instruments", item) == ("unknown", None)
+    assert evaluate([item], use_installed=False)[0]["prediction"] == "unknown"
+    description = "We sell contact instruments."
+    conflict = fixture("contact instruments", description, label=label)
+    assert direct_assessment("semantic:contact instruments", conflict)[0] == "unknown"
+    assert evaluate([conflict], model=Optimistic())[0]["prediction"] == "unknown"
+    assert not grounded_assessment("match", description, conflict, "semantic:contact instruments")
+
+
+def test_hyphenated_class_is_not_the_opposite_of_itself():
+    item = fixture("non-contact instruments", "", label="Non-contact instrument")
+    assert evaluate([item], use_installed=False)[0]["prediction"] == "match"

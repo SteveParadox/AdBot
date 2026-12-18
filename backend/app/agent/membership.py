@@ -6,7 +6,8 @@ import os
 import re
 
 from .classification import (
-    _denied, _forms, _label, direct_assessment, identity_signals, literal_label_equal, membership_topic, safe_excerpt, same_label,
+    _denied, _forms, _label, direct_assessment, identity_signals, literal_label_equal, membership_topic, opposite_label,
+    safe_excerpt, same_label,
 )
 from .evidence_roles import has_denial, label_needs_review, secondary_role, status_only
 from .membership_calibration import distribution, log_odds, verdict
@@ -124,6 +125,8 @@ def prepare(item):
     reading = read(item, subject)
     denied = has_denial(description)
     if item.get("conflict") or ambiguous or (negative and (positive or other)):
+        return _result(item, method="conflict")
+    if opposite_label(label, subject):
         return _result(item, method="conflict")
     unresolved = reading.conflict or (reading.needs_detail and not reading.secondary)
     if (unresolved and not (positive or negative or reading.excluded_audience)
