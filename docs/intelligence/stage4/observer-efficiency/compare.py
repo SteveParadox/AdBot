@@ -2,8 +2,30 @@
 
 import argparse
 import json
+from math import ceil, isfinite
 from pathlib import Path
+from statistics import median
 import sys
+
+
+def checked_summary(case):
+    """Recompute statistics from raw samples without importing either observer."""
+    rows = case["samples"]
+    for row in rows:
+        if (row["observe_calls"] != sum(row["observe_by_method"].values())
+                or row["resolve_pair_calls"] != sum(row["resolve_by_method"].values())
+                or not 0 <= row["native"] <= row["included"] <= row["candidates"]):
+            raise ValueError("Inconsistent method or control counts")
+    actual = {}
+    for key in ("observe_ms", "resolve_pair_ms", "python_cpu_ms", "tree_cpu_ms",
+                "tree_rss_mib", "heartbeat_gap_ms", "observe_calls", "resolve_pair_calls"):
+        values = sorted(row[key] for row in rows)
+        if not values or not all(isfinite(x) and x >= 0 for x in values):
+            raise ValueError(f"Invalid measurements for {key}")
+        actual[key] = {"median": round(median(values), 2), "p95": values[ceil(.95 * len(values)) - 1]}
+    if actual != case["summary"]:
+        raise ValueError("Summary differs from raw measurements")
+    return actual
 
 
 def compare(base, candidate):
@@ -22,7 +44,7 @@ def compare(base, candidate):
         changed = [
             i for i, (x, y) in enumerate(zip(a, b), start=1) if x["observation_sha256"] != y["observation_sha256"]
         ]
-        left, right = before["summary"], after["summary"]
+        left, right = checked_summary(before), checked_summary(after)
         result[label] = {
             "samples": len(a), "changed_observation_trials": changed,
             "retries": [sum(row["attempts"] - 1 for row in rows) for rows in [a, b]],
