@@ -31,6 +31,7 @@ _WEIGHTS = {
     "focus_neutral": (-0.075678623, 0.11086751, -0.035188887),
 }
 _BIAS = (-1.47379693, 4.721469719, -3.24767279)
+UNCERTAIN = .55
 
 
 def log_odds(signal: float) -> float:
@@ -39,13 +40,26 @@ def log_odds(signal: float) -> float:
     return math.log(p / (1 - p))
 
 
-def distribution(features: dict[str, float]) -> tuple[float, ...]:
+def calibrated(features, weights, intercept):
     logits = [
-        bias + math.fsum(values[i] * features[key] for key, values in _WEIGHTS.items())
-        for i, bias in enumerate(_BIAS)
+        bias + math.fsum(values[i] * features[key] for key, values in weights.items())
+        for i, bias in enumerate(intercept)
     ]
     scores = [math.exp(x - max(logits)) for x in logits]
     return tuple(x / sum(scores) for x in scores)
+
+
+def distribution(features: dict[str, float]) -> tuple[float, ...]:
+    return calibrated(features, _WEIGHTS, _BIAS)
+
+
+def identity_and_use(features):
+    return (max(features["offering"], features["role_entailment"]),
+            max(features["function"], features["suffix_entailment"]))
+
+
+def supported(features):
+    return bool(features["assertion"] or min(identity_and_use(features)) >= log_odds(.03))
 
 
 def verdict(features, scores, audience="match", category_support=False):
@@ -53,15 +67,13 @@ def verdict(features, scores, audience="match", category_support=False):
     if features.get("missing_recipient"):
         return "unknown"
     different, unresolved, member = scores
-    if unresolved >= .55:
+    if unresolved >= UNCERTAIN:
         if category_support and different < .10:
             return "match"
         return "unknown"
     # Require some evidence both for the full identity and for the
     # function. A shared attribute cannot on its own satisfy both tests.
-    identity = max(features["offering"], features["role_entailment"])
-    function = max(features["function"], features["suffix_entailment"])
-    if not features["assertion"] and min(identity, function) < log_odds(.03):
+    if not supported(features):
         decision = "nonmatch"
     elif member >= .55:
         decision = "match" if audience == "match" else "unknown"

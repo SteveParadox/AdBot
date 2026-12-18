@@ -10,6 +10,7 @@ from .classification import (
 )
 from .evidence_roles import has_denial, label_needs_review, secondary_role, status_only
 from .membership_calibration import distribution, log_odds, verdict
+from .membership_rerank import Probes, corroborates
 from .membership_signals import (
     Reading, dependent_offer, principal_offer, read, recipient_missing, separate_activity, supporting_claims,
 )
@@ -17,7 +18,7 @@ from .offline_nli import COUNTER, LocalInference, Unavailable, installed
 from .routing import literal_category, literal_tag, words
 
 
-POLICY_VERSION = "membership-v4.2.1"
+POLICY_VERSION = "membership-v5"
 
 
 def _result(item, verdict="unknown", evidence="", method="insufficient"):
@@ -313,10 +314,14 @@ def _semantic(item, model):
         decision = _label_verdict(model, review)
         method = "category_entailment"
     else:
-        features, audience, category_support = signals(model, review)
+        probes = Probes(model)
+        features, audience, category_support = signals(probes, review)
         if audience == "nonmatch":
             return _result(item, "nonmatch", review.evidence, "scope")
-        decision = verdict(features, distribution(features), audience, category_support)
+        scores = distribution(features)
+        decision = verdict(features, scores, audience, category_support)
+        if decision != "match" and corroborates(probes, review, features, scores, audience, category_support):
+            return _result(item, "match", review.evidence, "reranked_entailment")
         method = "entailment" if decision == "match" else "different_offering"
     if decision == "unknown":
         return _result(item)
