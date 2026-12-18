@@ -78,6 +78,7 @@ def _projection(spec, group):
         "group": group["id"], "subject": group["label"], "headings": headings,
         "observed_headers": [rows[0]["segments"][mapping[name]]["label"] for name in headings],
         "positions": mapping, "rows": projected, "unresolved": sorted(unresolved), "identity_column": spec.identity,
+        **({"location_column": spec.location_column} if spec.location_column else {}),
     }
 
 

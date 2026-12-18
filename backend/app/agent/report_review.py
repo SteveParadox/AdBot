@@ -52,7 +52,8 @@ def identity_key(value):
 
 
 def record(fields, contract, url, step_id):
-    return {"fields": fields, "identity": fields[contract.identity], "source_url": url, "step_id": step_id}
+    return {"fields": fields, "identity": fields[contract.identity], "source_url": url, "step_id": step_id,
+            **({"evidence_id": f"capture-{step_id}"} if contract.cite_rows else {})}
 
 
 def source(batch):
@@ -76,6 +77,7 @@ def _eligible(contract, captures):
         if (len(entry["headings"]) != len(contract.columns) or set(entry["headings"]) != set(contract.columns)
                 or list(map(label_key, entry["headings"])) != list(map(label_key, entry["observed_headers"]))
                 or entry.get("identity_column", contract.columns[0]) != contract.identity
+                or entry.get("location_column") != contract.location_column
                 or label_key(entry["subject"]) != label_key(contract.subject) or not entry["step_id"]):
             raise ValueError("Mismatched source schema")
         excluded.update(entry["unresolved"])

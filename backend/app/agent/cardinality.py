@@ -151,6 +151,15 @@ def _obligations(instructions):
     bounds = [item for text in instructions for item in requested_bounds(text)]
     if not bounds:
         return []
+    if len(bounds) > 1 or bounds[0].needs_review:
+        # A range endpoint or a second measured attribute can resemble an
+        # additional requested population. Remove only field predicates
+        # validated by the complete contract, preserving every other clause.
+        from .report_contract import compile_report
+
+        report = compile_report(instructions[0], {"success_criteria": instructions[1:]})
+        if report and report.filters:
+            bounds = [item for text in report.inventory_clauses for item in requested_bounds(text)]
     units = {item.subject.split()[-1] for item in bounds if item.subject}
     if units & _ORIGIN and units <= (_ORIGIN | _CLAIM):
         # Supporting citations answer a different question than an inventory
