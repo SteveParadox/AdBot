@@ -12,7 +12,7 @@ from ...db import AgentTask, Job, MemoryEntry, MemoryTombstone, SkillRevision, W
 from ..memory.integration import terminal_receipt_allows_learning
 from ..memory.schemas import episode_bound
 from ..memory.service import enforce_quota, policy, safe
-from . import identity, table_mapping, validation as transfer
+from . import field_registry, identity, table_mapping, validation as transfer
 from .contracts import SkillCandidate, SkillOperation, eligible_for_review
 from .fixtures import MAPPING_NEGATIVE, MAPPING_POSITIVE, PROJECTION_CASES, validate_mapping, validate_projection
 from .projection import ENGINE, MAX_BYTES, MAX_COLUMNS, MAX_REFERENCES, MAX_ROWS, OPERATIONS, field_names, project
@@ -71,6 +71,8 @@ def _check_episode(session, job, task, episode):
 
 def _candidate(session, job, task, episode, report, version, *, existing=None):
     _check_episode(session, job, task, episode)
+    if isinstance(report, field_registry.Source):
+        return field_registry.candidate(job, episode, report, version, existing=existing)
     fields = report.columns
     safe(fields)
     references = sorted({ref for row in report.rows for ref in row.evidence_ids})
@@ -129,6 +131,8 @@ def _compatible(row):
     m = row.manifest
     if not isinstance(m, dict):
         return False
+    if "lookup" in m:
+        return field_registry.compatible(row)
     mapper = "mapping" in m
     if "validation" in m and not transfer.compatible(m["validation"], mapper=mapper):
         return False
@@ -187,18 +191,35 @@ def _projection(task):
     return report
 
 
-def _revalidate(session, row):
+def _material(session, job, task):
+    if not isinstance(task.result, dict):
+        raise ValueError("Missing source result")
+    if task.result.get("structured_records"):
+        return _projection(task)
+    try:
+        return field_registry.source(session, job, task)
+    except (KeyError, TypeError, AttributeError, IndexError, StopIteration) as exc:
+        raise ValueError("Incomplete lookup source") from exc
+
+
+def _version_source(session, row):
     source = session.execute(_source(row.owner).where(Job.id == row.source_job_id,
                                                         MemoryEntry.id == row.episode_id)).first()
-    if not source or source.AgentTask.options.get("memory_enabled") is not True:
+    if (not source or not isinstance(source.AgentTask.options, dict)
+            or source.AgentTask.options.get("memory_enabled") is not True):
         raise ValueError("Source no longer eligible")
-    job, task, episode = source
-    report = _projection(task)
+    return source
+
+
+def _revalidate(session, row):
+    job, task, episode = _version_source(session, row)
+    report = _material(session, job, task)
     # Preserve the permission of legacy approvals, even if the historical
     # worker trace would now qualify for a new type of reviewed proposal.
     candidate, manifest = _candidate(session, job, task, episode, report, row.version, existing=row.manifest)
     if candidate.content_digest() != row.digest or manifest != row.manifest or candidate.skill_id != row.skill_id:
         raise ValueError("Skill version or source changed")
+    return report
 
 
 def _insert(session, p, job, task, episode, report):
@@ -223,7 +244,34 @@ def suggest(session, owner, job_id):
     existing = session.scalar(_eligible(session, owner).where(SkillRevision.source_job_id == job_id))
     if existing:
         return existing
-    return _insert(session, p, job, task, episode, _projection(task))
+    return _insert(session, p, job, task, episode, _material(session, job, task))
+
+
+def on_verified_lookup(session, job, task, episode):
+    """Suggest once per site and field. Reuse can count, never teach itself."""
+    p = _enabled(session, job.owner, lock=True)
+    if (job.status != "completed" or job.cancel_requested or task.options.get("memory_enabled") is not True
+            or episode.source_job_id != job.id or episode.owner != job.owner or episode.namespace != job.website_id):
+        return
+    _check_episode(session, job, task, episode)
+    prior = job.execution_state.get("lookup_proposed")
+    if prior is not None:
+        if isinstance(prior, dict) and episode.properties.get("strategy") == "reviewed_field_skill":
+            current = session.scalar(_eligible(session, job.owner).where(
+                SkillRevision.website_id == job.website_id, SkillRevision.state == "active",
+                SkillRevision.digest == prior.get("digest"), SkillRevision.revision == prior.get("revision"),
+                SkillRevision.version == prior.get("version")))
+            if current and _compatible(current):
+                current.uses += 1
+        return
+    try:
+        material = _material(session, job, task)
+    except ValueError:
+        return  # General research answers need not have a reusable field.
+    if (isinstance(material, field_registry.Source)
+            and not session.scalar(_eligible(session, job.owner).where(
+                SkillRevision.skill_id == field_registry.stream(job.website_id, material.reading.label)).limit(1))):
+        _insert(session, p, job, task, episode, material)
 
 
 def on_verified_capture(session, job, task, episode):
@@ -260,7 +308,7 @@ def on_verified_capture(session, job, task, episode):
         "skill_id": active.skill_id, "version": active.version, **presentation}}
 
 
-def public(row):
+def public(row, *, adverse=False):
     data = {key: getattr(row, key) for key in (
         "id", "skill_id", "version", "revision", "digest", "state", "created_at", "last_action",
         "reviewed_at", "website_id", "source_job_id", "uses")}
@@ -273,9 +321,23 @@ def public(row):
     if "mapping" in row.manifest:
         data["mapping"] = {key: row.manifest["mapping"][key] for key in (
             "strategy", "identity_field", "row_limit", "proposal_limit", "evaluation")}
-    return {**data, "compatible": True, **{k: row.manifest[k] for k in (
+    if "lookup" in row.manifest:
+        data["lookup"] = dict(row.manifest["lookup"])
+    if adverse:
+        data["unavailable_reason"] = "negative_source_feedback"
+    return {**data, "compatible": not adverse, **{k: row.manifest[k] for k in (
         "engine", "fields", "operations", "permission", "capability", "budget", "fixture_count",
         "failed_fixtures", "evidence_ids")}}
+
+
+def presented(session, owner, rows):
+    """Reflect the live feedback gate in discovery and mutation responses."""
+    if not rows:
+        return []
+    rejected = set(session.scalars(select(MemoryEntry.id).where(
+        MemoryEntry.owner == owner, MemoryEntry.id.in_([row.episode_id for row in rows]),
+        MemoryEntry.usefulness < 0)))
+    return [public(row, adverse=row.episode_id in rejected) for row in rows]
 
 
 def discover(session, owner, offset, limit, website_id=None):
@@ -284,8 +346,8 @@ def discover(session, owner, offset, limit, website_id=None):
     q = _eligible(session, owner)
     if website_id:
         q = q.where(SkillRevision.website_id == website_id)
-    rows = session.scalars(q.order_by(SkillRevision.version.desc()).offset(offset).limit(limit))
-    return {"items": [public(r) for r in rows],
+    rows = session.scalars(q.order_by(SkillRevision.version.desc()).offset(offset).limit(limit)).all()
+    return {"items": presented(session, owner, rows),
             "total": session.scalar(select(func.count()).select_from(q.subquery()))}
 
 
@@ -308,6 +370,8 @@ def review(session, owner, identifier, decision):
             raise ValueError("Skill version or evaluation changed")
         if "mapping" in row.manifest and not decision.acknowledge_mapping:
             raise HTTPException(409, "Read-only mapping requires explicit acknowledgement")
+        if "lookup" in row.manifest and not decision.acknowledge_lookup:
+            raise HTTPException(409, "Read-only field selection requires explicit acknowledgement")
         _revalidate(session, row)
         active = session.scalar(select(SkillRevision).where(SkillRevision.owner == owner,
                                 SkillRevision.skill_id == row.skill_id, SkillRevision.state == "active"))

@@ -147,6 +147,12 @@ class Authority:
                 return "failed"
             if job.pause_requested or policy.paused:
                 return "paused"
+            # An approval may be retired while the independent verifier is
+            # working. Hold the owner's policy lock through final publication.
+            selected = getattr(runner, "reviewed_field", None)
+            if selected or (getattr(runner, "verified_result", None) or {}).get("decision_origin") == "reviewed_field_skill":
+                if not selected or not selected.recheck(session, job, runner, publish=True):
+                    return "failed"
         except (AttributeError, KeyError, TypeError, ValueError, OverflowError):
             return "failed"
         return None

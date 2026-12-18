@@ -6,6 +6,7 @@ from sqlalchemy import func, select
 
 from ...config import settings
 from ...db import AgentStep, Job, MemoryEntry
+from ..skills.contracts import lookup_dispatch_stamp
 from .schemas import NativeEpisode, episode_bound
 from .service import guard, ingest, policy, visible
 
@@ -21,9 +22,17 @@ def _actions(session, job):
     rows = session.execute(select(
         AgentStep.status, AgentStep.decision["decision"].as_string(),
         AgentStep.outcome["decision_origin"].as_string(), AgentStep.outcome["mapping_version"].as_string(),
+        AgentStep.outcome["lookup_version"].as_string(), AgentStep.id,
     ).where(AgentStep.job_id == job.id).order_by(AgentStep.number).limit(settings().agent_max_steps)).all()
     strategy, version = "default", ""
-    for status, action, origin, number in rows:
+    proposal = job.execution_state.get("lookup_proposed")
+    for status, action, origin, number, lookup, step_id in rows:
+        if action == "COMPLETE" and (stamp := lookup_dispatch_stamp(job, step_id, proposal)):
+            attempted = (status == "failed" or status == "succeeded" and origin == "reviewed_field_skill"
+                         and str(proposal["version"]) == str(lookup))
+            if attempted and job.execution_state.get("lookup_dispatched") == stamp:
+                strategy, version = "reviewed_field_skill", str(proposal["version"])
+                break
         if status != "succeeded" or action != "CAPTURE_RECORDS":
             continue
         if (origin == "reviewed_table_skill" and job.execution_state.get("mapping_proposed") is True
@@ -34,11 +43,12 @@ def _actions(session, job):
             strategy = "model_mapping"
         elif strategy == "default":
             strategy = "deterministic_capture"
-    return {"strategy": strategy, "mapping_version": version,
+    return {"strategy": strategy, "mapping_version": version if strategy == "reviewed_table_skill" else "",
+            **({"lookup_version": version} if strategy == "reviewed_field_skill" else {}),
             "successful_steps": str(sum(row.status == "succeeded" for row in rows)),
             "failed_steps": str(sum(row.status == "failed" for row in rows)),
             "verification_failures": str(sum(status == "failed" and action == "COMPLETE"
-                                              for status, action, _, _ in rows))}
+                                              for status, action, *_ in rows))}
 
 
 def describe(session, job, task, outcome, *, receipt=False):
@@ -91,7 +101,7 @@ def _cohorts(observations):
     """Descriptive retained history, never an automatic promotion verdict."""
     groups = defaultdict(list)
     for obs in observations:
-        groups[obs.get("strategy", "legacy"), obs.get("mapping_version", "")].append(obs)
+        groups[obs.get("strategy", "legacy"), obs.get("lookup_version") or obs.get("mapping_version", "")].append(obs)
     results = []
     for (strategy, version), items in sorted(groups.items()):
         adverse = sum(obs["outcome"] == "failed" or obs["feedback"] < 0 for obs in items)
@@ -102,7 +112,7 @@ def _cohorts(observations):
             "partial": sum(obs["outcome"] == "partial" for obs in items),
             "helpful": sum(obs["feedback"] > 0 for obs in items),
             "unhelpful": sum(obs["feedback"] < 0 for obs in items),
-            "review_recommended": strategy == "reviewed_table_skill" and adverse >= 2,
+            "review_recommended": strategy in {"reviewed_table_skill", "reviewed_field_skill"} and adverse >= 2,
             **{key: sum(int(obs.get(key, 0)) for obs in items) for key in (
                 "input_tokens", "output_tokens", "model_calls", "model_ms", "successful_steps",
                 "failed_steps", "verification_failures")},
@@ -114,7 +124,7 @@ def _valid(properties):
     """Restrict even restored summaries to the worker's fixed vocabulary."""
     numbers = ("model_calls", "tokens", "model_ms", "retries", "provider_failures", "replans")
     optional = ("input_tokens", "output_tokens", "successful_steps", "failed_steps", "verification_failures")
-    version = properties.get("mapping_version", "")
+    version = properties.get("lookup_version") or properties.get("mapping_version", "")
     strategy = properties.get("strategy", "legacy")
     receipt = properties.get("worker_receipt", "unconfirmed")
     return (
@@ -125,8 +135,9 @@ def _valid(properties):
         and properties.get("tier") in {"configured", "simple", "moderate", "complex", "unknown"}
         and properties.get("failure") in FAILURES | {"", "execution"}
         and (properties["outcome"] == "failed") == bool(properties["failure"])
-        and strategy in {"default", "reviewed_table_skill", "deterministic_capture", "model_mapping", "legacy"}
-        and (strategy == "reviewed_table_skill") == bool(version)
+        and strategy in {"default", "reviewed_table_skill", "reviewed_field_skill", "deterministic_capture", "model_mapping", "legacy"}
+        and (strategy == "reviewed_table_skill") == bool(properties.get("mapping_version"))
+        and (strategy == "reviewed_field_skill") == bool(properties.get("lookup_version"))
         and (not version or version.isascii() and version.isdigit() and len(version) <= 18 and int(version) > 0)
         and all(k in properties for k in numbers)
         and all((value := properties.get(k, "0")).isascii() and value.isdigit() and len(value) <= 18

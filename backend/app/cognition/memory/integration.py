@@ -78,6 +78,10 @@ def task_outcome(session, job, objective, result, conversation_id=None, *, requi
     if task and not partial and legacy_expiry is None and result.get("structured_records"):
         from ..skills.registry import on_verified_capture
         best_effort(on_verified_capture, session, job, task, episode)
+    elif (task and not partial and legacy_expiry is None and properties.get("route") == "informational"
+          and properties.get("worker_receipt") == "confirmed" and len(result.get("claims", [])) == 1):
+        from ..skills.registry import on_verified_lookup
+        best_effort(on_verified_lookup, session, job, task, episode)
     if job.job_type == "agent" and partial:
         return
     # Retain the episode and the user's partial result. A disputed fact
