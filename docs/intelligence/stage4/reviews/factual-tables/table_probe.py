@@ -9,7 +9,7 @@ import traceback
 from pathlib import Path
 
 from more_tables import generated
-from qualifiers import drafts, qualified
+from qualifiers import drafts, periods, qualified
 from table_cases import inputs, page
 
 
@@ -59,9 +59,17 @@ def main():
     parser.add_argument(
         "--driver", type=Path, default=Path(__file__).resolve().parent.parent / "factual-repeat"
     )
-    parser.add_argument("--more", action="store_true")
-    parser.add_argument("--qualifiers", action="store_true")
-    parser.add_argument("--drafts", action="store_true")
+    generators = {
+        "tables": inputs,
+        "more": generated,
+        "qualifiers": qualified,
+        "drafts": drafts,
+        "periods": periods,
+    }
+    group = parser.add_mutually_exclusive_group()
+    parser.set_defaults(panel="tables")
+    for name in generators:
+        group.add_argument("--" + name, dest="panel", action="store_const", const=name)
     args = parser.parse_args()
     driver = args.driver.resolve()
     assert (driver / "real_browser.py").is_file()
@@ -71,26 +79,9 @@ def main():
     real_browser.page = page
     backend = args.backend.resolve()
     home = Path(__file__).resolve().parent
-    assert sum([args.more, args.qualifiers, args.drafts]) <= 1
-    source = home / (
-        "drafts.expected.json"
-        if args.drafts
-        else "qualifiers.expected.json"
-        if args.qualifiers
-        else "more.expected.json"
-        if args.more
-        else "tables.expected.json"
-    )
+    source = home / (args.panel + ".expected.json")
     cases = json.loads(source.read_text())
-    assert cases == list(
-        drafts()
-        if args.drafts
-        else qualified()
-        if args.qualifiers
-        else generated()
-        if args.more
-        else inputs()
-    ) and len({c["key"] for c in cases}) == len(cases)
+    assert cases == list(generators[args.panel]()) and len({c["key"] for c in cases}) == len(cases)
     if args.keys:
         cases = [case for case in cases if case["key"] in args.keys]
         assert cases and set(args.keys) == {c["key"] for c in cases}

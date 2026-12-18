@@ -9,7 +9,7 @@ from collections import Counter
 from pathlib import Path
 
 from more_tables import generated
-from qualifiers import drafts, qualified
+from qualifiers import drafts, periods, qualified
 from table_cases import inputs, page
 
 BASE = Path(__file__).resolve().parent
@@ -18,6 +18,7 @@ GROUPS = {
     "more": (generated, "c325e97189c322fe70d7295f4e6486ec038cdb294b13497c95b719338edb0dcb"),
     "qualifiers": (qualified, "8e4e51ececb66768cedeff59fc2f36f6b650b78c2d420c1a4bf829ea4d88e3e2"),
     "drafts": (drafts, "59fa16affa76cb57ad6341bbbe5474008d33af34ba01b5e98327b8a0ce6c52c6"),
+    "periods": (periods, "a5df2e34c0ce5d7a594f64c161a0ddfbd7dee511298aa9686074a091c80e68f1"),
 }
 FIELDS = ["table_label", "table_value", "table_owner"]
 
@@ -118,6 +119,7 @@ def main(write):
         ("a080fae", ["tables", "more"]),
         ("ab2eda1", ["tables", "more"]),
         ("efc217c", ["tables", "more", "qualifiers", "drafts"]),
+        ("87cfc48", ["tables", "more", "qualifiers", "drafts", "periods"]),
     ]:
         summary[revision] = {}
         for group in groups:

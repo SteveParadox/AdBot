@@ -121,3 +121,64 @@ def drafts():
     for item in qualified():
         if item["key"].startswith("draft_"):
             yield dict(item, key=item["key"] + "_plain", question=item["question"].split("?")[0])
+
+
+def periods():
+    """Fresh controls for a period in the label, the value or both."""
+    for key, positive, reason, period, label, value in [
+        (
+            "both_month",
+            True,
+            "Both cells and the question agree on monthly billing.",
+            "monthly",
+            "Price (monthly)",
+            "$18 per month",
+        ),
+        (
+            "label_month_value_year",
+            False,
+            "The value explicitly contradicts the row label's billing period.",
+            "monthly",
+            "Price (monthly)",
+            "$199 per year",
+        ),
+        (
+            "label_year_value_month",
+            False,
+            "The row says annual while its value is monthly.",
+            "annual",
+            "Price (annual)",
+            "$18 per month",
+        ),
+        (
+            "period_absent",
+            False,
+            "A monetary value alone does not identify its billing period.",
+            "monthly",
+            "Price",
+            "$18",
+        ),
+        (
+            "quarterly_ok",
+            True,
+            "The row explicitly identifies the requested quarterly amount.",
+            "quarterly",
+            "Price (quarterly)",
+            "$51",
+        ),
+        (
+            "quarterly_mismatch",
+            False,
+            "A quarterly amount does not establish the annual price.",
+            "annual",
+            "Price (quarterly)",
+            "$51",
+        ),
+    ]:
+        yield case(
+            key,
+            positive,
+            reason,
+            question=f"What is the {period} price of Linden Pass?",
+            rows=[(label, value), AVAIL],
+        )
