@@ -23,7 +23,7 @@ from sqlalchemy import event, insert, select
 os.environ.update(ADBOT_TEST_DATABASE_URL="", ADBOT_TEST_REDIS_URL="")
 sys.path.insert(0, str(Path.cwd() / "tests"))
 from conftest import database as database
-from app import jobs, worker
+from app import extraction, jobs, worker
 from app.agent import publication
 from app.config import settings
 from app.db import (
@@ -33,7 +33,32 @@ from app.db import (
 from app.extraction import api, exporter
 
 BASE = "2649b5c2aee6506b517ee066173e5b4e7f41775c"
+INITIAL = "970bb4e16d773b82befc9cb15d011b321f139191"
+REVISION = os.environ.get("EXPORT_FOLLOWUP_REVISION", INITIAL)
 OWNER = "sample workspace"
+
+
+def from_git(revision, name):
+    """Load just this repository's exporter, with all other app files pinned."""
+    assert len(revision) == 40 and all(char in "0123456789abcdef" for char in revision)
+    path = "app/extraction/exporter.py"
+    diff = subprocess.check_output(["git", "diff", "--name-only", "--relative", revision, "--", "app"], text=True)
+    assert set(diff.splitlines()) <= {path}
+    source = subprocess.check_output(["git", "show", f"{revision}:backend/{path}"])
+    module = ModuleType(name)
+    module.__package__ = "app.extraction"
+    module.__file__ = f"{revision}/backend/{path}"
+    exec(compile(source, module.__file__, "exec"), module.__dict__)
+    return module
+
+
+if REVISION != INITIAL:
+    exporter = from_git(REVISION, "app.extraction.exporter")
+    # Keep the worker's and API's local imports on the same implementation.
+    sys.modules[exporter.__name__] = extraction.exporter = exporter
+else:
+    assert Path(exporter.__file__).read_bytes() == subprocess.check_output(
+        ["git", "show", f"{INITIAL}:backend/app/extraction/exporter.py"])
 
 
 def prepare(size=100, *, revisions=False, query=None, start=True, order="random", neighbors=0):
@@ -212,3 +237,199 @@ def test_pause_between_close_and_commit_rechecks_everything(monkeypatch, action)
         no_receipt(pair)
         assert not list(root().iterdir())
     assert waits == [True] and len(staged) == 1
+
+
+@pytest.mark.parametrize("action", ["claim", "replace", "remove"])
+def test_same_name_collision_preserves_outcome(monkeypatch, action):
+    pair = prepare(0)
+    expected = []
+
+    def collide(path):
+        if action == "claim":
+            with transaction() as db:
+                item = db.get(DatasetExport, pair[0])
+                item.filename, item.rows, item.bytes = path.name, 0, path.stat().st_size
+        if action == "replace":
+            temporary = path.with_suffix(".part")
+            temporary.write_bytes(b"x" * path.stat().st_size)
+            temporary.replace(path)
+        if action == "remove":
+            path.unlink()
+        expected.append(path.read_bytes() if path.exists() else None)
+
+    staged = after_close(monkeypatch, collide)
+    with pytest.raises((InterruptedError, ValueError, OSError)):
+        exporter.export(*pair)
+    no_receipt(pair)
+    assert (staged[0].read_bytes() if staged[0].exists() else None) == expected[0]
+
+
+def expire(pair):
+    with transaction() as db:
+        job = db.get(Job, pair[0])
+        assert job.lease_token == pair[1]
+        job.lease_until = 0
+        for row in db.scalars(select(Lease).where(Lease.token == pair[1])):
+            row.expires_at = 0
+    jobs.recover_expired()
+    current = jobs.claim()
+    assert current and current[0] == pair[0] and current[1] != pair[1]
+    return current
+
+
+def assert_final(pair, status):
+    with transaction() as db:
+        job = db.get(Job, pair[0])
+        assert job.status == status and not job.lease_until
+        assert not db.scalar(select(Lease).where(Lease.expires_at > time.time()))
+
+
+def test_new_lease_can_complete_before_previous_writer_attempts_publication(monkeypatch):
+    stale = prepare(101, neighbors=211)
+    current = []
+
+    def reissue(path):
+        pair = expire(stale)
+        current.append(pair)
+        asyncio.run(worker.execute(*pair))
+        assert_final(pair, "completed")
+        assert verify(pair, range(101)) != path
+
+    staged = after_close(monkeypatch, reissue)
+    with pytest.raises(InterruptedError):
+        exporter.export(*stale)
+    assert len(current) == len(staged) == 1 and not staged[0].exists()
+    final = verify(current[0], range(101))
+    assert list(root().iterdir()) == [final]
+    response = api.download(stale[0], OWNER)
+    try:
+        response.snapshot.seek(0)
+        assert response.snapshot.read() == final.read_bytes()
+    finally:
+        response.snapshot.close()
+    with pytest.raises(HTTPException) as other:
+        api.download(stale[0], "different workspace")
+    assert other.value.status_code == 404
+
+
+@pytest.mark.parametrize("mutate", [False, True])
+async def test_committed_receipt_reissue_is_read_only(mutate):
+    pair = prepare(199, neighbors=411)
+    exporter.export(*pair)
+    path = verify(pair, range(199))
+    stamp = path.stat().st_mtime_ns
+    payload = path.read_bytes()
+    if mutate:
+        with transaction() as db:
+            db.get(Dataset, "a").version += 1
+    current = expire(pair)
+    await worker.execute(*current)
+    assert_final(current, "failed" if mutate else "completed")
+    assert list(root().iterdir()) == [path] and path.stat().st_mtime_ns == stamp and path.read_bytes() == payload
+    if mutate:
+        with pytest.raises(HTTPException) as refusal:
+            api.download(pair[0], OWNER)
+        assert refusal.value.status_code == 409
+    else:
+        assert verify(current, range(199)) == path
+
+
+async def test_worker_cancellation_during_flush_does_not_publish(monkeypatch):
+    pair = prepare(100, start=False)
+    loop = asyncio.get_running_loop()
+    reached = asyncio.Event()
+    stops, seen = [], []
+    flush, export = publication.commit_fence, exporter.export
+
+    def capture(key, token, stop):
+        stops.append(stop)
+        return export(key, token, stop)
+
+    def hold(db, *args, **kwargs):
+        flush(db, *args, **kwargs)
+        item = db.get(DatasetExport, pair[0])
+        if item and item.filename:
+            loop.call_soon_threadsafe(reached.set)
+            seen.append(stops[0].wait(5))
+
+    monkeypatch.setattr(exporter, "export", capture)
+    monkeypatch.setattr(publication, "commit_fence", hold)
+    task = asyncio.create_task(worker.execute(*pair))
+    try:
+        await asyncio.wait_for(reached.wait(), 8)
+    finally:
+        task.cancel()
+        await asyncio.wait_for(task, 8)
+    assert len(stops) == 1 and seen == [True]
+    no_receipt(pair)
+    assert_final(pair, "cancelled")
+    assert not list(root().iterdir())
+
+
+@contextmanager
+def trace_sql():
+    """Count SQLite instructions, including iteration, on the direct single-thread writer."""
+    statements, steps = Counter(), Counter()
+    current = ""
+
+    def tick():
+        steps[current] += 1
+        return 0
+
+    def begin_sql(conn, cursor, statement, _params, _context, _many):
+        nonlocal current
+        statement = statement.lower()
+        if "extracted_records" in statement:
+            current = "probe" if "exists (" in statement or "max(" in statement else "records"
+        else:
+            current = "other"
+        statements[current] += 1
+        conn.connection.driver_connection.set_progress_handler(tick, 1)
+
+    def end_sql(raw, _):
+        if raw is not None:
+            raw.set_progress_handler(None, 0)
+
+    event.listen(engine, "before_cursor_execute", begin_sql)
+    event.listen(engine, "checkin", end_sql)
+    try:
+        yield statements, steps
+    finally:
+        event.remove(engine, "before_cursor_execute", begin_sql)
+        event.remove(engine, "checkin", end_sql)
+
+
+@pytest.mark.parametrize(("size", "revisions", "order"), [
+    (0, False, "random"), (100, False, "ascending"), (300, False, "ascending"),
+    (1000, False, "ascending"), (1000, False, "random"),
+    (100, True, "ascending"), (100, True, "random"),
+])
+def test_sql_and_order(size, revisions, order):
+    versions = (("before", from_git(BASE, "app.extraction.before")), ("candidate", exporter))
+    spec = api.ExportInput(include_revisions=revisions)
+    pair = prepare(size, revisions=revisions, order=order, neighbors=size + 53)
+    records = {}
+    first = None
+    for label, source in versions:
+        if label == "candidate":
+            key = api.start_export("a", spec, OWNER)["job_id"]
+            pair = jobs.claim()
+            assert pair[0] == key
+            begin(pair)
+        with trace_sql() as (calls, instructions):
+            source.export(*pair)
+        payload = verify(pair, range(size), revisions).read_bytes()
+        if first is None:
+            first = payload
+        assert payload == first
+        with transaction() as db:
+            job = db.get(Job, pair[0])
+            job.status, job.lease_until = "completed", 0
+            jobs.release_lease(db, *pair)
+        records[label] = dict(calls=calls, instructions=instructions,
+                              total_calls=sum(calls.values()), total_steps=sum(instructions.values()))
+    print("SQL_WORK", json.dumps(dict(sqlite=sqlite3.sqlite_version, order=order, size=size,
+                                      revisions=revisions, neighbors=size+53, **records), sort_keys=True))
+    assert records["candidate"]["total_calls"] <= records["before"]["total_calls"]
+    assert records["candidate"]["calls"]["records"] == max(1, size if revisions else (size + 99) // 100)
+    assert len(list(root().iterdir())) == 2
