@@ -1,0 +1,51 @@
+Chromium 141.0.7390.37
+current_price witnesses [1] evidence_fetches 1
+current_interval witnesses [] evidence_fetches 0
+current_priced witnesses [0, 1] evidence_fetches 0
+fountains witnesses [0] evidence_fetches 0
+offers witnesses [0, 1] evidence_fetches 0
+sellers witnesses [0, 1] evidence_fetches 0
+assignment witnesses [0, 1] evidence_fetches 0
+stock witnesses [0] evidence_fetches 0
+maximum witnesses [0, 1] evidence_fetches 0
+bad_input_price witnesses [0] evidence_fetches 0
+unavailable witnesses [] evidence_fetches 0
+availability witnesses [1] evidence_fetches 1
+condition witnesses [1] evidence_fetches 1
+uncited witnesses [1] evidence_fetches 1
+layout delivery [320, 320, 254, 728, 154, 'static', True, True]
+layout delivery [390, 375, 309, 728, 154, 'sticky', True, True]
+layout delivery [768, 753, 376, 728, 154, 'sticky', True, True]
+layout delivery [1280, 1265, 851, 851, 154, 'sticky', False, True]
+delivery witnesses [0, 1] evidence_fetches 0
+boundary witnesses [0] evidence_fetches 0
+unknown_fee witnesses [0] evidence_fetches 0
+fee details 2. Valley fountain Retailer data Brand Valley Model BK26 Condition new Extraction Retailer structured metadata Shipping Free shipping Listed price GBP 39.17 Reported availability In stock
+restricted_free witnesses [0] evidence_fetches 0
+ineligible_destination witnesses [0] evidence_fetches 0
+layout length [320, 320, 254, 728, 154, 'static', True, True]
+layout length [390, 375, 309, 728, 154, 'sticky', True, True]
+layout length [768, 753, 376, 728, 154, 'sticky', True, True]
+layout length [1280, 1265, 851, 851, 154, 'sticky', False, True]
+length witnesses [0, 1] evidence_fetches 0
+basis_price witnesses [1] evidence_fetches 1
+basis_interval witnesses [] evidence_fetches 0
+basis_priced witnesses [0, 1] evidence_fetches 0
+price_price witnesses [1] evidence_fetches 1
+pre_receipt witnesses [] evidence_fetches 0
+control_interval witnesses [0, 1] evidence_fetches 0
+control_priced witnesses [0, 1] evidence_fetches 0
+real requests_off_origin_or_unexpected 0
+sold_out selected 2 table_subtotal True note_subtotal True
+opposite_graph selected 2 table_subtotal True note_subtotal True
+empty_time selected 2 table_subtotal True note_subtotal True
+broken_conflict render_error TypeError
+bad_cost selected 0 table_subtotal False note_subtotal True
+missing_variant render_error TypeError
+duplicate selected 0 table_subtotal False note_subtotal True
+no_receipt selected 0 table_subtotal False note_subtotal True
+expired selected 0 table_subtotal False note_subtotal True
+lower_amount selected 0 table_subtotal False note_subtotal True
+wrong_mode selected 0 table_subtotal False note_subtotal True
+cancelled selected 0 table_subtotal False note_subtotal True
+damaged requests_off_origin_or_unexpected 0

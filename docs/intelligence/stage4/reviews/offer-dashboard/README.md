@@ -1,0 +1,69 @@
+# Independent offer dashboard review
+
+## Scope
+
+The candidate UI was `9131f412f94238cdbb0f64dc6d62d4c7fce058d4`. The review used five separate local backend snapshots from Git.
+
+| Revision | Purpose |
+| --- | --- |
+| `83d5aba569e7e406b62c943bee197e00e7570f70` | Purchase constraints, disputed observations and delivery charges |
+| `e547b6aefffbe287afe3dd887a5760416913f36d` | UI branch point |
+| `89dd73f62a86f7abc2b57f9a792ddc3734bfbfcd` | Older receipt with only price conflicts |
+| `ac0ff7d103a2ae221943b474de895ac1f92a3f36` | Older product records without a shopping receipt |
+| `8a16d4267222ad6ce6565302556acd045cf863aa` | Follow-up for standalone lower price bounds |
+
+The source documents are synthetic public test inputs. Each engine parsed the observations, produced its own result and passed its publication checks. The oldest snapshot used a later test helper to construct HTML. Each case was persisted in an isolated in-memory database. The dashboard read the conversation and evidence returned by the actual route functions. Only the history index and provider status were stubbed. Chromium used a production build with every request intercepted, without any running web server.
+
+## Findings
+
+Chromium 141 displayed the correct selected row IDs, unit labels and source links for all 27 service results, including 11 complete and 16 partial results. It loaded no evidence before user interaction. Each of six dispute checks retrieved the expected passages in one request. The [sanitized output](ui-9131f41.txt) uses zero-based product row indexes. Layout measurements give viewport width, document width, visible and scrollable table widths, first-column width and position, horizontal movement and retained focus. The rows after the real request count are 12 separate client resilience probes.
+
+### Request wording changes the count before rendering
+
+At both `83d5aba` and `e547b6a`, “Find two fountains above €30.01 and under €45 each.” returned zero qualifying products for distinct models priced €30.01, €30.010001 and €44.999999. The last two rows had cost status `met`. Adding “priced” before “above” produced the correct count of two. See `current_interval` and `current_priced`. The dashboard reflected the returned selection in both cases. This was reported to the backend author.
+
+**Resolved in backend `8a16d42`.** Both original questions returned `verified_complete` and exactly the two qualifying model IDs, R81 and R93. Each result passed publication. The strict lower edge excluded R28.
+
+### Restricted delivery label in the expanded card
+
+On `83d5aba`, ask “Find two fountains in the UK under £45 each with free shipping.” The first offer has a confirmed zero fee. The second lists a £39.17 product with “Free shipping” conditional on a £100 order. The backend reports an unknown fee for that offer. The table excludes the row and labels the cost unverified. The expanded card in `frontend/src/Research.tsx` renders “Shipping Free shipping” without the restriction or the uncertainty. A shopper reading the card alone can mistake a promotional label for applicable delivery terms. Carry the unknown status into the card or suppress this raw field. The probe is `restricted_free`.
+
+### Client handling of inconsistent stored records
+
+The probes below start with a published £69.99 two-product result, then change a single aspect of the browser payload. These are simulations of malformed history. They do not show that the worker can publish such records.
+
+| Case | Observed on `9131f41` |
+| --- | --- |
+| A selected offer changed to “Sold out” | Two selected rows and a selected subtotal |
+| Reviewed count changed to zero in `evidence_graph.objective_checks.shopping` only | Two selected rows and a selected subtotal |
+| Null offer timestamps and matching null source time | Two selected rows and a selected subtotal |
+| Null conflict evidence or null product variant | Render failed with a TypeError in both cases |
+| Nonnumeric cost, duplicate product, missing receipt, expired flag, inconsistent subtotal, wrong mode or cancelled job | Table withheld the selection in all seven cases. The raw service note above the table retained its verified subtotal. |
+
+`frontend/src/offerReview.ts` checks arithmetic and source equality. It accepts equal missing timestamps and does not cross-check the repeated receipt or an explicit sold-out status. `Research.tsx` also displays raw summary notes independently of the rendered receipt. Prefer neutral fallback labels for inconsistent records and keep unrelated conversation content available if a row is malformed.
+
+## Evidence and limitations
+
+- The service probes use zero model calls and zero search requests, enforced with assertions. The owner of each saved conversation can read its task, sources and evidence. A second synthetic owner receives 404 from all four route functions. This checks query scoping directly, without live authentication, middleware or a deployed server.
+- Real deliveries include £69.99 just under the £70 combined limit, exactly £70 excluded, and an unknown fee. A distinct-seller basket costs €44. Legacy records cover a price dispute and an older response with no shopping receipt. Identical models from two retailers produce one product, two offers or two sellers according to the question.
+- Each disputed field maps to the structured observation and opposing text. The evidence check includes an uncited contradiction, the legacy price map, and cited stock, condition and price disagreements. It compares the exact blockquote text returned by the evidence route and checks that reopening does not request evidence twice. Source anchors resolve to the corresponding reviewed URL and use `noopener` and `noreferrer`. The probes do not navigate to retailers.
+- Chromium used viewport widths of 320, 390, 768 and 1280 pixels with ordinary and long retailer names. No measured page overflow occurred. The table remained keyboard-focusable and scrolled with ArrowRight where needed. The product column was sticky at 390 pixels and wider. At 320 pixels the header scrolls out of view. Keyboard checks include Enter and Space on disclosures. Coverage excludes physical devices, screen readers, other browser engines and real network latency.
+- The scripts print only synthetic observations and diagnostics. The temporary files contain public, generated fixtures and the local build. No real workspace records or provider logs were used. The assertions test the rendering contract. Diagnostic output for altered records and the expanded fee card requires separate interpretation.
+
+## Local replay
+
+Use a checkout with the UI at the indicated revision, local Git objects for the backend snapshots, preinstalled frontend dependencies, Python 3.12 with the backend test dependencies and Playwright Chromium. Run from the repository root in a clean local test environment. No package installs or network services are required.
+
+```bash
+review=docs/intelligence/stage4/reviews/offer-dashboard
+scratch=$(mktemp -d)
+for sample in current basis price legacy control
+do
+  nice -n 12 python "$review/receipts.py" "$sample" "$scratch/$sample.json"
+done
+(
+  cd frontend
+  nice -n 12 node node_modules/vite/bin/vite.js build --outDir "$scratch/assets" --configLoader runner
+)
+nice -n 12 python "$review/browser.py" "$scratch"
+```
