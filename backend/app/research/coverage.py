@@ -12,6 +12,7 @@ import re
 from .comparison import RELATION
 from .field_values import answer_values, counted, event_time, priced
 from .integrity import MONEY, NUMBER, quantities
+from .ordering import order_request, ordered
 from .ranking import TOKEN, domain_group, supporting_lineages
 from .requirements import comparison_facets, fact_limits, facets, normalized, proposition, source_limit, terms
 from .statements import DENIAL, NEGATION, declared_status, statements
@@ -31,6 +32,7 @@ _PRICE = terms("price cost")
 _FREE = terms("free")
 _ACTIVITIES = terms("function activity purpose operations capability")
 _WEAK = terms("only also both latest current currently use used very all some now report according here")
+_PRESENTATION = terms("offer provide charge include state feature list")
 _MAX_REQUIREMENTS = 32
 _MAX_COMPARISONS = 100_000
 
@@ -69,10 +71,13 @@ class Part:
     def about(self, facet, context):
         if facet.kind == "unresolved" or not facet.subject <= self.words | context:
             return False
-        if (not facet.subject <= self.words and self.field_label
-                and self.field_label - facet.predicate - facet.subject):
+        if not facet.subject <= self.words and self.field_label:
             # A field label can name a different entity under a page heading.
-            return False
+            # The parser keeps calendar precision separately from the
+            # event predicate. That part of the label belongs to the field.
+            extra = self.field_label - facet.predicate - facet.subject
+            if extra and not (facet.temporal and extra <= terms(facet.kind)):
+                return False
         if facet.kind == "proposition":
             return self.asserts(facet)
         requested_denial = "not" in facet.subject or "not" in facet.predicate
@@ -96,7 +101,8 @@ class Part:
                 return False
             if facet.kind == "year" and not re.search(r"\b[12]\d{3}\b", self.text):
                 return False
-            if facet.kind == "day" and not re.search(r"\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b", self.text, re.I):
+            if facet.kind == "day" and not re.search(
+                    r"\b(?:(?:mon|tues|wednes|thurs|fri|satur|sun|week)days?|weekends?|daily|every day)\b", self.text, re.I):
                 return False
         if facet.kind == "count":
             return counted(self.text, self.measures, facet.predicate)
@@ -210,6 +216,15 @@ def _within_budget(pairs, obligations):
     return comparisons * obligations <= _MAX_COMPARISONS
 
 
+def _signature(part, subject):
+    """Avoid counting another rendering of one stated value or benefit."""
+    words = part.words - _WEAK
+    core = words - _PRESENTATION
+    if len(core - subject) >= 2:
+        words = core
+    return words, part.values
+
+
 def _facts(subject, pairs):
     """At most one fact per claim and one use per supporting statement.
 
@@ -231,7 +246,7 @@ def _facts(subject, pairs):
                     if overlap:
                         score = (len(overlap), part.identity, answer.identity)
                         if best is None or score > best[0]:
-                            best = (score, part.words - _WEAK, answer.words - _WEAK)
+                            best = (score, _signature(part, subject), _signature(answer, subject))
         if best:
             _, source, assertion = best
             if source not in used and assertion not in accepted:
@@ -406,11 +421,12 @@ def coverage_gaps(objective, criteria, claims, evidence, *, lineages=None, audit
             requirements.extend(facets(criterion, context=requirements))
     requirements = list(dict.fromkeys(requirements))
     comparisons = comparison_facets(objective, criteria)
+    ranking = order_request(objective)
     counts = fact_limits(instructions)
     sources = source_limit(instructions)
-    if not (requirements or counts or sources or comparisons):
+    if not (requirements or counts or sources or comparisons or ranking):
         return []
-    obligations = len(requirements) + len(counts) + len(comparisons)
+    obligations = len(requirements) + len(counts) + len(comparisons) + (len(ranking.subjects) if ranking else 0)
     if obligations > _MAX_REQUIREMENTS:
         return ["coverage_limit"]
     pairs = list(_pairs(claims, evidence))
@@ -422,6 +438,8 @@ def coverage_gaps(objective, criteria, claims, evidence, *, lineages=None, audit
     gaps = [item["gap"] for item in assessed if item["gap"]]
     if comparisons and not _compared(comparisons, pairs, evidence):
         gaps.append("comparison_scope")
+    if ranking and not ordered(ranking, pairs, evidence):
+        gaps.append("ranking_scope")
     if sources:
         cited = {key for _, citations in pairs for key, _, _ in citations}
         if lineages is None:

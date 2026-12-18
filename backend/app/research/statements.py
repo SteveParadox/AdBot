@@ -31,7 +31,7 @@ OUTCOMES = {
 }
 DENIAL = re.compile(r"\b(?:false|untrue|incorrect|wrong)\s+(?:to\s+(?:say|claim)\s+)?that\b", re.I)
 _DECLARED = re.compile(
-    r"\b(is|are|was|were|remains?|stays?)\s+(?:(?:currently|still|now|not|no longer)\s+)*"
+    r"\b(is|are|was|were|remains?|stays?|as)\s+(?:(?:currently|still|now|not|no longer)\s+)*"
     r"(" + "|".join(OUTCOMES) + r")(?=$|[.!?,;]|\s+(?:to|for|at|on|in|and|during|until|from|by|as|"
     r"throughout|every|today|now|this|except|with|through|within|across)\b)", re.I,
 )
@@ -83,6 +83,11 @@ def declared_status(text):
     """Only a predicate can answer a question about the state of a subject."""
     match = _DECLARED.search(text)
     if not match:
+        return None
+    if match[1].casefold() == "as" and not re.search(
+            r"\b(?:list(?:s|ed)?|report(?:s|ed)?|mark(?:s|ed)?|record(?:s|ed)?|"
+            r"describ(?:es?|ed)|identif(?:y|ies|ied)|designat(?:es?|ed))\s+(?:[\w-]+\s+){0,6}$",
+            text[:match.start()], re.I):
         return None
     word = match[2].casefold()
     family, positive = OUTCOMES[word]

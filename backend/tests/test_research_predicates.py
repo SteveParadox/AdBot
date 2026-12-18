@@ -47,6 +47,18 @@ def test_verb_and_field_can_differ_in_tense_on_a_rendered_page():
     assert store[0]["verification_status"] == "candidate"
 
 
+@pytest.mark.parametrize("phrase,value,covered", [
+    ("Inspection date", "2024-09-10", True),
+    ("Repair date", "2026-04-13", False),
+    ("Inspection year", "2020", False),
+    ("Competing Company inspection date", "2024-09-10", False),
+])
+def test_calendar_label_precision_is_distinct_from_a_competing_entity(phrase, value, covered):
+    claims, rows = fixture(f"{phrase}: {value}")
+    rows["0"].update(extraction_method="rendered_dom", heading="Pine Hall")
+    assert (not coverage_gaps("What is the inspection date of Pine Hall?", [], claims, rows)) is covered
+
+
 @pytest.mark.parametrize("objective,statement,accepted", [
     ("How many floors does Ivory Tower have?", "In 2022 the Ivory Tower manual described its floors.", False),
     ("How many floors does Ivory Tower have?", "Ivory Tower has 12 floors.", True),
@@ -64,6 +76,8 @@ def test_verb_and_field_can_differ_in_tense_on_a_rendered_page():
     ("What year did Juniper Market close?", "Juniper Market closed on a Friday morning.", False),
     ("What year did Juniper Market close?", "Juniper Market might have closed in 2018.", False),
     ("What year did Juniper Market close?", "Juniper Market closed in 2018.", True),
+    ("What are the opening days of Juniper Market?", "Juniper Market is open on Tuesdays.", True),
+    ("Which day did Juniper Market close?", "Juniper Market closed in 2018.", False),
     ("Is Lumen Tower open for tours?", "Lumen Tower is closed for tours.", True),
     ("Is Lumen Tower open?", "Lumen Tower is publishing an open letter.", False),
     ("Is Lumen Tower open?", "Lumen Tower is an open air museum.", False),
@@ -100,6 +114,17 @@ def test_a_dispute_need_not_repeat_every_word_but_keeps_its_own_scope(claim, oth
 ])
 def test_a_wrong_assertion_cannot_survive_as_a_fact_in_a_partial_answer(claim, source):
     assert not subject_supported(claim, [source])
+
+
+@pytest.mark.parametrize("source,supported", [
+    ("The registrar describes Aeron as licensed in Canada.", True),
+    ("An index in Canada lists Aeron as licensed.", True),
+    ("An index in Canada lists Aeron as unlicensed.", False),
+    ("An index in Canada lists Brynn as licensed.", False),
+    ("An index in Canada mentions Aeron as licensed equipment.", False),
+])
+def test_scoped_status_preserves_explicit_reporting_verbs(source, supported):
+    assert subject_supported("Aeron is licensed in Canada.", [source]) is supported
 
 
 def test_corroboration_keeps_the_answer_amount_distinct_from_the_shared_year():
