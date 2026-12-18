@@ -1,0 +1,159 @@
+{
+  "application_tree": "e8cf02d3a51fc2a48f0ed97f733c1978579c2e95",
+  "attempted": 8,
+  "cases": {
+    "test_review_cycle[allow]": {
+      "active_lease": false,
+      "approved": true,
+      "confirmed": 1,
+      "handoffs": 1,
+      "held": null,
+      "observed": 1,
+      "other": 404,
+      "outcome": "verified_complete",
+      "pending": false,
+      "replies": [
+        200,
+        409
+      ],
+      "seconds": 0.805,
+      "state": "completed",
+      "status": "passed"
+    },
+    "test_review_cycle[cancel]": {
+      "active_lease": false,
+      "approved": true,
+      "confirmed": 0,
+      "handoffs": 0,
+      "held": null,
+      "observed": 0,
+      "other": 404,
+      "outcome": "insufficient_evidence",
+      "pending": false,
+      "replies": [
+        200,
+        409
+      ],
+      "seconds": 0.548,
+      "state": "cancelled",
+      "status": "passed"
+    },
+    "test_review_cycle[concurrent]": {
+      "active_lease": false,
+      "approved": false,
+      "confirmed": 0,
+      "handoffs": 0,
+      "held": null,
+      "observed": 0,
+      "other": 404,
+      "outcome": "insufficient_evidence",
+      "pending": false,
+      "replies": [
+        409,
+        200
+      ],
+      "seconds": 0.487,
+      "state": "failed",
+      "status": "passed"
+    },
+    "test_review_cycle[decline]": {
+      "active_lease": false,
+      "approved": false,
+      "confirmed": 0,
+      "handoffs": 0,
+      "held": null,
+      "observed": 0,
+      "other": 404,
+      "outcome": "insufficient_evidence",
+      "pending": false,
+      "replies": [
+        200,
+        409
+      ],
+      "seconds": 0.284,
+      "state": "failed",
+      "status": "passed"
+    },
+    "test_review_cycle[duration]": {
+      "active_lease": false,
+      "approved": true,
+      "confirmed": 1,
+      "handoffs": 1,
+      "held": null,
+      "observed": 1,
+      "other": 404,
+      "outcome": "failed",
+      "pending": false,
+      "replies": [
+        200,
+        409
+      ],
+      "seconds": 0.415,
+      "state": "failed",
+      "status": "failure"
+    },
+    "test_review_cycle[page]": {
+      "active_lease": false,
+      "approved": true,
+      "confirmed": 0,
+      "handoffs": 0,
+      "held": null,
+      "observed": 1,
+      "other": 404,
+      "outcome": "insufficient_evidence",
+      "pending": false,
+      "replies": [
+        200,
+        409
+      ],
+      "seconds": 0.597,
+      "state": "failed",
+      "status": "passed"
+    },
+    "test_review_cycle[paused]": {
+      "active_lease": false,
+      "approved": true,
+      "confirmed": 1,
+      "handoffs": 1,
+      "held": true,
+      "observed": 1,
+      "other": 404,
+      "outcome": "verified_complete",
+      "pending": false,
+      "replies": [
+        200,
+        409
+      ],
+      "seconds": 1.461,
+      "state": "completed",
+      "status": "passed"
+    },
+    "test_review_cycle[site]": {
+      "active_lease": false,
+      "approved": true,
+      "confirmed": 0,
+      "handoffs": 0,
+      "held": null,
+      "observed": 1,
+      "other": 404,
+      "outcome": "external_outcome_unknown",
+      "pending": false,
+      "replies": [
+        200,
+        409
+      ],
+      "seconds": 0.534,
+      "state": "failed",
+      "status": "failure"
+    }
+  },
+  "child_cpu_seconds": 9.365,
+  "child_peak_rss_kib": 128236,
+  "elapsed_seconds": 15.796,
+  "harness_sha256": "b6b3f1542dad694895e1e70e4189f81c5130b59a426f626792bdccf61b186bb5",
+  "helpers_sha256": "034439079fd3826b9b86ad5667e3b1cdf8f0ec2fb25fd5f5d298102b7796a954",
+  "passed": 6,
+  "python": "3.12.14",
+  "returncode": 1,
+  "revision": "d8db83af51c606c8bbfb85fa76a06cc63ba45681"
+}

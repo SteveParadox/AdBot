@@ -87,7 +87,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("revision")
     parser.add_argument("output", type=Path)
-    parser.add_argument("--suite", choices=("delivery", "coordination", "handoff", "retention"), default="delivery")
+    parser.add_argument("--suite", choices=("delivery", "coordination", "handoff", "retention", "review_cycle"), default="delivery")
     args = parser.parse_args()
     result = run(args.revision, args.suite)
     with args.output.open("x") as stream:
