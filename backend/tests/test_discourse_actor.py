@@ -78,3 +78,41 @@ def test_strong_evidence_and_rich_independent_claims_still_use_one_review():
         result, calls = assess(text, strength=strength)
         assert result["prediction"] == "match" and result["evidence"] == text
         assert len(calls) == 6
+
+
+@pytest.mark.parametrize("support", (.999, .001))
+def test_independent_offer_can_only_preserve_a_provisional_match(support):
+    sentence = "Classes on stitching."
+    text = sentence + " Several members of the community voted for Two Arches last autumn."
+    decision, calls = assess(text, fragment=support)
+    assert len(calls) == 8
+    assert all(left == sentence for left, _ in calls[6:])
+    if support > .5:
+        assert decision["prediction"] == "match" and decision["evidence"] == text
+    else:
+        assert decision["prediction"] == "unknown" and not decision["evidence"]
+    rejected, _ = assess(text, strength=.001, fragment=.999)
+    assert rejected["prediction"] != "match"
+
+
+def test_without_allowance_the_disputed_role_stays_unresolved(monkeypatch):
+    from app.agent import membership
+
+    class Limited(membership.Probes):
+        def __init__(self, model):
+            super().__init__(model)
+            self.remaining -= 1
+
+    monkeypatch.setattr(membership, "Probes", Limited)
+    text = "Classes on stitching. Several members of the community voted for Two Arches last autumn."
+    decision, calls = assess(text, fragment=.999)
+    assert decision["prediction"] == "unknown" and decision["method"] != "unavailable"
+    assert len(calls) == 6
+
+
+@pytest.mark.parametrize("name", ("", None, " ", "     ", "A", "B.", "A" * 1600))
+def test_a_missing_or_ambiguous_title_cannot_identify_an_external_actor(name):
+    from app.agent.discourse import other_actor
+
+    text = "Three judges voted for Two Arches last year. Classes on stitching."
+    assert not other_actor(name, text, "needlework classes")
