@@ -281,6 +281,12 @@
    "-B",
    "recheck.py",
    "FRESH_DIRECTORY"
+  ],
+  "timing": [
+   "python",
+   "-B",
+   "timing.py",
+   "FRESH_DIRECTORY"
   ]
  },
  "runs": [
@@ -1192,6 +1198,19 @@
      2
     ]
    ]
+  },
+  {
+   "name": "timing",
+   "head": "3ee7d71bee7202a65b4914dfc0728b04c41efda3",
+   "at": "2026-12-18T07:36:16+00:00",
+   "rc": 0,
+   "elapsed_s": 197.206,
+   "max_rss_kib": 105600,
+   "user_s": 63.686,
+   "system_s": 6.894,
+   "source": "Archived revisions from the replay script",
+   "command": "timing",
+   "measurement_file": "timing.json"
   }
  ]
 }

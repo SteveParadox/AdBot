@@ -93,6 +93,21 @@ The historical concurrent-call probe records client usage from only the first of
 
 The [final probe records](receipts/recheck-observations.jsonl) reference exact earlier observations by one-based line in `observations.jsonl` or store a new observation in full. Each occurrence gives trial, zero-based position and elapsed milliseconds. Restoring `snapshot` to `after` and `elapsed_ms` to the recorded duration and encoding each object with Python's `json.dumps(sort_keys=True)` plus a newline reproduced all three trial SHA-256 digests. No paid inference or live provider traffic was used.
 
+## Timing check
+
+The investigation of the higher p95 used the same 93 independent predicates. The [timing protocol](timing.py) fixed the order before the run at `3ee7d71bee7202a65b4914dfc0728b04c41efda3`. Four pairs alternated which revision ran first. Each trial started from a fresh Git archive, used the same single CPU, and required identical ordered mock requests and grading criteria. The protocol captures every case time in milliseconds and measures whole-process wall time and CPU seconds separately. Startup contributes only to process timings.
+
+| Across four trials per revision | Baseline | Final accounting revision |
+|---|---:|---:|
+| Graded observations passed | 372/372 | 372/372 |
+| Distinct cases | 93 | 93 |
+| Pooled median latency | 44.179 ms | 52.525 ms |
+| Pooled nearest-rank p95 | 567.913 ms | 413.854 ms |
+| Median process wall time | 23.683 s | 25.402 s |
+| Median process CPU time | 8.664 s | 8.547 s |
+
+The [individual timings](receipts/timing.json) show a higher median in three pairs and a lower p95 in three pairs. The earlier p95 increase did not persist. Median latency remains a concern. With just four pairs, CPU contention, scheduled waits and different outcomes by pair, this check cannot establish either a speedup or the size of an application slowdown. Repeat on an isolated host before setting a latency target.
+
 ## Reproduction
 
 Use a complete clone containing the recorded commits, Linux, Python 3.12.14, SQLite 3.53.1, httpx 0.28.1, Pydantic 2.12.3, SQLAlchemy 2.0.44, pytest 8.4.2 and the backend test dependencies. The portable command runs the matrix on archived backends and executes the independent probe three times in each original and claim-aware configuration. Use an empty output location. The candidate flag accepts a different Git revision.
@@ -105,6 +120,12 @@ Replay the six paired accounting controls and the three final claim-aware trials
 
 ```sh
 python -B docs/intelligence/stage4/provider-boundary/recheck.py "$(mktemp -d)/provider-recheck"
+```
+
+For the alternating timing comparisons use
+
+```sh
+python -B docs/intelligence/stage4/provider-boundary/timing.py "$(mktemp -d)/provider-timing"
 ```
 
 For the combined regression run at the paired format revision, from `backend` use
