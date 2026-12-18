@@ -1,0 +1,15 @@
+{
+  "checks": {
+    "U01": {
+      "exercised": true,
+      "ordinary_request_verified": true,
+      "unrelated_reinsertion_rejected": true
+    },
+    "U02": {
+      "exercised": true,
+      "ordinary_request_verified": true,
+      "unrelated_reinsertion_rejected": true
+    }
+  },
+  "revision": "b898c59841575e8a9a2bf29b7237cf3bfeed902f"
+}
