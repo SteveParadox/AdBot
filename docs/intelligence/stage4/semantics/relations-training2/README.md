@@ -17,9 +17,9 @@ Judge the actual offer a reader can act on. A short, concrete listing for one se
 Each UTF-8 line in `training.jsonl` is one object. The stable `id` is unique per pair, `task` identifies one request, and `catalog` keeps nearby variants together. The labels are in `truth`. All fields are strings. To verify the file, run `python3 check.py` with Python 3.9 or newer. The checker validates the schema, identifiers, group completeness, label coverage, length bound, counts, and digest. It cannot determine semantic correctness.
 
 ```
-12 catalogs, 36 objectives, 192 descriptions, 576 pairs
-191 match, 316 nonmatch, 69 unknown
-SHA-256 575abded9810bcf68d557ecb74aeebddcbb21209dba9d4a47bbcd422f0dda4f0
+20 catalogs, 60 objectives, 320 descriptions, 960 pairs
+334 match, 500 nonmatch, 126 unknown
+SHA-256 667df3cb3e913b727c3af1021ab191c4cf43a20e8f80d41d5efee3b500d9da6f
 ```
 
 ## Limits and rights
