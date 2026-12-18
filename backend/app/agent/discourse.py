@@ -17,8 +17,46 @@ _REFERENCE = re.compile(
     r"\b(?:that|this|those|these)(?=$|[,.!?:;]| (?:is|are|was|were|has|have|can|should|will|does|do)\b)"
 )
 _OUTDATED = signals._pattern(
-    r"retired|stopped|ceased|closed|ended|discontinued|used to|no longer|previously|formerly"
+    r"retired|stopped|ceased|closed|ended|discontinued|used to|no longer|previously|formerly|on hold"
 )
+_INDEFINITE = re.compile(r"an? (?:[\w'’-]+ ){1,5}is ")
+
+
+def _roots(text):
+    """Conservative overlap can keep an objection. It cannot prove a match."""
+    return {re.sub(r"(?<=\w\w\w)(?:ing|ion|ed|e)$", "", word) for word in signals._terms(text)}
+
+
+def _distinct_proposal(item, subject, reading, parts, requested):
+    """Distinguish the future of an indefinite second object from the listing.
+
+    A proposed activity can be a paraphrase of the user's goal. A positive
+    review therefore needs an independent present statement naming the
+    requested class. The full description and the current activity must
+    pass separate checks, preserving all previous restrictions.
+    """
+    for part, start in ((parts[0], True), (parts[-1], False)):
+        phrase = " ".join(part.casefold().split())
+        head = _INDEFINITE.match(phrase)
+        if not head or not signals._PROPOSED.match(phrase, head.end()):
+            continue
+        if (_roots(phrase) & requested or has_denial(phrase) or _REFERENCE.search(phrase)
+                or signals._EXCLUSIVE.search(phrase)):
+            return None
+        full = item["description"]
+        present = (full[len(part):] if start else full[:-len(part)]).strip()
+        if not present or signals._PROPOSED.search(present) or signals._DATED.search(present):
+            return None
+        now = signals.read(dict(item, description=present), subject)
+        if (now.needs_detail or now.pending or now.conflict or now.excluded_audience
+                or now.features["scope_gap"] or reading.conflict or reading.secondary):
+            return None
+        negative_only = (
+            now.secondary or now.excluded or has_denial(present) or signals._IRREALIS.search(present)
+            or not signals._noun(subject).search(present)
+        )
+        return now, present, negative_only
+    return None
 
 
 def _disputed(text, subject):
@@ -26,7 +64,7 @@ def _disputed(text, subject):
     return bool(
         retracted(text) or has_denial(subject) or "?" in text or signals._REVERSAL.search(text)
         or signals._PREREQUISITE.search(text) or signals._conditional_identity(text, subject)
-        or signals._INCOMPATIBLE.search(text) or signals._PROPOSED.search(text) or _OUTDATED.search(text)
+        or signals._INCOMPATIBLE.search(text) or _OUTDATED.search(text)
     )
 
 
@@ -44,18 +82,20 @@ def independent_statement(item, subject, reading):
     whole-description support. Never let a fragment supply a missing fact.
     """
     description = item["description"]
-    if (reading.pending or reading.unbounded_distance or reading.excluded
+    if (reading.unbounded_distance or reading.excluded
             or max(len(reading.audience), len(reading.requirement)) > 160):
         return None
     parts = _SENTENCE.split(description, maxsplit=8)
     if not 2 <= len(parts) <= 8 or _disputed(description.casefold(), subject):
         return None
     sought = signals._terms(subject)
-    requested = sought | signals._terms(reading.audience) | signals._terms(reading.requirement)
-    for _, condition in reading.conditions:
-        requested |= signals._terms(condition)
+    requested = _roots(subject) | _roots(item.get("objective") or "")
     noun = signals._noun(subject)
     if not sought:
+        return None
+    if signals._PROPOSED.search(description):
+        return _distinct_proposal(item, subject, reading, parts, requested)
+    if reading.pending:
         return None
     statements, caveats = [], []
     for part in parts:
@@ -74,7 +114,7 @@ def independent_statement(item, subject, reading):
             statements.append((part, clause))
     if not caveats or not statements:
         return None
-    adverse = set().union(*(signals._terms(clause) for clause in caveats))
+    adverse = set().union(*(_roots(clause) for clause in caveats))
     eligible = [
         (part, clause) for part, clause in statements
         if not signals._IRREALIS.search(clause) and not signals._DATED.search(clause)
@@ -82,16 +122,17 @@ def independent_statement(item, subject, reading):
     if not eligible:
         return None
     if adverse & requested:
-        if (not reading.needs_detail and any(has_denial(c) for c in caveats)
-                and all(not sought & signals._terms(c) for _, c in statements)):
-            return eligible[0][0], True
+        if (reading.conflict and not reading.needs_detail and not reading.secondary
+                and any(has_denial(c) and _roots(subject) & _roots(c) for c in caveats)
+                and all(not _roots(subject) & _roots(c) for _, c in statements)):
+            return reading, eligible[0][0], True
         return None
     for original, clause in eligible:
         if noun.search(clause) and not signals._MATERIAL.search(clause):
-            return original, False
-    if not reading.needs_detail and not reading.features["scope_gap"]:
+            return reading, original, False
+    if not reading.secondary and not reading.needs_detail and not reading.features["scope_gap"]:
         relevant = max(eligible, key=lambda part: len(sought & signals._terms(part[1])))
         if (len(sought & signals._terms(relevant[1])) >= 2
-                and not adverse & signals._terms(relevant[1])):
-            return relevant[0], False
+                and not adverse & _roots(relevant[1])):
+            return reading, relevant[0], False
     return None
