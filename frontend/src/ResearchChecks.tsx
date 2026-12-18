@@ -1,4 +1,4 @@
-import { conflictLabel, disagreements, type Conflict, type ResearchVerification } from "./offerReview";
+import { conflictLabel, disagreements, type OfferEvidence, type ResearchVerification } from "./offerReview";
 
 type Calculation = {status: "computed" | "unresolved"; method: string; version: number; answer: string};
 type Observation = { id: string; source_id: string; quote: string; location: string };
@@ -7,10 +7,7 @@ type ClaimLink = {
   claim: number; relation: "fact" | "excerpt" | "conflict" | "recommendation" | "inference";
   evidence: string[]; corroborating_sources: string[]; potential_origins: string[]; anchors: string[];
 };
-type Graph = {
-  version: number; claims: ClaimLink[];
-  conflicts: Conflict[];
-};
+type Graph = OfferEvidence & {claims: ClaimLink[]};
 type Metrics = Partial<Record<"model_calls" | "tokens_charged" | "total_ms" | "search_requests" | "pages_attempted" |
   "checkpoint_recoveries" | "context_only_citations" | "disputed_claims" | "invalid_citation_claims", number>>;
 export type ResearchChecks = {
@@ -48,7 +45,7 @@ export function ClaimReview({ result, evidence, sources }: {
   result: ResearchChecks; evidence: Observation[]; sources: {id: string; title: string}[];
 }) {
   const conflicts = disagreements(result);
-  const claims = result.evidence_graph?.version === 1 ? result.evidence_graph.claims : [];
+  const claims = result.evidence_graph?.version === 1 && Array.isArray(result.evidence_graph.claims) ? result.evidence_graph.claims : [];
   if (!(claims.length || conflicts.length)) return null;
   const byId = new Map(evidence.map(row => [row.id, row]));
   const sourceNumbers = new Map(sources.map((row, index) => [row.id, index + 1]));
@@ -71,7 +68,8 @@ export function ClaimReview({ result, evidence, sources }: {
       <p>Possible origins are an upper bound. Sources can share material even when they have different publishers.</p>
       <ol>{claims.map(link => {
         const claim = result.claims?.[link.claim];
-        if (!claim || claim.kind !== link.relation || claim.evidence.length !== link.evidence.length ||
+        if (!claim || claim.kind !== link.relation || !Array.isArray(claim.evidence) || !Array.isArray(link.evidence) ||
+            claim.evidence.length !== link.evidence.length ||
             link.evidence.some(id => !claim.evidence.includes(id))) return <li key={link.claim}>Claim references unavailable.</li>;
         return <li key={link.claim}>
           <strong>{relationships[link.relation]}</strong>{claim.freshness && <> · Date status {claim.freshness}</>}

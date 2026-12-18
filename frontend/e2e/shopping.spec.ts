@@ -54,3 +54,42 @@ test("a disputed offer is keyboard-accessible and links uncited counterevidence 
   expect(reads).toBe(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test("an unavailable selection cannot retain an authoritative note after cancellation or damage", async ({page}) => {
+  await page.addInitScript(() => sessionStorage.setItem("adbot-token", crypto.randomUUID()));
+  const source = {id: "s", title: "Offers", domain: "example.test", url: "https://example.test/items", retrieved_at: 771};
+  const shopping = {unit: "products", verified: 1, minimum: 1, shortfall: 0, evidence_ids: ["offer"], selected_total: null};
+  const product = {name: "Orchid", price: "30", currency: "GBP", availability: "In stock",
+    evidence_id: "offer", source_id: "s", last_verified: 771, offer_observed_at: 771, offer_freshness: "recent_observation",
+    variant: {}, specifications: {}, review_summary: {}, suitability: {status: "not_requested", requirements: [], workload_hints: []}};
+  const messages = ["cancelled", "inconsistent", "missing", "valid"].map(id => ({
+    id, status: id === "cancelled" ? "cancelled" : "completed", mode: "shopping", question: {question: id},
+    result: {quality: "complete", sources: [source], products: [product], notes: ["Verified one eligible product."],
+      verification: id === "missing" ? undefined : {basis: "cited_observations", complete: true,
+        outcome: "verified_complete", missing: [], shopping},
+      evidence_graph: {version: 1, claims: [], conflicts: [], objective_checks: {
+        shopping: id === "inconsistent" ? {...shopping, verified: 0} : shopping}}},
+  }));
+  await page.route("**/api/research/v1/**", route => {
+    expect(route.request().method()).toBe("GET");
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith("/providers")) return route.fulfill({json: {enabled: true, providers: [], model_configured: false}});
+    if (path.endsWith("/conversations")) return route.fulfill({json: {items: [{id: "c", title: "Plant search"}], total: 1}});
+    if (path.endsWith("/conversations/c")) return route.fulfill({json: {id: "c", total: messages.length, messages}});
+    return route.fulfill({status: 404});
+  });
+  await page.goto("/research");
+  await page.getByRole("button", {name: "Plant search"}).click();
+  const articles = page.getByRole("article");
+  await expect(articles).toHaveCount(messages.length);
+  for (const {id} of messages) {
+    const article = articles.filter({has: page.getByRole("heading", {name: id, exact: true})});
+    if (id === "valid") {
+      await expect(article).toContainText("Verified one eligible product.");
+      await expect(article).toContainText("Selected at review");
+    } else {
+      await expect(article).toContainText("Selection unverified");
+      await expect(article).not.toContainText(/Verified one eligible product|Selected at review/);
+    }
+  }
+});

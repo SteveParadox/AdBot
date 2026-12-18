@@ -7,7 +7,7 @@ import remarkGfm from "remark-gfm";
 import { api, ApiError, type Collection, type Event } from "./api";
 import { subscribeEventStream, type StreamState } from "./useEventStream";
 import { ResearchSummary, ClaimReview, type ResearchChecks } from "./ResearchChecks";
-import { conflictLabel, offerReview, priceLimits, type Product } from "./offerReview";
+import { checkedAmount, conflictLabel, offerReview, priceLimits, validTimestamp, type Product } from "./offerReview";
 import "./research.css";
 
 const ROOT = "/research/v1";
@@ -43,7 +43,7 @@ type Conversation = { id: string; title: string; updated_at: number; messages?: 
 type ProviderConfig = { enabled: boolean; model_configured: boolean; providers: { name: string }[] };
 
 function readDate(seconds: number) {
-  return new Date(seconds * 1000).toLocaleString();
+  return validTimestamp(seconds) ? new Date(seconds * 1000).toLocaleString() : "Unknown";
 }
 
 function safeURL(url?: string) {
@@ -93,8 +93,7 @@ function idempotencyHeaders(slot: {current: PendingMutation | null}, body: strin
 }
 
 type ProductProps = {
-  products: Product[]; sources: Pick<Source, "id" | "retrieved_at" | "url">[];
-  result: ResearchChecks; confirmed: boolean;
+  review: ReturnType<typeof offerReview>; sources: Pick<Source, "id" | "url">[];
 };
 
 function OfferPrice({ product, selected, disputed }: {product: Product; selected: boolean; disputed: boolean}) {
@@ -104,7 +103,7 @@ function OfferPrice({ product, selected, disputed }: {product: Product; selected
   const price = product.price && product.currency ? product.currency + " " + product.price : "Price unverified";
   return <>
     {price}
-    {cost && (cost.amount == null || cost.status === "unknown" ? <small>Cost unverified</small> :
+    {cost && (checkedAmount(product) === null ? <small>Cost unverified</small> :
       cost.freight != null && <small>+ {cost.currency} {cost.freight} delivery<br/>Total {cost.currency} {cost.amount}</small>)}
     {selected && product.budget_requested && !cost?.combined && (
       <small>Within budget{cost && <><br/>{priceLimits(cost)}</>}</small>
@@ -115,10 +114,15 @@ function OfferPrice({ product, selected, disputed }: {product: Product; selected
   </>;
 }
 
-export function ProductResults({products, sources, result, confirmed}: ProductProps) {
-  if (!products.length) return null;
+function deliveryDescription(product: Product) {
+  const cost = product.purchase_cost;
+  if (cost?.freight != null && checkedAmount(product) !== null) return cost.currency + " " + cost.freight;
+  if (product.shipping || cost?.status === "unknown") return "Delivery fee unverified";
+}
+
+export function ProductResults({review: {selection, rows}, sources}: ProductProps) {
+  if (!rows.length) return null;
   const labels: Record<string, string> = {domain_hint: "Country domain", currency_hint: "Local currency", explicit: "Ships to market"};
-  const {selection, rows} = offerReview(products, sources, result, confirmed);
   const total = selection?.selected_total;
   return <section className="research-products" aria-label="Product comparison">
     <h4>Product comparison</h4>
@@ -138,7 +142,7 @@ export function ProductResults({products, sources, result, confirmed}: ProductPr
         const fit = product.suitability?.status;
         return <tr key={product.evidence_id + index}>
           <th scope="row"><SourceLink href={sources.find(s => s.id === product.source_id)?.url || ""}>{index + 1}. {product.name}</SourceLink>
-            <small>{[product.model, ...Object.entries(product.variant).filter(([key]) =>
+            <small>{[product.model, ...Object.entries(product.variant || {}).filter(([key]) =>
               key !== "condition" || !disputes.length).map(([, value]) => value)].filter(Boolean).join(" · ")}</small>
             {disputes.map((issue, i) => <span className="research-disputed" key={i}>{conflictLabel(issue.reason)}</span>)}
           </th>
@@ -159,18 +163,18 @@ export function ProductResults({products, sources, result, confirmed}: ProductPr
       <li key={p.evidence_id + index}><details>
         <summary>{index + 1}. {p.name}{disputes.length > 0 && " · Disputed"}</summary>
         <p>{disputes.length ? "Disputed retailer data. Check the opposing passages under Sources and evidence." : "Retailer data"}</p>
-        <dl>{Object.entries({ Brand: p.brand, Model: p.model, Condition: p.variant.condition,
+        <dl>{Object.entries({ Brand: p.brand, Model: p.model, Condition: p.variant?.condition,
           Extraction: p.extraction_method === "dom" ? "Observed product page" : p.extraction_method === "json-ld" ? "Retailer structured metadata" : undefined,
-          Warranty: p.warranty, Rating: p.review_summary.ratingValue, Reviews: p.review_summary.reviewCount || p.review_summary.ratingCount,
-          ...(p.offer_freshness !== "stale_or_unknown" && { Shipping: p.shipping,
+          Warranty: p.warranty, Rating: p.review_summary?.ratingValue, Reviews: p.review_summary?.reviewCount || p.review_summary?.ratingCount,
+          ...(p.offer_freshness !== "stale_or_unknown" && { Shipping: deliveryDescription(p),
             "Listed price": p.price && p.currency && p.currency + " " + p.price, "Reported availability": p.availability }),
         }).filter(([, value]) => value).map(([label, value]) =>
           <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-        {!!Object.keys(p.specifications).length && <><p>Retailer specifications</p>
+        {!!Object.keys(p.specifications || {}).length && <><p>Retailer specifications</p>
           <dl>{Object.entries(p.specifications).map(([label, value]) =>
             <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></>}
-        {!!p.suitability?.requirements.length && <ul>{p.suitability.requirements.map((check, i) => <li key={i}>{check.requirement} · {check.observed || "Not established"}{selected && " (" + check.status.replace("_", " ") + ")"}</li>)}</ul>}
-        {!!p.suitability?.workload_hints.length && <><p>Workload estimates</p><ul>{p.suitability.workload_hints.map((check, i) => <li key={i}>{check.requirement} · {check.observed || "Not established"}{selected && " (" + check.status.replace("_", " ") + ")"}</li>)}</ul></>}
+        {!!p.suitability?.requirements?.length && <ul>{p.suitability.requirements.map((check, i) => <li key={i}>{check.requirement} · {check.observed || "Not established"}{selected && " (" + check.status.replace("_", " ") + ")"}</li>)}</ul>}
+        {!!p.suitability?.workload_hints?.length && <><p>Workload estimates</p><ul>{p.suitability.workload_hints.map((check, i) => <li key={i}>{check.requirement} · {check.observed || "Not established"}{selected && " (" + check.status.replace("_", " ") + ")"}</li>)}</ul></>}
       </details></li>)}</ul>
   </section>;
 }
@@ -182,6 +186,10 @@ function Answer({ task, token, onRetry, retryDisabled }: {task: Task; token: str
   const [evidenceError, setEvidenceError] = useState("");
   const sources = task.result.sources || [];
   const products = task.result.products || [];
+  const review = offerReview(products, sources, task.result, task.status === "completed" && task.mode === "shopping");
+  // Notes can include selection counts and subtotals. Gate them on the same
+  // receipt as the table without trying to match the wording of a service note.
+  const hideNotes = !review.selection && !!(task.result.verification?.shopping || task.result.evidence_graph?.objective_checks?.shopping);
   const markdown = task.result.answer;
   useEffect(() => {
     if (!open || !sources.length || loaded) return;
@@ -214,7 +222,9 @@ function Answer({ task, token, onRetry, retryDisabled }: {task: Task; token: str
       <AnswerMarkup text={markdown} sources={sources} direct={task.mode === "direct"} />
     </div>}
     <ResearchSummary result={task.result} />
-    {!!task.result.notes?.length && <ul className="research-notes">{task.result.notes.map(note => <li key={note}>{note}</li>)}</ul>}
+    {!!task.result.notes?.length && (hideNotes
+      ? <p className="research-partial">Saved notes hidden because the selection could not be verified.</p>
+      : <ul className="research-notes">{task.result.notes.map(note => <li key={note}>{note}</li>)}</ul>)}
     {task.result.conversation_context?.anchor_id && <details className="research-sources">
       <summary>Conversation context used</summary>
       <p>{task.result.conversation_context.constraints || "No explicit shopping constraints carried forward."}</p>
@@ -233,8 +243,7 @@ function Answer({ task, token, onRetry, retryDisabled }: {task: Task; token: str
           {" · "}{q.searches} targeted {q.searches === 1 ? "query" : "queries"}</p>
       </li>)}</ul>
     </details>}
-    <ProductResults products={products} sources={sources} result={task.result}
-      confirmed={task.status === "completed" && task.mode === "shopping"} />
+    <ProductResults review={review} sources={sources} />
     {!!sources.length && <details className="research-sources" onToggle={event => setOpen(event.currentTarget.open)}>
       <summary>Sources and evidence ({sources.length})</summary>
       {evidenceError && <p role="alert">{evidenceError}</p>}
