@@ -1,3 +1,5 @@
+import { conflictLabel, disagreements, type Conflict, type ResearchVerification } from "./offerReview";
+
 type Calculation = {status: "computed" | "unresolved"; method: string; version: number; answer: string};
 type Observation = { id: string; source_id: string; quote: string; location: string };
 type Claim = { text: string; kind: string; evidence: string[]; freshness?: string };
@@ -7,25 +9,22 @@ type ClaimLink = {
 };
 type Graph = {
   version: number; claims: ClaimLink[];
-  conflicts: {evidence: string[]; reason: "different_value" | "opposite_polarity" | "reported_disagreement"}[];
+  conflicts: Conflict[];
 };
 type Metrics = Partial<Record<"model_calls" | "tokens_charged" | "total_ms" | "search_requests" | "pages_attempted" |
   "checkpoint_recoveries" | "context_only_citations" | "disputed_claims" | "invalid_citation_claims", number>>;
 export type ResearchChecks = {
   calculation?: Calculation; evidence_graph?: Graph; claims?: Claim[]; metrics?: Metrics;
+  verification?: ResearchVerification;
 };
 
 const relationships = {
   fact: "Factual claim", excerpt: "Source excerpt", conflict: "Disputed claim",
   recommendation: "Recommendation", inference: "Inference",
 };
-const reasons = {
-  different_value: "Different values", opposite_polarity: "Opposite statements", reported_disagreement: "Reported disagreement",
-};
-
 export function ResearchSummary({ result }: {result: ResearchChecks}) {
-  const {calculation, evidence_graph: graph, metrics} = result;
-  const count = graph?.version === 1 ? graph.conflicts.length : 0;
+  const {calculation, metrics} = result;
+  const count = disagreements(result).length;
   const measurements: [keyof Metrics, string][] = [
     ["search_requests", "Search requests"], ["pages_attempted", "Pages attempted"], ["model_calls", "Model calls"],
     ["tokens_charged", "Tokens charged"], ["total_ms", "Elapsed ms"], ["checkpoint_recoveries", "Checkpoint recoveries"],
@@ -48,8 +47,9 @@ export function ResearchSummary({ result }: {result: ResearchChecks}) {
 export function ClaimReview({ result, evidence, sources }: {
   result: ResearchChecks; evidence: Observation[]; sources: {id: string; title: string}[];
 }) {
-  const graph = result.evidence_graph;
-  if (graph?.version !== 1 || !(graph.claims.length || graph.conflicts.length)) return null;
+  const conflicts = disagreements(result);
+  const claims = result.evidence_graph?.version === 1 ? result.evidence_graph.claims : [];
+  if (!(claims.length || conflicts.length)) return null;
   const byId = new Map(evidence.map(row => [row.id, row]));
   const sourceNumbers = new Map(sources.map((row, index) => [row.id, index + 1]));
   const passages = (ids: string[]) => ids.map(id => {
@@ -62,14 +62,14 @@ export function ClaimReview({ result, evidence, sources }: {
     </details>;
   });
   return <section className="research-checks" aria-label="Claim review">
-    {graph.conflicts.map((conflict, index) => <div key={index} className="research-partial">
-      <strong>{reasons[conflict.reason]}</strong>
+    {conflicts.map((conflict, index) => <div key={index} className="research-partial">
+      <strong>{conflictLabel(conflict.reason)}</strong>
       {passages(conflict.evidence)}
     </div>)}
-    {graph.claims.length > 0 && <>
+    {claims.length > 0 && <>
       <h4>Claim review</h4>
       <p>Possible origins are an upper bound. Sources can share material even when they have different publishers.</p>
-      <ol>{graph.claims.map(link => {
+      <ol>{claims.map(link => {
         const claim = result.claims?.[link.claim];
         if (!claim || claim.kind !== link.relation || claim.evidence.length !== link.evidence.length ||
             link.evidence.some(id => !claim.evidence.includes(id))) return <li key={link.claim}>Claim references unavailable.</li>;
