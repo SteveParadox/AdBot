@@ -61,6 +61,12 @@ The [separate processes](windows.jsonl) exposed variation across process launche
 
 The [paired diagnostic](windows-paired.json) then loaded each revision as a separate package in the same interpreter. All three revisions processed each of 60 windows on the same thread, rotating through the six orders ten times. The bound schema reduced CPU relative to the first guarded implementation in 60/60 windows. The median within-window saving was 33.95%. It still took about 0.85 ms more per 100 rows than the original unguarded path by paired median difference. These are repeated local CPU measurements. The end-to-end benchmark above covers the earlier privacy pin.
 
+## Continued values in model input
+
+The six controls added at `ac6c56bc11ce3715094087a7574a9e52096b3a8a` exposed two remaining problems. The projection recognized fewer separators than Python's line splitter. Also, masking a URL could erase the evidence that the following line continued a private value. Some cases lost a legitimate public prefix. The correction at `288199b669527a6cab0fb39b72e0c6b20ee379eb` identifies the first affected line on the original text and withholds the uncertain remainder of that row's model context. A verified public prefix is still usable for exact quotes. Later public content on the same row can be withheld conservatively. This can reduce AI enrichment coverage. Adjacent records retain separate evidence.
+
+The expanded check covered an inert private assignment, a signed URL and a continued token. Each appeared with and without a public prefix. For each form the full set of 11 Python line boundaries preserved 11 public prefixes and withheld all 11 ambiguous inputs. These are variations of a projection check. The performance workloads use deterministic fields with no enrichment, so they do not measure AI coverage.
+
 ## Reproduction
 
 The environment was Linux x86-64 with four CPU cores of quota, 32 GiB, Python 3.12.14, SQLite 3.53.1, SQLAlchemy 2.0.44, Pydantic 2.12.3, FastAPI 0.143.3, pytest 8.4.2, Playwright 1.56.0 and Chromium 141.0.7390.37. Use a clean test shell with installed backend dependencies and Chromium. Select no live provider, API credentials or external test database. From the repository root, `python -BI docs/intelligence/stage4/reviews/extraction/summarize.py` regrades the committed files.
@@ -131,10 +137,23 @@ Local checks at the candidate passed `ruff check backend scripts` and the 112 se
 
 The schema follow-up adds one test. The first broader run passed 112 tests and missed an event-loop timing threshold in `test_worker_slow_heartbeat_does_not_block_loop` during concurrent measurements. It counted 6 ticks against a minimum of 8. The unmodified test then passed three separate runs. The same broader selection passed 113/113 on repeat in 43.51 seconds. The worker pipeline case remained deselected throughout.
 
+After the model-input correction the same selection passed 119/119 in 47.47 seconds with that single deselection. See the [JUnit summaries](gates.json). The independent probe still produced the exact candidate file. To reproduce the broader selection and the expanded line-boundary check, start at the repository root with the chosen revision checked out.
+
 ```bash
 cd backend
 python -m pytest -q --tb=short tests/test_extraction*.py tests/test_public_urls.py \
   tests/test_scroll_windows.py tests/test_reliability_features.py \
   tests/test_system_audit_browser.py::test_semantic_disclosure_extraction_and_confirmed_empty \
   -k 'not real_worker_dynamic_pagination_pipeline'
+python - <<'PY'
+from app.extraction.privacy import public_evidence, PrivateObservation
+for label in ("Note auth=", "https://example.test/?signature=", "token=prefix"):
+    for sep in ("\n", "\r", "\r\n", "\v", "\f", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029"):
+        for prefix in ("", "Public title" + sep):
+            try:
+                excerpt = public_evidence(prefix + label + sep + "INERT_WRAP")
+                assert prefix and "INERT_WRAP" not in excerpt and "Public title" in excerpt
+            except PrivateObservation:
+                assert not prefix
+PY
 ```
