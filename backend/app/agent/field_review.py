@@ -1,0 +1,75 @@
+"""Scope contradictory short fields to their observed record and label."""
+
+from dataclasses import dataclass
+from functools import cached_property
+import re
+
+from ..research.integrity import NUMBER, adjacent_field_conflict, quantities
+from ..research.requirements import normalized
+
+
+_LABEL = re.compile(r"^([^:]{1,60}):\s+(\S.*)$")
+
+
+@dataclass(frozen=True)
+class Observation:
+    quote: str
+    heading: str
+    step: int
+    url: str
+
+    @classmethod
+    def snapshot(cls, row):
+        if row.get("extraction_method") != "rendered_dom":
+            return None
+        return cls(row["quote"], normalized(row.get("heading") or row.get("source_title") or ""),
+                   row.get("step_id"), row.get("url"))
+
+    @cached_property
+    def field(self):
+        if len(self.quote) <= 320 and (pair := _LABEL.fullmatch(self.quote)):
+            value = normalized(pair[2]).rstrip(".")
+            # A suffix or model identifier is part of the literal value.
+            # Normalize amounts only when the whole field is a measurement.
+            if NUMBER.fullmatch(value) and (amount := quantities(value)):
+                value = frozenset(amount)
+            return normalized(pair[1]), value
+        return None
+
+
+class FieldReview:
+    def __init__(self, rows, assertions):
+        self.rows = {key: observed for key, row in rows.items() if (observed := Observation.snapshot(row))}
+        self.references = {item.number: item.references for item in assertions}
+
+    def reconcile(self, number, text, contrary, checkpoint):
+        """A changed field under another heading is not a conflict.
+
+        Other observed statements, including adverse correction labels,
+        remain counterevidence even if not selected by the proposer.
+        """
+        refs = self.references.get(number, ())
+        fields = {key: self.rows[key] for key in refs if key in self.rows and self.rows[key].field}
+        direct = [row for row in fields.values() if row.quote == text]
+        if direct and all(row.heading for row in direct):
+            for key in tuple(contrary):
+                other = self.rows.get(key)
+                if other and other.heading and other.field and all(
+                        other.field[0] == row.field[0] and other.heading != row.heading for row in direct):
+                    del contrary[key]
+        for key, target in fields.items():
+            if checkpoint:
+                checkpoint()
+            for other_key, other in self.rows.items():
+                if other_key == key or other.heading != target.heading:
+                    continue
+                local = (target.url and target.step and target.url == other.url and target.step == other.step)
+                if not target.heading and not local:
+                    continue
+                if other.field and other.field[0] == target.field[0] and other.field[1] != target.field[1]:
+                    contrary[other_key] = "different_value"
+                elif local and adjacent_field_conflict(target.quote, other.quote):
+                    contrary[other_key] = "invalid_record"
+                if len(contrary) >= 4:
+                    return contrary
+        return contrary
