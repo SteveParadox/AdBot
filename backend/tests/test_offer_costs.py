@@ -74,6 +74,17 @@ async def test_shipping_inclusive_ceiling_needs_known_shipping_for_both_offers(r
     await assert_verdict(session, count, count == 2)
 
 
+@pytest.mark.parametrize("basis", ["after shipping", "after delivery fees", "including all postage charges",
+                                   "with freight included", "inclusive of delivery"])
+@pytest.mark.parametrize("price,count", [("37", 1), ("36.99", 2)])
+async def test_cost_basis_preserves_the_strict_boundary_after_fees(basis, price, count):
+    session = purchase(f"Find two fountains in the UK for less than £40 each {basis}.")
+    add(session, 1, currency="GBP", destination="GB", price="33", shipping_rate={"value": "2", "currency": "GBP"})
+    add(session, 2, currency="GBP", destination="GB", price=price, model="M51",
+        shipping_rate={"value": "3", "currency": "GBP"})
+    await assert_verdict(session, count, count == 2)
+
+
 async def test_freight_binds_to_the_exact_observation_and_the_order_total():
     session = purchase("Find two fountains in the UK for under £75 in total including delivery.")
     add(session, 1, currency="GBP", destination="GB", price="33", shipping_rate={"value": "2", "currency": "GBP"})

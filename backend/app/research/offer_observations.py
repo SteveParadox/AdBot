@@ -16,22 +16,33 @@ from .shopping import _dollar, _mentions_price
 
 
 _POSITION = re.compile(r"normalized-text:block-(\d+):sentence-(\d+)")
-_CONDITION = r"brand new|new|used|second[ -]hand|pre[ -]owned|refurbished|open[ -]box|damaged"
-_STOCK = r"in[ -]stock|out[ -]of[ -]stock|sold[ -]out|discontinued|unavailable|available|backordered"
-_QUALIFIER = r"(?:(?:now|currently|temporarily|still) )?"
+_CONDITION = (r"(?:(?:factory|brand)[ -])?new|(?:previously )?used|second[ -]hand|pre[ -]owned|"
+              r"(?:(?:factory|certified)[ -])?refurbished|open[ -]box|damaged")
+_STOCK = r"in[ -]stock|out[ -]of[ -]stock|sold[ -]out|discontinued|unavailable|available"
+_ORDER = r"(?:pre|back)[ -]?order(?:s|ed)?|pre[ -]?sale"
+_QUALIFIER = r"(?:(?:now|currently|temporarily|still|only|exclusively|also) ){0,2}"
 _PREDICATE = re.compile(
-    rf"{_QUALIFIER}(?:(?:is|are|comes|remains) |[:–-] )?{_QUALIFIER}"
+    rf"{_QUALIFIER}(?:(?:is|are|comes|remains) |(?:can|must|may) {_QUALIFIER}be |[:–-] )?{_QUALIFIER}"
     rf"(?P<negative>not |no longer )?{_QUALIFIER}(?:(?:sold|listed|offered) as )?"
-    rf"(?:in )?(?:(?P<condition>{_CONDITION})(?: condition)?|(?P<stock>{_STOCK})(?: (?:to order|for sale))?)"
+    rf"(?:(?:in )?(?P<condition>{_CONDITION})(?: condition)?"
+    rf"|(?:(?:available {_QUALIFIER}for|available by|on|by) )?(?P<order>{_ORDER})"
+    rf"|(?P<stock>{_STOCK})(?: (?:to order|for (?:immediate )?(?:purchase|sale|delivery|dispatch|shipping)))?)"
     r"(?: only| now| today| online)?[.!]?$")
+_COORDINATE = re.compile(r"[,;] (?:and |but |yet )?| (?:and|but|yet) ")
 _VOLATILE = re.compile(
-    rf"\b(?:{_STOCK}|(?:is|are|condition|as|in)[: ]+{_QUALIFIER}(?:not |no longer )?(?:{_CONDITION})"
+    rf"\b(?:{_STOCK}|{_ORDER}|(?:is|are|condition|as|in)[: ]+{_QUALIFIER}(?:not |no longer )?(?:{_CONDITION})"
     rf"|(?:{_CONDITION}) (?:units?|condition)|deposits?|down payments?|instalments?|installments?)\b", re.I)
 _FINANCE = re.compile(
     r"\b(?:deposits?|down payments?|instalments?|installments?|rent(?:al)?|monthly|weekly|"
     r"per (?:month|week|year|day)|a (?:month|week|year|day))\b")
-_BOUND = re.compile(r"^(?:now |currently )?(?:costs?|is|are|comes|remains|requires|price|has a price)\b|^[:–-] ")
+_BOUND = re.compile(r"^(?:now |currently )?(?:costs?|is|are|can|must|may|comes|remains|requires|price|has a price)\b|^[:–-] ")
 _UNAVAILABLE = {"Out of stock", "Sold out", "Discontinued"}
+_ORDER_ONLY = {"Preorder", "Backorder", "Presale"}
+_EXTRA = r"(?:(?:sales )?tax(?:es)?|vat|shipping|delivery|postage|freight|handling|fees?)"
+_EXCLUDED_CHARGE = re.compile(
+    r",? (?:before|excluding|without|plus|exclusive of) "
+    rf"(?:(?:(?:an?|the) )?optional [a-z-]+(?: [a-z-]+){{0,7}}|{_EXTRA}(?: and {_EXTRA})?)[.!]?$", re.I)
+_EACH = re.compile(r" (?:each|apiece|per (?:unit|item|piece))[.!]?$", re.I)
 
 
 def volatile(text):
@@ -49,23 +60,34 @@ def interleave_evidence(rows):
     return [row for pair in zip_longest(records, quotes) for row in pair if row is not None]
 
 
-def _state_conflict(predicate, item):
-    state = _PREDICATE.fullmatch(predicate)
-    if not state:
-        return
+def _conflicting_state(state, item):
     negative = bool(state["negative"])
     if condition := state["condition"]:
-        value = condition.replace("-", " ").removeprefix("brand ")
+        value = re.sub(r"^(?:factory|brand|certified|previously) ", "", condition.replace("-", " "))
         if value in {"second hand", "pre owned"}:
             value = "used"
         observed = item["variant"]["condition"]
         if observed != "unknown" and (value != observed) != negative:
             return "condition"
+    elif state["order"]:
+        # An order for future fulfillment cannot witness current stock.
+        if (item["availability"] in _ORDER_ONLY) == negative:
+            return "availability"
     else:
         available = (state["stock"].replace("-", " ") in {"in stock", "available"}) != negative
         if (available and item["availability"] in _UNAVAILABLE
                 or not available and item["availability"] not in _UNAVAILABLE):
             return "availability"
+
+
+def _state_conflict(predicate, item):
+    # A coordinated state may continue the same actor. Stop immediately at
+    # a new subject or action so "includes new batteries" cannot change it.
+    for clause in _COORDINATE.split(predicate, maxsplit=3):
+        if not (state := _PREDICATE.fullmatch(clause)):
+            break
+        if issue := _conflicting_state(state, item):
+            return issue
 
 
 def _position(row):
@@ -105,6 +127,14 @@ def _scoped(quotes, items):
         if _BOUND.match(predicate):
             direct[key] = actor, predicate
             observations[key] = {"quote": f"{actor} {predicate}"}
+    for key, row in observations.items():
+        # Per-item labels and explicitly excluded extra charges refer
+        # to the base price. Retain all other temporal and rate qualifiers
+        # for the shared measurement comparison. Never rewrite evidence.
+        quote = row["quote"]
+        normalized = _EACH.sub("", _EXCLUDED_CHARGE.sub("", quote))
+        if normalized != quote:
+            observations[key] = {"quote": normalized}
     return Observations(observations), direct
 
 

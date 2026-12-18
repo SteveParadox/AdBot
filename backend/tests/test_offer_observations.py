@@ -23,10 +23,21 @@ def add(session, index, **fields):
     ("is used.", "condition"),
     ("is no longer in stock.", "availability"),
     ("is sold out.", "availability"),
+    ("can only be pre-ordered.", "availability"),
+    ("is only available for preorders.", "availability"),
+    ("is on back order.", "availability"),
+    ("is no longer available for immediate delivery.", "availability"),
+    ("is in stock, but no longer available.", "availability"),
     ("is currently out of stock.", "availability"),
     ("is not available to order.", "availability"),
     ("is refurbished.", "condition"),
     ("costs $51.", "price"),
+    ("costs $51 before the optional insurance fee.", "price"),
+    ("is priced at $51 excluding optional installation.", "price"),
+    ("costs $51 before taxes and shipping.", "price"),
+    ("costs $51 plus delivery.", "price"),
+    ("costs $51 per unit.", "price"),
+    ("costs $51 each.", "price"),
     ("is priced at $46.", "price"),
     ("does not cost $45.50.", "price"),
     ("costs $45.50 per month to rent.", "price"),
@@ -37,6 +48,12 @@ def add(session, index, **fields):
     ("is not used.", None),
     ("is used by professional contractors.", None),
     ("costs CAD 75.", None),
+    ("costs CAD 75 excluding optional installation.", None),
+    ("costs $45.50 before optional installation.", None),
+    ("costs $51 with optional installation.", None),
+    ("costs $51 including taxes and delivery.", None),
+    ("costs $51 before the spring sale.", None),
+    ("was priced at $51 excluding optional installation.", None),
     ("costs $45.50.", None),
     ("replacement cover is sold out.", None),
 ])
@@ -50,6 +67,33 @@ async def test_same_offer_direct_current_prose_is_an_independent_veto(statement,
     if conflict:
         assert any(row["reason"] == "offer_" + conflict for row in session.evidence_graph["conflicts"])
         assert next(row["kind"] for row in session.claims if row["text"] == claim) == "excerpt"
+        row = next(row for row in session.evidence.values() if row["quote"] == claim)
+        assert row["offer_observation"]["volatile_fields"]
+
+
+@pytest.mark.parametrize("predicate,conflict", [
+    ("is factory new.", True),
+    ("is brand-new.", True),
+    ("is used, not refurbished.", True),
+    ("is pre-owned and comes in a new box.", True),
+    ("is not refurbished, but comes sealed.", True),
+    ("is factory refurbished.", False),
+    ("is refurbished, not new.", False),
+    ("is refurbished and includes new batteries.", False),
+    ("is refurbished, but its case is factory new.", False),
+    ("is refurbished; a new battery is included.", False),
+    ("is used by professional contractors.", False),
+])
+async def test_condition_clauses_do_not_borrow_an_accessory_or_purpose(predicate, conflict):
+    session = purchase("Find two refurbished garden fountains under $50 in the United States.")
+    claim = f"The {TITLE} {predicate}"
+    add(session, 1, name=TITLE, currency="USD", condition="RefurbishedCondition", claim=claim)
+    add(session, 2, name="Avon garden fountain", currency="USD", condition="RefurbishedCondition", model="RT73")
+    await assert_verdict(session, 1 if conflict else 2, not conflict)
+    if conflict:
+        assert any(row["reason"] == "offer_condition" for row in session.evidence_graph["conflicts"])
+        row = next(row for row in session.evidence.values() if row["quote"] == claim)
+        assert row["offer_observation"]["volatile_fields"]
 
 
 def catalog(session, prose, index=1):

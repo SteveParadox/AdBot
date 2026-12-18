@@ -12,8 +12,9 @@ _FLOOR = re.compile(
     rf"(?<!no )(?<!not )\b(above|over|more than|greater than|at least|no less than|not less than|between|from) ({_MONEY})"
     r"(?=$|[ .!?,;])", re.I)
 _TRANSPORT = r"(?:shipping|delivery|postage|freight)"
-_DELIVERY = re.compile(rf"\b(?:(?:including|plus|with) (?:all |the )?{_TRANSPORT}|"
-                       rf"{_TRANSPORT} (?:included|inclusive)|delivered price)\b", re.I)
+_DELIVERY = re.compile(
+    rf"\b(?:(?:including|inclusive of|after|plus|with) (?:all |the )?{_TRANSPORT}|"
+    rf"{_TRANSPORT} (?:fees? |costs? |charges? )?(?:included|inclusive)|delivered price)\b", re.I)
 _FREE = re.compile(rf"\bfree {_TRANSPORT}\b", re.I)
 _FEE = re.compile(r"\d{1,12}(?:\.\d{1,6})?")
 
