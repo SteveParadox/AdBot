@@ -236,3 +236,44 @@ async def test_unbounded_retry_after_cannot_outlive_the_provider_slice(chain, mo
         await model.request("route", {}, Reply, ledger)
     assert len(calls) == 1 and not waiting
     ledger.confirm_estimate(chain, model)
+
+
+@pytest.mark.parametrize("detail", [
+    '{"usage":{"prompt_tokens":30}}',
+    '{"usage":{"completion_tokens":2}}',
+    '{"usage":{"total_tokens":27}}',
+    '{"usage":{"completion_tokens":2,"completion_tokens":0}}',
+    '{"error":{"usage":{"total_tokens":1e999}}}',
+    '{"eval_count":3,"prompt_eval_count":7}',
+    '{"choices":[{"message":{"content":"untrusted output"}}]}',
+])
+async def test_error_with_usage_or_output_cannot_refund_the_attempt(chain, monkeypatch, detail):
+    calls = simulate(monkeypatch, httpx.Response(422, content=detail), reply())
+    model, ledger, events = ModelClient(), Ledger(), []
+    model.on_provider_event = events.append
+    assert (await model.request("verify", {}, Reply, ledger)).status == "ok"
+    assert len(calls) == len(ledger.admitted) == 2 and calls[-1]["model"] == chain.openrouter_model
+    assert ledger.charged == [ledger.admitted[0], (20, 10)]
+    assert usage(chain) == (1, sum(ledger.admitted[0]))
+    assert events[0]["failure_category"] == "response_contract"
+    assert "untrusted output" not in json.dumps([calls, events])
+
+
+@pytest.mark.parametrize(("status", "category"), [
+    (200, "response_contract"), (202, "response_contract"), (401, "credentials"),
+    (408, "timeout"), (413, "response_contract"), (429, "rate_limit"), (503, "provider_outage"),
+])
+async def test_wire_outcome_determines_the_safe_diagnostic(chain, monkeypatch, status, category):
+    if status == 200:
+        failure = reply(usage={"prompt_tokens": "invalid"})
+    elif status == 413:
+        failure = httpx.Response(status, json={"failed_generation": "untrusted output"})
+    else:
+        failure = httpx.Response(status)
+    calls = simulate(monkeypatch, failure, reply())
+    model, ledger, events = ModelClient(), Ledger(), []
+    model.on_provider_event = events.append
+    assert (await model.request("verify", {}, Reply, ledger)).status == "ok"
+    assert len(calls) == 2 and len(events) == 1
+    assert events[0]["failure_category"] == category
+    assert "untrusted output" not in json.dumps([calls, events])
