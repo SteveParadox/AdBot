@@ -7,6 +7,7 @@ from typing import Protocol
 
 
 class SkillOperation(str, Enum):
+    PROPOSE_FIELD_CITATION = "propose_field_citation"
     PROPOSE_TABLE_MAPPING = "propose_table_mapping"
     EXTRACT_FIELDS = "extract_fields"
     NORMALIZE_RECORDS = "normalize_records"

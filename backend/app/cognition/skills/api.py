@@ -23,6 +23,7 @@ class Decision(BaseModel):
     revision: int = Field(ge=1, strict=True)
     action: Literal["approve", "retire", "rollback"]
     acknowledge_mapping: bool = Field(default=False, strict=True)
+    acknowledge_lookup: bool = Field(default=False, strict=True)
 
 
 @router.get("")
