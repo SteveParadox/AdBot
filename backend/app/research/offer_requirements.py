@@ -4,6 +4,7 @@ from decimal import Decimal
 import operator
 import re
 
+from .offer_costs import _DELIVERY, _FREE
 from .shopping import _CURRENCY_WORD, currency_code, norm, requirements
 
 
@@ -13,8 +14,9 @@ _BRAND = r"(?:brands?|manufacturers?|makers?)"
 _LABEL = r"([\w&'-]+(?: [\w&'-]+){0,4}?)"
 _NEGATIVE = r"(?:except(?: for)?|excluding|exclude|other than)"
 _EXCEPTION = rf"(?:{_NEGATIVE}|not|without|avoid(?:ing)?)"
-_END = (r"(?=\s*(?:$|[.!?,;])|\s+(?:and|or|priced?|costs?|each|below|above|over|under|up|at|for|with|from|"
-        rf"in|that|{_EXCEPTION}|but|sold|offered|listed|supplied|available)\b)")
+_CLAUSE = (rf"(?:budget|priced?|costs?|each|below|above|over|under|up|at|for|with|from|in|that|"
+           rf"{_EXCEPTION}|but|available|including|within)")
+_END = rf"(?=\s*(?:$|[.!?,;])|\s+(?:and|or|{_CLAUSE}|sold|offered|listed|supplied)\b)"
 _SPECIFIED = re.compile(rf"\b(?:from|by|of) (?:the )?{_LABEL} {_BRAND}{_END}")
 _BY = r"(?:manufactured|made|produced) by"
 _MAKER = re.compile(rf"\b(?:{_BY}|from (?:the )?{_BRAND}|brand[:=]) {_LABEL}{_END}")
@@ -23,10 +25,17 @@ _SELLER = re.compile(rf"\b{_TRADE} {_LABEL}{_END}")
 _REFERENCE = (r"(?:(?:(?:the|those|these|any|all) )?(?:products?|items?|models?|offers?|listings?|units?|ones?)"
               r"|those|these|anything)(?: (?:that|which) (?:is|are))?")
 _ROUTE = rf"(?:(?:buying|ordering|purchasing) (?:from|through)|through|using)(?: (?:the )?{_MERCHANT})?"
+_OWNER = rf"(?:{_REFERENCE} )?(?:{_TRADE}|{_ROUTE}|(?:the )?{_MERCHANT}s?)"
+_SEPARATE_CLAUSE = re.compile(
+    rf"(?:{_CLAUSE}|{_BY}|{_BRAND}|costing|{_FREE.pattern}|{_DELIVERY.pattern})\b")
+# One explicit negative relation can coordinate a pair of merchant names.
+# Keep the grammar bounded and leave longer or alternative lists unresolved.
 _EXCLUDE_SELLER = re.compile(
-    rf"\b{_EXCEPTION} (?:{_REFERENCE} )?(?:{_TRADE}|{_ROUTE}|(?:the )?{_MERCHANT}) {_LABEL}{_END}")
+    rf"\b{_EXCEPTION} {_OWNER} {_LABEL}{_END}"
+    rf"(?: and (?:{_OWNER} )?(?!{_SEPARATE_CLAUSE.pattern}){_LABEL}{_END})?")
 _INHERITED = re.compile(rf"(?:\s*[,;]\s*| )(?:(?:but|and) )?{_EXCEPTION} {_LABEL}{_END}")
 _EXPLICIT_ROLE = re.compile(rf"\b(?:{_BRAND}|{_MERCHANT}|{_BY}|{_REFERENCE})\b")
+_ITEM_ROLE = re.compile(rf"\b(?:{_BRAND}|products?|models?|items?)\b")
 _NESTED = re.compile(rf"\b{_EXCEPTION} (?:{_REFERENCE} )?{_EXCEPTION}\b")
 _UNASSIGNED = re.compile(rf"\b(?:{_NEGATIVE}|without|avoid(?:ing)?)\b(?: {_LABEL}{_END})?")
 _UNRESOLVED_SELLER = re.compile(
@@ -77,11 +86,22 @@ def _merchant_terms(text):
     excluded = []
     uncertain = bool(_NESTED.search(text) and (_SELLER.search(text) or _UNRESOLVED_SELLER.search(text)))
 
+    def continued(match):
+        following = match.string[match.end():].lstrip()
+        join = re.match(r"(and\b|or\b|,)\s*", following)
+        if not join:
+            return False
+        rest = following[join.end():]
+        return join[1] == "or" or not (rest.startswith(";") or _SEPARATE_CLAUSE.match(rest))
+
     def reject(match):
         nonlocal uncertain
-        uncertain |= match.string.startswith(" or ", match.end())
-        excluded.append(match[1])
-        return " "
+        uncertain |= continued(match)
+        names = [name for name in match.groups() if name]
+        uncertain |= len(names) > 1 and bool(_ITEM_ROLE.search(names[1]))
+        excluded.extend(names)
+        # Preserve a clause boundary after removing the merchant phrase.
+        return ";"
 
     remaining = _EXCLUDE_SELLER.sub(reject, text)
     uncertain |= bool(_UNRESOLVED_SELLER.search(remaining))
@@ -90,7 +110,7 @@ def _merchant_terms(text):
     pieces = []
     start = 0
     for sale in _SELLER.finditer(remaining):
-        uncertain |= remaining.startswith(" or ", sale.end())
+        uncertain |= continued(sale)
         extra = _INHERITED.match(remaining, sale.end())
         if extra and not _EXPLICIT_ROLE.search(extra[1]):
             pieces.extend((remaining[start:extra.start()], reject(extra)))
@@ -174,10 +194,15 @@ class ItemRules:
         for label in self.excluded_sellers:
             yield _check("Exclude seller " + label, seller, name != identity(label) if name else None)
 
-    def matches_seller(self, product):
-        return not self.seller_required or all(c["status"] == "met" for c in self._seller_checks(product))
+    @property
+    def identity_required(self):
+        return bool(self.seller_required or self.brand or self.exclusions or self.separate_brands)
 
-    def checks(self, product):
+    def matches_identity(self, product):
+        """Use the same identity evidence for offer credit and factual corroboration."""
+        return not self.identity_required or all(c["status"] == "met" for c in self._identity_checks(product))
+
+    def _identity_checks(self, product):
         brand, model = product.get("brand"), product.get("model")
         known = identity(brand)
         if self.brand:
@@ -189,6 +214,9 @@ class ItemRules:
             matches = identity(label) in {known, identity(model)}
             allowed = False if matches else True if known and identity(model) else None
             yield _check("Exclude " + label, " ".join(s for s in (brand, model) if s), allowed)
+
+    def checks(self, product):
+        yield from self._identity_checks(product)
         for measurement in self.measurements:
             yield measurement.check(product)
 
