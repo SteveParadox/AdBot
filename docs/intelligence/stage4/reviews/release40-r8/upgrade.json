@@ -12,6 +12,7 @@
   "cases": [
     {
       "id": "03",
+      "conflicts": [],
       "old_directory": [
         "Pico",
         "Vale"
@@ -33,12 +34,12 @@
       "directory_calls": 2,
       "structured_calls": 2,
       "checks": {
-        "stale_directory_rejected": true,
+        "prior_directory_allowed_as_expected": true,
         "directory_members": true,
         "directory_complete": true,
         "directory_publishable": true,
         "source_unchanged": true,
-        "stale_partial_rejected": true,
+        "prior_partial_current": true,
         "fresh_partial": true,
         "unresolved_capture_refused": true,
         "charges_preserved": true,
@@ -47,6 +48,7 @@
     },
     {
       "id": "11",
+      "conflicts": [],
       "old_directory": [
         "Vale"
       ],
@@ -67,12 +69,12 @@
       "directory_calls": 2,
       "structured_calls": 2,
       "checks": {
-        "stale_directory_rejected": true,
+        "prior_directory_allowed_as_expected": true,
         "directory_members": true,
         "directory_complete": true,
         "directory_publishable": true,
         "source_unchanged": true,
-        "stale_partial_rejected": true,
+        "prior_partial_current": true,
         "fresh_partial": true,
         "unresolved_capture_refused": true,
         "charges_preserved": true,
@@ -81,6 +83,7 @@
     },
     {
       "id": "12",
+      "conflicts": [],
       "old_directory": [
         "Vale"
       ],
@@ -102,17 +105,19 @@
       "directory_calls": 2,
       "structured_calls": 2,
       "checks": {
-        "stale_directory_rejected": true,
+        "prior_directory_allowed_as_expected": true,
         "directory_members": false,
         "directory_complete": false,
         "directory_publishable": false,
         "source_unchanged": true,
-        "stale_partial_rejected": true,
+        "prior_partial_current": true,
         "fresh_partial": true,
         "unresolved_capture_refused": true,
         "charges_preserved": true,
         "no_pairs": true
       }
     }
-  ]
+  ],
+  "reobserved": false,
+  "local_installed": false
 }

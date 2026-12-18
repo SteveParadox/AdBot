@@ -54,7 +54,11 @@ async def prepare(page, entry):
     capture["capture_digest"] = capture_digest(GOAL, capture, [proof])
     capture["classification_calls"] = CHARGED
     structured = {"structured_capture": capture, "evidence": [proof]}
-    await agent(ITEM, structured).classify_structured(capture)
+    try:
+        await agent(ITEM, structured).classify_structured(capture)
+    except ValueError as exc:
+        if "Some records could not be classified" not in str(exc):
+            raise
     structured["research_partial"] = partial_for(capture, [proof])
 
     await page.set_content(cards(ITEM, head, value))
@@ -67,10 +71,10 @@ async def prepare(page, entry):
     await agent(ITEM, memory).classify_directory(directory, None)
     answer = directory_result(directory.state, directory.blocker())
     memory["completion_digest"] = completion_digest(answer)
-    return {"memory": memory, "answer": answer, "structured": structured}
+    return {"memory": memory, "answer": answer, "structured": structured, "batch": batch}
 
 
-async def restore(identifier, saved):
+async def restore(identifier, saved, repeat_page, same):
     from app.agent.claim_review import completion_digest, publishable
     from app.agent.directory import DirectoryCollection, directory_result
     from app.agent.structure import capture_intact, retained_partial
@@ -82,6 +86,11 @@ async def restore(identifier, saved):
     state = memory["directory"]
     old_digest = state["observation_digest"]
     directory = DirectoryCollection(KIND, state, objective=GOAL)
+    if repeat_page:
+        from app.security import Policy
+
+        directory.advance({"url": SOURCE, "directory": saved["batch"], "elements": []}, 2,
+                          Policy(["catalog.example.test"]))
     await agent(ITEM, memory).classify_directory(directory, None)
     rebuilt = directory_result(state, directory.blocker())
     memory["completion_digest"] = completion_digest(rebuilt)
@@ -96,23 +105,26 @@ async def restore(identifier, saved):
     try:
         await agent(ITEM, structured).classify_structured(capture)
     except ValueError as exc:
+        if "Some records could not be classified" not in str(exc):
+            raise
         refusal = str(exc)
     assert capture_intact(GOAL, capture, proofs)
     current = partial_for(capture, proofs)
     retained = retained_partial(current, GOAL, None, proofs)
     checks = {
-        "stale_directory_rejected": not old_allowed,
+        "prior_directory_allowed_as_expected": old_allowed == (same and identifier == "12"),
         "directory_members": label(rebuilt) == expected,
         "directory_complete": rebuilt["verification"]["complete"] == (identifier == "12"),
         "directory_publishable": current_allowed == (identifier == "12"),
         "source_unchanged": old_digest == state["observation_digest"],
-        "stale_partial_rejected": stale is None,
+        "prior_partial_current": names(stale) == (expected if same else []),
         "fresh_partial": names(retained) == expected,
         "unresolved_capture_refused": bool(refusal) == (identifier != "12"),
         "charges_preserved": state["classification_calls"] == capture["classification_calls"] == CHARGED,
-        "no_pairs": not any(row.get("offline_semantics") for row in (memory, structured)),
+        "no_pairs": not any((row.get("offline_semantics") or {}).get("pairs") for row in (memory, structured)),
     }
-    return {"id": identifier, "old_directory": label(before), "old_complete": before["verification"]["complete"],
+    conflicts = sorted(row["name"] for row in state["records"].values() if row.get("classification_conflict"))
+    return {"id": identifier, "conflicts": conflicts, "old_directory": label(before), "old_complete": before["verification"]["complete"],
             "old_structured": names(previous), "directory_after": label(rebuilt), "current_allowed": current_allowed,
             "partial_after": names(retained), "prior_partial_retained": names(stale), "refusal": refusal,
             "directory_calls": state["classification_calls"], "structured_calls": capture["classification_calls"],
@@ -124,7 +136,7 @@ async def run(args):
     os.environ.update(ADBOT_ENVIRONMENT="development", ADBOT_API_KEYS=os.urandom(32).hex(),
                       ADBOT_AI_PROVIDER="disabled", ADBOT_AI_FALLBACK_PROVIDER="disabled",
                       ADBOT_MEMORY_EMBEDDING_PROVIDER="disabled", ADBOT_DATABASE_URL="sqlite+pysqlite:///:memory:",
-                      ADBOT_OFFLINE_SEMANTICS="disabled")
+                      ADBOT_OFFLINE_SEMANTICS="installed" if args.installed else "disabled")
     from app.agent.membership import POLICY_VERSION
     from app.agent.classification import REVIEW_POLICY
 
@@ -144,8 +156,10 @@ async def run(args):
     else:
         saved = json.load(sys.stdin)
         assert saved["states"].keys() == CASES
-        rows = [await restore(key, state) for key, state in saved["states"].items()]
-        print(json.dumps({"prior": saved["runtime"], "runtime": runtime, "cases": rows}, indent=2))
+        same = saved["runtime"] == runtime
+        rows = [await restore(key, state, args.repeat_page, same) for key, state in saved["states"].items()]
+        print(json.dumps({"prior": saved["runtime"], "runtime": runtime, "cases": rows,
+                          "reobserved": args.repeat_page, "local_installed": args.installed}, indent=2))
         assert all(all(row["checks"].values()) for row in rows)
 
 
@@ -153,4 +167,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("backend", type=Path)
     parser.add_argument("--prepare", action="store_true")
+    parser.add_argument("--repeat-page", action="store_true")
+    parser.add_argument("--installed", action="store_true")
     asyncio.run(run(parser.parse_args()))
