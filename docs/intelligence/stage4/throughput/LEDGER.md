@@ -94,3 +94,8 @@ python -m pytest -q --tb=short -m 'not browser' \
   tests/test_agent_robustness.py tests/test_automation.py
 ruff check app/jobs.py app/failures.py tests/test_lease_outcomes.py
 ~~~
+
+## Interleaved burst recheck
+
+* 07:07 UTC, registered `d392152380527f8f5fde07b0bb5d4d23d883f793` before starting the [repeat burst profile](burst.jsonl) against the exact main and combined snapshots. An environment reconnect left the original process active. It was observed and retained without relaunch.
+* 07:11 UTC, all 16 bursts finished on that same launcher. Both revisions verified 128/128 outputs. The four-slot single-worker slowdown did not recur. Two-worker results changed direction between rounds. Both CPU and SQL usage were higher in aggregate on the candidate. The [report](README.md) preserves both rounds and the original observations. All temporary workers and service fixtures had exited.

@@ -171,3 +171,18 @@ The separate [diagnosis comparison](diagnosis.json) ran identical backend cases 
 | Total | 2/19 | 19/19 |
 
 A clean requested cancellation now clears obsolete failure and retry advice. An interrupted effect retains its disclosure and receipts even if cancellation takes precedence in the terminal status. A recovery stop after the last permitted retry identifies the worker recovery stage. The delivery retry counter and authority to retry did not change. These checks included no real external writes. The 259-test local regression command is recorded in the [ledger](LEDGER.md). The performance measurements above still describe the frozen application commits, before this final diagnosis correction.
+
+## Matched burst recheck
+
+The [recheck protocol](RECHECK.md), [raw results](burst.jsonl) and [summary](burst.summary.json) compare main and the combined candidate back to back. The initial cross-time comparison above remains unchanged. Here main ran first in round 1 and the candidate ran first in round 2. No other workload from this study ran concurrently. Other activity on the machine could still vary.
+
+| Processes and slots | Main jobs/s | Combined jobs/s | Main median / p95 seconds | Combined median / p95 seconds | Main drain by round | Combined drain by round |
+|---|---:|---:|---:|---:|---:|---:|
+| 1:1 | 1.528 | 4.212 | 5.978 / 11.861 | 2.199 / 5.061 | 12.427, 8.510 | 5.177, 2.421 |
+| 1:2 | 2.769 | 3.791 | 3.605 / 6.200 | 2.309 / 5.789 | 6.262, 5.295 | 6.001, 2.440 |
+| 1:4 | 3.890 | 5.039 | 2.519 / 4.154 | 2.073 / 3.292 | 4.255, 3.971 | 3.028, 3.322 |
+| 2:2 | 3.010 | 3.354 | 3.205 / 6.572 | 2.994 / 5.411 | 3.628, 7.001 | 4.038, 5.503 |
+
+Both revisions verified 128/128 deliveries with 64 for each owner. They passed every queue, file and workspace check. The single-worker four-slot slowdown from the earlier cross-time comparison did not recur in either order. For two workers, the candidate was slower in round 1 and faster in round 2. These two rounds cannot resolve a stable effect for that setting. The one-slot median handoff fell from 472.2 to 21.4 ms.
+
+**The resource increase persisted.** Across the eight bursts per revision, worker CPU rose from 17.90 to 19.85 seconds, peak sampled worker RSS from 157.7 to 165.2 MiB and SQL count from 7,346 to 12,925. SQL counts were higher for every setting. There were no model charges. The results justify continued attention to database pressure before drawing conclusions about service capacity.
