@@ -98,3 +98,14 @@ The [Redis protocol](REDIS.md) used one worker and two delivery slots. The [reco
 | `8aec5bf` | 32/32 | 2.830 | 3.992 / 5.775 | 5.337, 5.971 | 3.946 | 2,228 |
 
 **The original total-connection expectation failed in all four trials.** We initially expected one Redis connection from the worker process. Reviewing the server integration before the first trial identified the separate outbound manager and motivated a second, recorded check. Each worker created exactly two connections. The sampler observed one client waiting on `BLPOP` for queue traffic and one distinct publisher using `SET` for the egress heartbeat. The worker retained its pending queue read through local completions. No trial ended with a blocked reader. All job, receipt, ownership and concurrency checks passed in each trial. The separate browser isolation and real Redis counter tests both passed after metering. The disposable server was stopped and its removal checked.
+
+### Redis listener follow-up
+
+Two backend controls later showed a second SQL check immediately after the regular idle poll when Redis timed out or an interrupted client finished backing off. The corrected listener at `fed13905aad86af724b766c45c503aeb55840771` only wakes the scheduler on a real notification. A single pending reader, the idle SQL timer and completion wakeups remain independent. The [repeat comparison](redis-after.jsonl) and [summary](redis-after.summary.json) repeat the same server protocol and original conditions.
+
+| Revision | Verified | Jobs/s | Median / p95 seconds | Drain seconds by round | Worker CPU seconds | SQL statements |
+|---|---:|---:|---:|---:|---:|---:|
+| `1b994f5` | 32/32 | 1.628 | 5.869 / 9.909 | 9.640, 10.012 | 3.856 | 2,166 |
+| `fed13905` | 32/32 | 3.908 | 2.933 / 4.300 | 4.357, 3.831 | 4.237 | 2,218 |
+
+Each repeat again passed 15/16 checks. Only the original total-connection condition failed. All four trials had exactly one observed reader and a distinct publisher, no unexplained connection, zero sampling errors and no blocked reader at shutdown. Worker RSS reached 84.9 MiB in both arms. The corrected version used more CPU and SQL in this sample while finishing the burst sooner. These two Redis experiments ran at separate times. A comparison between `8aec5bf` and `fed13905` across runs would confound the change with host load.
