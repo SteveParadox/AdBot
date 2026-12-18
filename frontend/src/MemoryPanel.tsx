@@ -10,7 +10,8 @@ type Memory = { id: string; revision: number; category: string; kind: string; co
   usefulness?: number; confidence: number; created_at: number; last_accessed_at: number | null; expires_at: number; valid_from: number;
   valid_until: number | null; subject: string; predicate: string; object: string;
   provenance: { type: string; reference: string; evidence_ids?: string[] }[];
-  versions?: { revision: number; recorded_at: number; reason: string; snapshot: { content: string } }[] };
+  versions?: { revision: number; recorded_at: number; reason: string; snapshot: MemoryText }[] };
+type MemoryText = { content: string; subject?: string };
 type MemoryResults = {
   items: Memory[]; total?: number;
   metrics?: {disabled?: boolean; candidates?: number; retrieval_ms?: number; vector_used?: boolean; reformulated?: boolean};
@@ -18,6 +19,10 @@ type MemoryResults = {
 type Retention = { revision: number; enabled: boolean; retention_days: number };
 const date = (value: number | null) => value === null ? "Never" : new Date(value * 1000).toLocaleString();
 const categories = ["working", "episodic", "semantic", "procedural", "user", "workspace"];
+
+function Finding({ subject, content }: MemoryText) {
+  return <p>{subject && <><strong><bdi>{subject}</bdi></strong><br /></>}{content}</p>;
+}
 
 export default function MemoryPanel({ token, sites }: { token: string; sites: Website[] }) {
   const [namespace, setNamespace] = useState("workspace");
@@ -85,9 +90,10 @@ export default function MemoryPanel({ token, sites }: { token: string; sites: We
       {retrieval.vector_used ? " · Includes semantic matches" : " · Lexical search"}
       {retrieval.reformulated && " · Expanded search terms"}
     </p>}
-    {records.isLoading ? <p role="status">Loading memories…</p> : !records.data?.items.length ? <Empty text="No saved memories. Save useful knowledge or enable memory for authorized tasks." /> : <div className="memory-list">{records.data.items.map(m => <article className="panel" key={m.id}>
+    {records.isLoading ? <p role="status">Loading memories…</p> : !records.data?.items.length ? <Empty text="No saved memories. Save useful knowledge or enable memory for authorized tasks." /> : <div className="memory-list">{records.data.items.map(m => <article className="panel" key={m.id} aria-label={m.subject ? `Memory for ${m.subject}` : undefined}>
       <label><input type="checkbox" aria-label={`Select memory ${m.id}`} checked={selected.includes(m.id)} onChange={e => setSelected(s => e.target.checked ? [...s, m.id] : s.filter(id => id !== m.id))} /> {m.category} · {m.kind === "research" ? "Evidence-backed research" : m.kind === "inference" ? "Unverified inference" : m.kind === "user" ? "User-provided" : "Observed"} · {m.state}</label>
-      <p>{m.content}</p><small>Confidence signal {Math.round(m.confidence * 100)}% · Created {date(m.created_at)} · Last accessed {date(m.last_accessed_at)}</small>
+      <Finding subject={m.subject} content={m.content} />
+      <small>Confidence signal {Math.round(m.confidence * 100)}% · Created {date(m.created_at)} · Last accessed {date(m.last_accessed_at)}</small>
       <div><Button onClick={() => setDetails(details === m.id ? null : m.id)}>Sources and history</Button><Button disabled={m.kind !== "user" || busy} onClick={() => { setEditing(m); setContent(m.content); setObject(m.object); }}>Correct</Button><Button disabled={busy} onClick={() => void run(() => api(`/memory/v1/memories/${m.id}?${params}`, token, "DELETE"))}>Delete</Button></div>
       {m.state === "active" && m.expires_at * 1000 > Date.now() && stats.data?.operator_enabled && retention.data?.enabled && m.usefulness !== undefined &&
         <div role="group" aria-label="Memory usefulness">
@@ -101,7 +107,14 @@ export default function MemoryPanel({ token, sites }: { token: string; sites: We
               ))}>{helpful ? "Helpful" : "Unhelpful"}</Button>;
           })}
         </div>}
-      {details === m.id && history.data && <details open><summary>Provenance and timeline</summary><p>Valid from {date(m.valid_from)} to {m.valid_until === null ? "open" : date(m.valid_until)} · Expires {date(m.expires_at)}</p>{history.data.provenance.map((p, i) => <p key={i}>{p.type}: {p.reference} {p.evidence_ids?.join(", ")}</p>)}<ol>{history.data.versions?.map(v => <li key={v.revision}>{date(v.recorded_at)} · v{v.revision} · {v.reason}<p>{v.snapshot.content}</p></li>)}</ol></details>}
+      {details === m.id && history.data && <details open>
+        <summary>Provenance and timeline</summary>
+        <p>Valid from {date(m.valid_from)} to {m.valid_until === null ? "open" : date(m.valid_until)} · Expires {date(m.expires_at)}</p>
+        {history.data.provenance.map((p, i) => <p key={i}>{p.type}: {p.reference} {p.evidence_ids?.join(", ")}</p>)}
+        <ol>{history.data.versions?.map(v => <li key={v.revision}>{date(v.recorded_at)} · v{v.revision} · {v.reason}
+          <Finding subject={v.snapshot.subject} content={v.snapshot.content} />
+        </li>)}</ol>
+      </details>}
     </article>)}</div>}
     {!search && <div className="memory-toolbar"><Button disabled={!page} onClick={() => setPage(p => p - 1)}>Previous</Button><span>Page {page + 1}</span><Button disabled={(page + 1) * 25 >= (records.data?.total || 0)} onClick={() => setPage(p => p + 1)}>Next</Button></div>}
     {editing && <form className="panel" onSubmit={e => { e.preventDefault(); void run(() => api(`/memory/v1/memories/${editing.id}?${params}`, token, "PATCH", { revision: editing.revision, content, reason: "Explicit user correction", ...(editing.subject ? { object } : {}) })); }}><Field label="Correct saved information"><textarea value={content} onChange={e => setContent(e.target.value)} minLength={10} maxLength={4000} required /></Field>{editing.subject && <Field label="Corrected relationship value"><input value={object} onChange={e => setObject(e.target.value)} required maxLength={400} /></Field>}<Button type="submit" disabled={busy}>Save correction</Button><Button type="button" onClick={() => setEditing(null)}>Cancel</Button></form>}

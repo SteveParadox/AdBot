@@ -21,8 +21,28 @@ main.research-shell:not(.login) { max-width: 1320px; margin-inline: auto; paddin
 .research-markdown pre { background: #f6f7fb; padding: .75rem; }
 .research-markdown h2, .research-markdown h3, .research-products h4 { font-weight: 700; margin: .9rem 0 .5rem; }
 .research-markdown th, .research-markdown td, .research-table th, .research-table td { padding: .65rem; border-bottom: 1px solid var(--border); vertical-align: top; text-align: left; }
-.research-table table { width: 100%; min-width: 37rem; border-collapse: collapse; }
+.research-table table { width: 100%; min-width: 52rem; border-collapse: collapse; }
 .research-table small, .research-running small { display: block; color: var(--muted); }
+.research-selection { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; padding-block: .35rem .65rem; font-variant-numeric: tabular-nums; }
+.research-selection .research-disputed { white-space: nowrap; }
+.research-disputed { color: #8a2932; font-weight: 600; }
+.research-table th .research-disputed { display: block; margin-top: .3rem; }
+.research-products .research-table { margin-bottom: .9rem; }
+.research-products .research-table:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.research-table :is(th, td) { color: var(--text); overflow-wrap: anywhere; white-space: normal; font-variant-numeric: tabular-nums; }
+.research-table th { font-size: .9rem; font-weight: 600; letter-spacing: normal; }
+.research-table th:first-child { width: 11rem; }
+.research-table td:nth-child(2) { min-width: 9rem; }
+.research-table th a { color: #344db4; text-decoration: underline; text-underline-offset: 3px; }
+.research-table small { font-size: .86rem; color: #4a566e; font-weight: 400; }
+.research-products > p, .research-products .research-product-cards :is(summary, dt) { color: #4a566e; }
+.research-product-cards { overflow-wrap: anywhere; }
+.research-product-cards details { border-top: 0; padding: 0; }
+.research-product-cards details > summary { padding: .15rem 0; }
+@media (min-width: 390px) {
+  .research-table th:first-child { position: sticky; left: 0; box-shadow: 1px 0 var(--border); }
+}
+.research-product-cards details > p { font-size: .88rem; margin-top: .6rem; }
 .research-product-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 10px; margin: 12px 0; }
 .research-product-cards li { border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
 .research-product-cards dl > div { display: grid; grid-template-columns: 1fr 1.2fr; gap: .4rem; margin-top: .4rem; }

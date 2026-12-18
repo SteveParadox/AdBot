@@ -1,11 +1,17 @@
-import { SkillReport, type SkillReportData } from "./SkillRegistry";
-import { DecisionRecord, type Assessment } from "./DecisionRecord";
+import { SkillRegistry } from "./SkillRegistry";
+import { Experience } from "./Experience";
+import { DecisionRecord } from "./DecisionRecord";
+import { AgentResults, type AgentResult } from "./AgentResults";
+import { AgentResources, type Resources } from "./AgentResources";
+import { confirmed, objectiveOutcome, type Assessment } from "./taskAssessment";
+import { displayedSource, displayText, sourceLink, units } from "./agentDisplay";
 import { useJobEvents } from "./useJobEvents";
 import { JobFailure } from "./JobFailure";
-import { useEffect, useState, type FormEvent } from "react";
+import { JobPauseControl } from "./JobPauseControl";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BrainCircuit, Play, ArrowLeft, RefreshCw, LoaderCircle } from "lucide-react";
-import { queryApi,
+import { ApiError, queryApi,
   api,
   type Collection,
   type Job,
@@ -19,44 +25,27 @@ type Run = (
   action: () => Promise<unknown>,
   success?: () => void,
 ) => Promise<void>;
-type Evidence = { id: string; url: string; quote: string; step_id: number; source_url?: string };
-type Claim = { text: string; evidence_ids: string[] };
-type Task = Job & {
+type MemorySummary = {
+  id: string; objective: string;
+  content?: {summary?: string; claims?: {text: string}[]; evidence?: {id: string}[]};
+};
+type Task = Job & Resources & {
   planning?: Planning;
-  budget?: { elapsed_seconds: number; remaining_seconds: number; remaining_tokens: number; remaining_pages?: number };
   objective: string;
   execution?: { assessment?: Assessment; strategy: string; unique_records: number; matched_records: number; advertised_total: number | null;
     directory_pages: number; prevented_repetitions: number; evidence_count: number; recovery_actions?: number;
     entity?: string | null; collection_kind?: string | null;
-    classification_calls?: number; verified_evidence_count?: number; requirement_coverage?: Record<string, boolean>;
-    coverage_verified?: boolean; provider?: string; provider_failures?: number;
-    page_relevance?: { category?: string }; time_to_first_evidence?: number | null; phase?: string };
+    verified_evidence_count?: number; requirement_coverage?: Record<string, boolean>;
+    provider?: string; page_relevance?: { category?: string }; phase?: string };
   mode: string;
-  options: {
-    success_criteria: string[];
-    max_steps: number;
-    max_tokens: number;
-  };
-  result: {
-    skill_report?: SkillReportData;
-    artifact?: { format: string; download_url: string };
-    partial?: boolean;
-    claims?: Claim[];
-    evidence?: Evidence[];
-    structured_records?: { fields: Record<string, string>; source_url: string; step_id: number }[];
-    verification?: { complete: boolean; explanation: string; dimensions?: Record<string, boolean>; historical_unverified?: boolean; missing_criteria?: string[] };
-  };
+  result: AgentResult;
   pending_step_id: number | null;
-  memory: Record<string, unknown>;
-  model_calls: number;
-  prompt_tokens: number;
-  completion_tokens: number;
-  model_latency_ms: number;
 };
 type Step = {
   id: number;
   number: number;
   status: string;
+  approved?: boolean | null;
   observation: SemanticObservationData & {
     url: string;
     screenshot_path: string | null;
@@ -68,6 +57,13 @@ type Step = {
     decision?: string;
     reason?: string;
     text?: string;
+    url?: string;
+    subtask_id?: string;
+    checked?: boolean;
+    option?: string;
+    slider_value?: number;
+    tab_id?: string;
+    key?: string;
     expected_result?: string;
     target?: { element_id: string };
   };
@@ -86,7 +82,7 @@ export function InteractionOutcome({ interaction }: { interaction: Step["outcome
   const y = interaction.scroll?.y;
   return <p className="hint">
     UI outcome: {interaction.verified ? "verified" : "no confirmed change"}
-    {" · "}{interaction.verification}
+    {" · "}{displayText(interaction.verification)}
     {typeof y === "number" && Number.isFinite(y) && <>{" · Scroll "}{y}px</>}
   </p>;
 }
@@ -139,8 +135,8 @@ export function DecisionStatus({ status, decision, verified }: {
   if (status === "paused") return <p className="hint"><strong>Paused</strong></p>;
   if (status === "waiting_user") return <p className="hint"><strong>Waiting for your review</strong></p>;
   return <>
-    <p className="hint"><strong>{decision?.decision || "Observing"}</strong>{decision?.reason && ` · ${decision.reason}`}</p>
-    {decision?.expected_result && <p>{decision.expected_result}</p>}
+    <p className="hint"><strong>{decision?.decision || "Observing"}</strong>{decision?.reason && ` · ${displayText(decision.reason)}`}</p>
+    {decision?.expected_result && <p>{displayText(decision.expected_result)}</p>}
   </>;
 }
 
@@ -161,20 +157,6 @@ export function BrowserPreview({ capture, token, status, directory }: {
     directory ? "The browser preview is captured when collection finishes." : "Waiting for a browser capture."} />;
 }
 
-function StructuredRecords({ records }: { records: NonNullable<Task["result"]["structured_records"]> }) {
-  const columns = Object.keys(records[0].fields);
-  return <div className="table-wrap">
-    <table>
-      <caption>Captured records</caption>
-      <thead><tr>{columns.map((column) => <th key={column} scope="col">{column}</th>)}<th scope="col">Source</th></tr></thead>
-      <tbody>{records.map((record, index) => <tr key={`${record.step_id}-${index}`}>
-        {columns.map((column) => <td key={column}>{record.fields[column]}</td>)}
-        <td className="url">{record.source_url}</td>
-      </tr>)}</tbody>
-    </table>
-  </div>;
-}
-
 function PreviewImage({ capture, token }: { capture: string; token: string }) {
   const [image, setImage] = useState<string>();
   const [unavailable, setUnavailable] = useState(false);
@@ -183,7 +165,7 @@ function PreviewImage({ capture, token }: { capture: string; token: string }) {
     let blobUrl: string | undefined;
     fetch("/api/artifacts/" + encodeURIComponent(capture), {
       headers: { Authorization: "Bearer " + token },
-      signal: controller.signal,
+      signal: controller.signal, redirect: "error",
     })
       .then((r) => {
         if (!r.ok) throw new Error("Preview unavailable");
@@ -218,12 +200,19 @@ export default function AgentPanel({
 }) {
   const [selected, setSelected] = useState<string | null>(null),
     [page, setPage] = useState(0);
+  const returnTo = useRef<string | null>(null);
+  useEffect(() => {
+    if (selected || !returnTo.current) return;
+    document.getElementById("inspect-" + returnTo.current)?.focus();
+    returnTo.current = null;
+  }, [selected]);
   const [website, setWebsite] = useState(""),
     [url, setUrl] = useState(""),
     [objective, setObjective] = useState("");
   const [criteria, setCriteria] = useState(""),
     [mode, setMode] = useState("supervised"),
-    [maxSteps, setMaxSteps] = useState(500);
+    [maxSteps, setMaxSteps] = useState(500),
+    [tokenLimit, setTokenLimit] = useState("");
   const [formInput, setFormInput] = useState(false),
     [authorized, setAuthorized] = useState(false),
     [memory, setMemory] = useState(true),
@@ -242,6 +231,10 @@ export default function AgentPanel({
   const [datasetQuery, setDatasetQuery] = useState("{}");
   const [outputFormat, setOutputFormat] = useState("");
   const [preview, setPreview] = useState<Planning | null>(null);
+  const formRevision = useRef(0);
+  // Keep the target and request key when a task response is lost. Any
+  // deliberate change to the mounted form starts a new submission.
+  const submission = useRef<{revision: number; key: string; target: string} | null>(null);
   const datasets = useQuery({
     queryKey: ["extraction", token, "datasets"],
     queryFn: ({signal}) => queryApi<Collection<{ id: string; name: string; website_id: string }>>("/extraction/datasets", token, signal),
@@ -254,7 +247,8 @@ export default function AgentPanel({
   const taskOptions = {
     objective, success_criteria: criteria.split("\n").filter(s => s.trim()), mode,
     max_steps: Math.min(maxSteps, config.data?.max_steps ?? 500),
-    memory_enabled: memory,
+    ...(tokenLimit && {max_tokens: Number(tokenLimit)}),
+    memory_enabled: memory && Boolean(config.data?.memory_enabled),
     visual_reasoning: vision && Boolean(config.data?.visual_reasoning),
     session_persistence: persist && Boolean(config.data?.session_persistence),
     allow_form_input: formInput, allow_search_input: readSearch,
@@ -276,16 +270,20 @@ export default function AgentPanel({
   const memories = useQuery({
     queryKey: ["agent-memories", token],
     queryFn: ({signal}) =>
-      queryApi<Collection<{ id: string; objective: string; content: unknown }>>(
+      queryApi<Collection<MemorySummary>>(
         "/agent/memories",
         token, signal,
       ),
   });
   function submit(e: FormEvent) {
     e.preventDefault();
+    if (busy) return;
     run(async () => {
       const parsedDatasetQuery = datasetQuery.trim() === "{}" ? null : JSON.parse(datasetQuery);
-      let identifier = website;
+      if (submission.current?.revision !== formRevision.current)
+        submission.current = {revision: formRevision.current, key: crypto.randomUUID(), target: website};
+      const attempt = submission.current;
+      let identifier = attempt.target;
       if (!identifier) {
         const parsed = new URL(url);
         const site = await api<Website>("/websites", token, "POST", {
@@ -300,7 +298,7 @@ export default function AgentPanel({
             delay_seconds: 1,
           },
         });
-        identifier = site.id;
+        attempt.target = identifier = site.id;
       }
       const result = await api<Task>(
         "/agent/tasks",
@@ -313,8 +311,13 @@ export default function AgentPanel({
           depends_on: dependency || null,
           dataset_query: parsedDatasetQuery,
         },
-        { "Idempotency-Key": crypto.randomUUID() },
+        { "Idempotency-Key": attempt.key },
       );
+      submission.current = null;
+      if (attempt.revision === formRevision.current) {
+        setAuthorized(false);
+        setPostSearchVerified(false);
+      }
       setSelected(result.id);
     });
   }
@@ -322,6 +325,7 @@ export default function AgentPanel({
     return (
       <AgentDetail
         id={selected}
+        sites={sites}
         token={token}
         run={run}
         busy={busy}
@@ -352,12 +356,12 @@ export default function AgentPanel({
           <summary>Model and provider settings</summary>
           <p>
             Provider: <strong>{config.data?.provider || "Loading"}</strong> ·
-            Model: <strong>{config.data?.model || "Not configured"}</strong>
+            Model: <strong>{displayText(config.data?.model) || "Not configured"}</strong>
           </p>
           {config.data?.fallback_model && (
             <p>
               Fallback: <strong>{config.data.fallback_provider}</strong> ·
-              Model: <strong>{config.data.fallback_model}</strong>
+              Model: <strong>{displayText(config.data.fallback_model)}</strong>
             </p>
           )}
           <p className="hint">
@@ -385,7 +389,7 @@ export default function AgentPanel({
             The AI provider is disabled. Visible directory and table collection can run with supported objectives.
           </div>
         )}
-        <form onSubmit={submit} onChange={() => setPreview(null)}>
+        <form onSubmit={submit} onChange={() => { formRevision.current++; setPreview(null); }}>
           <Field label="Natural-language objective">
             <textarea
               required
@@ -400,7 +404,7 @@ export default function AgentPanel({
             <Field label="Agent target">
               <select
                 value={website}
-                onChange={(e) => { setWebsite(e.target.value); setDataset(""); setPreview(null); }}
+                onChange={(e) => { setWebsite(e.target.value); setDataset(""); setAuthorized(false); setPostSearchVerified(false); }}
               >
                 <option value="">Register a new URL</option>
                 {sites.map((s) => (
@@ -417,7 +421,7 @@ export default function AgentPanel({
                   required
                   placeholder="https://example.com/"
                   value={url}
-                  onChange={(e) => setUrl(e.target.value)}
+                  onChange={(e) => { setUrl(e.target.value); setAuthorized(false); setPostSearchVerified(false); }}
                 />
               </Field>
             )}
@@ -438,11 +442,18 @@ export default function AgentPanel({
               <input
                 type="number"
                 min={1}
-                max={config.data?.max_steps || 500}
+                required
+                max={Math.min(config.data?.max_steps || 500, 500)}
                 value={maxSteps}
                 onChange={(e) => setMaxSteps(+e.target.value)}
               />
             </Field>
+            <Field label="Maximum model tokens (optional)">
+              <input type="number" min={2000} max={Math.min(config.data?.max_tokens ?? 1000000, 1000000)}
+                placeholder={config.data ? "Server limit " + config.data.max_tokens.toLocaleString() : "Server limit"}
+                value={tokenLimit} onChange={e => setTokenLimit(e.target.value)} />
+            </Field>
+            <p className="hint">Leave the token limit blank to use the server limit. Budgets apply to the entire task, including retries. A worker can reduce them.</p>
           </div>
           <Field label="Success criteria (optional, one per line)">
             <textarea
@@ -478,7 +489,7 @@ export default function AgentPanel({
             <label>
               <input
                 type="checkbox"
-                checked={memory}
+                checked={memory && Boolean(config.data?.memory_enabled)}
                 disabled={!config.data?.memory_enabled}
                 onChange={(e) => setMemory(e.target.checked)}
               />
@@ -558,9 +569,16 @@ export default function AgentPanel({
             <Play size={15} />
             Start agent task
           </Button>
-          <Button type="button" variant="outline" disabled={busy || !config.data || !website || objective.length < 8} onClick={() => run(async () => {
-            setPreview(await api<Planning>("/agent/preview", token, "POST", { ...taskOptions, dataset_query: datasetQuery.trim() === "{}" ? null : JSON.parse(datasetQuery), website_id: website }));
-          })}>Preview task understanding</Button>
+          <Button type="button" variant="outline" disabled={busy || !config.data || !website || objective.length < 8} onClick={event => {
+            if (!event.currentTarget.form?.reportValidity()) return;
+            const revision = formRevision.current;
+            void run(async () => {
+              const plan = await api<Planning>("/agent/preview", token, "POST", {
+                ...taskOptions, dataset_query: datasetQuery.trim() === "{}" ? null : JSON.parse(datasetQuery), website_id: website,
+              });
+              if (formRevision.current === revision) setPreview(plan);
+            });
+          }}>Preview task understanding</Button>
           </div>
           <p className="hint">Preview uses the selected saved target and current form values. Starting a task creates a fresh plan; complex tasks receive model decomposition in the worker.</p>
         </form>
@@ -570,7 +588,7 @@ export default function AgentPanel({
         {[
           ["Tasks", metrics.data?.tasks || 0],
           [
-            "Verified success",
+            "Job completion",
             metrics.data?.success_rate == null
               ? "—"
               : (metrics.data.success_rate * 100).toFixed(0) + "%",
@@ -581,7 +599,7 @@ export default function AgentPanel({
           <div className="stat" key={label}>
             <div>{label}</div>
             <strong>{value}</strong>
-            <small>Persisted agent execution data</small>
+            <small>{label === "Job completion" ? "Finished jobs marked completed" : "Persisted agent execution data"}</small>
           </div>
         ))}
       </div>
@@ -602,8 +620,9 @@ export default function AgentPanel({
                 <tr>
                   <th>Objective</th>
                   <th>Mode</th>
-                  <th>Status</th>
-                  <th>Tokens</th>
+                  <th>Job status</th>
+                  <th>Objective outcome</th>
+                  <th>Resource use</th>
                   <th />
                 </tr>
               </thead>
@@ -611,16 +630,24 @@ export default function AgentPanel({
                 {tasks.data.items.map((t) => (
                   <tr key={t.id}>
                     <td>
-                      <strong>{t.objective}</strong>
+                      <strong>{displayText(t.objective)}</strong>
                       <small>{t.id.slice(0, 8)}</small>
                     </td>
                     <td>{t.mode}</td>
                     <td>
                       <Badge status={t.result.verification?.historical_unverified ? "unverified" : t.status} />
                     </td>
-                    <td>{t.prompt_tokens + t.completion_tokens}</td>
+                    <td>{objectiveOutcome(t).replaceAll("_", " ")}
+                      <small>{t.execution?.assessment?.runtime === "fixture" ? "Simulated" :
+                        t.execution?.assessment?.runtime === "configured" ? "Configured environment" : "Environment unknown"}</small>
+                    </td>
+                    <td>{(t.prompt_tokens + t.completion_tokens).toLocaleString()} tokens
+                      <small>{units(t.model_calls, "model call")} · {units(t.pages_visited, "page")}</small></td>
                     <td>
-                      <Button variant="ghost" onClick={() => setSelected(t.id)}>
+                      <Button id={"inspect-" + t.id} variant="ghost" onClick={() => {
+                        returnTo.current = t.id;
+                        setSelected(t.id);
+                      }}>
                         Inspect task
                       </Button>
                     </td>
@@ -640,10 +667,10 @@ export default function AgentPanel({
         </p>
         {memories.data?.items.map((m) => (
           <details key={m.id}>
-            <summary>{m.objective}</summary>
-            <pre className="agent-json">
-              {JSON.stringify(m.content, null, 2)}
-            </pre>
+            <summary>{displayText(m.objective)}</summary>
+            {m.content?.summary && <p>{displayText(m.content.summary)}</p>}
+            {m.content?.claims?.map((item, i) => <p key={i}>{displayText(item.text)}</p>)}
+            {!!m.content?.evidence?.length && <p>{units(m.content.evidence.length, "historical evidence record")}</p>}
             <Button
               variant="outline"
               disabled={busy}
@@ -679,21 +706,29 @@ export function AgentTaskActivity({ status }: { status?: Job["status"] }) {
 
 function AgentDetail({
   id,
+  sites,
   token,
   run,
   busy,
   back,
 }: {
   id: string;
+  sites: Website[];
   token: string;
   run: Run;
   busy: boolean;
   back: () => void;
 }) {
+  const title = useRef<HTMLHeadingElement>(null);
   const task = useQuery({
     queryKey: ["agent-task", id, token],
     queryFn: ({signal}) => queryApi<Task>("/agent/tasks/" + id, token, signal),
   });
+  useEffect(() => {
+    if (!title.current) return;
+    title.current.focus({preventScroll: true});
+    window.scrollTo({top: 0, behavior: "instant"});
+  }, [task.data?.id]);
   const historyPageSize = 100;
   const [history, setHistory] = useState<{ page: number; through: number } | null>(null);
   const historyPage = history?.page ?? 0;
@@ -711,56 +746,51 @@ function AgentDetail({
   const events = useJobEvents(id, token, task.data?.status, ["agent-task", "agent-steps"], 100);
   const latest = steps.data?.items[0],
     pending = steps.data?.items.find(
-      (s) => s.id === task.data?.pending_step_id,
+      (s) => s.id === task.data?.pending_step_id && s.status === "waiting_user" && s.approved == null,
     );
   const live = latest?.outcome?.live_observation ?? latest?.observation;
   const capture = live?.screenshot_path;
   const previewUrl = live?.url;
-  const [answer, setAnswer] = useState("");
-  const [memoryOpen, setMemoryOpen] = useState(false);
-  const memory = useQuery({
-    queryKey: ["agent-task-memory", id, token, task.data?.status],
-    queryFn: async ({signal}) => (await queryApi<Task>("/agent/tasks/" + id, token, signal)).memory,
-    enabled: memoryOpen,
-  });
-  if (task.error)
-    return (
-      <p className="error" role="alert">
-        {task.error.message}
-      </p>
-    );
+  const denied = [task.error, steps.error, olderSteps.error].find(
+    error => error instanceof ApiError && [401, 403, 404, 410].includes(error.status),
+  );
+  const unavailable = denied ?? (!task.data ? task.error : null);
+  if (unavailable)
+    return <>
+      <Button variant="ghost" onClick={back}>All agent tasks</Button>
+      <p className="error" role="alert">{displayText(unavailable.message)}</p>
+      <Button variant="outline" onClick={() => {
+        void task.refetch();
+        if (steps.error) void steps.refetch();
+        if (historyPage && olderSteps.error) void olderSteps.refetch();
+      }}>Refresh task</Button>
+    </>;
   const t = task.data;
   const shownStatus = t?.result.verification?.historical_unverified ? "unverified" : t?.status;
+  const outcome = t ? objectiveOutcome(t) : "unresolved";
+  const verified = confirmed(outcome);
   const details = t && (
     <>
-      <section className="panel form-panel">
+      <section className="panel form-panel agent-operations">
         <div className="panel-heading">
           <div>
-            <h2>{t.objective}</h2>
+            <h2 ref={title} tabIndex={-1}>{displayText(t.objective)}</h2>
             <p>
-              {t.mode} · {t.id}
+              {t.mode} · {finished(t.status) ? "Recorded job" : "Live job status"} · {t.id}
+              {t.depends_on && " · Requires job " + t.depends_on}
             </p>
           </div>
           <Badge status={shownStatus ?? t.status} />
         </div>
-        <div className="button-row">
-          {!finished(t.status) && (
-            <>
-              <Button
-                variant="outline"
-                disabled={busy || t.status === "queued"}
-                onClick={() =>
-                  run(() =>
-                    api(
-                      `/jobs/${id}/${t.status === "paused" ? "resume" : "pause"}`,
-                      token,
-                      "POST",
-                    ),
-                  )
-                }
-              >
-                {t.status === "paused" ? "Resume agent" : "Pause agent"}
-              </Button>
+        {task.error && <p className="error" role="alert">Showing the last task update. Refresh before reviewing an action.</p>}
+        {!finished(t.status) && (
+          <div className="button-row">
+              <JobPauseControl
+                job={t}
+                agent
+                busy={busy}
+                request={(action) => run(() => api(`/jobs/${id}/${action}`, token, "POST"))}
+              />
               <Button
                 variant="destructive"
                 disabled={busy}
@@ -770,123 +800,63 @@ function AgentDetail({
               >
                 Stop agent
               </Button>
-            </>
-          )}
-          <span className="pill">
-            {steps.data?.total || 0}/{t.options.max_steps} steps
-          </span>
-          <span className="pill">
-            {t.prompt_tokens + t.completion_tokens} tokens · {t.model_calls}{" "}
-            model calls
-          </span>
-          {t.budget && <span className="pill">{Math.floor(t.budget.elapsed_seconds)}s elapsed · {Math.floor(t.budget.remaining_seconds)}s budget remaining · {t.budget.remaining_tokens} tokens remaining{t.budget.remaining_pages !== undefined ? ` · ${t.budget.remaining_pages} pages remaining` : ""}</span>}
-        </div>
+          </div>
+        )}
+        <AgentResources task={t} steps={steps.data?.total}/>
         {t.execution && t.execution.strategy !== "general" && (
           <p className="hint">
-            Strategy {t.execution.strategy.replaceAll("_", " ")}
-            {t.execution.entity && ` · ${t.execution.entity.replace(/^semantic:/, "")}`}
-            {t.execution.collection_kind && ` · Source catalog ${t.execution.collection_kind}`}
+            Workflow · {t.execution.strategy.replaceAll("_", " ")}
+            {t.execution.entity && ` · ${displayText(t.execution.entity.replace(/^semantic:/, ""))}`}
+            {t.execution.collection_kind && ` · Source catalog ${displayText(t.execution.collection_kind)}`}
           </p>
         )}
         {t.execution && ["research", "informational", "comparison"].includes(t.execution.strategy) && (
           <p className="hint" aria-live="polite">
             {t.execution.phase && `${t.execution.phase.replaceAll("_", " ")} · `}
-            {t.execution.evidence_count} source excerpts · {t.execution.verified_evidence_count ?? 0} verified
+            {units(t.execution.evidence_count, "source excerpt")} · {t.execution.verified_evidence_count ?? 0} verified
             {t.execution.requirement_coverage && ` · ${Object.values(t.execution.requirement_coverage).filter(Boolean).length}/${Object.keys(t.execution.requirement_coverage).length} requirements with candidate evidence`}
-            {t.execution.coverage_verified ? " · Completion verified" : finished(t.status) ? " · Completion unverified" : " · Answer verification pending"}
-            {t.execution.provider && ` · Provider ${t.execution.provider}`}
-            {Boolean(t.execution.provider_failures) && ` · ${t.execution.provider_failures} provider recovery events`}
-            {t.execution.page_relevance?.category && ` · ${t.execution.page_relevance.category.replaceAll("_", " ")}`}
+            {verified ? " · Completion verified" : finished(t.status) ? " · Completion unverified" : " · Answer verification pending"}
+            {t.execution.page_relevance?.category && ` · Last page rated ${t.execution.page_relevance.category.replaceAll("_", " ")}`}
           </p>
         )}
-        {t.execution && ["directory_collection", "table_extraction"].includes(t.execution.strategy) && (
+        {t.execution && ["directory_collection", "table_extraction", "structured_discovery", "enumeration"].includes(t.execution.strategy) && (
           <p className="hint">
             {t.execution.unique_records}{t.execution.advertised_total != null ? ` of ${t.execution.advertised_total}` : ""} records read
-            {` ? ${t.execution.matched_records} matches ? ${t.execution.evidence_count} citations`}
-            {` ? ${t.execution.directory_pages} batches ? ${t.execution.recovery_actions ?? 0} recovery actions`}
+            {` · ${t.execution.matched_records} matches · ${t.execution.evidence_count} citations`}
+            {t.execution.directory_pages > 0 && ` · ${t.execution.directory_pages} batches`}
+            {` · ${t.execution.recovery_actions ?? 0} recovery actions`}
           </p>
         )}
         {Boolean(t.execution?.prevented_repetitions) && <p className="hint">{t.execution?.prevented_repetitions} repeated actions or pages detected</p>}
+        <nav className="agent-jumps" aria-label="Task sections">
+          {t.execution?.assessment && <a href="#agent-verification">Verification</a>}
+          {(verified || t.result.partial || t.result.verification || outcome === "verified_partial") &&
+            <a href="#agent-results">Results</a>}
+          <a href="#agent-plan">Plan</a>
+          <a href="#agent-browser">Browser</a>
+          <a href="#agent-actions">Actions</a>
+        </nav>
         <JobFailure failure={t.failure} />
         {t.error_message && (
           <p className="error" role="alert">
-            {t.error_message}
+            {displayText(t.error_message)}
           </p>
         )}
       </section>
-      {pending && (
-        <section className="panel form-panel review-panel">
-          <h2>Action needs your review</h2>
-          <p>
-            {pending.decision.decision === "ASK_USER"
-              ? pending.decision.text
-              : pending.decision.reason}
-          </p>
-          <p className="hint">
-            {pending.decision.decision}{" "}
-            {
-              pending.observation.elements?.find(
-                (e) => e.element_id === pending.decision.target?.element_id,
-              )?.name
-            }{" "}
-            · {pending.decision.expected_result}
-          </p>
-          <Field label="Reply or additional instruction">
-            <textarea
-              value={answer}
-              onChange={(e) => setAnswer(e.target.value)}
-            />
-          </Field>
-          <div className="button-row">
-            <Button
-              disabled={
-                busy ||
-                (pending.decision.decision === "ASK_USER" && !answer.trim())
-              }
-              onClick={() =>
-                run(
-                  () =>
-                    api(`/agent/tasks/${id}/review`, token, "POST", {
-                      step_id: pending.id,
-                      approved: true,
-                      answer,
-                    }),
-                  () => setAnswer(""),
-                )
-              }
-            >
-              Approve and continue
-            </Button>
-            <Button
-              variant="outline"
-              disabled={busy}
-              onClick={() =>
-                run(
-                  () =>
-                    api(`/agent/tasks/${id}/review`, token, "POST", {
-                      step_id: pending.id,
-                      approved: false,
-                      answer,
-                    }),
-                  () => setAnswer(""),
-                )
-              }
-            >
-              Decline and replan
-            </Button>
-          </div>
-        </section>
-      )}
-      <DecisionRecord assessment={t.execution?.assessment} planning={t.planning} />
-      <SkillReport report={t.result.skill_report} />
-      <AgentPlan planning={t.planning} />
-      <div className="agent-grid">
+      {pending && ["waiting_user", "paused", "running"].includes(t.status) &&
+        <ActionReview key={pending.id} pending={pending} id={id} token={token} run={run}
+          busy={busy || task.isError || steps.isError || steps.isFetching || task.isFetching}
+          refresh={() => {void task.refetch(); void steps.refetch();}}/>}
+      <DecisionRecord assessment={t.execution?.assessment} planning={t.planning} outcome={outcome} provider={t.execution?.provider}/>
+      <AgentResults result={t.result} outcome={outcome} id={id} token={token} busy={busy || task.isError} run={run}/>
+      <AgentPlan planning={t.planning} verified={verified}/>
+      <div className="agent-grid" id="agent-browser" tabIndex={-1}>
         <section className="panel">
           <div className="panel-heading">
             <div>
               <h2>Browser preview</h2>
               <p className="url">
-                {previewUrl || (finished(t.status) ? "No browser observation recorded" : "Waiting for browser")}
+                {previewUrl ? displayedSource(previewUrl) : (finished(t.status) ? "No browser observation recorded" : "Waiting for browser")}
               </p>
             </div>
             <RefreshCw size={15} />
@@ -896,66 +866,31 @@ function AgentDetail({
         </section>
         <section className="panel form-panel">
           <h2>Current decision</h2>
-          <DecisionStatus status={shownStatus ?? t.status} decision={latest?.decision} verified={t.result.verification?.complete} />
+          <DecisionStatus status={shownStatus ?? t.status} decision={latest?.decision} verified={verified} />
           <h2 className="agent-subheading">Tabs and context</h2>
           {live?.tabs?.map((tab) => (
             <p className="hint url" key={tab.tab_id}>
-              <strong>{tab.tab_id}</strong> {tab.purpose}{tab.tab_id === live.tab_id && " (active)"}
+              <strong>{tab.tab_id}</strong> {displayText(tab.purpose)}{tab.tab_id === live.tab_id && " (active)"}
               <br />
-              {tab.url}
+              {displayedSource(tab.url)}
             </p>
           ))}
-          <details onToggle={(event) => setMemoryOpen(event.currentTarget.open)}>
+          <details>
             <summary>Session memory</summary>
-            {memoryOpen && (memory.error ? <p className="error" role="alert">{memory.error.message}</p> :
-              memory.data ? <pre className="agent-json">{JSON.stringify(memory.data, null, 2)}</pre> :
-              <Empty text="Loading saved session memory…" />)}
+            <p>Memory reuse {t.options.memory_enabled == null ? "unknown" : t.options.memory_enabled ? "enabled for this task" : "off"}.</p>
+            {t.planning?.strategy && <p>{units(t.planning.strategy.history_items, "historical hint")} at the last decision.
+              Historical hints require fresh evidence.</p>}
+            <p>Open Memory to inspect retained information, rate usefulness or remove a record.</p>
           </details>
           <SemanticObservation observation={live} />
         </section>
       </div>
-      {((t.status === "completed" && t.result.verification?.complete) || t.result.partial) && t.result.claims && (
-        <section className="panel form-panel">
-          <h2>{t.result.verification?.historical_unverified ? "Unverified historical result" :
-            t.result.partial ? "Partial task result" : "Verified task result"}</h2>
-          {t.status === "completed" && t.result.artifact && <Button disabled={busy} onClick={() => run(async () => {
-            const response = await fetch(t.result.artifact!.download_url, { headers: { Authorization: "Bearer " + token } });
-            if (!response.ok) throw new Error("Export unavailable or expired");
-            const url = URL.createObjectURL(await response.blob());
-            const link = document.createElement("a"); link.href = url; link.download = `agent-${id}.${t.result.artifact!.format}`; link.click();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-          })}>Download verified artifact</Button>}
-          <p className="hint">{t.result.verification?.explanation}</p>
-          {t.result.verification?.dimensions && <ul className="hint">
-            {Object.entries(t.result.verification.dimensions).map(([name, passed]) =>
-              <li key={name}>{name.replaceAll("_", " ")} · {passed ? "Verified" : "Unverified"}</li>
-            )}
-          </ul>}
-          {!!t.result.structured_records?.length && <StructuredRecords records={t.result.structured_records} />}
-          {t.result.partial && t.result.claims.length === 0 && !t.result.structured_records?.length && <p>No verified matches were collected.</p>}
-          {!!t.result.verification?.missing_criteria?.length && (
-            <div>
-              <p>Unverified criteria</p>
-              <ul>{t.result.verification.missing_criteria.map((criterion) => <li key={criterion}>{criterion}</li>)}</ul>
-            </div>
-          )}
-          {t.result.claims.map((claim, index) => (
-            <div className="agent-claim" key={index}>
-              <p>{claim.text}</p>
-              <small>Citations: {claim.evidence_ids.join(", ")}</small>
-            </div>
-          ))}
-          {t.result.evidence?.map((e) => (
-            <blockquote key={e.id}>
-              <p>{e.quote}</p>
-              <a href={e.url} target="_blank" rel="noreferrer">
-                {e.id} · {e.url}
-              </a>
-            </blockquote>
-          ))}
-        </section>
-      )}
-      <section className="panel">
+      {t.website_id && t.website_id !== "workspace" && <section className="agent-history" aria-label="Site history and skill reviews">
+        <h2>History for {displayText(sites.find(site => site.id === t.website_id)?.name || t.website_id)}</h2>
+        <Experience key={"history-" + t.website_id} token={token} site={t.website_id}/>
+        <SkillRegistry key={t.website_id} token={token} sites={sites} namespace={t.website_id}/>
+      </section>}
+      <section className="panel" id="agent-actions" tabIndex={-1}>
         <div className="panel-heading">
           <h2>Observed actions and verification</h2>
           <p className="hint">These metrics describe automated sessions only. Filter X-AdBot-Automation or the AdBotMonitor user agent in your site analytics to exclude this traffic from visitor reports.</p>
@@ -983,12 +918,12 @@ function AgentDetail({
                   {step.decision.decision || "Observe"}{" "}
                   <Badge status={step.status} />
                 </strong>
-                <p className="hint">{step.decision.reason}</p>
-                <small className="url">{step.observation.url}</small>
+                <p className="hint">{step.decision.reason && displayText(step.decision.reason)}</p>
+                <small className="url">{displayedSource(step.observation.url)}</small>
                 <PageChanges url={step.outcome.url_changed} content={step.outcome.content_changed} />
                 <InteractionOutcome interaction={step.outcome.interaction} />
                 <SemanticTrace semantic={step.outcome.semantic} interaction={step.outcome.interaction} resolution={step.outcome.trace?.find(s => s.phase === "resolution")} />
-                {typeof step.outcome.error === "string" && <p className="error" role="status">{step.outcome.error}</p>}
+                {typeof step.outcome.error === "string" && <p className="error" role="status">{displayText(step.outcome.error)}</p>}
                 {!!step.outcome.trace?.length && <details>
                   <summary>Interaction trace · automated session</summary>
                   <table className="interaction-trace"><thead><tr><th scope="col">Phase</th><th scope="col">Started (UTC)</th><th scope="col">Duration</th><th scope="col">Status</th></tr></thead>
@@ -999,16 +934,8 @@ function AgentDetail({
                         ? `${Math.round(span.duration_ms)} ms` : "Unavailable"}</td><td>{span.status || "Unrecorded"}</td>
                     </tr>)}</tbody></table>
                 </details>}
-                <details>
-                  <summary>Observation and outcome</summary>
-                  <pre className="agent-json">
-                    {JSON.stringify(
-                      { decision: step.decision, outcome: step.outcome },
-                      null,
-                      2,
-                    )}
-                  </pre>
-                </details>
+                {step.decision.subtask_id && <p>Subtask · {step.decision.subtask_id}</p>}
+                {step.decision.expected_result && <p>Expected · {displayText(step.decision.expected_result)}</p>}
               </div>
             </div>
           ))}
@@ -1016,9 +943,9 @@ function AgentDetail({
       </section>
       <section className="panel form-panel">
         <details>
-          <summary>Live execution events</summary>
+          <summary>{finished(t.status) ? "Recorded execution events" : "Live execution events"}</summary>
           <pre className="agent-json">
-            {events.map((e) => e.message).join("\n")}
+            {events.map((e) => displayText(e.message)).join("\n")}
           </pre>
         </details>
       </section>
@@ -1035,4 +962,54 @@ function AgentDetail({
       {details}
     </>
   );
+}
+
+// Mounted by pending step ID. A response drafted for one action must never
+// travel to the next one when a live update replaces the pending step.
+function ActionReview({pending, id, token, busy, run, refresh}: {
+  pending: Step; id: string; token: string; busy: boolean; run: Run; refresh: () => void;
+}) {
+  const [answer, setAnswer] = useState("");
+  const [answered, setAnswered] = useState(false);
+  const decision = pending.decision;
+  const target = pending.observation.elements?.find(item => item.element_id === decision.target?.element_id);
+  const asks = decision.decision === "ASK_USER";
+  const proposal = decision.text ?? decision.option ?? decision.key;
+  const blocked = !decision.decision || (decision.target && !target) ||
+    (proposal && displayText(proposal) !== proposal) || (decision.url && !sourceLink(decision.url));
+  const submit = (approved: boolean) => run(async () => {
+    try {
+      await api(`/agent/tasks/${id}/review`, token, "POST", {step_id: pending.id, approved, answer});
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) {
+        setAnswered(true);
+        refresh();
+      }
+      throw error;
+    }
+  }, () => {setAnswered(true); setAnswer("");});
+  return <section className="panel form-panel agent-operations review-panel" aria-label="Pending action">
+    <h2>Action needs your review</h2>
+    <p>Step {pending.number} · {decision.decision}
+      {target && " · " + displayText(target.name)}
+      {decision.tab_id && " · tab " + decision.tab_id}</p>
+    {decision.reason && <p>{displayText(decision.reason)}</p>}
+    {decision.url && <p>{displayedSource(decision.url)}</p>}
+    {proposal && <p><strong>{displayText(proposal)}</strong></p>}
+    {decision.checked != null && <p>{decision.checked ? "Check option" : "Uncheck option"}</p>}
+    {decision.slider_value != null && <p>Set value to {decision.slider_value}</p>}
+    {decision.expected_result && <p>Expected · {displayText(decision.expected_result)}</p>}
+    {blocked && <p role="alert">This action could not be shown in full. Decline it to request a new plan.</p>}
+    {answered ? <p role="status">Waiting for an updated review.</p> : <>
+      <Field label="Reply or additional instruction">
+        <textarea maxLength={4000} value={answer} onChange={e => setAnswer(e.target.value)} />
+      </Field>
+      <div className="button-row">
+        <Button disabled={busy || Boolean(blocked) || (asks && !answer.trim())} onClick={() => submit(true)}>
+          Approve and continue
+        </Button>
+        <Button variant="outline" disabled={busy} onClick={() => submit(false)}>Decline and replan</Button>
+      </div>
+    </>}
+  </section>;
 }
