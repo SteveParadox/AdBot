@@ -180,6 +180,42 @@ async def test_unmarked_callback_can_reject_arbitrary_introspection(provider, mo
     assert len(calls) == 1
 
 
+@pytest.mark.parametrize("local", [False, True])
+async def test_inflight_stop_cannot_wait_forever_on_a_new_settlement(provider, monkeypatch, local):  # noqa: F811
+    started, release = asyncio.Event(), asyncio.Event()
+    charges, resumed = [], []
+
+    class PausedWire(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            started.set()
+            await release.wait()
+            yield b""
+
+    async def account(prompt, completion, elapsed, reserve, receipt):
+        charges.append((reserve, prompt, completion))
+        if not reserve:
+            await release.wait()
+            resumed.append(True)
+        return prompt, completion
+
+    monkeypatch.setattr(model_accounting, "_CLEANUP_SECONDS", 0.03)
+    calls = simulate(monkeypatch, httpx.Response(200, stream=PausedWire()), reply())
+    client = ModelClient()
+    callback = model_accounting.local_ledger(account) if local else account
+    request = asyncio.create_task(client.request("route", {}, Reply, callback))
+    try:
+        await asyncio.wait_for(started.wait(), 3)
+        request.cancel()
+        done, _ = await asyncio.wait([request], timeout=0.6)
+    finally:
+        release.set()
+        await asyncio.gather(request, return_exceptions=True)
+    assert done == {request} and request.cancelled()
+    assert len(calls) == 1 and not resumed
+    tokens = client.usage_totals["estimated_input"], client.usage_totals["estimated_output"]
+    assert charges == [(True, *tokens), (False, *tokens)] and shared(provider) == (1, sum(tokens))
+
+
 async def test_cancellation_waiting_for_task_lock_cannot_admit_later(controlled, monkeypatch):  # noqa: F811
     runner, config = controlled
     entered = asyncio.Event()
