@@ -1,0 +1,10 @@
+# Post hoc paired frame investigation
+
+This is a development diagnostic. The retired Newdev votes at `e0d4ba46899748af7e03f64b48e8b8b82b8e7f95` recognized six of the eleven paraphrases missed by v4, with weaker precision across the full panel. Test whether two of the older signals add complementary support to the v4.1 evidence checks. Keep all published failures and the v4.1 runtime fixed.
+
+1. Reconstruct the full eligible signal population from the temporal replay. Keep all explicit decisions, audience checks, independent clause checks and omitted decisions in the denominators.
+2. Use a v4.1 four-panel refit as the control. Compare that same estimator with focus removed, reverse removed, focus replaced by example, focus replaced by relatedness, reverse replaced by example, reverse replaced by relatedness and both replaced together. Keep identity, use, role and suffix probes in every arm. The requested identity and functional floor checks still use the same evidence. No alternative needs more than eight model pairs at runtime.
+3. Reuse the two observed log-odds vectors from the v2.3 comparison at `c3dc45c08acd833f5568681fe735481502ea0978` where available. Both claims use uninflected full subjects and complete descriptions. Recompute all missing inputs using exactly the existing classifier assets. Charge that exploration separately.
+4. Refit each estimator using only the training portion of each fold. Report all four-panel, panel-held-out and catalog-held-out metrics on the original inventory groups. Keep companion, challenge and stress outside fitting. Leave all decision thresholds and the [criteria](../PROTOCOL.md) fixed. A candidate missing any primary or applicable diagnostic criterion, losing any companion control or degrading multi-sentence precision or F1 stays experimental. A successful refit would still require a fresh runtime replay, new independent evaluation and review.
+
+These diagnostic comparisons have access to the retired data and preceding findings. The resulting scores cannot demonstrate independent generality. No arm automatically changes the runtime or its model settings.

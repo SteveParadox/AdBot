@@ -179,7 +179,7 @@ def _label_verdict(model, review):
 
 def _scope(model, review):
     description, reading = review.evidence, review.reading
-    if reading.unbounded_distance:
+    if reading.pending or reading.unbounded_distance:
         return "unknown"
     checks = [("This can be used without " if word == "without" else "It is near ") + value + "."
               for word, value in reading.conditions]
