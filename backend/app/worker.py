@@ -436,6 +436,22 @@ async def _execute(job_id, token):
         logger.info(json.dumps({"event": "job_finished", "job_id": job_id, "status": status, "error": "job_failed" if error else None}))
 
 
+async def _shutdown(tasks, config_task, routing, io, redis):
+    """Let running jobs finish their cancellation transactions before closing I/O."""
+    await asyncio.gather(*tasks, return_exceptions=True)
+    if config_task is not None:
+        config_task.cancel()
+        await asyncio.gather(config_task, return_exceptions=True)
+    try:
+        await routing.close()
+    finally:
+        try:
+            await io.close()
+        finally:
+            if redis:
+                await redis.aclose()
+
+
 async def main():
     routing = manager()
     stop = asyncio.Event()
@@ -476,7 +492,9 @@ async def main():
         finally:
             warmup.cancel()
             stopping.cancel()
-            await asyncio.gather(warmup,stopping,return_exceptions=True)
+            _, interrupted = await _settle(asyncio.gather(warmup, stopping, return_exceptions=True))
+            if interrupted:
+                raise asyncio.CancelledError
         failures=0
         while not stop.is_set():
             try:
@@ -515,22 +533,11 @@ async def main():
                 await asyncio.sleep(min(30,2**failures))
 
     finally:
-        # Cancel browser activity promptly. Expired leases recover on restart;
-        # operator-requested process shutdown is recorded as cancellation.
         for task in tasks:
             task.cancel()
-        await asyncio.gather(*tasks, return_exceptions=True)
-        if config_task is not None:
-            config_task.cancel()
-            await asyncio.gather(config_task,return_exceptions=True)
-        try:
-            await routing.close()
-        finally:
-            try:
-                await io.close()
-            finally:
-                if redis:
-                    await redis.aclose()
+        _, interrupted = await _settle(asyncio.create_task(_shutdown(tasks, config_task, routing, io, redis)))
+        if interrupted:
+            raise asyncio.CancelledError
 
 
 if __name__ == "__main__":
