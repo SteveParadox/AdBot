@@ -1,0 +1,7 @@
+{"boundary":"management","condition":"identical","checks":{"recall":true,"detail":true,"history":true,"atomic":true,"erase":true,"other_still_visible":true,"suppression":true},"passed":true}
+{"boundary":"management","condition":"distinct","checks":{"recall":true,"detail":true,"history":true,"atomic":true,"erase":true,"other_still_visible":true,"suppression":true},"passed":true}
+{"boundary":"prior_hints","condition":"intact","skipped":"no_interface"}
+{"boundary":"prior_hints","condition":"own_erase","skipped":"no_interface"}
+{"boundary":"prior_hints","condition":"other_erase","skipped":"no_interface"}
+{"boundary":"prior_hints","condition":"workspace_change","skipped":"no_interface"}
+{"boundary":"skill_owners","condition":"second_site","skipped":"no_interface"}
