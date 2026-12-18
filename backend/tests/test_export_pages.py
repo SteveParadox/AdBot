@@ -172,11 +172,28 @@ def test_selected_record_remains_checked_on_following_page(records, monkeypatch)
     uncommitted(key)
 
 
+def after_close(monkeypatch, change):
+    opening = Path.open
+
+    @contextmanager
+    def staged(path, file):
+        with file:
+            yield file
+        change(path)
+
+    def opened(path, mode="r", *args, **kwargs):
+        file = opening(path, mode, *args, **kwargs)
+        if mode == "xb" and path.parent == settings().artifact_dir / "exports":
+            return staged(path, file)
+        return file
+
+    monkeypatch.setattr(Path, "open", opened)
+
+
 @pytest.mark.parametrize("who", ["operator", "job"])
 @pytest.mark.parametrize("release", ["resume", "stop", "synchronous"])
 def test_pause_after_file_close_prevents_receipt_until_resume(records, monkeypatch, who, release):
     key, token = records()
-    opening = Path.open
     stop = threading.Event()
     waited = []
 
@@ -186,18 +203,9 @@ def test_pause_after_file_close_prevents_receipt_until_resume(records, monkeypat
         else:
             db.get(Job, key).pause_requested = paused
 
-    @contextmanager
-    def staged(file):
-        with file:
-            yield file
+    def suspend(path):
         with transaction() as db:
             pause(db, True)
-
-    def opened(path, mode="r", *args, **kwargs):
-        file = opening(path, mode, *args, **kwargs)
-        if mode == "xb" and path.parent == settings().artifact_dir / "exports":
-            return staged(file)
-        return file
 
     def wait(seconds):
         assert seconds > 0 and not waited
@@ -211,7 +219,7 @@ def test_pause_after_file_close_prevents_receipt_until_resume(records, monkeypat
             stop.set()
 
     monkeypatch.setattr(stop, "wait", wait)
-    monkeypatch.setattr(Path, "open", opened)
+    after_close(monkeypatch, suspend)
     if release == "resume":
         exporter.export(key, token, stop)
         assert check_file(key) == [f"k{n:04}" for n in range(100)]
@@ -272,3 +280,37 @@ def test_late_target_change_never_gets_a_replacement_receipt(records, monkeypatc
         else:
             assert (artifact.filename, artifact.bytes, artifact.rows) == (target.name, 2, 0)
             assert list(root.iterdir()) == [target] and target.read_bytes() == b"[]"
+
+
+@pytest.mark.parametrize("change", ["claim", "replace", "both", "missing", "stop"])
+def test_receipt_and_cleanup_require_exclusive_file_identity(records, monkeypatch, change):
+    key, token = records()
+    stop = threading.Event()
+    expected = {}
+
+    def interrupt(path):
+        if change == "missing":
+            path.unlink()
+            return
+        content = path.read_bytes()
+        if change != "claim":
+            content = b"!" * len(content)
+            pending = path.with_suffix(".part")
+            pending.write_bytes(content)
+            pending.replace(path)
+        if change in {"claim", "both"}:
+            with transaction() as db:
+                db.get(DatasetExport, key).filename = path.name
+        if change == "stop":
+            stop.set()
+        expected[path.name] = content
+
+    after_close(monkeypatch, interrupt)
+    with pytest.raises(InterruptedError):
+        exporter.export(key, token, stop)
+    with transaction() as db:
+        assert "export_receipt" not in db.get(Job, key).execution_state
+        filename = db.get(DatasetExport, key).filename
+        assert filename == (next(iter(expected)) if change in {"claim", "both"} else None)
+    root = settings().artifact_dir / "exports"
+    assert {p.name: p.read_bytes() for p in root.iterdir()} == expected
