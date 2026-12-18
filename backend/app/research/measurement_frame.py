@@ -3,7 +3,8 @@ from decimal import Decimal
 import re
 from typing import NamedTuple
 
-from .integrity import FIELD_RATE, MONEY, _FREQUENCY, _RATE, currency_label
+from .integrity import FIELD_RATE, MONEY, NUMBER, _FREQUENCY, _RATE, currency_label
+from .requirements import join_initials
 
 
 class Frame(NamedTuple):
@@ -55,7 +56,15 @@ def denied_frame(prefix, suffix, unit):
 
 
 def name(text):
-    return _ARTICLE.sub("", normalized(text))
+    return _ARTICLE.sub("", join_initials(normalized(text)))
+
+
+def numbered_amount(markers, owner):
+    """Every earlier numeric token must belong to the identified actor."""
+    return (len(markers) > 1
+            and bool(markers[-1]["symbol"] or markers[-1]["currency"] or markers[-1]["unit"])
+            and not any(m["symbol"] or m["currency"] or m["unit"] or m["per"] for m in markers[:-1])
+            and [m.groups("") for m in markers[:-1]] == NUMBER.findall(owner))
 
 
 def _label(noun, modifier, interval):

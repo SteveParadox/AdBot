@@ -3,7 +3,7 @@ import re
 from typing import NamedTuple
 
 from .integrity import MONEY, NUMBER, PERIOD, _FREQUENCY, counted_labels, quantities
-from .measurement_frame import POSSESSION, field_measurement, frame
+from .measurement_frame import POSSESSION, field_measurement, frame, numbered_amount
 from .requirements import normalized, ordered_subject, terms
 
 
@@ -227,9 +227,7 @@ def priced(text, amounts, subject=(), owner=()):
     if owner and len(amounts) > 1:
         # Ignore a model number only when the exact, already bound actor
         # accounts for every numeric prefix and one currency value remains.
-        markers = NUMBER.findall(text)
-        identifiers = NUMBER.findall(" ".join(owner))
-        if identifiers and markers[:-1] == identifiers:
+        if numbered_amount(list(NUMBER.finditer(text)), " ".join(owner)):
             amounts = frozenset(pair for pair in amounts if pair[0])
     if len(amounts) != 1:
         return False

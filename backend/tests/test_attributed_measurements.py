@@ -48,3 +48,28 @@ def test_same_physical_dimension_and_exact_metric_scale():
     assert conflict(text, owner="Thistle", field="Height", unit="cm", amount="180")
     assert not conflict(text, owner="Thistle", field="Height", unit="cm", amount="200")
     assert not conflict(text, owner="Thistle", field="Length", unit="cm", amount="180")
+
+
+@pytest.mark.parametrize("actor,other", [
+    ("Vale 2", "Vale 3"), ("Alto 2.1", "Alto 2.10"), ("Pine-5", "Pine 5"),
+    ("Alta+", "Alta"), ("C# Course", "C Course"), (".NET Library", "NET Library"),
+    ("A.B. Truck", "A.C. Truck"), ("R&D", "R D"), ("Light-Beam", "Light Beam"),
+])
+def test_disagreements_bind_the_entire_identifier(actor, other):
+    for clause in ("costs €61.", "has a price of €61.", "is priced at €61."):
+        excerpt = f"{actor} {clause}"
+        records = Observations({"a": {"quote": excerpt}})
+        assert conflict(excerpt, owner=actor) == {"a": "different_value"}
+        assert not conflict(excerpt, owner=other)
+        assert not conflict(excerpt, owner=actor, amount="61")
+        assert records.contrary(f"The price of {actor} is €22.")
+        assert not records.contrary(f"{other} {clause.replace('61', '22')}")
+
+
+@pytest.mark.parametrize("sentence", [
+    "The shipping price of Vale 2 is €61.", "Vale 2 costs €61 for 3 years.",
+    "Vale 2 costs €61 in 2025.", "In 2025 Vale 2 costs €61.", "Vale 2 costs €61 per month.",
+    "The cover for Vale 2 costs €61.", "Vale 2 costs €61 or €75.", "Vale 2 saves €61.",
+])
+def test_only_bound_identifier_digits_can_precede_the_measured_value(sentence):
+    assert not conflict(sentence, owner="Vale 2")
