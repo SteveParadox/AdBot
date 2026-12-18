@@ -1,0 +1,21 @@
+cohort	control	busy	subject	field	condition	original_worker	original_direct	original_broad	comparable_worker	comparable_direct	comparable_broad	candidate_worker	candidate_direct	candidate_broad	activation	review_policy	reviewed_observation	review_admissions	review_loads	review_first_origin
+0	button	False	Branmere Gauge	Catalog tag	fresh_12	1	1	1	1	1	1	1	1	1	active	1	0	3	1	model
+0	button	False	Branmere Gauge	Catalog tag	fresh_2	0	0	1	0	0	1	0	0	1	active	1	1	2	1	reviewed_render_skill
+0	button	False	Elstone Tram	Wheelbase	fresh_12	1	1	1	1	1	1	1	1	1	active	1	0	3	1	model
+0	button	False	Elstone Tram	Wheelbase	fresh_2	0	0	1	0	0	1	0	0	1	active	1	1	2	1	reviewed_render_skill
+1	link	False	Mirwick Stand	Fixture mark	fresh_12	1	1	1	1	1	1	1	1	1	unavailable	1	0	3	1	model
+1	link	False	Mirwick Stand	Fixture mark	fresh_2	0	0	1	0	0	1	0	0	1	unavailable	0	0	0	1	-
+1	link	False	Mirwick Stand	Fixture mark	redirect	1	1	0	1	1	0	1	1	0	unavailable	1	0	3	2	model
+1	link	False	Kelley Pump	Intake volume	fresh_12	1	1	1	1	1	1	1	1	1	unavailable	1	0	3	1	model
+1	link	False	Kelley Pump	Intake volume	fresh_2	0	0	1	0	0	1	0	0	1	unavailable	0	0	0	1	-
+1	link	False	Kelley Pump	Intake volume	redirect	1	1	0	1	1	0	1	1	0	unavailable	1	0	3	2	model
+2	button	True	Fendale Motor	Shaft length	fresh_12	1	1	1	1	1	1	1	1	1	active	1	0	3	1	model
+2	button	True	Fendale Motor	Shaft length	fresh_2	0	1	1	0	1	1	0	1	1	active	1	1	2	1	reviewed_render_skill
+2	button	True	Lumfen Workshop	Bay tally	fresh_12	1	1	1	1	1	1	1	1	1	active	1	0	3	1	model
+2	button	True	Lumfen Workshop	Bay tally	fresh_2	0	1	1	0	1	1	0	1	1	active	1	1	2	1	reviewed_render_skill
+3	link	True	Junley Mixer	Rotor mass	fresh_12	1	1	1	1	1	1	1	1	1	active	1	0	3	1	model
+3	link	True	Junley Mixer	Rotor mass	fresh_2	0	1	1	0	1	1	0	1	1	active	1	1	2	1	reviewed_render_skill
+3	link	True	Junley Mixer	Rotor mass	redirect	1	0	0	1	0	0	1	0	0	active	1	0	3	2	model
+3	link	True	Ilwick Compass	Series label	fresh_12	1	1	1	1	1	1	1	1	1	active	1	0	3	1	model
+3	link	True	Ilwick Compass	Series label	fresh_2	0	1	1	0	1	1	0	1	1	active	1	1	2	1	reviewed_render_skill
+3	link	True	Ilwick Compass	Series label	redirect	1	0	0	1	0	0	1	0	0	active	1	0	3	2	model
