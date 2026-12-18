@@ -78,6 +78,12 @@ The [syntax check](results/guarded-frequency.json) retained all 13 placement con
 
 This comparison checks one discrepancy at a time. The worker rechecks source steps inside the publication transaction. Later reads validate the stored report and receipt references without rereading every historical step. Full detection of independent archival corruption, consistent changes to several stores together, concurrent PostgreSQL writers and stale event-cache behavior have not been established here. The realtime probe used a fresh cache per case. These isolated incidents do not estimate their frequency in a live installation.
 
+### Final worker binding review
+
+The next revision, `14b467a86a95a30b46cac8ea0a2a1e8878aa57bc`, handles decorated conflicting contacts, duration clauses and geographic distinctions between public email and a physical address. It also adds a private checksum to reduce repeated reconstruction when reading stored reports. The reviewer inspected the call sites in `app/worker.py`, `app/agent/report_views.py` and `app/api_support.py`. The worker adjudicates the outcome before issuing a checksum in the same transaction. Read operations compare the binding across the job, owner, site, status, snapshot, task instructions, options, memory, result and objective receipt. Absence of a binding requires reconstruction. A present mismatch cannot enter this fallback. The checksum is a consistency check and cannot defeat a writer with full authority to replace both the data and its checksum.
+
+The separate [issuance trace](results/delivery-checksum.ndjson) placed a stale marker in each of four fixture jobs before handoff. A recording wrapper called the original binding function unchanged. Its only two calls followed successful verification of a complete and a partial outcome respectively. A lost source or invalid result caused no issuance. On the accepted tasks, the clean bound views and the same data reconstructed without a binding yielded the correct rows. A mismatched marker or a missing witness on the historical path yielded no delivery. Across ten observations of six owner surfaces, no private marker appeared. This models older data by removing a binding from an otherwise current record. Compatibility with arbitrary old schemas remains unverified.
+
 ## Resources and reproducibility
 
 | Primary trial | Reference | First candidate | First repair | Owner history | Consistent views |
@@ -130,6 +136,8 @@ nice -n 13 taskset -c 0 python -B "$d/publication_probe.py" 29ed571be7fa1b958e75
 
 nice -n 13 taskset -c 0 python -B "$d/frequency_probe.py" 29ed571be7fa1b958e75bd511977dfc68026d295 > "$out/guarded-frequency.json"
 nice -n 13 taskset -c 0 python -B "$d/summary_probe.py" 29ed571be7fa1b958e75bd511977dfc68026d295 "$out/guarded-summary.ndjson"
+
+nice -n 13 taskset -c 0 python -B "$d/checksum_probe.py" 14b467a86a95a30b46cac8ea0a2a1e8878aa57bc "$out/delivery-checksum.ndjson"
 
 # Replay the retained results independently of the application.
 (cd "$d" && nice -n 13 taskset -c 0 python -B -m unittest test_grader test_supplement)

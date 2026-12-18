@@ -9,6 +9,7 @@ import subprocess
 import sys
 
 import cases
+import checksum_probe
 import frequency_probe
 import history_probe
 import publication_probe
@@ -214,6 +215,23 @@ def summaries(path):
     return {"revision": first["rev"], "fixture": history_probe.FIXTURE, "observations": tested}
 
 
+def checksums(path):
+    """Only the private worker lifecycle may issue a marker. Never report the checksum itself."""
+    data = [json.loads(line) for line in path.read_text().splitlines()]
+    first, last = data[0]["start"], data[-1]["exit"]
+    requests = checksum_probe.inputs()[0]
+    assert first["inputs"] == sha256(trial.encoded(requests)).hexdigest()
+    assert first["adapter"] == sha256((HERE / "checksum_adapter.py").read_bytes()).hexdigest()
+    assert last["code"] == 0 and last["records"] == len(requests) and not last["errors"]
+    observed = {}
+    for item, original in zip(data[1:-1], requests, strict=True):
+        row = item["trial"]
+        assert row["id"] == original["id"]
+        observed[row["id"]] = {"issuances": len(row["calls"]), "views": len(row["views"]),
+                                "faults": checksum_probe.assess(row)}
+    return {"revision": first["rev"], "fixture": history_probe.FIXTURE, "observations": observed}
+
+
 def compare():
     outputs = {path.stem: verify(path) for path in sorted(RESULTS.glob("*.jsonl"))}
     comparisons = {}
@@ -244,8 +262,9 @@ def compare():
     followup = {path.stem: published(path) for path in sorted(RESULTS.glob("*-publication.ndjson"))}
     scope = {path.stem: frequencies(path) for path in sorted(RESULTS.glob("*-frequency.json"))}
     summary = {path.stem: summaries(path) for path in sorted(RESULTS.glob("*-summary.ndjson"))}
+    seals = {path.stem: checksums(path) for path in sorted(RESULTS.glob("*-checksum.ndjson"))}
     return {"receipts": outputs, "comparisons": comparisons, "history": traces, "post_commit": followup,
-            "syntax": scope, "summaries": summary}
+            "syntax": scope, "summaries": summary, "issuance": seals}
 
 
 if __name__ == "__main__":
