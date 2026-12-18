@@ -20,7 +20,7 @@ from ..outbound import model_clients
 from ..config import settings
 from ..retry import retry_delay
 from .capabilities import capabilities, eligible_deployments
-from .model_accounting import Admission, reserve_shared
+from .model_accounting import Admission, AdmissionPaused, reserve_shared
 from .model_context import bounded_request_text, request_estimate, request_system
 from .provider_routing import reviewed_order
 from .model_contract import (
@@ -197,6 +197,11 @@ class ModelClient:
             raise ModelError("AI provider is disabled")
         providers = cfg.model_providers()
         attempt_limit = self.provider_attempt_limit
+        if attempt_limit is not None and attempt_limit <= 0:
+            raise ModelProvidersUnavailable([{
+                "provider": "configured", "purpose": kind, "failure_category": "budget",
+                "reason": "Per-inference provider attempt budget exhausted",
+            }])
         dispatched_attempts = 0
         from ..concurrency import database_call
         from ..provider_quota import identity, cooldown, cooldown_remaining
@@ -208,6 +213,35 @@ class ModelClient:
                 await database_call(action, *args)
             except Exception as exc:
                 raise ModelAccountingError("Provider quota update interrupted") from exc
+
+        async def admit(key, prompt, completion, metadata, expires):
+            from ..provider_quota import release, QuotaBlocked
+
+            while True:
+                try:
+                    receipt = await reserve_shared(key, prompt + completion, cfg.ai_provider_rpm, cfg.ai_provider_tpm)
+                except ValueError:
+                    raise ModelQuotaExceeded("Model request exceeds configured provider token quota") from None
+                except QuotaBlocked as blocked:
+                    raise ModelQuotaExceeded(
+                        f"Provider throttling: shared quota; retry after {blocked.retry_after:.1f}s",
+                        retry_after=blocked.retry_after,
+                    ) from None
+                try:
+                    return await charge(prompt, completion, 0, True, metadata), receipt
+                except (Exception, asyncio.CancelledError) as exc:
+                    await quota_update(release, key, receipt)
+                    if not isinstance(exc, AdmissionPaused):
+                        raise
+                    # Preserve the current provider, negotiated contract and
+                    # attempt count. Hold no shared quota while waiting.
+                    try:
+                        async with asyncio.timeout(max(0, expires - time.monotonic())):
+                            await exc.wait()
+                    except TimeoutError:
+                        raise ModelDeadlineExceeded("Model admission deadline exhausted while paused") from None
+                    if time.monotonic() >= expires:
+                        raise ModelDeadlineExceeded("Model admission deadline exhausted while paused")
 
         cloud_chain = bool(cfg.ai_provider_order)
         chain_deadline = (time.monotonic() + (24 if kind == "decide" else 48)) if cloud_chain else None
@@ -495,7 +529,7 @@ class ModelClient:
                         "think": False,
                         "stream": False,
                         "keep_alive": -1,
-                        "options": {"num_predict": cfg.ai_max_output_tokens, "num_ctx": cfg.ollama_context_for(model), "temperature": 0},
+                        "options": {"num_predict": cfg.ai_max_output_tokens, "num_ctx": capability.context_tokens, "temperature": 0},
                     }
                 # Keep smaller native Ollama contexts and ordinary browser decisions
                 # from losing most of their input window to an oversized output reserve.
@@ -621,21 +655,19 @@ class ModelClient:
                     if attempt_limit is not None and dispatched_attempts >= attempt_limit:
                         raise ModelProvidersUnavailable([*failures, {"provider": provider_name, "purpose": kind,
                             "reason": "Per-inference provider attempt budget exhausted", "failure_category": "budget"}])
+                    quota_key = identity(base, key.get_secret_value())
                     try:
-                        from ..provider_quota import release, QuotaBlocked
-                        quota_key = identity(base, key.get_secret_value())
-                        try:
-                            quota_receipt = await reserve_shared(
-                                quota_key, provider_estimate + output_limit,
-                                cfg.ai_provider_rpm, cfg.ai_provider_tpm,
-                            )
-                        except ValueError:
-                            raise ModelQuotaExceeded("Model request exceeds configured provider token quota") from None
-                        except QuotaBlocked as blocked:
-                            raise ModelQuotaExceeded(
-                                f"Provider throttling: shared quota; retry after {blocked.retry_after:.1f}s",
-                                retry_after=blocked.retry_after,
-                            ) from None
+                        reservation, quota_receipt = await admit(
+                            quota_key, provider_estimate, output_limit,
+                            {"provider_index": provider_index, "purpose": kind,
+                             "primary_attempt": (len(provider_indices) > 1 and
+                                                 (position == 0 if selection else provider_index == 0)),
+                             **({"routing": selection} if selection and position == 0 else {}),
+                             "provider": provider_name, "model": model,
+                             "request_chars": len(json.dumps(provider_body, ensure_ascii=False, separators=(",", ":"))),
+                             "estimated_input_tokens": provider_estimate},
+                            min(end for end in (deadline, chain_deadline, provider_deadline) if end is not None),
+                        )
                     except ModelQuotaExceeded as exc:
                         await record_unavailable(str(exc), exc.retry_after)
                         if has_fallback or cloud_chain:
@@ -645,25 +677,9 @@ class ModelClient:
                             logger.warning("primary_quota_unavailable; using configured fallback: %s", exc)
                             break
                         raise
-                    try:
-                        reservation = await charge(
-                            provider_estimate,
-                            output_limit,
-                            0,
-                            True,
-                            {"provider_index": provider_index, "purpose": kind,
-                             "primary_attempt": (len(provider_indices) > 1 and
-                                                 (position == 0 if selection else provider_index == 0)),
-                             **({"routing": selection} if selection and position == 0 else {}),
-                             "provider": provider_name, "model": model,
-                             "request_chars": len(json.dumps(provider_body, ensure_ascii=False, separators=(",", ":"))),
-                             "estimated_input_tokens": provider_estimate},
-                        )
                     except (ModelCallBudgetExceeded, ModelDeadlineExceeded):
-                        await quota_update(release, quota_key, quota_receipt)
                         raise
                     except ModelBudgetExceeded as exc:
-                        await quota_update(release, quota_key, quota_receipt)
                         remaining_limit = exc.available_tokens
                         if context_limit is not None:
                             remaining_limit = min(context_limit, remaining_limit) if remaining_limit is not None else context_limit
@@ -689,10 +705,6 @@ class ModelClient:
                             self.active_provider_index = next_provider_index
                             unavailable = True
                             break
-                        raise
-                    except (Exception, asyncio.CancelledError):
-                        # The task ledger rejected admission before entering the HTTP stream.
-                        await quota_update(release, quota_key, quota_receipt)
                         raise
                     # A later provider was able to reserve this request. Do not
                     # report an earlier provider's stale budget rejection.
@@ -1043,7 +1055,7 @@ async def warm_local_fallback():
                     "prompt": "",
                     "stream": False,
                     "keep_alive": -1,
-                    "options": {"num_ctx": cfg.ollama_context_for(cfg.ai_fallback_model)},
+                    "options": {"num_ctx": capabilities(cfg, "local", cfg.ai_fallback_model, native=True).context_tokens},
                 },
             )
             response.raise_for_status()

@@ -12,6 +12,38 @@ import time
 from typing import Callable
 
 
+class AdmissionPaused(RuntimeError):
+    """Reacquire both admissions after the worker acknowledges resumption."""
+
+    def __init__(self, gate):
+        super().__init__("Model admission paused")
+        self.gate = gate
+
+    async def wait(self):
+        if self.gate is None or self.gate.is_set():
+            # A committed pause can precede the worker's next control poll.
+            await asyncio.sleep(0.25)
+        if self.gate is not None:
+            await self.gate.wait()
+
+
+def check_model_admission(session, job, gate):
+    """Mirror the worker's durable controls under the job's write lease.
+
+    Only call on new admissions. Already issued work must be reconciled
+    even when the next dispatch has been canceled or paused.
+    """
+    from ..automation import get_policy
+
+    control = get_policy(session)
+    if (job.cancel_requested or control.emergency_stop or job.job_type in control.disabled
+            or job.website_id in control.disabled_websites):
+        raise asyncio.CancelledError
+    if (job.pause_requested or control.paused or job.status == "paused"
+            or gate is not None and not gate.is_set()):
+        raise AdmissionPaused(gate)
+
+
 async def _finish_after_cancellation(pending):
     """Finish only the owned SQL operation, even if shutdown cancels twice."""
     while not pending.done():

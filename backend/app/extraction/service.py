@@ -5,6 +5,7 @@ from playwright.async_api import Error as BrowserError
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 
+from ..agent.model_accounting import check_model_admission
 from ..concurrency import database_call
 from ..db import Dataset, ExtractionSchema, ExtractionRun, transaction
 from ..jobs import owned_job
@@ -52,7 +53,9 @@ async def enrich(runner, definition, raw, text, options):
 
     def account(prompt, completion, latency, reserve, reservation=None):
         with transaction() as session:
-            job = owned_job(session, runner.id, runner.token)
+            job = owned_job(session, runner.id, runner.token, write=True)
+            if reserve and job.job_type != "agent":
+                check_model_admission(session, job, getattr(runner, "gate", None))
             run = session.get(ExtractionRun, runner.id)
             usage = dict(run.usage)
             tokens = usage.get("tokens", 0)

@@ -177,12 +177,21 @@ class Research:
 
     async def account(self, prompt, completion, latency, reserve, previous):
         if reserve:
+            from ..agent.model_accounting import AdmissionPaused
+
             estimate = prompt + completion
             if self.metrics["model_calls"] >= self.budget.calls or self.token_count + estimate > self.budget.tokens:
                 raise ModelBudgetExceeded("Research model budget exhausted")
             self.metrics["model_calls"] += 1
             self.token_count += estimate
-            await self.charge_usage(model_calls=1, tokens_charged=estimate)
+            try:
+                await self.charge_usage(model_calls=1, tokens_charged=estimate)
+            except AdmissionPaused:
+                # The durable transaction refused this admission. The model
+                # can retry the same request after the worker resumes.
+                self.metrics["model_calls"] -= 1
+                self.token_count -= estimate
+                raise
             return estimate
         # The transport settles unknown outcomes with the original estimate.
         # A zero receipt is a definite rejection and still consumed one call.
