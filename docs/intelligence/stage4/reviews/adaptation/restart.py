@@ -50,7 +50,9 @@ async def attempt(client, site, server, case, calls):
             raise BrowserCrashed("Synthetic browser interruption while restoring dependencies")
         return result
 
-    async def process(job_id, token):
+    async def process(job_id, token, io=None, *, retire=False):
+        if io is not None:
+            return await execute(job_id, token, io, retire=retire)
         for turn in range(3):
             await execute(job_id, token)
             with transaction() as session:
