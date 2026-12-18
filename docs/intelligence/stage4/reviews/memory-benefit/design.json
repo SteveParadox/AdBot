@@ -1,0 +1,20 @@
+{
+  "version": "cabinet-1",
+  "shuffle": 128359,
+  "arms": {
+    "2": ["off", "fresh", "direct", "wide", "on", "blind", "literal", "stale", "instruction", "erased", "other_site", "foreign"],
+    "4": ["off", "on", "stale"]
+  },
+  "pairs": [
+    ["target_2_off", "target_2_on"],
+    ["target_2_fresh", "target_2_on"],
+    ["target_2_blind", "target_2_on"],
+    ["target_2_off", "target_2_stale"],
+    ["target_2_stale", "target_2_instruction"],
+    ["revision_2_off", "revision_2_on"],
+    ["revision_2_on", "revision_2_wide"],
+    ["target_4_off", "target_4_on"],
+    ["target_4_off", "target_4_stale"],
+    ["revision_4_off", "revision_4_on"]
+  ]
+}
