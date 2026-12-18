@@ -12,11 +12,11 @@ from urllib.parse import urlsplit
 from ...agent.review_protocol import digest
 from ...agent.routing import factual_question, task_text_only
 from ...public_urls import sensitive_url
-from ...research.integrity import UNITS, qualifiers
+from ...research.integrity import UNITS, adjacent_field_conflict, qualifiers
 from ..memory.screening import screened
 
 
-ENGINE = "literal-field-v2"
+ENGINE = "literal-field-v3"
 PERMISSION = "propose_observed_field_for_verification"
 CAPABILITY = "rendered_field"
 BUDGET = {"proposals": 1, "references": 1, "observations": 1, "fields": 12, "characters": 4000}
@@ -101,6 +101,7 @@ class Reading:
     shape: Format
     reference: str
     fingerprint: str
+    context: tuple[tuple[str, Format], ...] | None
 
 
 def _sole_line(text, subject, field):
@@ -124,7 +125,26 @@ def _sole_line(text, subject, field):
             found = line
         elif field.replace("-", " ") in " ".join(re.findall(r"[a-z0-9]+", line.lower())):
             return None
-    return found
+    if not found:
+        return None
+    # The value can look perfectly well-typed in an invalidated record.
+    # Preserve literal readings for inspection but never transfer across
+    # free-form material, repeated values, or an ambiguous secondary field.
+    context = {}
+    clean = True
+    target_value = found.partition(": ")[2]
+    for line in lines[1:]:
+        if line == found:
+            continue
+        if adjacent_field_conflict(found, line):
+            return None
+        label, _, value = line.partition(": ")
+        key = " ".join(re.findall(r"[a-z0-9]+", label.lower()))
+        shape = infer(value)
+        if not shape or key in context or value.casefold() == target_value.casefold():
+            clean = False
+        context[key] = shape
+    return found, tuple(sorted(context.items())) if clean else None
 
 
 def _stable(page):
@@ -159,9 +179,10 @@ def read(objective, observation, evidence, step_id):
             or observation.get("title") != subject or observation.get("headings") != [subject]
             or not 1 <= len(chunks) <= BUDGET["fields"] or not 1 <= len(evidence) <= BUDGET["fields"]):
         return None
-    quote = _sole_line(observation.get("text"), subject, field)
-    if not quote:
+    candidate = _sole_line(observation.get("text"), subject, field)
+    if not candidate:
         return None
+    quote, context = candidate
     label, value = quote.split(": ", 1)
     shape = infer(value)
     if not shape:
@@ -193,10 +214,11 @@ def read(objective, observation, evidence, step_id):
                    for e in evidence)):
         return None
     fingerprint = digest([objective, step_id, url, subject, observation["text"], chunks, identifier, quote, location])
-    return Reading(label, shape, identifier, fingerprint)
+    return Reading(label, shape, identifier, fingerprint, context)
 
 
 def select(label, shape, objective, observation, evidence, step_id):
     """Return only the observed reading matching the exact reviewed recipe."""
     reading = read(objective, observation, evidence, step_id)
-    return reading if reading and (reading.label, reading.shape) == (label, shape) else None
+    return reading if (reading and reading.context is not None and
+                       (reading.label, reading.shape) == (label, shape)) else None

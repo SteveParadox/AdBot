@@ -6,6 +6,7 @@ from sqlalchemy import func, select
 
 from ...config import settings
 from ...db import AgentStep, Job, MemoryEntry
+from ..skills.contracts import lookup_dispatch_stamp
 from .schemas import NativeEpisode, episode_bound
 from .service import guard, ingest, policy, visible
 
@@ -21,16 +22,17 @@ def _actions(session, job):
     rows = session.execute(select(
         AgentStep.status, AgentStep.decision["decision"].as_string(),
         AgentStep.outcome["decision_origin"].as_string(), AgentStep.outcome["mapping_version"].as_string(),
-        AgentStep.outcome["lookup_version"].as_string(),
+        AgentStep.outcome["lookup_version"].as_string(), AgentStep.id,
     ).where(AgentStep.job_id == job.id).order_by(AgentStep.number).limit(settings().agent_max_steps)).all()
     strategy, version = "default", ""
-    for status, action, origin, number, lookup in rows:
-        if (status == "succeeded" and action == "COMPLETE" and origin == "reviewed_field_skill"
-                and isinstance(job.execution_state.get("lookup_proposed"), dict)
-                and str(job.execution_state["lookup_proposed"].get("version")) == str(lookup)
-                and str(lookup).isascii() and str(lookup).isdigit() and 0 < len(str(lookup)) <= 18):
-            strategy, version = "reviewed_field_skill", str(lookup)
-            break
+    proposal = job.execution_state.get("lookup_proposed")
+    for status, action, origin, number, lookup, step_id in rows:
+        if action == "COMPLETE" and (stamp := lookup_dispatch_stamp(job, step_id, proposal)):
+            attempted = (status == "failed" or status == "succeeded" and origin == "reviewed_field_skill"
+                         and str(proposal["version"]) == str(lookup))
+            if attempted and job.execution_state.get("lookup_dispatched") == stamp:
+                strategy, version = "reviewed_field_skill", str(proposal["version"])
+                break
         if status != "succeeded" or action != "CAPTURE_RECORDS":
             continue
         if (origin == "reviewed_table_skill" and job.execution_state.get("mapping_proposed") is True

@@ -1,6 +1,7 @@
 """Observed citations enter the existing verifier; revocation wins through handoff."""
 from copy import deepcopy
 
+from playwright.async_api import Route
 from sqlalchemy import select
 from sqlalchemy.orm.attributes import flag_modified
 import pytest
@@ -45,13 +46,15 @@ async def test_worker_skips_only_selection_with_a_verified_reviewed_scope(client
         assert row.uses == 2 and row.state == "retired"
         episodes = session.scalars(select(MemoryEntry).where(MemoryEntry.category == "episodic")).all()
         borrowed = [e for e in episodes if e.properties.get("strategy") == "reviewed_field_skill"]
-        assert len(borrowed) == 2
+        assert sum(e.properties["outcome"] == "verified" for e in borrowed) == 2
+        assert sum(e.properties["outcome"] == "failed" for e in borrowed) == 1
         assert all(e.properties["lookup_version"] == str(row.version) for e in borrowed)
         assert all(experience._valid(e.properties) for e in borrowed)
         history = experience.summarize(session, Scope(row.owner, row.website_id))
         cohort, = [c for group in history["groups"] for c in group["strategies"]
                    if c["strategy"] == "reviewed_field_skill" and c["worker_verified"]]
         assert cohort["version"] == row.version and cohort["worker_verified"] == 2
+        assert cohort["failed"] == cohort["verification_failures"] == 1
 
 
 async def test_site_and_format_bound_scope_rollback_feedback_and_restore(client, lab):  # noqa: F811
@@ -82,6 +85,9 @@ async def test_site_and_format_bound_scope_rollback_feedback_and_restore(client,
     with transaction() as session:
         row = session.get(SkillRevision, old["id"])
         session.get(MemoryEntry, row.episode_id).usefulness = -1
+    blocked = next(item for item in query(client, site) if item["id"] == old["id"])
+    assert not blocked["compatible"] and blocked["unavailable_reason"] == "negative_source_feedback"
+    assert not post(client, SKILLS + "/from-task", job_id=old["source_job_id"])["compatible"]
     assert not (await attempt(client, browser, site, CASES[0], "approved_limited"))["verified"]
     with transaction() as session:
         row = session.get(SkillRevision, old["id"])
@@ -214,3 +220,43 @@ async def test_approval_cannot_outlive_its_source_actor_or_delivery(client, lab,
             assert row is None
         else:
             assert row.uses == 0
+
+
+async def test_failed_dispatched_selections_follow_their_version_without_reteaching(client, lab):  # noqa: F811
+    site, browser, initial = await training(client, lab)
+    active = approve(client, initial)
+    assert (await attempt(client, browser, site, CASES[0], "approved"))["verified"]
+    for _ in range(2):
+        failure = await attempt(client, browser, site, CASES[0], "bad_citation")
+        assert failure["calls"] == ["verify"] and failure["terminal"] == "failed"
+    with transaction() as session:
+        row = session.get(SkillRevision, active["id"])
+        assert row.uses == 1
+        history = experience.summarize(session, Scope(row.owner, row.website_id))
+        cohort, = [c for group in history["groups"] for c in group["strategies"]
+                   if c["strategy"] == "reviewed_field_skill"]
+        assert cohort["version"] == active["version"] and cohort["tasks"] == 3
+        assert cohort["worker_verified"] == 1 and cohort["failed"] == 2
+        assert cohort["verification_failures"] == 2 and cohort["review_recommended"]
+
+
+async def test_adverse_or_substituted_secondary_records_defer_before_dispatch(client, lab, monkeypatch):  # noqa: F811
+    site, browser, initial = await training(client, lab)
+    active = approve(client, initial)
+    original = Route.fulfill
+    alternate = ""
+
+    async def substitute(route, *args, **kwargs):
+        body = kwargs["body"].replace("Revision group: RB-751", alternate)
+        assert alternate in body
+        return await original(route, *args, **{**kwargs, "body": body})
+
+    monkeypatch.setattr(Route, "fulfill", substitute)
+    for alternate in ("Record validity: erroneous", "Status: withdrawn", "Correction: use IN-214 instead of SZ-082",
+                      "Unknown: undocumented", "Revision group: SZ-082", "Other group: RB-751", "Revision group: 72"):
+        result = await attempt(client, browser, site, CASES[0], "approved_limited")
+        assert result["terminal"] == "failed" and not result["calls"], alternate
+    alternate = "Revision group: XV-177"
+    assert (await attempt(client, browser, site, CASES[0], "approved_limited"))["verified"]
+    with transaction() as session:
+        assert session.get(SkillRevision, active["id"]).uses == 1

@@ -13,12 +13,13 @@ from ...agent.review_protocol import digest
 from . import field_lookup as lookup
 
 
-SUITE = "field-transfer-v2"
+SUITE = "field-transfer-v3"
 FRESH = ("new_subject", "different_order", "different_value", "different_location")
 REJECT = ("different_format", "ambiguous", "wrong_subject", "wrong_heading", "wrong_field", "metadata",
           "different_origin", "stale_step", "corrupt_block", "copied_citation", "dialog", "partial",
           "stale_body", "more_work", "unselected_conflict", "negated",
-          "different_type", "hidden", "sensitive", "changing", "busy", "clipped", "cached", "conditional")
+          "different_type", "hidden", "sensitive", "changing", "busy", "clipped", "cached", "conditional",
+          "correction", "record_state", "unstructured", "repeated_value")
 SIZE = len(FRESH) + len(REJECT)
 
 
@@ -59,7 +60,7 @@ def _fixture(case, field, shape, seed):
     block = {**item, "method": "rendered_dom"}
     row = {**item, "id": ref, "step_id": 31, "url": url, "extraction_method": "rendered_dom",
            "source_title": heading, "content_fingerprint": sha256(text.encode()).hexdigest()}
-    lines = [text, f"Z{seed[11:20]}: 321"]
+    lines = [text, f"Z{seed[11:20]}: {'321' if value != '321' else '924'}"]
     if case == "different_order":
         lines.reverse()
     elif case == "ambiguous":
@@ -68,6 +69,14 @@ def _fixture(case, field, shape, seed):
         lines.append("State: revoked")
     elif case == "conditional":
         lines.append("State: subject to approval")
+    elif case == "correction":
+        lines.append(f"Correction: use other records instead of {value}")
+    elif case == "record_state":
+        lines.append("Record validity: disputed")
+    elif case == "unstructured":
+        lines.append("Comment: call the office for details")
+    elif case == "repeated_value":
+        lines.append(f"Alias: {value}")
     elif case == "unselected_conflict":
         lines.append(f"{field}: 31.05")
     elif case == "stale_body":
@@ -124,7 +133,7 @@ def evaluate(plan_digest, label, shape, panel_id=None):
         literal_scores.append(_literal(*deepcopy(data)) == expected)
         # Also measure the same guarded observer without the learned type.
         untyped = lookup.read(*deepcopy(data))
-        untyped_scores.append((untyped.reference if untyped else None) == expected)
+        untyped_scores.append((untyped.reference if untyped and untyped.context is not None else None) == expected)
         panel.append(digest([case, data, expected]))
     baseline_passed = max(sum(literal_scores), sum(untyped_scores))
     if not all(scores) or baseline_passed == SIZE:

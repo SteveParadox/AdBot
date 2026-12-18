@@ -35,7 +35,7 @@ def skills(owner: Owner, offset: Offset = 0, limit: Limit = 25, website_id: str 
 def _change(operation, owner, *args):
     try:
         with transaction() as session:
-            return registry.public(operation(session, owner, *args))
+            return registry.presented(session, owner, [operation(session, owner, *args)])[0]
     except ValueError:
         raise HTTPException(422, "Skill requires a compatible verified source, passing fixtures and available budget") from None
     except IntegrityError:

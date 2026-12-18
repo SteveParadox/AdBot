@@ -13,6 +13,7 @@ export type SkillVersion = {
   website_id: string; source_job_id: string; evidence_ids: string[]; uses: number;
   created_at: number; reviewed_at: number | null; last_action: string;
   engine: string; operations: string[]; fields: string[]; compatible: boolean;
+  unavailable_reason?: "negative_source_feedback";
   permission: string; capability: string; budget: Record<string, number>;
   fixture_count: number; failed_fixtures: number;
   validation?: {
@@ -92,10 +93,10 @@ export function VersionReview({ skill, site, disabled, review }: {
   const format = fieldFormat(skill.lookup);
   const scopeSafe = skill.lookup ? !!format && !mapping && skill.permission === "propose_observed_field_for_verification" &&
     skill.operations.length === 1 && skill.operations[0] === "propose_field_citation" && skill.capability === "rendered_field" &&
-    skill.engine === "literal-field-v2" && skill.fields.length === 1 && skill.budget.proposals === 1 &&
+    skill.engine === "literal-field-v3" && skill.fields.length === 1 && skill.budget.proposals === 1 &&
     skill.budget.references === 1 && skill.budget.observations === 1 && skill.budget.fields === 12 &&
-    skill.budget.characters === 4000 && Object.keys(skill.budget).length === 5 && checks?.suite === "field-transfer-v2" &&
-    checks.challenges === 28 && checks.challenges === skill.fixture_count :
+    skill.budget.characters === 4000 && Object.keys(skill.budget).length === 5 && checks?.suite === "field-transfer-v3" &&
+    checks.challenges === 32 && checks.challenges === skill.fixture_count :
     mapping ? skill.permission === "propose_read_only_mapping_and_project_verified_output" &&
     score && score.positive > 0 && score.negative > 0 &&
     score.candidate_correct === score.positive && score.candidate_correct > score.baseline_correct &&
@@ -106,14 +107,18 @@ export function VersionReview({ skill, site, disabled, review }: {
     Number.isSafeInteger(checks.baseline_passed) && checks.baseline_passed >= 0 &&
     (mapping || skill.lookup ? checks.passed > checks.baseline_passed : checks.passed >= checks.baseline_passed) &&
     /^[a-f0-9]{64}$/.test(checks.panel_digest) : !identityAudit;
-  const eligible = skill.compatible && skill.fixture_count > 0 && skill.failed_fixtures === 0 && scopeSafe && transferPassed;
+  const eligible = skill.compatible && !skill.unavailable_reason && skill.fixture_count > 0 &&
+    skill.failed_fixtures === 0 && scopeSafe && transferPassed;
   const activate = skill.state === "candidate" ? "approve" :
     skill.state === "superseded" && skill.reviewed_at ? "rollback" : null;
   return <details className="skill-version" onToggle={event => {if (!event.currentTarget.open) setAction(undefined);}}>
-    <summary><Badge status={skill.state} /> v{skill.version} · {site?.name || skill.website_id} · {skill.fields.join(", ")}</summary>
+    <summary><Badge status={skill.state} /> v{skill.version} · {site?.name || skill.website_id} · {skill.fields.join(", ")}
+      {skill.unavailable_reason === "negative_source_feedback" && " · Unavailable after negative feedback"}</summary>
     <p>{skill.fixture_count - skill.failed_fixtures} of {skill.fixture_count} fixtures passed · {skill.uses} uses
       {skill.reviewed_at && <> · Last review {new Date(skill.reviewed_at * 1000).toLocaleString()}</>}</p>
-    {!eligible && <p role="status">This version cannot be activated. Check compatibility and validation results.</p>}
+    {!eligible && <p role="status">{skill.unavailable_reason === "negative_source_feedback"
+      ? "Negative feedback on the source prevents activation and reuse."
+      : "This version cannot be activated. Check compatibility and validation results."}</p>}
     <dl>
       <dt>Operations</dt><dd>{skill.operations.map(readable).join(" → ")}</dd>
       <dt>Scope</dt><dd>{readable(skill.permission)} · {readable(skill.capability)} · {skill.engine}</dd>
@@ -121,6 +126,7 @@ export function VersionReview({ skill, site, disabled, review }: {
         <dt>Field format</dt><dd>{format || "Unavailable"}</dd>
         <dt>Read-only field selection</dt><dd>Proposes one source excerpt on this site for independent verification.
           The visible page must match the requested subject, field and observed value format.
+          Other fields must match the source names and value types, in any order.
           Changed or ambiguous fields follow normal review.</dd>
         <dt>Comparison</dt><dd>The synthetic baseline uses the better result from literal field matching and
           matching with all observation checks except the learned format.</dd>
