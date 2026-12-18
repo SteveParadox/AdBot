@@ -1,5 +1,6 @@
 """Offline integrity and grade replay across the published shopping review history."""
 from hashlib import sha256
+from itertools import pairwise
 import json
 from pathlib import Path
 import sys
@@ -7,9 +8,13 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import accounting  # noqa: E402
+import brand_scope  # noqa: E402
 import check  # noqa: E402
+import conjunction_grade  # noqa: E402
 import context_grade  # noqa: E402
+import identity_grade  # noqa: E402
 import memory_query_review  # noqa: E402
+import merchant_compare  # noqa: E402
 import merchant_grade  # noqa: E402
 import retest  # noqa: E402
 import revision_compare  # noqa: E402
@@ -27,6 +32,7 @@ SCOPED = "e4467eb8e1556e15691bbbb3f1cd8a97b69a42f9"
 HIDDEN = "9d6b5cee2c82c0acc260d8a83b55dbc8f6da4361"
 NAMED = "b898c59841575e8a9a2bf29b7237cf3bfeed902f"
 MERCHANT = "129ad0b05cef16fd7daa9891b8f21a3c5864c32f"
+EXCLUSIONS = "da8943922551d434c62a77efc3579a8b11777217"
 HISTORY = [
     ("e547b6aefffbe287afe3dd887a5760416913f36d", 5),
     ("b7dff7307a2766ee80e83df8d1f287278153ce20", 6),
@@ -35,6 +41,7 @@ HISTORY = [
     (SCOPED, 8),
     (HIDDEN, 8),
     (NAMED, 8),
+    (EXCLUSIONS, 8),
 ]
 
 
@@ -42,7 +49,8 @@ def validate():
     if not __debug__:
         raise RuntimeError("Run the archive checker with Python assertions enabled")
     for lock in ("PANEL.sha256", "transfer/LOCK-decimal", "check2/LOCK", "cross/LOCK", "scope-memory.sha256",
-                 "upper-count.sha256", "same-model.sha256", "merchant.sha256"):
+                 "upper-count.sha256", "same-model.sha256", "merchant.sha256", "conjunction.sha256",
+                 "focus.sha256", "identity.sha256"):
         for line in (HERE / lock).read_text().splitlines():
             digest, filename = line.split("  ", 1)
             assert sha256((HERE / filename).read_bytes()).hexdigest() == digest, filename
@@ -72,8 +80,9 @@ def validate():
     scoped = HERE / ("retest-" + SCOPED[:7])
     hidden = HERE / ("retest-" + HIDDEN[:7])
     named = HERE / ("retest-" + NAMED[:7])
-    for before, after, a, b in (
-            (new, scoped, CURRENT, SCOPED), (scoped, hidden, SCOPED, HIDDEN), (hidden, named, HIDDEN, NAMED)):
+    exclusions = HERE / ("retest-" + EXCLUSIONS[:7])
+    matched = ((new, CURRENT), (scoped, SCOPED), (hidden, HIDDEN), (named, NAMED), (exclusions, EXCLUSIONS))
+    for (before, a), (after, b) in pairwise(matched):
         check.check(after / "paired.json", revision_compare.matched(before, after))
         check.check(after / "scope-presence.json", scope_presence.diagnostic(after))
         check.check(after / "delivery.json", scope_memory_grade.evaluate(before, after))
@@ -85,7 +94,7 @@ def validate():
     aborted = json.loads((scoped / "aborted-first-delivery.ndjson").read_text())
     assert aborted["code"] == "S01" and aborted["revision"] == CURRENT
     assert aborted["original"]["status"] == aborted["repeat"]["status"] == "completed"
-    for folder, first, last in ((hidden, SCOPED, HIDDEN), (named, HIDDEN, NAMED)):
+    for (_, first), (folder, last) in pairwise(matched[1:]):
         for side, revision in (("before", first), ("after", last)):
             graded = upper_count_grade.evaluate(folder / ("upper-" + side + ".ndjson"))
             assert graded["revision"] == revision
@@ -100,17 +109,30 @@ def validate():
         assert set(parsing["parsed"]) == {x["request"] for x in repeat["details"].values()}
         subject = json.loads((folder / "subject-resources.json").read_text())
         assert len(subject) == 1 and subject[0]["sha"] == last and subject[0]["rc"] == 0
-    check.check(named / "selection-history.json", selection_history.paired(hidden, named))
+    for (before, _), (after, _) in pairwise(matched[2:]):
+        check.check(after / "selection-history.json", selection_history.paired(before, after))
     intermediate = HERE / ("retest-" + MERCHANT[:7])
     for filename in ("README.md", "merchant-resources.json", "merchant.json", "merchant.ndjson"):
         digest = sha256((intermediate / filename).read_bytes()).hexdigest()
         assert f"{digest}  {filename}" in (intermediate / "SHA256SUMS").read_text().splitlines()
-    for folder, sha in ((named, NAMED), (intermediate, MERCHANT)):
+    for folder, sha in ((named, NAMED), (intermediate, MERCHANT), (exclusions, EXCLUSIONS)):
         scores = merchant_grade.evaluate(folder / "merchant.ndjson")
         assert scores["revision"] == sha
         check.check(folder / "merchant.json", scores)
         merchant = json.loads((folder / "merchant-resources.json").read_text())
         assert len(merchant) == 1 and merchant[0]["sha"] == sha and merchant[0]["rc"] == 0
+    check.check(exclusions / "merchant-compare.json", merchant_compare.compare(named, intermediate, exclusions))
+    linked = conjunction_grade.score(exclusions / "conjunction.ndjson")
+    assert linked["revision"] == EXCLUSIONS
+    check.check(exclusions / "conjunction.json", linked)
+    stats = json.loads((exclusions / "conjunction-resources.json").read_text())
+    assert len(stats) == 1 and stats[0]["sha"] == EXCLUSIONS and stats[0]["rc"] == 0
+    check.check(exclusions / "brand-scope.json", brand_scope.summarize(exclusions))
+    identity = identity_grade.grade(exclusions / "identity.ndjson")
+    assert identity["revision"] == EXCLUSIONS
+    check.check(exclusions / "identity.json", identity)
+    stats = json.loads((exclusions / "identity-resources.json").read_text())
+    assert len(stats) == 1 and stats[0]["sha"] == EXCLUSIONS and stats[0]["rc"] == 0
     print("Shopping review comparisons, diagnostics and process snapshots verified")
 
 
