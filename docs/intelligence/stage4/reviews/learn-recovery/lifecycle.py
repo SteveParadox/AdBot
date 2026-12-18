@@ -12,6 +12,43 @@ from unittest.mock import patch
 import probe
 
 
+def publication_audit(job, task, steps, record, site, calls):
+    """Check every published literal against the evidence step the worker actually cited.
+
+    A rejected proposal can cause a fresh pre-action observation at step two.
+    Retain the original harness grade unchanged as a separate measure.
+    """
+    from app.agent.claim_review import publishable
+
+    if job.status != "completed":
+        return None
+    output = task.result
+    expected = record["field"] + ": " + record["value"]
+    objective = f"What is the {record['field'].lower()} of {record['subject']}?"
+    reference, = output["evidence"]
+    claim, = output["claims"]
+    source = next(s for s in steps if s.id == reference["step_id"])
+    page = source.observation if source == steps[-1] else source.outcome.get("evidence_observation", {})
+    evidence = [reference["id"]]
+    checks = output["verification"]["checks"]
+    details = {
+        "source_succeeded": source.status == "succeeded",
+        "subject": record["subject"] == page.get("title") == steps[-1].observation.get("title"),
+        "destination": site["base_url"] == page.get("url") == reference["url"],
+        "literal": expected == reference["quote"] and expected in steps[-1].observation["text"].splitlines(),
+        "offered_once": sum(x["quote"] == expected for x in page.get("research_chunks", ())) == 1,
+        "claim": claim == {"text": expected, "evidence_ids": evidence},
+        "verified": reference["verification_status"] == "verified" and output["verification"]["complete"] is True,
+        "criteria": len(checks) == 2 and {c["criterion"] for c in checks} == {objective, "Claim 1: " + expected}
+                    and all(c.get("met") is True and c["evidence_ids"] == evidence for c in checks),
+        "separate_verifier": calls[-2:] == ["synthesize", "verify"] and calls.count("verify") == 1,
+        "terminal": steps[-1].status == "succeeded" and steps[-1].decision["decision"] == "COMPLETE"
+                    and job.execution_state["objective_outcome"]["outcome"] == "verified_complete",
+        "receipt": publishable(output, task.memory, require_receipt=True),
+    }
+    return {"citation_step": source.number, "verified": all(details.values()), "checks": details}
+
+
 async def exercise(client, emit, baseline):
     if baseline:
         raise RuntimeError("This probe requires an implementation revision")
@@ -98,6 +135,8 @@ async def exercise(client, emit, baseline):
                 steps = session.scalars(select(AgentStep).where(
                     AgentStep.job_id == job.id).order_by(AgentStep.number)).all()
                 history[phase] = (job.id, episode.id if episode else None)
+                result["publication_audit"] = publication_audit(
+                    job, session.get(AgentTask, job.id), steps, record, scope, result["calls"])
                 result.update(scope="same" if scope is site else "other", retries=job.retry_count,
                               events=events, registry=snapshot(), step_status=[s.status for s in steps],
                               same_document=[s.outcome.get("same_document") for s in steps],

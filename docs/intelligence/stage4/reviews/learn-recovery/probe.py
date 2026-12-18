@@ -95,7 +95,7 @@ async def run(client, emit, baseline):
             if len(versions) != 1:
                 raise RuntimeError("Expected one candidate after two verified jobs")
             candidate = versions[0]
-            active = harness.review(client, candidate, "approve")
+            harness.review(client, candidate, "approve")
 
         await trial("unchanged")
         await trial("unchanged-tight", limit=2)
@@ -115,6 +115,7 @@ def main():
     args = parser.parse_args()
     root = Path.cwd()
     rev = git("rev-parse", "--verify", "--end-of-options", args.revision + "^{commit}")
+    app_tree = git("rev-parse", rev + ":backend/app")
     signature = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     started = time.perf_counter()
     if sys.platform.startswith("linux"):
@@ -130,7 +131,7 @@ def main():
         sys.path[0:0] = [str(folder / "scripts"), str(folder / "backend" / "tests")]
         from benchmark_stage4_memory import configure
         config = configure(folder, folder)
-        config.update(commit=rev, driver=DRIVER, script_sha256=signature, models="simulated",
+        config.update(commit=rev, app_tree=app_tree, driver=DRIVER, script_sha256=signature, models="simulated",
                       tokenizer="ceiling of UTF8 JSON bytes divided by four", real_calls=0, paid_calls=0)
         from app.main import app
         from fastapi.testclient import TestClient
