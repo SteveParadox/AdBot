@@ -28,15 +28,19 @@ def interval(hits, total):
     return [round((p + term / 2 + sign * error) / (1 + term), 5) for sign in (-1, 1)]
 
 
-def metrics(rows, labels, browser):
+def metrics(rows, labels, browser, counts):
     correct = {}
     missing, false, denied = [], [], []
     passed = 0
     for row in rows:
         key = row["key"]
-        require(row["mode"] == ("paired" if row["parallel"] else "inline"), "mode mismatch")
-        require(row["observations"] == 3 and row["roles"][:2] == ["analyst", "critic"], "missing review")
-        require(row["units"] == (len(row["roles"]) if row["parallel"] else 0), "wrong delegation charge")
+        # The DOM collector deduplicates equal quotations. The production
+        # coordinator keeps two-observation reviews inline on both arms.
+        expected = counts[key] if browser else 3
+        delegated = row["parallel"] and expected > 2
+        require(row["mode"] == ("paired" if delegated else "inline"), "mode mismatch")
+        require(row["observations"] == expected and row["roles"][:2] == ["analyst", "critic"], "missing review")
+        require(row["units"] == (len(row["roles"]) if delegated else 0), "wrong delegation charge")
         if browser:
             ran = row["all_observed"] and row["visits"] == 1
             accepted = row["published"] or row["status"] == "completed"
@@ -66,6 +70,7 @@ def metrics(rows, labels, browser):
         "negative_attempts": sum(not labels[row["key"]] for row in rows),
         "positive_attempts": sum(labels[row["key"]] for row in rows),
         "delegated_units": sum(r["units"] for r in rows),
+        "delegated_reviews": sum(r["mode"] == "paired" for r in rows),
         "peak_state_bytes": max(r["state_bytes"] for r in rows),
     }
     for k in ("elapsed_ms", "cpu_ms"):
@@ -97,8 +102,10 @@ def grade(path):
     actual = {(r["key"], r["parallel"], r["trial"]) for r in rows}
     require(actual == expected and len(rows) == len(expected), "missing or duplicated episode")
     result = {"trace_sha256": digest(path), "revision": trace["revision"], "peak_rss_kib": trace["peak_rss_kib"]}
+    counts = {item["key"]: len(set(item["observations"])) for item in cases}
     for mode in ("inline", "paired"):
-        result[mode] = metrics([row for row in rows if row["mode"] == mode], labels, browser)
+        result[mode] = metrics([row for row in rows if row["parallel"] == (mode == "paired")],
+                               labels, browser, counts)
     if not browser:
         graph = trace["graph"]
         require({r["key"] for r in graph} == set(labels) and len(graph) == len(labels), "incomplete graph")
