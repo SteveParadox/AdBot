@@ -1017,7 +1017,7 @@ class Research:
         """Reconcile answer coverage with all preceding retrieval and claim checks."""
         checks = self.evidence_graph["objective_checks"]
         missing = list(checks["missing"])
-        if self.evidence_graph["conflicts"]:
+        if self.evidence_graph["conflicts"] and "conflicting_evidence" not in missing:
             missing.append("conflicting_evidence")
         if self.metrics["invalid_citation_claims"]:
             missing.append("invalid_citations")
@@ -1036,6 +1036,9 @@ class Research:
                 self.notes.append(f"Fact requirement {i} has {count} distinct supported facts. "
                                   f"The requested maximum is {row['maximum']}.")
         inventory = checks.get("shopping")
+        if inventory and inventory["price_conflicts"]:
+            self.notes.append("A listed price conflicts with another statement on the same page. "
+                              "The disputed offer is excluded from the verified count.")
         if inventory and inventory["shortfall"]:
             self.notes.append(f"Verified {inventory['verified']} distinct {inventory['unit']} with eligible offers. "
                               f"The requested minimum is {inventory['minimum']}.")

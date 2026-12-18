@@ -1,10 +1,15 @@
 """Independent purchase evidence checks at initial ranking, resume and publication."""
 
+from collections import defaultdict
+from decimal import Decimal
 import json
 import re
 
 from .coverage import fact_audit
 from .evidence import _offer_url, market_hint, rank_products, valid_reference
+from .graph import Observations
+from .integrity import NUMBER
+from .measurement_frame import field_measurement
 from .ranking import supporting_lineages
 from .requirements import source_limit
 from .shopping import norm
@@ -80,14 +85,44 @@ def _mentions(fact, product):
         return True
     text = " ".join(fact["text"].split()).casefold()
     return any(name and re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)", text)
-               for name in (norm(product["name"]), norm(product["model"])) if len(name) >= 2)
+               for name in (norm(product["name"]), norm(product["model"]))
+               if len(name) >= 2 and any(c.isalpha() for c in name))
+
+
+def _price_conflicts(eligible, evidence):
+    """Compare direct present-tense price statements only within the same page.
+
+    Different sellers can legitimately quote different amounts. The shared
+    measurement index also keeps currency, rate, qualifiers and negation.
+    Uncited observations can veto a claim but can never supply missing support.
+    """
+    pages = defaultdict(list)
+    for item in eligible:
+        amount = field_measurement(item["name"], "price", (item["currency"], Decimal(item["price"])))
+        if amount:
+            pages[item["source_id"]].append((item["evidence_id"], amount))
+    quotes = defaultdict(dict)
+    for identifier, row in evidence.items():
+        if row["source_id"] in pages and row["kind"] == "quote" and NUMBER.search(row["quote"]):
+            quotes[row["source_id"]][identifier] = row
+    conflicts = {}
+    for source, excerpts in quotes.items():
+        observations = Observations(excerpts)
+        for offer, amount in pages[source]:
+            if contrary := observations.contrary_measurement(amount):
+                conflicts[offer] = sorted(contrary)
+    return conflicts
 
 
 def objective_checks(question, products, claims, evidence, sources):
     """Count direct, ranked observation witnesses separately from narrative claims."""
     request = purchase_request(question)
-    selected = distinct(request, [p for p in products if request.eligible(p)])
+    eligible = [p for p in products if request.eligible(p)]
+    conflicts = _price_conflicts(eligible, evidence)
+    selected = distinct(request, [p for p in eligible if p["evidence_id"] not in conflicts])
     missing = []
+    if conflicts:
+        missing.append("conflicting_evidence")
     if request.unresolved:
         missing.append("purchase_scope")
     if len(selected) < request.minimum:
@@ -118,6 +153,7 @@ def objective_checks(question, products, claims, evidence, sources):
             "unit": request.unit, "minimum": request.minimum, "maximum": request.maximum,
             "verified": len(selected), "shortfall": max(request.minimum - len(selected), 0),
             "evidence_ids": [p["evidence_id"] for p in selected],
+            "price_conflicts": conflicts,
         },
     }
 
@@ -138,5 +174,7 @@ def current_review(runner):
     verdict = result["verification"]
     return (expected == result["evidence_graph"]["objective_checks"]
             and verdict["shopping"] == expected["shopping"]
+            and (not expected["shopping"]["price_conflicts"] or verdict["outcome"] == "unresolved")
+            and (not result["evidence_graph"]["conflicts"] or not verdict["complete"])
             and set(expected["missing"]) <= set(verdict["missing"])
             and not (verdict["complete"] and verdict["missing"]))

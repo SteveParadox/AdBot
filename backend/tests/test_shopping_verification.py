@@ -182,3 +182,49 @@ async def test_presentation_cannot_promote_a_partial_verdict():
     result["quality"] = "complete"
     result["verification"].update(complete=True, outcome="verified_complete", missing=[])
     assert not publishable(runner(session, result), time.time())
+
+
+@pytest.mark.parametrize("predicate,conflict", [
+    ("costs €81.", True),
+    ("is priced at 61 EUR.", True),
+    ("does not cost €45.50.", True),
+    ("costs €45.50.", False),
+    ("does not cost €70.", False),
+    ("was priced at €60.", False),
+    ("costs €60 per month.", False),
+    ("costs €100 with installation.", False),
+    ("pedestal costs €65.", False),
+    ("costs £60.", False),
+    ("weighs 32 kg.", False),
+])
+async def test_current_price_must_agree_with_direct_prose_about_the_same_offer(predicate, conflict):
+    session = purchase("Find two fountains under €50.")
+    name = "Valley Exposition Art Nouveau fountain"
+    add(session, 1, name=name, claim=f"The {name} {predicate}")
+    add(session, 2, model="M71")
+    await assert_verdict(session, 1 if conflict else 2, not conflict)
+
+
+async def test_even_unquoted_price_disagreement_keeps_a_reference_and_blocks_promotion():
+    session = purchase("Find one fountain under €50.")
+    name = "Valley Exposition Art Nouveau fountain"
+    add(session, 1, name=name, claim=f"The {name} costs €96.")
+    identifier, = session.claims.pop()["evidence"]
+    add(session, 2)
+    add(session, 3)
+    result = await session.run()
+    verdict = result["verification"]
+    assert verdict["outcome"] == "unresolved"
+    assert verdict["shopping"]["price_conflicts"] == {session.products[0]["evidence_id"]: [identifier]}
+    assert publishable(runner(session, result), time.time())
+    verdict.update(complete=True, outcome="verified_complete", missing=[])
+    result["quality"] = "complete"
+    assert not publishable(runner(session, result), time.time())
+
+
+async def test_another_shop_can_have_its_own_price():
+    session = purchase("Find two offers for the same model under €50.")
+    name = "Valley Exposition Art Nouveau fountain"
+    add(session, 1, name=name, claim=f"The {name} costs €45.50.")
+    add(session, 2, name=name, price="39")
+    await assert_verdict(session, 2, True, unit="offers")
