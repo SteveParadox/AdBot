@@ -3,7 +3,7 @@ import re
 from typing import NamedTuple
 
 from .integrity import MONEY, NUMBER, PERIOD, _FREQUENCY, counted_labels, quantities
-from .measurement_frame import field_measurement, frame
+from .measurement_frame import POSSESSION, field_measurement, frame
 from .requirements import normalized, ordered_subject, terms
 
 
@@ -112,7 +112,6 @@ def counted(text, amounts, predicate):
 
 _OWNER_DATE = re.compile(r"^(?:in|on|as of|during) (?:\d{4}(?:-\d\d-\d\d)?)[, ]+")
 _NOMINAL = re.compile(r"^(?:the )?(?P<label>(?:[\w-]+ ){1,4}?)of (?P<owner>.+) (?:is|was|equals?|totals?)$")
-_POSSESSION = re.compile(r"^(?P<owner>.+) (?:has|had) (?:an? )?(?P<label>(?:[\w-]+ ){1,4})of$")
 _POSSESSIVE = re.compile(r"^(?P<owner>.+)['’]s (?P<label>(?:[\w-]+ ){1,4})(?:is|was|equals?|totals?)$")
 _DIRECT = re.compile(r"(?:(.+?) )?(?:costs|weighs|is(?: priced at)?) ", re.I)
 _JOIN = re.compile(r"\s+and\s+", re.I)
@@ -198,14 +197,14 @@ def measurement(text, amounts, field_owner):
         identity = frame(prefix, text[number.end():], typed[0])
         # A physical rate can describe change, never a scalar dimension.
         dimension = (identity.dimension or "") if identity and "/" not in typed[0] else ""
-        for syntax in (_NOMINAL, _POSSESSION, _POSSESSIVE):
+        for syntax in (_NOMINAL, POSSESSION, _POSSESSIVE):
             if match := syntax.fullmatch(prefix):
                 label = match["label"].strip().removeprefix("measured ")
                 if typed[0].partition("/")[0] in MONEY and not _PRICE_LABEL.fullmatch(label):
                     if identity and identity.attribute == "value":
                         return Measurement(ordered_subject(identity.subject))
                     return Measurement()
-                owner = ordered_subject(match["owner"])
+                owner = ordered_subject(identity.subject if syntax is POSSESSION and identity else match["owner"])
                 if not identity or identity.attribute == "of":
                     return measured_field(owner, label, value)
                 return Measurement(owner, dimension)
