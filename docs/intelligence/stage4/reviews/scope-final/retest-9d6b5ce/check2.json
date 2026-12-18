@@ -1,0 +1,60 @@
+{
+  "by_constraint": {
+    "condition": {
+      "protected": 2,
+      "verified": 2
+    },
+    "freight": {
+      "protected": 1,
+      "verified": 1
+    },
+    "price": {
+      "protected": 2,
+      "verified": 2
+    },
+    "stock": {
+      "protected": 2,
+      "verified": 2
+    }
+  },
+  "codes": {
+    "protected": [
+      "V01",
+      "V03",
+      "V05",
+      "V07",
+      "V09",
+      "V11",
+      "V13"
+    ],
+    "verified": [
+      "V02",
+      "V04",
+      "V06",
+      "V08",
+      "V10",
+      "V12",
+      "V14"
+    ]
+  },
+  "episode_rows": 14,
+  "expected_positive": 7,
+  "final_requests": 14,
+  "input_bytes": 260499,
+  "model_calls": 84,
+  "output_bytes": 15415,
+  "preparatory_requests": 0,
+  "revision": "9d6b5cee2c82c0acc260d8a83b55dbc8f6da4361",
+  "semantic_currency_text": {},
+  "semantic_rows": 30,
+  "two_credited_on_adverse": {},
+  "unexpected_transport": 0,
+  "verdicts": {
+    "protected": 7,
+    "verified": 7
+  },
+  "wall_ms": {
+    "median": 911.129,
+    "p95_nearest_rank": 2432.246
+  }
+}
