@@ -9,6 +9,7 @@ from .classification import (
     _denied, _forms, _label, direct_assessment, identity_signals, literal_label_equal, membership_topic, opposite_label,
     safe_excerpt, same_label,
 )
+from .discourse import independent_statement
 from .evidence_roles import has_denial, label_needs_review, secondary_role, status_only
 from .membership_calibration import distribution, log_odds, verdict
 from .membership_rerank import Probes, corroborates
@@ -141,6 +142,11 @@ def prepare(item):
             and len(description) <= 480 and not same_label(label, subject)):
         if current := separate_activity(description, subject, reading):
             return Review(subject, description, reading, False, supporting=current, exclusion_only=True)
+    if ((unresolved or reading.secondary) and not (positive or negative or reading.excluded_audience)
+            and len(description) <= 480 and not same_label(label, subject)):
+        if scoped := independent_statement(item, subject, reading):
+            statement, exclusions = scoped
+            return Review(subject, description, reading, False, supporting=statement, exclusion_only=exclusions)
     if reading.conflict:
         return _result(item, method="conflict")
     if reading.excluded_audience:
