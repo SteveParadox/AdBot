@@ -342,6 +342,10 @@ def _confirmed(result, memory, *, assisted_projection=False):
     if not _reviewed(claims, memory, stored, verification):
         return False
     from .answer_scope import question_gaps, research_gaps
+    from .source_scope import supported as source_supported
+
+    if not source_supported(planning.get("specification", {}), memory, evidence):
+        return False
 
     checks = verification.get("checks") or []
     if not checks or any(c.get("met") is not True or not c.get("evidence_ids")

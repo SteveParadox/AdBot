@@ -122,7 +122,7 @@ def title_navigation_candidate(observation, objective, policy, excluded):
     return navigation_candidate({**observation, "elements": matching}, objective, policy, excluded=excluded)
 
 
-def _source_names(destination):
+def source_names(destination):
     """Keep distinguishing qualifiers, including numbers, in their original order."""
     tokens = re.findall(r"[^\W_]+", destination)
     if tokens and tokens[0].casefold() in {"the", "a", "an"}:
@@ -138,9 +138,11 @@ def _source_names(destination):
 
 def requested_link(observation, destination, policy, excluded):
     """Navigate only a distinct, observed destination matching the requested source."""
-    if any(dialog.get("visible") for dialog in observation.get("dialogs", [])):
+    if not usable_document(observation.get("http_status")) or any(
+        dialog.get("visible") for dialog in observation.get("dialogs", [])
+    ):
         return None
-    full, wanted = _source_names(destination)
+    full, wanted = source_names(destination)
     if not wanted or not concepts(destination):
         return None
     skip = {canonical_url(url) for url in excluded} | {canonical_url(observation["url"])}

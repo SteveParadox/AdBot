@@ -223,6 +223,12 @@ def informational_question(objective):
     ))
 
 
+QUESTION_PREFIX = (
+    r"^(?:please )?(?:(?:open|visit|go to|navigate to) (?P<destination>[^.!?;]{1,160})[.;] )?"
+    r"(?:(?P<attribution>according to|based on|using|from|in|on) (?P<reference>[^,?!;]{1,140}), )?"
+)
+
+
 def factual_question(objective, *, compound=False):
     """Recognize a read-only question, optionally preceded by a source to open."""
     from .semantic_routing import read_only_candidate
@@ -237,8 +243,7 @@ def factual_question(objective, *, compound=False):
         # runner's direct lookup path stays limited to simple questions.
         text = leading_question(text)
     return re.match(
-        r"^(?:please )?(?:(?:open|visit|go to|navigate to) (?P<destination>[^.!?;]{1,160})[.;] )?"
-        r"(?:(?:according to|based on|using|from|in|on) [^,?!;]{1,140}, )?"
+        QUESTION_PREFIX +
         r"(?:(?:who|what|when|where|which|why|how (?:many|much|long|often|far|soon)|"
         r"do(?:es)?|did|have|has|was|were|will|can)\b.+\?$|"
         # Without a question mark, require an interrogative construction
