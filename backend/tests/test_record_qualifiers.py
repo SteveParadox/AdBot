@@ -167,3 +167,24 @@ def test_a_functional_paraphrase_remains_reviewable_only_without_a_material_qual
     row["quote"] += ". Claim status: Invalid"
     assert not reviewable(ENTITY, row)
     assert not grounded_assessment("match", prose, row, ENTITY)
+
+
+@pytest.mark.parametrize("predicate,adverse", [
+    ("available", False), ("approved", False), ("confirmed", False),
+    ("discontinued", True), ("cancelled", True), ("unconfirmed", True),
+    ("invalidated", True), ("superseded", True), ("rejected", True),
+])
+def test_status_has_same_scope_in_a_boolean_heading_and_a_value(predicate, adverse):
+    for header, value, veto in (
+        ("Listing status", predicate, adverse),
+        (f"Listing {predicate}", "Yes", adverse),
+        (f"Listing {predicate}", "No", not adverse),
+    ):
+        expected = ("unknown", None) if veto else ("match", CLAIM)
+        table = capture((header, value))
+        listing = card(f"{header}: {value}")
+        assert classify(table) == expected
+        assert direct_assessment(ENTITY, listing) == expected
+        assert supported_membership(table, ENTITY, "match", CLAIM) is not veto
+        assert grounded_assessment("match", CLAIM, listing, ENTITY) is not veto
+        assert evaluate([listing], model=object())[0]["prediction"] == expected[0]
