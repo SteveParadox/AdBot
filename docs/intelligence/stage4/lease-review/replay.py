@@ -23,6 +23,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[4]
 TEST = Path("tests/test_stage4_lease_coordination.py")
+ASSIGNMENT = Path("tests/test_stage4_assignment_recovery.py")
 ORIGINAL = [
     "tests/test_api.py::test_expired_worker_recovery_and_fencing",
     "tests/test_api.py::test_simultaneous_claim_has_one_winner",
@@ -84,7 +85,9 @@ def run():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("revision")
     parser.add_argument("--database", required=True, choices=["sqlite", "postgres"])
-    parser.add_argument("--original", action="store_true")
+    suite = parser.add_mutually_exclusive_group()
+    suite.add_argument("--original", action="store_true")
+    suite.add_argument("--assignment", action="store_true")
     args = parser.parse_args()
     os.chdir(ROOT)
     sha = subprocess.check_output(["git", "rev-parse", "--verify", "--end-of-options",
@@ -104,7 +107,9 @@ def run():
         os.chdir(temp / "backend")
         sys.path.insert(0, os.getcwd())
         shutil.copyfile(ROOT / "backend" / TEST, TEST)
-        nodes = ORIGINAL if args.original else [str(TEST)]
+        if args.assignment:
+            shutil.copyfile(ROOT / "backend" / ASSIGNMENT, ASSIGNMENT)
+        nodes = ORIGINAL if args.original else [str(ASSIGNMENT if args.assignment else TEST)]
         with fresh_database(args.database, temp) as uri:
             os.environ["ADBOT_TEST_DATABASE_URL"] = uri
             with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
@@ -122,8 +127,11 @@ def run():
         os.chdir(ROOT)
     print(json.dumps({
         "revision": sha, "database": args.database, "version": version, "python": platform.python_version(),
-        "suite": "original" if args.original else "lease-review-v1", "model_calls": 0, "browser_actions": 0,
+        "suite": "original" if args.original else "assignment-review-v1" if args.assignment else "lease-review-v1",
+        "model_calls": 0, "browser_actions": 0,
         "test_sha256": hashlib.sha256((ROOT / "backend" / TEST).read_bytes()).hexdigest(),
+        **({"assignment_sha256": hashlib.sha256((ROOT / "backend" / ASSIGNMENT).read_bytes()).hexdigest()}
+           if args.assignment else {}),
         "pytest_exit": int(status), "elapsed_ms": elapsed, "outcomes": Counter(r["outcome"] for r in results.rows),
         "cases": results.rows,
     }, indent=2))

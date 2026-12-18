@@ -15,3 +15,7 @@ The new synthetic tests passed 9/23 on SQLite and 9/25 on PostgreSQL. The two ad
 ## Design constraints
 
 The job remains the authority for all worker operations. Renewals must acquire the job write barrier, refresh ownership and validate the complete claim after all dependent locks. Lost or transferred resources cannot be extended. Recovery must release only the prior token's resources. A paused agent or one awaiting user action retains a valid lease. No change may create a new task engine or relax approval rules, cancellation, quota checks or the existing uncertain-outcome rules.
+
+## Follow-up review
+
+The first repair passed 23/23 SQLite and 25/25 PostgreSQL cases. I then exercised network assignment writes, duplicate delivery and capacity loss during initialization separately. On the original revision both backends passed 3/12. The remaining failures included rebinding an expired or inactive assignment, overwriting a changed route, updating a route after a lock wait passed expiry, dispatching with missing resources, and an execution reservation that outlived the base claim. The last case also checks that duplicate delivery does not launch a second runner. The original duplicate exclusion succeeded, but its deadline differed from the job's earlier deadline.
