@@ -1,0 +1,61 @@
+{
+  "revision": "c45b63a03cd74b3b2c49c96cfffe370dfeb45160",
+  "cases": {
+    "In 2022, according to the Bay Almanac, what was the width of Keld Pier?": {
+      "source": "the Bay Almanac",
+      "route": true,
+      "periods": [
+        "2022"
+      ],
+      "undated": [
+        "question_focus"
+      ],
+      "dated": [],
+      "other": [
+        "question_focus"
+      ]
+    },
+    "According to the Bay Almanac, in 2022, what was the width of Keld Pier?": {
+      "source": "the Bay Almanac",
+      "route": true,
+      "periods": [
+        "2022"
+      ],
+      "undated": [
+        "question_focus"
+      ],
+      "dated": [],
+      "other": [
+        "question_focus"
+      ]
+    },
+    "From 2020 to 2022, according to the Bay Almanac, what was the width of Keld Pier?": {
+      "source": "the Bay Almanac",
+      "route": true,
+      "periods": [
+        "2020..2022"
+      ],
+      "undated": [
+        "question_focus"
+      ],
+      "dated": [],
+      "other": [
+        "question_focus"
+      ]
+    },
+    "According to the Bay Almanac, from 2020 to 2022, what was the width of Keld Pier?": {
+      "source": "the Bay Almanac",
+      "route": true,
+      "periods": [
+        "2020..2022"
+      ],
+      "undated": [
+        "question_focus"
+      ],
+      "dated": [],
+      "other": [
+        "question_focus"
+      ]
+    }
+  }
+}
