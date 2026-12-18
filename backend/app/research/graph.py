@@ -32,6 +32,12 @@ def _period_frame(sentence):
     return "", sentence
 
 
+def _measured(identity, unit, value, period="", negative=False):
+    yield ("opposite_polarity", "amount", identity, unit, period, value), negative
+    if not negative:
+        yield ("different_value", "measurement", identity, unit, period), value
+
+
 def _statements(text):
     for sentence in statements(text):
         if "?" in sentence or not sentence.strip():
@@ -72,9 +78,7 @@ def _statements(text):
         negative = bool(NEGATION.search(sentence))
         identify = denied_frame if negative else measurement_frame
         if identity := identify(lead, sentence[match.end():], unit):
-            yield ("opposite_polarity", "amount", identity, unit, period, value), negative
-            if not negative:
-                yield ("different_value", "measurement", identity, unit, period), value
+            yield from _measured(identity, unit, value, period, negative)
         if negative:
             continue
         frame = tuple("is" if word in {"equals", "equal"} else word for word in
@@ -96,7 +100,7 @@ def _bound_measurement(key, heading):
 class Observations:
     """Index bounded quotes once, including observations outside a synthesis batch."""
 
-    def __init__(self, evidence, *, checkpoint=None, headings=None):
+    def __init__(self, evidence, *, checkpoint=None, headings=None, field_measurement=None):
         self.index = defaultdict(dict)
         self.headings = headings
         self.quoted = set()
@@ -107,6 +111,11 @@ class Observations:
             if "than" in row["quote"].casefold():
                 self.quoted.add(" ".join(row["quote"].split()).rstrip("."))
             extract = table_statements if row.get("kind") == "structured" else _statements
+            if field_measurement and (amount := field_measurement(identifier)):
+                for key, value in _measured(*amount):
+                    self._index(key, value, identifier)
+                    if headings:
+                        self._index(_bound_measurement(key, ""), value, identifier)
             for key, value in extract(row["quote"]):
                 self._index(key, value, identifier)
                 if headings and (scoped := _bound_measurement(key, headings[identifier])):
@@ -147,7 +156,6 @@ class Observations:
         return ()
 
     def contrary(self, text, *, table=False, claim=None, reference=None):
-        contrary = {}
         candidates = table_statements(text, claim) if table else _statements(text)
         if self.headings and reference is not None:
             # A short name can appear under several different product headings.
@@ -155,6 +163,13 @@ class Observations:
             candidates = list(candidates)
             candidates = [(bound, value) for key, value in candidates
                           if (bound := _bound_measurement(key, self.headings[reference]))] or candidates
+        return self._opposition(candidates)
+
+    def contrary_measurement(self, amount):
+        return self._opposition(_measured(*amount))
+
+    def _opposition(self, candidates):
+        contrary = {}
         for key, value in candidates:
             for observed, identifier in self.index.get(key, {}).items():
                 if observed != value:

@@ -5,6 +5,7 @@ from functools import cached_property
 import re
 
 from ..research.integrity import NUMBER, adjacent_field_conflict, invalid_calendar_field, quantities
+from ..research.measurement_frame import field_measurement
 from ..research.requirements import normalized
 from ..research.table_fields import TableField
 
@@ -53,11 +54,22 @@ class Observation:
             return normalized(label), value
         return None
 
+    @cached_property
+    def measurement(self):
+        if self.field:
+            label, amount = self.field
+            if isinstance(amount, frozenset) and len(amount) == 1:
+                return field_measurement(self.heading, label, next(iter(amount)))
+
 
 class FieldReview:
     def __init__(self, rows, assertions):
         self.rows = {key: observed for key, row in rows.items() if (observed := Observation.snapshot(row))}
         self.references = {item.number: item.references for item in assertions}
+
+    def measurement(self, key):
+        if row := self.rows.get(key):
+            return row.measurement
 
     def reconcile(self, number, text, contrary, checkpoint):
         """A changed field under another heading is not a conflict.
@@ -89,7 +101,8 @@ class FieldReview:
                 if not target.heading and not local:
                     continue
                 if other.field and other.field[0] == target.field[0] and other.field[1] != target.field[1]:
-                    contrary[other_key] = "different_value"
+                    if not target.measurement or target.measurement != other.measurement:
+                        contrary[other_key] = "different_value"
                 elif local and adjacent_field_conflict(target.quote, other.quote):
                     contrary[other_key] = "invalid_record"
                 if len(contrary) >= 4:

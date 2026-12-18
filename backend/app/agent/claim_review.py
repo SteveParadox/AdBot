@@ -51,7 +51,8 @@ class _Counterevidence:
         with self._lock:
             if self._index is None:
                 self._index = Observations({key: {"quote": quote} for key, quote in self._rows},
-                                           checkpoint=checkpoint, headings=self._headings)
+                                           checkpoint=checkpoint, headings=self._headings,
+                                           field_measurement=self._fields.measurement)
         return self._index.contrary(text, reference=reference)
 
     def scoped(self, number, text, checkpoint):
@@ -59,7 +60,16 @@ class _Counterevidence:
         if not opposing and self._index.quoted:
             with self._lock:
                 opposing.update(dict.fromkeys(self._index.quoted_conflict(text, checkpoint), "different_value"))
-        return self._fields.reconcile(number, text, opposing, checkpoint)
+        opposing = self._fields.reconcile(number, text, opposing, checkpoint)
+        if not opposing:
+            # Keep full source identity when comparing a selected short
+            # field to an explicit predicate elsewhere in the evidence.
+            for key in self._fields.references.get(number, ()):
+                if amount := self._fields.measurement(key):
+                    opposing.update(self._index.contrary_measurement(amount))
+                    if opposing:
+                        break
+        return opposing
 
 
 def challenge(statements, observations, checkpoint=None):

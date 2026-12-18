@@ -59,3 +59,60 @@ def test_table_field_and_colon_form_of_same_subject_conflict():
     b = {"quote": "Price: €5", "heading": "Tropic", "step_id": 4, "extraction_method": "rendered_dom"}
     assert disputed({"0":a, "1":b})
     assert disputed({"0":b, "1":a})
+
+
+@pytest.mark.parametrize("layout", ["horizontal", "vertical", "colon"])
+@pytest.mark.parametrize("quote,conflict", [
+    ("Tropic costs €33.", True),
+    ("The price of Tropic is €32.", True),
+    ("Tropic does not cost €42.", True),
+    ("Tropic does not cost €35.", False),
+    ("Tropic costs €42.00.", False),
+    ("Tropic costs €39 per month.", False),
+    ("Tropic costs €39 in Milan.", False),
+    ("Tropic costs €39 in 2018.", False),
+    ("Tropic was priced at €39.", False),
+    ("Tropic Pro costs €39.", False),
+    ("Tropic saves €39.", False),
+    ("Tropic costs $39.", False),
+])
+def test_direct_field_disputes_prose_in_either_order(layout, quote, conflict):
+    a = row("Tropic", "€42", horizontal=layout == "horizontal")
+    if layout == "colon":
+        a = {"quote": "Price: €42", "heading": "Tropic", "extraction_method": "rendered_dom"}
+    b = {"quote": quote, "extraction_method": "rendered_dom", "heading": "Catalog"}
+    assert disputed({"0": a, "1": b}) is conflict
+    assert disputed({"0": b, "1": a}) is conflict
+
+
+@pytest.mark.parametrize("field,quote,conflict", [
+    ("Monthly cost: £35", "Tropic costs £40 per month.", True),
+    ("Monthly cost: £35", "Tropic costs £40 per year.", False),
+    ("Weekly price: £35/month", "Tropic costs £40 per month.", False),
+    ("Shipping cost: £35", "Tropic costs £40.", False),
+    ("Height: 234 cm", "Tropic is 2.34 m tall.", False),
+    ("Height: 234 cm", "Tropic is 3 m tall.", True),
+    ("Height: 234 cm", "Tropic is 3 m wide.", False),
+    ("Weight: 65 kg", "Tropic weighs 80000 g.", True),
+    ("Weight: 65 kg", "Tropic weighs 65000 g.", False),
+    ("Weight: 65 kg maximum", "Tropic weighs 80 kg.", False),
+    ("Price: 42 kg", "Tropic costs €39.", False),
+])
+def test_only_comparable_measurements_can_dispute_prose(field, quote, conflict):
+    a = {"quote": field, "heading": "Tropic", "extraction_method": "rendered_dom"}
+    b = {"quote": quote, "extraction_method": "rendered_dom", "heading": "Catalog"}
+    assert disputed({"0": a, "1": b}) is conflict
+    assert disputed({"0": b, "1": a}) is conflict
+
+
+@pytest.mark.parametrize("other,conflict", [
+    ("Weight: 5000 g", False),
+    ("Weight: 5001 g", True),
+    ("Weight: 5000", True),
+    ("Weight: 5 kg excluding battery", True),
+])
+def test_same_dimension_and_amount_across_scales(other, conflict):
+    a = {"quote": "Weight: 5 kg", "heading": "Gable", "extraction_method": "rendered_dom"}
+    b = {**a, "quote": other}
+    assert disputed({"0": a, "1": b}) is conflict
+    assert disputed({"0": b, "1": a}) is conflict

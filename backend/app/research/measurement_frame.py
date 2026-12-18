@@ -25,6 +25,7 @@ _DIMENSIONS = {"tall": "height", "high": "height", "long": "length", "wide": "wi
 _PHYSICAL = frozenset(_DIMENSIONS.values()) | {"weight", "mass", "altitude", "elevation"}
 _ALIASES = {"cost": "price", "costs": "price", "weighs": "weight", "weighed": "weight"}
 _NOUN = r"(?:price|cost|weight|mass|height|width|depth|length|elevation|altitude)"
+_FIELD = re.compile(rf"(?:(\w+) )?({_NOUN})(?: \((\w+)\))?")
 _NAME = r"[\w'-]+(?: [\w'-]+){0,11}"
 _OF = re.compile(rf"(?:(\w+) )?({_NOUN}) of ({_NAME}) (is|was)")
 _NAMED = re.compile(rf"({_NAME}?)(?:'s)? (?:({'|'.join(_FREQUENCY)}|current) )?({_NOUN}) (is|was)")
@@ -58,6 +59,31 @@ def _label(noun, modifier, interval):
     if modifier and modifier != "current" and _FREQUENCY.get(modifier) != interval:
         return None
     return _ALIASES.get(noun, noun)
+
+
+def field_measurement(owner, label, amount):
+    """Bind a whole numeric field to a property, without inventing a sentence.
+
+    Only a named owner and an unqualified property in comparable units
+    can contradict prose. A rate must agree with any explicit denominator.
+    """
+    if not owner or len(owner) > 160 or not re.fullmatch(_NAME, name(owner)):
+        return None
+    match = _FIELD.fullmatch(normalized(label))
+    if not match or (match[1] and match[3]):
+        return None
+    unit, value = canonical_quantity(*amount)
+    base, _, interval = unit.partition("/")
+    modifier = match[1] or match[3]
+    if not interval and modifier in _FREQUENCY:
+        interval = _FREQUENCY[modifier]
+        unit = f"{unit}/{interval}"
+    attribute = _label(match[2], modifier, interval)
+    if not attribute:
+        return None
+    compatible_units = MONEY if attribute == "price" else _MASS if attribute in {"mass", "weight"} else _LENGTH
+    if base in compatible_units:
+        return Frame(name(owner), attribute, False, ""), unit, value
 
 
 def frame(prefix, suffix, unit):
