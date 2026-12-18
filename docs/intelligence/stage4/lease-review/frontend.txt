@@ -1,0 +1,10 @@
+> adbot-dashboard@1.0.0 build
+> tsc -b && vite build
+vite v7.3.7 building client environment for production...
+✓ 2748 modules transformed.
+✓ built in 19.07s
+> adbot-dashboard@1.0.0 test
+> vitest run --maxWorkers=1 --reporter=dot --no-color
+ Test Files  17 passed (17)
+      Tests  110 passed (110)
+   Duration  14.02s (transform 1.66s, setup 0ms, import 6.11s, tests 1.50s, environment 3ms)

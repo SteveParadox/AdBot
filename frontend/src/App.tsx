@@ -2,6 +2,7 @@ import { useWorkspaceEvents } from "./useWorkspaceEvents";
 import { useJobEvents } from "./useJobEvents";
 import { WorkspaceSearch } from "./WorkspaceSearch";
 import { JobFailure } from "./JobFailure";
+import { JobPauseControl } from "./JobPauseControl";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -1176,21 +1177,11 @@ function JobDetail({
           <div className="button-row">
             {!terminal(j.status) && (
               <>
-                <Button
-                  variant="outline"
-                  disabled={busy || j.status === "queued"}
-                  onClick={() =>
-                    run(() =>
-                      api(
-                        `/jobs/${id}/${j.status === "paused" ? "resume" : "pause"}`,
-                        token,
-                        "POST",
-                      ),
-                    )
-                  }
-                >
-                  {j.status === "paused" ? "Resume" : "Pause"}
-                </Button>
+                <JobPauseControl
+                  job={j}
+                  busy={busy}
+                  request={(action) => run(() => api(`/jobs/${id}/${action}`, token, "POST"))}
+                />
                 <Button
                   variant="destructive"
                   disabled={busy}
