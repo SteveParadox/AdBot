@@ -227,6 +227,19 @@ def test_negative_determiner_does_not_change_an_unrelated_object_or_authorize_a_
     assert evaluate([row], model=object())[0]["prediction"] != "match"
 
 
+@pytest.mark.parametrize("heading", [
+    "Accessory only", "Only spare batteries included", "Listing withdrawn", "No radios supplied",
+    "Product not included",
+])
+@pytest.mark.parametrize("confirmation", ["It is confirmed.", "This is correct.", "The statement is valid."])
+def test_answer_pronouns_cannot_erase_a_restrictive_heading(heading, confirmation):
+    row = card(f"{heading}: {confirmation}")
+    assert direct_assessment(ENTITY, row) == ("unknown", None)
+    assert not grounded_assessment("match", CLAIM, row, ENTITY)
+    assert evaluate([row], model=object())[0]["prediction"] == "unknown"
+    assert classify(capture((heading, confirmation))) == ("unknown", None)
+
+
 def test_a_functional_paraphrase_remains_reviewable_only_without_a_material_qualification():
     prose = "Enables crews to exchange voice communications at sea."
     row = {"name": "Delphi", "category": "", "quote": "Delphi " + prose, "description": prose}

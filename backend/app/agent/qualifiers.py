@@ -58,33 +58,40 @@ def _normalized(value):
 
 def _field(header, value, subject, name):
     """True means separate metadata, False means conflict, None means ordinary prose."""
+    key, atom = _normalized(header), _normalized(value)
+    note = key in {"note", "notes", "remark", "remarks", "comment", "comments"}
+    # A confirmation may refer to the heading. Independently inspect the
+    # value for its own restrictions. Either part can veto the assertion.
+    heading = _answer(key, atom, subject, name) if key and not note else None
+    if heading is False:
+        return False
+    if (not key or note) and _ADDITIONAL.fullmatch(atom):
+        return True
+    if statement := _STATEMENT.fullmatch(atom):
+        return _statement(statement, subject, name, prose=not key)
+    return False if note and context_veto(value, subject) else heading
+
+
+def _statement(statement, subject, name, *, prose):
     from .classification import same_label
 
-    key, atom = _normalized(header), _normalized(value)
-    prose = not key
-    note = key in {"note", "notes", "remark", "remarks", "comment", "comments"}
-    # A value may itself be a complete statement under an arbitrary
-    # heading. An unrecognized header must not erase its restrictions.
-    if not key or note or _STATEMENT.fullmatch(atom):
-        if _ADDITIONAL.fullmatch(atom):
-            return True
-        if statement := _STATEMENT.fullmatch(atom):
-            # The subject of a short status field must be an object, not
-            # an embedded proposition or a restriction on the entire offer.
-            owner = _DETERMINERS.sub("", statement[1])
-            if owner.startswith("no "):
-                # Negation belongs to the noun, not a Boolean metadata
-                # predicate. Preserve this sentence for scope assessment.
-                target = owner.removeprefix("no ")
-                if (_ASSERTION.fullmatch(target) or same_label(target, _normalized(name))
-                        or same_label(target.rpartition(" ")[2], _normalized(subject).rpartition(" ")[2])):
-                    return False
-                return None
-            if _RESTRICTS.search(owner) or (not _ASSERTION.fullmatch(owner) and _CLAUSE.search(owner)):
-                return False
-            key, atom = statement[1] + " status", statement[2]
-        else:
-            return False if key and context_veto(value, subject) else None
+    owner = _DETERMINERS.sub("", statement[1])
+    if owner.startswith("no "):
+        # Negation belongs to the noun. Preserve unrelated negative
+        # information for the ordinary scope assessment.
+        target = owner.removeprefix("no ")
+        if (_ASSERTION.fullmatch(target) or same_label(target, _normalized(name))
+                or same_label(target.rpartition(" ")[2], _normalized(subject).rpartition(" ")[2])):
+            return False
+        return None
+    if _RESTRICTS.search(owner) or (not _ASSERTION.fullmatch(owner) and _CLAUSE.search(owner)):
+        return False
+    return _answer(statement[1] + " status", statement[2], subject, name, prose=prose)
+
+
+def _answer(key, atom, subject, name, *, prose=False):
+    from .classification import same_label
+
     flag = _BOOLEAN.get(atom)
     key = _DETERMINERS.sub("", key)
     # Parse either "status of X" or "X status", retaining the full object.
