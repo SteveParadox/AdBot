@@ -213,6 +213,31 @@ async def test_exact_profile_drives_wire_and_reservation_without_expanding_limit
     assert ("reasoning_effort" in body) == (reasoning == "reasoning_effort")
 
 
+async def test_rejection_applies_to_identical_wire_profile_across_clients_only(chain, monkeypatch):
+    from app.agent import capability_registry
+    from app.agent.capabilities import WireProfile
+
+    monkeypatch.setattr(capability_registry, "registry", capability_registry.CapabilityRegistry())
+    bodies = []
+    original = httpx.AsyncClient
+
+    def respond(request):
+        bodies.append(json.loads(request.content))
+        if len(bodies) == 1:
+            return httpx.Response(400, json={"error": {"message": "unsupported response_format"}})
+        return success()
+
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: original(transport=httpx.MockTransport(respond), **kw))
+    for reasoning in ("off", "off", "reasoning_effort", "off"):
+        monkeypatch.setattr(chain, "ai_wire_profiles", {
+            "groq:primary": WireProfile(response="object", reasoning=reasoning),
+        })
+        await ModelClient().request("verify", {}, Reply, lambda *args: (1, 1))
+    assert [body.get("response_format", {}).get("type") for body in bodies] == [
+        "json_object", None, None, "json_object", None,
+    ]
+
+
 async def test_per_deployment_ceiling_also_applies_to_truncated_retries(chain, monkeypatch):
     from app.agent.capabilities import WireProfile
     monkeypatch.setattr(chain, "ai_wire_profiles", {"groq:primary": WireProfile(max_output_tokens=1000)})

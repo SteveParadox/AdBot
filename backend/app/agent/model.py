@@ -396,12 +396,13 @@ class ModelClient:
                 provider_body = {**body, "model": model}
                 provider_name = provider_names[provider_index]
                 from .capability_registry import registry, rejected_feature
-                # Credential/endpoint and exact schema scope: no raw endpoint or
-                # secret enters the registry. Different routed models and schemas
-                # cannot inherit an unrelated rejection.
-                capability_scope = (provider_name, identity(base, key.get_secret_value()), model,
-                                    schema, native)
                 capability = capabilities(cfg, provider_name, model, native=native)
+                # Rejections apply to this deployment and resolved wire profile.
+                # A different combination of reasoning, output and format
+                # parameters must negotiate independently. Never key by raw URL
+                # or credentials.
+                capability_scope = (provider_name, identity(base, key.get_secret_value()), model,
+                                    schema, native, capability)
                 output_field = ("max_completion_tokens" if "max_completion_tokens" in capability.supported_parameters
                                 else "max_tokens")
                 if output_field != "max_tokens":
