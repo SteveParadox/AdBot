@@ -6,9 +6,11 @@ import pytest
 
 from app.agent.structure import capture_digest, classification_key, retained_partial, unfiltered_partial_rows
 from test_structured_categories import URL, decision, fallback, finish
+from test_structured_categories import simulated_generation  # noqa: F401
 from test_structured_grounding import vote
 
 
+pytestmark = pytest.mark.usefixtures("simulated_generation")
 GOAL = "List all garden carts."
 MEMBER = "This is a garden cart."
 

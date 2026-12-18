@@ -9,8 +9,10 @@ from app.agent.structure import READ_STRUCTURE, RecordCapture, map_group
 from app.config import settings
 from test_collection_observation import catalog_page  # noqa: F401
 from test_structured_categories import URL, decision, fallback, finish, optimistic_provider
+from test_structured_categories import simulated_generation  # noqa: F401
 
 
+pytestmark = pytest.mark.usefixtures("simulated_generation")
 OBJECTIVE = "List all garden carts."
 SUPPORTED = "This is a garden cart."
 

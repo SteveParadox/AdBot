@@ -746,11 +746,17 @@ class AgentRunner(Runner):
         pending = prepare_classification(self.objective, capture, entity, category, local_review=local_review,
                                          request=request)
         enumeration = getattr(self, "enumeration_mode", False)
-        if (pending or local_review) and entity and cfg.ai_provider == "disabled":
+        # A restored capture may outlive its generating provider. Never
+        # reserve a generative request for an unresolved offline judgment.
+        if cfg.ai_provider == "disabled":
+            local_review = [*pending, *local_review]
+            pending = []
+        # An aligned label with unconfirmed prose is withheld from model
+        # voting regardless of provider. The installed assessor may check it.
+        if entity and local_review and cfg.offline_semantics != "disabled":
             from .offline_collection import assess_structured
 
-            await assess_structured(self, [*pending, *local_review], entity, cfg)
-            pending = [row for row in pending if row["classification"] == "unknown"]
+            await assess_structured(self, local_review, entity, cfg)
 
         async def dispatch(payload):
             count = capture.get("classification_calls", 0)
