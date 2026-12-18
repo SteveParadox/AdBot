@@ -10,6 +10,7 @@ import resource
 import subprocess
 import sys
 import tarfile
+import tempfile
 from unittest.mock import patch
 
 ROOT = pathlib.Path(__file__).resolve().parent
