@@ -122,5 +122,5 @@ def requested_phrase(subject: str, objective: str) -> str:
     before = re.split(r"[.!?;]", text[:span.start()])[-1].split()
     after = re.split(r"[.!?;]", text[span.end():], maxsplit=1)[0]
     start = next((i for i, word in enumerate(before) if word not in _REQUEST_PREFIX), len(before))
-    phrase = " ".join([*before[start:], subject + after]).strip()
+    phrase = " ".join([*before[start:], subject + after.removesuffix(" here")]).strip()
     return phrase if len(phrase) <= 240 else ""

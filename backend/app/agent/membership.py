@@ -336,7 +336,10 @@ def _context_check(probes, review, features, scores, decision, objective):
     ):
         return decision
     phrase = requested_phrase(review.subject, objective)
-    if not phrase:
+    standalone = not re.search(r"[.!?;]", objective.rstrip(".!?; "))
+    if not phrase or (decision == "match" and phrase == review.subject and standalone):
+        # With no new requirement, a paraphrase of an answered question
+        # adds no information about whether the scope was satisfied.
         return decision
     against, supports, _ = probes.score(text, f"They offer {phrase}.", COUNTER)
     if decision == "match" and against < .80:

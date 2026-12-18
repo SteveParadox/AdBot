@@ -190,3 +190,24 @@ def test_partial_noun_or_audience_referral_cannot_promote_a_function():
         result = decide(DESCRIPTION + " This facility is suitable for kayaks.", subject, model=model)
         assert result["prediction"] != "match"
         assert len(model.calls) <= 8
+
+
+@pytest.mark.parametrize("adverse", [
+    "The policy does not permit it.", "They are not permitted.", "We no longer provide these.",
+    "We do not carry them.", "Not currently available.", "The terms don't cover that.",
+])
+def test_unresolved_reference_blocks_direct_membership_in_both_orders(adverse):
+    for text in (f"{adverse} Summit is an instrument rental.", f"Summit is an instrument rental. {adverse}"):
+        assert decide(text, "instrument rentals")["prediction"] == "unknown"
+
+
+def test_a_secondary_provider_cannot_erase_the_sellers_own_qualified_offer():
+    text = "A partner offers instrument rentals. We also provide instrument rentals for beginners."
+    reading = read({"description": text}, "instrument rentals")
+    assert not reading.secondary and not reading.explicit_offer
+    assert decide(text, "instrument rentals")["prediction"] == "match"
+
+
+def test_word_in_subject_is_not_a_dispute():
+    text = "Summit is a conflict resolution service. We help families."
+    assert decide(text, "conflict resolution services")["prediction"] == "match"

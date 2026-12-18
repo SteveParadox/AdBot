@@ -465,20 +465,23 @@ def _separate_condition(text, subject):
 # A citation to a source is significant when that *statement* disputes the
 # offering. Mere co-occurrence somewhere in the paragraph is not a conflict.
 _DISPUTE = _pattern(
-    r"rules? (?:it|them|this|that) out|(?:it|they|this|that|these|those) (?:is|are|was|were) "
-    r"(?:explicitly )?(?:excluded|unavailable|not (?:available|included|supplied|provided|offered))|"
-    r"(?:do|does|did|will|can) not (?:offer|include|provide|supply|sell) (?:this|these|it|them|that)|"
-    r"(?:prohibits?|disallows?|excludes?|forbids?|bans?|withdraws?|(?:do|does|will|can) not allow) "
-    r"(?:this|these|it|them|that|those)|conflict(?:s|ing)?|contradicts?|incompatible"
+    r"rules? (?:it|them|this|that) out|(?:prohibits?|disallows?|excludes?|forbids?|bans?|withdraws?) "
+    r"(?:this|these|it|them|that|those)|conflicts? with|in conflict|conflicting (?:claims|statements)|"
+    r"contradicts?|incompatible with"
+)
+_IMPLICIT_DENIAL = _pattern(
+    r"(?:it|they|this|these|those|that) (?:is|are|was|were) (?:explicitly |currently )?"
+    r"(?:no longer|unavailable|not|excluded|withdrawn|discontinued)|"
+    r"(?:do|does|did|will|can) not (?:offer|include|provide|supply|sell) (?:this|these|it|them|that)"
 )
 _REPORTED = _pattern(
-    r"(?:states?|says?|claims?|requires?|mandates?|according to|forbids?|denies|"
+    r"(?:states?|says?|claims?|mandates?|according to|forbids?|denies|"
     r"mandatory|accompanying|same (?:product|model|item|service|entry|offer|listing|record))|"
     r"(?:contract|policy|terms|description|specifications?|notice) (?:explicitly )?"
     r"(?:allows?|covers?|permits?|lists?|excludes?|requires?|limits?|restricts?)"
 )
 _WITHDRAWN = re.compile(
-    r"(?:no longer|not|never) (?:available|offered|supplied|provided|sold|included)[.!;]?"
+    r"(?:no longer|not|never) (?:currently |now )?(?:available|offered|supplied|provided|sold|included)[.!;]?"
 )
 _TRANSACTION = re.compile(
     r"(?:^(?:send (?:us )?(?:a |your )?(?:note|message|request)|call us|contact us) to "
@@ -502,6 +505,8 @@ def _opposed_clauses(text, subject, audiences):
     positive, negative = set(), set()
     for clause in _CLAUSES.split(text):
         adverse = has_denial(clause) or _CONTRARY.search(clause)
+        if _ATTRIBUTED.search(clause) and re.search(r"\brequires\b", clause):
+            return True
         if (adverse or _INCOMPATIBLE.search(clause) or _RESTRICTION.search(clause)) and _REPORTED.search(clause):
             return True
         # A shared piece of a hyphenated modifier is not a repeated claim.
@@ -519,8 +524,17 @@ def _conflicting(text, denied, mention, *, direct, secondary, subject="", audien
         return True
     incompatible = _INCOMPATIBLE.search(second)
     opposed = _opposed_clauses(text, subject, audiences)
-    if _DISPUTE.search(text) or any(_WITHDRAWN.fullmatch(c.strip()) for c in _CLAUSES.split(text)):
+    if _DISPUTE.search(text):
         return True
+    for clause in _CLAUSES.split(text):
+        if _WITHDRAWN.fullmatch(clause.strip()):
+            return True
+        # An adverse clause with an unresolved object can refer back
+        # to the offering, including when the denial comes first.
+        if _IMPLICIT_DENIAL.search(clause) or (
+            has_denial(clause) and re.search(r"\b(?:it|them|this|that|these|those)[.!;]?$", clause)
+        ):
+            return True
     if (opposed or "explicitly excluded" in second) and (_ATTRIBUTED.search(second) or _REPORTED.search(second)) and (
         denied or incompatible or _RESTRICTION.search(second)
     ):
@@ -557,6 +571,10 @@ def _conflicting(text, denied, mention, *, direct, secondary, subject="", audien
         # An accessory fitting a separate object and an explicit exclusion
         # of that object reinforce one another.
         return False
+    if pair and not mention and denied and repeated and not _EXCLUSIVE.search(text):
+        # Both clauses can name the same function using words absent
+        # from the request. Keep disputes about paraphrases unresolved.
+        return True
     contrast = pair and re.search(r"\b(?:but|however|although)\b", text)
     return bool((opposed or contrast) and (reversed_claim or (denied and repeated and not _EXCLUSIVE.search(text))))
 
@@ -710,7 +728,15 @@ def read(item, subject):
             and not re.match(r" (?:from|through|via|at|with)\b", tail)):
         external = False
     if mention and (_THIRD_PARTY.search(lead) or _PASSIVE_OTHER.match(tail)):
+        # An additional first-party offer with qualifications needs
+        # whole-record review. It cannot inherit the partner's role.
         external = True
+        for clause in _CLAUSES.split(text):
+            own = noun.search(clause)
+            if (own and _OWN_OFFER.fullmatch(clause[:own.start()].strip())
+                    and re.match(r" (?:for|to|with|at|on|in)\b", clause[own.end():])):
+                external = False
+                break
     if mention and (_USER_OBJECT.search(relation) or (_CONSUMER.search(relation) and _OUTPUT.match(tail))):
         external = True
     has_boundary = re.match(
