@@ -235,3 +235,22 @@ def test_a_referral_does_not_support_an_unstated_function(text):
 
 def test_planned_activity_for_another_item_does_not_withdraw_a_current_offer():
     assert decide("We offer survey poles. We will introduce a new case next year.", "survey poles")["prediction"] == "match"
+
+
+def test_a_negative_subtype_is_different_from_a_withdrawn_offer():
+    text = "Rain shelters. These are not permanent installations."
+    assert not read({"description": text}, "rain shelters").conflict
+    assert read({"description": "Rain shelters. These are not available."}, "rain shelters").conflict
+
+
+def test_a_benign_adjunct_ending_in_a_pronoun_does_not_withdraw_an_offer():
+    text = "We supply storage racks for fragile objects. Inspect the objects without moving them."
+    assert not read({"description": text}, "storage racks").conflict
+
+
+def test_only_the_task_assigned_to_the_customer_is_unresolved():
+    text = "We lift your furniture into the new apartment. You must arrange insurance yourself."
+    transport = read({"description": text}, "furniture moving services")
+    insurance = read({"description": text}, "furniture insurance services")
+    assert not transport.needs_detail
+    assert insurance.needs_detail

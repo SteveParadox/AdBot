@@ -484,7 +484,8 @@ _DISPUTE = _pattern(
 )
 _IMPLICIT_DENIAL = _pattern(
     r"(?:it|they|this|these|those|that) (?:is|are|was|were) (?:explicitly |currently )?"
-    r"(?:no longer|unavailable|not|excluded|withdrawn|discontinued)|"
+    r"(?:no longer|unavailable|excluded|withdrawn|discontinued|not (?:available|permitted|possible|"
+    r"offered|included|provided|allowed|supplied|supported|sold|covered|authori[sz]ed))|"
     r"(?:do|does|did|will|can) not (?:offer|include|provide|supply|sell) (?:this|these|it|them|that)"
 )
 _REPORTED = _pattern(
@@ -545,7 +546,8 @@ def _conflicting(text, denied, mention, *, direct, secondary, subject="", audien
         # An adverse clause with an unresolved object can refer back
         # to the offering, including when the denial comes first.
         if _IMPLICIT_DENIAL.search(clause) or (
-            has_denial(clause) and re.search(r"\b(?:it|them|this|that|these|those)[.!;]?$", clause)
+            re.search(r"\b(?:not|never|no longer|cannot|[a-z]+n['’]t) (?:[\w'-]+ ){1,4}"
+                      r"(?:it|them|this|that|these|those)[.!;]?$", clause)
         ):
             return True
     if (opposed or "explicitly excluded" in second) and (_ATTRIBUTED.search(second) or _REPORTED.search(second)) and (
@@ -779,8 +781,14 @@ def read(item, subject):
                      or _ENABLED_USE.search(lead) or _FUTURE_SUPPLY.search(lead))
             and not _also_offered(text, noun)):
         incomplete = True
-    if not mention and _REFERRAL.search(text):
-        incomplete = True
+    if not mention and (referral := _REFERRAL.search(text)):
+        # An explicit allocation of work to the customer can concern
+        # something else. Keep referrals to an unnamed outside provider
+        # unresolved, since the requested activity may be paraphrased.
+        sought = _terms(subject)
+        self_arranged = referral[0].endswith(("yourself", "separately", "elsewhere"))
+        if not self_arranged or not sought & seen or sought & _terms(referral[0]):
+            incomplete = True
     inquiry = _UNANSWERED.search(text)
     if inquiry:
         if not direct and (missing_scope or _terms(subject) - seen):
