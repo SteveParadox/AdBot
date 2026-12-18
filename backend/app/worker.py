@@ -452,20 +452,41 @@ async def _shutdown(tasks, config_task, routing, io, redis):
                 await redis.aclose()
 
 
+async def _retire_pickup(pickup, io):
+    """Drain a claim that could have committed just before shutdown."""
+    if item := await pickup:
+        await execute(*item, io=io, retire=True)
+
+
 async def main():
     routing = manager()
-    stop = asyncio.Event()
     loop = asyncio.get_running_loop()
+    stop = threading.Event()
+    stopping = loop.create_future()
+
+    def notify():
+        if not stopping.done():
+            stopping.set_result(None)
+
+    def request_stop():
+        stop.set()
+        loop.call_soon_threadsafe(notify)
+
+    def claim_if_running():
+        # Do not take fresh work if a saturated I/O slot opened after a stop.
+        if not stop.is_set():
+            return claim()
+
     for sig in (signal.SIGTERM, signal.SIGINT):
         try:
-            loop.add_signal_handler(sig, stop.set)
+            loop.add_signal_handler(sig, request_stop)
         except NotImplementedError:
-            signal.signal(sig, lambda *_: loop.call_soon_threadsafe(stop.set))
+            signal.signal(sig, lambda *_: request_stop())
     io = IOExecutor(settings().max_io_threads)
     resources = ResourceMonitor()
     resource_sample = {}
     tasks = set()
-    undelivered = None
+    pickup = None
     redis = None
     config_task = None
     from .automation import pulse
@@ -482,7 +503,6 @@ async def main():
         config_task = asyncio.create_task(watch_configuration())
         from .agent.model import warm_local_fallback
         warmup=asyncio.create_task(warm_local_fallback())
-        stopping=asyncio.create_task(stop.wait())
         try:
             while not warmup.done() and not stop.is_set():
                 await io.run(pulse, identifier, 'worker', {'active_jobs':0,'fallback_ready':False,'phase':'warming_fallback', **io.snapshot()})
@@ -492,8 +512,7 @@ async def main():
             fallback_ready=warmup.result()
         finally:
             warmup.cancel()
-            stopping.cancel()
-            _, interrupted = await _settle(asyncio.gather(warmup, stopping, return_exceptions=True))
+            _, interrupted = await _settle(asyncio.gather(warmup, return_exceptions=True))
             if interrupted:
                 raise asyncio.CancelledError
         failures=0
@@ -513,15 +532,17 @@ async def main():
                 from .automation import get_policy
                 capacity = (await io.run(get_policy)).concurrency
                 while len(tasks) < capacity and not stop.is_set() and not pressured(resource_sample, settings()):
-                    # A committed pickup remains ours through shutdown, even
-                    # if cancellation interrupts delivery from the I/O pool.
-                    undelivered, interrupted = await _settle(asyncio.create_task(io.run(claim)))
-                    if interrupted:
-                        raise asyncio.CancelledError
-                    if undelivered is None or stop.is_set():
+                    # Retain the pending claim, but don't delay cancellation
+                    # of live jobs behind a blocked SQL query.
+                    pickup = asyncio.create_task(io.run(claim_if_running))
+                    await asyncio.wait((pickup, stopping), return_when=asyncio.FIRST_COMPLETED)
+                    if stop.is_set():
                         break
-                    tasks.add(asyncio.create_task(execute(*undelivered, io=io)))
-                    undelivered = None
+                    delivered, pickup = pickup, None
+                    item = delivered.result()
+                    if item is None:
+                        break
+                    tasks.add(asyncio.create_task(execute(*item, io=io)))
                 if stop.is_set():
                     break
                 if redis:
@@ -541,12 +562,13 @@ async def main():
                 await asyncio.sleep(min(30,2**failures))
 
     finally:
+        stop.set()
         for task in tasks:
             task.cancel()
-        if undelivered is not None:
+        if pickup is not None:
             # The normal worker finalizer retains all lease, publication and
             # uncertainty checks. No browser or model dispatch is permitted.
-            tasks.add(asyncio.create_task(execute(*undelivered, io=io, retire=True)))
+            tasks.add(asyncio.create_task(_retire_pickup(pickup, io)))
         _, interrupted = await _settle(asyncio.create_task(_shutdown(tasks, config_task, routing, io, redis)))
         if interrupted:
             raise asyncio.CancelledError
