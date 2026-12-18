@@ -47,9 +47,10 @@ _MEASURE = re.compile(
 )
 _TERMINATOR = re.compile(
     r"\b(?:in|on|about|regarding|from|by|at|where|under|over|within|with|who|whose|that|which|and|but|or|plus|to|"
-    r"for|across|based|located|including|excluding|using|near|per|each)\b|[.!?,;:]"
+    r"for|across|based|located|including|excluding|using|near|per|each|every)\b|[.!?,;:]"
 )
-_GROUP_QUOTA = re.compile(r"(?:per|(?:for|in|from|within|at|on|across|by) (?:each|every)) \w")
+_GROUP_QUOTA = re.compile(r"(?:per|every|(?:for|in|from|within|at|on|across|by|near) (?:each|every)) \w")
+_PRICE_BASIS = re.compile(r"\b(?:priced|billed|charged|quoted) per (?:units?|items?|persons?|hours?|days?|weeks?|months?|years?)\b")
 _OUTPUT = re.compile(r"(?:(?:single|summary|final|combined|structured) )?(?:reports?|files?|tables?|"
                      r"summar(?:y|ies)|spreadsheets?|paragraphs?|drafts?|columns?|formats?|documents?)$")
 _GENERIC = frozenset("things entries items results records rows matches examples".split())
@@ -127,7 +128,9 @@ def requested_bounds(instruction):
             continue
         # Only a modifier on the counted noun distributes this quota.
         # Later prices per unit and evidence for each row are separate.
-        if tail.startswith(("per ", "each ")) or _GROUP_QUOTA.match(tail[len(subject):].lstrip()):
+        quota = _GROUP_QUOTA.match(tail[len(subject):].lstrip())
+        if tail.startswith(("per ", "each ")) or quota and not _PRICE_BASIS.match(
+                tail, max(0, subject.rfind(" ") + 1)):
             unresolved = True
         fragment = re.split(r"[.;!?]", tail, maxsplit=1)[0]
         for count in _DISTRIBUTED.finditer(fragment):

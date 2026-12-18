@@ -11,7 +11,8 @@ from .cardinality import COUNT_PATTERN, count_limits
 
 
 _REQUEST = re.compile(
-    r"(?:please )?(?:collect|find|list|identify|gather|locate|return|show|give|provide) (?:me )?"
+    r"(?:please )?(?:collect|find|list|identify|gather|locate|return|show|give|provide|compile) (?:me )?"
+    r"(?:(?:a |the )?list of )?"
     rf"(?:(?:exactly|at least) )?({COUNT_PATTERN}) (?:distinct |unique )?(?:(eligible|qualifying) )?(.+)", re.I,
 )
 _MULTIPLE = re.compile(
@@ -32,7 +33,7 @@ class Headline:
 
 def headline(text):
     match = _REQUEST.fullmatch(text)
-    if not match:
+    if not match or match[1].startswith("0"):
         return None
     count, _, unresolved = count_limits(match[1])
     if unresolved or not 1 <= count <= 250:
@@ -63,10 +64,26 @@ SOURCE = re.compile(
     r"(?:cite (?:the |a )?source|(?:include|provide|show) (?:the |a )?source (?:url|link)) for each (.{1,80})",
     re.I,
 )
+VERIFY = re.compile(r"verify these conditions for each (.{1,80})", re.I)
+_CONTINUATION = re.compile(
+    r"(?:, (?:and )?| and )(?=(?:only include|require|verify these conditions|include|show|return|provide|"
+    r"cite|prepare|compose|write|create|draft|never send|do not send) )", re.I,
+)
 
 
 def clauses(text):
-    return re.split(r"\. +|; *", " ".join(text.split()).removesuffix("."))
+    """Keep field lists and 'for each …, show …' together across punctuation."""
+    result = []
+    for sentence in re.split(r"\. +|; *", " ".join(text.split()).removesuffix(".")):
+        start = 0
+        for boundary in _CONTINUATION.finditer(sentence):
+            part = sentence[start:boundary.start()]
+            if re.fullmatch(r"for each [^,]{1,80}", part, re.I):
+                continue
+            result.append(part)
+            start = boundary.end()
+        result.append(sentence[start:])
+    return result
 
 
 def after_row_citations(spec):
@@ -90,8 +107,10 @@ DRAFT = re.compile(
 
 # Match an entire scalar condition before considering a literal label. Bare
 # 'between' doesn't say which endpoints qualify, so require a boundary word.
-_DATE = r"[0-9]{4}-[0-9]{2}-[0-9]{2}"
-_VALUE = rf"(?:{_DATE}|-?[0-9]{{1,16}}(?:\.[0-9]{{1,10}})?)"
+WHOLE_DIGITS, FRACTION_DIGITS = 16, 10
+DECIMAL = rf"-?(?:0|[1-9][0-9]{{0,{WHOLE_DIGITS - 1}}})(?:\.[0-9]{{1,{FRACTION_DIGITS}}})?"
+ISO_DATE = r"[0-9]{4}-[0-9]{2}-[0-9]{2}"
+_VALUE = rf"(?:{ISO_DATE}|{DECIMAL})"
 _OPERATORS = {
     "at least": ">=", "no less than": ">=", "no fewer than": ">=", "greater than": ">",
     "more than": ">", "above": ">", "over": ">",
@@ -101,14 +120,24 @@ _OPERATORS = {
     "<": "<", "<=": "<=", ">": ">", ">=": ">=",
 }
 _BOUND = rf"(?:{'|'.join(_OPERATORS)}) {_VALUE}"
-_INTERVAL = rf"(?:between {_VALUE} and {_VALUE} (?:inclusive|exclusive)|(?:from )?{_VALUE} (?:to|through) {_VALUE})"
-_FIRST = re.compile(rf"(.{{1,80}}?) (?:(?:is|are|of|must be) )?({_BOUND}|{_INTERVAL})", re.I)
-_LAST = re.compile(rf"({_BOUND}|{_INTERVAL}) (.{{1,80}})", re.I)
-_EQUAL = re.compile(r"(.{1,80}?) (is not|is|equals|!=|=) (.{1,120})", re.I)
-_PART = re.compile(rf"(\bbetween {_VALUE} and {_VALUE}\b)|, (?:and )?| and ", re.I)
+_BETWEEN = rf"between {_VALUE} and {_VALUE}"
+_INTERVAL = rf"(?:{_BETWEEN} (?:inclusive|exclusive)|(?:from )?{_VALUE} (?:to|through) {_VALUE}|{_VALUE} *– *{_VALUE})"
+_EXPRESSION = rf"(?:{_BOUND}(?: and {_BOUND})?|{_INTERVAL})"
+# Operators use the English ASCII vocabulary. Field names and values can
+# still contain Unicode. A lookalike keyword cannot change the comparison.
+_ENGLISH = re.I | re.ASCII
+_FIRST = re.compile(rf"(.{{1,80}}?) (?:(?:is|are|of|must be) )?({_EXPRESSION})", _ENGLISH)
+_LAST = re.compile(rf"({_EXPRESSION}) (.{{1,80}})", _ENGLISH)
+_SUFFIX = re.compile(rf"({_BETWEEN}) (.{{1,80}}) \((inclusive|exclusive)\)", _ENGLISH)
+_ON_DATE = re.compile(rf"(.{{1,80}}?) (?:is )?on ({ISO_DATE})", _ENGLISH)
+_EQUAL = re.compile(r"(.{1,80}?) (is not|is|equals|!=|=) (.{1,120})", _ENGLISH)
+_PART = re.compile(rf"(\b{_BETWEEN}\b|{_BOUND} and {_BOUND}\b)|, (?:and )?| and ", _ENGLISH)
+_SYMBOLS = {"≤": "<=", "≥": ">="}
+_DATE_OPERATOR = {"<": "is before", ">": "is after", "<=": "is on or before", ">=": "is on or after"}
 
 
 def _parts(text):
+    text = re.sub(r" *(>=|<=|!=|[≥≤=<>]) *", lambda m: f" {_SYMBOLS.get(m[1], m[1])} ", text)
     start = 0
     for token in _PART.finditer(text):
         if not token[1]:
@@ -124,18 +153,27 @@ def predicates(text):
             field, expression = first.groups()
         elif last := _LAST.fullmatch(part):
             expression, field = last.groups()
+        elif suffix := _SUFFIX.fullmatch(part):
+            field, expression = suffix[2], f"{suffix[1]} {suffix[3]}"
+        elif on := _ON_DATE.fullmatch(part):
+            yield on[1], "is", on[2]
+            continue
         elif equal := _EQUAL.fullmatch(part):
             yield equal[1], equal[2].casefold(), equal[3]
             continue
         else:
             raise ValueError("Unbound table condition")
-        if re.fullmatch(_BOUND, expression, re.I):
-            comparison, value = expression.rsplit(" ", 1)
-            yield field, _OPERATORS[comparison.casefold()], value
+        if not re.fullmatch(_INTERVAL, expression, re.I):
+            for item in re.split(" and ", expression, flags=re.I):
+                comparison, value = item.rsplit(" ", 1)
+                operator = _OPERATORS[comparison.casefold()]
+                if comparison in _DATE_OPERATOR and re.fullmatch(ISO_DATE, value):
+                    operator = _DATE_OPERATOR[comparison]
+                yield field, operator, value
             continue
         low, high = re.findall(_VALUE, expression)
-        temporal = bool(re.fullmatch(_DATE, low))
-        if temporal != bool(re.fullmatch(_DATE, high)):
+        temporal = bool(re.fullmatch(ISO_DATE, low))
+        if temporal != bool(re.fullmatch(ISO_DATE, high)):
             raise ValueError("Range endpoints must have the same type")
         exclusive = expression.casefold().endswith(" exclusive")
         if temporal:

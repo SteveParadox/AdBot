@@ -43,10 +43,10 @@ _SCOPE = re.compile(
     r"whose|where|who|qualifying|eligible|plus|between|either|located|based|having)\b", re.I,
 )
 _MODIFIER = re.compile(
-    r"\b(?:between|exclusive|inclusive|greater|fewer|less|more|over|under|above|below|"
-    r"earlier|later|through|approximately|around|roughly|about|minimum|maximum)\b", re.I,
+    r"\b(?:between|exclusive|inclusive|(?:greater|fewer|less|more|earlier|later) than|over|under|above|below|"
+    r"through|approximately|around|roughly|about|minimum|maximum)\b", re.I,
 )
-_PUBLIC_ADDRESS = re.compile(r"public (?:business |company )?e-?mail(?: address)?", re.I)
+_PUBLIC_ADDRESS = re.compile(r"public(?:ly available)? (?:business |company |contact )?e-?mail(?: address)?", re.I)
 _SENSITIVE = re.compile(
     r"\b(?:private|personal|medical|national id|tax id|api key|password|credential|birth|phone|mobile|"
     r"passport|bank|credit card|home address|student id|social security)\b", re.I,
@@ -64,13 +64,13 @@ _UNSURE = re.compile(
 
 
 def _numeric(value):
-    if not re.fullmatch(r"-?(?:0|[1-9]\d{0,15})(?:\.\d{1,10})?", value, flags=re.ASCII):
+    if not re.fullmatch(language.DECIMAL, value):
         raise ValueError("Expected an unambiguous decimal")
     return Decimal(value)
 
 
 def _date(value):
-    if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+    if not re.fullmatch(language.ISO_DATE, value):
         raise ValueError("Expected an ISO calendar date")
     return date.fromisoformat(value)
 
@@ -132,7 +132,7 @@ class Requirement:
 
 
 def _requirement(column, comparison, literal, unit):
-    if comparison in _TEMPORAL or (comparison not in _NUMERIC and re.fullmatch(r"\d{4}-\d\d-\d\d", literal)):
+    if comparison in _TEMPORAL or (comparison not in _NUMERIC and re.fullmatch(language.ISO_DATE, literal)):
         if unit:
             raise ValueError("A calendar field cannot have a numeric unit")
         value = _date(literal)
@@ -155,19 +155,19 @@ def _compatible(rules):
     if isinstance(rules[0].value, str):
         positive = next((rule.value for rule in rules if rule.comparison not in _NEGATIVE), None)
         return positive is None or all(rule.met(positive) for rule in rules)
-    # The parser admits up to 16 integral and 10 fractional digits. Count
-    # representable values exactly, including one-day and one-tick intervals.
+    # Count representable values exactly, including single-day intervals.
     if isinstance(rules[0].value, date):
         low, high = date.min.toordinal(), date.max.toordinal()
     else:
-        low, high = -(10**26 - 1), 10**26 - 1
+        high = 10**(language.WHOLE_DIGITS + language.FRACTION_DIGITS) - 1
+        low = -high
     excluded = set()
     for rule in rules:
         if isinstance(rule.value, date):
             tick = rule.value.toordinal()
         else:
             top, bottom = rule.value.as_integer_ratio()
-            tick = top * 10**10 // bottom
+            tick = top * 10**language.FRACTION_DIGITS // bottom
         op = _TEMPORAL.get(rule.comparison) or _NUMERIC.get(rule.comparison)
         if op in {"<", "<="}:
             high = min(high, tick - (op == "<"))
@@ -290,7 +290,7 @@ def compile_report(objective, options, has_dataset=False):
     inventory = [first.inventory]
     targets = _subject_keys(subject) | {"row", "record"}
     columns, topic, recheck, requested = (), None, False, None
-    drafting = explicit_report = cite_rows = False
+    drafting = explicit_report = cite_rows = requires_filters = False
     units = {}
     for clause in clauses[1:]:
         if qualification := language.QUALIFICATION.fullmatch(clause):
@@ -309,6 +309,10 @@ def compile_report(objective, options, has_dataset=False):
             if normalized(source[1]) not in targets:
                 return None
             cite_rows = True
+        elif verify := language.VERIFY.fullmatch(clause):
+            if normalized(verify[1]) not in targets:
+                return None
+            requires_filters = True
         elif projection and not columns:
             if projection[1] and normalized(projection[1]) not in targets:
                 return None
@@ -356,7 +360,7 @@ def compile_report(objective, options, has_dataset=False):
                 rules.append(_requirement(column, comparison, literal, units.get(label_key(label))))
     except ValueError:
         return None
-    if not rules and (first.needs_filter or not (drafting or explicit_report or recheck or cite_rows)):
+    if not rules and (first.needs_filter or requires_filters or not (drafting or explicit_report or recheck or cite_rows)):
         return None
     if any(not _compatible([r for r in rules if r.field == field]) for field in {r.field for r in rules}):
         return None
