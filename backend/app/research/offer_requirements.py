@@ -11,12 +11,15 @@ _BRAND = r"(?:brands?|manufacturers?|makers?)"
 _LABEL = r"([\w&'-]+(?: [\w&'-]+){0,4}?)"
 _END = r"(?=$|[.!?,;]|\s+(?:and|or|priced?|costs?|each|below|above|over|under|up|at|for|with|from|in|that|excluding)\b)"
 _SPECIFIED = re.compile(rf"\b(?:from|by|of) (?:the )?{_LABEL} {_BRAND}{_END}")
-_MAKER = re.compile(rf"\b(?:(?:manufactured|made|produced) by|from (?:the )?brand|brand[:=]) {_LABEL}{_END}")
+_BY = r"(?:manufactured|made|produced) by"
+_MAKER = re.compile(rf"\b(?:{_BY}|from (?:the )?{_BRAND}|brand[:=]) {_LABEL}{_END}")
 _EXCLUDE = re.compile(
-    rf"\b(?:except(?: for)?|excluding|exclude|other than|not made by) (?:the )?{_LABEL}"
+    rf"\b(?:except(?: for)?|excluding|exclude|other than|not(?= {_BY} )) "
+    rf"(?:the )?(?:(?:products?|models?|items?) )?(?:(?:{_BY}|from) (?:the )?)?(?:{_BRAND} )?{_LABEL}"
     rf"(?: (?:{_BRAND}|models?|products?|items?))?{_END}")
 _SEPARATE = {"different", "distinct", "separate", "unique"}
-_DIFFERENT = re.compile(rf"\b(?:{'|'.join(sorted(_SEPARATE))}) {_BRAND}\b")
+_DISTINCT = rf"(?:{'|'.join(sorted(_SEPARATE))})"
+_DIFFERENT = re.compile(rf"\b{_DISTINCT} {_BRAND}\b")
 _DECIMAL = r"(?:\d{1,3}(?:,\d{3})+|\d{1,12})(?:\.\d{1,9})?"
 _UNIT = r"(?:[a-zA-Zµ°]{1,20}|%)"
 _VALUE = re.compile(rf"(?P<number>{_DECIMAL})\s*(?P<unit>{_UNIT})")
@@ -113,8 +116,11 @@ class ItemRules:
 def item_rules(question):
     text = " ".join(question.split())
     lower = text.casefold()
-    brands = set(_SPECIFIED.findall(lower) + _MAKER.findall(lower)) - _SEPARATE
     exclusions = tuple(dict.fromkeys(_EXCLUDE.findall(lower)))
+    # Remove negative clauses before extracting required names. A product
+    # "excluding items made by X" must never be filtered down to X alone.
+    positive = _EXCLUDE.sub(" ", lower)
+    brands = set(_SPECIFIED.findall(positive) + _MAKER.findall(positive)) - _SEPARATE
     brand = next(iter(brands)) if len(brands) == 1 else ""
     unresolved = len(brands) > 1 or bool(brands.intersection(exclusions))
     measurements = []
@@ -127,4 +133,4 @@ def item_rules(question):
             unresolved = True
         measurements.append(Measurement(norm(before or after), op.casefold(),
                                         Decimal(number.replace(",", "")), _unit(unit)))
-    return ItemRules(brand, exclusions, bool(_DIFFERENT.search(lower)), tuple(measurements), unresolved)
+    return ItemRules(brand, exclusions, bool(_DIFFERENT.search(positive)), tuple(measurements), unresolved)

@@ -1,12 +1,14 @@
 """Intervals, combined price caps and delivery fees are different cost obligations."""
 from copy import deepcopy
 from decimal import Decimal
+from itertools import combinations
 import time
+from types import SimpleNamespace
 
 import pytest
 
 from app.research.publication import publishable
-from app.research.offer_costs import pricing
+from app.research.offer_costs import cheapest_assignment, pricing
 from app.research.shopping_review import shopping_question
 from test_research_memory import context, saved, turn
 from test_shopping_verification import add, assert_verdict, purchase, runner
@@ -38,6 +40,14 @@ async def test_both_price_edges_apply_to_each_item(constraint, prices, count):
     ("under €70 in total", ("35", "36"), 1),
     ("with a total budget of €70", ("35", "35"), 2),
     ("for up to €70 altogether", ("35", "35.01"), 1),
+    ("under €70 together", ("33", "37"), 1),
+    ("under €70 combined", ("33", "37"), 1),
+    ("under €70 for the pair", ("33", "37"), 1),
+    ("under 70 EUR total", ("33", "37"), 1),
+    ("under €70 between them", ("33", "37"), 1),
+    ("at most €70 combined", ("33", "37"), 2),
+    ("under €70 together", ("33", "36.99"), 2),
+    ("up to €70 for the pair", ("33", "37"), 2),
 ])
 async def test_order_limit_binds_to_the_exact_set_of_distinct_witnesses(constraint, prices, count):
     session = purchase(f"Find two fountains {constraint}.")
@@ -58,6 +68,45 @@ async def test_cheaper_duplicate_seller_cannot_displace_second_qualifying_produc
     await assert_verdict(session, 2, True)
 
 
+@pytest.mark.parametrize("budget,count,total", [("50", 2, 40), ("39", 1, 10)])
+async def test_combined_limit_uses_cheapest_feasible_distinct_seller_assignment(budget, count, total):
+    session = purchase(f"Find two fountains from different sellers with a total budget of €{budget}.")
+    for index, (seller, model, price) in enumerate([
+            ("Amber", "F-10", "10"), ("Hazel", "F-10", "45"),
+            ("Amber", "F-17", "20"), ("Hazel", "F-17", "30")], 1):
+        add(session, index, model=model, retailer=seller, price=price)
+    await assert_verdict(session, count, count == 2)
+    receipt = session.evidence_graph["objective_checks"]["shopping"]
+    assert Decimal(receipt["selected_total"]["amount"]) == total
+
+
+def test_bounded_matching_agrees_with_exhaustive_small_baskets():
+    # Enumerate every sparse subgraph of a 3 × 3 retailer inventory.
+    # The grading rule independently enumerates admissible baskets.
+    edges = [(i // 3, i % 3, price) for i, price in enumerate((6, 8, 21, 5, 11, 13, 7, 4, 11))]
+    request = SimpleNamespace(minimum=3, unit="products")
+    for mask in range(1 << len(edges)):
+        graph, observed = {}, []
+        for bit, edge in enumerate(edges):
+            if mask & (1 << bit):
+                row, column, price = edge
+                graph.setdefault(row, {})[column] = {
+                    "key": edge, "currency": "EUR",
+                    "purchase_cost": {"amount": str(price), "upper": "26", "currency": "EUR",
+                                      "strict": True, "combined": True},
+                }
+                observed.append(edge)
+        feasible = [(0, 0)]
+        for size in range(1, 4):
+            for subset in combinations(observed, size):
+                rows, columns, prices = zip(*subset, strict=True)
+                if len(set(rows)) == len(set(columns)) == size and sum(prices) < 26:
+                    feasible.append((-size, sum(prices)))
+        chosen = [r["key"] for r in cheapest_assignment(request, graph)]
+        assert len({r[0] for r in chosen}) == len({r[1] for r in chosen}) == len(chosen)
+        assert (-len(chosen), sum(r[2] for r in chosen)) == min(feasible)
+
+
 @pytest.mark.parametrize("rate,count", [
     ({"value": "3.99", "currency": "GBP"}, 2),
     ({"value": "4.00", "currency": "GBP"}, 1),
@@ -71,6 +120,22 @@ async def test_shipping_inclusive_ceiling_needs_known_shipping_for_both_offers(r
     session = purchase("Find two fountains in the UK under £40 each including shipping.")
     add(session, 1, currency="GBP", destination="GB", price="33", shipping_rate={"value": "2", "currency": "GBP"})
     add(session, 2, currency="GBP", destination="GB", price="36", model="M51", shipping_rate=rate)
+    await assert_verdict(session, count, count == 2)
+
+
+@pytest.mark.parametrize("request_cost,restriction,count", [
+    ("", {"doesNotShip": True}, 1),
+    ("including delivery", {"doesNotShip": True}, 1),
+    ("including delivery", {"doesNotShip": False}, 2),
+    ("with free shipping", {"name": "Free shipping", "eligibleTransactionVolume": {"minValue": 100}}, 1),
+    ("with free shipping", {"name": "Free shipping"}, 2),
+])
+async def test_delivery_destination_and_fee_restrictions_do_not_supply_positive_evidence(request_cost, restriction, count):
+    session = purchase(f"Find two fountains in the UK under £40 each {request_cost}.")
+    free = {"value": "0", "currency": "GBP"}
+    add(session, 1, currency="GBP", destination="GB", price="33", shipping_rate=free)
+    add(session, 2, currency="GBP", destination="GB", price="36", model="M51",
+        shipping_rate=None if "name" in restriction else free, shipping_constraints=restriction)
     await assert_verdict(session, count, count == 2)
 
 

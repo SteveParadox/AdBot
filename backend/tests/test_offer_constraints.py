@@ -18,6 +18,11 @@ from test_shopping_verification import add, assert_verdict, purchase
     ("from distinct manufacturers", "Alder", "alder.", 1),
     ("from different brands", "Alder", "", 1),
     ("from different brands", "Alder", "Oak", 2),
+    ("from two distinct brands", "Alder", "Oak", 2),
+    ("from two brands", "Alder", "Alder", 1),
+    ("from two brands", "Alder", "Oak", 2),
+    ("excluding the manufacturer Oak", "Alder", "Oak", 1),
+    ("excluding the brand Oak", "Alder", "Oak", 1),
 ])
 async def test_manufacturer_filters_survive_publication_and_checkpoint(constraint, first, second, count):
     session = purchase(f"Find two fountains {constraint} under €80 each.")
@@ -31,6 +36,29 @@ async def test_brand_and_seller_are_independent_requirements():
     add(session, 1, brand="Alder", retailer="Market")
     add(session, 2, brand="Oak", retailer="Market", model="T82")
     await assert_verdict(session, 1, False)
+
+
+@pytest.mark.parametrize("cost", ["under €80 each", "with a combined price below €65"])
+@pytest.mark.parametrize("same,count", [(False, 2), (True, 1)])
+async def test_joint_brand_and_retailer_assignment_preserves_product_identity(cost, same, count):
+    session = purchase(f"Find two fountains from different brands and two different retailers {cost}.")
+    gtin = "4006381333931" if same else ""
+    for index, (seller, brand, price) in enumerate([
+            ("Amber", "Alder", "10"), ("Hazel", "Alder", "45"),
+            ("Amber", "Oak", "20"), ("Hazel", "Oak", "30")], 1):
+        add(session, index, brand=brand, gtin=gtin, retailer=seller, price=price)
+    await assert_verdict(session, count, count == 2)
+
+
+@pytest.mark.parametrize("clause", ["except products made by Oak", "excluding models from Oak",
+                                    "excluding items manufactured by Oak", "not made by Oak"])
+async def test_negated_manufacturer_is_not_an_affirmative_filter(clause):
+    session = purchase(f"Find two fountains {clause} under €80 each.")
+    add(session, 1, brand="Alder")
+    add(session, 2, brand="Oak", model="T82")
+    await assert_verdict(session, 1, False)
+    selected = session.evidence_graph["objective_checks"]["shopping"]["evidence_ids"]
+    assert [p["brand"] for p in session.products if p["evidence_id"] in selected] == ["Alder"]
 
 
 @pytest.mark.parametrize("text,positive,other,expected", [

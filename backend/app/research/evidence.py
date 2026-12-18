@@ -158,6 +158,8 @@ AVAILABILITY = {
 def market_hint(country, source, offer):
     if not country:
         return "unknown"
+    if offer.get("doesNotShip"):
+        return "excluded"
     if offer.get("country"):
         return "explicit" if country == offer["country"] else "excluded"
     if source["domain"].endswith("." + country.lower()):
