@@ -211,3 +211,34 @@ def test_a_per_row_channel_is_an_output_even_without_a_filter():
 ])
 def test_recurring_quantity_differs_from_per_row_output(modifier, grouped):
     assert bool(quantity_request(f"Collect 4 observations {modifier}.").get("unresolved_scope")) is grouped
+
+
+@pytest.mark.parametrize("rejected,shared", [
+    ("info@shared.example.org; desk@other.example.org", True),
+    ("mailto:info@shared.example.org", True),
+    ("Main office (INFO@SHARED.EXAMPLE.ORG)", True),
+    ("info@shared.example.org.uk, desk@third.example.org", False),
+    ("ask-info@shared.example.org; office@other.example.org", False),
+])
+def test_rejected_contact_can_dispute_but_never_supply_an_address(rejected, shared):
+    goal = ("Find 2 distributors where Status is Active. Include Distributor, Status, Trade and Public email. "
+            "Prepare personalized drafts about Trade. Never send.")
+    runner, contract = setup(goal)
+    rows = [("Willow", "Active", "Glass", "info@shared.example.org"),
+            ("Pine", "Active", "Timber", "info@pine.example.org"),
+            ("Oak", "Active", "Steel", rejected)]
+    capture(runner, contract, table(rows, contract.columns, label="Distributors"))
+    result = build(contract, runner.memory, final=True)
+    assert rejected not in str(runner.memory["report_capture"])
+    assert {r["identity"] for r in result["structured_records"]} == ({"Pine"} if shared else {"Willow", "Pine"})
+    assert len(result["report"]["drafts"]) == (0 if shared else 2)
+
+
+@pytest.mark.parametrize("modifier", [
+    "for 3 years", "for four sites", "as of 2029", "since 2028", "until next year", "for the past month",
+])
+def test_a_label_cannot_substitute_for_a_secondary_count_or_duration(modifier):
+    goal = f"Find 1 supplier where Status is Active {modifier}. Include Supplier and Status."
+    assert not compile_report(goal, {})
+    ordinary = compile_report("List 2 sites where Sector is District 3. Include Site and Sector.", {})
+    assert ordinary and ordinary.filters[0].met("District 3")

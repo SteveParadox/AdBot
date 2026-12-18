@@ -45,7 +45,8 @@ _SCOPE = re.compile(
 )
 _MODIFIER = re.compile(
     r"\b(?:between|exclusive|inclusive|(?:greater|fewer|less|more|earlier|later) than|over|under|above|below|"
-    r"through|approximately|around|roughly|about|minimum|maximum|each|per|plus)\b", re.I,
+    r"through|approximately|around|roughly|about|minimum|maximum|each|per|plus|as of|since|until|"
+    rf"for (?:(?:the )?(?:next|last|past)|{language.COUNT_PATTERN}))\b", re.I,
 )
 _PUBLIC_ADDRESS = re.compile(r"public(?:ly available)? (?:business |company |contact )?e-?mail(?: address)?", re.I)
 _CONTACT_LABEL = re.compile(

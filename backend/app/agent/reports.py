@@ -75,9 +75,14 @@ def _projection(spec, group):
             # Retain an opaque conflict marker. Do not copy instructions or a
             # private address into the proposal, even as contrary evidence.
             unresolved.add(identity_key(fields[spec.identity]))
-            if spec.contact and acceptable(spec, spec.contact, fields[spec.contact]):
-                # Another unusable cell cannot make a shared mailbox exclusive.
-                unresolved_contacts.add(identity_key(fields[spec.contact]))
+            if spec.contact:
+                # A list of addresses or a decorated address cannot supply
+                # a single destination. Its whole tokens can still dispute
+                # another row's claim to the same public mailbox.
+                for token in re.split(r"[^a-z0-9_+@.-]+", normalized(fields[spec.contact])):
+                    address = token.strip(".")
+                    if "@" in address and acceptable(spec, spec.contact, address):
+                        unresolved_contacts.add(identity_key(address))
     return {
         "group": group["id"], "subject": group["label"], "headings": headings,
         "observed_headers": [rows[0]["segments"][mapping[name]]["label"] for name in headings],
