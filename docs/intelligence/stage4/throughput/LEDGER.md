@@ -1,0 +1,46 @@
+# Throughput and worker interruption ledger
+
+All times UTC on 2026-12-18. The queue study and runtime change were developed on separate branches from `1b994f5d1664ab0b63e13d0ddf1c0fbbe75a3816`. Main is `ff02191853056399a96a5e8b033ed2bd6a4c2821`. No private cases, live destinations or paid providers were used.
+
+| Time | Revision or branch | Observation |
+|---|---|---|
+| 05:56 | `78cb29e9649d6c1e09127db27eaad44472f32d65` | Defined queue workload, controls and metrics before running the two application revisions. |
+| 05:59–06:01 | `86a543370a6f396d8526acc363475c09fbb53559` | [Pilot](pilot.jsonl) tested only the integration. All 35 normal outputs matched. An overdue recovery produced a file. A loss between persistence and finalization generated two files with one unreachable. A late delivery using the old claim changed neither job status nor file reference. |
+| 06:01 | `af299067c75178097e76234bb883d3f724f1e999` | Per-task Linux child lists were unavailable. Label aggregate RSS as sampled worker processes only. Record reaped children separately. Add explicit checks for stored agent output agreement, final step and partial flags before the paired study. These additions preclude treating the pilot as a measured replicate. |
+| 06:02 | `study-throughput-local` | Began paired study with the same code and two rounds across the existing eight load settings and four recovery cases. `pilot.jsonl` retains the earlier metering convention, with `sampled_tree_rss_kib` covering only workers. |
+| 06:03 | `8cc3e3d8f29e0857a64291792b3bc4b278d84d93` | Defined a separate [queue scan](BACKLOG.md) diagnostic. The first one-slot pair spent 6.217 and 7.062 seconds in the fifteen gaps between each completion and next delivery, on main and the integration respectively. |
+| 06:05 | `study-scheduler-refill` | Four of six initial controls failed on the pre-change runtime. An unavailable idle timer, an unanswered Redis read or Redis reconnect backoff delayed local work. A stalled read could also stop SQL polling despite newly available work. |
+| 06:06–06:09 | `8aec5bfab291ea9141c375401d5bd74598a5a07e` | Wake on local completion, retain a single background read per worker, bound notification waits, cancel and join pending reads on shutdown. Focused run 22/22. One additional policy-shrink control and broader checks yielded 164 passes with one real-Redis skip and one browser exclusion. |
+| 06:08–06:12 | `9b0089a710ac75c4dc6d6c6c092fa02a88a0fc6a` and `1015cb3f5dc06f1580a5b1e024adf882ea8bd360` | Defined [Redis comparison](REDIS.md), added separate event-trace diagnostics and mutation checks. The primary profiles, application input and grader stayed unchanged. |
+| 06:14–06:17 | `9b0089a` harness | Main, `1b994f5` and `3162cc1` passed 80/80 checks each on the single-claim prefixes in [backlog.jsonl](backlog.jsonl). For 900 multi-site rows the two integrations each issued 8,120 SQL statements to find the next independent candidate. Normal timed worker profiles were serial. A separate SQL diagnostic ran during the first interruption controls. |
+| 06:17–06:19 | `3162cc1d17b794c1d19009965f5082fb39a24f67` | This revision combines worker deadline and file-receipt changes from `3f5ba1c5668c67802bafe222f11830a8d4c5bf21` with the scheduler correction. Five limits on SQL per successful or refused claim failed on this code. All six original rollback and expiry controls passed. |
+| 06:19–06:21 | `56f5dd4d4bc31c5fa9654ae7cdb86df2511e0fa7` | Implemented bounded, scan-local contention tracking in `jobs.py` and rechecked all five limits and six controls. Four more checks covered a full map, two occupied sites, early release and lease renewal. Broader suite 188 passes, one real-Redis skip and one browser exclusion. |
+| 06:23–06:25 | `d0d47f1239eb4bfa5dd620df41a3afeef9748d71`, `4985472e198f65174c994341a71b67a66af8e36d` and `0152e7de312732fac70799f1b00943ebbea2f643` | Before using a server, found the real egress monitor creates a second connection. Retained the original condition and added separate client-role counters. Added an optional post-measurement invocation of the excluded tests with a real Redis and Chromium. |
+| 06:25–06:26 | `56f5dd4` | All 80 queue checks passed. The 900-blocked multi-site case now required 30 statements. The second SQL diagnostic ran during interruption controls. |
+
+## Test reproduction
+
+Use the backend Python and Chromium dependencies documented in the [baseline](../baseline/README.md). From the backend directory of the scheduler correction, run the expanded suite below. Direct SQLite runs omit the existing test requiring a real Redis rate counter. The browser exclusion is deliberate.
+
+~~~sh
+python -m pytest -q --tb=short -m 'not browser' \
+  tests/test_worker*.py tests/test_concurrency.py tests/test_concurrency_audit.py \
+  tests/test_provider_handoff.py tests/test_stage4_lease_coordination.py \
+  tests/test_stage4_redelivery.py tests/test_automation.py
+~~~
+
+The focused run used `tests/test_worker_refill.py` before the final policy-shrink case plus `tests/test_worker_shutdown.py`, `tests/test_provider_handoff.py::test_worker_warms_before_pickup_and_cancels_on_shutdown` and `tests/test_concurrency_audit.py::test_worker_startup_failure_closes_redis`. To reproduce the initial failures, stage only the first six new cases on a detached worktree at `1b994f5` and run that file. These are historical diagnostics, separate from the matched load measurements.
+
+### Queue suite
+
+Run the following from the backend of `56f5dd4`. The preliminary red run used only `tests/test_queue_contention.py` staged on `3162cc1` without the final two parametrized tests. The focused 11-case run preceded return-value normalization for a missing external hold. The broad run included all 15 queue tests on the final patch.
+
+~~~sh
+python -m pytest -q --tb=short -m 'not browser'   tests/test_queue_contention.py tests/test_concurrency.py tests/test_concurrency_audit.py   tests/test_stage4_lease_coordination.py tests/test_stage4_assignment_recovery.py   tests/test_stage4_redelivery.py tests/test_stage4_release_batch.py   tests/test_stage4_release_order.py tests/test_worker*.py tests/test_export_recovery.py   tests/test_automation.py
+~~~
+
+## First two comparisons
+
+* 06:28 UTC, `45d81736c191feebb7c3d47708adea9b67b30771` retains the full 48 SQL-only measurements including 560 normal deliveries and 16 controlled interruptions. Both revisions had one extra file on each persisted-loss repeat. The overdue condition failed once on main and passed both timed trials on the initial integration. Its earlier pilot failure remains separately recorded.
+* 06:28–06:30 UTC, Redis server version 7.4.12 on `sha256:bb8953020f6597e47d5d699a9910a25d77a69608dbd58e0f722940598ed85fc0`. The 64 file jobs succeeded and the initial combined-connection expectation failed on each of four trials. Separate queue and heartbeat clients were observed in all four. Chromium storage isolation and the two-client Redis atomic counter check on `56f5dd4` passed in 6.29 seconds after metering. The server was removed.
+* 06:30 UTC, scheduler-only ablation began on `1b994f5` and `8aec5bf` with the same burst and mixed queues. A supervisor reconnect left the original launcher active. Its data and process were retained without relaunch.
