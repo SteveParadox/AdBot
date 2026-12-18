@@ -293,9 +293,9 @@ export const docs: DocPage[] = [
         "title": "Submit an objective",
         "paragraphs": [],
         "steps": [
-          "Ensure an operator has configured an AI provider, model and credentials on the server. Crawls can work without AI.",
+          "Check model and provider settings with your operator. Some read-only extraction tasks can run with generation disabled.",
           "Open AI Agent. Select an existing target or register a new URL, then write a specific objective with a clear stopping point.",
-          "Choose an autonomy mode, maximum steps and optional success criteria. Set priority or a required successful job ID if needed.",
+          "Choose an autonomy mode, maximum steps and optional success criteria. Leave the token limit blank for the server default or enter a lower limit. The worker can tighten these budgets. Set a priority or required successful job ID if needed.",
           "For structured output, choose a dataset belonging to the target and the required output format. Start the task and follow its plan and events."
         ]
       },
@@ -311,7 +311,7 @@ export const docs: DocPage[] = [
         "id": "section-3",
         "title": "Observe and respond",
         "paragraphs": [
-          "The task view includes browser preview, current decision, tabs/context, plan, recovery details and semantic diagnostics. When the task asks for review or additional instruction, read the pending action and use the displayed controls. Autonomy mode does not bypass destination policies or server restrictions."
+          "Inspect the plan, permissions, progress and browser observations. Pause, resume or stop work from the task header. Review the active step before approving or declining an action. A new step needs a fresh response. The server still enforces destination and action policies."
         ],
         "steps": []
       },
@@ -319,7 +319,9 @@ export const docs: DocPage[] = [
         "id": "section-4",
         "title": "Evaluate the answer",
         "paragraphs": [
-          "Inspect Verified task result and Observed actions and verification. Confirm evidence and citations support the requested result. A fluent model response is not sufficient evidence. Inspect task history and reusable task memory before repeating a similar task."
+          "Job completion counts finished jobs marked completed. Check the separate objective outcome for missing records, unresolved evidence and specialist objections. Follow citation references to compare each claim with its observed passage. If an action has an unknown outcome, check the original site before retrying.",
+          "Fixture runs are simulated. Configured environments can use local models, remote providers or deterministic processing. Routing reviews describe historical evaluations. Task accounting includes reservations and does not establish a bill.",
+          "A partial result can include captured rows. A verified report can also include a read-only preview of up to three unsent drafts. Review source evidence and public contact details separately before any future use."
         ],
         "steps": []
       },
@@ -351,7 +353,8 @@ export const docs: DocPage[] = [
         "id": "memory-and-sessions",
         "title": "Reusable memory and encrypted sessions",
         "paragraphs": [
-          "Reuse successful task memory uses prior successful, cited results scoped to this workspace and target; historical hints are checked against current pages. Inspect stored hints under Reusable task memory and use Forget memory to delete an entry.",
+          "Historical hints require fresh evidence. Review site history and skill versions from task details. Open Memory to rate or remove saved information and inspect provenance.",
+          "Consider validation results, permissions and evidence before confirming a skill change. You can replace an active version with a reviewed, eligible earlier version. Retiring a version permanently prevents its reuse.",
           "Encrypted browser session is available only when enabled by the operator. It can preserve sensitive browser state, so use it only for the intended target and keep the server encryption key protected. Task memory and browser-session persistence serve different purposes."
         ],
         "steps": []

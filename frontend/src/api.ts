@@ -51,6 +51,7 @@ export type Website = {
 export type Job = {
   priority: number;
   depends_on: string | null;
+  pause_requested?: boolean;
   id: string;
   website_id: string;
   job_type: string;

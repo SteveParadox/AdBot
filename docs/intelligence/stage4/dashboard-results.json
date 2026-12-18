@@ -1,0 +1,535 @@
+{
+  "version": 1,
+  "platform": "Linux, Node 24.22.3, npm 11.19.1, Python 3.12.14, Playwright 1.56.0",
+  "resource_unit": "per invocation, max_rss_kib is getrusage(RUSAGE_CHILDREN).ru_maxrss",
+  "receipts": [
+    {
+      "slug": "dashboard4-base-unit",
+      "sha": "d22c27c77d57f101abca795cef80105dd34386c1",
+      "at": "2026-12-17T21:59:55+00:00",
+      "command": [
+        "npm",
+        "test"
+      ],
+      "cwd": "frontend",
+      "rc": 0,
+      "elapsed_s": 10.566,
+      "max_rss_kib": 143492,
+      "user_s": 8.57,
+      "system_s": 2.358,
+      "source": "committed frontend",
+      "passed": 84,
+      "tests": 84
+    },
+    {
+      "slug": "dashboard4-base-build",
+      "sha": "d22c27c77d57f101abca795cef80105dd34386c1",
+      "at": "2026-12-17T22:00:06+00:00",
+      "command": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "cwd": "frontend",
+      "rc": 0,
+      "elapsed_s": 40.378,
+      "max_rss_kib": 660760,
+      "user_s": 37.097,
+      "system_s": 6.294,
+      "source": "committed frontend",
+      "main_assets": [
+        {
+          "kind": "css",
+          "kb": 49.78,
+          "gzip_kb": 11.65
+        },
+        {
+          "kind": "js",
+          "kb": 433.38,
+          "gzip_kb": 132.15
+        }
+      ]
+    },
+    {
+      "slug": "dashboard4-base-defects",
+      "sha": "d22c27c77d57f101abca795cef80105dd34386c1",
+      "at": "2026-12-17T22:02:20+00:00",
+      "command": [
+        "node",
+        "node_modules/@playwright/test/cli.js",
+        "test",
+        "e2e/agent-operations.spec.ts",
+        "--timeout=25000"
+      ],
+      "cwd": "frontend",
+      "rc": 1,
+      "elapsed_s": 40.678,
+      "max_rss_kib": 196188,
+      "user_s": 9.335,
+      "system_s": 4.36,
+      "source": "original implementation with three new browser probes",
+      "cases": [
+        {
+          "spec": "agent-operations.spec.ts",
+          "name": "pending local review keeps the controls accessible before findings exist",
+          "passed": false,
+          "duration": "9.3s"
+        },
+        {
+          "spec": "agent-operations.spec.ts",
+          "name": "an unknown external effect overrides older completion flags and blocks a misleading export",
+          "passed": false,
+          "duration": "8.7s"
+        },
+        {
+          "spec": "agent-operations.spec.ts",
+          "name": "job history separates objective outcomes and exposes only public diagnostics on mobile",
+          "passed": false,
+          "duration": "7.6s"
+        }
+      ],
+      "passed": 0,
+      "tests": 3
+    },
+    {
+      "slug": "dashboard4-base-traffic",
+      "sha": "d22c27c77d57f101abca795cef80105dd34386c1",
+      "at": "2026-12-17T22:03:01+00:00",
+      "command": [
+        "node",
+        "node_modules/@playwright/test/cli.js",
+        "test",
+        "e2e/traffic.spec.ts"
+      ],
+      "cwd": "frontend",
+      "rc": 0,
+      "elapsed_s": 60.068,
+      "max_rss_kib": 263024,
+      "user_s": 21.272,
+      "system_s": 9.076,
+      "source": "committed frontend",
+      "cases": [
+        {
+          "spec": "traffic.spec.ts",
+          "name": "one Strict Mode stream drives terminal task and step updates without snapshot storms",
+          "passed": true,
+          "duration": "10.4s"
+        },
+        {
+          "spec": "traffic.spec.ts",
+          "name": "agent task activity follows live status and respects reduced motion",
+          "passed": true,
+          "duration": "6.9s"
+        },
+        {
+          "spec": "traffic.spec.ts",
+          "name": "visibility closes the stream and resumes with its replay cursor",
+          "passed": true,
+          "duration": "2.3s"
+        },
+        {
+          "spec": "traffic.spec.ts",
+          "name": "fallback reads recover during an outage and stop after the stream heals",
+          "passed": true,
+          "duration": "4.1s"
+        },
+        {
+          "spec": "traffic.spec.ts",
+          "name": "expired stream credentials return to login and stop private refreshes",
+          "passed": true,
+          "duration": "3.8s"
+        },
+        {
+          "spec": "traffic.spec.ts",
+          "name": "same-owner tabs share modification notices while another owner stays isolated",
+          "passed": true,
+          "duration": "11.3s"
+        },
+        {
+          "spec": "traffic.spec.ts",
+          "name": "a server cursor reset accepts lower event IDs and restores active task state",
+          "passed": true,
+          "duration": "4.5s"
+        },
+        {
+          "spec": "traffic.spec.ts",
+          "name": "authenticated initial snapshots wait for the stream cursor, avoiding a startup gap",
+          "passed": true,
+          "duration": "2.0s"
+        },
+        {
+          "spec": "traffic.spec.ts",
+          "name": "switching agent targets reuses the shared dataset collection cache",
+          "passed": true,
+          "duration": "3.8s"
+        }
+      ],
+      "passed": 9,
+      "tests": 9
+    },
+    {
+      "slug": "dashboard4-unsafe-retries",
+      "sha": "d22c27c77d57f101abca795cef80105dd34386c1",
+      "at": "2026-12-17T22:19:45+00:00",
+      "command": [
+        "node",
+        "node_modules/@playwright/test/cli.js",
+        "test",
+        "e2e/agent-operations.spec.ts",
+        "--grep",
+        "lost submission|revoked task"
+      ],
+      "cwd": "frontend",
+      "rc": 1,
+      "elapsed_s": 15.679,
+      "max_rss_kib": 196084,
+      "user_s": 7.312,
+      "system_s": 2.228,
+      "source": "uncommitted development snapshot, sha records parent only",
+      "cases": [
+        {
+          "spec": "agent-operations.spec.ts",
+          "name": "retry after a lost submission response keeps the same target and idempotency key",
+          "passed": false,
+          "duration": "2.7s"
+        },
+        {
+          "spec": "agent-operations.spec.ts",
+          "name": "a revoked task read hides cached task details and approvals",
+          "passed": false,
+          "duration": "7.7s"
+        }
+      ],
+      "passed": 0,
+      "tests": 2
+    },
+    {
+      "slug": "dashboard4-retry-fixed",
+      "sha": "d22c27c77d57f101abca795cef80105dd34386c1",
+      "at": "2026-12-17T22:22:22+00:00",
+      "command": [
+        "node",
+        "node_modules/@playwright/test/cli.js",
+        "test",
+        "e2e/agent-operations.spec.ts",
+        "--grep",
+        "lost submission|revoked task"
+      ],
+      "cwd": "frontend",
+      "rc": 0,
+      "elapsed_s": 9.336,
+      "max_rss_kib": 172908,
+      "user_s": 4.274,
+      "system_s": 1.991,
+      "source": "uncommitted development snapshot, sha records parent only",
+      "cases": [
+        {
+          "spec": "agent-operations.spec.ts",
+          "name": "retry after a lost submission response keeps the same target and idempotency key",
+          "passed": true,
+          "duration": "3.8s"
+        },
+        {
+          "spec": "agent-operations.spec.ts",
+          "name": "a revoked task read hides cached task details and approvals",
+          "passed": true,
+          "duration": "1.4s"
+        }
+      ],
+      "passed": 2,
+      "tests": 2
+    },
+    {
+      "slug": "dashboard4-final-unit",
+      "sha": "9cc84be18898c81553099edbf8c2d5b88a273c77",
+      "at": "2026-12-17T22:22:47+00:00",
+      "command": [
+        "npm",
+        "test"
+      ],
+      "cwd": "frontend",
+      "rc": 0,
+      "elapsed_s": 6.394,
+      "max_rss_kib": 156584,
+      "user_s": 7.907,
+      "system_s": 2.742,
+      "source": "committed frontend",
+      "passed": 101,
+      "tests": 101
+    },
+    {
+      "slug": "dashboard4-final-build",
+      "sha": "9cc84be18898c81553099edbf8c2d5b88a273c77",
+      "at": "2026-12-17T22:22:54+00:00",
+      "command": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "cwd": "frontend",
+      "rc": 0,
+      "elapsed_s": 36.474,
+      "max_rss_kib": 703996,
+      "user_s": 35.943,
+      "system_s": 7.894,
+      "source": "committed frontend",
+      "main_assets": [
+        {
+          "kind": "css",
+          "kb": 52.9,
+          "gzip_kb": 12.37
+        },
+        {
+          "kind": "js",
+          "kb": 452.01,
+          "gzip_kb": 138.22
+        }
+      ]
+    },
+    {
+      "slug": "dashboard4-final-cognition",
+      "sha": "9cc84be18898c81553099edbf8c2d5b88a273c77",
+      "at": "2026-12-17T22:22:48+00:00",
+      "command": [
+        "python",
+        "<temporary-harness>/runloopback.py"
+      ],
+      "cwd": "frontend",
+      "rc": 0,
+      "elapsed_s": 91.18,
+      "max_rss_kib": 234476,
+      "user_s": 39.256,
+      "system_s": 8.671,
+      "source": "SQLite, local browser and simulated model for agent.spec.ts, intercepted responses for intelligence.spec.ts",
+      "backend_sha": "52a53585f11bb8bd23f8ae157475fdf9ab3ba09b",
+      "cases": [
+        {
+          "spec": "agent.spec.ts",
+          "name": "semantic form controls produce verified readable diagnostics",
+          "passed": true,
+          "duration": "50.0s"
+        },
+        {
+          "spec": "agent.spec.ts",
+          "name": "preview preserves literal constraints and clears after form edits",
+          "passed": true,
+          "duration": "3.6s"
+        },
+        {
+          "spec": "agent.spec.ts",
+          "name": "natural-language objective uses observed links and returns cited evidence",
+          "passed": true,
+          "duration": "14.9s"
+        },
+        {
+          "spec": "intelligence.spec.ts",
+          "name": "a skill approval binds the reviewed version and refreshes on a stale decision",
+          "passed": true,
+          "duration": "5.0s"
+        },
+        {
+          "spec": "intelligence.spec.ts",
+          "name": "claim review resolves both conflicting passages once, without making raw evidence clickable",
+          "passed": true,
+          "duration": "3.8s"
+        }
+      ],
+      "passed": 5,
+      "tests": 5
+    },
+    {
+      "slug": "dashboard4-final-browser",
+      "sha": "9cc84be18898c81553099edbf8c2d5b88a273c77",
+      "at": "2026-12-17T22:22:48+00:00",
+      "command": [
+        "node",
+        "node_modules/@playwright/test/cli.js",
+        "test",
+        "e2e/agent-operations.spec.ts",
+        "e2e/traffic.spec.ts"
+      ],
+      "cwd": "frontend",
+      "rc": 0,
+      "elapsed_s": 94.133,
+      "max_rss_kib": 308168,
+      "user_s": 17.228,
+      "system_s": 9.179,
+      "source": "committed frontend",
+      "cases": [
+        {
+          "spec": "agent-operations.spec.ts",
+          "name": "pending local review keeps the controls accessible before findings exist",
+          "passed": true,
+          "duration": "2.8s"
+        },
+        {
+          "spec": "agent-operations.spec.ts",
+          "name": "an unknown external effect overrides older completion flags and blocks a misleading export",
+          "passed": true,
+          "duration": "2.4s"
+        },
+        {
+          "spec": "agent-operations.spec.ts",
+          "name": "job history separates objective outcomes and exposes only public diagnostics on mobile",
+          "passed": true,
+          "duration": "2.4s"
+        },
+        {
+          "spec": "agent-operations.spec.ts",
+          "name": "changing a target revokes its confirmation and token limits reach preview and submit",
+          "passed": true,
+          "duration": "5.5s"
+        },
+        {
+          "spec": "agent-operations.spec.ts",
+          "name": "blank token limit preserves the automatic budget, with a fresh preview on edits",
+          "passed": true,
+          "duration": "4.1s"
+        },
+        {
+          "spec": "agent-operations.spec.ts",
+          "name": "a stale review refreshes without resending or forwarding the old reply",
+          "passed": true,
+          "duration": "5.9s"
+        },
+        {
+          "spec": "agent-operations.spec.ts",
+          "name": "waiting, pause, resume and cancellation controls remain bound to this job",
+          "passed": true,
+          "duration": "8.3s"
+        },
+        {
+          "spec": "agent-operations.spec.ts",
+          "name": "history and rollback are explicitly opened and constrained to the task site",
+          "passed": true,
+          "duration": "6.6s"
+        },
+        {
+          "spec": "agent-operations.spec.ts",
+          "name": "unsent draft preview requires the captured identity, contact and source, with no automatic requests",
+          "passed": true,
+          "duration": "4.0s"
+        },
+        {
+          "spec": "agent-operations.spec.ts",
+          "name": "retry after a lost submission response keeps the same target and idempotency key",
+          "passed": true,
+          "duration": "3.3s"
+        },
+        {
+          "spec": "agent-operations.spec.ts",
+          "name": "a revoked task read hides cached task details and approvals",
+          "passed": true,
+          "duration": "4.4s"
+        },
+        {
+          "spec": "traffic.spec.ts",
+          "name": "one Strict Mode stream drives terminal task and step updates without snapshot storms",
+          "passed": true,
+          "duration": "4.6s"
+        },
+        {
+          "spec": "traffic.spec.ts",
+          "name": "agent task activity follows live status and respects reduced motion",
+          "passed": true,
+          "duration": "5.8s"
+        },
+        {
+          "spec": "traffic.spec.ts",
+          "name": "visibility closes the stream and resumes with its replay cursor",
+          "passed": true,
+          "duration": "3.7s"
+        },
+        {
+          "spec": "traffic.spec.ts",
+          "name": "fallback reads recover during an outage and stop after the stream heals",
+          "passed": true,
+          "duration": "4.2s"
+        },
+        {
+          "spec": "traffic.spec.ts",
+          "name": "expired stream credentials return to login and stop private refreshes",
+          "passed": true,
+          "duration": "2.5s"
+        },
+        {
+          "spec": "traffic.spec.ts",
+          "name": "same-owner tabs share modification notices while another owner stays isolated",
+          "passed": true,
+          "duration": "6.3s"
+        },
+        {
+          "spec": "traffic.spec.ts",
+          "name": "a server cursor reset accepts lower event IDs and restores active task state",
+          "passed": true,
+          "duration": "3.6s"
+        },
+        {
+          "spec": "traffic.spec.ts",
+          "name": "authenticated initial snapshots wait for the stream cursor, avoiding a startup gap",
+          "passed": true,
+          "duration": "3.4s"
+        },
+        {
+          "spec": "traffic.spec.ts",
+          "name": "switching agent targets reuses the shared dataset collection cache",
+          "passed": true,
+          "duration": "4.2s"
+        }
+      ],
+      "passed": 20,
+      "tests": 20
+    },
+    {
+      "slug": "dashboard4-final-app",
+      "sha": "9cc84be18898c81553099edbf8c2d5b88a273c77",
+      "at": "2026-12-17T22:24:20+00:00",
+      "command": [
+        "python",
+        "<temporary-harness>/runloopback.py"
+      ],
+      "cwd": "frontend",
+      "rc": 0,
+      "elapsed_s": 61.333,
+      "max_rss_kib": 234476,
+      "user_s": 74.904,
+      "system_s": 14.972,
+      "source": "SQLite, local browser and simulated model for agent.spec.ts, intercepted responses for intelligence.spec.ts",
+      "backend_sha": "d22c27c77d57f101abca795cef80105dd34386c1",
+      "cases": [
+        {
+          "spec": "agent.spec.ts",
+          "name": "semantic form controls produce verified readable diagnostics",
+          "passed": true,
+          "duration": "27.3s"
+        },
+        {
+          "spec": "agent.spec.ts",
+          "name": "preview preserves literal constraints and clears after form edits",
+          "passed": true,
+          "duration": "2.8s"
+        },
+        {
+          "spec": "agent.spec.ts",
+          "name": "natural-language objective uses observed links and returns cited evidence",
+          "passed": true,
+          "duration": "8.8s"
+        },
+        {
+          "spec": "intelligence.spec.ts",
+          "name": "a skill approval binds the reviewed version and refreshes on a stale decision",
+          "passed": true,
+          "duration": "1.9s"
+        },
+        {
+          "spec": "intelligence.spec.ts",
+          "name": "claim review resolves both conflicting passages once, without making raw evidence clickable",
+          "passed": true,
+          "duration": "2.4s"
+        }
+      ],
+      "passed": 5,
+      "tests": 5
+    }
+  ]
+}
