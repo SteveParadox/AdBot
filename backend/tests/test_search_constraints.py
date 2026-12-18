@@ -88,7 +88,7 @@ def test_denied_search_skips_only_the_ineligible_control_across_recovery_paths(m
     if mode == "scripted":
         first = FIELD
         action = URL
-    approved = [{"url": action, "query_field": "q"}] if mode == "POST" else []
+    approved = [{"url": action, "query_field": "q", "verified_read_only": True}] if mode == "POST" else []
     second = {**first, "element_id": "next"}
     if mode == "opener":
         second["href"] = URL + "other"
