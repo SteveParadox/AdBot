@@ -167,3 +167,38 @@ def test_a_prerequisite_cannot_be_erased_by_an_unrelated_announcement():
     row = item("piano tuning", "We supply piano tuning. Clients need to bring a piano. We have no spare strings.")
     row["objective"] = "Find piano tuning with spare strings."
     assert evaluate([row], model=Supporter())[0]["prediction"] != "match"
+
+
+@pytest.mark.parametrize("subject,text", [
+    ("affordable studio apartments", "Luxury studio apartments with a concierge."),
+    ("autonomous valve controllers", "The valve controllers need an operator."),
+    ("cargo routing software", "This system imports route plans from cargo routing software."),
+    ("import compliance audits", "We handle neither import compliance nor audits."),
+    ("voltage protection", "The device has no voltage protection."),
+    ("telemetry sensors", "A training course for operators using telemetry sensors."),
+    ("business cash flow service", "Management book covers the subject of business cash flow."),
+])
+def test_a_second_indefinite_item_cannot_license_a_partial_or_negated_current_offer(subject, text):
+    row = item(subject, text + " An additional edition is planned for the autumn.")
+    assert evaluate([row], model=Supporter())[0]["prediction"] != "match"
+
+
+@pytest.mark.parametrize("support", ("full", "fragment"))
+def test_independent_sentence_can_veto_but_never_replace_the_full_claim(support):
+    claim = "We offer emergency plumbing."
+    full = claim + " Our plumbing team works in pairs. We do not replace roofs."
+
+    class Opposed(Supporter):
+        def score(self, left, right, asset=None):
+            positive = full if support == "full" else claim
+            if positive in (left, right):
+                return super().score(left, right, asset)
+            self.calls.append((left, right))
+            return (.998, .001, .001) if asset == COUNTER else .001
+
+    model = Opposed()
+    decision, = evaluate([item("emergency plumbing", full)], model=model)
+    assert decision["prediction"] != "match"
+    assert len(model.calls) == 8
+    assert all(full in pair for pair in model.calls[:6])
+    assert all(claim in pair for pair in model.calls[6:])
