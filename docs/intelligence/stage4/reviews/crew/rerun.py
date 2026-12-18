@@ -15,8 +15,11 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from audit import archive, evaluate  # noqa: E402
 
-SUITES = ("direct", "followup", "scheduling", "capacity", "interruptions", "cleanup", "aliases", "fields", "labels", "dimensions",
-          "subjects", "properties", "cross", "basis", "rates", "cycles", "formats", "format-worker", "dynamic", "observed", "literal", "passage", "browser", "alias-browser")
+SUITES = (
+    "direct", "followup", "scheduling", "capacity", "interruptions", "cleanup", "aliases", "fields", "labels",
+    "dimensions", "subjects", "properties", "cross", "basis", "rates", "cycles", "formats", "format-worker",
+    "dynamic", "observed", "literal", "passage", "browser", "alias-browser",
+)
 
 
 def resolve(revision):
@@ -71,21 +74,16 @@ def run():
                 shutil.copyfile(HERE / "probe.py", script)
                 shutil.copyfile(HERE / "followup.tsv", root / "cases.tsv")
             manifest["runs"][item] = collect([script], root, file)
-        if args.resume_from:
-            previous = resolve(args.resume_from)
-            file = args.out / (previous[:7] + "-to-" + revision[:7] + ".json")
-            command = [HERE / "resume.py", previous, revision]
-            manifest["runs"]["resume"] = collect(command, Path.cwd(), file)
-        if args.passage_from:
-            previous = resolve(args.passage_from)
-            file = args.out / (previous[:7] + "-to-" + revision[:7] + "-passage.json")
-            command = [HERE / "resume.py", previous, revision, "passage"]
-            manifest["runs"]["resume_passage"] = collect(command, Path.cwd(), file)
-        if args.format_from:
-            previous = resolve(args.format_from)
-            file = args.out / (previous[:7] + "-to-" + revision[:7] + "-format.json")
-            command = [HERE / "resume.py", previous, revision, "format"]
-            manifest["runs"]["resume_format"] = collect(command, Path.cwd(), file)
+        for value, dossier in ((args.resume_from, ""), (args.passage_from, "passage"), (args.format_from, "format")):
+            if value:
+                previous = resolve(value)
+                suffix = "-" + dossier if dossier else ""
+                file = args.out / (previous[:7] + "-to-" + revision[:7] + suffix + ".json")
+                command = [HERE / "resume.py", previous, revision]
+                if dossier:
+                    command.append(dossier)
+                key = "resume_" + dossier if dossier else "resume"
+                manifest["runs"][key] = collect(command, Path.cwd(), file)
     (args.out / "report.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
 

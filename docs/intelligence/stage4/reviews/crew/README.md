@@ -146,7 +146,7 @@ The conflicting operand was the one missed case in every B batch. The two routes
 
 ## Reproduction
 
-The measured setup used Python 3.12.14, Playwright 1.56.0, SQLite 3.53.1 and Linux x86-64 with glibc 2.41. Use a clean environment with the repository's backend test dependencies and Chromium already installed. Use a full local checkout containing the audited commits. Run from the repository root. The replay driver unsets AdBot environment overrides, exports the selected backend via Git into a temporary directory and initializes an ephemeral local database. No external source or provider is needed. Browser runs use a loopback server on an ephemeral port.
+The measured setup used Python 3.12.14, Playwright 1.56.0 with headless Chromium 141.0.7390.37, SQLite 3.53.1, SQLAlchemy 2.0.44, Pydantic 2.12.3, FastAPI 0.143.3, HTTPX 0.28.1 and Linux x86-64 with glibc 2.41. The shared cgroup allowed four CPU equivalents and 32 GiB of RAM. The probes ran at low scheduling priority. Other concurrent jobs varied during the tests. Use a clean environment with the repository's backend test dependencies and Chromium already installed. Use a full local checkout containing the audited commits. Run from the repository root. The replay driver unsets AdBot environment overrides, exports the selected backend via Git into a temporary directory and initializes an ephemeral local database. No external source or provider is needed. Browser runs use a loopback server on an ephemeral port.
 
 The direct script omits the labels from application calls. The separate grader reads the expected decisions after execution. These are public diagnostics. This arrangement does not provide a security boundary against malicious application code reading the public test files.
 
