@@ -66,6 +66,12 @@ class Part:
 
     @cached_property
     def measures(self):
+        if self.field:
+            # Only TableField.read can attest this boundary in a rendered
+            # quote. An identifier ending in digits must not be joined to
+            # the next cell as a thousands group or strip its integer part.
+            value = self.field.value
+            return answer_values(value, quantities(value))
         if self.window[0]:
             return answer_values(self.window[1], quantities(self.window[1]))
         return answer_values(self.text, self.values)

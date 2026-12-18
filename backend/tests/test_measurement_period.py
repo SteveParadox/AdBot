@@ -193,4 +193,3 @@ def test_qualified_scalars_keep_the_full_requested_label(name, good, bad):
     assert covered(question, field)
     assert not covered(question, dict(field, table_value=bad))
     assert not covered(question, dict(field, table_label=name.split()[0]))
-
