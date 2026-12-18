@@ -19,11 +19,13 @@ No benchmark answers, live-site terms, instructions to a remote provider or cate
 
 The [original comparison](gym-original.json) and [retest](r11-gym.json) used identical harness hashes, objectives and labels. The deterministic split has 10 development, 19 validation and 19 held-out cases. These are historical public cases. The same four inventory workflows are one type of task with different fault conditions. All have 119 synthetic listings, 23 expected matches and no generative calls.
 
-| Measure | Main | Original #40 | Installed candidate |
-| --- | ---: | ---: | ---: |
-| Deterministic pass | 48/48 | 48/48 | 48/48 |
-| Loopback browser pass | 26/26 | 22/26 | 26/26 |
-| Original four offline compatibility variants | 4/4 | 0/4 | 4/4 |
+| Measure | Main | Original #40 | Candidate without assets | Installed candidate |
+| --- | ---: | ---: | ---: | ---: |
+| Deterministic pass | 48/48 | 48/48 | 48/48 | 48/48 |
+| Loopback browser pass | 26/26 | 22/26 | 22/26 | 26/26 |
+| Original four offline compatibility variants | 4/4 | 0/4 | 0/4 | 4/4 |
+
+The [additional asset-absent run](r11plain-gym.json) used a fresh ordinary backend environment without the optional classifier packages or weights. Run the same commands below with the base interpreter and a separate output path. Both the harness and verifier returned 1 on this run. Main passed all 26 browser workflows in the pair. The candidate failed the same four assertions as the original proposal. Any environment requiring that workflow by default still has a compatibility regression.
 
 | Matched browser rerun | Main | Installed candidate |
 | --- | ---: | ---: |
