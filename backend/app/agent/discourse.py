@@ -28,6 +28,15 @@ def _roots(text):
     return {re.sub(r"(?<=\w\w\w)(?:ing|ion|ed|e)$", "", word) for word in signals._terms(text)}
 
 
+def _outside_name(sentence, item):
+    """A title can repeat every requested attribute without asserting a role."""
+    name = " ".join((item.get("name") or "").casefold().split())
+    clause = " ".join(sentence.casefold().split())
+    if name and name in clause:
+        return re.sub(rf"(?<!\w){re.escape(name)}(?!\w)", " ", clause)
+    return clause
+
+
 def _distinct_proposal(item, subject, reading, parts, requested):
     """Distinguish the future of an indefinite second object from the listing.
 
@@ -53,12 +62,18 @@ def _distinct_proposal(item, subject, reading, parts, requested):
                 or now.features["scope_gap"] or reading.conflict or reading.secondary):
             return None
         sought = _roots(subject)
+        statements = [(part, _roots(_outside_name(part, item))) for part in _SENTENCE.split(present)]
+        statement, terms = max(statements, key=lambda x: len(x[1] & sought))
         negative_only = (
             now.secondary or now.excluded or has_denial(present) or bool(signals._IRREALIS.search(present))
             or bool(signals._CONTRARY.search(present)) or bool(secondary_role(present, subject))
-            or not any(sought <= _roots(sentence) for sentence in _SENTENCE.split(present))
+            or not sought <= terms
         )
-        return now, present, negative_only
+        # Pending scope already allows rejection in the standard path.
+        # Do not spend another pair of checks to reach the same outcome.
+        if negative_only and reading.pending:
+            return None
+        return now, (statement if terms & sought else present), negative_only
     return None
 
 
@@ -89,7 +104,7 @@ def independent_statement(item, subject, reading):
             or max(len(reading.audience), len(reading.requirement)) > 160):
         return None
     parts = _SENTENCE.split(description, maxsplit=8)
-    if not 2 <= len(parts) <= 8 or _disputed(description.casefold(), subject):
+    if not 2 <= len(parts) <= 8 or _disputed(" ".join(description.casefold().split()), subject):
         return None
     sought = signals._terms(subject)
     requested = _roots(subject) | _roots(item.get("objective") or "")
@@ -131,11 +146,11 @@ def independent_statement(item, subject, reading):
             return reading, eligible[0][0], True
         return None
     for original, clause in eligible:
-        if noun.search(clause) and not signals._MATERIAL.search(clause):
+        if noun.search(_outside_name(clause, item)) and not signals._MATERIAL.search(clause):
             return reading, original, False
     if not reading.secondary and not reading.needs_detail and not reading.features["scope_gap"]:
-        relevant = max(eligible, key=lambda part: len(sought & signals._terms(part[1])))
-        if (len(sought & signals._terms(relevant[1])) >= 2
+        relevant = max(eligible, key=lambda part: len(sought & signals._terms(_outside_name(part[1], item))))
+        if (len(sought & signals._terms(_outside_name(relevant[1], item))) >= 2
                 and not adverse & _roots(relevant[1])):
             return reading, relevant[0], False
     return None
