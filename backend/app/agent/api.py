@@ -386,7 +386,9 @@ def review(identifier: str, data: ReviewInput, owner: Owner):
     from .publication import DeadlineExpired, commit_fence, review_window
 
     with transaction() as session:
-        token = owned(session, Job, identifier, owner).lease_token
+        # Missing and foreign tasks must have the same preflight response
+        # as GET. Re-read all review authority under lock before writing.
+        token = task_for(session, identifier, owner)[0].lease_token
         try:
             job, task, lease, deadline = review_window(session, identifier, token)
         except (InterruptedError, DeadlineExpired):
@@ -394,7 +396,8 @@ def review(identifier: str, data: ReviewInput, owner: Owner):
         if job.owner != owner:
             raise HTTPException(404, "Resource not found")
         step = session.scalar(select(AgentStep).where(AgentStep.job_id == identifier)
-                              .order_by(AgentStep.number.desc()).limit(1).with_for_update())
+                              .order_by(AgentStep.number.desc()).limit(1).with_for_update()
+                              .execution_options(populate_existing=True))
         if (
             job.status not in {"running", "paused", "waiting_user"}
             or not step
