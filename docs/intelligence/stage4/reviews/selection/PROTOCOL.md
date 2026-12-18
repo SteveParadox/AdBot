@@ -1,0 +1,9 @@
+# Independent selector checks
+
+Use a private disposable checkout at each indicated revision, and a separate local evidence tree with this public script. The three cases of interest are the pre-extraction runner `d7cb67e`, extracted runner `f9a02be` and assembled worker `bc7186a`. Evaluate the expected choices in `cases.py` as written. Freeze these cases, the scripted capture and grader before the first run. Any correction to test tooling must be declared. Inputs are synthetic and public. No new acceptance split is claimed.
+
+Each case uses a fresh SQLite schema, in-process API creation and job claim, the normal runner and observed decision persisted at the review boundary. Page, dynamic policy outcomes and provider responses are simulated. No requests are dispatched. The registered loopback fixture URL is data. No daemon or live service is needed. Two interrupted cases reload the same durable claim before a second pass. Neither a successful navigation nor an end-to-end task is inferred from a decision. The independent grader requires the indicated decision, retained history for resumed cases, and at most one recorded refusal on deterministic opener denials.
+
+The catalog link is deliberately a strong eligible alternative. The weak link exercises recovery. Explicit negatives are unambiguous in English but differ in grammar. A known policy refusal should inhibit further proposals for the same URL. A transient refusal is different. An eligible observed URL may proceed once the same transient condition clears. A model-originated refused destination must never silently turn into an input.
+
+No test changes the application's own constraints, expands egress or grants a real input. The measured populations are trial families with overlaps. Record complete agreements, disagreements and controls separately and retain raw traces.
