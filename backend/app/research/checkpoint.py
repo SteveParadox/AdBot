@@ -14,6 +14,7 @@ from .navigation import safe_link
 from .policy import PublicPolicy
 from .ranking import Independence
 from .shared_cache import digest
+from .shopping_review import bound_inventory
 
 VERSION = 4
 MAX_CHECKPOINT_BYTES = 8 * 1024 * 1024
@@ -133,7 +134,8 @@ def restore(engine, state):
                or not valid_reference(key, state["evidence"], state["sources"])
                for key, row in state["evidence"].items()):
             return False
-        if any(p["evidence_id"] not in state["evidence"] for p in state["products"]):
+        if not bound_inventory(state["products"], state["evidence"], state["sources"],
+                               engine.country, engine.budget.pages * 12):
             return False
         offered = set()
         for row in progress.get("presented", []):

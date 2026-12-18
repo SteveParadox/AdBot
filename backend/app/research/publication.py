@@ -8,6 +8,7 @@ from ..agent.review_protocol import digest
 from ..db import ResearchConversation
 from .contracts import Mode, Question
 from .integrity import claim_freshness, offer_is_current
+from .shopping_review import current_review
 
 
 LIMITS = {
@@ -57,11 +58,13 @@ def publishable(runner, now):
         return False
     if result["quality"] not in {"complete", "partial"}:
         return False
-    if runner.mode != Mode.SHOPPING:
-        verdict = result["verification"]
-        complete = result["quality"] == "complete"
-        if verdict["complete"] is not complete or (verdict["outcome"] == "verified_complete") != complete:
-            return False
+    verdict = result.get("verification")
+    complete = result["quality"] == "complete"
+    if (not verdict or verdict["complete"] is not complete
+            or (verdict["outcome"] == "verified_complete") != complete):
+        return False
+    if runner.mode == Mode.SHOPPING and not current_review(runner):
+        return False
     return observations_current(runner, now)
 
 

@@ -19,6 +19,7 @@ from .ranking import lexical_scores, source_signals, supporting_groups
 from .statements import subject_supported
 from .search import terms
 from .shopping import comparable_identity, condition_value, price_ceiling, suitability
+from .shopping_request import distinct, purchase_request
 
 
 def source_domain(url):
@@ -178,20 +179,25 @@ def country_from(question, country=None):
     return None
 
 
+def _offer_url(source, offer):
+    url = source["url"]
+    if offer.get("url"):
+        try:
+            candidate = PublicPolicy().check(urljoin(url, offer["url"]))
+            if urlsplit(candidate).hostname == source["domain"]:
+                return candidate
+        except ValueError:
+            pass
+    return url
+
+
 def product_evidence(doc, source, country):
     products, evidence = [], []
     for index, raw in enumerate(doc.products):
         if not raw["name"]:
             continue
         for offer_index, offer in enumerate(raw["offers"] or [{}]):
-            product_url = source["url"]
-            if offer.get("url"):
-                try:
-                    candidate = PublicPolicy().check(urljoin(product_url, offer["url"]))
-                    if urlsplit(candidate).hostname == source["domain"]:
-                        product_url = candidate
-                except ValueError:
-                    pass
+            product_url = _offer_url(source, offer)
             geo = market_hint(country, source, offer)
             if geo == "excluded" or (country and geo == "unknown"):
                 continue
@@ -243,6 +249,10 @@ def product_evidence(doc, source, country):
                            "specifications": data["specifications"], "variant": variant,
                            "brand": raw["brand"], "model": raw["model"], "category": raw.get("category", ""),
                            "product_condition": raw.get("itemCondition", "")}
+            if gtin:
+                observation["gtin"] = gtin
+            if raw["rating"]:
+                observation["rating"] = raw["rating"]
             if origin == "dom":
                 # Price and stock appear only in the validated offer object.
                 raw_fields = raw.get("observations", {})
@@ -297,7 +307,15 @@ def rank_products(products, question, country=None):
         0 if cheapest else -p["suitability"]["score"],
         p["currency"] or "~",
         Decimal(p["price"]) if p["price"] else Decimal("Infinity"),
-    ))[:20]
+    ))
+    request = purchase_request(question)
+    if request.minimum > 1:
+        # Keep repeated seller listings from exhausting the bounded display
+        # or per-page evidence window before another eligible model is seen.
+        selected = distinct(request, [item for item in ordered if request.eligible(item)])[:request.minimum]
+        keep = {id(item) for item in selected}
+        ordered = [*selected, *(item for item in ordered if id(item) not in keep)]
+    ordered = ordered[:20]
     groups = {}
     for item in ordered:
         identity = item["comparison_group"]
