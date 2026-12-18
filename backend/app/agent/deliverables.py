@@ -14,7 +14,7 @@ from ..research.requirements import Limit, source_limit
 from ..security import Policy, normalize
 from .cardinality import COUNT_PATTERN, quantity_request
 from .report_contract import _SENSITIVE, label_key, normalized
-from .report_review import _ADDRESS, _UNKNOWN
+from .report_review import _ADDRESS, absent_cell
 from .routing import exhaustive_request, requested_operation
 
 
@@ -40,12 +40,13 @@ _COMPLETE = re.compile(r"\b(?:(?:full|whole|entire|complete|exhaustive|untruncat
                        r"no (?:omissions|truncation)|without (?:omissions|truncation)|nothing omitted)\b")
 _FIELD_LIST = re.compile(r"\b(?:(?:required |return |show |with |include )?(?:fields|columns)\s*:?|includ(?:e|ing)) "
                          r"(?:(?:the|their) )?(.+)")
-_RETURN = re.compile(r"(?:^|\band )(?:return|show|provide|give|output|report) (?:me )?(?:their |the )?(.+)")
+_COMMAND = r"(?:please )?(?:return|show|provide|give|output|report) (?:me )?(?:their |the )?"
+_RETURN = re.compile(r"(?:^|\band )" + _COMMAND + r"(.+)")
+_SCOPED_FIELDS = re.compile(_COMMAND + r"([^.!?;\n]+?) for ([^.!?;\n]+)\.?", re.I)
 _FIELD_END = re.compile(r"(?:,? (?:and )?|\s+)(?:prepare|draft|generate|send|write|recheck|check again|"
                         r"verify|then|do not|never|for each|per (?:record|row)|from |across )\b")
 _INDEPENDENT = re.compile(r"\bindependent(?:ly)?\b.{0,50}\b(?:sources?|references?|corroborat\w+|citations?)\b")
 _LABEL = re.compile(r"[\w][\w '’/%°()-]{0,79}")
-_MISSING = re.compile(r"(?:none|unconfirmed|unavailable|undetermined|unverified|not applicable|redacted|nan)")
 
 
 def _positive(text, pattern):
@@ -84,8 +85,11 @@ def _requested_names(text):
         else:
             continue
         selected = _FIELD_END.split(clause[start:].casefold(), 1)[0]
-        if clause.casefold().startswith("report ") and " for " in selected:
-            selected = selected.split(" for ", 1)[0]
+        # Use the same boundary as the independent answer verifier. The
+        # collection heading is a proof obligation of its own, not a column.
+        scoped = _SCOPED_FIELDS.fullmatch(clause)
+        if scoped and start < scoped.end(1):
+            selected = selected[:scoped.end(1) - start]
         for token in re.split(r", *(?:and )?| and | & ", clause[start:start+len(selected)], flags=re.I):
             token = re.sub(r"^(?:the|their|its|each|both) ", "", token.strip(), flags=re.I)
             if (not _LABEL.fullmatch(token) or re.match(COUNT_PATTERN, token.casefold()) or _COMPLETE.search(token.casefold())
@@ -192,8 +196,7 @@ def additional_columns(example, required, selected):
 
 def _suitable(key, value):
     if isinstance(value, str):
-        text = normalized(value)
-        if not text or _UNKNOWN.search(text) or _MISSING.fullmatch(text) or "redacted" in text:
+        if absent_cell(normalized(value)):
             return False
         if key in {"email", "public email", "public contact"}:
             return bool(_ADDRESS.fullmatch(value) and ".." not in value and ".@" not in value)
@@ -228,8 +231,7 @@ def field_answer(instruction, observed, rows, memory):
 
     if not rows or not memory:
         return False
-    clause = re.fullmatch(r"(?:please )?(?:report|return|show|provide|give|output) "
-                          r"([^.!?;\n]+?) for ([^.!?;\n]+)\.?", instruction.strip(), re.I)
+    clause = _SCOPED_FIELDS.fullmatch(instruction.strip())
     if not clause:
         return False
     fields = re.split(r",\s*(?:and )?| and | & ", clause[1], flags=re.I)
