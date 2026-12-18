@@ -8,7 +8,7 @@ from sqlalchemy import select, delete, literal, union_all
 
 from .api_support import output
 from .db import AutomationEvent, AgentStep, AgentTask, Job, DatasetExport, ResourceChange, Session, transaction
-from .agent.api import task_output
+from .agent.api import step_output, task_output
 
 # Only serialized data, keyed by authenticated owner and cursors; no live Sessions.
 # A small TTL joins identical reads from simultaneous tabs/API sessions in this worker.
@@ -101,7 +101,8 @@ def read_batch(owner, cursor, change_cursor):
                 values = task_output(job, tasks[job_id])
                 # Large session memory is read on demand, not broadcast at each action.
                 resource["task"] = {k: v for k, v in values.items() if k not in {"memory", "options", "objective", "mode"}}
-                resource["steps"] = [output(step) for step in steps if step.job_id == job_id]
+                resource["steps"] = [step_output(job, tasks[job_id], output(step))
+                                     for step in steps if step.job_id == job_id]
             messages[index]["resource"] = resource
         change_messages = [{"id": row.id, "path": row.path, "request_id": row.request_id} for row in changes]
     payload = (messages, change_messages)
