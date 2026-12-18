@@ -6,6 +6,7 @@ import re
 from urllib.parse import urlsplit
 
 from ..agent.cardinality import Bound, requested_bounds
+from .offer_requirements import ItemRules, identity as _key, item_rules
 from .ranking import domain_group
 from .shopping import norm, valid_gtin
 
@@ -29,7 +30,7 @@ _PROPERTY = re.compile(
 _BOUNDARY = re.compile(
     r" (?:below|under|up(?: to)?|at most|costing|priced?|less than|no more than|cheaper than|"
     r"budget|within|in|from|with|for|that|and|near|by|across|available|each|to|including|at|"
-    r"not more than|not exceeding|maximum|costs?|which|where|on|per)\b|[.!?,;:<>≤]")
+    r"not more than|not exceeding|maximum|costs?|which|where|on|per|except|excluding|made|manufactured|produced)\b|[.!?,;:<>≤]")
 _SAME = re.compile(r"\b(?:the )?same (?:product|model|item)\b")
 _SEPARATE = re.compile(r"\b(?:distinct|different|separate|unique) (?:" + "|".join(sorted(_SELLERS)) + r")s\b")
 _STOCK = re.compile(r"\b(?:in[ -]stock|immediately available|available (?:now|immediately))\b")
@@ -94,6 +95,7 @@ class Purchase:
     condition: str | None
     same_product: bool
     separate_sellers: bool
+    criteria: ItemRules
 
     def inventory_scope(self):
         """Carry a bounded inventory requirement across a budget-only revision."""
@@ -103,6 +105,7 @@ class Purchase:
         if self.maximum is not None:
             count = f"between {self.minimum} and {self.maximum}"
         parts = ["find", count, "in stock" if self.stock else "", self.condition, *self.subject, self.unit,
+                 *self.criteria.describe(),
                  "for the same model" if self.same_product else "",
                  "from different sellers" if self.separate_sellers else ""]
         return " ".join(item for item in parts if item)
@@ -161,12 +164,10 @@ def purchase_request(question):
     unresolved |= len(kinds) > 1 or len(subjects) > 1 or maximum is not None and maximum < minimum
     subject = sorted(subjects)[0] if len(subjects) == 1 else ()
     condition = next(iter(conditions)) if len(conditions) == 1 else None
-    return Purchase(unit, minimum, maximum, subject, unresolved or len(conditions) > 1, bool(_STOCK.search(text)),
-                    condition, same, bool(_SEPARATE.search(text)))
-
-
-def _key(value):
-    return re.sub(r"[\W_]", "", norm(value))
+    criteria = item_rules(question)
+    unresolved |= len(conditions) > 1 or criteria.unresolved
+    return Purchase(unit, minimum, maximum, subject, unresolved, bool(_STOCK.search(text)),
+                    condition, same, bool(_SEPARATE.search(text)), criteria)
 
 
 def _models(products):
@@ -215,6 +216,8 @@ def _models(products):
 def distinct(request, eligible):
     """Return the first ranked offer per requested unit with stable witness IDs."""
     groups = defaultdict(dict)
+    pair_brands = request.criteria.separate_brands
+    pair_sellers = request.separate_sellers and request.unit == "products"
     for product, model in zip(eligible, _models(eligible), strict=True):
         shop = product["retailer"]
         seller = _key(domain_group(product["url"]) if shop == urlsplit(product["url"]).hostname else shop)
@@ -225,30 +228,38 @@ def distinct(request, eligible):
         else:
             key = model
         group = groups[model if request.same_product else None]
-        if request.separate_sellers and request.unit == "products":
-            group.setdefault(key, {}).setdefault(seller, product)
+        if pair_brands or pair_sellers:
+            secondary = _key(product.get("brand")) if pair_brands else seller
+            if secondary:
+                group.setdefault(key, {}).setdefault(secondary, product)
         else:
             group.setdefault(key, product)
     candidates = max(groups.values(), key=len, default={})
-    if request.separate_sellers and request.unit == "products":
-        return _assign_sellers(candidates)
+    if pair_brands or pair_sellers:
+        matched = _assign_secondary(candidates)
+        if pair_brands and pair_sellers:
+            unique = {}
+            for item in matched:
+                unique.setdefault(_key(item["retailer"]), item)
+            return list(unique.values())
+        return matched
     return list(candidates.values())
 
 
-def _assign_sellers(candidates):
-    """A product and a seller may each supply one witness in this short list."""
+def _assign_secondary(candidates):
+    """Match distinct units to distinct brands or sellers without reusing a witness."""
     assigned = {}
 
-    def allocate(model, seen):
-        for seller in candidates[model]:
-            if seller in seen:
+    def allocate(primary, seen):
+        for secondary in candidates[primary]:
+            if secondary in seen:
                 continue
-            seen.add(seller)
-            if seller not in assigned or allocate(assigned[seller], seen):
-                assigned[seller] = model
+            seen.add(secondary)
+            if secondary not in assigned or allocate(assigned[secondary], seen):
+                assigned[secondary] = primary
                 return True
         return False
 
-    for model in candidates:
-        allocate(model, set())
-    return [candidates[model][seller] for seller, model in assigned.items()]
+    for primary in candidates:
+        allocate(primary, set())
+    return [candidates[primary][secondary] for secondary, primary in assigned.items()]

@@ -282,10 +282,16 @@ def product_fields(product, origin="json-ld"):
     specs = product.get("additionalProperty", [])
     if isinstance(specs, dict):
         specs = [specs]
-    result["specs"] = {
-        clean(spec.get("name"), 80): clean(spec.get("value"), 160)
-        for spec in (specs[:16] if isinstance(specs, list) else []) if isinstance(spec, dict) and clean(spec.get("name"), 80)
-    }
+    result["specs"] = {}
+    for spec in specs[:16] if isinstance(specs, list) else []:
+        if not isinstance(spec, dict) or not (key := clean(spec.get("name"), 80)):
+            continue
+        value, unit = clean(spec.get("value"), 160), clean(spec.get("unitText"), 24)
+        if unit and re.fullmatch(r"\d+(?:\.\d+)?", value):
+            value = f"{value} {unit}"
+        if key in result["specs"] and result["specs"][key] != value:
+            value = ""  # Conflicting fields cannot be resolved by document order.
+        result["specs"][key] = value
     offers = product.get("offers") or []
     if isinstance(offers, dict):
         offers = offers.get("offers", []) if offers.get("@type") == "AggregateOffer" else [offers]

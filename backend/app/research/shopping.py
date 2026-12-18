@@ -422,14 +422,14 @@ def requirements(question):
             for op, target in sorted(values) if target is not None]
 
 
-def suitability(product, question, *, requested_condition=None):
+def suitability(product, question, *, requested_condition=None, additional=()):
     specs = {}
     for name, value in product.get("specifications", {}).items():
         key = SPEC_NAMES.get(norm(name), name)
         specs.setdefault(key, set()).add(tidy(value))
     observed = {key: one(values) for key, values in specs.items()}
     rules = requirements(question)
-    checks = []
+    checks = list(additional)
     for key, op, target in rules:
         actual = capacity(observed.get(key))
         status = ("unknown" if actual is None else "met" if

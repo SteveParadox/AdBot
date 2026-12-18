@@ -314,7 +314,8 @@ def rank_products(products, question, country=None):
         price = Decimal(product["price"]) if product["price"] else None
         product["budget_requested"] = budget_requested
         product["within_budget"] = target.permits(price, product["currency"]) if target else None
-        product["suitability"] = suitability(product, question, requested_condition=request.condition)
+        product["suitability"] = suitability(product, question, requested_condition=request.condition,
+                                             additional=request.criteria.checks(product))
         product["comparison_group"] = comparable_identity(product)
         unique.setdefault(key, product)
     candidates = list(unique.values())
