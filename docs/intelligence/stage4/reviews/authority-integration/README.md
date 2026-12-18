@@ -1,6 +1,8 @@
 # Admission before heartbeat
 
-**Hold the assembled revision.** All 341 selected existing SQLite regressions passed. Independent controls found that authorization can remain open after a required worker slot expires but before the heartbeat notices. The form ledger advanced a reserved operation to `in_flight` on an incomplete worker assignment. The diagnostic stopped at the SQL transaction. No request left the process.
+[Follow-up on the repaired worker](RETEST.md) · The original 79 decisions and 24 follow-up controls all passed on `2fdd236`. The initial findings below refer to the earlier revision.
+
+**Hold the earlier assembled revision.** All 341 selected existing SQLite regressions passed. Independent controls found that authorization can remain open after a required worker slot expires but before the heartbeat notices. The form ledger advanced a reserved operation to `in_flight` on an incomplete worker assignment. The diagnostic stopped at the SQL transaction. No request left the process.
 
 ## Evidence
 
