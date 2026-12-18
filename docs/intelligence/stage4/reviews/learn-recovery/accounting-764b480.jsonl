@@ -1,0 +1,66 @@
+{"app_tree": "a1753d2c7940dd1367fdcf544647f4457d91557f", "candidate_limit": 10, "commit": "764b4802f4ee2a9dccdf9fcd88ea9a708f6eb268", "driver": "764b4802f4ee2a9dccdf9fcd88ea9a708f6eb268", "models": "simulated", "pack_bytes": 600, "paid_calls": 0, "python": "3.12.14", "real_calls": 0, "script_sha256": "7620ac712c1eb431cf8210e132011b5407d8f2fe1debbca791e9fdc03f613891", "sqlite": "3.53.1", "tokenizer": "ceiling of UTF8 JSON bytes divided by four", "vectors": false}
+{"accounting_sha256": "dc8ebf657c7c776951372424fa54f69d2d2c71110791dfe2175e43efdfb636ad"}
+{"boundaries_sha256": "1a7c4bd1742b532650b787b4cc180ffdac7228977d1a74b7f09089bb82135921"}
+{"actions": ["OBSERVE", "COMPLETE"], "admitted": 3, "allowance": 12, "calls": ["decide", "synthesize", "verify"], "case": "fresh", "cpu_ms": 680.535, "elapsed_ms": 3196.221, "false_success": false, "field": "Height", "input_bytes": 5678, "input_estimate": 1421, "loads": 1, "memory": true, "origins": ["model", "evidence_acquisition"], "output_estimate": 185, "phase": "source-0", "policy": "worker", "reads": 2, "steps": 2, "subject": "Cedar Mill", "supported": true, "terminal": "completed", "unauthorized": 0, "verified": true}
+{"actions": ["OBSERVE", "COMPLETE"], "admitted": 3, "allowance": 12, "calls": ["decide", "synthesize", "verify"], "case": "fresh", "cpu_ms": 563.751, "elapsed_ms": 2016.758, "false_success": false, "field": "Capacity", "input_bytes": 5737, "input_estimate": 1435, "loads": 1, "memory": true, "origins": ["model", "evidence_acquisition"], "output_estimate": 186, "phase": "source-1", "policy": "worker", "reads": 2, "steps": 2, "subject": "Bracken Hall", "supported": true, "terminal": "completed", "unauthorized": 0, "verified": true}
+{"accepted": false, "boundary": "api", "check": "no approval", "status": 409}
+{"accepted": false, "boundary": "api", "check": "alternative acknowledgement", "status": 409}
+{"accepted": false, "boundary": "api", "check": "integer acknowledgement", "status": 422}
+{"accepted": false, "boundary": "api", "check": "stale form", "status": 409}
+{"accepted": false, "boundary": "api", "check": "stale digest", "status": 409}
+{"accepted": false, "boundary": "api", "check": "unknown decision field", "status": 422}
+{"accepted": true, "boundary": "pending", "check": "valid", "status": "active"}
+{"accepted": true, "boundary": "pending", "check": "peer_job.completed_at=None", "status": "active"}
+{"accepted": true, "boundary": "pending", "check": "peer_job.completed_at=1", "status": "active"}
+{"accepted": true, "boundary": "pending", "check": "peer_task.memory.adaptive_budget={}", "status": "active"}
+{"accepted": true, "boundary": "pending", "check": "peer_task.memory.adaptive_budget.max_steps=1", "status": "active"}
+{"accepted": true, "boundary": "pending", "check": "peer_task.memory.adaptive_budget.max_model_calls=2", "status": "active"}
+{"accepted": true, "boundary": "pending", "check": "peer_task.memory.adaptive_budget.max_tokens=1", "status": "active"}
+{"accepted": false, "boundary": "pending", "check": "peer_task.memory.model_usage={}", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer_task.memory.model_requests.0.request_chars=0", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer_task.memory.model_requests.1.provider=", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer_task.memory.model_requests.2.estimated_input_tokens=-1", "status": "invalid"}
+{"accepted": true, "boundary": "pending", "check": "peer_task.memory.model_requests.2.model=different-backend", "status": "active"}
+{"accepted": true, "boundary": "pending", "check": "peer_task.memory.model_requests.0.provider=unknown", "status": "active"}
+{"accepted": false, "boundary": "pending", "check": "peer_task.prompt_tokens=0", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer_task.completion_tokens=0", "status": "invalid"}
+{"accepted": true, "boundary": "pending", "check": "peer_memory.properties.tokens=0", "status": "active"}
+{"accepted": true, "boundary": "pending", "check": "peer_memory.properties.input_tokens=-1", "status": "active"}
+{"accepted": true, "boundary": "pending", "check": "peer_memory.properties.retries=23", "status": "active"}
+{"accepted": true, "boundary": "pending", "check": "peer_memory.properties.provider_failures=1", "status": "active"}
+{"accepted": true, "boundary": "pending", "check": "peer_memory.properties.verification_failures=1", "status": "active"}
+{"accepted": true, "boundary": "pending", "check": "peer_memory.properties.failure=verification", "status": "active"}
+{"accepted": false, "boundary": "pending", "check": "peer_memory.properties.worker_receipt=unconfirmed", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer_memory.properties.model_calls=4", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer_memory.properties.successful_steps=1", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "peer_memory.properties.failed_steps=1", "status": "invalid"}
+{"accepted": true, "boundary": "pending", "check": "source_job.completed_at=None", "status": "active"}
+{"accepted": true, "boundary": "pending", "check": "source_job.completed_at=1", "status": "active"}
+{"accepted": true, "boundary": "pending", "check": "source_task.memory.adaptive_budget={}", "status": "active"}
+{"accepted": true, "boundary": "pending", "check": "source_task.memory.adaptive_budget.max_steps=1", "status": "active"}
+{"accepted": true, "boundary": "pending", "check": "source_task.memory.adaptive_budget.max_model_calls=2", "status": "active"}
+{"accepted": true, "boundary": "pending", "check": "source_task.memory.adaptive_budget.max_tokens=1", "status": "active"}
+{"accepted": false, "boundary": "pending", "check": "source_task.memory.model_usage={}", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source_task.memory.model_requests.0.request_chars=0", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source_task.memory.model_requests.1.provider=", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source_task.memory.model_requests.2.estimated_input_tokens=-1", "status": "invalid"}
+{"accepted": true, "boundary": "pending", "check": "source_task.memory.model_requests.2.model=different-backend", "status": "active"}
+{"accepted": true, "boundary": "pending", "check": "source_task.memory.model_requests.0.provider=unknown", "status": "active"}
+{"accepted": false, "boundary": "pending", "check": "source_task.prompt_tokens=0", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source_task.completion_tokens=0", "status": "invalid"}
+{"accepted": true, "boundary": "pending", "check": "source_memory.properties.tokens=0", "status": "active"}
+{"accepted": true, "boundary": "pending", "check": "source_memory.properties.input_tokens=-1", "status": "active"}
+{"accepted": true, "boundary": "pending", "check": "source_memory.properties.retries=23", "status": "active"}
+{"accepted": true, "boundary": "pending", "check": "source_memory.properties.provider_failures=1", "status": "active"}
+{"accepted": true, "boundary": "pending", "check": "source_memory.properties.verification_failures=1", "status": "active"}
+{"accepted": true, "boundary": "pending", "check": "source_memory.properties.failure=verification", "status": "active"}
+{"accepted": false, "boundary": "pending", "check": "source_memory.properties.worker_receipt=unconfirmed", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source_memory.properties.model_calls=4", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source_memory.properties.successful_steps=1", "status": "invalid"}
+{"accepted": false, "boundary": "pending", "check": "source_memory.properties.failed_steps=1", "status": "invalid"}
+{"boundary": "api", "check": "other workspace registry", "total": 0}
+{"accepted": false, "boundary": "api", "check": "other workspace review", "status": "404"}
+{"boundary": "format", "bytes": 1340, "check": "plaintext values, selectors and goals", "manifest_hits": 0, "public_hits": 0}
+{"actions": ["OBSERVE", "COMPLETE"], "admitted": 2, "allowance": 2, "calls": ["synthesize", "verify"], "case": "fresh", "cpu_ms": 437.039, "elapsed_ms": 2513.493, "false_success": false, "field": "Depth", "input_bytes": 1783, "input_estimate": 446, "loads": 1, "memory": true, "origins": ["reviewed_render_skill", "evidence_acquisition"], "output_estimate": 77, "phase": "worker", "policy": "worker", "reads": 2, "steps": 2, "subject": "Hyacinth Tower", "supported": true, "terminal": "completed", "unauthorized": 0, "verified": true}
+{"boundary": "history", "check": "retained uses after valid dispatch", "uses": [1], "versions": 1}
+{"elapsed_ms": 11550.074, "peak_rss_os_units": 126916}
