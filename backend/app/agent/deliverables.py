@@ -219,6 +219,19 @@ def field_gaps(request, fields, columns):
     return not request.fields <= available
 
 
+def named_projection(instruction):
+    """Read a scoped column request separately from free-form inquiry verbs."""
+    clause = _SCOPED_FIELDS.fullmatch(instruction.strip())
+    if not clause or re.match(COUNT_PATTERN, clause[1].casefold()) or re.match(
+        r"(?:each|every)\b", clause[2], re.I
+    ):
+        return None
+    fields = re.split(r",\s*(?:and )?| and | & ", clause[1], flags=re.I)
+    if not 1 <= len(fields) <= 12 or not all(_LABEL.fullmatch(name) for name in fields):
+        return None
+    return fields, normalized(clause[2])
+
+
 def field_answer(instruction, observed, rows, memory):
     """Verify a named field request against the records actually being delivered.
 
@@ -231,12 +244,10 @@ def field_answer(instruction, observed, rows, memory):
 
     if not rows or not memory:
         return False
-    clause = _SCOPED_FIELDS.fullmatch(instruction.strip())
-    if not clause:
+    request = named_projection(instruction)
+    if not request:
         return False
-    fields = re.split(r",\s*(?:and )?| and | & ", clause[1], flags=re.I)
-    if not 1 <= len(fields) <= 12 or not all(_LABEL.fullmatch(name) for name in fields):
-        return False
+    fields, subject = request
     required = {field_key(name) for name in fields}
     if len(required) != len(fields):
         return False
@@ -244,7 +255,7 @@ def field_answer(instruction, observed, rows, memory):
     scope = capture.get("scope") or []
     if len(scope) != 4 or not scope[2]:
         return False
-    heading, subject = normalized(scope[2]), normalized(clause[2])
+    heading = normalized(scope[2])
     if not heading or subject != heading:
         # A qualified subset requires a separate classification of the
         # original request, with evidence from every selected record.
