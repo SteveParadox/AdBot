@@ -8,6 +8,7 @@ from .evidence_roles import has_denial, relationship, retracted, status_only
 from .membership import POLICY_VERSION, evaluate, observed_item
 from .offline_nli import LocalInference, Paused, REVISION, installed
 from .offline_order import partition, prioritize, role_scores, shortlist
+from .qualifiers import evidence_view
 from .routing import literal_category, literal_tag
 
 
@@ -190,17 +191,20 @@ async def assess_directory(runner, directory, controller, cfg, *, labels_only=Fa
         if (not row.get("id") or row["classification"] != "unknown" or row.get("classification_conflict")
                 or not safe_excerpt(row["quote"], row["quote"])):
             continue
-        item = observed_item(directory.entity, directory.objective, row)
+        view = evidence_view(row, directory.entity.removeprefix("semantic:"))
+        if view is None:
+            continue
+        item = observed_item(directory.entity, directory.objective, view)
         if labels_only:
             aligned = item["label"] and (same_label(item["label"], membership_topic(directory.entity, row))
                                           or same_label(item["label"], item["subject"]))
             # Independent entailment, not two unconstrained model votes, may
             # resolve a different stated identity with a supporting function.
-            _, _, other, ambiguous = identity_signals(row, item["subject"])
+            _, _, other, ambiguous = identity_signals(view, item["subject"])
             if not item["description"] or not (aligned or (other and not ambiguous)):
                 continue
         # Never drop a separate disclaimer merely because a DOM paragraph was selected.
-        remainder = row["quote"].removeprefix(row["name"]).replace(item["description"], "", 1)
+        remainder = view["quote"].removeprefix(row["name"]).replace(item["description"], "", 1)
         # Labels are evaluated separately, including labels that describe
         # a related product type. They are not unexamined disclaimers.
         if item["label"]:

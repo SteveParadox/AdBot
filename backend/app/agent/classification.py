@@ -8,12 +8,13 @@ from pydantic import Field
 
 from ..schemas import Strict
 from .evidence_roles import incompatible_head, label_needs_review, relationship, retracted, status_only
+from .qualifiers import evidence_view, qualified_text
 from .routing import collection_role, collection_topic, literal_category, literal_tag, words
 
 
 # Old votes need fresh independent review when the evidence contract changes.
 # Version only the verdict, preserving observations and spent resources.
-REVIEW_POLICY = "paired-v17"
+REVIEW_POLICY = "paired-v18"
 
 
 class RecordAssessment(Strict):
@@ -196,10 +197,13 @@ def explicit_topic(row, topic, *, subject=None):
     """Only a visible category or direct identification of this record is decisive."""
     from .membership_signals import read
 
-    observed = row["quote"]
     subject = subject or topic
-    if not topic or row.get("classification_conflict") or _INSTRUCTION.search(observed) or retracted(observed):
+    if not topic or row.get("classification_conflict") or _INSTRUCTION.search(row["quote"]):
         return "unknown", None
+    row = evidence_view(row, subject)
+    if row is None:
+        return "unknown", None
+    observed = row["quote"]
     category = _label(row)
     if opposite_label(category, subject):
         # A negated label can veto a contradictory offer. On its own it
@@ -232,8 +236,13 @@ def direct_assessment(entity, row):
     if not topic:
         if collection_role(entity) and entity != "table rows":
             subject = entity.removeprefix("semantic:")
+            if _INSTRUCTION.search(row["quote"]):
+                return "unknown", None
+            row = evidence_view(row, subject)
+            if row is None:
+                return "unknown", None
             positive, negative, other = _identity(row, subject)
-            if negative or other or _denied(row["quote"], subject) or _INSTRUCTION.search(row["quote"]):
+            if negative or other or _denied(row["quote"], subject):
                 return "unknown", None
             return "match", positive
         return "match", None
@@ -291,9 +300,15 @@ def grounded_assessment(verdict, quote, row, entity):
 
     subject = entity.removeprefix("semantic:")
     topic = membership_topic(entity, row)
-    if (verdict not in {"match", "excluded"} or not safe_excerpt(quote, row["quote"])
+    if verdict not in {"match", "excluded"} or not safe_excerpt(quote, row["quote"]):
+        return False
+    row = evidence_view(row, subject)
+    if row is None:
+        return False
+    quote = qualified_text(quote, subject, name=row["name"])
+    if (not quote or quote not in row["quote"]
             or len(quote) < 20 or len(set(words(quote)) - set(words(row["name"]))) < 3
-            or status_only(quote) or retracted(row["quote"]) or "?" in quote or row.get("classification_conflict")):
+            or status_only(quote) or "?" in quote or row.get("classification_conflict")):
         return False
     if subject:
         if opposite_label(_label(row), subject):
@@ -315,6 +330,11 @@ def grounded_assessment(verdict, quote, row, entity):
 def reviewable(entity, row):
     """Do not ask a model to override conflicting explicit evidence."""
     subject, topic = entity.removeprefix("semantic:"), membership_topic(entity, row)
+    if _INSTRUCTION.search(row["quote"]):
+        return False
+    row = evidence_view(row, subject)
+    if row is None:
+        return False
     category = _label(row)
     positive, negative, other = _identity(row, subject)
     # An incidental use of the requested record type in a topical
@@ -326,7 +346,7 @@ def reviewable(entity, row):
                                for form in _forms(role)))
     # Do not route differing identities with a purpose clause to a
     # generator. The separately metered local model may resolve one.
-    return (not row.get("classification_conflict") and not _INSTRUCTION.search(row["quote"]) and not retracted(row["quote"])
+    return (not row.get("classification_conflict")
             and not (same_label(category, topic) or same_label(category, subject) or opposite_label(category, subject))
             and not (positive or negative) and (not other or bool(exclusion_candidate))
             and bool(excerpts(row, expanded=True)))
