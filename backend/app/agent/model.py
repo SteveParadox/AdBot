@@ -17,7 +17,7 @@ from ..outbound import model_clients
 from ..config import settings
 from ..retry import retry_delay
 from .capabilities import capabilities, eligible_deployments
-from .model_accounting import Admission, AdmissionPaused, HintsRevoked, reserve_shared
+from .model_accounting import Admission, AdmissionPaused, HintsRevoked, is_local_ledger, reserve_shared, reserve_task
 from .model_context import HISTORY_FIELDS, bounded_request_text, packed_history, request_estimate, request_system
 from .provider_routing import reviewed_order
 from .model_response import (
@@ -165,6 +165,7 @@ class ModelClient:
                 raise ModelAccountingError("Model usage accounting interrupted") from exc
 
         cfg = settings()
+        local_account = is_local_ledger(account)
         deadline = time.monotonic() + timeout_cap_seconds if timeout_cap_seconds is not None else None
         # A caller may clear its local hint list during backoff. Bind the
         # same request-local snapshot that was used to build cached variants.
@@ -205,7 +206,7 @@ class ModelClient:
 
         async def admit(key, prompt, completion, metadata, expires):
             nonlocal payload
-            from ..provider_quota import release, QuotaBlocked
+            from ..provider_quota import QuotaBlocked
 
             if any(payload.get(name) for name in HISTORY_FIELDS):
                 binding = packed_history(provider_body)
@@ -224,9 +225,10 @@ class ModelClient:
                         retry_after=blocked.retry_after,
                     ) from None
                 try:
-                    return await charge(prompt, completion, 0, True, metadata), receipt, prompt
-                except (Exception, asyncio.CancelledError) as exc:
-                    await quota_update(release, key, receipt)
+                    reservation = await reserve_task(charge, prompt, completion, metadata, quota_update,
+                                                     key, receipt, local=local_account)
+                    return reservation, receipt, prompt
+                except (HintsRevoked, AdmissionPaused) as exc:
                     if isinstance(exc, HintsRevoked) and "hint_binding" in metadata:
                         # A memory change is a local refusal before any charge.
                         # Shrink once, then reacquire both ledgers for this same
@@ -718,7 +720,8 @@ class ModelClient:
                     budget_failure = None
                     started = time.monotonic()
                     admission = Admission(charge, quota_update, reservation, quota_key, quota_receipt,
-                                          provider_estimate, output_limit, self.usage_totals, started)
+                                          provider_estimate, output_limit, self.usage_totals, started,
+                                          local=local_account)
                     # Local admission may have waited for a task lock or write.
                     # No wire request was made, so the shared RPM is refundable.
                     if any(started >= end for end in (deadline, chain_deadline, provider_deadline) if end is not None):

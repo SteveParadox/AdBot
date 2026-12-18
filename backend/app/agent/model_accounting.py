@@ -14,6 +14,22 @@ from typing import Callable
 from ..concurrency import finish_after_cancellation
 
 
+_LOCAL_LEDGER = object()
+# Only applies after a stop, per local operation. A stalled lock or SQL
+# receipt cannot claim the worker's entire remaining lease for cleanup.
+_CLEANUP_SECONDS = 5.0
+
+
+def local_ledger(callback):
+    """Opt an internal SQL-only callback into cancellation reconciliation."""
+    callback._local_ledger = _LOCAL_LEDGER
+    return callback
+
+
+def is_local_ledger(callback):
+    return getattr(callback, "_local_ledger", None) is _LOCAL_LEDGER
+
+
 class HintsRevoked(RuntimeError):
     """No task charge was made. Retry admission without optional history."""
 
@@ -56,29 +72,64 @@ def check_model_admission(session, job, gate):
     return admission_deadline(session, job)
 
 
-async def reserve_shared(key, tokens, rpm, tpm):
-    from ..concurrency import database_call
-    from ..provider_quota import reserve, release
+async def _finish(pending):
+    # Keep ownership through repeated cancellation. Expiry interrupts the
+    # wait for a receipt, never retries the write or assumes a rollback.
+    timer = asyncio.get_running_loop().call_later(_CLEANUP_SECONDS, pending.cancel)
+    try:
+        return await finish_after_cancellation(pending)
+    finally:
+        timer.cancel()
 
-    # Cancellation cannot roll back a transaction already running in the
-    # executor. Keep ownership of the result until it can be handed off or
-    # refunded. No task admission or provider dispatch has happened yet.
-    pending = asyncio.create_task(database_call(reserve, key, tokens, rpm, tpm))
+
+async def _refund(operation):
+    try:
+        await _finish(asyncio.create_task(operation))
+    except (Exception, asyncio.CancelledError):
+        # The caller is already stopping. Never replay an uncertain refund.
+        logging.getLogger(__name__).error("Interrupted provider ledger refund")
+
+
+async def _owned(operation, refund=None):
+    """Hand off one local result or reconcile it before propagating a stop."""
+    pending = asyncio.create_task(operation)
     try:
         return await asyncio.shield(pending)
     except asyncio.CancelledError:
         try:
-            receipt = await finish_after_cancellation(pending)
-        except Exception:
+            receipt = await _finish(pending)
+        except (Exception, asyncio.CancelledError):
             # A rejected or unknown reservation has no refundable receipt.
             pass
         else:
-            try:
-                refund = asyncio.create_task(database_call(release, key, receipt))
-                await finish_after_cancellation(refund)
-            except Exception:
-                # Preserve cancellation. Never replay an uncertain refund.
-                logging.getLogger(__name__).error("Interrupted shared provider quota refund")
+            if refund is not None:
+                await _refund(refund(receipt))
+        raise
+
+
+async def reserve_shared(key, tokens, rpm, tpm):
+    from ..concurrency import database_call
+    from ..provider_quota import reserve, release
+
+    return await _owned(database_call(reserve, key, tokens, rpm, tpm),
+                        lambda receipt: database_call(release, key, receipt))
+
+
+async def reserve_task(charge, prompt, completion, metadata, quota_update, key, receipt, *, local):
+    from ..provider_quota import release
+
+    # A task admission has no wire effects. Confirmed task receipts can
+    # release tokens, even when cancellation arrived during the SQL commit.
+    try:
+        admission = charge(prompt, completion, 0, True, metadata)
+        if local:
+            return await _owned(admission, lambda result: charge(0, 0, 0, False, result))
+        return await admission
+    except asyncio.CancelledError:
+        await _refund(quota_update(release, key, receipt))
+        raise
+    except Exception:
+        await _owned(quota_update(release, key, receipt))
         raise
 
 
@@ -94,13 +145,23 @@ class Admission:
     totals: dict
     started: float
     settled: bool = False
+    local: bool = False
 
     async def _settle(self, prompt, completion, *, unissued=False):
-        from ..provider_quota import release, settle
-
         if self.settled:
             return
         self.settled = True
+        # Only finite internal ledgers may join the two writes through a
+        # stop. Third-party callbacks remain immediately cancelable.
+        write = self._commit(prompt, completion, unissued)
+        if self.local:
+            await _owned(write)
+        else:
+            await write
+
+    async def _commit(self, prompt, completion, unissued):
+        from ..provider_quota import release, settle
+
         if unissued:
             await self.quota_update(release, self.quota_key, self.quota_receipt)
         elif prompt + completion != self.quota_receipt[1]:

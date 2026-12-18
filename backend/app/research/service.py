@@ -6,11 +6,13 @@ import time
 from collections import Counter
 from dataclasses import asdict
 from datetime import datetime, timedelta, timezone
+from functools import partial
 from urllib.parse import urlsplit
 
 import pycountry
 
 from ..agent.model import ModelBudgetExceeded, ModelClient, ModelError
+from ..agent.model_accounting import is_local_ledger, local_ledger
 from ..config import settings
 from .contracts import Direct, Mode, Plan, RelevanceRatings, Summary, Verification
 from .checkpoint import freeze, restore
@@ -240,9 +242,14 @@ class Research:
             from ..cognition.memory.service import best_effort
             data = {**data, "long_term_hints_untrusted": await database_call(best_effort, filter_current, self.owner, data["long_term_hints_untrusted"]) or []}
         timeout = max(0.1, self.deadline - time.monotonic())
+        account = self.account
+        if self.charge is None or is_local_ledger(self.charge):
+            # Scope the marker to this call. Other Research instances may
+            # supply an arbitrary asynchronous usage callback.
+            account = local_ledger(partial(account))
         try:
             return await self.model.request(
-                kind, data, schema, self.account, timeout_cap_seconds=min(timeout, cap) if cap else timeout,
+                kind, data, schema, account, timeout_cap_seconds=min(timeout, cap) if cap else timeout,
                 system_prompt=prompt,
             )
         except (ModelError, ModelBudgetExceeded, TimeoutError):

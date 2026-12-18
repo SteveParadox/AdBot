@@ -28,7 +28,7 @@ from .memory import action_key, decrypt_session, encrypt_session, relevant_memor
 from .model import (ModelAccountingError, ModelDeadlineExceeded, ModelBudgetExceeded, ModelCallBudgetExceeded,
                     ModelClient, ModelContextExceeded, ModelError, ModelProvidersUnavailable,
                     ModelRefusal, ModelUnclearRejection)
-from .model_accounting import AdmissionScopeChanged, HintsRevoked, check_model_admission
+from .model_accounting import AdmissionScopeChanged, HintsRevoked, check_model_admission, local_ledger
 from .publication import commit_fence, lock_controls
 from .budgeting import adaptive_budget, model_call_available
 from .structure import add_capture, classification_request
@@ -298,6 +298,8 @@ class AgentRunner(Runner):
             else None
         )
         inference_admissions = 0
+
+        @local_ledger
         async def account_async(*args):
             nonlocal inference_admissions
             if len(args) >= 5 and args[3] and isinstance(args[4], dict):
