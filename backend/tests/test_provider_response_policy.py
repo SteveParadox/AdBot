@@ -29,6 +29,15 @@ def usage(cfg, index=0):
         return (item.requests, item.tokens) if item else (0, 0)
 
 
+def use_clock(monkeypatch, *, timeout=asyncio.timeout, sleep=asyncio.sleep):
+    # Override timing only in the transport, leaving the loop and SQL
+    # executors on the real scheduler.
+    monkeypatch.setattr("app.agent.model.asyncio", SimpleNamespace(
+        timeout=timeout, sleep=sleep, get_running_loop=asyncio.get_running_loop,
+        CancelledError=asyncio.CancelledError,
+    ))
+
+
 @pytest.mark.parametrize(("status", "detail"), [
     (400, '{"message":{"refusal":"declined"}}'),
     (403, '{"error":{"message":{"refusal":"declined"}}}'),
@@ -164,10 +173,7 @@ async def test_wire_deadline_cannot_interrupt_a_local_transaction(chain, monkeyp
     async def notice(event):
         await checkpoint("notice")
 
-    monkeypatch.setattr("app.agent.model.asyncio", SimpleNamespace(
-        timeout=watch, sleep=asyncio.sleep, get_running_loop=asyncio.get_running_loop,
-        CancelledError=asyncio.CancelledError,
-    ))
+    use_clock(monkeypatch, timeout=watch)
     monkeypatch.setattr(concurrency, "database_call", write)
     model.on_provider_event = notice
     if phase in {"header", "receipt"}:
@@ -213,10 +219,7 @@ async def test_slice_spent_writing_quota_does_not_trigger_fallback(chain, monkey
             await asyncio.sleep(0)
             yield reply().content
 
-    monkeypatch.setattr("app.agent.model.asyncio", SimpleNamespace(
-        timeout=due_during_update, sleep=asyncio.sleep, get_running_loop=asyncio.get_running_loop,
-        CancelledError=asyncio.CancelledError,
-    ))
+    use_clock(monkeypatch, timeout=due_during_update)
     headers = {"x-ratelimit-remaining-requests": "0", "x-ratelimit-reset-requests": "10s"}
     calls = simulate(monkeypatch, httpx.Response(200, headers=headers, stream=ResponseBody()), reply())
     model, ledger = ModelClient(), Ledger()
@@ -254,9 +257,7 @@ async def test_unbounded_retry_after_cannot_outlive_the_provider_slice(chain, mo
     monkeypatch.setattr(chain, "ai_provider_order", "")
     monkeypatch.setattr(chain, "ai_fallback_provider", "disabled")
     monkeypatch.setattr(chain, "ai_retries", 2)
-    monkeypatch.setattr("app.agent.model.asyncio", SimpleNamespace(
-        timeout=asyncio.timeout, sleep=wait, CancelledError=asyncio.CancelledError,
-    ))
+    use_clock(monkeypatch, sleep=wait)
     calls = simulate(monkeypatch, httpx.Response(503, headers={"retry-after": "100000"}), reply())
     model, ledger = ModelClient(), Ledger()
     with pytest.raises(ModelDeadlineExceeded):
