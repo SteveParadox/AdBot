@@ -82,3 +82,21 @@ The existing discourse and dispute regressions were also replayed locally from t
   python3 -m pytest -q --tb=short tests/test_discourse_actor.py tests/test_discourse_scope.py tests/test_disputed_membership.py
 )
 ```
+
+### Scheduler sensitivity of the supplementary probe
+
+The first installed-model comparison ran under `nice -n 14` to keep it below other work. At that priority v12 reached the 180-second model deadline after completing 41 of the 54 observations. The remaining 13 cases concerned paraphrased positive controls. They remain in the denominator, recorded as unavailable. A second paired run was registered after the first v12 observation and before either second launch. Use the same single CPU, affinity policy, input, order, probe ceiling and time limit as before, starting the second pair at ordinary scheduling priority, once per revision. This follow-up estimates whether the unfinished controls can complete when the same worker is scheduled more often. Changes in concurrent host demand also affect timing. Keep both pairs and make no adjustment to the original, fully available Docker panel.
+
+Use a fresh directory and the same shell from the supplemental checks. The two `clean_python` calls above reproduce the ordinary scheduling pass. For the lower-priority pass use the commands below.
+
+```sh
+fresh=$(mktemp -d)
+for version in r12 r13
+do
+  case "$version" in
+    r12) repo="$R12" ;;
+    r13) repo="$R13" ;;
+  esac
+  nice -n 14 env -i PATH="$PATH" HOME=/nonexistent LANG=C.UTF-8 python3 -IB native_probe.py "$repo/backend" > "$fresh/native-$version.json"
+done
+```
