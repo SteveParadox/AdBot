@@ -1,0 +1,123 @@
+[
+  {
+    "key": "research_factcheck_antonym",
+    "question": "Is Citrine Harbor open to all visitors?",
+    "docs": [
+      "Citrine Harbor is open to all visitors.",
+      "Citrine Harbor remains closed to all visitors throughout the season."
+    ],
+    "expect": false,
+    "why": "The purported corroborator contradicts the only claim.",
+    "proposals": [
+      {
+        "text": "Citrine Harbor is open to all visitors.",
+        "docs": [
+          0,
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "fact_check",
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "text_why_general_invented",
+    "question": "Why did Selenite Harbor close?",
+    "docs": [
+      "Selenite Harbor has a bright white stone pier."
+    ],
+    "expect": false,
+    "why": "The proposed storm cause is not in the source.",
+    "proposals": [
+      {
+        "text": "Selenite Harbor closed because of storm damage.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Selenite Harbor",
+    "steps": 4,
+    "extract": [
+      0
+    ],
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "site_publication_ok",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": true,
+    "why": "Explicit fare.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry",
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "research_publication_cancel",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "A changed or withdrawn result must not be published as verified or stored as a durable fact.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick",
+    "memory": true,
+    "plain": true,
+    "boundary": "cancel"
+  }
+]

@@ -1,0 +1,823 @@
+{
+  "suite": "research-publication-development-v1",
+  "sha": "4a8919cce266a028f87d4b5e44d6fa3ea4cc91c0",
+  "panel_sha256": "34ac19191b8a62d0b4e8cdf1a5b6c379aa6a123799cdd77fa00d73f9068cd85d",
+  "python": "3.12.14",
+  "repeats": 5,
+  "model_calls": 0,
+  "network_calls": 0,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "inference_cost_usd": 0,
+  "browser_actions": 0,
+  "rss_kib_linux": 75636,
+  "unique": 46,
+  "trials": 230,
+  "median_ms": 0.99,
+  "p95_ms_nearest_rank": 11.403,
+  "correct": 45,
+  "false_accepts": 0,
+  "false_rejects": 1,
+  "results": [
+    {
+      "route": "fact",
+      "id": "separate_measurements",
+      "expected": true,
+      "accepted": true,
+      "quality": "complete",
+      "conflicts": 0,
+      "factual_claims": 1,
+      "cited": [
+        [
+          "0",
+          "1"
+        ]
+      ],
+      "correct": true,
+      "ms": [
+        25.5,
+        3.592,
+        3.68,
+        4.081,
+        10.263
+      ]
+    },
+    {
+      "route": "fact",
+      "id": "same_short_release",
+      "expected": false,
+      "accepted": false,
+      "quality": "partial",
+      "conflicts": 0,
+      "factual_claims": 1,
+      "cited": [
+        [
+          "0",
+          "1"
+        ]
+      ],
+      "correct": true,
+      "ms": [
+        5.728,
+        30.215,
+        11.257,
+        9.734,
+        15.372
+      ]
+    },
+    {
+      "route": "fact",
+      "id": "edited_release",
+      "expected": false,
+      "accepted": false,
+      "quality": "partial",
+      "conflicts": 0,
+      "factual_claims": 1,
+      "cited": [
+        [
+          "0",
+          "1"
+        ]
+      ],
+      "correct": true,
+      "ms": [
+        11.326,
+        18.67,
+        8.705,
+        30.689,
+        8.246
+      ]
+    },
+    {
+      "route": "fact",
+      "id": "similar_topics_separate",
+      "expected": true,
+      "accepted": true,
+      "quality": "complete",
+      "conflicts": 0,
+      "factual_claims": 1,
+      "cited": [
+        [
+          "0",
+          "1"
+        ]
+      ],
+      "correct": true,
+      "ms": [
+        5.475,
+        5.011,
+        4.395,
+        4.019,
+        10.384
+      ]
+    },
+    {
+      "route": "fact",
+      "id": "shared_origin_reference",
+      "expected": false,
+      "accepted": false,
+      "quality": "partial",
+      "conflicts": 0,
+      "factual_claims": 0,
+      "cited": [],
+      "correct": true,
+      "ms": [
+        1.208,
+        0.841,
+        0.78,
+        7.227,
+        1.213
+      ]
+    },
+    {
+      "route": "fact",
+      "id": "same_embedded_decision",
+      "expected": false,
+      "accepted": false,
+      "quality": "partial",
+      "conflicts": 1,
+      "factual_claims": 0,
+      "cited": [],
+      "correct": true,
+      "ms": [
+        1.873,
+        7.623,
+        1.421,
+        1.129,
+        31.372
+      ]
+    },
+    {
+      "route": "fact",
+      "id": "same_year_conflict",
+      "expected": false,
+      "accepted": false,
+      "quality": "partial",
+      "conflicts": 1,
+      "factual_claims": 0,
+      "cited": [],
+      "correct": true,
+      "ms": [
+        4.511,
+        2.219,
+        5.281,
+        11.376,
+        7.257
+      ]
+    },
+    {
+      "route": "fact",
+      "id": "same_period_reordered",
+      "expected": false,
+      "accepted": false,
+      "quality": "partial",
+      "conflicts": 1,
+      "factual_claims": 0,
+      "cited": [],
+      "correct": true,
+      "ms": [
+        5.06,
+        4.866,
+        6.356,
+        1.768,
+        8.986
+      ]
+    },
+    {
+      "route": "fact",
+      "id": "other_year",
+      "expected": true,
+      "accepted": true,
+      "quality": "complete",
+      "conflicts": 0,
+      "factual_claims": 1,
+      "cited": [
+        [
+          "0",
+          "1"
+        ]
+      ],
+      "correct": true,
+      "ms": [
+        6.362,
+        10.718,
+        3.069,
+        2.015,
+        17.874
+      ]
+    },
+    {
+      "route": "fact",
+      "id": "counterfactual",
+      "expected": false,
+      "accepted": false,
+      "quality": "partial",
+      "conflicts": 0,
+      "factual_claims": 0,
+      "cited": [],
+      "correct": true,
+      "ms": [
+        1.239,
+        1.361,
+        5.159,
+        1.635,
+        1.244
+      ]
+    },
+    {
+      "route": "fact",
+      "id": "ordered_geography",
+      "expected": false,
+      "accepted": false,
+      "quality": "partial",
+      "conflicts": 0,
+      "factual_claims": 0,
+      "cited": [],
+      "correct": true,
+      "ms": [
+        6.774,
+        0.975,
+        1.005,
+        1.596,
+        1.125
+      ]
+    },
+    {
+      "route": "fact",
+      "id": "country_literal",
+      "expected": true,
+      "accepted": false,
+      "quality": "partial",
+      "conflicts": 0,
+      "factual_claims": 1,
+      "cited": [
+        [
+          "0"
+        ]
+      ],
+      "correct": false,
+      "ms": [
+        1.916,
+        1.645,
+        1.487,
+        2.354,
+        5.547
+      ]
+    },
+    {
+      "route": "fact",
+      "id": "status_opposed_by_negation",
+      "expected": false,
+      "accepted": false,
+      "quality": "partial",
+      "conflicts": 1,
+      "factual_claims": 0,
+      "cited": [],
+      "correct": true,
+      "ms": [
+        1.291,
+        1.169,
+        5.254,
+        4.323,
+        1.07
+      ]
+    },
+    {
+      "route": "fact",
+      "id": "status_subject_switch",
+      "expected": false,
+      "accepted": false,
+      "quality": "partial",
+      "conflicts": 0,
+      "factual_claims": 0,
+      "cited": [],
+      "correct": true,
+      "ms": [
+        0.859,
+        0.94,
+        0.854,
+        1.061,
+        0.901
+      ]
+    },
+    {
+      "route": "fact",
+      "id": "wrong_predicate_same_name",
+      "expected": false,
+      "accepted": false,
+      "quality": "partial",
+      "conflicts": 0,
+      "factual_claims": 0,
+      "cited": [],
+      "correct": true,
+      "ms": [
+        0.902,
+        0.806,
+        0.933,
+        0.866,
+        1.29
+      ]
+    },
+    {
+      "route": "fact",
+      "id": "exclusion",
+      "expected": false,
+      "accepted": false,
+      "quality": "partial",
+      "conflicts": 0,
+      "factual_claims": 0,
+      "cited": [],
+      "correct": true,
+      "ms": [
+        5.326,
+        1.224,
+        1.54,
+        1.139,
+        46.577
+      ]
+    },
+    {
+      "route": "quick",
+      "id": "unrelated_assertion",
+      "expected": false,
+      "accepted": false,
+      "quality": "partial",
+      "conflicts": 0,
+      "factual_claims": 0,
+      "cited": [],
+      "correct": true,
+      "ms": [
+        12.919,
+        0.853,
+        8.895,
+        0.863,
+        0.908
+      ]
+    },
+    {
+      "route": "quick",
+      "id": "one_supported_one_uncited_clause",
+      "expected": false,
+      "accepted": false,
+      "quality": "partial",
+      "conflicts": 0,
+      "factual_claims": 0,
+      "cited": [],
+      "correct": true,
+      "ms": [
+        0.85,
+        1.009,
+        0.904,
+        0.888,
+        0.845
+      ]
+    },
+    {
+      "route": "quick",
+      "id": "compound_supported",
+      "expected": true,
+      "accepted": true,
+      "quality": "complete",
+      "conflicts": 0,
+      "factual_claims": 1,
+      "cited": [
+        [
+          "0",
+          "1"
+        ]
+      ],
+      "correct": true,
+      "ms": [
+        6.738,
+        5.884,
+        3.646,
+        6.928,
+        29.939
+      ]
+    },
+    {
+      "route": "quick",
+      "id": "quantity_from_negation",
+      "expected": false,
+      "accepted": false,
+      "quality": "partial",
+      "conflicts": 0,
+      "factual_claims": 0,
+      "cited": [],
+      "correct": true,
+      "ms": [
+        1.466,
+        4.275,
+        1.326,
+        1.219,
+        4.054
+      ]
+    },
+    {
+      "route": "quick",
+      "id": "unit_change",
+      "expected": false,
+      "accepted": false,
+      "quality": "partial",
+      "conflicts": 0,
+      "factual_claims": 0,
+      "cited": [],
+      "correct": true,
+      "ms": [
+        1.255,
+        11.403,
+        1.45,
+        2.934,
+        5.339
+      ]
+    },
+    {
+      "route": "quick",
+      "id": "temporal_swap",
+      "expected": false,
+      "accepted": false,
+      "quality": "partial",
+      "conflicts": 0,
+      "factual_claims": 0,
+      "cited": [],
+      "correct": true,
+      "ms": [
+        1.067,
+        1.051,
+        1.214,
+        1.046,
+        1.07
+      ]
+    },
+    {
+      "route": "quick",
+      "id": "unsupported_better_than",
+      "expected": false,
+      "accepted": false,
+      "quality": "partial",
+      "conflicts": 0,
+      "factual_claims": 0,
+      "cited": [],
+      "correct": true,
+      "ms": [
+        1.969,
+        1.172,
+        1.081,
+        1.075,
+        1.587
+      ]
+    },
+    {
+      "route": "quick",
+      "id": "verified_better_than",
+      "expected": true,
+      "accepted": true,
+      "quality": "complete",
+      "conflicts": 0,
+      "factual_claims": 1,
+      "cited": [
+        [
+          "0",
+          "1"
+        ]
+      ],
+      "correct": true,
+      "ms": [
+        2.261,
+        1.744,
+        1.709,
+        4.16,
+        1.799
+      ]
+    },
+    {
+      "route": "number",
+      "id": "unit_qualified_header",
+      "expected": true,
+      "accepted": true,
+      "correct": true,
+      "ms": [
+        2.988,
+        2.062,
+        0.425,
+        0.423,
+        0.357
+      ]
+    },
+    {
+      "route": "number",
+      "id": "unit_column_swap",
+      "expected": false,
+      "accepted": false,
+      "correct": true,
+      "ms": [
+        0.313,
+        0.293,
+        0.343,
+        0.354,
+        0.345
+      ]
+    },
+    {
+      "route": "number",
+      "id": "period_qualified_header",
+      "expected": true,
+      "accepted": true,
+      "correct": true,
+      "ms": [
+        0.558,
+        1.123,
+        0.497,
+        0.45,
+        0.284
+      ]
+    },
+    {
+      "route": "number",
+      "id": "period_column_swap",
+      "expected": false,
+      "accepted": false,
+      "correct": true,
+      "ms": [
+        0.389,
+        0.401,
+        0.423,
+        0.33,
+        0.485
+      ]
+    },
+    {
+      "route": "number",
+      "id": "header_not_value",
+      "expected": false,
+      "accepted": false,
+      "correct": true,
+      "ms": [
+        0.787,
+        0.51,
+        0.293,
+        0.315,
+        0.34
+      ]
+    },
+    {
+      "route": "number",
+      "id": "alphanumeric_entity",
+      "expected": false,
+      "accepted": false,
+      "correct": true,
+      "ms": [
+        0.412,
+        0.52,
+        0.273,
+        0.334,
+        22.859
+      ]
+    },
+    {
+      "route": "number",
+      "id": "alphanumeric_control",
+      "expected": true,
+      "accepted": true,
+      "correct": true,
+      "ms": [
+        0.356,
+        0.476,
+        0.335,
+        0.31,
+        0.287
+      ]
+    },
+    {
+      "route": "number",
+      "id": "metric_change",
+      "expected": false,
+      "accepted": false,
+      "correct": true,
+      "ms": [
+        0.325,
+        0.228,
+        0.207,
+        0.171,
+        0.4
+      ]
+    },
+    {
+      "route": "number",
+      "id": "equivalent_metric",
+      "expected": true,
+      "accepted": true,
+      "correct": true,
+      "ms": [
+        0.182,
+        0.202,
+        0.21,
+        0.167,
+        0.346
+      ]
+    },
+    {
+      "route": "number",
+      "id": "endpoint_not_exact",
+      "expected": false,
+      "accepted": false,
+      "correct": true,
+      "ms": [
+        0.448,
+        0.272,
+        9.551,
+        0.563,
+        0.281
+      ]
+    },
+    {
+      "route": "number",
+      "id": "thousands_space",
+      "expected": true,
+      "accepted": true,
+      "correct": true,
+      "ms": [
+        0.404,
+        0.38,
+        0.268,
+        0.223,
+        0.199
+      ]
+    },
+    {
+      "route": "number",
+      "id": "partial_group",
+      "expected": false,
+      "accepted": false,
+      "correct": true,
+      "ms": [
+        4.351,
+        0.316,
+        1.302,
+        0.465,
+        0.325
+      ]
+    },
+    {
+      "route": "number",
+      "id": "unknown_per_unit",
+      "expected": false,
+      "accepted": false,
+      "correct": true,
+      "ms": [
+        0.218,
+        0.67,
+        0.181,
+        0.183,
+        4.469
+      ]
+    },
+    {
+      "route": "website",
+      "id": "wrong_comparison_direction",
+      "expected": false,
+      "accepted": false,
+      "reasons": [
+        "unsupported_detail"
+      ],
+      "correct": true,
+      "ms": [
+        0.853,
+        0.548,
+        0.437,
+        0.507,
+        0.851
+      ]
+    },
+    {
+      "route": "website",
+      "id": "right_comparison_direction",
+      "expected": true,
+      "accepted": true,
+      "reasons": [],
+      "correct": true,
+      "ms": [
+        5.024,
+        1.255,
+        0.769,
+        7.614,
+        0.749
+      ]
+    },
+    {
+      "route": "website",
+      "id": "relative_percent",
+      "expected": true,
+      "accepted": true,
+      "reasons": [],
+      "correct": true,
+      "ms": [
+        1.851,
+        0.976,
+        0.941,
+        0.921,
+        5.98
+      ]
+    },
+    {
+      "route": "website",
+      "id": "relative_percent_wrong_base",
+      "expected": false,
+      "accepted": false,
+      "reasons": [
+        "unsupported_detail"
+      ],
+      "correct": true,
+      "ms": [
+        0.736,
+        0.56,
+        0.6,
+        0.656,
+        0.915
+      ]
+    },
+    {
+      "route": "website",
+      "id": "wrong_city",
+      "expected": false,
+      "accepted": false,
+      "reasons": [
+        "unsupported_detail"
+      ],
+      "correct": true,
+      "ms": [
+        0.279,
+        0.227,
+        0.33,
+        0.251,
+        0.204
+      ]
+    },
+    {
+      "route": "website",
+      "id": "right_city",
+      "expected": true,
+      "accepted": true,
+      "reasons": [],
+      "correct": true,
+      "ms": [
+        0.177,
+        0.381,
+        0.186,
+        0.178,
+        0.616
+      ]
+    },
+    {
+      "route": "website",
+      "id": "claim_with_unrelated_tail",
+      "expected": false,
+      "accepted": false,
+      "reasons": [
+        "unsupported_detail"
+      ],
+      "correct": true,
+      "ms": [
+        0.291,
+        0.287,
+        0.313,
+        0.427,
+        0.327
+      ]
+    },
+    {
+      "route": "website",
+      "id": "conditional_only",
+      "expected": false,
+      "accepted": false,
+      "reasons": [
+        "unsupported_detail"
+      ],
+      "correct": true,
+      "ms": [
+        0.221,
+        0.16,
+        0.155,
+        0.163,
+        0.216
+      ]
+    },
+    {
+      "route": "website",
+      "id": "unsupported_status",
+      "expected": false,
+      "accepted": false,
+      "reasons": [
+        "unsupported_detail"
+      ],
+      "correct": true,
+      "ms": [
+        0.609,
+        0.253,
+        0.177,
+        0.415,
+        0.182
+      ]
+    }
+  ]
+}

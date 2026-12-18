@@ -619,7 +619,8 @@ async def test_browser_task_waits_for_provider_recovery_without_replanning(clien
 
     # Exercise cooldown recovery within the finite per-decision allowance.
     monkeypatch.setattr(cloud, "ai_provider_order", "groq,openrouter")
-    async def require_decision(*args):
+    async def require_decision(self, observation, *, final=False):
+        assert isinstance(observation, dict) and type(final) is bool
         return None
     monkeypatch.setattr(runner_module.AgentRunner, "informational_decision", require_decision)
 

@@ -13,7 +13,7 @@ from app.cognition.memory.service import Scope, forget
 from app.cognition.skills import field_validation, registry
 from app.config import settings
 from app.db import AgentStep, AgentTask, Job, MemoryEntry, SkillRevision, Website, transaction
-from field_transfer_probe import CASES, SKILLS, attempt, evaluate, post
+from field_transfer_probe import CASES, SKILLS, Case, attempt, evaluate, post
 from test_stage4_field_review import form, lab, query, task_id, training  # noqa: F401
 
 
@@ -285,3 +285,41 @@ async def test_replaying_successful_memory_ingestion_counts_one_use_per_task(cli
             assert session.get(SkillRevision, active["id"]).uses == expected
             state = session.get(Job, identifier).execution_state
             assert state["lookup_counted"] == state["lookup_dispatched"]
+
+
+async def test_calendar_fields_retain_subject_and_attribute_through_learning(client, lab, monkeypatch):  # noqa: F811
+    create, browser = lab
+    original = Route.fulfill
+    sibling = ""
+
+    async def with_companion(route, *args, **kwargs):
+        body = kwargs["body"].replace("Previous inspection: 2025-01-01", sibling)
+        assert sibling in body
+        return await original(route, *args, **{**kwargs, "body": body})
+
+    monkeypatch.setattr(Route, "fulfill", with_companion)
+    # Keep the earlier contradictory literal fixture below as a veto. The
+    # positive companion must actually predate both events.
+    for field, sibling in (("Inspection date", "Volume: 12"), ("Issue date", "Previous issue: 2023-01-01"),
+                           ("Calibration date", "Previous inspection: 2025-01-01")):
+        site = create()
+        pair = Case(field, field, "Oriole Pier", "2024-11-03", "West Shipyard", "2026-11-03", "April 2031")
+        assert (await attempt(client, browser, site, pair, "training"))["verified"], field
+        candidate, = query(client, site)
+        assert candidate["lookup"]["kind"] == "date"
+        approve(client, candidate)
+        result = await attempt(client, browser, site, pair, "approved_limited")
+        assert result["verified"] and result["calls"] == ["verify"], field
+
+    sibling = "Previous issue: 2025-01-01"
+    site = create()
+    anomalous = Case("Issue date", "Issue date", "Oriole Pier", "2024-11-03", "West Shipyard", "2026-11-03", "April 2031")
+    rejected = await attempt(client, browser, site, anomalous, "training")
+    assert rejected["terminal"] == "failed" and not query(client, site)
+
+    # The unchanged West Shipyard control can still train a new version.
+    assert (await attempt(client, browser, site, anomalous, "candidate"))["verified"]
+    source, = query(client, site)
+    approve(client, source)
+    repeated = await attempt(client, browser, site, anomalous, "training")
+    assert repeated["terminal"] == "failed" and "reviewed_field_skill" not in repeated["origins"]

@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 from ...agent.review_protocol import digest
 from ...agent.routing import factual_question, task_text_only
 from ...public_urls import sensitive_url
-from ...research.integrity import UNITS, adjacent_field_conflict, qualifiers
+from ...research.integrity import UNITS, adjacent_field_conflict, ordered_field_dates, qualifiers
 from ..memory.screening import screened
 
 
@@ -123,8 +123,6 @@ def _sole_line(text, subject, field):
             if found:
                 return None
             found = line
-        elif field.replace("-", " ") in " ".join(re.findall(r"[a-z0-9]+", line.lower())):
-            return None
     if not found:
         return None
     # The value can look perfectly well-typed in an invalidated record.
@@ -136,7 +134,9 @@ def _sole_line(text, subject, field):
     for line in lines[1:]:
         if line == found:
             continue
-        if adjacent_field_conflict(found, line):
+        if adjacent_field_conflict(found, line) or (
+                field.replace("-", " ") in " ".join(re.findall(r"[a-z0-9]+", line.lower()))
+                and ordered_field_dates(found, line) is not True):
             return None
         label, _, value = line.partition(": ")
         key = " ".join(re.findall(r"[a-z0-9]+", label.lower()))
@@ -205,9 +205,12 @@ def read(objective, observation, evidence, step_id):
         return None
     # Apparent alternatives, competing metadata and stale-step observations
     # remain available to the standard selector and verifier.
+    visible = {line.strip() for line in observation["text"].splitlines()}
     for item in (*chunks, *evidence):
+        other = item.get("quote", "")
         if (item.get("heading") != subject or item.get("method", item.get("extraction_method")) != "rendered_dom"
-                or (item.get("quote") != quote and field in str(item.get("quote", "")).lower())):
+                or (other != quote and field in str(other).lower()
+                    and (other not in visible or ordered_field_dates(quote, other) is not True))):
             return None
     if (len({e.get("id") for e in evidence}) != len(evidence)
             or any(e.get("url") != url or type(e.get("step_id")) is not int or e["step_id"] != step_id

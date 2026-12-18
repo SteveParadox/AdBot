@@ -2,7 +2,6 @@ import time
 import asyncio
 import json
 import hashlib
-import re
 from asyncio import Lock
 from dataclasses import asdict
 from urllib.parse import urlsplit
@@ -425,52 +424,15 @@ class AgentRunner(Runner):
         return True
 
     async def extract(self, decision, observation, step_id):
-        text = decision.text.strip()
-        requested = (decision.source_quote or text).strip()
-        if not requested:
-            raise ValueError("Provide source text for the evidence")
-        parts = [part.strip() for part in re.split(
-            r"\s*(?:\.{3}|\u2026|\n\s*\n)\s*|(?<=[.!?])\s+(?!\.{3}|\u2026)", requested,
-        ) if part.strip()] if decision.source_quote else []
-        passages = [requested, *parts] if 2 <= len(parts) <= 8 else [requested]
-        patterns = {part: re.compile(r"\s+".join(map(re.escape, part.split())), re.IGNORECASE)
-                    for part in passages}
-        query = {word[:6] for word in terms(text) if len(word) > 2}
-        best = (0.0, None)
-        found = {}
+        from .excerpts import Selection
 
-        def match(source, identifier):
-            nonlocal best
-            if not source.get("url", "").startswith(("http://", "https://")) or not usable_document(source.get("http_status")):
-                return
-            candidates = [source.get("text"), source.get("viewport_text"), source.get("quote")]
-            candidates.extend(chunk["quote"] for chunk in source.get("research_chunks", []))
-            for value in filter(None, candidates):
-                for part, pattern in patterns.items():
-                    if part not in found and (hit := pattern.search(value)):
-                        found[part] = (source["url"], identifier, hit.group())
-                if decision.source_quote or len(query) < 2:
-                    continue
-                for excerpt in re.split(r"(?<=[.!?])\s+|(?:\r?\n){2,}", value):
-                    excerpt = excerpt.strip()[:700]
-                    overlap = query & {word[:6] for word in terms(excerpt)}
-                    score = len(overlap) / len(query)
-                    if len(overlap) >= 2 and score >= 0.4 and score > best[0]:
-                        best = score, (source["url"], identifier, excerpt)
-
-        def resolved():
-            if requested in found:
-                return [found[requested]]
-            if len(passages) > 2 and all(part in found for part in passages[1:]):
-                return [found[part] for part in passages[1:]]
-            return []
-
-        match(observation, step_id)
+        selection = Selection(decision)
+        selection.add(observation, step_id)
         for item in reversed(self.memory["evidence"]):
-            if resolved():
+            if selection.resolved():
                 break
-            match(item, item["step_id"])
-        if not resolved():
+            selection.add(item, item["step_id"])
+        if not selection.resolved():
             def historical_sources():
                 with transaction() as session:
                     owned_job(session, self.id, self.token)
@@ -479,15 +441,11 @@ class AgentRunner(Runner):
                         .order_by(AgentStep.number.desc()).execution_options(yield_per=10)
                     )
                     for identifier, earlier in rows:
-                        match(earlier or {}, identifier)
-                        if resolved():
+                        selection.add(earlier or {}, identifier)
+                        if selection.resolved():
                             break
             await database_call(historical_sources)
-        matches = resolved() or ([best[1]] if best[1] else [])
-        if not matches:
-            if len(parts) > 8:
-                raise ValueError("Extract at most eight source passages at a time")
-            raise ValueError("Source text was not found in this task's authorized observations; cite exact passages separately")
+        matches = selection.finish()
         known = {(row["url"], row["quote"]): row for row in self.memory["evidence"]}
         additions, result = [], {}
         for url, source_step_id, quote in matches:
@@ -508,6 +466,7 @@ class AgentRunner(Runner):
         self.memory["evidence"].extend(additions)
         if len(result) == 1:
             item = next(iter(result.values()))
+            text = decision.text.strip()
             return {**item, **({"summary": text} if text != item["quote"] else {})}
         return {"passages": list(result.values()), "evidence_ids": list(result)}
 
