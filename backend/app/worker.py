@@ -328,9 +328,10 @@ async def _execute(job_id, token, *, retire=False):
                         directory = task.memory.get("directory", {})
                         captured = task.memory.get("structured_capture")
                         if task.memory.get("research_partial"):
+                            from .agent.partial_review import public_partial
                             from .agent.qualification import consistent
 
-                            partial = task.memory["research_partial"]
+                            partial = public_partial(task)
                             task.result = (partial if not partial.get("structured_records")
                                            or consistent(task.objective, task.memory, partial) else None)
                         elif captured and (task.memory.get("execution_route") or {}).get("name") != "enumeration":

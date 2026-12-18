@@ -4,6 +4,48 @@ from collections import defaultdict
 from .progress import source_partial
 
 
+def _responsive(spec, rows):
+    """Partial work can cover any requested facet. It cannot change the subject."""
+    from ..research.coverage import facet_hits, passages
+    from ..research.requirements import answer_required, facets
+
+    objective = spec.get("objective", "")
+    context = facets(objective)
+    requested = set(context) if answer_required(objective) else set()
+    for rule in spec.get("success_criteria", ()):
+        if rule != objective and answer_required(rule):
+            requested.update(facets(rule, context=context))
+    if not requested:
+        # Comparisons, quantities and free-form tasks have their own checks.
+        return set(rows)
+    excerpts = passages(rows)
+    return {key for facet in requested for key in facet_hits(facet, excerpts)}
+
+
+def public_partial(task):
+    """Recheck restored excerpts before returning a failed job's result."""
+    memory = task.memory
+    partial = memory["research_partial"]
+    if partial.get("structured_records") or not partial.get("claims"):
+        return partial
+    criteria = task.options.get("success_criteria") or [task.objective]
+    live = memory.get("evidence", [])
+    if memory.get("claim_review", {}).get("disputed"):
+        return source_partial(live, criteria)
+    observed = {row["id"]: row for row in live}
+    rows = {row["id"]: row for row in partial.get("evidence", ()) if observed.get(row["id"]) == row}
+    allowed = _responsive({"objective": task.objective, "success_criteria": criteria}, rows)
+    allowed.difference_update(memory.get("withheld_research_evidence", ()))
+    ids = {key for claim in partial["claims"] for key in claim.get("evidence_ids", ())
+           if key in allowed and claim["text"] == rows[key]["quote"]}
+    if not ids:
+        return source_partial(live, criteria)
+    review = partial.get("verification", {})
+    checks = review.get("supported_criteria", {})
+    supported = {rule: refs for rule, refs in checks.items() if refs and set(refs) <= ids}
+    return _partial(rows, ids, supported, [*criteria, *checks, *review.get("missing_criteria", ())])
+
+
 def withhold_unbound(memory, claims, evidence):
     """A fabricated ID cannot be repaired implicitly by an objective-only review."""
     withheld = set(memory.get("withheld_research_evidence", []))
@@ -62,6 +104,11 @@ def retain_progress(memory, verification, criteria, offered, claim_checks, suppo
     prior = memory.get("research_partial", {})
     earlier = {key for claim in prior.get("claims", []) for key in claim.get("evidence_ids", [])
                if key in evidence and evidence[key]["quote"] == claim["text"]}
+    responsive = _responsive(memory.get("planning", {}).get("specification", {}),
+                             {key: evidence[key] for key in eligible | earlier})
+    earlier &= responsive
+    eligible &= responsive
+    approved &= responsive
     supported = {rule: ids for rule, ids in prior.get("verification", {}).get("supported_criteria", {}).items()
                  if rule in criteria and set(ids) <= earlier - withheld}
     for criterion in criteria:
@@ -77,12 +124,16 @@ def retain_progress(memory, verification, criteria, offered, claim_checks, suppo
     if not ids:
         memory.pop("research_partial", None)
         return
+    memory["research_partial"] = _partial(evidence, ids, supported, criteria)
+
+
+def _partial(evidence, ids, supported, criteria):
     selected = [row for key, row in evidence.items() if key in ids]
-    memory["research_partial"] = {
+    return {
         "partial": True,
         "claims": [{"text": row["quote"], "evidence_ids": [row["id"]]} for row in selected],
         "evidence": selected,
         "verification": {"complete": False, "explanation": "The retained excerpts do not establish full completion.",
                          "supported_criteria": supported,
-                         "missing_criteria": [criterion for criterion in criteria if criterion not in supported]},
+                         "missing_criteria": [rule for rule in dict.fromkeys(criteria) if rule not in supported]},
     }
