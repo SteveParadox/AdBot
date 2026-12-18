@@ -1,0 +1,36 @@
+{
+  "attempt": "cand-3853595e-a1",
+  "binds": [
+    {
+      "destination": "/adapter.py",
+      "readonly": true,
+      "type": "bind"
+    },
+    {
+      "destination": "/engine/app",
+      "readonly": true,
+      "type": "bind"
+    },
+    {
+      "destination": "/opt/runtime/share/adbot/membership-v1-596d35055680d64f",
+      "readonly": true,
+      "type": "bind"
+    }
+  ],
+  "capdrop": [
+    "ALL"
+  ],
+  "cpu_limit": 1000000000,
+  "image": "sha256:c92b6727b82477d1495461898dfd6d8ab45a3d1f076c9b1523abbe3e79752482",
+  "memory_limit": 2147483648,
+  "name": "adbot-private-dev-1dae34b13c1cae15",
+  "namespaces": "none",
+  "network": "none",
+  "process_limit": 64,
+  "readonly": true,
+  "security": [
+    "no-new-privileges"
+  ],
+  "started": "2026-12-18T00:21:01.805361447Z",
+  "user": "1000:1000"
+}

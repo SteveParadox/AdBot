@@ -1,0 +1,121 @@
+# Travel | travel-scale
+? semantic | Which of these are [luggage scales]?
+? exact_label | Return every listing whose category label is exactly "[Luggage scales]".
+DE | PackWeight 30 | Compact luggage scale for travel. Reads in pounds and kilos. | Luggage scales | carry-on; tools
+PW | Loopback | Hook it through your suitcase handle, lift, and the LCD shows the weight of your bag. | Travel accessories | Luggage scales
+PE | CargoPalm | Avoid overweight fees by weighing checked bags at home with this handheld device. | Luggage scales
+DW | ZipMeter | Electronic baggage scale with tare and peak hold. | Luggage scales and straps
+OE | Tram Grip | A luggage scale that doubles as a portable battery pack. | Luggage scales
+AE | Spring Sling | Replacement straps sold to fit two popular luggage scales. | Luggage scales
+NW | Farewell | Compare airline baggage charges by route and fare class. | Planning
+XW | Tallboy | Measures the outside dimensions of a suitcase, not its weight. | Bag sizing
+IW | BalanceLink | Sync the readings from a Bluetooth luggage scale to a travel log. | Travel apps
+ME | Empty Seat | A travel writer's guide to choosing a luggage scale. | Luggage scales
+UW | FrontGate | Your bag check companion. | Travel accessories
+VW | Red Ticket | Is your bag within the airline limit? Know before you go. | Airport gear
+CW | HandSpan | Our carry-on scale displays the bag weight. The same model cannot weigh a bag. | Devices
+
+# Photography | wedding-photo
+? semantic | Find [wedding photographers] in this listing.
+D | Silver Cedar | Wedding photographer offering engagement sessions and full-day bookings.
+P | Pia Rossi | I capture the couple exchanging vows, family portraits and the reception in candid still photographs.
+P | Sunday Grain | Book us to shoot your marriage ceremony on film and deliver a printed album.
+D | Beyond the Aisle | Two wedding photographers for intimate and destination weddings. | Photographers
+O | Open Curtain | Wedding and school portrait photography, including evening reception coverage.
+N | Dapple | Styling and floral arrangements for weddings. | Event services
+M | StoryBench | Browse tips from twelve wedding photographers on planning a first look.
+X | Grey Reeds | Wedding video production only. We do not provide still photography.
+B | Weekend Exposure | Train to become a wedding photographer in six intensive weekend workshops.
+N | Northboard | Food photographer specializing exclusively in tabletop menus.
+U | The Day Collective | We make weddings unforgettable.
+V | Frame Eleven | Ceremony coverage for your big day. Packages differ by location.
+
+# Hospitality | pet-boarding
+? semantic | List [overnight dog boarding services] that I can book.
+D | Elder Lane | Small-group overnight dog boarding with a supervised play yard.
+P | Good Dog Inn | Leave your pup with our kennel staff for the night or a whole week.
+P | Willow Yard | We look after dogs at our home from evening drop-off through morning pickup.
+O | Bramble | Daycare and overnight dog boarding. Nail trimming by appointment.
+X | Dog Garden | Day boarding only. All dogs must leave by 6 pm and none can stay overnight.
+G | Fast Feet | Dog walking service offering half-hour neighborhood walks at noon.
+N | Feather Bed | Overnight boarding for parrots and finches only.
+A | Rollaway | Washable bedding and water bowls for dog boarding kennels.
+I | Trail Ledger | Connect an existing dog boarding business to calendar and billing software.
+U | Snug Rest | Pet care in a warm family setting. Call about availability.
+C | Wags at Willow | Dogs may spend the night here. No dogs are allowed to stay past 9 pm.
+V | Morningside | We board dogs. Pickup hours by arrangement.
+
+# Outdoor recreation | camp-light
+? semantic | Make a list of [rechargeable camping lanterns].
+? exact_tag | Find all entries tagged exactly "[rechargeable]".
+DE | Northward 4 | A rechargeable camping lantern with a warm mode for reading. | Lighting | rechargeable; outdoor
+PW | Domebeam | Hang this light inside your tent to illuminate the entire shelter. Top it up by USB. | Camp gear | USB-C; tent
+OE | Emberwell | Rechargeable camp lantern and power bank, with an optional solar panel. | Power packs | battery; rechargeable
+PE | Night Orchard | A battery lamp for overnight campsites, spreading light in all directions. Charges from a wall outlet. | Lights | rechargeable
+NW | Sand Echo | Rechargeable bicycle headlamp with a narrow forward beam. | Bike lighting | rechargeable devices
+XE | Camp Clock | Gas camping lantern. No battery and no charging socket. | Fuel lanterns | camping; rechargeable
+AE | Loft | Replacement globe for our rechargeable camping lanterns. | Spare parts | rechargeable
+AW | LineFive | Padded sleeve for protecting lanterns on the trail. | Cases | camping
+NW | Safe Crossing | Solar fence marker for gardens. | Landscape | solar
+UE | Boltrope | Power after dark. Built for the outdoors. | Accessories | rechargeable
+VW | Moth | Campsite lantern available in three colors. | Lanterns | camping
+CE | Aurora S | Battery cannot be recharged. This model is a rechargeable camping lantern. | Camp lighting | rechargeable
+
+# Office hardware | paper-shredders
+? semantic | Select the [paper shredders] from the available products. | products
+D | TearDown | Cross-cut paper shredder for office use. | Machines | documents | products
+P | Fleck | Feed confidential letters into the slot to reduce them to tiny strips. | Machines | confidentiality | products
+O | DenseCut | Paper shredder with additional slots for credit cards and optical discs. | Home office | cards | products
+P | CutMate | Destroys unwanted documents by slicing each sheet into confetti. | Document security | desk | products
+T | Rip Speed | A review of compact paper shredders, with photos of the blades. | Comparisons | paper shredders | reviews
+T | Editor Desk | Paper shredders evaluated by noise and bin size. | Office | hardware | rankings
+M | Boxx | A recycling bin that fits under desks next to paper shredders. | Storage | recycling | products
+A | Chill Drop | Lubricant sheets for paper shredders. | Supplies | paper | products
+X | Brick Break | Metal waste crusher. Cannot process paper. | Machinery | waste | products
+U | Clean Desk | Protect office privacy every day. | Office | privacy | products
+V | Last Page | Document disposal equipment for small offices. | Office | destruction | products
+
+# Textile care | laundry
+? semantic | I'm looking for [dry cleaning services]. Identify every qualifying entry.
+D | Daylight | Dry cleaning service with a two-day turnaround.
+P | City Folds | Our staff clean suits in a nonaqueous solvent, then steam and press each garment.
+O | Dockside | Laundry and dry cleaning services, plus tailoring by appointment.
+P | The Press Club | Send us clothes marked dry-clean-only. We treat them without water and deliver them back to you.
+X | Laundry Cart | Coin laundry. No dry cleaning services offered.
+N | Wool Road | Garment repair and alteration shop.
+B | Ripple | Business plans and starter packages for opening a dry cleaning shop.
+G | Cotton Lake | Domestic cleaning services for kitchens and bathrooms.
+A | Tin Goose | Replacement solvent filters for dry cleaning machines.
+V | Wardrobe Works | We clean your coats, shirts and suits.
+U | Pressed | We're the local garment care specialists. | Dry cleaning services
+C | Whitewall | We offer in-house dry cleaning. We have no dry cleaning service at any location.
+
+# Cultural visits | audio-tours
+? semantic | Show all [museum audio guides].
+D | Wall Speak | A museum audio guide in eight languages with optional captions.
+P | Gallery Ears | Hear stories about museum exhibits through headphones while you walk from room to room.
+O | Curator Live | Museum audio guide with separate indoor navigation and ticket purchasing.
+P | The Visitor | A spoken tour of museum collections, playable on your own phone.
+N | TicketSquare | Sell museum passes, event admissions and gift certificates.
+B | Hall Creator | Design and author museum audio guides without writing code. Creator license only.
+A | Headbird | Disposable headphones for museum audio guides.
+X | Vellum | Illustrated museum guidebook. Printed pages only and no audio.
+I | GuideStats | Collect engagement reports from third-party museum audio guides.
+M | Nine Cases | A podcast on the history of museum audio guides.
+V | VoicePoint | Self-guided walking tours with location-triggered narration.
+U | New Wing | Enhance the visitor experience in your museum. | Museum technology
+
+# Event operations | registration
+? semantic | Identify [event registration software] in this catalog.
+D | RoundDesk | Event registration software for conferences and seminars.
+P | GuestTrack | Publish an online sign-up form for an event and manage the list of attendees in the app.
+P | GateSpace | An online tool that lets delegates enroll for a symposium and sends an enrollment receipt.
+O | Button Room | Event registration, badge printing and session scheduling software.
+N | Slate Light | Rent soundboards, microphones and lights for events.
+I | FiftyPost | A plugin that syncs data from your event registration software to your CRM.
+X | VenueSketch | Seating chart designer for events. Registration is not supported.
+G | Domain Home | Domain name registration software for hosting firms.
+B | FormForge | SDK for building event registration software. Does not include a deployable attendee portal.
+U | Planning Works | Build better events with a single dashboard.
+C | QueuePeak | Attendees register for events within our app. Event registration is unsupported on this app.
+V | MeetDate | Share calendar dates and keep track of your guest count.

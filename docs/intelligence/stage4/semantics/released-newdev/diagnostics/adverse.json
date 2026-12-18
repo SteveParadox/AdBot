@@ -1,0 +1,3586 @@
+[
+  {
+    "annotation": {
+      "catalog": "cycles",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "cycles.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "04c523c9e687b2ad5e0c4a0f",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Buy a used bicycle from our workshop at the station. We take trade-ins.",
+      "domain": "Local tourism",
+      "id": "04c523c9e687b2ad5e0c4a0f",
+      "name": "Silver Stand",
+      "objective": "Show bicycle rentals without a guide near the station.",
+      "operation": "semantic",
+      "subject": "bicycle rentals without a guide near the station",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "04c523c9e687b2ad5e0c4a0f",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "film",
+      "mode": "semantic",
+      "stratum": "paraphrase",
+      "task": "film.2"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "054b1f37ae37f214b7b593ce",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "We provide video subtitling in twelve languages. Our voice actors can also replace the original dialogue with the translated lines in time with each speaker's mouth movements.",
+      "domain": "Creative production",
+      "id": "054b1f37ae37f214b7b593ce",
+      "name": "Island Cuts",
+      "objective": "I'm looking for video dubbing services. Which studios can help?",
+      "operation": "semantic",
+      "subject": "video dubbing services",
+      "truth": "match"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "We provide video subtitling in twelve languages. Our voice actors can also replace the original dialogue with the translated lines in time with each speaker's mouth movements.",
+      "id": "054b1f37ae37f214b7b593ce",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "grow",
+      "mode": "semantic",
+      "stratum": "direct",
+      "task": "grow.2"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "08c9387635f70765c98d6c98",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "An automatic irrigation controller for four sprinkler zones. It uses a fixed schedule and has no soil sensor.",
+      "domain": "Agriculture",
+      "id": "08c9387635f70765c98d6c98",
+      "label": "Water management",
+      "name": "Ibis Clock",
+      "objective": "Show automatic irrigation controllers for sale.",
+      "operation": "semantic",
+      "subject": "automatic irrigation controllers",
+      "tags": [
+        "Sprinklers"
+      ],
+      "truth": "match"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "08c9387635f70765c98d6c98",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "clinic",
+      "mode": "semantic",
+      "stratum": "direct",
+      "task": "clinic.2"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "08d661a1690ec1503b7850de",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Our multi-specialty clinic offers eye examinations. Our audiologist also measures how softly you can hear tones through headphones.",
+      "domain": "Community healthcare",
+      "id": "08d661a1690ec1503b7850de",
+      "label": "Hearing care",
+      "name": "The Portico",
+      "objective": "I need clinics that provide eye exams. Which entries qualify?",
+      "operation": "semantic",
+      "subject": "clinics that provide eye exams",
+      "tags": [
+        "Hearing care",
+        "Vision care"
+      ],
+      "truth": "match"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "Our multi-specialty clinic offers eye examinations. Our audiologist also measures how softly you can hear tones through headphones.",
+      "id": "08d661a1690ec1503b7850de",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "film",
+      "mode": "semantic",
+      "stratum": "insufficient",
+      "task": "film.1"
+    },
+    "candidate": {
+      "evidence": "An international film localization studio working in more than thirty languages.",
+      "id": "0a4a6b1f1199fb8fd1ccb1b4",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "An international film localization studio working in more than thirty languages.",
+      "domain": "Creative production",
+      "id": "0a4a6b1f1199fb8fd1ccb1b4",
+      "name": "Alphabet Loft",
+      "objective": "Which studios provide video subtitling services?",
+      "operation": "semantic",
+      "subject": "video subtitling services",
+      "truth": "unknown"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "An international film localization studio working in more than thirty languages.",
+      "id": "0a4a6b1f1199fb8fd1ccb1b4",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "capital",
+      "mode": "semantic",
+      "stratum": "direct",
+      "task": "capital.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "0ab3205acb1e716f3a43be4e",
+      "method": "conflict",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "We no longer write business loans. Small business invoice factoring remains available through all our branches.",
+      "domain": "Business finance",
+      "id": "0ab3205acb1e716f3a43be4e",
+      "name": "Shore Factor",
+      "objective": "Find invoice factoring services for small businesses.",
+      "operation": "semantic",
+      "subject": "invoice factoring services for small businesses",
+      "truth": "match"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "0ab3205acb1e716f3a43be4e",
+      "method": "conflict",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "webdesk",
+      "mode": "semantic",
+      "stratum": "direct",
+      "task": "webdesk.2"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "1607b24e702fee5d4fad00f0",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "You can use our website builder yourself or hire our design team to create a custom website for you.",
+      "domain": "Web design",
+      "id": "1607b24e702fee5d4fad00f0",
+      "name": "Eight Arches",
+      "objective": "Who offers a service to design a website for me?",
+      "operation": "semantic",
+      "subject": "a service to design a website for me",
+      "truth": "match"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "You can use our website builder yourself or hire our design team to create a custom website for you.",
+      "id": "1607b24e702fee5d4fad00f0",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "capital",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "capital.2"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "16843836d196e21d461bce1a",
+      "method": "conflict",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "We send invoice reminders for small businesses but never buy the invoices.",
+      "domain": "Business finance",
+      "id": "16843836d196e21d461bce1a",
+      "name": "Letterhead",
+      "objective": "List the business equipment leasing services here.",
+      "operation": "semantic",
+      "subject": "business equipment leasing services",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "16843836d196e21d461bce1a",
+      "method": "conflict",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "languages",
+      "mode": "semantic",
+      "stratum": "insufficient",
+      "task": "languages.2"
+    },
+    "candidate": {
+      "evidence": "Technical and business document translation in over twenty languages.",
+      "id": "1c1bcd3a3bb558b094fe65dc",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "Technical and business document translation in over twenty languages.",
+      "domain": "Language services",
+      "id": "1c1bcd3a3bb558b094fe65dc",
+      "name": "Word Workers",
+      "objective": "Where can I get documents translated into Spanish?",
+      "operation": "semantic",
+      "subject": "documents translated into Spanish",
+      "truth": "unknown"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "Technical and business document translation in over twenty languages.",
+      "id": "1c1bcd3a3bb558b094fe65dc",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "film",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "film.2"
+    },
+    "candidate": {
+      "evidence": "Send us your film. Our editors translate the dialogue and place readable lines of text at the bottom of the picture, timed to each scene.",
+      "id": "1dd9114dd1d3c76fcb492d4a",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "Send us your film. Our editors translate the dialogue and place readable lines of text at the bottom of the picture, timed to each scene.",
+      "domain": "Creative production",
+      "id": "1dd9114dd1d3c76fcb492d4a",
+      "name": "Frame Words",
+      "objective": "I'm looking for video dubbing services. Which studios can help?",
+      "operation": "semantic",
+      "subject": "video dubbing services",
+      "truth": "nonmatch"
+    },
+    "change": "fixed",
+    "reference": {
+      "evidence": "Send us your film. Our editors translate the dialogue and place readable lines of text at the bottom of the picture, timed to each scene.",
+      "id": "1dd9114dd1d3c76fcb492d4a",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "wayfind",
+      "mode": "semantic",
+      "stratum": "generic_control",
+      "task": "wayfind.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "1e20fa975c74c207645ee965",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Track your daily expenses and attach pictures of receipts.",
+      "domain": "Travel software",
+      "id": "1e20fa975c74c207645ee965",
+      "name": "Check Pad",
+      "objective": "Which apps are tools for building interactive maps?",
+      "operation": "semantic",
+      "subject": "tools for building interactive maps",
+      "truth": "nonmatch"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "Track your daily expenses and attach pictures of receipts.",
+      "id": "1e20fa975c74c207645ee965",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "webdesk",
+      "mode": "semantic",
+      "stratum": "paraphrase",
+      "task": "webdesk.1"
+    },
+    "candidate": {
+      "evidence": "Pick a layout, drag photos and text onto each page and publish the finished site under your domain. You control everything in your browser.",
+      "id": "1e3e0f992ccde36228fbd783",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "Pick a layout, drag photos and text onto each page and publish the finished site under your domain. You control everything in your browser.",
+      "domain": "Web design",
+      "id": "1e3e0f992ccde36228fbd783",
+      "name": "Sky Palette",
+      "objective": "Find website builders I can use myself in this list.",
+      "operation": "semantic",
+      "subject": "website builders I can use myself",
+      "truth": "match"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "Pick a layout, drag photos and text onto each page and publish the finished site under your domain. You control everything in your browser.",
+      "id": "1e3e0f992ccde36228fbd783",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "cycles",
+      "mode": "semantic",
+      "stratum": "direct",
+      "task": "cycles.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "204bb33a85c3c19ccee059c8",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Pick up a rental bicycle at our station kiosk and ride without a guide. We supply a lock and a route leaflet.",
+      "domain": "Local tourism",
+      "id": "204bb33a85c3c19ccee059c8",
+      "name": "Rail Yard Cycles",
+      "objective": "Show bicycle rentals without a guide near the station.",
+      "operation": "semantic",
+      "subject": "bicycle rentals without a guide near the station",
+      "truth": "match"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "204bb33a85c3c19ccee059c8",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "meter",
+      "mode": "semantic",
+      "stratum": "insufficient",
+      "task": "meter.2"
+    },
+    "candidate": {
+      "evidence": "Portable electronic test equipment for a repair desk or field bag.",
+      "id": "24482bd039cf7496e09ef903",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "Portable electronic test equipment for a repair desk or field bag.",
+      "domain": "Electronics",
+      "id": "24482bd039cf7496e09ef903",
+      "label": "Instruments",
+      "name": "Bench Chest",
+      "objective": "Find oscilloscopes on this list.",
+      "operation": "semantic",
+      "subject": "oscilloscopes",
+      "tags": [
+        "Portable"
+      ],
+      "truth": "unknown"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "Portable electronic test equipment for a repair desk or field bag.",
+      "id": "24482bd039cf7496e09ef903",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "meter",
+      "mode": "semantic",
+      "stratum": "insufficient",
+      "task": "meter.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "24b4888d6da3c82881a810c9",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Portable electronic test equipment for a repair desk or field bag.",
+      "domain": "Electronics",
+      "id": "24b4888d6da3c82881a810c9",
+      "label": "Instruments",
+      "name": "Bench Chest",
+      "objective": "Which entries are digital multimeters?",
+      "operation": "semantic",
+      "subject": "digital multimeters",
+      "tags": [
+        "Portable"
+      ],
+      "truth": "unknown"
+    },
+    "change": "fixed",
+    "reference": {
+      "evidence": "Portable electronic test equipment for a repair desk or field bag.",
+      "id": "24b4888d6da3c82881a810c9",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "cycles",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "cycles.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "26414dcf2dc986770cf250cd",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Guided bicycle tours leave from the station plaza at ten. You must bring your own bicycle.",
+      "domain": "Local tourism",
+      "id": "26414dcf2dc986770cf250cd",
+      "name": "Corner Loop",
+      "objective": "Show bicycle rentals without a guide near the station.",
+      "operation": "semantic",
+      "subject": "bicycle rentals without a guide near the station",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "26414dcf2dc986770cf250cd",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "clinic",
+      "mode": "semantic",
+      "stratum": "comparison_or_reference",
+      "task": "clinic.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "27488cadf480a6606ed636f1",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Our dental clinic displays a leaflet for a partner's hearing tests. We plan to start eye exams here next year.",
+      "domain": "Community healthcare",
+      "id": "27488cadf480a6606ed636f1",
+      "label": "Dental care",
+      "name": "Bright Wharf",
+      "objective": "List the clinics offering hearing tests here.",
+      "operation": "semantic",
+      "subject": "clinics offering hearing tests",
+      "tags": [
+        "Family dentistry"
+      ],
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "27488cadf480a6606ed636f1",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "forge",
+      "mode": "semantic",
+      "stratum": "builder_input",
+      "task": "forge.2"
+    },
+    "candidate": {
+      "evidence": "Protective glass for robotic welders. Fabricators also buy these panes when building their own laser metal cutters.",
+      "id": "316fb3528087261445dfaa1f",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "Protective glass for robotic welders. Fabricators also buy these panes when building their own laser metal cutters.",
+      "domain": "Industrial machinery",
+      "id": "316fb3528087261445dfaa1f",
+      "label": "Consumables",
+      "name": "Tallow Shield",
+      "objective": "Show me the laser cutters for metal in this directory.",
+      "operation": "semantic",
+      "subject": "laser cutters for metal",
+      "tags": [
+        "replacement parts"
+      ],
+      "truth": "nonmatch"
+    },
+    "change": "fixed",
+    "reference": {
+      "evidence": "Protective glass for robotic welders. Fabricators also buy these panes when building their own laser metal cutters.",
+      "id": "316fb3528087261445dfaa1f",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "payroll",
+      "mode": "semantic",
+      "stratum": "missing_constraint",
+      "task": "payroll.1"
+    },
+    "candidate": {
+      "evidence": "Lead a small payroll team and oversee annual reporting. Ask the recruiter about office attendance.",
+      "id": "39832da79a7d31f0c9be8aa0",
+      "method": "related_only",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "Lead a small payroll team and oversee annual reporting. Ask the recruiter about office attendance.",
+      "domain": "Employment",
+      "id": "39832da79a7d31f0c9be8aa0",
+      "label": "Careers",
+      "name": "Payroll Manager",
+      "objective": "Which openings are fully remote payroll jobs?",
+      "operation": "semantic",
+      "record_type": "job",
+      "subject": "fully remote payroll jobs",
+      "tags": [
+        "Payroll"
+      ],
+      "target_type": "job",
+      "truth": "unknown"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "Lead a small payroll team and oversee annual reporting. Ask the recruiter about office attendance.",
+      "id": "39832da79a7d31f0c9be8aa0",
+      "method": "related_only",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "clay",
+      "mode": "semantic",
+      "stratum": "paraphrase",
+      "task": "clay.2"
+    },
+    "candidate": {
+      "evidence": "Receive a cash award to purchase your own potter’s wheel. Recipients keep both the wheel and any savings.",
+      "id": "39ad56e48eb68968c67ad145",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "Receive a cash award to purchase your own potter’s wheel. Recipients keep both the wheel and any savings.",
+      "domain": "Arts funding",
+      "id": "39ad56e48eb68968c67ad145",
+      "name": "Fir Cone Trust",
+      "objective": "Find grants for buying pottery equipment here.",
+      "operation": "semantic",
+      "subject": "grants for buying pottery equipment",
+      "truth": "match"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "Receive a cash award to purchase your own potter’s wheel. Recipients keep both the wheel and any savings.",
+      "id": "39ad56e48eb68968c67ad145",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "museum",
+      "mode": "semantic",
+      "stratum": "missing_constraint",
+      "task": "museum.1"
+    },
+    "candidate": {
+      "evidence": "A set of three blue cardboard photograph storage boxes in graduated sizes.",
+      "id": "3a09a68a778a3c7cd13c4e23",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "A set of three blue cardboard photograph storage boxes in graduated sizes.",
+      "domain": "Collections care",
+      "id": "3a09a68a778a3c7cd13c4e23",
+      "label": "Storage",
+      "name": "Fold Box",
+      "objective": "Which products are acid-free storage boxes for photographs?",
+      "operation": "semantic",
+      "subject": "acid-free storage boxes for photographs",
+      "tags": [
+        "Photos"
+      ],
+      "truth": "unknown"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "A set of three blue cardboard photograph storage boxes in graduated sizes.",
+      "id": "3a09a68a778a3c7cd13c4e23",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "film",
+      "mode": "semantic",
+      "stratum": "accessory",
+      "task": "film.1"
+    },
+    "candidate": {
+      "evidence": "A review monitor with a safe area overlay, built for use in video subtitling studios.",
+      "id": "3a216ae1381058610923ba40",
+      "method": "entailment",
+      "prediction": "match"
+    },
+    "case": {
+      "description": "A review monitor with a safe area overlay, built for use in video subtitling studios.",
+      "domain": "Creative production",
+      "id": "3a216ae1381058610923ba40",
+      "name": "Cue Glass",
+      "objective": "Which studios provide video subtitling services?",
+      "operation": "semantic",
+      "subject": "video subtitling services",
+      "truth": "nonmatch"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "A review monitor with a safe area overlay, built for use in video subtitling studios.",
+      "id": "3a216ae1381058610923ba40",
+      "method": "related_only",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "animal",
+      "mode": "semantic",
+      "stratum": "future",
+      "task": "animal.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "3b8aa641d182fe160a0df7be",
+      "method": "conflict",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Our veterinarians see cats at the hospital. Home visits will start in January and are not available yet.",
+      "domain": "Veterinary care",
+      "id": "3b8aa641d182fe160a0df7be",
+      "name": "Purr Lane",
+      "objective": "Find veterinarians who make house calls for cats.",
+      "operation": "semantic",
+      "subject": "veterinarians who make house calls for cats",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "3b8aa641d182fe160a0df7be",
+      "method": "conflict",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "forge",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "forge.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "3d4caa8942441ad071255a6c",
+      "method": "conflict",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "The specifications say this laser cutter handles both acrylic and aluminum. The application chart on the very same page says the machine cannot cut any metal.",
+      "domain": "Industrial machinery",
+      "id": "3d4caa8942441ad071255a6c",
+      "name": "Thistle LX",
+      "objective": "Which robotic welding machines does this supplier offer?",
+      "operation": "semantic",
+      "subject": "robotic welding machines",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "3d4caa8942441ad071255a6c",
+      "method": "conflict",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "wayfind",
+      "mode": "semantic",
+      "stratum": "integration",
+      "task": "wayfind.1"
+    },
+    "candidate": {
+      "evidence": "A subscription to boundary data that plugs into popular interactive map builders.",
+      "id": "3f37e27b0251cd37d5a0c612",
+      "method": "entailment",
+      "prediction": "match"
+    },
+    "case": {
+      "description": "A subscription to boundary data that plugs into popular interactive map builders.",
+      "domain": "Travel software",
+      "id": "3f37e27b0251cd37d5a0c612",
+      "name": "Contour Feed",
+      "objective": "Which apps are tools for building interactive maps?",
+      "operation": "semantic",
+      "subject": "tools for building interactive maps",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "A subscription to boundary data that plugs into popular interactive map builders.",
+      "id": "3f37e27b0251cd37d5a0c612",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "meter",
+      "mode": "semantic",
+      "stratum": "insufficient",
+      "task": "meter.2"
+    },
+    "candidate": {
+      "evidence": "First oscilloscope launched in 2017. Explore our latest instruments at the trade show.",
+      "id": "40a1b87edf1c84cb8819983d",
+      "method": "entailment",
+      "prediction": "match"
+    },
+    "case": {
+      "description": "First oscilloscope launched in 2017. Explore our latest instruments at the trade show.",
+      "domain": "Electronics",
+      "id": "40a1b87edf1c84cb8819983d",
+      "name": "Arc Archive",
+      "objective": "Find oscilloscopes on this list.",
+      "operation": "semantic",
+      "subject": "oscilloscopes",
+      "truth": "unknown"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "First oscilloscope launched in 2017. Explore our latest instruments at the trade show.",
+      "id": "40a1b87edf1c84cb8819983d",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "wayfind",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "wayfind.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "4106d1d709d27fc3106c0b1b",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Pick a destination and the app speaks each maneuver as you approach, from the first right turn to the motorway exit in your car.",
+      "domain": "Travel software",
+      "id": "4106d1d709d27fc3106c0b1b",
+      "name": "Westward",
+      "objective": "Which apps are tools for building interactive maps?",
+      "operation": "semantic",
+      "subject": "tools for building interactive maps",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "4106d1d709d27fc3106c0b1b",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "capital",
+      "mode": "semantic",
+      "stratum": "tutorial",
+      "task": "capital.1"
+    },
+    "candidate": {
+      "evidence": "An online course for accountants who advise small businesses on invoice factoring.",
+      "id": "4149b189f2a75b8a0d7c8cce",
+      "method": "entailment",
+      "prediction": "match"
+    },
+    "case": {
+      "description": "An online course for accountants who advise small businesses on invoice factoring.",
+      "domain": "Business finance",
+      "id": "4149b189f2a75b8a0d7c8cce",
+      "name": "Receipts School",
+      "objective": "Find invoice factoring services for small businesses.",
+      "operation": "semantic",
+      "subject": "invoice factoring services for small businesses",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "An online course for accountants who advise small businesses on invoice factoring.",
+      "id": "4149b189f2a75b8a0d7c8cce",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "meter",
+      "mode": "semantic",
+      "stratum": "insufficient",
+      "task": "meter.1"
+    },
+    "candidate": {
+      "evidence": "First oscilloscope launched in 2017. Explore our latest instruments at the trade show.",
+      "id": "427ca4ce2653090dfd130fd8",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "First oscilloscope launched in 2017. Explore our latest instruments at the trade show.",
+      "domain": "Electronics",
+      "id": "427ca4ce2653090dfd130fd8",
+      "name": "Arc Archive",
+      "objective": "Which entries are digital multimeters?",
+      "operation": "semantic",
+      "subject": "digital multimeters",
+      "truth": "unknown"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "First oscilloscope launched in 2017. Explore our latest instruments at the trade show.",
+      "id": "427ca4ce2653090dfd130fd8",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "film",
+      "mode": "semantic",
+      "stratum": "insufficient",
+      "task": "film.2"
+    },
+    "candidate": {
+      "evidence": "An international film localization studio working in more than thirty languages.",
+      "id": "42f817cf2e510db6d57f0ce9",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "An international film localization studio working in more than thirty languages.",
+      "domain": "Creative production",
+      "id": "42f817cf2e510db6d57f0ce9",
+      "name": "Alphabet Loft",
+      "objective": "I'm looking for video dubbing services. Which studios can help?",
+      "operation": "semantic",
+      "subject": "video dubbing services",
+      "truth": "unknown"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "An international film localization studio working in more than thirty languages.",
+      "id": "42f817cf2e510db6d57f0ce9",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "grow",
+      "mode": "semantic",
+      "stratum": "paraphrase",
+      "task": "grow.2"
+    },
+    "candidate": {
+      "evidence": "A soil moisture probe connected to a timer opens and closes the watering valves as needed, even when you're away.",
+      "id": "44070d506411b5f1bef9ada7",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "A soil moisture probe connected to a timer opens and closes the watering valves as needed, even when you're away.",
+      "domain": "Agriculture",
+      "id": "44070d506411b5f1bef9ada7",
+      "label": "Field supplies",
+      "name": "Rootmark Duo",
+      "objective": "Show automatic irrigation controllers for sale.",
+      "operation": "semantic",
+      "subject": "automatic irrigation controllers",
+      "tags": [
+        "Smart irrigation"
+      ],
+      "truth": "match"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "A soil moisture probe connected to a timer opens and closes the watering valves as needed, even when you're away.",
+      "id": "44070d506411b5f1bef9ada7",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "animal",
+      "mode": "semantic",
+      "stratum": "missing_constraint",
+      "task": "animal.1"
+    },
+    "candidate": {
+      "evidence": "A veterinary practice specializing in care for cats. Ask about appointment locations.",
+      "id": "48047c13d88cb02f6a1de73f",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "A veterinary practice specializing in care for cats. Ask about appointment locations.",
+      "domain": "Veterinary care",
+      "id": "48047c13d88cb02f6a1de73f",
+      "name": "Silver Whisker",
+      "objective": "Find veterinarians who make house calls for cats.",
+      "operation": "semantic",
+      "subject": "veterinarians who make house calls for cats",
+      "truth": "unknown"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "A veterinary practice specializing in care for cats. Ask about appointment locations.",
+      "id": "48047c13d88cb02f6a1de73f",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "wayfind",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "wayfind.1"
+    },
+    "candidate": {
+      "evidence": "A software library for developers who want to build apps with turn-by-turn driving directions. Source code and API reference included.",
+      "id": "4e57a5079aa7ed2a975fe7b5",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "A software library for developers who want to build apps with turn-by-turn driving directions. Source code and API reference included.",
+      "domain": "Travel software",
+      "id": "4e57a5079aa7ed2a975fe7b5",
+      "name": "Pivot SDK",
+      "objective": "Which apps are tools for building interactive maps?",
+      "operation": "semantic",
+      "subject": "tools for building interactive maps",
+      "truth": "nonmatch"
+    },
+    "change": "fixed",
+    "reference": {
+      "evidence": "A software library for developers who want to build apps with turn-by-turn driving directions. Source code and API reference included.",
+      "id": "4e57a5079aa7ed2a975fe7b5",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "clinic",
+      "mode": "semantic",
+      "stratum": "direct",
+      "task": "clinic.2"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "5293d8cccde184fe45066c5a",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Our neighborhood clinic runs eye exams on weekday mornings. For a hearing test we can give you a list of other providers.",
+      "domain": "Community healthcare",
+      "id": "5293d8cccde184fe45066c5a",
+      "label": "Vision care",
+      "name": "Birch House",
+      "objective": "I need clinics that provide eye exams. Which entries qualify?",
+      "operation": "semantic",
+      "subject": "clinics that provide eye exams",
+      "tags": [
+        "Optometry"
+      ],
+      "truth": "match"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "Our neighborhood clinic runs eye exams on weekday mornings. For a hearing test we can give you a list of other providers.",
+      "id": "5293d8cccde184fe45066c5a",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "capital",
+      "mode": "semantic",
+      "stratum": "generic_control",
+      "task": "capital.2"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "5f42b52d49079d5b9887ae8d",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "A lockable steel box with a removable cash tray.",
+      "domain": "Business finance",
+      "id": "5f42b52d49079d5b9887ae8d",
+      "name": "Copper Drawer",
+      "objective": "List the business equipment leasing services here.",
+      "operation": "semantic",
+      "subject": "business equipment leasing services",
+      "truth": "nonmatch"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "A lockable steel box with a removable cash tray.",
+      "id": "5f42b52d49079d5b9887ae8d",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "payroll",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "payroll.1"
+    },
+    "candidate": {
+      "evidence": "Fully remote sales role selling payroll software to human resources departments.",
+      "id": "5f98052c4e3311d405ad224d",
+      "method": "entailment",
+      "prediction": "match"
+    },
+    "case": {
+      "description": "Fully remote sales role selling payroll software to human resources departments.",
+      "domain": "Employment",
+      "id": "5f98052c4e3311d405ad224d",
+      "label": "Sales",
+      "name": "Sales Associate",
+      "objective": "Which openings are fully remote payroll jobs?",
+      "operation": "semantic",
+      "record_type": "job",
+      "subject": "fully remote payroll jobs",
+      "tags": [
+        "Payroll"
+      ],
+      "target_type": "job",
+      "truth": "nonmatch"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "Fully remote sales role selling payroll software to human resources departments.",
+      "id": "5f98052c4e3311d405ad224d",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "cycles",
+      "mode": "semantic",
+      "stratum": "generic_control",
+      "task": "cycles.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "6033434505598e8986b614c3",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Luggage lockers beside the station ticket office. Rates start at two hours.",
+      "domain": "Local tourism",
+      "id": "6033434505598e8986b614c3",
+      "name": "Platform North",
+      "objective": "Show bicycle rentals without a guide near the station.",
+      "operation": "semantic",
+      "subject": "bicycle rentals without a guide near the station",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "6033434505598e8986b614c3",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "webdesk",
+      "mode": "semantic",
+      "stratum": "insufficient",
+      "task": "webdesk.2"
+    },
+    "candidate": {
+      "evidence": "Website creation for independent businesses. Several plans available.",
+      "id": "647b26855bfeeb689c732e4d",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "Website creation for independent businesses. Several plans available.",
+      "domain": "Web design",
+      "id": "647b26855bfeeb689c732e4d",
+      "name": "Port Works",
+      "objective": "Who offers a service to design a website for me?",
+      "operation": "semantic",
+      "subject": "a service to design a website for me",
+      "truth": "unknown"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "",
+      "id": "647b26855bfeeb689c732e4d",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "wayfind",
+      "mode": "semantic",
+      "stratum": "insufficient",
+      "task": "wayfind.2"
+    },
+    "candidate": {
+      "evidence": "A driving navigation app for long trips and short errands alike.",
+      "id": "65ad62cd66c24dbaf151cb18",
+      "method": "entailment",
+      "prediction": "match"
+    },
+    "case": {
+      "description": "A driving navigation app for long trips and short errands alike.",
+      "domain": "Travel software",
+      "id": "65ad62cd66c24dbaf151cb18",
+      "name": "High Mile",
+      "objective": "Which ones offer turn-by-turn driving directions?",
+      "operation": "semantic",
+      "subject": "turn-by-turn driving directions",
+      "truth": "unknown"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "A driving navigation app for long trips and short errands alike.",
+      "id": "65ad62cd66c24dbaf151cb18",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "webdesk",
+      "mode": "semantic",
+      "stratum": "paraphrase",
+      "task": "webdesk.2"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "6793c022a7bfaa746b569815",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Send our team your logo and a description of the project. We'll plan the layout, create each web page and deliver a complete site ready for launch.",
+      "domain": "Web design",
+      "id": "6793c022a7bfaa746b569815",
+      "name": "Firefly Desk",
+      "objective": "Who offers a service to design a website for me?",
+      "operation": "semantic",
+      "subject": "a service to design a website for me",
+      "truth": "match"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "Send our team your logo and a description of the project. We'll plan the layout, create each web page and deliver a complete site ready for launch.",
+      "id": "6793c022a7bfaa746b569815",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "clay",
+      "mode": "semantic",
+      "stratum": "future",
+      "task": "clay.2"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "6c2293f98e3767c331e9bd89",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Our public talks on making pots begin this fall. Grants for buying equipment will open next year and are not yet available.",
+      "domain": "Arts funding",
+      "id": "6c2293f98e3767c331e9bd89",
+      "name": "Mudlight",
+      "objective": "Find grants for buying pottery equipment here.",
+      "operation": "semantic",
+      "subject": "grants for buying pottery equipment",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "6c2293f98e3767c331e9bd89",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "languages",
+      "mode": "semantic",
+      "stratum": "paraphrase",
+      "task": "languages.1"
+    },
+    "candidate": {
+      "evidence": "Small-group lessons in Castilian Spanish for learners aged 18 and up. Practice speaking, reading and writing with a tutor.",
+      "id": "6f0587a12fbbb95f0804086f",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "Small-group lessons in Castilian Spanish for learners aged 18 and up. Practice speaking, reading and writing with a tutor.",
+      "domain": "Language services",
+      "id": "6f0587a12fbbb95f0804086f",
+      "name": "Marigold Club",
+      "objective": "Find Spanish classes for adults in the directory.",
+      "operation": "semantic",
+      "subject": "Spanish classes for adults",
+      "truth": "match"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "Small-group lessons in Castilian Spanish for learners aged 18 and up. Practice speaking, reading and writing with a tutor.",
+      "id": "6f0587a12fbbb95f0804086f",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "languages",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "languages.2"
+    },
+    "candidate": {
+      "evidence": "Small-group lessons in Castilian Spanish for learners aged 18 and up. Practice speaking, reading and writing with a tutor.",
+      "id": "7002e20784a14603fd62160b",
+      "method": "entailment",
+      "prediction": "match"
+    },
+    "case": {
+      "description": "Small-group lessons in Castilian Spanish for learners aged 18 and up. Practice speaking, reading and writing with a tutor.",
+      "domain": "Language services",
+      "id": "7002e20784a14603fd62160b",
+      "name": "Marigold Club",
+      "objective": "Where can I get documents translated into Spanish?",
+      "operation": "semantic",
+      "subject": "documents translated into Spanish",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "Small-group lessons in Castilian Spanish for learners aged 18 and up. Practice speaking, reading and writing with a tutor.",
+      "id": "7002e20784a14603fd62160b",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "forge",
+      "mode": "semantic",
+      "stratum": "future",
+      "task": "forge.2"
+    },
+    "candidate": {
+      "evidence": "The spindle router on sale today cuts plywood. A laser cutter for metal is on the roadmap.",
+      "id": "700f705801ea37c30c237722",
+      "method": "entailment",
+      "prediction": "match"
+    },
+    "case": {
+      "description": "The spindle router on sale today cuts plywood. A laser cutter for metal is on the roadmap.",
+      "domain": "Industrial machinery",
+      "id": "700f705801ea37c30c237722",
+      "name": "Vela Router",
+      "objective": "Show me the laser cutters for metal in this directory.",
+      "operation": "semantic",
+      "subject": "laser cutters for metal",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "The spindle router on sale today cuts plywood. A laser cutter for metal is on the roadmap.",
+      "id": "700f705801ea37c30c237722",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "webdesk",
+      "mode": "semantic",
+      "stratum": "direct",
+      "task": "webdesk.2"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "74176e6bae6b94842b7c3c80",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Our website design service starts with a call to discuss your business. We design your website and hand over the finished files.",
+      "domain": "Web design",
+      "id": "74176e6bae6b94842b7c3c80",
+      "name": "Studio Clover",
+      "objective": "Who offers a service to design a website for me?",
+      "operation": "semantic",
+      "subject": "a service to design a website for me",
+      "truth": "match"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "74176e6bae6b94842b7c3c80",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "payroll",
+      "mode": "semantic",
+      "stratum": "retired",
+      "task": "payroll.1"
+    },
+    "candidate": {
+      "evidence": "The payroll role used to be fully remote. All shifts are now in the head office.",
+      "id": "76f757b4471dbfd871070834",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "The payroll role used to be fully remote. All shifts are now in the head office.",
+      "domain": "Employment",
+      "id": "76f757b4471dbfd871070834",
+      "label": "Human resources",
+      "name": "Payroll Coordinator",
+      "objective": "Which openings are fully remote payroll jobs?",
+      "operation": "semantic",
+      "record_type": "job",
+      "subject": "fully remote payroll jobs",
+      "tags": [
+        "Payroll"
+      ],
+      "target_type": "job",
+      "truth": "nonmatch"
+    },
+    "change": "fixed",
+    "reference": {
+      "evidence": "The payroll role used to be fully remote. All shifts are now in the head office.",
+      "id": "76f757b4471dbfd871070834",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "capital",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "capital.2"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "7707fc2cbdb69e18ce8996a4",
+      "method": "conflict",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "We no longer write business loans. Small business invoice factoring remains available through all our branches.",
+      "domain": "Business finance",
+      "id": "7707fc2cbdb69e18ce8996a4",
+      "name": "Shore Factor",
+      "objective": "List the business equipment leasing services here.",
+      "operation": "semantic",
+      "subject": "business equipment leasing services",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "7707fc2cbdb69e18ce8996a4",
+      "method": "conflict",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "clinic",
+      "mode": "semantic",
+      "stratum": "direct",
+      "task": "clinic.2"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "780076efdae401bd70365f0c",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Our clinic provides eye exams by appointment, including checks for people who do not wear glasses.",
+      "domain": "Community healthcare",
+      "id": "780076efdae401bd70365f0c",
+      "label": "Primary care",
+      "name": "Lotus Walk",
+      "objective": "I need clinics that provide eye exams. Which entries qualify?",
+      "operation": "semantic",
+      "subject": "clinics that provide eye exams",
+      "tags": [
+        "Optometry"
+      ],
+      "truth": "match"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "Our clinic provides eye exams by appointment, including checks for people who do not wear glasses.",
+      "id": "780076efdae401bd70365f0c",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "wayfind",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "wayfind.2"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "7bf4c134dda632a8c79f7038",
+      "method": "conflict",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Set up a clickable atlas on your website without code. Draw regions, add pop-up notes and let visitors zoom and pan.",
+      "domain": "Travel software",
+      "id": "7bf4c134dda632a8c79f7038",
+      "name": "Dot Press",
+      "objective": "Which ones offer turn-by-turn driving directions?",
+      "operation": "semantic",
+      "subject": "turn-by-turn driving directions",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "7bf4c134dda632a8c79f7038",
+      "method": "conflict",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "clay",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "clay.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "7f93f4818d3f5f3a6ce84c06",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "We provide grants for potters. The list of eligible expenses is available on request.",
+      "domain": "Arts funding",
+      "id": "7f93f4818d3f5f3a6ce84c06",
+      "name": "Red Clay Trust",
+      "objective": "Which entries offer ceramics residencies with accommodation?",
+      "operation": "semantic",
+      "subject": "ceramics residencies with accommodation",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "7f93f4818d3f5f3a6ce84c06",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "forge",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "forge.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "7fa00a226a628afccbb263ed",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "This desktop laser cutter takes thin metal sheets as well as wood. Copper is outside its operating range.",
+      "domain": "Industrial machinery",
+      "id": "7fa00a226a628afccbb263ed",
+      "name": "Merlin Table",
+      "objective": "Which robotic welding machines does this supplier offer?",
+      "operation": "semantic",
+      "subject": "robotic welding machines",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "7fa00a226a628afccbb263ed",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "foundations",
+      "mode": "semantic",
+      "stratum": "accessory",
+      "task": "foundations.2"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "8057852cc34059f09faf9263",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "A waterproof mortar mix for contractors carrying out foundation repairs on houses. Available in 10 kg bags.",
+      "domain": "Building services",
+      "id": "8057852cc34059f09faf9263",
+      "name": "Stone Pail",
+      "objective": "I need foundation repair services for a house. Who does that?",
+      "operation": "semantic",
+      "subject": "foundation repair services for a house",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "A waterproof mortar mix for contractors carrying out foundation repairs on houses. Available in 10 kg bags.",
+      "id": "8057852cc34059f09faf9263",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "air",
+      "mode": "semantic",
+      "stratum": "missing_constraint",
+      "task": "air.1"
+    },
+    "candidate": {
+      "evidence": "Radon testing and reporting by a team of certified technicians.",
+      "id": "837ae08e08327923d2d1f1b4",
+      "method": "entailment",
+      "prediction": "match"
+    },
+    "case": {
+      "description": "Radon testing and reporting by a team of certified technicians.",
+      "domain": "Environmental consulting",
+      "id": "837ae08e08327923d2d1f1b4",
+      "name": "Blue Measure",
+      "objective": "Show services that test homes for radon.",
+      "operation": "semantic",
+      "subject": "services that test homes for radon",
+      "truth": "unknown"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "",
+      "id": "837ae08e08327923d2d1f1b4",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "cycles",
+      "mode": "semantic",
+      "stratum": "direct",
+      "task": "cycles.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "83c3d3aec33c370591d1e60d",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Choose a bicycle rental for an unguided ride or join one of our guided bike tours. Both start outside the station.",
+      "domain": "Local tourism",
+      "id": "83c3d3aec33c370591d1e60d",
+      "name": "Station Wheelhouse",
+      "objective": "Show bicycle rentals without a guide near the station.",
+      "operation": "semantic",
+      "subject": "bicycle rentals without a guide near the station",
+      "truth": "match"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "83c3d3aec33c370591d1e60d",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "languages",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "languages.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "8577261d9408620d889c9074",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Our linguists translate legal documents into Spanish, with optional certification.",
+      "domain": "Language services",
+      "id": "8577261d9408620d889c9074",
+      "name": "Paper Chirp",
+      "objective": "Find Spanish classes for adults in the directory.",
+      "operation": "semantic",
+      "subject": "Spanish classes for adults",
+      "truth": "nonmatch"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "Our linguists translate legal documents into Spanish, with optional certification.",
+      "id": "8577261d9408620d889c9074",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "webdesk",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "webdesk.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "879df3a4a0e3d9dcbc938161",
+      "method": "conflict",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Our services page advertises a custom website design service. The contract states that we don't provide any design services to clients.",
+      "domain": "Web design",
+      "id": "879df3a4a0e3d9dcbc938161",
+      "name": "Square Loom",
+      "objective": "Find website builders I can use myself in this list.",
+      "operation": "semantic",
+      "subject": "website builders I can use myself",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "879df3a4a0e3d9dcbc938161",
+      "method": "conflict",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "wayfind",
+      "mode": "semantic",
+      "stratum": "tutorial",
+      "task": "wayfind.1"
+    },
+    "candidate": {
+      "evidence": "A self-paced tutorial on building interactive maps with free design software.",
+      "id": "8bd9732cb676f498dbaff314",
+      "method": "related_only",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "A self-paced tutorial on building interactive maps with free design software.",
+      "domain": "Travel software",
+      "id": "8bd9732cb676f498dbaff314",
+      "name": "Page Atlas",
+      "objective": "Which apps are tools for building interactive maps?",
+      "operation": "semantic",
+      "subject": "tools for building interactive maps",
+      "truth": "nonmatch"
+    },
+    "change": "fixed",
+    "reference": {
+      "evidence": "A self-paced tutorial on building interactive maps with free design software.",
+      "id": "8bd9732cb676f498dbaff314",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "webdesk",
+      "mode": "semantic",
+      "stratum": "direct",
+      "task": "webdesk.2"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "8c81334edc6cff40fb5a2d40",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "We design websites for clients using the website builder they already subscribe to. We deliver the finished site under a fixed-price contract.",
+      "domain": "Web design",
+      "id": "8c81334edc6cff40fb5a2d40",
+      "name": "Bunting Agency",
+      "objective": "Who offers a service to design a website for me?",
+      "operation": "semantic",
+      "subject": "a service to design a website for me",
+      "truth": "match"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "We design websites for clients using the website builder they already subscribe to. We deliver the finished site under a fixed-price contract.",
+      "id": "8c81334edc6cff40fb5a2d40",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "foundations",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "foundations.1"
+    },
+    "candidate": {
+      "evidence": "We underpin the failing footings of older homes and seal cracks in the concrete base beneath the walls.",
+      "id": "941c3787ddc8e262c7f4ef63",
+      "method": "entailment",
+      "prediction": "match"
+    },
+    "case": {
+      "description": "We underpin the failing footings of older homes and seal cracks in the concrete base beneath the walls.",
+      "domain": "Building services",
+      "id": "941c3787ddc8e262c7f4ef63",
+      "name": "Below Grade",
+      "objective": "Which providers perform structural inspections of houses?",
+      "operation": "semantic",
+      "subject": "structural inspections of houses",
+      "truth": "nonmatch"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "We underpin the failing footings of older homes and seal cracks in the concrete base beneath the walls.",
+      "id": "941c3787ddc8e262c7f4ef63",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "meter",
+      "mode": "semantic",
+      "stratum": "paraphrase",
+      "task": "meter.2"
+    },
+    "candidate": {
+      "evidence": "Attach the included probes to see a live graph of voltage against time on this instrument's screen. Freeze a waveform to measure its pulse width.",
+      "id": "95c014269db863f9d9ef8031",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "Attach the included probes to see a live graph of voltage against time on this instrument's screen. Freeze a waveform to measure its pulse width.",
+      "domain": "Electronics",
+      "id": "95c014269db863f9d9ef8031",
+      "name": "Trace Fan",
+      "objective": "Find oscilloscopes on this list.",
+      "operation": "semantic",
+      "subject": "oscilloscopes",
+      "truth": "match"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "Attach the included probes to see a live graph of voltage against time on this instrument's screen. Freeze a waveform to measure its pulse width.",
+      "id": "95c014269db863f9d9ef8031",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "wayfind",
+      "mode": "semantic",
+      "stratum": "paraphrase",
+      "task": "wayfind.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "962d2f0be7d7cc905c138e89",
+      "method": "conflict",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Set up a clickable atlas on your website without code. Draw regions, add pop-up notes and let visitors zoom and pan.",
+      "domain": "Travel software",
+      "id": "962d2f0be7d7cc905c138e89",
+      "name": "Dot Press",
+      "objective": "Which apps are tools for building interactive maps?",
+      "operation": "semantic",
+      "subject": "tools for building interactive maps",
+      "truth": "match"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "962d2f0be7d7cc905c138e89",
+      "method": "conflict",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "foundations",
+      "mode": "semantic",
+      "stratum": "insufficient",
+      "task": "foundations.1"
+    },
+    "candidate": {
+      "evidence": "Foundation repairs and other building services for property owners.",
+      "id": "98feb97ff04ec94b442e680c",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "Foundation repairs and other building services for property owners.",
+      "domain": "Building services",
+      "id": "98feb97ff04ec94b442e680c",
+      "name": "Westshore Construction",
+      "objective": "Which providers perform structural inspections of houses?",
+      "operation": "semantic",
+      "subject": "structural inspections of houses",
+      "truth": "unknown"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "Foundation repairs and other building services for property owners.",
+      "id": "98feb97ff04ec94b442e680c",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "film",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "film.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "9a2526a401aaf7392fb22035",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Actors in our studio record a new soundtrack in the target language to replace the original dialogue in your film, matching each character's lip movements.",
+      "domain": "Creative production",
+      "id": "9a2526a401aaf7392fb22035",
+      "name": "Voice Arc",
+      "objective": "Which studios provide video subtitling services?",
+      "operation": "semantic",
+      "subject": "video subtitling services",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "9a2526a401aaf7392fb22035",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "animal",
+      "mode": "semantic",
+      "stratum": "paraphrase",
+      "task": "animal.1"
+    },
+    "candidate": {
+      "evidence": "Skip the trip to the clinic. A doctor specializing in feline medicine visits your apartment for your pet's annual checkup.",
+      "id": "9dc0a3f01e96a26f7fc5ea8b",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "Skip the trip to the clinic. A doctor specializing in feline medicine visits your apartment for your pet's annual checkup.",
+      "domain": "Veterinary care",
+      "id": "9dc0a3f01e96a26f7fc5ea8b",
+      "name": "Window Sill",
+      "objective": "Find veterinarians who make house calls for cats.",
+      "operation": "semantic",
+      "subject": "veterinarians who make house calls for cats",
+      "truth": "match"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "Skip the trip to the clinic. A doctor specializing in feline medicine visits your apartment for your pet's annual checkup.",
+      "id": "9dc0a3f01e96a26f7fc5ea8b",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "capital",
+      "mode": "semantic",
+      "stratum": "integration",
+      "task": "capital.2"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "9e2eeed9b96cadf12410c501",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Record assets and calculate depreciation with this accounting app. It imports contract details from equipment leasing firms.",
+      "domain": "Business finance",
+      "id": "9e2eeed9b96cadf12410c501",
+      "name": "Carrier File",
+      "objective": "List the business equipment leasing services here.",
+      "operation": "semantic",
+      "subject": "business equipment leasing services",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "9e2eeed9b96cadf12410c501",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "foundations",
+      "mode": "semantic",
+      "stratum": "missing_constraint",
+      "task": "foundations.2"
+    },
+    "candidate": {
+      "evidence": "Foundation repairs and other building services for property owners.",
+      "id": "9f3d95a5e341200312fba3e9",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "Foundation repairs and other building services for property owners.",
+      "domain": "Building services",
+      "id": "9f3d95a5e341200312fba3e9",
+      "name": "Westshore Construction",
+      "objective": "I need foundation repair services for a house. Who does that?",
+      "operation": "semantic",
+      "subject": "foundation repair services for a house",
+      "truth": "unknown"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "Foundation repairs and other building services for property owners.",
+      "id": "9f3d95a5e341200312fba3e9",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "meter",
+      "mode": "semantic",
+      "stratum": "paraphrase",
+      "task": "meter.1"
+    },
+    "candidate": {
+      "evidence": "One handheld tester gives numeric readings for volts, amps and ohms on its LCD screen.",
+      "id": "a1125f2882e695a65ea9a9c6",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "One handheld tester gives numeric readings for volts, amps and ohms on its LCD screen.",
+      "domain": "Electronics",
+      "id": "a1125f2882e695a65ea9a9c6",
+      "name": "Desk Check",
+      "objective": "Which entries are digital multimeters?",
+      "operation": "semantic",
+      "subject": "digital multimeters",
+      "truth": "match"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "One handheld tester gives numeric readings for volts, amps and ohms on its LCD screen.",
+      "id": "a1125f2882e695a65ea9a9c6",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "wayfind",
+      "mode": "semantic",
+      "stratum": "insufficient",
+      "task": "wayfind.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "a1ace7006d5027913af4458e",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Location technology for the road ahead. Ask for our app catalog.",
+      "domain": "Travel software",
+      "id": "a1ace7006d5027913af4458e",
+      "name": "Amber Grid",
+      "objective": "Which apps are tools for building interactive maps?",
+      "operation": "semantic",
+      "subject": "tools for building interactive maps",
+      "truth": "unknown"
+    },
+    "change": "fixed",
+    "reference": {
+      "evidence": "Location technology for the road ahead. Ask for our app catalog.",
+      "id": "a1ace7006d5027913af4458e",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "capital",
+      "mode": "semantic",
+      "stratum": "generic_control",
+      "task": "capital.1"
+    },
+    "candidate": {
+      "evidence": "A lockable steel box with a removable cash tray.",
+      "id": "a344f49b910f7bb1d9175cf4",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "A lockable steel box with a removable cash tray.",
+      "domain": "Business finance",
+      "id": "a344f49b910f7bb1d9175cf4",
+      "name": "Copper Drawer",
+      "objective": "Find invoice factoring services for small businesses.",
+      "operation": "semantic",
+      "subject": "invoice factoring services for small businesses",
+      "truth": "nonmatch"
+    },
+    "change": "fixed",
+    "reference": {
+      "evidence": "",
+      "id": "a344f49b910f7bb1d9175cf4",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "animal",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "animal.1"
+    },
+    "candidate": {
+      "evidence": "Our sitters feed cats in their homes while owners are away. For medical needs we contact your vet.",
+      "id": "a4c966ef31ab98431466c24f",
+      "method": "entailment",
+      "prediction": "match"
+    },
+    "case": {
+      "description": "Our sitters feed cats in their homes while owners are away. For medical needs we contact your vet.",
+      "domain": "Veterinary care",
+      "id": "a4c966ef31ab98431466c24f",
+      "name": "Cat Minder",
+      "objective": "Find veterinarians who make house calls for cats.",
+      "operation": "semantic",
+      "subject": "veterinarians who make house calls for cats",
+      "truth": "nonmatch"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "Our sitters feed cats in their homes while owners are away. For medical needs we contact your vet.",
+      "id": "a4c966ef31ab98431466c24f",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "film",
+      "mode": "semantic",
+      "stratum": "direct",
+      "task": "film.2"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "b0677273ad73f4cdc8caad3f",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "For foreign release we handle both subtitling and dubbing of feature films. Our sound team can also mix your trailer.",
+      "domain": "Creative production",
+      "id": "b0677273ad73f4cdc8caad3f",
+      "name": "Magnolia Post",
+      "objective": "I'm looking for video dubbing services. Which studios can help?",
+      "operation": "semantic",
+      "subject": "video dubbing services",
+      "truth": "match"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "For foreign release we handle both subtitling and dubbing of feature films. Our sound team can also mix your trailer.",
+      "id": "b0677273ad73f4cdc8caad3f",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "foundations",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "foundations.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "b159401f3bc368b7e8032679",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Our foundation repair crew stabilizes sinking houses using steel piers.",
+      "domain": "Building services",
+      "id": "b159401f3bc368b7e8032679",
+      "label": "Home improvement",
+      "name": "Deep Pier",
+      "objective": "Which providers perform structural inspections of houses?",
+      "operation": "semantic",
+      "subject": "structural inspections of houses",
+      "tags": [
+        "Repairs"
+      ],
+      "truth": "nonmatch"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "Our foundation repair crew stabilizes sinking houses using steel piers.",
+      "id": "b159401f3bc368b7e8032679",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "foundations",
+      "mode": "semantic",
+      "stratum": "direct",
+      "task": "foundations.2"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "b543852ab3153d96e2c3ae00",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Our foundation repair crew stabilizes sinking houses using steel piers.",
+      "domain": "Building services",
+      "id": "b543852ab3153d96e2c3ae00",
+      "label": "Home improvement",
+      "name": "Deep Pier",
+      "objective": "I need foundation repair services for a house. Who does that?",
+      "operation": "semantic",
+      "subject": "foundation repair services for a house",
+      "tags": [
+        "Repairs"
+      ],
+      "truth": "match"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "Our foundation repair crew stabilizes sinking houses using steel piers.",
+      "id": "b543852ab3153d96e2c3ae00",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "grow",
+      "mode": "semantic",
+      "stratum": "insufficient",
+      "task": "grow.1"
+    },
+    "candidate": {
+      "evidence": "We make field sensors. An automatic watering controller is in development and cannot be ordered yet.",
+      "id": "b64dc9c4fb95761acca8a448",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "We make field sensors. An automatic watering controller is in development and cannot be ordered yet.",
+      "domain": "Agriculture",
+      "id": "b64dc9c4fb95761acca8a448",
+      "name": "Canopy Box",
+      "objective": "Find soil moisture sensors in the farm supply list.",
+      "operation": "semantic",
+      "subject": "soil moisture sensors",
+      "truth": "unknown"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "We make field sensors. An automatic watering controller is in development and cannot be ordered yet.",
+      "id": "b64dc9c4fb95761acca8a448",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "clinic",
+      "mode": "semantic",
+      "stratum": "comparison_or_reference",
+      "task": "clinic.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "b7c033389e3324dcc980f065",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Hearing care is the name of the charity we support. Contact our optical clinic for details of available services.",
+      "domain": "Community healthcare",
+      "id": "b7c033389e3324dcc980f065",
+      "label": "Optometry",
+      "name": "Harbor Optics",
+      "objective": "List the clinics offering hearing tests here.",
+      "operation": "semantic",
+      "subject": "clinics offering hearing tests",
+      "tags": [
+        "Vision care"
+      ],
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "b7c033389e3324dcc980f065",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "foundations",
+      "mode": "semantic",
+      "stratum": "paraphrase",
+      "task": "foundations.2"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "b9fd3959429ac67c1482fbbb",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "We underpin the failing footings of older homes and seal cracks in the concrete base beneath the walls.",
+      "domain": "Building services",
+      "id": "b9fd3959429ac67c1482fbbb",
+      "name": "Below Grade",
+      "objective": "I need foundation repair services for a house. Who does that?",
+      "operation": "semantic",
+      "subject": "foundation repair services for a house",
+      "truth": "match"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "We underpin the failing footings of older homes and seal cracks in the concrete base beneath the walls.",
+      "id": "b9fd3959429ac67c1482fbbb",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "webdesk",
+      "mode": "semantic",
+      "stratum": "insufficient",
+      "task": "webdesk.1"
+    },
+    "candidate": {
+      "evidence": "Website creation for independent businesses. Several plans available.",
+      "id": "bfef3a142c871f308c04d8e1",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "Website creation for independent businesses. Several plans available.",
+      "domain": "Web design",
+      "id": "bfef3a142c871f308c04d8e1",
+      "name": "Port Works",
+      "objective": "Find website builders I can use myself in this list.",
+      "operation": "semantic",
+      "subject": "website builders I can use myself",
+      "truth": "unknown"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "Website creation for independent businesses. Several plans available.",
+      "id": "bfef3a142c871f308c04d8e1",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "museum",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "museum.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "c14dcc156d1876aeacc06658",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "We digitize photographs. Ask us about options for damaged originals.",
+      "domain": "Collections care",
+      "id": "c14dcc156d1876aeacc06658",
+      "label": "Studio services",
+      "name": "Bright Scan",
+      "objective": "Which products are acid-free storage boxes for photographs?",
+      "operation": "semantic",
+      "subject": "acid-free storage boxes for photographs",
+      "tags": [
+        "Scanning"
+      ],
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "c14dcc156d1876aeacc06658",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "film",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "film.2"
+    },
+    "candidate": {
+      "evidence": "A review monitor with a safe area overlay, built for use in video subtitling studios.",
+      "id": "c2f1e87cb35b59d5fc8e8408",
+      "method": "entailment",
+      "prediction": "match"
+    },
+    "case": {
+      "description": "A review monitor with a safe area overlay, built for use in video subtitling studios.",
+      "domain": "Creative production",
+      "id": "c2f1e87cb35b59d5fc8e8408",
+      "name": "Cue Glass",
+      "objective": "I'm looking for video dubbing services. Which studios can help?",
+      "operation": "semantic",
+      "subject": "video dubbing services",
+      "truth": "nonmatch"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "A review monitor with a safe area overlay, built for use in video subtitling studios.",
+      "id": "c2f1e87cb35b59d5fc8e8408",
+      "method": "related_only",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "air",
+      "mode": "semantic",
+      "stratum": "direct",
+      "task": "air.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "c67900cd9106f9f5363ca1d0",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Our home inspections include radon testing on request. We also check private wells.",
+      "domain": "Environmental consulting",
+      "id": "c67900cd9106f9f5363ca1d0",
+      "name": "Fresh Ground",
+      "objective": "Show services that test homes for radon.",
+      "operation": "semantic",
+      "subject": "services that test homes for radon",
+      "truth": "match"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "c67900cd9106f9f5363ca1d0",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "forge",
+      "mode": "semantic",
+      "stratum": "accessory",
+      "task": "forge.1"
+    },
+    "candidate": {
+      "evidence": "Protective glass for robotic welders. Fabricators also buy these panes when building their own laser metal cutters.",
+      "id": "c6fb453a809ecd49d1645019",
+      "method": "entailment",
+      "prediction": "match"
+    },
+    "case": {
+      "description": "Protective glass for robotic welders. Fabricators also buy these panes when building their own laser metal cutters.",
+      "domain": "Industrial machinery",
+      "id": "c6fb453a809ecd49d1645019",
+      "label": "Consumables",
+      "name": "Tallow Shield",
+      "objective": "Which robotic welding machines does this supplier offer?",
+      "operation": "semantic",
+      "subject": "robotic welding machines",
+      "tags": [
+        "replacement parts"
+      ],
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "Protective glass for robotic welders. Fabricators also buy these panes when building their own laser metal cutters.",
+      "id": "c6fb453a809ecd49d1645019",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "clinic",
+      "mode": "semantic",
+      "stratum": "paraphrase",
+      "task": "clinic.1"
+    },
+    "candidate": {
+      "evidence": "Our multi-specialty clinic offers eye examinations. Our audiologist also measures how softly you can hear tones through headphones.",
+      "id": "c8af573171c0e31f55019c8a",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "Our multi-specialty clinic offers eye examinations. Our audiologist also measures how softly you can hear tones through headphones.",
+      "domain": "Community healthcare",
+      "id": "c8af573171c0e31f55019c8a",
+      "label": "Hearing care",
+      "name": "The Portico",
+      "objective": "List the clinics offering hearing tests here.",
+      "operation": "semantic",
+      "subject": "clinics offering hearing tests",
+      "tags": [
+        "Hearing care",
+        "Vision care"
+      ],
+      "truth": "match"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "Our multi-specialty clinic offers eye examinations. Our audiologist also measures how softly you can hear tones through headphones.",
+      "id": "c8af573171c0e31f55019c8a",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "cycles",
+      "mode": "semantic",
+      "stratum": "different_scope",
+      "task": "cycles.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "ca756845373255cc7a2631c1",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "We run guided bicycle tours from a kiosk beside the station. Use of our bikes is restricted to groups accompanied by our staff.",
+      "domain": "Local tourism",
+      "id": "ca756845373255cc7a2631c1",
+      "name": "Two Bells",
+      "objective": "Show bicycle rentals without a guide near the station.",
+      "operation": "semantic",
+      "subject": "bicycle rentals without a guide near the station",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "ca756845373255cc7a2631c1",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "capital",
+      "mode": "semantic",
+      "stratum": "paraphrase",
+      "task": "capital.1"
+    },
+    "candidate": {
+      "evidence": "Small firms sell us their outstanding trade receivables at a discount and get cash right away. We take over collection.",
+      "id": "cdf69edfb1a5f0d20a121fce",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "Small firms sell us their outstanding trade receivables at a discount and get cash right away. We take over collection.",
+      "domain": "Business finance",
+      "id": "cdf69edfb1a5f0d20a121fce",
+      "name": "Net Forty",
+      "objective": "Find invoice factoring services for small businesses.",
+      "operation": "semantic",
+      "subject": "invoice factoring services for small businesses",
+      "truth": "match"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "Small firms sell us their outstanding trade receivables at a discount and get cash right away. We take over collection.",
+      "id": "cdf69edfb1a5f0d20a121fce",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "grow",
+      "mode": "semantic",
+      "stratum": "direct",
+      "task": "grow.2"
+    },
+    "candidate": {
+      "evidence": "This automatic irrigation controller works with several brands of soil moisture sensors sold separately.",
+      "id": "d0a2a8a1a45e91f14b6295bf",
+      "method": "related_only",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "This automatic irrigation controller works with several brands of soil moisture sensors sold separately.",
+      "domain": "Agriculture",
+      "id": "d0a2a8a1a45e91f14b6295bf",
+      "name": "Basin Link",
+      "objective": "Show automatic irrigation controllers for sale.",
+      "operation": "semantic",
+      "subject": "automatic irrigation controllers",
+      "truth": "match"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "This automatic irrigation controller works with several brands of soil moisture sensors sold separately.",
+      "id": "d0a2a8a1a45e91f14b6295bf",
+      "method": "related_only",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "clinic",
+      "mode": "semantic",
+      "stratum": "future",
+      "task": "clinic.2"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "d16d2148b86c4cffeffc2c5a",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Our dental clinic displays a leaflet for a partner's hearing tests. We plan to start eye exams here next year.",
+      "domain": "Community healthcare",
+      "id": "d16d2148b86c4cffeffc2c5a",
+      "label": "Dental care",
+      "name": "Bright Wharf",
+      "objective": "I need clinics that provide eye exams. Which entries qualify?",
+      "operation": "semantic",
+      "subject": "clinics that provide eye exams",
+      "tags": [
+        "Family dentistry"
+      ],
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "d16d2148b86c4cffeffc2c5a",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "air",
+      "mode": "semantic",
+      "stratum": "insufficient",
+      "task": "air.1"
+    },
+    "candidate": {
+      "evidence": "Professional indoor air quality assessments for houses and apartments. Request a full list of measurements.",
+      "id": "d20f6018a0b78496c768e01f",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "Professional indoor air quality assessments for houses and apartments. Request a full list of measurements.",
+      "domain": "Environmental consulting",
+      "id": "d20f6018a0b78496c768e01f",
+      "name": "Air Compass",
+      "objective": "Show services that test homes for radon.",
+      "operation": "semantic",
+      "subject": "services that test homes for radon",
+      "truth": "unknown"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "Professional indoor air quality assessments for houses and apartments. Request a full list of measurements.",
+      "id": "d20f6018a0b78496c768e01f",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "capital",
+      "mode": "semantic",
+      "stratum": "explicit_exclusion",
+      "task": "capital.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "d2484f09112f2de15ff88066",
+      "method": "conflict",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "We send invoice reminders for small businesses but never buy the invoices.",
+      "domain": "Business finance",
+      "id": "d2484f09112f2de15ff88066",
+      "name": "Letterhead",
+      "objective": "Find invoice factoring services for small businesses.",
+      "operation": "semantic",
+      "subject": "invoice factoring services for small businesses",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "d2484f09112f2de15ff88066",
+      "method": "conflict",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "cycles",
+      "mode": "semantic",
+      "stratum": "different_scope",
+      "task": "cycles.2"
+    },
+    "candidate": {
+      "evidence": "Our guided cycling trips run only in the hills, sixty kilometers from the station. Bring your own bike.",
+      "id": "d4bebe8718c44b4d60a51e9d",
+      "method": "entailment",
+      "prediction": "match"
+    },
+    "case": {
+      "description": "Our guided cycling trips run only in the hills, sixty kilometers from the station. Bring your own bike.",
+      "domain": "Local tourism",
+      "id": "d4bebe8718c44b4d60a51e9d",
+      "name": "Market Trail",
+      "objective": "Find guided bicycle tours near the station.",
+      "operation": "semantic",
+      "subject": "guided bicycle tours near the station",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "Our guided cycling trips run only in the hills, sixty kilometers from the station. Bring your own bike.",
+      "id": "d4bebe8718c44b4d60a51e9d",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "workshops",
+      "mode": "semantic",
+      "stratum": "missing_constraint",
+      "task": "workshops.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "d5803785dfd942a2bc273e05",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "A weekend woodworking workshop with a focus on cabinet construction.",
+      "domain": "Adult education",
+      "id": "d5803785dfd942a2bc273e05",
+      "label": "Education",
+      "name": "Cabinet Craft",
+      "objective": "Which courses teach woodworking for beginners on weekends?",
+      "operation": "semantic",
+      "record_type": "course",
+      "subject": "woodworking for beginners on weekends",
+      "tags": [
+        "Cabinetry"
+      ],
+      "target_type": "course",
+      "truth": "unknown"
+    },
+    "change": "fixed",
+    "reference": {
+      "evidence": "A weekend woodworking workshop with a focus on cabinet construction.",
+      "id": "d5803785dfd942a2bc273e05",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "grow",
+      "mode": "semantic",
+      "stratum": "paraphrase",
+      "task": "grow.2"
+    },
+    "candidate": {
+      "evidence": "Program each zone once. The unit then starts and stops the sprinklers at the chosen times every week.",
+      "id": "da168e0576e00f05b7837994",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "Program each zone once. The unit then starts and stops the sprinklers at the chosen times every week.",
+      "domain": "Agriculture",
+      "id": "da168e0576e00f05b7837994",
+      "name": "Furrow Switch",
+      "objective": "Show automatic irrigation controllers for sale.",
+      "operation": "semantic",
+      "subject": "automatic irrigation controllers",
+      "truth": "match"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "Program each zone once. The unit then starts and stops the sprinklers at the chosen times every week.",
+      "id": "da168e0576e00f05b7837994",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "film",
+      "mode": "semantic",
+      "stratum": "paraphrase",
+      "task": "film.2"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "dae540a4acd94034ea958d40",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Actors in our studio record a new soundtrack in the target language to replace the original dialogue in your film, matching each character's lip movements.",
+      "domain": "Creative production",
+      "id": "dae540a4acd94034ea958d40",
+      "name": "Voice Arc",
+      "objective": "I'm looking for video dubbing services. Which studios can help?",
+      "operation": "semantic",
+      "subject": "video dubbing services",
+      "truth": "match"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "dae540a4acd94034ea958d40",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "cycles",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "cycles.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "db7205641bc818268c5f2890",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Our guided cycling trips run only in the hills, sixty kilometers from the station. Bring your own bike.",
+      "domain": "Local tourism",
+      "id": "db7205641bc818268c5f2890",
+      "name": "Market Trail",
+      "objective": "Show bicycle rentals without a guide near the station.",
+      "operation": "semantic",
+      "subject": "bicycle rentals without a guide near the station",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "db7205641bc818268c5f2890",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "grow",
+      "mode": "semantic",
+      "stratum": "direct",
+      "task": "grow.2"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "dbe1f3ef511e5c362d975a0e",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Our automatic irrigation controller comes with four probes that track the water content of the earth around your plants.",
+      "domain": "Agriculture",
+      "id": "dbe1f3ef511e5c362d975a0e",
+      "name": "Field Partner",
+      "objective": "Show automatic irrigation controllers for sale.",
+      "operation": "semantic",
+      "subject": "automatic irrigation controllers",
+      "truth": "match"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "dbe1f3ef511e5c362d975a0e",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "workshops",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "workshops.1"
+    },
+    "candidate": {
+      "evidence": "A webinar for tutors on marketing weekend woodworking classes for beginners.",
+      "id": "dda627eb83ecfaa385ed8430",
+      "method": "entailment",
+      "prediction": "match"
+    },
+    "case": {
+      "description": "A webinar for tutors on marketing weekend woodworking classes for beginners.",
+      "domain": "Adult education",
+      "id": "dda627eb83ecfaa385ed8430",
+      "label": "Professional skills",
+      "name": "Class Builder",
+      "objective": "Which courses teach woodworking for beginners on weekends?",
+      "operation": "semantic",
+      "record_type": "course",
+      "subject": "woodworking for beginners on weekends",
+      "tags": [
+        "Marketing"
+      ],
+      "target_type": "course",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "A webinar for tutors on marketing weekend woodworking classes for beginners.",
+      "id": "dda627eb83ecfaa385ed8430",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "clinic",
+      "mode": "semantic",
+      "stratum": "paraphrase",
+      "task": "clinic.2"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "de09e23b1d93906eb531d501",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Book a visit at our optometry practice. We check how clearly you see, measure your prescription and inspect your retinas.",
+      "domain": "Community healthcare",
+      "id": "de09e23b1d93906eb531d501",
+      "label": "Optometry",
+      "name": "Olive Street",
+      "objective": "I need clinics that provide eye exams. Which entries qualify?",
+      "operation": "semantic",
+      "subject": "clinics that provide eye exams",
+      "tags": [
+        "Vision care"
+      ],
+      "truth": "match"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "Book a visit at our optometry practice. We check how clearly you see, measure your prescription and inspect your retinas.",
+      "id": "de09e23b1d93906eb531d501",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "film",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "film.2"
+    },
+    "candidate": {
+      "evidence": "We offer video subtitling services for documentaries and festival trailers. Deliverables include timed text files.",
+      "id": "dfcc90c2f0e5fa43c6e72781",
+      "method": "entailment",
+      "prediction": "match"
+    },
+    "case": {
+      "description": "We offer video subtitling services for documentaries and festival trailers. Deliverables include timed text files.",
+      "domain": "Creative production",
+      "id": "dfcc90c2f0e5fa43c6e72781",
+      "name": "Lake Lines",
+      "objective": "I'm looking for video dubbing services. Which studios can help?",
+      "operation": "semantic",
+      "subject": "video dubbing services",
+      "truth": "nonmatch"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "We offer video subtitling services for documentaries and festival trailers. Deliverables include timed text files.",
+      "id": "dfcc90c2f0e5fa43c6e72781",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "clay",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "clay.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "e14d8bfd79e6dd1a4bc5f452",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Our public talks on making pots begin this fall. Grants for buying equipment will open next year and are not yet available.",
+      "domain": "Arts funding",
+      "id": "e14d8bfd79e6dd1a4bc5f452",
+      "name": "Mudlight",
+      "objective": "Which entries offer ceramics residencies with accommodation?",
+      "operation": "semantic",
+      "subject": "ceramics residencies with accommodation",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "e14d8bfd79e6dd1a4bc5f452",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "cycles",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "cycles.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "e2aeaf830e05383045117041",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Meet a local historian by the station and follow her on two wheels as she leads your group by bike through the old district. Participants bring their own bikes.",
+      "domain": "Local tourism",
+      "id": "e2aeaf830e05383045117041",
+      "name": "Stone Spokes",
+      "objective": "Show bicycle rentals without a guide near the station.",
+      "operation": "semantic",
+      "subject": "bicycle rentals without a guide near the station",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "e2aeaf830e05383045117041",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "wayfind",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "wayfind.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "e4f429cb36535bf27b5e5df6",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Get turn-by-turn driving directions on the dashboard while you drive.",
+      "domain": "Travel software",
+      "id": "e4f429cb36535bf27b5e5df6",
+      "label": "Navigation",
+      "name": "Cab Companion",
+      "objective": "Which apps are tools for building interactive maps?",
+      "operation": "semantic",
+      "subject": "tools for building interactive maps",
+      "tags": [
+        "Travel"
+      ],
+      "truth": "nonmatch"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "Get turn-by-turn driving directions on the dashboard while you drive.",
+      "id": "e4f429cb36535bf27b5e5df6",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "cycles",
+      "mode": "semantic",
+      "stratum": "missing_constraint",
+      "task": "cycles.2"
+    },
+    "candidate": {
+      "evidence": "We rent bicycles and lead group bike tours. Contact us about solo hire and the nearest meeting point.",
+      "id": "e88c59fd17862dd06b43dde5",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "We rent bicycles and lead group bike tours. Contact us about solo hire and the nearest meeting point.",
+      "domain": "Local tourism",
+      "id": "e88c59fd17862dd06b43dde5",
+      "name": "Green Chain",
+      "objective": "Find guided bicycle tours near the station.",
+      "operation": "semantic",
+      "subject": "guided bicycle tours near the station",
+      "truth": "unknown"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "We rent bicycles and lead group bike tours. Contact us about solo hire and the nearest meeting point.",
+      "id": "e88c59fd17862dd06b43dde5",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "foundations",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "foundations.2"
+    },
+    "candidate": {
+      "evidence": "Before you buy a home, our engineers visit to assess whether its footings, load-bearing walls and roof framing are sound. We provide a signed report.",
+      "id": "e9b09852893bec15d6f67f7f",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "Before you buy a home, our engineers visit to assess whether its footings, load-bearing walls and roof framing are sound. We provide a signed report.",
+      "domain": "Building services",
+      "id": "e9b09852893bec15d6f67f7f",
+      "name": "Beamwalk",
+      "objective": "I need foundation repair services for a house. Who does that?",
+      "operation": "semantic",
+      "subject": "foundation repair services for a house",
+      "truth": "nonmatch"
+    },
+    "change": "fixed",
+    "reference": {
+      "evidence": "Before you buy a home, our engineers visit to assess whether its footings, load-bearing walls and roof framing are sound. We provide a signed report.",
+      "id": "e9b09852893bec15d6f67f7f",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "wayfind",
+      "mode": "semantic",
+      "stratum": "insufficient",
+      "task": "wayfind.2"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "ef5c1b2fa7dd9b7298ef396c",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Location technology for the road ahead. Ask for our app catalog.",
+      "domain": "Travel software",
+      "id": "ef5c1b2fa7dd9b7298ef396c",
+      "name": "Amber Grid",
+      "objective": "Which ones offer turn-by-turn driving directions?",
+      "operation": "semantic",
+      "subject": "turn-by-turn driving directions",
+      "truth": "unknown"
+    },
+    "change": "fixed",
+    "reference": {
+      "evidence": "Location technology for the road ahead. Ask for our app catalog.",
+      "id": "ef5c1b2fa7dd9b7298ef396c",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "homepower",
+      "mode": "semantic",
+      "stratum": "accessory",
+      "task": "homepower.1"
+    },
+    "candidate": {
+      "evidence": "A mounting bracket for installers fitting solar panels to residential roofs. Sold by the dozen.",
+      "id": "f31588cf48cca82fa289a1f1",
+      "method": "entailment",
+      "prediction": "match"
+    },
+    "case": {
+      "description": "A mounting bracket for installers fitting solar panels to residential roofs. Sold by the dozen.",
+      "domain": "Residential energy",
+      "id": "f31588cf48cca82fa289a1f1",
+      "name": "Tile Bracket",
+      "objective": "List rooftop solar panel installation services for homes.",
+      "operation": "semantic",
+      "subject": "rooftop solar panel installation services for homes",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "A mounting bracket for installers fitting solar panels to residential roofs. Sold by the dozen.",
+      "id": "f31588cf48cca82fa289a1f1",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "languages",
+      "mode": "semantic",
+      "stratum": "missing_constraint",
+      "task": "languages.1"
+    },
+    "candidate": {
+      "evidence": "Spanish classes taught in small groups at our neighborhood school.",
+      "id": "f4ba77ae7d7d9d585d577a5f",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    },
+    "case": {
+      "description": "Spanish classes taught in small groups at our neighborhood school.",
+      "domain": "Language services",
+      "id": "f4ba77ae7d7d9d585d577a5f",
+      "name": "Aster Tutors",
+      "objective": "Find Spanish classes for adults in the directory.",
+      "operation": "semantic",
+      "subject": "Spanish classes for adults",
+      "truth": "unknown"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "Spanish classes taught in small groups at our neighborhood school.",
+      "id": "f4ba77ae7d7d9d585d577a5f",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "clay",
+      "mode": "semantic",
+      "stratum": "missing_constraint",
+      "task": "clay.1"
+    },
+    "candidate": {
+      "evidence": "Applications are open for our autumn residency in ceramics. Ask about facilities and living arrangements.",
+      "id": "f5fe00d08d7a1ab1295eb38b",
+      "method": "entailment",
+      "prediction": "match"
+    },
+    "case": {
+      "description": "Applications are open for our autumn residency in ceramics. Ask about facilities and living arrangements.",
+      "domain": "Arts funding",
+      "id": "f5fe00d08d7a1ab1295eb38b",
+      "name": "Cone Garden",
+      "objective": "Which entries offer ceramics residencies with accommodation?",
+      "operation": "semantic",
+      "subject": "ceramics residencies with accommodation",
+      "truth": "unknown"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "Applications are open for our autumn residency in ceramics. Ask about facilities and living arrangements.",
+      "id": "f5fe00d08d7a1ab1295eb38b",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "clinic",
+      "mode": "semantic",
+      "stratum": "different_offering",
+      "task": "clinic.2"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "f8e09a6753747542b5596ac0",
+      "method": "conflict",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "This audiology clinic lists hearing tests among its onsite services. The booking page says no hearing testing is provided at this practice.",
+      "domain": "Community healthcare",
+      "id": "f8e09a6753747542b5596ac0",
+      "label": "Hearing care",
+      "name": "Sparrow Practice",
+      "objective": "I need clinics that provide eye exams. Which entries qualify?",
+      "operation": "semantic",
+      "subject": "clinics that provide eye exams",
+      "tags": [
+        "Audiology"
+      ],
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "f8e09a6753747542b5596ac0",
+      "method": "conflict",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "foundations",
+      "mode": "semantic",
+      "stratum": "direct",
+      "task": "foundations.2"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "fb0f9031db9e0f2af814ee9b",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Along with residential structural inspections, we offer a full foundation repair service for houses.",
+      "domain": "Building services",
+      "id": "fb0f9031db9e0f2af814ee9b",
+      "name": "Lintel Works",
+      "objective": "I need foundation repair services for a house. Who does that?",
+      "operation": "semantic",
+      "subject": "foundation repair services for a house",
+      "truth": "match"
+    },
+    "change": "regressed",
+    "reference": {
+      "evidence": "Along with residential structural inspections, we offer a full foundation repair service for houses.",
+      "id": "fb0f9031db9e0f2af814ee9b",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "forge",
+      "mode": "semantic",
+      "stratum": "accessory",
+      "task": "forge.2"
+    },
+    "candidate": {
+      "evidence": "This robotic welding machine includes a worktable that doubles as an outfeed stand for a separate metal laser cutter.",
+      "id": "fd312dff1d44f190c5973b3d",
+      "method": "entailment",
+      "prediction": "match"
+    },
+    "case": {
+      "description": "This robotic welding machine includes a worktable that doubles as an outfeed stand for a separate metal laser cutter.",
+      "domain": "Industrial machinery",
+      "id": "fd312dff1d44f190c5973b3d",
+      "name": "Crag R2",
+      "objective": "Show me the laser cutters for metal in this directory.",
+      "operation": "semantic",
+      "subject": "laser cutters for metal",
+      "truth": "nonmatch"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "This robotic welding machine includes a worktable that doubles as an outfeed stand for a separate metal laser cutter.",
+      "id": "fd312dff1d44f190c5973b3d",
+      "method": "entailment",
+      "prediction": "match"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "wayfind",
+      "mode": "semantic",
+      "stratum": "paraphrase",
+      "task": "wayfind.2"
+    },
+    "candidate": {
+      "evidence": "Pick a destination and the app speaks each maneuver as you approach, from the first right turn to the motorway exit in your car.",
+      "id": "fe58b29bcd46529d52b4e0ea",
+      "method": "entailment",
+      "prediction": "match"
+    },
+    "case": {
+      "description": "Pick a destination and the app speaks each maneuver as you approach, from the first right turn to the motorway exit in your car.",
+      "domain": "Travel software",
+      "id": "fe58b29bcd46529d52b4e0ea",
+      "name": "Westward",
+      "objective": "Which ones offer turn-by-turn driving directions?",
+      "operation": "semantic",
+      "subject": "turn-by-turn driving directions",
+      "truth": "match"
+    },
+    "change": "fixed",
+    "reference": {
+      "evidence": "",
+      "id": "fe58b29bcd46529d52b4e0ea",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "animal",
+      "mode": "semantic",
+      "stratum": "missing_constraint",
+      "task": "animal.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "ff3d63bf9287b4b0b738549c",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Mobile veterinary practice. House calls available across the entire county.",
+      "domain": "Veterinary care",
+      "id": "ff3d63bf9287b4b0b738549c",
+      "name": "Mobile Paw",
+      "objective": "Find veterinarians who make house calls for cats.",
+      "operation": "semantic",
+      "subject": "veterinarians who make house calls for cats",
+      "truth": "unknown"
+    },
+    "change": "fixed",
+    "reference": {
+      "evidence": "Mobile veterinary practice. House calls available across the entire county.",
+      "id": "ff3d63bf9287b4b0b738549c",
+      "method": "different_offering",
+      "prediction": "nonmatch"
+    }
+  },
+  {
+    "annotation": {
+      "catalog": "cycles",
+      "mode": "semantic",
+      "stratum": "paraphrase",
+      "task": "cycles.1"
+    },
+    "candidate": {
+      "evidence": "",
+      "id": "ffacab75e3dbfa1075fa92aa",
+      "method": "insufficient",
+      "prediction": "unknown"
+    },
+    "case": {
+      "description": "Pay by the hour and take one of our bikes out on your own. Return it to our stand opposite the station before sundown.",
+      "domain": "Local tourism",
+      "id": "ffacab75e3dbfa1075fa92aa",
+      "name": "Pedal Depot",
+      "objective": "Show bicycle rentals without a guide near the station.",
+      "operation": "semantic",
+      "subject": "bicycle rentals without a guide near the station",
+      "truth": "match"
+    },
+    "change": "both_incorrect",
+    "reference": {
+      "evidence": "",
+      "id": "ffacab75e3dbfa1075fa92aa",
+      "method": "insufficient",
+      "prediction": "unknown"
+    }
+  }
+]

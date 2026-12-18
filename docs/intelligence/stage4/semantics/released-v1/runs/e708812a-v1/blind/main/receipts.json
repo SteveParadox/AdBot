@@ -1,0 +1,2588 @@
+{
+  "metrics": {
+    "bootstrap_seconds": 11.550662188999922,
+    "batch_seconds": 0.18478832400023748,
+    "batches": [
+      {
+        "n": 64,
+        "seconds": 0.011435487000198918
+      },
+      {
+        "n": 64,
+        "seconds": 0.023861962999944808
+      },
+      {
+        "n": 64,
+        "seconds": 0.02248187700024573
+      },
+      {
+        "n": 64,
+        "seconds": 0.07081208399995376
+      },
+      {
+        "n": 64,
+        "seconds": 0.01549847000023874
+      },
+      {
+        "n": 64,
+        "seconds": 0.019716986999810615
+      },
+      {
+        "n": 35,
+        "seconds": 0.008789359999809676
+      }
+    ],
+    "batch_median_s": 0.019716986999810615,
+    "batch_p95_s": 0.07081208399995376,
+    "rows_per_second": 2267.4592795130366,
+    "user_seconds": 4.152742,
+    "system_seconds": 0.413057,
+    "peak_rss_kib": 72448,
+    "python": "3.12.14",
+    "libraries": {
+      "numpy": "2.2.6",
+      "onnxruntime": "1.22.1",
+      "tokenizers": "0.22.2",
+      "pydantic": "2.12.3"
+    },
+    "limits_observed": {
+      "logical_cpu_affinity": [
+        0
+      ],
+      "hard_rlimits": {
+        "virtual_bytes": 2147483648,
+        "cpu_seconds": 1190,
+        "user_processes": 64,
+        "core_bytes": 0
+      },
+      "visible_cgroup": {
+        "cpu.max": "400000 100000",
+        "memory.max": "34359738368",
+        "pids.max": "max"
+      },
+      "peak_virtual_kib": 84180,
+      "peak_resident_kib": 72448,
+      "end_threads": 1
+    },
+    "model_provider": "disabled",
+    "network": "loopback_only",
+    "process_uid": 1000
+  },
+  "rows": [
+    {
+      "id": "674d583bc98828779103",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "15845ed23221bc035e8e",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "8c3b381450b3192395db",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "4fa239ccfcaef9361e9b",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "a604dd18f3a431427ece",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "bd041909b41664b1d460",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "75e2437579c5cb5df838",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "5501b3d5e3b6dabf3230",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "cd5f3eca5492118abf8d",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "7e7e13b22af5c38b9b44",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "2ee4c6e5fa7e98813861",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "5dc33fe588ddc7e29c94",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "653d5019ff94c3ce9059",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "60f5a035ddbce8c0fda2",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "0fd6d26c5e0a8d37dca9",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "a68561a29bfae3262c42",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "dfaca4284cee2d061f02",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "a26fceef0cbbc3df1b94",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "3730120a99bdf914502e",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "50dfba1e841be0db7322",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "a225a73074ebbf416cff",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "b135e84663b49f226f14",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "ed6c533efea36f19e892",
+      "prediction": "match",
+      "evidence": "Vector graphics",
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "2aaeccbde09f3f80e156",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "68144448791599905948",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "4b5931a3e865fe80098b",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "3960fb1a210a4a1f9607",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "e0b0d2ed51f92c14e48f",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "88b6480556d3a2c4f106",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "24ed5c47635dc4038753",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "9effd503b6f1692dbada",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "417613373438f441a2cf",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "904c89793d6b1d95c06a",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "06612eae9e7ebea69be8",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "81affedfc381dd9c5844",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "03fb5e1be03d285354d0",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "ee72e291d1303872d190",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "71dd849fdf9305bc1eb7",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "3329e660b3382fc134be",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "b4d631c3c2b4bc986772",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "c181b242abb2e24bde49",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "040c6088f4338be3a438",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "2a5b667759e32df09f9d",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "ed80635a45d5889c78c9",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "e68922edf2a9dbffdcb8",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "59e018abd64fbc86bb0c",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "bf5b8b1a261ca396e172",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "c920cf7c54f98bbda52c",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "564c5eae2d9301cfe48d",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "5350c21a779e0ed11e24",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "ab61ada1e67059695643",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "a81129162b4969bea2d8",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "ea03174d3f1ab0697f01",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "4fb5404fbc45c36856c5",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "062d9e7cadf69c5138eb",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "4f5be9e904f7e4f9b6e2",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "eaedd73b1732948db8c5",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "debf8a6686f7cafff553",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "1b43dd6ecaa715dbc70c",
+      "prediction": "match",
+      "evidence": "air quality",
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "05efca7c5ea099868c1e",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "d42d8b83070982bcc4f7",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "1df4e840416a2c57cf0e",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "410447f6264919c45313",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "be88ad31ed7b8d7d321e",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "162851ec86852a2430c8",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "48115b286f74773bfd65",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "548a00622fe01b1024e9",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "3a7ef4e1d2ea4ae35e3c",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "44d52c032f7b50e64b32",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "f800bde216a6a9a50eed",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "88ef244225a3230f83e0",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "fa633d5df01d7087cb9a",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "0399dd734c9d5e4c2472",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "9192549c8b7b44a787b2",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "de91ebd11c67d42cdb2b",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "d0cdd04537339fc029dc",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "083be339b73d6498064c",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "3f3204459be52b3b3580",
+      "prediction": "match",
+      "evidence": "Vector graphics",
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "c77c2698aa963ac5535a",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "1df40b274c695d1a396e",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "95251412d9468a9a054f",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "1e3f7ef8996bd2a7bcd6",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "29b384b1c6823613347b",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "7c55469c54e50192288f",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "64269bfa19831aef661c",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "e52607ffb82c17201f23",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "b8d02aa01c408eef5cb5",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "d3458d7c8235b3a2e066",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "1457e6cb910df2978530",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "a79adf15e7f4b330d372",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "e713401cd4a603774261",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "b94a8ef49737a58b02ea",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "2439cc9dec8f9dc65bee",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "626c39fd12293061cd12",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "5ea48a20aa3b1dc9f494",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "88d658de4fe61bf9d4d3",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "b5023e54f8a013ae879f",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "56d2b4a281a689957efa",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "26f2879ec73a9be4dfe8",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "4544d7e9ee112195c9bd",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "fbf8063fbf9d34066944",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "33144f87f85907c15ac7",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "8fdee1ce3ee0883015ee",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "85d571f20ca79c6a4da0",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "7846e745326c8b1f8c35",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "471aeff7f52c35de3a20",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "6568198f9aa2e7cebf00",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "ea61d01bba7e28f8ec05",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "b5d79ff903ee655d49be",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "0d1220c20d0c82340cf3",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "5ec585d9bf4a2845068f",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "110e272bb8c7538aa0c5",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "40bc110eba4c683bbc24",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "fb0e7e7274d52c656950",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "8a1d625ba2f366ffbd0d",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "c9c89a72975e25279f4e",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "e0a8b38545fe833c4c87",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "edbf68b99567710cc4f4",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "e0fec0ce65173619b73e",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "d38c95dda4f11f3d798c",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "d0eb6dd18b482ecbccb1",
+      "prediction": "match",
+      "evidence": "air quality",
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "770ea61cad1c8aa25dbf",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "0814aca72ebcac1b9d8d",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "7372721f89a6560737b5",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "c592d9cea4f5d8a5a2ab",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "d388a10b087e833f3d17",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "615683be61dfa64e898f",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "793c17c6aee4fce4ad33",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "080fa0b34372dbc9a737",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "f07927a95701fabac148",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "0fbd69217c19c1fbf1c6",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "2ca2177208e0c59daa9b",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "018d826686557b226b59",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "574bc01355b88cb4f203",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "933f36b2fceb86869640",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "219ee6b05b1d10835976",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "497cde7dbcc8c0c6d1db",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "46cab5e25c6e9e6cda45",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "acdf2041f10a0f9d6643",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "18ca93599458150c8abe",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "9de782008c3f932bb315",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "37d7997e5ce129228a96",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "8f6694bc43771f6ccf1a",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "bfbf7e6a513b8d679d07",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "02d02c39201029be549a",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "f0301a4b3bb36906a6af",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "3de73a314245471c8adc",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "53c3990761afa73fc5bc",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "41cd9c5d0a5147e81cd2",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "b5bfe8b1b0d8c7c30bf5",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "866efe6f94973bd598bf",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "dcf0cf5464b9a6f3ddd4",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "0808b67925d487686330",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "321e496c55e2e1d81d91",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "ee37a4050aea09f65e93",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "d232a6bf6cea7c20ac51",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "5d01b385d9672eb2322f",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "f1fa8a6faf489847d98e",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "bd83ae89f2b52248e17d",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "46513366edc5d1c083c4",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "469a50de721fe51011c6",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "869510814d3e6922ac86",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "5e728b153733e9919bf6",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "d408c893ab690bdc19cb",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "f4b5d5730f9c5ceb8aed",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "9e97b9c76a568fd4c8b6",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "83271f8c37d6279befdd",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "a0719ecc423f6b8653b3",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "65513e9fb27f72878333",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "1eab0750b921960ce80a",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "5f067942d9a7c75685c8",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "600bc96805b84d4158d2",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "889bd2726a8bf9efed62",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "3d485f031d9c0835bb49",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "e45e4c67ec6f9f71d1ac",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "7def1823b0c81dace3d5",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "d567f7217d1b3db8505c",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "d87343da08e559fb0df0",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "296d62bea6471c58de59",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "2915ef6afc9b8afa36fe",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "8302f54b4d3b36ac27cd",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "6c73bad4ac8dcda7d206",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "e82aa1a5913512151cac",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "5d1f5d6a905ced2cab18",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "0176abd1e1cab702cf00",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "6299b30059bd388b4456",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "e0690525607fa56406b1",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "54ec16a9bfbb594bb6ea",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "d5855d3acc70a7290d80",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "1d9db53829475200436d",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "415a9eaf3c573a4e054b",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "541ff3d6cb91733f6967",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "2796a2f0e91bdcfde0fd",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "304d50daba73863f3f88",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "20efc2ad5f4c9260cc6a",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "2e07569677c6b6f7f7a7",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "9bfe63c548df9fbbe49a",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "05cad2052de6ddf4c774",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "38b386a888b708c1ac51",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "285c8a9c1bdcdc8c62b4",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "9ecc046be2acbdd4818e",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "b1e5e7353576ce950c26",
+      "prediction": "match",
+      "evidence": "Vector graphics editors",
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "0958ae0960ab55651f99",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "324c77f87d0641a587dc",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "285317c2e2f9ff58d9b4",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "824fed58995978e205fe",
+      "prediction": "match",
+      "evidence": "Vector graphics",
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "21421bb81c8765f92a70",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "1bf941452714ee80db78",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "a8308448e2a1fe18ddf8",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "716ca1dd6bfc2b5c9359",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "221ad63697704b369d6e",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "3e9a2207b048fdbab7d6",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "207415d15f16bfee5169",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "580e03ae01affeebcabc",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "2811d61323efec30ca29",
+      "prediction": "match",
+      "evidence": "Active noise cancelling headphones",
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "7848b48a0baefce2e9d5",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "cce20f92e03b7f43bc75",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "96a5d19310f5515d7da6",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "9f7966d5af4826b4a38b",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "21464f1b27204e86dd8b",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "8859585ffb84b60d878d",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "edd3535e22e1475f15e4",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "ae5d77b83e57ec656c57",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "b207ca292bc42ac29083",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "d2f2fa59bc26e28251fd",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "33d9f4c932bb0dbf3d74",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "e01b5c5a20b02b8c3970",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "60c8001f0f28aa0b42e4",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "903b48226835aca36459",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "3024041e7a37294efc6a",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "e0218389c5dabd5419d5",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "d4ecd1458f19d9ac01f0",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "b101fff2339c10455724",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "89caf381307790e7cde3",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "6d011d6213a47b8b99e7",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "26b967d027c8f3ac1475",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "259d9b8093c8d8ea0bf0",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "b628e5f0bf79196020ca",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "ac327b47eade42ab9fe3",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "9339806ca966900b5cce",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "439914e6ded98c6a0065",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "3757ecab455e748a09a9",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "c6dd5b254fddd9899b2e",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "d48bfc337b6063da8d86",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "228bccdc79ae0319a136",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "6733e8db11a0210e71b1",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "b48b5c362e94308aa683",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "3001079e9509550f8bcf",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "757286e2429d7fdbd118",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "ab29a874a989e46e9b45",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "698608ad5f27e85764ac",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "cce13c5d1f5d8eab9898",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "aab7243680023cd4173c",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "a27b500b87465f1b8d76",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "383685199b33b588ca10",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "3370ad70fe148ea2a25d",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "d1edb36b48db0401404d",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "382778059da4dd9914a8",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "3fdd9ca6727470dfcbe3",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "37e20400709559653d4d",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "8eeddd7132be396372c0",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "cc73ebd46a7468e59747",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "e4c640f4ade39db5a26c",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "f890587419d9190a0cc0",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "feb1308be4c7ef3fce18",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "bd6e0c6a7be5a22a1b94",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "311f120d1bc31ff2569e",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "5c69b966f1d3743bb8f9",
+      "prediction": "match",
+      "evidence": "air quality",
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "43dc16c4303463247d23",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "89f5dbfae5f17840072a",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "d90b6fada418166b8b20",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "9532a4afb5bebecf1a89",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "1a43e59b6191f898941a",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "8b2b9c9856d61e0941dd",
+      "prediction": "match",
+      "evidence": "Vector graphics",
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "0a7f9e1cdaa278cd28f0",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "133f09ece9939c188939",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "13fc5efb1845cc260773",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "d7431002c7167cd9e874",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "8204dca7a2bc729d229a",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "04172f7d0a6804fba7ba",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "2ab2f883acc9d75966e0",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "ff5c22834bd6798d4657",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "2a8d1f1a7cf3f8eb7b8b",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "4ae52d1ef84f20b38861",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "785411f6b5671f74d2e0",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "91eaf80df3c3b2b289a2",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "e9d1715ef4c896ed485b",
+      "prediction": "match",
+      "evidence": "Vector graphics",
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "e0d0a3c9082ddf2de72c",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "5bb2422100f5513b3832",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "ae1532f951f3f81889c3",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "fce70a7bb1703e836a44",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "1cd3e2363a5d58e7ea3f",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "c7013f08e1915bb6e9d9",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "a9eefb1e449c3b7b2812",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "7ffe91739df60d7e990c",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "42671a25de9d9a1d75f3",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "a6672d5e251071b247c2",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "656851e69753dba64a87",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "529da28eaad34b91b9df",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "d5a25d30d145703ad4a0",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "f0e0cdd2c13fdcf7a5ba",
+      "prediction": "match",
+      "evidence": "Industrial air compressors",
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "043fedca54e29635c536",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "374adc51a066cb4da8df",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "454bf2fd4a6fe45ea1a9",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "1a7fc047d6536d759d32",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "fa7aadc76fbd9e182d8d",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "ec6f091c852b74c0e548",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "2eb54bf084056ba2c040",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "fefd7a8369754f8450f1",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "5c0e457c6783bf862d0f",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "735c9b014c070d29187c",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "5270ca54d93b51b18ccc",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "b2f8ee3c315ad248e2c9",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "a9a4515fb586ce8427a8",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "06721cdaacf2d7206c9e",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "b08418053df5ce4e5abe",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "1ffdd93efb95caca41b1",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "7fc6c8df3d12b222c860",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "1b5dcab84ca2bccbc0ff",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "266e831310afb5548b72",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "17e48ee60833b9b110dc",
+      "prediction": "match",
+      "evidence": "Portable ultrasound scanners",
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "8d08ef87f300b23944e2",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "7688698703db96c48d4a",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "6cab047325eded861fd3",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "cf09979ee761fd172ed6",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "429e39103b87eb82c9c2",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "9e8b07b9899ecc2a1e29",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "9c68dce5ec5d0de2ff75",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "6ffe172e12d054dbf9bd",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "33084488cd952f42c613",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "76afed9ef6cd9b83bac6",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "cdd1a2e7c24100cba6aa",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "8b52c93259bdbde63c68",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "260bd6694bfe696a867f",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "0d286c1037079e9dac3a",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "554a68c8cedc30a4afd8",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "4f5bdca356b612235581",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "81e49cdfc58f08f4dfba",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "860c34c2d8e656e8b184",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "4bf3f57926824fe7b0a4",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "9924f64c2e079c88588b",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "f9da23ff83dcce5b2b63",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "08c607e9a71cfbb595c3",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "df0105bbf8c6c611e01a",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "b469495257449803daf5",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "01b642d483ddd7322dfd",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "a5dc3bca958f20e3d9aa",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "4fd059e0f42d765fb860",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "c1a3a3a3cfa20b31ee5a",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "21d0436b23555642a703",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "7b9a0d2cf3e77d9aa0d8",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "3af9478a33acea9c72b9",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "ccb7a2d1fdf8cd91c099",
+      "prediction": "match",
+      "evidence": "air quality",
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "55fe6daa731d75765367",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "af09db36a785688a339b",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "3cf9b67f47cbd670ce3e",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "5f7501c8c420b0a97cb4",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "426de7bbe62e9812fd9a",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "74d9cea7686451b0eccf",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "e303d509a41e2407aad6",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "e26a6967d1cf7599cf35",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "0fc482f1fef1143bcbeb",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "51c656414c4432bd35fd",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "9c8e8398d0137b0f5eef",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "bfac29ae40e69f6292c9",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "449e11ad2ebe1877ec86",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "37e7e29cac4b5b125432",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "9ffb73e1ae447bf531e6",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "51e62d5bb7e8c81e1c86",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "fc944f5913bfe215261f",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "53e172eb439403adac7d",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "4c476bd47ca678ef2dd2",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "b5c4532141e7c2a83f99",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "60ab55ca196ff7c69e24",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "5e83d6840b45e1b66b6b",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "d6b9b33425dfe8989e61",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "65ac6b84301a17de5346",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "ecdbba28836c6f7cfd57",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "0e1ada932b4b1fa0d6f6",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "77053c42142e6832793c",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "8a8863cce315f137db52",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "090e773658d9da5c4cb2",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "34ff56e8d6c4b3ebe1c7",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "dc1608bd5a85cb4d93f8",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "72cec7b44befd7e17aff",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "cc6308ca32ca5ed5a3fd",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "5dba5126fad25b50d046",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "0ec783aef193eeb42c75",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "595e220af54f6f3c6cc6",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "498415fa23c68dad9349",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "331f501422bc5c169a10",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "a8eb2caf4ff42b298d39",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "821a8b01a235f42856f6",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "4cc09654e786b7a8c449",
+      "prediction": "match",
+      "evidence": "Vector graphics",
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "6fbab562b78059210d3c",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "a1fce85c533abf066a2a",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "3eb454334ef0f40a89f6",
+      "prediction": "match",
+      "evidence": "Air quality",
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "859740072892268aa90b",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "a0facdf00f3c715eb127",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "43b2ca9f335a79f79c99",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "f281784b7c2cd7d2e98d",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "2b0baa0247818a9fa47e",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "ecf7d66fa52f74775a80",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "5fe1b9bd5cbf8860828f",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "202bbf396fb7d012cf8c",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "5cf169087133cd5c7f77",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "2e5ac9ab88aa2602cc32",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "d5f5a0535ff4d4304fad",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "c80a6d83837b7e5ab6fa",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "25f88f827ddfeb208f25",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "44d9c3a46d5dbe2f0c14",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "76688110bde043f4eff4",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "7d49c8f0334c08b9e4ea",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "175d90444904465c357f",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "8963fe804042330b7f45",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "23ba167a1f7c669269fd",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "6c750dd0584143e27907",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "252307b554efd4fe554c",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "817f814c162f3f789b31",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    }
+  ],
+  "verbatim_evidence_count": 15
+}

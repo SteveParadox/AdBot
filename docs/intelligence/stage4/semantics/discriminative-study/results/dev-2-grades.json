@@ -1,0 +1,46 @@
+[
+  {
+    "cases": {
+      "2": {
+        "confusion": {
+          "match/match": 18,
+          "match/nonmatch": 16,
+          "nonmatch/match": 2,
+          "nonmatch/nonmatch": 39,
+          "unknown/match": 1,
+          "unknown/nonmatch": 20
+        },
+        "cpu_median": 3.911,
+        "cpu_total": 386.3393,
+        "f1": 0.6414274042950513,
+        "p95": 12.5956,
+        "tokens": 8518,
+        "wall_median": 5.419449999999999,
+        "wall_total": 600.8641
+      },
+      "3": {
+        "confusion": {
+          "match/match": 25,
+          "match/nonmatch": 9,
+          "nonmatch/match": 5,
+          "nonmatch/nonmatch": 36,
+          "unknown/match": 5,
+          "unknown/nonmatch": 16
+        },
+        "cpu_median": 3.33325,
+        "cpu_total": 320.3823,
+        "f1": 0.7052043442668443,
+        "p95": 9.5036,
+        "tokens": 6694,
+        "wall_median": 4.7272,
+        "wall_total": 505.0021
+      }
+    },
+    "file": "dev-2.jsonl",
+    "load_seconds": 2.5401,
+    "model": "Qwen3.5-2B-Q4_K_M.gguf",
+    "n": 96,
+    "rss_kib": 1906916,
+    "sha256": "d966222405b8b389e8db040bf8ae1085636907fec01b79d65a87a1a49bbebbed"
+  }
+]

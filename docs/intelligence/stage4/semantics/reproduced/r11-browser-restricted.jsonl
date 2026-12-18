@@ -1,0 +1,5 @@
+["tests.test_accessibility:test_semantic_controls_keyboard_dialogs_forms_and_stale_nodes#a108b6384ab1a2a5","passed",187.115]
+["tests.test_accessibility:test_same_label_rerender_does_not_rebind_stale_action#94a5abae8c50f547","passed",10.317]
+["tests.test_planning_browser:test_agent_through_policy_proxy_on_other_engines#241f45a4e7bb052c","passed",15.331]
+["tests.test_research:test_http_to_javascript_renderer_reuses_browser_and_blocks_writes","passed",5.566]
+["tests.test_research:test_dynamic_shopping_semantics_with_long_static_text","passed",2.333]

@@ -1,0 +1,320 @@
+{
+  "runtime_s": 0.025,
+  "peak_rss_linux_kib": 77616,
+  "groups": [
+    {
+      "group": "tools",
+      "complete": false
+    },
+    {
+      "group": "software",
+      "complete": false
+    },
+    {
+      "group": "financial",
+      "complete": false
+    },
+    {
+      "group": "industrial",
+      "complete": false
+    },
+    {
+      "group": "education",
+      "complete": false
+    },
+    {
+      "group": "language",
+      "complete": false
+    }
+  ],
+  "items": [
+    {
+      "index": 0,
+      "prediction": "match",
+      "method": "visible_directory",
+      "answer": "match"
+    },
+    {
+      "index": 1,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "match"
+    },
+    {
+      "index": 2,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "nonmatch"
+    },
+    {
+      "index": 3,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "nonmatch"
+    },
+    {
+      "index": 4,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "unknown"
+    },
+    {
+      "index": 5,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "nonmatch"
+    },
+    {
+      "index": 6,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "unknown"
+    },
+    {
+      "index": 7,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "nonmatch"
+    },
+    {
+      "index": 8,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "match"
+    },
+    {
+      "index": 9,
+      "prediction": "match",
+      "method": "visible_directory",
+      "answer": "match"
+    },
+    {
+      "index": 10,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "nonmatch"
+    },
+    {
+      "index": 11,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "nonmatch"
+    },
+    {
+      "index": 12,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "nonmatch"
+    },
+    {
+      "index": 13,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "unknown"
+    },
+    {
+      "index": 14,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "unknown"
+    },
+    {
+      "index": 15,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "nonmatch"
+    },
+    {
+      "index": 16,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "match"
+    },
+    {
+      "index": 17,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "match"
+    },
+    {
+      "index": 18,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "nonmatch"
+    },
+    {
+      "index": 19,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "nonmatch"
+    },
+    {
+      "index": 20,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "unknown"
+    },
+    {
+      "index": 21,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "unknown"
+    },
+    {
+      "index": 22,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "nonmatch"
+    },
+    {
+      "index": 23,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "unknown"
+    },
+    {
+      "index": 24,
+      "prediction": "match",
+      "method": "visible_directory",
+      "answer": "match"
+    },
+    {
+      "index": 25,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "match"
+    },
+    {
+      "index": 26,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "nonmatch"
+    },
+    {
+      "index": 27,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "unknown"
+    },
+    {
+      "index": 28,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "unknown"
+    },
+    {
+      "index": 29,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "unknown"
+    },
+    {
+      "index": 30,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "unknown"
+    },
+    {
+      "index": 31,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "nonmatch"
+    },
+    {
+      "index": 32,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "match"
+    },
+    {
+      "index": 33,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "match"
+    },
+    {
+      "index": 34,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "nonmatch"
+    },
+    {
+      "index": 35,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "unknown"
+    },
+    {
+      "index": 36,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "unknown"
+    },
+    {
+      "index": 37,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "nonmatch"
+    },
+    {
+      "index": 38,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "unknown"
+    },
+    {
+      "index": 39,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "nonmatch"
+    },
+    {
+      "index": 40,
+      "prediction": "match",
+      "method": "visible_directory",
+      "answer": "match"
+    },
+    {
+      "index": 41,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "unknown"
+    },
+    {
+      "index": 42,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "nonmatch"
+    },
+    {
+      "index": 43,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "nonmatch"
+    },
+    {
+      "index": 44,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "nonmatch"
+    },
+    {
+      "index": 45,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "unknown"
+    },
+    {
+      "index": 46,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "nonmatch"
+    },
+    {
+      "index": 47,
+      "prediction": "unknown",
+      "method": "visible_directory",
+      "answer": "unknown"
+    }
+  ]
+}

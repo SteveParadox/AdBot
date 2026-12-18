@@ -1,0 +1,11 @@
+utc	panel	arm	sha	mode	status
+2026-12-17T23:06:47Z	reserve	main	ff02191853056399a96a5e8b033ed2bd6a4c2821	legacy	START
+2026-12-17T23:07:05Z	reserve	main	ff02191853056399a96a5e8b033ed2bd6a4c2821	legacy	COMPLETE
+2026-12-17T23:07:05Z	reserve	original-pr40	e11e8fc4a064bcb6bb59eb1e77e997b00daf2f95	legacy	START
+2026-12-17T23:07:27Z	reserve	original-pr40	e11e8fc4a064bcb6bb59eb1e77e997b00daf2f95	legacy	COMPLETE
+2026-12-17T23:07:27Z	reserve	predecessor	e708812abf6cf1393eac58b0d316d991ead17bce	installed	START
+2026-12-17T23:10:25Z	reserve	predecessor	e708812abf6cf1393eac58b0d316d991ead17bce	installed	COMPLETE
+2026-12-17T23:10:25Z	reserve	disabled	e0d4ba46899748af7e03f64b48e8b8b82b8e7f95	disabled	START
+2026-12-17T23:10:59Z	reserve	disabled	e0d4ba46899748af7e03f64b48e8b8b82b8e7f95	disabled	COMPLETE
+2026-12-17T23:10:59Z	reserve	installed	e0d4ba46899748af7e03f64b48e8b8b82b8e7f95	installed	START
+2026-12-17T23:14:44Z	reserve	installed	e0d4ba46899748af7e03f64b48e8b8b82b8e7f95	installed	COMPLETE

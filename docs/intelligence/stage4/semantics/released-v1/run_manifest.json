@@ -1,0 +1,24 @@
+{
+  "candidate": "e708812abf6cf1393eac58b0d316d991ead17bce",
+  "catalog_assessments": 612,
+  "arms_per_panel": 4,
+  "completed_arms": 12,
+  "failed_arms": 0,
+  "casefolded_cross_panel_exact_overlaps": {
+    "id": 0,
+    "name": 0,
+    "description": 0,
+    "subject": 0,
+    "objective": 0
+  },
+  "runner_sha256": "9589891bce357615ac0956d66f3b4f73a2d8d7797c9a7f4fc00e0d5750e3cef0",
+  "future_runs": "non-blind regression only",
+  "eligible_for_future_unseen_gate": false,
+  "panel_manifest_sha256": {
+    "development": "28dc25638575dd7cfd337bc82137cb5dd120eda2a070e6bc8e8d1a0e73055943",
+    "controls": "1730e4b0506c06b4706f50691c3cc10a16fbd10505731f420ea9748223ef55c1",
+    "blind": "e9e21a5679a5ebc5a1cb3e11c257a88a3f454491621e983fc0cc466b0c52f233"
+  },
+  "distinct_record_names": 427,
+  "distinct_user_objectives": 41
+}

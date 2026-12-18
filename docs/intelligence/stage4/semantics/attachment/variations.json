@@ -1,0 +1,322 @@
+[
+  {
+    "subject": "remote medical billing positions",
+    "rows": [
+      [
+        "match",
+        "Keel",
+        "A remote medical billing position processing insurance claims from home."
+      ],
+      [
+        "nonmatch",
+        "North",
+        "A remote sales position selling medical billing packages to practices."
+      ],
+      [
+        "nonmatch",
+        "Trade",
+        "A telecommuting vacancy teaching medical billing courses."
+      ],
+      [
+        "match",
+        "Clear",
+        "Work from your own home. You will code and submit hospital bills to insurers."
+      ],
+      [
+        "unknown",
+        "Study",
+        "A medical billing position. The office attendance policy is under discussion."
+      ],
+      [
+        "nonmatch",
+        "Arena",
+        "A medical billing position requiring daily onsite attendance at our clinic."
+      ],
+      [
+        "unknown",
+        "Contra",
+        "Remote medical billing position. The written offer states all staff must work at our clinic."
+      ]
+    ]
+  },
+  {
+    "subject": "pool maintenance services",
+    "rows": [
+      [
+        "match",
+        "Gale",
+        "We provide pool maintenance services. Chemical supplies are explicitly excluded."
+      ],
+      [
+        "nonmatch",
+        "Harp",
+        "We provide pool construction services for new homes. Maintenance is explicitly excluded."
+      ],
+      [
+        "nonmatch",
+        "Brief",
+        "We write pool maintenance guides but never maintain pools."
+      ],
+      [
+        "match",
+        "Lace",
+        "We offer swimming pool upkeep services for hotels. We clean and check the water each week."
+      ],
+      [
+        "nonmatch",
+        "Review",
+        "Owner manuals for pool maintenance. Thousands of property managers also purchase these manuals."
+      ],
+      [
+        "unknown",
+        "Opening",
+        "Pool maintenance services may launch in the spring."
+      ],
+      [
+        "unknown",
+        "Fact",
+        "We service pools. The price sheet explicitly states that all pool work is excluded."
+      ]
+    ]
+  },
+  {
+    "subject": "masonry drills",
+    "rows": [
+      [
+        "match",
+        "Stone",
+        "Masonry drills sold with a power cord and a case."
+      ],
+      [
+        "nonmatch",
+        "Cale",
+        "Screw caps for masonry drills. Installers also buy these fixings for woodwork."
+      ],
+      [
+        "nonmatch",
+        "Mirror",
+        "Dust collectors for masonry drilling tools. The tool is not included."
+      ],
+      [
+        "match",
+        "Flint",
+        "Rotary hammers that make holes in brick and stone."
+      ],
+      [
+        "unknown",
+        "Bark",
+        "Equipment for use on walls. Ask us about the power source."
+      ],
+      [
+        "nonmatch",
+        "Stem",
+        "A monitor for the battery in the contractor’s masonry drill."
+      ],
+      [
+        "match",
+        "Power",
+        "At the customer's request we provide masonry drills."
+      ]
+    ]
+  },
+  {
+    "subject": "business certificates translated into Arabic",
+    "rows": [
+      [
+        "match",
+        "Tally",
+        "We render company certificates in Arabic, with a sworn statement from the translator."
+      ],
+      [
+        "nonmatch",
+        "Dew",
+        "Evening classes in business Arabic for professional translators."
+      ],
+      [
+        "nonmatch",
+        "Learn",
+        "Software lessons in Arabic for accountants."
+      ],
+      [
+        "match",
+        "Gulf",
+        "We translate official business certificates into Arabic."
+      ],
+      [
+        "unknown",
+        "City",
+        "Corporate language assistance. Available languages vary."
+      ],
+      [
+        "nonmatch",
+        "Next",
+        "We translate business certificates into German. Arabic translations will start next year and are not yet available."
+      ],
+      [
+        "unknown",
+        "Scope",
+        "Our tariff includes translating business certificates into Arabic. Our contract rules out Arabic translation."
+      ]
+    ]
+  },
+  {
+    "subject": "piano lessons for adults",
+    "rows": [
+      [
+        "match",
+        "Bridge",
+        "We no longer teach child beginners. Adult piano instruction remains available."
+      ],
+      [
+        "nonmatch",
+        "Slate",
+        "We no longer offer adult piano lessons. Lessons for children remain available."
+      ],
+      [
+        "nonmatch",
+        "Rise",
+        "We teach singing to adults. Piano lessons will open next month and are not available yet."
+      ],
+      [
+        "unknown",
+        "Invite",
+        "We offer music lessons. Ask about adults and instruments."
+      ],
+      [
+        "unknown",
+        "Quiz",
+        "We offer piano lessons for adults. Adults are excluded."
+      ],
+      [
+        "nonmatch",
+        "Age",
+        "We run a course for children studying adult pianists. Adults cannot enrol."
+      ],
+      [
+        "match",
+        "Turn",
+        "We no longer sell adult music books. Adult piano lessons remain available."
+      ]
+    ]
+  },
+  {
+    "subject": "wood engraving machines",
+    "rows": [
+      [
+        "match",
+        "Knot",
+        "We sell wood engraving machines. Freight costs are explicitly excluded."
+      ],
+      [
+        "nonmatch",
+        "Book",
+        "We sell wood engraving patterns but never sell machines."
+      ],
+      [
+        "nonmatch",
+        "Foil",
+        "We offer protective cases. We plan to introduce wood engraving machines next year."
+      ],
+      [
+        "unknown",
+        "Moss",
+        "We offer custom tools. Ask us about suitability for engraving."
+      ],
+      [
+        "match",
+        "Plane",
+        "A computer-controlled unit cuts fine patterns in timber using a moving bit."
+      ],
+      [
+        "nonmatch",
+        "Clay",
+        "We supply clay cutters. The list of compatible cutting blades is available upon request."
+      ],
+      [
+        "unknown",
+        "Sole",
+        "Our catalog says we offer wood engraving machines. Our contract says only servicing is included."
+      ]
+    ]
+  },
+  {
+    "subject": "solar panel installation services",
+    "rows": [
+      [
+        "nonmatch",
+        "Grain",
+        "We sell solar panel mounting kits but never install the panels."
+      ],
+      [
+        "unknown",
+        "All",
+        "We supply energy systems. Ask us about additional services."
+      ],
+      [
+        "nonmatch",
+        "June",
+        "Our company fits gas pipes. The schedule is available on request."
+      ],
+      [
+        "match",
+        "Pair",
+        "We provide solar panel installation services. An optional upgrade remains under consideration."
+      ],
+      [
+        "match",
+        "Roof",
+        "We fit photovoltaic modules on rooftops for homeowners."
+      ],
+      [
+        "nonmatch",
+        "Cord",
+        "List of electricians who provide solar panel installation services. We do not install panels."
+      ],
+      [
+        "unknown",
+        "Link",
+        "We advertise solar panel installation services. The contract explicitly excludes all installation."
+      ]
+    ]
+  },
+  {
+    "subject": "ferry tickets",
+    "rows": [
+      [
+        "nonmatch",
+        "Field",
+        "We no longer sell ferry tickets. We offer coach travel instead."
+      ],
+      [
+        "unknown",
+        "Door",
+        "We sell transport passes. Ask whether ferries are covered."
+      ],
+      [
+        "match",
+        "Cover",
+        "We sell ferry tickets on request."
+      ],
+      [
+        "nonmatch",
+        "Round",
+        "A wallet for ferry tickets. Does not include tickets."
+      ],
+      [
+        "match",
+        "Near",
+        "Ferry tickets for people traveling to the island."
+      ],
+      [
+        "nonmatch",
+        "Shore",
+        "A display of trip history from a passenger's ferry tickets."
+      ],
+      [
+        "unknown",
+        "Wide",
+        "We offer ferry tickets. That claim was a mistake."
+      ]
+    ]
+  }
+]

@@ -1,0 +1,235 @@
+{
+  "disabled": {
+    "correct": 21,
+    "count": 48,
+    "macro_f1": 0.3636,
+    "by_label": {
+      "match": {
+        "expected": 11,
+        "predicted": 4,
+        "correct": 4,
+        "f1": 0.53333
+      },
+      "nonmatch": {
+        "expected": 20,
+        "predicted": 0,
+        "correct": 0,
+        "f1": 0.0
+      },
+      "unknown": {
+        "expected": 17,
+        "predicted": 44,
+        "correct": 17,
+        "f1": 0.55738
+      }
+    },
+    "wrong_inclusions": 0,
+    "wrong_inclusion_indices": [],
+    "errors": [
+      1,
+      2,
+      3,
+      5,
+      7,
+      8,
+      10,
+      11,
+      12,
+      15,
+      16,
+      17,
+      18,
+      19,
+      22,
+      25,
+      26,
+      31,
+      32,
+      33,
+      34,
+      37,
+      39,
+      42,
+      43,
+      44,
+      46
+    ],
+    "invoice": {
+      "pairs": 0,
+      "cache_hits": 0,
+      "tokens": 0,
+      "cpu_ms": 0,
+      "elapsed_ms": 0,
+      "unavailable": 0
+    },
+    "groups": {
+      "tools": {
+        "count": 8,
+        "correct": 3,
+        "wrong_inclusions": 0,
+        "complete": false
+      },
+      "software": {
+        "count": 8,
+        "correct": 3,
+        "wrong_inclusions": 0,
+        "complete": false
+      },
+      "financial": {
+        "count": 8,
+        "correct": 3,
+        "wrong_inclusions": 0,
+        "complete": false
+      },
+      "industrial": {
+        "count": 8,
+        "correct": 5,
+        "wrong_inclusions": 0,
+        "complete": false
+      },
+      "education": {
+        "count": 8,
+        "correct": 3,
+        "wrong_inclusions": 0,
+        "complete": false
+      },
+      "language": {
+        "count": 8,
+        "correct": 4,
+        "wrong_inclusions": 0,
+        "complete": false
+      }
+    },
+    "withdrawal_controls": {
+      "inline": {
+        "true_positives": 3,
+        "false_positives": [],
+        "false_negatives": [],
+        "wrong_receipts": 0
+      },
+      "separate": {
+        "true_positives": 3,
+        "false_positives": [],
+        "false_negatives": [],
+        "wrong_receipts": 0
+      },
+      "structured": {
+        "true_positives": 3,
+        "false_positives": [],
+        "false_negatives": []
+      }
+    },
+    "elapsed_s": 0.548,
+    "peak_rss_linux_kib": 70972
+  },
+  "native": {
+    "correct": 44,
+    "count": 48,
+    "macro_f1": 0.9279,
+    "by_label": {
+      "match": {
+        "expected": 11,
+        "predicted": 11,
+        "correct": 11,
+        "f1": 1.0
+      },
+      "nonmatch": {
+        "expected": 20,
+        "predicted": 16,
+        "correct": 16,
+        "f1": 0.88889
+      },
+      "unknown": {
+        "expected": 17,
+        "predicted": 21,
+        "correct": 17,
+        "f1": 0.89474
+      }
+    },
+    "wrong_inclusions": 0,
+    "wrong_inclusion_indices": [],
+    "errors": [
+      11,
+      18,
+      43,
+      44
+    ],
+    "invoice": {
+      "pairs": 102,
+      "cache_hits": 0,
+      "tokens": 2232,
+      "cpu_ms": 17759,
+      "elapsed_ms": 35899,
+      "unavailable": 0
+    },
+    "groups": {
+      "tools": {
+        "count": 8,
+        "correct": 8,
+        "wrong_inclusions": 0,
+        "complete": false
+      },
+      "software": {
+        "count": 8,
+        "correct": 7,
+        "wrong_inclusions": 0,
+        "complete": false
+      },
+      "financial": {
+        "count": 8,
+        "correct": 7,
+        "wrong_inclusions": 0,
+        "complete": false
+      },
+      "industrial": {
+        "count": 8,
+        "correct": 8,
+        "wrong_inclusions": 0,
+        "complete": false
+      },
+      "education": {
+        "count": 8,
+        "correct": 8,
+        "wrong_inclusions": 0,
+        "complete": false
+      },
+      "language": {
+        "count": 8,
+        "correct": 6,
+        "wrong_inclusions": 0,
+        "complete": false
+      }
+    },
+    "withdrawal_controls": {
+      "inline": {
+        "true_positives": 3,
+        "false_positives": [],
+        "false_negatives": [],
+        "wrong_receipts": 0
+      },
+      "separate": {
+        "true_positives": 3,
+        "false_positives": [],
+        "false_negatives": [],
+        "wrong_receipts": 0
+      },
+      "structured": {
+        "true_positives": 3,
+        "false_positives": [],
+        "false_negatives": []
+      }
+    },
+    "elapsed_s": 35.946,
+    "peak_rss_linux_kib": 1105836
+  },
+  "assets": 593587720,
+  "resource_checks": {
+    "confirmed_over_limit": [],
+    "resumed_receipt_identical": true,
+    "disabled_charges": [
+      0,
+      0
+    ]
+  },
+  "data_sha256": "11280c61f88fb96e023ce94d075b6abce2912cda63b75c37676ee125097302b6"
+}

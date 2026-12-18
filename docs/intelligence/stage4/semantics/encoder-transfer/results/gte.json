@@ -1,0 +1,23 @@
+{
+  "model": "gte",
+  "projection_sha256": "1db1cafd6b7ee543da0295d880e672cfb1f7463585ba75d82294554d1de61b9e",
+  "results_sha256": "b73a0dee5bfd1f0f902db94744b9fffb994edef2681529785a36352c1825d8bc",
+  "n": 828,
+  "input_limit": 160,
+  "totals": {
+    "pairs": 1537,
+    "tokens": 42187,
+    "skipped": 0
+  },
+  "versions": {
+    "ort": "1.22.1",
+    "numpy": "2.2.6",
+    "tokenizers": "0.22.2"
+  },
+  "setup_cpu_s": 3.201091979,
+  "cpu_s": 85.042049488,
+  "wall_s": 142.8651085679994,
+  "rss_kib": 296152,
+  "median_us": 137754.5,
+  "p95_us": 355579
+}

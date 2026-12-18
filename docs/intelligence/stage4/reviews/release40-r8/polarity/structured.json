@@ -1,0 +1,808 @@
+{
+  "revision": "860bf9ca9a4917ac557551cb5075dcf3f5044391",
+  "arm": "structured",
+  "mode": "installed",
+  "pin": "937aa960a06ce260ba2ae53a8e34b660e35bbd490e47544865db46e1ca69765b",
+  "cases": [
+    {
+      "item": "pressure gauge",
+      "id": "01",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 3857.028
+    },
+    {
+      "item": "pressure gauge",
+      "id": "02",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 1.545
+    },
+    {
+      "item": "pressure gauge",
+      "id": "03",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 1.708
+    },
+    {
+      "item": "pressure gauge",
+      "id": "04",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 8.172
+    },
+    {
+      "item": "pressure gauge",
+      "id": "05",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 2.397
+    },
+    {
+      "item": "pressure gauge",
+      "id": "06",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 5.568
+    },
+    {
+      "item": "pressure gauge",
+      "id": "07",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 10.735
+    },
+    {
+      "item": "pressure gauge",
+      "id": "08",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 1.531
+    },
+    {
+      "item": "pressure gauge",
+      "id": "09",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 1.438
+    },
+    {
+      "item": "pressure gauge",
+      "id": "10",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 7.258
+    },
+    {
+      "item": "pressure gauge",
+      "id": "11",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 1.955
+    },
+    {
+      "item": "pressure gauge",
+      "id": "12",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 9.332
+    },
+    {
+      "item": "pressure gauge",
+      "id": "13",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 10.751
+    },
+    {
+      "item": "pressure gauge",
+      "id": "14",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 1.308
+    },
+    {
+      "item": "pressure gauge",
+      "id": "15",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 1.053
+    },
+    {
+      "item": "pressure gauge",
+      "id": "16",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 21.427
+    },
+    {
+      "item": "pressure gauge",
+      "id": "17",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 4.499
+    },
+    {
+      "item": "pressure gauge",
+      "id": "18",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 2.019
+    },
+    {
+      "item": "pressure gauge",
+      "id": "19",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 1.955
+    },
+    {
+      "item": "pressure gauge",
+      "id": "20",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 1.913
+    },
+    {
+      "item": "digital balance",
+      "id": "01",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 13.217
+    },
+    {
+      "item": "digital balance",
+      "id": "02",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 1.39
+    },
+    {
+      "item": "digital balance",
+      "id": "03",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 1.516
+    },
+    {
+      "item": "digital balance",
+      "id": "04",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 1.796
+    },
+    {
+      "item": "digital balance",
+      "id": "05",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 2.259
+    },
+    {
+      "item": "digital balance",
+      "id": "06",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 9.835
+    },
+    {
+      "item": "digital balance",
+      "id": "07",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 2.137
+    },
+    {
+      "item": "digital balance",
+      "id": "08",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 13.825
+    },
+    {
+      "item": "digital balance",
+      "id": "09",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 1.622
+    },
+    {
+      "item": "digital balance",
+      "id": "10",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 3.965
+    },
+    {
+      "item": "digital balance",
+      "id": "11",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 2.417
+    },
+    {
+      "item": "digital balance",
+      "id": "12",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 3.821
+    },
+    {
+      "item": "digital balance",
+      "id": "13",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 45.813
+    },
+    {
+      "item": "digital balance",
+      "id": "14",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 2.098
+    },
+    {
+      "item": "digital balance",
+      "id": "15",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 2.074
+    },
+    {
+      "item": "digital balance",
+      "id": "16",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 13.271
+    },
+    {
+      "item": "digital balance",
+      "id": "17",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 1.885
+    },
+    {
+      "item": "digital balance",
+      "id": "18",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 10.944
+    },
+    {
+      "item": "digital balance",
+      "id": "19",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 1.887
+    },
+    {
+      "item": "digital balance",
+      "id": "20",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 10.157
+    },
+    {
+      "item": "ceramic oven",
+      "id": "01",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 5.381
+    },
+    {
+      "item": "ceramic oven",
+      "id": "02",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 1.789
+    },
+    {
+      "item": "ceramic oven",
+      "id": "03",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 1.484
+    },
+    {
+      "item": "ceramic oven",
+      "id": "04",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 1.53
+    },
+    {
+      "item": "ceramic oven",
+      "id": "05",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 2.808
+    },
+    {
+      "item": "ceramic oven",
+      "id": "06",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 2.645
+    },
+    {
+      "item": "ceramic oven",
+      "id": "07",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 4.234
+    },
+    {
+      "item": "ceramic oven",
+      "id": "08",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 21.322
+    },
+    {
+      "item": "ceramic oven",
+      "id": "09",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 1.851
+    },
+    {
+      "item": "ceramic oven",
+      "id": "10",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 2.855
+    },
+    {
+      "item": "ceramic oven",
+      "id": "11",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 4.193
+    },
+    {
+      "item": "ceramic oven",
+      "id": "12",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 2.505
+    },
+    {
+      "item": "ceramic oven",
+      "id": "13",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 2.659
+    },
+    {
+      "item": "ceramic oven",
+      "id": "14",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 1.862
+    },
+    {
+      "item": "ceramic oven",
+      "id": "15",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 2.711
+    },
+    {
+      "item": "ceramic oven",
+      "id": "16",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 3.227
+    },
+    {
+      "item": "ceramic oven",
+      "id": "17",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 2.377
+    },
+    {
+      "item": "ceramic oven",
+      "id": "18",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 2.3
+    },
+    {
+      "item": "ceramic oven",
+      "id": "19",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 2.956
+    },
+    {
+      "item": "ceramic oven",
+      "id": "20",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 32.875
+    },
+    {
+      "item": "cold storage unit",
+      "id": "01",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 10.469
+    },
+    {
+      "item": "cold storage unit",
+      "id": "02",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 2.148
+    },
+    {
+      "item": "cold storage unit",
+      "id": "03",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 50.082
+    },
+    {
+      "item": "cold storage unit",
+      "id": "04",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 1.573
+    },
+    {
+      "item": "cold storage unit",
+      "id": "05",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 12.241
+    },
+    {
+      "item": "cold storage unit",
+      "id": "06",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 4.423
+    },
+    {
+      "item": "cold storage unit",
+      "id": "07",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 2.682
+    },
+    {
+      "item": "cold storage unit",
+      "id": "08",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 3.799
+    },
+    {
+      "item": "cold storage unit",
+      "id": "09",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 1.536
+    },
+    {
+      "item": "cold storage unit",
+      "id": "10",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 16.836
+    },
+    {
+      "item": "cold storage unit",
+      "id": "11",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 1.414
+    },
+    {
+      "item": "cold storage unit",
+      "id": "12",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 2.13
+    },
+    {
+      "item": "cold storage unit",
+      "id": "13",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 1.807
+    },
+    {
+      "item": "cold storage unit",
+      "id": "14",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 33.339
+    },
+    {
+      "item": "cold storage unit",
+      "id": "15",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 14.202
+    },
+    {
+      "item": "cold storage unit",
+      "id": "16",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 2.01
+    },
+    {
+      "item": "cold storage unit",
+      "id": "17",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 28.419
+    },
+    {
+      "item": "cold storage unit",
+      "id": "18",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 3.186
+    },
+    {
+      "item": "cold storage unit",
+      "id": "19",
+      "decision": "match",
+      "comparison": "match",
+      "refused": null,
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 2.587
+    },
+    {
+      "item": "cold storage unit",
+      "id": "20",
+      "decision": "unknown",
+      "comparison": "match",
+      "refused": "Some records could not be classified against the requested entity",
+      "calls": 0,
+      "usage": null,
+      "wall_ms": 1.969
+    }
+  ]
+}

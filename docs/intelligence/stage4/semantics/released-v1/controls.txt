@@ -1,0 +1,28 @@
+# Known broad category | mandated-control
+? semantic | Give me a comprehensive list of [conversational AI platforms].
+? semantic | Identify every [predictive AI platform] in this inventory.
+? semantic | Find all the [AI recording systems] shown here.
+DNN | Reply Road | Conversational AI platform for multilingual customer support.
+PNN | Exchange Circle | A hosted system that uses artificial intelligence to carry on a two-way dialogue with visitors and remember earlier turns.
+PNN | Warm Desk | Run an automated help center where the intelligent assistant replies to customer questions and follows up in their own words.
+DNN | Counter Talk | Conversational AI platform handling natural language chats for mobile apps and websites.
+PNN | Soft Support | Cloud-hosted chatbots converse directly with customers on your website and answer follow-up questions for your staff.
+GDN | Skyline Forecast | Predictive AI platform that estimates demand from historical orders. No dialogue features.
+GPN | Shipment Outlook | This cloud service uses machine learning to predict which shipments will arrive late.
+GDN | Numbers First | Predictive AI platform. It forecasts utility consumption from meter readings. | AI platforms
+GPN | Demand Steps | Online system that generates sales forecasts with machine learning models from last year's transactions.
+GND | Golden Reel | AI recording system that captures calls and automatically adds timestamps. | Conversational AI platforms
+GNP | Room Log | Records spoken meetings and uses artificial intelligence to identify each speaker in the saved recording.
+GND | Dialogue Tape | AI recording system for participants in online conversations. Records only, with no automated replies.
+GNP | Silent Studio | Uses machine learning to capture and automatically index voice recordings made during interviews.
+GNN | Image Store | Non-conversational AI platform for cropping product images.
+GNN | Frame Lake | AI platform for automatic video color grading.
+XNN | Search Point | A non-conversational search portal that returns ranked hyperlinks rather than replying in dialogue.
+ANN | Bright Cases | Headphone covers for agents using a conversational AI platform.
+BNN | Engine Kit | A software development toolkit for building conversational AI platforms. No hosted or working agent is supplied.
+INN | Switch Reply | Connect existing conversational AI platforms to spreadsheets with this connector.
+MNN | Signal Digest | A review newsletter comparing conversational AI platforms.
+OON | Track Together | Combined conversational AI platform and predictive AI platform. It handles two-way customer chat and forecasts demand.
+UUU | Round Table | AI platform for the modern workplace. | AI platforms
+VUU | Home Team AI | Customer conversations, simplified. Learn how our AI solution could help.
+CUU | Tall Counter | A conversational AI platform with two-way dialogue. The same product specification states that interactive conversation is unavailable.

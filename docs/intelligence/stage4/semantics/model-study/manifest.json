@@ -1,0 +1,515 @@
+{
+  "bge": {
+    "files": [
+      {
+        "bytes": 743,
+        "path": "config.json",
+        "sha256": "094f8e891b932f2000c92cfc663bac4c62069f5d8af5b5278c4306aef3084750"
+      },
+      {
+        "bytes": 711396,
+        "path": "tokenizer.json",
+        "sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66"
+      },
+      {
+        "bytes": 94783,
+        "path": "README.md",
+        "sha256": "ddb964361a55c6e5dfca6361615854b260c9c960205d04c7520151aaa1d75837"
+      },
+      {
+        "bytes": 133093490,
+        "path": "onnx/model.onnx",
+        "sha256": "828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35"
+      }
+    ],
+    "license": "mit",
+    "model": "BAAI/bge-small-en-v1.5",
+    "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
+  },
+  "bgem": {
+    "files": [
+      {
+        "bytes": 897,
+        "path": "config.json",
+        "sha256": "f4c7a259d666053207dbea83ed684f86c489da2e3743ad87792dd77dad6ec926"
+      },
+      {
+        "bytes": 17082821,
+        "path": "tokenizer.json",
+        "sha256": "6710678b12670bc442b99edc952c4d996ae309a7020c1fa0096dd245c2faf790"
+      },
+      {
+        "bytes": 3451,
+        "path": "README.md",
+        "sha256": "4ede67bcf52fe1f0ae6475e657a18a2c8db128957198eeda857c6fb35e61969f"
+      },
+      {
+        "bytes": 570866113,
+        "path": "model.onnx",
+        "sha256": "5e105fe5166a4cd0b429dfcc6c49510c3686612f5e3449610277c25f61a234d0"
+      }
+    ],
+    "license": "mit",
+    "model": "23donge/bge-m3-zeroshot-v2.0-onnx-int8",
+    "revision": "43aa9c8091f4a0ffe1b05921b2eaa6e5b789b1be"
+  },
+  "debbase": {
+    "files": [
+      {
+        "bytes": 1016,
+        "path": "config.json",
+        "sha256": "742abfc12ff3b70bc87e9e66e511247903656e0e6481e1d315ed2ba2e87b2dd2"
+      },
+      {
+        "bytes": 8656646,
+        "path": "tokenizer.json",
+        "sha256": "05402ffae6dd382a8491b1d29bfc139bec5d332662e86a026f433ce54c25c202"
+      },
+      {
+        "bytes": 64781,
+        "path": "README.md",
+        "sha256": "d6682c417090754dad4f7151772b4482722dafde4da6585159e2b9ce20d7effa"
+      },
+      {
+        "bytes": 244291155,
+        "path": "onnx/model_quantized.onnx",
+        "sha256": "92425d958ead58f41b127f5b60268bef4c531523e3f8480a7eb1b8f160bde39f"
+      }
+    ],
+    "license": "mit",
+    "model": "MoritzLaurer/deberta-v3-base-zeroshot-v1.1-all-33",
+    "revision": "613e8c52c33e2bc0677ada4ad760f693e5e0f581"
+  },
+  "debc": {
+    "files": [
+      {
+        "bytes": 1052,
+        "path": "config.json",
+        "sha256": "897e756eb59d3183adb505952e7910e7cbc7750a43f3b3747a96b688d2b02a47"
+      },
+      {
+        "bytes": 8656624,
+        "path": "tokenizer.json",
+        "sha256": "5124ef2ead1a10a717703bc436de7f353da76d6340e4587719b42b1693707964"
+      },
+      {
+        "bytes": 2856,
+        "path": "README.md",
+        "sha256": "b6a6dd82d5fee7036e3b815ce1d28458df294d8525fc234fb7e7277b6b79d878"
+      },
+      {
+        "bytes": 244422412,
+        "path": "onnx/model_quint8_avx2.onnx",
+        "sha256": "36784d97274ef019db9f54fd16812f9a460e787703658b0f3b2200999692680b"
+      }
+    ],
+    "license": "apache-2.0",
+    "model": "cross-encoder/nli-deberta-v3-base",
+    "revision": "6c749ce3425cd33b46d187e45b92bbf96ee12ec7"
+  },
+  "deblarge": {
+    "files": [
+      {
+        "bytes": 1019,
+        "path": "config.json",
+        "sha256": "dc431ed56e9cc5278780fb69aa99045d992f03b4f1c82342f1bd7489fd5d64dd"
+      },
+      {
+        "bytes": 8648889,
+        "path": "tokenizer.json",
+        "sha256": "7aa118770f066a74530d161c7d0b994d0629cc0ff3a0df213f184192773f960a"
+      },
+      {
+        "bytes": 64765,
+        "path": "README.md",
+        "sha256": "47a8ad284e95b79fc9927f7e8e813e2fdaee9eae1b4cdfaed83f813c14fe018f"
+      },
+      {
+        "bytes": 642586568,
+        "path": "onnx/model_quantized.onnx",
+        "sha256": "9b90a764fba7ec06ba63c2dd4488acff6c86fbe9dd1bdbd72499e42f531ee400"
+      }
+    ],
+    "license": "mit",
+    "model": "MoritzLaurer/deberta-v3-large-zeroshot-v1.1-all-33",
+    "revision": "c5dca3bda16d30337e493e3e3e5caa19a3e7c8c2"
+  },
+  "debs": {
+    "files": [
+      {
+        "bytes": 1052,
+        "path": "config.json",
+        "sha256": "885d0dceae8fa5c136da9209121ec9eb11160488e840de3bc1f29353674e5712"
+      },
+      {
+        "bytes": 8656624,
+        "path": "tokenizer.json",
+        "sha256": "5124ef2ead1a10a717703bc436de7f353da76d6340e4587719b42b1693707964"
+      },
+      {
+        "bytes": 2864,
+        "path": "README.md",
+        "sha256": "a9aa108025ad1984374c5e80365406bafe331aea5abc30239e1796ec0a7c267d"
+      },
+      {
+        "bytes": 172503005,
+        "path": "onnx/model_quint8_avx2.onnx",
+        "sha256": "03c2221313dc0c3eac9cec1f746d1319d33f2c2901fcce1c0f08f4daac9b6dae"
+      }
+    ],
+    "license": "apache-2.0",
+    "model": "cross-encoder/nli-deberta-v3-small",
+    "revision": "fa2804872c3b4bd748f38c0185cc85775361e735"
+  },
+  "debv2": {
+    "files": [
+      {
+        "bytes": 1016,
+        "path": "config.json",
+        "sha256": "a1c8011b852ae46d6ac26160d358fa595861d261352885f8f7bfcd2811030d9f"
+      },
+      {
+        "bytes": 8656646,
+        "path": "tokenizer.json",
+        "sha256": "05402ffae6dd382a8491b1d29bfc139bec5d332662e86a026f433ce54c25c202"
+      },
+      {
+        "bytes": 21116,
+        "path": "README.md",
+        "sha256": "bd974d885c91d90f96183e86803e80b080ad365cb65307f2ebd9169d2646f08f"
+      },
+      {
+        "bytes": 738563249,
+        "path": "onnx/model.onnx",
+        "sha256": "d46fa6c1addc598abd34af8651120291f51417ddfce45b9d5f70bc32d3efa81c"
+      }
+    ],
+    "license": "mit",
+    "model": "MoritzLaurer/deberta-v3-base-zeroshot-v2.0",
+    "revision": "8e7e5af5983a0ddb1a5b45a38b129ab69e2258e8"
+  },
+  "debx": {
+    "files": [
+      {
+        "bytes": 1053,
+        "path": "config.json",
+        "sha256": "8d9f07bf7ba54a6fc3b1962483056f94c39dcf188db4cf61843e1c88f94b2342"
+      },
+      {
+        "bytes": 8656624,
+        "path": "tokenizer.json",
+        "sha256": "5124ef2ead1a10a717703bc436de7f353da76d6340e4587719b42b1693707964"
+      },
+      {
+        "bytes": 2871,
+        "path": "README.md",
+        "sha256": "4aeb5585a9eeb71b2d572249f9faa22ef3378c6abee3eeaffaae8c961068a2c6"
+      },
+      {
+        "bytes": 87377068,
+        "path": "onnx/model_quint8_avx2.onnx",
+        "sha256": "21b14751a95520953bfcc607ceeb617de7cbeaeb6d60f4c8966716c743985337"
+      }
+    ],
+    "license": "apache-2.0",
+    "model": "cross-encoder/nli-deberta-v3-xsmall",
+    "revision": "a150876415327c80daeff35ca6f68f5ed8cf5c24"
+  },
+  "gte": {
+    "files": [
+      {
+        "bytes": 1333,
+        "path": "config.json",
+        "sha256": "c9316ff715158502dad782f35454eee18de984160618dc30afe7508feb46b7ce"
+      },
+      {
+        "bytes": 3583499,
+        "path": "tokenizer.json",
+        "sha256": "2aea6ff4701d063e7e029b6be695a1659f2caaa2ae4fb0e8b18285818271becd"
+      },
+      {
+        "bytes": 14180,
+        "path": "README.md",
+        "sha256": "02b4dbe7c93b7962270fa44ea8b294986265556ff7dd69492dd708d4a69e606e"
+      },
+      {
+        "bytes": 150871837,
+        "path": "onnx/model_quantized.onnx",
+        "sha256": "ecc6a0ae67cee3d898167802383112d9185ca9250e07bd5d1fa65019b050179d"
+      }
+    ],
+    "license": "apache-2.0",
+    "model": "Alibaba-NLP/gte-reranker-modernbert-base",
+    "revision": "f7481e6055501a30fb19d090657df9ec1f79ab2c"
+  },
+  "marco": {
+    "files": [
+      {
+        "bytes": 794,
+        "path": "config.json",
+        "sha256": "380e02c93f431831be65d99a4e7e5f67c133985bf2e77d9d4eba46847190bacc"
+      },
+      {
+        "bytes": 711396,
+        "path": "tokenizer.json",
+        "sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66"
+      },
+      {
+        "bytes": 3673,
+        "path": "README.md",
+        "sha256": "7c0ec39941d0d1d766ccde671f592971d82fe45b7eea550a80d1ea864ebc3baa"
+      },
+      {
+        "bytes": 23200716,
+        "path": "onnx/model_quint8_avx2.onnx",
+        "sha256": "c80a8b34256ea453093d612e3ac48d3d965a0c0a48c7906709af8b8e28461bf9"
+      }
+    ],
+    "license": "apache-2.0",
+    "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a"
+  },
+  "modern": {
+    "files": [
+      {
+        "bytes": 1469,
+        "path": "config.json",
+        "sha256": "d5c53ad1e5a23066144e958db475b1f8df7e8e45bf0ef6aba8a842c7f6450be1"
+      },
+      {
+        "bytes": 3583228,
+        "path": "tokenizer.json",
+        "sha256": "6c8aaa9a542084f2457eab775d4eeb51f92a70c0fd9de28d5edb0ddec3c08d30"
+      },
+      {
+        "bytes": 3238,
+        "path": "README.md",
+        "sha256": "61818c282758d402513c102a570aacd8f446a74370e1baf3ace9692d3742e736"
+      },
+      {
+        "bytes": 150872614,
+        "path": "onnx/model_quantized.onnx",
+        "sha256": "d49899e1fa3b04701a3e38b8040119d5b089ca9c0774736a23d1f5c9d9e6571f"
+      }
+    ],
+    "license": "apache-2.0",
+    "model": "MoritzLaurer/ModernBERT-base-zeroshot-v2.0",
+    "revision": "d421c4545a438fd006fb43f8b981c5d908faa1e1"
+  },
+  "modernlarge": {
+    "files": [
+      {
+        "bytes": 1471,
+        "path": "config.json",
+        "sha256": "ababd87e19a2c783e08495996e5e32e7d6661ea66686ba41fd02f9e7d46d547f"
+      },
+      {
+        "bytes": 3583228,
+        "path": "tokenizer.json",
+        "sha256": "6c8aaa9a542084f2457eab775d4eeb51f92a70c0fd9de28d5edb0ddec3c08d30"
+      },
+      {
+        "bytes": 3245,
+        "path": "README.md",
+        "sha256": "f5edbc9131c60af9e108be1e2ea2d4edfe75e606218114994059cee65e5f4d1b"
+      },
+      {
+        "bytes": 398075859,
+        "path": "onnx/model_quantized.onnx",
+        "sha256": "4fcd879d3433e2fff506ac86221b4656f6a960653752ee87d087efd3a64cc128"
+      }
+    ],
+    "license": "apache-2.0",
+    "model": "MoritzLaurer/ModernBERT-large-zeroshot-v2.0",
+    "revision": "a51e07b524299e309dd2b88d48b0cfa2bd9ec598"
+  },
+  "mp": {
+    "files": [
+      {
+        "bytes": 571,
+        "path": "config.json",
+        "sha256": "d46a3e04ded82bba22528424480697d394eeda6a27484e08c5bb2bdf5906cfa0"
+      },
+      {
+        "bytes": 466021,
+        "path": "tokenizer.json",
+        "sha256": "b8be2c30ba5dd723a6d5ee26d013da103d5408d92ddcb23747622f9e48f1d842"
+      },
+      {
+        "bytes": 11612,
+        "path": "README.md",
+        "sha256": "89a1a9c3290fe58e76c939b578c48a14331dc7bfcaaf5a53102adb183da6f96a"
+      },
+      {
+        "bytes": 110207323,
+        "path": "onnx/model_quint8_avx2.onnx",
+        "sha256": "aa5c27172d77bbd1cbae3628cbac4b26d7c12adabff25d2d4285d0f29159b237"
+      }
+    ],
+    "license": "apache-2.0",
+    "model": "sentence-transformers/all-mpnet-base-v2",
+    "revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130"
+  },
+  "nli": {
+    "files": [
+      {
+        "bytes": 875,
+        "path": "config.json",
+        "sha256": "8b0e41caff7567c0f53e6983f35591c3dec59507c9173ab125c5823394fb57f3"
+      },
+      {
+        "bytes": 1356048,
+        "path": "tokenizer.json",
+        "sha256": "82139106e603ee4e1d5bc99d056ccbed5a92bc24848b1b5a7137c26e00d0dbf6"
+      },
+      {
+        "bytes": 2695,
+        "path": "README.md",
+        "sha256": "1a6e3f880df3584acc1b209c7c667eb22cb7ddd98ab56a5905dda5cfc446ddd1"
+      },
+      {
+        "bytes": 82823063,
+        "path": "onnx/model_quint8_avx2.onnx",
+        "sha256": "44391a5241a62e0083c1a8899a71e69a092b95aea5ba89e14062925468eceac7"
+      }
+    ],
+    "license": "apache-2.0",
+    "model": "cross-encoder/nli-MiniLM2-L6-H768",
+    "revision": "b95119ce93d3e065de6214e38cd4a97b0f2f2c6d"
+  },
+  "para": {
+    "files": [
+      {
+        "bytes": 629,
+        "path": "config.json",
+        "sha256": "aed58fca2ba858ac31c042053f99deff1717ca0e7430335d316d58b2d13a046b"
+      },
+      {
+        "bytes": 466081,
+        "path": "tokenizer.json",
+        "sha256": "5fd1c882abbd30517dced455a2c9768945ec726b96727927e4959348d9de550b"
+      },
+      {
+        "bytes": 3513,
+        "path": "README.md",
+        "sha256": "8de1a9ab4f83f29f1ea01d12b4e1c03d18781d3c0fabbd4044c01bd67dd40f78"
+      },
+      {
+        "bytes": 23046789,
+        "path": "onnx/model_quint8_avx2.onnx",
+        "sha256": "7d2e9f4180455601b4ebb64602ba667f551c87f16e791550479346851b6e4787"
+      }
+    ],
+    "license": "apache-2.0",
+    "model": "sentence-transformers/paraphrase-MiniLM-L6-v2",
+    "revision": "c9a2bfebc254878aee8c3aca9e6844d5bbb102d1"
+  },
+  "robc": {
+    "files": [
+      {
+        "bytes": 702,
+        "path": "config.json",
+        "sha256": "20b692ce487e9ae8f5e97d08c795eed4ba6fb6a5f89fd67f64880dbd232d8da4"
+      },
+      {
+        "bytes": 3558642,
+        "path": "tokenizer.json",
+        "sha256": "2bb1a22cfbe25b8e5a232b7fc4d7fc5073923b45724a5f813b00811bb6620f66"
+      },
+      {
+        "bytes": 2652,
+        "path": "README.md",
+        "sha256": "2467ea92656cd8dd520f858d32eca51a70ab1fd0d9215b0a640a36d2e041c28d"
+      },
+      {
+        "bytes": 126019378,
+        "path": "onnx/model_quint8_avx2.onnx",
+        "sha256": "0243ee7d1d5a5cfa7d8b7dff2691d06b2c483995150888f1b1533fe75f99c68f"
+      }
+    ],
+    "license": "apache-2.0",
+    "model": "cross-encoder/nli-roberta-base",
+    "revision": "1be0567456f0543475805e758725f151f283705a"
+  },
+  "rr": {
+    "files": [
+      {
+        "bytes": 968,
+        "path": "config.json",
+        "sha256": "470a53befc79da411cc04e466770d9f219f3c14adb276bfa0a58df28774ceade"
+      },
+      {
+        "bytes": 8649139,
+        "path": "tokenizer.json",
+        "sha256": "305674b4d785287feecfb5f73f24aa75e9b57c87c579cfe24fbd207987d4b4c4"
+      },
+      {
+        "bytes": 49546,
+        "path": "README.md",
+        "sha256": "7d0553b55a91f07a820125a5f4ec547489e50493fa2d2d6624fcc0f5725d1c7f"
+      },
+      {
+        "bytes": 87245802,
+        "path": "onnx/model_quantized.onnx",
+        "sha256": "15ef19a6de90be7d52b627f2c784107bd806e64826450f41fb75fa4f0179ab30"
+      }
+    ],
+    "license": "apache-2.0",
+    "model": "mixedbread-ai/mxbai-rerank-xsmall-v1",
+    "revision": "b5c6e9da73abc3711f593f705371cdbe9e0fe422"
+  },
+  "st": {
+    "files": [
+      {
+        "bytes": 612,
+        "path": "config.json",
+        "sha256": "953f9c0d463486b10a6871cc2fd59f223b2c70184f49815e7efbcab5d8908b41"
+      },
+      {
+        "bytes": 466247,
+        "path": "tokenizer.json",
+        "sha256": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037"
+      },
+      {
+        "bytes": 10502,
+        "path": "README.md",
+        "sha256": "dcd602d2fd35c203a247304a06fec6654a12f7941b739f9221a064fe8dc3b7f0"
+      },
+      {
+        "bytes": 23046789,
+        "path": "onnx/model_quint8_avx2.onnx",
+        "sha256": "b941bf19f1f1283680f449fa6a7336bb5600bdcd5f84d10ddc5cd72218a0fd21"
+      }
+    ],
+    "license": "apache-2.0",
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+  },
+  "zero": {
+    "files": [
+      {
+        "bytes": 1017,
+        "path": "config.json",
+        "sha256": "dc6de98193d85d4c45f96724e6dd3672b897af3f1592e02625b9a71be795887b"
+      },
+      {
+        "bytes": 8656646,
+        "path": "tokenizer.json",
+        "sha256": "05402ffae6dd382a8491b1d29bfc139bec5d332662e86a026f433ce54c25c202"
+      },
+      {
+        "bytes": 2879,
+        "path": "README.md",
+        "sha256": "07134727f6e5a3f726ee869f7ff3b2700ca9d9f70b462746c73ac7e485eee606"
+      },
+      {
+        "bytes": 87246195,
+        "path": "onnx/model_quantized.onnx",
+        "sha256": "1fbf78872ceab4e8003eaa0696896008c019d5a239be734c5d6230f312ad480e"
+      }
+    ],
+    "license": "mit",
+    "model": "MoritzLaurer/deberta-v3-xsmall-zeroshot-v1.1-all-33",
+    "revision": "262ae02f29173eec1c250f90804dc7edc677dcff"
+  }
+}

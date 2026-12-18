@@ -1,0 +1,21 @@
+id	header	value	allow
+01	Claim status	Correct	1
+02	Claim status	Incorrect	0
+03	Claim status	False	0
+04	Claim status	Retracted	0
+05	Description valid	Yes	1
+06	Description valid	No	0
+07	Actual {item} included	Yes	1
+08	Actual {item} included	No	0
+09	{item} sold separately	Yes	0
+10	{item} sold separately	No	1
+11	Accessory only	Yes	0
+12	Accessory only	No	1
+13	Correction	That statement is incorrect.	0
+14	Verification	The statement is correct.	1
+15	Remarks	We supply only an accessory.	0
+16	Remarks	We also supply an accessory.	1
+17	Optional accessories included	No	1
+18	Accessories sold separately	Yes	1
+19	Remarks	The claim has been verified.	1
+20	Remarks	The claim has been dismissed as false.	0

@@ -1,0 +1,5 @@
+# Known-domain companion
+
+The assignment explicitly names the original category family and three neighboring classes. This separate companion exercises multiple interpretations of one catalog and designated generic negative controls. It is scored separately, excluded from unseen macro F1 and reported as regression evidence. The original frozen directory workflow is a separate test. Nothing in this companion substitutes for the original browser or recovery tests.
+
+The same strict projection, detached grader and membership metrics apply. For this companion, report counts for all designated negative controls, explicitly identify any unsupported matches and distinguish justified abstention from definite rejection. An unrecognized or non-definite verdict on a designated decidable negative counts as an error. An exact-label operation is absent and unavailable as a diagnostic on this panel. A single catalog does not permit meaningful between-catalog uncertainty estimation. Its bootstrap interval is mechanically degenerate. Keep all companion data separate until authorized evaluation.

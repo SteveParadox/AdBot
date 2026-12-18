@@ -1,0 +1,7473 @@
+{
+  "panel": "reserve",
+  "panel_sha256": "84898ad8164aadbc80298134be6fdd7abcf682b85f08b42db8aa4ef19c30d286",
+  "revision": "e0d4ba46899748af7e03f64b48e8b8b82b8e7f95",
+  "evaluation_harness_sha256": "327a34df87a0781d7ee2367bd17c9572ba6e2f69be4e7c1e0cdd0dd9ae6fedb0",
+  "worker_sha256": "6ebc6ee2b1031e8d9c8befd823579004ee7e0b5dca7bb109c8879f2154c9abca",
+  "image": "sha256:c92b6727b82477d1495461898dfd6d8ab45a3d1f076c9b1523abbe3e79752482",
+  "mode": "installed",
+  "input_sha256": "871afe21dabda4be2c574f83235b6217c8cd7defb9c1c3272ce85e73d42402b5",
+  "limits": {
+    "cpus": 1.0,
+    "per_process_as_mib": 2048,
+    "per_uid_nproc": 64,
+    "tmpfs_mib": 128,
+    "seconds": 1200,
+    "enforcement": "worker_affinity_and_hard_rlimits",
+    "max_batch_size": 64,
+    "network": "none",
+    "user": 1000,
+    "root_read_only": true
+  },
+  "utc": "2026-12-17T23:10:59.796781+00:00",
+  "app_tree": "7715fe01288803f1010b409de4657f2fb066e3bb",
+  "asset": {
+    "version": "membership-v1-596d35055680d64f",
+    "hashes": {
+      "a150876415327c80daeff35ca6f68f5ed8cf5c24/model_quint8_avx2.onnx": "21b14751a95520953bfcc607ceeb617de7cbeaeb6d60f4c8966716c743985337",
+      "a150876415327c80daeff35ca6f68f5ed8cf5c24/tokenizer.json": "5124ef2ead1a10a717703bc436de7f353da76d6340e4587719b42b1693707964",
+      "a51e07b524299e309dd2b88d48b0cfa2bd9ec598/model_quantized.onnx": "4fcd879d3433e2fff506ac86221b4656f6a960653752ee87d087efd3a64cc128",
+      "a51e07b524299e309dd2b88d48b0cfa2bd9ec598/tokenizer.json": "6c8aaa9a542084f2457eab775d4eeb51f92a70c0fd9de28d5edb0ddec3c08d30",
+      "installed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "bytes": 497692779
+  },
+  "elapsed_with_container_s": 218.2116940900014,
+  "exit_code": 0,
+  "stdout_sha256": "711a8db8de74f3b4faab2e760d41def54345e0716c97410d4914ce1ab56c8b8e",
+  "stderr_bytes": 0,
+  "predictions_sha256": "8bf87094fd2213983ac9eebe0752f492bc7d438254367bc6793d81920bed1744",
+  "receipts_sha256": "50ad4bebaf440c67a0bf6672512e348c85ed66d9f212be49c2eca2df85d7af2b",
+  "summary": {
+    "primary_semantic_macro_f1": {
+      "actual": 0.826254176884429,
+      "minimum": 0.9,
+      "passed": false
+    },
+    "catalog_resampling": {
+      "unit": "catalog",
+      "draws": 10000,
+      "seed": 970121,
+      "n": 18,
+      "percentile_95": [
+        0.7868120664243659,
+        0.8680564361678913
+      ]
+    },
+    "positive_class_macro_f1": 0.8364770150484436,
+    "reviewer_diagnostics": {
+      "weakest_task": {
+        "actual": 0.6190476190476191,
+        "minimum": 0.6,
+        "passed": true
+      },
+      "match_precision": {
+        "actual": 0.8317757009345794,
+        "minimum": 0.95,
+        "passed": false
+      },
+      "coverage": {
+        "actual": 0.8978723404255319,
+        "minimum": 0.9,
+        "passed": false
+      },
+      "utility": {
+        "actual": 0.8085106382978723,
+        "minimum": 0.9,
+        "passed": false
+      },
+      "paraphrase_recall": {
+        "actual": 0.7142857142857143,
+        "minimum": 0.8,
+        "passed": false
+      },
+      "appropriate_abstention": {
+        "actual": 0.7551020408163265,
+        "minimum": 0.75,
+        "passed": true
+      },
+      "generic_negatives_not_matched": {
+        "actual": 1.0,
+        "minimum": 1.0,
+        "passed": true
+      },
+      "exact_operation_accuracy": {
+        "actual": 1.0,
+        "minimum": 1.0,
+        "passed": true
+      }
+    },
+    "semantic": {
+      "assessments": 284,
+      "distinct_records": 236,
+      "tasks": 21,
+      "correct": {
+        "successes": 227,
+        "n": 284,
+        "rate": 0.7992957746478874,
+        "wilson_95": [
+          0.7488589438684647,
+          0.8417439550207418
+        ]
+      },
+      "covered": {
+        "successes": 211,
+        "n": 235,
+        "rate": 0.8978723404255319,
+        "wilson_95": [
+          0.8525399383518598,
+          0.930406208951599
+        ]
+      },
+      "useful": {
+        "successes": 190,
+        "n": 235,
+        "rate": 0.8085106382978723,
+        "wilson_95": [
+          0.7534016378781885,
+          0.853695642116472
+        ]
+      },
+      "balanced_f1": 0.8303804264457739,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 89,
+            "n": 107,
+            "rate": 0.8317757009345794,
+            "wilson_95": [
+              0.7496966516487615,
+              0.8908578913481449
+            ]
+          },
+          "recall": {
+            "successes": 89,
+            "n": 105,
+            "rate": 0.8476190476190476,
+            "wilson_95": [
+              0.7667269516059733,
+              0.9039733568147421
+            ]
+          },
+          "f1": 0.839622641509434
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 101,
+            "n": 116,
+            "rate": 0.8706896551724138,
+            "wilson_95": [
+              0.7975686759498717,
+              0.9200460864728113
+            ]
+          },
+          "recall": {
+            "successes": 101,
+            "n": 130,
+            "rate": 0.7769230769230769,
+            "wilson_95": [
+              0.6979992955195978,
+              0.839950609049641
+            ]
+          },
+          "f1": 0.8211382113821138
+        },
+        "unknown": {
+          "precision": {
+            "successes": 37,
+            "n": 61,
+            "rate": 0.6065573770491803,
+            "wilson_95": [
+              0.4811725262897927,
+              0.7193164854696266
+            ]
+          },
+          "recall": {
+            "successes": 37,
+            "n": 49,
+            "rate": 0.7551020408163265,
+            "wilson_95": [
+              0.6191368101239646,
+              0.8539765474166002
+            ]
+          },
+          "f1": 0.6727272727272727
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 89,
+          "nonmatch": 6,
+          "unknown": 10
+        },
+        "nonmatch": {
+          "match": 15,
+          "nonmatch": 101,
+          "unknown": 14
+        },
+        "unknown": {
+          "match": 3,
+          "nonmatch": 9,
+          "unknown": 37
+        }
+      }
+    },
+    "literal": {
+      "assessments": 25,
+      "distinct_records": 25,
+      "tasks": 2,
+      "correct": {
+        "successes": 25,
+        "n": 25,
+        "rate": 1.0,
+        "wilson_95": [
+          0.8668077490609579,
+          1
+        ]
+      },
+      "covered": {
+        "successes": 25,
+        "n": 25,
+        "rate": 1.0,
+        "wilson_95": [
+          0.8668077490609579,
+          1
+        ]
+      },
+      "useful": {
+        "successes": 25,
+        "n": 25,
+        "rate": 1.0,
+        "wilson_95": [
+          0.8668077490609579,
+          1
+        ]
+      },
+      "balanced_f1": 1.0,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 15,
+            "n": 15,
+            "rate": 1.0,
+            "wilson_95": [
+              0.7961166989641603,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 15,
+            "n": 15,
+            "rate": 1.0,
+            "wilson_95": [
+              0.7961166989641603,
+              1
+            ]
+          },
+          "f1": 1.0
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 10,
+            "n": 10,
+            "rate": 1.0,
+            "wilson_95": [
+              0.7224672001371217,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 10,
+            "n": 10,
+            "rate": 1.0,
+            "wilson_95": [
+              0.7224672001371217,
+              1
+            ]
+          },
+          "f1": 1.0
+        },
+        "unknown": {
+          "precision": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": null
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 15,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 10,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        }
+      }
+    },
+    "paraphrase_recall": {
+      "successes": 30,
+      "n": 42,
+      "rate": 0.7142857142857143,
+      "wilson_95": [
+        0.5643279073180506,
+        0.8283297537395067
+      ]
+    },
+    "negative_controls_not_matched": {
+      "successes": 4,
+      "n": 4,
+      "rate": 1.0,
+      "wilson_95": [
+        0.5101091635454165,
+        1
+      ]
+    },
+    "contrasts_semantic": {
+      "successes": 13,
+      "n": 24,
+      "rate": 0.5416666666666666,
+      "wilson_95": [
+        0.35074865358919954,
+        0.721086662687886
+      ]
+    },
+    "contrasts_all_modes": {
+      "successes": 23,
+      "n": 34,
+      "rate": 0.6764705882352942,
+      "wilson_95": [
+        0.5084289459390867,
+        0.8086835643597421
+      ]
+    },
+    "confidence": null
+  },
+  "by_task": {
+    "077f41bcf2cd23de": {
+      "catalog": "film-post",
+      "domain": "Creative software",
+      "assessments": 14,
+      "distinct_records": 14,
+      "tasks": 1,
+      "correct": {
+        "successes": 12,
+        "n": 14,
+        "rate": 0.8571428571428571,
+        "wilson_95": [
+          0.6005862050303045,
+          0.9599060787285337
+        ]
+      },
+      "covered": {
+        "successes": 10,
+        "n": 11,
+        "rate": 0.9090909090909091,
+        "wilson_95": [
+          0.6226415635484137,
+          0.9837678271141146
+        ]
+      },
+      "useful": {
+        "successes": 10,
+        "n": 11,
+        "rate": 0.9090909090909091,
+        "wilson_95": [
+          0.6226415635484137,
+          0.9837678271141146
+        ]
+      },
+      "balanced_f1": 0.9,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "recall": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "f1": 0.8
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 6,
+            "n": 6,
+            "rate": 1.0,
+            "wilson_95": [
+              0.6096657120978477,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 6,
+            "n": 6,
+            "rate": 1.0,
+            "wilson_95": [
+              0.6096657120978477,
+              1
+            ]
+          },
+          "f1": 1.0
+        },
+        "unknown": {
+          "precision": {
+            "successes": 2,
+            "n": 3,
+            "rate": 0.6666666666666666,
+            "wilson_95": [
+              0.20765960080205476,
+              0.9385080552796013
+            ]
+          },
+          "recall": {
+            "successes": 2,
+            "n": 3,
+            "rate": 0.6666666666666666,
+            "wilson_95": [
+              0.20765960080205476,
+              0.9385080552796013
+            ]
+          },
+          "f1": 0.6666666666666666
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 4,
+          "nonmatch": 0,
+          "unknown": 1
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 6,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 1,
+          "nonmatch": 0,
+          "unknown": 2
+        }
+      }
+    },
+    "1a230811d8735c71": {
+      "catalog": "tilling",
+      "domain": "Agriculture",
+      "assessments": 16,
+      "distinct_records": 16,
+      "tasks": 1,
+      "correct": {
+        "successes": 14,
+        "n": 16,
+        "rate": 0.875,
+        "wilson_95": [
+          0.6397717273424206,
+          0.9650225122567584
+        ]
+      },
+      "covered": {
+        "successes": 13,
+        "n": 14,
+        "rate": 0.9285714285714286,
+        "wilson_95": [
+          0.6853129557584975,
+          0.9872777847521086
+        ]
+      },
+      "useful": {
+        "successes": 13,
+        "n": 14,
+        "rate": 0.9285714285714286,
+        "wilson_95": [
+          0.6853129557584975,
+          0.9872777847521086
+        ]
+      },
+      "balanced_f1": 0.9444444444444444,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "f1": 1.0
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 8,
+            "n": 9,
+            "rate": 0.8888888888888888,
+            "wilson_95": [
+              0.5650002944233536,
+              0.9801091123614543
+            ]
+          },
+          "recall": {
+            "successes": 8,
+            "n": 9,
+            "rate": 0.8888888888888888,
+            "wilson_95": [
+              0.5650002944233536,
+              0.9801091123614543
+            ]
+          },
+          "f1": 0.8888888888888888
+        },
+        "unknown": {
+          "precision": {
+            "successes": 1,
+            "n": 2,
+            "rate": 0.5,
+            "wilson_95": [
+              0.0945312057342346,
+              0.9054687942657654
+            ]
+          },
+          "recall": {
+            "successes": 1,
+            "n": 2,
+            "rate": 0.5,
+            "wilson_95": [
+              0.0945312057342346,
+              0.9054687942657654
+            ]
+          },
+          "f1": 0.5
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 5,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 8,
+          "unknown": 1
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 1,
+          "unknown": 1
+        }
+      }
+    },
+    "1e83a936b59b8f2c": {
+      "catalog": "welded-joints",
+      "domain": "Manufacturing",
+      "assessments": 13,
+      "distinct_records": 13,
+      "tasks": 1,
+      "correct": {
+        "successes": 10,
+        "n": 13,
+        "rate": 0.7692307692307693,
+        "wilson_95": [
+          0.4974362405327325,
+          0.9182047128150121
+        ]
+      },
+      "covered": {
+        "successes": 8,
+        "n": 10,
+        "rate": 0.8,
+        "wilson_95": [
+          0.4901624715366502,
+          0.943317848545623
+        ]
+      },
+      "useful": {
+        "successes": 7,
+        "n": 10,
+        "rate": 0.7,
+        "wilson_95": [
+          0.3967781474611527,
+          0.8922087325936959
+        ]
+      },
+      "balanced_f1": 0.7777777777777777,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454165,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "f1": 0.8888888888888888
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 3,
+            "n": 4,
+            "rate": 0.75,
+            "wilson_95": [
+              0.3006418425824106,
+              0.9544127391902977
+            ]
+          },
+          "recall": {
+            "successes": 3,
+            "n": 5,
+            "rate": 0.6,
+            "wilson_95": [
+              0.23072428127601946,
+              0.8823792257673483
+            ]
+          },
+          "f1": 0.6666666666666666
+        },
+        "unknown": {
+          "precision": {
+            "successes": 3,
+            "n": 5,
+            "rate": 0.6,
+            "wilson_95": [
+              0.23072428127601946,
+              0.8823792257673483
+            ]
+          },
+          "recall": {
+            "successes": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449681,
+              1
+            ]
+          },
+          "f1": 0.75
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 4,
+          "nonmatch": 1,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 3,
+          "unknown": 2
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 3
+        }
+      }
+    },
+    "2a22895f76364a06": {
+      "catalog": "study-abroad",
+      "domain": "Scholarships",
+      "assessments": 12,
+      "distinct_records": 12,
+      "tasks": 1,
+      "correct": {
+        "successes": 10,
+        "n": 12,
+        "rate": 0.8333333333333334,
+        "wilson_95": [
+          0.5519691377470349,
+          0.9530348578161448
+        ]
+      },
+      "covered": {
+        "successes": 9,
+        "n": 10,
+        "rate": 0.9,
+        "wilson_95": [
+          0.595849973204771,
+          0.9821237869049263
+        ]
+      },
+      "useful": {
+        "successes": 8,
+        "n": 10,
+        "rate": 0.8,
+        "wilson_95": [
+          0.4901624715366502,
+          0.943317848545623
+        ]
+      },
+      "balanced_f1": 0.8295454545454546,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 5,
+            "n": 6,
+            "rate": 0.8333333333333334,
+            "wilson_95": [
+              0.4364971778135397,
+              0.9699466302516921
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "f1": 0.9090909090909091
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449681,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 3,
+            "n": 5,
+            "rate": 0.6,
+            "wilson_95": [
+              0.23072428127601946,
+              0.8823792257673483
+            ]
+          },
+          "f1": 0.75
+        },
+        "unknown": {
+          "precision": {
+            "successes": 2,
+            "n": 3,
+            "rate": 0.6666666666666666,
+            "wilson_95": [
+              0.20765960080205476,
+              0.9385080552796013
+            ]
+          },
+          "recall": {
+            "successes": 2,
+            "n": 2,
+            "rate": 1.0,
+            "wilson_95": [
+              0.34238022750666547,
+              1
+            ]
+          },
+          "f1": 0.8
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 5,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 1,
+          "nonmatch": 3,
+          "unknown": 1
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 2
+        }
+      }
+    },
+    "2b0c4fcc686cc4b0": {
+      "catalog": "rotor-check",
+      "domain": "Renewable energy",
+      "assessments": 12,
+      "distinct_records": 12,
+      "tasks": 1,
+      "correct": {
+        "successes": 10,
+        "n": 12,
+        "rate": 0.8333333333333334,
+        "wilson_95": [
+          0.5519691377470349,
+          0.9530348578161448
+        ]
+      },
+      "covered": {
+        "successes": 10,
+        "n": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371217,
+          1
+        ]
+      },
+      "useful": {
+        "successes": 9,
+        "n": 10,
+        "rate": 0.9,
+        "wilson_95": [
+          0.595849973204771,
+          0.9821237869049263
+        ]
+      },
+      "balanced_f1": 0.8545454545454545,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 5,
+            "n": 6,
+            "rate": 0.8333333333333334,
+            "wilson_95": [
+              0.4364971778135397,
+              0.9699466302516921
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "f1": 0.9090909090909091
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "recall": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "f1": 0.8
+        },
+        "unknown": {
+          "precision": {
+            "successes": 1,
+            "n": 1,
+            "rate": 1.0,
+            "wilson_95": [
+              0.20654931437724647,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 1,
+            "n": 2,
+            "rate": 0.5,
+            "wilson_95": [
+              0.0945312057342346,
+              0.9054687942657654
+            ]
+          },
+          "f1": 0.6666666666666666
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 5,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 1,
+          "nonmatch": 4,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 1,
+          "unknown": 1
+        }
+      }
+    },
+    "2cccb811cda0fe7b": {
+      "catalog": "staff-expenses",
+      "domain": "Financial software",
+      "assessments": 16,
+      "distinct_records": 16,
+      "tasks": 1,
+      "correct": {
+        "successes": 10,
+        "n": 16,
+        "rate": 0.625,
+        "wilson_95": [
+          0.3864104054550331,
+          0.8151876744113599
+        ]
+      },
+      "covered": {
+        "successes": 11,
+        "n": 14,
+        "rate": 0.7857142857142857,
+        "wilson_95": [
+          0.5241076941340045,
+          0.9242861328730662
+        ]
+      },
+      "useful": {
+        "successes": 9,
+        "n": 14,
+        "rate": 0.6428571428571429,
+        "wilson_95": [
+          0.38764423103908024,
+          0.8365526824644551
+        ]
+      },
+      "balanced_f1": 0.696969696969697,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 4,
+            "n": 6,
+            "rate": 0.6666666666666666,
+            "wilson_95": [
+              0.29999331513839944,
+              0.9032285888942164
+            ]
+          },
+          "recall": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "f1": 0.7272727272727273
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 5,
+            "n": 6,
+            "rate": 0.8333333333333334,
+            "wilson_95": [
+              0.4364971778135397,
+              0.9699466302516921
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 9,
+            "rate": 0.5555555555555556,
+            "wilson_95": [
+              0.26665129349549893,
+              0.8112214789023308
+            ]
+          },
+          "f1": 0.6666666666666666
+        },
+        "unknown": {
+          "precision": {
+            "successes": 1,
+            "n": 4,
+            "rate": 0.25,
+            "wilson_95": [
+              0.04558726080970237,
+              0.6993581574175894
+            ]
+          },
+          "recall": {
+            "successes": 1,
+            "n": 2,
+            "rate": 0.5,
+            "wilson_95": [
+              0.0945312057342346,
+              0.9054687942657654
+            ]
+          },
+          "f1": 0.3333333333333333
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 4,
+          "nonmatch": 0,
+          "unknown": 1
+        },
+        "nonmatch": {
+          "match": 2,
+          "nonmatch": 5,
+          "unknown": 2
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 1,
+          "unknown": 1
+        }
+      }
+    },
+    "3486e2da9886e534": {
+      "catalog": "brand-office",
+      "domain": "Professional services",
+      "assessments": 13,
+      "distinct_records": 13,
+      "tasks": 1,
+      "correct": {
+        "successes": 8,
+        "n": 13,
+        "rate": 0.6153846153846154,
+        "wilson_95": [
+          0.35522891512666305,
+          0.8229029220223705
+        ]
+      },
+      "covered": {
+        "successes": 6,
+        "n": 10,
+        "rate": 0.6,
+        "wilson_95": [
+          0.3126737697336645,
+          0.8318196702937596
+        ]
+      },
+      "useful": {
+        "successes": 5,
+        "n": 10,
+        "rate": 0.5,
+        "wilson_95": [
+          0.23659309051256924,
+          0.7634069094874307
+        ]
+      },
+      "balanced_f1": 0.6190476190476191,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 3,
+            "n": 4,
+            "rate": 0.75,
+            "wilson_95": [
+              0.3006418425824106,
+              0.9544127391902977
+            ]
+          },
+          "recall": {
+            "successes": 3,
+            "n": 5,
+            "rate": 0.6,
+            "wilson_95": [
+              0.23072428127601946,
+              0.8823792257673483
+            ]
+          },
+          "f1": 0.6666666666666666
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 2,
+            "n": 2,
+            "rate": 1.0,
+            "wilson_95": [
+              0.34238022750666547,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 2,
+            "n": 5,
+            "rate": 0.4,
+            "wilson_95": [
+              0.11762077423265174,
+              0.7692757187239805
+            ]
+          },
+          "f1": 0.5714285714285714
+        },
+        "unknown": {
+          "precision": {
+            "successes": 3,
+            "n": 7,
+            "rate": 0.42857142857142855,
+            "wilson_95": [
+              0.15821985525147414,
+              0.7495416354723365
+            ]
+          },
+          "recall": {
+            "successes": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449681,
+              1
+            ]
+          },
+          "f1": 0.6
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 3,
+          "nonmatch": 0,
+          "unknown": 2
+        },
+        "nonmatch": {
+          "match": 1,
+          "nonmatch": 2,
+          "unknown": 2
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 3
+        }
+      }
+    },
+    "37f1ef8f0655f52c": {
+      "catalog": "cleaning-aisle",
+      "domain": "Industrial equipment",
+      "assessments": 13,
+      "distinct_records": 13,
+      "tasks": 1,
+      "correct": {
+        "successes": 12,
+        "n": 13,
+        "rate": 0.9230769230769231,
+        "wilson_95": [
+          0.6668604907890129,
+          0.9862895787574428
+        ]
+      },
+      "covered": {
+        "successes": 11,
+        "n": 11,
+        "rate": 1.0,
+        "wilson_95": [
+          0.741167033031979,
+          1
+        ]
+      },
+      "useful": {
+        "successes": 11,
+        "n": 11,
+        "rate": 1.0,
+        "wilson_95": [
+          0.741167033031979,
+          1
+        ]
+      },
+      "balanced_f1": 0.9615384615384616,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "f1": 1.0
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 6,
+            "n": 7,
+            "rate": 0.8571428571428571,
+            "wilson_95": [
+              0.486872170725691,
+              0.9743203756552554
+            ]
+          },
+          "recall": {
+            "successes": 6,
+            "n": 6,
+            "rate": 1.0,
+            "wilson_95": [
+              0.6096657120978477,
+              1
+            ]
+          },
+          "f1": 0.9230769230769231
+        },
+        "unknown": {
+          "precision": {
+            "successes": 1,
+            "n": 1,
+            "rate": 1.0,
+            "wilson_95": [
+              0.20654931437724647,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 1,
+            "n": 2,
+            "rate": 0.5,
+            "wilson_95": [
+              0.0945312057342346,
+              0.9054687942657654
+            ]
+          },
+          "f1": 0.6666666666666666
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 5,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 6,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 1,
+          "unknown": 1
+        }
+      }
+    },
+    "3a2379891edb1eb8": {
+      "catalog": "cycle-hire",
+      "domain": "Urban transport",
+      "assessments": 12,
+      "distinct_records": 12,
+      "tasks": 1,
+      "correct": {
+        "successes": 12,
+        "n": 12,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7575059933447693,
+          1
+        ]
+      },
+      "covered": {
+        "successes": 10,
+        "n": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371217,
+          1
+        ]
+      },
+      "useful": {
+        "successes": 10,
+        "n": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371217,
+          1
+        ]
+      },
+      "balanced_f1": 1.0,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "f1": 1.0
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "f1": 1.0
+        },
+        "unknown": {
+          "precision": {
+            "successes": 2,
+            "n": 2,
+            "rate": 1.0,
+            "wilson_95": [
+              0.34238022750666547,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 2,
+            "n": 2,
+            "rate": 1.0,
+            "wilson_95": [
+              0.34238022750666547,
+              1
+            ]
+          },
+          "f1": 1.0
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 5,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 5,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 2
+        }
+      }
+    },
+    "42e1c648d8df9251": {
+      "catalog": "staff-expenses",
+      "domain": "Financial software",
+      "assessments": 16,
+      "distinct_records": 16,
+      "tasks": 1,
+      "correct": {
+        "successes": 12,
+        "n": 16,
+        "rate": 0.75,
+        "wilson_95": [
+          0.505016834644919,
+          0.898179325087867
+        ]
+      },
+      "covered": {
+        "successes": 12,
+        "n": 13,
+        "rate": 0.9230769230769231,
+        "wilson_95": [
+          0.6668604907890129,
+          0.9862895787574428
+        ]
+      },
+      "useful": {
+        "successes": 11,
+        "n": 13,
+        "rate": 0.8461538461538461,
+        "wilson_95": [
+          0.5776536898051826,
+          0.9567418216419173
+        ]
+      },
+      "balanced_f1": 0.8117647058823529,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "recall": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "f1": 0.8
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 7,
+            "n": 9,
+            "rate": 0.7777777777777778,
+            "wilson_95": [
+              0.45258896910699736,
+              0.9367748928821512
+            ]
+          },
+          "recall": {
+            "successes": 7,
+            "n": 8,
+            "rate": 0.875,
+            "wilson_95": [
+              0.5291118177871563,
+              0.9775825085499424
+            ]
+          },
+          "f1": 0.8235294117647058
+        },
+        "unknown": {
+          "precision": {
+            "successes": 1,
+            "n": 2,
+            "rate": 0.5,
+            "wilson_95": [
+              0.0945312057342346,
+              0.9054687942657654
+            ]
+          },
+          "recall": {
+            "successes": 1,
+            "n": 3,
+            "rate": 0.3333333333333333,
+            "wilson_95": [
+              0.06149194472039866,
+              0.7923403991979453
+            ]
+          },
+          "f1": 0.4
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 4,
+          "nonmatch": 1,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 7,
+          "unknown": 1
+        },
+        "unknown": {
+          "match": 1,
+          "nonmatch": 1,
+          "unknown": 1
+        }
+      }
+    },
+    "4ba69b887be59a2c": {
+      "catalog": "observatory",
+      "domain": "Scientific instruments",
+      "assessments": 12,
+      "distinct_records": 12,
+      "tasks": 1,
+      "correct": {
+        "successes": 10,
+        "n": 12,
+        "rate": 0.8333333333333334,
+        "wilson_95": [
+          0.5519691377470349,
+          0.9530348578161448
+        ]
+      },
+      "covered": {
+        "successes": 10,
+        "n": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371217,
+          1
+        ]
+      },
+      "useful": {
+        "successes": 8,
+        "n": 10,
+        "rate": 0.8,
+        "wilson_95": [
+          0.4901624715366502,
+          0.943317848545623
+        ]
+      },
+      "balanced_f1": 0.7916666666666667,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449681,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 3,
+            "n": 5,
+            "rate": 0.6,
+            "wilson_95": [
+              0.23072428127601946,
+              0.8823792257673483
+            ]
+          },
+          "f1": 0.75
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 5,
+            "n": 7,
+            "rate": 0.7142857142857143,
+            "wilson_95": [
+              0.35893445183262734,
+              0.9177810759959406
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "f1": 0.8333333333333334
+        },
+        "unknown": {
+          "precision": {
+            "successes": 2,
+            "n": 2,
+            "rate": 1.0,
+            "wilson_95": [
+              0.34238022750666547,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 2,
+            "n": 2,
+            "rate": 1.0,
+            "wilson_95": [
+              0.34238022750666547,
+              1
+            ]
+          },
+          "f1": 1.0
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 3,
+          "nonmatch": 2,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 5,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 2
+        }
+      }
+    },
+    "601bfe3d9cab7eb9": {
+      "catalog": "cold-room",
+      "domain": "Logistics",
+      "assessments": 16,
+      "distinct_records": 16,
+      "tasks": 1,
+      "correct": {
+        "successes": 13,
+        "n": 16,
+        "rate": 0.8125,
+        "wilson_95": [
+          0.5699111903802658,
+          0.9340840092857168
+        ]
+      },
+      "covered": {
+        "successes": 13,
+        "n": 14,
+        "rate": 0.9285714285714286,
+        "wilson_95": [
+          0.6853129557584975,
+          0.9872777847521086
+        ]
+      },
+      "useful": {
+        "successes": 11,
+        "n": 14,
+        "rate": 0.7857142857142857,
+        "wilson_95": [
+          0.5241076941340045,
+          0.9242861328730662
+        ]
+      },
+      "balanced_f1": 0.8166666666666667,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 5,
+            "n": 7,
+            "rate": 0.7142857142857143,
+            "wilson_95": [
+              0.35893445183262734,
+              0.9177810759959406
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "f1": 0.8333333333333334
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 6,
+            "n": 6,
+            "rate": 1.0,
+            "wilson_95": [
+              0.6096657120978477,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 6,
+            "n": 9,
+            "rate": 0.6666666666666666,
+            "wilson_95": [
+              0.3542021355804034,
+              0.8794161816130857
+            ]
+          },
+          "f1": 0.8
+        },
+        "unknown": {
+          "precision": {
+            "successes": 2,
+            "n": 3,
+            "rate": 0.6666666666666666,
+            "wilson_95": [
+              0.20765960080205476,
+              0.9385080552796013
+            ]
+          },
+          "recall": {
+            "successes": 2,
+            "n": 2,
+            "rate": 1.0,
+            "wilson_95": [
+              0.34238022750666547,
+              1
+            ]
+          },
+          "f1": 0.8
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 5,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 2,
+          "nonmatch": 6,
+          "unknown": 1
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 2
+        }
+      }
+    },
+    "6385524c415d0298": {
+      "catalog": "storm-alert",
+      "domain": "Environmental monitoring",
+      "assessments": 13,
+      "distinct_records": 13,
+      "tasks": 1,
+      "correct": {
+        "successes": 9,
+        "n": 13,
+        "rate": 0.6923076923076923,
+        "wilson_95": [
+          0.4236934318054972,
+          0.8731929634428917
+        ]
+      },
+      "covered": {
+        "successes": 8,
+        "n": 10,
+        "rate": 0.8,
+        "wilson_95": [
+          0.4901624715366502,
+          0.943317848545623
+        ]
+      },
+      "useful": {
+        "successes": 6,
+        "n": 10,
+        "rate": 0.6,
+        "wilson_95": [
+          0.3126737697336645,
+          0.8318196702937596
+        ]
+      },
+      "balanced_f1": 0.675,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 3,
+            "n": 5,
+            "rate": 0.6,
+            "wilson_95": [
+              0.23072428127601946,
+              0.8823792257673483
+            ]
+          },
+          "recall": {
+            "successes": 3,
+            "n": 5,
+            "rate": 0.6,
+            "wilson_95": [
+              0.23072428127601946,
+              0.8823792257673483
+            ]
+          },
+          "f1": 0.6
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449681,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 3,
+            "n": 5,
+            "rate": 0.6,
+            "wilson_95": [
+              0.23072428127601946,
+              0.8823792257673483
+            ]
+          },
+          "f1": 0.75
+        },
+        "unknown": {
+          "precision": {
+            "successes": 3,
+            "n": 5,
+            "rate": 0.6,
+            "wilson_95": [
+              0.23072428127601946,
+              0.8823792257673483
+            ]
+          },
+          "recall": {
+            "successes": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449681,
+              1
+            ]
+          },
+          "f1": 0.75
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 3,
+          "nonmatch": 0,
+          "unknown": 2
+        },
+        "nonmatch": {
+          "match": 2,
+          "nonmatch": 3,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 3
+        }
+      }
+    },
+    "6d85fe17f6baf418": {
+      "catalog": "warehouse-shift",
+      "domain": "Employment listings",
+      "assessments": 12,
+      "distinct_records": 12,
+      "tasks": 1,
+      "correct": {
+        "successes": 11,
+        "n": 12,
+        "rate": 0.9166666666666666,
+        "wilson_95": [
+          0.6461200888588922,
+          0.9851349055950824
+        ]
+      },
+      "covered": {
+        "successes": 10,
+        "n": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371217,
+          1
+        ]
+      },
+      "useful": {
+        "successes": 10,
+        "n": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371217,
+          1
+        ]
+      },
+      "balanced_f1": 0.9545454545454546,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 5,
+            "n": 6,
+            "rate": 0.8333333333333334,
+            "wilson_95": [
+              0.4364971778135397,
+              0.9699466302516921
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "f1": 0.9090909090909091
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "f1": 1.0
+        },
+        "unknown": {
+          "precision": {
+            "successes": 1,
+            "n": 1,
+            "rate": 1.0,
+            "wilson_95": [
+              0.20654931437724647,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 1,
+            "n": 2,
+            "rate": 0.5,
+            "wilson_95": [
+              0.0945312057342346,
+              0.9054687942657654
+            ]
+          },
+          "f1": 0.6666666666666666
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 5,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 5,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 1,
+          "nonmatch": 0,
+          "unknown": 1
+        }
+      }
+    },
+    "930b13139452c0ac": {
+      "catalog": "charger",
+      "domain": "Consumer electronics",
+      "assessments": 13,
+      "distinct_records": 13,
+      "tasks": 1,
+      "correct": {
+        "successes": 12,
+        "n": 13,
+        "rate": 0.9230769230769231,
+        "wilson_95": [
+          0.6668604907890129,
+          0.9862895787574428
+        ]
+      },
+      "covered": {
+        "successes": 11,
+        "n": 11,
+        "rate": 1.0,
+        "wilson_95": [
+          0.741167033031979,
+          1
+        ]
+      },
+      "useful": {
+        "successes": 10,
+        "n": 11,
+        "rate": 0.9090909090909091,
+        "wilson_95": [
+          0.6226415635484137,
+          0.9837678271141146
+        ]
+      },
+      "balanced_f1": 0.9090909090909091,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 5,
+            "n": 6,
+            "rate": 0.8333333333333334,
+            "wilson_95": [
+              0.4364971778135397,
+              0.9699466302516921
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "f1": 0.9090909090909091
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 6,
+            "rate": 0.8333333333333334,
+            "wilson_95": [
+              0.4364971778135397,
+              0.9699466302516921
+            ]
+          },
+          "f1": 0.9090909090909091
+        },
+        "unknown": {
+          "precision": {
+            "successes": 2,
+            "n": 2,
+            "rate": 1.0,
+            "wilson_95": [
+              0.34238022750666547,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 2,
+            "n": 2,
+            "rate": 1.0,
+            "wilson_95": [
+              0.34238022750666547,
+              1
+            ]
+          },
+          "f1": 1.0
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 5,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 1,
+          "nonmatch": 5,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 2
+        }
+      }
+    },
+    "9798f286e3e5e112": {
+      "catalog": "cuff",
+      "domain": "Medical equipment",
+      "assessments": 12,
+      "distinct_records": 12,
+      "tasks": 1,
+      "correct": {
+        "successes": 10,
+        "n": 12,
+        "rate": 0.8333333333333334,
+        "wilson_95": [
+          0.5519691377470349,
+          0.9530348578161448
+        ]
+      },
+      "covered": {
+        "successes": 9,
+        "n": 10,
+        "rate": 0.9,
+        "wilson_95": [
+          0.595849973204771,
+          0.9821237869049263
+        ]
+      },
+      "useful": {
+        "successes": 9,
+        "n": 10,
+        "rate": 0.9,
+        "wilson_95": [
+          0.595849973204771,
+          0.9821237869049263
+        ]
+      },
+      "balanced_f1": 0.9,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "f1": 1.0
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "recall": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "f1": 0.8
+        },
+        "unknown": {
+          "precision": {
+            "successes": 1,
+            "n": 2,
+            "rate": 0.5,
+            "wilson_95": [
+              0.0945312057342346,
+              0.9054687942657654
+            ]
+          },
+          "recall": {
+            "successes": 1,
+            "n": 2,
+            "rate": 0.5,
+            "wilson_95": [
+              0.0945312057342346,
+              0.9054687942657654
+            ]
+          },
+          "f1": 0.5
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 5,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 4,
+          "unknown": 1
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 1,
+          "unknown": 1
+        }
+      }
+    },
+    "aa0ffe005b3ffc45": {
+      "catalog": "premises",
+      "domain": "Housing operations",
+      "assessments": 12,
+      "distinct_records": 12,
+      "tasks": 1,
+      "correct": {
+        "successes": 10,
+        "n": 12,
+        "rate": 0.8333333333333334,
+        "wilson_95": [
+          0.5519691377470349,
+          0.9530348578161448
+        ]
+      },
+      "covered": {
+        "successes": 9,
+        "n": 10,
+        "rate": 0.9,
+        "wilson_95": [
+          0.595849973204771,
+          0.9821237869049263
+        ]
+      },
+      "useful": {
+        "successes": 8,
+        "n": 10,
+        "rate": 0.8,
+        "wilson_95": [
+          0.4901624715366502,
+          0.943317848545623
+        ]
+      },
+      "balanced_f1": 0.8444444444444444,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "recall": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "f1": 0.8
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454165,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "f1": 0.8888888888888888
+        },
+        "unknown": {
+          "precision": {
+            "successes": 2,
+            "n": 3,
+            "rate": 0.6666666666666666,
+            "wilson_95": [
+              0.20765960080205476,
+              0.9385080552796013
+            ]
+          },
+          "recall": {
+            "successes": 2,
+            "n": 2,
+            "rate": 1.0,
+            "wilson_95": [
+              0.34238022750666547,
+              1
+            ]
+          },
+          "f1": 0.8
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 4,
+          "nonmatch": 0,
+          "unknown": 1
+        },
+        "nonmatch": {
+          "match": 1,
+          "nonmatch": 4,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 2
+        }
+      }
+    },
+    "b218c939f24df297": {
+      "catalog": "tilling",
+      "domain": "Agriculture",
+      "assessments": 16,
+      "distinct_records": 16,
+      "tasks": 1,
+      "correct": {
+        "successes": 11,
+        "n": 16,
+        "rate": 0.6875,
+        "wilson_95": [
+          0.44404355834741305,
+          0.8583535614521765
+        ]
+      },
+      "covered": {
+        "successes": 10,
+        "n": 13,
+        "rate": 0.7692307692307693,
+        "wilson_95": [
+          0.4974362405327325,
+          0.9182047128150121
+        ]
+      },
+      "useful": {
+        "successes": 9,
+        "n": 13,
+        "rate": 0.6923076923076923,
+        "wilson_95": [
+          0.4236934318054972,
+          0.8731929634428917
+        ]
+      },
+      "balanced_f1": 0.6974789915966386,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 2,
+            "n": 2,
+            "rate": 1.0,
+            "wilson_95": [
+              0.34238022750666547,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 2,
+            "n": 5,
+            "rate": 0.4,
+            "wilson_95": [
+              0.11762077423265174,
+              0.7692757187239805
+            ]
+          },
+          "f1": 0.5714285714285714
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 7,
+            "n": 9,
+            "rate": 0.7777777777777778,
+            "wilson_95": [
+              0.45258896910699736,
+              0.9367748928821512
+            ]
+          },
+          "recall": {
+            "successes": 7,
+            "n": 8,
+            "rate": 0.875,
+            "wilson_95": [
+              0.5291118177871563,
+              0.9775825085499424
+            ]
+          },
+          "f1": 0.8235294117647058
+        },
+        "unknown": {
+          "precision": {
+            "successes": 2,
+            "n": 5,
+            "rate": 0.4,
+            "wilson_95": [
+              0.11762077423265174,
+              0.7692757187239805
+            ]
+          },
+          "recall": {
+            "successes": 2,
+            "n": 3,
+            "rate": 0.6666666666666666,
+            "wilson_95": [
+              0.20765960080205476,
+              0.9385080552796013
+            ]
+          },
+          "f1": 0.5
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 2,
+          "nonmatch": 1,
+          "unknown": 2
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 7,
+          "unknown": 1
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 1,
+          "unknown": 2
+        }
+      }
+    },
+    "b497bec26ac6b2f7": {
+      "catalog": "reading-interface",
+      "domain": "Digital accessibility",
+      "assessments": 12,
+      "distinct_records": 12,
+      "tasks": 1,
+      "correct": {
+        "successes": 9,
+        "n": 12,
+        "rate": 0.75,
+        "wilson_95": [
+          0.4676946650664418,
+          0.9110583316059429
+        ]
+      },
+      "covered": {
+        "successes": 9,
+        "n": 10,
+        "rate": 0.9,
+        "wilson_95": [
+          0.595849973204771,
+          0.9821237869049263
+        ]
+      },
+      "useful": {
+        "successes": 8,
+        "n": 10,
+        "rate": 0.8,
+        "wilson_95": [
+          0.4901624715366502,
+          0.943317848545623
+        ]
+      },
+      "balanced_f1": 0.8080808080808081,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454165,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "f1": 0.8888888888888888
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 4,
+            "n": 6,
+            "rate": 0.6666666666666666,
+            "wilson_95": [
+              0.29999331513839944,
+              0.9032285888942164
+            ]
+          },
+          "recall": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "f1": 0.7272727272727273
+        },
+        "unknown": {
+          "precision": {
+            "successes": 1,
+            "n": 2,
+            "rate": 0.5,
+            "wilson_95": [
+              0.0945312057342346,
+              0.9054687942657654
+            ]
+          },
+          "recall": {
+            "successes": 1,
+            "n": 2,
+            "rate": 0.5,
+            "wilson_95": [
+              0.0945312057342346,
+              0.9054687942657654
+            ]
+          },
+          "f1": 0.5
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 4,
+          "nonmatch": 1,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 4,
+          "unknown": 1
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 1,
+          "unknown": 1
+        }
+      }
+    },
+    "c77f7c5bb64d2989": {
+      "catalog": "cold-room",
+      "domain": "Logistics",
+      "assessments": 16,
+      "distinct_records": 16,
+      "tasks": 1,
+      "correct": {
+        "successes": 12,
+        "n": 16,
+        "rate": 0.75,
+        "wilson_95": [
+          0.505016834644919,
+          0.898179325087867
+        ]
+      },
+      "covered": {
+        "successes": 14,
+        "n": 14,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7846891972623734,
+          1
+        ]
+      },
+      "useful": {
+        "successes": 10,
+        "n": 14,
+        "rate": 0.7142857142857143,
+        "wilson_95": [
+          0.45350915670107506,
+          0.8827862135542279
+        ]
+      },
+      "balanced_f1": 0.7142857142857143,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 5,
+            "n": 9,
+            "rate": 0.5555555555555556,
+            "wilson_95": [
+              0.26665129349549893,
+              0.8112214789023308
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "f1": 0.7142857142857143
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 9,
+            "rate": 0.5555555555555556,
+            "wilson_95": [
+              0.26665129349549893,
+              0.8112214789023308
+            ]
+          },
+          "f1": 0.7142857142857143
+        },
+        "unknown": {
+          "precision": {
+            "successes": 2,
+            "n": 2,
+            "rate": 1.0,
+            "wilson_95": [
+              0.34238022750666547,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 2,
+            "n": 2,
+            "rate": 1.0,
+            "wilson_95": [
+              0.34238022750666547,
+              1
+            ]
+          },
+          "f1": 1.0
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 5,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 4,
+          "nonmatch": 5,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 2
+        }
+      }
+    },
+    "d2d0070cbf98cc41": {
+      "catalog": "writing-integrity",
+      "domain": "Education",
+      "assessments": 13,
+      "distinct_records": 13,
+      "tasks": 1,
+      "correct": {
+        "successes": 10,
+        "n": 13,
+        "rate": 0.7692307692307693,
+        "wilson_95": [
+          0.4974362405327325,
+          0.9182047128150121
+        ]
+      },
+      "covered": {
+        "successes": 8,
+        "n": 10,
+        "rate": 0.8,
+        "wilson_95": [
+          0.4901624715366502,
+          0.943317848545623
+        ]
+      },
+      "useful": {
+        "successes": 8,
+        "n": 10,
+        "rate": 0.8,
+        "wilson_95": [
+          0.4901624715366502,
+          0.943317848545623
+        ]
+      },
+      "balanced_f1": 0.8444444444444444,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454165,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "f1": 0.8888888888888888
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "recall": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "f1": 0.8
+        },
+        "unknown": {
+          "precision": {
+            "successes": 2,
+            "n": 4,
+            "rate": 0.5,
+            "wilson_95": [
+              0.1500389891521544,
+              0.8499610108478456
+            ]
+          },
+          "recall": {
+            "successes": 2,
+            "n": 3,
+            "rate": 0.6666666666666666,
+            "wilson_95": [
+              0.20765960080205476,
+              0.9385080552796013
+            ]
+          },
+          "f1": 0.5714285714285714
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 4,
+          "nonmatch": 0,
+          "unknown": 1
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 4,
+          "unknown": 1
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 1,
+          "unknown": 2
+        }
+      }
+    }
+  },
+  "by_domain": {
+    "Agriculture": {
+      "assessments": 32,
+      "distinct_records": 16,
+      "tasks": 2,
+      "correct": {
+        "successes": 25,
+        "n": 32,
+        "rate": 0.78125,
+        "wilson_95": [
+          0.6124500635075697,
+          0.889761637473956
+        ]
+      },
+      "covered": {
+        "successes": 23,
+        "n": 27,
+        "rate": 0.8518518518518519,
+        "wilson_95": [
+          0.6752131457218759,
+          0.9408407222375554
+        ]
+      },
+      "useful": {
+        "successes": 22,
+        "n": 27,
+        "rate": 0.8148148148148148,
+        "wilson_95": [
+          0.6330131638145212,
+          0.9181929285702328
+        ]
+      },
+      "balanced_f1": 0.8403361344537814,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 7,
+            "n": 7,
+            "rate": 1.0,
+            "wilson_95": [
+              0.6456695649333252,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 7,
+            "n": 10,
+            "rate": 0.7,
+            "wilson_95": [
+              0.3967781474611527,
+              0.8922087325936959
+            ]
+          },
+          "f1": 0.8235294117647058
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 15,
+            "n": 18,
+            "rate": 0.8333333333333334,
+            "wilson_95": [
+              0.6077796189608498,
+              0.9416342319413841
+            ]
+          },
+          "recall": {
+            "successes": 15,
+            "n": 17,
+            "rate": 0.8823529411764706,
+            "wilson_95": [
+              0.6566364940511487,
+              0.9671202262362064
+            ]
+          },
+          "f1": 0.8571428571428571
+        },
+        "unknown": {
+          "precision": {
+            "successes": 3,
+            "n": 7,
+            "rate": 0.42857142857142855,
+            "wilson_95": [
+              0.15821985525147414,
+              0.7495416354723365
+            ]
+          },
+          "recall": {
+            "successes": 3,
+            "n": 5,
+            "rate": 0.6,
+            "wilson_95": [
+              0.23072428127601946,
+              0.8823792257673483
+            ]
+          },
+          "f1": 0.5
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 7,
+          "nonmatch": 1,
+          "unknown": 2
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 15,
+          "unknown": 2
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 2,
+          "unknown": 3
+        }
+      }
+    },
+    "Consumer electronics": {
+      "assessments": 13,
+      "distinct_records": 13,
+      "tasks": 1,
+      "correct": {
+        "successes": 12,
+        "n": 13,
+        "rate": 0.9230769230769231,
+        "wilson_95": [
+          0.6668604907890129,
+          0.9862895787574428
+        ]
+      },
+      "covered": {
+        "successes": 11,
+        "n": 11,
+        "rate": 1.0,
+        "wilson_95": [
+          0.741167033031979,
+          1
+        ]
+      },
+      "useful": {
+        "successes": 10,
+        "n": 11,
+        "rate": 0.9090909090909091,
+        "wilson_95": [
+          0.6226415635484137,
+          0.9837678271141146
+        ]
+      },
+      "balanced_f1": 0.9090909090909091,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 5,
+            "n": 6,
+            "rate": 0.8333333333333334,
+            "wilson_95": [
+              0.4364971778135397,
+              0.9699466302516921
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "f1": 0.9090909090909091
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 6,
+            "rate": 0.8333333333333334,
+            "wilson_95": [
+              0.4364971778135397,
+              0.9699466302516921
+            ]
+          },
+          "f1": 0.9090909090909091
+        },
+        "unknown": {
+          "precision": {
+            "successes": 2,
+            "n": 2,
+            "rate": 1.0,
+            "wilson_95": [
+              0.34238022750666547,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 2,
+            "n": 2,
+            "rate": 1.0,
+            "wilson_95": [
+              0.34238022750666547,
+              1
+            ]
+          },
+          "f1": 1.0
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 5,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 1,
+          "nonmatch": 5,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 2
+        }
+      }
+    },
+    "Creative software": {
+      "assessments": 14,
+      "distinct_records": 14,
+      "tasks": 1,
+      "correct": {
+        "successes": 12,
+        "n": 14,
+        "rate": 0.8571428571428571,
+        "wilson_95": [
+          0.6005862050303045,
+          0.9599060787285337
+        ]
+      },
+      "covered": {
+        "successes": 10,
+        "n": 11,
+        "rate": 0.9090909090909091,
+        "wilson_95": [
+          0.6226415635484137,
+          0.9837678271141146
+        ]
+      },
+      "useful": {
+        "successes": 10,
+        "n": 11,
+        "rate": 0.9090909090909091,
+        "wilson_95": [
+          0.6226415635484137,
+          0.9837678271141146
+        ]
+      },
+      "balanced_f1": 0.9,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "recall": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "f1": 0.8
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 6,
+            "n": 6,
+            "rate": 1.0,
+            "wilson_95": [
+              0.6096657120978477,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 6,
+            "n": 6,
+            "rate": 1.0,
+            "wilson_95": [
+              0.6096657120978477,
+              1
+            ]
+          },
+          "f1": 1.0
+        },
+        "unknown": {
+          "precision": {
+            "successes": 2,
+            "n": 3,
+            "rate": 0.6666666666666666,
+            "wilson_95": [
+              0.20765960080205476,
+              0.9385080552796013
+            ]
+          },
+          "recall": {
+            "successes": 2,
+            "n": 3,
+            "rate": 0.6666666666666666,
+            "wilson_95": [
+              0.20765960080205476,
+              0.9385080552796013
+            ]
+          },
+          "f1": 0.6666666666666666
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 4,
+          "nonmatch": 0,
+          "unknown": 1
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 6,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 1,
+          "nonmatch": 0,
+          "unknown": 2
+        }
+      }
+    },
+    "Digital accessibility": {
+      "assessments": 12,
+      "distinct_records": 12,
+      "tasks": 1,
+      "correct": {
+        "successes": 9,
+        "n": 12,
+        "rate": 0.75,
+        "wilson_95": [
+          0.4676946650664418,
+          0.9110583316059429
+        ]
+      },
+      "covered": {
+        "successes": 9,
+        "n": 10,
+        "rate": 0.9,
+        "wilson_95": [
+          0.595849973204771,
+          0.9821237869049263
+        ]
+      },
+      "useful": {
+        "successes": 8,
+        "n": 10,
+        "rate": 0.8,
+        "wilson_95": [
+          0.4901624715366502,
+          0.943317848545623
+        ]
+      },
+      "balanced_f1": 0.8080808080808081,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454165,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "f1": 0.8888888888888888
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 4,
+            "n": 6,
+            "rate": 0.6666666666666666,
+            "wilson_95": [
+              0.29999331513839944,
+              0.9032285888942164
+            ]
+          },
+          "recall": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "f1": 0.7272727272727273
+        },
+        "unknown": {
+          "precision": {
+            "successes": 1,
+            "n": 2,
+            "rate": 0.5,
+            "wilson_95": [
+              0.0945312057342346,
+              0.9054687942657654
+            ]
+          },
+          "recall": {
+            "successes": 1,
+            "n": 2,
+            "rate": 0.5,
+            "wilson_95": [
+              0.0945312057342346,
+              0.9054687942657654
+            ]
+          },
+          "f1": 0.5
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 4,
+          "nonmatch": 1,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 4,
+          "unknown": 1
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 1,
+          "unknown": 1
+        }
+      }
+    },
+    "Education": {
+      "assessments": 13,
+      "distinct_records": 13,
+      "tasks": 1,
+      "correct": {
+        "successes": 10,
+        "n": 13,
+        "rate": 0.7692307692307693,
+        "wilson_95": [
+          0.4974362405327325,
+          0.9182047128150121
+        ]
+      },
+      "covered": {
+        "successes": 8,
+        "n": 10,
+        "rate": 0.8,
+        "wilson_95": [
+          0.4901624715366502,
+          0.943317848545623
+        ]
+      },
+      "useful": {
+        "successes": 8,
+        "n": 10,
+        "rate": 0.8,
+        "wilson_95": [
+          0.4901624715366502,
+          0.943317848545623
+        ]
+      },
+      "balanced_f1": 0.8444444444444444,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454165,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "f1": 0.8888888888888888
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "recall": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "f1": 0.8
+        },
+        "unknown": {
+          "precision": {
+            "successes": 2,
+            "n": 4,
+            "rate": 0.5,
+            "wilson_95": [
+              0.1500389891521544,
+              0.8499610108478456
+            ]
+          },
+          "recall": {
+            "successes": 2,
+            "n": 3,
+            "rate": 0.6666666666666666,
+            "wilson_95": [
+              0.20765960080205476,
+              0.9385080552796013
+            ]
+          },
+          "f1": 0.5714285714285714
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 4,
+          "nonmatch": 0,
+          "unknown": 1
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 4,
+          "unknown": 1
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 1,
+          "unknown": 2
+        }
+      }
+    },
+    "Employment listings": {
+      "assessments": 12,
+      "distinct_records": 12,
+      "tasks": 1,
+      "correct": {
+        "successes": 11,
+        "n": 12,
+        "rate": 0.9166666666666666,
+        "wilson_95": [
+          0.6461200888588922,
+          0.9851349055950824
+        ]
+      },
+      "covered": {
+        "successes": 10,
+        "n": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371217,
+          1
+        ]
+      },
+      "useful": {
+        "successes": 10,
+        "n": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371217,
+          1
+        ]
+      },
+      "balanced_f1": 0.9545454545454546,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 5,
+            "n": 6,
+            "rate": 0.8333333333333334,
+            "wilson_95": [
+              0.4364971778135397,
+              0.9699466302516921
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "f1": 0.9090909090909091
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "f1": 1.0
+        },
+        "unknown": {
+          "precision": {
+            "successes": 1,
+            "n": 1,
+            "rate": 1.0,
+            "wilson_95": [
+              0.20654931437724647,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 1,
+            "n": 2,
+            "rate": 0.5,
+            "wilson_95": [
+              0.0945312057342346,
+              0.9054687942657654
+            ]
+          },
+          "f1": 0.6666666666666666
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 5,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 5,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 1,
+          "nonmatch": 0,
+          "unknown": 1
+        }
+      }
+    },
+    "Environmental monitoring": {
+      "assessments": 13,
+      "distinct_records": 13,
+      "tasks": 1,
+      "correct": {
+        "successes": 9,
+        "n": 13,
+        "rate": 0.6923076923076923,
+        "wilson_95": [
+          0.4236934318054972,
+          0.8731929634428917
+        ]
+      },
+      "covered": {
+        "successes": 8,
+        "n": 10,
+        "rate": 0.8,
+        "wilson_95": [
+          0.4901624715366502,
+          0.943317848545623
+        ]
+      },
+      "useful": {
+        "successes": 6,
+        "n": 10,
+        "rate": 0.6,
+        "wilson_95": [
+          0.3126737697336645,
+          0.8318196702937596
+        ]
+      },
+      "balanced_f1": 0.675,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 3,
+            "n": 5,
+            "rate": 0.6,
+            "wilson_95": [
+              0.23072428127601946,
+              0.8823792257673483
+            ]
+          },
+          "recall": {
+            "successes": 3,
+            "n": 5,
+            "rate": 0.6,
+            "wilson_95": [
+              0.23072428127601946,
+              0.8823792257673483
+            ]
+          },
+          "f1": 0.6
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449681,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 3,
+            "n": 5,
+            "rate": 0.6,
+            "wilson_95": [
+              0.23072428127601946,
+              0.8823792257673483
+            ]
+          },
+          "f1": 0.75
+        },
+        "unknown": {
+          "precision": {
+            "successes": 3,
+            "n": 5,
+            "rate": 0.6,
+            "wilson_95": [
+              0.23072428127601946,
+              0.8823792257673483
+            ]
+          },
+          "recall": {
+            "successes": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449681,
+              1
+            ]
+          },
+          "f1": 0.75
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 3,
+          "nonmatch": 0,
+          "unknown": 2
+        },
+        "nonmatch": {
+          "match": 2,
+          "nonmatch": 3,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 3
+        }
+      }
+    },
+    "Financial software": {
+      "assessments": 32,
+      "distinct_records": 16,
+      "tasks": 2,
+      "correct": {
+        "successes": 22,
+        "n": 32,
+        "rate": 0.6875,
+        "wilson_95": [
+          0.5143332169904506,
+          0.8204745836638998
+        ]
+      },
+      "covered": {
+        "successes": 23,
+        "n": 27,
+        "rate": 0.8518518518518519,
+        "wilson_95": [
+          0.6752131457218759,
+          0.9408407222375554
+        ]
+      },
+      "useful": {
+        "successes": 20,
+        "n": 27,
+        "rate": 0.7407407407407407,
+        "wilson_95": [
+          0.5532142868544746,
+          0.8682962543809256
+        ]
+      },
+      "balanced_f1": 0.7559523809523809,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 8,
+            "n": 11,
+            "rate": 0.7272727272727273,
+            "wilson_95": [
+              0.4343546988238783,
+              0.9025394070997486
+            ]
+          },
+          "recall": {
+            "successes": 8,
+            "n": 10,
+            "rate": 0.8,
+            "wilson_95": [
+              0.4901624715366502,
+              0.943317848545623
+            ]
+          },
+          "f1": 0.7619047619047619
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 12,
+            "n": 15,
+            "rate": 0.8,
+            "wilson_95": [
+              0.5481455128483137,
+              0.9295245065301825
+            ]
+          },
+          "recall": {
+            "successes": 12,
+            "n": 17,
+            "rate": 0.7058823529411765,
+            "wilson_95": [
+              0.4686688993346079,
+              0.8672001038970448
+            ]
+          },
+          "f1": 0.75
+        },
+        "unknown": {
+          "precision": {
+            "successes": 2,
+            "n": 6,
+            "rate": 0.3333333333333333,
+            "wilson_95": [
+              0.09677141110578356,
+              0.7000066848616006
+            ]
+          },
+          "recall": {
+            "successes": 2,
+            "n": 5,
+            "rate": 0.4,
+            "wilson_95": [
+              0.11762077423265174,
+              0.7692757187239805
+            ]
+          },
+          "f1": 0.36363636363636365
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 8,
+          "nonmatch": 1,
+          "unknown": 1
+        },
+        "nonmatch": {
+          "match": 2,
+          "nonmatch": 12,
+          "unknown": 3
+        },
+        "unknown": {
+          "match": 1,
+          "nonmatch": 2,
+          "unknown": 2
+        }
+      }
+    },
+    "Housing operations": {
+      "assessments": 12,
+      "distinct_records": 12,
+      "tasks": 1,
+      "correct": {
+        "successes": 10,
+        "n": 12,
+        "rate": 0.8333333333333334,
+        "wilson_95": [
+          0.5519691377470349,
+          0.9530348578161448
+        ]
+      },
+      "covered": {
+        "successes": 9,
+        "n": 10,
+        "rate": 0.9,
+        "wilson_95": [
+          0.595849973204771,
+          0.9821237869049263
+        ]
+      },
+      "useful": {
+        "successes": 8,
+        "n": 10,
+        "rate": 0.8,
+        "wilson_95": [
+          0.4901624715366502,
+          0.943317848545623
+        ]
+      },
+      "balanced_f1": 0.8444444444444444,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "recall": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "f1": 0.8
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454165,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "f1": 0.8888888888888888
+        },
+        "unknown": {
+          "precision": {
+            "successes": 2,
+            "n": 3,
+            "rate": 0.6666666666666666,
+            "wilson_95": [
+              0.20765960080205476,
+              0.9385080552796013
+            ]
+          },
+          "recall": {
+            "successes": 2,
+            "n": 2,
+            "rate": 1.0,
+            "wilson_95": [
+              0.34238022750666547,
+              1
+            ]
+          },
+          "f1": 0.8
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 4,
+          "nonmatch": 0,
+          "unknown": 1
+        },
+        "nonmatch": {
+          "match": 1,
+          "nonmatch": 4,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 2
+        }
+      }
+    },
+    "Industrial equipment": {
+      "assessments": 13,
+      "distinct_records": 13,
+      "tasks": 1,
+      "correct": {
+        "successes": 12,
+        "n": 13,
+        "rate": 0.9230769230769231,
+        "wilson_95": [
+          0.6668604907890129,
+          0.9862895787574428
+        ]
+      },
+      "covered": {
+        "successes": 11,
+        "n": 11,
+        "rate": 1.0,
+        "wilson_95": [
+          0.741167033031979,
+          1
+        ]
+      },
+      "useful": {
+        "successes": 11,
+        "n": 11,
+        "rate": 1.0,
+        "wilson_95": [
+          0.741167033031979,
+          1
+        ]
+      },
+      "balanced_f1": 0.9615384615384616,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "f1": 1.0
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 6,
+            "n": 7,
+            "rate": 0.8571428571428571,
+            "wilson_95": [
+              0.486872170725691,
+              0.9743203756552554
+            ]
+          },
+          "recall": {
+            "successes": 6,
+            "n": 6,
+            "rate": 1.0,
+            "wilson_95": [
+              0.6096657120978477,
+              1
+            ]
+          },
+          "f1": 0.9230769230769231
+        },
+        "unknown": {
+          "precision": {
+            "successes": 1,
+            "n": 1,
+            "rate": 1.0,
+            "wilson_95": [
+              0.20654931437724647,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 1,
+            "n": 2,
+            "rate": 0.5,
+            "wilson_95": [
+              0.0945312057342346,
+              0.9054687942657654
+            ]
+          },
+          "f1": 0.6666666666666666
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 5,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 6,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 1,
+          "unknown": 1
+        }
+      }
+    },
+    "Logistics": {
+      "assessments": 32,
+      "distinct_records": 16,
+      "tasks": 2,
+      "correct": {
+        "successes": 25,
+        "n": 32,
+        "rate": 0.78125,
+        "wilson_95": [
+          0.6124500635075697,
+          0.889761637473956
+        ]
+      },
+      "covered": {
+        "successes": 27,
+        "n": 28,
+        "rate": 0.9642857142857143,
+        "wilson_95": [
+          0.8228780225664726,
+          0.9936674801509622
+        ]
+      },
+      "useful": {
+        "successes": 21,
+        "n": 28,
+        "rate": 0.75,
+        "wilson_95": [
+          0.5664432968100157,
+          0.8732350508070644
+        ]
+      },
+      "balanced_f1": 0.7639257294429709,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 10,
+            "n": 16,
+            "rate": 0.625,
+            "wilson_95": [
+              0.3864104054550331,
+              0.8151876744113599
+            ]
+          },
+          "recall": {
+            "successes": 10,
+            "n": 10,
+            "rate": 1.0,
+            "wilson_95": [
+              0.7224672001371217,
+              1
+            ]
+          },
+          "f1": 0.7692307692307693
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 11,
+            "n": 11,
+            "rate": 1.0,
+            "wilson_95": [
+              0.741167033031979,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 11,
+            "n": 18,
+            "rate": 0.6111111111111112,
+            "wilson_95": [
+              0.38619041602238463,
+              0.79694753427836
+            ]
+          },
+          "f1": 0.7586206896551724
+        },
+        "unknown": {
+          "precision": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "recall": {
+            "successes": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454165,
+              1
+            ]
+          },
+          "f1": 0.8888888888888888
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 10,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 6,
+          "nonmatch": 11,
+          "unknown": 1
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 4
+        }
+      }
+    },
+    "Manufacturing": {
+      "assessments": 13,
+      "distinct_records": 13,
+      "tasks": 1,
+      "correct": {
+        "successes": 10,
+        "n": 13,
+        "rate": 0.7692307692307693,
+        "wilson_95": [
+          0.4974362405327325,
+          0.9182047128150121
+        ]
+      },
+      "covered": {
+        "successes": 8,
+        "n": 10,
+        "rate": 0.8,
+        "wilson_95": [
+          0.4901624715366502,
+          0.943317848545623
+        ]
+      },
+      "useful": {
+        "successes": 7,
+        "n": 10,
+        "rate": 0.7,
+        "wilson_95": [
+          0.3967781474611527,
+          0.8922087325936959
+        ]
+      },
+      "balanced_f1": 0.7777777777777777,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454165,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "f1": 0.8888888888888888
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 3,
+            "n": 4,
+            "rate": 0.75,
+            "wilson_95": [
+              0.3006418425824106,
+              0.9544127391902977
+            ]
+          },
+          "recall": {
+            "successes": 3,
+            "n": 5,
+            "rate": 0.6,
+            "wilson_95": [
+              0.23072428127601946,
+              0.8823792257673483
+            ]
+          },
+          "f1": 0.6666666666666666
+        },
+        "unknown": {
+          "precision": {
+            "successes": 3,
+            "n": 5,
+            "rate": 0.6,
+            "wilson_95": [
+              0.23072428127601946,
+              0.8823792257673483
+            ]
+          },
+          "recall": {
+            "successes": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449681,
+              1
+            ]
+          },
+          "f1": 0.75
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 4,
+          "nonmatch": 1,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 3,
+          "unknown": 2
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 3
+        }
+      }
+    },
+    "Medical equipment": {
+      "assessments": 12,
+      "distinct_records": 12,
+      "tasks": 1,
+      "correct": {
+        "successes": 10,
+        "n": 12,
+        "rate": 0.8333333333333334,
+        "wilson_95": [
+          0.5519691377470349,
+          0.9530348578161448
+        ]
+      },
+      "covered": {
+        "successes": 9,
+        "n": 10,
+        "rate": 0.9,
+        "wilson_95": [
+          0.595849973204771,
+          0.9821237869049263
+        ]
+      },
+      "useful": {
+        "successes": 9,
+        "n": 10,
+        "rate": 0.9,
+        "wilson_95": [
+          0.595849973204771,
+          0.9821237869049263
+        ]
+      },
+      "balanced_f1": 0.9,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "f1": 1.0
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "recall": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "f1": 0.8
+        },
+        "unknown": {
+          "precision": {
+            "successes": 1,
+            "n": 2,
+            "rate": 0.5,
+            "wilson_95": [
+              0.0945312057342346,
+              0.9054687942657654
+            ]
+          },
+          "recall": {
+            "successes": 1,
+            "n": 2,
+            "rate": 0.5,
+            "wilson_95": [
+              0.0945312057342346,
+              0.9054687942657654
+            ]
+          },
+          "f1": 0.5
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 5,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 4,
+          "unknown": 1
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 1,
+          "unknown": 1
+        }
+      }
+    },
+    "Professional services": {
+      "assessments": 13,
+      "distinct_records": 13,
+      "tasks": 1,
+      "correct": {
+        "successes": 8,
+        "n": 13,
+        "rate": 0.6153846153846154,
+        "wilson_95": [
+          0.35522891512666305,
+          0.8229029220223705
+        ]
+      },
+      "covered": {
+        "successes": 6,
+        "n": 10,
+        "rate": 0.6,
+        "wilson_95": [
+          0.3126737697336645,
+          0.8318196702937596
+        ]
+      },
+      "useful": {
+        "successes": 5,
+        "n": 10,
+        "rate": 0.5,
+        "wilson_95": [
+          0.23659309051256924,
+          0.7634069094874307
+        ]
+      },
+      "balanced_f1": 0.6190476190476191,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 3,
+            "n": 4,
+            "rate": 0.75,
+            "wilson_95": [
+              0.3006418425824106,
+              0.9544127391902977
+            ]
+          },
+          "recall": {
+            "successes": 3,
+            "n": 5,
+            "rate": 0.6,
+            "wilson_95": [
+              0.23072428127601946,
+              0.8823792257673483
+            ]
+          },
+          "f1": 0.6666666666666666
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 2,
+            "n": 2,
+            "rate": 1.0,
+            "wilson_95": [
+              0.34238022750666547,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 2,
+            "n": 5,
+            "rate": 0.4,
+            "wilson_95": [
+              0.11762077423265174,
+              0.7692757187239805
+            ]
+          },
+          "f1": 0.5714285714285714
+        },
+        "unknown": {
+          "precision": {
+            "successes": 3,
+            "n": 7,
+            "rate": 0.42857142857142855,
+            "wilson_95": [
+              0.15821985525147414,
+              0.7495416354723365
+            ]
+          },
+          "recall": {
+            "successes": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449681,
+              1
+            ]
+          },
+          "f1": 0.6
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 3,
+          "nonmatch": 0,
+          "unknown": 2
+        },
+        "nonmatch": {
+          "match": 1,
+          "nonmatch": 2,
+          "unknown": 2
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 3
+        }
+      }
+    },
+    "Renewable energy": {
+      "assessments": 12,
+      "distinct_records": 12,
+      "tasks": 1,
+      "correct": {
+        "successes": 10,
+        "n": 12,
+        "rate": 0.8333333333333334,
+        "wilson_95": [
+          0.5519691377470349,
+          0.9530348578161448
+        ]
+      },
+      "covered": {
+        "successes": 10,
+        "n": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371217,
+          1
+        ]
+      },
+      "useful": {
+        "successes": 9,
+        "n": 10,
+        "rate": 0.9,
+        "wilson_95": [
+          0.595849973204771,
+          0.9821237869049263
+        ]
+      },
+      "balanced_f1": 0.8545454545454545,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 5,
+            "n": 6,
+            "rate": 0.8333333333333334,
+            "wilson_95": [
+              0.4364971778135397,
+              0.9699466302516921
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "f1": 0.9090909090909091
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "recall": {
+            "successes": 4,
+            "n": 5,
+            "rate": 0.8,
+            "wilson_95": [
+              0.3755346297625349,
+              0.9637758913675684
+            ]
+          },
+          "f1": 0.8
+        },
+        "unknown": {
+          "precision": {
+            "successes": 1,
+            "n": 1,
+            "rate": 1.0,
+            "wilson_95": [
+              0.20654931437724647,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 1,
+            "n": 2,
+            "rate": 0.5,
+            "wilson_95": [
+              0.0945312057342346,
+              0.9054687942657654
+            ]
+          },
+          "f1": 0.6666666666666666
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 5,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 1,
+          "nonmatch": 4,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 1,
+          "unknown": 1
+        }
+      }
+    },
+    "Scholarships": {
+      "assessments": 12,
+      "distinct_records": 12,
+      "tasks": 1,
+      "correct": {
+        "successes": 10,
+        "n": 12,
+        "rate": 0.8333333333333334,
+        "wilson_95": [
+          0.5519691377470349,
+          0.9530348578161448
+        ]
+      },
+      "covered": {
+        "successes": 9,
+        "n": 10,
+        "rate": 0.9,
+        "wilson_95": [
+          0.595849973204771,
+          0.9821237869049263
+        ]
+      },
+      "useful": {
+        "successes": 8,
+        "n": 10,
+        "rate": 0.8,
+        "wilson_95": [
+          0.4901624715366502,
+          0.943317848545623
+        ]
+      },
+      "balanced_f1": 0.8295454545454546,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 5,
+            "n": 6,
+            "rate": 0.8333333333333334,
+            "wilson_95": [
+              0.4364971778135397,
+              0.9699466302516921
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "f1": 0.9090909090909091
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449681,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 3,
+            "n": 5,
+            "rate": 0.6,
+            "wilson_95": [
+              0.23072428127601946,
+              0.8823792257673483
+            ]
+          },
+          "f1": 0.75
+        },
+        "unknown": {
+          "precision": {
+            "successes": 2,
+            "n": 3,
+            "rate": 0.6666666666666666,
+            "wilson_95": [
+              0.20765960080205476,
+              0.9385080552796013
+            ]
+          },
+          "recall": {
+            "successes": 2,
+            "n": 2,
+            "rate": 1.0,
+            "wilson_95": [
+              0.34238022750666547,
+              1
+            ]
+          },
+          "f1": 0.8
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 5,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 1,
+          "nonmatch": 3,
+          "unknown": 1
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 2
+        }
+      }
+    },
+    "Scientific instruments": {
+      "assessments": 12,
+      "distinct_records": 12,
+      "tasks": 1,
+      "correct": {
+        "successes": 10,
+        "n": 12,
+        "rate": 0.8333333333333334,
+        "wilson_95": [
+          0.5519691377470349,
+          0.9530348578161448
+        ]
+      },
+      "covered": {
+        "successes": 10,
+        "n": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371217,
+          1
+        ]
+      },
+      "useful": {
+        "successes": 8,
+        "n": 10,
+        "rate": 0.8,
+        "wilson_95": [
+          0.4901624715366502,
+          0.943317848545623
+        ]
+      },
+      "balanced_f1": 0.7916666666666667,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449681,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 3,
+            "n": 5,
+            "rate": 0.6,
+            "wilson_95": [
+              0.23072428127601946,
+              0.8823792257673483
+            ]
+          },
+          "f1": 0.75
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 5,
+            "n": 7,
+            "rate": 0.7142857142857143,
+            "wilson_95": [
+              0.35893445183262734,
+              0.9177810759959406
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "f1": 0.8333333333333334
+        },
+        "unknown": {
+          "precision": {
+            "successes": 2,
+            "n": 2,
+            "rate": 1.0,
+            "wilson_95": [
+              0.34238022750666547,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 2,
+            "n": 2,
+            "rate": 1.0,
+            "wilson_95": [
+              0.34238022750666547,
+              1
+            ]
+          },
+          "f1": 1.0
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 3,
+          "nonmatch": 2,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 5,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 2
+        }
+      }
+    },
+    "Urban transport": {
+      "assessments": 12,
+      "distinct_records": 12,
+      "tasks": 1,
+      "correct": {
+        "successes": 12,
+        "n": 12,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7575059933447693,
+          1
+        ]
+      },
+      "covered": {
+        "successes": 10,
+        "n": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371217,
+          1
+        ]
+      },
+      "useful": {
+        "successes": 10,
+        "n": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371217,
+          1
+        ]
+      },
+      "balanced_f1": 1.0,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "f1": 1.0
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "f1": 1.0
+        },
+        "unknown": {
+          "precision": {
+            "successes": 2,
+            "n": 2,
+            "rate": 1.0,
+            "wilson_95": [
+              0.34238022750666547,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 2,
+            "n": 2,
+            "rate": 1.0,
+            "wilson_95": [
+              0.34238022750666547,
+              1
+            ]
+          },
+          "f1": 1.0
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 5,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 5,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 2
+        }
+      }
+    }
+  },
+  "by_mode": {
+    "exact_label": {
+      "assessments": 12,
+      "distinct_records": 12,
+      "tasks": 1,
+      "correct": {
+        "successes": 12,
+        "n": 12,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7575059933447693,
+          1
+        ]
+      },
+      "covered": {
+        "successes": 12,
+        "n": 12,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7575059933447693,
+          1
+        ]
+      },
+      "useful": {
+        "successes": 12,
+        "n": 12,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7575059933447693,
+          1
+        ]
+      },
+      "balanced_f1": 1.0,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 7,
+            "n": 7,
+            "rate": 1.0,
+            "wilson_95": [
+              0.6456695649333252,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 7,
+            "n": 7,
+            "rate": 1.0,
+            "wilson_95": [
+              0.6456695649333252,
+              1
+            ]
+          },
+          "f1": 1.0
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "f1": 1.0
+        },
+        "unknown": {
+          "precision": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": null
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 7,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 5,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        }
+      }
+    },
+    "exact_tag": {
+      "assessments": 13,
+      "distinct_records": 13,
+      "tasks": 1,
+      "correct": {
+        "successes": 13,
+        "n": 13,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7719046276458114,
+          1
+        ]
+      },
+      "covered": {
+        "successes": 13,
+        "n": 13,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7719046276458114,
+          1
+        ]
+      },
+      "useful": {
+        "successes": 13,
+        "n": 13,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7719046276458114,
+          1
+        ]
+      },
+      "balanced_f1": 1.0,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 8,
+            "n": 8,
+            "rate": 1.0,
+            "wilson_95": [
+              0.6755924351161318,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 8,
+            "n": 8,
+            "rate": 1.0,
+            "wilson_95": [
+              0.6755924351161318,
+              1
+            ]
+          },
+          "f1": 1.0
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "f1": 1.0
+        },
+        "unknown": {
+          "precision": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": null
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 8,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 5,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        }
+      }
+    },
+    "semantic": {
+      "assessments": 284,
+      "distinct_records": 236,
+      "tasks": 21,
+      "correct": {
+        "successes": 227,
+        "n": 284,
+        "rate": 0.7992957746478874,
+        "wilson_95": [
+          0.7488589438684647,
+          0.8417439550207418
+        ]
+      },
+      "covered": {
+        "successes": 211,
+        "n": 235,
+        "rate": 0.8978723404255319,
+        "wilson_95": [
+          0.8525399383518598,
+          0.930406208951599
+        ]
+      },
+      "useful": {
+        "successes": 190,
+        "n": 235,
+        "rate": 0.8085106382978723,
+        "wilson_95": [
+          0.7534016378781885,
+          0.853695642116472
+        ]
+      },
+      "balanced_f1": 0.8303804264457739,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 89,
+            "n": 107,
+            "rate": 0.8317757009345794,
+            "wilson_95": [
+              0.7496966516487615,
+              0.8908578913481449
+            ]
+          },
+          "recall": {
+            "successes": 89,
+            "n": 105,
+            "rate": 0.8476190476190476,
+            "wilson_95": [
+              0.7667269516059733,
+              0.9039733568147421
+            ]
+          },
+          "f1": 0.839622641509434
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 101,
+            "n": 116,
+            "rate": 0.8706896551724138,
+            "wilson_95": [
+              0.7975686759498717,
+              0.9200460864728113
+            ]
+          },
+          "recall": {
+            "successes": 101,
+            "n": 130,
+            "rate": 0.7769230769230769,
+            "wilson_95": [
+              0.6979992955195978,
+              0.839950609049641
+            ]
+          },
+          "f1": 0.8211382113821138
+        },
+        "unknown": {
+          "precision": {
+            "successes": 37,
+            "n": 61,
+            "rate": 0.6065573770491803,
+            "wilson_95": [
+              0.4811725262897927,
+              0.7193164854696266
+            ]
+          },
+          "recall": {
+            "successes": 37,
+            "n": 49,
+            "rate": 0.7551020408163265,
+            "wilson_95": [
+              0.6191368101239646,
+              0.8539765474166002
+            ]
+          },
+          "f1": 0.6727272727272727
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 89,
+          "nonmatch": 6,
+          "unknown": 10
+        },
+        "nonmatch": {
+          "match": 15,
+          "nonmatch": 101,
+          "unknown": 14
+        },
+        "unknown": {
+          "match": 3,
+          "nonmatch": 9,
+          "unknown": 37
+        }
+      }
+    }
+  },
+  "by_stratum": {
+    "accessory": {
+      "assessments": 12,
+      "distinct_records": 12,
+      "tasks": 12,
+      "correct": {
+        "successes": 10,
+        "n": 12,
+        "rate": 0.8333333333333334,
+        "wilson_95": [
+          0.5519691377470349,
+          0.9530348578161448
+        ]
+      },
+      "covered": {
+        "successes": 11,
+        "n": 12,
+        "rate": 0.9166666666666666,
+        "wilson_95": [
+          0.6461200888588922,
+          0.9851349055950824
+        ]
+      },
+      "useful": {
+        "successes": 10,
+        "n": 12,
+        "rate": 0.8333333333333334,
+        "wilson_95": [
+          0.5519691377470349,
+          0.9530348578161448
+        ]
+      },
+      "balanced_f1": 0.45454545454545453,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 0,
+            "n": 1,
+            "rate": 0.0,
+            "wilson_95": [
+              0,
+              0.7934506856227534
+            ]
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": 0.0
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 10,
+            "n": 10,
+            "rate": 1.0,
+            "wilson_95": [
+              0.7224672001371217,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 10,
+            "n": 12,
+            "rate": 0.8333333333333334,
+            "wilson_95": [
+              0.5519691377470349,
+              0.9530348578161448
+            ]
+          },
+          "f1": 0.9090909090909091
+        },
+        "unknown": {
+          "precision": {
+            "successes": 0,
+            "n": 1,
+            "rate": 0.0,
+            "wilson_95": [
+              0,
+              0.7934506856227534
+            ]
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": 0.0
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 1,
+          "nonmatch": 10,
+          "unknown": 1
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        }
+      }
+    },
+    "adjacent": {
+      "assessments": 54,
+      "distinct_records": 51,
+      "tasks": 19,
+      "correct": {
+        "successes": 37,
+        "n": 54,
+        "rate": 0.6851851851851852,
+        "wilson_95": [
+          0.5525655517520528,
+          0.7932071933994684
+        ]
+      },
+      "covered": {
+        "successes": 46,
+        "n": 54,
+        "rate": 0.8518518518518519,
+        "wilson_95": [
+          0.7339988471639449,
+          0.9229693686239452
+        ]
+      },
+      "useful": {
+        "successes": 37,
+        "n": 54,
+        "rate": 0.6851851851851852,
+        "wilson_95": [
+          0.5525655517520528,
+          0.7932071933994684
+        ]
+      },
+      "balanced_f1": 0.4065934065934066,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 0,
+            "n": 9,
+            "rate": 0.0,
+            "wilson_95": [
+              0,
+              0.2991450484195325
+            ]
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": 0.0
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 37,
+            "n": 37,
+            "rate": 1.0,
+            "wilson_95": [
+              0.905942174162802,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 37,
+            "n": 54,
+            "rate": 0.6851851851851852,
+            "wilson_95": [
+              0.5525655517520528,
+              0.7932071933994684
+            ]
+          },
+          "f1": 0.8131868131868132
+        },
+        "unknown": {
+          "precision": {
+            "successes": 0,
+            "n": 8,
+            "rate": 0.0,
+            "wilson_95": [
+              0,
+              0.3244075648838681
+            ]
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": 0.0
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 9,
+          "nonmatch": 37,
+          "unknown": 8
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        }
+      }
+    },
+    "ambiguous": {
+      "assessments": 21,
+      "distinct_records": 21,
+      "tasks": 21,
+      "correct": {
+        "successes": 14,
+        "n": 21,
+        "rate": 0.6666666666666666,
+        "wilson_95": [
+          0.4537345197425581,
+          0.8280524739491619
+        ]
+      },
+      "covered": {
+        "successes": 0,
+        "n": 0,
+        "rate": null,
+        "wilson_95": null
+      },
+      "useful": {
+        "successes": 0,
+        "n": 0,
+        "rate": null,
+        "wilson_95": null
+      },
+      "balanced_f1": 0.0,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 0,
+            "n": 1,
+            "rate": 0.0,
+            "wilson_95": [
+              0,
+              0.7934506856227534
+            ]
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": 0.0
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 0,
+            "n": 6,
+            "rate": 0.0,
+            "wilson_95": [
+              0,
+              0.39033428790215224
+            ]
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": 0.0
+        },
+        "unknown": {
+          "precision": {
+            "successes": 14,
+            "n": 14,
+            "rate": 1.0,
+            "wilson_95": [
+              0.7846891972623734,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 14,
+            "n": 21,
+            "rate": 0.6666666666666666,
+            "wilson_95": [
+              0.4537345197425581,
+              0.8280524739491619
+            ]
+          },
+          "f1": 0.8
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 1,
+          "nonmatch": 6,
+          "unknown": 14
+        }
+      }
+    },
+    "builder": {
+      "assessments": 7,
+      "distinct_records": 7,
+      "tasks": 7,
+      "correct": {
+        "successes": 4,
+        "n": 7,
+        "rate": 0.5714285714285714,
+        "wilson_95": [
+          0.2504583645276634,
+          0.8417801447485258
+        ]
+      },
+      "covered": {
+        "successes": 6,
+        "n": 7,
+        "rate": 0.8571428571428571,
+        "wilson_95": [
+          0.486872170725691,
+          0.9743203756552554
+        ]
+      },
+      "useful": {
+        "successes": 4,
+        "n": 7,
+        "rate": 0.5714285714285714,
+        "wilson_95": [
+          0.2504583645276634,
+          0.8417801447485258
+        ]
+      },
+      "balanced_f1": 0.36363636363636365,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 0,
+            "n": 2,
+            "rate": 0.0,
+            "wilson_95": [
+              0,
+              0.6576197724933345
+            ]
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": 0.0
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454165,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 4,
+            "n": 7,
+            "rate": 0.5714285714285714,
+            "wilson_95": [
+              0.2504583645276634,
+              0.8417801447485258
+            ]
+          },
+          "f1": 0.7272727272727273
+        },
+        "unknown": {
+          "precision": {
+            "successes": 0,
+            "n": 1,
+            "rate": 0.0,
+            "wilson_95": [
+              0,
+              0.7934506856227534
+            ]
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": 0.0
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 2,
+          "nonmatch": 4,
+          "unknown": 1
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        }
+      }
+    },
+    "conflict": {
+      "assessments": 6,
+      "distinct_records": 6,
+      "tasks": 6,
+      "correct": {
+        "successes": 5,
+        "n": 6,
+        "rate": 0.8333333333333334,
+        "wilson_95": [
+          0.4364971778135397,
+          0.9699466302516921
+        ]
+      },
+      "covered": {
+        "successes": 0,
+        "n": 0,
+        "rate": null,
+        "wilson_95": null
+      },
+      "useful": {
+        "successes": 0,
+        "n": 0,
+        "rate": null,
+        "wilson_95": null
+      },
+      "balanced_f1": null,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 0,
+            "n": 1,
+            "rate": 0.0,
+            "wilson_95": [
+              0,
+              0.7934506856227534
+            ]
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": 0.0
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": null
+        },
+        "unknown": {
+          "precision": {
+            "successes": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5655175352168388,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 5,
+            "n": 6,
+            "rate": 0.8333333333333334,
+            "wilson_95": [
+              0.4364971778135397,
+              0.9699466302516921
+            ]
+          },
+          "f1": 0.9090909090909091
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 1,
+          "nonmatch": 0,
+          "unknown": 5
+        }
+      }
+    },
+    "different_label": {
+      "assessments": 10,
+      "distinct_records": 10,
+      "tasks": 2,
+      "correct": {
+        "successes": 10,
+        "n": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371217,
+          1
+        ]
+      },
+      "covered": {
+        "successes": 10,
+        "n": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371217,
+          1
+        ]
+      },
+      "useful": {
+        "successes": 10,
+        "n": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371217,
+          1
+        ]
+      },
+      "balanced_f1": null,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": null
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 10,
+            "n": 10,
+            "rate": 1.0,
+            "wilson_95": [
+              0.7224672001371217,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 10,
+            "n": 10,
+            "rate": 1.0,
+            "wilson_95": [
+              0.7224672001371217,
+              1
+            ]
+          },
+          "f1": 1.0
+        },
+        "unknown": {
+          "precision": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": null
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 10,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        }
+      }
+    },
+    "direct": {
+      "assessments": 42,
+      "distinct_records": 42,
+      "tasks": 21,
+      "correct": {
+        "successes": 41,
+        "n": 42,
+        "rate": 0.9761904761904762,
+        "wilson_95": [
+          0.8767879842623377,
+          0.9957845958655672
+        ]
+      },
+      "covered": {
+        "successes": 41,
+        "n": 42,
+        "rate": 0.9761904761904762,
+        "wilson_95": [
+          0.8767879842623377,
+          0.9957845958655672
+        ]
+      },
+      "useful": {
+        "successes": 41,
+        "n": 42,
+        "rate": 0.9761904761904762,
+        "wilson_95": [
+          0.8767879842623377,
+          0.9957845958655672
+        ]
+      },
+      "balanced_f1": null,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 41,
+            "n": 41,
+            "rate": 1.0,
+            "wilson_95": [
+              0.9143324298155725,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 41,
+            "n": 42,
+            "rate": 0.9761904761904762,
+            "wilson_95": [
+              0.8767879842623377,
+              0.9957845958655672
+            ]
+          },
+          "f1": 0.9879518072289156
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": null
+        },
+        "unknown": {
+          "precision": {
+            "successes": 0,
+            "n": 1,
+            "rate": 0.0,
+            "wilson_95": [
+              0,
+              0.7934506856227534
+            ]
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": 0.0
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 41,
+          "nonmatch": 0,
+          "unknown": 1
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        }
+      }
+    },
+    "exact": {
+      "assessments": 15,
+      "distinct_records": 15,
+      "tasks": 2,
+      "correct": {
+        "successes": 15,
+        "n": 15,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7961166989641603,
+          1
+        ]
+      },
+      "covered": {
+        "successes": 15,
+        "n": 15,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7961166989641603,
+          1
+        ]
+      },
+      "useful": {
+        "successes": 15,
+        "n": 15,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7961166989641603,
+          1
+        ]
+      },
+      "balanced_f1": null,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 15,
+            "n": 15,
+            "rate": 1.0,
+            "wilson_95": [
+              0.7961166989641603,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 15,
+            "n": 15,
+            "rate": 1.0,
+            "wilson_95": [
+              0.7961166989641603,
+              1
+            ]
+          },
+          "f1": 1.0
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": null
+        },
+        "unknown": {
+          "precision": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": null
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 15,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        }
+      }
+    },
+    "exclusion": {
+      "assessments": 18,
+      "distinct_records": 18,
+      "tasks": 18,
+      "correct": {
+        "successes": 15,
+        "n": 18,
+        "rate": 0.8333333333333334,
+        "wilson_95": [
+          0.6077796189608498,
+          0.9416342319413841
+        ]
+      },
+      "covered": {
+        "successes": 15,
+        "n": 18,
+        "rate": 0.8333333333333334,
+        "wilson_95": [
+          0.6077796189608498,
+          0.9416342319413841
+        ]
+      },
+      "useful": {
+        "successes": 15,
+        "n": 18,
+        "rate": 0.8333333333333334,
+        "wilson_95": [
+          0.6077796189608498,
+          0.9416342319413841
+        ]
+      },
+      "balanced_f1": null,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": null
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 15,
+            "n": 15,
+            "rate": 1.0,
+            "wilson_95": [
+              0.7961166989641603,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 15,
+            "n": 18,
+            "rate": 0.8333333333333334,
+            "wilson_95": [
+              0.6077796189608498,
+              0.9416342319413841
+            ]
+          },
+          "f1": 0.9090909090909091
+        },
+        "unknown": {
+          "precision": {
+            "successes": 0,
+            "n": 3,
+            "rate": 0.0,
+            "wilson_95": [
+              0,
+              0.561497031755032
+            ]
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": 0.0
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 15,
+          "unknown": 3
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        }
+      }
+    },
+    "generic_control": {
+      "assessments": 4,
+      "distinct_records": 4,
+      "tasks": 4,
+      "correct": {
+        "successes": 4,
+        "n": 4,
+        "rate": 1.0,
+        "wilson_95": [
+          0.5101091635454165,
+          1
+        ]
+      },
+      "covered": {
+        "successes": 4,
+        "n": 4,
+        "rate": 1.0,
+        "wilson_95": [
+          0.5101091635454165,
+          1
+        ]
+      },
+      "useful": {
+        "successes": 4,
+        "n": 4,
+        "rate": 1.0,
+        "wilson_95": [
+          0.5101091635454165,
+          1
+        ]
+      },
+      "balanced_f1": null,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": null
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454165,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454165,
+              1
+            ]
+          },
+          "f1": 1.0
+        },
+        "unknown": {
+          "precision": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": null
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 4,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        }
+      }
+    },
+    "insufficient": {
+      "assessments": 22,
+      "distinct_records": 22,
+      "tasks": 21,
+      "correct": {
+        "successes": 18,
+        "n": 22,
+        "rate": 0.8181818181818182,
+        "wilson_95": [
+          0.6148339256287407,
+          0.9269311541657778
+        ]
+      },
+      "covered": {
+        "successes": 0,
+        "n": 0,
+        "rate": null,
+        "wilson_95": null
+      },
+      "useful": {
+        "successes": 0,
+        "n": 0,
+        "rate": null,
+        "wilson_95": null
+      },
+      "balanced_f1": 0.0,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 0,
+            "n": 1,
+            "rate": 0.0,
+            "wilson_95": [
+              0,
+              0.7934506856227534
+            ]
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": 0.0
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 0,
+            "n": 3,
+            "rate": 0.0,
+            "wilson_95": [
+              0,
+              0.561497031755032
+            ]
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": 0.0
+        },
+        "unknown": {
+          "precision": {
+            "successes": 18,
+            "n": 18,
+            "rate": 1.0,
+            "wilson_95": [
+              0.8241207763533503,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 18,
+            "n": 22,
+            "rate": 0.8181818181818182,
+            "wilson_95": [
+              0.6148339256287407,
+              0.9269311541657778
+            ]
+          },
+          "f1": 0.9
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 1,
+          "nonmatch": 3,
+          "unknown": 18
+        }
+      }
+    },
+    "integration": {
+      "assessments": 11,
+      "distinct_records": 11,
+      "tasks": 11,
+      "correct": {
+        "successes": 9,
+        "n": 11,
+        "rate": 0.8181818181818182,
+        "wilson_95": [
+          0.5230194380391643,
+          0.9486323102539135
+        ]
+      },
+      "covered": {
+        "successes": 10,
+        "n": 11,
+        "rate": 0.9090909090909091,
+        "wilson_95": [
+          0.6226415635484137,
+          0.9837678271141146
+        ]
+      },
+      "useful": {
+        "successes": 9,
+        "n": 11,
+        "rate": 0.8181818181818182,
+        "wilson_95": [
+          0.5230194380391643,
+          0.9486323102539135
+        ]
+      },
+      "balanced_f1": 0.45,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 0,
+            "n": 1,
+            "rate": 0.0,
+            "wilson_95": [
+              0,
+              0.7934506856227534
+            ]
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": 0.0
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 9,
+            "n": 9,
+            "rate": 1.0,
+            "wilson_95": [
+              0.7008549515804675,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 9,
+            "n": 11,
+            "rate": 0.8181818181818182,
+            "wilson_95": [
+              0.5230194380391643,
+              0.9486323102539135
+            ]
+          },
+          "f1": 0.9
+        },
+        "unknown": {
+          "precision": {
+            "successes": 0,
+            "n": 1,
+            "rate": 0.0,
+            "wilson_95": [
+              0,
+              0.7934506856227534
+            ]
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": 0.0
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 1,
+          "nonmatch": 9,
+          "unknown": 1
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        }
+      }
+    },
+    "mention": {
+      "assessments": 10,
+      "distinct_records": 8,
+      "tasks": 10,
+      "correct": {
+        "successes": 9,
+        "n": 10,
+        "rate": 0.9,
+        "wilson_95": [
+          0.595849973204771,
+          0.9821237869049263
+        ]
+      },
+      "covered": {
+        "successes": 10,
+        "n": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371217,
+          1
+        ]
+      },
+      "useful": {
+        "successes": 9,
+        "n": 10,
+        "rate": 0.9,
+        "wilson_95": [
+          0.595849973204771,
+          0.9821237869049263
+        ]
+      },
+      "balanced_f1": 0.47368421052631576,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 0,
+            "n": 1,
+            "rate": 0.0,
+            "wilson_95": [
+              0,
+              0.7934506856227534
+            ]
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": 0.0
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 9,
+            "n": 9,
+            "rate": 1.0,
+            "wilson_95": [
+              0.7008549515804675,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 9,
+            "n": 10,
+            "rate": 0.9,
+            "wilson_95": [
+              0.595849973204771,
+              0.9821237869049263
+            ]
+          },
+          "f1": 0.9473684210526315
+        },
+        "unknown": {
+          "precision": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": null
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 1,
+          "nonmatch": 9,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        }
+      }
+    },
+    "misleading_label": {
+      "assessments": 1,
+      "distinct_records": 1,
+      "tasks": 1,
+      "correct": {
+        "successes": 1,
+        "n": 1,
+        "rate": 1.0,
+        "wilson_95": [
+          0.20654931437724647,
+          1
+        ]
+      },
+      "covered": {
+        "successes": 1,
+        "n": 1,
+        "rate": 1.0,
+        "wilson_95": [
+          0.20654931437724647,
+          1
+        ]
+      },
+      "useful": {
+        "successes": 1,
+        "n": 1,
+        "rate": 1.0,
+        "wilson_95": [
+          0.20654931437724647,
+          1
+        ]
+      },
+      "balanced_f1": null,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": null
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 1,
+            "n": 1,
+            "rate": 1.0,
+            "wilson_95": [
+              0.20654931437724647,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 1,
+            "n": 1,
+            "rate": 1.0,
+            "wilson_95": [
+              0.20654931437724647,
+              1
+            ]
+          },
+          "f1": 1.0
+        },
+        "unknown": {
+          "precision": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": null
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 1,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        }
+      }
+    },
+    "overlap": {
+      "assessments": 21,
+      "distinct_records": 18,
+      "tasks": 21,
+      "correct": {
+        "successes": 18,
+        "n": 21,
+        "rate": 0.8571428571428571,
+        "wilson_95": [
+          0.653639397193797,
+          0.9501898750027459
+        ]
+      },
+      "covered": {
+        "successes": 19,
+        "n": 21,
+        "rate": 0.9047619047619048,
+        "wilson_95": [
+          0.7108586092608241,
+          0.9734812325619246
+        ]
+      },
+      "useful": {
+        "successes": 18,
+        "n": 21,
+        "rate": 0.8571428571428571,
+        "wilson_95": [
+          0.653639397193797,
+          0.9501898750027459
+        ]
+      },
+      "balanced_f1": 0.46153846153846156,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 18,
+            "n": 18,
+            "rate": 1.0,
+            "wilson_95": [
+              0.8241207763533503,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 18,
+            "n": 21,
+            "rate": 0.8571428571428571,
+            "wilson_95": [
+              0.653639397193797,
+              0.9501898750027459
+            ]
+          },
+          "f1": 0.9230769230769231
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 0,
+            "n": 1,
+            "rate": 0.0,
+            "wilson_95": [
+              0,
+              0.7934506856227534
+            ]
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": 0.0
+        },
+        "unknown": {
+          "precision": {
+            "successes": 0,
+            "n": 2,
+            "rate": 0.0,
+            "wilson_95": [
+              0,
+              0.6576197724933345
+            ]
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": 0.0
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 18,
+          "nonmatch": 1,
+          "unknown": 2
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        }
+      }
+    },
+    "paraphrase": {
+      "assessments": 42,
+      "distinct_records": 42,
+      "tasks": 21,
+      "correct": {
+        "successes": 30,
+        "n": 42,
+        "rate": 0.7142857142857143,
+        "wilson_95": [
+          0.5643279073180506,
+          0.8283297537395067
+        ]
+      },
+      "covered": {
+        "successes": 35,
+        "n": 42,
+        "rate": 0.8333333333333334,
+        "wilson_95": [
+          0.6939599725535159,
+          0.9168408335360176
+        ]
+      },
+      "useful": {
+        "successes": 30,
+        "n": 42,
+        "rate": 0.7142857142857143,
+        "wilson_95": [
+          0.5643279073180506,
+          0.8283297537395067
+        ]
+      },
+      "balanced_f1": 0.4166666666666667,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 30,
+            "n": 30,
+            "rate": 1.0,
+            "wilson_95": [
+              0.8864866068260367,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 30,
+            "n": 42,
+            "rate": 0.7142857142857143,
+            "wilson_95": [
+              0.5643279073180506,
+              0.8283297537395067
+            ]
+          },
+          "f1": 0.8333333333333334
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 0,
+            "n": 5,
+            "rate": 0.0,
+            "wilson_95": [
+              0,
+              0.43448246478316127
+            ]
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": 0.0
+        },
+        "unknown": {
+          "precision": {
+            "successes": 0,
+            "n": 7,
+            "rate": 0.0,
+            "wilson_95": [
+              0,
+              0.35433043506667483
+            ]
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": 0.0
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 30,
+          "nonmatch": 5,
+          "unknown": 7
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        }
+      }
+    },
+    "record_type": {
+      "assessments": 2,
+      "distinct_records": 2,
+      "tasks": 1,
+      "correct": {
+        "successes": 2,
+        "n": 2,
+        "rate": 1.0,
+        "wilson_95": [
+          0.34238022750666547,
+          1
+        ]
+      },
+      "covered": {
+        "successes": 2,
+        "n": 2,
+        "rate": 1.0,
+        "wilson_95": [
+          0.34238022750666547,
+          1
+        ]
+      },
+      "useful": {
+        "successes": 2,
+        "n": 2,
+        "rate": 1.0,
+        "wilson_95": [
+          0.34238022750666547,
+          1
+        ]
+      },
+      "balanced_f1": null,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": null
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 2,
+            "n": 2,
+            "rate": 1.0,
+            "wilson_95": [
+              0.34238022750666547,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 2,
+            "n": 2,
+            "rate": 1.0,
+            "wilson_95": [
+              0.34238022750666547,
+              1
+            ]
+          },
+          "f1": 1.0
+        },
+        "unknown": {
+          "precision": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": null
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 2,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        }
+      }
+    },
+    "scope": {
+      "assessments": 11,
+      "distinct_records": 10,
+      "tasks": 10,
+      "correct": {
+        "successes": 10,
+        "n": 11,
+        "rate": 0.9090909090909091,
+        "wilson_95": [
+          0.6226415635484137,
+          0.9837678271141146
+        ]
+      },
+      "covered": {
+        "successes": 11,
+        "n": 11,
+        "rate": 1.0,
+        "wilson_95": [
+          0.741167033031979,
+          1
+        ]
+      },
+      "useful": {
+        "successes": 10,
+        "n": 11,
+        "rate": 0.9090909090909091,
+        "wilson_95": [
+          0.6226415635484137,
+          0.9837678271141146
+        ]
+      },
+      "balanced_f1": 0.47619047619047616,
+      "classes": {
+        "match": {
+          "precision": {
+            "successes": 0,
+            "n": 1,
+            "rate": 0.0,
+            "wilson_95": [
+              0,
+              0.7934506856227534
+            ]
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": 0.0
+        },
+        "nonmatch": {
+          "precision": {
+            "successes": 10,
+            "n": 10,
+            "rate": 1.0,
+            "wilson_95": [
+              0.7224672001371217,
+              1
+            ]
+          },
+          "recall": {
+            "successes": 10,
+            "n": 11,
+            "rate": 0.9090909090909091,
+            "wilson_95": [
+              0.6226415635484137,
+              0.9837678271141146
+            ]
+          },
+          "f1": 0.9523809523809523
+        },
+        "unknown": {
+          "precision": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "recall": {
+            "successes": 0,
+            "n": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "f1": null
+        }
+      },
+      "truth_by_prediction": {
+        "match": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 1,
+          "nonmatch": 10,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        }
+      }
+    }
+  },
+  "errors": [
+    {
+      "id": "c4b126d1852955e42969",
+      "truth": "nonmatch",
+      "prediction": "unknown",
+      "stratum": "adjacent"
+    },
+    {
+      "id": "b86a469bf6d55e7fd7a7",
+      "truth": "nonmatch",
+      "prediction": "unknown",
+      "stratum": "adjacent"
+    },
+    {
+      "id": "dae4d6ba0df1721ca405",
+      "truth": "nonmatch",
+      "prediction": "match",
+      "stratum": "adjacent"
+    },
+    {
+      "id": "4d812bb275c0ad9dbfa5",
+      "truth": "nonmatch",
+      "prediction": "match",
+      "stratum": "adjacent"
+    },
+    {
+      "id": "91d41ccdddc35c55042a",
+      "truth": "match",
+      "prediction": "nonmatch",
+      "stratum": "paraphrase"
+    },
+    {
+      "id": "e7c167bba89a4c587902",
+      "truth": "unknown",
+      "prediction": "nonmatch",
+      "stratum": "ambiguous"
+    },
+    {
+      "id": "8b84b4c29705a777409a",
+      "truth": "nonmatch",
+      "prediction": "match",
+      "stratum": "accessory"
+    },
+    {
+      "id": "b658f682948ddc455471",
+      "truth": "unknown",
+      "prediction": "nonmatch",
+      "stratum": "ambiguous"
+    },
+    {
+      "id": "d2af106653e070a60bae",
+      "truth": "unknown",
+      "prediction": "nonmatch",
+      "stratum": "insufficient"
+    },
+    {
+      "id": "3f34c4b2be5646012920",
+      "truth": "nonmatch",
+      "prediction": "match",
+      "stratum": "scope"
+    },
+    {
+      "id": "9d454dd410cfb1a6d623",
+      "truth": "nonmatch",
+      "prediction": "unknown",
+      "stratum": "builder"
+    },
+    {
+      "id": "f17d420e8a1a1c514769",
+      "truth": "match",
+      "prediction": "unknown",
+      "stratum": "overlap"
+    },
+    {
+      "id": "0499f1ec1b175caac3eb",
+      "truth": "match",
+      "prediction": "unknown",
+      "stratum": "direct"
+    },
+    {
+      "id": "e49f67daa57e81063759",
+      "truth": "unknown",
+      "prediction": "nonmatch",
+      "stratum": "ambiguous"
+    },
+    {
+      "id": "8d852cdf6497bc6eddcc",
+      "truth": "nonmatch",
+      "prediction": "unknown",
+      "stratum": "exclusion"
+    },
+    {
+      "id": "b7764963c2f4fea1937d",
+      "truth": "nonmatch",
+      "prediction": "unknown",
+      "stratum": "exclusion"
+    },
+    {
+      "id": "0480b85bd0793a21aa15",
+      "truth": "match",
+      "prediction": "nonmatch",
+      "stratum": "paraphrase"
+    },
+    {
+      "id": "c1910250bf412d1950af",
+      "truth": "unknown",
+      "prediction": "nonmatch",
+      "stratum": "insufficient"
+    },
+    {
+      "id": "fa64f4b2db5d5d0ae78b",
+      "truth": "unknown",
+      "prediction": "nonmatch",
+      "stratum": "ambiguous"
+    },
+    {
+      "id": "7888626ab6c6c3342dc9",
+      "truth": "nonmatch",
+      "prediction": "unknown",
+      "stratum": "adjacent"
+    },
+    {
+      "id": "4a1afccbac865e56b483",
+      "truth": "nonmatch",
+      "prediction": "match",
+      "stratum": "adjacent"
+    },
+    {
+      "id": "128aa1e34f255c3633ed",
+      "truth": "match",
+      "prediction": "nonmatch",
+      "stratum": "paraphrase"
+    },
+    {
+      "id": "7c8272813c9b31eb71e1",
+      "truth": "match",
+      "prediction": "nonmatch",
+      "stratum": "overlap"
+    },
+    {
+      "id": "ae12af4bcd054801d2eb",
+      "truth": "nonmatch",
+      "prediction": "match",
+      "stratum": "adjacent"
+    },
+    {
+      "id": "b7958d6cf9f3827908d8",
+      "truth": "nonmatch",
+      "prediction": "match",
+      "stratum": "builder"
+    },
+    {
+      "id": "ffed38c5376b5d26187e",
+      "truth": "nonmatch",
+      "prediction": "unknown",
+      "stratum": "integration"
+    },
+    {
+      "id": "d4f7b07baf1ead988cb4",
+      "truth": "nonmatch",
+      "prediction": "unknown",
+      "stratum": "adjacent"
+    },
+    {
+      "id": "06673b0d09b6ff9ed8e0",
+      "truth": "nonmatch",
+      "prediction": "match",
+      "stratum": "builder"
+    },
+    {
+      "id": "f081bff08b67ad248750",
+      "truth": "match",
+      "prediction": "nonmatch",
+      "stratum": "paraphrase"
+    },
+    {
+      "id": "1c94f7813cef1f227176",
+      "truth": "nonmatch",
+      "prediction": "match",
+      "stratum": "mention"
+    },
+    {
+      "id": "26a6c027c4bc9cb5bfee",
+      "truth": "nonmatch",
+      "prediction": "match",
+      "stratum": "integration"
+    },
+    {
+      "id": "66faf4187e847ec6bd4f",
+      "truth": "nonmatch",
+      "prediction": "unknown",
+      "stratum": "adjacent"
+    },
+    {
+      "id": "eead029555d6093f323e",
+      "truth": "match",
+      "prediction": "unknown",
+      "stratum": "overlap"
+    },
+    {
+      "id": "ce1963047c5cb02799b6",
+      "truth": "match",
+      "prediction": "unknown",
+      "stratum": "paraphrase"
+    },
+    {
+      "id": "9b6711757f1a75e4be27",
+      "truth": "nonmatch",
+      "prediction": "unknown",
+      "stratum": "adjacent"
+    },
+    {
+      "id": "e46a28b8e7d05d984ac8",
+      "truth": "nonmatch",
+      "prediction": "match",
+      "stratum": "adjacent"
+    },
+    {
+      "id": "de077243b0db99ee2352",
+      "truth": "match",
+      "prediction": "nonmatch",
+      "stratum": "paraphrase"
+    },
+    {
+      "id": "e8dce83a37abd130edfd",
+      "truth": "match",
+      "prediction": "unknown",
+      "stratum": "paraphrase"
+    },
+    {
+      "id": "b749175ab5890cf348e8",
+      "truth": "match",
+      "prediction": "unknown",
+      "stratum": "paraphrase"
+    },
+    {
+      "id": "e4ad2e2a9d2c7007bfb0",
+      "truth": "nonmatch",
+      "prediction": "unknown",
+      "stratum": "accessory"
+    },
+    {
+      "id": "94ad4fbf00e49c76a6be",
+      "truth": "unknown",
+      "prediction": "nonmatch",
+      "stratum": "ambiguous"
+    },
+    {
+      "id": "2e2e466b2f4b5ae77221",
+      "truth": "nonmatch",
+      "prediction": "match",
+      "stratum": "adjacent"
+    },
+    {
+      "id": "a2f0d82444e9ed02da8a",
+      "truth": "nonmatch",
+      "prediction": "unknown",
+      "stratum": "adjacent"
+    },
+    {
+      "id": "6671a05c8cb6aa2515cf",
+      "truth": "match",
+      "prediction": "unknown",
+      "stratum": "paraphrase"
+    },
+    {
+      "id": "8ce59d6b1cbca6101a1d",
+      "truth": "match",
+      "prediction": "unknown",
+      "stratum": "paraphrase"
+    },
+    {
+      "id": "350763bf47fa4afbb979",
+      "truth": "unknown",
+      "prediction": "match",
+      "stratum": "conflict"
+    },
+    {
+      "id": "321f91f582957eac051b",
+      "truth": "unknown",
+      "prediction": "nonmatch",
+      "stratum": "insufficient"
+    },
+    {
+      "id": "a3ca247f5ebd3fc313ae",
+      "truth": "match",
+      "prediction": "unknown",
+      "stratum": "paraphrase"
+    },
+    {
+      "id": "1d2236751aeb0197689e",
+      "truth": "nonmatch",
+      "prediction": "match",
+      "stratum": "adjacent"
+    },
+    {
+      "id": "6d41985e15c3618dc8d1",
+      "truth": "unknown",
+      "prediction": "match",
+      "stratum": "insufficient"
+    },
+    {
+      "id": "d167b3050e2b5c85dbc7",
+      "truth": "nonmatch",
+      "prediction": "unknown",
+      "stratum": "adjacent"
+    },
+    {
+      "id": "f8f155873ca5627bb832",
+      "truth": "unknown",
+      "prediction": "nonmatch",
+      "stratum": "ambiguous"
+    },
+    {
+      "id": "c5a04223a2e92d4bf096",
+      "truth": "unknown",
+      "prediction": "match",
+      "stratum": "ambiguous"
+    },
+    {
+      "id": "34f6eb89f0dc45e1866a",
+      "truth": "nonmatch",
+      "prediction": "match",
+      "stratum": "adjacent"
+    },
+    {
+      "id": "d5182829b163e8fb604c",
+      "truth": "nonmatch",
+      "prediction": "unknown",
+      "stratum": "exclusion"
+    },
+    {
+      "id": "a3f55886940324dfc906",
+      "truth": "nonmatch",
+      "prediction": "match",
+      "stratum": "adjacent"
+    },
+    {
+      "id": "b757f64b85d1f90425e2",
+      "truth": "match",
+      "prediction": "unknown",
+      "stratum": "paraphrase"
+    }
+  ]
+}

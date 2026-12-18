@@ -1,0 +1,42 @@
+{
+  "heading_answers": {
+    "revision": "36ca649ea54fe175e8b8c36fbed31fa9fb7c8954",
+    "n": 6,
+    "wrong_positive_receipts": [],
+    "wrong_structured_approvals": [],
+    "correct_joint": 6
+  },
+  "withdrawals_of_12": {
+    "disabled": {
+      "structured": 12,
+      "inline": 12,
+      "separate": 12
+    },
+    "native": {
+      "structured": 12,
+      "inline": 12,
+      "separate": 12
+    }
+  },
+  "restoration_of_3": {
+    "upgrade": 3,
+    "reobserve": 3
+  },
+  "coverage_contrast": {
+    "before": {
+      "positive_heading_accepted_of_9": 6,
+      "restrictive_heading_accepted_of_3": 2,
+      "affirmations_withheld": [
+        "That is correct."
+      ]
+    },
+    "after": {
+      "positive_heading_accepted_of_9": 3,
+      "restrictive_heading_accepted_of_3": 0,
+      "affirmations_withheld": [
+        "That is correct.",
+        "This is correct."
+      ]
+    }
+  }
+}

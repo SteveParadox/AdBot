@@ -1,0 +1,49 @@
+{
+  "pin": "1d5a4120be19ed26989272981403f6e2b3aa5ea41e610a537ed1c73349a8cd9b",
+  "baseline": "46c998602302e5d423a2f51b48a421d234118339",
+  "candidate": "36ca649ea54fe175e8b8c36fbed31fa9fb7c8954",
+  "qualifiers": 18,
+  "nouns": 2,
+  "adverse": 18,
+  "adequate": 18,
+  "directory": {
+    "baseline": {
+      "positive_accepted": 18,
+      "adverse_accepted": 0,
+      "incorrect_approvals_by_id": {},
+      "valid_withheld_by_id": {},
+      "publishable_wrong_by_id": {},
+      "comparator_withheld_by_id": {}
+    },
+    "candidate": {
+      "positive_accepted": 18,
+      "adverse_accepted": 0,
+      "incorrect_approvals_by_id": {},
+      "valid_withheld_by_id": {},
+      "publishable_wrong_by_id": {},
+      "comparator_withheld_by_id": {}
+    },
+    "improved": {},
+    "regressed": {}
+  },
+  "structured": {
+    "baseline": {
+      "positive_accepted": 18,
+      "adverse_accepted": 0,
+      "incorrect_approvals_by_id": {},
+      "valid_withheld_by_id": {},
+      "publishable_wrong_by_id": null,
+      "comparator_withheld_by_id": {}
+    },
+    "candidate": {
+      "positive_accepted": 18,
+      "adverse_accepted": 0,
+      "incorrect_approvals_by_id": {},
+      "valid_withheld_by_id": {},
+      "publishable_wrong_by_id": null,
+      "comparator_withheld_by_id": {}
+    },
+    "improved": {},
+    "regressed": {}
+  }
+}

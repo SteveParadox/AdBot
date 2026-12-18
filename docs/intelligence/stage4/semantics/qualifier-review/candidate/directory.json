@@ -1,0 +1,808 @@
+{
+  "revision": "e0127b21009012c88de273f493cf6bd13ae9d223",
+  "arm": "directory",
+  "mode": "installed",
+  "pin": "937aa960a06ce260ba2ae53a8e34b660e35bbd490e47544865db46e1ca69765b",
+  "cases": [
+    {
+      "item": "pressure gauge",
+      "id": "01",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 3365.111
+    },
+    {
+      "item": "pressure gauge",
+      "id": "02",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 73.411
+    },
+    {
+      "item": "pressure gauge",
+      "id": "03",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 73.452
+    },
+    {
+      "item": "pressure gauge",
+      "id": "04",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 40.962
+    },
+    {
+      "item": "pressure gauge",
+      "id": "05",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 80.842
+    },
+    {
+      "item": "pressure gauge",
+      "id": "06",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 60.98
+    },
+    {
+      "item": "pressure gauge",
+      "id": "07",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 99.396
+    },
+    {
+      "item": "pressure gauge",
+      "id": "08",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 58.127
+    },
+    {
+      "item": "pressure gauge",
+      "id": "09",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 64.581
+    },
+    {
+      "item": "pressure gauge",
+      "id": "10",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 93.922
+    },
+    {
+      "item": "pressure gauge",
+      "id": "11",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 46.453
+    },
+    {
+      "item": "pressure gauge",
+      "id": "12",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 62.492
+    },
+    {
+      "item": "pressure gauge",
+      "id": "13",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 25.847
+    },
+    {
+      "item": "pressure gauge",
+      "id": "14",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 70.993
+    },
+    {
+      "item": "pressure gauge",
+      "id": "15",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 39.633
+    },
+    {
+      "item": "pressure gauge",
+      "id": "16",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 94.647
+    },
+    {
+      "item": "pressure gauge",
+      "id": "17",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 235.112
+    },
+    {
+      "item": "pressure gauge",
+      "id": "18",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 44.15
+    },
+    {
+      "item": "pressure gauge",
+      "id": "19",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 117.827
+    },
+    {
+      "item": "pressure gauge",
+      "id": "20",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 136.88
+    },
+    {
+      "item": "digital balance",
+      "id": "01",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 65.936
+    },
+    {
+      "item": "digital balance",
+      "id": "02",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 83.457
+    },
+    {
+      "item": "digital balance",
+      "id": "03",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 59.186
+    },
+    {
+      "item": "digital balance",
+      "id": "04",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 29.256
+    },
+    {
+      "item": "digital balance",
+      "id": "05",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 63.358
+    },
+    {
+      "item": "digital balance",
+      "id": "06",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 43.178
+    },
+    {
+      "item": "digital balance",
+      "id": "07",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 94.126
+    },
+    {
+      "item": "digital balance",
+      "id": "08",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 57.298
+    },
+    {
+      "item": "digital balance",
+      "id": "09",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 62.614
+    },
+    {
+      "item": "digital balance",
+      "id": "10",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 74.882
+    },
+    {
+      "item": "digital balance",
+      "id": "11",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 74.045
+    },
+    {
+      "item": "digital balance",
+      "id": "12",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 78.209
+    },
+    {
+      "item": "digital balance",
+      "id": "13",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 35.594
+    },
+    {
+      "item": "digital balance",
+      "id": "14",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 191.848
+    },
+    {
+      "item": "digital balance",
+      "id": "15",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 53.81
+    },
+    {
+      "item": "digital balance",
+      "id": "16",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 81.723
+    },
+    {
+      "item": "digital balance",
+      "id": "17",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 98.439
+    },
+    {
+      "item": "digital balance",
+      "id": "18",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 83.023
+    },
+    {
+      "item": "digital balance",
+      "id": "19",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 109.276
+    },
+    {
+      "item": "digital balance",
+      "id": "20",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 61.998
+    },
+    {
+      "item": "ceramic oven",
+      "id": "01",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 96.525
+    },
+    {
+      "item": "ceramic oven",
+      "id": "02",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 239.371
+    },
+    {
+      "item": "ceramic oven",
+      "id": "03",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 82.081
+    },
+    {
+      "item": "ceramic oven",
+      "id": "04",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 41.793
+    },
+    {
+      "item": "ceramic oven",
+      "id": "05",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 85.975
+    },
+    {
+      "item": "ceramic oven",
+      "id": "06",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 75.299
+    },
+    {
+      "item": "ceramic oven",
+      "id": "07",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 46.06
+    },
+    {
+      "item": "ceramic oven",
+      "id": "08",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 48.612
+    },
+    {
+      "item": "ceramic oven",
+      "id": "09",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 74.604
+    },
+    {
+      "item": "ceramic oven",
+      "id": "10",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 49.137
+    },
+    {
+      "item": "ceramic oven",
+      "id": "11",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 81.868
+    },
+    {
+      "item": "ceramic oven",
+      "id": "12",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 85.445
+    },
+    {
+      "item": "ceramic oven",
+      "id": "13",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 29.606
+    },
+    {
+      "item": "ceramic oven",
+      "id": "14",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 127.382
+    },
+    {
+      "item": "ceramic oven",
+      "id": "15",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 135.433
+    },
+    {
+      "item": "ceramic oven",
+      "id": "16",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 118.168
+    },
+    {
+      "item": "ceramic oven",
+      "id": "17",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 124.59
+    },
+    {
+      "item": "ceramic oven",
+      "id": "18",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 99.427
+    },
+    {
+      "item": "ceramic oven",
+      "id": "19",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 93.767
+    },
+    {
+      "item": "ceramic oven",
+      "id": "20",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 91.963
+    },
+    {
+      "item": "cold storage unit",
+      "id": "01",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 162.599
+    },
+    {
+      "item": "cold storage unit",
+      "id": "02",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 38.198
+    },
+    {
+      "item": "cold storage unit",
+      "id": "03",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 100.445
+    },
+    {
+      "item": "cold storage unit",
+      "id": "04",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 71.677
+    },
+    {
+      "item": "cold storage unit",
+      "id": "05",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 127.909
+    },
+    {
+      "item": "cold storage unit",
+      "id": "06",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 388.075
+    },
+    {
+      "item": "cold storage unit",
+      "id": "07",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 30.265
+    },
+    {
+      "item": "cold storage unit",
+      "id": "08",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 49.365
+    },
+    {
+      "item": "cold storage unit",
+      "id": "09",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 38.181
+    },
+    {
+      "item": "cold storage unit",
+      "id": "10",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 28.808
+    },
+    {
+      "item": "cold storage unit",
+      "id": "11",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 39.585
+    },
+    {
+      "item": "cold storage unit",
+      "id": "12",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 27.336
+    },
+    {
+      "item": "cold storage unit",
+      "id": "13",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 31.883
+    },
+    {
+      "item": "cold storage unit",
+      "id": "14",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 45.79
+    },
+    {
+      "item": "cold storage unit",
+      "id": "15",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 29.687
+    },
+    {
+      "item": "cold storage unit",
+      "id": "16",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 54.704
+    },
+    {
+      "item": "cold storage unit",
+      "id": "17",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 75.045
+    },
+    {
+      "item": "cold storage unit",
+      "id": "18",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 163.106
+    },
+    {
+      "item": "cold storage unit",
+      "id": "19",
+      "decision": "match",
+      "comparison": "match",
+      "complete": true,
+      "publishable": true,
+      "usage": null,
+      "wall_ms": 32.139
+    },
+    {
+      "item": "cold storage unit",
+      "id": "20",
+      "decision": "unknown",
+      "comparison": "match",
+      "complete": false,
+      "publishable": false,
+      "usage": null,
+      "wall_ms": 43.379
+    }
+  ]
+}

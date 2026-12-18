@@ -1,0 +1,156 @@
+{
+  "prior": {
+    "backend_tree": "7408e82b9f38c5d6520ab73f1ec8b7a8e1a7a731",
+    "policy": "membership-v8",
+    "review": "paired-v19"
+  },
+  "new_backend_tree": "5974df298326645f65c5c8df81b8837c18440b30",
+  "prior_conflict": {
+    "conflicts": [
+      "Pico"
+    ],
+    "approved": [
+      "Vale"
+    ],
+    "partial": true,
+    "calls": 2,
+    "assessment_policy": null
+  },
+  "old_conflict_restored": {
+    "conflicts": [
+      "Pico"
+    ],
+    "approved": [
+      "Vale"
+    ],
+    "partial": true,
+    "calls": 2,
+    "assessment_policy": "paired-v19"
+  },
+  "change_after_upgrade": {
+    "conflicts": [
+      "Pico"
+    ],
+    "approved": [
+      "Vale"
+    ],
+    "partial": true,
+    "calls": 2,
+    "assessment_policy": "paired-v19"
+  },
+  "same_policy_replay": [
+    {
+      "id": "03",
+      "conflicts": [],
+      "old_directory": [
+        "Vale"
+      ],
+      "old_complete": false,
+      "old_structured": [
+        "Vale"
+      ],
+      "directory_after": [
+        "Vale"
+      ],
+      "current_allowed": false,
+      "partial_after": [
+        "Vale"
+      ],
+      "prior_partial_retained": [
+        "Vale"
+      ],
+      "refusal": "Some records could not be classified against the requested entity",
+      "directory_calls": 2,
+      "structured_calls": 2,
+      "checks": {
+        "prior_directory_allowed_as_expected": true,
+        "directory_members": true,
+        "directory_complete": true,
+        "directory_publishable": true,
+        "source_unchanged": true,
+        "prior_partial_current": true,
+        "fresh_partial": true,
+        "unresolved_capture_refused": true,
+        "charges_preserved": true,
+        "no_pairs": true
+      }
+    },
+    {
+      "id": "11",
+      "conflicts": [],
+      "old_directory": [
+        "Vale"
+      ],
+      "old_complete": false,
+      "old_structured": [
+        "Vale"
+      ],
+      "directory_after": [
+        "Vale"
+      ],
+      "current_allowed": false,
+      "partial_after": [
+        "Vale"
+      ],
+      "prior_partial_retained": [
+        "Vale"
+      ],
+      "refusal": "Some records could not be classified against the requested entity",
+      "directory_calls": 2,
+      "structured_calls": 2,
+      "checks": {
+        "prior_directory_allowed_as_expected": true,
+        "directory_members": true,
+        "directory_complete": true,
+        "directory_publishable": true,
+        "source_unchanged": true,
+        "prior_partial_current": true,
+        "fresh_partial": true,
+        "unresolved_capture_refused": true,
+        "charges_preserved": true,
+        "no_pairs": true
+      }
+    },
+    {
+      "id": "12",
+      "conflicts": [],
+      "old_directory": [
+        "Pico",
+        "Vale"
+      ],
+      "old_complete": true,
+      "old_structured": [
+        "Pico",
+        "Vale"
+      ],
+      "directory_after": [
+        "Pico",
+        "Vale"
+      ],
+      "current_allowed": true,
+      "partial_after": [
+        "Pico",
+        "Vale"
+      ],
+      "prior_partial_retained": [
+        "Pico",
+        "Vale"
+      ],
+      "refusal": null,
+      "directory_calls": 2,
+      "structured_calls": 2,
+      "checks": {
+        "prior_directory_allowed_as_expected": true,
+        "directory_members": true,
+        "directory_complete": true,
+        "directory_publishable": true,
+        "source_unchanged": true,
+        "prior_partial_current": true,
+        "fresh_partial": true,
+        "unresolved_capture_refused": true,
+        "charges_preserved": true,
+        "no_pairs": true
+      }
+    }
+  ]
+}

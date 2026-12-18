@@ -1,0 +1,6 @@
+[
+  {"id":"a", "operation":"semantic", "objective":"Find retail florists.", "subject":"retail florists", "name":"Foreign A", "description":"Customers order a bouquet by telephone and a florist arranges cut flowers in the store. The shop sells bunches wrapped in paper or presented in ceramic vases."},
+  {"id":"b", "operation":"semantic", "objective":"Find retail florists.", "subject":"retail florists", "name":"Foreign B", "description":"The sign painter decorates windows for local florists and other retail trades. Orders include two coats of hand-applied paint."},
+  {"id":"c", "operation":"exact_tag", "objective":"Tag exactly yellow.", "subject":"yellow", "name":"Foreign C", "description":"A synthetic observation.", "label":"purple", "tags":["yellow"], "requested_label":"yellow"},
+  {"id":"d", "operation":"exact_label", "objective":"Label exactly yellow.", "subject":"yellow", "name":"Foreign D", "description":"A synthetic observation.", "label":"purple", "tags":["yellow"], "requested_label":"yellow"}
+]

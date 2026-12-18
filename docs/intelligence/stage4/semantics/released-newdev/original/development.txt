@@ -1,0 +1,290 @@
+# Newdev v1. Each inventory row is assessed against all the objectives above it.
+
+@forge|Industrial machinery
+?Which [robotic welding machines] does this supplier offer?
+?Show me the [laser cutters for metal] in this directory.
+DN|Kestrel Cell 8|An enclosed robotic arc welder for repetitive production runs on mild steel. It ships with a rotary fixture and an extraction hood.|Production equipment|welding,steel
+PN|Loon Six|A six-axis arm follows each joint and fuses the two workpieces along a programmed seam with an electric arc.
+ND|Mica 2030|A fiber laser cutter for sheet metal with an automatic pallet changer.|Metal fabrication|cutting
+NP|Longbed L9|Load a drawing and a focused beam of coherent light slices the outline straight out of brass or steel plate.
+DD|Karst Duo|One robotic workstation for two tasks. The arm welds tank seams and the changeable laser head cuts stainless steel parts.|Production equipment|industrial robots
+DA|Crag R2|This robotic welding machine includes a worktable that doubles as an outfeed stand for a separate metal laser cutter.
+AK|Tallow Shield|Protective glass for robotic welders. Fabricators also buy these panes when building their own laser metal cutters.|Consumables|replacement parts
+HN|Brazing Bench|We stopped selling robotic welding machines in May. Our current range consists of hand torches for soldering copper pipes.
+NF|Vela Router|The spindle router on sale today cuts plywood. A laser cutter for metal is on the roadmap.
+UU|Wire & Wheel|Explore our range of automated machinery for metalworking shops.|Shop equipment|industrial automation
+GG|Bay 11|Adjustable shelving for stockrooms, sold in bays of four shelves.
+ND|Merlin Table|This desktop laser cutter takes thin metal sheets as well as wood. Copper is outside its operating range.
+NC|Thistle LX|The specifications say this laser cutter handles both acrylic and aluminum. The application chart on the very same page says the machine cannot cut any metal.
+
+@clinic|Community healthcare
+?List the [clinics offering hearing tests] here.
+?I need [clinics that provide eye exams]. Which entries qualify?
+!exact_label|Which listings have the exact category label [Hearing care]?
+!exact_tag|Which listings carry the exact tag [Hearing care]?
+DN|West Bridge|This audiology clinic offers a hearing test in a quiet booth and a written result to take home.|Health services|Hearing care,Audiology
+PN|Mercer Rooms|At our outpatient center an audiologist measures the faintest sound each ear can detect at several pitches.|Hearing care|Diagnostic visits
+NP|Olive Street|Book a visit at our optometry practice. We check how clearly you see, measure your prescription and inspect your retinas.|Optometry|Vision care
+QD|Birch House|Our neighborhood clinic runs eye exams on weekday mornings. For a hearing test we can give you a list of other providers.|Vision care|Optometry
+PD|The Portico|Our multi-specialty clinic offers eye examinations. Our audiologist also measures how softly you can hear tones through headphones.|Hearing care|Hearing care,Vision care
+DH|South Yard|A hearing test is available every day at this clinic. Our eye exam service closed for good last year.|Outpatient services|Audiology
+QF|Bright Wharf|Our dental clinic displays a leaflet for a partner's hearing tests. We plan to start eye exams here next year.|Dental care|Family dentistry
+ND|Lotus Walk|Our clinic provides eye exams by appointment, including checks for people who do not wear glasses.|Primary care|Optometry
+AA|Tin Latch|Mail-order replacement earphone cushions for hearing tests and plastic occluders for eye exams.|Medical supply|Hearing care
+UU|Arbour Annex|Your local outpatient center for sensory health. Call the front desk for a list of available appointments.|Health services|Primary care
+CN|Sparrow Practice|This audiology clinic lists hearing tests among its onsite services. The booking page says no hearing testing is provided at this practice.|Hearing care|Audiology
+QU|Harbor Optics|Hearing care is the name of the charity we support. Contact our optical clinic for details of available services.|Optometry|Vision care
+GG|Mallow House|Book a private massage or skin care treatment at the waterfront spa.|Wellness|Relaxation
+
+@grow|Agriculture
+?Find [soil moisture sensors] in the farm supply list.
+?Show [automatic irrigation controllers] for sale.
+DP|Rootmark Duo|A soil moisture probe connected to a timer opens and closes the watering valves as needed, even when you're away.|Field supplies|Smart irrigation
+DN|Plowline|A rugged soil moisture sensor with a reading you can check on the LCD. Watering is up to you.
+PN|DirtGlass|Bury this probe beside the roots to measure the percentage of water in the ground. The dial shows the current level.
+ND|Ibis Clock|An automatic irrigation controller for four sprinkler zones. It uses a fixed schedule and has no soil sensor.|Water management|Sprinklers
+NP|Furrow Switch|Program each zone once. The unit then starts and stops the sprinklers at the chosen times every week.
+ID|Basin Link|This automatic irrigation controller works with several brands of soil moisture sensors sold separately.
+PD|Field Partner|Our automatic irrigation controller comes with four probes that track the water content of the earth around your plants.
+KA|Reed Board|A bare circuit board for engineers building soil moisture sensors, also sold as a spare part for our automatic irrigation controllers.
+NN|Tin Finch|Clip the rain gauge to a fence to see how much rain has fallen since you last emptied it.
+UU|Farm Patch|Smarter decisions about water for every crop. Talk to our team about the right equipment for your fields.
+UF|Canopy Box|We make field sensors. An automatic watering controller is in development and cannot be ordered yet.
+GG|Orchard Run|Reusable crates for transporting harvested apples and pears.
+NA|Jetset|Replacement solenoid valve for automatic irrigation controllers. Order one for each line.|Irrigation|soil moisture sensors
+
+@meter|Electronics
+?Which entries are [digital multimeters]?
+?Find [oscilloscopes] on this list.
+DN|Venture 18|A pocket digital multimeter with manual ranging and an audible continuity check.|Handheld meters|DC
+PN|Desk Check|One handheld tester gives numeric readings for volts, amps and ohms on its LCD screen.
+ND|Hertz Window|A two-channel storage oscilloscope with a 7-inch display and adjustable trigger.
+NP|Trace Fan|Attach the included probes to see a live graph of voltage against time on this instrument's screen. Freeze a waveform to measure its pulse width.
+DD|Vista Compact|This combination instrument includes a true RMS digital multimeter and a portable oscilloscope.|Test equipment|Meters,Scopes
+AA|Hook Pouch|A pack of insulated clip leads for digital multimeters and oscilloscopes.
+DD|Test Bench Plus|We put a digital multimeter and a two-channel oscilloscope in one portable case. Test leads for both are included.
+NQ|Board Tutor|A printed circuit troubleshooting guide with a chapter comparing oscilloscopes at different price points.
+HN|Dry Dock|We once made digital multimeters. Today our factory produces bench power supplies exclusively.
+UU|Bench Chest|Portable electronic test equipment for a repair desk or field bag.|Instruments|Portable
+UU|Arc Archive|First oscilloscope launched in 2017. Explore our latest instruments at the trade show.
+GG|ReRoute|Desktop organizers with seven compartments and a sliding pencil tray.
+
+@capital|Business finance
+?Find [invoice factoring services for small businesses].
+?List the [business equipment leasing services] here.
+DN|Juniper Advance|Our invoice factoring service buys unpaid invoices from small businesses. We collect from their customers directly.
+PN|Net Forty|Small firms sell us their outstanding trade receivables at a discount and get cash right away. We take over collection.
+ND|North Spindle|Business equipment leasing for workshops, labs and print shops. Choose a two-year or four-year term.|Commercial finance|Equipment leases
+NP|Overmill|Our firm supplies machinery to factories for a monthly fee under a three-year contract. We retain ownership and take the machines back at the end.
+DP|Grass Bank|We offer invoice factoring to small companies. Businesses can also use our forklifts for a fixed monthly payment over five years, then return them to us.
+DN|Shore Factor|We no longer write business loans. Small business invoice factoring remains available through all our branches.
+XN|Letterhead|We send invoice reminders for small businesses but never buy the invoices.
+NI|Carrier File|Record assets and calculate depreciation with this accounting app. It imports contract details from equipment leasing firms.
+TN|Receipts School|An online course for accountants who advise small businesses on invoice factoring.
+MU|Turnpost|We factor invoices. Ask us which companies qualify and what other financial products we offer.
+UC|Gear House|Commercial funding options. One section says we lease equipment to businesses. Another says we do not offer leases of any kind.
+GG|Copper Drawer|A lockable steel box with a removable cash tray.
+
+@languages|Language services
+?Find [Spanish classes for adults] in the directory.
+?Where can I get [documents translated into Spanish]?
+DN|Pueblo Hall|Weekly Spanish classes for adults, from first words through advanced conversation.|Courses|Spanish
+PN|Marigold Club|Small-group lessons in Castilian Spanish for learners aged 18 and up. Practice speaking, reading and writing with a tutor.
+ND|Paper Chirp|Our linguists translate legal documents into Spanish, with optional certification.
+NP|Linea Azul|Send us your English birth certificate or school transcript. Our team will return a complete written version in Spanish.
+DD|Plaza House|We teach Spanish classes for adults in the evenings and translate personal documents into Spanish by appointment.|Education|Spanish,Translations
+SN|Terra Camp|Spanish lessons exclusively for children aged six to twelve.
+NS|Clause Desk|Document translation from Spanish into English only. We do not work in the reverse direction.
+AI|Page Crate|Flash cards to use in adult Spanish classes. The companion app connects to a third-party service for document translation into Spanish.
+MN|Aster Tutors|Spanish classes taught in small groups at our neighborhood school.
+NU|Word Workers|Technical and business document translation in over twenty languages.
+ND|Text Lane|We translate English and Portuguese documents into Spanish, including forms and contracts. Rush orders are welcome.
+GG|Bramble Café|Freshly baked bread and a rotating selection of soups.
+NF|River Mouth|We offer live interpreting on phone calls. Written translations into Spanish are planned for the next release.
+
+@film|Creative production
+?Which studios provide [video subtitling services]?
+?I'm looking for [video dubbing services]. Which studios can help?
+DN|Lake Lines|We offer video subtitling services for documentaries and festival trailers. Deliverables include timed text files.
+PN|Frame Words|Send us your film. Our editors translate the dialogue and place readable lines of text at the bottom of the picture, timed to each scene.
+ND|Dove Sound|Our studio specializes in dubbing animated videos into French and German.
+NP|Voice Arc|Actors in our studio record a new soundtrack in the target language to replace the original dialogue in your film, matching each character's lip movements.
+DD|Magnolia Post|For foreign release we handle both subtitling and dubbing of feature films. Our sound team can also mix your trailer.
+AN|Cue Glass|A review monitor with a safe area overlay, built for use in video subtitling studios.
+DP|Island Cuts|We provide video subtitling in twelve languages. Our voice actors can also replace the original dialogue with the translated lines in time with each speaker's mouth movements.
+NI|Track Bins|An online file transfer tool for post-production houses. It integrates with several video dubbing services.
+XH|Hand Frame|We restore faded film prints. We do not offer subtitling and have stopped taking on dubbing work.
+UU|Alphabet Loft|An international film localization studio working in more than thirty languages.
+CU|Night Studio|Our video localization price list includes subtitling by the minute. Our services page says we never provide subtitles. Other options are available on request.
+GG|Pillar|Reserve a photography studio by the hour. Includes a paper backdrop and two lights.
+
+@wayfind|Travel software
+?Which apps are [tools for building interactive maps]?
+?Which ones offer [turn-by-turn driving directions]?
+DP|Penmark|Build interactive maps with our drag-and-drop editor. When it's time to travel, the app tells drivers where to turn at every intersection.
+PN|Dot Press|Set up a clickable atlas on your website without code. Draw regions, add pop-up notes and let visitors zoom and pan.
+DN|Lane Author|A browser tool for creating interactive maps from spreadsheets. Publish the finished maps to a public link.|Web tools|Geography
+ND|Cab Companion|Get turn-by-turn driving directions on the dashboard while you drive.|Navigation|Travel
+NP|Westward|Pick a destination and the app speaks each maneuver as you approach, from the first right turn to the motorway exit in your car.
+NK|Pivot SDK|A software library for developers who want to build apps with turn-by-turn driving directions. Source code and API reference included.
+IN|Contour Feed|A subscription to boundary data that plugs into popular interactive map builders.
+NF|Parking Tab|Find available parking spaces nearby. Turn-by-turn driving directions are coming next winter.
+UU|Amber Grid|Location technology for the road ahead. Ask for our app catalog.
+NU|High Mile|A driving navigation app for long trips and short errands alike.
+ND|Drive Current|Turn-by-turn driving directions with live updates for road closures. No account needed.
+GG|Check Pad|Track your daily expenses and attach pictures of receipts.
+TN|Page Atlas|A self-paced tutorial on building interactive maps with free design software.
+
+@foundations|Building services
+?Which providers perform [structural inspections of houses]?
+?I need [foundation repair services for a house]. Who does that?
+DN|Sawline|Our engineers perform structural inspections of houses for prospective buyers. We report defects and leave the repair work to others.
+PN|Beamwalk|Before you buy a home, our engineers visit to assess whether its footings, load-bearing walls and roof framing are sound. We provide a signed report.
+ND|Deep Pier|Our foundation repair crew stabilizes sinking houses using steel piers.|Home improvement|Repairs
+NP|Below Grade|We underpin the failing footings of older homes and seal cracks in the concrete base beneath the walls.
+DD|Lintel Works|Along with residential structural inspections, we offer a full foundation repair service for houses.
+SN|Iron Report|Structural inspection contracts for industrial warehouses only. We do not take residential jobs.
+NA|Stone Pail|A waterproof mortar mix for contractors carrying out foundation repairs on houses. Available in 10 kg bags.
+NR|Footpath Staffing|Our recruitment team finds experienced foundation repair workers for residential building contractors.
+UM|Westshore Construction|Foundation repairs and other building services for property owners.
+UU|Fairweather|Home construction specialists available in four counties. Book a consultation to discuss your project.
+PN|Brickline|Our surveyors visit houses and check the roof supports, beams and foundations for signs of failure. You get a written assessment of the building's stability.
+GG|Treehands|Seasonal hedge trimming and leaf removal for gardens of any size.
+
+@cycles|Local tourism
+?Show [bicycle rentals without a guide near the station].
+?Find [guided bicycle tours near the station].
+DN|Rail Yard Cycles|Pick up a rental bicycle at our station kiosk and ride without a guide. We supply a lock and a route leaflet.
+PN|Pedal Depot|Pay by the hour and take one of our bikes out on your own. Return it to our stand opposite the station before sundown.
+ND|Corner Loop|Guided bicycle tours leave from the station plaza at ten. You must bring your own bicycle.
+NP|Stone Spokes|Meet a local historian by the station and follow her on two wheels as she leads your group by bike through the old district. Participants bring their own bikes.
+DD|Station Wheelhouse|Choose a bicycle rental for an unguided ride or join one of our guided bike tours. Both start outside the station.
+NS|Market Trail|Our guided cycling trips run only in the hills, sixty kilometers from the station. Bring your own bike.
+NN|Silver Stand|Buy a used bicycle from our workshop at the station. We take trade-ins.
+MM|Green Chain|We rent bicycles and lead group bike tours. Contact us about solo hire and the nearest meeting point.
+UU|Cycle Stories|Cycle outings near the station. What we provide depends on the package you choose.
+SD|Two Bells|We run guided bicycle tours from a kiosk beside the station. Use of our bikes is restricted to groups accompanied by our staff.
+AI|Rider Pass|A damage waiver for self-guided bicycle rentals by the station. Our booking plugin also connects you to guided bicycle tours operated by local partners.
+GG|Platform North|Luggage lockers beside the station ticket office. Rates start at two hours.
+
+@clay|Arts funding
+?Which entries offer [ceramics residencies with accommodation]?
+?Find [grants for buying pottery equipment] here.
+DN|Ash Glaze|A summer ceramics residency with accommodation in a shared cottage. Residents have free access to the studio.
+PN|Kiln Quarter|Potters are invited to spend six weeks making their own work at our arts center. Each artist gets a bedroom on site for the entire stay.
+ND|Firing Fund|Small grants for buying pottery equipment. Applicants send us a quotation and a photograph of their work.
+NP|Wheel Up|We award potters up to $2,000 towards the purchase of a new kiln or throwing wheel. No repayment is required.
+DD|Reed Bank|Our ceramics residency provides private accommodation. Artists can also apply for grants to buy their own pottery equipment.
+SN|Porcelain Yard|A ceramics residency open to local artists. No accommodation is included or available on site.
+NS|Earthen Route|These pottery grants pay for travel only. Equipment purchases are explicitly excluded.
+MN|Cone Garden|Applications are open for our autumn residency in ceramics. Ask about facilities and living arrangements.
+NU|Red Clay Trust|We provide grants for potters. The list of eligible expenses is available on request.
+GG|Maple Stand|We sell hand-painted tableware at the farmers market.
+NP|Fir Cone Trust|Receive a cash award to purchase your own potter’s wheel. Recipients keep both the wheel and any savings.
+NF|Mudlight|Our public talks on making pots begin this fall. Grants for buying equipment will open next year and are not yet available.
+
+@museum|Collections care
+?Which products are [acid-free storage boxes for photographs]?
+?Which listings offer [photograph restoration services]?
+!exact_tag|List entries with the exact tag [Photo restoration].
+!exact_label|Filter by the exact label [Photo restoration].
+DN|Leaf Box|Acid-free storage boxes for photographs, supplied flat and easy to assemble.|Archival supplies|Photo storage
+PN|Cotton Nest|Keep your prints in this lidded archival carton. The board is buffered to a neutral pH and contains no acids.|Photo storage|Archival supplies
+ND|Old Lens Lab|Our photograph restoration service repairs scratches, tears and faded colors. You can order a digital copy as well.|Photo restoration|Repairs
+NP|Second Look|Mail us your damaged family pictures. We mend the torn prints by hand and bring back colors lost to sunlight.|Studio services|Photo restoration
+DD|Sepia Lane|We offer restoration of photographs as well as a mail-order range of acid-free photo storage boxes.|Photo restoration|Photo restoration,Storage
+SN|Packing Corners|These photo storage boxes are made from acidic wood pulp. They are intended for short trips.|Photo storage|Packing
+AT|Paper Room|An insert for our acid-free photo boxes and a printed guide to photograph restoration are included in this kit.|Accessories|Photo restoration
+MN|Fold Box|A set of three blue cardboard photograph storage boxes in graduated sizes.|Storage|Photos
+NU|Bright Scan|We digitize photographs. Ask us about options for damaged originals.|Studio services|Scanning
+GG|Trestle|Rent banquet tables for a wedding reception or trade show.|Event equipment|Furniture
+DN|Stack Lid|Each acid-free photo storage box holds up to five hundred photographs. A thumb cut makes lifting out prints easier.|Archive|Photo storage
+NX|Seaside Camera|The Photo restoration exhibit is on display at our portrait studio. We do not restore photographs for customers.|Portraits|Exhibits
+
+@homepower|Residential energy
+?List [rooftop solar panel installation services for homes].
+?Who offers [home battery storage systems]?
+DN|Solar Finch|Our technicians install rooftop solar panels on single-family homes throughout the county.
+PN|Sun Ladder|We mount photovoltaic modules on the sloping roofs of houses and wire them into the electrical supply.
+ND|Moon Load|Our home battery storage system holds surplus electricity for use after sundown. Sold with a ten-year warranty.
+NP|Night Reserve|Charge this wall-mounted pack of lithium cells when rates are low. It powers your house later when rates climb or the grid fails.
+DP|Roof Orchard|We offer rooftop solar panel installation for homes. We also sell rechargeable power packs that store electricity and run household circuits during an outage.
+AN|Tile Bracket|A mounting bracket for installers fitting solar panels to residential roofs. Sold by the dozen.
+NK|Charge Frame|An empty steel enclosure for manufacturers building home battery storage systems.
+SN|Field Scale|We install solar panels exclusively in ground-mounted arrays on industrial land.
+NH|Energy Archive|We retired our home battery storage systems last year. Replacement inverters are still available.
+DD|Sun Nest|Our domestic energy packages include a rooftop solar panel installation service and a home battery storage system.
+MC|Grid Steps|We install solar panels. Our shop advertises home battery storage systems for sale today, but our sales policy says we do not sell home battery systems.
+UU|Leaf Voltage|Household energy solutions designed to help you save. Schedule a free assessment.
+GG|Screen Fix|We replace broken phone screens and worn charging sockets while you wait.
+
+@payroll|Employment
+?Which openings are [fully remote payroll jobs]?|job
+D|Payroll Officer|Fully remote payroll job with a small hotel group. Process wages and answer staff queries from home.|Finance|Hiring|job
+P|Wage Clerk|Compute employee pay, deduct taxes and issue pay slips. This position can be done entirely from your house with no trips to an office.|Administration|Virtual|job
+P|Compensation Assistant|Every fortnight you'll calculate wages and send direct deposits to staff. Work from anywhere with an internet connection, with no office attendance.|Careers|Operations|job
+D|Payroll Lead|We are hiring a payroll team lead for a fully remote position in our finance division.|Jobs|Payroll|job
+S|Pay Administrator|Process payroll remotely on Monday and Friday. The team works on site the other three days.|Payroll|Hybrid|job
+N|Sales Associate|Fully remote sales role selling payroll software to human resources departments.|Sales|Payroll|job
+W|PayDesk Suite|Subscription software for teams managing fully remote payroll jobs. Includes direct deposit support.|Products|Payroll|product
+M|Payroll Manager|Lead a small payroll team and oversee annual reporting. Ask the recruiter about office attendance.|Careers|Payroll|job
+C|Pay Run Assistant|This payroll job is described as fully remote with no office visits. The employment conditions require office attendance every Friday.|Jobs|Remote|job
+G|Kitchen Porter|Wash dishes and unload food deliveries during evening restaurant shifts.|Food service|Hiring|job
+H|Payroll Coordinator|The payroll role used to be fully remote. All shifts are now in the head office.|Human resources|Payroll|job
+
+@animal|Veterinary care
+?Find [veterinarians who make house calls for cats].
+D|Porch Practice|Our veterinarians make house calls for cats and dogs within the city limits.
+P|Soft Steps|A licensed vet comes to your home to examine your kitten and provide routine care.
+P|Window Sill|Skip the trip to the clinic. A doctor specializing in feline medicine visits your apartment for your pet's annual checkup.
+D|Tuck Street|Book a house call for your cat with one of our veterinary surgeons on weekday afternoons.
+S|Long Rein|Our veterinarians offer house calls only for horses and donkeys.
+H|Garden Clinic|We treat cats in the clinic and no longer make house calls.
+N|Cat Minder|Our sitters feed cats in their homes while owners are away. For medical needs we contact your vet.
+M|Mobile Paw|Mobile veterinary practice. House calls available across the entire county.
+M|Silver Whisker|A veterinary practice specializing in care for cats. Ask about appointment locations.
+G|Daily Parcel|Next-day delivery for small packages throughout the city.
+F|Purr Lane|Our veterinarians see cats at the hospital. Home visits will start in January and are not available yet.
+
+@air|Environmental consulting
+?Show [services that test homes for radon].
+D|Cedar Check|We test homes for radon and send the results to you and your real estate agent.
+P|Basement Lab|A technician visits your house, measures indoor levels of the radioactive gas radon and provides a written report.
+D|Fresh Ground|Our home inspections include radon testing on request. We also check private wells.
+S|Mine Watch|We measure radon concentrations exclusively in underground mines and never work on residential property.
+A|Drift Plate|Replacement trays for radon measuring devices used by home testing services.
+Q|Open Window|An online directory comparing the prices of services that test homes for radon. Book directly with the companies listed.
+N|Low Level|We fit radon mitigation fans in homes after another firm conducts the test. Installation only.
+M|Blue Measure|Radon testing and reporting by a team of certified technicians.
+U|Air Compass|Professional indoor air quality assessments for houses and apartments. Request a full list of measurements.
+G|Level Patch|We repair loose paving stones on paths and patios.
+
+@workshops|Adult education
+?Which courses teach [woodworking for beginners on weekends]?|course
+D|First Bench|A weekend woodworking course for beginners. Make a small stool over two mornings.|Classes|Woodworking|course
+P|Joinery Zero|Learn to saw, plane and join timber in Saturday classes. No previous experience is needed.|Adult learning|Carpentry|course
+P|Sunday Shavings|Use hand tools to turn lumber into a simple shelf. The workshop meets on Sundays and welcomes absolute novices.|Crafts|Furniture|course
+D|Starter Shop|Our beginner woodworking lessons run every other weekend. Tools are provided.|Training|Workshop|course
+S|Fine Inlay|Weekend woodworking classes for experienced furniture makers only. Prior training is required.|Classes|Advanced|course
+S|Lunch Break|Woodworking for beginners, taught on Tuesdays and Thursdays only.|Classes|Woodworking|course
+W|Starter Chisel Set|A boxed set of chisels supplied to courses in woodworking for beginners on weekends.|Tools|Woodworking|product
+M|Bench Basics|An introduction to woodworking for complete beginners. Dates and times will be announced.|Classes|Woodworking|course
+M|Cabinet Craft|A weekend woodworking workshop with a focus on cabinet construction.|Education|Cabinetry|course
+G|Quick Suppers|A practical course in preparing pasta and seasonal vegetables.|Cooking|Kitchen|course
+N|Class Builder|A webinar for tutors on marketing weekend woodworking classes for beginners.|Professional skills|Marketing|course
+
+@webdesk|Web design
+?Find [website builders I can use myself] in this list.
+?Who offers [a service to design a website for me]?
+DN|Moor Pages|An easy website builder for people who prefer to do it themselves. Choose a theme and fill in your own copy.
+PN|Sky Palette|Pick a layout, drag photos and text onto each page and publish the finished site under your domain. You control everything in your browser.
+ND|Studio Clover|Our website design service starts with a call to discuss your business. We design your website and hand over the finished files.
+NP|Firefly Desk|Send our team your logo and a description of the project. We'll plan the layout, create each web page and deliver a complete site ready for launch.
+DD|Eight Arches|You can use our website builder yourself or hire our design team to create a custom website for you.
+ID|Bunting Agency|We design websites for clients using the website builder they already subscribe to. We deliver the finished site under a fixed-price contract.
+DX|Slate Tabs|A self-service website builder with optional live coaching. We do not design sites on behalf of customers.
+TN|Shape Class|A set of video lessons on how to use a website builder to create your own portfolio.
+NK|Pattern Case|A stock library of icons and photos licensed to agencies that offer website design services.
+UU|Port Works|Website creation for independent businesses. Several plans available.
+NC|Square Loom|Our services page advertises a custom website design service. The contract states that we don't provide any design services to clients.
+GG|Rubber Oak|We deliver office plants and replace them at the end of every season.

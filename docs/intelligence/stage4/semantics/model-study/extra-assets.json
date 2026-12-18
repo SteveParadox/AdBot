@@ -1,0 +1,43 @@
+{
+  "qwen_graph": {
+    "model": "n24q02m/Qwen3-Reranker-0.6B-ONNX",
+    "license": "apache-2.0",
+    "revision": "342a8a54de23bba03eb8cce5f5bef503edf18315",
+    "files": [
+      {
+        "path": "onnx/model_yesno_quantized.onnx",
+        "bytes": 600120496,
+        "sha256": "2bc0a77812a15ff6ead003370f36149139ae2c1bb1faf779b00c00886cd919ef"
+      },
+      {
+        "path": "README.md",
+        "bytes": 1478,
+        "sha256": "5040cc71816eab239ee55a4ce82ccec9a52e56b07fdaf332d1c52c0c72d5d9f6"
+      }
+    ]
+  },
+  "qwen_tokenizer": {
+    "model": "Qwen/Qwen3-Reranker-0.6B",
+    "license": "apache-2.0",
+    "revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+    "files": [
+      {
+        "path": "tokenizer.json",
+        "bytes": 11422654,
+        "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+      },
+      {
+        "path": "README.md",
+        "bytes": 14742,
+        "sha256": "5bba8c734f6dd3ae48317b4139317e45a7fce48fc55e15670b23a0dd15492ab6"
+      }
+    ]
+  },
+  "oewn": {
+    "url": "https://github.com/globalwordnet/english-wordnet/releases/download/2026-edition/english-wordnet-2026-json.zip",
+    "license": "CC-BY-4.0 + Princeton WordNet",
+    "attribution": "Princeton WordNet and Open English Wordnet team",
+    "bytes": 9392609,
+    "sha256": "126d271824ccfb57a991bbdfdf4d73b2662bda54b461a010b1aed83eb2a04597"
+  }
+}

@@ -1,0 +1,330 @@
+[
+  {
+    "catalog": "D1",
+    "subjects": [
+      "fire suppression systems",
+      "fire detection systems"
+    ],
+    "records": [
+      {
+        "name": "Lumen",
+        "description": "Lumen is a smoke alarm. Ceiling sensors detect signs of fire and sound a siren, flash the building lights and send a message to the duty officer. A dashboard shows staff the nearest extinguisher.",
+        "truth": [
+          "nonmatch",
+          "match"
+        ]
+      },
+      {
+        "name": "Cascade",
+        "description": "Cascade is a manually operated extinguishing unit. The operator pulls a handle after noticing flames, and a bank of cylinders releases foam through fixed nozzles across the workshop. No sensors are fitted.",
+        "truth": [
+          "match",
+          "nonmatch"
+        ]
+      },
+      {
+        "name": "Orchid",
+        "description": "Orchid is a maintenance planner. Staff enter the inspection dates for smoke alarms and extinguishers in each building. The program sends reminders, allocates work orders and produces the annual safety register.",
+        "truth": [
+          "nonmatch",
+          "nonmatch"
+        ]
+      },
+      {
+        "name": "Dome",
+        "description": "Dome is a fire detection system and a fire suppression system. Sensors detect flames and immediately trigger an overhead water spray. The control panel also displays the zone number.",
+        "truth": [
+          "match",
+          "match"
+        ]
+      }
+    ]
+  },
+  {
+    "catalog": "D2",
+    "subjects": [
+      "document translation services",
+      "audio transcription services"
+    ],
+    "records": [
+      {
+        "name": "Quill",
+        "description": "Quill is a language agency. Send us a contract in one language and our linguists deliver a written version in a second language. A second linguist checks the terminology and layout before delivery.",
+        "truth": [
+          "match",
+          "nonmatch"
+        ]
+      },
+      {
+        "name": "River",
+        "description": "River is a human transcription service. Our team listens to your audio recordings and types the conversation word for word in its original language. Speaker names and timestamps are included.",
+        "truth": [
+          "nonmatch",
+          "match"
+        ]
+      },
+      {
+        "name": "Ensemble",
+        "description": "Ensemble is a staff scheduling application. Agencies assign translators to files and typists to recorded interviews. Automated reminders tell everyone when a translation or transcript is due.",
+        "truth": [
+          "nonmatch",
+          "nonmatch"
+        ]
+      },
+      {
+        "name": "Zinc",
+        "description": "Zinc is a publishing company. We provide document translation services and audio transcription services in addition to print production. The language team accepts manuscripts and sound files directly.",
+        "truth": [
+          "match",
+          "match"
+        ]
+      }
+    ]
+  },
+  {
+    "catalog": "D3",
+    "subjects": [
+      "automatic plant watering systems",
+      "soil moisture monitors"
+    ],
+    "records": [
+      {
+        "name": "Drip",
+        "description": "Drip is a battery-powered controller with tubing, valves and a tank. At a time you choose it automatically delivers a measured quantity of water to each plant. The amount is set manually and stays constant.",
+        "truth": [
+          "match",
+          "nonmatch"
+        ]
+      },
+      {
+        "name": "Probe",
+        "description": "Probe is a soil moisture monitor. It graphs the water content of each flower bed and notifies the gardener when the plants need watering. The gardener waters them by hand.",
+        "truth": [
+          "nonmatch",
+          "match"
+        ]
+      },
+      {
+        "name": "Sage",
+        "description": "Sage is an online gardening journal. Write down how damp the soil felt and when you watered the beds. The application creates a printable diary and reminds you to review last year’s entries.",
+        "truth": [
+          "nonmatch",
+          "nonmatch"
+        ]
+      },
+      {
+        "name": "March",
+        "description": "March is a plant care package. The controller model, supported measurements and watering features have yet to be confirmed. Ask us for the final technical sheet before ordering.",
+        "truth": [
+          "unknown",
+          "unknown"
+        ]
+      }
+    ]
+  },
+  {
+    "catalog": "D4",
+    "subjects": [
+      "automated invoicing software",
+      "payment processing software"
+    ],
+    "records": [
+      {
+        "name": "Ink",
+        "description": "Ink is a billing application. Once a month it automatically produces invoices from the time recorded for each customer and emails a copy to the customer. Staff mark bills paid when the bank statement arrives.",
+        "truth": [
+          "match",
+          "nonmatch"
+        ]
+      },
+      {
+        "name": "Purse",
+        "description": "Purse is an online checkout application. The program accepts card payments, authorizes each charge and transfers the funds into the merchant account. The merchant enters the invoice number manually.",
+        "truth": [
+          "nonmatch",
+          "match"
+        ]
+      },
+      {
+        "name": "Tally",
+        "description": "Tally is a storage application for accounting offices. Upload invoice images and payment confirmations. The program extracts the date and the payer name and automatically organizes the files into monthly folders.",
+        "truth": [
+          "nonmatch",
+          "nonmatch"
+        ]
+      },
+      {
+        "name": "Slate",
+        "description": "Slate is an accounting suite. It includes automated invoicing software and payment processing software. Recurring invoices go out every month and the checkout service handles card charges for each bill.",
+        "truth": [
+          "match",
+          "match"
+        ]
+      }
+    ]
+  },
+  {
+    "catalog": "D5",
+    "subjects": [
+      "parcel tracking platforms",
+      "route planning software"
+    ],
+    "records": [
+      {
+        "name": "Port",
+        "description": "Port is a parcel tracking platform. It displays the last depot scan, the package location and proof of delivery on a map. Its automatic alerts tell customers when parcels change vehicles along the route.",
+        "truth": [
+          "match",
+          "nonmatch"
+        ]
+      },
+      {
+        "name": "Via",
+        "description": "Via is an application for dispatchers. Enter a vehicle’s starting point and the list of addresses. It finds the shortest driving route, puts the stops in order and produces turn-by-turn directions before departure.",
+        "truth": [
+          "nonmatch",
+          "match"
+        ]
+      },
+      {
+        "name": "Stone",
+        "description": "Stone is a label printer. The driver prints shipping addresses, route codes and parcel tracking numbers supplied by the carrier. An automatic feed keeps the paper aligned and cuts each label to length.",
+        "truth": [
+          "nonmatch",
+          "nonmatch"
+        ]
+      },
+      {
+        "name": "Swift",
+        "description": "Swift is a logistics suite. Its parcel tracking platform locates consignments in transit, and its route planning software computes delivery itineraries before dispatch. Both modules are included.",
+        "truth": [
+          "match",
+          "match"
+        ]
+      }
+    ]
+  },
+  {
+    "catalog": "D6",
+    "subjects": [
+      "photo printing services",
+      "photo restoration services"
+    ],
+    "records": [
+      {
+        "name": "Frame",
+        "description": "Frame is a print shop. Upload digital photographs and we deliver paper prints in the sizes you select. The customer prepares all edits and we reproduce the files exactly as received.",
+        "truth": [
+          "match",
+          "nonmatch"
+        ]
+      },
+      {
+        "name": "Dust",
+        "description": "Dust is a digital retouching studio. We repair scratches and tears in scans of damaged photographs, restore faded colors and send the repaired files electronically. Delivery is entirely online.",
+        "truth": [
+          "nonmatch",
+          "match"
+        ]
+      },
+      {
+        "name": "Cloud",
+        "description": "Cloud is a file transfer portal for photographers. It routes image files to a print shop or retouching studio selected by the customer. That business does the work and bills the customer separately.",
+        "truth": [
+          "nonmatch",
+          "nonmatch"
+        ]
+      },
+      {
+        "name": "Lens",
+        "description": "Lens is an imaging studio. We offer photo restoration services for damaged family photographs. We also offer photo printing services at the same counter and via our website.",
+        "truth": [
+          "match",
+          "match"
+        ]
+      }
+    ]
+  },
+  {
+    "catalog": "D7",
+    "subjects": [
+      "automated contract drafting software",
+      "legal research databases"
+    ],
+    "records": [
+      {
+        "name": "Plume",
+        "description": "Plume is a document preparation application. Answer questions about the parties and the transaction. Its rules engine then assembles the clauses and generates a complete contract ready for review.",
+        "truth": [
+          "match",
+          "nonmatch"
+        ]
+      },
+      {
+        "name": "Case",
+        "description": "Case is a searchable collection of statutes and court judgments. Lawyers can search by jurisdiction, date and citation and read decisions about contracts. Automatic alerts flag later decisions that cite the selected judgment.",
+        "truth": [
+          "nonmatch",
+          "match"
+        ]
+      },
+      {
+        "name": "Folio",
+        "description": "Folio is a scheduling tool for lawyers. It allocates time for legal research and contract drafting to each associate. The system automatically reports time spent on every assignment and updates the team calendar.",
+        "truth": [
+          "nonmatch",
+          "nonmatch"
+        ]
+      },
+      {
+        "name": "Clerk",
+        "description": "Clerk is a legal information product. Details about the contents of the library and support for creating contracts are pending. A product demonstration is planned for next quarter.",
+        "truth": [
+          "unknown",
+          "unknown"
+        ]
+      }
+    ]
+  },
+  {
+    "catalog": "D8",
+    "subjects": [
+      "currency exchange services",
+      "exchange rate monitoring tools"
+    ],
+    "records": [
+      {
+        "name": "Cash",
+        "description": "Cash is a bureau at the railway station. Bring local banknotes to the counter and receive the equivalent amount in a foreign currency. A clerk quotes the rate for each transaction.",
+        "truth": [
+          "match",
+          "nonmatch"
+        ]
+      },
+      {
+        "name": "Ticker",
+        "description": "Ticker is an exchange rate monitoring tool. Its dashboard plots currency prices throughout the day and sends alerts when relationships between two currencies change beyond a chosen threshold. Trades take place elsewhere.",
+        "truth": [
+          "nonmatch",
+          "match"
+        ]
+      },
+      {
+        "name": "Balance",
+        "description": "Balance is a receipt organizer for travelers. A scan reads the currency, the exchange rate printed on the receipt and the total price. Automatic rules then file the receipt under the correct trip.",
+        "truth": [
+          "nonmatch",
+          "nonmatch"
+        ]
+      },
+      {
+        "name": "Coin",
+        "description": "Coin is a financial services package. We supply currency exchange services at the counter and exchange rate monitoring tools in our application. Clients can exchange cash in person and watch prices remotely.",
+        "truth": [
+          "match",
+          "match"
+        ]
+      }
+    ]
+  }
+]

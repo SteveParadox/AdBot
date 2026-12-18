@@ -1,0 +1,4393 @@
+{
+  "changed_from_v41": [
+    {
+      "id": "e52a4d2ebfe284ddcc4f",
+      "panel": "reserve",
+      "truth": "nonmatch",
+      "before": "nonmatch",
+      "after": "unknown"
+    },
+    {
+      "id": "7e9f018e0a6d8fa7e9f6c011",
+      "panel": "newdev",
+      "truth": "nonmatch",
+      "before": "nonmatch",
+      "after": "unknown"
+    },
+    {
+      "id": "7f2d89cdaa27da51349088b5",
+      "panel": "newdev",
+      "truth": "nonmatch",
+      "before": "nonmatch",
+      "after": "unknown"
+    }
+  ],
+  "errors_invariant_to_reweighting": [
+    {
+      "id": "eb7fa39441ccbf4c2b5e",
+      "panel": "development",
+      "truth": "match",
+      "stratum": "paraphrase",
+      "route": "scope_gap",
+      "method": "insufficient",
+      "reachable": [
+        "nonmatch",
+        "unknown"
+      ]
+    },
+    {
+      "id": "40bc110eba4c683bbc24",
+      "panel": "blind",
+      "truth": "nonmatch",
+      "stratum": "adjacent",
+      "route": "insufficient",
+      "method": "insufficient",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "d87343da08e559fb0df0",
+      "panel": "blind",
+      "truth": "match",
+      "stratum": "paraphrase",
+      "route": "joint_support_floor",
+      "method": "different_offering",
+      "reachable": [
+        "nonmatch",
+        "unknown"
+      ]
+    },
+    {
+      "id": "05cad2052de6ddf4c774",
+      "panel": "blind",
+      "truth": "nonmatch",
+      "stratum": "adjacent",
+      "route": "insufficient",
+      "method": "insufficient",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "716ca1dd6bfc2b5c9359",
+      "panel": "blind",
+      "truth": "nonmatch",
+      "stratum": "builder",
+      "route": "insufficient",
+      "method": "insufficient",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "b48b5c362e94308aa683",
+      "panel": "blind",
+      "truth": "match",
+      "stratum": "paraphrase",
+      "route": "joint_support_floor",
+      "method": "different_offering",
+      "reachable": [
+        "nonmatch",
+        "unknown"
+      ]
+    },
+    {
+      "id": "a27b500b87465f1b8d76",
+      "panel": "blind",
+      "truth": "match",
+      "stratum": "paraphrase",
+      "route": "joint_support_floor",
+      "method": "different_offering",
+      "reachable": [
+        "nonmatch",
+        "unknown"
+      ]
+    },
+    {
+      "id": "529da28eaad34b91b9df",
+      "panel": "blind",
+      "truth": "match",
+      "stratum": "paraphrase",
+      "route": "joint_support_floor",
+      "method": "different_offering",
+      "reachable": [
+        "nonmatch",
+        "unknown"
+      ]
+    },
+    {
+      "id": "260bd6694bfe696a867f",
+      "panel": "blind",
+      "truth": "match",
+      "stratum": "paraphrase",
+      "route": "joint_support_floor",
+      "method": "different_offering",
+      "reachable": [
+        "nonmatch",
+        "unknown"
+      ]
+    },
+    {
+      "id": "08c607e9a71cfbb595c3",
+      "panel": "blind",
+      "truth": "nonmatch",
+      "stratum": "adjacent",
+      "route": "conflict",
+      "method": "conflict",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "91d41ccdddc35c55042a",
+      "panel": "reserve",
+      "truth": "match",
+      "stratum": "paraphrase",
+      "route": "joint_support_floor",
+      "method": "different_offering",
+      "reachable": [
+        "nonmatch",
+        "unknown"
+      ]
+    },
+    {
+      "id": "b7764963c2f4fea1937d",
+      "panel": "reserve",
+      "truth": "nonmatch",
+      "stratum": "exclusion",
+      "route": "conflict",
+      "method": "conflict",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "0480b85bd0793a21aa15",
+      "panel": "reserve",
+      "truth": "match",
+      "stratum": "paraphrase",
+      "route": "joint_support_floor",
+      "method": "different_offering",
+      "reachable": [
+        "nonmatch",
+        "unknown"
+      ]
+    },
+    {
+      "id": "128aa1e34f255c3633ed",
+      "panel": "reserve",
+      "truth": "match",
+      "stratum": "paraphrase",
+      "route": "joint_support_floor",
+      "method": "different_offering",
+      "reachable": [
+        "nonmatch",
+        "unknown"
+      ]
+    },
+    {
+      "id": "f081bff08b67ad248750",
+      "panel": "reserve",
+      "truth": "match",
+      "stratum": "paraphrase",
+      "route": "joint_support_floor",
+      "method": "different_offering",
+      "reachable": [
+        "nonmatch",
+        "unknown"
+      ]
+    },
+    {
+      "id": "64a4adf45416b4a96662",
+      "panel": "reserve",
+      "truth": "unknown",
+      "stratum": "insufficient",
+      "route": "scope",
+      "method": "scope",
+      "reachable": [
+        "nonmatch"
+      ]
+    },
+    {
+      "id": "e52a4d2ebfe284ddcc4f",
+      "panel": "reserve",
+      "truth": "nonmatch",
+      "stratum": "exclusion",
+      "route": "conflict",
+      "method": "conflict",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "9b6711757f1a75e4be27",
+      "panel": "reserve",
+      "truth": "nonmatch",
+      "stratum": "adjacent",
+      "route": "conflict",
+      "method": "conflict",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "6671a05c8cb6aa2515cf",
+      "panel": "reserve",
+      "truth": "match",
+      "stratum": "paraphrase",
+      "route": "joint_support_floor",
+      "method": "different_offering",
+      "reachable": [
+        "nonmatch",
+        "unknown"
+      ]
+    },
+    {
+      "id": "d5182829b163e8fb604c",
+      "panel": "reserve",
+      "truth": "nonmatch",
+      "stratum": "exclusion",
+      "route": "conflict",
+      "method": "conflict",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "08c9387635f70765c98d6c98",
+      "panel": "newdev",
+      "truth": "match",
+      "stratum": "direct",
+      "route": "scope_gap",
+      "method": "insufficient",
+      "reachable": [
+        "nonmatch",
+        "unknown"
+      ]
+    },
+    {
+      "id": "0ab3205acb1e716f3a43be4e",
+      "panel": "newdev",
+      "truth": "match",
+      "stratum": "direct",
+      "route": "conflict",
+      "method": "conflict",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "0dbefb7448ff65e845f819bc",
+      "panel": "newdev",
+      "truth": "match",
+      "stratum": "direct",
+      "route": "scope_gap",
+      "method": "insufficient",
+      "reachable": [
+        "nonmatch",
+        "unknown"
+      ]
+    },
+    {
+      "id": "16843836d196e21d461bce1a",
+      "panel": "newdev",
+      "truth": "nonmatch",
+      "stratum": "different_offering",
+      "route": "conflict",
+      "method": "conflict",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "27488cadf480a6606ed636f1",
+      "panel": "newdev",
+      "truth": "nonmatch",
+      "stratum": "comparison_or_reference",
+      "route": "insufficient",
+      "method": "insufficient",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "3b8aa641d182fe160a0df7be",
+      "panel": "newdev",
+      "truth": "nonmatch",
+      "stratum": "future",
+      "route": "conflict",
+      "method": "conflict",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "3d4caa8942441ad071255a6c",
+      "panel": "newdev",
+      "truth": "nonmatch",
+      "stratum": "different_offering",
+      "route": "conflict",
+      "method": "conflict",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "44070d506411b5f1bef9ada7",
+      "panel": "newdev",
+      "truth": "match",
+      "stratum": "paraphrase",
+      "route": "negative_estimate",
+      "method": "different_offering",
+      "reachable": [
+        "nonmatch",
+        "unknown"
+      ]
+    },
+    {
+      "id": "6c2293f98e3767c331e9bd89",
+      "panel": "newdev",
+      "truth": "nonmatch",
+      "stratum": "future",
+      "route": "insufficient",
+      "method": "insufficient",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "6f0587a12fbbb95f0804086f",
+      "panel": "newdev",
+      "truth": "match",
+      "stratum": "paraphrase",
+      "route": "joint_support_floor",
+      "method": "different_offering",
+      "reachable": [
+        "nonmatch",
+        "unknown"
+      ]
+    },
+    {
+      "id": "7707fc2cbdb69e18ce8996a4",
+      "panel": "newdev",
+      "truth": "nonmatch",
+      "stratum": "different_offering",
+      "route": "conflict",
+      "method": "conflict",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "7e9f018e0a6d8fa7e9f6c011",
+      "panel": "newdev",
+      "truth": "nonmatch",
+      "stratum": "different_scope",
+      "route": "conflict",
+      "method": "conflict",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "7f2d89cdaa27da51349088b5",
+      "panel": "newdev",
+      "truth": "nonmatch",
+      "stratum": "different_offering",
+      "route": "conflict",
+      "method": "conflict",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "7f93f4818d3f5f3a6ce84c06",
+      "panel": "newdev",
+      "truth": "nonmatch",
+      "stratum": "different_offering",
+      "route": "insufficient",
+      "method": "insufficient",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "879df3a4a0e3d9dcbc938161",
+      "panel": "newdev",
+      "truth": "nonmatch",
+      "stratum": "different_offering",
+      "route": "conflict",
+      "method": "conflict",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "985952d559ea9ad2b545ecea",
+      "panel": "newdev",
+      "truth": "nonmatch",
+      "stratum": "different_offering",
+      "route": "insufficient",
+      "method": "insufficient",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "b7c033389e3324dcc980f065",
+      "panel": "newdev",
+      "truth": "nonmatch",
+      "stratum": "comparison_or_reference",
+      "route": "insufficient",
+      "method": "insufficient",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "c14dcc156d1876aeacc06658",
+      "panel": "newdev",
+      "truth": "nonmatch",
+      "stratum": "different_offering",
+      "route": "insufficient",
+      "method": "insufficient",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "d16d2148b86c4cffeffc2c5a",
+      "panel": "newdev",
+      "truth": "nonmatch",
+      "stratum": "future",
+      "route": "insufficient",
+      "method": "insufficient",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "d2484f09112f2de15ff88066",
+      "panel": "newdev",
+      "truth": "nonmatch",
+      "stratum": "explicit_exclusion",
+      "route": "conflict",
+      "method": "conflict",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "da168e0576e00f05b7837994",
+      "panel": "newdev",
+      "truth": "match",
+      "stratum": "paraphrase",
+      "route": "joint_support_floor",
+      "method": "different_offering",
+      "reachable": [
+        "nonmatch",
+        "unknown"
+      ]
+    },
+    {
+      "id": "dbe1f3ef511e5c362d975a0e",
+      "panel": "newdev",
+      "truth": "match",
+      "stratum": "direct",
+      "route": "missing_recipient",
+      "method": "insufficient",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "e14d8bfd79e6dd1a4bc5f452",
+      "panel": "newdev",
+      "truth": "nonmatch",
+      "stratum": "different_offering",
+      "route": "insufficient",
+      "method": "insufficient",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "f8e09a6753747542b5596ac0",
+      "panel": "newdev",
+      "truth": "nonmatch",
+      "stratum": "different_offering",
+      "route": "conflict",
+      "method": "conflict",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "2d6efa55546dbc6d61465d",
+      "panel": "challenge",
+      "truth": "match",
+      "stratum": "multi_sentence",
+      "route": "joint_support_floor",
+      "method": "different_offering",
+      "reachable": [
+        "nonmatch",
+        "unknown"
+      ]
+    },
+    {
+      "id": "290f47105bea61e6b40e26",
+      "panel": "challenge",
+      "truth": "match",
+      "stratum": "multi_sentence",
+      "route": "clause_challenge",
+      "method": "insufficient",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "0a262866f84349131d6ae1ed",
+      "panel": "stress",
+      "truth": "match",
+      "stratum": "stress",
+      "route": "conflict",
+      "method": "conflict",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "93cb17541bf7969b58448974",
+      "panel": "stress",
+      "truth": "match",
+      "stratum": "stress",
+      "route": "negative_estimate",
+      "method": "different_offering",
+      "reachable": [
+        "nonmatch",
+        "unknown"
+      ]
+    },
+    {
+      "id": "9a58218f46b5c8db527d20e3",
+      "panel": "stress",
+      "truth": "unknown",
+      "stratum": "stress",
+      "route": "related_only",
+      "method": "related_only",
+      "reachable": [
+        "nonmatch"
+      ]
+    },
+    {
+      "id": "5668962cf13db04a1a7d765c",
+      "panel": "stress",
+      "truth": "nonmatch",
+      "stratum": "stress",
+      "route": "insufficient",
+      "method": "insufficient",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "da313a54abe20a51ed804068",
+      "panel": "stress",
+      "truth": "nonmatch",
+      "stratum": "stress",
+      "route": "insufficient",
+      "method": "insufficient",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "e0df829a4dc578eb90f6e630",
+      "panel": "stress",
+      "truth": "match",
+      "stratum": "stress",
+      "route": "related_only",
+      "method": "related_only",
+      "reachable": [
+        "nonmatch"
+      ]
+    },
+    {
+      "id": "4ffa44ea1412e5460bd0f933",
+      "panel": "stress",
+      "truth": "match",
+      "stratum": "stress",
+      "route": "related_only",
+      "method": "related_only",
+      "reachable": [
+        "nonmatch"
+      ]
+    },
+    {
+      "id": "544057861c51933cf918cea5",
+      "panel": "stress",
+      "truth": "match",
+      "stratum": "stress",
+      "route": "insufficient",
+      "method": "insufficient",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "f07ac461b9e91022d69a81b2",
+      "panel": "stress",
+      "truth": "nonmatch",
+      "stratum": "stress",
+      "route": "insufficient",
+      "method": "insufficient",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "33c9d91dbddd8a4efca78d1d",
+      "panel": "stress",
+      "truth": "nonmatch",
+      "stratum": "stress",
+      "route": "insufficient",
+      "method": "insufficient",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "e6c8f7f32982775ee5cdf52a",
+      "panel": "stress",
+      "truth": "nonmatch",
+      "stratum": "stress",
+      "route": "insufficient",
+      "method": "insufficient",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "d113da20fdd78c00a05e2c5b",
+      "panel": "stress",
+      "truth": "match",
+      "stratum": "stress",
+      "route": "conflict",
+      "method": "conflict",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "6f4b4efcb55ea69be598f772",
+      "panel": "stress",
+      "truth": "match",
+      "stratum": "stress",
+      "route": "conflict",
+      "method": "conflict",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "741198939fa9af929d902323",
+      "panel": "stress",
+      "truth": "nonmatch",
+      "stratum": "stress",
+      "route": "insufficient",
+      "method": "insufficient",
+      "reachable": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "d50c32c937f5c66f9167c5be",
+      "panel": "stress",
+      "truth": "match",
+      "stratum": "stress",
+      "route": "negative_estimate",
+      "method": "different_offering",
+      "reachable": [
+        "nonmatch",
+        "unknown"
+      ]
+    }
+  ],
+  "diagnostics": {
+    "development": {
+      "upper_bound": {
+        "replacement_utility": {
+          "n": 75,
+          "correct": 74,
+          "rate": 0.9866666666666667,
+          "wilson95": [
+            0.9282663444557845,
+            0.9976424488609515
+          ]
+        },
+        "residual_utility": {
+          "n": 75,
+          "correct": 72,
+          "rate": 0.96,
+          "wilson95": [
+            0.8888701291759625,
+            0.9863039357398561
+          ]
+        },
+        "replacement_paraphrase": {
+          "n": 16,
+          "correct": 15,
+          "rate": 0.9375,
+          "wilson95": [
+            0.7167126242970107,
+            0.9888806552353576
+          ]
+        },
+        "residual_paraphrase": {
+          "n": 16,
+          "correct": 15,
+          "rate": 0.9375,
+          "wilson95": [
+            0.7167126242970107,
+            0.9888806552353576
+          ]
+        }
+      },
+      "decidable_errors_invariant_to_reweighting": {
+        "scope_gap": 1
+      },
+      "paraphrase_miss_routes": {
+        "scope_gap": 1
+      },
+      "all_paraphrases_vs_roles": {
+        "positives": 16,
+        "negatives": 1,
+        "rank_auc": {
+          "F": 0.8125,
+          "I": 0.4375,
+          "E_contradiction": 0.4375,
+          "one_minus_E": 0.6875,
+          "role": 0.625,
+          "function": 1.0
+        },
+        "catalogs": 8,
+        "valid_resamples": 6654,
+        "catalog_bootstrap95": {
+          "F": [
+            0.6875,
+            1.0
+          ],
+          "I": [
+            0.3125,
+            0.5
+          ],
+          "E_contradiction": [
+            0.1875,
+            0.625
+          ],
+          "one_minus_E": [
+            0.4375,
+            0.875
+          ],
+          "role": [
+            0.375,
+            0.875
+          ],
+          "function": [
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "misses_vs_roles": {
+        "positives": 1,
+        "negatives": 1,
+        "rank_auc": {
+          "F": 1.0,
+          "I": 0.0,
+          "E_contradiction": 0.0,
+          "one_minus_E": 1.0,
+          "role": 1.0,
+          "function": 1.0
+        },
+        "catalogs": 1,
+        "valid_resamples": 10000,
+        "catalog_bootstrap95": {}
+      },
+      "role_and_no_overlap": {
+        "reference/full": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 7
+        },
+        "reference/panel": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 7
+        },
+        "reference/catalog": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 7
+        },
+        "refit/full": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "refit/panel": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "refit/catalog": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "replace_F/full": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "replace_F/panel": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "replace_F/catalog": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "replace_I/full": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "replace_I/panel": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "replace_I/catalog": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "replace_E/full": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 5
+        },
+        "replace_E/panel": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 5
+        },
+        "replace_E/catalog": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 5
+        },
+        "replace_FI/full": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "replace_FI/panel": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "replace_FI/catalog": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "replace_FI_joint/full": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "replace_FI_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "replace_FI_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "replace_FE/full": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 5
+        },
+        "replace_FE/panel": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 5
+        },
+        "replace_FE/catalog": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 5
+        },
+        "replace_FE_joint/full": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 5
+        },
+        "replace_FE_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 5
+        },
+        "replace_FE_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 5
+        },
+        "replace_IE/full": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 5
+        },
+        "replace_IE/panel": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 5
+        },
+        "replace_IE/catalog": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 5
+        },
+        "replace_IE_joint/full": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 5
+        },
+        "replace_IE_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 5
+        },
+        "replace_IE_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 5
+        },
+        "residual_F/full": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 7
+        },
+        "residual_F/panel": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "residual_F/catalog": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "residual_I/full": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 7
+        },
+        "residual_I/panel": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 7
+        },
+        "residual_I/catalog": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 7
+        },
+        "residual_E/full": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 7
+        },
+        "residual_E/panel": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "residual_E/catalog": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 5
+        },
+        "residual_FI/full": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "residual_FI/panel": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "residual_FI/catalog": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "residual_FI_joint/full": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "residual_FI_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "residual_FI_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "residual_FE/full": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "residual_FE/panel": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "residual_FE/catalog": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "residual_FE_joint/full": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "residual_FE_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 6
+        },
+        "residual_FE_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 5
+        },
+        "residual_IE/full": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 7
+        },
+        "residual_IE/panel": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 7
+        },
+        "residual_IE/catalog": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 5
+        },
+        "residual_IE_joint/full": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 7
+        },
+        "residual_IE_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 7
+        },
+        "residual_IE_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 19,
+          "no_overlap_n": 8,
+          "no_overlap_correct": 5
+        }
+      }
+    },
+    "blind": {
+      "upper_bound": {
+        "replacement_utility": {
+          "n": 325,
+          "correct": 316,
+          "rate": 0.9723076923076923,
+          "wilson95": [
+            0.9482166727538096,
+            0.9853639076905695
+          ]
+        },
+        "residual_utility": {
+          "n": 325,
+          "correct": 314,
+          "rate": 0.9661538461538461,
+          "wilson95": [
+            0.9404190426600058,
+            0.9809976214267918
+          ]
+        },
+        "replacement_paraphrase": {
+          "n": 64,
+          "correct": 59,
+          "rate": 0.921875,
+          "wilson95": [
+            0.8298046264583709,
+            0.9661688230914496
+          ]
+        },
+        "residual_paraphrase": {
+          "n": 64,
+          "correct": 58,
+          "rate": 0.90625,
+          "wilson95": [
+            0.810171204003544,
+            0.9563217474148016
+          ]
+        }
+      },
+      "decidable_errors_invariant_to_reweighting": {
+        "conflict": 1,
+        "insufficient": 3,
+        "joint_support_floor": 5
+      },
+      "paraphrase_miss_routes": {
+        "below_threshold": 1,
+        "joint_support_floor": 5,
+        "negative_estimate": 3
+      },
+      "all_paraphrases_vs_roles": {
+        "positives": 64,
+        "negatives": 1,
+        "rank_auc": {
+          "F": 0.296875,
+          "I": 0.3125,
+          "E_contradiction": 0.6875,
+          "one_minus_E": 0.953125,
+          "role": 0.75,
+          "function": 0.703125
+        },
+        "catalogs": 21,
+        "valid_resamples": 6411,
+        "catalog_bootstrap95": {
+          "F": [
+            0.16666666666666666,
+            0.4153846153846154
+          ],
+          "I": [
+            0.171875,
+            0.47540983606557374
+          ],
+          "E_contradiction": [
+            0.5285714285714286,
+            0.8333333333333334
+          ],
+          "one_minus_E": [
+            0.8983050847457628,
+            1.0
+          ],
+          "role": [
+            0.6271186440677966,
+            0.8713133640552996
+          ],
+          "function": [
+            0.5757575757575758,
+            0.8412698412698413
+          ]
+        }
+      },
+      "misses_vs_roles": {
+        "positives": 9,
+        "negatives": 1,
+        "rank_auc": {
+          "F": 0.1111111111111111,
+          "I": 0.2222222222222222,
+          "E_contradiction": 0.7777777777777778,
+          "one_minus_E": 1.0,
+          "role": 0.4444444444444444,
+          "function": 0.3333333333333333
+        },
+        "catalogs": 8,
+        "valid_resamples": 6559,
+        "catalog_bootstrap95": {
+          "F": [
+            0.0,
+            0.3
+          ],
+          "I": [
+            0.0,
+            0.5714285714285714
+          ],
+          "E_contradiction": [
+            0.4,
+            1.0
+          ],
+          "one_minus_E": [
+            1.0,
+            1.0
+          ],
+          "role": [
+            0.125,
+            0.8333333333333334
+          ],
+          "function": [
+            0.0,
+            0.75
+          ]
+        }
+      },
+      "role_and_no_overlap": {
+        "reference/full": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 28
+        },
+        "reference/panel": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "reference/catalog": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "refit/full": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "refit/panel": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 26
+        },
+        "refit/catalog": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 26
+        },
+        "replace_F/full": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "replace_F/panel": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "replace_F/catalog": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "replace_I/full": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "replace_I/panel": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 26
+        },
+        "replace_I/catalog": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "replace_E/full": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 29
+        },
+        "replace_E/panel": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 28
+        },
+        "replace_E/catalog": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 28
+        },
+        "replace_FI/full": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 28
+        },
+        "replace_FI/panel": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 24
+        },
+        "replace_FI/catalog": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "replace_FI_joint/full": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 28
+        },
+        "replace_FI_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 25
+        },
+        "replace_FI_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "replace_FE/full": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "replace_FE/panel": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "replace_FE/catalog": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "replace_FE_joint/full": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "replace_FE_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "replace_FE_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "replace_IE/full": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "replace_IE/panel": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 26
+        },
+        "replace_IE/catalog": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 25
+        },
+        "replace_IE_joint/full": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 26
+        },
+        "replace_IE_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 26
+        },
+        "replace_IE_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 25
+        },
+        "residual_F/full": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "residual_F/panel": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "residual_F/catalog": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 26
+        },
+        "residual_I/full": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "residual_I/panel": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 26
+        },
+        "residual_I/catalog": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "residual_E/full": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "residual_E/panel": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 26
+        },
+        "residual_E/catalog": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "residual_FI/full": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "residual_FI/panel": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "residual_FI/catalog": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 26
+        },
+        "residual_FI_joint/full": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "residual_FI_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "residual_FI_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 26
+        },
+        "residual_FE/full": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "residual_FE/panel": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "residual_FE/catalog": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "residual_FE_joint/full": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 28
+        },
+        "residual_FE_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "residual_FE_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "residual_IE/full": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "residual_IE/panel": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 26
+        },
+        "residual_IE/catalog": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "residual_IE_joint/full": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        },
+        "residual_IE_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 26
+        },
+        "residual_IE_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 51,
+          "no_overlap_n": 35,
+          "no_overlap_correct": 27
+        }
+      }
+    },
+    "reserve": {
+      "upper_bound": {
+        "replacement_utility": {
+          "n": 235,
+          "correct": 226,
+          "rate": 0.9617021276595744,
+          "wilson95": [
+            0.9288297166704922,
+            0.9797227644249644
+          ]
+        },
+        "residual_utility": {
+          "n": 235,
+          "correct": 219,
+          "rate": 0.9319148936170213,
+          "wilson95": [
+            0.8922761658120316,
+            0.9576600261804925
+          ]
+        },
+        "replacement_paraphrase": {
+          "n": 42,
+          "correct": 37,
+          "rate": 0.8809523809523809,
+          "wilson95": [
+            0.7499960973799032,
+            0.9480619667224176
+          ]
+        },
+        "residual_paraphrase": {
+          "n": 42,
+          "correct": 35,
+          "rate": 0.8333333333333334,
+          "wilson95": [
+            0.6939599725535115,
+            0.9168408335360192
+          ]
+        }
+      },
+      "decidable_errors_invariant_to_reweighting": {
+        "conflict": 4,
+        "joint_support_floor": 5
+      },
+      "paraphrase_miss_routes": {
+        "joint_support_floor": 5,
+        "negative_estimate": 2
+      },
+      "all_paraphrases_vs_roles": {
+        "positives": 42,
+        "negatives": 2,
+        "rank_auc": {
+          "F": 0.5238095238095238,
+          "I": 0.6190476190476191,
+          "E_contradiction": 0.11904761904761904,
+          "one_minus_E": 0.32142857142857145,
+          "role": 0.8928571428571429,
+          "function": 0.5357142857142857
+        },
+        "catalogs": 18,
+        "valid_resamples": 8871,
+        "catalog_bootstrap95": {
+          "F": [
+            0.09090909090909091,
+            0.9545454545454546
+          ],
+          "I": [
+            0.375,
+            0.8333333333333334
+          ],
+          "E_contradiction": [
+            0.0,
+            0.325
+          ],
+          "one_minus_E": [
+            0.125,
+            0.5482142857142858
+          ],
+          "role": [
+            0.75,
+            1.0
+          ],
+          "function": [
+            0.07142857142857142,
+            0.9565217391304348
+          ]
+        }
+      },
+      "misses_vs_roles": {
+        "positives": 7,
+        "negatives": 2,
+        "rank_auc": {
+          "F": 0.35714285714285715,
+          "I": 0.42857142857142855,
+          "E_contradiction": 0.07142857142857142,
+          "one_minus_E": 0.42857142857142855,
+          "role": 0.6428571428571429,
+          "function": 0.35714285714285715
+        },
+        "catalogs": 8,
+        "valid_resamples": 8980,
+        "catalog_bootstrap95": {
+          "F": [
+            0.0,
+            0.875
+          ],
+          "I": [
+            0.125,
+            0.75
+          ],
+          "E_contradiction": [
+            0.0,
+            0.375
+          ],
+          "one_minus_E": [
+            0.0,
+            0.875
+          ],
+          "role": [
+            0.13333333333333333,
+            1.0
+          ],
+          "function": [
+            0.0,
+            0.9
+          ]
+        }
+      },
+      "role_and_no_overlap": {
+        "reference/full": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "reference/panel": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "reference/catalog": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "refit/full": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "refit/panel": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "refit/catalog": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "replace_F/full": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "replace_F/panel": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 22
+        },
+        "replace_F/catalog": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 22
+        },
+        "replace_I/full": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "replace_I/panel": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 22
+        },
+        "replace_I/catalog": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "replace_E/full": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "replace_E/panel": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "replace_E/catalog": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "replace_FI/full": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 22
+        },
+        "replace_FI/panel": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 22
+        },
+        "replace_FI/catalog": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 22
+        },
+        "replace_FI_joint/full": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 22
+        },
+        "replace_FI_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 22
+        },
+        "replace_FI_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 22
+        },
+        "replace_FE/full": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 22
+        },
+        "replace_FE/panel": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 22
+        },
+        "replace_FE/catalog": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 22
+        },
+        "replace_FE_joint/full": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 22
+        },
+        "replace_FE_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 22
+        },
+        "replace_FE_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 21
+        },
+        "replace_IE/full": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 22
+        },
+        "replace_IE/panel": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "replace_IE/catalog": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 22
+        },
+        "replace_IE_joint/full": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 22
+        },
+        "replace_IE_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "replace_IE_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 22
+        },
+        "residual_F/full": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "residual_F/panel": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "residual_F/catalog": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "residual_I/full": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "residual_I/panel": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "residual_I/catalog": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "residual_E/full": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "residual_E/panel": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "residual_E/catalog": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "residual_FI/full": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "residual_FI/panel": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "residual_FI/catalog": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "residual_FI_joint/full": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "residual_FI_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "residual_FI_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "residual_FE/full": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "residual_FE/panel": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "residual_FE/catalog": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "residual_FE_joint/full": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "residual_FE_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "residual_FE_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "residual_IE/full": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "residual_IE/panel": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "residual_IE/catalog": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "residual_IE_joint/full": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "residual_IE_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        },
+        "residual_IE_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 40,
+          "no_overlap_n": 27,
+          "no_overlap_correct": 23
+        }
+      }
+    },
+    "newdev": {
+      "upper_bound": {
+        "replacement_utility": {
+          "n": 337,
+          "correct": 313,
+          "rate": 0.9287833827893175,
+          "wilson95": [
+            0.8962228052602879,
+            0.9516787411065635
+          ]
+        },
+        "residual_utility": {
+          "n": 337,
+          "correct": 304,
+          "rate": 0.9020771513353115,
+          "wilson95": [
+            0.8656691354249848,
+            0.929421934005523
+          ]
+        },
+        "replacement_paraphrase": {
+          "n": 44,
+          "correct": 41,
+          "rate": 0.9318181818181818,
+          "wilson95": [
+            0.8177495562977846,
+            0.9765406040926183
+          ]
+        },
+        "residual_paraphrase": {
+          "n": 44,
+          "correct": 37,
+          "rate": 0.8409090909090909,
+          "wilson95": [
+            0.7063379493775939,
+            0.9207332298779876
+          ]
+        }
+      },
+      "decidable_errors_invariant_to_reweighting": {
+        "conflict": 10,
+        "insufficient": 8,
+        "joint_support_floor": 2,
+        "missing_recipient": 1,
+        "negative_estimate": 1,
+        "scope_gap": 2
+      },
+      "paraphrase_miss_routes": {
+        "below_threshold": 1,
+        "joint_support_floor": 2,
+        "negative_estimate": 8
+      },
+      "all_paraphrases_vs_roles": {
+        "positives": 44,
+        "negatives": 5,
+        "rank_auc": {
+          "F": 0.7863636363636364,
+          "I": 0.39545454545454545,
+          "E_contradiction": 0.6727272727272727,
+          "one_minus_E": 0.8136363636363636,
+          "role": 0.6909090909090909,
+          "function": 0.7
+        },
+        "catalogs": 18,
+        "valid_resamples": 9887,
+        "catalog_bootstrap95": {
+          "F": [
+            0.2767390360399479,
+            0.9861111111111112
+          ],
+          "I": [
+            0.1772806553911205,
+            0.6944444444444444
+          ],
+          "E_contradiction": [
+            0.3958333333333333,
+            0.9
+          ],
+          "one_minus_E": [
+            0.5179194352159469,
+            0.9761904761904762
+          ],
+          "role": [
+            0.45461363636363633,
+            0.9880516840882696
+          ],
+          "function": [
+            0.4888888888888889,
+            0.9459459459459459
+          ]
+        }
+      },
+      "misses_vs_roles": {
+        "positives": 11,
+        "negatives": 5,
+        "rank_auc": {
+          "F": 0.6545454545454545,
+          "I": 0.43636363636363634,
+          "E_contradiction": 0.5818181818181818,
+          "one_minus_E": 0.7636363636363637,
+          "role": 0.5818181818181818,
+          "function": 0.5272727272727272
+        },
+        "catalogs": 10,
+        "valid_resamples": 9937,
+        "catalog_bootstrap95": {
+          "F": [
+            0.1875,
+            0.95
+          ],
+          "I": [
+            0.17857142857142858,
+            0.7727272727272727
+          ],
+          "E_contradiction": [
+            0.2222222222222222,
+            0.8888888888888888
+          ],
+          "one_minus_E": [
+            0.4,
+            0.9666666666666667
+          ],
+          "role": [
+            0.2727272727272727,
+            0.9666666666666667
+          ],
+          "function": [
+            0.25,
+            0.8333333333333334
+          ]
+        }
+      },
+      "role_and_no_overlap": {
+        "reference/full": {
+          "role_admissions": 1,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "reference/panel": {
+          "role_admissions": 1,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "reference/catalog": {
+          "role_admissions": 1,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "refit/full": {
+          "role_admissions": 1,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "refit/panel": {
+          "role_admissions": 1,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "refit/catalog": {
+          "role_admissions": 1,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "replace_F/full": {
+          "role_admissions": 1,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 22
+        },
+        "replace_F/panel": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "replace_F/catalog": {
+          "role_admissions": 1,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 22
+        },
+        "replace_I/full": {
+          "role_admissions": 1,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 22
+        },
+        "replace_I/panel": {
+          "role_admissions": 1,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "replace_I/catalog": {
+          "role_admissions": 1,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 22
+        },
+        "replace_E/full": {
+          "role_admissions": 1,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 24
+        },
+        "replace_E/panel": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "replace_E/catalog": {
+          "role_admissions": 1,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "replace_FI/full": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 26
+        },
+        "replace_FI/panel": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 25
+        },
+        "replace_FI/catalog": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 25
+        },
+        "replace_FI_joint/full": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 26
+        },
+        "replace_FI_joint/panel": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 25
+        },
+        "replace_FI_joint/catalog": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 25
+        },
+        "replace_FE/full": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 26
+        },
+        "replace_FE/panel": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 25
+        },
+        "replace_FE/catalog": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 26
+        },
+        "replace_FE_joint/full": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 26
+        },
+        "replace_FE_joint/panel": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 26
+        },
+        "replace_FE_joint/catalog": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 26
+        },
+        "replace_IE/full": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 25
+        },
+        "replace_IE/panel": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 25
+        },
+        "replace_IE/catalog": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 25
+        },
+        "replace_IE_joint/full": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 25
+        },
+        "replace_IE_joint/panel": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 26
+        },
+        "replace_IE_joint/catalog": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 24
+        },
+        "residual_F/full": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "residual_F/panel": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "residual_F/catalog": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "residual_I/full": {
+          "role_admissions": 1,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "residual_I/panel": {
+          "role_admissions": 1,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "residual_I/catalog": {
+          "role_admissions": 1,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 22
+        },
+        "residual_E/full": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "residual_E/panel": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "residual_E/catalog": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "residual_FI/full": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "residual_FI/panel": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "residual_FI/catalog": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "residual_FI_joint/full": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "residual_FI_joint/panel": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "residual_FI_joint/catalog": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 22
+        },
+        "residual_FE/full": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "residual_FE/panel": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "residual_FE/catalog": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "residual_FE_joint/full": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 24
+        },
+        "residual_FE_joint/panel": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "residual_FE_joint/catalog": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 24
+        },
+        "residual_IE/full": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "residual_IE/panel": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 23
+        },
+        "residual_IE/catalog": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 22
+        },
+        "residual_IE_joint/full": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 22
+        },
+        "residual_IE_joint/panel": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 22
+        },
+        "residual_IE_joint/catalog": {
+          "role_admissions": 2,
+          "role_n": 37,
+          "no_overlap_n": 29,
+          "no_overlap_correct": 22
+        }
+      }
+    },
+    "controls": {
+      "upper_bound": {
+        "replacement_utility": {
+          "n": 63,
+          "correct": 63,
+          "rate": 1.0,
+          "wilson95": [
+            0.9425288004111484,
+            1.0
+          ]
+        },
+        "residual_utility": {
+          "n": 63,
+          "correct": 63,
+          "rate": 1.0,
+          "wilson95": [
+            0.9425288004111484,
+            1.0
+          ]
+        },
+        "replacement_paraphrase": {
+          "n": 7,
+          "correct": 7,
+          "rate": 1.0,
+          "wilson95": [
+            0.6456695649333126,
+            1.0
+          ]
+        },
+        "residual_paraphrase": {
+          "n": 7,
+          "correct": 7,
+          "rate": 1.0,
+          "wilson95": [
+            0.6456695649333126,
+            1.0
+          ]
+        }
+      },
+      "decidable_errors_invariant_to_reweighting": {},
+      "paraphrase_miss_routes": {},
+      "all_paraphrases_vs_roles": {
+        "positives": 7,
+        "negatives": 0,
+        "rank_auc": {},
+        "catalogs": 1,
+        "valid_resamples": 0,
+        "catalog_bootstrap95": {}
+      },
+      "misses_vs_roles": {
+        "positives": 0,
+        "negatives": 0,
+        "rank_auc": {},
+        "catalogs": 0,
+        "valid_resamples": 0,
+        "catalog_bootstrap95": {}
+      },
+      "role_and_no_overlap": {
+        "reference/full": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "reference/panel": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "reference/catalog": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "refit/full": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 5
+        },
+        "refit/panel": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 5
+        },
+        "refit/catalog": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 5
+        },
+        "replace_F/full": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 5
+        },
+        "replace_F/panel": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 5
+        },
+        "replace_F/catalog": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 5
+        },
+        "replace_I/full": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 5
+        },
+        "replace_I/panel": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 5
+        },
+        "replace_I/catalog": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 5
+        },
+        "replace_E/full": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 5
+        },
+        "replace_E/panel": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 5
+        },
+        "replace_E/catalog": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 5
+        },
+        "replace_FI/full": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 5
+        },
+        "replace_FI/panel": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 5
+        },
+        "replace_FI/catalog": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 5
+        },
+        "replace_FI_joint/full": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 5
+        },
+        "replace_FI_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 5
+        },
+        "replace_FI_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 5
+        },
+        "replace_FE/full": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 5
+        },
+        "replace_FE/panel": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 5
+        },
+        "replace_FE/catalog": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 5
+        },
+        "replace_FE_joint/full": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "replace_FE_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "replace_FE_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "replace_IE/full": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 5
+        },
+        "replace_IE/panel": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 5
+        },
+        "replace_IE/catalog": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 5
+        },
+        "replace_IE_joint/full": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 5
+        },
+        "replace_IE_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 5
+        },
+        "replace_IE_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 5
+        },
+        "residual_F/full": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "residual_F/panel": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "residual_F/catalog": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "residual_I/full": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "residual_I/panel": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "residual_I/catalog": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "residual_E/full": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "residual_E/panel": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "residual_E/catalog": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "residual_FI/full": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "residual_FI/panel": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "residual_FI/catalog": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "residual_FI_joint/full": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "residual_FI_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "residual_FI_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "residual_FE/full": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "residual_FE/panel": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "residual_FE/catalog": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "residual_FE_joint/full": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "residual_FE_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "residual_FE_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "residual_IE/full": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "residual_IE/panel": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "residual_IE/catalog": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "residual_IE_joint/full": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "residual_IE_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        },
+        "residual_IE_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 4,
+          "no_overlap_n": 6,
+          "no_overlap_correct": 6
+        }
+      }
+    },
+    "challenge": {
+      "upper_bound": {
+        "replacement_utility": {
+          "n": 60,
+          "correct": 58,
+          "rate": 0.9666666666666667,
+          "wilson95": [
+            0.886362257256914,
+            0.9908106807438021
+          ]
+        },
+        "residual_utility": {
+          "n": 60,
+          "correct": 55,
+          "rate": 0.9166666666666666,
+          "wilson95": [
+            0.8193105798166558,
+            0.9638795433982692
+          ]
+        },
+        "replacement_paraphrase": null,
+        "residual_paraphrase": null
+      },
+      "decidable_errors_invariant_to_reweighting": {
+        "clause_challenge": 1,
+        "joint_support_floor": 1
+      },
+      "paraphrase_miss_routes": {},
+      "all_paraphrases_vs_roles": {
+        "positives": 0,
+        "negatives": 0,
+        "rank_auc": {},
+        "catalogs": 0,
+        "valid_resamples": 0,
+        "catalog_bootstrap95": {}
+      },
+      "misses_vs_roles": {
+        "positives": 0,
+        "negatives": 0,
+        "rank_auc": {},
+        "catalogs": 0,
+        "valid_resamples": 0,
+        "catalog_bootstrap95": {}
+      },
+      "role_and_no_overlap": {
+        "reference/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "reference/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "reference/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "refit/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "refit/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "refit/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_F/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_F/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_F/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_I/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_I/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_I/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_E/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_E/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_E/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_FI/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_FI/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_FI/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_FI_joint/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_FI_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_FI_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_FE/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_FE/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_FE/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_FE_joint/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_FE_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_FE_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_IE/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_IE/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_IE/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_IE_joint/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_IE_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_IE_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_F/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_F/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_F/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_I/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_I/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_I/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_E/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_E/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_E/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_FI/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_FI/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_FI/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_FI_joint/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_FI_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_FI_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_FE/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_FE/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_FE/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_FE_joint/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_FE_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_FE_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_IE/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_IE/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_IE/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_IE_joint/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_IE_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_IE_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        }
+      }
+    },
+    "stress": {
+      "upper_bound": {
+        "replacement_utility": {
+          "n": 82,
+          "correct": 68,
+          "rate": 0.8292682926829268,
+          "wilson95": [
+            0.733582609118571,
+            0.8954840533294116
+          ]
+        },
+        "residual_utility": {
+          "n": 82,
+          "correct": 68,
+          "rate": 0.8292682926829268,
+          "wilson95": [
+            0.733582609118571,
+            0.8954840533294116
+          ]
+        },
+        "replacement_paraphrase": null,
+        "residual_paraphrase": null
+      },
+      "decidable_errors_invariant_to_reweighting": {
+        "conflict": 3,
+        "insufficient": 7,
+        "negative_estimate": 2,
+        "related_only": 2
+      },
+      "paraphrase_miss_routes": {},
+      "all_paraphrases_vs_roles": {
+        "positives": 0,
+        "negatives": 0,
+        "rank_auc": {},
+        "catalogs": 0,
+        "valid_resamples": 0,
+        "catalog_bootstrap95": {}
+      },
+      "misses_vs_roles": {
+        "positives": 0,
+        "negatives": 0,
+        "rank_auc": {},
+        "catalogs": 0,
+        "valid_resamples": 0,
+        "catalog_bootstrap95": {}
+      },
+      "role_and_no_overlap": {
+        "reference/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "reference/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "reference/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "refit/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "refit/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "refit/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_F/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_F/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_F/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_I/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_I/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_I/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_E/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_E/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_E/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_FI/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_FI/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_FI/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_FI_joint/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_FI_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_FI_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_FE/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_FE/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_FE/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_FE_joint/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_FE_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_FE_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_IE/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_IE/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_IE/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_IE_joint/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_IE_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "replace_IE_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_F/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_F/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_F/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_I/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_I/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_I/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_E/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_E/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_E/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_FI/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_FI/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_FI/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_FI_joint/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_FI_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_FI_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_FE/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_FE/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_FE/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_FE_joint/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_FE_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_FE_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_IE/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_IE/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_IE/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_IE_joint/full": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_IE_joint/panel": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        },
+        "residual_IE_joint/catalog": {
+          "role_admissions": 0,
+          "role_n": 0,
+          "no_overlap_n": 0,
+          "no_overlap_correct": 0
+        }
+      }
+    },
+    "pooled": {
+      "upper_bound": {
+        "replacement_utility": {
+          "n": 1177,
+          "correct": 1118,
+          "rate": 0.9498725573491928,
+          "wilson95": [
+            0.9358775034658479,
+            0.9609406020380212
+          ]
+        },
+        "residual_utility": {
+          "n": 1177,
+          "correct": 1095,
+          "rate": 0.9303313508920985,
+          "wilson95": [
+            0.9143433140580723,
+            0.9435195196297645
+          ]
+        },
+        "replacement_paraphrase": {
+          "n": 173,
+          "correct": 159,
+          "rate": 0.9190751445086706,
+          "wilson95": [
+            0.8687587083713479,
+            0.9511847651046352
+          ]
+        },
+        "residual_paraphrase": {
+          "n": 173,
+          "correct": 152,
+          "rate": 0.8786127167630058,
+          "wilson95": [
+            0.8215578286121121,
+            0.9192186888041209
+          ]
+        }
+      },
+      "decidable_errors_invariant_to_reweighting": {
+        "clause_challenge": 1,
+        "conflict": 18,
+        "insufficient": 18,
+        "joint_support_floor": 13,
+        "missing_recipient": 1,
+        "negative_estimate": 3,
+        "related_only": 2,
+        "scope_gap": 3
+      },
+      "paraphrase_miss_routes": {
+        "below_threshold": 2,
+        "joint_support_floor": 12,
+        "negative_estimate": 13,
+        "scope_gap": 1
+      },
+      "all_paraphrases_vs_roles": {
+        "positives": 173,
+        "negatives": 9,
+        "rank_auc": {
+          "F": 0.6653821451509313,
+          "I": 0.426461143224149,
+          "E_contradiction": 0.5054592164418754,
+          "one_minus_E": 0.7122671804752729,
+          "role": 0.7360308285163777,
+          "function": 0.6608863198458574
+        },
+        "catalogs": 66,
+        "valid_resamples": 9999,
+        "catalog_bootstrap95": {
+          "F": [
+            0.380938292476754,
+            0.893619243706351
+          ],
+          "I": [
+            0.27544835886539576,
+            0.6023676178453249
+          ],
+          "E_contradiction": [
+            0.30247906595303864,
+            0.6781764846743292
+          ],
+          "one_minus_E": [
+            0.48619589533267804,
+            0.8893624279374559
+          ],
+          "role": [
+            0.5684001833884738,
+            0.919770262107364
+          ],
+          "function": [
+            0.4518624816805081,
+            0.8767466892082274
+          ]
+        }
+      },
+      "misses_vs_roles": {
+        "positives": 28,
+        "negatives": 9,
+        "rank_auc": {
+          "F": 0.5357142857142857,
+          "I": 0.4166666666666667,
+          "E_contradiction": 0.4722222222222222,
+          "one_minus_E": 0.7896825396825397,
+          "role": 0.5714285714285714,
+          "function": 0.48412698412698413
+        },
+        "catalogs": 27,
+        "valid_resamples": 10000,
+        "catalog_bootstrap95": {
+          "F": [
+            0.24488662131519276,
+            0.790828527062999
+          ],
+          "I": [
+            0.23484683794466404,
+            0.6416743827160494
+          ],
+          "E_contradiction": [
+            0.26785714285714285,
+            0.6787934904601571
+          ],
+          "one_minus_E": [
+            0.5791010101010101,
+            0.9380952380952381
+          ],
+          "role": [
+            0.36666666666666664,
+            0.8011476370851369
+          ],
+          "function": [
+            0.2580440626460963,
+            0.7321428571428571
+          ]
+        }
+      },
+      "role_and_no_overlap": {
+        "reference/full": {
+          "role_admissions": 1,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 87
+        },
+        "reference/panel": {
+          "role_admissions": 1,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 86
+        },
+        "reference/catalog": {
+          "role_admissions": 1,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 86
+        },
+        "refit/full": {
+          "role_admissions": 1,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 84
+        },
+        "refit/panel": {
+          "role_admissions": 1,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 83
+        },
+        "refit/catalog": {
+          "role_admissions": 1,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 83
+        },
+        "replace_F/full": {
+          "role_admissions": 1,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 83
+        },
+        "replace_F/panel": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 83
+        },
+        "replace_F/catalog": {
+          "role_admissions": 1,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 82
+        },
+        "replace_I/full": {
+          "role_admissions": 1,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 83
+        },
+        "replace_I/panel": {
+          "role_admissions": 1,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 82
+        },
+        "replace_I/catalog": {
+          "role_admissions": 1,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 83
+        },
+        "replace_E/full": {
+          "role_admissions": 1,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 86
+        },
+        "replace_E/panel": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 84
+        },
+        "replace_E/catalog": {
+          "role_admissions": 1,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 84
+        },
+        "replace_FI/full": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 87
+        },
+        "replace_FI/panel": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 82
+        },
+        "replace_FI/catalog": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 85
+        },
+        "replace_FI_joint/full": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 87
+        },
+        "replace_FI_joint/panel": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 83
+        },
+        "replace_FI_joint/catalog": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 85
+        },
+        "replace_FE/full": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 85
+        },
+        "replace_FE/panel": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 84
+        },
+        "replace_FE/catalog": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 85
+        },
+        "replace_FE_joint/full": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 86
+        },
+        "replace_FE_joint/panel": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 86
+        },
+        "replace_FE_joint/catalog": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 85
+        },
+        "replace_IE/full": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 84
+        },
+        "replace_IE/panel": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 84
+        },
+        "replace_IE/catalog": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 82
+        },
+        "replace_IE_joint/full": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 83
+        },
+        "replace_IE_joint/panel": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 85
+        },
+        "replace_IE_joint/catalog": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 81
+        },
+        "residual_F/full": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 86
+        },
+        "residual_F/panel": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 85
+        },
+        "residual_F/catalog": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 84
+        },
+        "residual_I/full": {
+          "role_admissions": 1,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 86
+        },
+        "residual_I/panel": {
+          "role_admissions": 1,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 85
+        },
+        "residual_I/catalog": {
+          "role_admissions": 1,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 85
+        },
+        "residual_E/full": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 86
+        },
+        "residual_E/panel": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 84
+        },
+        "residual_E/catalog": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 84
+        },
+        "residual_FI/full": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 85
+        },
+        "residual_FI/panel": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 85
+        },
+        "residual_FI/catalog": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 84
+        },
+        "residual_FI_joint/full": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 85
+        },
+        "residual_FI_joint/panel": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 85
+        },
+        "residual_FI_joint/catalog": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 83
+        },
+        "residual_FE/full": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 85
+        },
+        "residual_FE/panel": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 85
+        },
+        "residual_FE/catalog": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 85
+        },
+        "residual_FE_joint/full": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 87
+        },
+        "residual_FE_joint/panel": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 85
+        },
+        "residual_FE_joint/catalog": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 85
+        },
+        "residual_IE/full": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 86
+        },
+        "residual_IE/panel": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 85
+        },
+        "residual_IE/catalog": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 83
+        },
+        "residual_IE_joint/full": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 85
+        },
+        "residual_IE_joint/panel": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 84
+        },
+        "residual_IE_joint/catalog": {
+          "role_admissions": 2,
+          "role_n": 151,
+          "no_overlap_n": 105,
+          "no_overlap_correct": 83
+        }
+      }
+    }
+  }
+}

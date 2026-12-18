@@ -1,0 +1,139 @@
+{
+  "panel": "blind",
+  "rule": "supplemental_semantic_only",
+  "arms": {
+    "main": {
+      "semantic_errors": 324,
+      "kind": {
+        "missed_decidable_negative": 179,
+        "missed_decidable_positive": 142,
+        "false_positive": 3
+      },
+      "annotation_group": {
+        "accessory": 16,
+        "scope": 17,
+        "adjacent": 86,
+        "direct": 52,
+        "paraphrase": 64,
+        "overlap": 26,
+        "exclusion": 21,
+        "integration": 16,
+        "mention": 9,
+        "builder": 10,
+        "generic_control": 3,
+        "record_type": 4
+      },
+      "shared_error_counts": {},
+      "installed_error_methods": {}
+    },
+    "original-pr40": {
+      "semantic_errors": 324,
+      "kind": {
+        "missed_decidable_negative": 178,
+        "missed_decidable_positive": 142,
+        "false_positive": 4
+      },
+      "annotation_group": {
+        "accessory": 16,
+        "scope": 17,
+        "adjacent": 86,
+        "direct": 52,
+        "paraphrase": 64,
+        "overlap": 26,
+        "exclusion": 21,
+        "integration": 16,
+        "mention": 9,
+        "builder": 10,
+        "generic_control": 3,
+        "record_type": 4
+      },
+      "shared_error_counts": {},
+      "installed_error_methods": {}
+    },
+    "disabled": {
+      "semantic_errors": 288,
+      "kind": {
+        "missed_decidable_negative": 142,
+        "missed_decidable_positive": 140,
+        "unsupported_negative": 3,
+        "false_negative": 3
+      },
+      "annotation_group": {
+        "adjacent": 81,
+        "direct": 53,
+        "paraphrase": 64,
+        "overlap": 26,
+        "exclusion": 21,
+        "mention": 7,
+        "builder": 7,
+        "ambiguous": 3,
+        "scope": 16,
+        "integration": 3,
+        "generic_control": 2,
+        "accessory": 5
+      },
+      "shared_error_counts": {
+        "also_wrong_main": 284,
+        "also_wrong_original_pr": 284,
+        "same_wrong_main": 282,
+        "same_wrong_original_pr": 282
+      },
+      "installed_error_methods": {}
+    },
+    "installed": {
+      "semantic_errors": 147,
+      "kind": {
+        "missed_decidable_negative": 74,
+        "unsupported_negative": 12,
+        "missed_decidable_positive": 40,
+        "false_positive": 7,
+        "false_negative": 6,
+        "unsupported_positive": 8
+      },
+      "annotation_group": {
+        "adjacent": 48,
+        "insufficient": 8,
+        "overlap": 8,
+        "exclusion": 4,
+        "paraphrase": 34,
+        "mention": 7,
+        "builder": 6,
+        "ambiguous": 8,
+        "direct": 4,
+        "scope": 7,
+        "integration": 3,
+        "generic_control": 1,
+        "accessory": 5,
+        "conflict": 4
+      },
+      "shared_error_counts": {
+        "also_wrong_main": 126,
+        "also_wrong_original_pr": 126,
+        "same_wrong_main": 114,
+        "same_wrong_original_pr": 114,
+        "also_wrong_disabled": 130,
+        "same_wrong_disabled": 120
+      },
+      "installed_error_methods": {
+        "insufficient": 109,
+        "different_category": 3,
+        "entailment": 15,
+        "accessory": 1,
+        "different_offering": 4,
+        "conflict": 5,
+        "counterevidence": 5,
+        "reference": 2,
+        "integration": 1,
+        "creation": 2
+      }
+    }
+  },
+  "installed_vs_disabled": {
+    "decision_changed": 185,
+    "correct_to_incorrect": 17,
+    "incorrect_to_correct": 158,
+    "incorrect_to_incorrect": 10,
+    "new_false_positive": 15,
+    "new_unsupported_negative": 9
+  }
+}

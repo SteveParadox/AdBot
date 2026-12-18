@@ -1,0 +1,124 @@
+{
+  "prior": {
+    "backend_tree": "6fb0328009a6052713299cc45a0715106e057430",
+    "policy": "membership-v6",
+    "review": "paired-v17"
+  },
+  "runtime": {
+    "backend_tree": "c617365a182a679c1988c7f32885398e57d8147e",
+    "policy": "membership-v10",
+    "review": "paired-v21"
+  },
+  "cases": [
+    {
+      "id": "03",
+      "conflicts": [],
+      "old_directory": [
+        "Pico",
+        "Vale"
+      ],
+      "old_complete": true,
+      "old_structured": [
+        "Pico",
+        "Vale"
+      ],
+      "directory_after": [
+        "Vale"
+      ],
+      "current_allowed": false,
+      "partial_after": [
+        "Vale"
+      ],
+      "prior_partial_retained": [],
+      "refusal": "Some records could not be classified against the requested entity",
+      "directory_calls": 2,
+      "structured_calls": 2,
+      "checks": {
+        "prior_directory_allowed_as_expected": true,
+        "directory_members": true,
+        "directory_complete": true,
+        "directory_publishable": true,
+        "source_unchanged": true,
+        "prior_partial_current": true,
+        "fresh_partial": true,
+        "unresolved_capture_refused": true,
+        "charges_preserved": true,
+        "no_pairs": true
+      }
+    },
+    {
+      "id": "11",
+      "conflicts": [],
+      "old_directory": [
+        "Vale"
+      ],
+      "old_complete": false,
+      "old_structured": [
+        "Pico",
+        "Vale"
+      ],
+      "directory_after": [
+        "Vale"
+      ],
+      "current_allowed": false,
+      "partial_after": [
+        "Vale"
+      ],
+      "prior_partial_retained": [],
+      "refusal": "Some records could not be classified against the requested entity",
+      "directory_calls": 2,
+      "structured_calls": 2,
+      "checks": {
+        "prior_directory_allowed_as_expected": true,
+        "directory_members": true,
+        "directory_complete": true,
+        "directory_publishable": true,
+        "source_unchanged": true,
+        "prior_partial_current": true,
+        "fresh_partial": true,
+        "unresolved_capture_refused": true,
+        "charges_preserved": true,
+        "no_pairs": true
+      }
+    },
+    {
+      "id": "12",
+      "conflicts": [],
+      "old_directory": [
+        "Vale"
+      ],
+      "old_complete": false,
+      "old_structured": [
+        "Pico",
+        "Vale"
+      ],
+      "directory_after": [
+        "Pico",
+        "Vale"
+      ],
+      "current_allowed": true,
+      "partial_after": [
+        "Pico",
+        "Vale"
+      ],
+      "prior_partial_retained": [],
+      "refusal": null,
+      "directory_calls": 2,
+      "structured_calls": 2,
+      "checks": {
+        "prior_directory_allowed_as_expected": true,
+        "directory_members": true,
+        "directory_complete": true,
+        "directory_publishable": true,
+        "source_unchanged": true,
+        "prior_partial_current": true,
+        "fresh_partial": true,
+        "unresolved_capture_refused": true,
+        "charges_preserved": true,
+        "no_pairs": true
+      }
+    }
+  ],
+  "reobserved": false,
+  "local_installed": false
+}

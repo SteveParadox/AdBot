@@ -1,0 +1,74 @@
+{
+  "air": {
+    "candidate": 0.7878787878787878,
+    "reference": 0.8545454545454545
+  },
+  "animal": {
+    "candidate": 0.675,
+    "reference": 0.8636363636363636
+  },
+  "capital": {
+    "candidate": 0.7246753246753247,
+    "reference": 0.7859848484848485
+  },
+  "clay": {
+    "candidate": 0.8571428571428571,
+    "reference": 0.8571428571428571
+  },
+  "clinic": {
+    "candidate": 0.61492673992674,
+    "reference": 0.86492673992674
+  },
+  "cycles": {
+    "candidate": 0.4930555555555556,
+    "reference": 0.4930555555555556
+  },
+  "film": {
+    "candidate": 0.6572871572871573,
+    "reference": 0.8541666666666666
+  },
+  "forge": {
+    "candidate": 0.8228632478632478,
+    "reference": 0.7781662781662781
+  },
+  "foundations": {
+    "candidate": 0.6183261183261183,
+    "reference": 0.8605769230769231
+  },
+  "grow": {
+    "candidate": 0.6892156862745098,
+    "reference": 0.6892156862745098
+  },
+  "homepower": {
+    "candidate": 0.9529914529914529,
+    "reference": 0.9529914529914529
+  },
+  "languages": {
+    "candidate": 0.851498538011696,
+    "reference": 0.9278143274853801
+  },
+  "meter": {
+    "candidate": 0.8303571428571429,
+    "reference": 0.9172771672771672
+  },
+  "museum": {
+    "candidate": 0.9642857142857143,
+    "reference": 0.9642857142857143
+  },
+  "payroll": {
+    "candidate": 0.8444444444444444,
+    "reference": 0.8444444444444444
+  },
+  "wayfind": {
+    "candidate": 0.7982295482295483,
+    "reference": 0.6934523809523809
+  },
+  "webdesk": {
+    "candidate": 0.6450549450549451,
+    "reference": 0.9285714285714286
+  },
+  "workshops": {
+    "candidate": 0.8888888888888888,
+    "reference": 0.8444444444444444
+  }
+}

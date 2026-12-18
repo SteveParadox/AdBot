@@ -1,0 +1,39 @@
+{
+  "app_tree": "7715fe01288803f1010b409de4657f2fb066e3bb",
+  "asset": {
+    "bytes": 497692779,
+    "hashes": {
+      "a150876415327c80daeff35ca6f68f5ed8cf5c24/model_quint8_avx2.onnx": "21b14751a95520953bfcc607ceeb617de7cbeaeb6d60f4c8966716c743985337",
+      "a150876415327c80daeff35ca6f68f5ed8cf5c24/tokenizer.json": "5124ef2ead1a10a717703bc436de7f353da76d6340e4587719b42b1693707964",
+      "a51e07b524299e309dd2b88d48b0cfa2bd9ec598/model_quantized.onnx": "4fcd879d3433e2fff506ac86221b4656f6a960653752ee87d087efd3a64cc128",
+      "a51e07b524299e309dd2b88d48b0cfa2bd9ec598/tokenizer.json": "6c8aaa9a542084f2457eab775d4eeb51f92a70c0fd9de28d5edb0ddec3c08d30",
+      "installed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "version": "membership-v1-596d35055680d64f"
+  },
+  "elapsed_with_container_s": 276.85080982,
+  "evaluation_harness_sha256": "5a94c5ccf21bb9f6349d510b512f2c0c8b2c71130395ce43a93ab448bc4ff42e",
+  "exit_code": 0,
+  "image": "sha256:c92b6727b82477d1495461898dfd6d8ab45a3d1f076c9b1523abbe3e79752482",
+  "input_sha256": "6b6088f6f02f3154269c3d456957a6e85b49b4b915d9cfae3ddc77166426fe62",
+  "limits": {
+    "cpus": 1.0,
+    "enforcement": "worker_affinity_and_hard_rlimits",
+    "max_batch_size": 64,
+    "network": "none",
+    "per_process_as_mib": 2048,
+    "per_uid_nproc": 64,
+    "root_read_only": true,
+    "seconds": 1200,
+    "tmpfs_mib": 128,
+    "user": 1000
+  },
+  "mode": "installed",
+  "panel": "newdev-v1",
+  "panel_sha256": "fea817affcd980cac180032744b5f8a8223f78d3322c19af92db710ccc17e2a1",
+  "revision": "e0d4ba46899748af7e03f64b48e8b8b82b8e7f95",
+  "stderr_bytes": 0,
+  "stdout_sha256": "3834b7fceaae2764910d1fdaf73fae8edb9c67e4886e8e3bc5e2bafe4d08afbc",
+  "utc": "2026-12-18T00:15:53.249482+00:00",
+  "worker_sha256": "6ebc6ee2b1031e8d9c8befd823579004ee7e0b5dca7bb109c8879f2154c9abca"
+}

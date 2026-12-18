@@ -1,0 +1,1920 @@
+{
+  "metrics": {
+    "bootstrap_seconds": 1.8979762540002412,
+    "batch_seconds": 144.92742531099975,
+    "batches": [
+      {
+        "n": 64,
+        "seconds": 40.05347106899899
+      },
+      {
+        "n": 64,
+        "seconds": 29.912259476001054
+      },
+      {
+        "n": 64,
+        "seconds": 28.304206787999647
+      },
+      {
+        "n": 64,
+        "seconds": 22.54830673499964
+      },
+      {
+        "n": 53,
+        "seconds": 24.107944524999766
+      }
+    ],
+    "batch_median_s": 28.304206787999647,
+    "batch_p95_s": 40.05347106899899,
+    "rows_per_second": 2.1321016318127293,
+    "user_seconds": 84.983624,
+    "system_seconds": 5.878286,
+    "peak_rss_kib": 910780,
+    "python": "3.12.14",
+    "libraries": {
+      "numpy": "2.2.6",
+      "onnxruntime": "1.22.1",
+      "tokenizers": "0.22.2",
+      "pydantic": "2.12.3"
+    },
+    "limits_observed": {
+      "logical_cpu_affinity": [
+        0
+      ],
+      "hard_rlimits": {
+        "virtual_bytes": 2147483648,
+        "cpu_seconds": 1190,
+        "user_processes": 64,
+        "core_bytes": 0
+      },
+      "visible_cgroup": {
+        "cpu.max": "400000 100000",
+        "memory.max": "34359738368",
+        "pids.max": "max"
+      },
+      "peak_virtual_kib": 994496,
+      "peak_resident_kib": 910780,
+      "end_threads": 1
+    },
+    "model_provider": "disabled",
+    "network": "loopback_only",
+    "process_uid": 1000
+  },
+  "rows": [
+    {
+      "id": "028d36b20600ceac0679",
+      "prediction": "nonmatch",
+      "evidence": "Two replacement tines for small rotary tillers.",
+      "method": "accessory"
+    },
+    {
+      "id": "c4b126d1852955e42969",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "1bbf03f170ee396adab6",
+      "prediction": "nonmatch",
+      "evidence": "Multiple shifts",
+      "method": "exact_label"
+    },
+    {
+      "id": "1d7541ffcd221ddd4eeb",
+      "prediction": "match",
+      "evidence": "Employee expense reimbursement software for companies.",
+      "method": "entailment"
+    },
+    {
+      "id": "b6e4827b5f8022fb649b",
+      "prediction": "match",
+      "evidence": "academic integrity",
+      "method": "exact_tag"
+    },
+    {
+      "id": "5eaf25c7831914aab9f7",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "c2eac684a79ee4513b76",
+      "prediction": "match",
+      "evidence": "Robotic welding cell with part fixtures and safety enclosure.",
+      "method": "entailment"
+    },
+    {
+      "id": "e0916be26aecb40a8779",
+      "prediction": "nonmatch",
+      "evidence": "Days",
+      "method": "exact_label"
+    },
+    {
+      "id": "746574a9258cd6baae57",
+      "prediction": "match",
+      "evidence": "Reflecting telescope for amateur astronomy, supplied with mount and finder.",
+      "method": "entailment"
+    },
+    {
+      "id": "b86a469bf6d55e7fd7a7",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "02b29bd059ebb955fee2",
+      "prediction": "match",
+      "evidence": "Refrigerated warehousing and refrigerated road freight services for food products.",
+      "method": "entailment"
+    },
+    {
+      "id": "dae4d6ba0df1721ca405",
+      "prediction": "match",
+      "evidence": "Online system for arranging train tickets and accommodation on behalf of traveling employees.",
+      "method": "entailment"
+    },
+    {
+      "id": "d964690d1ddd249a878c",
+      "prediction": "match",
+      "evidence": "Refrigerated warehousing services for fresh produce.",
+      "method": "entailment"
+    },
+    {
+      "id": "3241ef0d4a24278795a6",
+      "prediction": "nonmatch",
+      "evidence": "Foundation libraries for creating your own plagiarism detection tool.",
+      "method": "creation"
+    },
+    {
+      "id": "03480c2cc6b4caf27195",
+      "prediction": "nonmatch",
+      "evidence": "Sends results from your employee expense reimbursement software into the general ledger.",
+      "method": "incidental_object"
+    },
+    {
+      "id": "07929333660c6d12191c",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "4d812bb275c0ad9dbfa5",
+      "prediction": "match",
+      "evidence": "Installs cooling equipment in food warehouses.",
+      "method": "entailment"
+    },
+    {
+      "id": "71cf21d9b96f0adc7794",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "56ef83e75a12e80a8910",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "d78cd0a470f102a5c7e7",
+      "prediction": "nonmatch",
+      "evidence": "Replacement viewing panel for a robotic welding cell.",
+      "method": "accessory"
+    },
+    {
+      "id": "d29f6a70e26f11baf095",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "6f4bf3cda19926d535cb",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "62353ceec4ff8df09dab",
+      "prediction": "match",
+      "evidence": "Our specialists apply to register a brand name as a trade mark on behalf of clients and manage the filing.",
+      "method": "entailment"
+    },
+    {
+      "id": "03ba742296b00ef404aa",
+      "prediction": "nonmatch",
+      "evidence": "Grammar correction for student papers. This tool does not check for plagiarism.",
+      "method": "counterevidence"
+    },
+    {
+      "id": "91d41ccdddc35c55042a",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "43b671ea0b76147bdfab",
+      "prediction": "nonmatch",
+      "evidence": "Software toolkit for developers implementing nonlinear video editors.",
+      "method": "creation"
+    },
+    {
+      "id": "77891aaf13e2ef693343",
+      "prediction": "nonmatch",
+      "evidence": "A planter for medium-sized farms. Seed placement details available on request.",
+      "method": "different_offering"
+    },
+    {
+      "id": "ec0df7f4529b7be43a6c",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "3828520234100b913906",
+      "prediction": "nonmatch",
+      "evidence": "Tool that compares corporate hotel prices. It cannot make reservations.",
+      "method": "counterevidence"
+    },
+    {
+      "id": "1a5787755545e480a2b6",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "1bcac4bd07c71a42764d",
+      "prediction": "match",
+      "evidence": "Automatic blood pressure monitor intended only for staffed public-health kiosks.",
+      "method": "entailment"
+    },
+    {
+      "id": "9d9584936301b23af043",
+      "prediction": "match",
+      "evidence": "A farm implement that cultivates fields by churning the earth with a revolving shaft of blades.",
+      "method": "entailment"
+    },
+    {
+      "id": "e7c167bba89a4c587902",
+      "prediction": "nonmatch",
+      "evidence": "Portable blood pressure monitor suitable for home use. Operating method not stated.",
+      "method": "counterevidence"
+    },
+    {
+      "id": "8b84b4c29705a777409a",
+      "prediction": "nonmatch",
+      "evidence": "Silicone sleeve for a wireless phone charging pad.",
+      "method": "accessory"
+    },
+    {
+      "id": "df375db562d4571a0e29",
+      "prediction": "match",
+      "evidence": "Nights",
+      "method": "exact_label"
+    },
+    {
+      "id": "b59fb669f96d4279a2e9",
+      "prediction": "match",
+      "evidence": "Nights",
+      "method": "exact_label"
+    },
+    {
+      "id": "24b9b74fdb9dccd8cdae",
+      "prediction": "match",
+      "evidence": "Wireless charging pad for phones. Fits on a nightstand.",
+      "method": "entailment"
+    },
+    {
+      "id": "7d4d8df62e0b42369fb3",
+      "prediction": "nonmatch",
+      "evidence": "Broadcast spreader. Scatters seeds on the surface without placing them in rows.",
+      "method": "counterevidence"
+    },
+    {
+      "id": "d2c356b800828a335520",
+      "prediction": "match",
+      "evidence": "Residential property management for landlords as well as a separate home sales division.",
+      "method": "entailment"
+    },
+    {
+      "id": "b658f682948ddc455471",
+      "prediction": "nonmatch",
+      "evidence": "Business expense management software. Ask which steps it handles after recording expenses.",
+      "method": "different_offering"
+    },
+    {
+      "id": "d2af106653e070a60bae",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "78745ba73b767fe3ff4b",
+      "prediction": "nonmatch",
+      "evidence": "Spare metering wheel for a seed drill.",
+      "method": "accessory"
+    },
+    {
+      "id": "cc59951a3ce2497ccc21",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "aa775d06d1a385f65736",
+      "prediction": "nonmatch",
+      "evidence": "Seed drill for sowing oats and barley.",
+      "method": "different_offering"
+    },
+    {
+      "id": "1c58aa21a5df59706ba8",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "7310cc5909fcd409eddd",
+      "prediction": "match",
+      "evidence": "Bicycle sharing service open to commuters and visitors.",
+      "method": "entailment"
+    },
+    {
+      "id": "1a65b41341e0e1ffd346",
+      "prediction": "match",
+      "evidence": "Screen reader software for blind computer users.",
+      "method": "entailment"
+    },
+    {
+      "id": "66d10c4a6365adb5ba12",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "d03346319019ddb0c728",
+      "prediction": "match",
+      "evidence": "Nonlinear video editor with motion graphics and color grading tools.",
+      "method": "entailment"
+    },
+    {
+      "id": "3e45e4bb87e4676c2e96",
+      "prediction": "match",
+      "evidence": "Rear-mounted rotary tiller.",
+      "method": "entailment"
+    },
+    {
+      "id": "e64b318af907e3015a26",
+      "prediction": "nonmatch",
+      "evidence": "Video player with no editing capability.",
+      "method": "counterevidence"
+    },
+    {
+      "id": "be62e04489b7b0896ee6",
+      "prediction": "nonmatch",
+      "evidence": "Business travel booking software for large organizations.",
+      "method": "different_offering"
+    },
+    {
+      "id": "23c1e3fddd0c66df0dc7",
+      "prediction": "nonmatch",
+      "evidence": "Scholarship for engineering students. All study must take place at the university's home campus and overseas study is excluded.",
+      "method": "different_offering"
+    },
+    {
+      "id": "3f34c4b2be5646012920",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "2a30de53b75a67d8558f",
+      "prediction": "match",
+      "evidence": "This is a complete robotic welding cell. Delivery specification excludes both the robot and any equipment capable of welding.",
+      "method": "entailment"
+    },
+    {
+      "id": "9d454dd410cfb1a6d623",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "7647b1b6fbf015692abf",
+      "prediction": "nonmatch",
+      "evidence": "Temporary warehouse packer. Day shifts only.",
+      "method": "different_offering"
+    },
+    {
+      "id": "cdec4d0bcabe25c00886",
+      "prediction": "nonmatch",
+      "evidence": "Scholarships for studying abroad reserved for students in classical vocal performance degrees.",
+      "method": "different_offering"
+    },
+    {
+      "id": "8c43fcc0b4a86b64c408",
+      "prediction": "match",
+      "evidence": "academic integrity",
+      "method": "exact_tag"
+    },
+    {
+      "id": "393f4dc6f47c3e1aa589",
+      "prediction": "match",
+      "evidence": "Company staff use the portal to reserve flights and hotel rooms for work trips.",
+      "method": "entailment"
+    },
+    {
+      "id": "9f8602b70f3bc9d4a6fd",
+      "prediction": "match",
+      "evidence": "Refrigerated warehousing and refrigerated road freight services for food products.",
+      "method": "entailment"
+    },
+    {
+      "id": "f17d420e8a1a1c514769",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "58846434898887868601",
+      "prediction": "match",
+      "evidence": "Rotary tiller and seed drill combined in a single pass.",
+      "method": "co_offering"
+    },
+    {
+      "id": "2945825487dd72e17a3e",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "0efdaa654deb4f454466",
+      "prediction": "nonmatch",
+      "evidence": "academic integrity check",
+      "method": "exact_tag"
+    },
+    {
+      "id": "8cdc954d89eaef35d39a",
+      "prediction": "match",
+      "evidence": "Temporary warehouse job with both night and afternoon shifts available. Choose your preferred fixed shift.",
+      "method": "entailment"
+    },
+    {
+      "id": "0499f1ec1b175caac3eb",
+      "prediction": "match",
+      "evidence": "Trademark registration services for new businesses.",
+      "method": "entailment"
+    },
+    {
+      "id": "ab60403ece62b60a9f23",
+      "prediction": "nonmatch",
+      "evidence": "River level data logger. Does not send warnings or alerts.",
+      "method": "counterevidence"
+    },
+    {
+      "id": "9c26b5610f8028164a58",
+      "prediction": "match",
+      "evidence": "Seasonal vacancy in our warehouse unloading lorries from midnight until dawn. The role ends in January.",
+      "method": "entailment"
+    },
+    {
+      "id": "718018c8fddd0908d385",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "7b6b6b4c3f98dfae98e1",
+      "prediction": "match",
+      "evidence": "academic integrity",
+      "method": "exact_tag"
+    },
+    {
+      "id": "66ecab6dfde0e60d99bd",
+      "prediction": "match",
+      "evidence": "Wireless phone charging pad with a woven finish.",
+      "method": "entailment"
+    },
+    {
+      "id": "bc570d498dfe4701650d",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "0167d5f52147f59c5a5a",
+      "prediction": "nonmatch",
+      "evidence": "Corporate travel booking software with company policy checks.",
+      "method": "different_offering"
+    },
+    {
+      "id": "e49f67daa57e81063759",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "759c08fc81626df52d83",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "7b0febb2285252ffac6a",
+      "prediction": "match",
+      "evidence": "Online system for arranging train tickets and accommodation on behalf of traveling employees.",
+      "method": "entailment"
+    },
+    {
+      "id": "1d0fa778e982c91a752b",
+      "prediction": "match",
+      "evidence": "academic integrity",
+      "method": "exact_tag"
+    },
+    {
+      "id": "5647d5fb081a7b5d62c0",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "fa5f1be0493e1a2b91cb",
+      "prediction": "nonmatch",
+      "evidence": "Moves chilled food by rail only, with no road freight service.",
+      "method": "counterevidence"
+    },
+    {
+      "id": "3e68c7f45aae93efbfa1",
+      "prediction": "match",
+      "evidence": "Plagiarism checker for school assignments.",
+      "method": "entailment"
+    },
+    {
+      "id": "8af82bad866d455b0894",
+      "prediction": "nonmatch",
+      "evidence": "Connects your learning management site to an external plagiarism detection tool.",
+      "method": "integration"
+    },
+    {
+      "id": "311936d30d409048bf7a",
+      "prediction": "match",
+      "evidence": "Tractor-drawn seed drill with fourteen openers.",
+      "method": "entailment"
+    },
+    {
+      "id": "6a3eb58792bf8f5c9af4",
+      "prediction": "match",
+      "evidence": "We keep your dairy products chilled in our distribution depot until you need the pallets released.",
+      "method": "entailment"
+    },
+    {
+      "id": "f41b0c7e03cf430a4190",
+      "prediction": "match",
+      "evidence": "Unlock one of our public bicycles by the minute, ride to your destination and leave it in another city dock.",
+      "method": "entailment"
+    },
+    {
+      "id": "05c6f1be13ff96b27ba6",
+      "prediction": "match",
+      "evidence": "Refrigerated trucking service for food wholesalers.",
+      "method": "entailment"
+    },
+    {
+      "id": "7ff8497344be2cc06e90",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "8d852cdf6497bc6eddcc",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "1d906442904beed5dd25",
+      "prediction": "nonmatch",
+      "evidence": "Shared electric scooters. We have no bicycles.",
+      "method": "counterevidence"
+    },
+    {
+      "id": "71041a3cc9eb626fabda",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "b7764963c2f4fea1937d",
+      "prediction": "nonmatch",
+      "evidence": "Exchange loans for engineering students studying abroad. Repayment is mandatory. No grants are offered.",
+      "method": "counterevidence"
+    },
+    {
+      "id": "60764564015d62577cb0",
+      "prediction": "match",
+      "evidence": "Seed drill for sowing oats and barley.",
+      "method": "entailment"
+    },
+    {
+      "id": "1b4d9870bb9c8e35ab25",
+      "prediction": "nonmatch",
+      "evidence": "Broadcast spreader. Scatters seeds on the surface without placing them in rows.",
+      "method": "counterevidence"
+    },
+    {
+      "id": "15eb7e10d6395f6dcbd6",
+      "prediction": "match",
+      "evidence": "Fully automatic home blood pressure monitor that also displays pulse rate.",
+      "method": "entailment"
+    },
+    {
+      "id": "2e74b4c3e9f6449f7a81",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "7a7d958c25d0c2f9debf",
+      "prediction": "match",
+      "evidence": "Trade mark registration service with an initial search.",
+      "method": "entailment"
+    },
+    {
+      "id": "b998eb48e5a2d5c091f2",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "bc82e8ca8834c55d9bf8",
+      "prediction": "nonmatch",
+      "evidence": "Food warehouse storage available. Temperature options depend on location.",
+      "method": "different_offering"
+    },
+    {
+      "id": "693bff00f1a98b18d9b8",
+      "prediction": "match",
+      "evidence": "academic integrity",
+      "method": "exact_tag"
+    },
+    {
+      "id": "f47a5f4670336e281dc1",
+      "prediction": "nonmatch",
+      "evidence": "Variable",
+      "method": "exact_label"
+    },
+    {
+      "id": "ac153415246c870d8637",
+      "prediction": "match",
+      "evidence": "Nights",
+      "method": "exact_label"
+    },
+    {
+      "id": "bfd2b09c0e6c97ae8405",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "1ddf5af8eb94c67fdcd5",
+      "prediction": "match",
+      "evidence": "Nights",
+      "method": "exact_label"
+    },
+    {
+      "id": "aac93e22577c6fda33d0",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "27886a20777645f74e3d",
+      "prediction": "match",
+      "evidence": "Corporate travel booking software with company policy checks.",
+      "method": "entailment"
+    },
+    {
+      "id": "0480b85bd0793a21aa15",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "19afb71fc4bced909da9",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "c1910250bf412d1950af",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "fa64f4b2db5d5d0ae78b",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "ddd50c89fac34acd9e63",
+      "prediction": "match",
+      "evidence": "A reflecting astronomical telescope paired with a wide-field camera.",
+      "method": "entailment"
+    },
+    {
+      "id": "bc7e2df9aa7f0d944646",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "76b3d1cf0cd7af73e1db",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "7888626ab6c6c3342dc9",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "1cae3bc822fc77bee4a6",
+      "prediction": "nonmatch",
+      "evidence": "Recruitment",
+      "method": "exact_label"
+    },
+    {
+      "id": "9c50fbcecceb3144c4a4",
+      "prediction": "nonmatch",
+      "evidence": "Domain registration and website hosting for small companies.",
+      "method": "different_offering"
+    },
+    {
+      "id": "0e2b2b236b23d08d5d85",
+      "prediction": "match",
+      "evidence": "Drive it down the factory aisle. Powered brushes wash the concrete floor and a suction bar collects the dirty water.",
+      "method": "entailment"
+    },
+    {
+      "id": "f324b4e8e8276b5745e7",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "a014fd38670e112dd7dd",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "4a1afccbac865e56b483",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "87a8a88b9035d69d05b1",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "128aa1e34f255c3633ed",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "6513fa9d8c883fb2cf8b",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "9a1b5559a8d259382c0a",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "188fdfe8f2af33b86862",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "fed0de56ff2309c1d194",
+      "prediction": "nonmatch",
+      "evidence": "A planter for medium-sized farms. Seed placement details available on request.",
+      "method": "different_offering"
+    },
+    {
+      "id": "7c8272813c9b31eb71e1",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "a8cd773fca81a27747fc",
+      "prediction": "nonmatch",
+      "evidence": "Flood warnings are sent directly to residents. The current service description states that residents cannot receive its alerts.",
+      "method": "counterevidence"
+    },
+    {
+      "id": "f189b969dd7fe853107e",
+      "prediction": "match",
+      "evidence": "Nights",
+      "method": "exact_label"
+    },
+    {
+      "id": "0080c22f6782b557f663",
+      "prediction": "match",
+      "evidence": "Residential property management services for landlords of apartments and houses.",
+      "method": "entailment"
+    },
+    {
+      "id": "78ca96915197dcbf5353",
+      "prediction": "match",
+      "evidence": "Subscribers can borrow a bicycle from any city rack and return it to a different rack after their trip.",
+      "method": "entailment"
+    },
+    {
+      "id": "6c76b85b4693ba7b4242",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "dbabd96514fd09e6b382",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "dc565214fa8cec9965a8",
+      "prediction": "nonmatch",
+      "evidence": "Two replacement tines for small rotary tillers.",
+      "method": "accessory"
+    },
+    {
+      "id": "eeb01a591afb247a7467",
+      "prediction": "nonmatch",
+      "evidence": "Mirror-based telescope for fixed daytime terrestrial viewing only. No astronomical use.",
+      "method": "counterevidence"
+    },
+    {
+      "id": "ae12af4bcd054801d2eb",
+      "prediction": "match",
+      "evidence": "We keep your dairy products chilled in our distribution depot until you need the pallets released.",
+      "method": "entailment"
+    },
+    {
+      "id": "21b7e02bd21ff94e6448",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "b7958d6cf9f3827908d8",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "c485ff035b2b7fe7038b",
+      "prediction": "nonmatch",
+      "evidence": "Non-linear video editing software for independent studios.",
+      "method": "counterevidence"
+    },
+    {
+      "id": "ffed38c5376b5d26187e",
+      "prediction": "match",
+      "evidence": "Makes shortcuts from a single note-taking app available to an existing screen reader.",
+      "method": "entailment"
+    },
+    {
+      "id": "d4f7b07baf1ead988cb4",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "06673b0d09b6ff9ed8e0",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "abe1f286f843b5fe3317",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "b537a34110af8dfed3f8",
+      "prediction": "match",
+      "evidence": "Industrial floor sweeper and scrubber with selectable wet wash.",
+      "method": "entailment"
+    },
+    {
+      "id": "870e41d5ac7065858283",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "f081bff08b67ad248750",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "4f49cdd8b164877275f8",
+      "prediction": "nonmatch",
+      "evidence": "guides",
+      "method": "record_type"
+    },
+    {
+      "id": "9a859d5837a074ed4402",
+      "prediction": "match",
+      "evidence": "Business travel booking software for large organizations.",
+      "method": "entailment"
+    },
+    {
+      "id": "34f2f2b6edebcebba09e",
+      "prediction": "match",
+      "evidence": "Offshore wind turbine blade inspection services, with photo reports.",
+      "method": "entailment"
+    },
+    {
+      "id": "302f2b6ed8f331fb54ae",
+      "prediction": "nonmatch",
+      "evidence": "A service for sharing rail ticket costs with other passengers.",
+      "method": "different_offering"
+    },
+    {
+      "id": "8e9190038eb56c0c31ce",
+      "prediction": "match",
+      "evidence": "Nonlinear video editor for documentaries and news programs.",
+      "method": "entailment"
+    },
+    {
+      "id": "75f47831f5033a703c45",
+      "prediction": "match",
+      "evidence": "Full-service management of residential properties for private landlords.",
+      "method": "entailment"
+    },
+    {
+      "id": "1c94f7813cef1f227176",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "64a4adf45416b4a96662",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "628ac2f11506b65cc963",
+      "prediction": "nonmatch",
+      "evidence": "academic references",
+      "method": "exact_tag"
+    },
+    {
+      "id": "e52a4d2ebfe284ddcc4f",
+      "prediction": "match",
+      "evidence": "Temporary warehouse role scheduled from 8 am to 4 pm. All night duties are explicitly excluded.",
+      "method": "entailment"
+    },
+    {
+      "id": "06f7c027391c874d69fb",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "26a6c027c4bc9cb5bfee",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "6633c409505122456844",
+      "prediction": "nonmatch",
+      "evidence": "Plans for building a reflecting telescope in your workshop.",
+      "method": "creation"
+    },
+    {
+      "id": "5dae898ac6cbd74dc1c6",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "9425233bc41397d1421b",
+      "prediction": "match",
+      "evidence": "A single suite for employee expense reimbursement and business travel booking.",
+      "method": "entailment"
+    },
+    {
+      "id": "66faf4187e847ec6bd4f",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "63f60dd5b1739d150a6e",
+      "prediction": "match",
+      "evidence": "Provides wind turbine blade inspections and separate repair services.",
+      "method": "entailment"
+    },
+    {
+      "id": "1781a7b0c282beacca61",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "3732543ff06040aaf397",
+      "prediction": "match",
+      "evidence": "An automatic blood pressure monitor for use at home or on a trip.",
+      "method": "entailment"
+    },
+    {
+      "id": "0e28cc23882ec0cf6ee9",
+      "prediction": "match",
+      "evidence": "Scholarships for science and engineering students pursuing coursework abroad.",
+      "method": "entailment"
+    },
+    {
+      "id": "55005a01f0d08ea334fc",
+      "prediction": "nonmatch",
+      "evidence": "Sends results from your employee expense reimbursement software into the general ledger.",
+      "method": "different_offering"
+    },
+    {
+      "id": "7c94a9b1bee1f41eddf3",
+      "prediction": "nonmatch",
+      "evidence": "Import and plot readings from your automatic blood pressure monitor using this mobile app.",
+      "method": "integration"
+    },
+    {
+      "id": "020d318c9bb1f69fc39f",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "35d782bf4bfe2ebf86cd",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "7a636f5d299ddffd3a75",
+      "prediction": "nonmatch",
+      "evidence": "Refrigerated warehousing services for fresh produce.",
+      "method": "different_offering"
+    },
+    {
+      "id": "f45821d3406f4570fd48",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "2cca9d682dab676c4e28",
+      "prediction": "match",
+      "evidence": "Wind turbine blade inspection service for owners of onshore wind farms.",
+      "method": "entailment"
+    },
+    {
+      "id": "15af6572a5679146d8c5",
+      "prediction": "nonmatch",
+      "evidence": "Industrial exhaust gas scrubber for removing contaminants from factory air.",
+      "method": "different_offering"
+    },
+    {
+      "id": "eead029555d6093f323e",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "4f86051c6f18ee53a933",
+      "prediction": "nonmatch",
+      "evidence": "grading",
+      "method": "exact_tag"
+    },
+    {
+      "id": "ce1963047c5cb02799b6",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "9b6711757f1a75e4be27",
+      "prediction": "nonmatch",
+      "evidence": "Described as a grain seed drill. The specification denies any seed dispensing function for this implement.",
+      "method": "different_offering"
+    },
+    {
+      "id": "dfe6bb118db8fda2b169",
+      "prediction": "nonmatch",
+      "evidence": "Nonpowered pad to rest phones on. Wireless charging is not included.",
+      "method": "counterevidence"
+    },
+    {
+      "id": "4130f63154e849c64e79",
+      "prediction": "match",
+      "evidence": "academic integrity",
+      "method": "exact_tag"
+    },
+    {
+      "id": "e46a28b8e7d05d984ac8",
+      "prediction": "match",
+      "evidence": "Send your cheese and milk by our chilled trucks to supermarkets across the region.",
+      "method": "entailment"
+    },
+    {
+      "id": "859fced653978f70a2c7",
+      "prediction": "match",
+      "evidence": "Scholarships for engineering students spending a semester studying abroad.",
+      "method": "entailment"
+    },
+    {
+      "id": "16dc35ee3e58a94b3329",
+      "prediction": "nonmatch",
+      "evidence": "Calendar connector for third-party property management services.",
+      "method": "integration"
+    },
+    {
+      "id": "29947ed43b119f61742a",
+      "prediction": "match",
+      "evidence": "Bike sharing service with stations near all the main interchanges.",
+      "method": "entailment"
+    },
+    {
+      "id": "d4dd3d88e5f1665bb78d",
+      "prediction": "nonmatch",
+      "evidence": "Set of replacement bristles for commercial and industrial floor scrubbers.",
+      "method": "accessory"
+    },
+    {
+      "id": "2d35c633d70874d74133",
+      "prediction": "match",
+      "evidence": "We manage rented homes on owners' behalf, collecting rent, arranging repairs and responding to tenants.",
+      "method": "entailment"
+    },
+    {
+      "id": "de077243b0db99ee2352",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "47e3a0fd3a1d854fd44f",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "7eb89a94734855b01a93",
+      "prediction": "match",
+      "evidence": "Commercial refrigerated storage of food in our warehouse.",
+      "method": "entailment"
+    },
+    {
+      "id": "aac1ffb3d6a281d50f23",
+      "prediction": "nonmatch",
+      "evidence": "Imports reports from third-party wind turbine blade inspection services.",
+      "method": "integration"
+    },
+    {
+      "id": "e8dce83a37abd130edfd",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "338fb13e6771c86e1e48",
+      "prediction": "nonmatch",
+      "evidence": "Set your smartphone down on this flat mat to recharge it by induction without plugging a cable into the phone.",
+      "method": "counterevidence"
+    },
+    {
+      "id": "5b26ebc619d0a9e87bae",
+      "prediction": "nonmatch",
+      "evidence": "Trademark applications are filed by our team on your behalf. Our service terms also state that we cannot submit any trademark applications for clients.",
+      "method": "counterevidence"
+    },
+    {
+      "id": "1849517884acfe0ac40a",
+      "prediction": "match",
+      "evidence": "Temporary night-shift warehouse job available for six weeks.",
+      "method": "entailment"
+    },
+    {
+      "id": "5b8af81f664a79634a55",
+      "prediction": "match",
+      "evidence": "Send your cheese and milk by our chilled trucks to supermarkets across the region.",
+      "method": "entailment"
+    },
+    {
+      "id": "24a8be087e642f1ed06a",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "13fc9fad2ddb366e5469",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "938ad9b50025661d7cc9",
+      "prediction": "nonmatch",
+      "evidence": "Sends captions from a nonlinear video editor to translation software.",
+      "method": "incidental_object"
+    },
+    {
+      "id": "9c36e14a6816f2a8cf36",
+      "prediction": "match",
+      "evidence": "academic integrity",
+      "method": "exact_tag"
+    },
+    {
+      "id": "a194af1c6fd4ac78fb60",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "8c696972c87ab3fa6a9d",
+      "prediction": "match",
+      "evidence": "Nights",
+      "method": "exact_label"
+    },
+    {
+      "id": "4f41e314a1436e4ecfa1",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "a28facef60b6889370b3",
+      "prediction": "nonmatch",
+      "evidence": "Wired USB cable for charging smartphones.",
+      "method": "different_offering"
+    },
+    {
+      "id": "8b68c79d19cfb70d5af4",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "3a50e9c33e3dc80ba538",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "01c1da0adb9eae72d76d",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "df7a7afe1c291b4ba44a",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "7d2e4ccdbcbdedd27941",
+      "prediction": "nonmatch",
+      "evidence": "Replacement locking unit for a bike sharing station.",
+      "method": "accessory"
+    },
+    {
+      "id": "011af898f842ecbf4874",
+      "prediction": "match",
+      "evidence": "Robotic welding cell with integrated vision inspection of the finished joint.",
+      "method": "entailment"
+    },
+    {
+      "id": "0ed17de52d4780fe38e2",
+      "prediction": "match",
+      "evidence": "Flood early warning for residents plus a separate dashboard for emergency crews.",
+      "method": "entailment"
+    },
+    {
+      "id": "3339793a00171c082422",
+      "prediction": "nonmatch",
+      "evidence": "A refracting telescope for stargazing. Uses only lenses to focus the image.",
+      "method": "different_offering"
+    },
+    {
+      "id": "b749175ab5890cf348e8",
+      "prediction": "match",
+      "evidence": "Predicts when rising water could inundate streets, then sounds local public sirens while there is time to leave.",
+      "method": "entailment"
+    },
+    {
+      "id": "93e74b637595e952e139",
+      "prediction": "nonmatch",
+      "evidence": "A robotic palletizing cell dedicated to stacking cardboard cartons.",
+      "method": "different_offering"
+    },
+    {
+      "id": "e4ad2e2a9d2c7007bfb0",
+      "prediction": "nonmatch",
+      "evidence": "Wide replacement cuff for home automatic blood pressure monitors. No monitor included.",
+      "method": "accessory"
+    },
+    {
+      "id": "94ad4fbf00e49c76a6be",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "ea3666bc82fbb922e40f",
+      "prediction": "nonmatch",
+      "evidence": "Business software for reimbursing employee expenses.",
+      "method": "different_offering"
+    },
+    {
+      "id": "e82934dc3306db91de7f",
+      "prediction": "nonmatch",
+      "evidence": "Operator training for robotic welding cells.",
+      "method": "incidental_object"
+    },
+    {
+      "id": "56ff57d66ddf1b54a39f",
+      "prediction": "nonmatch",
+      "evidence": "Commercial property management for retail premises only. We do not manage homes.",
+      "method": "counterevidence"
+    },
+    {
+      "id": "50706489051fd8a5c5a2",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "455d2544a6dfebdec5a4",
+      "prediction": "match",
+      "evidence": "Automatic blood pressure monitor for home use. Includes a cuff for adults.",
+      "method": "entailment"
+    },
+    {
+      "id": "807cd654dd4f7d2f0cbc",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "68061bee4916a2320303",
+      "prediction": "nonmatch",
+      "evidence": "Employee expense reimbursement software for companies.",
+      "method": "different_offering"
+    },
+    {
+      "id": "4613d55bff746735ab14",
+      "prediction": "match",
+      "evidence": "We prepare and file your application with the trademark office, then track it through registration.",
+      "method": "entailment"
+    },
+    {
+      "id": "7be329f81b0c12330625",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "b1efaf3ec49128573338",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "f15e86b408d6926adf1e",
+      "prediction": "match",
+      "evidence": "Mobile screen reader for people who are blind.",
+      "method": "entailment"
+    },
+    {
+      "id": "472a6c2783493fb529ab",
+      "prediction": "match",
+      "evidence": "Temporary night-shift job stocking racks in a warehouse.",
+      "method": "entailment"
+    },
+    {
+      "id": "2e2e466b2f4b5ae77221",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "d550ecece189f6e87f58",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "a2f0d82444e9ed02da8a",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "ae7780287509ed3acf88",
+      "prediction": "nonmatch",
+      "evidence": "developer",
+      "method": "exact_tag"
+    },
+    {
+      "id": "a90c4549361dae1c13bb",
+      "prediction": "nonmatch",
+      "evidence": "Flat microfiber mop for domestic kitchens.",
+      "method": "different_offering"
+    },
+    {
+      "id": "98eb32633f55d716fa3e",
+      "prediction": "nonmatch",
+      "evidence": "Moves chilled food by rail only, with no road freight service.",
+      "method": "counterevidence"
+    },
+    {
+      "id": "e534915b55cf323fe96d",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "6671a05c8cb6aa2515cf",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "2f5951ae90ac6d707b80",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "8ce59d6b1cbca6101a1d",
+      "prediction": "match",
+      "evidence": "Software that flags uncredited passages in coursework by looking for matching text in source articles.",
+      "method": "entailment"
+    },
+    {
+      "id": "5da3270e2352bd8e72f1",
+      "prediction": "match",
+      "evidence": "Hire our drone crew to survey every blade on your wind turbines for surface damage.",
+      "method": "entailment"
+    },
+    {
+      "id": "76f4b9825f319fb64042",
+      "prediction": "nonmatch",
+      "evidence": "An online claims portal that returns approved out-of-pocket costs to staff through payroll.",
+      "method": "different_offering"
+    },
+    {
+      "id": "350763bf47fa4afbb979",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "321f91f582957eac051b",
+      "prediction": "nonmatch",
+      "evidence": "Soil cultivation unit. Drive system yet to be specified.",
+      "method": "different_offering"
+    },
+    {
+      "id": "b9c7b2786fdd0b96c099",
+      "prediction": "match",
+      "evidence": "Bedside clock with a flat wireless charging pad for phones on top.",
+      "method": "entailment"
+    },
+    {
+      "id": "c650177901f831774e60",
+      "prediction": "match",
+      "evidence": "Refrigerated road freight service for groceries.",
+      "method": "entailment"
+    },
+    {
+      "id": "a3ca247f5ebd3fc313ae",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "2bb481ac8d6b611bfc49",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "b037e781d66cfd21b4e0",
+      "prediction": "nonmatch",
+      "evidence": "Overnight",
+      "method": "exact_label"
+    },
+    {
+      "id": "4818829f35b40eab7098",
+      "prediction": "match",
+      "evidence": "Temperature-controlled storage at 2–5 °C for fruit consignments. Charge per pallet per week.",
+      "method": "entailment"
+    },
+    {
+      "id": "64942af2b0c89fd2f888",
+      "prediction": "nonmatch",
+      "evidence": "reviews",
+      "method": "record_type"
+    },
+    {
+      "id": "144556988fbd92e44bfe",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "d4708478c3d4a1d7bca8",
+      "prediction": "match",
+      "evidence": "City bike sharing and public transit ticketing with a common membership.",
+      "method": "entailment"
+    },
+    {
+      "id": "2ccc113078e13fca10fa",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "9b7b75f24f0a39f9d2fc",
+      "prediction": "nonmatch",
+      "evidence": "Permanent warehouse supervisor position on the night shift.",
+      "method": "different_offering"
+    },
+    {
+      "id": "1d2236751aeb0197689e",
+      "prediction": "match",
+      "evidence": "Temperature-controlled storage at 2–5 °C for fruit consignments. Charge per pallet per week.",
+      "method": "entailment"
+    },
+    {
+      "id": "ee7c2202e77f9d049c1e",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "61399eb54eb39a85014c",
+      "prediction": "match",
+      "evidence": "A screen reader for blind users with additional speech dictation.",
+      "method": "entailment"
+    },
+    {
+      "id": "2ff1f12dc2941ccac95d",
+      "prediction": "nonmatch",
+      "evidence": "Imaging kit for wind turbine blade inspection teams. Hardware only.",
+      "method": "different_offering"
+    },
+    {
+      "id": "75836d145dc558bdcc1a",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "4585a38ef741a4f879ff",
+      "prediction": "match",
+      "evidence": "We haul fresh food in lorries that maintain a controlled low temperature throughout the trip.",
+      "method": "entailment"
+    },
+    {
+      "id": "9a1e341fcb3785b54f73",
+      "prediction": "nonmatch",
+      "evidence": "Refrigerated trucking service for food wholesalers.",
+      "method": "different_offering"
+    },
+    {
+      "id": "813346023178ce6527a9",
+      "prediction": "nonmatch",
+      "evidence": "A research report comparing business travel booking and employee reimbursement software.",
+      "method": "different_offering"
+    },
+    {
+      "id": "6d3f2309ef0525cab2fc",
+      "prediction": "match",
+      "evidence": "Study abroad scholarship for engineering students.",
+      "method": "entailment"
+    },
+    {
+      "id": "67774938dd696732c649",
+      "prediction": "nonmatch",
+      "evidence": "Warehousing for packaged groceries. Rooms are uncooled and hold only shelf-stable goods.",
+      "method": "different_offering"
+    },
+    {
+      "id": "bafc6cf29c2c8a6a4ebf",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "e5f172cd7106b50c971d",
+      "prediction": "nonmatch",
+      "evidence": "Rear-mounted rotary tiller.",
+      "method": "different_offering"
+    },
+    {
+      "id": "6d41985e15c3618dc8d1",
+      "prediction": "match",
+      "evidence": "Warehouse vacancy for overnight work. Contract duration to be agreed.",
+      "method": "entailment"
+    },
+    {
+      "id": "e8c5a04be2177522b5a3",
+      "prediction": "nonmatch",
+      "evidence": "Home blood pressure device with squeeze bulb and dial. Manual operation only.",
+      "method": "different_offering"
+    },
+    {
+      "id": "7efb899a2838c898b67e",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "778b61acb4a8ff3f3406",
+      "prediction": "nonmatch",
+      "evidence": "Pricing study of refrigerated warehousing and freight services.",
+      "method": "different_offering"
+    },
+    {
+      "id": "73cd89a73ed8835b0936",
+      "prediction": "nonmatch",
+      "evidence": "Replacement outdoor speakers for municipal flood early warning systems.",
+      "method": "accessory"
+    },
+    {
+      "id": "2ec511f0747bee4eee50",
+      "prediction": "nonmatch",
+      "evidence": "A service that sends residents wildfire and smoke warnings only.",
+      "method": "different_offering"
+    },
+    {
+      "id": "4cfafffb96cd002655c5",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "4cd016ec1bb5dde77089",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "5e0a666fccd5de47c217",
+      "prediction": "nonmatch",
+      "evidence": "Wireless charging pad designed exclusively for watches. It cannot charge a phone.",
+      "method": "counterevidence"
+    },
+    {
+      "id": "d167b3050e2b5c85dbc7",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "f8f155873ca5627bb832",
+      "prediction": "nonmatch",
+      "evidence": "Automatic workshop floor cleaner. Ask for available cleaning methods.",
+      "method": "different_offering"
+    },
+    {
+      "id": "e41675ce51f9199d888c",
+      "prediction": "match",
+      "evidence": "An online claims portal that returns approved out-of-pocket costs to staff through payroll.",
+      "method": "entailment"
+    },
+    {
+      "id": "58c5e4d167510a1ae674",
+      "prediction": "match",
+      "evidence": "Business software for reimbursing employee expenses.",
+      "method": "entailment"
+    },
+    {
+      "id": "ab9d7f5bc0cd2678f6bd",
+      "prediction": "match",
+      "evidence": "academic integrity",
+      "method": "exact_tag"
+    },
+    {
+      "id": "c31a3b01aeaf7f8177be",
+      "prediction": "nonmatch",
+      "evidence": "Guide to applying for scholarships for engineering students studying abroad.",
+      "method": "incidental_object"
+    },
+    {
+      "id": "8f048003bb46ca9a7709",
+      "prediction": "nonmatch",
+      "evidence": "Adds availability data from bike sharing services to existing maps.",
+      "method": "incidental_object"
+    },
+    {
+      "id": "dfc25a7ae12853fa3f6b",
+      "prediction": "nonmatch",
+      "evidence": "plagiarism",
+      "method": "exact_tag"
+    },
+    {
+      "id": "124057b5cffd8c099a14",
+      "prediction": "match",
+      "evidence": "A rotary tiller for narrow orchard rows.",
+      "method": "entailment"
+    },
+    {
+      "id": "c72a999c5a1f36777f0e",
+      "prediction": "nonmatch",
+      "evidence": "Warehousing for packaged groceries. Rooms are uncooled and hold only shelf-stable goods.",
+      "method": "different_offering"
+    },
+    {
+      "id": "731b675563c5c5a77f7c",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "8f05eb6714b8b38a2963",
+      "prediction": "nonmatch",
+      "evidence": "Spare metering wheel for a seed drill.",
+      "method": "accessory"
+    },
+    {
+      "id": "186fcadc853dc447f123",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "ac8c9876fafcc749415b",
+      "prediction": "nonmatch",
+      "evidence": "Nonlinear text editor for outlining and organizing novels.",
+      "method": "different_offering"
+    },
+    {
+      "id": "d10866db593a4c62a98f",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "d2aa747b48157ff54e28",
+      "prediction": "match",
+      "evidence": "Industrial floor scrubber, ride-on style. 65-litre tank.",
+      "method": "entailment"
+    },
+    {
+      "id": "931f60b0aee37117e4b0",
+      "prediction": "match",
+      "evidence": "Flood early warning system that sends flood alerts to residents' phones.",
+      "method": "entailment"
+    },
+    {
+      "id": "755e85950629eed47e2c",
+      "prediction": "match",
+      "evidence": "Community flood early warning system with voice alerts for local residents.",
+      "method": "entailment"
+    },
+    {
+      "id": "42b10ad9fbe324bb965e",
+      "prediction": "match",
+      "evidence": "Nights",
+      "method": "exact_label"
+    },
+    {
+      "id": "b2ea6878098e11c66d7a",
+      "prediction": "match",
+      "evidence": "Plagiarism detection tool for student papers.",
+      "method": "entailment"
+    },
+    {
+      "id": "888c2855e867235f8513",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "b988d2ead2747da7f909",
+      "prediction": "match",
+      "evidence": "Our technicians examine turbine rotor blades on wind farms to find cracks and worn edges.",
+      "method": "entailment"
+    },
+    {
+      "id": "81393572c50d171146d3",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "conflict"
+    },
+    {
+      "id": "f12a6eeb6e0642eac4b7",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "03c32d91efb2501659a7",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "659c12ec05520ea0516c",
+      "prediction": "nonmatch",
+      "evidence": "What landlords should know about residential property management services.",
+      "method": "incidental_object"
+    },
+    {
+      "id": "c5a04223a2e92d4bf096",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "837f4dcbb4034329cb3f",
+      "prediction": "nonmatch",
+      "evidence": "Color-coded keyboard cover for a nonlinear video editor.",
+      "method": "accessory"
+    },
+    {
+      "id": "34f6eb89f0dc45e1866a",
+      "prediction": "match",
+      "evidence": "Refrigerated road freight service for groceries.",
+      "method": "entailment"
+    },
+    {
+      "id": "d5182829b163e8fb604c",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "a3f55886940324dfc906",
+      "prediction": "match",
+      "evidence": "We haul fresh food in lorries that maintain a controlled low temperature throughout the trip.",
+      "method": "entailment"
+    },
+    {
+      "id": "3c9370732111c0b8bc52",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    },
+    {
+      "id": "b757f64b85d1f90425e2",
+      "prediction": "match",
+      "evidence": "Hire our staff to oversee your rental apartment, inspect it regularly and handle all tenant requests.",
+      "method": "entailment"
+    },
+    {
+      "id": "2f5afed97bfd02b33f97",
+      "prediction": "nonmatch",
+      "evidence": "A research report comparing business travel booking and employee reimbursement software.",
+      "method": "different_offering"
+    },
+    {
+      "id": "a265b331781ace002869",
+      "prediction": "nonmatch",
+      "evidence": "Tractor-drawn seed drill with fourteen openers.",
+      "method": "different_offering"
+    },
+    {
+      "id": "45085986c72fa806ad66",
+      "prediction": "match",
+      "evidence": "Industrial floor scrubber with a compact turning radius.",
+      "method": "entailment"
+    },
+    {
+      "id": "9519665e89847e9de0dc",
+      "prediction": "unknown",
+      "evidence": "",
+      "method": "insufficient"
+    }
+  ],
+  "verbatim_evidence_count": 196
+}

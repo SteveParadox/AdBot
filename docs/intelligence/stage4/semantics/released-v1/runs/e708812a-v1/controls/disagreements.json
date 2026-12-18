@@ -1,0 +1,117 @@
+{
+  "panel": "controls",
+  "rule": "supplemental_semantic_only",
+  "arms": {
+    "main": {
+      "semantic_errors": 63,
+      "kind": {
+        "missed_decidable_negative": 48,
+        "missed_decidable_positive": 15
+      },
+      "annotation_group": {
+        "adjacent": 33,
+        "generic_control": 10,
+        "overlap": 2,
+        "integration": 1,
+        "direct": 6,
+        "paraphrase": 7,
+        "exclusion": 1,
+        "builder": 1,
+        "mention": 1,
+        "accessory": 1
+      },
+      "shared_error_counts": {},
+      "installed_error_methods": {}
+    },
+    "original-pr40": {
+      "semantic_errors": 63,
+      "kind": {
+        "missed_decidable_negative": 47,
+        "false_positive": 1,
+        "missed_decidable_positive": 15
+      },
+      "annotation_group": {
+        "adjacent": 33,
+        "generic_control": 10,
+        "overlap": 2,
+        "integration": 1,
+        "direct": 6,
+        "paraphrase": 7,
+        "exclusion": 1,
+        "builder": 1,
+        "mention": 1,
+        "accessory": 1
+      },
+      "shared_error_counts": {},
+      "installed_error_methods": {}
+    },
+    "disabled": {
+      "semantic_errors": 54,
+      "kind": {
+        "missed_decidable_negative": 38,
+        "false_positive": 1,
+        "missed_decidable_positive": 15
+      },
+      "annotation_group": {
+        "adjacent": 27,
+        "generic_control": 10,
+        "overlap": 2,
+        "direct": 6,
+        "paraphrase": 7,
+        "exclusion": 1,
+        "mention": 1
+      },
+      "shared_error_counts": {
+        "also_wrong_main": 54,
+        "also_wrong_original_pr": 54,
+        "same_wrong_main": 53,
+        "same_wrong_original_pr": 54
+      },
+      "installed_error_methods": {}
+    },
+    "installed": {
+      "semantic_errors": 29,
+      "kind": {
+        "missed_decidable_negative": 18,
+        "unsupported_negative": 2,
+        "false_positive": 1,
+        "unsupported_positive": 2,
+        "missed_decidable_positive": 6
+      },
+      "annotation_group": {
+        "adjacent": 14,
+        "insufficient": 2,
+        "generic_control": 4,
+        "conflict": 1,
+        "overlap": 1,
+        "paraphrase": 3,
+        "mention": 1,
+        "direct": 2,
+        "ambiguous": 1
+      },
+      "shared_error_counts": {
+        "also_wrong_main": 25,
+        "also_wrong_original_pr": 25,
+        "same_wrong_main": 24,
+        "same_wrong_original_pr": 25,
+        "also_wrong_disabled": 25,
+        "same_wrong_disabled": 25
+      },
+      "installed_error_methods": {
+        "insufficient": 21,
+        "different_offering": 2,
+        "direct": 1,
+        "entailment": 2,
+        "conflict": 3
+      }
+    }
+  },
+  "installed_vs_disabled": {
+    "decision_changed": 33,
+    "correct_to_incorrect": 4,
+    "incorrect_to_correct": 29,
+    "incorrect_to_incorrect": 0,
+    "new_false_positive": 2,
+    "new_unsupported_negative": 2
+  }
+}

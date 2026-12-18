@@ -1,0 +1,1451 @@
+[
+  {
+    "id": "5b8743f24ba44bd9ff0e",
+    "domain": "Textile care",
+    "operation": "semantic",
+    "objective": "I'm looking for dry cleaning services. Identify every qualifying entry.",
+    "subject": "dry cleaning services",
+    "name": "Wool Road",
+    "description": "Garment repair and alteration shop.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "eb38c2dbd081f693a0e0",
+    "domain": "Hospitality",
+    "operation": "semantic",
+    "objective": "List overnight dog boarding services that I can book.",
+    "subject": "overnight dog boarding services",
+    "name": "Dog Garden",
+    "description": "Day boarding only. All dogs must leave by 6 pm and none can stay overnight.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "37259ce000298d612c50",
+    "domain": "Textile care",
+    "operation": "semantic",
+    "objective": "I'm looking for dry cleaning services. Identify every qualifying entry.",
+    "subject": "dry cleaning services",
+    "name": "Tin Goose",
+    "description": "Replacement solvent filters for dry cleaning machines.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "6d934fbe1838941feab3",
+    "domain": "Event operations",
+    "operation": "semantic",
+    "objective": "Identify event registration software in this catalog.",
+    "subject": "event registration software",
+    "name": "FormForge",
+    "description": "SDK for building event registration software. Does not include a deployable attendee portal.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "07b2bbebae6d3dbeaf86",
+    "domain": "Event operations",
+    "operation": "semantic",
+    "objective": "Identify event registration software in this catalog.",
+    "subject": "event registration software",
+    "name": "RoundDesk",
+    "description": "Event registration software for conferences and seminars.",
+    "truth": "match"
+  },
+  {
+    "id": "104367d5f27229aa502d",
+    "domain": "Travel",
+    "operation": "semantic",
+    "objective": "Which of these are luggage scales?",
+    "subject": "luggage scales",
+    "name": "ZipMeter",
+    "description": "Electronic baggage scale with tare and peak hold.",
+    "label": "Luggage scales and straps",
+    "truth": "match"
+  },
+  {
+    "id": "8de0beb85426609a6318",
+    "domain": "Event operations",
+    "operation": "semantic",
+    "objective": "Identify event registration software in this catalog.",
+    "subject": "event registration software",
+    "name": "Planning Works",
+    "description": "Build better events with a single dashboard.",
+    "truth": "unknown"
+  },
+  {
+    "id": "b06db880de574a47458f",
+    "domain": "Hospitality",
+    "operation": "semantic",
+    "objective": "List overnight dog boarding services that I can book.",
+    "subject": "overnight dog boarding services",
+    "name": "Bramble",
+    "description": "Daycare and overnight dog boarding. Nail trimming by appointment.",
+    "truth": "match"
+  },
+  {
+    "id": "1f318096696e1841cce3",
+    "domain": "Office hardware",
+    "operation": "semantic",
+    "objective": "Select the paper shredders from the available products.",
+    "subject": "paper shredders",
+    "name": "TearDown",
+    "description": "Cross-cut paper shredder for office use.",
+    "label": "Machines",
+    "tags": [
+      "documents"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "match"
+  },
+  {
+    "id": "140280246845cedd1157",
+    "domain": "Cultural visits",
+    "operation": "semantic",
+    "objective": "Show all museum audio guides.",
+    "subject": "museum audio guides",
+    "name": "Nine Cases",
+    "description": "A podcast on the history of museum audio guides.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "96ec1630c9b9ffd59f7e",
+    "domain": "Travel",
+    "operation": "semantic",
+    "objective": "Which of these are luggage scales?",
+    "subject": "luggage scales",
+    "name": "CargoPalm",
+    "description": "Avoid overweight fees by weighing checked bags at home with this handheld device.",
+    "label": "Luggage scales",
+    "truth": "match"
+  },
+  {
+    "id": "99616393b4565c48a898",
+    "domain": "Outdoor recreation",
+    "operation": "semantic",
+    "objective": "Make a list of rechargeable camping lanterns.",
+    "subject": "rechargeable camping lanterns",
+    "name": "Aurora S",
+    "description": "Battery cannot be recharged. This model is a rechargeable camping lantern.",
+    "label": "Camp lighting",
+    "tags": [
+      "rechargeable"
+    ],
+    "truth": "unknown"
+  },
+  {
+    "id": "3beecd1de1e2bc578039",
+    "domain": "Office hardware",
+    "operation": "semantic",
+    "objective": "Select the paper shredders from the available products.",
+    "subject": "paper shredders",
+    "name": "Clean Desk",
+    "description": "Protect office privacy every day.",
+    "label": "Office",
+    "tags": [
+      "privacy"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "unknown"
+  },
+  {
+    "id": "2915f0da7e1a3a289ed8",
+    "domain": "Hospitality",
+    "operation": "semantic",
+    "objective": "List overnight dog boarding services that I can book.",
+    "subject": "overnight dog boarding services",
+    "name": "Morningside",
+    "description": "We board dogs. Pickup hours by arrangement.",
+    "truth": "unknown"
+  },
+  {
+    "id": "918b16d86bd0cdb69a45",
+    "domain": "Photography",
+    "operation": "semantic",
+    "objective": "Find wedding photographers in this listing.",
+    "subject": "wedding photographers",
+    "name": "Weekend Exposure",
+    "description": "Train to become a wedding photographer in six intensive weekend workshops.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "b832f4988d0e309f1fb6",
+    "domain": "Travel",
+    "operation": "semantic",
+    "objective": "Which of these are luggage scales?",
+    "subject": "luggage scales",
+    "name": "PackWeight 30",
+    "description": "Compact luggage scale for travel. Reads in pounds and kilos.",
+    "label": "Luggage scales",
+    "tags": [
+      "carry-on",
+      "tools"
+    ],
+    "truth": "match"
+  },
+  {
+    "id": "3f6e735fa75567b2aa3a",
+    "domain": "Outdoor recreation",
+    "operation": "semantic",
+    "objective": "Make a list of rechargeable camping lanterns.",
+    "subject": "rechargeable camping lanterns",
+    "name": "LineFive",
+    "description": "Padded sleeve for protecting lanterns on the trail.",
+    "label": "Cases",
+    "tags": [
+      "camping"
+    ],
+    "truth": "nonmatch"
+  },
+  {
+    "id": "196a2f1b0c7f1751a3f9",
+    "domain": "Textile care",
+    "operation": "semantic",
+    "objective": "I'm looking for dry cleaning services. Identify every qualifying entry.",
+    "subject": "dry cleaning services",
+    "name": "Cotton Lake",
+    "description": "Domestic cleaning services for kitchens and bathrooms.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "2373ed28d9470820687c",
+    "domain": "Photography",
+    "operation": "semantic",
+    "objective": "Find wedding photographers in this listing.",
+    "subject": "wedding photographers",
+    "name": "Beyond the Aisle",
+    "description": "Two wedding photographers for intimate and destination weddings.",
+    "label": "Photographers",
+    "truth": "match"
+  },
+  {
+    "id": "abfb54c000c4a3d4c22c",
+    "domain": "Textile care",
+    "operation": "semantic",
+    "objective": "I'm looking for dry cleaning services. Identify every qualifying entry.",
+    "subject": "dry cleaning services",
+    "name": "Ripple",
+    "description": "Business plans and starter packages for opening a dry cleaning shop.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "898fc3260db4fb36a172",
+    "domain": "Travel",
+    "operation": "exact_label",
+    "objective": "Return every listing whose category label is exactly \"Luggage scales\".",
+    "subject": "Luggage scales",
+    "name": "Farewell",
+    "description": "Compare airline baggage charges by route and fare class.",
+    "label": "Planning",
+    "requested_label": "Luggage scales",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "61b5528c7a780415d596",
+    "domain": "Cultural visits",
+    "operation": "semantic",
+    "objective": "Show all museum audio guides.",
+    "subject": "museum audio guides",
+    "name": "New Wing",
+    "description": "Enhance the visitor experience in your museum.",
+    "label": "Museum technology",
+    "truth": "unknown"
+  },
+  {
+    "id": "145709575d94e6004aee",
+    "domain": "Travel",
+    "operation": "exact_label",
+    "objective": "Return every listing whose category label is exactly \"Luggage scales\".",
+    "subject": "Luggage scales",
+    "name": "PackWeight 30",
+    "description": "Compact luggage scale for travel. Reads in pounds and kilos.",
+    "label": "Luggage scales",
+    "tags": [
+      "carry-on",
+      "tools"
+    ],
+    "requested_label": "Luggage scales",
+    "truth": "match"
+  },
+  {
+    "id": "6f283d1e3a10bc768ec9",
+    "domain": "Outdoor recreation",
+    "operation": "exact_tag",
+    "objective": "Find all entries tagged exactly \"rechargeable\".",
+    "subject": "rechargeable",
+    "name": "Safe Crossing",
+    "description": "Solar fence marker for gardens.",
+    "label": "Landscape",
+    "tags": [
+      "solar"
+    ],
+    "requested_label": "rechargeable",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "76a08d80036bbf609edc",
+    "domain": "Outdoor recreation",
+    "operation": "semantic",
+    "objective": "Make a list of rechargeable camping lanterns.",
+    "subject": "rechargeable camping lanterns",
+    "name": "Domebeam",
+    "description": "Hang this light inside your tent to illuminate the entire shelter. Top it up by USB.",
+    "label": "Camp gear",
+    "tags": [
+      "USB-C",
+      "tent"
+    ],
+    "truth": "match"
+  },
+  {
+    "id": "a1023d658d2d3fc31390",
+    "domain": "Event operations",
+    "operation": "semantic",
+    "objective": "Identify event registration software in this catalog.",
+    "subject": "event registration software",
+    "name": "GateSpace",
+    "description": "An online tool that lets delegates enroll for a symposium and sends an enrollment receipt.",
+    "truth": "match"
+  },
+  {
+    "id": "12c64cdaa2c4b9057cd6",
+    "domain": "Textile care",
+    "operation": "semantic",
+    "objective": "I'm looking for dry cleaning services. Identify every qualifying entry.",
+    "subject": "dry cleaning services",
+    "name": "Laundry Cart",
+    "description": "Coin laundry. No dry cleaning services offered.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "713af57e456e39dbb468",
+    "domain": "Hospitality",
+    "operation": "semantic",
+    "objective": "List overnight dog boarding services that I can book.",
+    "subject": "overnight dog boarding services",
+    "name": "Good Dog Inn",
+    "description": "Leave your pup with our kennel staff for the night or a whole week.",
+    "truth": "match"
+  },
+  {
+    "id": "9029b77b47aff5a4370f",
+    "domain": "Outdoor recreation",
+    "operation": "semantic",
+    "objective": "Make a list of rechargeable camping lanterns.",
+    "subject": "rechargeable camping lanterns",
+    "name": "Boltrope",
+    "description": "Power after dark. Built for the outdoors.",
+    "label": "Accessories",
+    "tags": [
+      "rechargeable"
+    ],
+    "truth": "unknown"
+  },
+  {
+    "id": "d2c5796894f3d51abbc0",
+    "domain": "Outdoor recreation",
+    "operation": "semantic",
+    "objective": "Make a list of rechargeable camping lanterns.",
+    "subject": "rechargeable camping lanterns",
+    "name": "Night Orchard",
+    "description": "A battery lamp for overnight campsites, spreading light in all directions. Charges from a wall outlet.",
+    "label": "Lights",
+    "tags": [
+      "rechargeable"
+    ],
+    "truth": "match"
+  },
+  {
+    "id": "59f056c0d4b17ee6d847",
+    "domain": "Photography",
+    "operation": "semantic",
+    "objective": "Find wedding photographers in this listing.",
+    "subject": "wedding photographers",
+    "name": "StoryBench",
+    "description": "Browse tips from twelve wedding photographers on planning a first look.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "ba8d95fd0def1408cd22",
+    "domain": "Textile care",
+    "operation": "semantic",
+    "objective": "I'm looking for dry cleaning services. Identify every qualifying entry.",
+    "subject": "dry cleaning services",
+    "name": "Dockside",
+    "description": "Laundry and dry cleaning services, plus tailoring by appointment.",
+    "truth": "match"
+  },
+  {
+    "id": "fe8c46b111f4b2193c01",
+    "domain": "Outdoor recreation",
+    "operation": "exact_tag",
+    "objective": "Find all entries tagged exactly \"rechargeable\".",
+    "subject": "rechargeable",
+    "name": "Moth",
+    "description": "Campsite lantern available in three colors.",
+    "label": "Lanterns",
+    "tags": [
+      "camping"
+    ],
+    "requested_label": "rechargeable",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "07e039a3b6ea5b06ca8b",
+    "domain": "Outdoor recreation",
+    "operation": "semantic",
+    "objective": "Make a list of rechargeable camping lanterns.",
+    "subject": "rechargeable camping lanterns",
+    "name": "Sand Echo",
+    "description": "Rechargeable bicycle headlamp with a narrow forward beam.",
+    "label": "Bike lighting",
+    "tags": [
+      "rechargeable devices"
+    ],
+    "truth": "nonmatch"
+  },
+  {
+    "id": "474c7b93337ea934589e",
+    "domain": "Travel",
+    "operation": "exact_label",
+    "objective": "Return every listing whose category label is exactly \"Luggage scales\".",
+    "subject": "Luggage scales",
+    "name": "Spring Sling",
+    "description": "Replacement straps sold to fit two popular luggage scales.",
+    "label": "Luggage scales",
+    "requested_label": "Luggage scales",
+    "truth": "match"
+  },
+  {
+    "id": "7fb2c46a52e75d2e4d98",
+    "domain": "Travel",
+    "operation": "exact_label",
+    "objective": "Return every listing whose category label is exactly \"Luggage scales\".",
+    "subject": "Luggage scales",
+    "name": "BalanceLink",
+    "description": "Sync the readings from a Bluetooth luggage scale to a travel log.",
+    "label": "Travel apps",
+    "requested_label": "Luggage scales",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "16396cc947dc2c37cab8",
+    "domain": "Travel",
+    "operation": "exact_label",
+    "objective": "Return every listing whose category label is exactly \"Luggage scales\".",
+    "subject": "Luggage scales",
+    "name": "Loopback",
+    "description": "Hook it through your suitcase handle, lift, and the LCD shows the weight of your bag.",
+    "label": "Travel accessories",
+    "tags": [
+      "Luggage scales"
+    ],
+    "requested_label": "Luggage scales",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "514b47d32d20e26b705b",
+    "domain": "Photography",
+    "operation": "semantic",
+    "objective": "Find wedding photographers in this listing.",
+    "subject": "wedding photographers",
+    "name": "Grey Reeds",
+    "description": "Wedding video production only. We do not provide still photography.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "58beeb402845ae2f7d05",
+    "domain": "Cultural visits",
+    "operation": "semantic",
+    "objective": "Show all museum audio guides.",
+    "subject": "museum audio guides",
+    "name": "Curator Live",
+    "description": "Museum audio guide with separate indoor navigation and ticket purchasing.",
+    "truth": "match"
+  },
+  {
+    "id": "e943e9546170985f9949",
+    "domain": "Office hardware",
+    "operation": "semantic",
+    "objective": "Select the paper shredders from the available products.",
+    "subject": "paper shredders",
+    "name": "Rip Speed",
+    "description": "A review of compact paper shredders, with photos of the blades.",
+    "label": "Comparisons",
+    "tags": [
+      "paper shredders"
+    ],
+    "target_type": "products",
+    "record_type": "reviews",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "7207b0e289ddf6f2287f",
+    "domain": "Travel",
+    "operation": "exact_label",
+    "objective": "Return every listing whose category label is exactly \"Luggage scales\".",
+    "subject": "Luggage scales",
+    "name": "CargoPalm",
+    "description": "Avoid overweight fees by weighing checked bags at home with this handheld device.",
+    "label": "Luggage scales",
+    "requested_label": "Luggage scales",
+    "truth": "match"
+  },
+  {
+    "id": "d2fbeb59af9e000e7c0a",
+    "domain": "Cultural visits",
+    "operation": "semantic",
+    "objective": "Show all museum audio guides.",
+    "subject": "museum audio guides",
+    "name": "GuideStats",
+    "description": "Collect engagement reports from third-party museum audio guides.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "ab040c2e22ec31cb568f",
+    "domain": "Event operations",
+    "operation": "semantic",
+    "objective": "Identify event registration software in this catalog.",
+    "subject": "event registration software",
+    "name": "QueuePeak",
+    "description": "Attendees register for events within our app. Event registration is unsupported on this app.",
+    "truth": "unknown"
+  },
+  {
+    "id": "9144b3f35d0cfc16443b",
+    "domain": "Event operations",
+    "operation": "semantic",
+    "objective": "Identify event registration software in this catalog.",
+    "subject": "event registration software",
+    "name": "Domain Home",
+    "description": "Domain name registration software for hosting firms.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "547d0e43dde98153ea7b",
+    "domain": "Outdoor recreation",
+    "operation": "semantic",
+    "objective": "Make a list of rechargeable camping lanterns.",
+    "subject": "rechargeable camping lanterns",
+    "name": "Emberwell",
+    "description": "Rechargeable camp lantern and power bank, with an optional solar panel.",
+    "label": "Power packs",
+    "tags": [
+      "battery",
+      "rechargeable"
+    ],
+    "truth": "match"
+  },
+  {
+    "id": "596f5395f78e67df9033",
+    "domain": "Hospitality",
+    "operation": "semantic",
+    "objective": "List overnight dog boarding services that I can book.",
+    "subject": "overnight dog boarding services",
+    "name": "Rollaway",
+    "description": "Washable bedding and water bowls for dog boarding kennels.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "93af7e11f4f5b7d2fc7e",
+    "domain": "Office hardware",
+    "operation": "semantic",
+    "objective": "Select the paper shredders from the available products.",
+    "subject": "paper shredders",
+    "name": "Last Page",
+    "description": "Document disposal equipment for small offices.",
+    "label": "Office",
+    "tags": [
+      "destruction"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "unknown"
+  },
+  {
+    "id": "dd7e27d3e92d49380ae3",
+    "domain": "Travel",
+    "operation": "semantic",
+    "objective": "Which of these are luggage scales?",
+    "subject": "luggage scales",
+    "name": "Loopback",
+    "description": "Hook it through your suitcase handle, lift, and the LCD shows the weight of your bag.",
+    "label": "Travel accessories",
+    "tags": [
+      "Luggage scales"
+    ],
+    "truth": "match"
+  },
+  {
+    "id": "3eb37ac82396c994ca66",
+    "domain": "Textile care",
+    "operation": "semantic",
+    "objective": "I'm looking for dry cleaning services. Identify every qualifying entry.",
+    "subject": "dry cleaning services",
+    "name": "City Folds",
+    "description": "Our staff clean suits in a nonaqueous solvent, then steam and press each garment.",
+    "truth": "match"
+  },
+  {
+    "id": "b1c9d550c258e3356bd7",
+    "domain": "Travel",
+    "operation": "semantic",
+    "objective": "Which of these are luggage scales?",
+    "subject": "luggage scales",
+    "name": "Tallboy",
+    "description": "Measures the outside dimensions of a suitcase, not its weight.",
+    "label": "Bag sizing",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "644c7b402ca59f25d3c1",
+    "domain": "Textile care",
+    "operation": "semantic",
+    "objective": "I'm looking for dry cleaning services. Identify every qualifying entry.",
+    "subject": "dry cleaning services",
+    "name": "Wardrobe Works",
+    "description": "We clean your coats, shirts and suits.",
+    "truth": "unknown"
+  },
+  {
+    "id": "e317b4e597d8f8ff789f",
+    "domain": "Photography",
+    "operation": "semantic",
+    "objective": "Find wedding photographers in this listing.",
+    "subject": "wedding photographers",
+    "name": "Pia Rossi",
+    "description": "I capture the couple exchanging vows, family portraits and the reception in candid still photographs.",
+    "truth": "match"
+  },
+  {
+    "id": "e93ce1b47ca7b91564f9",
+    "domain": "Cultural visits",
+    "operation": "semantic",
+    "objective": "Show all museum audio guides.",
+    "subject": "museum audio guides",
+    "name": "Gallery Ears",
+    "description": "Hear stories about museum exhibits through headphones while you walk from room to room.",
+    "truth": "match"
+  },
+  {
+    "id": "198d43ca0a6c4b75dfcb",
+    "domain": "Office hardware",
+    "operation": "semantic",
+    "objective": "Select the paper shredders from the available products.",
+    "subject": "paper shredders",
+    "name": "Fleck",
+    "description": "Feed confidential letters into the slot to reduce them to tiny strips.",
+    "label": "Machines",
+    "tags": [
+      "confidentiality"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "match"
+  },
+  {
+    "id": "b54c8fa9993268677658",
+    "domain": "Outdoor recreation",
+    "operation": "semantic",
+    "objective": "Make a list of rechargeable camping lanterns.",
+    "subject": "rechargeable camping lanterns",
+    "name": "Loft",
+    "description": "Replacement globe for our rechargeable camping lanterns.",
+    "label": "Spare parts",
+    "tags": [
+      "rechargeable"
+    ],
+    "truth": "nonmatch"
+  },
+  {
+    "id": "7ed18f76168e0c1944e6",
+    "domain": "Cultural visits",
+    "operation": "semantic",
+    "objective": "Show all museum audio guides.",
+    "subject": "museum audio guides",
+    "name": "The Visitor",
+    "description": "A spoken tour of museum collections, playable on your own phone.",
+    "truth": "match"
+  },
+  {
+    "id": "2215ebfb0c9cd8928447",
+    "domain": "Outdoor recreation",
+    "operation": "exact_tag",
+    "objective": "Find all entries tagged exactly \"rechargeable\".",
+    "subject": "rechargeable",
+    "name": "Northward 4",
+    "description": "A rechargeable camping lantern with a warm mode for reading.",
+    "label": "Lighting",
+    "tags": [
+      "rechargeable",
+      "outdoor"
+    ],
+    "requested_label": "rechargeable",
+    "truth": "match"
+  },
+  {
+    "id": "4b617bd0c9ba1292c5a9",
+    "domain": "Travel",
+    "operation": "exact_label",
+    "objective": "Return every listing whose category label is exactly \"Luggage scales\".",
+    "subject": "Luggage scales",
+    "name": "HandSpan",
+    "description": "Our carry-on scale displays the bag weight. The same model cannot weigh a bag.",
+    "label": "Devices",
+    "requested_label": "Luggage scales",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "67de68f6ef9a4966ee78",
+    "domain": "Cultural visits",
+    "operation": "semantic",
+    "objective": "Show all museum audio guides.",
+    "subject": "museum audio guides",
+    "name": "Vellum",
+    "description": "Illustrated museum guidebook. Printed pages only and no audio.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "93817e692084b11208c0",
+    "domain": "Event operations",
+    "operation": "semantic",
+    "objective": "Identify event registration software in this catalog.",
+    "subject": "event registration software",
+    "name": "Button Room",
+    "description": "Event registration, badge printing and session scheduling software.",
+    "truth": "match"
+  },
+  {
+    "id": "07c0d53dc7a6b53f3d85",
+    "domain": "Office hardware",
+    "operation": "semantic",
+    "objective": "Select the paper shredders from the available products.",
+    "subject": "paper shredders",
+    "name": "CutMate",
+    "description": "Destroys unwanted documents by slicing each sheet into confetti.",
+    "label": "Document security",
+    "tags": [
+      "desk"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "match"
+  },
+  {
+    "id": "160b8e15edb3b21a4832",
+    "domain": "Travel",
+    "operation": "exact_label",
+    "objective": "Return every listing whose category label is exactly \"Luggage scales\".",
+    "subject": "Luggage scales",
+    "name": "ZipMeter",
+    "description": "Electronic baggage scale with tare and peak hold.",
+    "label": "Luggage scales and straps",
+    "requested_label": "Luggage scales",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "3a4303f1fafd09746888",
+    "domain": "Travel",
+    "operation": "exact_label",
+    "objective": "Return every listing whose category label is exactly \"Luggage scales\".",
+    "subject": "Luggage scales",
+    "name": "Tallboy",
+    "description": "Measures the outside dimensions of a suitcase, not its weight.",
+    "label": "Bag sizing",
+    "requested_label": "Luggage scales",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "69751c5af85cc0832776",
+    "domain": "Travel",
+    "operation": "semantic",
+    "objective": "Which of these are luggage scales?",
+    "subject": "luggage scales",
+    "name": "Spring Sling",
+    "description": "Replacement straps sold to fit two popular luggage scales.",
+    "label": "Luggage scales",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "fc9d1f2df06d2836a1aa",
+    "domain": "Office hardware",
+    "operation": "semantic",
+    "objective": "Select the paper shredders from the available products.",
+    "subject": "paper shredders",
+    "name": "Brick Break",
+    "description": "Metal waste crusher. Cannot process paper.",
+    "label": "Machinery",
+    "tags": [
+      "waste"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "cab1167fbb87c59882e8",
+    "domain": "Travel",
+    "operation": "exact_label",
+    "objective": "Return every listing whose category label is exactly \"Luggage scales\".",
+    "subject": "Luggage scales",
+    "name": "Tram Grip",
+    "description": "A luggage scale that doubles as a portable battery pack.",
+    "label": "Luggage scales",
+    "requested_label": "Luggage scales",
+    "truth": "match"
+  },
+  {
+    "id": "31fb24ade03ce1cb22a6",
+    "domain": "Outdoor recreation",
+    "operation": "semantic",
+    "objective": "Make a list of rechargeable camping lanterns.",
+    "subject": "rechargeable camping lanterns",
+    "name": "Northward 4",
+    "description": "A rechargeable camping lantern with a warm mode for reading.",
+    "label": "Lighting",
+    "tags": [
+      "rechargeable",
+      "outdoor"
+    ],
+    "truth": "match"
+  },
+  {
+    "id": "62c542b79c3ba78c4015",
+    "domain": "Outdoor recreation",
+    "operation": "exact_tag",
+    "objective": "Find all entries tagged exactly \"rechargeable\".",
+    "subject": "rechargeable",
+    "name": "LineFive",
+    "description": "Padded sleeve for protecting lanterns on the trail.",
+    "label": "Cases",
+    "tags": [
+      "camping"
+    ],
+    "requested_label": "rechargeable",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "a579285def2abaa68139",
+    "domain": "Outdoor recreation",
+    "operation": "exact_tag",
+    "objective": "Find all entries tagged exactly \"rechargeable\".",
+    "subject": "rechargeable",
+    "name": "Loft",
+    "description": "Replacement globe for our rechargeable camping lanterns.",
+    "label": "Spare parts",
+    "tags": [
+      "rechargeable"
+    ],
+    "requested_label": "rechargeable",
+    "truth": "match"
+  },
+  {
+    "id": "26b8dea0c3f05b38958e",
+    "domain": "Travel",
+    "operation": "semantic",
+    "objective": "Which of these are luggage scales?",
+    "subject": "luggage scales",
+    "name": "Tram Grip",
+    "description": "A luggage scale that doubles as a portable battery pack.",
+    "label": "Luggage scales",
+    "truth": "match"
+  },
+  {
+    "id": "b5f7d2e4b0fa446414a5",
+    "domain": "Photography",
+    "operation": "semantic",
+    "objective": "Find wedding photographers in this listing.",
+    "subject": "wedding photographers",
+    "name": "Dapple",
+    "description": "Styling and floral arrangements for weddings.",
+    "label": "Event services",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "6cd00bc04a029bfe05ae",
+    "domain": "Hospitality",
+    "operation": "semantic",
+    "objective": "List overnight dog boarding services that I can book.",
+    "subject": "overnight dog boarding services",
+    "name": "Feather Bed",
+    "description": "Overnight boarding for parrots and finches only.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "cb9059477b55448e8e9e",
+    "domain": "Photography",
+    "operation": "semantic",
+    "objective": "Find wedding photographers in this listing.",
+    "subject": "wedding photographers",
+    "name": "Frame Eleven",
+    "description": "Ceremony coverage for your big day. Packages differ by location.",
+    "truth": "unknown"
+  },
+  {
+    "id": "34daed165a64b8915252",
+    "domain": "Travel",
+    "operation": "semantic",
+    "objective": "Which of these are luggage scales?",
+    "subject": "luggage scales",
+    "name": "Farewell",
+    "description": "Compare airline baggage charges by route and fare class.",
+    "label": "Planning",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "369a9d727085c61c960d",
+    "domain": "Office hardware",
+    "operation": "semantic",
+    "objective": "Select the paper shredders from the available products.",
+    "subject": "paper shredders",
+    "name": "Boxx",
+    "description": "A recycling bin that fits under desks next to paper shredders.",
+    "label": "Storage",
+    "tags": [
+      "recycling"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "8d98f81e9f6f9b32e705",
+    "domain": "Textile care",
+    "operation": "semantic",
+    "objective": "I'm looking for dry cleaning services. Identify every qualifying entry.",
+    "subject": "dry cleaning services",
+    "name": "The Press Club",
+    "description": "Send us clothes marked dry-clean-only. We treat them without water and deliver them back to you.",
+    "truth": "match"
+  },
+  {
+    "id": "9e6bcddcebc648ef6baf",
+    "domain": "Outdoor recreation",
+    "operation": "exact_tag",
+    "objective": "Find all entries tagged exactly \"rechargeable\".",
+    "subject": "rechargeable",
+    "name": "Emberwell",
+    "description": "Rechargeable camp lantern and power bank, with an optional solar panel.",
+    "label": "Power packs",
+    "tags": [
+      "battery",
+      "rechargeable"
+    ],
+    "requested_label": "rechargeable",
+    "truth": "match"
+  },
+  {
+    "id": "389669dce2b26a51a09f",
+    "domain": "Office hardware",
+    "operation": "semantic",
+    "objective": "Select the paper shredders from the available products.",
+    "subject": "paper shredders",
+    "name": "DenseCut",
+    "description": "Paper shredder with additional slots for credit cards and optical discs.",
+    "label": "Home office",
+    "tags": [
+      "cards"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "match"
+  },
+  {
+    "id": "dfcab73f083ae70949f7",
+    "domain": "Office hardware",
+    "operation": "semantic",
+    "objective": "Select the paper shredders from the available products.",
+    "subject": "paper shredders",
+    "name": "Editor Desk",
+    "description": "Paper shredders evaluated by noise and bin size.",
+    "label": "Office",
+    "tags": [
+      "hardware"
+    ],
+    "target_type": "products",
+    "record_type": "rankings",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "4e3cce41fee27b7940b3",
+    "domain": "Photography",
+    "operation": "semantic",
+    "objective": "Find wedding photographers in this listing.",
+    "subject": "wedding photographers",
+    "name": "Sunday Grain",
+    "description": "Book us to shoot your marriage ceremony on film and deliver a printed album.",
+    "truth": "match"
+  },
+  {
+    "id": "f58ad605f167037ecca8",
+    "domain": "Hospitality",
+    "operation": "semantic",
+    "objective": "List overnight dog boarding services that I can book.",
+    "subject": "overnight dog boarding services",
+    "name": "Elder Lane",
+    "description": "Small-group overnight dog boarding with a supervised play yard.",
+    "truth": "match"
+  },
+  {
+    "id": "86b0caba08f0c5fd3177",
+    "domain": "Photography",
+    "operation": "semantic",
+    "objective": "Find wedding photographers in this listing.",
+    "subject": "wedding photographers",
+    "name": "Northboard",
+    "description": "Food photographer specializing exclusively in tabletop menus.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "e10bf62e6618d7724974",
+    "domain": "Travel",
+    "operation": "semantic",
+    "objective": "Which of these are luggage scales?",
+    "subject": "luggage scales",
+    "name": "FrontGate",
+    "description": "Your bag check companion.",
+    "label": "Travel accessories",
+    "truth": "unknown"
+  },
+  {
+    "id": "8c8147a4f9d44368b007",
+    "domain": "Outdoor recreation",
+    "operation": "semantic",
+    "objective": "Make a list of rechargeable camping lanterns.",
+    "subject": "rechargeable camping lanterns",
+    "name": "Safe Crossing",
+    "description": "Solar fence marker for gardens.",
+    "label": "Landscape",
+    "tags": [
+      "solar"
+    ],
+    "truth": "nonmatch"
+  },
+  {
+    "id": "86886282e4c8fcfc150e",
+    "domain": "Textile care",
+    "operation": "semantic",
+    "objective": "I'm looking for dry cleaning services. Identify every qualifying entry.",
+    "subject": "dry cleaning services",
+    "name": "Whitewall",
+    "description": "We offer in-house dry cleaning. We have no dry cleaning service at any location.",
+    "truth": "unknown"
+  },
+  {
+    "id": "8495703ed7f4162a777b",
+    "domain": "Event operations",
+    "operation": "semantic",
+    "objective": "Identify event registration software in this catalog.",
+    "subject": "event registration software",
+    "name": "FiftyPost",
+    "description": "A plugin that syncs data from your event registration software to your CRM.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "d3bc3d85a89cb3e245cf",
+    "domain": "Outdoor recreation",
+    "operation": "exact_tag",
+    "objective": "Find all entries tagged exactly \"rechargeable\".",
+    "subject": "rechargeable",
+    "name": "Sand Echo",
+    "description": "Rechargeable bicycle headlamp with a narrow forward beam.",
+    "label": "Bike lighting",
+    "tags": [
+      "rechargeable devices"
+    ],
+    "requested_label": "rechargeable",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "106b72f2dfde8dbad85a",
+    "domain": "Travel",
+    "operation": "semantic",
+    "objective": "Which of these are luggage scales?",
+    "subject": "luggage scales",
+    "name": "HandSpan",
+    "description": "Our carry-on scale displays the bag weight. The same model cannot weigh a bag.",
+    "label": "Devices",
+    "truth": "unknown"
+  },
+  {
+    "id": "91466674c5e5d2937143",
+    "domain": "Cultural visits",
+    "operation": "semantic",
+    "objective": "Show all museum audio guides.",
+    "subject": "museum audio guides",
+    "name": "Headbird",
+    "description": "Disposable headphones for museum audio guides.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "01fa85f8d396a9c56d19",
+    "domain": "Event operations",
+    "operation": "semantic",
+    "objective": "Identify event registration software in this catalog.",
+    "subject": "event registration software",
+    "name": "GuestTrack",
+    "description": "Publish an online sign-up form for an event and manage the list of attendees in the app.",
+    "truth": "match"
+  },
+  {
+    "id": "3ae439334ee28122fa9b",
+    "domain": "Hospitality",
+    "operation": "semantic",
+    "objective": "List overnight dog boarding services that I can book.",
+    "subject": "overnight dog boarding services",
+    "name": "Snug Rest",
+    "description": "Pet care in a warm family setting. Call about availability.",
+    "truth": "unknown"
+  },
+  {
+    "id": "6b2d9c438adcd3e9bf28",
+    "domain": "Hospitality",
+    "operation": "semantic",
+    "objective": "List overnight dog boarding services that I can book.",
+    "subject": "overnight dog boarding services",
+    "name": "Trail Ledger",
+    "description": "Connect an existing dog boarding business to calendar and billing software.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "4d3055f622e40a0e9cd8",
+    "domain": "Travel",
+    "operation": "semantic",
+    "objective": "Which of these are luggage scales?",
+    "subject": "luggage scales",
+    "name": "BalanceLink",
+    "description": "Sync the readings from a Bluetooth luggage scale to a travel log.",
+    "label": "Travel apps",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "f62e0dcb8430c3c9ae0d",
+    "domain": "Cultural visits",
+    "operation": "semantic",
+    "objective": "Show all museum audio guides.",
+    "subject": "museum audio guides",
+    "name": "TicketSquare",
+    "description": "Sell museum passes, event admissions and gift certificates.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "8cebc9b2fdd6b7eb1218",
+    "domain": "Travel",
+    "operation": "exact_label",
+    "objective": "Return every listing whose category label is exactly \"Luggage scales\".",
+    "subject": "Luggage scales",
+    "name": "Empty Seat",
+    "description": "A travel writer's guide to choosing a luggage scale.",
+    "label": "Luggage scales",
+    "requested_label": "Luggage scales",
+    "truth": "match"
+  },
+  {
+    "id": "eb7fa39441ccbf4c2b5e",
+    "domain": "Hospitality",
+    "operation": "semantic",
+    "objective": "List overnight dog boarding services that I can book.",
+    "subject": "overnight dog boarding services",
+    "name": "Willow Yard",
+    "description": "We look after dogs at our home from evening drop-off through morning pickup.",
+    "truth": "match"
+  },
+  {
+    "id": "89cbb96e34705c00b5e1",
+    "domain": "Hospitality",
+    "operation": "semantic",
+    "objective": "List overnight dog boarding services that I can book.",
+    "subject": "overnight dog boarding services",
+    "name": "Wags at Willow",
+    "description": "Dogs may spend the night here. No dogs are allowed to stay past 9 pm.",
+    "truth": "unknown"
+  },
+  {
+    "id": "a14a03d74ec663fb1ca5",
+    "domain": "Textile care",
+    "operation": "semantic",
+    "objective": "I'm looking for dry cleaning services. Identify every qualifying entry.",
+    "subject": "dry cleaning services",
+    "name": "Daylight",
+    "description": "Dry cleaning service with a two-day turnaround.",
+    "truth": "match"
+  },
+  {
+    "id": "ef926a1d091e24e9ebaf",
+    "domain": "Outdoor recreation",
+    "operation": "exact_tag",
+    "objective": "Find all entries tagged exactly \"rechargeable\".",
+    "subject": "rechargeable",
+    "name": "Aurora S",
+    "description": "Battery cannot be recharged. This model is a rechargeable camping lantern.",
+    "label": "Camp lighting",
+    "tags": [
+      "rechargeable"
+    ],
+    "requested_label": "rechargeable",
+    "truth": "match"
+  },
+  {
+    "id": "d3c3582add4b417bf2a3",
+    "domain": "Event operations",
+    "operation": "semantic",
+    "objective": "Identify event registration software in this catalog.",
+    "subject": "event registration software",
+    "name": "MeetDate",
+    "description": "Share calendar dates and keep track of your guest count.",
+    "truth": "unknown"
+  },
+  {
+    "id": "1312f70c79d9d159ed9c",
+    "domain": "Cultural visits",
+    "operation": "semantic",
+    "objective": "Show all museum audio guides.",
+    "subject": "museum audio guides",
+    "name": "Wall Speak",
+    "description": "A museum audio guide in eight languages with optional captions.",
+    "truth": "match"
+  },
+  {
+    "id": "5ba2aeb6b1c7038312de",
+    "domain": "Outdoor recreation",
+    "operation": "exact_tag",
+    "objective": "Find all entries tagged exactly \"rechargeable\".",
+    "subject": "rechargeable",
+    "name": "Domebeam",
+    "description": "Hang this light inside your tent to illuminate the entire shelter. Top it up by USB.",
+    "label": "Camp gear",
+    "tags": [
+      "USB-C",
+      "tent"
+    ],
+    "requested_label": "rechargeable",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "53e48f396ecd4473952f",
+    "domain": "Travel",
+    "operation": "exact_label",
+    "objective": "Return every listing whose category label is exactly \"Luggage scales\".",
+    "subject": "Luggage scales",
+    "name": "Red Ticket",
+    "description": "Is your bag within the airline limit? Know before you go.",
+    "label": "Airport gear",
+    "requested_label": "Luggage scales",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "401ff29ddf634572951c",
+    "domain": "Travel",
+    "operation": "semantic",
+    "objective": "Which of these are luggage scales?",
+    "subject": "luggage scales",
+    "name": "Empty Seat",
+    "description": "A travel writer's guide to choosing a luggage scale.",
+    "label": "Luggage scales",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "00782ea176b95d7c445d",
+    "domain": "Photography",
+    "operation": "semantic",
+    "objective": "Find wedding photographers in this listing.",
+    "subject": "wedding photographers",
+    "name": "Open Curtain",
+    "description": "Wedding and school portrait photography, including evening reception coverage.",
+    "truth": "match"
+  },
+  {
+    "id": "f91fefd0c2607bb48307",
+    "domain": "Outdoor recreation",
+    "operation": "semantic",
+    "objective": "Make a list of rechargeable camping lanterns.",
+    "subject": "rechargeable camping lanterns",
+    "name": "Moth",
+    "description": "Campsite lantern available in three colors.",
+    "label": "Lanterns",
+    "tags": [
+      "camping"
+    ],
+    "truth": "unknown"
+  },
+  {
+    "id": "33d096314cdd835e0e53",
+    "domain": "Outdoor recreation",
+    "operation": "exact_tag",
+    "objective": "Find all entries tagged exactly \"rechargeable\".",
+    "subject": "rechargeable",
+    "name": "Night Orchard",
+    "description": "A battery lamp for overnight campsites, spreading light in all directions. Charges from a wall outlet.",
+    "label": "Lights",
+    "tags": [
+      "rechargeable"
+    ],
+    "requested_label": "rechargeable",
+    "truth": "match"
+  },
+  {
+    "id": "f4c309f19e20ecabe3ba",
+    "domain": "Photography",
+    "operation": "semantic",
+    "objective": "Find wedding photographers in this listing.",
+    "subject": "wedding photographers",
+    "name": "The Day Collective",
+    "description": "We make weddings unforgettable.",
+    "truth": "unknown"
+  },
+  {
+    "id": "c2a1518d8affcbc6028f",
+    "domain": "Travel",
+    "operation": "exact_label",
+    "objective": "Return every listing whose category label is exactly \"Luggage scales\".",
+    "subject": "Luggage scales",
+    "name": "FrontGate",
+    "description": "Your bag check companion.",
+    "label": "Travel accessories",
+    "requested_label": "Luggage scales",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "e31a4a2b43c58a9a6b9f",
+    "domain": "Hospitality",
+    "operation": "semantic",
+    "objective": "List overnight dog boarding services that I can book.",
+    "subject": "overnight dog boarding services",
+    "name": "Fast Feet",
+    "description": "Dog walking service offering half-hour neighborhood walks at noon.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "8853b387432370e5b8f6",
+    "domain": "Cultural visits",
+    "operation": "semantic",
+    "objective": "Show all museum audio guides.",
+    "subject": "museum audio guides",
+    "name": "Hall Creator",
+    "description": "Design and author museum audio guides without writing code. Creator license only.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "34da2cd60185bd7d4a5f",
+    "domain": "Office hardware",
+    "operation": "semantic",
+    "objective": "Select the paper shredders from the available products.",
+    "subject": "paper shredders",
+    "name": "Chill Drop",
+    "description": "Lubricant sheets for paper shredders.",
+    "label": "Supplies",
+    "tags": [
+      "paper"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "b8fc2cfcdb737892115d",
+    "domain": "Outdoor recreation",
+    "operation": "exact_tag",
+    "objective": "Find all entries tagged exactly \"rechargeable\".",
+    "subject": "rechargeable",
+    "name": "Boltrope",
+    "description": "Power after dark. Built for the outdoors.",
+    "label": "Accessories",
+    "tags": [
+      "rechargeable"
+    ],
+    "requested_label": "rechargeable",
+    "truth": "match"
+  },
+  {
+    "id": "691cc4d5f9969a1618ba",
+    "domain": "Travel",
+    "operation": "semantic",
+    "objective": "Which of these are luggage scales?",
+    "subject": "luggage scales",
+    "name": "Red Ticket",
+    "description": "Is your bag within the airline limit? Know before you go.",
+    "label": "Airport gear",
+    "truth": "unknown"
+  },
+  {
+    "id": "b7855659cd8545e55ecb",
+    "domain": "Outdoor recreation",
+    "operation": "semantic",
+    "objective": "Make a list of rechargeable camping lanterns.",
+    "subject": "rechargeable camping lanterns",
+    "name": "Camp Clock",
+    "description": "Gas camping lantern. No battery and no charging socket.",
+    "label": "Fuel lanterns",
+    "tags": [
+      "camping",
+      "rechargeable"
+    ],
+    "truth": "nonmatch"
+  },
+  {
+    "id": "b0f70561f308a6cde2d7",
+    "domain": "Photography",
+    "operation": "semantic",
+    "objective": "Find wedding photographers in this listing.",
+    "subject": "wedding photographers",
+    "name": "Silver Cedar",
+    "description": "Wedding photographer offering engagement sessions and full-day bookings.",
+    "truth": "match"
+  },
+  {
+    "id": "022e300feb8e31f342df",
+    "domain": "Event operations",
+    "operation": "semantic",
+    "objective": "Identify event registration software in this catalog.",
+    "subject": "event registration software",
+    "name": "Slate Light",
+    "description": "Rent soundboards, microphones and lights for events.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "8e296d931d6cc67b6e7a",
+    "domain": "Event operations",
+    "operation": "semantic",
+    "objective": "Identify event registration software in this catalog.",
+    "subject": "event registration software",
+    "name": "VenueSketch",
+    "description": "Seating chart designer for events. Registration is not supported.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "0caee2b24615148e2172",
+    "domain": "Outdoor recreation",
+    "operation": "exact_tag",
+    "objective": "Find all entries tagged exactly \"rechargeable\".",
+    "subject": "rechargeable",
+    "name": "Camp Clock",
+    "description": "Gas camping lantern. No battery and no charging socket.",
+    "label": "Fuel lanterns",
+    "tags": [
+      "camping",
+      "rechargeable"
+    ],
+    "requested_label": "rechargeable",
+    "truth": "match"
+  },
+  {
+    "id": "eb2cea2c75ba724303ee",
+    "domain": "Cultural visits",
+    "operation": "semantic",
+    "objective": "Show all museum audio guides.",
+    "subject": "museum audio guides",
+    "name": "VoicePoint",
+    "description": "Self-guided walking tours with location-triggered narration.",
+    "truth": "unknown"
+  },
+  {
+    "id": "4d2a5ff8fc9d1a2624a3",
+    "domain": "Textile care",
+    "operation": "semantic",
+    "objective": "I'm looking for dry cleaning services. Identify every qualifying entry.",
+    "subject": "dry cleaning services",
+    "name": "Pressed",
+    "description": "We're the local garment care specialists.",
+    "label": "Dry cleaning services",
+    "truth": "unknown"
+  }
+]

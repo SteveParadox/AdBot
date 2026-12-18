@@ -1,0 +1,7 @@
+{"panel": "development", "rows": 121, "sha256": "15acf020542833bc01d7085838c168587dca6ba6d027ebd4f176e96151729687"}
+{"panel": "blind", "rows": 419, "sha256": "18af261482ff1a8460e2922d88ba52dd939b3e3043a954d0c2ff992c1b9cdaed"}
+{"panel": "reserve", "rows": 309, "sha256": "fbe4ebc67439a5f11d5a3846fd63dede94ecb82a3747104aee4909bed420f63b"}
+{"panel": "newdev", "rows": 441, "sha256": "6b9502471135b7c7a0572a5ebaac3654f8e1f135ffc31e8753118142ece7601a"}
+{"panel": "controls", "rows": 72, "sha256": "829d9306d899db0ac6ff8859628fba728fb7e8d9d170f6dbd532ca0706bbbfd5"}
+{"panel": "challenge", "rows": 64, "sha256": "13546794094c37b775e94f646acbad113c2f271daa030b4459c94437d3a7a06a"}
+{"panel": "stress", "rows": 96, "sha256": "877dfe2bd8b68958d0d97db7a9b858e5b5befb27846418c7cf35993af3d2cc94"}

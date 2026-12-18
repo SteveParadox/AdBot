@@ -1,0 +1,1037 @@
+{
+  "development": {
+    "groups": 8,
+    "assessments": 67,
+    "positive": 34,
+    "trials": 32,
+    "seed": 21473,
+    "limits": [
+      {
+        "fraction": 0.25,
+        "method": "observed",
+        "counts": {
+          "positive": 231,
+          "selected": 448,
+          "allowance": 3296,
+          "used": 2688
+        },
+        "positive_reached": 0.21231617647058823,
+        "assessment_reached": 0.208955223880597
+      },
+      {
+        "fraction": 0.25,
+        "method": "overlap",
+        "counts": {
+          "positive": 413,
+          "selected": 448,
+          "allowance": 3296,
+          "used": 2688
+        },
+        "positive_reached": 0.3795955882352941,
+        "assessment_reached": 0.208955223880597
+      },
+      {
+        "fraction": 0.25,
+        "method": "role",
+        "counts": {
+          "positive": 128,
+          "selected": 128,
+          "allowance": 3296,
+          "used": 2784
+        },
+        "positive_reached": 0.11764705882352941,
+        "assessment_reached": 0.05970149253731343
+      },
+      {
+        "fraction": 0.25,
+        "method": "not_contradicted",
+        "counts": {
+          "positive": 0,
+          "selected": 128,
+          "allowance": 3296,
+          "used": 2784
+        },
+        "positive_reached": 0.0,
+        "assessment_reached": 0.05970149253731343
+      },
+      {
+        "fraction": 0.25,
+        "method": "contrast",
+        "counts": {
+          "positive": 64,
+          "selected": 128,
+          "allowance": 3296,
+          "used": 2784
+        },
+        "positive_reached": 0.058823529411764705,
+        "assessment_reached": 0.05970149253731343
+      },
+      {
+        "fraction": 0.25,
+        "method": "shortlist",
+        "counts": {
+          "positive": 367,
+          "selected": 384,
+          "allowance": 3296,
+          "used": 2624
+        },
+        "positive_reached": 0.33731617647058826,
+        "assessment_reached": 0.1791044776119403
+      },
+      {
+        "fraction": 0.25,
+        "method": "wide",
+        "counts": {
+          "positive": 356,
+          "selected": 384,
+          "allowance": 3296,
+          "used": 2912
+        },
+        "positive_reached": 0.3272058823529412,
+        "assessment_reached": 0.1791044776119403
+      },
+      {
+        "fraction": 0.375,
+        "method": "observed",
+        "counts": {
+          "positive": 355,
+          "selected": 704,
+          "allowance": 4928,
+          "used": 4224
+        },
+        "positive_reached": 0.32628676470588236,
+        "assessment_reached": 0.3283582089552239
+      },
+      {
+        "fraction": 0.375,
+        "method": "overlap",
+        "counts": {
+          "positive": 553,
+          "selected": 704,
+          "allowance": 4928,
+          "used": 4224
+        },
+        "positive_reached": 0.5082720588235294,
+        "assessment_reached": 0.3283582089552239
+      },
+      {
+        "fraction": 0.375,
+        "method": "role",
+        "counts": {
+          "positive": 448,
+          "selected": 448,
+          "allowance": 4928,
+          "used": 4384
+        },
+        "positive_reached": 0.4117647058823529,
+        "assessment_reached": 0.208955223880597
+      },
+      {
+        "fraction": 0.375,
+        "method": "not_contradicted",
+        "counts": {
+          "positive": 192,
+          "selected": 448,
+          "allowance": 4928,
+          "used": 4384
+        },
+        "positive_reached": 0.17647058823529413,
+        "assessment_reached": 0.208955223880597
+      },
+      {
+        "fraction": 0.375,
+        "method": "contrast",
+        "counts": {
+          "positive": 320,
+          "selected": 448,
+          "allowance": 4928,
+          "used": 4384
+        },
+        "positive_reached": 0.29411764705882354,
+        "assessment_reached": 0.208955223880597
+      },
+      {
+        "fraction": 0.375,
+        "method": "shortlist",
+        "counts": {
+          "positive": 507,
+          "selected": 640,
+          "allowance": 4928,
+          "used": 4352
+        },
+        "positive_reached": 0.46599264705882354,
+        "assessment_reached": 0.29850746268656714
+      },
+      {
+        "fraction": 0.375,
+        "method": "wide",
+        "counts": {
+          "positive": 480,
+          "selected": 544,
+          "allowance": 4928,
+          "used": 4320
+        },
+        "positive_reached": 0.4411764705882353,
+        "assessment_reached": 0.2537313432835821
+      },
+      {
+        "fraction": 0.5,
+        "method": "observed",
+        "counts": {
+          "positive": 504,
+          "selected": 992,
+          "allowance": 6432,
+          "used": 5952
+        },
+        "positive_reached": 0.4632352941176471,
+        "assessment_reached": 0.4626865671641791
+      },
+      {
+        "fraction": 0.5,
+        "method": "overlap",
+        "counts": {
+          "positive": 615,
+          "selected": 992,
+          "allowance": 6432,
+          "used": 5952
+        },
+        "positive_reached": 0.5652573529411765,
+        "assessment_reached": 0.4626865671641791
+      },
+      {
+        "fraction": 0.5,
+        "method": "role",
+        "counts": {
+          "positive": 640,
+          "selected": 736,
+          "allowance": 6432,
+          "used": 5824
+        },
+        "positive_reached": 0.5882352941176471,
+        "assessment_reached": 0.34328358208955223
+      },
+      {
+        "fraction": 0.5,
+        "method": "not_contradicted",
+        "counts": {
+          "positive": 416,
+          "selected": 736,
+          "allowance": 6432,
+          "used": 5824
+        },
+        "positive_reached": 0.38235294117647056,
+        "assessment_reached": 0.34328358208955223
+      },
+      {
+        "fraction": 0.5,
+        "method": "contrast",
+        "counts": {
+          "positive": 576,
+          "selected": 736,
+          "allowance": 6432,
+          "used": 5824
+        },
+        "positive_reached": 0.5294117647058824,
+        "assessment_reached": 0.34328358208955223
+      },
+      {
+        "fraction": 0.5,
+        "method": "shortlist",
+        "counts": {
+          "positive": 636,
+          "selected": 896,
+          "allowance": 6432,
+          "used": 5984
+        },
+        "positive_reached": 0.5845588235294118,
+        "assessment_reached": 0.417910447761194
+      },
+      {
+        "fraction": 0.5,
+        "method": "wide",
+        "counts": {
+          "positive": 640,
+          "selected": 736,
+          "allowance": 6432,
+          "used": 5824
+        },
+        "positive_reached": 0.5882352941176471,
+        "assessment_reached": 0.34328358208955223
+      },
+      {
+        "fraction": 0.75,
+        "method": "observed",
+        "counts": {
+          "positive": 763,
+          "selected": 1504,
+          "allowance": 9728,
+          "used": 9024
+        },
+        "positive_reached": 0.7012867647058824,
+        "assessment_reached": 0.7014925373134329
+      },
+      {
+        "fraction": 0.75,
+        "method": "overlap",
+        "counts": {
+          "positive": 776,
+          "selected": 1504,
+          "allowance": 9728,
+          "used": 9024
+        },
+        "positive_reached": 0.7132352941176471,
+        "assessment_reached": 0.7014925373134329
+      },
+      {
+        "fraction": 0.75,
+        "method": "role",
+        "counts": {
+          "positive": 1024,
+          "selected": 1440,
+          "allowance": 9728,
+          "used": 9344
+        },
+        "positive_reached": 0.9411764705882353,
+        "assessment_reached": 0.6716417910447762
+      },
+      {
+        "fraction": 0.75,
+        "method": "not_contradicted",
+        "counts": {
+          "positive": 1024,
+          "selected": 1440,
+          "allowance": 9728,
+          "used": 9344
+        },
+        "positive_reached": 0.9411764705882353,
+        "assessment_reached": 0.6716417910447762
+      },
+      {
+        "fraction": 0.75,
+        "method": "contrast",
+        "counts": {
+          "positive": 1024,
+          "selected": 1440,
+          "allowance": 9728,
+          "used": 9344
+        },
+        "positive_reached": 0.9411764705882353,
+        "assessment_reached": 0.6716417910447762
+      },
+      {
+        "fraction": 0.75,
+        "method": "shortlist",
+        "counts": {
+          "positive": 1024,
+          "selected": 1440,
+          "allowance": 9728,
+          "used": 9344
+        },
+        "positive_reached": 0.9411764705882353,
+        "assessment_reached": 0.6716417910447762
+      },
+      {
+        "fraction": 0.75,
+        "method": "wide",
+        "counts": {
+          "positive": 1024,
+          "selected": 1440,
+          "allowance": 9728,
+          "used": 9344
+        },
+        "positive_reached": 0.9411764705882353,
+        "assessment_reached": 0.6716417910447762
+      }
+    ]
+  },
+  "retired": {
+    "groups": 26,
+    "assessments": 287,
+    "positive": 140,
+    "trials": 32,
+    "seed": 21473,
+    "limits": [
+      {
+        "fraction": 0.25,
+        "method": "observed",
+        "counts": {
+          "positive": 1013,
+          "selected": 2048,
+          "allowance": 13984,
+          "used": 12288
+        },
+        "positive_reached": 0.22611607142857143,
+        "assessment_reached": 0.2229965156794425
+      },
+      {
+        "fraction": 0.25,
+        "method": "overlap",
+        "counts": {
+          "positive": 1878,
+          "selected": 2048,
+          "allowance": 13984,
+          "used": 12288
+        },
+        "positive_reached": 0.4191964285714286,
+        "assessment_reached": 0.2229965156794425
+      },
+      {
+        "fraction": 0.25,
+        "method": "role",
+        "counts": {
+          "positive": 768,
+          "selected": 800,
+          "allowance": 13984,
+          "used": 13184
+        },
+        "positive_reached": 0.17142857142857143,
+        "assessment_reached": 0.08710801393728224
+      },
+      {
+        "fraction": 0.25,
+        "method": "not_contradicted",
+        "counts": {
+          "positive": 480,
+          "selected": 800,
+          "allowance": 13984,
+          "used": 13184
+        },
+        "positive_reached": 0.10714285714285714,
+        "assessment_reached": 0.08710801393728224
+      },
+      {
+        "fraction": 0.25,
+        "method": "contrast",
+        "counts": {
+          "positive": 768,
+          "selected": 800,
+          "allowance": 13984,
+          "used": 13184
+        },
+        "positive_reached": 0.17142857142857143,
+        "assessment_reached": 0.08710801393728224
+      },
+      {
+        "fraction": 0.25,
+        "method": "shortlist",
+        "counts": {
+          "positive": 1706,
+          "selected": 1824,
+          "allowance": 13984,
+          "used": 12256
+        },
+        "positive_reached": 0.3808035714285714,
+        "assessment_reached": 0.1986062717770035
+      },
+      {
+        "fraction": 0.25,
+        "method": "wide",
+        "counts": {
+          "positive": 1534,
+          "selected": 1664,
+          "allowance": 13984,
+          "used": 12704
+        },
+        "positive_reached": 0.3424107142857143,
+        "assessment_reached": 0.18118466898954705
+      },
+      {
+        "fraction": 0.375,
+        "method": "observed",
+        "counts": {
+          "positive": 1532,
+          "selected": 3136,
+          "allowance": 21024,
+          "used": 18816
+        },
+        "positive_reached": 0.3419642857142857,
+        "assessment_reached": 0.34146341463414637
+      },
+      {
+        "fraction": 0.375,
+        "method": "overlap",
+        "counts": {
+          "positive": 2319,
+          "selected": 3136,
+          "allowance": 21024,
+          "used": 18816
+        },
+        "positive_reached": 0.5176339285714285,
+        "assessment_reached": 0.34146341463414637
+      },
+      {
+        "fraction": 0.375,
+        "method": "role",
+        "counts": {
+          "positive": 1856,
+          "selected": 2048,
+          "allowance": 21024,
+          "used": 19424
+        },
+        "positive_reached": 0.4142857142857143,
+        "assessment_reached": 0.2229965156794425
+      },
+      {
+        "fraction": 0.375,
+        "method": "not_contradicted",
+        "counts": {
+          "positive": 1312,
+          "selected": 2048,
+          "allowance": 21024,
+          "used": 19424
+        },
+        "positive_reached": 0.29285714285714287,
+        "assessment_reached": 0.2229965156794425
+      },
+      {
+        "fraction": 0.375,
+        "method": "contrast",
+        "counts": {
+          "positive": 1856,
+          "selected": 2048,
+          "allowance": 21024,
+          "used": 19424
+        },
+        "positive_reached": 0.4142857142857143,
+        "assessment_reached": 0.2229965156794425
+      },
+      {
+        "fraction": 0.375,
+        "method": "shortlist",
+        "counts": {
+          "positive": 2435,
+          "selected": 2880,
+          "allowance": 21024,
+          "used": 19232
+        },
+        "positive_reached": 0.5435267857142857,
+        "assessment_reached": 0.313588850174216
+      },
+      {
+        "fraction": 0.375,
+        "method": "wide",
+        "counts": {
+          "positive": 2196,
+          "selected": 2464,
+          "allowance": 21024,
+          "used": 19168
+        },
+        "positive_reached": 0.4901785714285714,
+        "assessment_reached": 0.2682926829268293
+      },
+      {
+        "fraction": 0.5,
+        "method": "observed",
+        "counts": {
+          "positive": 2147,
+          "selected": 4384,
+          "allowance": 27552,
+          "used": 26304
+        },
+        "positive_reached": 0.4792410714285714,
+        "assessment_reached": 0.47735191637630664
+      },
+      {
+        "fraction": 0.5,
+        "method": "overlap",
+        "counts": {
+          "positive": 2714,
+          "selected": 4384,
+          "allowance": 27552,
+          "used": 26304
+        },
+        "positive_reached": 0.6058035714285714,
+        "assessment_reached": 0.47735191637630664
+      },
+      {
+        "fraction": 0.5,
+        "method": "role",
+        "counts": {
+          "positive": 3008,
+          "selected": 3328,
+          "allowance": 27552,
+          "used": 25824
+        },
+        "positive_reached": 0.6714285714285714,
+        "assessment_reached": 0.3623693379790941
+      },
+      {
+        "fraction": 0.5,
+        "method": "not_contradicted",
+        "counts": {
+          "positive": 2112,
+          "selected": 3328,
+          "allowance": 27552,
+          "used": 25824
+        },
+        "positive_reached": 0.4714285714285714,
+        "assessment_reached": 0.3623693379790941
+      },
+      {
+        "fraction": 0.5,
+        "method": "contrast",
+        "counts": {
+          "positive": 2784,
+          "selected": 3328,
+          "allowance": 27552,
+          "used": 25824
+        },
+        "positive_reached": 0.6214285714285714,
+        "assessment_reached": 0.3623693379790941
+      },
+      {
+        "fraction": 0.5,
+        "method": "shortlist",
+        "counts": {
+          "positive": 3085,
+          "selected": 3936,
+          "allowance": 27552,
+          "used": 26208
+        },
+        "positive_reached": 0.6886160714285714,
+        "assessment_reached": 0.42857142857142855
+      },
+      {
+        "fraction": 0.5,
+        "method": "wide",
+        "counts": {
+          "positive": 3008,
+          "selected": 3328,
+          "allowance": 27552,
+          "used": 25824
+        },
+        "positive_reached": 0.6714285714285714,
+        "assessment_reached": 0.3623693379790941
+      },
+      {
+        "fraction": 0.75,
+        "method": "observed",
+        "counts": {
+          "positive": 3199,
+          "selected": 6528,
+          "allowance": 41536,
+          "used": 39168
+        },
+        "positive_reached": 0.7140625,
+        "assessment_reached": 0.710801393728223
+      },
+      {
+        "fraction": 0.75,
+        "method": "overlap",
+        "counts": {
+          "positive": 3450,
+          "selected": 6528,
+          "allowance": 41536,
+          "used": 39168
+        },
+        "positive_reached": 0.7700892857142857,
+        "assessment_reached": 0.710801393728223
+      },
+      {
+        "fraction": 0.75,
+        "method": "role",
+        "counts": {
+          "positive": 4224,
+          "selected": 6176,
+          "allowance": 41536,
+          "used": 40064
+        },
+        "positive_reached": 0.9428571428571428,
+        "assessment_reached": 0.6724738675958188
+      },
+      {
+        "fraction": 0.75,
+        "method": "not_contradicted",
+        "counts": {
+          "positive": 4096,
+          "selected": 6176,
+          "allowance": 41536,
+          "used": 40064
+        },
+        "positive_reached": 0.9142857142857143,
+        "assessment_reached": 0.6724738675958188
+      },
+      {
+        "fraction": 0.75,
+        "method": "contrast",
+        "counts": {
+          "positive": 4256,
+          "selected": 6176,
+          "allowance": 41536,
+          "used": 40064
+        },
+        "positive_reached": 0.95,
+        "assessment_reached": 0.6724738675958188
+      },
+      {
+        "fraction": 0.75,
+        "method": "shortlist",
+        "counts": {
+          "positive": 4224,
+          "selected": 6176,
+          "allowance": 41536,
+          "used": 40064
+        },
+        "positive_reached": 0.9428571428571428,
+        "assessment_reached": 0.6724738675958188
+      },
+      {
+        "fraction": 0.75,
+        "method": "wide",
+        "counts": {
+          "positive": 4224,
+          "selected": 6176,
+          "allowance": 41536,
+          "used": 40064
+        },
+        "positive_reached": 0.9428571428571428,
+        "assessment_reached": 0.6724738675958188
+      }
+    ]
+  },
+  "reserve1": {
+    "groups": 21,
+    "assessments": 209,
+    "positive": 105,
+    "trials": 32,
+    "seed": 21473,
+    "limits": [
+      {
+        "fraction": 0.25,
+        "method": "observed",
+        "counts": {
+          "positive": 697,
+          "selected": 1440,
+          "allowance": 10240,
+          "used": 8640
+        },
+        "positive_reached": 0.2074404761904762,
+        "assessment_reached": 0.215311004784689
+      },
+      {
+        "fraction": 0.25,
+        "method": "overlap",
+        "counts": {
+          "positive": 1272,
+          "selected": 1440,
+          "allowance": 10240,
+          "used": 8640
+        },
+        "positive_reached": 0.37857142857142856,
+        "assessment_reached": 0.215311004784689
+      },
+      {
+        "fraction": 0.25,
+        "method": "role",
+        "counts": {
+          "positive": 448,
+          "selected": 544,
+          "allowance": 10240,
+          "used": 9408
+        },
+        "positive_reached": 0.13333333333333333,
+        "assessment_reached": 0.08133971291866028
+      },
+      {
+        "fraction": 0.25,
+        "method": "not_contradicted",
+        "counts": {
+          "positive": 416,
+          "selected": 544,
+          "allowance": 10240,
+          "used": 9408
+        },
+        "positive_reached": 0.12380952380952381,
+        "assessment_reached": 0.08133971291866028
+      },
+      {
+        "fraction": 0.25,
+        "method": "contrast",
+        "counts": {
+          "positive": 512,
+          "selected": 544,
+          "allowance": 10240,
+          "used": 9408
+        },
+        "positive_reached": 0.1523809523809524,
+        "assessment_reached": 0.08133971291866028
+      },
+      {
+        "fraction": 0.25,
+        "method": "shortlist",
+        "counts": {
+          "positive": 1204,
+          "selected": 1312,
+          "allowance": 10240,
+          "used": 8864
+        },
+        "positive_reached": 0.35833333333333334,
+        "assessment_reached": 0.19617224880382775
+      },
+      {
+        "fraction": 0.25,
+        "method": "wide",
+        "counts": {
+          "positive": 1082,
+          "selected": 1216,
+          "allowance": 10240,
+          "used": 9216
+        },
+        "positive_reached": 0.32202380952380955,
+        "assessment_reached": 0.18181818181818182
+      },
+      {
+        "fraction": 0.375,
+        "method": "observed",
+        "counts": {
+          "positive": 1126,
+          "selected": 2304,
+          "allowance": 15360,
+          "used": 13824
+        },
+        "positive_reached": 0.3351190476190476,
+        "assessment_reached": 0.3444976076555024
+      },
+      {
+        "fraction": 0.375,
+        "method": "overlap",
+        "counts": {
+          "positive": 1782,
+          "selected": 2304,
+          "allowance": 15360,
+          "used": 13824
+        },
+        "positive_reached": 0.5303571428571429,
+        "assessment_reached": 0.3444976076555024
+      },
+      {
+        "fraction": 0.375,
+        "method": "role",
+        "counts": {
+          "positive": 1248,
+          "selected": 1440,
+          "allowance": 15360,
+          "used": 13888
+        },
+        "positive_reached": 0.37142857142857144,
+        "assessment_reached": 0.215311004784689
+      },
+      {
+        "fraction": 0.375,
+        "method": "not_contradicted",
+        "counts": {
+          "positive": 1056,
+          "selected": 1440,
+          "allowance": 15360,
+          "used": 13888
+        },
+        "positive_reached": 0.3142857142857143,
+        "assessment_reached": 0.215311004784689
+      },
+      {
+        "fraction": 0.375,
+        "method": "contrast",
+        "counts": {
+          "positive": 1248,
+          "selected": 1440,
+          "allowance": 15360,
+          "used": 13888
+        },
+        "positive_reached": 0.37142857142857144,
+        "assessment_reached": 0.215311004784689
+      },
+      {
+        "fraction": 0.375,
+        "method": "shortlist",
+        "counts": {
+          "positive": 1655,
+          "selected": 2016,
+          "allowance": 15360,
+          "used": 13632
+        },
+        "positive_reached": 0.49255952380952384,
+        "assessment_reached": 0.3014354066985646
+      },
+      {
+        "fraction": 0.375,
+        "method": "wide",
+        "counts": {
+          "positive": 1425,
+          "selected": 1792,
+          "allowance": 15360,
+          "used": 13952
+        },
+        "positive_reached": 0.42410714285714285,
+        "assessment_reached": 0.2679425837320574
+      },
+      {
+        "fraction": 0.5,
+        "method": "observed",
+        "counts": {
+          "positive": 1562,
+          "selected": 3136,
+          "allowance": 20064,
+          "used": 18816
+        },
+        "positive_reached": 0.4648809523809524,
+        "assessment_reached": 0.4688995215311005
+      },
+      {
+        "fraction": 0.5,
+        "method": "overlap",
+        "counts": {
+          "positive": 2066,
+          "selected": 3136,
+          "allowance": 20064,
+          "used": 18816
+        },
+        "positive_reached": 0.6148809523809524,
+        "assessment_reached": 0.4688995215311005
+      },
+      {
+        "fraction": 0.5,
+        "method": "role",
+        "counts": {
+          "positive": 1952,
+          "selected": 2432,
+          "allowance": 20064,
+          "used": 18848
+        },
+        "positive_reached": 0.580952380952381,
+        "assessment_reached": 0.36363636363636365
+      },
+      {
+        "fraction": 0.5,
+        "method": "not_contradicted",
+        "counts": {
+          "positive": 1824,
+          "selected": 2432,
+          "allowance": 20064,
+          "used": 18848
+        },
+        "positive_reached": 0.5428571428571428,
+        "assessment_reached": 0.36363636363636365
+      },
+      {
+        "fraction": 0.5,
+        "method": "contrast",
+        "counts": {
+          "positive": 2048,
+          "selected": 2432,
+          "allowance": 20064,
+          "used": 18848
+        },
+        "positive_reached": 0.6095238095238096,
+        "assessment_reached": 0.36363636363636365
+      },
+      {
+        "fraction": 0.5,
+        "method": "shortlist",
+        "counts": {
+          "positive": 2062,
+          "selected": 2880,
+          "allowance": 20064,
+          "used": 19104
+        },
+        "positive_reached": 0.6136904761904762,
+        "assessment_reached": 0.430622009569378
+      },
+      {
+        "fraction": 0.5,
+        "method": "wide",
+        "counts": {
+          "positive": 1952,
+          "selected": 2432,
+          "allowance": 20064,
+          "used": 18848
+        },
+        "positive_reached": 0.580952380952381,
+        "assessment_reached": 0.36363636363636365
+      },
+      {
+        "fraction": 0.75,
+        "method": "observed",
+        "counts": {
+          "positive": 2373,
+          "selected": 4704,
+          "allowance": 30304,
+          "used": 28224
+        },
+        "positive_reached": 0.70625,
+        "assessment_reached": 0.7033492822966507
+      },
+      {
+        "fraction": 0.75,
+        "method": "overlap",
+        "counts": {
+          "positive": 2489,
+          "selected": 4704,
+          "allowance": 30304,
+          "used": 28224
+        },
+        "positive_reached": 0.7407738095238096,
+        "assessment_reached": 0.7033492822966507
+      },
+      {
+        "fraction": 0.75,
+        "method": "role",
+        "counts": {
+          "positive": 3104,
+          "selected": 4480,
+          "allowance": 30304,
+          "used": 29088
+        },
+        "positive_reached": 0.9238095238095239,
+        "assessment_reached": 0.6698564593301436
+      },
+      {
+        "fraction": 0.75,
+        "method": "not_contradicted",
+        "counts": {
+          "positive": 2912,
+          "selected": 4480,
+          "allowance": 30304,
+          "used": 29088
+        },
+        "positive_reached": 0.8666666666666667,
+        "assessment_reached": 0.6698564593301436
+      },
+      {
+        "fraction": 0.75,
+        "method": "contrast",
+        "counts": {
+          "positive": 3040,
+          "selected": 4480,
+          "allowance": 30304,
+          "used": 29088
+        },
+        "positive_reached": 0.9047619047619048,
+        "assessment_reached": 0.6698564593301436
+      },
+      {
+        "fraction": 0.75,
+        "method": "shortlist",
+        "counts": {
+          "positive": 3104,
+          "selected": 4480,
+          "allowance": 30304,
+          "used": 29088
+        },
+        "positive_reached": 0.9238095238095239,
+        "assessment_reached": 0.6698564593301436
+      },
+      {
+        "fraction": 0.75,
+        "method": "wide",
+        "counts": {
+          "positive": 3104,
+          "selected": 4480,
+          "allowance": 30304,
+          "used": 29088
+        },
+        "positive_reached": 0.9238095238095239,
+        "assessment_reached": 0.6698564593301436
+      }
+    ]
+  }
+}

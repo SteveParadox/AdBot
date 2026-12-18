@@ -1,0 +1,728 @@
+{
+  "5b8743f24ba44bd9ff0e": {
+    "catalog": "laundry",
+    "task": "8a2bb415fbf6212d",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "eb38c2dbd081f693a0e0": {
+    "catalog": "pet-boarding",
+    "task": "f57e85f6e514c477",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "37259ce000298d612c50": {
+    "catalog": "laundry",
+    "task": "8a2bb415fbf6212d",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "6d934fbe1838941feab3": {
+    "catalog": "registration",
+    "task": "06547f90b18ac7a9",
+    "stratum": "builder",
+    "mode": "semantic"
+  },
+  "07b2bbebae6d3dbeaf86": {
+    "catalog": "registration",
+    "task": "06547f90b18ac7a9",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "104367d5f27229aa502d": {
+    "catalog": "travel-scale",
+    "task": "076c74a845cd2fe9",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "8de0beb85426609a6318": {
+    "catalog": "registration",
+    "task": "06547f90b18ac7a9",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "b06db880de574a47458f": {
+    "catalog": "pet-boarding",
+    "task": "f57e85f6e514c477",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "1f318096696e1841cce3": {
+    "catalog": "paper-shredders",
+    "task": "1459ceab439d6711",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "140280246845cedd1157": {
+    "catalog": "audio-tours",
+    "task": "c3d63950533f1f6f",
+    "stratum": "mention",
+    "mode": "semantic"
+  },
+  "96ec1630c9b9ffd59f7e": {
+    "catalog": "travel-scale",
+    "task": "076c74a845cd2fe9",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "99616393b4565c48a898": {
+    "catalog": "camp-light",
+    "task": "02b92a7fef02b321",
+    "stratum": "conflict",
+    "mode": "semantic"
+  },
+  "3beecd1de1e2bc578039": {
+    "catalog": "paper-shredders",
+    "task": "1459ceab439d6711",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "2915f0da7e1a3a289ed8": {
+    "catalog": "pet-boarding",
+    "task": "f57e85f6e514c477",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "918b16d86bd0cdb69a45": {
+    "catalog": "wedding-photo",
+    "task": "e5f608f1d916a353",
+    "stratum": "builder",
+    "mode": "semantic"
+  },
+  "b832f4988d0e309f1fb6": {
+    "catalog": "travel-scale",
+    "task": "076c74a845cd2fe9",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "3f6e735fa75567b2aa3a": {
+    "catalog": "camp-light",
+    "task": "02b92a7fef02b321",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "196a2f1b0c7f1751a3f9": {
+    "catalog": "laundry",
+    "task": "8a2bb415fbf6212d",
+    "stratum": "generic_control",
+    "mode": "semantic"
+  },
+  "2373ed28d9470820687c": {
+    "catalog": "wedding-photo",
+    "task": "e5f608f1d916a353",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "abfb54c000c4a3d4c22c": {
+    "catalog": "laundry",
+    "task": "8a2bb415fbf6212d",
+    "stratum": "builder",
+    "mode": "semantic"
+  },
+  "898fc3260db4fb36a172": {
+    "catalog": "travel-scale",
+    "task": "0c4ef23dc8ad2c11",
+    "stratum": "different_label",
+    "mode": "exact_label"
+  },
+  "61b5528c7a780415d596": {
+    "catalog": "audio-tours",
+    "task": "c3d63950533f1f6f",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "145709575d94e6004aee": {
+    "catalog": "travel-scale",
+    "task": "0c4ef23dc8ad2c11",
+    "stratum": "exact",
+    "mode": "exact_label"
+  },
+  "6f283d1e3a10bc768ec9": {
+    "catalog": "camp-light",
+    "task": "a6b4df693d5e2a80",
+    "stratum": "different_label",
+    "mode": "exact_tag"
+  },
+  "76a08d80036bbf609edc": {
+    "catalog": "camp-light",
+    "task": "02b92a7fef02b321",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "a1023d658d2d3fc31390": {
+    "catalog": "registration",
+    "task": "06547f90b18ac7a9",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "12c64cdaa2c4b9057cd6": {
+    "catalog": "laundry",
+    "task": "8a2bb415fbf6212d",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "713af57e456e39dbb468": {
+    "catalog": "pet-boarding",
+    "task": "f57e85f6e514c477",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "9029b77b47aff5a4370f": {
+    "catalog": "camp-light",
+    "task": "02b92a7fef02b321",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "d2c5796894f3d51abbc0": {
+    "catalog": "camp-light",
+    "task": "02b92a7fef02b321",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "59f056c0d4b17ee6d847": {
+    "catalog": "wedding-photo",
+    "task": "e5f608f1d916a353",
+    "stratum": "mention",
+    "mode": "semantic"
+  },
+  "ba8d95fd0def1408cd22": {
+    "catalog": "laundry",
+    "task": "8a2bb415fbf6212d",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "fe8c46b111f4b2193c01": {
+    "catalog": "camp-light",
+    "task": "a6b4df693d5e2a80",
+    "stratum": "different_label",
+    "mode": "exact_tag"
+  },
+  "07e039a3b6ea5b06ca8b": {
+    "catalog": "camp-light",
+    "task": "02b92a7fef02b321",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "474c7b93337ea934589e": {
+    "catalog": "travel-scale",
+    "task": "0c4ef23dc8ad2c11",
+    "stratum": "exact",
+    "mode": "exact_label"
+  },
+  "7fb2c46a52e75d2e4d98": {
+    "catalog": "travel-scale",
+    "task": "0c4ef23dc8ad2c11",
+    "stratum": "different_label",
+    "mode": "exact_label"
+  },
+  "16396cc947dc2c37cab8": {
+    "catalog": "travel-scale",
+    "task": "0c4ef23dc8ad2c11",
+    "stratum": "different_label",
+    "mode": "exact_label"
+  },
+  "514b47d32d20e26b705b": {
+    "catalog": "wedding-photo",
+    "task": "e5f608f1d916a353",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "58beeb402845ae2f7d05": {
+    "catalog": "audio-tours",
+    "task": "c3d63950533f1f6f",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "e943e9546170985f9949": {
+    "catalog": "paper-shredders",
+    "task": "1459ceab439d6711",
+    "stratum": "record_type",
+    "mode": "semantic"
+  },
+  "7207b0e289ddf6f2287f": {
+    "catalog": "travel-scale",
+    "task": "0c4ef23dc8ad2c11",
+    "stratum": "exact",
+    "mode": "exact_label"
+  },
+  "d2fbeb59af9e000e7c0a": {
+    "catalog": "audio-tours",
+    "task": "c3d63950533f1f6f",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "ab040c2e22ec31cb568f": {
+    "catalog": "registration",
+    "task": "06547f90b18ac7a9",
+    "stratum": "conflict",
+    "mode": "semantic"
+  },
+  "9144b3f35d0cfc16443b": {
+    "catalog": "registration",
+    "task": "06547f90b18ac7a9",
+    "stratum": "generic_control",
+    "mode": "semantic"
+  },
+  "547d0e43dde98153ea7b": {
+    "catalog": "camp-light",
+    "task": "02b92a7fef02b321",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "596f5395f78e67df9033": {
+    "catalog": "pet-boarding",
+    "task": "f57e85f6e514c477",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "93af7e11f4f5b7d2fc7e": {
+    "catalog": "paper-shredders",
+    "task": "1459ceab439d6711",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "dd7e27d3e92d49380ae3": {
+    "catalog": "travel-scale",
+    "task": "076c74a845cd2fe9",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "3eb37ac82396c994ca66": {
+    "catalog": "laundry",
+    "task": "8a2bb415fbf6212d",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "b1c9d550c258e3356bd7": {
+    "catalog": "travel-scale",
+    "task": "076c74a845cd2fe9",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "644c7b402ca59f25d3c1": {
+    "catalog": "laundry",
+    "task": "8a2bb415fbf6212d",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "e317b4e597d8f8ff789f": {
+    "catalog": "wedding-photo",
+    "task": "e5f608f1d916a353",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "e93ce1b47ca7b91564f9": {
+    "catalog": "audio-tours",
+    "task": "c3d63950533f1f6f",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "198d43ca0a6c4b75dfcb": {
+    "catalog": "paper-shredders",
+    "task": "1459ceab439d6711",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "b54c8fa9993268677658": {
+    "catalog": "camp-light",
+    "task": "02b92a7fef02b321",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "7ed18f76168e0c1944e6": {
+    "catalog": "audio-tours",
+    "task": "c3d63950533f1f6f",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "2215ebfb0c9cd8928447": {
+    "catalog": "camp-light",
+    "task": "a6b4df693d5e2a80",
+    "stratum": "exact",
+    "mode": "exact_tag"
+  },
+  "4b617bd0c9ba1292c5a9": {
+    "catalog": "travel-scale",
+    "task": "0c4ef23dc8ad2c11",
+    "stratum": "different_label",
+    "mode": "exact_label"
+  },
+  "67de68f6ef9a4966ee78": {
+    "catalog": "audio-tours",
+    "task": "c3d63950533f1f6f",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "93817e692084b11208c0": {
+    "catalog": "registration",
+    "task": "06547f90b18ac7a9",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "07c0d53dc7a6b53f3d85": {
+    "catalog": "paper-shredders",
+    "task": "1459ceab439d6711",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "160b8e15edb3b21a4832": {
+    "catalog": "travel-scale",
+    "task": "0c4ef23dc8ad2c11",
+    "stratum": "different_label",
+    "mode": "exact_label"
+  },
+  "3a4303f1fafd09746888": {
+    "catalog": "travel-scale",
+    "task": "0c4ef23dc8ad2c11",
+    "stratum": "different_label",
+    "mode": "exact_label"
+  },
+  "69751c5af85cc0832776": {
+    "catalog": "travel-scale",
+    "task": "076c74a845cd2fe9",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "fc9d1f2df06d2836a1aa": {
+    "catalog": "paper-shredders",
+    "task": "1459ceab439d6711",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "cab1167fbb87c59882e8": {
+    "catalog": "travel-scale",
+    "task": "0c4ef23dc8ad2c11",
+    "stratum": "exact",
+    "mode": "exact_label"
+  },
+  "31fb24ade03ce1cb22a6": {
+    "catalog": "camp-light",
+    "task": "02b92a7fef02b321",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "62c542b79c3ba78c4015": {
+    "catalog": "camp-light",
+    "task": "a6b4df693d5e2a80",
+    "stratum": "different_label",
+    "mode": "exact_tag"
+  },
+  "a579285def2abaa68139": {
+    "catalog": "camp-light",
+    "task": "a6b4df693d5e2a80",
+    "stratum": "exact",
+    "mode": "exact_tag"
+  },
+  "26b8dea0c3f05b38958e": {
+    "catalog": "travel-scale",
+    "task": "076c74a845cd2fe9",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "b5f7d2e4b0fa446414a5": {
+    "catalog": "wedding-photo",
+    "task": "e5f608f1d916a353",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "6cd00bc04a029bfe05ae": {
+    "catalog": "pet-boarding",
+    "task": "f57e85f6e514c477",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "cb9059477b55448e8e9e": {
+    "catalog": "wedding-photo",
+    "task": "e5f608f1d916a353",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "34daed165a64b8915252": {
+    "catalog": "travel-scale",
+    "task": "076c74a845cd2fe9",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "369a9d727085c61c960d": {
+    "catalog": "paper-shredders",
+    "task": "1459ceab439d6711",
+    "stratum": "mention",
+    "mode": "semantic"
+  },
+  "8d98f81e9f6f9b32e705": {
+    "catalog": "laundry",
+    "task": "8a2bb415fbf6212d",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "9e6bcddcebc648ef6baf": {
+    "catalog": "camp-light",
+    "task": "a6b4df693d5e2a80",
+    "stratum": "exact",
+    "mode": "exact_tag"
+  },
+  "389669dce2b26a51a09f": {
+    "catalog": "paper-shredders",
+    "task": "1459ceab439d6711",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "dfcab73f083ae70949f7": {
+    "catalog": "paper-shredders",
+    "task": "1459ceab439d6711",
+    "stratum": "record_type",
+    "mode": "semantic"
+  },
+  "4e3cce41fee27b7940b3": {
+    "catalog": "wedding-photo",
+    "task": "e5f608f1d916a353",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "f58ad605f167037ecca8": {
+    "catalog": "pet-boarding",
+    "task": "f57e85f6e514c477",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "86b0caba08f0c5fd3177": {
+    "catalog": "wedding-photo",
+    "task": "e5f608f1d916a353",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "e10bf62e6618d7724974": {
+    "catalog": "travel-scale",
+    "task": "076c74a845cd2fe9",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "8c8147a4f9d44368b007": {
+    "catalog": "camp-light",
+    "task": "02b92a7fef02b321",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "86886282e4c8fcfc150e": {
+    "catalog": "laundry",
+    "task": "8a2bb415fbf6212d",
+    "stratum": "conflict",
+    "mode": "semantic"
+  },
+  "8495703ed7f4162a777b": {
+    "catalog": "registration",
+    "task": "06547f90b18ac7a9",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "d3bc3d85a89cb3e245cf": {
+    "catalog": "camp-light",
+    "task": "a6b4df693d5e2a80",
+    "stratum": "different_label",
+    "mode": "exact_tag"
+  },
+  "106b72f2dfde8dbad85a": {
+    "catalog": "travel-scale",
+    "task": "076c74a845cd2fe9",
+    "stratum": "conflict",
+    "mode": "semantic"
+  },
+  "91466674c5e5d2937143": {
+    "catalog": "audio-tours",
+    "task": "c3d63950533f1f6f",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "01fa85f8d396a9c56d19": {
+    "catalog": "registration",
+    "task": "06547f90b18ac7a9",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "3ae439334ee28122fa9b": {
+    "catalog": "pet-boarding",
+    "task": "f57e85f6e514c477",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "6b2d9c438adcd3e9bf28": {
+    "catalog": "pet-boarding",
+    "task": "f57e85f6e514c477",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "4d3055f622e40a0e9cd8": {
+    "catalog": "travel-scale",
+    "task": "076c74a845cd2fe9",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "f62e0dcb8430c3c9ae0d": {
+    "catalog": "audio-tours",
+    "task": "c3d63950533f1f6f",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "8cebc9b2fdd6b7eb1218": {
+    "catalog": "travel-scale",
+    "task": "0c4ef23dc8ad2c11",
+    "stratum": "exact",
+    "mode": "exact_label"
+  },
+  "eb7fa39441ccbf4c2b5e": {
+    "catalog": "pet-boarding",
+    "task": "f57e85f6e514c477",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "89cbb96e34705c00b5e1": {
+    "catalog": "pet-boarding",
+    "task": "f57e85f6e514c477",
+    "stratum": "conflict",
+    "mode": "semantic"
+  },
+  "a14a03d74ec663fb1ca5": {
+    "catalog": "laundry",
+    "task": "8a2bb415fbf6212d",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "ef926a1d091e24e9ebaf": {
+    "catalog": "camp-light",
+    "task": "a6b4df693d5e2a80",
+    "stratum": "exact",
+    "mode": "exact_tag"
+  },
+  "d3c3582add4b417bf2a3": {
+    "catalog": "registration",
+    "task": "06547f90b18ac7a9",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "1312f70c79d9d159ed9c": {
+    "catalog": "audio-tours",
+    "task": "c3d63950533f1f6f",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "5ba2aeb6b1c7038312de": {
+    "catalog": "camp-light",
+    "task": "a6b4df693d5e2a80",
+    "stratum": "different_label",
+    "mode": "exact_tag"
+  },
+  "53e48f396ecd4473952f": {
+    "catalog": "travel-scale",
+    "task": "0c4ef23dc8ad2c11",
+    "stratum": "different_label",
+    "mode": "exact_label"
+  },
+  "401ff29ddf634572951c": {
+    "catalog": "travel-scale",
+    "task": "076c74a845cd2fe9",
+    "stratum": "mention",
+    "mode": "semantic"
+  },
+  "00782ea176b95d7c445d": {
+    "catalog": "wedding-photo",
+    "task": "e5f608f1d916a353",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "f91fefd0c2607bb48307": {
+    "catalog": "camp-light",
+    "task": "02b92a7fef02b321",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "33d096314cdd835e0e53": {
+    "catalog": "camp-light",
+    "task": "a6b4df693d5e2a80",
+    "stratum": "exact",
+    "mode": "exact_tag"
+  },
+  "f4c309f19e20ecabe3ba": {
+    "catalog": "wedding-photo",
+    "task": "e5f608f1d916a353",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "c2a1518d8affcbc6028f": {
+    "catalog": "travel-scale",
+    "task": "0c4ef23dc8ad2c11",
+    "stratum": "different_label",
+    "mode": "exact_label"
+  },
+  "e31a4a2b43c58a9a6b9f": {
+    "catalog": "pet-boarding",
+    "task": "f57e85f6e514c477",
+    "stratum": "generic_control",
+    "mode": "semantic"
+  },
+  "8853b387432370e5b8f6": {
+    "catalog": "audio-tours",
+    "task": "c3d63950533f1f6f",
+    "stratum": "builder",
+    "mode": "semantic"
+  },
+  "34da2cd60185bd7d4a5f": {
+    "catalog": "paper-shredders",
+    "task": "1459ceab439d6711",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "b8fc2cfcdb737892115d": {
+    "catalog": "camp-light",
+    "task": "a6b4df693d5e2a80",
+    "stratum": "exact",
+    "mode": "exact_tag"
+  },
+  "691cc4d5f9969a1618ba": {
+    "catalog": "travel-scale",
+    "task": "076c74a845cd2fe9",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "b7855659cd8545e55ecb": {
+    "catalog": "camp-light",
+    "task": "02b92a7fef02b321",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "b0f70561f308a6cde2d7": {
+    "catalog": "wedding-photo",
+    "task": "e5f608f1d916a353",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "022e300feb8e31f342df": {
+    "catalog": "registration",
+    "task": "06547f90b18ac7a9",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "8e296d931d6cc67b6e7a": {
+    "catalog": "registration",
+    "task": "06547f90b18ac7a9",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "0caee2b24615148e2172": {
+    "catalog": "camp-light",
+    "task": "a6b4df693d5e2a80",
+    "stratum": "exact",
+    "mode": "exact_tag"
+  },
+  "eb2cea2c75ba724303ee": {
+    "catalog": "audio-tours",
+    "task": "c3d63950533f1f6f",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "4d2a5ff8fc9d1a2624a3": {
+    "catalog": "laundry",
+    "task": "8a2bb415fbf6212d",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  }
+}
