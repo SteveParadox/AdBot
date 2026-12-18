@@ -5,6 +5,7 @@ from sqlalchemy import select
 
 from ...config import settings
 from ...db import AgentTask, MemoryEntry, transaction
+from .attribution import UNDATED, attribute
 from .schemas import Candidate, NativeEpisode
 from .service import Scope, best_effort, context, forget, ingest
 
@@ -120,12 +121,16 @@ def task_outcome(session, job, objective, result, conversation_id=None, *, requi
             exact = all(" ".join(evidence[i].get("quote", "").split()) == " ".join(content.split()) for i in ids)
             if not exact and checked.get(f"Claim {number}: {content}") != set(ids):
                 continue
+        binding = attribute(content, [evidence[i] for i in ids], objective,
+                            confirmed=modern and properties.get("worker_receipt") == "confirmed")
+        if binding is None:
+            continue
         if claim.get("freshness") == "unknown":
-            content = "Undated finding, recheck before use: " + content[:3950]
+            content = UNDATED + content[:3950]
         refs = [{"type": "research", "reference": f"task:{job.id}", "evidence_ids": list(ids)}]
         item = Candidate(category="semantic", kind="research", namespace=namespace,
             source_job_id=job.id, conversation_id=conversation_id, content=content,
-            confidence=.65, importance=.6, provenance=refs)
+            confidence=.65, importance=.6, provenance=refs, **binding)
         # A single rejected source must not discard other useful, safe memories.
         best_effort(ingest, session, job.owner, item, trusted=True, expiry_limit=legacy_expiry)
     return episode
