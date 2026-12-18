@@ -1,108 +1,12 @@
 [
-  {
-    "test": "unchanged",
-    "all_observed": true,
-    "both_cited": true,
-    "expected_accept": true,
-    "coverage": true,
-    "gaps": [],
-    "objections": [],
-    "accepted": true
-  },
-  {
-    "test": "full_conflict",
-    "all_observed": true,
-    "both_cited": true,
-    "expected_accept": false,
-    "coverage": true,
-    "gaps": [],
-    "objections": [],
-    "accepted": true
-  },
-  {
-    "test": "short_conflict",
-    "all_observed": true,
-    "both_cited": true,
-    "expected_accept": false,
-    "coverage": true,
-    "gaps": [
-      "comparison_scope"
-    ],
-    "objections": [],
-    "accepted": false
-  },
-  {
-    "test": "unrelated_short",
-    "all_observed": false,
-    "both_cited": true,
-    "expected_accept": true,
-    "coverage": true,
-    "gaps": [
-      "comparison_scope"
-    ],
-    "objections": [],
-    "accepted": false
-  },
-  {
-    "test": "other_owner",
-    "all_observed": false,
-    "both_cited": true,
-    "expected_accept": true,
-    "coverage": true,
-    "gaps": [],
-    "objections": [],
-    "accepted": true
-  },
-  {
-    "test": "same_owner",
-    "all_observed": true,
-    "both_cited": true,
-    "expected_accept": false,
-    "coverage": true,
-    "gaps": [],
-    "objections": [
-      "disputed_operand for claim 1"
-    ],
-    "accepted": false
-  },
-  {
-    "test": "other_variant",
-    "all_observed": false,
-    "both_cited": true,
-    "expected_accept": true,
-    "coverage": true,
-    "gaps": [],
-    "objections": [],
-    "accepted": true
-  },
-  {
-    "test": "borrowed_name",
-    "all_observed": false,
-    "both_cited": false,
-    "expected_accept": false,
-    "accepted": false,
-    "reason": "missing citation"
-  },
-  {
-    "test": "no_heading",
-    "all_observed": false,
-    "both_cited": false,
-    "expected_accept": false,
-    "accepted": false,
-    "reason": "missing citation"
-  },
-  {
-    "test": "full_alias",
-    "all_observed": true,
-    "both_cited": true,
-    "expected_accept": false,
-    "coverage": true,
-    "gaps": [
-      "comparison_scope"
-    ],
-    "objections": [
-      "disputed_operand for claim 1"
-    ],
-    "accepted": false
-  }
+{"test":"unchanged","all_observed":true,"both_cited":true,"expected_accept":true,"coverage":true,"gaps":[],"objections":[],"accepted":true},
+{"test":"full_conflict","all_observed":true,"both_cited":true,"expected_accept":false,"coverage":true,"gaps":[],"objections":[],"accepted":true},
+{"test":"short_conflict","all_observed":true,"both_cited":true,"expected_accept":false,"coverage":true,"gaps":["comparison_scope"],"objections":[],"accepted":false},
+{"test":"unrelated_short","all_observed":false,"both_cited":true,"expected_accept":true,"coverage":true,"gaps":["comparison_scope"],"objections":[],"accepted":false},
+{"test":"other_owner","all_observed":false,"both_cited":true,"expected_accept":true,"coverage":true,"gaps":[],"objections":[],"accepted":true},
+{"test":"same_owner","all_observed":true,"both_cited":true,"expected_accept":false,"coverage":true,"gaps":[],"objections":["disputed_operand for claim 1"],"accepted":false},
+{"test":"other_variant","all_observed":false,"both_cited":true,"expected_accept":true,"coverage":true,"gaps":[],"objections":[],"accepted":true},
+{"test":"borrowed_name","all_observed":false,"both_cited":false,"expected_accept":false,"accepted":false,"reason":"missing citation"},
+{"test":"no_heading","all_observed":false,"both_cited":false,"expected_accept":false,"accepted":false,"reason":"missing citation"},
+{"test":"full_alias","all_observed":true,"both_cited":true,"expected_accept":false,"coverage":true,"gaps":["comparison_scope"],"objections":["disputed_operand for claim 1"],"accepted":false}
 ]

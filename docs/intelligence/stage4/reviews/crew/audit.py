@@ -18,6 +18,27 @@ BROWSER = set(("addition wrong_sum alternative present explicit_negative monthly
                "weight_alias weight_actor equivalent").split())
 
 
+def archive(data):
+    """Retain raw values and order, with one diagnostic record per line."""
+    def encode(value):
+        return json.dumps(value, allow_nan=False, ensure_ascii=False, separators=(",", ":"))
+
+    def collection(value):
+        if isinstance(value, list) and value and all(isinstance(v, dict) for v in value):
+            return "[\n" + ",\n".join(encode(row) for row in value) + "\n]"
+        return encode(value)
+
+    if isinstance(data, dict):
+        rows = [encode(k) + ":" + collection(v) for k, v in data.items()]
+        body = "{\n" + ",\n".join(rows) + "\n}"
+    else:
+        body = collection(data)
+    result = (body + "\n").encode("utf-8")
+    if json.loads(result) != data:
+        raise ValueError("Lossy archive")
+    return result
+
+
 def verify(condition, message):
     if not condition:
         raise ValueError(message)
@@ -163,6 +184,15 @@ def evaluate(file):
                 "disputed_published": sum(r["variant"] == "disputed" and r["publishable"] for r in rows),
                 "p95_ms": sorted(r["elapsed_ms"] for r in rows)[-1],
                 "median_ms": round(median(r["elapsed_ms"] for r in rows), 3)}
+    if file.stem.endswith(("-rates", "-cycles")):
+        n = 30 if file.stem.endswith("-rates") else 24
+        verify(len(rows) == n and len({(r.get("label"), r.get("amount"), r["offered"], r["additional"], r["value"])
+                                       for r in rows}) == n, "Incomplete rate controls")
+        verify(all(r["expected_dispute"] == (r["value"] == "€63 per month") for r in rows),
+               "Changed denominator controls")
+        return {"n": n, "matched": sum(r["detected"] == r["expected_dispute"] for r in rows),
+                "false_approvals": sum(r["expected_dispute"] and r["publishable"] for r in rows),
+                "retained_valid": sum(not r["expected_dispute"] and r["publishable"] for r in rows)}
     if file.stem.endswith("-formats"):
         verify(len(rows) == 48 and len({(r["offered"], r["additional"], r["same_actor"], r["value"])
                                        for r in rows}) == 48, "Incomplete format controls")

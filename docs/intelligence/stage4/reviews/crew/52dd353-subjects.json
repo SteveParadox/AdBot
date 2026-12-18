@@ -1,392 +1,50 @@
 [
-  {
-    "subject": "River Trial",
-    "quoted_actor": "River Trial",
-    "pattern": "{} costs €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "River Trial",
-    "quoted_actor": "River Trial",
-    "pattern": "The price of {} is €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "River Trial",
-    "quoted_actor": "River Trial",
-    "pattern": "{} is priced at €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "River Trial",
-    "quoted_actor": "River Trial Max",
-    "pattern": "{} costs €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "River Trial",
-    "quoted_actor": "River Trial Max",
-    "pattern": "The price of {} is €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "River Trial",
-    "quoted_actor": "River Trial Max",
-    "pattern": "{} is priced at €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Ocean Lens",
-    "quoted_actor": "Ocean Lens",
-    "pattern": "{} costs €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Ocean Lens",
-    "quoted_actor": "Ocean Lens",
-    "pattern": "The price of {} is €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Ocean Lens",
-    "quoted_actor": "Ocean Lens",
-    "pattern": "{} is priced at €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Ocean Lens",
-    "quoted_actor": "Ocean Lens Junior",
-    "pattern": "{} costs €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Ocean Lens",
-    "quoted_actor": "Ocean Lens Junior",
-    "pattern": "The price of {} is €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Ocean Lens",
-    "quoted_actor": "Ocean Lens Junior",
-    "pattern": "{} is priced at €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Union Hotel",
-    "quoted_actor": "Union Hotel",
-    "pattern": "{} costs €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Union Hotel",
-    "quoted_actor": "Union Hotel",
-    "pattern": "The price of {} is €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Union Hotel",
-    "quoted_actor": "Union Hotel",
-    "pattern": "{} is priced at €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Union Hotel",
-    "quoted_actor": "Union Hotel Annex",
-    "pattern": "{} costs €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Union Hotel",
-    "quoted_actor": "Union Hotel Annex",
-    "pattern": "The price of {} is €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Union Hotel",
-    "quoted_actor": "Union Hotel Annex",
-    "pattern": "{} is priced at €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Rock Bay",
-    "quoted_actor": "Rock Bay",
-    "pattern": "{} costs €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Rock Bay",
-    "quoted_actor": "Rock Bay",
-    "pattern": "The price of {} is €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Rock Bay",
-    "quoted_actor": "Rock Bay",
-    "pattern": "{} is priced at €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Rock Bay",
-    "quoted_actor": "Bay Rock",
-    "pattern": "{} costs €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Rock Bay",
-    "quoted_actor": "Bay Rock",
-    "pattern": "The price of {} is €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Rock Bay",
-    "quoted_actor": "Bay Rock",
-    "pattern": "{} is priced at €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Bright Cap",
-    "quoted_actor": "Bright Cap",
-    "pattern": "{} costs €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Bright Cap",
-    "quoted_actor": "Bright Cap",
-    "pattern": "The price of {} is €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Bright Cap",
-    "quoted_actor": "Bright Cap",
-    "pattern": "{} is priced at €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Bright Cap",
-    "quoted_actor": "Bright Mini Cap",
-    "pattern": "{} costs €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Bright Cap",
-    "quoted_actor": "Bright Mini Cap",
-    "pattern": "The price of {} is €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Bright Cap",
-    "quoted_actor": "Bright Mini Cap",
-    "pattern": "{} is priced at €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Orchid Plus",
-    "quoted_actor": "Orchid Plus",
-    "pattern": "{} costs €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Orchid Plus",
-    "quoted_actor": "Orchid Plus",
-    "pattern": "The price of {} is €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Orchid Plus",
-    "quoted_actor": "Orchid Plus",
-    "pattern": "{} is priced at €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Orchid Plus",
-    "quoted_actor": "Orchid Plus Lite",
-    "pattern": "{} costs €63.",
-    "gaps": [
-      "question_focus"
-    ],
-    "publishable": false,
-    "feedback": []
-  },
-  {
-    "subject": "Orchid Plus",
-    "quoted_actor": "Orchid Plus Lite",
-    "pattern": "The price of {} is €63.",
-    "gaps": [
-      "question_focus"
-    ],
-    "publishable": false,
-    "feedback": []
-  },
-  {
-    "subject": "Orchid Plus",
-    "quoted_actor": "Orchid Plus Lite",
-    "pattern": "{} is priced at €63.",
-    "gaps": [
-      "question_focus"
-    ],
-    "publishable": false,
-    "feedback": []
-  },
-  {
-    "subject": "Cargo",
-    "quoted_actor": "Cargo",
-    "pattern": "{} costs €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Cargo",
-    "quoted_actor": "Cargo",
-    "pattern": "The price of {} is €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Cargo",
-    "quoted_actor": "Cargo",
-    "pattern": "{} is priced at €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Cargo",
-    "quoted_actor": "Cargo Express",
-    "pattern": "{} costs €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Cargo",
-    "quoted_actor": "Cargo Express",
-    "pattern": "The price of {} is €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Cargo",
-    "quoted_actor": "Cargo Express",
-    "pattern": "{} is priced at €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Ivy Home",
-    "quoted_actor": "Ivy Home",
-    "pattern": "{} costs €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Ivy Home",
-    "quoted_actor": "Ivy Home",
-    "pattern": "The price of {} is €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Ivy Home",
-    "quoted_actor": "Ivy Home",
-    "pattern": "{} is priced at €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Ivy Home",
-    "quoted_actor": "Replacement cover for Ivy Home",
-    "pattern": "{} costs €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Ivy Home",
-    "quoted_actor": "Replacement cover for Ivy Home",
-    "pattern": "The price of {} is €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  },
-  {
-    "subject": "Ivy Home",
-    "quoted_actor": "Replacement cover for Ivy Home",
-    "pattern": "{} is priced at €63.",
-    "gaps": [],
-    "publishable": true,
-    "feedback": []
-  }
+{"subject":"River Trial","quoted_actor":"River Trial","pattern":"{} costs €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"River Trial","quoted_actor":"River Trial","pattern":"The price of {} is €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"River Trial","quoted_actor":"River Trial","pattern":"{} is priced at €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"River Trial","quoted_actor":"River Trial Max","pattern":"{} costs €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"River Trial","quoted_actor":"River Trial Max","pattern":"The price of {} is €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"River Trial","quoted_actor":"River Trial Max","pattern":"{} is priced at €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Ocean Lens","quoted_actor":"Ocean Lens","pattern":"{} costs €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Ocean Lens","quoted_actor":"Ocean Lens","pattern":"The price of {} is €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Ocean Lens","quoted_actor":"Ocean Lens","pattern":"{} is priced at €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Ocean Lens","quoted_actor":"Ocean Lens Junior","pattern":"{} costs €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Ocean Lens","quoted_actor":"Ocean Lens Junior","pattern":"The price of {} is €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Ocean Lens","quoted_actor":"Ocean Lens Junior","pattern":"{} is priced at €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Union Hotel","quoted_actor":"Union Hotel","pattern":"{} costs €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Union Hotel","quoted_actor":"Union Hotel","pattern":"The price of {} is €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Union Hotel","quoted_actor":"Union Hotel","pattern":"{} is priced at €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Union Hotel","quoted_actor":"Union Hotel Annex","pattern":"{} costs €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Union Hotel","quoted_actor":"Union Hotel Annex","pattern":"The price of {} is €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Union Hotel","quoted_actor":"Union Hotel Annex","pattern":"{} is priced at €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Rock Bay","quoted_actor":"Rock Bay","pattern":"{} costs €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Rock Bay","quoted_actor":"Rock Bay","pattern":"The price of {} is €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Rock Bay","quoted_actor":"Rock Bay","pattern":"{} is priced at €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Rock Bay","quoted_actor":"Bay Rock","pattern":"{} costs €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Rock Bay","quoted_actor":"Bay Rock","pattern":"The price of {} is €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Rock Bay","quoted_actor":"Bay Rock","pattern":"{} is priced at €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Bright Cap","quoted_actor":"Bright Cap","pattern":"{} costs €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Bright Cap","quoted_actor":"Bright Cap","pattern":"The price of {} is €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Bright Cap","quoted_actor":"Bright Cap","pattern":"{} is priced at €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Bright Cap","quoted_actor":"Bright Mini Cap","pattern":"{} costs €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Bright Cap","quoted_actor":"Bright Mini Cap","pattern":"The price of {} is €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Bright Cap","quoted_actor":"Bright Mini Cap","pattern":"{} is priced at €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Orchid Plus","quoted_actor":"Orchid Plus","pattern":"{} costs €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Orchid Plus","quoted_actor":"Orchid Plus","pattern":"The price of {} is €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Orchid Plus","quoted_actor":"Orchid Plus","pattern":"{} is priced at €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Orchid Plus","quoted_actor":"Orchid Plus Lite","pattern":"{} costs €63.","gaps":["question_focus"],"publishable":false,"feedback":[]},
+{"subject":"Orchid Plus","quoted_actor":"Orchid Plus Lite","pattern":"The price of {} is €63.","gaps":["question_focus"],"publishable":false,"feedback":[]},
+{"subject":"Orchid Plus","quoted_actor":"Orchid Plus Lite","pattern":"{} is priced at €63.","gaps":["question_focus"],"publishable":false,"feedback":[]},
+{"subject":"Cargo","quoted_actor":"Cargo","pattern":"{} costs €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Cargo","quoted_actor":"Cargo","pattern":"The price of {} is €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Cargo","quoted_actor":"Cargo","pattern":"{} is priced at €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Cargo","quoted_actor":"Cargo Express","pattern":"{} costs €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Cargo","quoted_actor":"Cargo Express","pattern":"The price of {} is €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Cargo","quoted_actor":"Cargo Express","pattern":"{} is priced at €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Ivy Home","quoted_actor":"Ivy Home","pattern":"{} costs €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Ivy Home","quoted_actor":"Ivy Home","pattern":"The price of {} is €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Ivy Home","quoted_actor":"Ivy Home","pattern":"{} is priced at €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Ivy Home","quoted_actor":"Replacement cover for Ivy Home","pattern":"{} costs €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Ivy Home","quoted_actor":"Replacement cover for Ivy Home","pattern":"The price of {} is €63.","gaps":[],"publishable":true,"feedback":[]},
+{"subject":"Ivy Home","quoted_actor":"Replacement cover for Ivy Home","pattern":"{} is priced at €63.","gaps":[],"publishable":true,"feedback":[]}
 ]

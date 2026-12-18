@@ -286,6 +286,66 @@
     "accepted_on_resume": true,
     "accepted_fresh": true
   },
+  "52dd353-to-8c921da-format": {
+    "consistent": true,
+    "debit": 4,
+    "accepted_on_resume": false,
+    "accepted_fresh": false
+  },
+  "8a4c036-cycles": {
+    "n": 24,
+    "matched": 18,
+    "false_approvals": 0,
+    "retained_valid": 10
+  },
+  "8a4c036-formats": {
+    "matched": 48,
+    "false_approvals": 0,
+    "retained_valid": 32
+  },
+  "8a4c036-rates": {
+    "n": 30,
+    "matched": 30,
+    "false_approvals": 0,
+    "retained_valid": 20
+  },
+  "8c921da-cycles": {
+    "n": 24,
+    "matched": 18,
+    "false_approvals": 0,
+    "retained_valid": 10
+  },
+  "8c921da-dynamic": {
+    "passed": 5,
+    "misses": []
+  },
+  "8c921da-fields": {
+    "passed": 6,
+    "misses": []
+  },
+  "8c921da-format-worker": {
+    "observed_both": 18,
+    "valid_published": 9,
+    "wrong_subject": 3,
+    "disputed_published": 0,
+    "p95_ms": 4175.387,
+    "median_ms": 1896.216
+  },
+  "8c921da-formats": {
+    "matched": 48,
+    "false_approvals": 0,
+    "retained_valid": 32
+  },
+  "8c921da-observed": {
+    "passed": 5,
+    "misses": []
+  },
+  "8c921da-rates": {
+    "n": 30,
+    "matched": 28,
+    "false_approvals": 2,
+    "retained_valid": 20
+  },
   "c3d641c-aliases": {
     "correct": 10,
     "n": 10,

@@ -13,10 +13,10 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from audit import evaluate  # noqa: E402
+from audit import archive, evaluate  # noqa: E402
 
 SUITES = ("direct", "followup", "scheduling", "aliases", "fields", "labels", "dimensions",
-          "subjects", "properties", "cross", "formats", "format-worker", "dynamic", "observed", "literal", "passage", "browser", "alias-browser")
+          "subjects", "properties", "cross", "rates", "cycles", "formats", "format-worker", "dynamic", "observed", "literal", "passage", "browser", "alias-browser")
 
 
 def resolve(revision):
@@ -37,7 +37,7 @@ def collect(command, directory, file):
     if file.exists():
         raise FileExistsError(file)
     output = subprocess.check_output([sys.executable, "-I", *command], cwd=directory)
-    json.loads(output)
+    output = archive(json.loads(output))
     file.write_bytes(output)
     score = evaluate(file)
     return {"sha256": sha256(output).hexdigest(), "score": score}

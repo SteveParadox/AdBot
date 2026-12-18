@@ -1,33 +1,8 @@
 {
-  "before": "ea7f568f0c399fcf7420b706e2c0b1efe442bd45",
-  "after": "c3d641c2923bcd58e3a4ea4a817d4b3ab45b20ea",
-  "consistent": true,
-  "prior": {
-    "phase": "prior",
-    "version": 6,
-    "accepted": true,
-    "feedback": [],
-    "reused": [],
-    "units": 3
-  },
-  "resume": {
-    "phase": "resume",
-    "version": 7,
-    "accepted": false,
-    "feedback": [
-      "unsupported_detail for claim 1"
-    ],
-    "reused": [],
-    "units": 6
-  },
-  "clean": {
-    "phase": "clean",
-    "version": 7,
-    "accepted": false,
-    "feedback": [
-      "unsupported_detail for claim 1"
-    ],
-    "reused": [],
-    "units": 3
-  }
+"before":"ea7f568f0c399fcf7420b706e2c0b1efe442bd45",
+"after":"c3d641c2923bcd58e3a4ea4a817d4b3ab45b20ea",
+"consistent":true,
+"prior":{"phase":"prior","version":6,"accepted":true,"feedback":[],"reused":[],"units":3},
+"resume":{"phase":"resume","version":7,"accepted":false,"feedback":["unsupported_detail for claim 1"],"reused":[],"units":6},
+"clean":{"phase":"clean","version":7,"accepted":false,"feedback":["unsupported_detail for claim 1"],"reused":[],"units":3}
 }

@@ -25,14 +25,14 @@ def entry(key, layout, amount, owner="River Trial"):
             "table_value": amount, "table_label": label}
 
 
-async def inspect(left, right, amount, owner, expected):
+async def inspect(left, right, amount, owner, expected, *, supplied=None, question=None):
     from app.agent.answer_scope import research_gaps
     from app.agent.claim_review import completion_digest, publishable, review
     from app.agent.contracts import Claim, Verification
 
-    objective = "What is the price of River Trial?"
+    objective = question or "What is the price of River Trial?"
     contract = {"objective": objective, "success_criteria": [objective]}
-    rows = {"a": entry("a", left, "€18"), "b": entry("b", right, amount, owner)}
+    rows = supplied or {"a": entry("a", left, "€18"), "b": entry("b", right, amount, owner)}
     memory = {"evidence": list(rows.values()), "planning": {"route": "research", "specification": contract,
               "plan": {"subtasks": [{"kind": "verify", "status": "completed"}]}}}
     proposed = Claim(text=rows["a"]["quote"], evidence_ids=["a"])

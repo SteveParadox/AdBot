@@ -13,6 +13,8 @@ This review found a real improvement in checking the two prices behind a numeric
 | v7 | `c3d641c2923bcd58e3a4ea4a817d4b3ab45b20ea` | Scope headings, invalidate previous reviews, recognize measurements and preserve disputes across proposal labels |
 | v8 | `52dd3538c089a4d3725a1e58cef0a1a2b1d66c4e` | Integrated dynamic field identity and typed table review |
 | v9 | `d08b21b62b7b97beb454174eb5750ed25c3eeccd` | Check each sentence of a verbatim comparison passage, on top of v7 |
+| v10 | `8c921daddbf086a478fe341ea4e0a126dea87ee6` | Integrated comparison of typed fields against prose |
+| v11 | `8a4c036f26887226b3dfb03c7785edea98ae323f` | Shared rate and currency parsing |
 
 The reviewer read the production diff and developer tests, then composed [44 controlled cases](cases.tsv) before running the candidate. The cases were frozen in `526611c`. An initial import failed because settings required a local fixture credential. The adapter generated a fresh ephemeral one in `2ab3902`. The cases and expected decisions stayed unchanged. The developer subsequently received that first panel for diagnosis.
 
@@ -102,6 +104,16 @@ The ten alias cases were repeated as twenty real Chromium jobs on v9. Each arm p
 
 The owner transfer checks then kept a matching page title and heading while varying the explicit subject of the cited amount. [subjects.py](subjects.py) found 21/24 wrong price subjects published on v8. All 24 valid controls passed. [properties.py](properties.py) repeated this with four physical attributes. All 16 wrong subjects and all 16 correct subjects passed. These are permutations of eight price and four physical subject pairs. Additional positive and negative controls were frozen separately.
 
+### Cross-format corrections and rates
+
+The v10 tests preserved the six field outcomes and all five cases in each dynamic study. The 48 format combinations all matched the expected decisions. All 16 disputed proposals were vetoed, and all 32 valid controls were retained. The recovery simulation, upgrading from v8 to v10, repeated both specialist checks, raised the debit from two to four, and withheld the disputed result under fresh and resumed execution.
+
+On the full v10 browser worker, both statements were observed in 18/18 jobs. All nine valid answers were published again. None of six disputed answers was published. The three wrong-subject proposals still passed. Median and p95 job times were 1896 and 4175 ms.
+
+[rates.py](rates.py) separates a price's billing period from its magnitude. Two table orientations and five ways to state the monthly period are compared with an equal monthly, different monthly or different annual amount in prose. On v10, a “Price (per month)” caption allowed two conflicting monthly amounts through. v11 matched all 30 decisions and all 48 earlier format checks.
+
+[cycles.py](cycles.py) tests the same three relationships against four other layouts, keeping a field labeled simply “Price” and an explicit monthly interval on its amount. Both v10 and v11 caught all eight disputes but withheld six valid answers. A yearly field with the same owner appeared to contradict the requested monthly field in all three non-prose layouts. These tests are repeated layouts of the same underlying price relationship.
+
 ## Reproduction
 
 The measured setup used Python 3.12.14, Playwright 1.56.0, SQLite 3.53.1 and Linux x86-64 with glibc 2.41. Use a clean environment with the repository's backend test dependencies and Chromium already installed. Use a full local checkout containing the audited commits. Run from the repository root. The replay driver unsets AdBot environment overrides, exports the selected backend via Git into a temporary directory and initializes an ephemeral local database. No external source or provider is needed. Browser runs use a loopback server on an ephemeral port.
@@ -133,6 +145,10 @@ python -I "$d/rerun.py" d08b21b62b7b97beb454174eb5750ed25c3eeccd "$out/v9" \
   --run direct followup scheduling aliases alias-browser cross dimensions labels literal passage \
   --resume-from ea7f568f0c399fcf7420b706e2c0b1efe442bd45 \
   --passage-from c3d641c2923bcd58e3a4ea4a817d4b3ab45b20ea
+python -I "$d/rerun.py" 8c921daddbf086a478fe341ea4e0a126dea87ee6 "$out/v10" \
+  --run formats fields dynamic observed format-worker rates cycles \
+  --format-from 52dd3538c089a4d3725a1e58cef0a1a2b1d66c4e
+python -I "$d/rerun.py" 8a4c036f26887226b3dfb03c7785edea98ae323f "$out/v11" --run rates cycles formats
 ```
 
-[INPUTS](INPUTS) pins the datasets, probes, replay driver and grader. [RESULTS](RESULTS) pins the raw JSON and [summary](summary.json). Filenames begin with the first seven Git characters. A bare hash contains the first direct panel. The suffix identifies the follow-up or other diagnostic. Each rerun writes its own raw results and report to a new output directory. Exclude nondeterministic timing and resource records when comparing browser repeats. The M direct, follow-up, labels, literal, aliases and dimensions reports were independently regenerated byte-for-byte through the replay driver.
+[INPUTS](INPUTS) pins the datasets, probes, replay driver and grader. [RESULTS](RESULTS) pins the raw JSON and [summary](summary.json). Filenames begin with the first seven Git characters. A bare hash contains the first direct panel. The suffix identifies the follow-up or other diagnostic. Each rerun writes its own raw results and report to a new output directory. Exclude nondeterministic timing and resource records when comparing browser repeats. The driver stores raw diagnostic records one per line, normalizing JSON whitespace and preserving original order and values. The v9 direct, follow-up, cross-subject, labels and passage reports were regenerated byte-for-byte after normalization. The M direct, follow-up, labels, literal, aliases and dimensions reports were independently regenerated byte-for-byte through the replay driver.
