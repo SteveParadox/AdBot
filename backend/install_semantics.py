@@ -1,4 +1,4 @@
-"""Operator-only installer for the optional, immutable Apache-2.0 NLI models."""
+"""Operator-only installer for the pinned Apache-2.0 entailment and ranking models."""
 
 import argparse
 import os
