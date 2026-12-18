@@ -2,6 +2,7 @@
 import re
 
 from .integrity import MONEY, NUMBER, PERIOD, counted_labels
+from .measurement_frame import frame
 from .requirements import terms
 
 
@@ -63,9 +64,9 @@ def counted(text, amounts, predicate):
     return False
 
 
-def priced(text, amounts):
+def priced(text, amounts, subject=()):
     """Fail closed on ambiguous prices, unrelated fees and publication years."""
-    if len(amounts) != 1 or _INDIRECT.search(text):
+    if len(amounts) != 1:
         return False
     unit, _ = next(iter(amounts))
     if unit.partition("/")[0] not in MONEY:
@@ -74,6 +75,14 @@ def priced(text, amounts):
         if not number["symbol"] and not number["currency"] and not number["unit"]:
             continue
         before, after = text[:number.start()], text[number.end():]
+        if _INDIRECT.search(text):
+            # A modifier inside a complete named subject is part of the name.
+            # Any modifier attached to the price itself still blocks support.
+            identity = frame(before, after, unit)
+            if (not subject or not identity or identity.attribute != "price" or identity.scope
+                    or terms(identity.subject) != subject
+                    or _INDIRECT.findall(text.casefold()) != _INDIRECT.findall(identity.subject)):
+                continue
         if not _MEASURE.search(before):
             continue
         if re.match(r"\s+[^\W\d_]+", after) and not re.match(

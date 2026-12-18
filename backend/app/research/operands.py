@@ -28,7 +28,7 @@ def disputed_inputs(references, excerpts, contrary, cache, checkpoint=None):
                 if checkpoint:
                     checkpoint()
                 if NUMBER.search(part):
-                    found.update(contrary(part))
+                    found.update(contrary(part, reference=key))
                     if len(found) >= 20:
                         break
             cache[key] = found

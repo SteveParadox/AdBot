@@ -71,3 +71,69 @@ def test_dimension_and_scope_are_distinct_from_units(claim, left, right, valid):
 def test_relation_counterevidence_preserves_value_polarity_time_and_scope(measurement, other, contrary):
     for a, b in ((measurement, other), (other, measurement)):
         assert bool(Observations({"x": {"quote": b}}).contrary(a)) is contrary
+
+
+@pytest.mark.parametrize("description,requested,valid", [
+    ("Firth Plus costs €19.", "Firth Plus", True),
+    ("Firth Plus costs €19.", "Firth", False),
+    ("Firth Plus costs €19 plus tax.", "Firth Plus", False),
+    ("Firth Plus costs at least €19.", "Firth Plus", False),
+    ("Firth costs €19 including service.", "Firth", False),
+    ("Firth costs €19 plus additional fees.", "Firth", False),
+    ("An additional fee costs €19.", "Firth Plus", False),
+])
+def test_only_a_modifier_inside_the_exact_actor_can_be_part_of_a_price_subject(description, requested, valid):
+    from app.research.field_values import priced
+    from app.research.integrity import quantities
+    from app.research.requirements import terms
+
+    assert priced(description, quantities(description), terms(requested)) is valid
+
+
+def test_full_actor_with_modifier_satisfies_coverage_without_a_borrowed_heading():
+    from app.research.coverage import coverage_gaps
+
+    records = {"a": {"quote": "Firth Plus costs €19."}, "b": {"quote": "Highland costs €10."}}
+    proposed = {"text": "Firth Plus costs €9 more than Highland.", "evidence_ids": ["a", "b"]}
+    question = "Compare Firth Plus and Highland on price."
+    assert not coverage_gaps(question, [], [proposed], records)
+    records["a"]["quote"] = "Firth Plus costs €19 plus postage."
+    assert "comparison_scope" in coverage_gaps(question, [], [proposed], records)
+
+
+@pytest.mark.parametrize("field,claim,left,right,valid", [
+    ("weight", "Thera weighs 2 kg more than Cold.", "Thera weighs 9 kg.", "Cold weighs 7 kg.", True),
+    ("weight", "Thera weighs 2 kg more than Cold.", "Thera weighs 9 kg.", "Cold weighs 8 kg.", False),
+    ("weight", "Thera weighs 2 kg more than Cold.", "Thera carries 9 kg.", "Cold carries 7 kg.", False),
+    ("height", "Thera is 2 m higher than Cold.", "Thera is 4 m high.", "Cold is 2 m tall.", True),
+    ("height", "Thera is 2 m higher than Cold.", "Thera is 4 m wide.", "Cold is 2 m long.", False),
+    ("height", "Thera is 2 m higher than Cold.", "Thera is 4 m high.", "Cold is 2 m wide.", False),
+    ("height", "Thera is 2 m higher than Cold.", "The height of Thera is 4 m.", "Cold is 2 m high.", True),
+    ("height", "Thera is 2 m higher than Cold.", "The height of Thera is 4 m.", "Cold was 2 m high.", False),
+])
+def test_discovery_and_coverage_require_an_attributed_dimension(field, claim, left, right, valid):
+    from app.agent.research import comparison_coverage
+    from app.research.coverage import coverage_gaps
+
+    evidence = {key: {"id": key, "quote": quote} for key, quote in zip("ab", [left, right], strict=True)}
+    found = comparison_coverage(list(evidence.values()), ["Thera", "Cold"], [field])
+    question = f"Compare Thera and Cold on {field}."
+    proposed = {"text": claim, "evidence_ids": ["a", "b"]}
+    if valid:
+        assert all(entry[field] for entry in found.values())
+    assert bool(coverage_gaps(question, [], [proposed], evidence)) is not valid
+
+
+@pytest.mark.parametrize("label", ["fact", "inference", "recommendation"])
+@pytest.mark.parametrize("other,disputed", [("Holt costs £20.", False), ("Holt costs £30.", True)])
+def test_relabeling_a_conflict_cannot_restore_it_in_the_final_answer(label, other, disputed):
+    from test_research_graph import research
+
+    engine = research("Stone costs £23.", "Holt costs £20.", other)
+    text = "Stone costs £3 more than Holt."
+    engine.claims = [{"kind": label, "text": text, "evidence": ["0", "1"]}]
+    engine.audit_final_claims()
+    assert bool(engine.evidence_graph["conflicts"]) is disputed
+    assert any(item["text"] == text for item in engine.claims) is not disputed
+    if disputed:
+        assert not engine.verify_objective()["complete"]

@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from functools import cached_property
 import re
 
-from .comparison import RELATION
+from .comparison import RELATION, supported_dimensions
 from .field_values import answer_values, counted, event_time, priced
 from .integrity import MONEY, NUMBER, quantities
 from .ordering import order_request, ordered
@@ -121,7 +121,8 @@ class Part:
             # Currency elsewhere in a sentence could be an ancillary fee.
             # Accept a bare amount only if its label is the requested subject.
             bare = self.currency_label is not None and self.currency_label <= facet.subject
-            return _FREE <= self.words or bool((bare or self.words & _PRICE) and priced(self.text, self.measures))
+            return _FREE <= self.words or bool(
+                (bare or self.words & _PRICE) and priced(self.text, self.measures, facet.subject))
         return not facet.numeric or bool(self.measures)
 
     @cached_property
@@ -413,6 +414,17 @@ def _compared(cells, pairs, evidence):
         mentioned = {subject for subject, label in labels.items() if label & wording}
         if len(mentioned) < 2:
             continue
+        # An amount difference can convey a dimension without the literal
+        # field label. Require two attributable values and the exact result.
+        if len(citations) == 2 and any(cell.predicate - _PRICE for cell in pending):
+            rows = [evidence[key] for key, _, _ in citations]
+            if all(row.get("kind") != "structured" and "table_header" not in row
+                   and "table_owner" not in row for row in rows):
+                quotes = [row["quote"] for row in rows]
+                measured = {(terms(item.subject), terms(item.dimension)) for proposal in proposals
+                            for item in supported_dimensions(proposal.text, quotes)}
+                pending = {cell for cell in pending if cell.temporal or cell.conditional
+                           or (cell.subject, cell.predicate) not in measured}
         for cell in tuple(pending):
             label = labels[cell.subject]
             # A relative clause can state both sides without repeating
