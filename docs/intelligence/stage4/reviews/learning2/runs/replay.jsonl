@@ -1,0 +1,6 @@
+{"case": "field_0", "expected": {"episodes": 1, "uses": 1}, "group": "replay", "observed": {"episodes": 1, "uses": 1}, "pass": true}
+{"case": "field_1", "expected": {"episodes": 1, "uses": 1}, "group": "replay", "observed": {"episodes": 1, "uses": 2}, "pass": false}
+{"case": "field_2", "expected": {"episodes": 1, "uses": 1}, "group": "replay", "observed": {"episodes": 1, "uses": 3}, "pass": false}
+{"case": "mapping_0", "expected": {"episodes": 1, "uses": 1}, "group": "replay", "observed": {"episodes": 1, "uses": 1}, "pass": true}
+{"case": "mapping_1", "expected": {"episodes": 1, "uses": 1}, "group": "replay", "observed": {"episodes": 1, "uses": 1}, "pass": true}
+{"case": "mapping_2", "expected": {"episodes": 1, "uses": 1}, "group": "replay", "observed": {"episodes": 1, "uses": 1}, "pass": true}
