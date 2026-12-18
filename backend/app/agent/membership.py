@@ -15,7 +15,7 @@ from .offline_nli import COUNTER, LocalInference, Unavailable, installed
 from .routing import literal_category, literal_tag, words
 
 
-POLICY_VERSION = "membership-v3.1"
+POLICY_VERSION = "membership-v3.2"
 
 
 def _result(item, verdict="unknown", evidence="", method="insufficient"):

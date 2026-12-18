@@ -65,6 +65,20 @@ _OTHER = _pattern(
     r"build|author|edit|become|requires?|comparing|servicing|alongside|creating|your own|choosing|teaches|"
     r"review|training|hire|based on|costs?|compared|pay|linking|users of"
 )
+# The clause after a recipient or host can describe a separate actor.
+# Keep this distinction even if that actor uses a different inflection or
+# mentions only part of the request.
+_DEPENDENT = re.compile(
+    r"\b(?:(?:for|with|by) (?:(?:a|an|the|your|their) )?(?:"
+    r"(?:separate|existing|external|third-party|another)|use (?:in|by|on|with))|"
+    r"(?:for|by) (?:[\w'-]+ ){0,2}[\w'-]+(?<!s)s (?:who|whose|that|(?:on )?[\w'-]+ing))\b"
+)
+_UNANSWERED = re.compile(
+    r"(?:^|[.!?;] )(?:please )?(?:ask|inquire|enquire|contact|call|check) [^.!?;]{0,48}"
+    r"\b(?:who|what|which|where|how|whether|about|if|to discuss)\b"
+)
+_CURRENT_OFFER = _pattern(r"offers?|includes?|provides?|sell(?:s)?|suppl(?:y|ies)")
+_IRREALIS = _pattern(r"may|might|will|would|if|unless|could|planned|proposed|used to|pending")
 _TRANSFER = _pattern(r"(?:for|to|by|from|with) (?:[\w'-]+ ){1,5}who(?:se|m)?")
 _ACCOMPANIMENT = re.compile(
     r"^(?P<primary>[\w'-]+(?: [\w'-]+){0,4}) with (?:an?|the)(?: [\w'-]+){0,3}$"
@@ -169,8 +183,32 @@ def _conditional_identity(text, subject):
     return False
 
 
+def _other_actor(text, subject):
+    """Does all the shared evidence concern a user or host of this item?"""
+    if _DEPENDENT.search(subject):
+        return False
+    sought = _terms(subject)
+    for match in _DEPENDENT.finditer(text):
+        before = text[:match.start()]
+        if not _terms(before) or sought & _terms(before):
+            continue
+        complement = text[match.end():]
+        clause, *rest = re.split(r"[.!?;]|\b(?:but|also|however)\b", complement, maxsplit=1)
+        if rest and sought & _terms(rest[0]):
+            continue
+        if len(sought & _terms(clause)) >= 2 or _noun(subject).search(clause):
+            return True
+    return False
+
+
 def _needs_detail(text):
     for clue in _NEEDS_DETAIL.finditer(text):
+        # A current offer can be delivered on demand. Do not infer a
+        # present offer from an open question or an unfulfilled condition.
+        if clue[0] in {"on request", "upon request"}:
+            lead = re.split(r"[.!?;]", text[:clue.start()])[-1]
+            if _CURRENT_OFFER.search(lead) and not _IRREALIS.search(lead) and not has_denial(lead):
+                continue
         # A prediction about an uncertain event can itself be a present
         # capability. Uncertainty about deployment still vetoes the claim.
         if clue[0] in {"could", "might", "expected to"} and _EVENT.search(text[:clue.start()]):
@@ -220,7 +258,10 @@ def _conflicting(text, denied, mention, *, direct, secondary):
     incompatible = _INCOMPATIBLE.search(second)
     if (_ATTRIBUTED.search(second) and (denied or incompatible)) or (mention and incompatible and denied):
         return True
+    # Shared pieces of unrelated hyphenated words are not repeated claims.
     repeated = (_terms(first) & _terms(second)) - {"item", "model", "one", "product", "service"}
+    for part in (first, second):
+        repeated &= {_stem(value) for value in re.findall(r"[\w'-]+", part)}
     reversed_claim = mention and mention.start() > len(first) and has_denial(first)
     if (mention and not secondary and repeated & _terms(mention[0])
             and has_denial(second) and _EXCLUSIVE.search(second)):
@@ -280,7 +321,8 @@ def read(item, subject):
     external = bool(_OTHER.search(relation) or _TRANSFER.search(lead.rsplit(",", 1)[-1]))
     tail = text[mention.end():] if mention else ""
     has_boundary = re.match(
-        r"$|[.,;:!?]|\s+(?:for|with|that|which|and|or|from|by|to|in|as|including|combined|included|together)\b",
+        r"$|[.,;:!?]|\s+(?:for|with|that|which|and|or|from|by|to|in|as|including|combined|included|together|"
+        r"works? with|connects? to|integrates? with|fits? (?:on|into))\b",
         tail,
     )
     joint = lead.endswith(" and") and _COMBINATION.match(tail) and not role
@@ -292,7 +334,9 @@ def read(item, subject):
     conditional = "if" in text and _conditional_identity(text, subject)
     incomplete = bool(conditional or _PREREQUISITE.search(text) or "?" in text or status_only(text) or _needs_detail(text)
                       or len(missing) > 1 or any(_topic_only(text, value) for value in audiences))
-    secondary = external or bool(role and not direct and not incomplete)
+    if not direct and (missing_scope or _terms(subject) - seen) and _UNANSWERED.search(text):
+        incomplete = True
+    secondary = external or bool(not direct and not incomplete and (role or _other_actor(text, subject)))
     conflict = retracted(text) or _conflicting(text, denied, mention, direct=direct, secondary=secondary)
     weak = bool(_PROMOTIONAL.search(lead if direct else text))
     explicit = bool(direct and offer and not denied and not role and
