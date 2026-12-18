@@ -3,29 +3,28 @@
 from fractions import Fraction
 import re
 
-from .integrity import MONEY, _measurements, numerical_support, qualifiers, quantities, rate_periods
+from .integrity import NUMBER, _RATE, numerical_support, qualifiers, quantities, rate_periods
+from .measurement_frame import compatible, frame, name, subject
+from .statements import statements
 
 
 RELATION = re.compile(
     r"\b(more expensive|less expensive|more|higher|greater|costlier|less|lower|cheaper|fewer)\s+than\b", re.I
 )
 _HIGHER = {"more", "higher", "greater", "more expensive", "costlier"}
-_SKIP = {"the", "a", "an", "of", "is", "are", "was", "were", "it", "its", "price", "cost", "costs", "for", "in"}
-
-
-def _words(text):
-    return [word.casefold() for word in re.findall(r"[^\W_]+", text)
-            if word.casefold() not in _SKIP or word == "A"]
+_PRICE = {"cheaper", "costlier", "more expensive", "less expensive"}
 
 
 def _operand(quote):
-    # Bind a subject to the actual value-bearing clause. A name elsewhere
-    # in the same paragraph cannot establish attribution.
-    pieces = list(_measurements(quote))
-    if len(pieces) != 1:
+    # Keep the full sentence, including conditions separated by commas.
+    # A name in another sentence cannot establish attribution.
+    pieces = [part for part in statements(quote) if NUMBER.search(part)]
+    if len(pieces) != 1 or qualifiers(quote):
         return None
-    part, values, _ = pieces[0]
-    if len(values) != 1 or qualifiers(quote):
+    part = pieces[0]
+    amounts = list(NUMBER.finditer(part))
+    values = quantities(part)
+    if len(amounts) != 1 or len(values) != 1:
         return None
     unit, value = next(iter(values))
     if (not unit or unit.startswith("ambiguous_") or unit in {"version", "date"}
@@ -33,7 +32,10 @@ def _operand(quote):
         return None
     if (periods := rate_periods(quote)) and periods != {unit.partition("/")[2]}:
         return None
-    return set(_words(part)), unit, Fraction(value)
+    amount = amounts[0]
+    identity = frame(part[:amount.start()], part[amount.end():], unit)
+    if identity:
+        return identity, unit, Fraction(value)
 
 
 def relative_comparison(claim):
@@ -41,6 +43,47 @@ def relative_comparison(claim):
     relation = RELATION.search(claim)
     if relation and not re.match(r"\s*[$£€₦+\d-]", claim[relation.end():]):
         return relation
+
+
+def _request(claim, relation, unit=None, scope=""):
+    left, right = claim[:relation.start()], claim[relation.end():].strip(" .!;")
+    amounts = list(NUMBER.finditer(left))
+    if len(amounts) > 1 or NUMBER.search(right) or RELATION.search(right):
+        return None
+    amount = amounts[0] if amounts else None
+    requested = frame(left[:amount.start()] if amount else left, left[amount.end():] if amount else "", unit)
+    if not requested or requested.scope:
+        return None
+    if relation[1].casefold() in _PRICE:
+        if requested.attribute not in {"value", "price"}:
+            return None
+        requested = requested._replace(attribute="price")
+    other = name(right)
+    if scope:
+        if not other.endswith(" " + scope):
+            return None
+        other = other[:-len(scope)].strip()
+    if unit and (rate := _RATE.search(other)) and rate.end() == len(other):
+        if rate_periods(other) != {unit.partition("/")[2]}:
+            return None
+        other = other[:rate.start()].strip()
+    if other and other != requested.subject:
+        return requested, other
+
+
+def stated_order(text):
+    """Index opposite directions without assuming that a delta is a source value."""
+    if len(text) > 500 or "than" not in text.casefold() or not (relation := relative_comparison(text)):
+        return None
+    pair = _request(text, relation)
+    if not pair or qualifiers(text):
+        return None
+    first, second = pair
+    if first.attribute == "value":
+        return None
+    names = tuple(sorted((first.subject, second)))
+    higher = relation[1].casefold() in _HIGHER
+    return (first.attribute, first.past, names, tuple(sorted(rate_periods(text)))), higher == (names[0] == first.subject)
 
 
 def comparison_number_supported(claim, quotes, subjects=()):
@@ -51,34 +94,29 @@ def comparison_number_supported(claim, quotes, subjects=()):
     literal = " ".join(claim.split()).rstrip(".")
     if any(literal == " ".join(quote.split()).rstrip(".") for quote in quotes):
         return True
-    left, right = claim[:relation.start()], claim[relation.end():]
-    expected = quantities(left)
-    if (len(expected) > 1 or quantities(right) or len(quotes) != 2 or qualifiers(claim)
-            or RELATION.search(right) or re.search(r"(?<=[.!?;])\s+", claim)):
+    if len(quotes) != 2 or qualifiers(claim) or re.search(r"(?<=[.!?;])\s+", claim):
         return False
-    lhs, rhs = _words(left), _words(right)
-    if subjects:
-        names = set().union(*(_words(name) for name in subjects))
-        lhs, rhs = set(lhs) & names, set(rhs) & names
-    else:
-        # Without explicit entities, require a common subject prefix.
-        lhs, rhs = set(lhs[:1]), set(rhs[:1])
     a, b = map(_operand, quotes)
-    if not a or not b or a[1] != b[1]:
+    if not a or not b or a[1] != b[1] or a[0][1:] != b[0][1:]:
         return False
-    if (requested := rate_periods(claim)) and requested != {a[1].partition("/")[2]}:
+    unit = a[1]
+    if (requested := rate_periods(claim)) and requested != {unit.partition("/")[2]}:
         return False
-    direction = relation[1].casefold()
-    if (direction in {"cheaper", "costlier", "more expensive", "less expensive"}
-            or re.search(r"\b(?:costs?|prices?)\b", left, re.I)) and a[1].split("/")[0] not in MONEY:
+    pair = _request(claim, relation, unit, a[0].scope)
+    if not pair or not compatible(pair[0], a[0], unit):
         return False
-    for (first, unit, x), (second, _, y) in ((a, b), (b, a)):
-        # A short label may omit a modifier present in the declared
-        # subject, but it must still distinguish its side of the comparison.
-        if (not (lhs - rhs) & (first - second) or not (rhs - lhs) & (second - first)
-                or (lhs - rhs) & (second - first) or (rhs - lhs) & (first - second)):
+    names = tuple(name(item) for item in subjects)
+    lhs, rhs = subject(pair[0].subject, names), subject(pair[1], names)
+    if not lhs or not rhs or lhs == rhs:
+        return False
+    for (first, _, x), (second, _, y) in ((a, b), (b, a)):
+        if subject(first.subject, names) != lhs or subject(second.subject, names) != rhs:
             continue
-        change = x - y if direction in _HIGHER else y - x
+        change = x - y if relation[1].casefold() in _HIGHER else y - x
+        left = claim[:relation.start()]
+        expected = quantities(left)
+        if len(expected) > 1 or bool(expected) != bool(NUMBER.search(left)):
+            return False
         if not expected:
             return change > 0
         delta_unit, delta = next(iter(expected))

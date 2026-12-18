@@ -8,9 +8,10 @@ from collections import defaultdict
 from decimal import Decimal
 import re
 
-from .comparison import comparison_number_supported
+from .comparison import comparison_number_supported, stated_order
 from .integrity import MONEY, NUMBER, PERIOD, quantities, quoted_support, table_statements
-from .operands import depends_on_operands, disputed_inputs, price_identity, price_label
+from .measurement_frame import denied_frame, frame as measurement_frame, price_label
+from .operands import depends_on_operands, disputed_inputs
 from .ranking import supporting_lineages
 from .statements import NEGATION, OUTCOMES, anchors, canonical_status, named, property_value, statements, subject_supported
 
@@ -48,6 +49,8 @@ def _statements(text):
             continue
         if field := property_value(sentence):
             yield ("different_value", "property", field[0]), field[1]
+        if order := stated_order(sentence):
+            yield ("opposite_polarity", "order", order[0]), order[1]
         assertion = canonical_status(sentence)
         words = tuple("every" if word == "any" else word
                       for word in re.findall(r"\w+|[%$£₦€]", NEGATION.sub("", assertion).casefold())
@@ -64,7 +67,7 @@ def _statements(text):
                 yield ("opposite_polarity", family, frame), positive != negated
         period, sentence = _period_frame(sentence)
         matches = list(NUMBER.finditer(sentence))
-        if len(matches) != 1 or NEGATION.search(sentence):
+        if len(matches) != 1:
             continue
         match = matches[0]
         values = quantities(sentence)
@@ -74,6 +77,17 @@ def _statements(text):
         prefix = sentence[: match.start()]
         if unit in {"version", "date"} or unit.startswith("ambiguous_") or not unit and not COUNT.search(prefix):
             continue
+        # Removing a leading time clause can leave a comma. The date
+        # remains mandatory in both the polarity and the measurement key.
+        lead = prefix.lstrip(" ,") if period else prefix
+        negative = bool(NEGATION.search(sentence))
+        identify = denied_frame if negative else measurement_frame
+        if identity := identify(lead, sentence[match.end():], unit):
+            yield ("opposite_polarity", "amount", identity, unit, period, value), negative
+            if not negative:
+                yield ("different_value", "measurement", identity, unit, period), value
+        if negative:
+            continue
         frame = tuple("is" if word in {"equals", "equal"} else word for word in
                       re.findall(r"\w+|#", (prefix + " # " + sentence[match.end() :]).casefold()))
         if 3 <= len(frame) <= 48:
@@ -81,11 +95,6 @@ def _statements(text):
             if unit.partition("/")[0] in MONEY:
                 if labels := price_label(frame):
                     yield ("different_value", "price", labels, unit, period), value
-                # A leading time clause can leave a separator after its
-                # date is bound, e.g. "In 2023, the price of ...".
-                lead = prefix.lstrip(" ,") if period else prefix
-                if identity := price_identity(lead, sentence[match.end():], unit):
-                    yield ("different_value", "stated_price", identity, unit, period), value
 
 
 class Observations:
