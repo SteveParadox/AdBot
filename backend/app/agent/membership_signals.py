@@ -465,6 +465,13 @@ def _conflicting(text, denied, mention, *, direct, secondary, subject="", audien
     if len(parts) < 2:
         return False
     first, second = parts
+    # A restriction to an accessory or a reference can rebut an otherwise
+    # independent offer. A separate accessory included as well cannot.
+    if mention and any(
+        _EXCLUSIVE.search(clause) and secondary_role(clause, subject)
+        for clause in _CLAUSES.split(text)
+    ):
+        return True
     if _REVERSAL.search(second):
         return True
     incompatible = _INCOMPATIBLE.search(second)
