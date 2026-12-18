@@ -1,0 +1,80 @@
+"""Alternative purchase wording, unit composition and seller-to-item assignments."""
+
+import pytest
+
+from app.research.evidence import rank_products
+from app.research.shopping_request import distinct, purchase_request
+from test_shopping_verification import add, assert_verdict, purchase
+
+
+@pytest.mark.parametrize("text,unit,count", [
+    ("Find 2 stores selling paper cutters below €40", "sellers", 2),
+    ("Locate at least three shops that carry paper cutters", "sellers", 3),
+    ("Recommend two vendors supplying paper cutters", "sellers", 2),
+    ("Find four suppliers of paper cutters", "sellers", 4),
+    ("Show two dealers who sell paper cutters in London", "sellers", 2),
+    ("Get me five different offers for paper cutters below €40", "offers", 5),
+    ("Show at least two prices for a paper cutter", "offers", 2),
+    ("Find two in-stock paper cutters under €40", "products", 2),
+    ("Get me at least 2 different paper cutters for under €50", "products", 2),
+    ("Find two paper cutters priced below €500 from different stores", "products", 2),
+    ("Give me two recommendations for paper cutters", "products", 2),
+    ("Find 2 paper cutter models for less than €300", "products", 2),
+    ("Find two paper cutters up to €500 in Europe", "products", 2),
+])
+def test_inventory_unit_and_target_do_not_depend_on_modifier_order(text, unit, count):
+    request = purchase_request(text)
+    assert (request.minimum, request.unit, request.subject) == (count, unit, ("paper", "cutter"))
+    assert not request.unresolved
+
+
+@pytest.mark.parametrize("question,limit,expected", [
+    ("List two vendors selling fountains at most €70", "60", True),
+    ("List two vendors selling fountains at most €70", "80", False),
+    ("Get me two in-stock fountains for less than €60", "55", True),
+    ("Get me two in-stock fountains for less than €60", "65", False),
+    ("List two shops that sell a fountain under €50", "48", True),
+    ("List two shops that sell a fountain under €50", "52", False),
+])
+async def test_subordinate_product_clauses_keep_the_original_unit(question, limit, expected):
+    session = purchase(question)
+    add(session, 1, retailer="Hill House")
+    add(session, 2, model="A9", retailer="West Yard", price=limit)
+    unit = "products" if "in-stock" in question else "sellers"
+    await assert_verdict(session, 2 if expected else 1, expected, unit=unit)
+
+
+@pytest.mark.parametrize("kind", ["sellers", "offers"])
+async def test_the_same_model_requires_a_common_witness(kind):
+    session = purchase(f"Find 2 {kind} for the same model under €50")
+    add(session, 1)
+    add(session, 2, model="V3")
+    await assert_verdict(session, 1, False, unit=kind)
+
+
+def test_distinct_pairs_can_require_reassignment():
+    session = purchase("Find 2 fountains under €50 from different sellers")
+    add(session, 1, model="A", retailer="Shop One", price="10")
+    add(session, 2, model="B", retailer="Shop One", price="11")
+    add(session, 3, model="A", retailer="Shop Two", price="15")
+    request = purchase_request(session.question.question)
+    ranked = rank_products(session.products, session.question.question)
+    selected = distinct(request, ranked)
+    assert {(p["model"], p["retailer"]) for p in selected} == {("A", "Shop Two"), ("B", "Shop One")}
+
+
+def test_ranked_duplicates_do_not_consume_the_observation_window():
+    session = purchase("Find 2 fountains below €90")
+    add(session, 1)
+    first = session.products[0]
+    repeated = [{**first, "url": f"https://market{i}.org/show", "retailer": f"Shop {i}"} for i in range(50)]
+    second = {**first, "model": "A77", "price": "70"}
+    ranked = rank_products([*repeated, second], session.question.question)
+    assert len(ranked) == 20
+    assert [p["model"] for p in ranked[:2]] == ["R28", "A77"]
+
+
+def test_distributed_or_disjoint_groups_cannot_be_verified_by_one_total():
+    for text in ("Find two clocks and three umbrellas", "Find two clocks per seller",
+                 "Find one item from each of three stores"):
+        assert purchase_request(text).unresolved

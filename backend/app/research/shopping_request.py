@@ -9,15 +9,16 @@ from ..agent.cardinality import requested_bounds
 from .ranking import domain_group
 from .shopping import norm, valid_gtin
 
-_SELLERS = {"seller", "shop", "vendor", "store", "retailer", "merchant"}
+_SELLERS = {"seller", "shop", "vendor", "store", "retailer", "merchant", "supplier", "dealer", "distributor"}
 _OFFERS = {"offer", "price", "deal", "listing", "quote"}
 _GENERIC = {"item", "product", "option", "result", "choice", "model", "recommendation", "suggestion", "alternative"}
+_UNITS = _SELLERS | _OFFERS | _GENERIC
 _EXCLUDE = {"source", "citation", "reference", "fact", "detail"}
 _MODIFIERS = re.compile(
     r"^(?:(?:different|distinct|separate|unique|qualifying|matching|eligible|verified|suitable|individual|"
     r"best|top|cheapest|affordable|available|in.stock|brand new|new|used|refurbished) )+")
 _COMMAND = re.compile(
-    r"\b(?:compare|recommend|shortlist|suggest|buy|shop for|search for|i (?:need|want|would like)|"
+    r"\b(?:compare|recommend|shortlist|suggest|buy|get|shop for|search for|i (?:need|want|would like)|"
     r"i(?:'m| am) looking for|what are|which are) ")
 _PROPERTY = re.compile(
     r"\b\d+(?:\.\d+)?\s*(?:[gmtk]i?b|[kmg]?hz|[km]g|mm|cm|inches|years?|hours?|watts?)\b")
@@ -25,8 +26,13 @@ _BOUNDARY = re.compile(
     r" (?:below|under|up(?: to)?|at most|costing|priced?|less than|no more than|cheaper than|"
     r"budget|within|in|from|with|for|that|and|near|by|across|available|each|to|including|at)\b|[.!?,;:<>≤]")
 _SAME = re.compile(r"\b(?:the )?same (?:product|model|item)\b")
-_SEPARATE = re.compile(r"\b(?:distinct|different|separate|unique) (?:sellers|stores|retailers|shops|vendors)\b")
+_SEPARATE = re.compile(r"\b(?:distinct|different|separate|unique) (?:" + "|".join(sorted(_SELLERS)) + r")s\b")
 _STOCK = re.compile(r"\b(?:in[ -]stock|immediately available|available (?:now|immediately))\b")
+_RELATION = re.compile(
+    r"\b((?:" + "|".join(sorted(_UNITS)) + r")s?) (?:(?:that|who|which) )?"
+    r"(?:of|for|sell(?:s|ing)?|offer(?:s|ing)?|stock(?:s|ing)?|"
+    r"carr(?:y|ying|ies)|suppl(?:y|ying|ies)|provid(?:e|es|ing)) (?:(?:a|an|the) )?")
+_DISTRIBUTED = re.compile(r"\b(?:each of|from each|per (?:" + "|".join(sorted(_SELLERS)) + r"))\b")
 
 
 def _singular(term):
@@ -42,8 +48,8 @@ def _label(text):
 
 
 def _subject(text):
-    words = _label(_MODIFIERS.sub("", _BOUNDARY.split(text, 1)[0].strip()))
-    if words and words[-1] in _OFFERS | _SELLERS | _GENERIC:
+    words = _label(_MODIFIERS.sub("", _BOUNDARY.split(" " + text, 1)[0].strip()))
+    if words and words[-1] in _UNITS:
         words = words[:-1]
     return words
 
@@ -84,9 +90,20 @@ class Purchase:
 def purchase_request(question):
     """Parse only user text. Quantities about sources and technical units have other checks."""
     text = " ".join(question.casefold().split())
-    request = _COMMAND.sub("find ", _PROPERTY.sub("", text))
+    request = _COMMAND.sub("find ", _PROPERTY.sub("", _STOCK.sub("", text)))
     request = re.sub(r"\b(find|show|give|locate) (?:me )?an? (?!list of )", r"\1 one ", request)
-    minimum, maximum, unresolved = 1, None, False
+    # In "stores offering drills" the quantified head is the store.
+    # Preserve the object as a separate filter on each store's offer.
+    objects = defaultdict(set)
+
+    def relation(match):
+        noun = _singular(match[1])
+        if target := _subject(match.string[match.end():]):
+            objects[noun].add(target)
+        return match[1] + " for "
+
+    request = _RELATION.sub(relation, " ".join(request.split()))
+    minimum, maximum, unresolved = 1, None, bool(_DISTRIBUTED.search(text))
     kinds, subjects = set(), set()
     for bound in requested_bounds(request):
         phrase = _BOUNDARY.split(bound.subject, 1)[0].strip()
@@ -95,6 +112,8 @@ def purchase_request(question):
         if noun in _EXCLUDE:
             continue
         kinds.add("sellers" if noun in _SELLERS else "offers" if noun in _OFFERS else "products")
+        if noun in objects and not _SAME.search(text):
+            subjects.update(objects[noun])
         if subject := _subject(phrase):
             subjects.add(subject)
         minimum = max(minimum, bound.minimum)
@@ -103,10 +122,6 @@ def purchase_request(question):
         unresolved |= bound.needs_review
     unit = sorted(kinds)[0] if kinds else "products"
     same = bool(_SAME.search(text))
-    if not subjects and not same and unit in {"offers", "sellers"}:
-        if target := re.search(r"\b\w+ for (?:(?:a|an|the) )?(.+)$", text):
-            if subject := _subject(target[1]):
-                subjects.add(subject)
     unresolved |= len(kinds) > 1 or len(subjects) > 1 or maximum is not None and maximum < minimum
     subject = sorted(subjects)[0] if len(subjects) == 1 else ()
     return Purchase(unit, minimum, maximum, subject, unresolved, bool(_STOCK.search(text)), same,
