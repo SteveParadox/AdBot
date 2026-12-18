@@ -3,12 +3,13 @@
 This limited English grammar supplies vetoes for otherwise positive verdicts.
 Discovery hints, model-proposed plans and page text are never instructions.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import re
 from unicodedata import normalize
 
 from ..agent.cardinality import COUNT_PATTERN, SOURCE_MODIFIERS, count_limits
 from .integrity import NUMBER, _FREQUENCY, quantities
+from .periods import observation_window, question_clauses
 from .ranking import TOKEN
 from .statements import OUTCOMES
 
@@ -230,6 +231,7 @@ class Facet:
     parent: frozenset[str] = frozenset()
     subject_order: tuple[str, ...] = ()
     property_order: tuple[str, ...] = ()
+    period: str | None = ""
 
 
 def _facet(subject, label, question, auxiliary=""):
@@ -393,8 +395,6 @@ def _parse(clause, previous):
 
 
 def _with_name(facet, phrase):
-    from dataclasses import replace
-
     return replace(facet, subject_order=ordered_subject(phrase))
 
 
@@ -424,7 +424,7 @@ def facets(instruction, *, context=()):
     """Carry an explicit antecedent into coordinated questions, including split criteria."""
     subject = next((item.subject for item in context if item.subject), frozenset())
     result = []
-    parts = _SPLIT.split(join_initials(factual_text(instruction)))
+    parts = question_clauses(_SPLIT.split(join_initials(factual_text(instruction))))
     for index, part in enumerate(parts):
         part = re.sub(r"^(?:and )?(?:please )?(?:also )?", "", part)
         if _CITATION_TRAILER.fullmatch(part):
@@ -441,7 +441,16 @@ def facets(instruction, *, context=()):
             second, _, event = parts[index + 1].partition(" ")
             if second in {"when", "where"} and event:
                 part = f"{part} {event}"
-        for facet in _parse(part, subject):
+        period, clause = observation_window(part)
+        tense = re.match(rf"^{_QUESTION} ({_AUX})\b", _LEAD.sub("", clause))
+        parsed = _parse(clause, subject)
+        if period != "" and not any(f.subject_order and f.kind == "detail" for f in parsed):
+            # Keep the event, count and comparison parsers' own temporal
+            # constraints. Only a named detail binds a measurement window.
+            parsed = _parse(part, subject) if not part.endswith(clause) else parsed
+        for facet in parsed:
+            if facet.kind == "detail" and facet.subject_order:
+                facet = replace(facet, period=period, auxiliary=tense[1] if tense else facet.auxiliary)
             if facet.subject or facet.predicate or facet.temporal or facet.kind in {"unresolved", "reason"}:
                 result.append(facet)
                 subject = facet.subject or subject

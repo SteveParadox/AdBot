@@ -18,6 +18,7 @@ from .field_values import (
 from .integrity import MONEY, NUMBER, event_precision, quantities, rate_periods
 from .measurement_frame import _PHYSICAL, scalar_units
 from .ordering import order_request, ordered
+from .periods import observation_window
 from .ranking import TOKEN, domain_group, supporting_lineages
 from .requirements import (
     comparison_facets, fact_limits, facets, join_initials, normalized, ordered_subject, proposition, source_limit, terms,
@@ -100,12 +101,16 @@ class Part:
         return declared_status(self.text)
 
     @cached_property
+    def window(self):
+        return observation_window(self.text)
+
+    @cached_property
     def measured(self):
         if self.field:
             owner = ordered_subject(self.field.owner or self.field.label)
             label = self.field.label if self.field.owner else self.field.header
             return measured_field(owner, label, self.field.value)
-        return measurement(self.text, self.measures, self.field_owner)
+        return measurement(self.window[1], self.measures, self.field_owner)
 
     @cached_property
     def rates(self):
@@ -120,6 +125,14 @@ class Part:
         if facet.kind == "unresolved" or not facet.subject <= self.words | context:
             return False
         if facet.subject_order and facet.kind == "detail" and facet.predicate:
+            if facet.period is None or (facet.period and facet.period != self.window[0]):
+                return False
+            if facet.predicate & _DIMENSIONS:
+                if self.window[0] != facet.period:
+                    return False
+                if facet.auxiliary or not facet.period:
+                    if self.measured.past != (facet.auxiliary in {"did", "was", "were"}):
+                        return False
             owner, requested = self.measured.owner, facet.subject_order
             if self.exact_property(facet) and not facet.predicate & _PRICE:
                 # A multi-word label can also parse as an independent noun

@@ -110,7 +110,6 @@ def counted(text, amounts, predicate):
     return False
 
 
-_OWNER_DATE = re.compile(r"^(?:in|on|as of|during) (?:\d{4}(?:-\d\d-\d\d)?)[, ]+")
 _NOMINAL = re.compile(r"^(?:the )?(?P<label>(?:[\w-]+ ){1,4}?)of (?P<owner>.+) (?:is|was|equals?|totals?)$")
 _POSSESSIVE = re.compile(r"^(?P<owner>.+)['’]s (?P<label>(?:[\w-]+ ){1,4})(?:is|was|equals?|totals?)$")
 _DIRECT = re.compile(r"(?:(.+?) )?(?:costs|weighs|is(?: priced at)?) ", re.I)
@@ -160,6 +159,7 @@ def measured_clauses(text):
 class Measurement(NamedTuple):
     owner: tuple[str, ...] = ()
     dimension: str = ""
+    past: bool = False
 
 
 def measured_field(owner, label, value):
@@ -185,7 +185,7 @@ def measurement(text, amounts, field_owner):
     for number in NUMBER.finditer(text):
         if not (number["symbol"] or number["currency"] or number["unit"]):
             continue
-        prefix = _OWNER_DATE.sub("", normalized(text[:number.start()]))
+        prefix = normalized(text[:number.start()])
         if len(prefix) > 240:
             break
         value = text[number.start():].rstrip(" .!")
@@ -196,7 +196,7 @@ def measurement(text, amounts, field_owner):
             prefix = label + " is"
         identity = frame(prefix, text[number.end():], typed[0])
         # A physical rate can describe change, never a scalar dimension.
-        dimension = (identity.dimension or "") if identity and "/" not in typed[0] else ""
+        dimension = (identity.physical or "") if identity and "/" not in typed[0] else ""
         for syntax in (_NOMINAL, POSSESSION, _POSSESSIVE):
             if match := syntax.fullmatch(prefix):
                 label = match["label"].strip().removeprefix("measured ")
@@ -207,9 +207,9 @@ def measurement(text, amounts, field_owner):
                 owner = ordered_subject(identity.subject if syntax is POSSESSION and identity else match["owner"])
                 if not identity or identity.attribute == "of":
                     return measured_field(owner, label, value)
-                return Measurement(owner, dimension)
+                return Measurement(owner, dimension, identity.past)
         if identity and (dimension or identity.attribute in {"price", "value"}):
-            return Measurement(ordered_subject(identity.subject), dimension)
+            return Measurement(ordered_subject(identity.subject), dimension, identity.past)
         break
     return Measurement()
 

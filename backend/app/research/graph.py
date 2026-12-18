@@ -13,6 +13,7 @@ from .measurement_frame import (
     Frame, canonical_quantity, denied_frame, frame as measurement_frame, numbered_amount, observed_subject, price_label,
 )
 from .operands import depends_on_operands, disputed_inputs
+from .periods import observation_window
 from .ranking import supporting_lineages
 from .requirements import join_initials
 from .statements import NEGATION, OUTCOMES, anchors, canonical_status, named, property_value, statements, subject_supported
@@ -24,6 +25,9 @@ _WORDS = re.compile(r"\w+|[%$£₦€+#&/-]|\.(?=\w)")
 
 def _period_frame(sentence):
     """Permit equivalent date positions while keeping periods distinct."""
+    period, body = observation_window(sentence)
+    if period and NUMBER.search(body):
+        return period, body
     periods = list(PERIOD.finditer(sentence))
     if len(periods) == 1:
         date = periods[0]

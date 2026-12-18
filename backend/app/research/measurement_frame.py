@@ -16,7 +16,12 @@ class Frame(NamedTuple):
     @property
     def dimension(self):
         """Only a current, unqualified physical measurement fills a dimension on its own."""
-        if not self.past and not self.scope and self.attribute in _PHYSICAL:
+        if not self.past:
+            return self.physical
+
+    @property
+    def physical(self):
+        if not self.scope and self.attribute in _PHYSICAL:
             return self.attribute
 
 
@@ -41,7 +46,7 @@ def scalar_units(label):
     Use the full qualified label for subject binding and disputes. Checking
     a measurement family alone cannot establish *which* part was measured.
     """
-    head = re.sub(r" (?:rating|input|output)$", "", label).rpartition(" ")[-1]
+    head = re.sub(r" (?:rating|input|output|gain|loss|difference|change|variation)$", "", label).rpartition(" ")[-1]
     return _SCALARS.get(head)
 
 
