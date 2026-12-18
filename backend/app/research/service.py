@@ -186,6 +186,11 @@ class Research:
             if self.metrics["model_calls"] >= self.budget.calls or self.token_count + estimate > self.budget.tokens:
                 raise ModelBudgetExceeded("Research model budget exhausted")
             binding = (previous or {}).get("hint_binding")
+            if (binding is not None and self.charge is not None
+                    and getattr(self.charge, "checks_memory_admission", False) is not True):
+                # A custom usage callback may store every keyword as a
+                # counter. It cannot authorize replay of private history.
+                raise HintsRevoked
             if binding is not None and self.charge is None:
                 # Direct research has no durable worker ledger to fence admission.
                 from ..cognition.memory.service import Scope

@@ -11,8 +11,8 @@ from PIL import Image
 from app.agent.model import ModelProvidersUnavailable
 from app.agent.model_context import request_estimate
 from app.agent.runner import AgentRunner
-from app.cognition.memory import integration, service
-from app.db import AgentMemory, AgentTask, Job, MemoryEntry, ResearchTask, transaction
+from app.cognition.memory import embeddings, integration, service
+from app.db import AgentMemory, AgentTask, Job, MemoryEntry, ResearchTask, Website, transaction
 from app.jobs import claim
 from app.research.runner import ResearchRunner
 from app.research.service import Research
@@ -73,6 +73,42 @@ def packed(body):
 def erase(runner):
     with transaction() as session:
         service.forget(session, service.Scope(OWNER, runner.memory_namespace), [runner.hints[0]["id"]])
+
+
+@pytest.mark.parametrize("source", ["site", "workspace", "task"])
+async def test_revalidating_recalled_hints_preserves_rank_and_retrieval_count(
+        client, target, providers, monkeypatch, source):
+    runner, payload = worker(client, target)
+    with transaction() as session:
+        add(session, "The Elm River tugboats use the west landing.")
+        add(session, "Elm River tugboats dock near the fish market.", namespace=target["id"],
+            access="task", task_id=runner.id)
+    hints = (await embeddings.recall(OWNER, target["id"], GOAL, runner.id, lease_token=runner.token))["items"]
+    assert len(hints) == 3
+    payload["historical_hints"] = hints
+
+    def retrieve_counts(session):
+        return [session.get(MemoryEntry, hint["id"]).retrieval_count for hint in hints]
+
+    with transaction() as session:
+        counts = retrieve_counts(session)
+
+    def narrow_access(_):
+        with transaction() as session:
+            for hint in hints:
+                row = session.get(MemoryEntry, hint["id"])
+                scope = "task" if row.access == "task" else "workspace" if row.namespace == "workspace" else "site"
+                if scope == source:
+                    row.access, row.agent_id = "private", "different-agent"
+        return httpx.Response(422)
+
+    calls = responses(monkeypatch, narrow_access)
+    assert (await runner.ask_model("decide", payload, Reply)).status == "ok"
+    before, after = calls
+    assert packed(before)["historical_hints"] == hints
+    assert not packed(after).get("historical_hints")
+    with transaction() as session:
+        assert retrieve_counts(session) == counts
 
 
 async def test_runner_provider_wait_cannot_replay_deleted_history(client, target, providers, monkeypatch):
@@ -195,7 +231,7 @@ async def test_revocation_preserves_wire_contract_and_bounded_reservation(
 
 
 @pytest.mark.parametrize("change", ["expired", "revised", "tampered", "task", "workspace", "operator",
-                                    "rollout", "legacy_deleted", "legacy_stable"])
+                                    "rollout", "site", "legacy_site", "legacy_deleted", "legacy_stable"])
 async def test_restored_hint_needs_current_authority(client, target, providers, monkeypatch, change):
     legacy = change.startswith("legacy")
     monkeypatch.setattr(providers, "memory_enabled", not legacy)
@@ -216,6 +252,8 @@ async def test_restored_hint_needs_current_authority(client, target, providers, 
             monkeypatch.setattr(providers, "agent_memory_enabled", False)
         elif change == "rollout":
             monkeypatch.setattr(providers, "memory_enabled", False)
+        elif change in {"site", "legacy_site"}:
+            session.get(Website, target["id"]).owner = "other-workspace"
         elif change == "legacy_deleted":
             session.delete(session.get(AgentMemory, item["id"]))
     calls = responses(monkeypatch)
@@ -226,15 +264,21 @@ async def test_restored_hint_needs_current_authority(client, target, providers, 
     assert shared(providers) == (1, 15)
 
 
-@pytest.mark.parametrize("durable", [False, True])
-async def test_research_rechecks_workspace_history_on_peer_admission(client, providers, monkeypatch, durable):
+@pytest.mark.parametrize("ledger", ["standalone", "worker", "custom"])
+async def test_research_rechecks_workspace_history_on_peer_admission(client, providers, monkeypatch, ledger):
     monkeypatch.setattr(providers, "research_enabled", True)
     result = client.post("/api/research/v1/query", json={"question": GOAL, "mode": "direct"})
     assert result.status_code == 202
     runner = ResearchRunner(*claim())
+    deltas = []
+
+    async def custom(**counters):
+        deltas.append(counters)
+
+    charge = {"standalone": None, "worker": runner.charge, "custom": custom}[ledger]
     research = Research(runner.owner, runner.question, runner.mode, runner.intent, runner.budget,
                         time.monotonic() + 30, [], runner.publish, runner.gate,
-                        charge=runner.charge if durable else None)
+                        charge=charge)
     with transaction() as session:
         item = add(session, HISTORY)
     hints = integration.filter_current(OWNER, [{"id": item.id, "revision": item.revision}])
@@ -249,12 +293,17 @@ async def test_research_rechecks_workspace_history_on_peer_admission(client, pro
     data = {"question": GOAL, "long_term_hints_untrusted": hints}
     assert (await research.ask("synthesize", "Return a status.", Reply, data)).status == "ok"
     before, after = calls
-    assert HISTORY in json.dumps(before) and HISTORY not in json.dumps(after)
+    assert (HISTORY in json.dumps(before)) is (ledger != "custom")
+    assert HISTORY not in json.dumps(after)
     assert research.metrics["model_calls"] == 2 and research.token_count == 15
     assert shared(providers) == (1, 0) and shared(providers, True) == (1, 15)
-    if durable:
+    if ledger == "worker":
         with transaction() as session:
             assert session.get(ResearchTask, runner.id).usage == {"model_calls": 2, "tokens_charged": 15}
+    elif ledger == "custom":
+        assert all(row.keys() <= {"model_calls", "tokens_charged"} for row in deltas)
+        assert sum(row.get("tokens_charged", 0) for row in deltas) == 15
+        assert sum(row.get("model_calls", 0) for row in deltas) == 2
 
 
 async def test_deletion_while_admission_paused_rechecks_same_peer_without_extra_calls(
@@ -288,7 +337,7 @@ async def test_deletion_while_admission_paused_rechecks_same_peer_without_extra_
         assert session.get(AgentTask, runner.id).model_calls == 2
 
 
-@pytest.mark.parametrize("change", ["cancel", "lease"])
+@pytest.mark.parametrize("change", ["cancel", "lease", "owner"])
 async def test_revocation_never_overrides_worker_controls(client, target, providers, monkeypatch, change):
     runner, payload = worker(client, target)
     calls = responses(monkeypatch)
@@ -297,6 +346,8 @@ async def test_revocation_never_overrides_worker_controls(client, target, provid
         job = session.get(Job, runner.id)
         if change == "cancel":
             job.cancel_requested = True
+        elif change == "owner":
+            job.owner = "other-workspace"
         else:
             job.lease_token = "other-worker"
     with pytest.raises(asyncio.CancelledError if change == "cancel" else InterruptedError):

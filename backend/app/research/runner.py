@@ -5,7 +5,7 @@ import time
 
 from sqlalchemy import select
 
-from ..agent.model_accounting import HintsRevoked, check_model_admission
+from ..agent.model_accounting import check_model_admission
 from ..agent.publication import ProjectionChanged
 from ..agent.review_protocol import digest
 from ..concurrency import database_call
@@ -91,7 +91,7 @@ class ResearchRunner:
                 if hint_binding is not None:
                     from ..cognition.memory.service import Scope
                     if job.owner != self.owner:
-                        raise HintsRevoked
+                        raise InterruptedError("Worker scope changed during model admission")
                     hint_binding.require(session, Scope(job.owner))
                     if job.lease_until <= time.time():
                         raise InterruptedError("Worker lease expired during model admission")
@@ -107,6 +107,9 @@ class ResearchRunner:
             # including recoverable reservations and settled refunds.
             for key, value in delta.items():
                 self.usage[key] = self.usage.get(key, 0) + value
+
+    # The bound callback explicitly supports the extra, non-counter argument.
+    charge.checks_memory_admission = True
 
     def record_checkpoint(self, state):
         with transaction() as session:

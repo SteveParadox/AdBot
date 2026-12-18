@@ -188,7 +188,10 @@ class ModelClient:
         deadline = time.monotonic() + timeout_cap_seconds if timeout_cap_seconds is not None else None
         # A caller may clear its local hint list during backoff. Bind the
         # same request-local snapshot that was used to build cached variants.
-        payload = {**payload, **{name: copy.deepcopy(payload[name]) for name in HISTORY_FIELDS if name in payload}}
+        payload = dict(payload)
+        for name in HISTORY_FIELDS:
+            if name in payload:
+                payload[name] = copy.deepcopy(payload[name])
 
         async def backoff(value, attempt):
             delay = retry_delay(value, attempt)

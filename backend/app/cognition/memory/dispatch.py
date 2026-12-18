@@ -71,7 +71,8 @@ class HintBinding:
                 from ...agent.memory import relevant_memories
                 if any(revision is not None for _, revision in self.refs):
                     return False
-                items = relevant_memories(session, scope.owner, scope.namespace, objective, lock=True)
+                items = relevant_memories(session, scope.owner, scope.namespace, objective,
+                                          recheck_ids=[key for key, _ in self.refs])
                 return self.digest == fingerprint(items)
         items = rebuild(session, scope, self.refs, query=objective)
         return bool(items) and self.digest == fingerprint(items)

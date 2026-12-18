@@ -150,8 +150,9 @@ class AgentRunner(Runner):
             binding = (reservation or {}).get("hint_binding")
             if binding is not None:
                 from ..cognition.memory.service import Scope
-                if (self.options.get("memory_enabled") is not True
-                        or (job.owner, job.website_id) != (self.memory_owner, self.memory_namespace)):
+                if (job.owner, job.website_id) != (self.memory_owner, self.memory_namespace):
+                    raise InterruptedError("Worker scope changed during model admission")
+                if self.options.get("memory_enabled") is not True:
                     raise HintsRevoked
                 binding.require(session, Scope(job.owner, job.website_id, self.id),
                                 objective=self.objective, lease_token=self.token)

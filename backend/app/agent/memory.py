@@ -79,7 +79,7 @@ def semantic_action_key(decision, observation):
     return hashlib.sha256(json.dumps(material, sort_keys=True).encode()).hexdigest()
 
 
-def relevant_memories(session, owner, website_id, objective, *, lock=False):
+def relevant_memories(session, owner, website_id, objective, *, recheck_ids=None):
     if not settings().agent_memory_enabled:
         return []
     if settings().memory_enabled:
@@ -94,7 +94,11 @@ def relevant_memories(session, owner, website_id, objective, *, lock=False):
         .order_by(AgentMemory.created_at.desc())
         .limit(100)
     )
-    records = session.scalars(query.with_for_update(read=True) if lock else query).all()
+    if recheck_ids is not None:
+        # Legacy deletion has no policy-row lock. Lock just the selected
+        # records during admission rather than the full retrieval window.
+        query = query.where(AgentMemory.id.in_(recheck_ids)).with_for_update(read=True)
+    records = session.scalars(query).all()
     ranked = sorted(records, key=lambda m: len(words & set(re.findall(r"\w{3,}", m.objective.lower()))), reverse=True)
     from ..cognition.memory.screening import screened
     hints = []
