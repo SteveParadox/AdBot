@@ -27,6 +27,10 @@ def disputed(target, other=None, **scope):
     ("Previous visit date: 2029-03-15", "Next visit date: 2029-02-15"),
     ("Transfer date: 2024-03-03", "Following transfer: 2024-02-07"),
     ("REVIEW DATE: 2024-03-01", "Next-review: 2024-02-29"),
+    ("Inspection date: 29 February 2024", "Previous inspection: 2025-01-01"),
+    ("Release date: February 29, 2024", "Next release: 28 Feb 2024"),
+    ("Visit date: 3 Mar. 2024", "Previous visit: Mar 4 2024"),
+    ("Date of registration: 2026-08-31", "Prior registration: Sept. 1, 2026"),
 ])
 def test_same_event_requires_a_consistent_literal_order_and_its_own_scope(a, b):
     for target, other in ((a, b), (b, a)):
@@ -48,16 +52,32 @@ def test_same_event_requires_a_consistent_literal_order_and_its_own_scope(a, b):
     ("Entry number: 2025-03-02", "Previous entry number: 2025-06-05"),
     ("Verification date: 2024-03-03", "Explanation: previous verification in March 2025"),
     ("Event date: 2024-02-29", "Review meeting: 2024-02-30"),
+    ("Completion date: March 4, 2024", "Previous completion: 2024-03-01"),
+    ("Release date: 29 Feb 2024", "Next release: April 30, 2024"),
+    ("Issue date: 2024-02-10", "Previous issue: March 2024"),
+    ("Report date: 2024-02-10", "Previous report: 03/08/2024"),
 ])
 def test_positive_controls_do_not_impose_recency_or_invent_scope(a, b):
     assert not adjacent_field_conflict(a, b)
     assert not disputed(a, b)
 
 
-@pytest.mark.parametrize("value", ("2023-02-29", "1900-02-29", "2026-13-01", "2027-04-31", "0000-01-01"))
+@pytest.mark.parametrize("value", ("2023-02-29", "1900-02-29", "2026-13-01", "2027-04-31", "0000-01-01",
+                                   "February 29, 2025", "31 April 2024", "00 Dec. 2025"))
 def test_impossible_primary_calendar_date_is_invalid_even_without_a_companion(value):
     assert disputed("Event date: " + value)
+    assert disputed("Date: " + value)
     assert not disputed("Document code: " + value)
+
+
+def test_many_invalid_citations_cannot_inflate_the_bounded_finding():
+    rows = {str(i): {"heading": "Lincoln House", "url": "https://archive.invalid/record",
+                     "step_id": 101, "extraction_method": "rendered_dom", "quote": f"Phase {i} date: 2023-02-29"}
+            for i in range(10)}
+    claim = Assertion(1, rows["0"]["quote"], tuple(rows))
+    quotes = tuple((key, row["quote"]) for key, row in rows.items())
+    findings = challenge([(1, claim.text)], _Counterevidence(quotes, rows, [claim]))
+    assert 1 <= len(findings[0].evidence) <= 4
 
 
 def test_evidence_capture_keeps_the_date_dispute_and_does_not_verify_it():

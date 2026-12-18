@@ -596,6 +596,22 @@ def _field_text(text):
 
 _DATE_ORDER = {"previous": -1, "prior": -1, "preceding": -1, "earlier": -1, "current": 0,
                "following": 1, "subsequent": 1, "next": 1, "later": 1}
+_MONTHS = {form: number for number, name in enumerate(
+    "january february march april may june july august september october november december".split(), 1)
+    for form in (name, name[:3])}
+_MONTHS["sept"] = 9
+_NAMED_DAY = re.compile(r"(?:([0-9]{1,2}) ([a-z]{3,9})\.?|([a-z]{3,9})\.? ([0-9]{1,2})),? ([0-9]{4})")
+
+
+def _calendar_day_text(value):
+    """Normalize explicit days without guessing a locale or numeric component order."""
+    value = value.removesuffix(".")
+    if ISO_DATE.fullmatch(value):
+        return value
+    match = _NAMED_DAY.fullmatch(value)
+    if not match or not (month := _MONTHS.get(match[2] or match[3])):
+        return None
+    return f"{match[5]}-{month:02d}-{int(match[1] or match[4]):02d}"
 
 
 class _CalendarField(NamedTuple):
@@ -609,7 +625,7 @@ def _calendar_field(quote):
     if not isinstance(quote, str) or len(quote) > 300:
         return None
     field = _SHORT_FIELD.fullmatch(_field_text(quote))
-    if not field or not ISO_DATE.fullmatch(value := field[2].removesuffix(".")):
+    if not field or not (value := _calendar_day_text(field[2])):
         return None
     words = re.findall(r"[^\W_]+|[/&]+", field[1])
     position = _DATE_ORDER[words.pop(0)] if words and words[0] in _DATE_ORDER else None
@@ -622,7 +638,7 @@ def _calendar_field(quote):
         explicit = words[-1:] == ["date"]
         if explicit:
             words.pop()
-    if not words or words[0] in _DATE_ORDER:
+    if (not words and not explicit) or (words and words[0] in _DATE_ORDER):
         return None
     try:
         # An event can be scheduled in the future. Publication recency
@@ -641,7 +657,7 @@ def invalid_calendar_field(quote):
 def ordered_field_dates(quote, other):
     """Compare dates for one named event. Return None when no order is stated."""
     a, b = _calendar_field(quote), _calendar_field(other)
-    if (not a or not b or not (a.explicit or b.explicit)
+    if (not a or not b or not a.event or not (a.explicit or b.explicit)
             or a.event != b.event or a.position == b.position):
         return None
     if a.day is None or b.day is None:
@@ -667,7 +683,7 @@ def adjacent_field_conflict(quote: str, other: str) -> bool:
     if not row or row == target[0]:
         return False
     field, value = target[1].strip(), target[2]
-    if ISO_DATE.fullmatch(value.removesuffix(".")) and ordered_field_dates(quote, other) is False:
+    if _calendar_day_text(value) and ordered_field_dates(quote, other) is False:
         return True
     key, sep, description = row.partition(":")
     key = " ".join(re.findall(r"[^\W_]+", key))
