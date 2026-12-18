@@ -1,0 +1,36 @@
+{
+  "directory": {
+    "n": 80,
+    "distinct_qualifiers": 20,
+    "subject_repetitions": 4,
+    "accepted_adequate": 40,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "false_positive_ids": [],
+    "false_negative_ids": [],
+    "complete_and_publishable_wrong": 0,
+    "complete_and_publishable_wrong_ids": [],
+    "comparison_matches": 80,
+    "runtime_median_ms": 19.196,
+    "runtime_p95_ms": 55.129,
+    "local_pairs": 0,
+    "local_tokens": 0
+  },
+  "structured": {
+    "n": 80,
+    "distinct_qualifiers": 20,
+    "subject_repetitions": 4,
+    "accepted_adequate": 40,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "false_positive_ids": [],
+    "false_negative_ids": [],
+    "complete_and_publishable_wrong": null,
+    "complete_and_publishable_wrong_ids": null,
+    "comparison_matches": 80,
+    "runtime_median_ms": 1.035,
+    "runtime_p95_ms": 1.478,
+    "local_pairs": 0,
+    "local_tokens": 0
+  }
+}
