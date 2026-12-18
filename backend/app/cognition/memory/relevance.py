@@ -5,6 +5,7 @@ import re
 import unicodedata
 
 from ...research.ranking import lexical_scores, tokens
+from .attribution import relevant
 from .screening import screened
 
 
@@ -122,7 +123,7 @@ def _compact(item):
     return item
 
 
-def pack(rows, limit):
+def pack(rows, limit, *, query=""):
     import json
     items = []
     remaining = limit - 2  # outer JSON array
@@ -131,8 +132,14 @@ def pack(rows, limit):
         return len(json.dumps(item, ensure_ascii=False).encode())
 
     for row in rows:
+        if not relevant(row, query):
+            continue
         item = {key: row[key] for key in ("id", "revision", "kind", "content", "valid_from", "valid_until", "provenance")}
         item["warning"] = WARNING
+        if row["kind"] == "research" and row.get("subject"):
+            # Account for the subject before admitting a value. Under pressure
+            # omit the whole hint, never rely on a separate episodic entry.
+            item["subject"] = row["subject"]
         if size(item) > remaining:
             item = _compact(item)
         if size(item) > remaining or not screened(item):

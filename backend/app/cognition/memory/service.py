@@ -20,6 +20,7 @@ from ...config import settings
 from ...db import (AgentTask, Job, MemoryEmbedding, MemoryEntry, MemoryLink, MemoryPolicy,
                    MemoryTombstone, MemoryVersion, ResearchConversation, SkillRevision, Website)
 from ...research.ranking import tokens
+from .attribution import relevant
 from .relevance import WARNING, Terms, context_identity, pack, subjects
 from .schemas import Candidate, NativeEpisode, Search
 from .screening import safe
@@ -494,7 +495,7 @@ def retrieve(session, scope, query, *, embedding=None, model=None, for_context=F
     ranked.sort(key=lambda r: (-r["score"], r["id"]))
     selected, fingerprints = [], set()
     for row in ranked:
-        if for_context and row["state"] == "disputed":
+        if for_context and (row["state"] == "disputed" or not relevant(row, query.query)):
             continue
         key = context_identity(row) if for_context else (*context_identity(row), row["valid_from"])
         if key not in fingerprints:
@@ -527,7 +528,7 @@ def context(session, scope, objective, budget=None, *, embedding=None, model=Non
     # UTF-8 bytes conservatively bound tokenizer usage; final native model request
     # still enforces its own schema/prompt/context ceiling.
     limit = min(cfg.memory_context_tokens, cfg.memory_context_tokens if budget is None else max(0, budget))
-    items = pack(result["items"], limit)
+    items = pack(result["items"], limit, query=objective)
     return {"items": items, "tokens_upper_bound": len(json.dumps(items, ensure_ascii=False).encode()) if items else 0,
             **result["metrics"]}
 
