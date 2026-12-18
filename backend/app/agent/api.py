@@ -9,7 +9,7 @@ from sqlalchemy.exc import IntegrityError
 
 from ..config import settings
 from ..db import AgentMemory, AgentStep, AgentTask, Job, PageVisit, Session, Website, emit, transaction
-from ..jobs import make_job
+from ..jobs import TERMINAL, make_job
 from ..api_support import Limit, Offset, Owner, collection, output, owned
 from .contracts import ReviewInput, TaskInput
 from .search import validate_post_endpoints
@@ -24,6 +24,27 @@ def task_for(session, identifier, owner):
     if not task:
         raise HTTPException(404, "Agent task not found")
     return job, task
+
+
+def _plan_view(state, *, running, terminal, confirmed):
+    """A saved selection is a resume point. Only a running worker can own it.
+
+    Derive this view from the job on every read, including queue cancellation
+    and lease expiry. Never rewrite the underlying checkpoint or its receipts.
+    """
+    if not isinstance(state, dict) or not state.get("plan"):
+        return state
+    nodes = []
+    for node in state["plan"].get("subtasks", []):
+        if node.get("kind") == "verify" and node.get("status") == "completed" and not confirmed:
+            node = {**node, "status": "blocked" if terminal else "pending", "evidence_ids": [],
+                    "outcome": "Final verification was not published." if terminal else ""}
+        elif not running and node.get("status") == "active":
+            node = {**node, "status": "blocked" if terminal else "pending",
+                    "outcome": "The job stopped before this subtask finished." if terminal else node.get("outcome", "")}
+        nodes.append(node)
+    selection = {} if running else {"active_subtask": None, "ready_subtasks": []}
+    return {**state, **selection, "plan": {**state["plan"], "subtasks": nodes}}
 
 
 def task_output(job, task):
@@ -73,6 +94,12 @@ def task_output(job, task):
     effects = summary(job.execution_state or {})
     uncertain = bool(effects["uncertain"])
     confirmed = confirmed and not uncertain
+    running = (job.status == "running" and job.lease_until > now
+               and (job.execution_state or {}).get("worker_started") and not job.cancel_requested)
+    lifecycle = {"running": running, "terminal": job.status in TERMINAL, "confirmed": confirmed}
+    planning = _plan_view(planning, **lifecycle)
+    if "planning" in result:
+        result = {**result, "planning": _plan_view(result["planning"], **lifecycle)}
     outcome = ("unverified_effect" if uncertain else "verified" if confirmed else "partial" if result.get("partial")
                else "failed" if job.status == "failed" else "cancelled" if job.status == "cancelled" else "unresolved")
     return output(job) | {
