@@ -13,6 +13,7 @@ from .concurrency import IOExecutor, active_io, database_call
 from .resources import ResourceMonitor, pressured
 from .privacy import install_redaction
 from .outbound import manager
+from .agent import publication
 from .db import Session, AgentStep, AgentTask, Frontier, emit, transaction
 from .jobs import acquire, claim, claim_deadline, heartbeat, owned_job, recover_expired, release_lease
 
@@ -34,11 +35,12 @@ async def execute(job_id, token, io=None):
 
 async def _execute(job_id, token):
     def ready(session, job):
-        if claim_deadline(session, job, token) is not None:
-            return True
+        deadline = claim_deadline(session, job, token)
+        if deadline is not None:
+            return deadline
         job.lease_until = 0
         release_lease(session, job_id, token)
-        return False
+        return None
 
     def initialize():
         with transaction() as session:
@@ -81,12 +83,14 @@ async def _execute(job_id, token):
             if not ready(session, job):
                 return None
             budget = max(0.1, runner.cfg["max_duration_seconds"] - (time.time() - job.started_at))
-        return runner, kind, budget
+            authority = (publication.Authority.bind(job, session.get(AgentTask, job.id))
+                         if kind == "agent" else None)
+        return runner, kind, budget, authority
 
     initialized = await database_call(initialize)
     if initialized is None:
         return
-    runner, kind, budget = initialized
+    runner, kind, budget, authority = initialized
     browser_task = asyncio.create_task(runner.run())
 
     last_beat = 0
@@ -151,7 +155,12 @@ async def _execute(job_id, token):
     except asyncio.CancelledError:
         status = "cancelled"
     except InterruptedError:
-        status = None
+        # A cancelled approval can interrupt the runner before the watcher
+        # polls. Re-enter the ownership fence before deciding the outcome.
+        if kind == "agent":
+            status, error = "failed", "Agent execution interrupted"
+        else:
+            status = None
     except TimeoutError:
         status, error = "failed", "Session duration limit exceeded"
     except BrowserCrashed:
@@ -166,14 +175,44 @@ async def _execute(job_id, token):
         browser_task.cancel()
         watcher.cancel()
         await asyncio.gather(browser_task, watcher, return_exceptions=True)
+        publication_expired = False
+
         def finalize():
             nonlocal status, error
             with transaction() as session:
+                if authority and status:
+                    publication.lock_controls(session)
                 try:
                     job = owned_job(session, job_id, token, write=True)
                 except InterruptedError:
                     return
+                lease_until = job.lease_until
                 if status and job and job.lease_token == token and job.lease_until > time.time():
+                    withheld = False
+                    if authority:
+                        task = session.get(AgentTask, job_id, with_for_update=True)
+                        override = authority.gate(session, job, task, runner, status)
+                        if publication_expired and override != "cancelled":
+                            override = "failed"
+                        # A denied task never releases output. For all other
+                        # outcomes, check every allocated slot and assignment
+                        # after waiting for current policy, task and site locks.
+                        if override not in {"failed", "cancelled"}:
+                            lease_until = ready(session, job)
+                            if lease_until is None:
+                                status = None
+                                return
+                        if override == "paused":
+                            if job.status != "paused":
+                                job.status = "paused"
+                                emit(session, job_id, "paused", "Publication paused")
+                            publication.commit_fence(session, lease_until, runner.deadline)
+                            return True
+                        if override:
+                            withheld = True
+                            task.result = {}
+                            status = override
+                            error = None if status == "cancelled" else "Agent publication authority changed or expired"
                     if error:
                         from .failures import diagnose
                         diagnostic = diagnose(session, job, error, failure_exception)
@@ -240,7 +279,7 @@ async def _execute(job_id, token):
                         runner.persist(session)
                     if kind == "research" and job.status in {"completed", "failed", "cancelled"}:
                         job.execution_state = {k: v for k, v in job.execution_state.items() if k != "research_checkpoint"}
-                    if kind == "agent" and job.status in {"failed", "cancelled"}:
+                    if kind == "agent" and job.status in {"failed", "cancelled"} and not withheld:
                         task = session.get(AgentTask, job_id)
                         directory = task.memory.get("directory", {})
                         captured = task.memory.get("structured_capture")
@@ -292,7 +331,7 @@ async def _execute(job_id, token):
                         task = session.get(AgentTask, job_id)
                         receipt = receipt_for(task, job, task.result, publishable=False)
                         job.execution_state = {**job.execution_state, "objective_outcome": receipt}
-                    if kind == "agent" and job.status == "failed" and settings().memory_enabled:
+                    if kind == "agent" and job.status == "failed" and not withheld and settings().memory_enabled:
                         from .cognition.memory.experience import record_failed
                         from .cognition.memory.service import best_effort
                         best_effort(record_failed, session, job, session.get(AgentTask, job_id))
@@ -315,7 +354,30 @@ async def _execute(job_id, token):
                     # publishable status. Revoke it before returning capacity.
                     job.lease_until = 0
                 release_lease(session, job_id, token)
-        await database_call(finalize)
+                if authority:
+                    publication.commit_fence(session, lease_until, runner.deadline if status == "completed" else None)
+        # A completed browser run is never restarted to honor a late pause.
+        # Keep its lease alive and recheck all controls in a fresh transaction.
+        while True:
+            handoff = asyncio.create_task(database_call(finalize))
+            try:
+                if not await asyncio.shield(handoff):
+                    break
+                await asyncio.sleep(.25)
+                await maintain_lease()
+            except asyncio.CancelledError:
+                # A database commit already in progress cannot be recalled.
+                if not await handoff:
+                    break
+                status = "cancelled"
+            except publication.DeadlineExpired:
+                # SQL rolled back. Report a failure without publishing the
+                # proposal, entering learning, or restarting the browser.
+                publication_expired = True
+                status = "failed"
+            except InterruptedError:
+                status = None
+                break
         logger.info(json.dumps({"event": "job_finished", "job_id": job_id, "status": status, "error": "job_failed" if error else None}))
 
 
