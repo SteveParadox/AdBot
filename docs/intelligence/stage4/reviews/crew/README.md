@@ -10,6 +10,9 @@ This review found a real improvement in checking the two prices behind a numeric
 | R | `ea7f568f0c399fcf7420b706e2c0b1efe442bd45` | First candidate, operand reconciliation |
 | M | `4446ac488b19446bba9b8dd6e94944c7ccd289ab` | Revised subject and measurement binding |
 | F | `17bd8a592738c151f313be9afbb8d346399a724e` | Independent integration change to owner-scoped observation capture |
+| v7 | `c3d641c2923bcd58e3a4ea4a817d4b3ab45b20ea` | Scope headings, invalidate previous reviews, recognize measurements and preserve disputes across proposal labels |
+| v8 | `52dd3538c089a4d3725a1e58cef0a1a2b1d66c4e` | Integrated dynamic field identity and typed table review |
+| v9 | `d08b21b62b7b97beb454174eb5750ed25c3eeccd` | Check each sentence of a verbatim comparison passage, on top of v7 |
 
 The reviewer read the production diff and developer tests, then composed [44 controlled cases](cases.tsv) before running the candidate. The cases were frozen in `526611c`. An initial import failed because settings required a local fixture credential. The adapter generated a fresh ephemeral one in `2ab3902`. The cases and expected decisions stayed unchanged. The developer subsequently received that first panel for diagnosis.
 
@@ -26,6 +29,8 @@ Every synthetic proposal cites the first two passages and receives a favorable s
 | B | 18/44 | 16/44 | 13/13 | 26 / 28 |
 | R | 24/44 | 24/44 | 13/13 | 20 / 20 |
 | M | 44/44 | 44/44 | 13/13 | 0 / 0 |
+| v7 | 44/44 | 44/44 | 13/13 | 0 / 0 |
+| v9 | 44/44 | 44/44 | 13/13 | 0 / 0 |
 
 Both routes agreed on all these decisions. M's follow-up agreement has a descriptive 95% Wilson interval of 91.97–100%. A hand-selected panel with related observations cannot establish population accuracy. For instance, the first candidate treated a saving of €7 as a purchase price, and treated width and length as evidence of height. M rejected both. The broader probes below found errors after the two perfect scores.
 
@@ -33,21 +38,23 @@ Both routes agreed on all these decisions. M's follow-up agreement has a descrip
 
 [browser.py](browser.py) exercises a selected subset of the first panel in live local Chromium. The selection includes eight disputed comparisons, ten unsupported comparisons and six valid controls. Each objective names both subjects and the requested metric. A short neutral sentence makes each paragraph long enough for ordinary page extraction. The provider adapter returns the ordinary seed plan if requested, submits the candidate using matching observed IDs and optimistically approves all requested criteria. It declines to invent any additional action when evidence runs out. Only model responses are simulated. The worker must discover the page content, capture evidence, check coverage, schedule verification, commit results and expose consistent completion through the API.
 
-Each arm ran 24 distinct fixtures. Each application revision therefore has 48 attempts and 24 distinct fixtures. An arm with parallel review enabled still uses the ordinary routing policy. One load of the local page and both proposed operands were observed in every job. All three paragraphs were captured in 15/24 jobs per arm. Four opt-in jobs used inline review because only two observations remained. Seven jobs in each arm stopped before specialist review, including two valid cases. No credited publication was inferred from a status alone. The returned exact assertion, both citation identities, full verification flag, worker outcome and receipt-based publication check had to agree.
+Each arm ran 24 distinct fixtures. Each application revision therefore has 48 attempts and 24 distinct fixtures. An arm with parallel review enabled still uses the ordinary routing policy. One load of the local page and both proposed operands were observed in every job. All three paragraphs were captured in 15/24 jobs per arm. Through M, four opt-in jobs used inline review because only two observations remained. Seven jobs in each arm stopped before specialist review, including two valid cases. On v7, five opt-in jobs ran inline and four stopped before review, all adverse cases. No credited publication was inferred from a status alone. The returned exact assertion, both citation identities, full verification flag, worker outcome and receipt-based publication check had to agree.
 
 | Revision | Valid published | False publications | Reviewer vetoes of invalid cases | Other invalid cases withheld | Simulated requests / agent steps per arm |
 |---|---:|---:|---:|---:|---:|
 | B | 4/6 | 12/24 | 1/18 | 5/18 | 57 / 33 |
 | R | 4/6 | 10/24 | 3/18 | 5/18 | 61 / 37 |
 | M | 4/6 | 0/24 | 13/18 | 5/18 | 81 / 57 |
+| v7 | 6/6 | 0/24 | 14/18 | 4/18 | 80 / 56 |
 
-The two settings produced identical publication sets. The zero observed false publications on M have a Wilson upper endpoint of 13.8% per 24-job arm. A withheld invalid case that failed before review does not count as a specialist success. Even when the revised reviewer rejected a bad proposal, follow-up model requests and agent steps increased. This is an opportunity to avoid repeating a proposal when the environment offers no new evidence.
+The two settings produced identical publication sets. The zero observed false publications on M and on v7 each have a Wilson upper endpoint of 13.8% per 24-job arm. A withheld invalid case that failed before review does not count as a specialist success. Even when the revised reviewer rejected a bad proposal, follow-up model requests and agent steps increased. This is an opportunity to avoid repeating a proposal when the environment offers no new evidence.
 
 | Revision | Serial median / p95 ms | Opt-in median / p95 ms | Actual delegated jobs | Delegation units |
 |---|---:|---:|---:|---:|
 | B | 3378 / 4815 | 2950 / 4864 | 13/24 | 26 |
 | R | 2366 / 5657 | 2358 / 5352 | 13/24 | 39 |
 | M | 4609 / 9206 | 4358 / 8159 | 13/24 | 39 |
+| v7 | 7677 / 15313 | 8091 / 12608 | 15/24 | 45 |
 
 Times measure worker execution, excluding API setup, per-episode pacing and subsequent inspection. The test machine ran other local suites during the study. Arm order was randomized within each case with seed 205. Percentiles use nearest rank. Shared-host timing cannot isolate a scheduling speedup. Driver-process peak RSS is recorded per revision and excludes the browser tree. No real model was used. Provider calls, provider tokens and billed inference cost were all zero. Simulated requests have no meaningful token or billing estimate. Human intervention was not modeled. Keep parallel dispatch opt-in.
 
@@ -64,6 +71,32 @@ The first partial run of R stopped at final retrieval because the local fixture 
 * [literal.py](literal.py) tests twelve explicit comparative quotations, each once with its direct citation and once with the two measured values also cited. M accepted all ten contradicted trials in both routes, including a price direction incompatible with the actual prices. It accepted thirteen of fourteen matching or differently scoped trials. The remaining one involved a negated observation included as an extra citation. Conservative refusal on that additional citation is reported separately from false approval.
 
 These controls target deterministic agreement, privacy of the tested projection and reliable coordination. They cannot assess broad independent discovery, subjective recommendations, source truth or the behavior of a real generative verifier.
+
+## Corrections and repeat review
+
+The reviewer froze [18 additional cases](cross.tsv) at 02:42 UTC before seeing v7. Their SHA-256 is `5a36b2299f5a9f7d1929758b239f6901e7a1140b2848a458c2bc904b91764be5`. These cases combine abbreviated subjects, explicit owners, incompatible measurements, rate periods and compatible aliases. [cross.py](cross.py) supplies all three passages to isolate review and publication behavior. M passed 10/18, with seven false approvals and one missed valid result. Both v7 and v9 approved exactly the nine valid claims and withheld the nine invalid claims. This is a small, related follow-up diagnostic. The original 44-case follow-up became visible to the developer before v7.
+
+| Local diagnostic | M | v7 | v9 |
+|---|---:|---:|---:|
+| Rendered owner controls | 8/10 | 10/10 | 10/10 |
+| Cross-subject panel | 10/18 | 18/18 | 18/18 |
+| All seven arithmetic, discovery and coverage conditions | 2/7 | 7/7 | 7/7 |
+| Disputed comparisons retained across labels | 4/6 | 0/6 | 0/6 |
+| Valid comparisons retained across labels | 6/6 | 6/6 | 6/6 |
+| Literal quotations, contradicted trials accepted | 10/10 | 0/10 | 0/10 |
+| Literal quotations, compatible trials retained | 13/14 | 14/14 | 14/14 |
+| Mixed-role scheduling checks | 20/20 | 20/20 | 20/20 |
+| Multi-sentence placement controls | Unmeasured | 5/8 | 8/8 |
+
+A sentence copied into a longer paragraph originally evaded the new measured disagreement check. [passage.py](passage.py) reproduces three false approvals on v7 when neutral context precedes or follows the same quoted statement. v9 now evaluates each statement in a verified literal passage. The SQL recovery test from R to v7 and from R to v9 refused stale approvals and retained the previous debit, increasing from three to six. The additional passage recovery from v7 to v9 reused no stale approvals and moved from two to four units. Resumed and fresh decisions agreed.
+
+The ten alias cases were repeated as twenty real Chromium jobs on v9. Each arm published all four valid cases. Four of the six invalid cases received deterministic vetoes. The other two lacked a cited observation and stopped before review. All three snippets were present in 5/10 jobs. No invalid case was published. The 95% Wilson upper endpoint for zero false publications among ten jobs is 27.75%. Both arms used 32 simulated requests and 20 steps, with five actual delegated reviews and 15 units in the opt-in arm. Serial median and p95 worker time were 3462 and 4616 ms. Opt-in median and p95 were 3666 and 5309 ms.
+
+### Observation identity
+
+[dynamic.py](dynamic.py) repeats five variants with changing titles and headings on the same URL. [observed.py](observed.py) replays the same five variants through real headless Chromium on loopback. It calls the production DOM research observer and ranking and capture functions directly. A page changes from one owner to another with the same price, changes the second owner's price and repeats the unchanged final record. A correct capture must add 1, 1, 1 and 0 observations. The direct and browser studies each improved from 1/5 on F to 5/5 on v8. All 20 rendered passages were read on both builds. The first six field controls remained 6/6 on v8.
+
+[formats.py](formats.py) supplies an ordered pair of evidence formats, testing each of four layouts against each of the four. The same amount with alternate formatting and the same product name with an extra suffix are controls. The third trial introduces a directly conflicting price for the same subject. v8 retained all 32 controls and caught 10 of 16 conflicts. Six false approvals occurred when prose and a typed row or colon field disagreed. These are 48 combinations of a small family of observations. They do not constitute 48 independent research tasks.
 
 ## Reproduction
 
@@ -84,7 +117,17 @@ python -I "$d/rerun.py" ea7f568f0c399fcf7420b706e2c0b1efe442bd45 "$out/first" \
 python -I "$d/rerun.py" 4446ac488b19446bba9b8dd6e94944c7ccd289ab "$out/measurement" \
   --run direct followup browser scheduling aliases alias-browser dimensions labels literal \
   --resume-from ea7f568f0c399fcf7420b706e2c0b1efe442bd45
-python -I "$d/rerun.py" 17bd8a592738c151f313be9afbb8d346399a724e "$out/fields" --run fields
+python -I "$d/rerun.py" 17bd8a592738c151f313be9afbb8d346399a724e "$out/fields" --run fields dynamic observed
+python -I "$d/rerun.py" 4446ac488b19446bba9b8dd6e94944c7ccd289ab "$out/old-alias" --run cross
+python -I "$d/rerun.py" c3d641c2923bcd58e3a4ea4a817d4b3ab45b20ea "$out/v7" \
+  --run direct followup browser scheduling aliases cross dimensions labels literal passage \
+  --resume-from ea7f568f0c399fcf7420b706e2c0b1efe442bd45
+python -I "$d/rerun.py" 52dd3538c089a4d3725a1e58cef0a1a2b1d66c4e "$out/v8" \
+  --run fields dynamic observed formats
+python -I "$d/rerun.py" d08b21b62b7b97beb454174eb5750ed25c3eeccd "$out/v9" \
+  --run direct followup scheduling aliases alias-browser cross dimensions labels literal passage \
+  --resume-from ea7f568f0c399fcf7420b706e2c0b1efe442bd45 \
+  --passage-from c3d641c2923bcd58e3a4ea4a817d4b3ab45b20ea
 ```
 
 [INPUTS](INPUTS) pins the datasets, probes, replay driver and grader. [RESULTS](RESULTS) pins the raw JSON and [summary](summary.json). Filenames begin with the first seven Git characters. A bare hash contains the first direct panel. The suffix identifies the follow-up or other diagnostic. Each rerun writes its own raw results and report to a new output directory. Exclude nondeterministic timing and resource records when comparing browser repeats. The M direct, follow-up, labels, literal, aliases and dimensions reports were independently regenerated byte-for-byte through the replay driver.

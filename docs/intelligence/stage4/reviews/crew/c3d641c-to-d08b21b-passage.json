@@ -1,0 +1,33 @@
+{
+  "before": "c3d641c2923bcd58e3a4ea4a817d4b3ab45b20ea",
+  "after": "d08b21b62b7b97beb454174eb5750ed25c3eeccd",
+  "consistent": true,
+  "prior": {
+    "phase": "prior",
+    "version": 7,
+    "accepted": true,
+    "feedback": [],
+    "reused": [],
+    "units": 2
+  },
+  "resume": {
+    "phase": "resume",
+    "version": 9,
+    "accepted": false,
+    "feedback": [
+      "conflicting_observation for claim 1"
+    ],
+    "reused": [],
+    "units": 4
+  },
+  "clean": {
+    "phase": "clean",
+    "version": 9,
+    "accepted": false,
+    "feedback": [
+      "conflicting_observation for claim 1"
+    ],
+    "reused": [],
+    "units": 2
+  }
+}

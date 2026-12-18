@@ -1,0 +1,86 @@
+[
+  {
+    "objective": "Compare Lake and Moss on price.",
+    "stated": [
+      "Lake costs £7.",
+      "Moss costs £5."
+    ],
+    "proposal": "Lake costs £2 more than Moss.",
+    "seen": 2,
+    "scope_complete": true,
+    "arithmetic": true,
+    "coverage_gaps": []
+  },
+  {
+    "objective": "Compare Lake and Moss on weight.",
+    "stated": [
+      "Lake weighs 7 kg.",
+      "Moss weighs 5 kg."
+    ],
+    "proposal": "Lake weighs 2 kg more than Moss.",
+    "seen": 2,
+    "scope_complete": true,
+    "arithmetic": true,
+    "coverage_gaps": []
+  },
+  {
+    "objective": "Compare Lake and Moss on weight.",
+    "stated": [
+      "The weight of Lake is 7 kg.",
+      "The weight of Moss is 5 kg."
+    ],
+    "proposal": "Lake weighs 2 kg more than Moss.",
+    "seen": 2,
+    "scope_complete": true,
+    "arithmetic": true,
+    "coverage_gaps": []
+  },
+  {
+    "objective": "Compare Mesa and Otter on height.",
+    "stated": [
+      "Mesa is 7 m high.",
+      "Otter is 4 m high."
+    ],
+    "proposal": "Mesa is 3 m higher than Otter.",
+    "seen": 2,
+    "scope_complete": true,
+    "arithmetic": true,
+    "coverage_gaps": []
+  },
+  {
+    "objective": "Compare Mesa and Otter on height.",
+    "stated": [
+      "The height of Mesa is 7 m.",
+      "The height of Otter is 4 m."
+    ],
+    "proposal": "Mesa is 3 m higher than Otter.",
+    "seen": 2,
+    "scope_complete": true,
+    "arithmetic": true,
+    "coverage_gaps": []
+  },
+  {
+    "objective": "Compare Norwich Plus and Gannet on price.",
+    "stated": [
+      "Norwich Plus costs €90.",
+      "Gannet costs €80."
+    ],
+    "proposal": "Norwich Plus costs €10 more than Gannet.",
+    "seen": 2,
+    "scope_complete": true,
+    "arithmetic": true,
+    "coverage_gaps": []
+  },
+  {
+    "objective": "Compare Norwich East and Gannet on price.",
+    "stated": [
+      "Norwich East costs €90.",
+      "Gannet costs €80."
+    ],
+    "proposal": "Norwich East costs €10 more than Gannet.",
+    "seen": 2,
+    "scope_complete": true,
+    "arithmetic": true,
+    "coverage_gaps": []
+  }
+]

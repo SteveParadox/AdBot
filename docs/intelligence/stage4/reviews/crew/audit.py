@@ -135,6 +135,20 @@ def evaluate(file):
                 "scope": sum(r["scope_complete"] for r in rows),
                 "both_and_coverage": sum(r["arithmetic"] and r["scope_complete"]
                                          and not r["coverage_gaps"] for r in rows)}
+    if file.stem.endswith("-passage"):
+        verify(len(rows) == 8, "Incomplete literal passage controls")
+        return {route: {"correct": sum(r[route] == r["expected"] for r in rows),
+                        "false_approvals": sum(r[route] and not r["expected"] for r in rows)}
+                for route in ("agent", "quick")}
+    if file.stem.endswith(("-dynamic", "-observed")):
+        verify(len(rows) == 5, "Incomplete dynamic controls")
+        return {"passed": sum(r["ok"] for r in rows), "misses": [r["name"] for r in rows if not r["ok"]]}
+    if file.stem.endswith("-formats"):
+        verify(len(rows) == 48 and len({(r["offered"], r["additional"], r["same_actor"], r["value"])
+                                       for r in rows}) == 48, "Incomplete format controls")
+        return {"matched": sum(r["detected"] == r["expected_dispute"] for r in rows),
+                "false_approvals": sum(r["expected_dispute"] and r["publishable"] for r in rows),
+                "retained_valid": sum(not r["expected_dispute"] and r["publishable"] for r in rows)}
     if file.stem.endswith("-fields"):
         verify(len(rows) == 6, "Incomplete observation controls")
         return {"passed": sum(r["ok"] for r in rows), "misses": [r["test"] for r in rows if not r["ok"]]}
@@ -142,6 +156,15 @@ def evaluate(file):
         verify(len({r["test"] for r in rows["checks"]}) == len(rows["checks"]) == 20, "Incomplete lease tests")
         return {"drained": rows["io_drained"], "passed": sum(r["ok"] for r in rows["checks"]),
                 "misses": [r["test"] for r in rows["checks"] if not r["ok"]]}
+    if file.stem.endswith("-cross"):
+        verify(digest("cross.tsv") == "5a36b2299f5a9f7d1929758b239f6901e7a1140b2848a458c2bc904b91764be5",
+               "Changed cross-subject panel")
+        with (HERE / "cross.tsv").open(encoding="utf-8") as handle:
+            expected = {r["id"]: r["accept"] == "1" for r in csv.DictReader(handle, delimiter="\t")}
+        verify([r["test"] for r in rows] == list(expected) and len(rows) == 18, "Changed controls")
+        missed = [r["test"] for r in rows if r["accepted"] != expected[r["test"]]]
+        return {"correct": len(rows) - len(missed), "n": len(rows), "misses": missed,
+                "false_approvals": sum(r["accepted"] and r["test"] in missed for r in rows)}
     if file.stem.endswith("-aliases"):
         verify({r["test"]: r["expected_accept"] for r in rows} == ALIAS, "Incorrect alias labels")
         missed = [r["test"] for r in rows if ALIAS[r["test"]] != r["accepted"]]

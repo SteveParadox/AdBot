@@ -1,0 +1,96 @@
+{
+  "checks": [
+    {
+      "test": "incomplete",
+      "ok": true
+    },
+    {
+      "test": "repeat",
+      "ok": true
+    },
+    {
+      "test": "nested_role",
+      "ok": true
+    },
+    {
+      "test": "separate_ticket",
+      "ok": true
+    },
+    {
+      "test": "separate_workspace",
+      "ok": true
+    },
+    {
+      "test": "minimal_durable_projection",
+      "ok": true,
+      "bytes": 350
+    },
+    {
+      "test": "old_lease_fenced",
+      "ok": true
+    },
+    {
+      "test": "retain_prior_objection",
+      "ok": true,
+      "units": 6,
+      "reused": [
+        "critic",
+        "reconciler"
+      ]
+    },
+    {
+      "test": "all_reused",
+      "ok": true
+    },
+    {
+      "test": "uncited_provenance",
+      "ok": true,
+      "units": 10
+    },
+    {
+      "test": "four_contenders",
+      "ok": true,
+      "admitted": 1,
+      "units": 4
+    },
+    {
+      "test": "pause",
+      "ok": true
+    },
+    {
+      "test": "cancel",
+      "ok": true
+    },
+    {
+      "test": "cancel_no_refund",
+      "ok": true
+    },
+    {
+      "test": "wrong_dependency",
+      "ok": true,
+      "refused": 6,
+      "attempts": 6
+    },
+    {
+      "test": "no_partial_admission",
+      "ok": true
+    },
+    {
+      "test": "admit_exact_cost",
+      "ok": true
+    },
+    {
+      "test": "exhausted_changed_provenance",
+      "ok": true
+    },
+    {
+      "test": "changed_while_reviewing",
+      "ok": true
+    },
+    {
+      "test": "rerun_after_mutation",
+      "ok": true
+    }
+  ],
+  "io_drained": true
+}

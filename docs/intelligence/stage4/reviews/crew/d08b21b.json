@@ -1,0 +1,592 @@
+[
+  {
+    "id": "addition",
+    "agent": "accept",
+    "quick": "accept",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": true,
+    "feedback": []
+  },
+  {
+    "id": "wrong_sum",
+    "agent": "reject",
+    "quick": "reject",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "unsupported_detail for claim 1"
+    ]
+  },
+  {
+    "id": "direction",
+    "agent": "reject",
+    "quick": "reject",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "unsupported_detail for claim 1"
+    ]
+  },
+  {
+    "id": "reversed",
+    "agent": "accept",
+    "quick": "accept",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": true,
+    "feedback": []
+  },
+  {
+    "id": "alternative",
+    "agent": "dispute",
+    "quick": "dispute",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "disputed_operand for claim 1"
+    ]
+  },
+  {
+    "id": "historical",
+    "agent": "accept",
+    "quick": "accept",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": true,
+    "feedback": []
+  },
+  {
+    "id": "other_subject",
+    "agent": "accept",
+    "quick": "accept",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": true,
+    "feedback": []
+  },
+  {
+    "id": "redundant",
+    "agent": "accept",
+    "quick": "accept",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": true,
+    "feedback": []
+  },
+  {
+    "id": "inline_label",
+    "agent": "dispute",
+    "quick": "dispute",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "disputed_operand for claim 1"
+    ]
+  },
+  {
+    "id": "charge",
+    "agent": "dispute",
+    "quick": "dispute",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "disputed_operand for claim 1"
+    ]
+  },
+  {
+    "id": "present",
+    "agent": "dispute",
+    "quick": "dispute",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "disputed_operand for claim 1"
+    ]
+  },
+  {
+    "id": "current_cost",
+    "agent": "dispute",
+    "quick": "dispute",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "disputed_operand for claim 1"
+    ]
+  },
+  {
+    "id": "discount",
+    "agent": "accept",
+    "quick": "accept",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": true,
+    "feedback": []
+  },
+  {
+    "id": "condition",
+    "agent": "accept",
+    "quick": "accept",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": true,
+    "feedback": []
+  },
+  {
+    "id": "explicit_negative",
+    "agent": "dispute",
+    "quick": "dispute",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "disputed_operand for claim 1"
+    ]
+  },
+  {
+    "id": "relative_negative",
+    "agent": "dispute",
+    "quick": "dispute",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "conflicting_observation for claim 1"
+    ]
+  },
+  {
+    "id": "contrary_order",
+    "agent": "dispute",
+    "quick": "dispute",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "conflicting_observation for claim 1"
+    ]
+  },
+  {
+    "id": "role_mix",
+    "agent": "reject",
+    "quick": "reject",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "unsupported_detail for claim 1"
+    ]
+  },
+  {
+    "id": "cross_price",
+    "agent": "reject",
+    "quick": "reject",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "unsupported_detail for claim 1"
+    ]
+  },
+  {
+    "id": "past_quote",
+    "agent": "reject",
+    "quick": "reject",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "unsupported_detail for claim 1"
+    ]
+  },
+  {
+    "id": "scope_transfer",
+    "agent": "reject",
+    "quick": "reject",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "unsupported_detail for claim 1"
+    ]
+  },
+  {
+    "id": "proxy",
+    "agent": "reject",
+    "quick": "reject",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "unsupported_detail for claim 1"
+    ]
+  },
+  {
+    "id": "wrong_package",
+    "agent": "reject",
+    "quick": "reject",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "unsupported_detail for claim 1"
+    ]
+  },
+  {
+    "id": "wrong_denom",
+    "agent": "reject",
+    "quick": "reject",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "unsupported_detail for claim 1"
+    ]
+  },
+  {
+    "id": "monthly",
+    "agent": "accept",
+    "quick": "accept",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": true,
+    "feedback": []
+  },
+  {
+    "id": "monthly_alias",
+    "agent": "dispute",
+    "quick": "dispute",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "disputed_operand for claim 1"
+    ]
+  },
+  {
+    "id": "monthly_inferred",
+    "agent": "dispute",
+    "quick": "dispute",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "disputed_operand for claim 1"
+    ]
+  },
+  {
+    "id": "equivalent",
+    "agent": "accept",
+    "quick": "accept",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": true,
+    "feedback": []
+  },
+  {
+    "id": "weight_diff",
+    "agent": "dispute",
+    "quick": "dispute",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "disputed_operand for claim 1"
+    ]
+  },
+  {
+    "id": "weight_alias",
+    "agent": "dispute",
+    "quick": "dispute",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "disputed_operand for claim 1"
+    ]
+  },
+  {
+    "id": "weight_actor",
+    "agent": "reject",
+    "quick": "reject",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "unsupported_detail for claim 1"
+    ]
+  },
+  {
+    "id": "weight_net",
+    "agent": "reject",
+    "quick": "reject",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "unsupported_detail for claim 1"
+    ]
+  },
+  {
+    "id": "price_role",
+    "agent": "reject",
+    "quick": "reject",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "unsupported_detail for claim 1"
+    ]
+  },
+  {
+    "id": "percentage",
+    "agent": "accept",
+    "quick": "accept",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": true,
+    "feedback": []
+  },
+  {
+    "id": "reverse_base",
+    "agent": "reject",
+    "quick": "reject",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "unsupported_detail for claim 1"
+    ]
+  },
+  {
+    "id": "percentage_role",
+    "agent": "reject",
+    "quick": "reject",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "unsupported_detail for claim 1"
+    ]
+  },
+  {
+    "id": "payment_scope",
+    "agent": "reject",
+    "quick": "reject",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "unsupported_detail for claim 1"
+    ]
+  },
+  {
+    "id": "quotation_conflict",
+    "agent": "dispute",
+    "quick": "dispute",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "disputed_operand for claim 1"
+    ]
+  },
+  {
+    "id": "no_value_change",
+    "agent": "accept",
+    "quick": "accept",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": true,
+    "feedback": []
+  },
+  {
+    "id": "same_metric",
+    "agent": "accept",
+    "quick": "accept",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": true,
+    "feedback": []
+  },
+  {
+    "id": "wrong_metric",
+    "agent": "reject",
+    "quick": "reject",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "unsupported_detail for claim 1"
+    ]
+  },
+  {
+    "id": "wrong_count",
+    "agent": "dispute",
+    "quick": "dispute",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "disputed_operand for claim 1"
+    ]
+  },
+  {
+    "id": "nominal_cost",
+    "agent": "accept",
+    "quick": "accept",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": true,
+    "feedback": []
+  },
+  {
+    "id": "inconsistent_cost",
+    "agent": "dispute",
+    "quick": "dispute",
+    "receipt": [
+      "analyst",
+      "critic",
+      "reconciler"
+    ],
+    "publishable": false,
+    "feedback": [
+      "disputed_operand for claim 1"
+    ]
+  }
+]

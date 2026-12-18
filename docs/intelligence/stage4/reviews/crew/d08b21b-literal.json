@@ -1,0 +1,214 @@
+[
+  {
+    "test": "signed",
+    "all_cited": false,
+    "expected": false,
+    "agent": false,
+    "quick": false,
+    "feedback": [
+      "conflicting_observation for claim 1"
+    ]
+  },
+  {
+    "test": "signed",
+    "all_cited": true,
+    "expected": false,
+    "agent": false,
+    "quick": false,
+    "feedback": [
+      "conflicting_observation for claim 1"
+    ]
+  },
+  {
+    "test": "agrees",
+    "all_cited": false,
+    "expected": true,
+    "agent": true,
+    "quick": true,
+    "feedback": []
+  },
+  {
+    "test": "agrees",
+    "all_cited": true,
+    "expected": true,
+    "agent": true,
+    "quick": true,
+    "feedback": []
+  },
+  {
+    "test": "wrong_delta",
+    "all_cited": false,
+    "expected": false,
+    "agent": false,
+    "quick": false,
+    "feedback": [
+      "conflicting_observation for claim 1"
+    ]
+  },
+  {
+    "test": "wrong_delta",
+    "all_cited": true,
+    "expected": false,
+    "agent": false,
+    "quick": false,
+    "feedback": [
+      "conflicting_observation for claim 1"
+    ]
+  },
+  {
+    "test": "exact_delta",
+    "all_cited": false,
+    "expected": true,
+    "agent": true,
+    "quick": true,
+    "feedback": []
+  },
+  {
+    "test": "exact_delta",
+    "all_cited": true,
+    "expected": true,
+    "agent": true,
+    "quick": true,
+    "feedback": []
+  },
+  {
+    "test": "equal",
+    "all_cited": false,
+    "expected": false,
+    "agent": false,
+    "quick": false,
+    "feedback": [
+      "conflicting_observation for claim 1"
+    ]
+  },
+  {
+    "test": "equal",
+    "all_cited": true,
+    "expected": false,
+    "agent": false,
+    "quick": false,
+    "feedback": [
+      "conflicting_observation for claim 1"
+    ]
+  },
+  {
+    "test": "wrong_base",
+    "all_cited": false,
+    "expected": false,
+    "agent": false,
+    "quick": false,
+    "feedback": [
+      "conflicting_observation for claim 1"
+    ]
+  },
+  {
+    "test": "wrong_base",
+    "all_cited": true,
+    "expected": false,
+    "agent": false,
+    "quick": false,
+    "feedback": [
+      "conflicting_observation for claim 1"
+    ]
+  },
+  {
+    "test": "scope",
+    "all_cited": false,
+    "expected": true,
+    "agent": true,
+    "quick": true,
+    "feedback": []
+  },
+  {
+    "test": "scope",
+    "all_cited": true,
+    "expected": true,
+    "agent": true,
+    "quick": true,
+    "feedback": []
+  },
+  {
+    "test": "cadence",
+    "all_cited": false,
+    "expected": true,
+    "agent": true,
+    "quick": true,
+    "feedback": []
+  },
+  {
+    "test": "cadence",
+    "all_cited": true,
+    "expected": true,
+    "agent": true,
+    "quick": true,
+    "feedback": []
+  },
+  {
+    "test": "date",
+    "all_cited": false,
+    "expected": true,
+    "agent": true,
+    "quick": true,
+    "feedback": []
+  },
+  {
+    "test": "date",
+    "all_cited": true,
+    "expected": true,
+    "agent": true,
+    "quick": true,
+    "feedback": []
+  },
+  {
+    "test": "subject",
+    "all_cited": false,
+    "expected": true,
+    "agent": true,
+    "quick": true,
+    "feedback": []
+  },
+  {
+    "test": "subject",
+    "all_cited": true,
+    "expected": true,
+    "agent": true,
+    "quick": true,
+    "feedback": []
+  },
+  {
+    "test": "negated",
+    "all_cited": false,
+    "expected": true,
+    "agent": true,
+    "quick": true,
+    "feedback": []
+  },
+  {
+    "test": "negated",
+    "all_cited": true,
+    "expected": true,
+    "agent": true,
+    "quick": true,
+    "feedback": []
+  },
+  {
+    "test": "metric",
+    "all_cited": false,
+    "expected": false,
+    "agent": false,
+    "quick": false,
+    "feedback": [
+      "conflicting_observation for claim 1"
+    ]
+  },
+  {
+    "test": "metric",
+    "all_cited": true,
+    "expected": false,
+    "agent": false,
+    "quick": false,
+    "feedback": [
+      "conflicting_observation for claim 1"
+    ]
+  }
+]

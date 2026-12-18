@@ -1,0 +1,157 @@
+[
+  {
+    "name": "named_field",
+    "added": [
+      1,
+      1,
+      1,
+      0
+    ],
+    "covered": {
+      "Palm West": 1,
+      "Palm East": 2
+    },
+    "owners": [
+      [
+        "Palm West",
+        "Palm West",
+        "Price: €45"
+      ],
+      [
+        "Palm East",
+        "Palm East",
+        "Price: €45"
+      ],
+      [
+        "Palm East",
+        "Palm East",
+        "Price: €32"
+      ]
+    ],
+    "ok": true
+  },
+  {
+    "name": "title_field",
+    "added": [
+      1,
+      1,
+      1,
+      0
+    ],
+    "covered": {
+      "Palm West": 1,
+      "Palm East": 2
+    },
+    "owners": [
+      [
+        "Palm West",
+        "",
+        "Price: €45"
+      ],
+      [
+        "Palm East",
+        "",
+        "Price: €45"
+      ],
+      [
+        "Palm East",
+        "",
+        "Price: €32"
+      ]
+    ],
+    "ok": true
+  },
+  {
+    "name": "title_fragment",
+    "added": [
+      1,
+      1,
+      1,
+      0
+    ],
+    "covered": {
+      "Palm West": 1,
+      "Palm East": 2
+    },
+    "owners": [
+      [
+        "Palm West",
+        "",
+        "Price: €45"
+      ],
+      [
+        "Palm East",
+        "",
+        "Price: €45"
+      ],
+      [
+        "Palm East",
+        "",
+        "Price: €32"
+      ]
+    ],
+    "ok": true
+  },
+  {
+    "name": "declared_heading",
+    "added": [
+      1,
+      1,
+      1,
+      0
+    ],
+    "covered": {
+      "Palm West": 1,
+      "Palm East": 2
+    },
+    "owners": [
+      [
+        "Palm West",
+        "Palm West",
+        "Palm costs €45. This is a published figure."
+      ],
+      [
+        "Palm East",
+        "Palm East",
+        "Palm costs €45. This is a published figure."
+      ],
+      [
+        "Palm East",
+        "Palm East",
+        "Palm costs €32. This is a published figure."
+      ]
+    ],
+    "ok": true
+  },
+  {
+    "name": "declared_title",
+    "added": [
+      1,
+      1,
+      1,
+      0
+    ],
+    "covered": {
+      "Palm West": 1,
+      "Palm East": 2
+    },
+    "owners": [
+      [
+        "Palm West",
+        "",
+        "Palm costs €45. This is a published figure."
+      ],
+      [
+        "Palm East",
+        "",
+        "Palm costs €45. This is a published figure."
+      ],
+      [
+        "Palm East",
+        "",
+        "Palm costs €32. This is a published figure."
+      ]
+    ],
+    "ok": true
+  }
+]

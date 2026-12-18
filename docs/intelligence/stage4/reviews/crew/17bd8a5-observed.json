@@ -1,0 +1,87 @@
+[
+  {
+    "name": "named_field",
+    "added": [
+      1,
+      1,
+      1,
+      0
+    ],
+    "read": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "unique_refs": 3,
+    "ok": true
+  },
+  {
+    "name": "title_field",
+    "added": [
+      1,
+      0,
+      1,
+      0
+    ],
+    "read": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "unique_refs": 2,
+    "ok": false
+  },
+  {
+    "name": "title_fragment",
+    "added": [
+      1,
+      0,
+      1,
+      0
+    ],
+    "read": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "unique_refs": 2,
+    "ok": false
+  },
+  {
+    "name": "declared_heading",
+    "added": [
+      1,
+      0,
+      1,
+      0
+    ],
+    "read": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "unique_refs": 2,
+    "ok": false
+  },
+  {
+    "name": "declared_title",
+    "added": [
+      1,
+      0,
+      1,
+      0
+    ],
+    "read": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "unique_refs": 2,
+    "ok": false
+  }
+]
