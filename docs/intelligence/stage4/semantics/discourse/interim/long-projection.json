@@ -1,0 +1,702 @@
+{
+  "accounting_projection": {
+    "catalog_resampling": {
+      "draws": 10000,
+      "n": 13,
+      "percentile_95": [
+        0.4616499450775469,
+        0.5968466990525815
+      ],
+      "seed": 8273601,
+      "unit": "catalog"
+    },
+    "confidence": null,
+    "contrasts_all_modes": {
+      "n": 102,
+      "rate": 0.18627450980392157,
+      "successes": 19,
+      "wilson_95": [
+        0.12262079699482113,
+        0.2727012184696263
+      ]
+    },
+    "contrasts_semantic": {
+      "n": 78,
+      "rate": 0.16666666666666666,
+      "successes": 13,
+      "wilson_95": [
+        0.10006945416721649,
+        0.26455575230757966
+      ]
+    },
+    "corrected_accuracy": {
+      "n": 25,
+      "rate": 0.48,
+      "successes": 12,
+      "wilson_95": [
+        0.3003128595411297,
+        0.6650148304964323
+      ]
+    },
+    "literal": {
+      "assessments": 120,
+      "balanced_f1": 1.0,
+      "classes": {
+        "match": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": {
+            "n": 40,
+            "rate": 1.0,
+            "successes": 40,
+            "wilson_95": [
+              0.9123783988027134,
+              1
+            ]
+          },
+          "recall": {
+            "n": 40,
+            "rate": 1.0,
+            "successes": 40,
+            "wilson_95": [
+              0.9123783988027134,
+              1
+            ]
+          },
+          "tp": 40
+        },
+        "nonmatch": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": {
+            "n": 80,
+            "rate": 1.0,
+            "successes": 80,
+            "wilson_95": [
+              0.9541818704644727,
+              1
+            ]
+          },
+          "recall": {
+            "n": 80,
+            "rate": 1.0,
+            "successes": 80,
+            "wilson_95": [
+              0.9541818704644727,
+              1
+            ]
+          },
+          "tp": 80
+        },
+        "unknown": {
+          "f1": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": {
+            "n": 0,
+            "rate": null,
+            "successes": 0,
+            "wilson_95": null
+          },
+          "recall": {
+            "n": 0,
+            "rate": null,
+            "successes": 0,
+            "wilson_95": null
+          },
+          "tp": 0
+        }
+      },
+      "correct": {
+        "n": 120,
+        "rate": 1.0,
+        "successes": 120,
+        "wilson_95": [
+          0.9689808335812966,
+          1
+        ]
+      },
+      "covered": {
+        "n": 120,
+        "rate": 1.0,
+        "successes": 120,
+        "wilson_95": [
+          0.9689808335812966,
+          1
+        ]
+      },
+      "distinct_records": 60,
+      "tasks": 8,
+      "truth_by_prediction": {
+        "match": {
+          "match": 40,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 80,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        }
+      },
+      "useful": {
+        "n": 120,
+        "rate": 1.0,
+        "successes": 120,
+        "wilson_95": [
+          0.9689808335812966,
+          1
+        ]
+      }
+    },
+    "negative_controls_not_matched": {
+      "n": 26,
+      "rate": 0.9230769230769231,
+      "successes": 24,
+      "wilson_95": [
+        0.7585844622837095,
+        0.9786449115277237
+      ]
+    },
+    "paraphrase_recall": {
+      "n": 50,
+      "rate": 0.12,
+      "successes": 6,
+      "wilson_95": [
+        0.056176001509322754,
+        0.23804817383202992
+      ]
+    },
+    "positive_class_macro_f1": 0.3878676878676879,
+    "primary_semantic_macro_f1": {
+      "actual": 0.5298209865800364,
+      "minimum": 0.9,
+      "passed": false
+    },
+    "reviewer_diagnostics": {
+      "appropriate_abstention": {
+        "actual": 0.7692307692307693,
+        "minimum": 0.75,
+        "passed": true
+      },
+      "coverage": {
+        "actual": 0.6538461538461539,
+        "minimum": 0.9,
+        "passed": false
+      },
+      "exact_operation_accuracy": {
+        "actual": 1.0,
+        "minimum": 1.0,
+        "passed": true
+      },
+      "generic_negatives_not_matched": {
+        "actual": 0.9230769230769231,
+        "minimum": 1.0,
+        "passed": false
+      },
+      "match_precision": {
+        "actual": 0.6984126984126984,
+        "minimum": 0.95,
+        "passed": false
+      },
+      "paraphrase_recall": {
+        "actual": 0.12,
+        "minimum": 0.8,
+        "passed": false
+      },
+      "utility": {
+        "actual": 0.4911242603550296,
+        "minimum": 0.9,
+        "passed": false
+      },
+      "weakest_task": {
+        "actual": 0.09090909090909091,
+        "minimum": 0.6,
+        "passed": false
+      }
+    },
+    "semantic": {
+      "assessments": 390,
+      "balanced_f1": 0.5473548928580796,
+      "classes": {
+        "match": {
+          "f1": 0.4131455399061033,
+          "fn": 106,
+          "fp": 19,
+          "precision": {
+            "n": 63,
+            "rate": 0.6984126984126984,
+            "successes": 44,
+            "wilson_95": [
+              0.5763962768644041,
+              0.797623088378115
+            ]
+          },
+          "recall": {
+            "n": 150,
+            "rate": 0.29333333333333333,
+            "successes": 44,
+            "wilson_95": [
+              0.2263642092461877,
+              0.370623491759284
+            ]
+          },
+          "tp": 44
+        },
+        "nonmatch": {
+          "f1": 0.6815642458100558,
+          "fn": 66,
+          "fp": 48,
+          "precision": {
+            "n": 170,
+            "rate": 0.7176470588235294,
+            "successes": 122,
+            "wilson_95": [
+              0.6457500619980103,
+              0.779925150934516
+            ]
+          },
+          "recall": {
+            "n": 188,
+            "rate": 0.648936170212766,
+            "successes": 122,
+            "wilson_95": [
+              0.5783465126208184,
+              0.7135611925449392
+            ]
+          },
+          "tp": 122
+        },
+        "unknown": {
+          "f1": 0.3827751196172249,
+          "fn": 12,
+          "fp": 117,
+          "precision": {
+            "n": 157,
+            "rate": 0.25477707006369427,
+            "successes": 40,
+            "wilson_95": [
+              0.19303975813289956,
+              0.3282279512961755
+            ]
+          },
+          "recall": {
+            "n": 52,
+            "rate": 0.7692307692307693,
+            "successes": 40,
+            "wilson_95": [
+              0.6386621744190016,
+              0.8627573907450725
+            ]
+          },
+          "tp": 40
+        }
+      },
+      "correct": {
+        "n": 390,
+        "rate": 0.5282051282051282,
+        "successes": 206,
+        "wilson_95": [
+          0.4786271674641803,
+          0.5772328734413051
+        ]
+      },
+      "covered": {
+        "n": 338,
+        "rate": 0.6538461538461539,
+        "successes": 221,
+        "wilson_95": [
+          0.6016554555993832,
+          0.702579145899176
+        ]
+      },
+      "distinct_records": 195,
+      "tasks": 26,
+      "truth_by_prediction": {
+        "match": {
+          "match": 44,
+          "nonmatch": 41,
+          "unknown": 65
+        },
+        "nonmatch": {
+          "match": 14,
+          "nonmatch": 122,
+          "unknown": 52
+        },
+        "unknown": {
+          "match": 5,
+          "nonmatch": 7,
+          "unknown": 40
+        }
+      },
+      "useful": {
+        "n": 338,
+        "rate": 0.4911242603550296,
+        "successes": 166,
+        "wilson_95": [
+          0.4382286157506176,
+          0.5442193880090809
+        ]
+      }
+    }
+  },
+  "before": {
+    "catalog_resampling": {
+      "draws": 10000,
+      "n": 13,
+      "percentile_95": [
+        0.42245607584974104,
+        0.5660116090545955
+      ],
+      "seed": 8273601,
+      "unit": "catalog"
+    },
+    "confidence": null,
+    "contrasts_all_modes": {
+      "n": 102,
+      "rate": 0.17647058823529413,
+      "successes": 18,
+      "wilson_95": [
+        0.11464315184549347,
+        0.261782676602218
+      ]
+    },
+    "contrasts_semantic": {
+      "n": 78,
+      "rate": 0.16666666666666666,
+      "successes": 13,
+      "wilson_95": [
+        0.10006945416721649,
+        0.26455575230757966
+      ]
+    },
+    "corrected_accuracy": {
+      "n": 25,
+      "rate": 0.44,
+      "successes": 11,
+      "wilson_95": [
+        0.2666563888106735,
+        0.6293266813020122
+      ]
+    },
+    "literal": {
+      "assessments": 120,
+      "balanced_f1": 1.0,
+      "classes": {
+        "match": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": {
+            "n": 40,
+            "rate": 1.0,
+            "successes": 40,
+            "wilson_95": [
+              0.9123783988027134,
+              1
+            ]
+          },
+          "recall": {
+            "n": 40,
+            "rate": 1.0,
+            "successes": 40,
+            "wilson_95": [
+              0.9123783988027134,
+              1
+            ]
+          },
+          "tp": 40
+        },
+        "nonmatch": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": {
+            "n": 80,
+            "rate": 1.0,
+            "successes": 80,
+            "wilson_95": [
+              0.9541818704644727,
+              1
+            ]
+          },
+          "recall": {
+            "n": 80,
+            "rate": 1.0,
+            "successes": 80,
+            "wilson_95": [
+              0.9541818704644727,
+              1
+            ]
+          },
+          "tp": 80
+        },
+        "unknown": {
+          "f1": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": {
+            "n": 0,
+            "rate": null,
+            "successes": 0,
+            "wilson_95": null
+          },
+          "recall": {
+            "n": 0,
+            "rate": null,
+            "successes": 0,
+            "wilson_95": null
+          },
+          "tp": 0
+        }
+      },
+      "correct": {
+        "n": 120,
+        "rate": 1.0,
+        "successes": 120,
+        "wilson_95": [
+          0.9689808335812966,
+          1
+        ]
+      },
+      "covered": {
+        "n": 120,
+        "rate": 1.0,
+        "successes": 120,
+        "wilson_95": [
+          0.9689808335812966,
+          1
+        ]
+      },
+      "distinct_records": 60,
+      "tasks": 8,
+      "truth_by_prediction": {
+        "match": {
+          "match": 40,
+          "nonmatch": 0,
+          "unknown": 0
+        },
+        "nonmatch": {
+          "match": 0,
+          "nonmatch": 80,
+          "unknown": 0
+        },
+        "unknown": {
+          "match": 0,
+          "nonmatch": 0,
+          "unknown": 0
+        }
+      },
+      "useful": {
+        "n": 120,
+        "rate": 1.0,
+        "successes": 120,
+        "wilson_95": [
+          0.9689808335812966,
+          1
+        ]
+      }
+    },
+    "negative_controls_not_matched": {
+      "n": 26,
+      "rate": 0.9230769230769231,
+      "successes": 24,
+      "wilson_95": [
+        0.7585844622837095,
+        0.9786449115277237
+      ]
+    },
+    "paraphrase_recall": {
+      "n": 50,
+      "rate": 0.12,
+      "successes": 6,
+      "wilson_95": [
+        0.056176001509322754,
+        0.23804817383202992
+      ]
+    },
+    "positive_class_macro_f1": 0.32556055056055055,
+    "primary_semantic_macro_f1": {
+      "actual": 0.49480013136687345,
+      "minimum": 0.9,
+      "passed": false
+    },
+    "reviewer_diagnostics": {
+      "appropriate_abstention": {
+        "actual": 0.7692307692307693,
+        "minimum": 0.75,
+        "passed": true
+      },
+      "coverage": {
+        "actual": 0.6242603550295858,
+        "minimum": 0.9,
+        "passed": false
+      },
+      "exact_operation_accuracy": {
+        "actual": 1.0,
+        "minimum": 1.0,
+        "passed": true
+      },
+      "generic_negatives_not_matched": {
+        "actual": 0.9230769230769231,
+        "minimum": 1.0,
+        "passed": false
+      },
+      "match_precision": {
+        "actual": 0.6545454545454545,
+        "minimum": 0.95,
+        "passed": false
+      },
+      "paraphrase_recall": {
+        "actual": 0.12,
+        "minimum": 0.8,
+        "passed": false
+      },
+      "utility": {
+        "actual": 0.46153846153846156,
+        "minimum": 0.9,
+        "passed": false
+      },
+      "weakest_task": {
+        "actual": 0.09090909090909091,
+        "minimum": 0.6,
+        "passed": false
+      }
+    },
+    "semantic": {
+      "assessments": 390,
+      "balanced_f1": 0.5126884077829542,
+      "classes": {
+        "match": {
+          "f1": 0.35121951219512193,
+          "fn": 114,
+          "fp": 19,
+          "precision": {
+            "n": 55,
+            "rate": 0.6545454545454545,
+            "successes": 36,
+            "wilson_95": [
+              0.522539035075616,
+              0.7663729045791027
+            ]
+          },
+          "recall": {
+            "n": 150,
+            "rate": 0.24,
+            "successes": 36,
+            "wilson_95": [
+              0.17869313331595335,
+              0.31429139375544646
+            ]
+          },
+          "tp": 36
+        },
+        "nonmatch": {
+          "f1": 0.6741573033707865,
+          "fn": 68,
+          "fp": 48,
+          "precision": {
+            "n": 168,
+            "rate": 0.7142857142857143,
+            "successes": 120,
+            "wilson_95": [
+              0.6417818841081123,
+              0.7772089723133728
+            ]
+          },
+          "recall": {
+            "n": 188,
+            "rate": 0.6382978723404256,
+            "successes": 120,
+            "wilson_95": [
+              0.5674792235398644,
+              0.7035779312569107
+            ]
+          },
+          "tp": 120
+        },
+        "unknown": {
+          "f1": 0.365296803652968,
+          "fn": 12,
+          "fp": 127,
+          "precision": {
+            "n": 167,
+            "rate": 0.23952095808383234,
+            "successes": 40,
+            "wilson_95": [
+              0.1811124465233748,
+              0.30964348239133643
+            ]
+          },
+          "recall": {
+            "n": 52,
+            "rate": 0.7692307692307693,
+            "successes": 40,
+            "wilson_95": [
+              0.6386621744190016,
+              0.8627573907450725
+            ]
+          },
+          "tp": 40
+        }
+      },
+      "correct": {
+        "n": 390,
+        "rate": 0.5025641025641026,
+        "successes": 196,
+        "wilson_95": [
+          0.45315902010980397,
+          0.5519191654270583
+        ]
+      },
+      "covered": {
+        "n": 338,
+        "rate": 0.6242603550295858,
+        "successes": 211,
+        "wilson_95": [
+          0.5715042489817747,
+          0.6742236983824461
+        ]
+      },
+      "distinct_records": 195,
+      "tasks": 26,
+      "truth_by_prediction": {
+        "match": {
+          "match": 36,
+          "nonmatch": 41,
+          "unknown": 73
+        },
+        "nonmatch": {
+          "match": 14,
+          "nonmatch": 120,
+          "unknown": 54
+        },
+        "unknown": {
+          "match": 5,
+          "nonmatch": 7,
+          "unknown": 40
+        }
+      },
+      "useful": {
+        "n": 338,
+        "rate": 0.46153846153846156,
+        "successes": 156,
+        "wilson_95": [
+          0.409122311514796,
+          0.5148190381105643
+        ]
+      }
+    }
+  },
+  "literal_rows_carried_forward": 120,
+  "semantic_rows_carried_forward": 379,
+  "semantic_rows_replayed": 11,
+  "source": "Released long-catalog baseline plus observed changes on differing preparations"
+}

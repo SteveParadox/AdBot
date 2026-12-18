@@ -13,7 +13,8 @@ from .evidence_roles import ADVERSE_ASSERTION, assertion_reference, context_veto
 
 _ASSERTION = re.compile(
     r"(?:(?:item|product|service|listing|offer|primary|principal|main) )?"
-    r"(?:claim|assertion|statement|description|entry|listing|information|offer(?:ing)?|product|item|service|units?|it|they)"
+    r"(?:claim|assertion|statement|description|entry|listing|information|offer(?:ing)?|"
+    r"product|item|service|units?|it|they|this|that|these|those)"
 )
 # Use the same predicates as headings and values. A Boolean answer only
 # changes polarity when the predicate itself has negative polarity.

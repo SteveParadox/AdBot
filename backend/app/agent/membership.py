@@ -9,6 +9,7 @@ from .classification import (
     _denied, _forms, _label, direct_assessment, identity_signals, literal_label_equal, membership_topic, opposite_label,
     safe_excerpt, same_label,
 )
+from .discourse import independent_statement
 from .evidence_roles import has_denial, label_needs_review, secondary_role, status_only
 from .membership_calibration import distribution, log_odds, verdict
 from .membership_rerank import Probes, corroborates
@@ -92,6 +93,7 @@ class Review:
     supporting: str = ""
     dependent: str = ""
     exclusion_only: bool = False
+    confirmation_only: bool = False
 
 
 def _label_only(description):
@@ -137,10 +139,14 @@ def prepare(item):
     if opposite_label(label, subject):
         return _result(item, method="conflict")
     unresolved = reading.conflict or (reading.needs_detail and not reading.secondary)
-    if (unresolved and not (positive or negative or reading.excluded_audience)
+    if ((unresolved or reading.secondary or reading.pending) and not (positive or negative or reading.excluded_audience)
             and len(description) <= 480 and not same_label(label, subject)):
-        if current := separate_activity(description, subject, reading):
+        if unresolved and (current := separate_activity(description, subject, reading)):
             return Review(subject, description, reading, False, supporting=current, exclusion_only=True)
+        if scoped := independent_statement(item, subject, reading):
+            scoped_reading, statement, exclusions = scoped
+            return Review(subject, description, scoped_reading, False, supporting=statement,
+                          exclusion_only=exclusions, confirmation_only=not exclusions)
     if reading.conflict:
         return _result(item, method="conflict")
     if reading.excluded_audience:
@@ -328,13 +334,17 @@ def _semantic(item, model):
         probes = Probes(model)
         features, audience, category_support = signals(probes, review)
         if audience == "nonmatch":
+            if review.confirmation_only:
+                return _result(item)
             return _result(item, "nonmatch", review.evidence, "scope")
         scores = distribution(features)
         decision = verdict(features, scores, audience, category_support)
         if decision != "match" and corroborates(probes, review, features, scores, audience, category_support):
             return _result(item, "match", review.evidence, "reranked_entailment")
         method = "entailment" if decision == "match" else "different_offering"
-    if decision == "unknown":
+    # A failed attempt to verify a possible current offer beside another
+    # proposal does not disprove it. Preserve the original uncertainty.
+    if decision == "unknown" or (decision == "nonmatch" and review.confirmation_only):
         return _result(item)
     return _result(item, decision, review.evidence, method)
 

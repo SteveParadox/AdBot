@@ -460,11 +460,27 @@ def _separate_condition(text, subject):
     return True
 
 
+def _exclusive_role(clause, subject):
+    """Only a part is offered, or the part is offered only in some places?"""
+    for marker in _EXCLUSIVE.finditer(clause):
+        before = clause[:marker.start()].rstrip()
+        after = clause[marker.end():].strip(" .!?;")
+        if secondary_role(after, subject):
+            return True
+        if (not after or re.search(r"\b(?:the|our|its)$", before)) and secondary_role(before, subject):
+            return True
+    return False
+
+
 def _conflicting(text, denied, mention, *, direct, secondary, subject="", audiences=()):
     parts = _CLAUSES.split(text, maxsplit=1)
     if len(parts) < 2:
         return False
     first, second = parts
+    # A restriction to an accessory or a reference can rebut an otherwise
+    # independent offer. A separate accessory included as well cannot.
+    if mention and any(_exclusive_role(clause, subject) for clause in _CLAUSES.split(text)):
+        return True
     if _REVERSAL.search(second):
         return True
     incompatible = _INCOMPATIBLE.search(second)

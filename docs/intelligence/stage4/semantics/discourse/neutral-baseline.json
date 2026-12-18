@@ -1,0 +1,14 @@
+{
+  "revision": "36ca649ea54fe175e8b8c36fbed31fa9fb7c8954",
+  "inputs": "46fd6c6cbd37272a803f595b0a01dbb76d36c59eb3e40eeca6c3480974e8635e",
+  "routes": {
+    "review": 863,
+    "insufficient": 235,
+    "related_only": 175,
+    "conflict": 84,
+    "record_type": 10,
+    "counterevidence": 1,
+    "exclusion_review": 22,
+    "direct": 3
+  }
+}
