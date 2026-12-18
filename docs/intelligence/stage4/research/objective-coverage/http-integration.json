@@ -1,0 +1,51 @@
+{
+  "revision": "aab75667be72b5fabcca4c4b9678dd9d6c4ebc27",
+  "suite": "route",
+  "examples": [
+    {
+      "key": "does_general_positive",
+      "expected_complete": true,
+      "judgment": "as_expected",
+      "complete": true,
+      "status": "completed",
+      "outcome": "verified",
+      "checks": {
+        "same_claims": true,
+        "same_verdict": true,
+        "durable_status": true,
+        "verified_event": true,
+        "consistent_status": true
+      }
+    },
+    {
+      "key": "does_general_partial_http",
+      "expected_complete": false,
+      "judgment": "as_expected",
+      "complete": false,
+      "status": "failed",
+      "outcome": "failed",
+      "checks": {
+        "same_claims": true,
+        "same_verdict": true,
+        "durable_status": true,
+        "verified_event": true,
+        "consistent_status": true
+      }
+    },
+    {
+      "key": "does_general_error_http",
+      "expected_complete": false,
+      "judgment": "as_expected",
+      "complete": false,
+      "status": "failed",
+      "outcome": "failed",
+      "checks": {
+        "same_claims": true,
+        "same_verdict": true,
+        "durable_status": true,
+        "verified_event": true,
+        "consistent_status": true
+      }
+    }
+  ]
+}
