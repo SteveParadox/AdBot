@@ -86,6 +86,10 @@ def result():
     assert local["source_trees"][RUNTIME] == local["source_trees"][STUDY]
     assert Counter(tests["r11-backend"].values()) == {"passed": 2067, "skipped": 4}
     assert local["services"]["pg-redis"]["passed"] == 37
+    browsers = tests["r11-browser"]
+    special = tests["r11-browser-restricted"]
+    assert not browsers.keys() & special.keys()
+    assert Counter((browsers | special).values()) == {"passed": 268}
     return {
         "loopback": {key: browser(after["loopback"][key]) for key in ("base", "candidate")},
         "public_development": semantic(), "live": live(),

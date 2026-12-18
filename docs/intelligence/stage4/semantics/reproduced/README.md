@@ -36,7 +36,7 @@ The [original comparison](gym-original.json) and [retest](r11-gym.json) used ide
 
 This comparison is a single paired replay on a loaded host. The browser run took 22.449 seconds longer. The harness token fields cover the simulated provider. Quantized local classification uses a separate counter.
 
-The nonbrowser suite on the study runtime passed 2,067 cases with four service skips. The PostgreSQL 17/pgvector and Redis 7.4 run passed 37 including those four. The frontend passed 82 unit checks and 30 end-to-end checks. An earlier end-to-end attempt failed at migration startup because the new worktree lacked its project-level virtual environment. The successful retry used the existing non-model environment at that standard path. Ruff, dependency, SQLite/PostgreSQL migration, schema and dashboard build checks passed. The five special browser tests are included separately.
+The nonbrowser suite on the study runtime passed 2,067 cases with four service skips. The PostgreSQL 17/pgvector and Redis 7.4 run passed 37 including those four. The frontend passed 82 unit checks and 30 end-to-end checks. An earlier end-to-end attempt failed at migration startup because the new worktree lacked its project-level virtual environment. The successful retry used the existing non-model environment at that standard path. Ruff, dependency, SQLite/PostgreSQL migration, schema and dashboard build checks passed. The ordinary browser group passed 263 tests in 1,804.89 seconds and the disjoint special group passed five in 225.39 seconds. This gives 268/268 browser tests on this runtime.
 
 ## Distinct generalization evidence
 
