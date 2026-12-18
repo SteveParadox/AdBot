@@ -6,7 +6,7 @@ import unittest
 import numpy as np
 
 from evidence import NAMES, fingerprint, request
-from limits import reachable
+from limits import reachable, separation
 from observations import valid_probe
 from reranking import ARMS, FIELDS, Arm, encode, estimate, policy, training_sets
 from score import budget
@@ -30,7 +30,7 @@ def costs(count):
 
 def probes():
     raw = {"F": .6, "I": (.1, .85, .05), "E": (.8, .1, .1)}
-    return {k: {"score": v, "tokens": 17, "cpu_us": 2000, **costs(1)} for k, v in raw.items()}
+    return {k: {"key": k, "score": v, "tokens": 17, "cpu_us": 2000, **costs(1)} for k, v in raw.items()}
 
 
 def rows():
@@ -72,7 +72,7 @@ class Protocol(unittest.TestCase):
         answer = {**probes()["I"], "key": fingerprint(pair)}
         valid_probe("I", pair, answer)
         for broken in (
-            {"score": (0., 0., 0.)}, {"score": (float("nan"), .1, .9)}, {"cache_hits": 1},
+            {"score": (0., 0., 0.)}, {"score": (float("nan"), .1, .9)}, {"cache_hits": 1}, {"tokens": 161},
             {"key": fingerprint(("different", *pair[1:]))},
             {"key": fingerprint((*pair[:2], models.PRIMARY))}, {"unavailable": 1},
         ):
@@ -87,9 +87,9 @@ class Protocol(unittest.TestCase):
 
     def test_no_extra_cost_for_replacement_and_no_unused_allowance_for_scope(self):
         sample = [
-            {"calls": 6, "probes": probes(), "free": True},
-            {"calls": 6, "probes": probes(), "free": False},
-            {"calls": 8, "probes": probes(), "free": False},
+            {"batch": 1, "calls": 6, "probes": probes(), "free": True},
+            {"batch": 1, "calls": 6, "probes": probes(), "free": False},
+            {"batch": 1, "calls": 8, "probes": probes(), "free": False},
         ]
         self.assertEqual(len({a.name for a in ARMS}), 20)
         self.assertEqual(budget(sample, Arm("replace", "FI", True))["requests"], 20)
@@ -115,6 +115,15 @@ class Protocol(unittest.TestCase):
                             for i in range(21) for j in range(21 - i)
                         }
                         self.assertEqual(possible, measured)
+
+    def test_tied_rankings_and_missing_classes(self):
+        first, second = list(rows())[:2]
+        result = separation([first], [second])
+        self.assertEqual(result["rank_auc"]["I"], .5)
+        self.assertEqual(result["catalog_bootstrap95"]["F"], [.5, .5])
+        self.assertEqual(result["rank_auc"]["function"], 0.)
+        self.assertLess(result["valid_resamples"], 10000)
+        self.assertEqual(separation([], [second])["rank_auc"], {})
 
     def test_group_masks(self):
         sample = list(rows())

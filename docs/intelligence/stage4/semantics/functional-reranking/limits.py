@@ -1,7 +1,8 @@
 """Descriptive diagnostics only. No outputs from this module enter calibration."""
 
 from collections import Counter
-from statistics import mean
+
+import numpy as np
 
 from evidence import V4, digest, table
 from temporal.reliability import estimate, no_terms
@@ -34,12 +35,38 @@ def separation(positive, negative):
     def rank(data, name):
         return [scores(r)[name] for r in data]
 
-    auc = {}
+    groups = sorted({r["catalog"] for r in positive + negative})
+    auc, intervals = {}, {}
+    valid = 0
     if positive and negative:
+        # Every comparison inherits the multiplicities of both source
+        # inventories. Keep tied scores as half a win. A sample containing
+        # only one class has an undefined statistic and is reported as such.
+        count = len(groups)
+        yes_index, no_index = [
+            np.array([groups.index(r["catalog"]) for r in group]) for group in (positive, negative)
+        ]
+        draws = np.random.default_rng(20261217).integers(count, size=(10000, count))
+        multiplicity = np.zeros_like(draws, dtype=float)
+        np.add.at(multiplicity, (np.arange(len(draws))[:, None], draws), 1.)
+        den = (multiplicity @ np.bincount(yes_index, minlength=count)) * (
+            multiplicity @ np.bincount(no_index, minlength=count)
+        )
+        mask = den > 0
+        valid = int(mask.sum())
         for key in scores(positive[0]):
-            yes, no = rank(positive, key), rank(negative, key)
-            auc[key] = mean((x > y) + .5 * (x == y) for x in yes for y in no)
-    return {"positives": len(positive), "negatives": len(negative), "rank_auc": auc}
+            yes, no = np.array(rank(positive, key))[:, None], np.array(rank(negative, key))[None, :]
+            outcomes = (yes > no) + .5 * (yes == no)
+            auc[key] = float(outcomes.mean())
+            cells = np.zeros((count, count))
+            np.add.at(cells, (yes_index[:, None], no_index[None, :]), outcomes)
+            num = ((multiplicity @ cells) * multiplicity).sum(axis=1)
+            if count > 1 and valid:
+                intervals[key] = np.quantile(num[mask] / den[mask], (.025, .975)).tolist()
+    return {
+        "positives": len(positive), "negatives": len(negative), "rank_auc": auc, "catalogs": len(groups),
+        "valid_resamples": valid, "catalog_bootstrap95": intervals,
+    }
 
 
 def limits(semantic, newdev, roles, comparisons):
@@ -63,7 +90,10 @@ def limits(semantic, newdev, roles, comparisons):
         r["ceiling"] = r["truth"] in possible
         r["route"] = estimate(r, policy, LABELS)["route"]
         if not r["ceiling"]:
-            fixed.append({"id": r["id"], "panel": r["panel"], "route": r["route"], "reachable": sorted(possible)})
+            fixed.append({
+                "id": r["id"], "panel": r["panel"], "truth": r["truth"], "stratum": r["stratum"],
+                "route": r["route"], "method": r["method"], "reachable": sorted(possible),
+            })
     diagnostics = {}
     for p in (*ALL, "pooled"):
         selected = [r for r in semantic if p == "pooled" or r["panel"] == p]
@@ -84,6 +114,9 @@ def limits(semantic, newdev, roles, comparisons):
                     paraphrases, lambda r: r["ceiling"] if r["free"] else r["prediction"] == "match",
                 ),
             },
+            "decidable_errors_invariant_to_reweighting": dict(sorted(Counter(
+                r["route"] for r in decidable if not r["ceiling"]
+            ).items())),
             "paraphrase_miss_routes": dict(sorted(Counter(r["route"] for r in misses).items())),
             "all_paraphrases_vs_roles": separation([r for r in paraphrases if "features" in r], learned),
             "misses_vs_roles": separation([r for r in misses if "features" in r], learned),

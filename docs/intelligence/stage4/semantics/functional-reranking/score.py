@@ -19,7 +19,7 @@ SCORES = ("assessments", "catalogs", "objectives", "macro_f1", "lowest_f1", "cat
 
 
 def budget(rows, arm):
-    calls, probes = [], []
+    calls, probes, contexts = [], [], set()
     for row in rows:
         need = (
             arm.family == "replace" and bool(row["probes"])
@@ -29,13 +29,17 @@ def budget(rows, arm):
         if need:
             if arm.family == "residual":
                 count += len(arm.probes)
-            probes.extend(row["probes"][key] for key in arm.probes)
+            for name in arm.probes:
+                observation = row["probes"][name]
+                contexts.add((row["batch"], observation["key"]))
+                probes.append(observation)
         if count > 8:
             raise ValueError("Arm exceeded eight pairs")
         calls.append(count)
     return {
         "requests": sum(calls), "maximum": max(calls),
-        "observations": len(probes), "new_pairs": sum(p["pairs"] for p in probes),
+        "observations": len(probes), "unique_probes_per_batch_total": len(contexts),
+        "new_pairs": sum(p["pairs"] for p in probes),
         "input_tokens_for_new_pairs": sum(p["tokens"] for p in probes),
         "observed_cpu_s_for_new_pairs": sum(p["cpu_us"] for p in probes) / 1e6,
     }

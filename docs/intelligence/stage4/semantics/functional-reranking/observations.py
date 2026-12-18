@@ -20,6 +20,8 @@ def valid_probe(key, query, entry):
     values = (raw,) if key == "F" else raw
     if entry["key"] != fingerprint(query) or entry["unavailable"] or entry["pairs"] + entry["cache_hits"] != 1:
         raise ValueError("Unavailable or mismatched probe")
+    if entry["pairs"] not in (0, 1) or not entry["pairs"] <= entry["tokens"] <= 160 * entry["pairs"]:
+        raise ValueError("Invalid token accounting")
     if not all(math.isfinite(v) and 0 <= v <= 1 for v in values):
         raise ValueError("Nonfinite probe")
     if key != "F" and (len(values) != 3 or abs(sum(values) - 1.) > 1e-6):
@@ -71,6 +73,8 @@ def load(args):
     exploration_usage = account(extra, args.newdev, [v for r in prepared.values() for v in r["probes"].values()])
     signatures, catalogs, tasks = {}, {}, {}
     rows, exact = [], []
+    slots = {r["id"]: (name, start) for name, start, batch in batches(args.newdev) for r in batch}
+    cache = {}
     for panel in ALL:
         for item, labels in cases(panel, args.newdev):
             key = item["id"]
@@ -81,10 +85,16 @@ def load(args):
             if measured["free"] != eligible or pairs.keys() != measured["probes"].keys():
                 raise ValueError("Invalid supplemental eligibility")
             for name, pair in pairs.items():
-                valid_probe(name, pair, measured["probes"][name])
+                answer = measured["probes"][name]
+                valid_probe(name, pair, answer)
+                lookup = (slots[key], answer["key"])
+                if (lookup in cache) != bool(answer["cache_hits"]):
+                    raise ValueError("Inconsistent local cache receipt")
+                if cache.setdefault(lookup, answer["score"]) != answer["score"]:
+                    raise ValueError("Changed cache contents")
             row = {
                 **raw, **labels, **measured, "panel": panel, "operation": item["operation"],
-                "original": prior.get("features"), "calls": cost["pairs"] + cost["cache_hits"],
+                "original": prior.get("features"), "calls": cost["pairs"] + cost["cache_hits"], "batch": slots[key],
             }
             if item["operation"] != "semantic":
                 exact.append(row)
