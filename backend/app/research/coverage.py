@@ -99,7 +99,7 @@ class Part:
                 return self.field.output(facet)
             if facet.kind == "count" and self.field.instances(facet):
                 return True
-            if facet.predicate & _PRICE and self.field.owner:
+            if facet.predicate & _PRICE:
                 return self.field.price(facet)
         if not (facet.predicate - _PRICE) <= self.words:
             return False

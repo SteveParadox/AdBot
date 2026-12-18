@@ -101,6 +101,28 @@ def test_explicit_foreign_count_is_not_a_quantity_of_the_primary_record():
     cost = observed("Cost", "$17")
     assert covered(goal, cost, observed("Status", "In reserve (8 available)"))
     assert not covered(goal, cost, observed("Orchid Beacon availability", "In reserve (8 available)"))
+    assert covered(goal, cost, observed("Maple Beacon reserve", "In reserve (8 available)"))
+    assert not covered(goal, cost, observed("Maple Beacon reserve", "No longer in reserve (8 available)"))
+
+
+@pytest.mark.parametrize("field,amount,valid", [
+    ("Price (CAD)", "$11", True), ("Price (EUR)", "$11", False),
+    ("Price (USD)", "£11", False), ("Price (GBP)", "£11", True),
+    ("Price (GBP)", "12", False), ("Price (per day)", "€17", True),
+    ("Price (prior)", "$22", False), ("Price (replacement)", "$13", False),
+])
+def test_basis_consistency(field, amount, valid):
+    assert covered("What is the price of Maple Beacon?", observed(field, amount)) is valid
+
+
+@pytest.mark.parametrize("header,valid", [
+    ("Price", True), ("Price (daily)", True), ("Deposit price", False),
+    ("Previous price", False), ("Replacement", False), ("Fee", False),
+])
+def test_two_column_lookup_binds_value_to_column_name(header, valid):
+    row = dict(observed("Maple Beacon", "$22", owner=""), table_header=header)
+    assert covered("What is the price of Maple Beacon?", row) is valid
+    assert not covered("What is the price of Beacon Maple?", row)
 
 
 @pytest.mark.browser
@@ -117,6 +139,8 @@ async def test_visible_primary_owner_is_bound_to_single_record_not_neighboring_t
         (html.replace("<title>Maple", "<title>Emerald"), False),
         (html.replace("<h1>", "<h1 hidden>"), False),
         (html.replace("<table>", "<table><caption>Emerald Beacon</caption>"), False),
+        (html.replace("<table>", "<table><caption>Maple Beacon</caption>"), True),
+        (html.replace("<table>", "<table><caption hidden>Maple Beacon</caption>"), False),
         (html.replace("<table>", "<section><table>").replace("</table>", "</table></section>"), False),
         (html.replace("<table>", "<table aria-label='Other record'>"), False),
         (html.replace("<table>", "<table></table><table>"), False),

@@ -21,6 +21,9 @@ _STATE = re.compile(r"(?:state|status|condition|availability|quantity|count)", r
 _INSTANCE = terms("unit copy item piece")
 _TOTAL = re.compile(r"(.+?)\s+\((\d+)\s+(?:available|left|remaining|in total)\)")
 _MONEY = terms("cost price")
+_CURRENCY = re.compile(r" \(([A-Z]{3})\)$")
+_DOLLAR = {"USD", "CAD", "AUD"}
+_SHOWN = terms("listed displayed shown stated reported")
 
 
 @dataclass(frozen=True)
@@ -57,22 +60,36 @@ class TableField:
         return tuple(normalized(self.value).strip(" .").split()) == facet.order
 
     def price(self, facet):
-        if not self.owner or facet.subject != terms(self.owner):
+        # Vertical property tables name the subject in the document.
+        # Horizontal matrices name it in the first cell and declare the
+        # quantity in the column heading. Never mix the two bindings.
+        subject, label = (self.owner, self.label) if self.owner else (self.label, self.header)
+        if not subject or not label or facet.subject != terms(subject):
             return False
-        name = tuple(TOKEN.findall(normalized(self.owner).removeprefix("the ")))
+        name = tuple(TOKEN.findall(normalized(subject).removeprefix("the ")))
         if facet.subject_order and name != facet.subject_order:
             return False
-        field = terms(_BASIS.sub("", self.label))
-        if field != facet.predicate - terms("listed displayed shown stated reported") or field != (field & _MONEY):
-            return False
         money = list(quantities(self.value))
-        return bool(NUMBER.fullmatch(self.value) and len(money) == 1 and money[0][0] in MONEY)
+        if not NUMBER.fullmatch(self.value) or len(money) != 1 or money[0][0] not in MONEY:
+            return False
+        if currency := _CURRENCY.search(label):
+            unit = money[0][0]
+            if currency[1] != unit and not (unit == "$" and currency[1] in _DOLLAR):
+                return False
+            label = label[:currency.start()]
+        field = terms(_BASIS.sub("", label))
+        return bool(field and field == facet.predicate - _SHOWN and field <= _MONEY)
 
     def instances(self, facet):
         """A count of the already named item under an explicit condition."""
-        if (not self.owner or not facet.parent or facet.parent != terms(self.owner) or not _STATE.fullmatch(self.label)
+        if (not self.owner or not facet.parent or facet.parent != terms(self.owner)
                 or len(facet.predicate) != 1 or not facet.predicate <= _INSTANCE):
             return False
+        if not _STATE.fullmatch(self.label):
+            prefix = normalized(self.owner) + " "
+            label = normalized(self.label)
+            if not label.startswith(prefix) or terms(label[len(prefix):]) != facet.subject:
+                return False
         match = _TOTAL.fullmatch(normalized(self.value))
         return bool(match and terms(match[1]) == facet.subject and facet.subject)
 

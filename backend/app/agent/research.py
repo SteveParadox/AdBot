@@ -49,7 +49,7 @@ READ_RESEARCH = r"""(query) => {
  const owners = new WeakMap();
  const primary = table => {
    if (!table || !table.matches('article > table,main > table,[role=main] > table') ||
-       table.matches('[aria-label],[aria-labelledby],[summary]') || table.caption ||
+       table.matches('[aria-label],[aria-labelledby],[summary]') ||
        table.rows.length < 2 || table.rows.length > 128) return '';
    const record = table.parentElement;
    if (record.closest('li,[role=listitem]') || record.querySelectorAll('table').length !== 1 ||
@@ -61,6 +61,9 @@ READ_RESEARCH = r"""(query) => {
    const name=label(titles[0]).replace(/\s+/g,' ');
    const title=document.title.replace(/\s+/g,' ').trim();
    if (!name || (title && (!title.startsWith(name) || !/^(?:$|\s*[-–—|·:»])/.test(title.slice(name.length))))) return '';
+   if (table.caption && (!table.caption.getClientRects().length ||
+       getComputedStyle(table.caption).visibility!=='visible' ||
+       label(table.caption).replace(/\s+/g,' ')!==name)) return '';
    const fields = new Set();
    for (const row of table.rows) {
      const [key,value]=row.cells;
