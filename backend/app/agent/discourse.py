@@ -16,8 +16,9 @@ _REFERENCE = re.compile(
     r"\b(?:it|they|them|such|either|neither|both|same|previous|above)\b|"
     r"\b(?:that|this|those|these)(?=$|[,.!?:;]| (?:is|are|was|were|has|have|can|should|will|does|do)\b)"
 )
-_OUTDATED = signals._pattern(
-    r"retired|stopped|ceased|closed|ended|discontinued|used to|no longer|previously|formerly|on hold"
+_NOT_CURRENT = signals._pattern(
+    r"retired|stopped|ceased|closed|ended|discontinued|used to|no longer|previously|formerly|on hold|"
+    r"was|were|pending|under (?:development|discussion)|coming|to be (?:decided|confirmed|agreed)"
 )
 _INDEFINITE = re.compile(r"an? (?:[\w'’-]+ ){1,5}is ")
 
@@ -51,9 +52,10 @@ def _distinct_proposal(item, subject, reading, parts, requested):
         if (now.needs_detail or now.pending or now.conflict or now.excluded_audience
                 or now.features["scope_gap"] or reading.conflict or reading.secondary):
             return None
+        relevant = _roots(subject) & _roots(present)
         negative_only = (
             now.secondary or now.excluded or has_denial(present) or signals._IRREALIS.search(present)
-            or not signals._noun(subject).search(present)
+            or (not signals._noun(subject).search(present) and len(relevant) < 2)
         )
         return now, present, negative_only
     return None
@@ -64,7 +66,7 @@ def _disputed(text, subject):
     return bool(
         retracted(text) or has_denial(subject) or "?" in text or signals._REVERSAL.search(text)
         or signals._PREREQUISITE.search(text) or signals._conditional_identity(text, subject)
-        or signals._INCOMPATIBLE.search(text) or _OUTDATED.search(text)
+        or signals._INCOMPATIBLE.search(text) or _NOT_CURRENT.search(text)
     )
 
 
