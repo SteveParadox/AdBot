@@ -18,3 +18,11 @@ On the previously successful origin, also trial migration of data to the link, m
 
 This cannot measure real deployment accuracy. A separate deterministic site configuration could encode a status rule supplied by an administrator. Here there is no such configuration. The exercise isolates what the live reviewed history contributes under observationally indistinguishable initial states.
 
+
+## Fallback reservation amendment
+
+Recorded before testing the revised capacity policy. The first trial at `d886ea314463d1f2092cf9082dc5116fbd5b1833` lost a relocated record with an unchanged signal and a two-step limit. Revision `764b4802f4ee2a9dccdf9fcd88ea9a708f6eb268` reserved one fallback action. A reviewer then reproduced the same loss on a nested route needing two navigations at three steps. The original two- and three-step contrast stays unchanged in all reruns.
+
+The next revision will admit a passive recheck only if no deterministic route was selected and the step budget can accommodate every remaining model decision plus publication. This preserves the model-call-limited recovery case. An unknown future sequence of deterministic actions or an expiring deadline could still use the apparent spare capacity.
+
+Run a separate sensitivity panel under the same paired-origin setup. Observe two-step/two-call, three-step/three-call and twenty-step/twelve-call limits. The final envelope is native to simple tasks with the step limit requested and an unconstrained default call allowance. Keep subjects, outcome grader, destination policy, teachers, both selectors and drift conditions identical. Report each envelope separately. A model choice is impossible at two calls. At least one ordinary decision is possible at three and twelve calls. Assess whether the constrained policy helps any fresh target without losing a previously successful worker outcome. No requirement to outperform a site-configured rule or a blanket reread on every environment. This diagnostic remains separate from the preregistered transfer gate.
