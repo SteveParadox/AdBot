@@ -202,3 +202,28 @@ def test_independent_sentence_can_veto_but_never_replace_the_full_claim(support)
     assert len(model.calls) == 8
     assert all(full in pair for pair in model.calls[:6])
     assert all(claim in pair for pair in model.calls[6:])
+
+
+@pytest.mark.parametrize("restriction", [
+    "Our spare parts have a warranty only in the country of purchase.",
+    "Replacement seals are shipped only on weekdays.",
+    "We sell spare parts exclusively online.",
+])
+def test_restriction_on_secondary_delivery_does_not_cancel_a_separate_direct_offer(restriction):
+    text = f"We supply door closers. {restriction}"
+    decision, = evaluate([item("door closers", text)], use_installed=False)
+    assert decision["prediction"] == "match" and decision["evidence"] == text
+
+
+@pytest.mark.parametrize("restriction", [
+    "Only a spare part is for sale.",
+    "We offer spare parts only.",
+    "The only product we sell is a replacement seal.",
+    "The spare kit is the only item available.",
+    "This listing is limited to spare parts.",
+    "They are sold separately.",
+])
+def test_restriction_to_a_different_offer_stays_a_veto(restriction):
+    text = f"We supply door closers. {restriction}"
+    decision, = evaluate([item("door closers", text)], model=Supporter())
+    assert decision["prediction"] != "match"
