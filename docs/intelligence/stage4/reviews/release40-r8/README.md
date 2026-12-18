@@ -1,5 +1,7 @@
 # PR 40 independent release recheck
 
+**Clause review update.** [The v9 recheck](polarity/README.md) reproduces four resolved regressions and documents remaining restrictive headings that can still receive a wrong publication receipt.
+
 **Follow-up.** The [restoration correction](restoration/README.md) passed the previously failing JSON upgrade checks at `fba31abb2923ed4814579798e5d83ead1840af30`. The findings below describe the earlier `bbfb300` candidate.
 
 **The prior false approvals are corrected in `bbfb300b3630bf43d1ffb3d67440761922a274d0`.** No material publication or disabled-provider defect remains in the controls reviewed here. A cross-version restoration test still loses coverage when an older development build abstained on an otherwise valid record. That issue is a deployment concern if such jobs are in flight. This review covers a bounded set of public regressions. It does not establish the unseen-category or wider release gates.
