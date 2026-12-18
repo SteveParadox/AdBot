@@ -56,6 +56,11 @@ export SELECTION_ARCHIVE="$out/cross"
 mkdir "$SELECTION_ARCHIVE" &&
     nice -n 9 python -m pytest -q tests/test_col_clause.py tests/test_link_scope.py --tb=short &&
     python -B "$here/cross_grade.py" "$SELECTION_ARCHIVE"
+python -B "$here/surface.py" tests
+export SELECTION_ARCHIVE="$out/surface"
+mkdir "$SELECTION_ARCHIVE" &&
+    nice -n 9 python -m pytest -q tests/test_col_clause.py tests/test_link_scope.py --tb=short &&
+    python -B "$here/cross_grade.py" "$SELECTION_ARCHIVE"
 ```
 
 The first browser pass used `browser.py` unchanged. Afterward, `instrument.py` added metadata for the first recorded step. The same eight checks and Chromium action logic apply in both runs. Observe the grade even when an unrelated resource or startup issue is suspected. Chromium startup, host scheduling and task deadlines can affect individual traces. The reported clock values include the Python process and setup. A maximum resident set is the highest child-process value reported by Linux `getrusage`. It is not total concurrent browser memory.

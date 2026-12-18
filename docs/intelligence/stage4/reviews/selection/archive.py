@@ -14,8 +14,8 @@ from cross_grade import grade as cross_grade
 
 HERE = Path(__file__).resolve().parent
 GRADERS = {"selector": evaluate, "browser": score, "fields": grade, "supplement": extra_grade,
-           "subject": subject_grade, "cross": cross_grade}
-COUNTS = {"selector": len(TRIALS), "browser": 8, "fields": 18, "supplement": 24, "subject": 6, "cross": 12}
+           "subject": subject_grade, "cross": cross_grade, "surface": cross_grade}
+COUNTS = {"selector": len(TRIALS), "browser": 8, "fields": 18, "supplement": 24, "subject": 6, "cross": 12, "surface": 12}
 
 
 def read(folder):
