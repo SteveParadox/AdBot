@@ -1,0 +1,69 @@
+{
+  "policy": "membership-v13",
+  "cases": [
+    {
+      "input": {
+        "id": "0",
+        "name": "Two Arches",
+        "subject": "electric motor repairs",
+        "objective": "Find electric motor repairs.",
+        "description": "We offer electric motor repairs. The current reports remain inconsistent about the parking spaces at our premises."
+      },
+      "wanted": "match",
+      "result": {
+        "id": "0",
+        "prediction": "match",
+        "evidence": "We offer electric motor repairs. The current reports remain inconsistent about the parking spaces at our premises.",
+        "method": "direct"
+      }
+    },
+    {
+      "input": {
+        "id": "1",
+        "name": "Two Arches",
+        "subject": "electric motor repairs",
+        "objective": "Find electric motor repairs.",
+        "description": "We offer electric motor repairs. Regarding the parking spaces at our premises, the current reports remain inconsistent."
+      },
+      "wanted": "match",
+      "result": {
+        "id": "1",
+        "prediction": "unknown",
+        "evidence": "",
+        "method": "conflict"
+      }
+    },
+    {
+      "input": {
+        "id": "2",
+        "name": "Two Arches",
+        "subject": "electric motor repairs",
+        "objective": "Find electric motor repairs.",
+        "description": "We offer electric motor repairs. The current reports remain inconsistent about whether we offer electric motor repairs."
+      },
+      "wanted": "unknown",
+      "result": {
+        "id": "2",
+        "prediction": "match",
+        "evidence": "We offer electric motor repairs. The current reports remain inconsistent about whether we offer electric motor repairs.",
+        "method": "direct"
+      }
+    },
+    {
+      "input": {
+        "id": "3",
+        "name": "Two Arches",
+        "subject": "electric motor repairs",
+        "objective": "Find electric motor repairs.",
+        "description": "We offer electric motor repairs. Regarding whether we offer electric motor repairs, the current reports remain inconsistent."
+      },
+      "wanted": "unknown",
+      "result": {
+        "id": "3",
+        "prediction": "unknown",
+        "evidence": "",
+        "method": "conflict"
+      }
+    }
+  ]
+}

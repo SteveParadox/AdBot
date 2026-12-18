@@ -93,7 +93,7 @@ def supplemental():
     return scores
 
 
-def native():
+def native(pass_tag):
     """Cost and decisions of the optional post-hoc controls. Never load the application."""
     probe = runpy.run_path(str(HERE / "native_probe.py"))
     inputs = list(probe["inputs"]())
@@ -101,7 +101,7 @@ def native():
     check(expected == "cfc8fd9b95b1981d4dbbf297c2d28e066a54e25e39263139a608bd2a15521282", "frozen inputs")
     counts = {}
     for label in ("r12", "r13"):
-        record = read(HERE / f"native-{label}.json")
+        record = read(HERE / f"native-{pass_tag}{label}.json")
         check(record["input_sha256"] == expected, "matching inputs")
         rows = record["responses"]
         check([r["id"] for r in rows] == [r["id"] for r in inputs], "row identity")
@@ -112,10 +112,19 @@ def native():
               "native probe budget")
         groups = {"require_uncertainty": rows[:10], "direct_controls": rows[10:16],
                   "unsubstantiated": rows[16:35], "supported": rows[35:]}
-        counts[label] = {"usage": usage}
+        check(sum(r["method"] == "unavailable" for r in rows) == usage["unavailable"], "availability count")
+        counts[label] = {k: record[k] for k in ("usage", "elapsed_s", "cpu_s", "peak_rss_kib")}
         for key, subset in groups.items():
-            counts[label][key] = {tag: sum(r["prediction"] == tag for r in subset)
+            counts[label][key] = {tag: sum(r["prediction"] == tag and r["method"] != "unavailable" for r in subset)
                                   for tag in ("match", "nonmatch", "unknown")}
+            counts[label][key]["unavailable"] = sum(r["method"] == "unavailable" for r in subset)
+            check(sum(counts[label][key].values()) == len(subset), "unclassified answer")
+        if pass_tag:
+            prior = read(HERE / f"native-{label}.json")
+            shared = [(a, b) for a, b in zip(prior["responses"], rows, strict=True)
+                      if "unavailable" not in (a["method"], b["method"])]
+            counts[label]["available_in_both"] = len(shared)
+            counts[label]["verdict_changes_in_both"] = sum(a["prediction"] != b["prediction"] for a, b in shared)
     return counts
 
 
@@ -140,7 +149,8 @@ def compare(work):
             "by_method": OLD["strata"](cases, "method"), "by_stratum": OLD["strata"](cases, "stratum"),
             "runtime": {**timing, "batch_median_seconds": median(timing["batch_seconds"])},
         }
-    return {"changed_artifacts_from_v12": changed, "applications": rows, "supplemental": supplemental(), "native": native(),
+    return {"changed_artifacts_from_v12": changed, "applications": rows, "supplemental": supplemental(),
+            "native": {"nice_14": native(""), "ordinary": native("ordinary-")},
             "versus": {label: {
                 "decisions": OLD["differences"](old[0][0], v13[0][0]),
                 "semantic_f1": OLD["bootstrap"](old[0][2]["by_task"], v13[0][2]["by_task"]),

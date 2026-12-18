@@ -48,7 +48,7 @@ python3 -IB prepare.py "$fresh/study"
 
 ## Supplemental checks outside the grader
 
-The following diagnostics use no catalog inputs, external services or private panels. The Python backend environment must be installed and selected on `PATH`. Use `R12` for the checkout on `ac4095aa9684005dd5764388a38915a46971d042`. The first three commands use only deterministic or simulated responses.
+The following diagnostics use no catalog inputs, external services or private panels. The Python backend environment must be installed and selected on `PATH`. Use `R12` for the checkout on `ac4095aa9684005dd5764388a38915a46971d042`. The first five commands use only deterministic or simulated responses.
 
 ```sh
 clean_python() {
@@ -57,6 +57,8 @@ clean_python() {
 clean_python ../long-replay-v12/actor_probe.py "$R13/backend" | cmp - actor_simulated.json
 clean_python scope.py "$R12/backend" | cmp - scope-r12.json
 clean_python scope.py "$R13/backend" | cmp - scope-r13.json
+clean_python topic.py "$R12/backend" | cmp - topic-r12.json
+clean_python topic.py "$R13/backend" | cmp - topic-r13.json
 fresh=$(mktemp -d)
 clean_python native_probe.py "$R12/backend" > "$fresh/native-r12.json"
 clean_python native_probe.py "$R13/backend" > "$fresh/native-r13.json"
