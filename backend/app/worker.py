@@ -14,7 +14,7 @@ from .resources import ResourceMonitor, pressured
 from .privacy import install_redaction
 from .outbound import manager
 from .db import Session, AgentStep, AgentTask, Frontier, emit, transaction
-from .jobs import acquire, claim, heartbeat, owned_job, recover_expired, release_lease
+from .jobs import acquire, claim, claim_deadline, heartbeat, owned_job, recover_expired, release_lease
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 install_redaction()
@@ -33,6 +33,13 @@ async def execute(job_id, token, io=None):
 
 
 async def _execute(job_id, token):
+    def ready(session, job):
+        if claim_deadline(session, job, token) is not None:
+            return True
+        job.lease_until = 0
+        release_lease(session, job_id, token)
+        return False
+
     def initialize():
         with transaction() as session:
             job = owned_job(session, job_id, token, write=True)
@@ -41,8 +48,8 @@ async def _execute(job_id, token):
             # Duplicate delivery of the same token must not launch two browsers.
             if not acquire(session, "execution:" + job_id, token, time.time(), deadline=job.lease_until):
                 return None
-            if job.lease_until <= time.time():
-                raise InterruptedError("Worker lease expired during execution reservation")
+            if not ready(session, job):
+                return None
         try:
             if kind == 'export':
                 from .extraction.exporter import ExportRunner
@@ -59,6 +66,8 @@ async def _execute(job_id, token):
         except Exception:
             with transaction() as session:
                 job = owned_job(session, job_id, token, write=True)
+                if not ready(session, job):
+                    return None
                 job.status, job.completed_at = "failed", time.time()
                 job.error_message = "Job initialization failed; inspect configuration and encrypted session key"
                 job.lease_until = 0
@@ -68,7 +77,9 @@ async def _execute(job_id, token):
                 release_lease(session, job_id, token)
             return None
         with transaction() as session:
-            job = owned_job(session, job_id, token)
+            job = owned_job(session, job_id, token, write=True)
+            if not ready(session, job):
+                return None
             budget = max(0.1, runner.cfg["max_duration_seconds"] - (time.time() - job.started_at))
         return runner, kind, budget
 
