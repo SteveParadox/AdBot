@@ -1,0 +1,583 @@
+{
+  "baseline": {
+    "fixture": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+    "app_sha256": "f3155be9d3b74a4e7541f85c2c0d749a358731af833cb3029149d2a15018b6ea",
+    "receipts": [
+      {
+        "case": "normal",
+        "seconds": 8.83,
+        "verified": true,
+        "max_observation_characters": 11997,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 2036.8499999999997,
+          "decision": 81.88,
+          "loading": 108.10999999999999,
+          "resolution": 237.12999999999997,
+          "action": 1021.4100000000001,
+          "waiting": 116.69000000000001,
+          "verification": 3818.72
+        }
+      },
+      {
+        "case": "cycle",
+        "seconds": 5.43,
+        "verified": false,
+        "max_observation_characters": 14441,
+        "unique_records": 105,
+        "matched_records": 21,
+        "evidence": 21,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 2821.5800000000004,
+          "decision": 78.10000000000001,
+          "loading": 509.56,
+          "action": 11.46,
+          "waiting": 14.15,
+          "verification": 1133.65
+        }
+      },
+      {
+        "case": "normal",
+        "seconds": 2.26,
+        "verified": false,
+        "max_observation_characters": 12268,
+        "unique_records": 30,
+        "matched_records": 0,
+        "evidence": 0,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 742.83,
+          "decision": 13.05,
+          "loading": 79.38,
+          "resolution": 82.9,
+          "action": 317.99,
+          "waiting": 46.3
+        }
+      },
+      {
+        "case": "recovery",
+        "seconds": 5.1,
+        "verified": true,
+        "max_observation_characters": 13176,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 2425.6200000000003,
+          "decision": 72.58,
+          "loading": 509.15,
+          "verification": 1172.2
+        }
+      },
+      {
+        "case": "rankings",
+        "seconds": 8.11,
+        "verified": true,
+        "max_observation_characters": 11888,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 2965.0499999999997,
+          "decision": 79.55000000000001,
+          "loading": 79.39,
+          "resolution": 353.53000000000003,
+          "action": 1435.4300000000003,
+          "waiting": 146.41,
+          "verification": 1204.81
+        }
+      },
+      {
+        "case": "reload",
+        "seconds": 17.87,
+        "verified": true,
+        "max_observation_characters": 15273,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 3450.1800000000003,
+          "decision": 120.4,
+          "resolution": 343.46999999999997,
+          "action": 1540.03,
+          "waiting": 9182.499999999996,
+          "loading": 78.44,
+          "verification": 1286.36
+        }
+      }
+    ],
+    "result": "6 passed, 3 warnings in 48.69s",
+    "failures": []
+  },
+  "first": {
+    "fixture": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+    "app_sha256": "06b3b680a2c7dea8b16221702819a4710b36b22e15cc3b6c82367ba2d022e373",
+    "receipts": [
+      {
+        "case": "normal",
+        "seconds": 11.78,
+        "verified": true,
+        "max_observation_characters": 11888,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 2586.55,
+          "decision": 120.25,
+          "loading": 122.42,
+          "resolution": 528.3199999999999,
+          "action": 1553.6599999999999,
+          "waiting": 172.34000000000003,
+          "verification": 4553.7
+        }
+      },
+      {
+        "case": "cycle",
+        "seconds": 5.66,
+        "verified": false,
+        "max_observation_characters": 14883,
+        "unique_records": 105,
+        "matched_records": 21,
+        "evidence": 21,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 2713.8600000000006,
+          "decision": 95.19999999999999,
+          "loading": 555.4200000000001,
+          "action": 14.13,
+          "waiting": 17.94,
+          "verification": 1214.71
+        }
+      },
+      {
+        "case": "normal",
+        "seconds": 2.63,
+        "verified": false,
+        "max_observation_characters": 12079,
+        "unique_records": 30,
+        "matched_records": 0,
+        "evidence": 0,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 747.0200000000001,
+          "decision": 16.66,
+          "loading": 86.39,
+          "resolution": 95.92,
+          "action": 408.73,
+          "waiting": 61.46
+        }
+      },
+      {
+        "case": "recovery",
+        "seconds": 5.79,
+        "verified": true,
+        "max_observation_characters": 15334,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 2610.48,
+          "decision": 83.95,
+          "loading": 884.9100000000001,
+          "verification": 1259.33
+        }
+      },
+      {
+        "case": "rankings",
+        "seconds": 7.82,
+        "verified": true,
+        "max_observation_characters": 12079,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 2920.05,
+          "decision": 82.64,
+          "loading": 71.89,
+          "resolution": 354.67,
+          "action": 1605.3399999999997,
+          "waiting": 188.97,
+          "verification": 1062.92
+        }
+      },
+      {
+        "case": "reload",
+        "seconds": 19.4,
+        "verified": true,
+        "max_observation_characters": 15273,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 4152.870000000001,
+          "decision": 131.22,
+          "resolution": 464.97,
+          "action": 1923.0500000000002,
+          "waiting": 9301.380000000001,
+          "loading": 93.02,
+          "verification": 1217.68
+        }
+      }
+    ],
+    "result": "6 passed, 3 warnings in 54.51s",
+    "failures": []
+  },
+  "validation": {
+    "fixture": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+    "app_sha256": "d4a5aa7f52a11d2429518de149d5be29804528568c6576b94ca25114f5bea9c9",
+    "receipts": [
+      {
+        "case": "normal",
+        "seconds": 17.12,
+        "verified": true,
+        "max_observation_characters": 15272,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 3378.0199999999995,
+          "decision": 127.39,
+          "loading": 332.58,
+          "resolution": 447.61,
+          "action": 1837.84,
+          "waiting": 228.60999999999999,
+          "verification": 7367.28
+        }
+      },
+      {
+        "case": "cycle",
+        "seconds": 8.69,
+        "verified": false,
+        "max_observation_characters": 13760,
+        "unique_records": 105,
+        "matched_records": 21,
+        "evidence": 21,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 3947.0700000000006,
+          "decision": 95.0,
+          "loading": 753.43,
+          "action": 24.6,
+          "waiting": 23.18,
+          "verification": 2095.1
+        }
+      },
+      {
+        "case": "normal",
+        "seconds": 3.62,
+        "verified": false,
+        "max_observation_characters": 12268,
+        "unique_records": 30,
+        "matched_records": 0,
+        "evidence": 0,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 1334.3,
+          "decision": 27.39,
+          "loading": 134.41,
+          "resolution": 129.3,
+          "action": 463.34,
+          "waiting": 108.35000000000001
+        }
+      },
+      {
+        "case": "recovery",
+        "seconds": 7.41,
+        "verified": true,
+        "max_observation_characters": 15334,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 3439.67,
+          "decision": 103.02,
+          "loading": 775.35,
+          "verification": 1798.39
+        }
+      },
+      {
+        "case": "rankings",
+        "seconds": 9.05,
+        "verified": true,
+        "max_observation_characters": 15272,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 2905.8999999999996,
+          "decision": 89.67,
+          "loading": 111.36,
+          "resolution": 439.43,
+          "action": 1901.8700000000001,
+          "waiting": 209.46,
+          "verification": 1558.25
+        }
+      },
+      {
+        "case": "reload",
+        "seconds": 20.99,
+        "verified": true,
+        "max_observation_characters": 14338,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 4555.9800000000005,
+          "decision": 142.89999999999998,
+          "resolution": 545.96,
+          "action": 2415.88,
+          "waiting": 9291.429999999998,
+          "loading": 98.65,
+          "verification": 1299.08
+        }
+      }
+    ],
+    "result": "6 passed, 3 warnings in 68.55s (0:01:08)",
+    "failures": []
+  },
+  "final_under_load": {
+    "fixture": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+    "app_sha256": "1567351b134ef78603c7e9670c54ca2787d834e2ff09a8ea5ef24f1fad139da6",
+    "receipts": [
+      {
+        "case": "normal",
+        "seconds": 14.19,
+        "verified": true,
+        "max_observation_characters": 12755,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 3530.8999999999996,
+          "decision": 155.59000000000003,
+          "loading": 121.87,
+          "resolution": 537.25,
+          "action": 2537.9700000000003,
+          "waiting": 317.96999999999997,
+          "verification": 4228.92
+        }
+      },
+      {
+        "case": "cycle",
+        "seconds": 7.92,
+        "verified": false,
+        "max_observation_characters": 13529,
+        "unique_records": 105,
+        "matched_records": 21,
+        "evidence": 21,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 4142.4000000000015,
+          "decision": 139.97,
+          "loading": 800.39,
+          "action": 18.88,
+          "waiting": 23.28,
+          "verification": 1307.97
+        }
+      },
+      {
+        "case": "normal",
+        "seconds": 4.94,
+        "verified": false,
+        "max_observation_characters": 14388,
+        "unique_records": 30,
+        "matched_records": 0,
+        "evidence": 0,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 1683.5700000000002,
+          "decision": 27.3,
+          "loading": 273.17,
+          "resolution": 159.20999999999998,
+          "action": 911.19,
+          "waiting": 123.44
+        }
+      },
+      {
+        "case": "rankings",
+        "seconds": 13.25,
+        "verified": true,
+        "max_observation_characters": 11963,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 4340.5599999999995,
+          "decision": 351.77,
+          "loading": 152.67,
+          "resolution": 718.78,
+          "action": 2190.7000000000003,
+          "waiting": 263.07,
+          "verification": 1868.64
+        }
+      }
+    ],
+    "result": "2 failed, 4 passed, 3 warnings in 242.49s (0:04:02)",
+    "failures": [
+      "E   AssertionError: No authorized forward pagination control was available",
+      "E   AssertionError: Session duration limit exceeded"
+    ]
+  },
+  "final": {
+    "fixture": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+    "app_sha256": "1567351b134ef78603c7e9670c54ca2787d834e2ff09a8ea5ef24f1fad139da6",
+    "receipts": [
+      {
+        "case": "normal",
+        "seconds": 12.19,
+        "verified": true,
+        "max_observation_characters": 12079,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 2395.41,
+          "decision": 77.63,
+          "loading": 83.69,
+          "resolution": 217.29,
+          "action": 1107.02,
+          "waiting": 152.01,
+          "verification": 5767.77
+        }
+      },
+      {
+        "case": "cycle",
+        "seconds": 4.28,
+        "verified": false,
+        "max_observation_characters": 14128,
+        "unique_records": 105,
+        "matched_records": 21,
+        "evidence": 21,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 1895.49,
+          "decision": 56.589999999999996,
+          "loading": 411.66999999999996,
+          "action": 9.34,
+          "waiting": 17.4,
+          "verification": 967.84
+        }
+      },
+      {
+        "case": "normal",
+        "seconds": 1.79,
+        "verified": false,
+        "max_observation_characters": 15272,
+        "unique_records": 30,
+        "matched_records": 0,
+        "evidence": 0,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 503.57,
+          "decision": 11.45,
+          "loading": 59.3,
+          "resolution": 54.92,
+          "action": 439.15,
+          "waiting": 35.91
+        }
+      },
+      {
+        "case": "recovery",
+        "seconds": 4.41,
+        "verified": true,
+        "max_observation_characters": 13175,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 2152.82,
+          "decision": 56.2,
+          "loading": 427.96000000000004,
+          "verification": 1053.95
+        }
+      },
+      {
+        "case": "rankings",
+        "seconds": 6.93,
+        "verified": true,
+        "max_observation_characters": 11963,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 2911.3800000000006,
+          "decision": 59.78999999999999,
+          "loading": 62.08,
+          "resolution": 231.07999999999998,
+          "action": 972.25,
+          "waiting": 123.74000000000001,
+          "verification": 1388.34
+        }
+      },
+      {
+        "case": "reload",
+        "seconds": 16.38,
+        "verified": true,
+        "max_observation_characters": 15273,
+        "unique_records": 119,
+        "matched_records": 23,
+        "evidence": 23,
+        "model_calls": 0,
+        "tokens": 0,
+        "phase_ms": {
+          "inspection": 2657.4899999999993,
+          "decision": 80.98,
+          "resolution": 260.14,
+          "action": 1343.4,
+          "waiting": 9157.800000000001,
+          "loading": 100.24000000000001,
+          "verification": 1286.52
+        }
+      }
+    ],
+    "result": "6 passed, 3 warnings in 46.99s",
+    "failures": []
+  }
+}

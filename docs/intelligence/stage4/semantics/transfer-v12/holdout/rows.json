@@ -1,0 +1,1202 @@
+[
+  {
+    "id": "024c260db9135097",
+    "objective": "List all pet sitters.",
+    "subject": "pet sitters",
+    "name": "Jo at Home",
+    "category": "Animal care",
+    "description": "Jo is a pet sitter who stays in your home while you are away. She feeds your animals, changes water bowls and spends the night with anxious dogs. Visits are arranged after a short meeting with you and your animals.",
+    "truth": "match",
+    "kind": "identity"
+  },
+  {
+    "id": "079a4e5f64330956",
+    "objective": "List all subtitle editors.",
+    "subject": "subtitle editors",
+    "name": "Caption Desk",
+    "category": "",
+    "description": "Translators use this browser tool to change the text displayed at the bottom of a video and set exactly when each line appears or disappears. You can preview the translated captions in context and download a revised timed text track for the player.",
+    "truth": "match",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "0ae513211c3d6790",
+    "objective": "List all pet sitters.",
+    "subject": "pet sitters",
+    "name": "Rae's Rounds",
+    "category": "Local services",
+    "description": "Rae stays with your rabbits, birds or cats in their familiar surroundings when you travel. She handles feeding and daily care, keeps the animals company and sends a short update each evening. Book a single weekend or several weeks at a time.",
+    "truth": "match",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "0bdba566f332250a",
+    "objective": "List all moving companies.",
+    "subject": "moving companies",
+    "name": "Cedar Logistics",
+    "category": "Transport",
+    "description": "We manage regional transport for private clients and businesses throughout the coast. A dispatch team handles pickup appointments, routing and delivery confirmation. Vehicle sizes and the types of cargo accepted vary according to the depot serving your postcode.",
+    "truth": "unknown",
+    "kind": "underspecified"
+  },
+  {
+    "id": "0f54d13064e97f29",
+    "objective": "List all bird feeders.",
+    "subject": "bird feeders",
+    "name": "Finch Stop",
+    "category": "Wildlife",
+    "description": "Hang this refillable seed dispenser from a tree in your garden. Finches land on the short pegs and take a seed at a time through holes in the clear wall. A rain cover shields the openings and the base catches discarded husks.",
+    "truth": "match",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "1228de11d2af2a3e",
+    "objective": "List all bicycle pumps.",
+    "subject": "bicycle pumps",
+    "name": "Corner Workshop",
+    "category": "Maintenance",
+    "description": "The station currently provides wrenches, a tire lever and a repair stand for public use. We expect to install a bicycle pump in the summer. Until then, anyone needing to inflate a tire must bring their own equipment or visit the shop nearby.",
+    "truth": "excluded",
+    "kind": "future"
+  },
+  {
+    "id": "134f9621b1f90b8e",
+    "objective": "List all luggage scales.",
+    "subject": "luggage scales",
+    "name": "Allowance Notebook",
+    "category": "Travel apps",
+    "description": "Enter the weight shown on your luggage scale and select your carrier. The app compares the number with your allowance and estimates the cost of excess baggage. It accepts manual entries only and has no way to weigh a case itself.",
+    "truth": "excluded",
+    "kind": "secondary"
+  },
+  {
+    "id": "17b26b8e64509055",
+    "objective": "List all vending machines.",
+    "subject": "vending machines",
+    "name": "Metro Shelf",
+    "category": "Retail equipment",
+    "description": "Our current unit is a simple display rack for shops with a cashier. We are developing an automated vending machine for next year. The rack offered here has open shelves and no way to take payment or dispense a product automatically.",
+    "truth": "excluded",
+    "kind": "future"
+  },
+  {
+    "id": "181c3585e45ea9f4",
+    "objective": "List all escape rooms.",
+    "subject": "escape rooms",
+    "name": "Clocktower Vault",
+    "category": "Attractions",
+    "description": "Clocktower Vault is an escape room for groups of three to six players. You have an hour to discover the combination and get out before the tower clock strikes midnight. A game host can provide hints by intercom if the team gets stuck.",
+    "truth": "match",
+    "kind": "identity"
+  },
+  {
+    "id": "18c2784fbd6b2991",
+    "objective": "List all bicycle pumps.",
+    "subject": "bicycle pumps",
+    "name": "Pedal Press",
+    "category": "Bicycle pumps",
+    "description": "The folding foot rest holds the body steady while you work the handle. A reversible head accepts both common cycle valve designs. Use the gauge to check the pressure in a road tire before a long ride. A frame bracket is included.",
+    "truth": "match",
+    "kind": "label"
+  },
+  {
+    "id": "1a083624f3539468",
+    "objective": "List all bicycle pumps.",
+    "subject": "bicycle pumps",
+    "name": "Track Mate Tester",
+    "category": "Workshop tools",
+    "description": "Connect the gauge to a tire valve to read the existing pressure. If the reading is too low, remove it and use a separate bicycle pump to add air. This handheld measuring instrument has no piston or compressor of its own.",
+    "truth": "excluded",
+    "kind": "secondary"
+  },
+  {
+    "id": "1a5ee9d7bec78eee",
+    "objective": "List all expense trackers.",
+    "subject": "expense trackers",
+    "name": "Tidy Wallet",
+    "category": "Money management",
+    "description": "See monthly balances for several connected accounts and organize documents by financial year. The product includes a reporting tab and an optional receipt inbox. The provider has yet to explain whether individual outgoing transactions are kept or categorized in the service.",
+    "truth": "unknown",
+    "kind": "ambiguous"
+  },
+  {
+    "id": "1c540a46d1b17ab9",
+    "objective": "List all expense trackers.",
+    "subject": "expense trackers",
+    "name": "North Ledger",
+    "category": "Small business software",
+    "description": "The company plans to offer an expense tracker in its next release. The current package only creates customer invoices and records payments received. It does not let users enter money paid out to suppliers or staff, even on the professional plan.",
+    "truth": "excluded",
+    "kind": "future"
+  },
+  {
+    "id": "1d9a90abce3c35b3",
+    "objective": "List all luggage scales.",
+    "subject": "luggage scales",
+    "name": "Gateweight",
+    "category": "Travel accessories",
+    "description": "Gateweight is a digital luggage scale with a rubber grip and a backlit display. The hook folds down flat so it fits into a side pocket. Take it on the return trip to check what those souvenirs have added to your bag.",
+    "truth": "match",
+    "kind": "identity"
+  },
+  {
+    "id": "1fb42129e2b2005f",
+    "objective": "List all vending machines.",
+    "subject": "vending machines",
+    "name": "Snack Point",
+    "category": "",
+    "description": "A customer chooses a packet of nuts on the keypad and pays by card. A motor inside this unattended cabinet rotates a coil until the chosen snack falls into the collection tray. Staff refill the shelves once a week through the rear door.",
+    "truth": "match",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "2098d371a3bf3954",
+    "objective": "List all vending machines.",
+    "subject": "vending machines",
+    "name": "Dockside Coil",
+    "category": "Parts",
+    "description": "Fit this replacement steel spiral to the top shelf of a Dockside 18 vending machine. It turns when a customer buys a snack and pushes the packet forward. The carton contains one spiral only, with no cabinet, drive motor or payment equipment.",
+    "truth": "excluded",
+    "kind": "accessory"
+  },
+  {
+    "id": "216c2c4cca0e6bbd",
+    "objective": "List all expense trackers.",
+    "subject": "expense trackers",
+    "name": "Small Tabs",
+    "category": "Expense trackers",
+    "description": "Snap a receipt or enter a purchase by hand. At the end of the month the app groups your spending by category and compares the total with the previous month. Employer reimbursement requests will be added later. Personal accounts are available today.",
+    "truth": "match",
+    "kind": "label"
+  },
+  {
+    "id": "21aa1bab253fa9fa",
+    "objective": "List all expense trackers.",
+    "subject": "expense trackers",
+    "name": "Desk Money",
+    "category": "Finance",
+    "description": "A lightweight financial workspace for people who run small projects. The basic plan provides a dashboard, spreadsheet downloads and a shared folder for financial documents. We send detailed feature lists to prospective customers after learning more about their accounting needs.",
+    "truth": "unknown",
+    "kind": "underspecified"
+  },
+  {
+    "id": "238e3fa5ce4f86e6",
+    "objective": "List all vending machines.",
+    "subject": "vending machines",
+    "name": "Station Select",
+    "category": "Automated retail",
+    "description": "This freestanding unit sells travel essentials around the clock without a cashier. Passengers select an item, insert coins or tap a bank card and retrieve the product that the unit automatically delivers through a flap. Each shelf has an adjustable price.",
+    "truth": "match",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "23c748b0202e5f00",
+    "objective": "List all film festivals.",
+    "subject": "film festivals",
+    "name": "Backlot Forum",
+    "category": "Professional events",
+    "description": "Organizers hope to add a film festival next year. The current edition is a two-day trade meeting for lighting crews with practical workshops on equipment maintenance and safety. There are no movie screenings in this year's schedule. Registration includes the supplier directory.",
+    "truth": "excluded",
+    "kind": "future"
+  },
+  {
+    "id": "24836c70f9144ff0",
+    "objective": "List all film festivals.",
+    "subject": "film festivals",
+    "name": "Night Window",
+    "category": "What's on",
+    "description": "Our annual celebration of documentary cinema brings nine premieres to the city over three nights. A committee selects the movies from open submissions and visiting filmmakers answer questions after each showing. The last night closes with a public vote for best feature.",
+    "truth": "match",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "25fa153639c9fec5",
+    "objective": "List all luggage scales.",
+    "subject": "luggage scales",
+    "name": "Gateweight Lite",
+    "category": "Travel accessories",
+    "description": "This pocket tape measures the length, width and depth of a suitcase so travelers can check cabin size limits. An integrated luggage scale is planned for the next version. The model available today measures dimensions only and has no weighing function.",
+    "truth": "excluded",
+    "kind": "future"
+  },
+  {
+    "id": "27bb760494189323",
+    "objective": "List all bird feeders.",
+    "subject": "bird feeders",
+    "name": "Finch Record",
+    "category": "Wildlife",
+    "description": "Point this compact camera at your bird feeder to identify the species that visit. It records short clips whenever it detects movement near the seed tray. The box contains the camera and a mounting strap only. You supply the tray separately.",
+    "truth": "excluded",
+    "kind": "secondary"
+  },
+  {
+    "id": "28c76723a71c4345",
+    "objective": "List all pet sitters.",
+    "subject": "pet sitters",
+    "name": "Green Key",
+    "category": "Home services",
+    "description": "Our house watch team plans to add pet sitters after completing training next spring. For now we collect mail, water plants and inspect empty properties while clients are on holiday. The current service agreement explicitly excludes all animal care during our visits.",
+    "truth": "excluded",
+    "kind": "future"
+  },
+  {
+    "id": "2d6787e02ab71449",
+    "objective": "List all book clubs.",
+    "subject": "book clubs",
+    "name": "Pine Street Literary Society",
+    "category": "Associations",
+    "description": "The society welcomes local people who care about books and community life. Membership includes a monthly newsletter and early notice of events at the library. The committee has yet to publish details of this year's regular activities or how participants get involved.",
+    "truth": "unknown",
+    "kind": "underspecified"
+  },
+  {
+    "id": "325e9723dd1b5fca",
+    "objective": "List all pet sitters.",
+    "subject": "pet sitters",
+    "name": "At Your Door",
+    "category": "Animal care",
+    "description": "Our local team provides flexible support for households with cats or dogs. Appointments are available on weekends and bank holidays. Services vary between neighborhoods, so send us the dates and a short account of your animal's needs for a full quotation.",
+    "truth": "unknown",
+    "kind": "underspecified"
+  },
+  {
+    "id": "32e530aeadedd404",
+    "objective": "List all expense trackers.",
+    "subject": "expense trackers",
+    "name": "Pocket Trail Forecast",
+    "category": "Personal finance",
+    "description": "Enter how much you intend to spend on each category next year. This calculator displays a projected monthly budget and discards the numbers when you close the page. It cannot store purchases or record what you actually spent. A separate expense tracker handles that work.",
+    "truth": "excluded",
+    "kind": "contrast"
+  },
+  {
+    "id": "33591a978165d9de",
+    "objective": "List all escape rooms.",
+    "subject": "escape rooms",
+    "name": "Train 17 at Home",
+    "category": "Tabletop games",
+    "description": "On your kitchen table, cards showing a replica railway carriage contain clues and codes. Solving the last puzzle opens a paper envelope. This boxed card game is inspired by escape rooms but does not include access to any physical venue or live attraction.",
+    "truth": "excluded",
+    "kind": "contrast"
+  },
+  {
+    "id": "33a42c8cc8c97ae4",
+    "objective": "List all film festivals.",
+    "subject": "film festivals",
+    "name": "First Cut",
+    "category": "Culture",
+    "description": "Back for its eighth season, First Cut offers an early look at work by emerging directors. Guests can reserve places online and purchase a printed program at the front desk. This year's selection and the format of the presentation are still under wraps.",
+    "truth": "unknown",
+    "kind": "underspecified"
+  },
+  {
+    "id": "350bbf0eec164e67",
+    "objective": "List all escape rooms.",
+    "subject": "escape rooms",
+    "name": "Library After Dark",
+    "category": "Indoor games",
+    "description": "A team mystery set in a historic library, with a game host and a sixty-minute time limit. Guests follow clues and compare their findings. The organizers have kept the final objective secret and have not described how the playing area is arranged.",
+    "truth": "unknown",
+    "kind": "ambiguous"
+  },
+  {
+    "id": "35897ed3961217e3",
+    "objective": "List all subtitle editors.",
+    "subject": "subtitle editors",
+    "name": "Second Take Viewer",
+    "category": "Postproduction",
+    "description": "Open a movie and its accompanying SRT file. You can read each line of dialogue and see its start and end times against the soundtrack. This player is strictly read-only. To revise text or timing you must open the file in a separate subtitle editor.",
+    "truth": "excluded",
+    "kind": "contrast"
+  },
+  {
+    "id": "389649d48e0d0341",
+    "objective": "List all escape rooms.",
+    "subject": "escape rooms",
+    "name": "The Missing Will",
+    "category": "Escape rooms",
+    "description": "Enter a furnished study and search the drawers for clues to an inheritance. Solve the final lock within sixty minutes to win the game. A host explains the emergency exit before play starts. Teams can book private sessions online.",
+    "truth": "match",
+    "kind": "label"
+  },
+  {
+    "id": "39bbbdff66327a43",
+    "objective": "List all book clubs.",
+    "subject": "book clubs",
+    "name": "Margin Notes Rooms",
+    "category": "Venue hire",
+    "description": "Our private meeting room seats twenty readers around a long table and includes use of a projector. Several book clubs rent it for their discussions on Sunday afternoons. We provide the space and refreshments only. Each group runs its own program.",
+    "truth": "excluded",
+    "kind": "secondary"
+  },
+  {
+    "id": "3aa034a0c5779628",
+    "objective": "List all bird feeders.",
+    "subject": "bird feeders",
+    "name": "Oak Cylinder",
+    "category": "Bird feeders",
+    "description": "Fill the clear tube with sunflower seeds through the top opening. Small visitors can perch beside each of six ports to eat. A removable lower section makes it easy to wash away old seed before refilling the tube for the week.",
+    "truth": "match",
+    "kind": "label"
+  },
+  {
+    "id": "3b0a8b2eab76edcd",
+    "objective": "List all bird feeders.",
+    "subject": "bird feeders",
+    "name": "Oak Shelter",
+    "category": "Garden decor",
+    "description": "The maker will introduce a bird feeder under this name next autumn. The current model is a closed nesting box with an entrance hole and a sheltered cavity for chicks. It is designed only for nesting and has no seed tray or food dispenser.",
+    "truth": "excluded",
+    "kind": "future"
+  },
+  {
+    "id": "3eb4dff4c7223ec6",
+    "objective": "List all pet sitters.",
+    "subject": "pet sitters",
+    "name": "Clip and Comb",
+    "category": "",
+    "description": "Bring your dog to our salon for a wash, coat trim and nail clipping. Your pet sitter may drop off the animal with written permission from you. We offer grooming appointments only, and the owner or representative must remain on the premises.",
+    "truth": "excluded",
+    "kind": "other"
+  },
+  {
+    "id": "3fe36d31cc59f7fe",
+    "objective": "List all pet sitters.",
+    "subject": "pet sitters",
+    "name": "Whisker Watch Notes",
+    "category": "Stationery",
+    "description": "Use these reusable cards to leave feeding instructions and emergency contacts for your pet sitter. Each set includes eight printed cards, a marker and a magnetic holder. The order is for physical stationery only and does not include any animal care service.",
+    "truth": "excluded",
+    "kind": "accessory"
+  },
+  {
+    "id": "40d72d44a05273bb",
+    "objective": "List all book clubs.",
+    "subject": "book clubs",
+    "name": "Lantern Circle",
+    "category": "Community",
+    "description": "Lantern Circle is a neighborhood book club for readers who enjoy mysteries. Meetings take place every three weeks in a café. We plan to invite local authors next spring, but our regular discussions already welcome new members without registration fees.",
+    "truth": "match",
+    "kind": "identity"
+  },
+  {
+    "id": "436b203bc03984c1",
+    "objective": "List all moving companies.",
+    "subject": "moving companies",
+    "name": "Smooth Change",
+    "category": "Home services",
+    "description": "Our advisers coordinate the difficult parts of a household relocation and provide one point of contact from the initial estimate to handover. Service packages vary by region. Contact the local office to determine who provides transport and what is included in your booking.",
+    "truth": "unknown",
+    "kind": "ambiguous"
+  },
+  {
+    "id": "45b23c7ac0a11047",
+    "objective": "List all escape rooms.",
+    "subject": "escape rooms",
+    "name": "Midnight Arcade",
+    "category": "",
+    "description": "Visitors play pinball and racing games on separate machines in an open amusement hall. The adjacent escape room is run by another operator and requires a different ticket. This day pass buys unlimited arcade play only and cannot be redeemed next door.",
+    "truth": "excluded",
+    "kind": "other"
+  },
+  {
+    "id": "461f4fdfe6bb2446",
+    "objective": "List all moving companies.",
+    "subject": "moving companies",
+    "name": "Blue Stair",
+    "category": "Local services",
+    "description": "Blue Stair is an insured moving company operating throughout the county. Our crews pack furniture, carry boxes down flights of stairs and transport everything to your new address. Customers can also book a separate unpacking appointment once they have the keys.",
+    "truth": "match",
+    "kind": "identity"
+  },
+  {
+    "id": "46348acb2814af89",
+    "objective": "List all expense trackers.",
+    "subject": "expense trackers",
+    "name": "Trip Column",
+    "category": "Finance",
+    "description": "Trip Column is an expense tracker for touring musicians. Keep a running record of fuel, lodging and food purchases, then export a summary for the band. An optional shared account lets everyone submit receipts without showing their private payment details.",
+    "truth": "match",
+    "kind": "identity"
+  },
+  {
+    "id": "46913359dac8b786",
+    "objective": "List all subtitle editors.",
+    "subject": "subtitle editors",
+    "name": "Second Take",
+    "category": "Postproduction",
+    "description": "Open a movie and its accompanying SRT file. You can rewrite each line of dialogue, shift its start and end times against the soundtrack and merge overlapping captions. Save your revisions as a new SRT or WebVTT track without altering the movie.",
+    "truth": "match",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "49c4cf2f5cafb553",
+    "objective": "List all rain barrels.",
+    "subject": "rain barrels",
+    "name": "Rill 180",
+    "category": "",
+    "description": "A blue cylindrical tank collects rainfall from the shed roof through a removable filter and holds up to 180 litres for later use. A tap near the base lets you fill a bucket. The lid twists off for cleaning after the leaves fall.",
+    "truth": "match",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "49e647e1163d3fff",
+    "objective": "List all vending machines.",
+    "subject": "vending machines",
+    "name": "Dockside 18",
+    "category": "Retail equipment",
+    "description": "Dockside 18 is a refrigerated vending machine for drinks and packaged snacks. Customers tap a card, enter the shelf number and collect their purchase from the lower hatch. The operator can view stock levels remotely and plan the next refill.",
+    "truth": "match",
+    "kind": "identity"
+  },
+  {
+    "id": "4b0cb86810d982ec",
+    "objective": "List all book clubs.",
+    "subject": "book clubs",
+    "name": "A Chapter Delivered",
+    "category": "Subscriptions",
+    "description": "A shop sends subscribers a new novel selected by its staff each month. The parcel contains a bookmark and suggested discussion questions for use at home. This is a retail delivery subscription only, with no member group, shared activities or meetings.",
+    "truth": "excluded",
+    "kind": "other"
+  },
+  {
+    "id": "4ea0b4c1a4aa4bbb",
+    "objective": "List all bicycle pumps.",
+    "subject": "bicycle pumps",
+    "name": "Track Mate",
+    "category": "Workshop tools",
+    "description": "Track Mate is a bicycle pump with a reinforced floor plate and a flexible hose. The head locks onto the valve without needing a separate adapter. A smaller gauge for low-pressure tires is planned for the touring edition next year.",
+    "truth": "match",
+    "kind": "identity"
+  },
+  {
+    "id": "5386c28384847ac0",
+    "objective": "List all luggage scales.",
+    "subject": "luggage scales",
+    "name": "Voyager Digital",
+    "category": "Portable instruments",
+    "description": "An illuminated display shows results in kilograms or pounds. The unit fits in a desk drawer when the hook is folded away. Models vary in capacity and attachment design. Check the specification sheet to see which items your selected model is designed to weigh.",
+    "truth": "unknown",
+    "kind": "ambiguous"
+  },
+  {
+    "id": "53c337dba155590a",
+    "objective": "List all pet sitters.",
+    "subject": "pet sitters",
+    "name": "Home Paws Board",
+    "category": "Listings",
+    "description": "Going away on holiday? Local pet sitters listed on our website come to your house to care for your cats and dogs until you return. We operate the advertising board only. All bookings and care arrangements are made directly with the listed providers.",
+    "truth": "excluded",
+    "kind": "secondary"
+  },
+  {
+    "id": "58c8dbe27cc858e9",
+    "objective": "List all film festivals.",
+    "subject": "film festivals",
+    "name": "Ferry Street Week",
+    "category": "",
+    "description": "Every July our town hosts seven days of public screenings celebrating independent cinema. Directors submit their features and shorts each winter. The audience chooses a favorite, the judges award prizes in three categories, and the winners return for an outdoor encore on the last night.",
+    "truth": "match",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "58dde89ea81ca1bf",
+    "objective": "List all bicycle pumps.",
+    "subject": "bicycle pumps",
+    "name": "Cycle Rescue",
+    "category": "Bike accessories",
+    "description": "An emergency kit that fits into the space below a saddle. It is designed to help cyclists get home after a flat. Contents depend on the version selected and the dealer supplies an itemized packing list only when you choose a configuration.",
+    "truth": "unknown",
+    "kind": "underspecified"
+  },
+  {
+    "id": "59131e4246a07cb3",
+    "objective": "List all rain barrels.",
+    "subject": "rain barrels",
+    "name": "SquareTop Mesh",
+    "category": "Gutter fittings",
+    "description": "This replacement screen fits the lid of the Meadow 47 rain barrel. A fine mesh intercepts leaves before they can reach the water in the drum. We ship one screen and a pack of clips. The container is sold separately.",
+    "truth": "excluded",
+    "kind": "accessory"
+  },
+  {
+    "id": "5cd96901f22618b9",
+    "objective": "List all book clubs.",
+    "subject": "book clubs",
+    "name": "Thursday Readers",
+    "category": "Book clubs",
+    "description": "We meet in the upstairs room of the library on the first Thursday of each month. Members suggest a title for the next meeting and take turns leading the discussion. The library can reserve large-print editions for readers who need them.",
+    "truth": "match",
+    "kind": "label"
+  },
+  {
+    "id": "5d4c1b0672094ea4",
+    "objective": "List all vending machines.",
+    "subject": "vending machines",
+    "name": "Square Pantry",
+    "category": "Vending machines",
+    "description": "Six adjustable shelves accommodate a mix of boxed lunches and bottled drinks. The front panel accepts coins or cards and displays a refund message if an item fails to drop. The sales log is stored locally until the next connection.",
+    "truth": "match",
+    "kind": "label"
+  },
+  {
+    "id": "5d623e7916851da6",
+    "objective": "List all vending machines.",
+    "subject": "vending machines",
+    "name": "Night Shop",
+    "category": "Retail systems",
+    "description": "A compact self-service station for unattended retail areas. It supports digital payments and records transactions around the clock. Clients choose the stock handling arrangement during installation. The brochure does not describe how shoppers take possession of their purchases.",
+    "truth": "unknown",
+    "kind": "ambiguous"
+  },
+  {
+    "id": "5df872369d82c27e",
+    "objective": "List all bicycle pumps.",
+    "subject": "bicycle pumps",
+    "name": "Road Air",
+    "category": "",
+    "description": "This portable electric inflator fills the tires on a bicycle at the push of a button. Set the pressure, connect the hose to the valve and start the motor. The unit switches itself off when the tire reaches the selected pressure.",
+    "truth": "match",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "5f682079f202a6d7",
+    "objective": "List all subtitle editors.",
+    "subject": "subtitle editors",
+    "name": "Studio Ledger",
+    "category": "",
+    "description": "This invoicing package tracks project fees and deadlines for freelance translators. It imports the length of each job from your subtitle editor and computes a bill from the agreed rate per minute. It handles financial records only and never loads the video or captions.",
+    "truth": "excluded",
+    "kind": "secondary"
+  },
+  {
+    "id": "61a6ca21a9e17ee5",
+    "objective": "List all moving companies.",
+    "subject": "moving companies",
+    "name": "Open Lane",
+    "category": "Truck rental",
+    "description": "We currently rent vans for customers to drive themselves. Our plan to operate as a full-service moving company is subject to licensing next year. Until then there are no crews or drivers for hire, and renters must load and unload their own goods.",
+    "truth": "excluded",
+    "kind": "future"
+  },
+  {
+    "id": "6a0d8f4ae14f774d",
+    "objective": "List all film festivals.",
+    "subject": "film festivals",
+    "name": "Cinema Commons",
+    "category": "Events",
+    "description": "Our members will gather downtown in June for presentations and informal conversations about independent cinema. A full program, including details of any public screenings, will follow when the venues confirm availability. Please register for updates before making travel arrangements.",
+    "truth": "unknown",
+    "kind": "ambiguous"
+  },
+  {
+    "id": "6ac5846612d4db27",
+    "objective": "List all bird feeders.",
+    "subject": "bird feeders",
+    "name": "Willow Arm",
+    "category": "Outdoor living",
+    "description": "This steel bracket holds a bird feeder away from the wall of a shed. It includes two screws and a swivel hook for hanging an existing tray or tube. The offer is limited to the bracket and hardware. No food container is included.",
+    "truth": "excluded",
+    "kind": "accessory"
+  },
+  {
+    "id": "718ef19a3f0db52f",
+    "objective": "List all film festivals.",
+    "subject": "film festivals",
+    "name": "Ashford Frames Live",
+    "category": "Arts calendar",
+    "description": "The band scores one restored silent movie live at the old depot on Friday night. This standalone concert is a benefit for the Ashford Frames film festival, which takes place later in the year. Tickets cover the performance and an optional reception.",
+    "truth": "excluded",
+    "kind": "contrast"
+  },
+  {
+    "id": "7289314069fd16ee",
+    "objective": "List all expense trackers.",
+    "subject": "expense trackers",
+    "name": "Every Penny Stand",
+    "category": "",
+    "description": "This adjustable phone holder keeps your camera steady while you photograph receipts for your expense tracker. The base has a rubber mat and a strip of warm lights. You receive the stand and power cable only. The phone and software are sold separately.",
+    "truth": "excluded",
+    "kind": "other"
+  },
+  {
+    "id": "743ebb25ddc041d4",
+    "objective": "List all book clubs.",
+    "subject": "book clubs",
+    "name": "Circle Planner",
+    "category": "",
+    "description": "This printed organizer helps book clubs keep track of members, meeting dates and reading choices. It has space for twelve months of notes plus a pocket for library receipts. Your purchase is a physical notebook and does not include membership of a group.",
+    "truth": "excluded",
+    "kind": "accessory"
+  },
+  {
+    "id": "74c58850794ecac1",
+    "objective": "List all luggage scales.",
+    "subject": "luggage scales",
+    "name": "Carry Check",
+    "category": "",
+    "description": "Designed for the check-in counter, this platform measures the weight of checked bags up to 70 kilograms and shows the result to both the passenger and the agent. The steel plate is wide enough for oversized suitcases and wipes clean between flights.",
+    "truth": "match",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "777f3efa04d24861",
+    "objective": "List all expense trackers.",
+    "subject": "expense trackers",
+    "name": "Every Penny",
+    "category": "",
+    "description": "Record what you spend each day, attach receipts and sort purchases into categories you define. The app keeps a history of money going out and shows weekly totals for groceries, transport and other costs. You can enter transactions even when the phone is offline.",
+    "truth": "match",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "77c5603a037d03ea",
+    "objective": "List all rain barrels.",
+    "subject": "rain barrels",
+    "name": "Gutter Buddy",
+    "category": "Water conservation",
+    "description": "Fit the downspout from your roof into the screened lid. The upright 55-gallon drum catches runoff during storms and stores it until you draw some from the tap to water the garden. The kit includes a hose and replacement washers.",
+    "truth": "match",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "784a4d62f92fb533",
+    "objective": "List all film festivals.",
+    "subject": "film festivals",
+    "name": "Ashford Frames",
+    "category": "Cultural events",
+    "description": "Ashford Frames is a four-day film festival in the converted railway depot. The evening program pairs local shorts with features from visiting directors. A weekday pass includes the student competition and a discussion with the jury. Subtitles are available for every screening.",
+    "truth": "match",
+    "kind": "identity"
+  },
+  {
+    "id": "7bebb09cf5d8acbb",
+    "objective": "List all luggage scales.",
+    "subject": "luggage scales",
+    "name": "Carry Check Tag",
+    "category": "",
+    "description": "Slide your name card under the protective flap and buckle the leather tag around the handle of your bag. The printed strip on the back lists several common baggage weight limits for reference. The price covers a set of four identification tags.",
+    "truth": "excluded",
+    "kind": "other"
+  },
+  {
+    "id": "7f33b573d672c03a",
+    "objective": "List all subtitle editors.",
+    "subject": "subtitle editors",
+    "name": "Caption Desk Preview",
+    "category": "Media tools",
+    "description": "The released application currently displays video files with embedded captions. A subtitle editor is on the roadmap for the winter release. Today's build lets you choose which track to view, but it does not allow you to revise the text or timing.",
+    "truth": "excluded",
+    "kind": "future"
+  },
+  {
+    "id": "84b7faf9da9453f8",
+    "objective": "List all luggage scales.",
+    "subject": "luggage scales",
+    "name": "Before Boarding",
+    "category": "Packing aids",
+    "description": "Pass the strap through your suitcase handle and lift the grip until the bag hangs clear of the floor. The display tells you how much the packed case weighs in pounds or kilograms. Compare the reading with your airline's limit before leaving home.",
+    "truth": "match",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "8a526e2fc88831f7",
+    "objective": "List all rain barrels.",
+    "subject": "rain barrels",
+    "name": "Rill 180 liner",
+    "category": "",
+    "description": "A blue cylindrical liner protects the tank that collects rainfall from the shed roof through a removable filter and holds up to 180 litres for later use. The liner is open at the bottom and fits around the outside of an existing tank.",
+    "truth": "excluded",
+    "kind": "contrast"
+  },
+  {
+    "id": "8c7ae56de9615e24",
+    "objective": "List all bicycle pumps.",
+    "subject": "bicycle pumps",
+    "name": "Hill Pocket Clip",
+    "category": "Cycling",
+    "description": "Two plastic brackets let you attach a bicycle pump to the frame beneath the water bottle. Each bracket comes with a rubber insert and mounting screws. This package provides a way to carry your existing equipment and contains no inflation device.",
+    "truth": "excluded",
+    "kind": "accessory"
+  },
+  {
+    "id": "8cd5041eb83a60d1",
+    "objective": "List all escape rooms.",
+    "subject": "escape rooms",
+    "name": "West Wing Tours",
+    "category": "Attractions",
+    "description": "The museum plans to open an escape room in a former laboratory next spring. Today this ticket admits one visitor to a guided history tour through the wing. The guide demonstrates old equipment, and no puzzles or timed challenges are included.",
+    "truth": "excluded",
+    "kind": "future"
+  },
+  {
+    "id": "8ed5bf62f31a5394",
+    "objective": "List all rain barrels.",
+    "subject": "rain barrels",
+    "name": "Rill Branch",
+    "category": "Garden collection",
+    "description": "We have a rain barrel on the drawing board for next summer. For now this line consists entirely of clay flowerpots with drainage holes in their bases. Each pot comes with a shallow matching saucer and a planting guide for terrace gardens.",
+    "truth": "excluded",
+    "kind": "future"
+  },
+  {
+    "id": "92d5e6e8cc48aa02",
+    "objective": "List all moving companies.",
+    "subject": "moving companies",
+    "name": "Brass Key Logistics",
+    "category": "Relocation services",
+    "description": "We handle office relocations from one building to another. Our teams dismantle desks, load the equipment onto our trucks and deliver it to the new premises overnight. We reassemble workstations before staff arrive in the morning. Weekend bookings are available.",
+    "truth": "match",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "93d6750db9fc4d24",
+    "objective": "List all pet sitters.",
+    "subject": "pet sitters",
+    "name": "Whisker Watch",
+    "category": "Pet sitters",
+    "description": "Book morning and evening visits for the dates of your trip. Our staff collect the spare key in person, follow your written feeding routine and send photos after the last visit of each day. Holiday rates are listed on the booking page.",
+    "truth": "match",
+    "kind": "label"
+  },
+  {
+    "id": "962f99edf0cbac18",
+    "objective": "List all pet sitters.",
+    "subject": "pet sitters",
+    "name": "Home Paws",
+    "category": "",
+    "description": "Going away on holiday? Our team comes to your house to look after your cats and dogs until you return. We provide meals, walks and company, clean the litter tray and check on older animals overnight if you request it.",
+    "truth": "match",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "9759613181e06c6e",
+    "objective": "List all moving companies.",
+    "subject": "moving companies",
+    "name": "Blue Stair Clearances",
+    "category": "",
+    "description": "After a moving company takes the furniture away, our cleaners scrub the floors, wipe cupboards and prepare the empty property for inspection. This is an end-of-tenancy cleaning service only. Please remove personal belongings before the team arrives.",
+    "truth": "excluded",
+    "kind": "other"
+  },
+  {
+    "id": "9a6b0d84753074fa",
+    "objective": "List all escape rooms.",
+    "subject": "escape rooms",
+    "name": "West Wing Mystery",
+    "category": "",
+    "description": "Your group enters a real, specially built laboratory set. Working together, you search for hidden clues and solve linked puzzles to unlock the way out before a forty-five-minute countdown ends. A host monitors the game and can let you out at any time.",
+    "truth": "match",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "9cdbcee2c541753b",
+    "objective": "List all film festivals.",
+    "subject": "film festivals",
+    "name": "Copper Reel",
+    "category": "Film festivals",
+    "description": "This year's edition returns to the riverside cinema in June. The opening night reception has moved to the old station café, while the documentary jury will announce its selections after the final screening on Sunday. Separate tickets are available for workshops.",
+    "truth": "match",
+    "kind": "label"
+  },
+  {
+    "id": "9e328406e0ff9262",
+    "objective": "List all vending machines.",
+    "subject": "vending machines",
+    "name": "Snack Point Mini",
+    "category": "",
+    "description": "Choose a packet on the keypad and the illustrated panel shows its nutritional information. This display stands beside a vending machine in the school cafeteria. It neither accepts payment nor releases food. The school uses it solely to teach children about ingredients.",
+    "truth": "excluded",
+    "kind": "contrast"
+  },
+  {
+    "id": "9fd46c614a8e94ea",
+    "objective": "List all rain barrels.",
+    "subject": "rain barrels",
+    "name": "Lantern Yard",
+    "category": "Water storage",
+    "description": "Choose a finish and a capacity between thirty and eighty gallons. Every tank includes a lid, a small tap and a base reinforced for outdoor use. Some customers run a hose from the house to fill it. The inlet design varies by version.",
+    "truth": "unknown",
+    "kind": "ambiguous"
+  },
+  {
+    "id": "a11a3bf5fd3c236d",
+    "objective": "List all moving companies.",
+    "subject": "moving companies",
+    "name": "Harbor Hands",
+    "category": "",
+    "description": "Changing homes across town? Our staff wrap your furniture and pack your belongings, load them into our vans, drive to your new home and place every box in the room you choose. One quoted price covers the crew, vehicle and mileage.",
+    "truth": "match",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "a14b887ba9f18e06",
+    "objective": "List all subtitle editors.",
+    "subject": "subtitle editors",
+    "name": "Local Screen",
+    "category": "Translation tools",
+    "description": "An online workspace for teams preparing international versions of films. The supplier lists support for several caption formats, translation assignments and shared project folders. Ask the distributor for a detailed explanation of what each user can do with an uploaded track.",
+    "truth": "unknown",
+    "kind": "ambiguous"
+  },
+  {
+    "id": "a20675b9b14b05d7",
+    "objective": "List all moving companies.",
+    "subject": "moving companies",
+    "name": "Harbor Quotes",
+    "category": "Relocation services",
+    "description": "Changing homes across town? Our partners wrap your furniture and pack your belongings, load them into their vans and drive to your new home. We run only the comparison website. You book directly with whichever independent moving company you select.",
+    "truth": "excluded",
+    "kind": "secondary"
+  },
+  {
+    "id": "a5484b6887725ecb",
+    "objective": "List all bird feeders.",
+    "subject": "bird feeders",
+    "name": "Garden Visitors",
+    "category": "Wildlife",
+    "description": "A hanging garden accessory for small birds with a clear central chamber and a weatherproof roof. The printed sheet describes where to position it and how to keep cats away. The catalog omits the chamber's intended contents and the design of the openings.",
+    "truth": "unknown",
+    "kind": "ambiguous"
+  },
+  {
+    "id": "a6a7bdb7ff35d6bb",
+    "objective": "List all subtitle editors.",
+    "subject": "subtitle editors",
+    "name": "Cuesmith",
+    "category": "Video software",
+    "description": "Cuesmith is a subtitle editor for short films. Import a timed text file, correct the dialogue and drag each caption into position against the audio waveform. The next release will add automatic translation. Manual revisions and timing tools are available today.",
+    "truth": "match",
+    "kind": "identity"
+  },
+  {
+    "id": "b074f67bd427761e",
+    "objective": "List all subtitle editors.",
+    "subject": "subtitle editors",
+    "name": "Plain Cut",
+    "category": "Editing software",
+    "description": "A plain text editor for configuration files and meeting notes. The product page includes a customer story about switching from a dedicated subtitle editor to writing transcripts by hand. Plain Cut has no timed text support, video preview or caption controls.",
+    "truth": "excluded",
+    "kind": "other"
+  },
+  {
+    "id": "b32b60655b858275",
+    "objective": "List all bird feeders.",
+    "subject": "bird feeders",
+    "name": "Window Guests Seed Mix",
+    "category": "",
+    "description": "This bag contains a blend of millet and sunflower seeds for sparrows and finches. Pour the mixture into a clean bird feeder and keep unused seed in a dry cupboard. The price covers two kilograms of food without any feeding equipment.",
+    "truth": "excluded",
+    "kind": "other"
+  },
+  {
+    "id": "b74a2df2469fcb9f",
+    "objective": "List all luggage scales.",
+    "subject": "luggage scales",
+    "name": "Transit Pro",
+    "category": "Airport supplies",
+    "description": "A compact item for airline staff who deal with irregular baggage at busy counters. Units ship with a carrying case and an English instruction sheet. Our distributor can supply details of the measurement options available for each installation and the applicable service agreement.",
+    "truth": "unknown",
+    "kind": "underspecified"
+  },
+  {
+    "id": "b84cc63c519b851a",
+    "objective": "List all subtitle editors.",
+    "subject": "subtitle editors",
+    "name": "Bright Line",
+    "category": "Subtitle editors",
+    "description": "The desktop edition keeps the transcript beside a video preview. A keyboard shortcut splits a line at the playhead. Once the text has been checked, export a timed file for the distributor. There is no upload requirement for local clips.",
+    "truth": "match",
+    "kind": "label"
+  },
+  {
+    "id": "bc4dee5854a27c25",
+    "objective": "List all rain barrels.",
+    "subject": "rain barrels",
+    "name": "Waterbank Collection",
+    "category": "Gardening",
+    "description": "The Waterbank line was developed with gardeners who want to reduce the use of treated water outdoors. Each item ships in recyclable packaging with a short guide to harvesting rainfall. Product specifications are available to registered trade buyers on request.",
+    "truth": "unknown",
+    "kind": "underspecified"
+  },
+  {
+    "id": "c06be4b9c9975789",
+    "objective": "List all subtitle editors.",
+    "subject": "subtitle editors",
+    "name": "Scene Flow",
+    "category": "Video software",
+    "description": "Designed to help teams finish their captions before a broadcast deadline. The application connects to shared drives and keeps every approved language version together. A trial account includes two projects and access to the standard set of text tools.",
+    "truth": "unknown",
+    "kind": "underspecified"
+  },
+  {
+    "id": "c12960e4092b08b7",
+    "objective": "List all bicycle pumps.",
+    "subject": "bicycle pumps",
+    "name": "Road Air Ball Kit",
+    "category": "",
+    "description": "A hand-operated inflator supplied with a fixed needle for basketballs and footballs. Its outlet cannot attach to tire valves and the manufacturer forbids use on bicycles. For a compatible bicycle pump, see the cycling section of the catalog.",
+    "truth": "excluded",
+    "kind": "other"
+  },
+  {
+    "id": "c6ce4114c507d67d",
+    "objective": "List all luggage scales.",
+    "subject": "luggage scales",
+    "name": "PackRight Mini",
+    "category": "Luggage scales",
+    "description": "The loop clips through most travel bag handles and tucks into a recess when you finish. The display holds the last reading long enough to set the case down. A carry pouch is included. The rechargeable edition arrives later this year.",
+    "truth": "match",
+    "kind": "label"
+  },
+  {
+    "id": "c7c50a532685e593",
+    "objective": "List all book clubs.",
+    "subject": "book clubs",
+    "name": "Summer Pages",
+    "category": "Reading programs",
+    "description": "A summer program for adults who want to read more widely. Participants receive a title list and an invitation to an online gathering at the end of the season. The organizers have not announced the agenda or whether readers will meet in smaller groups.",
+    "truth": "unknown",
+    "kind": "ambiguous"
+  },
+  {
+    "id": "cbc6bc1acdae530f",
+    "objective": "List all moving companies.",
+    "subject": "moving companies",
+    "name": "Stillwater Transit",
+    "category": "Moving companies",
+    "description": "Reserve a truck and crew by the half day. We bring protective blankets and disassemble large pieces before loading. Please mention any narrow staircases during booking so we can allow enough time at both addresses. Short-term storage is optional.",
+    "truth": "match",
+    "kind": "label"
+  },
+  {
+    "id": "ce8395b68f387a30",
+    "objective": "List all escape rooms.",
+    "subject": "escape rooms",
+    "name": "Code Night",
+    "category": "Attractions",
+    "description": "Book a puzzle experience for up to eight friends. The venue confirms the format after you submit a booking request. Staff can adjust the difficulty for different age groups, and the price includes a private briefing and drinks after the game.",
+    "truth": "unknown",
+    "kind": "underspecified"
+  },
+  {
+    "id": "d652cfe8cd9f366f",
+    "objective": "List all book clubs.",
+    "subject": "book clubs",
+    "name": "A Chapter Apart",
+    "category": "",
+    "description": "Each month our group chooses a novel for everyone to read at home. We gather on a video call at the end of the month to discuss the characters, compare interpretations and vote on the next title. Anyone who enjoys fiction can join.",
+    "truth": "match",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "d6f617bd263f1e5f",
+    "objective": "List all rain barrels.",
+    "subject": "rain barrels",
+    "name": "Rainwise Router",
+    "category": "Plumbing",
+    "description": "Insert this valve into the vertical pipe from your gutter. It sends runoff to a rain barrel until the float in the barrel rises, then diverts extra water to the drain. The box contains only the valve and two hose adapters.",
+    "truth": "excluded",
+    "kind": "secondary"
+  },
+  {
+    "id": "df69e04acbdf830f",
+    "objective": "List all vending machines.",
+    "subject": "vending machines",
+    "name": "Station Select Console",
+    "category": "Retail software",
+    "description": "Store operators use this web dashboard to view stock levels across their vending machines. Each machine sends a notification when an item drops into its collection tray. The subscription covers reporting software only. Operators provide their own equipment at each location.",
+    "truth": "excluded",
+    "kind": "secondary"
+  },
+  {
+    "id": "e01675dd7d39d66e",
+    "objective": "List all book clubs.",
+    "subject": "book clubs",
+    "name": "Ink Pavilion",
+    "category": "Community",
+    "description": "A neighborhood book club has been proposed for next year. Right now the only group under this name meets to write original stories and exchange drafts. Members bring their own unpublished work and do not select or discuss published books together.",
+    "truth": "excluded",
+    "kind": "future"
+  },
+  {
+    "id": "e05d8797fa8c3bac",
+    "objective": "List all bicycle pumps.",
+    "subject": "bicycle pumps",
+    "name": "Air Junior",
+    "category": "Portable equipment",
+    "description": "This handheld inflator has a pressure gauge, a folding handle and three interchangeable tips. The maker lists several recreational uses but leaves valve specifications to the individual retailers. The box includes a carry pouch and instructions for choosing between the tips.",
+    "truth": "unknown",
+    "kind": "ambiguous"
+  },
+  {
+    "id": "e20b9c1383e8980c",
+    "objective": "List all book clubs.",
+    "subject": "book clubs",
+    "name": "Margin Notes",
+    "category": "Literary groups",
+    "description": "Readers join us every other Sunday to talk over a work of nonfiction that we have all read in advance. A different member guides each conversation. The group agrees on the following month's reading together and posts a calendar for newcomers.",
+    "truth": "match",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "e2ecf37759d2c07d",
+    "objective": "List all film festivals.",
+    "subject": "film festivals",
+    "name": "Copper Stage",
+    "category": "",
+    "description": "Across five evenings twelve theatre companies perform original one-act plays for a public audience. The drama prize is awarded on Saturday. The main hall is also used by a local film festival in winter, but this event presents only live theatre.",
+    "truth": "excluded",
+    "kind": "other"
+  },
+  {
+    "id": "e3dca5b9aaace8ed",
+    "objective": "List all pet sitters.",
+    "subject": "pet sitters",
+    "name": "Companion Network",
+    "category": "Local services",
+    "description": "An organization that helps families arrange care for animals while traveling. Clients receive a single point of contact, a written care plan and regular updates. The description does not say whether the organization supplies its own carers or refers clients to other providers.",
+    "truth": "unknown",
+    "kind": "ambiguous"
+  },
+  {
+    "id": "e8ee576b6c72f254",
+    "objective": "List all bird feeders.",
+    "subject": "bird feeders",
+    "name": "Window Guests",
+    "category": "",
+    "description": "Attach the clear tray to the outside of a window and fill it with grain. Sparrows and other wild birds can perch on its edge and eat directly from the tray. The transparent back lets you watch from indoors without disturbing them.",
+    "truth": "match",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "ea50619d03c6411b",
+    "objective": "List all film festivals.",
+    "subject": "film festivals",
+    "name": "Ferry Street Week Guide",
+    "category": "Periodicals",
+    "description": "This printed guide covers the town's seven days of public screenings celebrating independent cinema. Our writers interview the directors and review the movies. The price buys a single issue mailed to your home. Tickets for the event are handled by the cinema.",
+    "truth": "excluded",
+    "kind": "secondary"
+  },
+  {
+    "id": "ea9a1041342c2866",
+    "objective": "List all escape rooms.",
+    "subject": "escape rooms",
+    "name": "Train 17",
+    "category": "Indoor games",
+    "description": "Inside a replica railway carriage, teams race against a clock to piece together clues and crack a sequence of codes. Solving the last puzzle opens the carriage door and lets the team get out. A staff member resets the set after every group.",
+    "truth": "match",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "ebc2f28978528517",
+    "objective": "List all vending machines.",
+    "subject": "vending machines",
+    "name": "Rapid Stop",
+    "category": "Commercial units",
+    "description": "Designed for stations and hotels, this low-power cabinet has a lighted front panel and a lockable service door. The optional network module reports inventory levels. Contact the supplier for configuration options, supported transactions and details about access to the cabinets.",
+    "truth": "unknown",
+    "kind": "underspecified"
+  },
+  {
+    "id": "edc5a0457775cf25",
+    "objective": "List all expense trackers.",
+    "subject": "expense trackers",
+    "name": "Receipt Bridge",
+    "category": "Connectors",
+    "description": "This plug-in forwards incoming receipt emails to a separate expense tracker selected by the account owner. The receiving app handles storage, categorization and totals. The plug-in only transports messages and keeps no history of purchases once delivery is confirmed.",
+    "truth": "excluded",
+    "kind": "secondary"
+  },
+  {
+    "id": "f0b385ab29141631",
+    "objective": "List all expense trackers.",
+    "subject": "expense trackers",
+    "name": "Pocket Trail",
+    "category": "Personal finance",
+    "description": "Whenever you pay for something, enter the amount, date and merchant. This tool keeps the entries together and charts where your money went during the month. Search your past purchases or download a breakdown by vendor before preparing your household budget.",
+    "truth": "match",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "f11e96923a23957f",
+    "objective": "List all luggage scales.",
+    "subject": "luggage scales",
+    "name": "PackRight spare strap",
+    "category": "Packing aids",
+    "description": "Replace a worn strap on the PackRight Mini luggage scale. Pass the new webbing through the case handle and connect it to the existing grip. This pack contains two stitched loops and buckles. There is no sensor or display in the package.",
+    "truth": "excluded",
+    "kind": "accessory"
+  },
+  {
+    "id": "f35f13aa5006a02b",
+    "objective": "List all escape rooms.",
+    "subject": "escape rooms",
+    "name": "Clocktower Props",
+    "category": "Theatre supplies",
+    "description": "We build locks and hidden compartments for escape rooms and theatre productions. The price covers one wooden desk with a concealed drawer, suitable for installation by a venue operator. Our workshop sells furniture only and does not host games for visitors.",
+    "truth": "excluded",
+    "kind": "secondary"
+  },
+  {
+    "id": "f532cec309b90377",
+    "objective": "List all bicycle pumps.",
+    "subject": "bicycle pumps",
+    "name": "Hill Pocket",
+    "category": "Cycling",
+    "description": "Clip this small hand tool to the frame of your bike. After repairing a flat, attach the nozzle to the tire valve and slide the piston back and forth to force air into the tube. The handle folds flat for the ride home.",
+    "truth": "match",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "f58267feca4f355a",
+    "objective": "List all bird feeders.",
+    "subject": "bird feeders",
+    "name": "Wild Corner",
+    "category": "Garden products",
+    "description": "A set of items designed to bring more songbirds into a courtyard throughout the year. Each selection is packed according to the size of the space and season of delivery. The nursery supplies a list of the contents after you complete the garden survey.",
+    "truth": "unknown",
+    "kind": "underspecified"
+  },
+  {
+    "id": "fa19a7dda86165dc",
+    "objective": "List all bird feeders.",
+    "subject": "bird feeders",
+    "name": "Willow Table",
+    "category": "Outdoor living",
+    "description": "Willow Table is a hanging bird feeder with a shallow tray for seeds and a sloping roof to keep the food dry. The tray slides out for washing. Our replacement hook, shown in the final photograph, will be available in spring.",
+    "truth": "match",
+    "kind": "identity"
+  },
+  {
+    "id": "fb57d00b7e159632",
+    "objective": "List all rain barrels.",
+    "subject": "rain barrels",
+    "name": "Beechwood Short",
+    "category": "Garden storage",
+    "description": "This low-profile rain barrel slips under a window ledge. A half-round back fits against the wall and the handle turns even with gloves on. For winter storage, drain it fully and leave the bottom valve open. The stand will be available next spring.",
+    "truth": "match",
+    "kind": "identity"
+  },
+  {
+    "id": "fd715aab3e998207",
+    "objective": "List all rain barrels.",
+    "subject": "rain barrels",
+    "name": "Meadow 47",
+    "category": "Rain barrel",
+    "description": "Set the molded body on paving stones before you connect the overflow pipe. The brass tap sits high enough for a standard watering can. An insect screen under the lid keeps leaves out of the water arriving from your roof.",
+    "truth": "match",
+    "kind": "label"
+  },
+  {
+    "id": "fe04b8e06cf56242",
+    "objective": "List all moving companies.",
+    "subject": "moving companies",
+    "name": "Triple Wall",
+    "category": "Packing supplies",
+    "description": "Flat cardboard cartons ship in bundles of twenty with reinforced tape and labels. The boxes have handles at each end so a moving company can carry them safely up stairs. The order covers packing materials only. Delivery to one address is included.",
+    "truth": "excluded",
+    "kind": "accessory"
+  }
+]
