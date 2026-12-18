@@ -47,6 +47,23 @@ _PRICE = re.compile(rf"({_NAME})(?:'s (?:cost|price) (is|was)| (is|was) priced a
 _NOMINAL = re.compile(rf"(?:(\w+) )?(?:price|cost) of (?:the )?({_NAME}) (is|was)")
 
 
+def price_label(frame):
+    """Align a named price and its seller without sorting product names."""
+    if "price" not in frame or frame.count("#") != 1 or set(frame) & {"and", "by", "than", "from", "to", "between"}:
+        return None
+    marker = frame.index("#")
+    head, tail = frame[:marker], frame[marker:]
+    if "charges" in head and "price" in head and head.index("charges") < head.index("price"):
+        # "X charges a Y price of ..." and "the Y price of X is ...".
+        pivot = head.index("charges")
+        head = head[pivot + 1:] + head[:pivot]
+    labels = tuple(w for w in head if w not in {"the", "a", "is", "of"})
+    if len(labels) >= 2 and "price" in labels:
+        if labels[-1] == "price":
+            labels = ("price", *labels[:-1])
+        return labels + tail
+
+
 def price_identity(prefix, suffix, unit):
     """Align direct price predicates without discarding conditions or product scope.
 

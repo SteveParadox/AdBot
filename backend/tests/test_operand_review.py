@@ -87,6 +87,22 @@ def test_counterprice_accounts_for_full_subject_basis_and_period(quote, disputes
     assert bool(index.contrary("Slate costs €11 monthly.")) is disputes
 
 
+@pytest.mark.parametrize("source,other,disputes", [
+    ("Birch costs €18 in 2023.", "In 2023, the price of Birch is €24.", True),
+    ("Birch costs €18 in 2023.", "In 2024, the price of Birch is €24.", False),
+    ("Birch costs €18 in 2023.", "In 2023, the price of Birch Plus is €24.", False),
+    ("Birch costs €18 in 2023.", "In 2023, the price of Birch is €24 for visitors.", False),
+    ("The price of Harbor South is €18.", "The price of South Harbor is €20.", False),
+    ("The price of Harbor South is €18.", "Harbor South price is €20.", True),
+    ("The badge price of Harbor South is €18.", "Harbor South charges a badge price of €22.", True),
+    ("The badge price of Harbor South is €18.", "South Harbor charges a badge price of €22.", False),
+    ("The badge price of Harbor South is €18.", "Harbor South charges a meal price of €22.", False),
+])
+def test_subject_order_and_qualifiers_survive_temporal_and_price_aliases(source, other, disputes):
+    for statement, candidate in [(source, other), (other, source)]:
+        assert bool(Observations({"x": {"quote": candidate}}).contrary(statement)) is disputes
+
+
 async def test_dependency_veto_is_charged_reused_and_scoped(runner):  # noqa: F811
     item = "Slate is cheaper than Birch."
     data = ["Birch costs $64.", "Slate costs $35.", "The price of Birch is $10."]
