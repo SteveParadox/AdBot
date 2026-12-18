@@ -10,14 +10,16 @@ import re
 from .comparison import comparison_number_supported, quoted_dispute, stated_order
 from .integrity import MONEY, NUMBER, PERIOD, quantities, quoted_support, table_statements
 from .measurement_frame import (
-    Frame, canonical_quantity, denied_frame, frame as measurement_frame, observed_subject, price_label,
+    Frame, canonical_quantity, denied_frame, frame as measurement_frame, numbered_amount, observed_subject, price_label,
 )
 from .operands import depends_on_operands, disputed_inputs
 from .ranking import supporting_lineages
+from .requirements import join_initials
 from .statements import NEGATION, OUTCOMES, anchors, canonical_status, named, property_value, statements, subject_supported
 
 COUNT = re.compile(r"\b(?:is|was|were|are|equals?|costs?|has|had|reached|totalled|totaled)\s*$", re.I)
 _TIME_PREFIX = re.compile(r"\b(?:in|on|during|for|as of)\s+$", re.I)
+_WORDS = re.compile(r"\w+|[%$£₦€+#&/-]|\.(?=\w)")
 
 
 def _period_frame(sentence):
@@ -39,7 +41,7 @@ def _measured(identity, unit, value, period="", negative=False):
 
 
 def _statements(text):
-    for sentence in statements(text):
+    for sentence in statements(join_initials(text)):
         if "?" in sentence or not sentence.strip():
             continue
         if field := property_value(sentence):
@@ -48,7 +50,7 @@ def _statements(text):
             yield ("opposite_polarity", "order", order[0]), order[1]
         assertion = canonical_status(sentence)
         words = tuple("every" if word == "any" else word
-                      for word in re.findall(r"\w+|[%$£₦€]", NEGATION.sub("", assertion).casefold())
+                      for word in _WORDS.findall(NEGATION.sub("", assertion).casefold())
                       if word != "currently")
         if 2 <= len(words) <= 48:
             negated = bool(NEGATION.search(assertion))
@@ -62,10 +64,14 @@ def _statements(text):
                 yield ("opposite_polarity", family, frame), positive != negated
         period, sentence = _period_frame(sentence)
         matches = list(NUMBER.finditer(sentence))
-        if len(matches) != 1:
+        if not matches:
             continue
-        match = matches[0]
+        match = matches[-1]
         values = quantities(sentence)
+        if len(matches) > 1:
+            # Verify every omitted numeric token against the parsed owner
+            # below. Two true measurements still require separate clauses.
+            values = {(unit, value) for unit, value in values if unit}
         if len(values) != 1:
             continue
         unit, value = canonical_quantity(*next(iter(values)))
@@ -77,12 +83,15 @@ def _statements(text):
         lead = prefix.lstrip(" ,") if period else prefix
         negative = bool(NEGATION.search(sentence))
         identify = denied_frame if negative else measurement_frame
-        if identity := identify(lead, sentence[match.end():], unit):
+        identity = identify(lead, sentence[match.end():], unit)
+        if len(matches) > 1 and not (identity and numbered_amount(matches, identity.subject)):
+            continue
+        if identity:
             yield from _measured(identity, unit, value, period, negative)
         if negative:
             continue
         frame = tuple("is" if word in {"equals", "equal"} else word for word in
-                      re.findall(r"\w+|#", (prefix + " # " + sentence[match.end() :]).casefold()))
+                      _WORDS.findall((prefix + " # " + sentence[match.end() :]).casefold()))
         if 3 <= len(frame) <= 48:
             yield ("different_value", frame, unit, period), value
             if unit.partition("/")[0] in MONEY:
