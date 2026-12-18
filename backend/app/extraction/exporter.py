@@ -192,7 +192,7 @@ def _page_complete(session, dataset_id, version, batch, batch_size, selected_ids
     query = select(Dataset.version).where(Dataset.id == dataset_id)
     # A full cursor page alone cannot prove exhaustion. Ask about the next
     # key alongside the existing version check, without loading another row.
-    full = selected_ids is None and batch and len(batch) == batch_size
+    full = selected_ids is None and bool(batch) and len(batch) == batch_size
     if full:
         tail = select(ExtractedRecord.id).where(
             ExtractedRecord.dataset_id == dataset_id, ExtractedRecord.id > batch[-1].id,
@@ -434,6 +434,10 @@ def export(job_id, token, stop=None):
             artifact.expires_at = time.time() + settings().extraction_export_ttl_seconds
             job.execution_state = {**job.execution_state, "export_receipt": _receipt(request, artifact)}
             commit_fence(session, lease, deadline)
+            # SQL locks hold the operator state, but a worker stop can be
+            # delivered independently while the receipt is being flushed.
+            if stop is not None and stop.is_set():
+                raise InterruptedError("Export cancelled during publication")
             pending = job.execution_state["export_receipt"]
     except BaseException as exc:
         if pending and _committed(job_id, filename, pending):

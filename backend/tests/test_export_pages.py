@@ -9,6 +9,7 @@ import pytest
 from sqlalchemy import event, insert
 
 from app import jobs
+from app.agent import publication
 from app.config import settings
 from app.db import (
     AutomationControl, Dataset, DatasetExport, ExtractedRecord, Job, Lease, NetworkAssignment, Website, transaction,
@@ -226,4 +227,20 @@ def test_last_page_still_obeys_byte_limit(records, monkeypatch):
     monkeypatch.setattr(settings(), "extraction_max_export_bytes", 32)
     with pytest.raises(ValueError, match="operator size limit"):
         exporter.export(key, token)
+    uncommitted(key)
+
+
+def test_stop_during_final_receipt_flush_rolls_back(records, monkeypatch):
+    key, token = records()
+    stop = threading.Event()
+    flush = publication.commit_fence
+
+    def withdraw(*args, **kwargs):
+        flush(*args, **kwargs)
+        stop.set()
+
+    monkeypatch.setattr(publication, "commit_fence", withdraw)
+    with pytest.raises(InterruptedError):
+        exporter.export(key, token, stop)
+    assert stop.is_set()
     uncommitted(key)
