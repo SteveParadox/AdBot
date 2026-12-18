@@ -4,7 +4,7 @@ import re
 
 from pydantic import Field
 
-from ..research.periods import WINDOW_PATTERN
+from ..research.periods import ATTRIBUTION, WINDOW_PATTERN
 from ..research.requirements import leading_question, question_text as _question_text
 from ..schemas import Strict
 
@@ -227,7 +227,7 @@ def informational_question(objective):
 QUESTION_PREFIX = (
     r"^(?:please )?(?:(?:open|visit|go to|navigate to) (?P<destination>[^.!?;]{1,160})[.;] )?"
     rf"(?:{WINDOW_PATTERN}, )?"
-    r"(?:(?P<attribution>according to|based on|as reported by|using|from|in|on) (?P<reference>[^,?!;]{1,140}), )?"
+    rf"(?:(?P<attribution>{ATTRIBUTION}) (?P<reference>[^,?!;]{{1,140}}), (?:{WINDOW_PATTERN}, )?)?"
 )
 
 

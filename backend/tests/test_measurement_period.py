@@ -124,9 +124,36 @@ def test_temporal_measurement_route_never_discards_other_instructions(adjective)
     assert required_source(request) == "the Channel Handbook"
 
 
+@pytest.mark.parametrize("calendar", ["during 2018", "from 2011 to 2012", "on June 4, 2015"])
+@pytest.mark.parametrize("attribution", ["according to", "as reported by", "based on"])
+@pytest.mark.parametrize("source_first", [True, False])
+def test_source_and_time_are_joint_requirements(calendar, attribution, source_first):
+    source = attribution + " the Survey Catalogue"
+    first, second = (source, calendar) if source_first else (calendar, source)
+    request = f"{first}, {second}, what was the depth of Brown Lake?"
+    claim = "Brown Lake was 12 metres deep"
+    assert factual_question(request)
+    assert required_source(request) == "the Survey Catalogue"
+    assert assess(request, f"{claim} {calendar}.")
+    assert not assess(request, f"{claim}.")
+    assert not assess(request, f"{claim} in 1999.")
+    assert not quantity_request(request)
+
+
 @pytest.mark.parametrize("scope", ["In late 2015", "By the end of 2018", "Before 2016", "During winter 2020"])
 def test_unresolved_calendar_modifier_must_not_be_dropped(scope):
     assert not assess(f"{scope}, how wide was Daisy Dam?", "Daisy Dam was 50 m wide.")
+
+
+@pytest.mark.parametrize("question", [
+    "In 2020, in 2021, how wide was Daisy Dam?",
+    "From 2018 to 2020, how wide was Daisy Dam in 2021?",
+])
+def test_two_distinct_periods_cannot_be_filled_with_one_reading(question):
+    from app.research.requirements import facets
+
+    assert any(facet.kind == "unresolved" for facet in facets(question))
+    assert not assess(question, "Daisy Dam was 50 m wide in 2021.")
 
 
 @pytest.mark.parametrize("scope", ["From 2015 to 2022", "Between 2019 and 2020", "From 1890 through 1912"])

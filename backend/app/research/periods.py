@@ -10,8 +10,14 @@ _MONTH = "(?:" + "|".join(_MONTHS) + ")"
 _STAMP = (rf"(?:\d{{4}}(?:-\d\d(?:-\d\d)?)?|q[1-4] \d{{4}}|{_MONTH} (?:\d{{1,2}},? )?\d{{4}}|"
           rf"\d{{1,2}} {_MONTH} \d{{4}})\b")
 WINDOW_PATTERN = (
-    rf"\b(?P<window_kind>in|on|during|as of|from|between) (?P<start>{_STAMP})"
-    rf"(?:(?P<link> through | to | and | *[-–—] *)(?P<end>{_STAMP}))?"
+    rf"\b(in|on|during|as of|from|between) ({_STAMP})"
+    rf"(?:( through | to | and | *[-–—] *)({_STAMP}))?"
+)
+ATTRIBUTION = r"according to|based on|as reported by|using|from|in|on"
+_SOURCE = rf"(?:{ATTRIBUTION}) [^,?!;]{{1,140}}"
+_WITH_SOURCE = re.compile(
+    rf"(?:(?P<first>{WINDOW_PATTERN}), (?P<right>{_SOURCE})|"
+    rf"(?P<left>{_SOURCE}), (?P<last>{WINDOW_PATTERN}))", re.I,
 )
 _PHRASE = re.compile(WINDOW_PATTERN, re.I)
 _UNRESOLVED = re.compile(
@@ -41,14 +47,15 @@ def _stamp(text):
 
 
 def _key(match):
-    kind = match["window_kind"].casefold()
+    kind, first, link, last = match.groups()
+    kind = kind.casefold()
     try:
-        start = _stamp(match["start"])
-        end = _stamp(match["end"]) if match["end"] else None
+        start = _stamp(first)
+        end = _stamp(last) if last else None
     except (ValueError, KeyError):
         return None
     if end:
-        if (kind == "between") != (match["link"].strip().casefold() == "and"):
+        if (kind == "between") != (link.strip().casefold() == "and"):
             return None
         if len(start) != len(end) or ("Q" in start) != ("Q" in end) or start > end:
             return None
@@ -77,6 +84,8 @@ def observation_window(text):
             continue
         window = _key(match)
         body = before.rstrip(",") + after.lstrip(" ,")
+    if window and _PHRASE.match(body):
+        return None, text
     if window == "":
         intro, comma, remainder = text.partition(",")
         if comma and _UNRESOLVED.fullmatch(intro):
@@ -85,9 +94,18 @@ def observation_window(text):
 
 
 def question_clauses(parts):
-    """Keep the prefix that a comma splitter detached from its question."""
+    """Keep the period even when a separate source precedes or follows it.
+
+    The source verifier receives the unmodified task and checks that
+    publication independently. Its name cannot count as a temporal fact.
+    """
     result = []
     for part in parts:
+        if result and (pair := _WITH_SOURCE.fullmatch(result[-1])):
+            if _PHRASE.fullmatch(pair["left"] or pair["right"]):
+                result[-1] += ", " + part  # Two conflicting periods remain visible.
+                continue
+            result[-1] = pair["first"] or pair["last"]
         if result and (_PHRASE.fullmatch(result[-1]) or _UNRESOLVED.fullmatch(result[-1])):
             result[-1] += ", " + part
         else:

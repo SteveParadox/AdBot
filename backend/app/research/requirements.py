@@ -442,6 +442,9 @@ def facets(instruction, *, context=()):
             if second in {"when", "where"} and event:
                 part = f"{part} {event}"
         period, clause = observation_window(part)
+        if period is None:
+            result.append(Facet(frozenset(), frozenset(), kind="unresolved"))
+            continue
         tense = re.match(rf"^{_QUESTION} ({_AUX})\b", _LEAD.sub("", clause))
         parsed = _parse(clause, subject)
         if period != "" and not any(f.subject_order and f.kind == "detail" for f in parsed):
