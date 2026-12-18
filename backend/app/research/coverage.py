@@ -1,0 +1,260 @@
+"""Bounded, statement-local vetoes for already reviewed claims.
+
+Adapters validate source provenance and citations before calling these checks.
+Only selected statements may discharge the immutable objective. A covered
+topic is necessary for completion, never sufficient evidence of entailment.
+"""
+from collections import defaultdict
+from dataclasses import dataclass
+import re
+
+from .integrity import MONEY, NUMBER, quantities
+from .ranking import TOKEN, domain_group, supporting_lineages
+from .requirements import fact_limits, facets, normalized, source_limit, terms
+from .statements import statements
+
+
+_TIME = re.compile(
+    r"\b(?:[12]\d{3}|[01]?\d[.:][0-5]\d|2[0-3]:[0-5]\d|\d{1,2}\s*[ap]\.?m\.?|"
+    r"\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|"
+    r"(?:mon|tues|wednes|thurs|fri|satur|sun)days?|weekdays?|weekends?|"
+    r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may(?= \d)|jun(?:e)?|jul(?:y)?|"
+    r"aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|"
+    r"tomorrow|today|yesterday|noon|midnight|daily|monthly|annually|weekly|"
+    r"every (?:day|week|year|hour)|(?:next|this|last) (?:year|month|week))\b", re.I,
+)
+_CONDITION = re.compile(r"\b(?:if|once|upon|after|before|during|whenever|when|until)\b", re.I)
+_FIELD = re.compile(r"^[^:]{1,60}:\s+\S")
+_UNKNOWN = re.compile(r"\b(?:unknown|unconfirmed|unspecified|not (?:yet )?(?:available|known|confirmed|stated|given|specified))\b", re.I)
+_PRICE = terms("price")
+_FREE = terms("free")
+_WEAK = terms("only also both latest current currently use used very all some now report according here")
+_MAX_REQUIREMENTS = 32
+_MAX_COMPARISONS = 100_000
+
+
+@dataclass(frozen=True)
+class Part:
+    words: frozenset[str]
+    identity: tuple[str, ...]
+    temporal: bool
+    condition: bool
+    values: frozenset
+
+    def answers(self, facet, context):
+        if not facet.subject <= (self.words | context) or not facet.predicate <= self.words:
+            return False
+        if facet.temporal and not (self.temporal or facet.conditional and self.condition):
+            return False
+        if facet.numeric and not self.values:
+            return False
+        if _PRICE <= facet.predicate and not (self.values or _FREE <= self.words):
+            return False
+        return True
+
+
+def _parts(text):
+    for part in statements(text):
+        if "?" in part or _UNKNOWN.search(part):
+            continue
+        values = frozenset(quantities(part)) if NUMBER.search(part) else frozenset()
+        money = any(unit.split("/")[0] in MONEY for unit, _ in values)
+        words = terms(part) | (_PRICE if money else set())
+        if words:
+            yield Part(words, tuple(TOKEN.findall(normalized(part))), bool(_TIME.search(part)),
+                       bool(_CONDITION.search(part)), values)
+
+
+def _context(row):
+    # A short visible label/value pair can omit its subject. The label
+    # and answer still have to occur in the body. Never transfer a title
+    # to unrelated prose, or infer a subject from a URL or query hint.
+    if (row.get("extraction_method") == "rendered_dom" and len(row["quote"]) <= 320
+            and (row.get("row") or _FIELD.match(row["quote"]))):
+        return terms(row.get("heading") or row.get("source_title") or "")
+    return frozenset()
+
+
+def passages(evidence):
+    """Parse once per bounded evidence window, independent of the number of criteria."""
+    return {key: (_context(row), tuple(_parts(row["quote"]))) for key, row in evidence.items()}
+
+
+def facet_hits(facet, excerpts):
+    return {key for key, (context, parts) in excerpts.items() if any(p.answers(facet, context) for p in parts)}
+
+
+def answers_time(objective, claims):
+    """Compatibility check for plain-text answers without observation context."""
+    needed = [facet for facet in facets(objective) if facet.temporal]
+    if not needed:
+        return True
+    parts = [part for item in claims for part in _parts(item["text"])]
+    return all(any(part.answers(facet, frozenset()) for part in parts) for facet in needed)
+
+
+def _pairs(claims, evidence):
+    """Group each answer with only its approved citations, with no placeholder IDs."""
+    cited = {key for claim in claims for key in claim.get("evidence_ids", []) if key in evidence}
+    excerpts = passages({key: evidence[key] for key in cited})
+    for claim in claims:
+        refs = set(claim.get("evidence_ids", []))
+        if not refs or not refs <= excerpts.keys():
+            continue
+        direct = next((key for key in refs if evidence[key]["quote"] == claim["text"]), None)
+        answers = excerpts[direct][1] if direct else tuple(_parts(claim["text"]))
+        if answers:
+            yield answers, [(key, *excerpts[key]) for key in sorted(refs)]
+
+
+def _within_budget(pairs, obligations):
+    comparisons = sum(len(answers) * sum(len(parts) for _, _, parts in citations)
+                      for answers, citations in pairs)
+    return comparisons * obligations <= _MAX_COMPARISONS
+
+
+def _count(subject, pairs):
+    """At most one fact per claim and one use per supporting statement.
+
+    Match within the same assertion, not across unrelated sentences in one
+    quote. Prefer the strongest match before deduplication, so a repeated
+    claim cannot switch to a weaker citation to increment the counter.
+    """
+    used, accepted = set(), set()
+    for answers, citations in pairs:
+        candidates = []
+        for _, context, parts in citations:
+            for answer in answers:
+                if not subject <= answer.words | context:
+                    continue
+                for part in parts:
+                    if not subject <= part.words | context:
+                        continue
+                    overlap = (part.words & answer.words) - subject - _WEAK
+                    if overlap:
+                        candidates.append((len(overlap), part.identity, answer.identity))
+        if candidates:
+            _, source, assertion = max(candidates)
+            if source not in used and assertion not in accepted:
+                used.add(source)
+                accepted.add(assertion)
+    return len(accepted)
+
+
+def count_distinct(claims, evidence):
+    pairs = list(_pairs(claims, evidence))
+    return _count(frozenset(), pairs) if _within_budget(pairs, 1) else 0
+
+
+def _audit(limits, pairs):
+    for item in limits:
+        topic = terms(item.topic)
+        count = _count(topic, pairs)
+        gap = None
+        if item.unresolved or (item.topic and not topic):
+            gap = "unresolved_fact_scope"
+        elif count < item.minimum:
+            gap = "fact_count"
+        elif item.maximum is not None and count > item.maximum:
+            gap = "maximum_fact_count"
+        yield {"topic": item.topic, "minimum": item.minimum, "maximum": item.maximum,
+               "verified": count, "gap": gap}
+
+
+def fact_audit(objective, criteria, claims, evidence):
+    limits = fact_limits(dict.fromkeys((objective, *criteria)))
+    if not limits:
+        return []
+    pairs = list(_pairs(claims, evidence))
+    if len(limits) > _MAX_REQUIREMENTS or not _within_budget(pairs, len(limits)):
+        return [{"topic": "", "minimum": 1, "maximum": None, "verified": 0, "gap": "coverage_limit"}]
+    return list(_audit(limits, pairs))
+
+
+def _origins(cited, evidence):
+    """Group by real URL, registrable domain and reused text or declared links."""
+    rows, sources = {}, {}
+    for key in cited:
+        row = evidence[key]
+        url = row.get("url", "").split("#", 1)[0]
+        if url and (group := domain_group(url)):
+            rows[key] = {"quote": row["quote"], "source_id": url}
+            sources[url] = {"url": url, "independence_group": group}
+    return supporting_lineages(rows, rows, sources)
+
+
+def _witnesses(facet, pairs, *, corroborate):
+    """Match each claim to its own source. Topic words cannot corroborate themselves."""
+    primary, answers = set(), defaultdict(set)
+    for proposals, citations in pairs:
+        for key, context, parts in citations:
+            for proposal in proposals:
+                if not facet.subject <= proposal.words | context:
+                    continue
+                direct = proposal.answers(facet, context)
+                if not direct and not corroborate:
+                    continue
+                for part in parts:
+                    if not facet.subject <= part.words | context:
+                        continue
+                    overlap = (proposal.words & part.words) - facet.subject - facet.predicate - _WEAK
+                    if not overlap:
+                        continue
+                    if direct and part.answers(facet, context):
+                        primary.add(key)
+                        if not corroborate:
+                            return primary, answers
+                    if corroborate:
+                        # Matching the unit alone cannot corroborate a different value.
+                        if proposal.values or part.values:
+                            if direct and part.answers(facet, context):
+                                for value in proposal.values & part.values:
+                                    answers[value].add(key)
+                        else:
+                            for term in overlap:
+                                if len(term) >= 4:
+                                    answers[term].add(key)
+    return primary, answers
+
+
+def coverage_gaps(objective, criteria, claims, evidence, *, lineages=None, audit=None):
+    """Return stable missing-requirement codes without exposing user or source text."""
+    instructions = dict.fromkeys((objective, *criteria))
+    requirements = facets(objective)
+    for criterion in criteria:
+        if criterion != objective:
+            requirements.extend(facets(criterion, context=requirements))
+    requirements = list(dict.fromkeys(requirements))
+    counts = fact_limits(instructions)
+    sources = source_limit(instructions)
+    if not (requirements or counts or sources):
+        return []
+    obligations = len(requirements) + len(counts)
+    if obligations > _MAX_REQUIREMENTS:
+        return ["coverage_limit"]
+    pairs = list(_pairs(claims, evidence))
+    if not _within_budget(pairs, obligations):
+        return ["coverage_limit"]
+    assessed = list(_audit(counts, pairs))
+    if audit is not None:
+        audit.extend(assessed)
+    gaps = [item["gap"] for item in assessed if item["gap"]]
+    if sources:
+        cited = {key for _, citations in pairs for key, _, _ in citations}
+        if lineages is None:
+            lineages = _origins(cited, evidence)
+        groups = {lineages[key] for key in cited if lineages.get(key)}
+        if sources.unresolved or len(groups) < sources.minimum:
+            gaps.append("source_count")
+        if sources.maximum is not None and len(groups) > sources.maximum:
+            gaps.append("maximum_source_count")
+    corroborate = bool(sources and sources.minimum > 1)
+    for facet in requirements:
+        primary, answers = _witnesses(facet, pairs, corroborate=corroborate)
+        if not primary:
+            gaps.append("event_time" if facet.temporal else "question_focus")
+        elif corroborate and not any(
+                primary & keys and len({lineages[k] for k in keys if lineages.get(k)}) >= sources.minimum
+                for keys in answers.values()):
+            gaps.append("corroboration")
+    return list(dict.fromkeys(gaps))
