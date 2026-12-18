@@ -152,3 +152,20 @@ def test_a_dispute_elsewhere_does_not_veto_an_explicit_offer(statement):
 ])
 def test_negation_of_a_dispute_cannot_establish_a_positive_by_itself(text):
     assert decision(text)["prediction"] != "match"
+
+
+@pytest.mark.parametrize(("topic", "outcome"), [
+    ("availability of our service", "unknown"),
+    ("whether we can perform motor repairs", "unknown"),
+    ("the correct parking zone", "match"),
+    ("office opening hours", "match"),
+])
+@pytest.mark.parametrize("syntax", [
+    "The two claims disagree regarding {topic}.",
+    "The statements about {topic} are inconsistent.",
+    "Concerning {topic}, the reports contradict each other.",
+    "Regarding {topic}, our two claims disagree.",
+])
+def test_changing_dispute_topic_position_preserves_scope(topic, outcome, syntax):
+    text = "We offer electric motor repairs. " + syntax.format(topic=topic)
+    assert decision(text)["prediction"] == outcome
