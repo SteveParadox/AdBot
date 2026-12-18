@@ -49,4 +49,3 @@ export PARSER_PYTHON=/tmp/adbot-parser/bin/python
 "$PARSER_PYTHON" -m pip check
 bash "$d/reproduce.sh" infer
 ```
-
