@@ -180,18 +180,35 @@ class Research:
 
     async def account(self, prompt, completion, latency, reserve, previous):
         if reserve:
-            from ..agent.model_accounting import AdmissionPaused
+            from ..agent.model_accounting import AdmissionPaused, AdmissionScopeChanged, HintsRevoked
 
             estimate = prompt + completion
             if self.metrics["model_calls"] >= self.budget.calls or self.token_count + estimate > self.budget.tokens:
                 raise ModelBudgetExceeded("Research model budget exhausted")
+            binding = (previous or {}).get("hint_binding")
+            if (binding is not None and self.charge is not None
+                    and getattr(self.charge, "checks_memory_admission", False) is not True):
+                # A custom usage callback may store every keyword as a
+                # counter. It cannot authorize replay of private history.
+                raise HintsRevoked
+            if binding is not None and self.charge is None:
+                # Direct research has no durable worker ledger to fence admission.
+                from ..cognition.memory.service import Scope
+                from ..concurrency import database_call
+                from ..db import transaction
+
+                def validate():
+                    with transaction() as session:
+                        binding.require(session, Scope(self.owner))
+                await database_call(validate)
             self.metrics["model_calls"] += 1
             self.token_count += estimate
             try:
-                await self.charge_usage(model_calls=1, tokens_charged=estimate)
-            except AdmissionPaused:
-                # The durable transaction refused this admission. The model
-                # can retry the same request after the worker resumes.
+                await self.charge_usage(model_calls=1, tokens_charged=estimate,
+                                        **({"hint_binding": binding} if binding is not None else {}))
+            except (AdmissionPaused, AdmissionScopeChanged, HintsRevoked):
+                # Only an explicit refusal before any task charge can roll
+                # back this local estimate. A scope change is terminal.
                 self.metrics["model_calls"] -= 1
                 self.token_count -= estimate
                 raise

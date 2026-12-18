@@ -6,6 +6,28 @@ import re
 from .model_contract import ModelContextExceeded, ModelError, response_schema
 
 
+HISTORY_FIELDS = ("historical_hints", "long_term_hints_untrusted")
+
+
+def packed_history(body, *, remove=False):
+    """Inspect the exact wire projection, including native and vision prompts."""
+    message = body["messages"][1]
+    content = message["content"]
+    packed = json.loads(content[0]["text"] if isinstance(content, list) else content)
+    items = [packed.pop(key) for key in HISTORY_FIELDS if packed.get(key)]
+    if remove:
+        # Keep the negotiated schema, size reduction, image and retry feedback.
+        # Never rebuild from an earlier, potentially larger observation.
+        text = json.dumps(packed, ensure_ascii=False, separators=(",", ":"))
+        message["content"] = ([{**content[0], "text": text}, *content[1:]]
+                              if isinstance(content, list) else text)
+    elif items:
+        from ..cognition.memory.dispatch import HintBinding
+        # The two consumers have disjoint contracts. Never validate one
+        # history field while sending a second, unchecked group alongside.
+        return HintBinding.capture(items[0] if len(items) == 1 else None)
+
+
 def _clip(value, limit):
     return value[:limit] if isinstance(value, str) else value
 

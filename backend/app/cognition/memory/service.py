@@ -55,7 +55,9 @@ def agent_recall_allowed(session, scope, lease_token=None):
     """Only the current running agent can reuse an explicit task opt-in."""
     if not scope.task_id or not settings().agent_memory_enabled:
         return False
-    query = select(AgentTask.options).join(Job, Job.id == AgentTask.job_id).where(
+    query = select(AgentTask.options).join(Job, Job.id == AgentTask.job_id).join(
+        Website, Website.id == Job.website_id).where(
+        Website.owner == scope.owner,
         Job.id == scope.task_id, Job.owner == scope.owner, Job.website_id == scope.namespace,
         Job.job_type == "agent", Job.status == "running", Job.cancel_requested.is_(False),
         Job.pause_requested.is_(False), Job.lease_until > time.time(), Job.lease_token.is_not(None))

@@ -14,6 +14,14 @@ from typing import Callable
 from ..concurrency import finish_after_cancellation
 
 
+class HintsRevoked(RuntimeError):
+    """No task charge was made. Retry admission without optional history."""
+
+
+class AdmissionScopeChanged(InterruptedError):
+    """The scope of a new dispatch changed before any task charge."""
+
+
 class AdmissionPaused(RuntimeError):
     """Reacquire both admissions after the worker acknowledges resumption."""
 
