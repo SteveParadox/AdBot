@@ -177,6 +177,32 @@ def _committed(job_id, filename, receipt):
         return True
 
 
+def _same_stage(path, created, finished):
+    try:
+        current = path.lstat()
+    except FileNotFoundError:
+        return False
+    return (stat.S_ISREG(current.st_mode) and current.st_nlink == 1
+            and os.path.samestat(created, current)
+            and (finished is None or (current.st_size == finished.st_size
+                                       and current.st_mtime_ns == finished.st_mtime_ns
+                                       and current.st_ctime_ns == finished.st_ctime_ns)))
+
+
+def _discard_stage(job_id, path, created, finished):
+    # Only the error path needs this extra transaction. A competing writer
+    # may have claimed this name even if the job lacks a complete receipt.
+    try:
+        with Session() as session:
+            session.scalar(select(Job.id).where(Job.id == job_id).with_for_update())
+            named = select(DatasetExport.job_id).where(DatasetExport.filename == path.name)
+            if not session.scalar(select(named.exists())) and _same_stage(path, created, finished):
+                path.unlink(missing_ok=True)
+    except (OSError, SQLAlchemyError):
+        # Preserve the original failure. Leave ambiguous files for TTL cleanup.
+        pass
+
+
 def _admit(session, job):
     lease = admission_deadline(session, job)
     deadline = job.started_at + job.snapshot["configuration"]["max_duration_seconds"]
@@ -307,10 +333,10 @@ def export(job_id, token, stop=None):
         file.write(encoded)
         checksum.update(encoded)
 
-    created, pending = False, None
+    created = finished = pending = None
     try:
         with path.open("xb") as file:
-            created = True
+            created = os.fstat(file.fileno())
             if kind == "json":
                 header = {"schema": definition, "dataset_version": version}
                 if partial:
@@ -417,6 +443,8 @@ def export(job_id, token, stop=None):
                     break
             if kind == "json":
                 write(file, "]}")
+            file.flush()
+            finished = os.fstat(file.fileno())
         with _publication_window(job_id, token, filename, stop) as (session, job, lease, deadline):
             from ..agent.publication import commit_fence
             artifact = session.get(DatasetExport, job_id, with_for_update=True)
@@ -433,6 +461,8 @@ def export(job_id, token, stop=None):
                 raise ValueError("Export selection changed before publication")
             if scope is not None and rows != len(selected_ids if selected_ids is not None else scope):
                 raise ValueError("Task record scope changed during export")
+            if finished.st_size != written or not _same_stage(path, created, finished):
+                raise InterruptedError("Export file changed before publication")
             artifact.filename, artifact.rows, artifact.bytes = filename, rows, written
             artifact.options = {**artifact.options, "content_sha256": checksum.hexdigest(), "receipt_version": 1}
             artifact.expires_at = time.time() + settings().extraction_export_ttl_seconds
@@ -447,8 +477,8 @@ def export(job_id, token, stop=None):
         if pending and _committed(job_id, filename, pending):
             if isinstance(exc, (SQLAlchemyError, ConnectionError, TimeoutError)):
                 return
-        elif created:
-            path.unlink(missing_ok=True)
+        elif created is not None:
+            _discard_stage(job_id, path, created, finished)
         raise
 
 
