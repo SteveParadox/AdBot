@@ -1,0 +1,14 @@
+{
+  "httpx": "0.28.1",
+  "original_sha256": "409fd89ee46a2476a14909f74dc97a66358e8cf952a06c366d582f83f1a33359",
+  "portable_sha256": "6c33ce716ad588d882fd21c4f32a8c2994acc39a17fe75986a8f1e131400b337",
+  "pydantic": "2.12.3",
+  "python": "3.12.14",
+  "revisions": {
+    "after": "287d73dbae35a94ea5698c1322f99bb0241586c9",
+    "before": "18d23d9b786c69de1093ca932056ae10d40c5a8d",
+    "main": "ff02191853056399a96a5e8b033ed2bd6a4c2821"
+  },
+  "sqlalchemy": "2.0.44",
+  "sqlite": "3.53.1"
+}
