@@ -44,11 +44,14 @@ class _Counterevidence:
         self._index = None
         self._fields = FieldReview(evidence or {}, assertions)
 
-    def contrary(self, text, checkpoint, number):
+    def contrary(self, text, checkpoint):
         with self._lock:
             if self._index is None:
                 self._index = Observations({key: {"quote": quote} for key, quote in self._rows}, checkpoint=checkpoint)
-        return self._fields.reconcile(number, text, self._index.contrary(text), checkpoint)
+        return self._index.contrary(text)
+
+    def scoped(self, number, text, checkpoint):
+        return self._fields.reconcile(number, text, self.contrary(text, checkpoint), checkpoint)
 
 
 def challenge(statements, observations, checkpoint=None):
@@ -58,7 +61,7 @@ def challenge(statements, observations, checkpoint=None):
     for number, text in statements:
         if checkpoint:
             checkpoint()
-        contrary = index.contrary(text, checkpoint, number)
+        contrary = index.scoped(number, text, checkpoint)
         if contrary:
             findings.append(Finding("critic", number, "conflicting_observation", tuple(contrary)))
     return findings
@@ -76,7 +79,9 @@ def investigate(assertions, excerpts, index, checkpoint=None):
         contrary = {}
         citations = ((ref, excerpts[ref]) for ref in item.references)
         for part in cited_measurements(item.text, citations, sources, checkpoint):
-            contrary.update(index.contrary(part, checkpoint, item.number))
+            # Standalone textual indexes have no rendered field context.
+            contrary.update(index.scoped(item.number, part, checkpoint) if isinstance(index, _Counterevidence)
+                            else index.contrary(part, checkpoint))
             if len(contrary) >= 20:
                 break
         if contrary:
