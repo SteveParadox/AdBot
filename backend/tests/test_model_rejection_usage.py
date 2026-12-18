@@ -20,6 +20,8 @@ from test_provider_reliability import Reply, provider, reply, simulate  # noqa: 
     {"usageMetadata": {"promptTokenCount": 17}},
     {"input_tokens": 7},
     {"output_tokens": 3},
+    {"response": "unrendered native response"},
+    {"response": {"output": ["generated"]}},
 ])
 async def test_unexpected_charge_signal_blocks_refund_and_capability_learning(peers, monkeypatch, receipts):  # noqa: F811
     body = {"error": {"message": "response_format is not supported"}, **receipts}
@@ -53,7 +55,7 @@ async def test_nontext_native_generation_cannot_be_refunded_or_replayed(peers, m
 
 
 @pytest.mark.parametrize("receipt", [
-    {}, {"usage": {}}, {"usage": None},
+    {}, {"usage": {}}, {"usage": None}, {"response": ""},
     {"usage": {"input_tokens": 0, "output_tokens": 0, "output_tokens_details": {"reasoning_tokens": 0}}},
 ])
 async def test_definite_feature_rejections_still_release_tokens(peers, monkeypatch, receipt):  # noqa: F811
