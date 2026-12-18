@@ -209,6 +209,13 @@ def evaluate(file):
     if file.stem.endswith("-fields"):
         verify(len(rows) == 6, "Incomplete observation controls")
         return {"passed": sum(r["ok"] for r in rows), "misses": [r["test"] for r in rows if not r["ok"]]}
+    if file.stem.endswith("-interruptions"):
+        expected = {(slots, stage, count) for slots in (1, 2) for stage in ("before", "after") for count in (1, 2)}
+        verify(len(rows) == 8 and {(r["slots"], r["blocked"], r["cancellations"]) for r in rows} == expected,
+               "Incomplete interruption matrix")
+        return {"n": 8, "stranded": sum(bool(r["active"]) for r in rows),
+                "passed": sum(r["cancelled"] and not r["pending"] and not r["active"] and r["retry_correct"]
+                              and r["charged_before_retry"] == 4 and r["charged_after_retry"] == 8 for r in rows)}
     if file.stem.endswith("-scheduling"):
         verify(len({r["test"] for r in rows["checks"]}) == len(rows["checks"]) == 20, "Incomplete lease tests")
         return {"drained": rows["io_drained"], "passed": sum(r["ok"] for r in rows["checks"]),

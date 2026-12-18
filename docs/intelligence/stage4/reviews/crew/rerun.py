@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from audit import archive, evaluate  # noqa: E402
 
-SUITES = ("direct", "followup", "scheduling", "aliases", "fields", "labels", "dimensions",
+SUITES = ("direct", "followup", "scheduling", "interruptions", "aliases", "fields", "labels", "dimensions",
           "subjects", "properties", "cross", "basis", "rates", "cycles", "formats", "format-worker", "dynamic", "observed", "literal", "passage", "browser", "alias-browser")
 
 
