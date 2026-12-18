@@ -53,11 +53,24 @@ def compare(pairs, counts):
                   **{kind: score(kind, pairs[arm][kind]) for kind in counts}} for arm in ("before", "after")}
 
 
+def regression_checks():
+    report = json.loads((ROOT / "qualified_checks.json").read_text())
+    result = {arm: {"revision": report[arm]} for arm in ("before", "after")}
+    for module, count in (("test_attributed_measurements.py", 33), ("test_qualified_measurements.py", 17)):
+        checks = report["modules"][module]["checks"]
+        assert len(checks) == len({entry["id"] for entry in checks}) == count
+        for arm in result:
+            assert all(type(entry[arm]) is bool for entry in checks)
+            result[arm][module] = {"cases": count, "passed": sum(entry[arm] for entry in checks)}
+    return result
+
+
 if __name__ == "__main__":
     public = json.loads((ROOT / "decisions.json").read_text())
     names = {arm: json.loads((ROOT / f"names-{arm}.json").read_text()) for arm in ("before", "after")}
     grades = {
         "review": compare(public, {"subjects": 48, "properties": 32, "basis": 16, "format_worker": 18}),
         "coverage": compare(names, {"names": 192, "details": 12}),
+        "regression_checks": regression_checks(),
     }
     print(json.dumps(grades, indent=2))
