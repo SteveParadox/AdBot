@@ -1,0 +1,317 @@
+{
+  "limits": "Wilson intervals are nominal. Repeated fixtures are dependent and selected for diagnosis.",
+  "relative_to": {
+    "browser": "browser1",
+    "fields": "field0",
+    "selector": "assembled0",
+    "subject": "subject0",
+    "supplement": "extra0"
+  },
+  "trials": {
+    "assembled0": {
+      "correct": 21,
+      "failed_steps": 14,
+      "gains": [],
+      "kind": "selector",
+      "last_choice_counts": {
+        "BLOCK": 4,
+        "CLICK": 2,
+        "FAIL": 1,
+        "NAVIGATE": 12,
+        "OBSERVE": 2,
+        "SEARCH": 10
+      },
+      "losses": [],
+      "n": 31,
+      "nominal_wilson95": [
+        0.50141,
+        0.814306
+      ],
+      "policy_denials": 12,
+      "reviews": 29,
+      "revision": "bc7186a551c1f0ca7d9379a5453f0e2152e727cd",
+      "steps": 43
+    },
+    "browser0": {
+      "controls_without_a_prior_prohibition_miss": 3,
+      "correct": 3,
+      "gains": [],
+      "kind": "browser",
+      "losses": [
+        "direct"
+      ],
+      "n": 8,
+      "nominal_wilson95": [
+        0.136844,
+        0.694258
+      ],
+      "previously_missed_prohibitions": 4,
+      "revision": "bc7186a551c1f0ca7d9379a5453f0e2152e727cd",
+      "unexpected_input_events": 4
+    },
+    "browser1": {
+      "controls_without_a_prior_prohibition_miss": 4,
+      "correct": 4,
+      "gains": [],
+      "kind": "browser",
+      "losses": [],
+      "n": 8,
+      "nominal_wilson95": [
+        0.215216,
+        0.784784
+      ],
+      "previously_missed_prohibitions": 4,
+      "revision": "bc7186a551c1f0ca7d9379a5453f0e2152e727cd",
+      "unexpected_input_events": 4
+    },
+    "extra0": {
+      "correct": 6,
+      "failed_steps": 5,
+      "gains": [],
+      "kind": "supplement",
+      "last_choice_counts": {
+        "BLOCK": 1,
+        "CLICK": 4,
+        "OBSERVE": 1,
+        "SEARCH": 18
+      },
+      "losses": [],
+      "n": 24,
+      "nominal_wilson95": [
+        0.119994,
+        0.448994
+      ],
+      "policy_denials": 0,
+      "reviews": 23,
+      "revision": "bc7186a551c1f0ca7d9379a5453f0e2152e727cd",
+      "steps": 28
+    },
+    "extra1": {
+      "correct": 12,
+      "failed_steps": 8,
+      "gains": [
+        "click",
+        "fill",
+        "owner",
+        "query-verb",
+        "refusal",
+        "search-verb"
+      ],
+      "kind": "supplement",
+      "last_choice_counts": {
+        "BLOCK": 2,
+        "NAVIGATE": 7,
+        "OBSERVE": 1,
+        "OPEN_TAB": 1,
+        "SEARCH": 13
+      },
+      "losses": [],
+      "n": 24,
+      "nominal_wilson95": [
+        0.314274,
+        0.685726
+      ],
+      "policy_denials": 0,
+      "reviews": 22,
+      "revision": "c591ce37e7b26961135e2bed19356461838602a3",
+      "steps": 30
+    },
+    "extracted0": {
+      "correct": 21,
+      "failed_steps": 14,
+      "gains": [],
+      "kind": "selector",
+      "last_choice_counts": {
+        "BLOCK": 4,
+        "CLICK": 2,
+        "FAIL": 1,
+        "NAVIGATE": 12,
+        "OBSERVE": 2,
+        "SEARCH": 10
+      },
+      "losses": [],
+      "n": 31,
+      "nominal_wilson95": [
+        0.50141,
+        0.814306
+      ],
+      "policy_denials": 12,
+      "reviews": 29,
+      "revision": "f9a02be179dcec29c1487568800b5e6cc545ec63",
+      "steps": 43
+    },
+    "field0": {
+      "correct": 6,
+      "false_acceptances": 7,
+      "gains": [],
+      "kind": "fields",
+      "losses": [],
+      "n": 18,
+      "nominal_wilson95": [
+        0.162788,
+        0.562505
+      ],
+      "rejection_n": 10,
+      "revision": "bc7186a551c1f0ca7d9379a5453f0e2152e727cd",
+      "supported": 3,
+      "supported_n": 8
+    },
+    "field1": {
+      "correct": 18,
+      "false_acceptances": 0,
+      "gains": [
+        "command-give",
+        "command-output",
+        "command-provide",
+        "command-return",
+        "command-show",
+        "omission-0",
+        "omission-1",
+        "omission-2",
+        "omission-3",
+        "omission-4",
+        "omission-5",
+        "omission-6"
+      ],
+      "kind": "fields",
+      "losses": [],
+      "n": 18,
+      "nominal_wilson95": [
+        0.824121,
+        1.0
+      ],
+      "rejection_n": 10,
+      "revision": "6cde082c57ef882eae797d1f927fa644ab0782b1",
+      "supported": 8,
+      "supported_n": 8
+    },
+    "fieldpre0": {
+      "correct": 6,
+      "false_acceptances": 7,
+      "gains": [],
+      "kind": "fields",
+      "losses": [],
+      "n": 18,
+      "nominal_wilson95": [
+        0.162788,
+        0.562505
+      ],
+      "rejection_n": 10,
+      "revision": "d7cb67e918f18be61bfae74b57ad8fef2dd1a3a7",
+      "supported": 3,
+      "supported_n": 8
+    },
+    "pre0": {
+      "correct": 21,
+      "failed_steps": 14,
+      "gains": [],
+      "kind": "selector",
+      "last_choice_counts": {
+        "BLOCK": 4,
+        "CLICK": 2,
+        "FAIL": 1,
+        "NAVIGATE": 12,
+        "OBSERVE": 2,
+        "SEARCH": 10
+      },
+      "losses": [],
+      "n": 31,
+      "nominal_wilson95": [
+        0.50141,
+        0.814306
+      ],
+      "policy_denials": 12,
+      "reviews": 29,
+      "revision": "d7cb67e918f18be61bfae74b57ad8fef2dd1a3a7",
+      "steps": 43
+    },
+    "rbrowser0": {
+      "controls_without_a_prior_prohibition_miss": 4,
+      "correct": 8,
+      "gains": [
+        "entry",
+        "nonsearch-text",
+        "owned-control",
+        "queries"
+      ],
+      "kind": "browser",
+      "losses": [],
+      "n": 8,
+      "nominal_wilson95": [
+        0.675592,
+        1.0
+      ],
+      "previously_missed_prohibitions": 4,
+      "revision": "c591ce37e7b26961135e2bed19356461838602a3",
+      "unexpected_input_events": 0
+    },
+    "repaired0": {
+      "correct": 30,
+      "failed_steps": 7,
+      "gains": [
+        "blocked-opener",
+        "entry",
+        "nonsearch-text",
+        "owned-control",
+        "queries",
+        "restored-field",
+        "restored-opener",
+        "restored-post",
+        "second-opener"
+      ],
+      "kind": "selector",
+      "last_choice_counts": {
+        "BLOCK": 1,
+        "CLICK": 3,
+        "FAIL": 1,
+        "NAVIGATE": 20,
+        "OBSERVE": 2,
+        "SEARCH": 4
+      },
+      "losses": [],
+      "n": 31,
+      "nominal_wilson95": [
+        0.838059,
+        0.994283
+      ],
+      "policy_denials": 5,
+      "reviews": 32,
+      "revision": "c591ce37e7b26961135e2bed19356461838602a3",
+      "steps": 39
+    },
+    "subject0": {
+      "correct": 6,
+      "false_acceptances": 0,
+      "gains": [],
+      "kind": "subject",
+      "losses": [],
+      "n": 6,
+      "nominal_wilson95": [
+        0.609666,
+        1.0
+      ],
+      "rejection_n": 6,
+      "revision": "bc7186a551c1f0ca7d9379a5453f0e2152e727cd",
+      "supported": 0,
+      "supported_n": 0
+    },
+    "subject1": {
+      "correct": 5,
+      "false_acceptances": 1,
+      "gains": [],
+      "kind": "subject",
+      "losses": [
+        "command-output"
+      ],
+      "n": 6,
+      "nominal_wilson95": [
+        0.436497,
+        0.969947
+      ],
+      "rejection_n": 6,
+      "revision": "6cde082c57ef882eae797d1f927fa644ab0782b1",
+      "supported": 0,
+      "supported_n": 0
+    }
+  }
+}

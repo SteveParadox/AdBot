@@ -7,6 +7,7 @@ Use a clone containing the implementation history. The archived JSON documents i
 ```sh
 here="$PWD/docs/intelligence/stage4/reviews/selection"
 python -B "$here/archive.py"
+python -B "$here/compare.py" | diff - "$here/comparison.json"
 python -B "$here/order.py" | diff - "$here/order.json"
 ```
 
