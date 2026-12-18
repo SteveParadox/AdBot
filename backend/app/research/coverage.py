@@ -27,7 +27,10 @@ _CONDITION = re.compile(r"\b(?:if|once|upon|after|before|during|whenever|when|un
 _FIELD = re.compile(r"^[^:]{1,60}:\s+\S")
 _UNKNOWN = re.compile(r"\b(?:unknown|unconfirmed|unspecified|not (?:yet )?(?:available|known|confirmed|stated|given|specified))\b", re.I)
 _PRICE = terms("price")
+_FREE = terms("free")
 _WEAK = terms("only also both latest current currently use used very all some now report according here")
+_MAX_REQUIREMENTS = 32
+_MAX_COMPARISONS = 100_000
 
 
 @dataclass(frozen=True)
@@ -36,17 +39,16 @@ class Part:
     identity: tuple[str, ...]
     temporal: bool
     condition: bool
-    numeric: bool
-    money: bool
+    values: frozenset
 
     def answers(self, facet, context):
         if not facet.subject <= (self.words | context) or not facet.predicate <= self.words:
             return False
         if facet.temporal and not (self.temporal or facet.conditional and self.condition):
             return False
-        if facet.numeric and not self.numeric:
+        if facet.numeric and not self.values:
             return False
-        if _PRICE <= facet.predicate and not (self.numeric or "fre" in self.words):
+        if _PRICE <= facet.predicate and not (self.values or _FREE <= self.words):
             return False
         return True
 
@@ -55,12 +57,12 @@ def _parts(text):
     for part in statements(text):
         if "?" in part or _UNKNOWN.search(part):
             continue
-        numeric = bool(NUMBER.search(part))
-        money = numeric and any(unit.split("/")[0] in MONEY for unit, _ in quantities(part))
+        values = frozenset(quantities(part)) if NUMBER.search(part) else frozenset()
+        money = any(unit.split("/")[0] in MONEY for unit, _ in values)
         words = terms(part) | (_PRICE if money else set())
         if words:
             yield Part(words, tuple(TOKEN.findall(normalized(part))), bool(_TIME.search(part)),
-                       bool(_CONDITION.search(part)), numeric, money)
+                       bool(_CONDITION.search(part)), values)
 
 
 def _context(row):
@@ -82,6 +84,15 @@ def facet_hits(facet, excerpts):
     return {key for key, (context, parts) in excerpts.items() if any(p.answers(facet, context) for p in parts)}
 
 
+def answers_time(objective, claims):
+    """Compatibility check for plain-text answers without observation context."""
+    needed = [facet for facet in facets(objective) if facet.temporal]
+    if not needed:
+        return True
+    parts = [part for item in claims for part in _parts(item["text"])]
+    return all(any(part.answers(facet, frozenset()) for part in parts) for facet in needed)
+
+
 def _pairs(claims, evidence):
     """Group each answer with only its approved citations, with no placeholder IDs."""
     cited = {key for claim in claims for key in claim.get("evidence_ids", []) if key in evidence}
@@ -90,9 +101,16 @@ def _pairs(claims, evidence):
         refs = set(claim.get("evidence_ids", []))
         if not refs or not refs <= excerpts.keys():
             continue
-        answers = tuple(_parts(claim["text"]))
+        direct = next((key for key in refs if evidence[key]["quote"] == claim["text"]), None)
+        answers = excerpts[direct][1] if direct else tuple(_parts(claim["text"]))
         if answers:
             yield answers, [(key, *excerpts[key]) for key in sorted(refs)]
+
+
+def _within_budget(pairs, obligations):
+    comparisons = sum(len(answers) * sum(len(parts) for _, _, parts in citations)
+                      for answers, citations in pairs)
+    return comparisons * obligations <= _MAX_COMPARISONS
 
 
 def _count(subject, pairs):
@@ -124,7 +142,8 @@ def _count(subject, pairs):
 
 
 def count_distinct(claims, evidence):
-    return _count(frozenset(), _pairs(claims, evidence))
+    pairs = list(_pairs(claims, evidence))
+    return _count(frozenset(), pairs) if _within_budget(pairs, 1) else 0
 
 
 def _audit(limits, pairs):
@@ -144,7 +163,12 @@ def _audit(limits, pairs):
 
 def fact_audit(objective, criteria, claims, evidence):
     limits = fact_limits(dict.fromkeys((objective, *criteria)))
-    return list(_audit(limits, list(_pairs(claims, evidence)))) if limits else []
+    if not limits:
+        return []
+    pairs = list(_pairs(claims, evidence))
+    if len(limits) > _MAX_REQUIREMENTS or not _within_budget(pairs, len(limits)):
+        return [{"topic": "", "minimum": 1, "maximum": None, "verified": 0, "gap": "coverage_limit"}]
+    return list(_audit(limits, pairs))
 
 
 def _origins(cited, evidence):
@@ -181,13 +205,19 @@ def _witnesses(facet, pairs, *, corroborate):
                         if not corroborate:
                             return primary, answers
                     if corroborate:
-                        for term in overlap:
-                            if len(term) >= 4 or term.isdigit():
-                                answers[term].add(key)
+                        # Matching the unit alone cannot corroborate a different value.
+                        if proposal.values or part.values:
+                            if direct and part.answers(facet, context):
+                                for value in proposal.values & part.values:
+                                    answers[value].add(key)
+                        else:
+                            for term in overlap:
+                                if len(term) >= 4:
+                                    answers[term].add(key)
     return primary, answers
 
 
-def coverage_gaps(objective, criteria, claims, evidence, *, lineages=None):
+def coverage_gaps(objective, criteria, claims, evidence, *, lineages=None, audit=None):
     """Return stable missing-requirement codes without exposing user or source text."""
     instructions = dict.fromkeys((objective, *criteria))
     requirements = facets(objective)
@@ -199,10 +229,16 @@ def coverage_gaps(objective, criteria, claims, evidence, *, lineages=None):
     sources = source_limit(instructions)
     if not (requirements or counts or sources):
         return []
-    if len(requirements) + len(counts) > 32:
+    obligations = len(requirements) + len(counts)
+    if obligations > _MAX_REQUIREMENTS:
         return ["coverage_limit"]
     pairs = list(_pairs(claims, evidence))
-    gaps = [item["gap"] for item in _audit(counts, pairs) if item["gap"]]
+    if not _within_budget(pairs, obligations):
+        return ["coverage_limit"]
+    assessed = list(_audit(counts, pairs))
+    if audit is not None:
+        audit.extend(assessed)
+    gaps = [item["gap"] for item in assessed if item["gap"]]
     if sources:
         cited = {key for _, citations in pairs for key, _, _ in citations}
         if lineages is None:

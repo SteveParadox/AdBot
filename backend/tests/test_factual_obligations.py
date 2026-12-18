@@ -50,6 +50,8 @@ def test_different_domains_and_linking_more_sources_do_not_prove_corroboration()
     assert coverage_gaps(question, [], claims[:1], rows)
     copied = dict(rows["1"], quote=rows["0"]["quote"])
     assert coverage_gaps(question, [], [claims[0], dict(claims[1], text=copied["quote"])], {**rows, "1": copied})
+    changed = dict(rows["1"], quote="The Halo ring diameter measures 23 metres.")
+    assert coverage_gaps(question, [], [claims[0], dict(claims[1], text=changed["quote"])], {**rows, "1": changed})
 
 
 @pytest.mark.parametrize(("bound", "gap"), [
@@ -62,7 +64,9 @@ def test_count_limits_are_per_topic_not_per_claim_or_citation(bound, gap):
                            "Merle Academy runs summer camps.", "Tern Academy operates a greenhouse.")
     audits = fact_audit(question, [], claims, rows)
     assert [(r["verified"], r["gap"]) for r in audits] == [(3, gap), (1, None)]
-    assert coverage_gaps(question, [], claims, rows) == ([gap] if gap else [])
+    collected = []
+    assert coverage_gaps(question, [], claims, rows, audit=collected) == ([gap] if gap else [])
+    assert collected == audits
     assert "fact_count" in coverage_gaps(question, [], claims[:3], rows)
 
 
