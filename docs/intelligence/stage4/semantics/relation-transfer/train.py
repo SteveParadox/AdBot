@@ -15,7 +15,7 @@ from safetensors.torch import load_file, save_file
 from tokenizers import Tokenizer
 from transformers import DebertaV2Config, DebertaV2ForSequenceClassification
 
-from pairs import FILES, HERE, LABELS, REVISION, partitions, selection, stamp
+from pairs import EXTENDED, FILES, HERE, LABELS, REVISION, partitions, selection, stamp
 
 SEED = 196207
 EPOCHS = 4
@@ -94,7 +94,8 @@ def run(asset, output, mode, smoke):
     torch.manual_seed(SEED)
     verify(HERE.parent / "relations-training/training.jsonl", SUPPLEMENT)
     examples, split, purged = partitions(mode)
-    assert {k: len(v) for k, v in split.items()} == {"fit": 1503, "validation": 567, "long": 390, "controls": 232}
+    fit = 3405 if mode in EXTENDED else 1503
+    assert {k: len(v) for k, v in split.items()} == {"fit": fit, "validation": 567, "long": 390, "controls": 232}
     assert not purged
     model, tok = encoder(asset)
     texts = [(x.pair.premise, x.pair.hypothesis) for x in examples]
@@ -120,7 +121,7 @@ def run(asset, output, mode, smoke):
     counts = Counter(examples[k].label for k in trainable)
     weight = torch.tensor([math.sqrt(len(trainable) / counts[i]) for i in range(len(LABELS))])
     total = EPOCHS * math.ceil(len(trainable) / BATCH)
-    assert total <= 400
+    assert total <= (860 if mode in EXTENDED else 400)
     warm = math.ceil(total * .08)
     step, best = 0, (-1., 0)
 
@@ -175,7 +176,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("asset", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("mode", choices=("role", "objective"))
+    parser.add_argument("mode", choices=("role", "objective", *EXTENDED))
     parser.add_argument("--smoke", action="store_true")
     args = parser.parse_args()
     run(args.asset, args.output, args.mode, args.smoke)

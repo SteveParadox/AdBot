@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import sys
 
+from supplement import additions
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "representation-study"))
 from data import TRAIN, records  # noqa: E402
@@ -16,6 +18,7 @@ FILES = {
     "tokenizer.json": "5124ef2ead1a10a717703bc436de7f353da76d6340e4587719b42b1693707964",
 }
 LABELS = ("nonmatch", "match", "unknown")
+EXTENDED = ("augmented", "joint")
 
 
 def stamp(value):
@@ -42,19 +45,33 @@ class Example:
 
 def examples(mode, *, extra=True):
     seen = set()
-    for source in (("general", "supplement") if extra else ("general",)):
-        for panel, row, annotation in records(source):
+    panels = [records("general")]
+    if extra:
+        panels.append(records("supplement"))
+    if mode in EXTENDED:
+        panels.append(additions())
+    original = set()
+    for rows in panels:
+        for panel, row, annotation in rows:
             assert row["id"] not in seen
             seen.add(row["id"])
             group = panel + ":" + str(annotation["catalog"])
             task = group + ":" + str(annotation.get("task", row["subject"]))
-            if panel in TRAIN or panel == "supplement":
+            description = row["description"].strip().casefold()
+            if panel != "additional":
+                original.add(description)
+            if panel == "additional":
+                assert description not in original
+                part = "fit"
+            elif panel in TRAIN or panel == "supplement":
                 index = int(stamp(group), 16) % 5
                 part = "fit" if index else "validation"
             else:
                 part = "long" if panel == "long" else "controls"
-            if mode == "objective":
+            if mode == "objective" or mode in EXTENDED:
                 hypothesis = "This offer satisfies the following request: " + row["objective"].strip()
+                if mode == "joint":
+                    hypothesis = "They offer " + row["subject"].strip().casefold() + ". " + hypothesis
             elif mode == "role":
                 hypothesis = "They offer " + row["subject"].strip().casefold() + "."
             else:
