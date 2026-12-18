@@ -40,7 +40,10 @@ _LEAD = re.compile(
     r"(?: the)? )?"
 )
 _QUESTION = r"(?:what|which|where|who|when|how (?:many|much|long))"
-_SPLIT = re.compile(rf"(?<=[.!?;])\s+|(?:, ?| (?:and|also|as well as) )(?=(?:and )?{_QUESTION}\b)")
+_SPLIT = re.compile(
+    rf"(?<=[.!?;])\s+|(?:, ?| (?:and|also|as well as|then) )(?=(?:and )?{_QUESTION}\b)"
+    r"| (?:and |and then |then )(?=(?:export|save|download|format|output)\b)"
+)
 _AUX = r"(?:is|are|do|does|did|was|were|will|have|has|can)"
 _REFERENCE = re.compile(r"\b(?:it|its|their|they|there)\b")
 _TEMPORAL = re.compile(r"\b(?:day|date|time|year|month)s?\b")

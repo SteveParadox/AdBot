@@ -2739,13 +2739,14 @@ class AgentRunner(Runner):
 
         def persist():
             with transaction() as session:
-                job = owned_job(session, self.id, self.token)
+                job = owned_job(session, self.id, self.token, write=True)
+                if job.snapshot.get("extraction") != snap:
+                    raise ValueError("The authorized dataset changed before export")
                 run = session.get(ExtractionRun, self.id)
                 if run and (run.truncated or run.invalid_count):
                     raise ValueError(
                         "Structured capture is partial or invalid; resolve dataset diagnostics before claiming a complete export"
                     )
-                job.snapshot = {**job.snapshot, "export_schema": snap["definition"]}
                 artifact = session.get(DatasetExport, self.id)
                 if artifact is None:
                     session.add(
@@ -2757,7 +2758,7 @@ class AgentRunner(Runner):
                                 "columns": [],
                                 "include_revisions": False,
                                 "source_record_hashes": job.execution_state.get("agent_record_scope", {}),
-                        "query": self.options.get("dataset_query"),
+                                "query": self.options.get("dataset_query"),
                             },
                             expires_at=time.time() + settings().extraction_export_ttl_seconds,
                         )
