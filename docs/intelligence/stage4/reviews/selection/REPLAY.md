@@ -33,6 +33,7 @@ cp "$here/browser.py" tests/test_selection_browser.py
 cp "$here/fields.py" tests/test_selection_fields.py
 python -B "$here/subject.py" tests/test_selection_subject.py
 python -B "$here/extra_worker.py" tests
+python -B "$here/crosschecks.py" tests
 ```
 
 Run one collection pass per selected panel. Each probe writes a new file with exclusive creation to keep a previous failure from being overwritten. A pytest pass means that the observation was collected. Only the grader decides whether that observation matched the frozen rule.
@@ -51,6 +52,10 @@ capture_selection_panel browser test_selection_browser.py browser_grade.py
 capture_selection_panel fields test_selection_fields.py field_grade.py
 capture_selection_panel heading test_selection_subject.py subject_grade.py
 capture_selection_panel supplement test_extra.py extra_grade.py
+export SELECTION_ARCHIVE="$out/cross"
+mkdir "$SELECTION_ARCHIVE" &&
+    nice -n 9 python -m pytest -q tests/test_col_clause.py tests/test_link_scope.py --tb=short &&
+    python -B "$here/cross_grade.py" "$SELECTION_ARCHIVE"
 ```
 
 The first browser pass used `browser.py` unchanged. Afterward, `instrument.py` added metadata for the first recorded step. The same eight checks and Chromium action logic apply in both runs. Observe the grade even when an unrelated resource or startup issue is suspected. Chromium startup, host scheduling and task deadlines can affect individual traces. The reported clock values include the Python process and setup. A maximum resident set is the highest child-process value reported by Linux `getrusage`. It is not total concurrent browser memory.

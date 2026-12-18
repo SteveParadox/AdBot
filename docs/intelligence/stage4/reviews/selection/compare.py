@@ -46,6 +46,9 @@ def measure(run):
         data.update(supported=sum(hits[k] for k in positive), supported_n=len(positive),
                     false_acceptances=sum(not v for k, v in hits.items() if k not in positive),
                     rejection_n=len(hits)-len(positive))
+    elif run["kind"] == "cross":
+        data["heading_correct"] = sum(v for k, v in hits.items() if k.startswith("case-"))
+        data["navigation_correct"] = sum(v for k, v in hits.items() if not k.startswith("case-"))
     else:
         traces = [row["resume"] or row["initial"] for row in run["raw"]]
         data.update(reviews=sum(row["review_count"] for row in traces) + sum(bool(x["resume"]) for x in run["raw"]),
@@ -65,7 +68,7 @@ def movement(base, current):
 
 if __name__ == "__main__":
     baselines = {"selector": "assembled0", "browser": "browser1", "fields": "field0",
-                 "subject": "subject0", "supplement": "extra0"}
+                 "subject": "subject0", "supplement": "extra0", "cross": "cross0"}
     trials = {f.stem.removeprefix("selection-"): json.loads(f.read_text()) for f in sorted(HERE.glob("*.json"))}
     report = {"limits": "Wilson intervals are nominal. Repeated fixtures are dependent and selected for diagnosis.",
               "relative_to": baselines, "trials": {}}
