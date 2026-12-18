@@ -187,6 +187,11 @@ def _statement_supported(claim, excerpts, subjects):
     objects = {word.casefold() for word in _OBJECT.findall(claim)} & expected
     relations = [(verb.casefold(), prep, place.casefold()) for verb, prep, place in _BINDING.findall(claim)]
     if _COMPARATIVE.search(claim):
+        # A complete literal witness retains its own qualifiers. Joining a
+        # separate denied price to it would negate an unrelated statement.
+        # Independently check all counterevidence before publication.
+        if claim in excerpts:
+            return True
         # A comparison can require two different passages. Ordered values
         # are checked separately by comparison_number_supported. A website
         # comparison has already checked the observed heading for each side.

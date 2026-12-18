@@ -5,30 +5,19 @@ private reasoning, model confidence, raw source pages or additional URLs.
 """
 
 from collections import defaultdict
-from decimal import Decimal
 import re
 
-from .comparison import comparison_number_supported, stated_order
+from .comparison import comparison_number_supported, quoted_dispute, stated_order
 from .integrity import MONEY, NUMBER, PERIOD, quantities, quoted_support, table_statements
-from .measurement_frame import denied_frame, frame as measurement_frame, price_label
+from .measurement_frame import (
+    Frame, canonical_quantity, denied_frame, frame as measurement_frame, observed_subject, price_label,
+)
 from .operands import depends_on_operands, disputed_inputs
 from .ranking import supporting_lineages
 from .statements import NEGATION, OUTCOMES, anchors, canonical_status, named, property_value, statements, subject_supported
 
 COUNT = re.compile(r"\b(?:is|was|were|are|equals?|costs?|has|had|reached|totalled|totaled)\s*$", re.I)
 _TIME_PREFIX = re.compile(r"\b(?:in|on|during|for|as of)\s+$", re.I)
-_METRIC = {"mg": ("g", -3), "kg": ("g", 3), "tonne": ("g", 6),
-           "mm": ("m", -3), "cm": ("m", -2), "km": ("m", 3)}
-
-
-def _counterevidence_measure(unit, value):
-    """Compare exact metric scales without changing citation support or rounding."""
-    numerator, separator, denominator = unit.partition("/")
-    if numerator not in _METRIC:
-        return unit, value
-    base, power = _METRIC[numerator]
-    sign, digits, exponent = value.as_tuple()
-    return base + separator + denominator, Decimal((sign, digits, exponent + power))
 
 
 def _period_frame(sentence):
@@ -73,7 +62,7 @@ def _statements(text):
         values = quantities(sentence)
         if len(values) != 1:
             continue
-        unit, value = _counterevidence_measure(*next(iter(values)))
+        unit, value = canonical_quantity(*next(iter(values)))
         prefix = sentence[: match.start()]
         if unit in {"version", "date"} or unit.startswith("ambiguous_") or not unit and not COUNT.search(prefix):
             continue
@@ -97,25 +86,68 @@ def _statements(text):
                     yield ("different_value", "price", labels, unit, period), value
 
 
+def _bound_measurement(key, heading):
+    if len(key) > 2 and isinstance(key[2], Frame):
+        identity = key[2]
+        owner = observed_subject(identity.subject, heading)
+        return (key[0], "operand", key[1], identity._replace(subject=owner), *key[3:])
+
+
 class Observations:
     """Index bounded quotes once, including observations outside a synthesis batch."""
 
-    def __init__(self, evidence, *, checkpoint=None):
+    def __init__(self, evidence, *, checkpoint=None, headings=None):
         self.index = defaultdict(dict)
+        self.headings = headings
+        self.quoted = set()
+        self.readings = None
         for identifier, row in evidence.items():
             if checkpoint:
                 checkpoint()
+            if "than" in row["quote"].casefold():
+                self.quoted.add(" ".join(row["quote"].split()).rstrip("."))
             extract = table_statements if row.get("kind") == "structured" else _statements
             for key, value in extract(row["quote"]):
-                # Two distinct observations suffice to find a counterexample
-                # to any single value, even with many repeated source copies.
-                values = self.index[key]
-                if len(values) < 2:
-                    values.setdefault(value, identifier)
+                self._index(key, value, identifier)
+                if headings and (scoped := _bound_measurement(key, headings[identifier])):
+                    self._index(scoped, value, identifier)
 
-    def contrary(self, text, *, table=False, claim=None):
+    def _index(self, key, value, identifier):
+        # Two distinct observations suffice to find a counterexample
+        # to any single value, even with many repeated source copies.
+        values = self.index[key]
+        if len(values) < 2:
+            values.setdefault(value, identifier)
+
+    def quoted_conflict(self, text, checkpoint=None):
+        if not self.quoted or " ".join(text.split()).rstrip(".") not in self.quoted:
+            return ()
+        # Build this secondary lookup only for direct quotations. A keyed
+        # comparison uses at most two distinct observations on each side.
+        if self.readings is None:
+            readings = defaultdict(dict)
+            prefix = (("different_value", "operand", "measurement") if self.headings
+                      else ("different_value", "measurement"))
+            for i, (key, values) in enumerate(self.index.items()):
+                if checkpoint and not i % 64:
+                    checkpoint()
+                if key[:len(prefix)] != prefix:
+                    continue
+                identity, unit, period = key[-3:]
+                if not period and not identity.scope:
+                    readings[identity.subject][identity.attribute, identity.past, unit] = values
+            self.readings = readings
+        return quoted_dispute(text, self.readings)
+
+    def contrary(self, text, *, table=False, claim=None, reference=None):
         contrary = {}
         candidates = table_statements(text, claim) if table else _statements(text)
+        if self.headings and reference is not None:
+            # A short name can appear under several different product headings.
+            # Do not also compare unscoped text after resolving the owner.
+            candidates = list(candidates)
+            candidates = [(bound, value) for key, value in candidates
+                          if (bound := _bound_measurement(key, self.headings[reference]))] or candidates
         for key, value in candidates:
             for observed, identifier in self.index.get(key, {}).items():
                 if observed != value:
@@ -280,8 +312,12 @@ def reconcile(claims, evidence, sources):
         if claim["kind"] == "conflict":
             conflicts[tuple(ids)] = "reported_disagreement"
         opposing = {}
-        if claim["kind"] == "fact":
-            opposing = observations.contrary(claim["text"])
+        pair = ()
+        # An inference or recommendation can contain a factual measurement.
+        # Relabeling cannot remove a contradiction from the final answer.
+        if claim["kind"] in {"fact", "inference", "recommendation"}:
+            pair = observations.quoted_conflict(claim["text"])
+            opposing = dict.fromkeys(pair, "different_value") if pair else observations.contrary(claim["text"])
             if (not opposing and len(evidence) > 2 and all(key in excerpts for key in ids)
                     and depends_on_operands(claim["text"], ids, excerpts)):
                 opposing = disputed_inputs(ids, excerpts, observations.contrary, operand_cache)
@@ -300,8 +336,11 @@ def reconcile(claims, evidence, sources):
                         break
         if opposing:
             disputed += 1
-            for identifier, reason in opposing.items():
-                conflicts[tuple(dict.fromkeys([*ids, identifier]))] = reason
+            if pair:
+                conflicts[tuple(dict.fromkeys([*ids, *pair]))] = "different_value"
+            else:
+                for identifier, reason in opposing.items():
+                    conflicts[tuple(dict.fromkeys([*ids, identifier]))] = reason
             # Report what was observed on each side without converting
             # a potentially disputed value into a fact for future tasks.
             for i in dict.fromkeys([*ids, *opposing]):

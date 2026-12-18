@@ -13,6 +13,7 @@ from types import MappingProxyType
 from ..config import settings
 from ..research.graph import Observations, cited_measurements, subject_supported
 from ..research.integrity import quoted_support
+from ..research.measurement_frame import name as subject_name, observed_heading
 from ..research.operands import depends_on_operands, disputed_inputs
 from ..research.statements import record_supported
 from .coordination import VERSION, dispatch, reserve as reserve
@@ -28,7 +29,7 @@ def analyze(assertions, excerpts, subjects, factual=True, checkpoint=None):
         if checkpoint:
             checkpoint()
         quotes = [excerpts[key] for key in item.references]
-        supported = comparison_number_supported(item.text, quotes, subjects)
+        supported = comparison_number_supported(item.text, quotes, subjects, headings=item.headings or None)
         if (not supported or not quoted_support(item.text, quotes)
                 or not (subject_supported(item.text, quotes, factual=factual, subjects=subjects)
                         or (factual and record_supported(item.text, quotes, item.record_subjects)))):
@@ -39,20 +40,26 @@ def analyze(assertions, excerpts, subjects, factual=True, checkpoint=None):
 class _Counterevidence:
     """Build the deterministic index once, after admission, even for concurrent readers."""
 
-    def __init__(self, observations, evidence=None, assertions=()):
+    def __init__(self, observations, evidence=None, assertions=(), headings=None):
         self._rows = observations
         self._lock = Lock()
         self._index = None
+        self._headings = headings
         self._fields = FieldReview(evidence or {}, assertions)
 
-    def contrary(self, text, checkpoint):
+    def contrary(self, text, checkpoint, *, reference=None):
         with self._lock:
             if self._index is None:
-                self._index = Observations({key: {"quote": quote} for key, quote in self._rows}, checkpoint=checkpoint)
-        return self._index.contrary(text)
+                self._index = Observations({key: {"quote": quote} for key, quote in self._rows},
+                                           checkpoint=checkpoint, headings=self._headings)
+        return self._index.contrary(text, reference=reference)
 
     def scoped(self, number, text, checkpoint):
-        return self._fields.reconcile(number, text, self.contrary(text, checkpoint), checkpoint)
+        opposing = self.contrary(text, checkpoint)
+        if not opposing and self._index.quoted:
+            with self._lock:
+                opposing.update(dict.fromkeys(self._index.quoted_conflict(text, checkpoint), "different_value"))
+        return self._fields.reconcile(number, text, opposing, checkpoint)
 
 
 def challenge(statements, observations, checkpoint=None):
@@ -131,6 +138,8 @@ async def review(runner, claims, verification, claim_checks, evidence, subjects=
         raise ValueError("Evidence exceeds bounded review capacity or has an invalid identity")
     checked = {row.criterion: row for row in verification.checks if row.met}
     supported = {key for row in checked.values() for key in row.evidence_ids}
+    names = frozenset(subject_name(item) for item in subjects)
+    headings = {key: observed_heading(row, names) for key, row in evidence.items()} if names else {}
     assertions, findings = [], []
     for number, claim in enumerate(claims, 1):
         name = f"Claim {number}: {claim.text}"
@@ -150,7 +159,8 @@ async def review(runner, claims, verification, claim_checks, evidence, subjects=
                           or evidence[key].get("extraction_method") != "rendered_dom")
                for key, value in zip(refs, records, strict=True)):
             raise ValueError("Record subject is inconsistent with its observed heading")
-        assertions.append(Assertion(number, claim.text, refs, records if any(records) else ()))
+        owners = tuple(headings[key] for key in refs) if headings else ()
+        assertions.append(Assertion(number, claim.text, refs, records if any(records) else (), owners))
 
     assertions = tuple(assertions)
     observations = tuple((key, row["quote"]) for key, row in evidence.items())
@@ -166,7 +176,8 @@ async def review(runner, claims, verification, claim_checks, evidence, subjects=
         binding = assignment.binding(claims, verification, evidence)
         excerpts = MappingProxyType({key: evidence[key]["quote"] for item in assertions for key in item.references})
         statements = tuple((item.number, item.text) for item in assertions)
-        counterevidence = _Counterevidence(observations, evidence, assertions)
+        counterevidence = _Counterevidence(observations, evidence, assertions,
+                                          headings if any(headings.values()) else None)
         calls = {"analyst": partial(analyze, assertions, excerpts, tuple(subjects), factual),
                  "critic": partial(challenge, statements, counterevidence)}
         dependent = dict(assignment.operands)

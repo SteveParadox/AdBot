@@ -230,3 +230,99 @@ async def test_publishing_requires_current_role_or_fresh_legacy_reconciliation(r
     assert claim_review.publishable(result, runner.memory, require_receipt=True)
     stored["c"]["quote"] = "Slate costs €5."
     assert not claim_review.publishable(result, runner.memory, require_receipt=True)
+
+
+@pytest.mark.parametrize("selected,heading,alternative,other_heading,verdict", [
+    ("Polder", "Polder Plus", "Polder Plus", "Polder Plus", "disputed_operand"),
+    ("Polder Plus", "Polder Plus", "Polder", "Polder Plus", "disputed_operand"),
+    ("Polder", "Polder Plus", "Polder", "Polder Plus", "disputed_operand"),
+    ("Polder", "Polder Plus", "Polder", "Polder Basic", None),
+    ("Polder Plus", "Polder Plus", "Polder", "Polder Basic", None),
+    ("Polder Plus", "Polder Plus", "Polder Basic", "Polder Plus", None),
+    ("Polder", "Polder Basic", "Polder Basic", "Polder Basic", "unsupported_detail"),
+    ("Polder", "", "Polder Basic", "", "unsupported_detail"),
+    ("Polder", "Polder Plus details", "Polder Basic", "", "unsupported_detail"),
+    ("Polder Basic", "Polder Plus", "Polder Pro", "Polder Pro", "unsupported_detail"),
+])
+async def test_only_an_exact_rendered_heading_can_expand_an_operand(selected, heading, alternative, other_heading, verdict):
+    evidence = [{"id": key, "extraction_method": "rendered_dom", "heading": owner, "source_title": "Polder Plus"}
+                for key, owner in zip("abc", [heading, "Canal", other_heading], strict=True)]
+    worker = SimpleNamespace(memory={"evidence": evidence}, research_mode=True)
+    args = inputs(worker, "Polder Plus costs €10 more than Canal.",
+                  [f"{selected} costs €90.", "Canal costs €80.", f"{alternative} costs €50."])
+    objections = await claim_review.review(worker, *args, ["Polder Plus", "Canal"])
+    assert objections == ([f"{verdict} for claim 1"] if verdict else [])
+
+
+@pytest.mark.parametrize("metadata", [
+    {"extraction_method": "other"},
+    {"extraction_method": "rendered_dom", "table_header": "Price"},
+    {"extraction_method": "rendered_dom", "table_owner": "X"},
+])
+async def test_short_operand_cannot_borrow_unbound_or_table_heading(metadata):
+    evidence = [{"id": "a", "heading": "Bay Station", **metadata}, {"id": "b"}, {"id": "c"}]
+    worker = SimpleNamespace(memory={"evidence": evidence}, research_mode=True)
+    args = inputs(worker, "Bay Station costs $10 more than Mill.",
+                  ["Bay costs $20.", "Mill costs $10.", "A monthly fee applies elsewhere."])
+    assert await claim_review.review(worker, *args, ["Bay Station", "Mill"]) == ["unsupported_detail for claim 1"]
+
+
+async def test_new_metric_policy_rejects_old_publication_and_recharges_completed_roles(runner):  # noqa: F811
+    from app.agent.coordination import VERSION
+
+    assert VERSION >= 7
+    args = inputs(runner, "Birch is cheaper than Slate.", ["Birch costs $7.", "Slate costs $11.", "Ash costs $12."])
+    assert not await claim_review.review(runner, *args)
+    claims, verification, _, stored = args
+    for key in "ab":
+        stored[key]["verification_status"] = "verified"
+    result = {"claims": [claims[0].model_dump()], "verification": verification.model_dump(),
+              "evidence": [dict(stored[key]) for key in "ab"]}
+    runner.memory["planning"] = {"plan": {"subtasks": [{"kind": "verify", "status": "completed"}]}}
+    runner.memory["completion_digest"] = claim_review.completion_digest(result)
+    assert claim_review.publishable(result, runner.memory, require_receipt=True)
+    runner.memory["claim_review"]["version"] = 6
+    runner.memory["review_stamp"] = digest(runner.memory["claim_review"])
+    assert not claim_review.publishable(result, runner.memory, require_receipt=True)
+    with transaction() as session:
+        job = session.get(Job, runner.id)
+        ledger = {**job.execution_state["review_ledger"], "version": 6}
+        job.execution_state = {**job.execution_state, "review_ledger": ledger}
+    assert not await claim_review.review(runner, *args)
+    assert runner.memory["claim_review"]["reused"] == []
+    assert state(runner)["review_units"] == 6
+    assert claim_review.publishable(result, runner.memory, require_receipt=True)
+
+
+@pytest.mark.parametrize("all_cited", [True, False])
+@pytest.mark.parametrize("assertion,left,right,dispute", [
+    ("Beacon is cheaper than Light.", "Beacon costs £11.", "Light costs £10.", True),
+    ("Beacon is cheaper than Light.", "Beacon costs £11.", "Light costs £11.", True),
+    ("Beacon is cheaper than Light.", "Beacon costs £11.", "Light costs £12.", False),
+    ("Beacon is cheaper than Light.", "Beacon costs £11 monthly.", "Light costs £10 annually.", False),
+    ("Beacon is cheaper than Light.", "Beacon costs £11 in 2012.", "Light costs £10.", False),
+    ("Beacon is cheaper than Light.", "Beacon does not cost £11.", "Light costs £10.", False),
+    ("Beacon is cheaper than Light.", "Beacon costs £11 for families.", "Light costs £10.", False),
+    ("Beacon costs 50% less than Light.", "Beacon costs £20.", "Light costs £30.", True),
+    ("Beacon costs 50% less than Light.", "Beacon costs £20.", "Light costs £40.", False),
+    ("Beacon weighs 2 kg more than Light.", "Beacon weighs 4 kg.", "Light weighs 2500 g.", True),
+    ("Beacon weighs 2 kg more than Light.", "Beacon weighs 4 kg.", "Light weighs 2000 g.", False),
+])
+async def test_literal_comparison_can_be_disproved_by_two_measured_sources(assertion, left, right, dispute, all_cited):
+    worker = SimpleNamespace(memory={"evidence": [{"id": k} for k in "abc"]}, research_mode=True)
+    args = inputs(worker, assertion, (assertion, left, right))
+    refs = list("abc") if all_cited else ["a"]
+    args[0][0].evidence_ids = refs
+    for check in args[1].checks:
+        check.evidence_ids = refs
+    assert bool(await claim_review.review(worker, *args)) is dispute
+    if dispute:
+        assert worker.memory["claim_review"]["disputed"]
+        assert worker.memory["claim_review"]["findings"][0]["evidence"] == ("b", "c")
+    observed = {k: {**v, "source_id": k, "kind": "quote"} for k, v in args[3].items()}
+    sources = {k: {"url": f"https://{k}.invalid/", "independence_group": k} for k in observed}
+    result, graph, count, _ = reconcile([{"kind": "fact", "text": assertion, "evidence": refs}], observed, sources)
+    assert count == int(dispute)
+    assert any(c["kind"] == "fact" for c in result) is not dispute
+    if dispute:
+        assert graph["conflicts"] == [{"evidence": ["a", "b", "c"], "reason": "different_value"}]

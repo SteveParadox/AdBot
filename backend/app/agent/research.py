@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 
 from ..document_status import usable_document
 from ..research.comparison import comparison_number_supported as comparison_number_supported
+from ..research.comparison import measured_dimension
 from .review_protocol import CELL_CONTEXT
 from .routing import semantic_terms, words
 
@@ -506,7 +507,7 @@ def coverage(evidence, entities, criteria):
 
 def comparison_coverage(evidence, entities, dimensions):
     """A passage must bind the subject and the dimension within one observed source."""
-    result = {}
+    result, measurements = {}, {}
     for entity in entities:
         entity_terms = terms(entity)
         candidates = [row for row in evidence if entity in evidence_subjects(row, entities)]
@@ -516,6 +517,12 @@ def comparison_coverage(evidence, entities, dimensions):
             for row in candidates:
                 quote = row["quote"]
                 body_match = topical_match(dimension, quote)
+                if not body_match and "table_owner" not in row and "table_header" not in row:
+                    if row["id"] not in measurements:
+                        measurements[row["id"]] = measured_dimension(quote)
+                    item = measurements[row["id"]]
+                    body_match = bool(item and terms(item.subject) == entity_terms
+                                      and topic_terms(dimension) == {item.dimension})
                 heading_match = topical_match(dimension, row.get("heading", ""))
                 if body_match or heading_match and len(terms(quote)) >= 3:
                     score = (4 * body_match + 2 * (entity_terms <= terms(quote))

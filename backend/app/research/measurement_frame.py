@@ -1,4 +1,5 @@
 """Bind short, explicit measurement predicates without borrowing an entity or condition."""
+from decimal import Decimal
 import re
 from typing import NamedTuple
 
@@ -11,10 +12,17 @@ class Frame(NamedTuple):
     past: bool
     scope: str
 
+    @property
+    def dimension(self):
+        """Only a current, unqualified physical measurement fills a dimension on its own."""
+        if not self.past and not self.scope and self.attribute in _PHYSICAL:
+            return self.attribute
+
 
 _LENGTH = {"km", "m", "cm", "mm", "mile"}
 _MASS = {"g", "mg", "kg", "tonne", "ton"}
 _DIMENSIONS = {"tall": "height", "high": "height", "long": "length", "wide": "width", "deep": "depth"}
+_PHYSICAL = frozenset(_DIMENSIONS.values()) | {"weight", "mass", "altitude", "elevation"}
 _ALIASES = {"cost": "price", "costs": "price", "weighs": "weight", "weighed": "weight"}
 _NOUN = r"(?:price|cost|weight|mass|height|width|depth|length|elevation|altitude)"
 _NAME = r"[\w'-]+(?: [\w'-]+){0,11}"
@@ -119,6 +127,24 @@ def subject(label, subjects):
         return chosen[0]
 
 
+def observed_heading(row, subjects):
+    """Only a rendered heading exactly naming a declared actor can expand a label."""
+    if row.get("extraction_method") != "rendered_dom" or "table_header" in row or "table_owner" in row:
+        return ""
+    heading = row.get("heading")
+    if type(heading) is str and 0 < len(heading) <= 160:
+        owner = name(heading)
+        if owner in subjects:
+            return owner
+    return ""
+
+
+def observed_subject(label, heading):
+    if heading and (heading.endswith(" " + label) or heading.startswith(label + " ")):
+        return heading
+    return label
+
+
 def price_label(frame):
     """Align a named price and its seller without sorting product names."""
     if "price" not in frame or frame.count("#") != 1 or set(frame) & {"and", "by", "than", "from", "to", "between"}:
@@ -134,3 +160,17 @@ def price_label(frame):
         if labels[-1] == "price":
             labels = ("price", *labels[:-1])
         return labels + tail
+
+
+_METRIC = {"mg": ("g", -3), "kg": ("g", 3), "tonne": ("g", 6),
+           "mm": ("m", -3), "cm": ("m", -2), "km": ("m", 3)}
+
+
+def canonical_quantity(unit, value):
+    """Compare exact metric scales without changing citation support or rounding."""
+    numerator, separator, denominator = unit.partition("/")
+    if numerator not in _METRIC:
+        return unit, value
+    base, power = _METRIC[numerator]
+    sign, digits, exponent = value.as_tuple()
+    return base + separator + denominator, Decimal((sign, digits, exponent + power))

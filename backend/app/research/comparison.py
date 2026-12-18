@@ -4,7 +4,7 @@ from fractions import Fraction
 import re
 
 from .integrity import NUMBER, _RATE, numerical_support, qualifiers, quantities, rate_periods
-from .measurement_frame import compatible, frame, name, subject
+from .measurement_frame import Frame, canonical_quantity, compatible, frame, name, observed_subject, subject
 from .statements import statements
 
 
@@ -43,6 +43,13 @@ def relative_comparison(claim):
     relation = RELATION.search(claim)
     if relation and not re.match(r"\s*[$£€₦+\d-]", claim[relation.end():]):
         return relation
+
+
+def measured_dimension(quote):
+    """Require an actual measurement before counting an alternate dimension label."""
+    if operand := _operand(quote):
+        if operand[0].dimension:
+            return operand[0]
 
 
 def _request(claim, relation, unit=None, scope=""):
@@ -86,7 +93,7 @@ def stated_order(text):
     return (first.attribute, first.past, names, tuple(sorted(rate_periods(text)))), higher == (names[0] == first.subject)
 
 
-def comparison_number_supported(claim, quotes, subjects=()):
+def comparison_number_supported(claim, quotes, subjects=(), *, headings=None):
     """Check ordered comparisons and exact changes against attributable operands."""
     relation = relative_comparison(claim)
     if not relation:
@@ -94,35 +101,97 @@ def comparison_number_supported(claim, quotes, subjects=()):
     literal = " ".join(claim.split()).rstrip(".")
     if any(literal == " ".join(quote.split()).rstrip(".") for quote in quotes):
         return True
+    return bool(_verified_pair(claim, quotes, relation, subjects, headings))
+
+
+def quoted_dispute(claim, readings):
+    """A verbatim statement can disagree with a pair of observed amounts.
+
+    An unmatched actor, unit, period or condition cannot establish a
+    contradiction. A strict order requires a non-zero difference.
+    """
+    relation = relative_comparison(claim)
+    if not relation or qualifiers(claim):
+        return ()
+    pair = _request(claim, relation)
+    if not pair:
+        return ()
+    request, other = pair
+    left, right = readings.get(request.subject), readings.get(other)
+    if not left or not right:
+        return ()
+    intervals = rate_periods(claim)
+    for key in left:
+        if key not in right:
+            continue
+        attribute, past, unit = key
+        if intervals and intervals != {unit.partition("/")[2]}:
+            continue
+        if not compatible(request, Frame(request.subject, attribute, past, ""), unit):
+            continue
+        for x, first in left[key].items():
+            for y, second in right[key].items():
+                if len(x.as_tuple().digits) > 128 or len(y.as_tuple().digits) > 128:
+                    continue
+                if _difference(claim, relation, unit, Fraction(x), Fraction(y), canonical=True) is False:
+                    return tuple(dict.fromkeys((first, second)))
+    return ()
+
+
+def supported_dimensions(claim, quotes):
+    """Only independently recomputed measurements establish derived physical dimensions."""
+    if relation := relative_comparison(claim):
+        pair = _verified_pair(claim, quotes, relation, (), None)
+        if pair and all(item.dimension for item in pair):
+            return pair
+    return ()
+
+
+def _verified_pair(claim, quotes, relation, subjects, headings):
     if len(quotes) != 2 or qualifiers(claim) or re.search(r"(?<=[.!?;])\s+", claim):
-        return False
+        return ()
     a, b = map(_operand, quotes)
     if not a or not b or a[1] != b[1] or a[0][1:] != b[0][1:]:
-        return False
+        return ()
     unit = a[1]
     if (requested := rate_periods(claim)) and requested != {unit.partition("/")[2]}:
-        return False
+        return ()
     pair = _request(claim, relation, unit, a[0].scope)
     if not pair or not compatible(pair[0], a[0], unit):
-        return False
+        return ()
     names = tuple(name(item) for item in subjects)
     lhs, rhs = subject(pair[0].subject, names), subject(pair[1], names)
     if not lhs or not rhs or lhs == rhs:
-        return False
-    for (first, _, x), (second, _, y) in ((a, b), (b, a)):
-        if subject(first.subject, names) != lhs or subject(second.subject, names) != rhs:
-            continue
-        change = x - y if relation[1].casefold() in _HIGHER else y - x
-        left = claim[:relation.start()]
-        expected = quantities(left)
-        if len(expected) > 1 or bool(expected) != bool(NUMBER.search(left)):
-            return False
-        if not expected:
-            return change > 0
-        delta_unit, delta = next(iter(expected))
-        if delta_unit == "%" and unit != "%":
-            # A relative change uses the right-hand quantity as the base.
-            return y > 0 and delta > 0 and 100 * change == Fraction(delta) * y
-        if (delta_unit, unit) == ("pp", "%") or delta_unit == unit != "%":
-            return delta > 0 and change == delta
-    return False
+        return ()
+    if headings is None:
+        # Preserve the public helper for callers supplying pre-bound labels.
+        first, second = (subject(item[0].subject, names) for item in (a, b))
+    else:
+        if len(headings) != 2:
+            return ()
+        first, second = (observed_subject(item[0].subject, heading)
+                         for item, heading in zip((a, b), headings, strict=True))
+    if {first, second} != {lhs, rhs}:
+        return ()
+    x, y = (a[2], b[2]) if first == lhs else (b[2], a[2])
+    return (a[0], b[0]) if _difference(claim, relation, unit, x, y) else ()
+
+
+def _difference(claim, relation, unit, x, y, *, canonical=False):
+    """True or false for comparable quantities, otherwise no conclusion."""
+    change = x - y if relation[1].casefold() in _HIGHER else y - x
+    left = claim[:relation.start()]
+    expected = quantities(left)
+    if len(expected) > 1 or bool(expected) != bool(NUMBER.search(left)):
+        return None
+    if not expected:
+        return change > 0
+    delta_unit, delta = next(iter(expected))
+    if canonical:
+        delta_unit, delta = canonical_quantity(delta_unit, delta)
+    if delta_unit == "%" and unit != "%":
+        # A relative change uses the right-hand quantity as the base.
+        return y > 0 and delta > 0 and 100 * change == Fraction(delta) * y
+    if (delta_unit, unit) == ("pp", "%") or delta_unit == unit != "%":
+        return delta > 0 and change == delta
+    return None

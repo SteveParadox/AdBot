@@ -42,6 +42,7 @@ class Assertion:
     text: str
     references: tuple[str, ...]
     record_subjects: tuple[str, ...] = ()
+    headings: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,7 +95,7 @@ class Review:
         """Recompute after asynchronous work to detect changed inputs, including source provenance."""
         return digest([
             self.roles, self.operands, self.factual, self.subjects, verification.model_dump(),
-            [(item.number, item.text, item.references, item.record_subjects) for item in self.assertions],
+            [(item.number, item.text, item.references, item.record_subjects, item.headings) for item in self.assertions],
             [(claim.text, claim.evidence_ids) for claim in claims],
             [(key, row.get("id"), provenance(row)) for key, row in evidence.items()],
         ])
