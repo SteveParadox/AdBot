@@ -4,8 +4,7 @@ from typing import NamedTuple
 
 from .integrity import MONEY, NUMBER, PERIOD, _FREQUENCY, counted_labels, quantities
 from .measurement_frame import field_measurement, frame
-from .ranking import TOKEN
-from .requirements import normalized, terms
+from .requirements import normalized, ordered_subject, terms
 
 
 _MEASURE = re.compile(r"(?:\b(?:is|are|was|were|costs?|prices?|equals?|at|of|for|totals?)|[:=])\s*$", re.I)
@@ -132,12 +131,16 @@ def measured_clauses(text):
     pieces = _JOIN.split(text, maxsplit=3)
     if not 2 <= len(pieces) <= 3:
         return (text,)
-    owner, result, seen = "", [], set()
+    owner, result, seen, copula = "", [], set(), False
     for clause in pieces:
+        # A following dimension can share both the actor and the verb,
+        # but only after an explicit dimensional predicate.
+        if copula and NUMBER.match(clause):
+            clause = "is " + clause
         match = _DIRECT.match(clause)
         if not match or not (number := NUMBER.match(clause, match.end())):
             return (text,)
-        amount = quantities(number.group())
+        amount = quantities(clause[match.end():])
         if len(amount) != 1:
             return (text,)
         if match[1]:
@@ -149,13 +152,10 @@ def measured_clauses(text):
         if (not identity or identity.past or identity.scope or identity in seen
                 or not (identity.attribute == "price" or identity.dimension)):
             return (text,)
+        copula = bool(identity.dimension and match[0].casefold().endswith("is "))
         seen.add(identity)
         result.append(prefix + clause)
     return result
-
-
-def ordered_name(label):
-    return tuple(TOKEN.findall(normalized(label).removeprefix("the ")))
 
 
 class Measurement(NamedTuple):
@@ -179,7 +179,7 @@ def measurement(text, amounts, field_owner):
     already stated in the value's own clause.
     """
     if not amounts and (free := _FREE.fullmatch(normalized(text))):
-        return Measurement(ordered_name(free[1]))
+        return Measurement(ordered_subject(free[1]))
     typed = [u for u, _ in amounts if u]
     if len(typed) != 1:
         return Measurement()
@@ -199,15 +199,17 @@ def measurement(text, amounts, field_owner):
         dimension = (identity.dimension or "") if identity else ""
         for syntax in (_NOMINAL, _POSSESSION, _POSSESSIVE):
             if match := syntax.fullmatch(prefix):
-                label = match["label"].strip()
+                label = match["label"].strip().removeprefix("measured ")
                 if typed[0].partition("/")[0] in MONEY and not _PRICE_LABEL.fullmatch(label):
+                    if identity and identity.attribute == "value":
+                        return Measurement(ordered_subject(identity.subject))
                     return Measurement()
-                owner = ordered_name(match["owner"])
+                owner = ordered_subject(match["owner"])
                 if not identity or identity.attribute == "of":
                     return measured_field(owner, label, value)
                 return Measurement(owner, dimension)
         if identity and (dimension or identity.attribute in {"price", "value"}):
-            return Measurement(ordered_name(identity.subject), dimension)
+            return Measurement(ordered_subject(identity.subject), dimension)
         break
     return Measurement()
 
@@ -220,8 +222,15 @@ def price_terms(predicate, observed):
     return predicate - requested
 
 
-def priced(text, amounts, subject=()):
+def priced(text, amounts, subject=(), owner=()):
     """Fail closed on ambiguous prices, unrelated fees and publication years."""
+    if owner and len(amounts) > 1:
+        # Ignore a model number only when the exact, already bound actor
+        # accounts for every numeric prefix and one currency value remains.
+        markers = NUMBER.findall(text)
+        identifiers = NUMBER.findall(" ".join(owner))
+        if identifiers and markers[:-1] == identifiers:
+            amounts = frozenset(pair for pair in amounts if pair[0])
     if len(amounts) != 1:
         return False
     unit, _ = next(iter(amounts))

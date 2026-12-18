@@ -26,7 +26,7 @@ _PHYSICAL = frozenset(_DIMENSIONS.values()) | {"weight", "mass", "altitude", "el
 _ALIASES = {"cost": "price", "costs": "price", "weighs": "weight", "weighed": "weight"}
 _NOUN = r"(?:price|cost|weight|mass|height|width|depth|length|elevation|altitude)"
 _FIELD = re.compile(rf"(?:(\w+) )?({_NOUN})(?: \(({FIELD_RATE})\))?")
-_NAME = r"[\w'-]+(?: [\w'-]+){0,11}"
+_NAME = r"[\w'.+#&()/,-]+(?: [\w'.+#&()/,-]+){0,11}"
 _OF = re.compile(rf"(?:(\w+) )?({_NOUN}) of ({_NAME}) (is|was)")
 _NAMED = re.compile(rf"({_NAME}?)(?:'s)? (?:({'|'.join(_FREQUENCY)}|current) )?({_NOUN}) (is|was)")
 _PRICED = re.compile(rf"({_NAME}) (is|was) priced at")
@@ -123,8 +123,7 @@ def frame(prefix, suffix, unit):
     if not attribute or not who:
         return None
     if unit and ((attribute == "price" and base not in MONEY)
-            or (attribute in _DIMENSIONS.values() and base not in _LENGTH)
-            or (attribute in {"weight", "mass"} and base not in _MASS)):
+            or (attribute in _PHYSICAL and base not in (_MASS if attribute in {"weight", "mass"} else _LENGTH))):
         return None
     return Frame(name(who), attribute, past, scope)
 
