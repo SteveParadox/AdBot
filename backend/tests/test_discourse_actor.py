@@ -81,16 +81,12 @@ def test_strong_evidence_and_rich_independent_claims_still_use_one_review():
 
 
 @pytest.mark.parametrize("support", (.999, .001))
-def test_independent_offer_can_only_preserve_a_provisional_match(support):
+def test_fragment_scores_cannot_override_a_weakly_attributed_match(support):
     sentence = "Classes on stitching."
     text = sentence + " Several members of the community voted for Two Arches last autumn."
     decision, calls = assess(text, fragment=support)
-    assert len(calls) == 8
-    assert all(left == sentence for left, _ in calls[6:])
-    if support > .5:
-        assert decision["prediction"] == "match" and decision["evidence"] == text
-    else:
-        assert decision["prediction"] == "unknown" and not decision["evidence"]
+    assert len(calls) == 6
+    assert decision["prediction"] == "unknown" and not decision["evidence"]
     rejected, _ = assess(text, strength=.001, fragment=.999)
     assert rejected["prediction"] != "match"
 
@@ -116,3 +112,17 @@ def test_a_missing_or_ambiguous_title_cannot_identify_an_external_actor(name):
 
     text = "Three judges voted for Two Arches last year. Classes on stitching."
     assert not other_actor(name, text, "needlework classes")
+
+
+@pytest.mark.parametrize("activity", [
+    "Our evening classes are for you and your family.",
+    "We have classes for the young and the old.",
+    "An instructor with you at home for your first classes.",
+])
+def test_grammatical_words_may_contribute_to_the_offer(activity):
+    # Repetition and short function words can be meaningful. Retain an
+    # otherwise authorized proposal if those words explain its support.
+    text = "The local board appointed Two Arches for the annual programme. " + activity
+    decision, calls = assess(text)
+    assert decision["prediction"] == "match" and decision["evidence"] == text
+    assert len(calls) == 6
