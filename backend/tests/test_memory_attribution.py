@@ -7,12 +7,14 @@ import pytest
 from sqlalchemy import event, select
 
 from app.agent.claim_review import completion_digest, publishable
+from app.agent.model import ModelClient
 from app.agent.outcomes import receipt_for
 from app.cognition.memory import integration, service
 from app.cognition.memory.schemas import Candidate, Search
 from app.config import settings
 from app.db import AgentStep, AgentTask, Job, MemoryEntry, MemoryLink, transaction
 from conftest import KEY
+from test_research import API, mock_network, research, run_job  # noqa: F401
 
 OWNER = hashlib.sha256(KEY.encode()).hexdigest()
 QUESTION = "What is the output rating of West Dyno?"
@@ -42,7 +44,7 @@ def record(session, scope, subject="West Dyno", text=FIELD, *, change=None, mode
     session.add(task)
     session.flush()
     source = {**observation(subject, text), **(change or {})}
-    chunk = {k: source[k] for k in ("quote", "heading", "record_subject") if k in source}
+    chunk = {k: source[k] for k in ("quote", "heading", "record_subject", "row") if k in source}
     captured = {"http_status": 200, "title": source["source_title"], "url": source["url"],
                 "research_chunks": [chunk], **(page or {})}
     step = AgentStep(job_id=job.id, number=1, status=status, observation=captured)
@@ -102,6 +104,7 @@ def test_current_subject_recalled_with_exact_source_and_no_extra_permissions(tar
     {"page": {"research_chunks": []}},
     {"page": {"research_chunks": [{"quote": FIELD, "heading": "Another unit"}]}},
     {"page": {"research_chunks": [{"quote": FIELD + "0", "heading": "West Dyno"}]}},
+    {"change": {"row": True}},
 ])
 def test_ambiguous_or_unreviewed_fields_do_not_become_contextless_facts(target, kwargs):
     with transaction() as session:
@@ -193,3 +196,68 @@ def test_matching_subject_wins_before_candidate_cutoff(target, monkeypatch):
         assert record(session, scope)
         item, = service.context(session, scope, QUESTION)["items"]
         assert item["kind"] == "research" and item["subject"] == "west dyno" and item["content"] == FIELD
+
+
+async def test_public_research_worker_does_not_assign_page_title_to_unowned_field(client, research, monkeypatch):  # noqa: F811
+    """Use the public API, normal extraction, citation verification and worker finalization."""
+    import test_research
+
+    bare = "Processor calibration: alternate pulse trains under a low-temperature load."
+    standalone = "The Atlas processor records calibration errors with a digital counter."
+    monkeypatch.setattr(test_research, "TEXT_A", f"{bare} {standalone} {test_research.TEXT_A}")
+    mock_network(monkeypatch, research)
+    answer = ModelClient.request
+
+    async def simulated(self, kind, data, schema, *args, **kwargs):
+        if kind == "research_synthesis":
+            return schema(claims=[{"kind": "fact", "text": item["quote"], "evidence": [item["id"]]}
+                                  for item in data["evidence"] if item["quote"] in {bare, standalone}])
+        if kind == "research_verify":
+            return schema(checks=[{"claim": i, "status": "supported", "evidence": item["evidence"]}
+                                  for i, item in enumerate(data["candidates"])])
+        return await answer(self, kind, data, schema, *args, **kwargs)
+
+    monkeypatch.setattr(ModelClient, "request", simulated)
+    created = client.post(API + "/query", json={"question": "What are the latest processor calibration developments?"}).json()
+    await run_job(created["id"])
+    outcome = client.get(API + "/tasks/" + created["id"]).json()
+    assert outcome["status"] == "completed"
+    claims = {c["text"]: c for c in outcome["result"]["claims"]}
+    assert set(claims) == {bare, standalone} and all(c["kind"] == "fact" for c in claims.values())
+    with transaction() as session:
+        fact, = session.scalars(select(MemoryEntry).where(MemoryEntry.source_job_id == created["id"],
+                                                         MemoryEntry.category == "semantic")).all()
+        assert not fact.subject and fact.content.endswith(standalone)
+        assert fact.provenance[0]["evidence_ids"] == claims[standalone]["evidence"]
+
+
+def test_structured_public_evidence_is_not_a_bare_label():
+    with transaction() as session:
+        job = Job(owner=OWNER, job_type="research", status="completed", snapshot={})
+        session.add(job)
+        session.flush()
+        text = "West Dyno has an output rating of 50 kW."
+        result = {
+            "claims": [{"text": text, "evidence": ["cell"], "kind": "fact"}],
+            "evidence": [{"id": "cell", "kind": "structured", "source_id": "table",
+                          "quote": '{"cells":["West Dyno","50 kW"],"first_row":["Name","Output rating"]}'}],
+        }
+        integration.task_outcome(session, job, QUESTION, result)
+        assert session.scalar(select(MemoryEntry.content).where(MemoryEntry.category == "semantic")) == text
+
+
+def test_entity_articles_and_connectors_are_part_of_the_subject(target):
+    scope = service.Scope(OWNER, target["id"])
+    with transaction() as session:
+        assert record(session, scope)
+        name = "The West Dyno"
+        other = record(session, scope, name, "Output rating: 25 kW", question=f"Output rating for {name}")
+        assert other
+        item, = service.context(session, scope, f"{name}’s output rating")["items"]
+        assert item["subject"] == name.casefold() and item["content"] == other.content
+        name = "Faculty of Engineering"
+        question = f"What is the workshop venue for {name}?"
+        row = record(session, scope, name, "Workshop venue: Summit Hall", question=question)
+        assert row and row.subject == name.casefold()
+        item, = service.context(session, scope, question)["items"]
+        assert item["subject"] == row.subject
