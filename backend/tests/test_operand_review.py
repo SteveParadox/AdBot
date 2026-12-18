@@ -267,10 +267,11 @@ async def test_short_operand_cannot_borrow_unbound_or_table_heading(metadata):
     assert await claim_review.review(worker, *args, ["Bay Station", "Mill"]) == ["unsupported_detail for claim 1"]
 
 
-async def test_new_metric_policy_rejects_old_publication_and_recharges_completed_roles(runner):  # noqa: F811
+@pytest.mark.parametrize("previous", [6, 7, 8])
+async def test_new_metric_policy_rejects_old_publication_and_recharges_completed_roles(runner, previous):  # noqa: F811
     from app.agent.coordination import VERSION
 
-    assert VERSION >= 7
+    assert VERSION >= 9
     args = inputs(runner, "Birch is cheaper than Slate.", ["Birch costs $7.", "Slate costs $11.", "Ash costs $12."])
     assert not await claim_review.review(runner, *args)
     claims, verification, _, stored = args
@@ -281,12 +282,12 @@ async def test_new_metric_policy_rejects_old_publication_and_recharges_completed
     runner.memory["planning"] = {"plan": {"subtasks": [{"kind": "verify", "status": "completed"}]}}
     runner.memory["completion_digest"] = claim_review.completion_digest(result)
     assert claim_review.publishable(result, runner.memory, require_receipt=True)
-    runner.memory["claim_review"]["version"] = 6
+    runner.memory["claim_review"]["version"] = previous
     runner.memory["review_stamp"] = digest(runner.memory["claim_review"])
     assert not claim_review.publishable(result, runner.memory, require_receipt=True)
     with transaction() as session:
         job = session.get(Job, runner.id)
-        ledger = {**job.execution_state["review_ledger"], "version": 6}
+        ledger = {**job.execution_state["review_ledger"], "version": previous}
         job.execution_state = {**job.execution_state, "review_ledger": ledger}
     assert not await claim_review.review(runner, *args)
     assert runner.memory["claim_review"]["reused"] == []
@@ -296,6 +297,12 @@ async def test_new_metric_policy_rejects_old_publication_and_recharges_completed
 
 @pytest.mark.parametrize("all_cited", [True, False])
 @pytest.mark.parametrize("assertion,left,right,dispute", [
+    ("Current figures follow. Beacon is cheaper than Light.", "Beacon costs £11.", "Light costs £10.", True),
+    ("Beacon is cheaper than Light. Prices include delivery.", "Beacon costs £11.", "Light costs £10.", True),
+    ("A separate offer is advertised. Beacon is cheaper than Light. See details below.",
+     "Beacon costs £8.", "Light costs £10.", False),
+    ("Air is dearer than Sea. Beacon is cheaper than Light. The catalog is online.",
+     "Beacon costs £11.", "Light costs £10.", True),
     ("Beacon is cheaper than Light.", "Beacon costs £11.", "Light costs £10.", True),
     ("Beacon is cheaper than Light.", "Beacon costs £11.", "Light costs £11.", True),
     ("Beacon is cheaper than Light.", "Beacon costs £11.", "Light costs £12.", False),

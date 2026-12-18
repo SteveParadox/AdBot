@@ -137,7 +137,14 @@ class Observations:
                 if not period and not identity.scope:
                     readings[identity.subject][identity.attribute, identity.past, unit] = values
             self.readings = readings
-        return quoted_dispute(text, self.readings)
+        # First establish the entire copied passage, then check every
+        # comparison under its own predicate, subjects and qualifiers.
+        for statement in statements(text):
+            if checkpoint:
+                checkpoint()
+            if pair := quoted_dispute(statement, self.readings):
+                return pair
+        return ()
 
     def contrary(self, text, *, table=False, claim=None, reference=None):
         contrary = {}
