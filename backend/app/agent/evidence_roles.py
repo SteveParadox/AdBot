@@ -96,7 +96,8 @@ _SECONDARY = {
         r"for (?:builders?|manufacturers?|developers?)|recruit(?:er|ment)|to hire"
     ),
     "reference": (
-        r"comparison|comparing|reviews?|handbooks?|guides? (?:to|for)|tips? (?:on|for|from)|book about|article about|"
+        r"comparison|comparing|reviews?(?: (?:of|about|on|for|covering)|(?=\s*[:—]))|"
+        r"handbooks?|guides? (?:to|for)|tips? (?:on|for|from)|book about|article about|"
         r"archive of|how to|evaluated by|(?:study|studies) of|(?:course|tutorial|workshop)s? (?:on|to|about)|"
         r"(?:documents?|explains?|documenting|explaining) (?:how|whether)"
     ),
@@ -125,6 +126,12 @@ def has_denial(text):
     return bool(_NEGATIVE.search(text))
 
 
+_SUPPLY = re.compile(
+    r"^(?:it|this|we|they) (?:(?:only|solely|exclusively) )?"
+    r"(?:offers?|sells?|provides?|supply|supplies)\b", re.I,
+)
+
+
 def incompatible_head(description, subject):
     """Detect a competing short identity differing in a requested modifier."""
     target = words(subject)
@@ -132,6 +139,14 @@ def incompatible_head(description, subject):
     while observed and observed[0] in {"a", "an", "the"}:
         observed.pop(0)
     if not target or not observed:
+        return False
+    limited = {"only", "solely", "instead", "exclusively"}.intersection(observed)
+    if limited and _SUPPLY.match(description):
+        return target[-1].removesuffix("s") not in {word.removesuffix("s") for word in observed}
+    # An article can introduce a subject followed by a finite verb and
+    # object pronoun. It need not introduce a competing product name.
+    if (not limited and len(observed) >= 3 and observed[1].endswith(("s", "ed"))
+            and observed[2] in {"me", "us", "you", "him", "her", "it", "them"}):
         return False
     same_head = observed[-1].removesuffix("s") == target[-1].removesuffix("s")
     # A short alternative noun phrase can contradict a label even when

@@ -2,31 +2,35 @@
 
 The frozen coefficients are calibrated from catalog-separated examples.
 They have no feature for an entity, term, category, site, or data source.
-See docs/intelligence/stage4/semantics/calibration-v2/ for the estimator.
+See docs/intelligence/stage4/semantics/calibration-v3/ for the estimator.
 """
 
 import math
 
 # Columns are different offering, unresolved and member respectively.
 _WEIGHTS = {
-    "assertion": (-0.432785634, -0.189058074, 0.621843708),
-    "scope_gap": (0.435507146, -0.034412087, -0.401095059),
-    "denial": (0.785020169, -0.566955622, -0.218064547),
-    "limited_claim": (1.219030231, -0.257585394, -0.961444837),
-    "detail": (0.499173285, -3.516486626, 3.017313342),
-    "promotional": (-1.684912284, 2.828544192, -1.143631908),
-    "example": (-0.083589289, 0.011117475, 0.072471813),
-    "offering": (-0.092815079, -0.041840544, 0.134655622),
-    "function": (-0.12813863, -0.041273445, 0.169412074),
-    "reverse": (-0.257737983, 0.232903181, 0.024834802),
-    "role_contradiction": (0.043953821, -0.022826169, -0.021127652),
-    "role_entailment": (-0.072548185, -0.109983987, 0.182532172),
-    "role_neutral": (-0.033473636, 0.042012965, -0.00853933),
-    "related_contradiction": (0.118629105, -0.030996824, -0.087632281),
-    "related_entailment": (-0.026233495, -0.090748002, 0.116981497),
-    "related_neutral": (-0.028840148, 0.080202058, -0.051361911),
+    "assertion": (-0.542179191, -0.150380296, 0.692559487),
+    "scope_gap": (0.423741954, -0.048995809, -0.374746145),
+    "denial": (0.226471901, -0.412977952, 0.18650605),
+    "limited_claim": (0.919628601, -0.267224413, -0.652404188),
+    "detail": (0.476176982, -2.446787533, 1.970610551),
+    "promotional": (-1.657298949, 2.721200852, -1.063901904),
+    "offering": (-0.081902869, -0.059922567, 0.141825436),
+    "function": (-0.109831702, -0.025959942, 0.135791645),
+    "role_contradiction": (0.038329974, -0.040811735, 0.002481761),
+    "role_entailment": (0.010996098, -0.173068983, 0.162072885),
+    "role_neutral": (-0.045614778, 0.078472619, -0.03285784),
+    "reverse_contradiction": (0.087249354, -0.0320906, -0.055158753),
+    "reverse_entailment": (-0.16509536, 0.187122664, -0.022027304),
+    "reverse_neutral": (-0.043212713, -0.012915867, 0.056128579),
+    "suffix_contradiction": (0.038616561, 0.01366741, -0.052283972),
+    "suffix_entailment": (-0.037071036, -0.03045153, 0.067522566),
+    "suffix_neutral": (-0.037921086, 0.001958936, 0.03596215),
+    "focus_contradiction": (0.086975615, -0.086821482, -0.000154133),
+    "focus_entailment": (-0.025555115, -0.048126424, 0.073681539),
+    "focus_neutral": (-0.075678623, 0.11086751, -0.035188887),
 }
-_BIAS = (-2.555147059, 7.41868299, -4.863535932)
+_BIAS = (-1.47379693, 4.721469719, -3.24767279)
 
 
 def log_odds(signal: float) -> float:
@@ -47,18 +51,32 @@ def distribution(features: dict[str, float]) -> tuple[float, ...]:
 def verdict(features, scores, audience="match", category_support=False):
     """Reject ungrounded proposals even when the category frame scores high."""
     different, unresolved, member = scores
-    if unresolved >= .45:
+    if unresolved >= .55:
         if category_support and different < .10:
             return "match"
         return "unknown"
-    # Require functional evidence from the primary model or joint support
-    # for both the relationship and the object's own role from the second.
-    # A topical match can otherwise outweigh a poor fit to both questions.
-    role = min(features["role_entailment"], features["related_entailment"])
-    if not features["assertion"] and max(features["function"], role) < log_odds(.015):
-        return "nonmatch"
-    if member >= .55:
-        if audience != "match":
+    # Require some evidence both for the full identity and for the
+    # function. A shared attribute cannot on its own satisfy both tests.
+    identity = max(features["offering"], features["role_entailment"])
+    function = max(features["function"], features["suffix_entailment"])
+    if not features["assertion"] and min(identity, function) < log_odds(.03):
+        decision = "nonmatch"
+    elif member >= .55:
+        decision = "match" if audience == "match" else "unknown"
+    else:
+        decision = "nonmatch" if different >= member else "unknown"
+
+    if "detail_offering" not in features:
+        return decision
+    # An explicit alternate identity and an incidental use can outweigh
+    # the actual capability in a long description. Require the supporting
+    # claims to stand on their own. Never promote from a fragment.
+    offered, usable = features["detail_offering"], features["detail_function"]
+    if decision == "match":
+        if max(offered, usable) < 0:
+            return "nonmatch"
+        if offered < 0 or max(usable, features["function"]) < log_odds(.10):
             return "unknown"
-        return "match"
-    return "nonmatch" if different >= member else "unknown"
+    if decision == "nonmatch" and min(offered, usable) >= 0:
+        return "unknown"
+    return decision

@@ -66,6 +66,10 @@ _OTHER = _pattern(
     r"review|training|hire|based on|costs?|compared|pay|linking|users of"
 )
 _TRANSFER = _pattern(r"(?:for|to|by|from|with) (?:[\w'-]+ ){1,5}who(?:se|m)?")
+_ACCOMPANIMENT = re.compile(
+    r"^(?P<primary>[\w'-]+(?: [\w'-]+){0,4}) with (?:an?|the)(?: [\w'-]+){0,3}$"
+)
+_COMBINATION = re.compile(r"^\s+(?:(?:are|is|both) )?(?:combined|included|together)\b")
 _NOT_SUPPLIED = _pattern(
     r"(?:no|without) (?:[\w'-]+ ){1,5}(?:supplied|included|provided)|"
     r"(?:not|never) (?:supplied|included|provided)|sold separately"
@@ -175,6 +179,29 @@ def _needs_detail(text):
     return False
 
 
+def supporting_claims(text, subject, other_identity):
+    """Isolate the evidence explaining how a different product could qualify.
+
+    A nominal introduction may be followed by a genuine second capability
+    or by incidental context. An introductory function clause already
+    explains the product, so never split it away as if it were just a name.
+    """
+    parts = re.split(r"(?<=[.!?;])\s+", text, maxsplit=1)
+    if len(parts) != 2 or len(words(parts[1])) < 4:
+        return ""
+    lead, details = parts
+    if not other_identity and not (
+        re.match(r"^(?:an?|the)\s", lead, re.I) and len(words(lead)) <= 7 and "," not in lead
+    ):
+        return ""
+    if re.search(r"\b(?:who|that|which|used to|designed to|capable of)\b", lead, re.I):
+        return ""
+    modifiers = _terms(" ".join(words(subject)[:-1])) or _terms(subject)
+    if modifiers <= _terms(lead) or _noun(subject).search(text):
+        return ""
+    return details
+
+
 def _also_offered(text, noun):
     """A complete second assertion may offer the object of an earlier reference."""
     for sentence in re.split(r"[.!?;]\s+", text):
@@ -222,13 +249,15 @@ def read(item, subject):
     text = " ".join((item.get("description") or "").casefold().split())
     objective = " ".join((item.get("objective") or "").casefold().split())
     suffix = objective.partition(subject)[2].strip(".,!? ")
-    audience = subject.partition(" for ")[2]
-    if suffix.startswith("for "):
-        audience = re.split(r"[.!?;,\n]", suffix[4:], maxsplit=1)[0]
+    qualified = subject.partition(" for ")[2]
+    requested = re.split(r"[.!?;,\n]", suffix[4:], maxsplit=1)[0] if suffix.startswith("for ") else ""
+    audiences = tuple(dict.fromkeys(value for value in (qualified, requested) if value))
     relative = re.match(r"^(?:that|which|who) ([^.!?;\n]+)", suffix)
     requirement = relative[1] if relative else ""
     seen = _terms(text)
-    missing_scope = bool(requirement or _terms(audience) - seen)
+    missing = [value for value in audiences if _terms(value) - seen]
+    audience = next(iter(missing or audiences), "")
+    missing_scope = bool(requirement or missing)
     noun = _noun(subject)
     mention = noun.search(text)
     lead = re.split(r"[.!?;]", text[:mention.start()])[-1].strip() if mention else ""
@@ -237,20 +266,27 @@ def read(item, subject):
     # target than the verb. It changes what is actually being offered.
     offer = max(_COOFFER.finditer(lead), key=lambda m: m.end(), default=None)
     offer_end = offer.end() if offer else 0
-    external = bool(_OTHER.search(lead[offer_end:]) or _TRANSFER.search(lead.rsplit(",", 1)[-1]))
+    relation = lead[offer_end:].strip()
+    # "A cabinet with a basin" can offer both objects. A compatibility
+    # statement or a part for use with another object still cannot.
+    coupled = _ACCOMPANIMENT.fullmatch(relation)
+    if coupled and not role:
+        relation = coupled["primary"]
+    external = bool(_OTHER.search(relation) or _TRANSFER.search(lead.rsplit(",", 1)[-1]))
     tail = text[mention.end():] if mention else ""
     has_boundary = re.match(
         r"$|[.,;:!?]|\s+(?:for|with|that|which|and|or|from|by|to|in|as|including|combined|included|together)\b",
         tail,
     )
-    direct = bool(mention and has_boundary and not external and (len(words(lead)) <= 2 or offer_end))
+    joint = lead.endswith(" and") and _COMBINATION.match(tail) and not role
+    direct = bool(mention and not external and (joint or (has_boundary and (len(words(lead)) <= 2 or offer_end))))
     denied = bool(has_denial(text) or _CONTRARY.search(text))
     excluded = bool(mention and (_NEGATED_OBJECT.search(lead) or _WITHDRAWAL.match(tail)))
     if denied and not mention and not has_denial(subject):
         excluded = bool(_noun("non-" + subject).search(text))
     conditional = "if" in text and _conditional_identity(text, subject)
     incomplete = bool(conditional or _PREREQUISITE.search(text) or "?" in text or status_only(text) or _needs_detail(text)
-                      or _topic_only(text, audience))
+                      or len(missing) > 1 or any(_topic_only(text, value) for value in audiences))
     secondary = external or bool(role and not direct and not incomplete)
     conflict = retracted(text) or _conflicting(text, denied, mention, direct=direct, secondary=secondary)
     weak = bool(_PROMOTIONAL.search(lead if direct else text))
@@ -274,5 +310,5 @@ def read(item, subject):
         "detail": math.log1p(min(12, (len(seen) + len(words(text))) / 2)),
         "promotional": float(weak),
     }
-    excluded_audience = _excludes_audience(text, audience)
+    excluded_audience = any(_excludes_audience(text, value) for value in audiences)
     return Reading(conflict, incomplete, secondary, excluded, excluded_audience, explicit, audience, requirement, features)

@@ -10,12 +10,12 @@ from .classification import (
 )
 from .evidence_roles import has_denial, label_needs_review, secondary_role, status_only
 from .membership_calibration import distribution, log_odds, verdict
-from .membership_signals import Reading, read
+from .membership_signals import Reading, read, supporting_claims
 from .offline_nli import COUNTER, LocalInference, Unavailable, installed
 from .routing import literal_category, literal_tag, words
 
 
-POLICY_VERSION = "membership-v2.5"
+POLICY_VERSION = "membership-v3"
 
 
 def _result(item, verdict="unknown", evidence="", method="insufficient"):
@@ -77,6 +77,7 @@ class Review:
     reading: Reading
     label_only: bool
     aligned_category: str = ""
+    supporting: str = ""
 
 
 def _label_only(description):
@@ -147,7 +148,10 @@ def prepare(item):
     category = label if label and (same_label(label, subject) or same_label(label, topic)) else ""
     if category and other and not reading.features["assertion"]:
         return _result(item, method="conflict")
-    return Review(subject, description, reading, False, category)
+    separate = ""
+    if not category and not any(reading.features[k] for k in ("scope_gap", "assertion", "denial", "limited_claim")):
+        separate = supporting_claims(description, subject, other)
+    return Review(subject, description, reading, False, category, separate)
 
 
 def _label_verdict(model, review):
@@ -195,26 +199,49 @@ def _scope(model, review):
     return "unknown"
 
 
+def _perspectives(subject):
+    """Contrast the full request with a less modified noun and its focus.
+
+    An initial attribute can be shared across different offerings. Retain
+    the unmodified request for identity and use, and never infer membership
+    from either of the shorter phrases alone.
+    """
+    phrase = re.split(r"\s+(?:of|for|by|from|in|with|on|to|and|or|at|that|which|who)\s+", subject, maxsplit=1)[0]
+    noun = phrase.split()
+    if len(noun) < 2:
+        return subject, subject
+    if len(noun) == 2:
+        return subject, phrase
+    return " ".join(subject.split()[1:]), " ".join(noun[1:-1])
+
+
 def signals(model, review):
-    """Six bounded probes plus up to two audience or category checks."""
+    """Six bounded probes plus at most two checks for one unresolved condition."""
     premise, subject = review.evidence, review.subject
     kind = _kind(subject)
-    example, offering = _support(model, premise, subject)
+    suffix, focus = _perspectives(subject)
     raw = {
-        "example": example,
-        "offering": offering,
+        "offering": model.score(premise, f"This offering is {kind}."),
         "function": model.score(premise, f"You can use this as {kind}."),
-        "reverse": model.score(f"This is {kind}.", premise),
     }
-    for name, claim in (("role", role_claim(subject)),
-                        ("related", f"This is related to {subject}.")):
-        scores = model.score(premise, claim, COUNTER)
+    for name, evidence, claim in (
+        ("role", premise, role_claim(subject)),
+        ("reverse", f"This is {kind}.", premise),
+        ("suffix", premise, f"This listing is for {suffix}."),
+        ("focus", premise, f"They provide {focus}."),
+    ):
+        scores = model.score(evidence, claim, COUNTER)
         for relation, score in zip(("contradiction", "entailment", "neutral"), scores, strict=True):
             raw[f"{name}_{relation}"] = score
     features = {**review.reading.features, **{k: log_odds(v) for k, v in raw.items()}}
     audience = "match"
     if features["scope_gap"]:
         audience = _scope(model, review)
+    elif review.supporting:
+        # Check the claimed functionality without the competing identity.
+        # These scores can challenge a verdict but never create a positive.
+        features["detail_offering"] = log_odds(model.score(review.supporting, f"This offering is {kind}."))
+        features["detail_function"] = log_odds(model.score(review.supporting, f"You can use this as {kind}."))
     category_support = False
     if (review.aligned_category and not features["scope_gap"] and not features["denial"]
             and not features["limited_claim"] and not features["promotional"]
