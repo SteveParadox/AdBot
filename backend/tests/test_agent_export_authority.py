@@ -15,7 +15,7 @@ from test_extraction import setup_dataset
 from test_publication_authority import complete, start  # noqa: F401
 
 
-@pytest.mark.parametrize("substitute", [False, True, "source"])
+@pytest.mark.parametrize("substitute", [False, True, "source", "request", "receipt", "version"])
 async def test_agent_export_preserves_frozen_authority(client, target, start, monkeypatch, substitute):  # noqa: F811
     _, dataset = setup_dataset(client, target)
     job_id, token = start("Find the launch month for Lark then export JSON with the source.",
@@ -41,6 +41,15 @@ async def test_agent_export_preserves_frozen_authority(client, target, start, mo
             with transaction() as session:
                 job = session.get(Job, job_id)
                 job.snapshot = {**job.snapshot, "export_schema": {"fields": {}}}
+        elif substitute in {"request", "receipt", "version"}:
+            from app.db import Dataset
+            with transaction() as session:
+                job = session.get(Job, job_id)
+                if substitute == "version":
+                    dataset = session.get(Dataset, session.get(DatasetExport, job_id).dataset_id)
+                    dataset.version += 1
+                else:
+                    job.execution_state = {**job.execution_state, "export_" + substitute: "0" * 64}
 
     monkeypatch.setattr(AgentRunner, "run", run)
     await worker.execute(job_id, token)
