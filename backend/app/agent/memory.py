@@ -79,7 +79,7 @@ def semantic_action_key(decision, observation):
     return hashlib.sha256(json.dumps(material, sort_keys=True).encode()).hexdigest()
 
 
-def relevant_memories(session, owner, website_id, objective):
+def relevant_memories(session, owner, website_id, objective, *, lock=False):
     if not settings().agent_memory_enabled:
         return []
     if settings().memory_enabled:
@@ -87,13 +87,14 @@ def relevant_memories(session, owner, website_id, objective):
         return (best_effort(context, session, Scope(owner, website_id), objective) or {}).get("items", [])
 
     words = set(re.findall(r"\w{3,}", objective.lower()))
-    records = session.scalars(
+    query = (
         select(AgentMemory)
         .where(AgentMemory.owner == owner, AgentMemory.website_id == website_id, AgentMemory.expires_at > time.time(),
                ~select(MemoryPolicy.owner).where(MemoryPolicy.owner == owner, MemoryPolicy.enabled.is_(False)).exists())
         .order_by(AgentMemory.created_at.desc())
         .limit(100)
-    ).all()
+    )
+    records = session.scalars(query.with_for_update(read=True) if lock else query).all()
     ranked = sorted(records, key=lambda m: len(words & set(re.findall(r"\w{3,}", m.objective.lower()))), reverse=True)
     from ..cognition.memory.screening import screened
     hints = []

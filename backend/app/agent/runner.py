@@ -28,7 +28,7 @@ from .memory import action_key, decrypt_session, encrypt_session, relevant_memor
 from .model import (ModelAccountingError, ModelDeadlineExceeded, ModelBudgetExceeded, ModelCallBudgetExceeded,
                     ModelClient, ModelContextExceeded, ModelError, ModelProvidersUnavailable,
                     ModelRefusal, ModelUnclearRejection)
-from .model_accounting import check_model_admission
+from .model_accounting import HintsRevoked, check_model_admission
 from .budgeting import adaptive_budget, model_call_available
 from .structure import add_capture, classification_request
 from .discovery import (
@@ -147,6 +147,16 @@ class AgentRunner(Runner):
         task = session.get(AgentTask, self.id)
         if reserve:
             check_model_admission(session, job, self.gate)
+            binding = (reservation or {}).get("hint_binding")
+            if binding is not None:
+                from ..cognition.memory.service import Scope
+                if (self.options.get("memory_enabled") is not True
+                        or (job.owner, job.website_id) != (self.memory_owner, self.memory_namespace)):
+                    raise HintsRevoked
+                binding.require(session, Scope(job.owner, job.website_id, self.id),
+                                objective=self.objective, lease_token=self.token)
+                if job.lease_until <= time.time():
+                    raise InterruptedError("Worker lease expired during model admission")
             envelope = task.memory.get("adaptive_budget")
             if envelope and envelope["deadline"] <= time.time():
                 raise ModelDeadlineExceeded("Task time budget exhausted before provider dispatch")
@@ -333,7 +343,8 @@ class AgentRunner(Runner):
                     providers=exc.failures,
                 )
                 # This is inference recovery before dispatch, not a browser action.
-                # Preserve the same payload, schema, observation and action budget.
+                # Preserve the schema, observation and action budget. Each
+                # admission independently rechecks any optional history.
                 provider_waits += 1
                 await asyncio.sleep(exc.retry_after)
 

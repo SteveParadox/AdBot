@@ -20,8 +20,8 @@ from ..outbound import model_clients
 from ..config import settings
 from ..retry import retry_delay
 from .capabilities import capabilities, eligible_deployments
-from .model_accounting import Admission, AdmissionPaused, reserve_shared
-from .model_context import bounded_request_text, request_estimate, request_system
+from .model_accounting import Admission, AdmissionPaused, HintsRevoked, reserve_shared
+from .model_context import HISTORY_FIELDS, bounded_request_text, packed_history, request_estimate, request_system
 from .provider_routing import reviewed_order
 from .model_contract import (
     MAX_REJECTION_BYTES, ModelContextExceeded, ModelError, ModelRefusal, ModelUnclearRejection,
@@ -186,6 +186,9 @@ class ModelClient:
 
         cfg = settings()
         deadline = time.monotonic() + timeout_cap_seconds if timeout_cap_seconds is not None else None
+        # A caller may clear its local hint list during backoff. Bind the
+        # same request-local snapshot that was used to build cached variants.
+        payload = {**payload, **{name: copy.deepcopy(payload[name]) for name in HISTORY_FIELDS if name in payload}}
 
         async def backoff(value, attempt):
             delay = retry_delay(value, attempt)
@@ -215,9 +218,16 @@ class ModelClient:
                 raise ModelAccountingError("Provider quota update interrupted") from exc
 
         async def admit(key, prompt, completion, metadata, expires):
+            nonlocal payload
             from ..provider_quota import release, QuotaBlocked
 
+            if any(payload.get(name) for name in HISTORY_FIELDS):
+                binding = packed_history(provider_body)
+                if binding is not None:
+                    metadata["hint_binding"] = binding
             while True:
+                metadata["request_chars"] = len(json.dumps(provider_body, ensure_ascii=False, separators=(",", ":")))
+                metadata["estimated_input_tokens"] = prompt
                 try:
                     receipt = await reserve_shared(key, prompt + completion, cfg.ai_provider_rpm, cfg.ai_provider_tpm)
                 except ValueError:
@@ -228,9 +238,21 @@ class ModelClient:
                         retry_after=blocked.retry_after,
                     ) from None
                 try:
-                    return await charge(prompt, completion, 0, True, metadata), receipt
+                    return await charge(prompt, completion, 0, True, metadata), receipt, prompt
                 except (Exception, asyncio.CancelledError) as exc:
                     await quota_update(release, key, receipt)
+                    if isinstance(exc, HintsRevoked) and "hint_binding" in metadata:
+                        # A memory change is a local refusal before any charge.
+                        # Shrink once, then reacquire both ledgers for this same
+                        # attempt. No cached variant may restore revoked text.
+                        metadata = {k: v for k, v in metadata.items() if k != "hint_binding"}
+                        payload = {k: v for k, v in payload.items() if k not in HISTORY_FIELDS}
+                        text_variants.clear()
+                        packed_history(provider_body, remove=True)
+                        prompt = estimate()
+                        if time.monotonic() >= expires:
+                            raise ModelDeadlineExceeded("Model admission deadline exhausted while rechecking history")
+                        continue
                     if not isinstance(exc, AdmissionPaused):
                         raise
                     # Preserve the current provider, negotiated contract and
@@ -658,15 +680,13 @@ class ModelClient:
                             "reason": "Per-inference provider attempt budget exhausted", "failure_category": "budget"}])
                     quota_key = identity(base, key.get_secret_value())
                     try:
-                        reservation, quota_receipt = await admit(
+                        reservation, quota_receipt, provider_estimate = await admit(
                             quota_key, provider_estimate, output_limit,
                             {"provider_index": provider_index, "purpose": kind,
                              "primary_attempt": (len(provider_indices) > 1 and
                                                  (position == 0 if selection else provider_index == 0)),
                              **({"routing": selection} if selection and position == 0 else {}),
-                             "provider": provider_name, "model": model,
-                             "request_chars": len(json.dumps(provider_body, ensure_ascii=False, separators=(",", ":"))),
-                             "estimated_input_tokens": provider_estimate},
+                             "provider": provider_name, "model": model},
                             min(end for end in (deadline, chain_deadline, provider_deadline) if end is not None),
                         )
                     except ModelQuotaExceeded as exc:

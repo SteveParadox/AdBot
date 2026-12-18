@@ -178,26 +178,13 @@ def migrate_legacy(session, owner, rows):
 
 
 def filter_current(owner, items):
-    if (not isinstance(items, list) or not items or not settings().memory_enabled
-            or not settings().memory_context_tokens or len(items) > 16):
+    from .dispatch import rebuild, references
+    from .service import policy
+    refs = references(items)
+    if (not refs or any(revision is None for _, revision in refs)
+            or not settings().memory_enabled or not settings().memory_context_tokens):
         return []
-    if any(not isinstance(item, dict) or not isinstance(item.get("id"), str)
-           or type(item.get("revision")) is not int for item in items):
-        return []
-    from .service import policy, public, uncontested
-    from .relevance import pack
     with transaction() as session:
         if not policy(session, owner).enabled:
             return []
-        now = time.time()
-        current = {r.id: r for r in session.scalars(select(MemoryEntry).where(
-            MemoryEntry.owner == owner, MemoryEntry.namespace == "workspace", MemoryEntry.access == "workspace",
-            MemoryEntry.id.in_([item["id"] for item in items]), MemoryEntry.expires_at > now,
-            MemoryEntry.valid_from <= now, (MemoryEntry.valid_until.is_(None) | (MemoryEntry.valid_until > now)),
-            MemoryEntry.state == "active"))}
-        # Research hints are workspace-only; rebuild from the current row, never
-        # forward a mutable checkpoint payload simply because its ID survived.
-        eligible = {row.id: row for item in items
-                    if (row := current.get(item["id"])) and row.revision == item["revision"]}
-        return pack((public(row) for row in uncontested(session, eligible.values(), now)),
-                    settings().memory_context_tokens)
+        return rebuild(session, Scope(owner), refs)

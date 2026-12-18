@@ -5,7 +5,7 @@ import time
 
 from sqlalchemy import select
 
-from ..agent.model_accounting import check_model_admission
+from ..agent.model_accounting import HintsRevoked, check_model_admission
 from ..agent.publication import ProjectionChanged
 from ..agent.review_protocol import digest
 from ..concurrency import database_call
@@ -83,19 +83,26 @@ class ResearchRunner:
     async def publish(self, name, message, **details):
         await database_call(self.event, name, message, details)
 
-    def record_usage(self, delta):
+    def record_usage(self, delta, hint_binding=None):
         with transaction() as session:
             job = owned_job(session, self.id, self.token, write=True)
             if delta.get("model_calls"):
                 check_model_admission(session, job, self.gate)
+                if hint_binding is not None:
+                    from ..cognition.memory.service import Scope
+                    if job.owner != self.owner:
+                        raise HintsRevoked
+                    hint_binding.require(session, Scope(job.owner))
+                    if job.lease_until <= time.time():
+                        raise InterruptedError("Worker lease expired during model admission")
             elif job.cancel_requested and delta.keys() != {"tokens_charged"}:
                 raise asyncio.CancelledError
             task = session.get(ResearchTask, self.id)
             task.usage = {**task.usage, **{key: task.usage.get(key, 0) + value for key, value in delta.items()}}
 
-    async def charge(self, **delta):
+    async def charge(self, *, hint_binding=None, **delta):
         async with self.usage_lock:
-            await database_call(self.record_usage, delta)
+            await database_call(self.record_usage, delta, hint_binding)
             # Keep an independent tally for the final locked comparison,
             # including recoverable reservations and settled refunds.
             for key, value in delta.items():

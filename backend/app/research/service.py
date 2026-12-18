@@ -180,18 +180,30 @@ class Research:
 
     async def account(self, prompt, completion, latency, reserve, previous):
         if reserve:
-            from ..agent.model_accounting import AdmissionPaused
+            from ..agent.model_accounting import AdmissionPaused, HintsRevoked
 
             estimate = prompt + completion
             if self.metrics["model_calls"] >= self.budget.calls or self.token_count + estimate > self.budget.tokens:
                 raise ModelBudgetExceeded("Research model budget exhausted")
+            binding = (previous or {}).get("hint_binding")
+            if binding is not None and self.charge is None:
+                # Direct research has no durable worker ledger to fence admission.
+                from ..cognition.memory.service import Scope
+                from ..concurrency import database_call
+                from ..db import transaction
+
+                def validate():
+                    with transaction() as session:
+                        binding.require(session, Scope(self.owner))
+                await database_call(validate)
             self.metrics["model_calls"] += 1
             self.token_count += estimate
             try:
-                await self.charge_usage(model_calls=1, tokens_charged=estimate)
-            except AdmissionPaused:
+                await self.charge_usage(model_calls=1, tokens_charged=estimate,
+                                        **({"hint_binding": binding} if binding is not None else {}))
+            except (AdmissionPaused, HintsRevoked):
                 # The durable transaction refused this admission. The model
-                # can retry the same request after the worker resumes.
+                # can retry after resumption or removal of optional history.
                 self.metrics["model_calls"] -= 1
                 self.token_count -= estimate
                 raise
