@@ -66,3 +66,5 @@ python -m pytest -q --tb=short -m 'not browser' \
 
 * 06:30–06:45 UTC, one uninterrupted 32-trial [scheduler comparison](refill.jsonl) finished after the reconnect. All 560 normal deliveries passed. The unchanged primary grader and supplemental replay rejected all 22 mutated observations and both malformed records. Median one-slot gaps fell in each load and run order. Mixed results were uneven at higher concurrency. The [report](README.md) lists every setting.
 * 06:44 UTC, `da8bd6d5e27b8c44d423b8024f4cd86b8a2f9578` added an archive check for missing profiles, missing repetitions, reordered revisions, mismatched application trees and summary differences. The primary grader and load fixture remained unchanged.
+* 06:45–06:47 UTC, all eight [matched recovery controls](recovery.jsonl) passed on `3162cc1`. This followed 5/8 on main and 6/8 on the first integration. The pilot is excluded as planned.
+* 06:47 UTC, `0d1ca179792f7d5dad7e0e7e48e65ed5beabfc6b` registered a single extra [intermediate file experiment](SCRATCH.md) for the combined candidate, separate from both receipt and lost-claim profiles.

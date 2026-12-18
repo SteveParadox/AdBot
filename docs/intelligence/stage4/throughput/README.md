@@ -63,6 +63,20 @@ Across all 16 batches per revision the estimated spare time with a distinct read
 
 The first run also recorded 8,120 statements on `3162cc1` for the multi-site case. Its wall time was just 4.698 seconds. The statement count is a more stable result than the timing ratio. Jobs still need to be scanned and loaded. Beyond 256 distinct held origins the scheduler falls back to ordinary checks for new entries. Cached refusals last at most one scan, the earliest observed expiration or half a second, whichever comes first. A newly available site can wait for the next scan. A provisional reservation made by this claim is never an external holder. A cache miss still requires the original lease acquisition and the job state update to succeed.
 
+## Recovery after a lost claim
+
+The [matched interruption controls](paired.jsonl) and [post-repair replay](recovery.jsonl) used identical job data and deliberately expired every lease on a claimed export. A late attempt using the old token had to leave the state and saved filename unchanged. Success required all job, workspace, file, retry, stale-delivery and lease checks for that trial. Each cell contains two attempts. See [all post-repair checks](recovery.summary.json).
+
+| Loss point or condition | Main | Initial integration | Deadline, receipt and scheduler repair at `3162cc1` |
+|---|---:|---:|---:|
+| Before dispatch | 2/2 | 2/2 | 2/2 |
+| After file receipt, before job completion | 0/2 | 0/2 | 2/2 |
+| Cancellation pending | 2/2 | 2/2 | 2/2 |
+| Original duration already exhausted | 1/2 | 2/2 | 2/2 |
+| All four conditions | 5/8 | 6/8 | 8/8 |
+
+Both earlier revisions wrote a second internal file after losing the terminal acknowledgement. One file remained accessible to the requesting owner. The other was unreferenced. The repair reused the verified original, left one file and returned 100 correct rows. The overdue failure was intermittent. One measured main attempt returned HTTP 200 with a file. Both measured initial integration attempts returned HTTP 409 with no file, but its [earlier pilot](pilot.jsonl) had also returned 200. The repaired overdue and cancellation cases each returned 409 in both rounds, without files. These are disposable local exports. No external mutation or inferred external idempotency is part of this result.
+
 ## With Redis wakeups enabled
 
 The [Redis protocol](REDIS.md) used one worker and two delivery slots. The [recordings](redis.jsonl) and [summary](redis.summary.json) come from Redis 7.4.12 over a temporary private Unix socket, without published ports or external network interfaces. No notifications were injected. The 16 queued exports must drain from SQL even with an empty wakeup list.
