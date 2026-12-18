@@ -72,7 +72,13 @@ A separate diagnostic was frozen at `e9bdedb1202c89eb56ed6f7920b5e931f51c3a5a` a
   cd "$out/fields" || exit 1
   nice -n 9 python -IB "$study/measurement.py" "$out/units-after.jsonl"
 )
-for run in before after
+git worktree add --detach "$out/scalar" 3ff0536c2f1c2c81640fd0ac5caf1eac7cb01227
+(
+  cd "$out/scalar" || exit 1
+  nice -n 9 python -IB "$study/measurement.py" "$out/units-scalar.jsonl"
+  nice -n 9 python -IB "$study/coverage_recheck.py" >"$out/coverage-scalar.jsonl"
+)
+for run in before after scalar
 do
   nice -n 9 python -IB "$study/grade_measurement.py" "$out/units-$run.jsonl" >"$out/units-$run.json"
 done

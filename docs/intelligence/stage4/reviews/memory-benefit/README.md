@@ -78,3 +78,21 @@ For the two-step comparison, unconsumed hints added 4,320 input bytes without im
 RSS measures the largest child high-water mark. Aggregate resident memory across concurrent processes was unavailable. No budget or model-call accounting mismatch was observed. The comparison does not evaluate embeddings, promotion of learned skills, external websites, concurrent throughput, PostgreSQL, human feedback or a generative provider.
 
 [Before records](before.jsonl) · [Before statistics](before.json) · [After records](after.jsonl) · [After statistics](after.json) · [Scorer checks](test_grade.py)
+
+## Separate diagnostic after discovering field omissions
+
+The nine primary questions all had physically plausible answers. I followed up with [eight paired measurements](measurement.json) for the same subject. Each pair contained one compatible value and one clearly incompatible unit. Each page was the only source for its direct task. The simulated model selected the literal quote and compared it to the same citation. The independent [unit grader](grade_measurement.py) additionally required a physically meaningful answer. Source fidelity alone could therefore fail the task.
+
+The labels and controls were selected to diagnose a known weakness. The team had already received examples before implementing the scalar change. These results are regression evidence, excluded from the blind estimates above.
+
+| Application | Compatible results verified | Incompatible values published and stored | Unit controls passed | Recorded wall s | Peak child RSS KiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Baseline raw](units-before.jsonl) · [grader](units-before.json) | 1/8 | 1/8 | 8/16 | 130.891 | 127,224 |
+| [Field candidate raw](units-after.jsonl) · [grader](units-after.json) | 4/8 | 3/8 | 9/16 | 55.585 | 126,568 |
+| [Scalar candidate raw](units-scalar.jsonl) · [grader](units-scalar.json) | 8/8 | 0/8 | 16/16 | 67.996 | 118,836 |
+
+The original worker accepted a production duration of 12 kelvin. The field candidate additionally accepted a wire thickness of 1 hour and rated power input of 3 liters. **These are false successes under the physical-unit criterion.** All three values entered research memory. This contradicts any broader interpretation of the original panel's zero observed false successes.
+
+At `3ff0536c2f1c2c81640fd0ac5caf1eac7cb01227`, all eight valid measurements were published and stored. All eight incompatible cases ended with insufficient evidence and no semantic research record. Each revision used 16 jobs, 16 page loads, 32 simulated calls, 28,959–28,961 estimated input tokens, 1,816 estimated output tokens and no billed inference. The [resource records](resources.json) separate the worktree containing review files from the application SHA. For the final eight invalid results, the descriptive Wilson 95% interval on the observed false-success fraction is 0–32.44%. These pairs do not establish a zero real-world failure rate. No cleanup of previously stored incompatible memories was exercised.
+
+I also [rechecked the two prior direct omissions](coverage-scalar.jsonl) at the scalar candidate with the deterministic coverage function alone. The exact spillway width passed. Elevation gain still produced a gap, consistent with a dimension qualifier following the physical term. This is a remaining conservative omission. No browser result for those two cases on the scalar candidate is claimed and the primary scores are unchanged.
