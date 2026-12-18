@@ -466,10 +466,10 @@ _NO_SEARCH = re.compile(
     _NEGATIVE_INPUT + rf"(?:{_SEARCH_VERB}(?:(?:in|into|out|through|via)\s+)?)?" + _OWNER +
     r"(?:(?:(?:text|data|input|information|anything)\s+(?:to|through|via)|"
     r"(?:filters?|forms?)\s+(?:or|and|nor))\s+" + _OWNER + r")?"
-    rf"(?:{_SEARCH_NAME}|(?:forms?|form input|submit(?:ting)?|submissions?)\b)", re.I,
+    rf"(?:(?P<search>{_SEARCH_NAME})|(?:forms?|form input|submit(?:ting)?|submissions?)\b)", re.I,
 )
 _PASSIVE_DENIAL = re.compile(
-    rf"\b(?:{_SEARCH_NAME}(?:\s+(?:quer(?:y|ies)|features?|bar|box|fields?|function|interface))?|"
+    rf"\b(?:(?P<search>{_SEARCH_NAME})(?:\s+(?:quer(?:y|ies)|features?|bar|box|fields?|function|interface))?|"
     r"(?:typ(?:e|ing)|text entry|form input))\s+"
     r"(?:(?:is|are)\s+(?:prohibited|forbidden|disabled|disallowed|not (?:allowed|permitted|authori[sz]ed))"
     r"|(?:must|may|shall|should)\s+not\s+be\s+(?:used|sent|entered|accessed|opened|submitted))\b", re.I,
@@ -488,7 +488,19 @@ def read_search_permission(objective, options, intent=None, criteria=()):
 
 
 def form_forbidden(objective, criteria, *, text_entry=False):
-    return any(_NO_FORM.search(text) or (text_entry and _NO_TEXT.search(text)) for text in (objective, *criteria))
+    for text in (objective, *criteria):
+        if _NO_FORM.search(text) or (text_entry and _NO_TEXT.search(text)):
+            return True
+        for match in _PASSIVE_DENIAL.finditer(text):
+            if not match["search"] and (text_entry or match[0].lower().startswith("form")):
+                return True
+    return False
+
+
+def search_navigation_forbidden(objective, criteria):
+    """Plain links can share an endpoint with a form. Input bans alone do not ban those links."""
+    return any(match["search"] for text in (objective, *criteria) for rule in (_NO_SEARCH, _PASSIVE_DENIAL)
+               for match in rule.finditer(text))
 
 
 def search_forbidden(objective, criteria):

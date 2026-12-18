@@ -24,9 +24,9 @@ def restrict_search_destinations(memory, spec, observation):
     Observations can only narrow scope. Ineligibility for an automatic
     query alone does not imply a ban on ordinary navigation.
     """
-    from .discovery import search_destinations, search_forbidden
+    from .discovery import search_destinations, search_navigation_forbidden
 
-    if search_forbidden(spec["objective"], spec["success_criteria"]):
+    if search_navigation_forbidden(spec["objective"], spec["success_criteria"]):
         restrictions = memory.setdefault("policy_restrictions", {})
         for key in search_destinations(observation):
             if not sensitive_url(key):

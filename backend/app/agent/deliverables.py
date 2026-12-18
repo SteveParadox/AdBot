@@ -232,6 +232,17 @@ def named_projection(instruction):
     return fields, normalized(clause[2])
 
 
+def projection_clauses(instruction):
+    """Preserve independent clauses and the original criterion's citation scope."""
+    parts = re.split(r"(?<=[.!?])\s+|[;\n]+|,\s*(?=(?:please )?(?:return|show|report|output|provide|give) )",
+                     instruction, flags=re.I)
+    requests, remaining = [], []
+    for part in parts:
+        if part.strip():
+            (requests if named_projection(part) else remaining).append(part.strip())
+    return requests, "\n".join(remaining)
+
+
 def field_answer(instruction, observed, rows, memory):
     """Verify a named field request against the records actually being delivered.
 

@@ -28,13 +28,16 @@ def question_gaps(spec, checks, evidence, claims, *, records=None, memory=None):
     their question clauses are independently assessed here. A verifier's
     positive vote on the enclosing workflow cannot substitute for an answer.
     """
-    from .deliverables import field_answer, named_projection
+    from .deliverables import field_answer, projection_clauses
 
     objective = spec.get("objective", "")
     instructions = dict.fromkeys([objective, *spec.get("success_criteria", ())])
-    projections = {text for text in instructions if named_projection(text)} if records and (
-        memory or {}
-    ).get("structured_capture") else set()
+    projections = {}
+    if records and (memory or {}).get("structured_capture"):
+        for text in instructions:
+            requests, remaining = projection_clauses(text)
+            if requests:
+                projections[text] = requests, remaining
     questions = [text for text in instructions if text in projections or answer_required(text)]
     if not questions:
         return [] if answers_question(objective, claims) else ["event_time"]
@@ -48,10 +51,16 @@ def question_gaps(spec, checks, evidence, claims, *, records=None, memory=None):
         rows = {key: row for key, row in observations.items() if key in eligible}
         gaps = coverage_gaps(question, (), claims, rows, observations=observations)
         if question in projections:
-            if not field_answer(question, rows, records, memory):
+            requests, remaining = projections[question]
+            if not all(field_answer(request, rows, records, memory) for request in requests):
                 gaps.append("field_scope")
-            elif "question_focus" in gaps:
-                gaps.remove("question_focus")
+            else:
+                # Remove a field-only focus gap, keeping global time, quantity
+                # and source checks. Prove the remaining facts separately.
+                if "question_focus" in gaps:
+                    gaps.remove("question_focus")
+                if remaining:
+                    gaps.extend(coverage_gaps(remaining, (), claims, rows, observations=observations))
         missing.extend(gaps)
     return list(dict.fromkeys(missing))
 
