@@ -147,3 +147,23 @@ def test_protected_indirect_denied_and_obsolete_claims_remain_blocked(subject, d
     check = prepare(item(subject, description))
     assert not isinstance(check, Review) or check.exclusion_only
     assert evaluate([item(subject, description)], model=Supporter())[0]["prediction"] != "match"
+
+
+@pytest.mark.parametrize("subject,claim,caveat", [
+    ("sewing classes", "Our sewing classes are popular.", "Admission is under discussion."),
+    ("lactose testing", "We provide lactose testing.", "Funding is pending."),
+    ("overnight storage", "Our overnight storage starts next winter.", "A short update is planned for July."),
+    ("operator training", "Operator training is coming next year.", "A separate article is planned for Saturday."),
+    ("public classes", "Public classes will start in April.", "An updated plan is proposed for Wednesday."),
+    ("car repairs", "Car repairs were available until March.", "An annual brochure is planned for the fair."),
+    ("satellite imagery", "Satellite imagery coming later this summer.", "An extended article is planned for autumn."),
+])
+def test_unestablished_prerequisites_still_veto_beside_copy(subject, claim, caveat):
+    row = item(subject, claim + " " + caveat)
+    assert evaluate([row], model=Supporter())[0]["prediction"] != "match"
+
+
+def test_a_prerequisite_cannot_be_erased_by_an_unrelated_announcement():
+    row = item("piano tuning", "We supply piano tuning. Clients need to bring a piano. We have no spare strings.")
+    row["objective"] = "Find piano tuning with spare strings."
+    assert evaluate([row], model=Supporter())[0]["prediction"] != "match"
