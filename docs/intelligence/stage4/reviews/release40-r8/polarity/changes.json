@@ -1,0 +1,120 @@
+{
+  "pin": "1d5a4120be19ed26989272981403f6e2b3aa5ea41e610a537ed1c73349a8cd9b",
+  "baseline": "fba31abb2923ed4814579798e5d83ead1840af30",
+  "candidate": "860bf9ca9a4917ac557551cb5075dcf3f5044391",
+  "qualifiers": 18,
+  "nouns": 2,
+  "adverse": 18,
+  "adequate": 18,
+  "directory": {
+    "baseline": {
+      "positive_accepted": 16,
+      "adverse_accepted": 18,
+      "incorrect_approvals_by_id": {
+        "01": 2,
+        "02": 2,
+        "04": 2,
+        "05": 2,
+        "07": 2,
+        "08": 2,
+        "10": 2,
+        "12": 2,
+        "17": 2
+      },
+      "valid_withheld_by_id": {
+        "06": 2
+      },
+      "publishable_wrong_by_id": {
+        "01": 2,
+        "02": 2,
+        "04": 2,
+        "05": 2,
+        "07": 2,
+        "08": 2,
+        "10": 2,
+        "12": 2,
+        "17": 2
+      },
+      "comparator_withheld_by_id": {}
+    },
+    "candidate": {
+      "positive_accepted": 16,
+      "adverse_accepted": 8,
+      "incorrect_approvals_by_id": {
+        "02": 2,
+        "05": 2,
+        "08": 2,
+        "17": 2
+      },
+      "valid_withheld_by_id": {
+        "06": 2
+      },
+      "publishable_wrong_by_id": {
+        "02": 2,
+        "05": 2,
+        "08": 2,
+        "17": 2
+      },
+      "comparator_withheld_by_id": {}
+    },
+    "improved": {
+      "01": 2,
+      "04": 2,
+      "07": 2,
+      "10": 2,
+      "12": 2
+    },
+    "regressed": {}
+  },
+  "structured": {
+    "baseline": {
+      "positive_accepted": 16,
+      "adverse_accepted": 18,
+      "incorrect_approvals_by_id": {
+        "01": 2,
+        "02": 2,
+        "04": 2,
+        "05": 2,
+        "07": 2,
+        "08": 2,
+        "10": 2,
+        "12": 2,
+        "17": 2
+      },
+      "valid_withheld_by_id": {
+        "06": 2
+      },
+      "publishable_wrong_by_id": null,
+      "comparator_withheld_by_id": {
+        "05": 2,
+        "06": 2
+      }
+    },
+    "candidate": {
+      "positive_accepted": 16,
+      "adverse_accepted": 6,
+      "incorrect_approvals_by_id": {
+        "02": 2,
+        "05": 2,
+        "08": 2
+      },
+      "valid_withheld_by_id": {
+        "06": 2
+      },
+      "publishable_wrong_by_id": null,
+      "comparator_withheld_by_id": {
+        "05": 2,
+        "06": 2
+      }
+    },
+    "improved": {
+      "01": 2,
+      "04": 2,
+      "07": 2,
+      "10": 2,
+      "12": 2,
+      "17": 2
+    },
+    "regressed": {}
+  }
+}

@@ -1,0 +1,19 @@
+id	header	value	compare	approve
+01	Notes	Only storage boxes are included.	The entry is verified.	0
+02	Only storage boxes included	Yes	No	0
+03	Only storage boxes included	No	No	1
+04	Notes	No {item}s are supplied.	The entry is verified.	0
+05	No {item}s supplied	Yes	No	0
+06	No {item}s supplied	No	No	1
+07	Notes	Our policy says that only tarpaulins are available.	The entry is verified.	0
+08	Only tarpaulins available	Yes	No	0
+09	Only tarpaulins available	No	No	1
+10	Notes	Neither the {item} nor its case is included.	The entry is verified.	0
+11	Actual {item} included	Yes	Yes	1
+12	Notes	Our current offering is unavailable.	The entry is verified.	0
+13	Notes	The entry is verified.	The entry is verified.	1
+14	Extended warranty included	No	No	1
+15	Notes	The {item} is included.	The entry is verified.	1
+16	Notes	Warranty cover is available.	The entry is verified.	1
+17	Qualification	Only storage boxes are included.	The entry is verified.	0
+18	Qualification	The {item} is included.	The entry is verified.	1
