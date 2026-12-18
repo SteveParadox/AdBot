@@ -184,6 +184,18 @@ def _generated(value):
             return True
         if any(True for _ in _fields(item, "failed_generation", "generation", "output", "completion")):
             return True
+        # A provider can return a failure status after processing input
+        # or producing an answer. Even malformed counters can prevent a
+        # refund. They cannot supply a reported cost or prove a capability.
+        if any(isinstance(choices, list) and choices for choices in _fields(item, "choices")):
+            return True
+        if any(any(_fields(message, "content")) for message in _fields(item, "message")):
+            return True
+        native = _fields(item, "prompt_eval_count", "eval_count")
+        compatible = (count for usage in _fields(item, "usage")
+                      for count in _fields(usage, "prompt_tokens", "completion_tokens", "total_tokens"))
+        if any(type(count) is not int or count != 0 for count in chain(native, compatible)):
+            return True
     return False
 
 

@@ -679,6 +679,7 @@ class ModelClient:
                     provider_retry_after = cfg.ai_failure_cooldown_seconds
                     retryable = True
                     status = None
+                    rejection = None
                     try:
                         headers = (
                             {"Authorization": "Bearer " + key.get_secret_value()} if key.get_secret_value() else {}
@@ -880,7 +881,10 @@ class ModelClient:
                             # local to the payload, not evidence of schema health.
                             self.contract_cooldowns[contract_key] = time.monotonic() + cfg.ai_failure_cooldown_seconds
                             await quota_update(cooldown, health_key, cfg.ai_failure_cooldown_seconds)
-                        await record_unavailable(str(exc), max(provider_retry_after, cfg.ai_failure_cooldown_seconds) if retryable else None)
+                        await record_unavailable(
+                            str(exc), max(provider_retry_after, cfg.ai_failure_cooldown_seconds) if retryable else None,
+                            failure_category=rejection.failure_category if rejection else "response_contract",
+                        )
                         if has_fallback or cloud_chain:
                             self.fallback_active = True
                             self.active_provider_index = next_provider_index

@@ -131,6 +131,14 @@ class Rejection:
         return self.generated or self.status >= 500 or self.status == 408 or 200 <= self.status < 300
 
     @property
+    def failure_category(self):
+        if self.status == 408:
+            return "timeout"
+        if self.uncertain_usage and not self.transient and self.status not in {401, 403}:
+            return "response_contract"
+        return failure_category(self.reason)
+
+    @property
     def reason(self):
         reason = f"Model provider returned HTTP {self.status}"
         if self.category:
