@@ -298,6 +298,20 @@ class AgentRunner(Runner):
                 provider_waits += 1
                 await asyncio.sleep(exc.retry_after)
 
+    def _persist_memory(self, session, saved_memory):
+        """A full snapshot may never roll back the resolved task budget."""
+        from .review_protocol import digest
+
+        job = owned_job(session, self.id, self.token, write=True)
+        task = session.get(AgentTask, self.id, with_for_update=True)
+        if job.lease_until <= time.time():
+            raise InterruptedError("Worker lease expired before checkpoint")
+        if (not isinstance(saved_memory.get("adaptive_budget"), dict)
+                or digest(task.memory.get("adaptive_budget")) != digest(saved_memory["adaptive_budget"])):
+            raise InterruptedError("The task budget changed before checkpoint")
+        task.memory = saved_memory
+        return task
+
     async def checkpoint(self, controller):
         from ..public_urls import sensitive_url
 
@@ -317,9 +331,7 @@ class AgentRunner(Runner):
         saved_memory = json.loads(json.dumps(self.memory))
         def save_checkpoint():
             with transaction() as session:
-                owned_job(session, self.id, self.token, write=True)
-                task = session.get(AgentTask, self.id)
-                task.memory = saved_memory
+                task = self._persist_memory(session, saved_memory)
                 if state is not None:
                     task.encrypted_session = encrypt_session(state)
 
@@ -2664,8 +2676,7 @@ class AgentRunner(Runner):
         )
         def persist():
             with transaction() as session:
-                owned_job(session, self.id, self.token)
-                session.get(AgentTask, self.id).memory = json.loads(json.dumps(self.memory))
+                self._persist_memory(session, json.loads(json.dumps(self.memory)))
 
         await database_call(persist)
 

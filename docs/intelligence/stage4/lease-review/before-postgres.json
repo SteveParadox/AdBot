@@ -1,0 +1,189 @@
+{
+  "revision": "18d23d9b786c69de1093ca932056ae10d40c5a8d",
+  "database": "postgres",
+  "version": "17.12 (Debian 17.12-1.pgdg13+1)",
+  "python": "3.12.14",
+  "suite": "lease-review-v1",
+  "model_calls": 0,
+  "browser_actions": 0,
+  "test_sha256": "660d9c2ac2d9d17be84a04b0840bf582d78a6729fbd40f6ec25cb9acc566467e",
+  "pytest_exit": 1,
+  "elapsed_ms": 29546.176,
+  "outcomes": {
+    "failed": 16,
+    "passed": 9
+  },
+  "cases": [
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_heartbeat_blocked_past_expiry_cannot_retake_capacity[automation_jobs]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 1402.729,
+      "query_before_expiry_ms": 942.85,
+      "release_after_expiry_ms": 211.65,
+      "renewed": true,
+      "live_jobs": 2,
+      "old_live_slots": 0,
+      "stale_review_admitted": true,
+      "second_claimed": true
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_heartbeat_blocked_past_expiry_cannot_retake_capacity[network_assignments]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 1469.486,
+      "query_before_expiry_ms": 967.07,
+      "release_after_expiry_ms": 300.26,
+      "renewed": true,
+      "live_jobs": 2,
+      "old_live_slots": 0,
+      "stale_review_admitted": true,
+      "second_claimed": true
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_heartbeat_blocked_past_expiry_cannot_retake_capacity[leases]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 1356.367,
+      "query_before_expiry_ms": 954.54,
+      "release_after_expiry_ms": 106.56,
+      "renewed": true,
+      "live_jobs": 1,
+      "old_live_slots": 3,
+      "stale_review_admitted": true,
+      "second_claimed": false
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_partial_lease_loss_fences_review_and_preserves_foreign_holder[slot:0]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 113.19
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_partial_lease_loss_fences_review_and_preserves_foreign_holder[agent-slot:0]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 197.399
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_partial_lease_loss_fences_review_and_preserves_foreign_holder[domain:example.invalid]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 83.822
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_partial_lease_loss_fences_review_and_preserves_foreign_holder[missing]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 85.825
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_partial_lease_loss_fences_review_and_preserves_foreign_holder[transferred]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 109.561
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_partial_lease_loss_fences_review_and_preserves_foreign_holder[expired_assignment]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 97.698
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_partial_lease_loss_fences_review_and_preserves_foreign_holder[inactive_assignment]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 117.205
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_live_heartbeat_synchronizes_all_deadlines[running]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 145.457
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_live_heartbeat_synchronizes_all_deadlines[paused]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 161.187
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_live_heartbeat_synchronizes_all_deadlines[waiting_user]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 120.5
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_inactive_job_cannot_renew_or_authorize_work[queued]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 97.339
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_inactive_job_cannot_renew_or_authorize_work[completed]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 184.743
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_inactive_job_cannot_renew_or_authorize_work[failed]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 122.114
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_inactive_job_cannot_renew_or_authorize_work[cancelled]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 151.184
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_owned_job_reloads_a_previously_cached_row_after_lock[owner]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 153.337
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_owned_job_reloads_a_previously_cached_row_after_lock[expiration]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 67.157
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_recovery_releases_old_resources_without_releasing_replacement",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 189.991
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_expired_inflight_click_stays_uncertain_and_cannot_be_requeued",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 295.117
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_policy_change_before_queue_write_takes_precedence[claim]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 144.399
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_policy_change_before_queue_write_takes_precedence[tick]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 166.409
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_interrupted_worker_cannot_leave_live_job_without_slots",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 78.39
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_initialization_wait_across_expiry_cannot_start_a_runner",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 1178.279
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 """Shared, atomic selection at logical session boundaries (SQL is authoritative)."""
 
 import hashlib
+import time
 from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
 from .db import SelectionCounter, SharedProxyHealth, transaction
@@ -93,11 +94,21 @@ def assign(runner, routing):
         endpoint = routing.bind("browser", runner.id)
         ua = resolve("browser", proxy_endpoint=endpoint, client=runner.cfg["browser"], session_key=runner.id)
     with transaction() as session:
-        job = owned_job(session, runner.id, runner.token)
-        row = session.get(NetworkAssignment, job.id)
+        job = owned_job(session, runner.id, runner.token, write=True)
+        row = session.get(NetworkAssignment, job.id, with_for_update=True)
+        # The routing decision was made outside the transaction. A different
+        # identity or endpoint must go through validation again.
+        now = time.time()
+        identity = (row.user_agent, row.endpoint) if row else None
+        if job.lease_until <= now or identity != previous:
+            raise InterruptedError("Assignment changed during identity validation")
         if row:
-            if row.user_agent != ua:
-                raise InterruptedError("Assignment changed; refuse incompatible session")
+            # A new delivery may rebind only a prior inactive identity. An
+            # existing delivery must still hold a live assignment.
+            same_delivery = row.token == runner.token
+            live_assignment = row.active and row.expires_at > now
+            if same_delivery != live_assignment:
+                raise InterruptedError("Session assignment lease lost")
             row.token = runner.token
             row.endpoint = endpoint
             row.active = True
@@ -128,20 +139,12 @@ def route_changed(identifier, endpoint, token):
     from .jobs import owned_job
 
     with transaction() as session:
-        row = session.get(NetworkAssignment, identifier)
+        job = owned_job(session, identifier, token, write=True)
+        row = session.get(NetworkAssignment, identifier, with_for_update=True)
         if row is None:
             return
-        job = owned_job(session, identifier, token)
-        # Lock via a conditional write so a replacement worker cannot race us.
-        changed = session.execute(
-            update(NetworkAssignment)
-            .where(
-                NetworkAssignment.job_id == identifier,
-                NetworkAssignment.token == job.lease_token,
-                NetworkAssignment.active.is_(True),
-            )
-            .values(endpoint=endpoint)
-        ).rowcount
-        if not changed:
+        now = time.time()
+        if row.token != token or not row.active or row.expires_at <= now or job.lease_until <= now:
             raise InterruptedError("Session assignment lease lost")
+        row.endpoint = endpoint
         emit(session, identifier, "egress_changed", "Approved proxy failover applied", endpoint=endpoint)
