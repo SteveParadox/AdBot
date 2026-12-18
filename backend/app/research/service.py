@@ -702,6 +702,7 @@ class Research:
             **({"shopping_assessments": [
                 {"evidence_id": p["evidence_id"], "fit": p["suitability"]["status"],
                  "budget_fit": p["within_budget"], "budget_requested": p["budget_requested"],
+                 **({"purchase_cost": p["purchase_cost"]} if "purchase_cost" in p else {}),
                  "availability": p["availability"], "workload_hint_score": p["suitability"]["score"]}
                 for p in self.products[:5] if p["evidence_id"] in {row["id"] for row in evidence}
             ]} if self.mode == Mode.SHOPPING else {}),
@@ -1069,6 +1070,9 @@ class Research:
         if inventory and inventory["offer_conflicts"]:
             self.notes.append("A listed offer conflicts with another statement on the same page. "
                               "The disputed offer is excluded from the verified count.")
+        if inventory and (total := inventory["selected_total"]):
+            self.notes.append(f"Verified subtotal for {inventory['verified']} selected {inventory['unit']} "
+                              f"is {total['currency']} {total['amount']}.")
         if inventory and inventory["shortfall"]:
             self.notes.append(f"Verified {inventory['verified']} distinct {inventory['unit']} with eligible offers. "
                               f"The requested minimum is {inventory['minimum']}.")

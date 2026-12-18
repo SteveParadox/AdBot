@@ -192,7 +192,7 @@ _MARKETS = {"NG": "NGN", "US": "USD", "GB": "GBP", "CA": "CAD", "AU": "AUD",
 _SCALES = {"million": 1_000_000, "m": 1_000_000, "thousand": 1000, "k": 1000}
 _STRICT = {"under", "below", "less than", "cheaper than", "<"}
 _PRICE_RELATION = (
-    r"(?P<op>\b(?:under|below|less than or equal to|less than|cheaper than|up to|at most|"
+    r"(?P<op>\b(?:under|below|less than or equal to|(?<!no )(?<!not )less than|cheaper than|up to|at most|"
     r"(?:no|not) more than|not exceeding|not to exceed|within(?: (?:the |my )?budget(?: of)?)?|"
     r"budget(?: of| to| is)?|maximum(?: (?:budget|price))?(?: of| is)?)\b|<=?|≤)\s*[:=]?\s*"
 )

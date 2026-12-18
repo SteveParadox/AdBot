@@ -311,6 +311,16 @@ def product_fields(product, origin="json-ld"):
             item["shipping"] = clean(shipping.get("name") or shipping.get("description"), 160)
             region = shipping.get("shippingDestination")
             item["country"] = clean(region.get("addressCountry"), 2).upper() if isinstance(region, dict) else ""
+            rate = shipping.get("shippingRate")
+            if isinstance(rate, dict):
+                # A tiered, location-dependent or variable rate is not a fixed charge.
+                limited = (any(k in rate for k in ("minValue", "maxValue", "eligibleTransactionVolume"))
+                           or any(k in shipping for k in ("doesNotShip", "eligibleTransactionVolume"))
+                           or isinstance(region, dict) and any(k in region for k in ("addressRegion", "postalCode")))
+                item["shippingRate"] = {
+                    "value": "" if limited else clean(rate.get("value"), 40),
+                    "currency": clean(rate.get("currency"), 10).upper(),
+                }
         result["offers"].append(item)
     return result
 

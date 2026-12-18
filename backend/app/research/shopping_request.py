@@ -6,6 +6,7 @@ import re
 from urllib.parse import urlsplit
 
 from ..agent.cardinality import Bound, requested_bounds
+from .offer_costs import affordable, by_cost, combined
 from .offer_requirements import ItemRules, identity as _key, item_rules
 from .ranking import domain_group
 from .shopping import norm, valid_gtin
@@ -114,7 +115,12 @@ class Purchase:
         if self.same_product and not (valid_gtin(item["gtin"]) or _key(item["model"])
                                       or _key(item.get("brand")) and _key(item["variant"].get("mpn"))):
             return False
-        return (bool(item["price"]) and (not item["budget_requested"] or item["within_budget"] is True)
+        if cost := item.get("purchase_cost"):
+            if cost["status"] not in {"met", "candidate"}:
+                return False
+        elif item["budget_requested"] and item["within_budget"] is not True:
+            return False
+        return (bool(item["price"])
                 and item["availability"] not in {"Out of stock", "Sold out", "Discontinued"}
                 and (not self.stock or item["availability"] in {"In stock", "Limited availability"})
                 and item["suitability"]["status"] in {"met", "not_requested"}
@@ -214,13 +220,23 @@ def _models(products):
 
 
 def distinct(request, eligible):
-    """Return the first ranked offer per requested unit with stable witness IDs."""
+    """Apply whole-order ceilings after selecting eligible, distinct observations."""
+    if combined(eligible):
+        eligible = sorted(eligible, key=by_cost)
+    return affordable(request, _witnesses(request, eligible))
+
+
+def _seller(product):
+    shop = product["retailer"]
+    return _key(domain_group(product["url"]) if shop == urlsplit(product["url"]).hostname else shop)
+
+
+def _witnesses(request, eligible):
     groups = defaultdict(dict)
     pair_brands = request.criteria.separate_brands
     pair_sellers = request.separate_sellers and request.unit == "products"
     for product, model in zip(eligible, _models(eligible), strict=True):
-        shop = product["retailer"]
-        seller = _key(domain_group(product["url"]) if shop == urlsplit(product["url"]).hostname else shop)
+        seller = _seller(product)
         if request.unit == "sellers":
             key = seller
         elif request.unit == "offers":
@@ -240,7 +256,7 @@ def distinct(request, eligible):
         if pair_brands and pair_sellers:
             unique = {}
             for item in matched:
-                unique.setdefault(_key(item["retailer"]), item)
+                unique.setdefault(_seller(item), item)
             return list(unique.values())
         return matched
     return list(candidates.values())

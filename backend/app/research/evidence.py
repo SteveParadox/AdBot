@@ -13,13 +13,14 @@ from courlan import extract_domain
 from .comparison import comparison_number_supported
 from .integrity import (claim_freshness, freshness_status, observed_offer_time,
                         offer_is_current, quoted_support)
+from .offer_costs import pricing
 from .offer_observations import volatile
 from .policy import PublicPolicy, canonical_key
 from .retrieval import clean
 from .ranking import lexical_scores, source_signals, supporting_groups
 from .statements import subject_supported
 from .search import terms
-from .shopping import comparable_identity, condition_value, price_ceiling, suitability
+from .shopping import comparable_identity, condition_value, suitability
 from .shopping_request import distinct, purchase_request
 
 
@@ -259,6 +260,10 @@ def product_evidence(doc, source, country):
             observed_fields = {k: v for k, v in offer.items() if v and k not in {"price", "priceCurrency", "availability"}}
             if price is not None:
                 observed_fields.update(price=price, priceCurrency=currency)
+                if offer.get("shippingRate"):
+                    data["shipping_rate"] = offer["shippingRate"]
+            else:
+                observed_fields.pop("shippingRate", None)
             if status:
                 observed_fields["availability"] = status
             observation = {"product": raw["name"], "offer": observed_fields,
@@ -301,19 +306,28 @@ def rank_products(products, question, country=None):
     # Exact offer identity preserves storage, memory, condition and seller
     # differences. The same variation can still be compared across retailers.
     text = question.casefold()
-    budget_requested, target = price_ceiling(question, country_from(question, country))
+    terms = pricing(question, country_from(question, country))
     request = purchase_request(question)
     unique = {}
     for product in products:
         if "offer_observed_at" in product and not offer_is_current(product["offer_observed_at"], product.get("offer_valid_until")):
             product["price"] = product["currency"] = product["availability"] = None
+            product.pop("shipping_rate", None)
             product["offer_freshness"] = "stale_or_unknown"
         key = (canonical_key(product["url"]), product["retailer"], product["price"], product["currency"],
                product["availability"], product["name"], product.get("brand"), product["model"], product["gtin"],
-               json.dumps(product["variant"], sort_keys=True), json.dumps(product["specifications"], sort_keys=True))
+               json.dumps(product["variant"], sort_keys=True), json.dumps(product["specifications"], sort_keys=True),
+               json.dumps(product.get("shipping_rate"), sort_keys=True))
         price = Decimal(product["price"]) if product["price"] else None
-        product["budget_requested"] = budget_requested
-        product["within_budget"] = target.permits(price, product["currency"]) if target else None
+        product["budget_requested"] = terms.requested
+        product["within_budget"] = None
+        product.pop("purchase_cost", None)
+        if not terms.simple or terms.freight:
+            cost = product["purchase_cost"] = terms.assess(product)
+            if terms.simple and terms.upper and cost["status"] != "unknown":
+                product["within_budget"] = cost["status"] == "met"
+        elif terms.upper:
+            product["within_budget"] = terms.upper.permits(price, product["currency"])
         product["suitability"] = suitability(product, question, requested_condition=request.condition,
                                              additional=request.criteria.checks(product))
         product["comparison_group"] = comparable_identity(product)

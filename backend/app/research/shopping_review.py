@@ -7,6 +7,7 @@ import re
 from .coverage import fact_audit
 from .evidence import _offer_url, citation_markdown, claim_supported, market_hint, rank_products, valid_reference
 from .graph import reconcile
+from .offer_costs import selected_total
 from .offer_observations import offer_conflicts, volatile
 from .ranking import supporting_lineages
 from .requirements import source_limit
@@ -49,6 +50,8 @@ def _bound(product, evidence, sources, country):
     # Expiry can redact volatile data. It cannot change an observed value or
     # promote an unknown market into an explicitly deliverable destination.
     redacted = product["offer_freshness"] == "stale_or_unknown"
+    if product.get("shipping_rate") != (None if redacted else offer.get("shippingRate")):
+        return False
     if any(product[k] != (None if redacted else offer.get(field))
            for k, field in (("price", "price"), ("currency", "priceCurrency"), ("availability", "availability"))):
         return False
@@ -169,6 +172,7 @@ def objective_checks(question, products, claims, evidence, sources):
             "unit": request.unit, "minimum": request.minimum, "maximum": request.maximum,
             "verified": len(selected), "shortfall": max(request.minimum - len(selected), 0),
             "evidence_ids": [p["evidence_id"] for p in selected],
+            "selected_total": selected_total(selected),
             "price_conflicts": {key: fields["price"] for key, fields in conflicts.items() if "price" in fields},
             "offer_conflicts": conflicts,
         },

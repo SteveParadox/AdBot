@@ -1,0 +1,111 @@
+"""Intervals, combined price caps and delivery fees are different cost obligations."""
+from copy import deepcopy
+from decimal import Decimal
+import time
+
+import pytest
+
+from app.research.publication import publishable
+from app.research.offer_costs import pricing
+from app.research.shopping_review import shopping_question
+from test_research_memory import context, saved, turn
+from test_shopping_verification import add, assert_verdict, purchase, runner
+
+
+@pytest.mark.parametrize("constraint,prices,count", [
+    ("priced above €20 but below €40", ("20", "39.99"), 1),
+    ("priced above €20 but below €40", ("20.01", "39.99"), 2),
+    ("priced above €20 but below €40", ("25", "40"), 1),
+    ("priced at least €20 and at most €40", ("20", "40"), 2),
+    ("priced no less than €20 and no more than €40", ("20", "40"), 2),
+    ("priced between €20 and €40", ("20", "40"), 2),
+    ("priced between €20 and €40", ("21", "40.01"), 1),
+    ("priced under €40 and over €20", ("20", "25"), 1),
+    ("priced above €20 and under €20", ("20", "20.01"), 0),
+    ("priced between €20 and £40", ("20", "30"), 0),
+])
+async def test_both_price_edges_apply_to_each_item(constraint, prices, count):
+    session = purchase(f"Find two fountains {constraint} each.")
+    add(session, 1, price=prices[0])
+    add(session, 2, model="M51", price=prices[1])
+    await assert_verdict(session, count, count == 2)
+
+
+@pytest.mark.parametrize("constraint,prices,count", [
+    ("with a combined cost under €70", ("20.01", "49.99"), 1),
+    ("with a combined price at most €70", ("20.01", "49.99"), 2),
+    ("under €70 in total", ("34.99", "35"), 2),
+    ("under €70 in total", ("35", "36"), 1),
+    ("with a total budget of €70", ("35", "35"), 2),
+    ("for up to €70 altogether", ("35", "35.01"), 1),
+])
+async def test_order_limit_binds_to_the_exact_set_of_distinct_witnesses(constraint, prices, count):
+    session = purchase(f"Find two fountains {constraint}.")
+    add(session, 1, price=prices[0])
+    add(session, 2, model="M51", price=prices[1])
+    await assert_verdict(session, count, count == 2)
+    receipt = session.evidence_graph["objective_checks"]["shopping"]
+    chosen = [p for p in session.products if p["evidence_id"] in receipt["evidence_ids"]]
+    assert Decimal(receipt["selected_total"]["amount"]) == sum(Decimal(p["price"]) for p in chosen)
+    assert receipt["selected_total"]["currency"] == "EUR"
+
+
+async def test_cheaper_duplicate_seller_cannot_displace_second_qualifying_product():
+    session = purchase("Find two fountains with a combined price below €55.")
+    add(session, 1, price="36")
+    add(session, 2, price="20")
+    add(session, 3, model="M51", price="34")
+    await assert_verdict(session, 2, True)
+
+
+@pytest.mark.parametrize("rate,count", [
+    ({"value": "3.99", "currency": "GBP"}, 2),
+    ({"value": "4.00", "currency": "GBP"}, 1),
+    ({"value": "0", "currency": "GBP"}, 2),
+    ({"value": "3", "currency": "USD"}, 1),
+    ({"value": "-2", "currency": "GBP"}, 1),
+    ({"value": "0"}, 1),
+    (None, 1),
+])
+async def test_shipping_inclusive_ceiling_needs_known_shipping_for_both_offers(rate, count):
+    session = purchase("Find two fountains in the UK under £40 each including shipping.")
+    add(session, 1, currency="GBP", destination="GB", price="33", shipping_rate={"value": "2", "currency": "GBP"})
+    add(session, 2, currency="GBP", destination="GB", price="36", model="M51", shipping_rate=rate)
+    await assert_verdict(session, count, count == 2)
+
+
+async def test_freight_binds_to_the_exact_observation_and_the_order_total():
+    session = purchase("Find two fountains in the UK for under £75 in total including delivery.")
+    add(session, 1, currency="GBP", destination="GB", price="33", shipping_rate={"value": "2", "currency": "GBP"})
+    add(session, 2, currency="GBP", destination="GB", price="36", model="M51",
+        shipping_rate={"value": "3", "currency": "GBP"})
+    result = await session.run()
+    assert result["quality"] == "complete"
+    receipt = result["verification"]["shopping"]
+    assert Decimal(receipt["selected_total"]["amount"]) == 74
+    assert publishable(runner(session, result), time.time())
+    changed = deepcopy(result)
+    changed["products"][0]["shipping_rate"]["value"] = "0"
+    assert not publishable(runner(session, changed), time.time())
+    receipt["selected_total"]["amount"] = "72"
+    assert not publishable(runner(session, result), time.time())
+
+
+@pytest.mark.parametrize("original,combined,lower,shipping", [
+    ("priced above £12 and under £40 each", False, "12", ""),
+    ("with a combined price under £40", True, None, ""),
+    ("under £40 each including shipping", False, None, "include"),
+    ("under £40 with free shipping", False, None, "free"),
+])
+def test_budget_only_revision_keeps_cost_basis(original, combined, lower, shipping):
+    goal = f"Find two fountains {original}."
+    start = context(goal, [], country="GB")
+    prior = turn("first", goal, country="GB", memory=saved(start))
+    change = "Change my budget to under £35."
+    active = context(change, [prior])
+    assert not active["unresolved"]
+    effective = shopping_question(change, active, "follow_up")
+    terms = pricing(effective, "GB")
+    assert terms.upper.strict and terms.upper.value == 35
+    assert (terms.combined, terms.freight) == (combined, shipping)
+    assert (str(terms.lower.value) if terms.lower else None) == lower
