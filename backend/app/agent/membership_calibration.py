@@ -50,6 +50,8 @@ def distribution(features: dict[str, float]) -> tuple[float, ...]:
 
 def verdict(features, scores, audience="match", category_support=False):
     """Reject ungrounded proposals even when the category frame scores high."""
+    if features.get("missing_recipient"):
+        return "unknown"
     different, unresolved, member = scores
     if unresolved >= .55:
         if category_support and different < .10:

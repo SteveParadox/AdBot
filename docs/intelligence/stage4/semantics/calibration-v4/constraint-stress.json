@@ -1,0 +1,98 @@
+[
+  {
+    "catalog": "quiet",
+    "subjects": ["study rooms without a reservation", "private meeting spaces with a projector"],
+    "records": [
+      ["Curio", "Study rooms without a reservation. Turn up, take a desk and work quietly. Groups and calls are prohibited.", "match", "nonmatch"],
+      ["Nook", "Small reading rooms are available on a walk-in basis. A separate meeting room can be booked with a ceiling projector and seats six in private.", "match", "match"],
+      ["Fable", "A room for silent study. Our librarians can explain how to obtain a key. Meetings are not permitted.", "unknown", "nonmatch"],
+      ["Clover", "Reserve your slot in advance. Your group gets a private room with a projector, whiteboard and coffee.", "nonmatch", "match"],
+      ["Nestor", "A map of libraries showing the wait for desk space, study booths and private conference rooms.", "nonmatch", "nonmatch"],
+      ["Perch", "Exclusive hire of our boardroom includes presentation equipment. The room is reserved for groups, never individual study.", "nonmatch", "unknown"]
+    ]
+  },
+  {
+    "catalog": "craft",
+    "subjects": ["furniture restorers who collect from customers", "a workshop that teaches upholstery"],
+    "records": [
+      ["Ashfield", "We repair damaged wooden tables and chairs. Our driver will pick up your furniture at home and bring it back when we finish.", "match", "nonmatch"],
+      ["Brocade", "Learn to replace the padding and fabric on old seats in a two-day practical class at our studio.", "nonmatch", "match"],
+      ["Quince", "We restore furniture, with free collection from your address. Our weekend workshop teaches upholstery on your own side chair.", "match", "match"],
+      ["Oak", "Fabric delivery for people taking upholstery courses and for furniture restorers who collect from customers.", "nonmatch", "nonmatch"],
+      ["Drake", "Repairs and refinishing for heirloom furniture. Transport arrangements depend on location.", "unknown", "nonmatch"],
+      ["Sycamore", "Woodwork and textile classes at our workshop. Ask for the latest list of topics.", "nonmatch", "unknown"]
+    ]
+  },
+  {
+    "catalog": "signals",
+    "subjects": ["network switches for outdoor use", "indoor wireless access points"],
+    "records": [
+      ["Pike", "An Ethernet switch in a weatherproof enclosure. Mount it directly on an outdoor post to connect eight wired devices.", "match", "nonmatch"],
+      ["Gem", "Provides Wi-Fi inside the office. Connect the ceiling unit by cable to a separately supplied network switch.", "nonmatch", "match"],
+      ["Lane", "Indoor wireless access point with a four-port switch. The unit must stay dry and cannot be used outdoors.", "nonmatch", "match"],
+      ["Orca", "Outdoor-rated network switch. It powers access points in a neighboring building over the Ethernet cable.", "match", "nonmatch"],
+      ["Sail", "A replacement ceiling bracket for wireless access points, supplied with screws and a fitting guide.", "nonmatch", "nonmatch"],
+      ["Glimmer", "We offer eight-port switches and wireless access points. Our ordering desk can check the environmental rating of each model.", "unknown", "unknown"]
+    ]
+  },
+  {
+    "catalog": "transport",
+    "subjects": ["ferries that carry cars", "passenger boats with overnight cabins"],
+    "records": [
+      ["Aster", "Drive your car on board at the quay and cross the channel in fifteen minutes. No sleeping berths are provided.", "match", "nonmatch"],
+      ["Carbon", "Our foot-passenger ship sails at night. Sleep in a private cabin and arrive in time for breakfast.", "nonmatch", "match"],
+      ["Fin", "We operate car ferries on this route. Both vessels take passengers and offer overnight cabins.", "match", "match"],
+      ["Cress", "Insurance for cars carried aboard ferries. Optional cover for baggage left in a ship's cabin.", "nonmatch", "nonmatch"],
+      ["Wisp", "A passenger ferry with overnight sailings and space for cars. Call to discuss sleeping arrangements.", "match", "unknown"],
+      ["Drum", "Passenger boats with overnight cabins for the evening crossing. Vehicle access is still under review.", "unknown", "match"]
+    ]
+  },
+  {
+    "catalog": "theater",
+    "subjects": ["wheelchair accessible theaters", "theaters with sign language interpretation"],
+    "records": [
+      ["Monarch", "Roll straight from the street to a reserved wheelchair spot in the auditorium. All performances are spoken only.", "match", "nonmatch"],
+      ["Lark", "Our theater offers signed performances twice a week. All seats are at the top of a staircase and cannot be reached in a wheelchair.", "nonmatch", "match"],
+      ["Curve", "A theater with a step-free route to wheelchair seating. An interpreter signs every performance from the side of the stage.", "match", "match"],
+      ["Kestrel", "We sell interpreting headsets to venues and run accessibility audits for theaters.", "nonmatch", "nonmatch"],
+      ["Blue Room", "Our theater welcomes everyone. Contact the box office for current access information.", "unknown", "unknown"],
+      ["Cameo", "Stair access only. Our theater plans to offer sign language interpretation in a future season. There is none at present.", "nonmatch", "nonmatch"]
+    ]
+  },
+  {
+    "catalog": "library",
+    "subjects": ["newspaper archives with full text search", "historical newspaper digitization services"],
+    "records": [
+      ["Kingfisher", "Search the complete text of regional newspapers from 1880 to 1940 and read the scanned pages in our online collection.", "match", "nonmatch"],
+      ["Quartz", "Send us old newspaper issues. Our operators scan each page and deliver the digital files directly to you. We do not host a collection.", "nonmatch", "match"],
+      ["Campus", "We digitize old newspapers for libraries. Our own archive lets readers search the full text of a century of local papers.", "match", "match"],
+      ["Almanac", "An archive of local papers searchable by publication date and issue number only.", "nonmatch", "nonmatch"],
+      ["Cinder", "Find historical newspapers online in our searchable collection. Contact a librarian for the list of searchable fields.", "unknown", "nonmatch"],
+      ["Prism", "Training for technicians who digitize historical newspapers and build searchable online archives.", "nonmatch", "nonmatch"]
+    ]
+  },
+  {
+    "catalog": "wildlife",
+    "subjects": ["cameras that record at night", "motion sensors without a camera"],
+    "records": [
+      ["Grove", "The trail camera uses infrared light to capture video in complete darkness whenever an animal moves.", "match", "nonmatch"],
+      ["Dune", "A motion detector with no camera. It sends a radio signal to an external recording device.", "nonmatch", "match"],
+      ["Fen", "We sell cameras that record at night. Our catalog also includes standalone motion sensors without a camera.", "match", "match"],
+      ["Reed", "Plastic cases for wildlife cameras and brackets to mount motion detectors on trees.", "nonmatch", "nonmatch"],
+      ["Loam", "Digital wildlife camera with a built-in motion sensor. Check with the manufacturer about low-light performance.", "unknown", "nonmatch"],
+      ["Binocular", "Daylight photographs only. Our camera shuts down after sunset.", "nonmatch", "nonmatch"]
+    ]
+  },
+  {
+    "catalog": "records",
+    "subjects": ["a service to type handwritten notes for me", "software I can use to transcribe handwriting myself"],
+    "records": [
+      ["Calliope", "Upload your notebook scans. A typist reads each page and sends you an editable document within a week.", "match", "nonmatch"],
+      ["Bracket", "Use this desktop application to turn your own handwritten pages into editable text. You run the conversion locally.", "nonmatch", "match"],
+      ["Teal", "Hire our team to type your handwritten notes or use our software to recognize the handwriting on your computer yourself.", "match", "match"],
+      ["Coda", "A holder for notes beside the keyboard, designed for typists transcribing handwriting and people using recognition software.", "nonmatch", "nonmatch"],
+      ["Ledger", "Handwriting transcription for researchers and students. Ask who enters the text and what equipment is included.", "unknown", "unknown"],
+      ["Larch", "Our historians compare signatures and verify ownership of old letters. We never transcribe manuscripts or supply software.", "nonmatch", "nonmatch"]
+    ]
+  }
+]

@@ -1,0 +1,88 @@
+{
+  "revision": "9090835678053718a2ca9fbc4aa1cf203fe48cc7",
+  "policy": "membership-v3",
+  "review_policy": "paired-v7",
+  "asset": "membership-v1-596d35055680d64f",
+  "ai_provider": "disabled",
+  "inputs": {
+    "constraint-stress.json": "8d77b19393968127fa69be3ca5098f213127fae2582cf8489710bd98b5f52469"
+  },
+  "limits": {
+    "batch_rows": 64,
+    "pairs": 512,
+    "seconds": 180
+  },
+  "feature_schema": [
+    "assertion",
+    "scope_gap",
+    "denial",
+    "limited_claim",
+    "detail",
+    "promotional",
+    "offering",
+    "function",
+    "role_contradiction",
+    "role_entailment",
+    "role_neutral",
+    "reverse_contradiction",
+    "reverse_entailment",
+    "reverse_neutral",
+    "suffix_contradiction",
+    "suffix_entailment",
+    "suffix_neutral",
+    "focus_contradiction",
+    "focus_entailment",
+    "focus_neutral"
+  ],
+  "source_digests": {
+    "classification": "4b47929686a00400892d71d368ae331c7589cb5a0992fd9d5a6a8e29fc7ecc9a",
+    "evidence_roles": "c657bd9e1291a6c6f501119acd4e2abdd56903e8bab09806cc4254d0f9d9a05c",
+    "membership": "7203c55daed641eaac1e1efa6f7b8311301c3f10536835ed74efdbf89493f1b0",
+    "membership_calibration": "416b9a2c24f1ca4778b942860ab7f70c1c4fddc57202b2e39016f6f28393851e",
+    "membership_signals": "2f7a3b443586fc6820bd149e2a099d916622543974c3c6b6330fbbf6620f0e57",
+    "offline_nli": "4ea603cf4627c88b162ab25b0090a10599241cb056901f4c2e83f197df7490bf",
+    "routing": "b7fda0f7d25593b4960df27981219c38e77dc630905410039c98fcacf0bb1db6"
+  },
+  "python": "3.12.14",
+  "system": [
+    "Linux",
+    "x86_64"
+  ],
+  "packages": {
+    "numpy": "2.2.6",
+    "onnxruntime": "1.22.1",
+    "tokenizers": "0.22.2"
+  },
+  "batches": [
+    {
+      "panel": "stress",
+      "start": 0,
+      "rows": 64,
+      "wall_s": 22.68,
+      "cpu_s": 18.962,
+      "process_peak_rss_kib_linux": 904184,
+      "asset": "membership-v1-596d35055680d64f",
+      "pairs": 244,
+      "cache_hits": 0,
+      "tokens": 8300,
+      "cpu_ms": 18724,
+      "elapsed_ms": 22471,
+      "unavailable": 0
+    },
+    {
+      "panel": "stress",
+      "start": 64,
+      "rows": 32,
+      "wall_s": 6.639,
+      "cpu_s": 6.52,
+      "process_peak_rss_kib_linux": 904184,
+      "asset": "membership-v1-596d35055680d64f",
+      "pairs": 122,
+      "cache_hits": 0,
+      "tokens": 4123,
+      "cpu_ms": 6396,
+      "elapsed_ms": 6537,
+      "unavailable": 0
+    }
+  ]
+}

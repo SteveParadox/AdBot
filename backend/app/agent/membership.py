@@ -10,12 +10,12 @@ from .classification import (
 )
 from .evidence_roles import has_denial, label_needs_review, secondary_role, status_only
 from .membership_calibration import distribution, log_odds, verdict
-from .membership_signals import Reading, read, supporting_claims
+from .membership_signals import Reading, principal_offer, read, recipient_missing, supporting_claims
 from .offline_nli import COUNTER, LocalInference, Unavailable, installed
 from .routing import literal_category, literal_tag, words
 
 
-POLICY_VERSION = "membership-v3.1"
+POLICY_VERSION = "membership-v4.1"
 
 
 def _result(item, verdict="unknown", evidence="", method="insufficient"):
@@ -53,9 +53,16 @@ def _article(phrase):
 
 
 def _kind(subject):
-    head, preposition, audience = subject.partition(" for ")
+    # Only inflect a nominal head. A final word can also be the object
+    # of a relative clause or a preposition.
+    terms = subject.split()
+    if (re.match(r"^(?:a|an|the) ", subject) or re.search(r" (?:i|we|you|that|which|who|whose) ", subject)
+            or any(next_word.endswith(("ing", "ed")) and len(_forms(word)) > 1
+                   for word, next_word in zip(terms, terms[1:]))):
+        return subject
+    head = re.split(r" (?:for|with|without|of|near|on|to|in|by|at|from) ", subject, maxsplit=1)[0]
     singular = min(_forms(head), key=lambda word: (len(word), word))
-    return f"{_article(singular)} {singular}{preposition}{audience}"
+    return f"{_article(singular)} {singular}{subject[len(head):]}"
 
 
 def role_claim(subject):
@@ -130,7 +137,11 @@ def prepare(item):
         if explicit == "match" and quote and (
                 positive or (not denied and quote == label and not label_needs_review(description, subject))):
             return _result(item, "match", quote, "direct")
-    if has_denial(subject) and not reading.features["assertion"]:
+    remaining = subject
+    for relation, value in reading.conditions:
+        if relation == "without":
+            remaining = remaining.replace(f" without {value}", " ", 1)
+    if has_denial(remaining) and not reading.features["assertion"]:
         return _result(item)
     if label and _label_only(description) and not denied:
         if reading.features["scope_gap"] or set(words(label)) < set(words(subject)):
@@ -150,7 +161,7 @@ def prepare(item):
         return _result(item, method="conflict")
     separate = ""
     if not category and not any(reading.features[k] for k in ("scope_gap", "assertion", "denial", "limited_claim")):
-        separate = supporting_claims(description, subject, other)
+        separate = supporting_claims(description, subject, other) or principal_offer(description, subject)
     return Review(subject, description, reading, False, category, separate)
 
 
@@ -168,20 +179,32 @@ def _label_verdict(model, review):
 
 def _scope(model, review):
     description, reading = review.evidence, review.reading
-    target = f"This offering is intended for {reading.audience}."
-    if not reading.requirement:
-        claim = target
-    elif re.match(r"^(?:i|we|you|they|one) ", reading.requirement):
-        claim = f"{reading.requirement.capitalize()} {review.subject}."
-    else:
-        claim = f"They {reading.requirement}."
+    if reading.unbounded_distance:
+        return "unknown"
+    checks = [("This can be used without " if word == "without" else "It is near ") + value + "."
+              for word, value in reading.conditions]
+    if reading.requirement:
+        if re.match(r"^(?:i|we|you|they|one) ", reading.requirement):
+            checks.append(f"{reading.requirement.capitalize()} {review.subject}.")
+        else:
+            checks.append(f"They {reading.requirement}.")
+    # In a request to carry out work for the speaker, verify who does
+    # the work. A direct recipient inquiry tests eligibility instead.
+    commissioned = reading.audience in {"me", "us"} and bool(re.search(r"\bto [\w'-]+ ", review.subject))
+    if commissioned:
+        checks.append("They perform the work for a customer.")
+    elif reading.audience:
+        checks.append(f"This offering is intended for {reading.audience}.")
+    if not checks or len(checks) > 2:
+        return "unknown"
+    claim = checks[0]
     contradiction, support, _ = model.score(description, claim, COUNTER)
     if contradiction >= .95:
         return "nonmatch"
-    if reading.audience and reading.requirement:
+    if len(checks) == 2:
         # Two independent constraints consume the two available probes.
         # A strong claim about one must never make the other optional.
-        against, applicable, _ = model.score(description, target, COUNTER)
+        against, applicable, _ = model.score(description, checks[1], COUNTER)
         if against >= .95:
             return "nonmatch"
         supported = min(support, applicable) >= .20 and support > contradiction and applicable > against
@@ -191,9 +214,11 @@ def _scope(model, review):
     # A description can establish applicability without explicitly naming
     # a beneficiary. Check it from a second angle when there is some
     # evidence of intent. Keep unrelated and contradictory claims out.
-    if not reading.requirement and support >= .015:
+    if reading.audience and not commissioned and support >= .015:
         against, applicable, _ = model.score(description, f"This can serve {reading.audience}.", COUNTER)
         return "match" if applicable >= .50 and applicable > contradiction and against < .20 else "unknown"
+    if reading.conditions and reading.conditions[0][0] == "near":
+        claim = f"This takes place near {reading.conditions[0][1]}."
     if contradiction < .20 and model.score(description, claim) >= .80:
         return "match"
     return "unknown"
@@ -206,7 +231,7 @@ def _perspectives(subject):
     the unmodified request for identity and use, and never infer membership
     from either of the shorter phrases alone.
     """
-    phrase = re.split(r"\s+(?:of|for|by|from|in|with|on|to|and|or|at|that|which|who)\s+", subject, maxsplit=1)[0]
+    phrase = re.split(r"\s+(?:of|for|by|from|in|with|without|near|on|to|and|or|at|that|which|who)\s+", subject, maxsplit=1)[0]
     noun = phrase.split()
     if len(noun) < 2:
         return subject, subject
@@ -237,9 +262,11 @@ def signals(model, review):
     audience = "match"
     if features["scope_gap"]:
         audience = _scope(model, review)
+        if audience == "unknown" and recipient_missing(premise, subject, review.reading.audience):
+            features["missing_recipient"] = 1.
     elif review.supporting:
-        # Check the claimed functionality without the competing identity.
-        # These scores can challenge a verdict but never create a positive.
+        # Inspect either a separate functional claim or a primary offer
+        # without an incidental reference. Neither can create a positive.
         features["detail_offering"] = log_odds(model.score(review.supporting, f"This offering is {kind}."))
         features["detail_function"] = log_odds(model.score(review.supporting, f"You can use this as {kind}."))
     category_support = False

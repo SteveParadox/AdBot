@@ -65,6 +65,26 @@ _OTHER = _pattern(
     r"build|author|edit|become|requires?|comparing|servicing|alongside|creating|your own|choosing|teaches|"
     r"review|training|hire|based on|costs?|compared|pay|linking|users of"
 )
+# The clause after a recipient or host can describe a separate actor.
+# Keep this distinction even if that actor uses a different inflection or
+# mentions only part of the request.
+_DEPENDENT = re.compile(
+    r"\b(?:(?:for|with|by) (?:(?:a|an|the|your|their) )?(?:"
+    r"(?:separate|existing|external|third-party|another)|use (?:in|by|on|with))|"
+    r"(?:that|which) [\w'-]+s into|"
+    r"(?:for|by) (?:[\w'-]+ ){0,2}[\w'-]+(?<![sui])s (?:who|whose|that|(?:on )?[\w'-]+ing))\b"
+)
+_UNANSWERED = re.compile(
+    r"(?:^|[.!?;] )(?:please )?(?:ask|inquire|enquire|contact|call|check) [^.!?;]{0,48}"
+    r"\b(?:who|what|which|where|how|whether|about|if|to discuss)\b"
+)
+_CURRENT_OFFER = _pattern(r"offers?|includes?|provides?|sell(?:s)?|suppl(?:y|ies)")
+_NONCURRENT = _pattern(
+    r"(?:\w{3,}ed|was|were) (?:[\w'-]+ ){0,2}(?:in|during|until|before) [12]\d{3}|"
+    r"on (?:[\w'-]+ ){0,2}roadmap|proposed for|under consideration|set to launch|planned for"
+)
+_DISTANCE = _pattern(r"(?:(?:kilo)?met(?:er|re)s?|miles?|km|mi|yds?|yards?)(?: away)? from")
+_IRREALIS = _pattern(r"may|might|will|would|if|unless|could|planned|proposed|used to|pending")
 _TRANSFER = _pattern(r"(?:for|to|by|from|with) (?:[\w'-]+ ){1,5}who(?:se|m)?")
 _ACCOMPANIMENT = re.compile(
     r"^(?P<primary>[\w'-]+(?: [\w'-]+){0,4}) with (?:an?|the)(?: [\w'-]+){0,3}$"
@@ -169,14 +189,95 @@ def _conditional_identity(text, subject):
     return False
 
 
+def _noncurrent(text, subject):
+    """A dated introduction or a plan cannot establish current availability."""
+    if not _NONCURRENT.search(text):
+        return False
+    terms = _terms(subject)
+    stale = False
+    for statement in re.split(r"[.!?;]", text):
+        if not terms & _terms(statement):
+            continue
+        if not _NONCURRENT.search(statement):
+            return False
+        stale = True
+    return stale
+
+
+def recipient_missing(text, subject, audience):
+    """An unsupported recipient cannot disprove an otherwise stated identity.
+
+    Only the initial offer can establish the broader category here. Reject
+    lexical overlap in an incidental clause, an exclusion or a different
+    recipient claim. This check can only defer, never assert membership.
+    """
+    core = _terms(subject.partition(" for ")[0])
+    audience_terms = _terms(audience)
+    text = " ".join(text.casefold().split())
+    if not core or not audience_terms or audience_terms & _terms(text) or has_denial(text):
+        return False
+    primary = re.split(r"[.!?;]|\b(?:about|by|from|for|on|of|to|using|with)\b", text, maxsplit=1)[0]
+    return core <= _terms(primary)
+
+
+def _other_actor(text, subject):
+    """Does all the shared evidence concern a user or host of this item?"""
+    if _DEPENDENT.search(subject):
+        return False
+    sought = _terms(subject)
+    for match in _DEPENDENT.finditer(text):
+        before = text[:match.start()]
+        if not _terms(before) or sought & _terms(before):
+            continue
+        complement = text[match.end():]
+        clause, *rest = re.split(r"[.!?;]|\b(?:but|also|however)\b", complement, maxsplit=1)
+        if rest and sought & _terms(rest[0]):
+            continue
+        if len(sought & _terms(clause)) >= 2 or _noun(subject).search(clause):
+            return True
+    return False
+
+
 def _needs_detail(text):
     for clue in _NEEDS_DETAIL.finditer(text):
+        # A current offer can be delivered on demand. Do not infer a
+        # present offer from an open question or an unfulfilled condition.
+        if clue[0] in {"on request", "upon request"}:
+            lead = re.split(r"[.!?;]", text[:clue.start()])[-1]
+            if _CURRENT_OFFER.search(lead) and not _IRREALIS.search(lead) and not has_denial(lead):
+                continue
         # A prediction about an uncertain event can itself be a present
         # capability. Uncertainty about deployment still vetoes the claim.
         if clue[0] in {"could", "might", "expected to"} and _EVENT.search(text[:clue.start()]):
             continue
         return True
     return False
+
+
+def principal_offer(text, subject):
+    """Challenge a reference that appears only in a dependent noun phrase.
+
+    The subject of the first assertion can differ from what it is for.
+    A purpose clause or a second independent offer can describe an actual
+    function. Keep the whole text in those cases. A shorter phrase can
+    only dispute an assessment made against the complete observation.
+    """
+    first, *rest = re.split(r"(?<=[.!?;])\s+", text, maxsplit=1)
+    terms = _terms(subject)
+    if rest and (_COOFFER.search(rest[0]) or terms & _terms(rest[0])):
+        return ""
+    link = re.search(r"\bfor (?:use (?:in|on|with) )?", first, re.I)
+    if not link:
+        return ""
+    principal = re.sub(r",\s*[\w'-]+ed$", "", first[:link.start()].rstrip())
+    dependent = first[link.end():].strip(" .;").casefold()
+    if not _terms(principal) or terms & _terms(principal) or not terms & _terms(dependent):
+        return ""
+    if link[0].casefold() == "for " and (
+        len(_forms(dependent)) < 2 or re.match(r"^[\w'-]+ing\b", dependent)
+    ):
+        return ""
+    return principal
 
 
 def supporting_claims(text, subject, other_identity):
@@ -260,7 +361,10 @@ def _conflicting(text, denied, mention, *, direct, secondary, subject=""):
         return False
     if mention and incompatible and denied:
         return True
+    # Shared pieces of unrelated hyphenated words are not repeated claims.
     repeated = (_terms(first) & _terms(second)) - {"item", "model", "one", "product", "service"}
+    for part in (first, second):
+        repeated &= {_stem(value) for value in re.findall(r"[\w'-]+", part)}
     reversed_claim = mention and mention.start() > len(first) and has_denial(first)
     if (mention and not secondary and repeated & _terms(mention[0])
             and has_denial(second) and _EXCLUSIVE.search(second)):
@@ -270,6 +374,57 @@ def _conflicting(text, denied, mention, *, direct, secondary, subject=""):
         # of that object reinforce one another.
         return False
     return bool(reversed_claim or (denied and repeated and not _EXCLUSIVE.search(text)))
+
+
+_CONDITION = re.compile(r"(?:^| )(without|near) (.+?)(?= (?:without|near|for) |[.!?;,]|$)")
+
+
+def _requirements(objective, subject):
+    """Extract conditions without shortening the subject used for inference."""
+    # A relative pronoun must attach to this occurrence of the subject.
+    # A new question can begin with the same word. Preserve sentence
+    # boundaries here, while retaining standalone recipient fragments.
+    span = re.search(rf"(?<!\w){re.escape(subject)}(?!\w)", objective) if subject else None
+    suffix = objective[span.end():].lstrip(" ,") if span else ""
+    relative = re.match(r"^(?:that|which|who) ([^.!?;\n]+)", suffix)
+    fragment = suffix.lstrip(".!?; ")
+    if fragment.startswith(("for ", "without ", "near ")):
+        fragment = re.split(r"[.!?;,]", fragment, maxsplit=1)[0]
+    else:
+        fragment = ""
+    audiences = []
+    for phrase in (subject, fragment):
+        value = (" " + phrase).partition(" for ")[2]
+        if value:
+            audiences.append(re.split(r" (?:without|near) ", value, maxsplit=1)[0])
+    target = (subject + " " + fragment).strip()
+    conditions = tuple((m[1], m[2].strip()) for m in _CONDITION.finditer(target))
+    return tuple(dict.fromkeys(audiences)), relative[1] if relative else "", conditions
+
+
+def _unbounded_distance(text, conditions):
+    # A stated distance supplies no cutoff for a qualitative proximity
+    # requirement. Withhold a positive while allowing independent exclusion.
+    for relation, value in conditions:
+        if relation == "near" and value and len(value) <= 160:
+            location = _noun(value)
+            if any(location.match(text[marker.end():].lstrip()) for marker in _DISTANCE.finditer(text)):
+                return True
+    return False
+
+
+def _required(text, exception):
+    # A declaration of necessity conflicts with an explicit omission.
+    noun = _noun(re.sub(r"^(?:a|an|the|any) ", "", exception))
+    for clause in re.split(r"[.!?;]", text):
+        for match in noun.finditer(clause):
+            before = clause[:match.start()].rstrip()
+            if not has_denial(before) and (
+                re.search(r"\b(?:requires?|only with)(?: (?:a|an|the))?$", before)
+                or re.match(r"^(?: is| are)? (?:required|mandatory|compulsory)\b", clause[match.end():])
+            ):
+                return True
+    return False
 
 
 @dataclass(frozen=True)
@@ -282,22 +437,20 @@ class Reading:
     explicit_offer: bool
     audience: str
     requirement: str
+    conditions: tuple[tuple[str, str], ...]
+    unbounded_distance: bool
     features: dict[str, float]
 
 
 def read(item, subject):
     text = " ".join((item.get("description") or "").casefold().split())
     objective = " ".join((item.get("objective") or "").casefold().split())
-    suffix = objective.partition(subject)[2].strip(".,!? ")
-    qualified = subject.partition(" for ")[2]
-    requested = re.split(r"[.!?;,\n]", suffix[4:], maxsplit=1)[0] if suffix.startswith("for ") else ""
-    audiences = tuple(dict.fromkeys(value for value in (qualified, requested) if value))
-    relative = re.match(r"^(?:that|which|who) ([^.!?;\n]+)", suffix)
-    requirement = relative[1] if relative else ""
+    subject = " ".join(subject.casefold().split())
+    audiences, requirement, conditions = _requirements(objective, subject)
     seen = _terms(text)
-    missing = [value for value in audiences if _terms(value) - seen]
+    missing = [value for value in audiences if value in {"me", "us"} or _terms(value) - seen]
     audience = next(iter(missing or audiences), "")
-    missing_scope = bool(requirement or missing)
+    missing_scope = bool(requirement or missing or conditions)
     noun = _noun(subject)
     mention = noun.search(text)
     lead = re.split(r"[.!?;]", text[:mention.start()])[-1].strip() if mention else ""
@@ -315,7 +468,8 @@ def read(item, subject):
     external = bool(_OTHER.search(relation) or _TRANSFER.search(lead.rsplit(",", 1)[-1]))
     tail = text[mention.end():] if mention else ""
     has_boundary = re.match(
-        r"$|[.,;:!?]|\s+(?:for|with|that|which|and|or|from|by|to|in|as|including|combined|included|together)\b",
+        r"$|[.,;:!?]|\s+(?:for|with|that|which|and|or|from|by|to|in|as|including|combined|included|together|"
+        r"works? with|connects? to|integrates? with|fits? (?:on|into))\b",
         tail,
     )
     joint = lead.endswith(" and") and _COMBINATION.match(tail) and not role
@@ -327,7 +481,15 @@ def read(item, subject):
     conditional = "if" in text and _conditional_identity(text, subject)
     incomplete = bool(conditional or _PREREQUISITE.search(text) or "?" in text or status_only(text) or _needs_detail(text)
                       or len(missing) > 1 or any(_topic_only(text, value) for value in audiences))
-    secondary = external or bool(role and not direct and not incomplete)
+    if not direct and (missing_scope or _terms(subject) - seen) and _UNANSWERED.search(text):
+        incomplete = True
+    if len(conditions) + bool(requirement) + bool(audience) > 2 or any(
+        not value or len(value) > 160 for _, value in conditions
+    ):
+        incomplete = True
+    unbounded_distance = _unbounded_distance(text, conditions)
+    incomplete = incomplete or _noncurrent(text, subject)
+    secondary = external or bool(not direct and not incomplete and (role or _other_actor(text, subject)))
     conflict = retracted(text) or _conflicting(text, denied, mention, direct=direct, secondary=secondary, subject=subject)
     weak = bool(_PROMOTIONAL.search(lead if direct else text))
     explicit = bool(direct and offer and not denied and not role and
@@ -351,4 +513,11 @@ def read(item, subject):
         "promotional": float(weak),
     }
     excluded_audience = any(_excludes_audience(text, value) for value in audiences)
-    return Reading(conflict, incomplete, secondary, excluded, excluded_audience, explicit, audience, requirement, features)
+    for relation, value in conditions:
+        if relation == "without" and len(value) <= 160 and _required(text, value):
+            if "without " + value in text:
+                conflict = True
+            else:
+                excluded = True
+    return Reading(conflict, incomplete, secondary, excluded, excluded_audience, explicit, audience, requirement,
+                   conditions, unbounded_distance, features)
