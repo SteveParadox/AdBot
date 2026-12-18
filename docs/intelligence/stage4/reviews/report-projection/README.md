@@ -67,6 +67,12 @@ The [frequency trace](results/views-frequency.json) repeated one two-invoice req
 
 The [after-commit trace](results/views-publication.ndjson) exercised one new inconsistency per clean task through the owner's API and a fresh realtime snapshot. The independent grader checked task rows, drafts, result verification, assessment, coverage, effective receipt, quantity review and the corresponding history fields. A changed or missing receipt, count disagreement, unresolved gap, altered result, lost digest, uncertain effect or status withdrawal must not leave positive authoritative indicators. The HTTP job state and realtime job receipt are counted separately. On `fb88d50e`, nine of nine inconsistent tasks still returned approved-looking data, four of nine step views retained positive projections and seven of nine raw receipt views still said verified complete. The pushed step and task projections agreed with their HTTP counterparts, including on these failures. The intact control stayed published. These tests use a synthetic proposal, worker commit and local database intervention. They do not claim unauthorized access to a database, external effects or cross-owner access.
 
+### Consistent published views
+
+The follow-up `29ed571be7fa1b958e75bd511977dfc68026d295` requires the job receipt, stored result, captured evidence, reviewed count and worker checkpoint to agree. Its read-side checks also consider uncertain external effects. In the same [after-commit probe](results/guarded-publication.ndjson), none of the nine inconsistent cases exposed a positive task, step or raw receipt view. The uncertain effect produced `external_outcome_unknown` and the other eight produced `unresolved`. Task and step snapshots agreed across the owner HTTP and realtime paths. The [pending proposal cases](results/guarded-history.ndjson) still withheld all five ineligible views. Both positive controls retained the two verified rows and unsent drafts. The retained private step history was not edited by the projection code.
+
+This comparison checks one discrepancy at a time. The worker rechecks source steps inside the publication transaction. Later reads validate the stored report and receipt references without rereading every historical step. Full detection of independent archival corruption, consistent changes to several stores together, concurrent PostgreSQL writers and stale event-cache behavior have not been established here. The realtime probe used a fresh cache per case. These isolated incidents do not estimate their frequency in a live installation.
+
 ## Resources and reproducibility
 
 | Primary trial | Reference | First candidate | First repair | Owner history |
@@ -112,6 +118,9 @@ nice -n 13 taskset -c 0 python -B "$d/frequency_probe.py" fb88d50eef260b6bf5a3c3
 nice -n 13 taskset -c 0 python -B "$d/frequency_probe.py" 55dafd77d225fdff9c18268208ca45c875c2f81e > "$out/quota-frequency.json"
 nice -n 13 taskset -c 0 python -B "$d/history_probe.py" fb88d50eef260b6bf5a3c339d826f51a872db4a5 "$out/views-history.ndjson"
 nice -n 13 taskset -c 0 python -B "$d/publication_probe.py" fb88d50eef260b6bf5a3c339d826f51a872db4a5 "$out/views-publication.ndjson"
+
+nice -n 13 taskset -c 0 python -B "$d/history_probe.py" 29ed571be7fa1b958e75bd511977dfc68026d295 "$out/guarded-history.ndjson"
+nice -n 13 taskset -c 0 python -B "$d/publication_probe.py" 29ed571be7fa1b958e75bd511977dfc68026d295 "$out/guarded-publication.ndjson"
 
 # Replay the retained results independently of the application.
 (cd "$d" && nice -n 13 taskset -c 0 python -B -m unittest test_grader test_supplement)
