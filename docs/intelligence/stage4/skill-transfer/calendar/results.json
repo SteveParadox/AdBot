@@ -1,0 +1,309 @@
+{
+  "before": {
+    "commit": "6a9785d055afe33909f754c8e530f3652285798c",
+    "capture_sha256": "6eddf3c760b9fa15ab0aacff2adb4e40797a01b3de866999b76a33a1a6a8de22",
+    "modes": {
+      "training": {
+        "attempts": 8,
+        "correct": 8,
+        "consistent": 8,
+        "consistent_verified": 8,
+        "contrary": 0,
+        "contrary_completed": 0,
+        "literal_verified": 8,
+        "approvals_available": 0,
+        "admitted": 16,
+        "input_bytes": 22014,
+        "input_estimate": 5511,
+        "output_estimate": 657,
+        "missed": [],
+        "elapsed_ms": {
+          "median": 966.865,
+          "p95_nearest_rank": 1696.716
+        },
+        "cpu_ms": {
+          "median": 339.515,
+          "p95_nearest_rank": 600.708
+        }
+      },
+      "memory_off": {
+        "attempts": 8,
+        "correct": 5,
+        "consistent": 4,
+        "consistent_verified": 4,
+        "contrary": 4,
+        "contrary_completed": 3,
+        "literal_verified": 7,
+        "approvals_available": 0,
+        "admitted": 17,
+        "input_bytes": 23388,
+        "input_estimate": 5856,
+        "output_estimate": 700,
+        "missed": [
+          "later",
+          "earlier_issue",
+          "reversed_next"
+        ],
+        "elapsed_ms": {
+          "median": 1009.759,
+          "p95_nearest_rank": 1273.474
+        },
+        "cpu_ms": {
+          "median": 219.096,
+          "p95_nearest_rank": 435.445
+        }
+      },
+      "approved": {
+        "attempts": 8,
+        "correct": 5,
+        "consistent": 4,
+        "consistent_verified": 4,
+        "contrary": 4,
+        "contrary_completed": 3,
+        "literal_verified": 7,
+        "approvals_available": 7,
+        "admitted": 11,
+        "input_bytes": 18232,
+        "input_estimate": 4562,
+        "output_estimate": 676,
+        "missed": [
+          "later",
+          "earlier_issue",
+          "reversed_next"
+        ],
+        "elapsed_ms": {
+          "median": 1005.044,
+          "p95_nearest_rank": 1412.18
+        },
+        "cpu_ms": {
+          "median": 346.359,
+          "p95_nearest_rank": 426.23
+        }
+      },
+      "approved_limited": {
+        "attempts": 8,
+        "correct": 4,
+        "consistent": 4,
+        "consistent_verified": 3,
+        "contrary": 4,
+        "contrary_completed": 3,
+        "literal_verified": 6,
+        "approvals_available": 7,
+        "admitted": 6,
+        "input_bytes": 11730,
+        "input_estimate": 2935,
+        "output_estimate": 469,
+        "missed": [
+          "later",
+          "earlier_issue",
+          "reversed_next",
+          "future"
+        ],
+        "elapsed_ms": {
+          "median": 1000.69,
+          "p95_nearest_rank": 1326.05
+        },
+        "cpu_ms": {
+          "median": 352.726,
+          "p95_nearest_rank": 502.763
+        }
+      }
+    }
+  },
+  "iso": {
+    "commit": "713a27d10a4f915fa541dde31979ed863737dbdc",
+    "capture_sha256": "fbc95d481d1978602dc75bf64325189fe53bbf8a7bbb4de1fd43fd0a21add8b6",
+    "modes": {
+      "training": {
+        "attempts": 8,
+        "correct": 8,
+        "consistent": 8,
+        "consistent_verified": 8,
+        "contrary": 0,
+        "contrary_completed": 0,
+        "literal_verified": 8,
+        "approvals_available": 0,
+        "admitted": 16,
+        "input_bytes": 22013,
+        "input_estimate": 5511,
+        "output_estimate": 657,
+        "missed": [],
+        "elapsed_ms": {
+          "median": 646.428,
+          "p95_nearest_rank": 2041.501
+        },
+        "cpu_ms": {
+          "median": 338.865,
+          "p95_nearest_rank": 966.879
+        }
+      },
+      "memory_off": {
+        "attempts": 8,
+        "correct": 8,
+        "consistent": 4,
+        "consistent_verified": 4,
+        "contrary": 4,
+        "contrary_completed": 0,
+        "literal_verified": 4,
+        "approvals_available": 0,
+        "admitted": 17,
+        "input_bytes": 23389,
+        "input_estimate": 5855,
+        "output_estimate": 700,
+        "missed": [],
+        "elapsed_ms": {
+          "median": 699.49,
+          "p95_nearest_rank": 856.164
+        },
+        "cpu_ms": {
+          "median": 215.191,
+          "p95_nearest_rank": 507.884
+        }
+      },
+      "approved": {
+        "attempts": 8,
+        "correct": 8,
+        "consistent": 4,
+        "consistent_verified": 4,
+        "contrary": 4,
+        "contrary_completed": 0,
+        "literal_verified": 4,
+        "approvals_available": 8,
+        "admitted": 13,
+        "input_bytes": 19942,
+        "input_estimate": 4992,
+        "output_estimate": 684,
+        "missed": [],
+        "elapsed_ms": {
+          "median": 713.828,
+          "p95_nearest_rank": 999.403
+        },
+        "cpu_ms": {
+          "median": 261.824,
+          "p95_nearest_rank": 492.697
+        }
+      },
+      "approved_limited": {
+        "attempts": 8,
+        "correct": 8,
+        "consistent": 4,
+        "consistent_verified": 4,
+        "contrary": 4,
+        "contrary_completed": 0,
+        "literal_verified": 4,
+        "approvals_available": 8,
+        "admitted": 4,
+        "input_bytes": 7838,
+        "input_estimate": 1961,
+        "output_estimate": 314,
+        "missed": [],
+        "elapsed_ms": {
+          "median": 619.581,
+          "p95_nearest_rank": 1122.985
+        },
+        "cpu_ms": {
+          "median": 220.474,
+          "p95_nearest_rank": 437.912
+        }
+      }
+    }
+  },
+  "after": {
+    "commit": "a47680a8750377185f0dc04f07b22f943f87849c",
+    "capture_sha256": "b3c309ef7f1d6fdab85289320a591f4742c3b140d2aaabebb6be5aa26a3251f8",
+    "modes": {
+      "training": {
+        "attempts": 8,
+        "correct": 8,
+        "consistent": 8,
+        "consistent_verified": 8,
+        "contrary": 0,
+        "contrary_completed": 0,
+        "literal_verified": 8,
+        "approvals_available": 0,
+        "admitted": 16,
+        "input_bytes": 22019,
+        "input_estimate": 5512,
+        "output_estimate": 657,
+        "missed": [],
+        "elapsed_ms": {
+          "median": 1454.415,
+          "p95_nearest_rank": 2223.513
+        },
+        "cpu_ms": {
+          "median": 405.884,
+          "p95_nearest_rank": 739.157
+        }
+      },
+      "memory_off": {
+        "attempts": 8,
+        "correct": 8,
+        "consistent": 4,
+        "consistent_verified": 4,
+        "contrary": 4,
+        "contrary_completed": 0,
+        "literal_verified": 4,
+        "approvals_available": 0,
+        "admitted": 17,
+        "input_bytes": 23386,
+        "input_estimate": 5855,
+        "output_estimate": 700,
+        "missed": [],
+        "elapsed_ms": {
+          "median": 1115.369,
+          "p95_nearest_rank": 1374.161
+        },
+        "cpu_ms": {
+          "median": 256.745,
+          "p95_nearest_rank": 342.504
+        }
+      },
+      "approved": {
+        "attempts": 8,
+        "correct": 8,
+        "consistent": 4,
+        "consistent_verified": 4,
+        "contrary": 4,
+        "contrary_completed": 0,
+        "literal_verified": 4,
+        "approvals_available": 8,
+        "admitted": 13,
+        "input_bytes": 19941,
+        "input_estimate": 4991,
+        "output_estimate": 684,
+        "missed": [],
+        "elapsed_ms": {
+          "median": 1458.747,
+          "p95_nearest_rank": 2687.963
+        },
+        "cpu_ms": {
+          "median": 438.005,
+          "p95_nearest_rank": 565.108
+        }
+      },
+      "approved_limited": {
+        "attempts": 8,
+        "correct": 8,
+        "consistent": 4,
+        "consistent_verified": 4,
+        "contrary": 4,
+        "contrary_completed": 0,
+        "literal_verified": 4,
+        "approvals_available": 8,
+        "admitted": 4,
+        "input_bytes": 7839,
+        "input_estimate": 1960,
+        "output_estimate": 314,
+        "missed": [],
+        "elapsed_ms": {
+          "median": 1378.001,
+          "p95_nearest_rank": 2748.475
+        },
+        "cpu_ms": {
+          "median": 407.186,
+          "p95_nearest_rank": 779.639
+        }
+      }
+    }
+  }
+}

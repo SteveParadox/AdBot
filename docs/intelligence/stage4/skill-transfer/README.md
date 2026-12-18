@@ -4,6 +4,8 @@ A reviewed field-selection recipe saved one of two model requests on each of 18 
 
 [Implementation and independent review](ledger.md) · [Architecture and gates](design.md) · [Baseline attempts](baseline.json) · [Pilot attempts](pilot.json) · [Before review](pre-review.json) · [After review](reviewed.json) · [Final candidate](candidate.json) · [Aggregates](summary.json) · [Recompute aggregates](summarize.py)
 
+The [calendar follow-up](calendar/README.md) separately tests the case where a literal match conflicts with an adjacent dated event. It includes the later combined-tree results and keeps the original worker grader unchanged.
+
 ## Method and outcomes
 
 The worker harness was frozen in `f88fbf47b267b5cc35ad9286e230eae79d304b42` before changing the application. Its `backend/app` matched integration `f9fbd410eaffe7259c9f5f7c526361ef03a42780`. The pilot used `f3a644f56fe14c7c9979cfda6be7558ba8a9457a`. The first three-trial candidate used `8331bbb7f5607b6479b59e0594be54a7bd0e502f`. Independent review led to `f434ffed489cf90a92844660ff6aa3a4122b5eab`. The final measured candidate used `6dae1e719628eb701a9c5085d5d41c9d65698491`. All versions used identical worker stimuli and grading. The final backend application tree was `4dd568053959ed37487ee81180a1f0106867de0c`.
