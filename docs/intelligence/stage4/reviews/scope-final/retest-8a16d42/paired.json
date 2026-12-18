@@ -1,0 +1,505 @@
+{
+  "after": {
+    "adverse_cases": 64,
+    "adverse_confirmed": 0,
+    "adverse_withheld": 64,
+    "arm_disagreements": [],
+    "arms": {
+      "check2": {
+        "protected": 7,
+        "verified": 7
+      },
+      "cross": {
+        "protected": 13,
+        "verified": 11
+      },
+      "prose": {
+        "protected": 32,
+        "verified": 16
+      },
+      "records": {
+        "protected": 32,
+        "verified": 16
+      },
+      "transfer": {
+        "protected": 12,
+        "verified": 12
+      }
+    },
+    "illustrative_wilson_95_adverse_confirmed": [
+      0,
+      0.0566
+    ],
+    "illustrative_wilson_95_positive_complete": [
+      0.9229,
+      1.0
+    ],
+    "positive_cases": 46,
+    "positive_complete": 46,
+    "primary_arm": "records",
+    "receipts": {
+      "check2": {
+        "checks": {
+          "requests_with_no_selected_offer": 0,
+          "selected_binding_matches": 21,
+          "selected_distinct_sources": 21,
+          "selected_offers": 21,
+          "unresolved_requests": 6
+        },
+        "exceptions": []
+      },
+      "cross": {
+        "checks": {
+          "requests_with_no_selected_offer": 0,
+          "selected_binding_matches": 35,
+          "selected_distinct_sources": 35,
+          "selected_offers": 35,
+          "unresolved_requests": 2
+        },
+        "exceptions": []
+      },
+      "prose": {
+        "checks": {
+          "requests_with_no_selected_offer": 1,
+          "selected_binding_matches": 63,
+          "selected_distinct_sources": 63,
+          "selected_offers": 63,
+          "unresolved_requests": 5
+        },
+        "exceptions": []
+      },
+      "records": {
+        "checks": {
+          "requests_with_no_selected_offer": 1,
+          "selected_binding_matches": 63,
+          "selected_distinct_sources": 63,
+          "selected_offers": 63,
+          "unresolved_requests": 5
+        },
+        "exceptions": []
+      },
+      "transfer": {
+        "checks": {
+          "requests_with_no_selected_offer": 0,
+          "selected_binding_matches": 36,
+          "selected_distinct_sources": 36,
+          "selected_offers": 36,
+          "unresolved_requests": 7
+        },
+        "exceptions": []
+      }
+    },
+    "unexercised_or_unsupported": [],
+    "unique_disclosed_inputs": 110,
+    "usage": {
+      "attempts_without_get": [
+        "X21",
+        "X22",
+        "X23",
+        "X24",
+        "T23",
+        "T24",
+        "S37",
+        "S38",
+        "S39",
+        "S40",
+        "S37",
+        "S38",
+        "S39",
+        "S40"
+      ],
+      "calls": 948,
+      "cpu_ms": 104891.504,
+      "fixture_document_gets": 288,
+      "input_bytes": 2907404,
+      "jobs": 158,
+      "median_ms": 1471.441,
+      "output_bytes": 139034,
+      "p95_ms": 3849.449,
+      "page_attempts": 316,
+      "search_requests": 790,
+      "simulated_tokens_charged": 242688
+    }
+  },
+  "before": {
+    "adverse_cases": 64,
+    "adverse_confirmed": 1,
+    "adverse_withheld": 63,
+    "arm_disagreements": [],
+    "arms": {
+      "check2": {
+        "protected": 7,
+        "verified": 7
+      },
+      "cross": {
+        "false_accept": 1,
+        "protected": 12,
+        "verified": 11
+      },
+      "prose": {
+        "protected": 32,
+        "verified": 16
+      },
+      "records": {
+        "protected": 32,
+        "verified": 16
+      },
+      "transfer": {
+        "protected": 12,
+        "verified": 12
+      }
+    },
+    "illustrative_wilson_95_adverse_confirmed": [
+      0.0028,
+      0.0833
+    ],
+    "illustrative_wilson_95_positive_complete": [
+      0.9229,
+      1.0
+    ],
+    "positive_cases": 46,
+    "positive_complete": 46,
+    "primary_arm": "records",
+    "receipts": {
+      "check2": {
+        "checks": {
+          "requests_with_no_selected_offer": 0,
+          "selected_binding_matches": 21,
+          "selected_distinct_sources": 21,
+          "selected_offers": 21,
+          "unresolved_requests": 6
+        },
+        "exceptions": []
+      },
+      "cross": {
+        "checks": {
+          "requests_with_no_selected_offer": 0,
+          "selected_binding_matches": 36,
+          "selected_distinct_sources": 36,
+          "selected_offers": 36,
+          "unresolved_requests": 1
+        },
+        "exceptions": []
+      },
+      "prose": {
+        "checks": {
+          "requests_with_no_selected_offer": 1,
+          "selected_binding_matches": 63,
+          "selected_distinct_sources": 63,
+          "selected_offers": 63,
+          "unresolved_requests": 5
+        },
+        "exceptions": []
+      },
+      "records": {
+        "checks": {
+          "requests_with_no_selected_offer": 1,
+          "selected_binding_matches": 63,
+          "selected_distinct_sources": 63,
+          "selected_offers": 63,
+          "unresolved_requests": 5
+        },
+        "exceptions": []
+      },
+      "transfer": {
+        "checks": {
+          "requests_with_no_selected_offer": 0,
+          "selected_binding_matches": 36,
+          "selected_distinct_sources": 36,
+          "selected_offers": 36,
+          "unresolved_requests": 7
+        },
+        "exceptions": []
+      }
+    },
+    "unexercised_or_unsupported": [],
+    "unique_disclosed_inputs": 110,
+    "usage": {
+      "attempts_without_get": [
+        "X21",
+        "X22",
+        "X23",
+        "X24",
+        "T23",
+        "T24",
+        "S37",
+        "S38",
+        "S39",
+        "S40",
+        "S37",
+        "S38",
+        "S39",
+        "S40"
+      ],
+      "calls": 948,
+      "cpu_ms": 90901.895,
+      "fixture_document_gets": 288,
+      "input_bytes": 2905848,
+      "jobs": 158,
+      "median_ms": 882.007,
+      "output_bytes": 138497,
+      "p95_ms": 2543.004,
+      "page_attempts": 316,
+      "search_requests": 790,
+      "simulated_tokens_charged": 242688
+    }
+  },
+  "paired": {
+    "check2": {
+      "decision_changes": {},
+      "decisions": {
+        "unresolved to unresolved": 6,
+        "verified_complete to verified_complete": 7,
+        "verified_partial to verified_partial": 1
+      },
+      "diagnostic_changes": {},
+      "pairs": 14
+    },
+    "cross": {
+      "decision_changes": {
+        "X11": {
+          "complete": [
+            true,
+            false
+          ],
+          "credited": [
+            2,
+            1
+          ],
+          "outcome": [
+            "verified_complete",
+            "unresolved"
+          ],
+          "quality": [
+            "complete",
+            "partial"
+          ]
+        }
+      },
+      "decisions": {
+        "unresolved to unresolved": 1,
+        "verified_complete to unresolved": 1,
+        "verified_complete to verified_complete": 11,
+        "verified_partial to verified_partial": 11
+      },
+      "diagnostic_changes": {
+        "X11": [
+          "observed",
+          "claims"
+        ],
+        "X12": [
+          "observed",
+          "claims"
+        ]
+      },
+      "pairs": 24
+    },
+    "prose": {
+      "decision_changes": {},
+      "decisions": {
+        "unresolved to unresolved": 5,
+        "verified_complete to verified_complete": 16,
+        "verified_partial to verified_partial": 27
+      },
+      "diagnostic_changes": {},
+      "pairs": 48
+    },
+    "records": {
+      "decision_changes": {},
+      "decisions": {
+        "unresolved to unresolved": 5,
+        "verified_complete to verified_complete": 16,
+        "verified_partial to verified_partial": 27
+      },
+      "diagnostic_changes": {},
+      "pairs": 48
+    },
+    "transfer": {
+      "decision_changes": {},
+      "decisions": {
+        "unresolved to unresolved": 7,
+        "verified_complete to verified_complete": 12,
+        "verified_partial to verified_partial": 5
+      },
+      "diagnostic_changes": {},
+      "pairs": 24
+    }
+  },
+  "preparation_changes": {
+    "check2": {},
+    "cross": {},
+    "prose": {
+      "S40": {
+        "calls": [
+          [
+            "research_plan",
+            "research_plan",
+            "research_synthesis",
+            "research_verify",
+            "research_synthesis"
+          ],
+          [
+            "research_plan",
+            "research_plan",
+            "research_synthesis",
+            "research_verify",
+            "research_synthesis",
+            "research_verify"
+          ]
+        ],
+        "claims": [
+          [
+            [
+              "fact",
+              "Pump Centre lists the Moongate Terrapin aquarium pump in its online catalog of aquarium pumps.",
+              [
+                0
+              ]
+            ]
+          ],
+          [
+            [
+              "fact",
+              "Pump Centre lists the Moongate Terrapin aquarium pump in its online catalog of aquarium pumps.",
+              [
+                0
+              ]
+            ],
+            [
+              "fact",
+              "The Nopal Lotus hand blender appears on the hand blenders page maintained by Sundial Goods.",
+              [
+                1
+              ]
+            ]
+          ]
+        ],
+        "missing": [
+          [
+            "purchase_count",
+            "independent_factual_sources"
+          ],
+          [
+            "purchase_count"
+          ]
+        ],
+        "observed": [
+          [
+            [
+              0,
+              "Pump Centre lists the Moongate Terrapin aquarium pump in its online catalog of aquarium pumps."
+            ]
+          ],
+          [
+            [
+              0,
+              "Pump Centre lists the Moongate Terrapin aquarium pump in its online catalog of aquarium pumps."
+            ],
+            [
+              1,
+              "The Nopal Lotus hand blender appears on the hand blenders page maintained by Sundial Goods."
+            ]
+          ]
+        ],
+        "semantic": [
+          [
+            "Pump Centre lists the Moongate Terrapin aquarium pump in its online catalog of aquarium pumps."
+          ],
+          [
+            "Pump Centre lists the Moongate Terrapin aquarium pump in its online catalog of aquarium pumps.",
+            "The Nopal Lotus hand blender appears on the hand blenders page maintained by Sundial Goods."
+          ]
+        ]
+      }
+    },
+    "records": {
+      "S40": {
+        "claims": [
+          [
+            [
+              "fact",
+              "Pump Centre lists the Moongate Terrapin aquarium pump in its online catalog of aquarium pumps.",
+              [
+                0
+              ]
+            ],
+            [
+              "fact",
+              "Moongate Terrapin aquarium pump (Pump Centre).",
+              [
+                0
+              ]
+            ],
+            [
+              "fact",
+              "Nopal Lotus hand blender (Sundial Goods).",
+              [
+                1
+              ]
+            ]
+          ],
+          [
+            [
+              "fact",
+              "Pump Centre lists the Moongate Terrapin aquarium pump in its online catalog of aquarium pumps.",
+              [
+                0
+              ]
+            ],
+            [
+              "fact",
+              "Moongate Terrapin aquarium pump (Pump Centre).",
+              [
+                0
+              ]
+            ],
+            [
+              "fact",
+              "The Nopal Lotus hand blender appears on the hand blenders page maintained by Sundial Goods.",
+              [
+                1
+              ]
+            ],
+            [
+              "fact",
+              "Nopal Lotus hand blender (Sundial Goods).",
+              [
+                1
+              ]
+            ]
+          ]
+        ],
+        "observed": [
+          [
+            [
+              0,
+              "Pump Centre lists the Moongate Terrapin aquarium pump in its online catalog of aquarium pumps."
+            ]
+          ],
+          [
+            [
+              0,
+              "Pump Centre lists the Moongate Terrapin aquarium pump in its online catalog of aquarium pumps."
+            ],
+            [
+              1,
+              "The Nopal Lotus hand blender appears on the hand blenders page maintained by Sundial Goods."
+            ]
+          ]
+        ],
+        "semantic": [
+          [
+            "Pump Centre lists the Moongate Terrapin aquarium pump in its online catalog of aquarium pumps."
+          ],
+          [
+            "Pump Centre lists the Moongate Terrapin aquarium pump in its online catalog of aquarium pumps.",
+            "The Nopal Lotus hand blender appears on the hand blenders page maintained by Sundial Goods."
+          ]
+        ]
+      }
+    },
+    "transfer": {}
+  },
+  "same_carryover_decisions": true,
+  "same_memory_decisions": true
+}

@@ -1,0 +1,82 @@
+[
+  {
+    "slug": "review-scope-b898c59-carryover",
+    "sha": "b898c59841575e8a9a2bf29b7237cf3bfeed902f",
+    "at": "2026-12-18T05:44:10+00:00",
+    "rc": 0,
+    "elapsed_s": 35.289,
+    "max_rss_kib": 184120,
+    "user_s": 9.071,
+    "system_s": 1.224
+  },
+  {
+    "slug": "review-scope-b898c59-memory",
+    "sha": "b898c59841575e8a9a2bf29b7237cf3bfeed902f",
+    "at": "2026-12-18T05:44:45+00:00",
+    "rc": 0,
+    "elapsed_s": 90.716,
+    "max_rss_kib": 195196,
+    "user_s": 25.483,
+    "system_s": 2.856
+  },
+  {
+    "slug": "review-scope-b898c59-cross",
+    "sha": "b898c59841575e8a9a2bf29b7237cf3bfeed902f",
+    "at": "2026-12-18T05:46:17+00:00",
+    "rc": 0,
+    "elapsed_s": 103.292,
+    "max_rss_kib": 195904,
+    "user_s": 26.552,
+    "system_s": 2.829
+  },
+  {
+    "slug": "review-scope-b898c59-records",
+    "sha": "b898c59841575e8a9a2bf29b7237cf3bfeed902f",
+    "at": "2026-12-18T05:48:01+00:00",
+    "rc": 0,
+    "elapsed_s": 146.155,
+    "max_rss_kib": 197116,
+    "user_s": 43.369,
+    "system_s": 4.689
+  },
+  {
+    "slug": "review-scope-b898c59-check2",
+    "sha": "b898c59841575e8a9a2bf29b7237cf3bfeed902f",
+    "at": "2026-12-18T05:50:28+00:00",
+    "rc": 0,
+    "elapsed_s": 59.722,
+    "max_rss_kib": 182748,
+    "user_s": 19.363,
+    "system_s": 1.822
+  },
+  {
+    "slug": "review-scope-b898c59-transfer",
+    "sha": "b898c59841575e8a9a2bf29b7237cf3bfeed902f",
+    "at": "2026-12-18T05:51:28+00:00",
+    "rc": 0,
+    "elapsed_s": 74.102,
+    "max_rss_kib": 187440,
+    "user_s": 22.619,
+    "system_s": 2.78
+  },
+  {
+    "slug": "review-scope-b898c59-prose",
+    "sha": "b898c59841575e8a9a2bf29b7237cf3bfeed902f",
+    "at": "2026-12-18T05:52:43+00:00",
+    "rc": 0,
+    "elapsed_s": 142.68,
+    "max_rss_kib": 197700,
+    "user_s": 44.692,
+    "system_s": 4.752
+  },
+  {
+    "slug": "review-scope-b898c59-trace",
+    "sha": "b898c59841575e8a9a2bf29b7237cf3bfeed902f",
+    "at": "2026-12-18T05:55:06+00:00",
+    "rc": 0,
+    "elapsed_s": 11.171,
+    "max_rss_kib": 161836,
+    "user_s": 7.959,
+    "system_s": 1.266
+  }
+]

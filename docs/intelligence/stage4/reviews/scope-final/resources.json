@@ -1,0 +1,72 @@
+[
+  {
+    "slug": "review-scope-first",
+    "sha": "1ba2bb0557d69fd3acbde4fe6bcf6affa4a6ccb1",
+    "at": "2026-12-18T04:17:39+00:00",
+    "rc": 1,
+    "elapsed_s": 5.277,
+    "max_rss_kib": 166996,
+    "user_s": 3.472,
+    "system_s": 0.638
+  },
+  {
+    "slug": "review-scope-original",
+    "sha": "1ba2bb0557d69fd3acbde4fe6bcf6affa4a6ccb1",
+    "at": "2026-12-18T04:18:07+00:00",
+    "rc": 0,
+    "elapsed_s": 134.152,
+    "max_rss_kib": 197496,
+    "user_s": 35.82,
+    "system_s": 3.893
+  },
+  {
+    "slug": "review-scope-structured",
+    "sha": "1ba2bb0557d69fd3acbde4fe6bcf6affa4a6ccb1",
+    "at": "2026-12-18T04:20:23+00:00",
+    "rc": 0,
+    "elapsed_s": 142.289,
+    "max_rss_kib": 191052,
+    "user_s": 40.996,
+    "system_s": 3.491
+  },
+  {
+    "slug": "review-scope-decimal-run",
+    "sha": "1ba2bb0557d69fd3acbde4fe6bcf6affa4a6ccb1",
+    "at": "2026-12-18T04:23:16+00:00",
+    "rc": 0,
+    "elapsed_s": 88.51,
+    "max_rss_kib": 188612,
+    "user_s": 32.556,
+    "system_s": 3.437
+  },
+  {
+    "slug": "review-scope-decimal-records",
+    "sha": "1ba2bb0557d69fd3acbde4fe6bcf6affa4a6ccb1",
+    "at": "2026-12-18T04:24:44+00:00",
+    "rc": 0,
+    "elapsed_s": 110.603,
+    "max_rss_kib": 196076,
+    "user_s": 34.647,
+    "system_s": 2.931
+  },
+  {
+    "slug": "review-scope-memory-candidate",
+    "sha": "1ba2bb0557d69fd3acbde4fe6bcf6affa4a6ccb1",
+    "at": "2026-12-18T04:26:45+00:00",
+    "rc": 0,
+    "elapsed_s": 47.791,
+    "max_rss_kib": 196120,
+    "user_s": 19.202,
+    "system_s": 2.003
+  },
+  {
+    "slug": "review-scope-legacy-main",
+    "sha": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+    "at": "2026-12-18T04:27:33+00:00",
+    "rc": 0,
+    "elapsed_s": 117.288,
+    "max_rss_kib": 196120,
+    "user_s": 51.623,
+    "system_s": 5.325
+  }
+]

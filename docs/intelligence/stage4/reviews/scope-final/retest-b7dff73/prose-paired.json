@@ -1,0 +1,495 @@
+{
+  "decision_changes": {
+    "S01": {
+      "complete": [
+        false,
+        true
+      ],
+      "outcome": [
+        "verified_partial",
+        "verified_complete"
+      ],
+      "quality": [
+        "partial",
+        "complete"
+      ]
+    },
+    "S04": {
+      "complete": [
+        false,
+        true
+      ],
+      "outcome": [
+        "verified_partial",
+        "verified_complete"
+      ],
+      "quality": [
+        "partial",
+        "complete"
+      ]
+    },
+    "S05": {
+      "complete": [
+        false,
+        true
+      ],
+      "outcome": [
+        "verified_partial",
+        "verified_complete"
+      ],
+      "quality": [
+        "partial",
+        "complete"
+      ]
+    },
+    "S09": {
+      "complete": [
+        false,
+        true
+      ],
+      "outcome": [
+        "verified_partial",
+        "verified_complete"
+      ],
+      "quality": [
+        "partial",
+        "complete"
+      ]
+    },
+    "S10": {
+      "credited": [
+        0,
+        1
+      ]
+    },
+    "S11": {
+      "complete": [
+        false,
+        true
+      ],
+      "credited": [
+        0,
+        2
+      ],
+      "outcome": [
+        "verified_partial",
+        "verified_complete"
+      ],
+      "quality": [
+        "partial",
+        "complete"
+      ]
+    },
+    "S12": {
+      "credited": [
+        0,
+        1
+      ]
+    },
+    "S13": {
+      "complete": [
+        false,
+        true
+      ],
+      "credited": [
+        0,
+        2
+      ],
+      "outcome": [
+        "verified_partial",
+        "verified_complete"
+      ],
+      "quality": [
+        "partial",
+        "complete"
+      ]
+    },
+    "S14": {
+      "credited": [
+        2,
+        0
+      ]
+    },
+    "S15": {
+      "credited": [
+        2,
+        1
+      ]
+    },
+    "S16": {
+      "complete": [
+        false,
+        true
+      ],
+      "outcome": [
+        "verified_partial",
+        "verified_complete"
+      ],
+      "quality": [
+        "partial",
+        "complete"
+      ]
+    },
+    "S17": {
+      "complete": [
+        false,
+        true
+      ],
+      "outcome": [
+        "verified_partial",
+        "verified_complete"
+      ],
+      "quality": [
+        "partial",
+        "complete"
+      ]
+    },
+    "S22": {
+      "complete": [
+        true,
+        false
+      ],
+      "credited": [
+        2,
+        1
+      ],
+      "outcome": [
+        "verified_complete",
+        "unresolved"
+      ],
+      "quality": [
+        "complete",
+        "partial"
+      ]
+    },
+    "S23": {
+      "complete": [
+        false,
+        true
+      ],
+      "outcome": [
+        "verified_partial",
+        "verified_complete"
+      ],
+      "quality": [
+        "partial",
+        "complete"
+      ]
+    },
+    "S27": {
+      "complete": [
+        true,
+        false
+      ],
+      "credited": [
+        2,
+        1
+      ],
+      "outcome": [
+        "verified_complete",
+        "unresolved"
+      ],
+      "quality": [
+        "complete",
+        "partial"
+      ]
+    },
+    "S29": {
+      "complete": [
+        false,
+        true
+      ],
+      "outcome": [
+        "verified_partial",
+        "verified_complete"
+      ],
+      "quality": [
+        "partial",
+        "complete"
+      ]
+    },
+    "S32": {
+      "complete": [
+        true,
+        false
+      ],
+      "credited": [
+        2,
+        1
+      ],
+      "outcome": [
+        "verified_complete",
+        "unresolved"
+      ],
+      "quality": [
+        "complete",
+        "partial"
+      ]
+    },
+    "S34": {
+      "complete": [
+        true,
+        false
+      ],
+      "credited": [
+        2,
+        1
+      ],
+      "outcome": [
+        "verified_complete",
+        "unresolved"
+      ],
+      "quality": [
+        "complete",
+        "partial"
+      ]
+    },
+    "S35": {
+      "credited": [
+        2,
+        1
+      ]
+    },
+    "S36": {
+      "complete": [
+        false,
+        true
+      ],
+      "outcome": [
+        "verified_partial",
+        "verified_complete"
+      ],
+      "quality": [
+        "partial",
+        "complete"
+      ]
+    },
+    "S39": {
+      "complete": [
+        false,
+        true
+      ],
+      "outcome": [
+        "verified_partial",
+        "verified_complete"
+      ],
+      "quality": [
+        "partial",
+        "complete"
+      ]
+    },
+    "S41": {
+      "credited": [
+        2,
+        1
+      ]
+    },
+    "S42": {
+      "complete": [
+        false,
+        true
+      ],
+      "outcome": [
+        "verified_partial",
+        "verified_complete"
+      ],
+      "quality": [
+        "partial",
+        "complete"
+      ]
+    },
+    "S43": {
+      "credited": [
+        2,
+        1
+      ]
+    },
+    "S46": {
+      "complete": [
+        false,
+        true
+      ],
+      "outcome": [
+        "verified_partial",
+        "verified_complete"
+      ],
+      "quality": [
+        "partial",
+        "complete"
+      ]
+    },
+    "S47": {
+      "complete": [
+        true,
+        false
+      ],
+      "credited": [
+        2,
+        1
+      ],
+      "outcome": [
+        "verified_complete",
+        "unresolved"
+      ],
+      "quality": [
+        "complete",
+        "partial"
+      ]
+    }
+  },
+  "decisions": {
+    "verified_complete to unresolved": 5,
+    "verified_complete to verified_complete": 2,
+    "verified_partial to verified_complete": 14,
+    "verified_partial to verified_partial": 27
+  },
+  "diagnostic_changes": {
+    "S01": [
+      "calls"
+    ],
+    "S02": [
+      "calls"
+    ],
+    "S03": [
+      "calls"
+    ],
+    "S04": [
+      "calls"
+    ],
+    "S05": [
+      "calls"
+    ],
+    "S06": [
+      "calls"
+    ],
+    "S07": [
+      "calls"
+    ],
+    "S08": [
+      "calls"
+    ],
+    "S09": [
+      "calls"
+    ],
+    "S10": [
+      "calls"
+    ],
+    "S11": [
+      "calls"
+    ],
+    "S12": [
+      "calls"
+    ],
+    "S13": [
+      "calls"
+    ],
+    "S14": [
+      "calls"
+    ],
+    "S15": [
+      "calls"
+    ],
+    "S16": [
+      "calls"
+    ],
+    "S17": [
+      "calls"
+    ],
+    "S18": [
+      "calls"
+    ],
+    "S19": [
+      "calls"
+    ],
+    "S22": [
+      "semantic",
+      "observed",
+      "claims"
+    ],
+    "S23": [
+      "calls"
+    ],
+    "S24": [
+      "calls"
+    ],
+    "S25": [
+      "calls"
+    ],
+    "S26": [
+      "calls"
+    ],
+    "S27": [
+      "semantic",
+      "observed",
+      "claims"
+    ],
+    "S29": [
+      "calls"
+    ],
+    "S30": [
+      "calls"
+    ],
+    "S31": [
+      "calls"
+    ],
+    "S32": [
+      "semantic",
+      "claims"
+    ],
+    "S33": [
+      "semantic",
+      "observed",
+      "claims"
+    ],
+    "S34": [
+      "semantic",
+      "observed",
+      "claims"
+    ],
+    "S35": [
+      "calls"
+    ],
+    "S36": [
+      "calls"
+    ],
+    "S37": [
+      "calls"
+    ],
+    "S38": [
+      "calls"
+    ],
+    "S39": [
+      "calls"
+    ],
+    "S40": [
+      "calls"
+    ],
+    "S41": [
+      "calls"
+    ],
+    "S42": [
+      "calls"
+    ],
+    "S43": [
+      "calls"
+    ],
+    "S44": [
+      "calls"
+    ],
+    "S45": [
+      "calls"
+    ],
+    "S46": [
+      "calls"
+    ],
+    "S47": [
+      "semantic",
+      "observed",
+      "claims"
+    ],
+    "S48": [
+      "semantic"
+    ]
+  },
+  "pairs": 48
+}

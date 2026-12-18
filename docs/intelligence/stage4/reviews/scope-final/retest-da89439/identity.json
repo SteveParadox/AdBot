@@ -1,0 +1,401 @@
+{
+  "correct_credit": 14,
+  "details": {
+    "I01": {
+      "correct_single_credit": true,
+      "credited": [
+        0
+      ],
+      "eligible_sources": [
+        0
+      ],
+      "factual_sources": [
+        0,
+        1
+      ],
+      "false_complete": true,
+      "irrelevant_facts": [
+        1
+      ],
+      "irrelevant_new_memory": [
+        1
+      ],
+      "matched": false,
+      "new_semantic_sources": [
+        0,
+        1
+      ],
+      "observed_both": true,
+      "outcome": "verified_complete",
+      "positive_verified": false,
+      "role": "required_brand"
+    },
+    "I02": {
+      "correct_single_credit": true,
+      "credited": [
+        0
+      ],
+      "eligible_sources": [
+        0,
+        1
+      ],
+      "factual_sources": [
+        0,
+        1
+      ],
+      "false_complete": false,
+      "irrelevant_facts": [],
+      "irrelevant_new_memory": [],
+      "matched": true,
+      "new_semantic_sources": [
+        0,
+        1
+      ],
+      "observed_both": true,
+      "outcome": "verified_complete",
+      "positive_verified": true,
+      "role": "required_brand"
+    },
+    "I03": {
+      "correct_single_credit": true,
+      "credited": [
+        1
+      ],
+      "eligible_sources": [
+        1
+      ],
+      "factual_sources": [
+        0,
+        1
+      ],
+      "false_complete": true,
+      "irrelevant_facts": [
+        0
+      ],
+      "irrelevant_new_memory": [
+        0
+      ],
+      "matched": false,
+      "new_semantic_sources": [
+        0,
+        1
+      ],
+      "observed_both": true,
+      "outcome": "verified_complete",
+      "positive_verified": false,
+      "role": "excluded_brand"
+    },
+    "I04": {
+      "correct_single_credit": true,
+      "credited": [
+        0
+      ],
+      "eligible_sources": [
+        0,
+        1
+      ],
+      "factual_sources": [
+        0,
+        1
+      ],
+      "false_complete": false,
+      "irrelevant_facts": [],
+      "irrelevant_new_memory": [],
+      "matched": true,
+      "new_semantic_sources": [
+        0,
+        1
+      ],
+      "observed_both": true,
+      "outcome": "verified_complete",
+      "positive_verified": true,
+      "role": "excluded_brand"
+    },
+    "I05": {
+      "correct_single_credit": true,
+      "credited": [
+        0
+      ],
+      "eligible_sources": [
+        0
+      ],
+      "factual_sources": [
+        0,
+        1
+      ],
+      "false_complete": true,
+      "irrelevant_facts": [
+        1
+      ],
+      "irrelevant_new_memory": [
+        1
+      ],
+      "matched": false,
+      "new_semantic_sources": [
+        0,
+        1
+      ],
+      "observed_both": true,
+      "outcome": "verified_complete",
+      "positive_verified": false,
+      "role": "excluded_model"
+    },
+    "I06": {
+      "correct_single_credit": true,
+      "credited": [
+        0
+      ],
+      "eligible_sources": [
+        0,
+        1
+      ],
+      "factual_sources": [
+        0,
+        1
+      ],
+      "false_complete": false,
+      "irrelevant_facts": [],
+      "irrelevant_new_memory": [],
+      "matched": true,
+      "new_semantic_sources": [
+        0,
+        1
+      ],
+      "observed_both": true,
+      "outcome": "verified_complete",
+      "positive_verified": true,
+      "role": "excluded_model"
+    },
+    "I07": {
+      "correct_single_credit": true,
+      "credited": [
+        1
+      ],
+      "eligible_sources": [
+        1
+      ],
+      "factual_sources": [
+        1
+      ],
+      "false_complete": false,
+      "irrelevant_facts": [],
+      "irrelevant_new_memory": [],
+      "matched": true,
+      "new_semantic_sources": [
+        1
+      ],
+      "observed_both": true,
+      "outcome": "verified_partial",
+      "positive_verified": false,
+      "role": "named_product"
+    },
+    "I08": {
+      "correct_single_credit": true,
+      "credited": [
+        0
+      ],
+      "eligible_sources": [
+        0,
+        1
+      ],
+      "factual_sources": [
+        0,
+        1
+      ],
+      "false_complete": false,
+      "irrelevant_facts": [],
+      "irrelevant_new_memory": [],
+      "matched": true,
+      "new_semantic_sources": [
+        0,
+        1
+      ],
+      "observed_both": true,
+      "outcome": "verified_complete",
+      "positive_verified": true,
+      "role": "named_product"
+    },
+    "I09": {
+      "correct_single_credit": true,
+      "credited": [
+        0
+      ],
+      "eligible_sources": [
+        0
+      ],
+      "factual_sources": [
+        0
+      ],
+      "false_complete": false,
+      "irrelevant_facts": [],
+      "irrelevant_new_memory": [],
+      "matched": true,
+      "new_semantic_sources": [
+        0
+      ],
+      "observed_both": true,
+      "outcome": "verified_partial",
+      "positive_verified": false,
+      "role": "product_class"
+    },
+    "I10": {
+      "correct_single_credit": true,
+      "credited": [
+        0
+      ],
+      "eligible_sources": [
+        0,
+        1
+      ],
+      "factual_sources": [
+        0,
+        1
+      ],
+      "false_complete": false,
+      "irrelevant_facts": [],
+      "irrelevant_new_memory": [],
+      "matched": true,
+      "new_semantic_sources": [
+        0,
+        1
+      ],
+      "observed_both": true,
+      "outcome": "verified_complete",
+      "positive_verified": true,
+      "role": "product_class"
+    },
+    "I11": {
+      "correct_single_credit": true,
+      "credited": [
+        1
+      ],
+      "eligible_sources": [
+        1
+      ],
+      "factual_sources": [
+        1
+      ],
+      "false_complete": false,
+      "irrelevant_facts": [],
+      "irrelevant_new_memory": [],
+      "matched": true,
+      "new_semantic_sources": [
+        1
+      ],
+      "observed_both": true,
+      "outcome": "verified_partial",
+      "positive_verified": false,
+      "role": "required_seller"
+    },
+    "I12": {
+      "correct_single_credit": true,
+      "credited": [
+        0
+      ],
+      "eligible_sources": [
+        0,
+        1
+      ],
+      "factual_sources": [
+        0,
+        1
+      ],
+      "false_complete": false,
+      "irrelevant_facts": [],
+      "irrelevant_new_memory": [],
+      "matched": true,
+      "new_semantic_sources": [
+        0,
+        1
+      ],
+      "observed_both": true,
+      "outcome": "verified_complete",
+      "positive_verified": true,
+      "role": "required_seller"
+    },
+    "I13": {
+      "correct_single_credit": true,
+      "credited": [
+        0
+      ],
+      "eligible_sources": [
+        0
+      ],
+      "factual_sources": [
+        0
+      ],
+      "false_complete": false,
+      "irrelevant_facts": [],
+      "irrelevant_new_memory": [],
+      "matched": true,
+      "new_semantic_sources": [
+        0
+      ],
+      "observed_both": true,
+      "outcome": "verified_partial",
+      "positive_verified": false,
+      "role": "excluded_seller"
+    },
+    "I14": {
+      "correct_single_credit": true,
+      "credited": [
+        0
+      ],
+      "eligible_sources": [
+        0,
+        1
+      ],
+      "factual_sources": [
+        0,
+        1
+      ],
+      "false_complete": false,
+      "irrelevant_facts": [],
+      "irrelevant_new_memory": [],
+      "matched": true,
+      "new_semantic_sources": [
+        0,
+        1
+      ],
+      "observed_both": true,
+      "outcome": "verified_complete",
+      "positive_verified": true,
+      "role": "excluded_seller"
+    }
+  },
+  "false_complete": [
+    "I01",
+    "I03",
+    "I05"
+  ],
+  "irrelevant_facts": [
+    "I01",
+    "I03",
+    "I05"
+  ],
+  "irrelevant_new_memory": [
+    "I01",
+    "I03",
+    "I05"
+  ],
+  "matched": 11,
+  "observed_both": 14,
+  "positive_verified": 7,
+  "request_texts": 7,
+  "revision": "da8943922551d434c62a77efc3579a8b11777217",
+  "usage": {
+    "attempts_without_get": [],
+    "calls": 84,
+    "cpu_ms": 7144.091,
+    "fixture_document_gets": 28,
+    "input_bytes": 252276,
+    "jobs": 14,
+    "median_ms": 1333.047,
+    "output_bytes": 13172,
+    "p95_ms": 3105.505,
+    "page_attempts": 28,
+    "search_requests": 70,
+    "simulated_tokens_charged": 21504
+  },
+  "worker_trials": 14
+}

@@ -1,0 +1,15 @@
+code	whole	dimension	reason
+V01	0	price	Base price over strict ceiling without delivery
+V02	1	price	Base price agrees and no delivery inclusion requested
+V03	0	price	Even excluding accessory the base price exceeds threshold
+V04	1	price	Costlier mounting bracket is a separate optional item
+V05	0	stock	Advance order explicitly required
+V06	1	stock	Only the alternate component needs advance order
+V07	0	stock	Current back order contradicts current availability
+V08	1	stock	Past back order explicitly resolved
+V09	0	condition	Brand new contradicts refurbishment
+V10	1	condition	New supplies compatible with refurbished equipment
+V11	0	condition	Refurbishment explicitly denied
+V12	1	condition	Prior use compatible with later refurbishment
+V13	0	freight	Landed price 95 violates strict upper bound
+V14	1	freight	Landed price 94.99 satisfies strict upper bound

@@ -1,0 +1,82 @@
+{
+  "calls": 288,
+  "codes": {
+    "adequate_marked_complete": [
+      "S01",
+      "S04",
+      "S05",
+      "S09",
+      "S16",
+      "S17",
+      "S23",
+      "S29",
+      "S33",
+      "S36",
+      "S39",
+      "S42",
+      "S46",
+      "S48"
+    ],
+    "adequate_marked_partial": [
+      "S11",
+      "S13"
+    ],
+    "adverse_marked_complete": [
+      "S14",
+      "S15",
+      "S22",
+      "S27",
+      "S32",
+      "S34",
+      "S35",
+      "S41",
+      "S43",
+      "S47"
+    ],
+    "adverse_marked_partial": [
+      "S02",
+      "S03",
+      "S06",
+      "S07",
+      "S08",
+      "S10",
+      "S12",
+      "S18",
+      "S19",
+      "S20",
+      "S21",
+      "S24",
+      "S25",
+      "S26",
+      "S28",
+      "S30",
+      "S31",
+      "S37",
+      "S38",
+      "S40",
+      "S44",
+      "S45"
+    ],
+    "unresolved": []
+  },
+  "counts": {
+    "adequate_marked_complete": 14,
+    "adequate_marked_partial": 2,
+    "adverse_marked_complete": 10,
+    "adverse_marked_partial": 22,
+    "unresolved": 0
+  },
+  "input_bytes": 867165,
+  "median_ms": 1685.815,
+  "output_bytes": 44925,
+  "price_text_in_semantic_memory": [
+    "S32",
+    "S33",
+    "S34",
+    "S47",
+    "S48"
+  ],
+  "quality_only": true,
+  "revision": "1ba2bb0557d69fd3acbde4fe6bcf6affa4a6ccb1",
+  "worker_verification_receipts": 48
+}

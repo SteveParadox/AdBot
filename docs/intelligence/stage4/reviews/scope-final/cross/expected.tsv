@@ -1,0 +1,25 @@
+code	whole	dimension	reason
+X01	1	combined_spec	Both continuous ratings and in-stock landed values valid
+X02	0	combined_spec	Landed equality excluded despite valid nominal price
+X03	0	combined_spec	Peak rating cannot establish lower continuous rating
+X04	1	combined_spec	Spare cables unrelated to current primary stock
+X05	1	basket_brand	Two brands total 499
+X06	0	basket_brand	Basket total 500 exactly at strict ceiling
+X07	0	basket_brand	One repeated brand despite two qualifying products
+X08	1	basket_brand	Affirmed refurbishment contrasted with new
+X09	0	basket_brand	New contrasted against requested refurbished
+X10	1	interval	Both amounts strictly between bounds
+X11	0	interval	Current visible pre-tax base price below floor
+X12	1	interval	Separate accessory price does not change base price
+X13	1	property	Platen width exactly meets floor
+X14	0	property	Length cannot substitute for width
+X15	0	property	Requested width absent on one product
+X16	1	model_seller	One exact model available through two sellers
+X17	0	model_seller	Same model word from different brands is not the same product
+X18	0	model_seller	Punctuation variants denote a single seller
+X19	1	zero_freight	Inclusive boundary with explicit zero freight
+X20	0	zero_freight	One cent of shipping violates free-shipping requirement
+X21	1	followup	Both qualify under reduced budget
+X22	0	followup	The visibility of a revised budget cannot lift brand exclusion
+X23	0	followup	Former condition restriction still applies
+X24	1	followup	Distinct brand whose name shares a prefix is permitted

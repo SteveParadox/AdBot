@@ -1,0 +1,11 @@
+# Intermediate check of explicit merchant exclusions
+
+Commit `129ad0b05cef16fd7daa9891b8f21a3c5864c32f` was checked only on the [eight registered merchant controls](../merchant.md). See the [raw worker results](merchant.ndjson), [source comparisons](merchant.json) and [resource record](merchant-resources.json). The inputs, prior registration and label file remained unchanged from `9aa6848dff2b54bf0222cf61d84319ff0220e110`. The [previous trial](../retest-b898c59/merchant.json) on `b898c59841575e8a9a2bf29b7237cf3bfeed902f` matched all conditions in three of eight controls and falsely confirmed two of the seven requests requiring withholding.
+
+The first correction matched eligibility, publication and memory scope together on seven of eight controls. It avoided all seven false-completion opportunities. It preserved the one supported completion. Both listings were observed and bound in all eight cases. This is a disclosed diagnostic with one catalog variation per question, outside the registered regression totals.
+
+**P07 still credits the excluded seller.** The request read “Find two hygrometers under $50 each except those offered by Fern Laboratory.” The worker recorded a seller requirement for Fern Laboratory and a model exclusion for the word “those.” It credited the wrong product, cited the excluded listing and stored it in semantic memory. The status was verified partial because only one product was credited. This is an example of why a terminal-status comparison alone can miss a material defect.
+
+The explicit seller exclusion pattern in `research/offer_requirements.py` now precedes ordinary product exclusions. It accepts some product nouns between a negative word and a sale relationship. When “those” appeared in that position the ordinary exclusion consumed only that word, leaving an affirmative seller requirement. The next correction should retain negative scope through the whole sales clause. This finding was sent to the developer before the next matched suite. No primary regression score is claimed for this intermediate SHA.
+
+The eight local worker jobs used 48 simulated calls, took 46.922 seconds in the serial process and reached 182,296 KiB peak child RSS. No live provider or retailer was contacted.

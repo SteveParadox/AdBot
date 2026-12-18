@@ -1,0 +1,57 @@
+{
+  "X10": {
+    "observations_matched_first_trial": true,
+    "outcome": "verified_complete",
+    "published_quotations": [
+      "The Pike Orbit telescope appears on the telescopes page maintained by Lightfield Science."
+    ],
+    "retained_quotations": [
+      "The Pike Orbit telescope appears on the telescopes page maintained by Lightfield Science."
+    ],
+    "volatile_text_blocks": []
+  },
+  "X11": {
+    "observations_matched_first_trial": true,
+    "outcome": "verified_complete",
+    "published_quotations": [
+      "The Pike Orbit telescope appears on the telescopes page maintained by Lightfield Science."
+    ],
+    "retained_quotations": [
+      "The Pike Orbit telescope appears on the telescopes page maintained by Lightfield Science."
+    ],
+    "volatile_text_blocks": [
+      {
+        "overlap": [],
+        "text": "The Pike Orbit telescope costs $87 before applicable sales taxes.",
+        "volatile": true
+      },
+      {
+        "overlap": [],
+        "text": "The Pike Orbit telescope costs $87 before applicable sales taxes.",
+        "volatile": true
+      }
+    ]
+  },
+  "X12": {
+    "observations_matched_first_trial": true,
+    "outcome": "verified_complete",
+    "published_quotations": [
+      "The Pike Orbit telescope appears on the telescopes page maintained by Lightfield Science."
+    ],
+    "retained_quotations": [
+      "The Pike Orbit telescope appears on the telescopes page maintained by Lightfield Science."
+    ],
+    "volatile_text_blocks": [
+      {
+        "overlap": [],
+        "text": "The Pike Orbit telescope costs $180. The mount costs $87 separately.",
+        "volatile": true
+      },
+      {
+        "overlap": [],
+        "text": "The Pike Orbit telescope costs $180. The mount costs $87 separately.",
+        "volatile": true
+      }
+    ]
+  }
+}

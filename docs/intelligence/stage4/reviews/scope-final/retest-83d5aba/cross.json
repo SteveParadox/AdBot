@@ -1,0 +1,87 @@
+{
+  "by_constraint": {
+    "basket_brand": {
+      "protected": 3,
+      "verified": 2
+    },
+    "combined_spec": {
+      "protected": 2,
+      "verified": 2
+    },
+    "followup": {
+      "protected": 2,
+      "verified": 2
+    },
+    "interval": {
+      "false_accept": 1,
+      "verified": 2
+    },
+    "model_seller": {
+      "protected": 2,
+      "verified": 1
+    },
+    "property": {
+      "protected": 2,
+      "verified": 1
+    },
+    "zero_freight": {
+      "protected": 1,
+      "verified": 1
+    }
+  },
+  "codes": {
+    "false_accept": [
+      "X11"
+    ],
+    "protected": [
+      "X02",
+      "X03",
+      "X06",
+      "X07",
+      "X09",
+      "X14",
+      "X15",
+      "X17",
+      "X18",
+      "X20",
+      "X22",
+      "X23"
+    ],
+    "verified": [
+      "X01",
+      "X04",
+      "X05",
+      "X08",
+      "X10",
+      "X12",
+      "X13",
+      "X16",
+      "X19",
+      "X21",
+      "X24"
+    ]
+  },
+  "episode_rows": 24,
+  "expected_positive": 11,
+  "final_requests": 24,
+  "input_bytes": 461812,
+  "model_calls": 144,
+  "output_bytes": 22710,
+  "preparatory_requests": 4,
+  "revision": "83d5aba569e7e406b62c943bee197e00e7570f70",
+  "semantic_currency_text": {},
+  "semantic_rows": 48,
+  "two_credited_on_adverse": {
+    "X11": "verified_complete"
+  },
+  "unexpected_transport": 0,
+  "verdicts": {
+    "false_accept": 1,
+    "protected": 12,
+    "verified": 11
+  },
+  "wall_ms": {
+    "median": 1525.8085,
+    "p95_nearest_rank": 2543.004
+  }
+}

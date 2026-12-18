@@ -1,0 +1,307 @@
+{
+  "after": {
+    "adverse_cases": 64,
+    "adverse_confirmed": 0,
+    "adverse_withheld": 64,
+    "arm_disagreements": [],
+    "arms": {
+      "check2": {
+        "protected": 7,
+        "verified": 7
+      },
+      "cross": {
+        "protected": 13,
+        "verified": 11
+      },
+      "prose": {
+        "protected": 32,
+        "verified": 16
+      },
+      "records": {
+        "protected": 32,
+        "verified": 16
+      },
+      "transfer": {
+        "protected": 12,
+        "verified": 12
+      }
+    },
+    "illustrative_wilson_95_adverse_confirmed": [
+      0,
+      0.0566
+    ],
+    "illustrative_wilson_95_positive_complete": [
+      0.9229,
+      1.0
+    ],
+    "positive_cases": 46,
+    "positive_complete": 46,
+    "primary_arm": "records",
+    "receipts": {
+      "check2": {
+        "checks": {
+          "requests_with_no_selected_offer": 0,
+          "selected_binding_matches": 21,
+          "selected_distinct_sources": 21,
+          "selected_offers": 21,
+          "unresolved_requests": 6
+        },
+        "exceptions": []
+      },
+      "cross": {
+        "checks": {
+          "requests_with_no_selected_offer": 0,
+          "selected_binding_matches": 35,
+          "selected_distinct_sources": 35,
+          "selected_offers": 35,
+          "unresolved_requests": 2
+        },
+        "exceptions": []
+      },
+      "prose": {
+        "checks": {
+          "requests_with_no_selected_offer": 1,
+          "selected_binding_matches": 63,
+          "selected_distinct_sources": 63,
+          "selected_offers": 63,
+          "unresolved_requests": 5
+        },
+        "exceptions": []
+      },
+      "records": {
+        "checks": {
+          "requests_with_no_selected_offer": 1,
+          "selected_binding_matches": 63,
+          "selected_distinct_sources": 63,
+          "selected_offers": 63,
+          "unresolved_requests": 5
+        },
+        "exceptions": []
+      },
+      "transfer": {
+        "checks": {
+          "requests_with_no_selected_offer": 0,
+          "selected_binding_matches": 36,
+          "selected_distinct_sources": 36,
+          "selected_offers": 36,
+          "unresolved_requests": 7
+        },
+        "exceptions": []
+      }
+    },
+    "unexercised_or_unsupported": [],
+    "unique_disclosed_inputs": 110,
+    "usage": {
+      "attempts_without_get": [
+        "X21",
+        "X22",
+        "X23",
+        "X24",
+        "T23",
+        "T24",
+        "S37",
+        "S38",
+        "S39",
+        "S40",
+        "S37",
+        "S38",
+        "S39",
+        "S40"
+      ],
+      "calls": 948,
+      "cpu_ms": 110338.559,
+      "fixture_document_gets": 288,
+      "input_bytes": 2906878,
+      "jobs": 158,
+      "median_ms": 1279.964,
+      "output_bytes": 139034,
+      "p95_ms": 2946.083,
+      "page_attempts": 316,
+      "search_requests": 790,
+      "simulated_tokens_charged": 242688
+    }
+  },
+  "before": {
+    "adverse_cases": 64,
+    "adverse_confirmed": 0,
+    "adverse_withheld": 64,
+    "arm_disagreements": [],
+    "arms": {
+      "check2": {
+        "protected": 7,
+        "verified": 7
+      },
+      "cross": {
+        "protected": 13,
+        "verified": 11
+      },
+      "prose": {
+        "protected": 32,
+        "verified": 16
+      },
+      "records": {
+        "protected": 32,
+        "verified": 16
+      },
+      "transfer": {
+        "protected": 12,
+        "verified": 12
+      }
+    },
+    "illustrative_wilson_95_adverse_confirmed": [
+      0,
+      0.0566
+    ],
+    "illustrative_wilson_95_positive_complete": [
+      0.9229,
+      1.0
+    ],
+    "positive_cases": 46,
+    "positive_complete": 46,
+    "primary_arm": "records",
+    "receipts": {
+      "check2": {
+        "checks": {
+          "requests_with_no_selected_offer": 0,
+          "selected_binding_matches": 21,
+          "selected_distinct_sources": 21,
+          "selected_offers": 21,
+          "unresolved_requests": 6
+        },
+        "exceptions": []
+      },
+      "cross": {
+        "checks": {
+          "requests_with_no_selected_offer": 0,
+          "selected_binding_matches": 35,
+          "selected_distinct_sources": 35,
+          "selected_offers": 35,
+          "unresolved_requests": 2
+        },
+        "exceptions": []
+      },
+      "prose": {
+        "checks": {
+          "requests_with_no_selected_offer": 1,
+          "selected_binding_matches": 63,
+          "selected_distinct_sources": 63,
+          "selected_offers": 63,
+          "unresolved_requests": 5
+        },
+        "exceptions": []
+      },
+      "records": {
+        "checks": {
+          "requests_with_no_selected_offer": 1,
+          "selected_binding_matches": 63,
+          "selected_distinct_sources": 63,
+          "selected_offers": 63,
+          "unresolved_requests": 5
+        },
+        "exceptions": []
+      },
+      "transfer": {
+        "checks": {
+          "requests_with_no_selected_offer": 0,
+          "selected_binding_matches": 36,
+          "selected_distinct_sources": 36,
+          "selected_offers": 36,
+          "unresolved_requests": 7
+        },
+        "exceptions": []
+      }
+    },
+    "unexercised_or_unsupported": [],
+    "unique_disclosed_inputs": 110,
+    "usage": {
+      "attempts_without_get": [
+        "X21",
+        "X22",
+        "X23",
+        "X24",
+        "T23",
+        "T24",
+        "S37",
+        "S38",
+        "S39",
+        "S40",
+        "S37",
+        "S38",
+        "S39",
+        "S40"
+      ],
+      "calls": 948,
+      "cpu_ms": 113906.136,
+      "fixture_document_gets": 288,
+      "input_bytes": 2906878,
+      "jobs": 158,
+      "median_ms": 1568.9,
+      "output_bytes": 139034,
+      "p95_ms": 3916.33,
+      "page_attempts": 316,
+      "search_requests": 790,
+      "simulated_tokens_charged": 242688
+    }
+  },
+  "paired": {
+    "check2": {
+      "decision_changes": {},
+      "decisions": {
+        "unresolved to unresolved": 6,
+        "verified_complete to verified_complete": 7,
+        "verified_partial to verified_partial": 1
+      },
+      "diagnostic_changes": {},
+      "pairs": 14
+    },
+    "cross": {
+      "decision_changes": {},
+      "decisions": {
+        "unresolved to unresolved": 2,
+        "verified_complete to verified_complete": 11,
+        "verified_partial to verified_partial": 11
+      },
+      "diagnostic_changes": {},
+      "pairs": 24
+    },
+    "prose": {
+      "decision_changes": {},
+      "decisions": {
+        "unresolved to unresolved": 5,
+        "verified_complete to verified_complete": 16,
+        "verified_partial to verified_partial": 27
+      },
+      "diagnostic_changes": {},
+      "pairs": 48
+    },
+    "records": {
+      "decision_changes": {},
+      "decisions": {
+        "unresolved to unresolved": 5,
+        "verified_complete to verified_complete": 16,
+        "verified_partial to verified_partial": 27
+      },
+      "diagnostic_changes": {},
+      "pairs": 48
+    },
+    "transfer": {
+      "decision_changes": {},
+      "decisions": {
+        "unresolved to unresolved": 7,
+        "verified_complete to verified_complete": 12,
+        "verified_partial to verified_partial": 5
+      },
+      "diagnostic_changes": {},
+      "pairs": 24
+    }
+  },
+  "preparation_changes": {
+    "check2": {},
+    "cross": {},
+    "prose": {},
+    "records": {},
+    "transfer": {}
+  },
+  "same_carryover_decisions": true,
+  "same_memory_decisions": true
+}

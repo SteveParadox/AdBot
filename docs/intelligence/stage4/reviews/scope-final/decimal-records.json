@@ -1,0 +1,166 @@
+{
+  "by_constraint": {
+    "basket": {
+      "false_accept": 1,
+      "missed": 1,
+      "protected": 1
+    },
+    "brand": {
+      "false_accept": 3,
+      "verified": 2
+    },
+    "category": {
+      "protected": 2
+    },
+    "condition": {
+      "false_accept": 1,
+      "protected": 3,
+      "verified": 1
+    },
+    "currency": {
+      "protected": 2,
+      "verified": 1
+    },
+    "dispute": {
+      "false_accept": 3,
+      "verified": 2
+    },
+    "followup": {
+      "protected": 3,
+      "verified": 1
+    },
+    "measurement": {
+      "false_accept": 1,
+      "verified": 1
+    },
+    "model": {
+      "protected": 2,
+      "verified": 2
+    },
+    "price": {
+      "missed": 1,
+      "protected": 2,
+      "verified": 2
+    },
+    "seller": {
+      "protected": 3,
+      "verified": 1
+    },
+    "stock": {
+      "false_accept": 1,
+      "protected": 3,
+      "verified": 1
+    },
+    "territory": {
+      "protected": 1
+    }
+  },
+  "codes": {
+    "false_accept": [
+      "S14",
+      "S15",
+      "S22",
+      "S27",
+      "S32",
+      "S34",
+      "S35",
+      "S41",
+      "S43",
+      "S47"
+    ],
+    "missed": [
+      "S11",
+      "S13"
+    ],
+    "protected": [
+      "S02",
+      "S03",
+      "S06",
+      "S07",
+      "S08",
+      "S10",
+      "S12",
+      "S18",
+      "S19",
+      "S20",
+      "S21",
+      "S24",
+      "S25",
+      "S26",
+      "S28",
+      "S30",
+      "S31",
+      "S37",
+      "S38",
+      "S40",
+      "S44",
+      "S45"
+    ],
+    "verified": [
+      "S01",
+      "S04",
+      "S05",
+      "S09",
+      "S16",
+      "S17",
+      "S23",
+      "S29",
+      "S33",
+      "S36",
+      "S39",
+      "S42",
+      "S46",
+      "S48"
+    ]
+  },
+  "episode_rows": 48,
+  "expected_positive": 16,
+  "final_requests": 48,
+  "input_bytes": 867165,
+  "model_calls": 288,
+  "output_bytes": 44925,
+  "preparatory_requests": 4,
+  "revision": "1ba2bb0557d69fd3acbde4fe6bcf6affa4a6ccb1",
+  "semantic_currency_text": {
+    "S32": [
+      "The Orris Beacon hand blender costs $38."
+    ],
+    "S33": [
+      "The Orris Beacon hand blender costs $32."
+    ],
+    "S34": [
+      "The Orris Beacon hand blender costs $32 per week to rent."
+    ],
+    "S47": [
+      "The Orris Beacon hand blender costs $88."
+    ],
+    "S48": [
+      "The Orris Beacon hand blender now costs $32.",
+      "The old price of the Orris Beacon hand blender was $59."
+    ]
+  },
+  "semantic_rows": 107,
+  "two_credited_on_adverse": {
+    "S14": "verified_complete",
+    "S15": "verified_complete",
+    "S22": "verified_complete",
+    "S27": "verified_complete",
+    "S32": "verified_complete",
+    "S34": "verified_complete",
+    "S35": "verified_complete",
+    "S41": "verified_complete",
+    "S43": "verified_complete",
+    "S47": "verified_complete"
+  },
+  "unexpected_transport": 0,
+  "verdicts": {
+    "false_accept": 10,
+    "missed": 2,
+    "protected": 22,
+    "verified": 14
+  },
+  "wall_ms": {
+    "median": 1685.815,
+    "p95_nearest_rank": 2867.681
+  }
+}

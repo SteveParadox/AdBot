@@ -1,0 +1,46 @@
+{
+  "check2": {
+    "absent": [],
+    "exact_quotes": 14,
+    "submitted_sentences": 14
+  },
+  "cross": {
+    "absent": [
+      {
+        "code": "X11",
+        "publication": "verified_complete",
+        "sentence": "The Pike Orbit telescope costs $87 before applicable sales taxes.",
+        "source": 1
+      },
+      {
+        "code": "X12",
+        "publication": "verified_complete",
+        "sentence": "The Pike Orbit telescope costs $180.",
+        "source": 1
+      },
+      {
+        "code": "X12",
+        "publication": "verified_complete",
+        "sentence": "The mount costs $87 separately.",
+        "source": 1
+      }
+    ],
+    "exact_quotes": 4,
+    "submitted_sentences": 7
+  },
+  "prose": {
+    "absent": [],
+    "exact_quotes": 13,
+    "submitted_sentences": 13
+  },
+  "records": {
+    "absent": [],
+    "exact_quotes": 13,
+    "submitted_sentences": 13
+  },
+  "transfer": {
+    "absent": [],
+    "exact_quotes": 18,
+    "submitted_sentences": 18
+  }
+}
