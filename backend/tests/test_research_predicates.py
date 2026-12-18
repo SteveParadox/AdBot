@@ -5,6 +5,8 @@ import pytest
 from app.agent.research import capture_evidence, matching_fields, ranked_chunks
 from app.agent.routing import factual_question, select_route, title_lookup
 from app.research.coverage import coverage_gaps
+from app.research.graph import Observations
+from app.research.statements import subject_supported
 from test_factual_obligations import fixture
 
 
@@ -59,6 +61,9 @@ def test_verb_and_field_can_differ_in_tense_on_a_rendered_page():
     ("When did Juniper Market close?", "Juniper Market was expected to close in 2017.", False),
     ("When did Juniper Market close?", "In 2017 Juniper Market closed to customers.", True),
     ("When did Juniper Market close?", "Juniper Market closed in October 2017.", True),
+    ("What year did Juniper Market close?", "Juniper Market closed on a Friday morning.", False),
+    ("What year did Juniper Market close?", "Juniper Market might have closed in 2018.", False),
+    ("What year did Juniper Market close?", "Juniper Market closed in 2018.", True),
     ("Is Lumen Tower open for tours?", "Lumen Tower is closed for tours.", True),
     ("Is Lumen Tower open?", "Lumen Tower is publishing an open letter.", False),
     ("Is Lumen Tower open?", "Lumen Tower is an open air museum.", False),
@@ -68,3 +73,44 @@ def test_verb_and_field_can_differ_in_tense_on_a_rendered_page():
 def test_only_the_requested_field_or_relation_can_answer(objective, statement, accepted):
     claims, observed = fixture(statement)
     assert (not coverage_gaps(objective, [], claims, observed)) is accepted
+
+
+@pytest.mark.parametrize("claim,other,conflict", [
+    ("The price of a blue seal is €9.", "The price of a blue seal equals €11.", True),
+    ("The price of a blue seal is €9.", "The price of a white seal equals €11.", False),
+    ("The finish of Garnet Tower is deep green.", "The finish of Garnet Tower is light grey.", True),
+    ("The pass is available to students.", "The pass is currently unavailable to students.", True),
+    ("The pass is available to students.", "The pass is currently unavailable to teachers.", False),
+    ("The pool is open to guests.", "The pool is closed to guests.", True),
+    ("The pool is open to guests.", "The pool is not currently open to guests.", True),
+    ("A receipt is required for every visit.", "A receipt is not required for any visit.", True),
+])
+def test_a_dispute_need_not_repeat_every_word_but_keeps_its_own_scope(claim, other, conflict):
+    index = Observations({"direct": {"quote": claim}, "other": {"quote": other}})
+    assert set(index.contrary(claim)) == ({"other"} if conflict else set())
+
+
+@pytest.mark.parametrize("claim,source", [
+    ("The finish of Garnet Tower is mostly light grey.", "The finish of Garnet Tower is mostly deep green."),
+    ("The finish of Garnet Tower is light grey.", "The finish of Garnet Tower is undisclosed."),
+    ("The museum offers free admission.", "The museum charges an admission fee."),
+    ("The park is open to guests.", "The park publishes a handbook for guests."),
+    ("The park is open to guests.", "The park issues an open letter to guests."),
+    ("Silver owns Copper.", "It is false that Silver owns Copper."),
+])
+def test_a_wrong_assertion_cannot_survive_as_a_fact_in_a_partial_answer(claim, source):
+    assert not subject_supported(claim, [source])
+
+
+def test_corroboration_keeps_the_answer_amount_distinct_from_the_shared_year():
+    question = "What is the price of the Gable pass? Cite two independent sources."
+    claims, observed = fixture("The price of the Gable pass is €9 in 2020.",
+                               "In 2020 the price of the Gable pass is €11.")
+    assert coverage_gaps(question, [], claims, observed) == ["corroboration"]
+
+
+def test_each_side_of_a_comparison_must_be_in_the_answer_even_if_both_are_in_the_source():
+    question = "Compare Brook and Granite on performance."
+    _, observed = fixture("Brook has excellent performance.", "Granite is efficient with good performance.")
+    claim = {"text": "Brook has excellent performance. Granite is efficient.", "evidence_ids": ["0", "1"]}
+    assert coverage_gaps(question, [], [claim], observed) == ["comparison_scope"]

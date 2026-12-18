@@ -26,7 +26,18 @@ OUTCOMES = {
     "ineligible": ("eligibility", False),
     "licensed": ("licence", True),
     "unlicensed": ("licence", False),
+    "open": ("access", True),
+    "closed": ("access", False),
 }
+DENIAL = re.compile(r"\b(?:false|untrue|incorrect|wrong)\s+(?:to\s+(?:say|claim)\s+)?that\b", re.I)
+_DECLARED = re.compile(
+    r"\b(is|are|was|were|remains?|stays?)\s+(?:(?:currently|still|now|not|no longer)\s+)*"
+    r"(" + "|".join(OUTCOMES) + r")(?=$|[.!?,;]|\s+(?:to|for|at|on|in|and|during|until|from|by|as|"
+    r"throughout|every|today|now|this|except|with|through|within|across)\b)", re.I,
+)
+_PROPERTY = re.compile(
+    r"^(?:the\s+)?(?P<label>[\w-]+(?:\s+[\w-]+){0,3})\s+of\s+(?P<subject>[\w-]+(?:\s+[\w-]+){0,5})"
+    r"\s+(?P<verb>is|was)\s+(?P<value>[^\W\d_]+(?:\s+[^\W\d_]+){0,2})[.!]?$", re.I)
 _SEPARATOR = re.compile(r"(?<=[.!?;])\s+|\s+(?:but|whereas|although|however|while|yet)[, ]\s*", re.I)
 _EXCLUSION = re.compile(r"\b(?:except(?:\s+for)?|excluding|outside|apart from|other than)\s+([^.;]+)", re.I)
 _COMPARATIVE = re.compile(r"\b(?:than|versus|vs)\b", re.I)
@@ -66,6 +77,26 @@ def anchors(text):
 
 def named(text):
     return {word.casefold() for word in re.findall(r"\b[A-Z][\w-]+", text)} & anchors(text)
+
+
+def declared_status(text):
+    """Only a predicate can answer a question about the state of a subject."""
+    match = _DECLARED.search(text)
+    if not match:
+        return None
+    word = match[2].casefold()
+    family, positive = OUTCOMES[word]
+    return family, positive != bool(NEGATION.search(text) or re.search(r"\bno longer\b", text, re.I)), word
+
+
+def property_value(text):
+    """Conservative singular label and short, explicit literal value."""
+    match = _PROPERTY.fullmatch(text.strip())
+    if not match or NEGATION.search(text):
+        return None
+    key = tuple(match[k].casefold() for k in ("label", "subject", "verb"))
+    value = tuple(tokens(match["value"]))
+    return (key, value) if value else None
 
 
 def _outcomes(text):
@@ -125,6 +156,8 @@ def _statement_supported(claim, excerpts, subjects):
     expected = anchors(claim)
     names = named(claim)
     states = set(_outcomes(claim))
+    status = declared_status(claim)
+    field = property_value(claim)
     scope = qualifiers(claim)
     values = quantities(claim)
     numeric = bool(values)
@@ -147,6 +180,16 @@ def _statement_supported(claim, excerpts, subjects):
             continue
         if snippet == claim:
             return True
+        if DENIAL.search(snippet) and not DENIAL.search(claim):
+            continue
+        if status and (not (other := declared_status(snippet)) or status[:2] != other[:2]):
+            continue
+        if field and (observed_field := property_value(snippet)) and field[0] == observed_field[0]:
+            if not set(field[1]) <= set(observed_field[1]):
+                continue
+        if re.search(r"\bfree\b", claim, re.I) and not re.search(
+                r"\b(?:free|(?:no|without|zero)\s+(?:a\s+)?(?:fees?|charges?|cost))\b", snippet, re.I):
+            continue
         observed = anchors(snippet)
         if not names <= observed or scope != qualifiers(snippet):
             continue

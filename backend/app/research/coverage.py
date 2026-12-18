@@ -9,30 +9,24 @@ from dataclasses import dataclass
 from functools import cached_property
 import re
 
+from .comparison import RELATION
+from .field_values import answer_values, counted, event_time, priced
 from .integrity import MONEY, NUMBER, quantities
 from .ranking import TOKEN, domain_group, supporting_lineages
 from .requirements import comparison_facets, fact_limits, facets, normalized, proposition, source_limit, terms
-from .statements import NEGATION, statements
+from .statements import DENIAL, NEGATION, declared_status, statements
 
 
-_TIME = re.compile(
-    r"\b(?:[12]\d{3}|[01]?\d[.:][0-5]\d|2[0-3]:[0-5]\d|\d{1,2}\s*[ap]\.?m\.?|"
-    r"\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|"
-    r"(?:mon|tues|wednes|thurs|fri|satur|sun)days?|weekdays?|weekends?|"
-    r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may(?= \d)|jun(?:e)?|jul(?:y)?|"
-    r"aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|"
-    r"tomorrow|today|yesterday|noon|midnight|daily|monthly|annually|weekly|"
-    r"every (?:day|week|year|hour)|(?:next|this|last) (?:year|month|week))\b", re.I,
-)
 _CONDITION = re.compile(r"\b(?:if|once|upon|after|before|during|whenever|when|until)\b", re.I)
 _REASON = re.compile(r"\b(?:because|due to|owing to|caused by|as a result of|on account of)\s+\w", re.I)
-_TENTATIVE = re.compile(r"\b(?:if|unless|might|could|subject to|possibly|potentially|pending|proposed|"
+_TENTATIVE = re.compile(r"\b(?:if|unless|might|could|subject to|possibly|potentially|pending|proposed|scheduled|"
                         r"may(?= [a-z])|plans? to|planned to|expected to|hopes? to|used to|formerly|previously)\b", re.I)
 _WHERE = re.compile(r"(?i:\b(?:at|in|near|from|on|inside|within|outside|across)\s+(?:the\s+)?)"
                     r"([A-Z][^\W\d_]+(?:[- ][A-Z][^\W\d_]+){0,4}|"
                     r"(?i:(?:north|south|east|west)(?:east|west)?(?:ern)?\s+[^\W\d_]+))")
 _FIELD = re.compile(r"^[^:]{1,60}:\s+\S")
-_UNKNOWN = re.compile(r"\b(?:unknown|unconfirmed|unspecified|not (?:yet )?(?:known|confirmed|stated|given|specified))\b", re.I)
+_UNKNOWN = re.compile(r"\b(?:unknown|unconfirmed|unspecified|undisclosed|not (?:yet )?(?:known|confirmed|stated|given|specified))\b"
+                      r"|:\s*(?:n/?a|tb[da]|pending|unavailable|not applicable)[.!]?\s*$", re.I)
 _PRICE = terms("price cost")
 _FREE = terms("free")
 _ACTIVITIES = terms("function activity purpose operations capability")
@@ -43,6 +37,7 @@ _MAX_COMPARISONS = 100_000
 
 @dataclass(frozen=True)
 class Part:
+    text: str
     words: frozenset[str]
     identity: tuple[str, ...]
     temporal: bool
@@ -54,8 +49,29 @@ class Part:
     tentative: bool
     location: bool
 
+    @cached_property
+    def measures(self):
+        return answer_values(self.text, self.values)
+
+    @cached_property
+    def field_label(self):
+        return terms(self.text.partition(":")[0]) if _FIELD.match(self.text) else frozenset()
+
+    @cached_property
+    def status(self):
+        return declared_status(self.text)
+
+    def denies(self, facet):
+        if facet.status and self.status:
+            return self.status[1] != facet.status[1]
+        return self.negative
+
     def about(self, facet, context):
         if facet.kind == "unresolved" or not facet.subject <= self.words | context:
+            return False
+        if (not facet.subject <= self.words and self.field_label
+                and self.field_label - facet.predicate - facet.subject):
+            # A field label can name a different entity under a page heading.
             return False
         if facet.kind == "proposition":
             return self.asserts(facet)
@@ -73,14 +89,23 @@ class Part:
             return False
         if facet.kind == "location" and not self.location:
             return False
-        if facet.temporal and not (self.temporal or facet.conditional and self.condition):
-            return False
+        if facet.temporal:
+            if facet.auxiliary in {"did", "was", "were"} and self.tentative:
+                return False
+            if not (self.temporal or facet.conditional and self.condition):
+                return False
+            if facet.kind == "year" and not re.search(r"\b[12]\d{3}\b", self.text):
+                return False
+            if facet.kind == "day" and not re.search(r"\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b", self.text, re.I):
+                return False
+        if facet.kind == "count":
+            return counted(self.text, self.measures, facet.predicate)
         if facet.predicate & _PRICE:
             # Currency elsewhere in a sentence could be an ancillary fee.
             # Accept a bare amount only if its label is the requested subject.
             bare = self.currency_label is not None and self.currency_label <= facet.subject
-            return _FREE <= self.words or bool(self.values and (bare or self.words & _PRICE))
-        return not facet.numeric or bool(self.values)
+            return _FREE <= self.words or bool((bare or self.words & _PRICE) and priced(self.text, self.measures))
+        return not facet.numeric or bool(self.measures)
 
     @cached_property
     def ordered(self):
@@ -94,10 +119,17 @@ class Part:
         if facet.auxiliary in {"is", "are", "do", "does", "can", "has", "have"} and words & {"will", "was", "were"}:
             return False
         if facet.auxiliary in {"is", "are", "was", "were", "will"} and facet.auxiliary not in words:
-            return False
-        if facet.auxiliary in {"did", "do", "does"}:
+            if not (facet.status and facet.auxiliary in {"is", "are"} and words & {"remains", "remain", "stay", "stays"}):
+                return False
+        if facet.status or facet.auxiliary in {"did", "do", "does"}:
             # An intervening predicate can turn an action into a noun phrase.
-            content = " ".join(w for w in self.ordered if w not in _WEAK or w in facet.subject)
+            order = self.ordered
+            if facet.status:
+                if not self.status or self.status[0] != facet.status[0]:
+                    return False
+                order = proposition(facet.status[2] if w == self.status[2] else w for w in self.identity
+                                    if w not in {"remains", "remain", "stay", "stays"})
+            content = " ".join(w for w in order if w not in _WEAK or w in facet.subject)
             return " " + " ".join(facet.order) + " " in " " + content + " "
         observed = iter(self.ordered)
         return all(word in observed for word in facet.order)
@@ -123,11 +155,11 @@ def _parts(text):
         money = any(unit.split("/")[0] in MONEY for unit, _ in values)
         words = terms(part)
         if words:
-            yield Part(words, tuple(TOKEN.findall(normalized(part))), bool(_TIME.search(part)),
+            yield Part(part, words, tuple(TOKEN.findall(normalized(part))), event_time(part),
                        bool(_CONDITION.search(part)), values, terms(NUMBER.sub(" ", part)) if money else None,
-                       bool(NEGATION.search(part) or re.search(r"\b(?:never|no longer)\b", part, re.I)),
+                       bool(DENIAL.search(part) or NEGATION.search(part) or re.search(r"\b(?:never|no longer)\b", part, re.I)),
                        bool(_REASON.search(part)), bool(_TENTATIVE.search(part)),
-                       any(not _TIME.search(m[1]) for m in _WHERE.finditer(part)))
+                       any(not event_time(m[1]) for m in _WHERE.finditer(part)))
 
 
 def _context(row):
@@ -293,7 +325,7 @@ def _witnesses(facet, pairs, *, corroborate):
                         continue
                     overlap = (proposal.words & part.words) - facet.subject - facet.predicate - _WEAK
                     if facet.kind == "proposition":
-                        if part.negative != proposal.negative:
+                        if part.denies(facet) != proposal.denies(facet):
                             continue
                     elif not overlap:
                         continue
@@ -304,10 +336,11 @@ def _witnesses(facet, pairs, *, corroborate):
                     if corroborate:
                         # Matching the unit alone cannot corroborate a different value.
                         if facet.kind == "proposition":
-                            answers[("polarity", proposal.negative)].add(key)
+                            answers[("polarity", proposal.denies(facet))].add(key)
                         elif proposal.values or part.values:
                             if direct and part.answers(facet, context):
-                                for value in proposal.values & part.values:
+                                for value in ((proposal.values & part.values) if facet.temporal
+                                              else (proposal.measures & part.measures)):
                                     answers[value].add(key)
                         else:
                             for term in overlap:
@@ -343,7 +376,14 @@ def _compared(cells, pairs, evidence):
         if len(mentioned) < 2:
             continue
         for cell in tuple(pending):
-            if cell.subject not in mentioned or not any(p.answers(cell, cell.subject) for p in proposals):
+            label = labels[cell.subject]
+            # A relative clause can state both sides without repeating
+            # either operand. Direction and amount are checked separately.
+            addressed = any(label & p.words and (p.answers(cell, cell.subject) or (
+                cell.predicate and cell.predicate <= _PRICE and RELATION.search(p.text)
+                and any(labels[s] & p.words for s in mentioned - {cell.subject})
+            )) for p in proposals)
+            if not addressed:
                 continue
             for key, context, parts in citations:
                 if any((part.words - cell.subject - cell.predicate - _WEAK)

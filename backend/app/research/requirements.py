@@ -10,6 +10,7 @@ from unicodedata import normalize
 from ..agent.cardinality import COUNT_PATTERN, SOURCE_MODIFIERS, count_limits
 from .integrity import NUMBER, quantities
 from .ranking import TOKEN
+from .statements import OUTCOMES
 
 
 _BOUND = (
@@ -173,9 +174,10 @@ class Facet:
     order: tuple[str, ...] = ()
     auxiliary: str = ""
     amounts: frozenset = frozenset()
+    status: tuple = ()
 
 
-def _facet(subject, label, question):
+def _facet(subject, label, question, auxiliary=""):
     if question in {"what", "which", ""}:
         if re.fullmatch(_SUMMARY, label):
             return Facet(subject, frozenset())
@@ -184,11 +186,15 @@ def _facet(subject, label, question):
         if label == "definition":
             return Facet(subject, frozenset(), kind="definition")
     when = question in {"when", "how soon"}
+    precision = _TEMPORAL.search(label)
     temporal = when or bool(_TEMPORAL.search(label))
     if temporal:
         label = _TEMPORAL.sub("", label)
+    kind = {"where": "location", "how many": "count"}.get(question, "detail")
+    if precision and question in {"what", "which"}:
+        kind = precision[0].removesuffix("s")
     return Facet(subject, terms(label), temporal, when, question in {"how many", "how much"},
-                 kind="location" if question == "where" else "detail")
+                 kind=kind, auxiliary=auxiliary)
 
 
 def _scope(phrase, previous, kind="detail", auxiliary=""):
@@ -198,14 +204,20 @@ def _scope(phrase, previous, kind="detail", auxiliary=""):
         subject = terms(phrase[ref.end():]) | previous
     order = ()
     amounts = frozenset()
+    status = ()
     if kind == "proposition":
-        order = proposition(TOKEN.findall(phrase))
+        words = TOKEN.findall(phrase)
+        order = proposition(words)
         subject -= {"not", "never"}
+        states = [word for word in words if word in OUTCOMES]
+        if auxiliary in {"is", "are", "was", "were"} and len(states) == 1:
+            status = (*OUTCOMES[states[0]], states[0])
+            subject -= terms(states[0])
         if NUMBER.search(phrase):
             amounts = frozenset(quantities(phrase))
-    if not subject or (ref and not previous) or (kind == "proposition" and len(subject) < 2):
+    if not subject or (ref and not previous) or (kind == "proposition" and not status and len(subject) < 2):
         return Facet(frozenset(), frozenset(), kind="unresolved")
-    return Facet(subject, frozenset(), kind=kind, order=order, auxiliary=auxiliary, amounts=amounts)
+    return Facet(subject, frozenset(), kind=kind, order=order, auxiliary=auxiliary, amounts=amounts, status=status)
 
 
 def _broad(clause, previous):
@@ -253,7 +265,15 @@ def _parse(clause, previous):
     if not body or body.startswith(("that ", "whether ")):
         return [_scope("", previous)] if clause.endswith("?") else []
     # Explicit shared subject. Require each coordinated attribute.
-    pair = re.match(r"(.+?) (?:of|for) (.+)$", body)
+    if question in {"what", "which"}:
+        event = re.fullmatch(rf"(year|month|date|time|day(?: of (?:the )?week)?) ({_AUX}) (.+) (\w+)", body)
+        if event:
+            return [_facet(terms(event[3]), event[4] + " " + event[1].split()[0], question, event[2])]
+    if question == "how many":
+        count = re.match(r"(.+?) (?:do|does|did|are|is|were|was) (.+)$", body)
+        if count:
+            return [_facet(terms(count[2]) or previous, count[1], question)]
+    pair = re.match(r"(.+?) (?:of|for|at) (.+)$", body)
     if pair and question not in {"where", "when"}:
         subject = terms(pair[2]) or previous
         fields = re.split(r" and |, (?:and )?", pair[1])
@@ -271,7 +291,8 @@ def _parse(clause, previous):
         remaining = re.sub(rf"\b{_AUX}\b", "", body)
         entity, _, event = remaining.rpartition(" ")
         event = " ".join([event, *_TEMPORAL.findall(entity)])
-        return [_facet(terms(_TEMPORAL.sub("", entity)), event, question)]
+        auxiliary = re.match(rf"^{question} ({_AUX})\b", text)
+        return [_facet(terms(_TEMPORAL.sub("", entity)), event, question, auxiliary[1] if auxiliary else "")]
     return [_facet(terms(body), "", question)]
 
 
