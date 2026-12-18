@@ -167,3 +167,30 @@ def test_decimal_predicates_against_independent_rational_arithmetic():
         possible = left <= right if closed else right - left > Fraction(1, 10**10)
         check(f"is between {low} and {high} {word}", possible,
               lambda n: left <= n <= right if closed else left < n < right)
+
+
+@pytest.mark.parametrize("recurrence", ["per survey", "each month", "every fiscal period"])
+@pytest.mark.parametrize("pattern", [
+    "{recurrence}, list 3 counts.", "List 3 counts {recurrence}.",
+    "List 3 counts in Riverton {recurrence}.", "Find 3 counts from the library {recurrence}.",
+])
+def test_recurring_obligations_do_not_depend_on_qualifier_position(pattern, recurrence):
+    instruction = pattern.format(recurrence=recurrence)
+    assert quantity_request(instruction)["unresolved_scope"]
+
+
+@pytest.mark.parametrize("scope", [
+    "per neighborhood", "for each district", "each week", "in every quarter", "near each wetland", "plus 4 signs",
+])
+def test_qualifier_cannot_be_consumed_as_part_of_a_literal(scope):
+    request = f"List 3 crossings where Status is Active {scope}. Include Crossing and Status."
+    assert not compile_report(request, {})
+    assert quantity_request(request)["unresolved_scope"]
+
+
+@pytest.mark.parametrize("clause", [
+    "each with a signed receipt", "each including a dated entry", "each containing a note",
+    "priced 20 per item", "at a rate of 19.5 per day", "with a fee of 5 per user", "with prices per unit",
+])
+def test_attachments_and_pricing_terms_do_not_create_fictitious_inventories(clause):
+    assert quantity_request(f"List 3 card plans {clause}.") == {"minimum": 3, "maximum": None}

@@ -49,14 +49,19 @@ _TERMINATOR = re.compile(
     r"\b(?:in|on|about|regarding|from|by|at|where|under|over|within|with|who|whose|that|which|and|but|or|plus|to|"
     r"for|across|based|located|including|excluding|using|near|per|each|every)\b|[.!?,;:]"
 )
-_GROUP_CUE = r"(?:for|in|from|within|at|on|across|by|near) (?:each|every)"
-_GROUP_PREFIX = re.compile(rf"(?:^|[.!?;] )(?:please )?(?:per|{_GROUP_CUE}) [^,.;!?:]{{1,100}}[,:]?$")
-_GROUP_QUOTA = re.compile(rf"\b(?:per|{_GROUP_CUE}) (?=\w)")
+_GROUP_CUE = r"(?:per|every|each(?! (?:with|including|having|containing) ))"
+_GROUP_PREFIX = re.compile(
+    rf"(?:^|[.!?;] )(?:please )?(?:(?:for|in|from|within|at|on|across|by|near) )?{_GROUP_CUE} [^,.;!?:]{{1,100}}[,:]?$"
+)
+_GROUP_QUOTA = re.compile(rf"\b{_GROUP_CUE} (?=\w)")
 _OUTPUT_START = re.compile(
     r"(?:, (?:and )?| and | then )(?=(?:include|show|return|provide|give|prepare|draft|compose|"
     r"write|create|cite|report|verify|display|supply|generate|output|identify) )"
 )
-_PRICE_BASIS = re.compile(r"(?:\b(?:priced|billed|charged|quoted|prices?|costs?|fees?|rates?)|[$£€]\d+(?:\.\d+)?)$")
+_PRICE_BASIS = re.compile(
+    r"(?:\b(?:priced|billed|charged|quoted|prices?|costs?|fees?|rates?)(?: (?:at|of|is))?(?: \d+(?:\.\d+)?)?"
+    r"|[$£€]\d+(?:\.\d+)?)$"
+)
 _DENOMINATOR = re.compile(r"(?:unit|item|person|user|seat|gram|kilogram|litre|liter)s?\b")
 _OUTPUT = re.compile(r"(?:(?:single|summary|final|combined|structured) )?(?:reports?|files?|tables?|"
                      r"summar(?:y|ies)|spreadsheets?|paragraphs?|drafts?|columns?|formats?|documents?)$")
@@ -87,15 +92,13 @@ class Bound:
     needs_review: bool
 
 
-def _distributed(prefix, subject, fragment):
+def _distributed(prefix, fragment):
     """Recognize group qualifiers on either side of the count, apart from outputs and pricing."""
     if _GROUP_PREFIX.search(prefix.rstrip()) or fragment.startswith(("per ", "each ")):
         return True
     scope = _OUTPUT_START.split(fragment, maxsplit=1)[0]
-    # "Each day" is a repeated quota. "Each with a receipt" attaches an
-    # output to a row. Explicit numeric subgroups are checked separately.
-    if re.match(r"(?:every |each (?!(?:with|including|having|containing) ))", scope[len(subject):].lstrip()):
-        return True
+    # "Each day" imposes a quota even after another qualifier. "Each with
+    # a receipt" attaches an output. Numeric subgroups are checked separately.
     for qualifier in _GROUP_QUOTA.finditer(scope):
         if qualifier[0] == "per ":
             before, after = scope[:qualifier.start()].rstrip(), scope[qualifier.end():]
@@ -154,7 +157,7 @@ def requested_bounds(instruction):
         if last >= 0 and _OUTPUT.fullmatch(subject):
             continue
         fragment = re.split(r"\.(?!\d)|[;!?]", tail, maxsplit=1)[0]
-        if _distributed(text[:hit.start()], subject, fragment):
+        if _distributed(text[:hit.start()], fragment):
             unresolved = True
         for count in _DISTRIBUTED.finditer(fragment):
             if calendar_adjunct(fragment[count.start():]):
