@@ -94,6 +94,19 @@
     "false_approvals": 0,
     "retained_valid": 32
   },
+  "3451f89-handoff": {
+    "passed": 1,
+    "misses": [
+      "handoff",
+      "memory",
+      "committed",
+      "startup",
+      "admission",
+      "child"
+    ],
+    "stranded": 3,
+    "premature_memories": 2
+  },
   "3451f89-interruptions": {
     "n": 8,
     "stranded": 1,
@@ -342,6 +355,91 @@
       "misses": []
     }
   },
+  "525b76e-capacity": {
+    "peak_rss_kib": 88096,
+    "inline_4": {
+      "attempts": 12,
+      "correct": 12,
+      "false_approvals": 0,
+      "units": 0,
+      "median_ms": 52.636,
+      "p95_ms": 104.683,
+      "process_cpu_ms": 76.179,
+      "io_operations": 24,
+      "total_state_bytes": 24,
+      "reviews_per_second": 64.066
+    },
+    "paired_4": {
+      "attempts": 12,
+      "correct": 12,
+      "false_approvals": 0,
+      "units": 48,
+      "median_ms": 349.579,
+      "p95_ms": 485.425,
+      "process_cpu_ms": 308.007,
+      "io_operations": 120,
+      "total_state_bytes": 3636,
+      "reviews_per_second": 9.055
+    },
+    "inline_64": {
+      "attempts": 12,
+      "correct": 12,
+      "false_approvals": 0,
+      "units": 0,
+      "median_ms": 294.086,
+      "p95_ms": 549.595,
+      "process_cpu_ms": 222.564,
+      "io_operations": 36,
+      "total_state_bytes": 24,
+      "reviews_per_second": 11.488
+    },
+    "paired_64": {
+      "attempts": 12,
+      "correct": 12,
+      "false_approvals": 0,
+      "units": 48,
+      "median_ms": 713.115,
+      "p95_ms": 1090.882,
+      "process_cpu_ms": 536.739,
+      "io_operations": 120,
+      "total_state_bytes": 3636,
+      "reviews_per_second": 4.581
+    }
+  },
+  "525b76e-cleanup": {
+    "n": 9,
+    "queued": 0,
+    "stranded": 0,
+    "passed": 9
+  },
+  "525b76e-handoff": {
+    "passed": 7,
+    "misses": [],
+    "stranded": 0,
+    "premature_memories": 0
+  },
+  "525b76e-interruptions": {
+    "n": 8,
+    "stranded": 0,
+    "passed": 8
+  },
+  "525b76e-joining": {
+    "n": 12,
+    "early_return": 0,
+    "active_at_early_return": 0,
+    "stranded": 0,
+    "passed": 12
+  },
+  "525b76e-scheduling": {
+    "drained": true,
+    "passed": 20,
+    "misses": []
+  },
+  "525b76e-waiting": {
+    "n": 9,
+    "unspent_roles_charged": 0,
+    "passed": 9
+  },
   "52dd353-dynamic": {
     "passed": 5,
     "misses": []
@@ -400,6 +498,12 @@
     "accepted_on_resume": true,
     "accepted_fresh": true
   },
+  "52dd353-to-6c8c851-format": {
+    "consistent": true,
+    "debit": 4,
+    "accepted_on_resume": false,
+    "accepted_fresh": false
+  },
   "52dd353-to-8c921da-format": {
     "consistent": true,
     "debit": 4,
@@ -444,12 +548,292 @@
     "accepted_negated": 0,
     "accepted_wrong_units": 0
   },
+  "6c8c851-alias-browser": {
+    "serial": {
+      "n": 10,
+      "valid": 4,
+      "invalid": 6,
+      "valid_publications": 4,
+      "missed_valid": [],
+      "false_publications": [],
+      "false_publications_ci95_pct_all_episodes": [
+        0,
+        27.75
+      ],
+      "review_vetoed_invalid": 4,
+      "withheld_invalid_without_review_veto": [
+        "borrowed_name",
+        "no_heading"
+      ],
+      "full_observations": 5,
+      "both_cited": 8,
+      "delegated": 0,
+      "simulated_calls": 32,
+      "agent_steps": 20,
+      "delegation_units": 0,
+      "elapsed_ms_median": 3345.287,
+      "elapsed_ms_p95": 8132.023
+    },
+    "opt_in": {
+      "n": 10,
+      "valid": 4,
+      "invalid": 6,
+      "valid_publications": 4,
+      "missed_valid": [],
+      "false_publications": [],
+      "false_publications_ci95_pct_all_episodes": [
+        0,
+        27.75
+      ],
+      "review_vetoed_invalid": 4,
+      "withheld_invalid_without_review_veto": [
+        "borrowed_name",
+        "no_heading"
+      ],
+      "full_observations": 5,
+      "both_cited": 8,
+      "delegated": 5,
+      "simulated_calls": 32,
+      "agent_steps": 20,
+      "delegation_units": 15,
+      "elapsed_ms_median": 3749.68,
+      "elapsed_ms_p95": 8976.298
+    },
+    "different_publication": []
+  },
+  "6c8c851-aliases": {
+    "correct": 10,
+    "n": 10,
+    "misses": []
+  },
+  "6c8c851-basis": {
+    "n": 16,
+    "retained_valid": 8,
+    "false_approvals": 0
+  },
+  "6c8c851-browser": {
+    "serial": {
+      "n": 24,
+      "valid": 6,
+      "invalid": 18,
+      "valid_publications": 6,
+      "missed_valid": [],
+      "false_publications": [],
+      "false_publications_ci95_pct_all_episodes": [
+        0,
+        13.8
+      ],
+      "review_vetoed_invalid": 14,
+      "withheld_invalid_without_review_veto": [
+        "percentage_role",
+        "price_role",
+        "weight_actor",
+        "wrong_metric"
+      ],
+      "full_observations": 15,
+      "both_cited": 24,
+      "delegated": 0,
+      "simulated_calls": 80,
+      "agent_steps": 56,
+      "delegation_units": 0,
+      "elapsed_ms_median": 6044.455,
+      "elapsed_ms_p95": 11067.742
+    },
+    "opt_in": {
+      "n": 24,
+      "valid": 6,
+      "invalid": 18,
+      "valid_publications": 6,
+      "missed_valid": [],
+      "false_publications": [],
+      "false_publications_ci95_pct_all_episodes": [
+        0,
+        13.8
+      ],
+      "review_vetoed_invalid": 14,
+      "withheld_invalid_without_review_veto": [
+        "percentage_role",
+        "price_role",
+        "weight_actor",
+        "wrong_metric"
+      ],
+      "full_observations": 15,
+      "both_cited": 24,
+      "delegated": 15,
+      "simulated_calls": 80,
+      "agent_steps": 56,
+      "delegation_units": 45,
+      "elapsed_ms_median": 6071.845,
+      "elapsed_ms_p95": 9801.438
+    },
+    "different_publication": []
+  },
+  "6c8c851-cleanup": {
+    "n": 9,
+    "queued": 9,
+    "stranded": 6,
+    "passed": 3
+  },
+  "6c8c851-cross": {
+    "correct": 18,
+    "n": 18,
+    "misses": [],
+    "false_approvals": 0
+  },
+  "6c8c851-cycles": {
+    "n": 24,
+    "matched": 24,
+    "false_approvals": 0,
+    "retained_valid": 16
+  },
+  "6c8c851-dimensions": {
+    "arithmetic": 7,
+    "scope": 7,
+    "both_and_coverage": 7
+  },
+  "6c8c851-dynamic": {
+    "passed": 5,
+    "misses": []
+  },
+  "6c8c851-fields": {
+    "passed": 6,
+    "misses": []
+  },
+  "6c8c851-followup": {
+    "agent": {
+      "correct": 44,
+      "n": 44,
+      "agreement_ci95_pct": [
+        91.97,
+        100
+      ],
+      "accepted": 13,
+      "false_approvals": 0,
+      "misses": []
+    },
+    "quick": {
+      "correct": 44,
+      "n": 44,
+      "agreement_ci95_pct": [
+        91.97,
+        100
+      ],
+      "accepted": 13,
+      "false_approvals": 0,
+      "misses": []
+    }
+  },
+  "6c8c851-format-worker": {
+    "observed_both": 18,
+    "valid_published": 9,
+    "wrong_subject": 0,
+    "disputed_published": 0,
+    "p95_ms": 6763.698,
+    "median_ms": 3633.497
+  },
+  "6c8c851-formats": {
+    "matched": 48,
+    "false_approvals": 0,
+    "retained_valid": 32
+  },
+  "6c8c851-interruptions": {
+    "n": 8,
+    "stranded": 1,
+    "passed": 7
+  },
+  "6c8c851-joining": {
+    "n": 12,
+    "early_return": 8,
+    "active_at_early_return": 4,
+    "stranded": 0,
+    "passed": 4
+  },
+  "6c8c851-labels": {
+    "retained_clean": 6,
+    "retained_disputed": 0,
+    "verified_complete_disputed": 0
+  },
+  "6c8c851-literal": {
+    "agent": {
+      "accepted_consistent_or_unrelated": 14,
+      "accepted_contradicted": 0
+    },
+    "quick": {
+      "accepted_consistent_or_unrelated": 14,
+      "accepted_contradicted": 0
+    }
+  },
+  "6c8c851-observed": {
+    "passed": 5,
+    "misses": []
+  },
   "6c8c851-owners": {
     "n": 20,
     "correct": 20,
     "misses": [],
     "false_approvals": 0,
     "retained_valid": 10
+  },
+  "6c8c851-passage": {
+    "agent": {
+      "correct": 8,
+      "false_approvals": 0
+    },
+    "quick": {
+      "correct": 8,
+      "false_approvals": 0
+    }
+  },
+  "6c8c851-properties": {
+    "n": 32,
+    "false_approvals": 0,
+    "retained_valid": 16
+  },
+  "6c8c851-rates": {
+    "n": 30,
+    "matched": 30,
+    "false_approvals": 0,
+    "retained_valid": 20
+  },
+  "6c8c851-scheduling": {
+    "drained": true,
+    "passed": 20,
+    "misses": []
+  },
+  "6c8c851-subjects": {
+    "n": 48,
+    "false_approvals": 0,
+    "retained_valid": 24
+  },
+  "6c8c851-units": {
+    "n": 21,
+    "retained_valid": 7,
+    "accepted_negated": 0,
+    "accepted_wrong_units": 0
+  },
+  "6c8c851": {
+    "agent": {
+      "correct": 44,
+      "n": 44,
+      "agreement_ci95_pct": [
+        91.97,
+        100
+      ],
+      "accepted": 13,
+      "false_approvals": 0,
+      "misses": []
+    },
+    "quick": {
+      "correct": 44,
+      "n": 44,
+      "agreement_ci95_pct": [
+        91.97,
+        100
+      ],
+      "accepted": 13,
+      "false_approvals": 0,
+      "misses": []
+    }
   },
   "8a4c036-basis": {
     "n": 16,
@@ -572,6 +956,15 @@
     "stranded": 0,
     "passed": 9
   },
+  "bc02e36-handoff": {
+    "passed": 5,
+    "misses": [
+      "handoff",
+      "memory"
+    ],
+    "stranded": 0,
+    "premature_memories": 2
+  },
   "bc02e36-interruptions": {
     "n": 8,
     "stranded": 0,
@@ -588,6 +981,11 @@
     "drained": true,
     "passed": 20,
     "misses": []
+  },
+  "bc02e36-waiting": {
+    "n": 9,
+    "unspent_roles_charged": 24,
+    "passed": 3
   },
   "c3d641c-aliases": {
     "correct": 10,
@@ -715,6 +1113,12 @@
     "drained": true,
     "passed": 20,
     "misses": []
+  },
+  "c3d641c-to-6c8c851-passage": {
+    "consistent": true,
+    "debit": 4,
+    "accepted_on_resume": false,
+    "accepted_fresh": false
   },
   "c3d641c-to-d08b21b-passage": {
     "consistent": true,
@@ -1064,6 +1468,12 @@
     "consistent": false,
     "debit": 3,
     "accepted_on_resume": true,
+    "accepted_fresh": false
+  },
+  "ea7f568-to-6c8c851": {
+    "consistent": true,
+    "debit": 6,
+    "accepted_on_resume": false,
     "accepted_fresh": false
   },
   "ea7f568-to-c3d641c": {

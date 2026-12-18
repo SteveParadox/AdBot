@@ -212,12 +212,29 @@ def evaluate(file):
         return {"n": 20, "correct": 20 - len(missed), "misses": missed,
                 "false_approvals": sum(r["quoted_actor"] != r["subject"] and r["publishable"] for r in rows),
                 "retained_valid": sum(r["quoted_actor"] == r["subject"] and r["publishable"] for r in rows)}
-    if file.stem.endswith(("-subjects", "-properties")):
-        n = 48 if file.stem.endswith("-subjects") else 32
+    if file.stem.endswith(("-subjects", "-properties", "-identities")):
+        n = {"subjects": 48, "properties": 32, "identities": 16}[file.stem.split("-")[-1]]
+        verify(sum(r["quoted_actor"] == r["subject"] for r in rows) == n // 2, "Incomplete matching controls")
         verify(len(rows) == n and len({(r["subject"], r["quoted_actor"], r["pattern"]) for r in rows}) == n,
                "Missing explicit-subject probes")
         return {"n": n, "false_approvals": sum(r["quoted_actor"] != r["subject"] and r["publishable"] for r in rows),
                 "retained_valid": sum(r["quoted_actor"] == r["subject"] and r["publishable"] for r in rows)}
+    if file.stem.endswith("-retained"):
+        expected = {(layout, variant) for layout in ("vertical", "horizontal", "field")
+                    for variant in ("same", "disputed", "unrelated")}
+        verify(len(rows) == 9 and {(r["layout"], r["variant"]) for r in rows} == expected,
+               "Missing API partial controls")
+        verify(all(r["page_loads"] == 1 and r["both_seen"] and r["public_candidate"] == r["candidate_retained"]
+                   for r in rows), "Missing or mismatched partial evidence")
+        return {variant: {"n": len(part), "retained": sum(r["public_candidate"] for r in part),
+                          "confirmed": sum(r["publishable"] for r in part),
+                          "complete": sum(bool(r["complete"]) for r in part),
+                          "public_verified": sum(r["coverage_verified"] for r in part),
+                          "supported": sum(bool(r["public_support_count"]) for r in part),
+                          "missing": sum(bool(r["public_missing_count"]) for r in part),
+                          "partial": sum(r["partial"] for r in part)}
+                for variant in ("same", "disputed", "unrelated")
+                for part in ([r for r in rows if r["variant"] == variant],)}
     if file.stem.endswith("-format-worker"):
         expected = {(layout, variant, proposal) for layout in ("vertical", "horizontal", "field")
                     for variant in ("same", "disputed", "unrelated") for proposal in ("display", "prose")}
@@ -281,6 +298,33 @@ def evaluate(file):
     if file.stem.endswith("-fields"):
         verify(len(rows) == 6, "Incomplete observation controls")
         return {"passed": sum(r["ok"] for r in rows), "misses": [r["test"] for r in rows if not r["ok"]]}
+    if file.stem.endswith("-waiting"):
+        expected = {(slots, n) for slots in (1, 2, 4) for n in (0, 1, 3)}
+        verify(len(rows) == len(expected) and {(r["slots"], r["cancellations"]) for r in rows} == expected,
+               "Incomplete pre-dispatch cancellation matrix")
+        return {"n": len(rows), "unspent_roles_charged": sum(r["charged_before_retry"] for r in rows
+                                                              if r["cancellations"]),
+                "passed": sum(r["slots"] == r["occupied"] and r["cancelled"] is bool(r["cancellations"])
+                              and not r["pending"] and not r["prior_active"] and r["retry_correct"]
+                              and r["charged_before_retry"] == (0 if r["cancellations"] else 4)
+                              and r["charged_after_retry"] == 4 and r["correct_control"] is not False for r in rows)}
+    if file.stem.endswith("-handoff"):
+        expected = {"control", "handoff", "memory", "committed", "startup", "admission", "child"}
+        verify(len(rows) == 7 and {r["stage"] for r in rows} == expected, "Missing worker handoff controls")
+        missed = []
+        for r in rows:
+            final = r["stage"] in ("control", "committed")
+            runs = int(r["stage"] != "startup")
+            if not (r["reached"] and r["runs"] == runs and r["pending"] == 0 and r["outcome"] == "NoneType"
+                    and not r["ticket"] and not r["lease_open"] and r["units"] == runs * 2
+                    and r["status"] == ("completed" if final else "cancelled")
+                    and r["result"] is final and r["verified_events"] == r["completed_events"]
+                    == r["final_memory"] == int(final) and (r["stage"] != "memory" or r["staged_memory"] == 1)):
+                missed.append(r["stage"])
+        return {"passed": 7 - len(missed), "misses": missed,
+                "stranded": sum(r["lease_open"] or r["ticket"] for r in rows),
+                "premature_memories": sum(r["final_memory"] for r in rows
+                                          if r["stage"] not in ("committed", "control"))}
     if file.stem.endswith(("-interruptions", "-cleanup", "-joining")):
         controls = {}
         if file.stem.endswith("-cleanup"):

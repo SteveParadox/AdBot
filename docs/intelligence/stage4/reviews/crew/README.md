@@ -19,6 +19,7 @@ This review found a real improvement in checking the two prices behind a numeric
 | C | `bc02e36481f737fc323af22c96d2aabfc2071650` | Nested cancellation and I/O joining on top of v12 |
 | A | `53261f7d1ec1f849e046788dee41dc5191b86fa1` | Explicit measurement subject, compatible units and denominators on v12 |
 | v13 | `6c8c85136a2bf5d335ea8258fa4762e17ad96222` | Integrated objective and identity checks, before C |
+| G | `525b76e7d3f8b348ee27bfb826e2c2cb233272a2` | Withdraw queued reviews, recheck cancellation before publication |
 
 The reviewer read the production diff and developer tests, then composed [44 controlled cases](cases.tsv) before running the candidate. The cases were frozen in `526611c`. An initial import failed because settings required a local fixture credential. The adapter generated a fresh ephemeral one in `2ab3902`. The cases and expected decisions stayed unchanged. The developer subsequently received that first panel for diagnosis.
 
@@ -37,6 +38,7 @@ Every synthetic proposal cites the first two passages and receives a favorable s
 | M | 44/44 | 44/44 | 13/13 | 0 / 0 |
 | v7 | 44/44 | 44/44 | 13/13 | 0 / 0 |
 | v9 | 44/44 | 44/44 | 13/13 | 0 / 0 |
+| v13 | 44/44 | 44/44 | 13/13 | 0 / 0 |
 
 Both routes agreed on all these decisions. M's follow-up agreement has a descriptive 95% Wilson interval of 91.97–100%. A hand-selected panel with related observations cannot establish population accuracy. For instance, the first candidate treated a saving of €7 as a purchase price, and treated width and length as evidence of height. M rejected both. The broader probes below found errors after the two perfect scores.
 
@@ -52,6 +54,7 @@ Each arm ran 24 distinct fixtures. Each application revision therefore has 48 at
 | R | 4/6 | 10/24 | 3/18 | 5/18 | 61 / 37 |
 | M | 4/6 | 0/24 | 13/18 | 5/18 | 81 / 57 |
 | v7 | 6/6 | 0/24 | 14/18 | 4/18 | 80 / 56 |
+| v13 | 6/6 | 0/24 | 14/18 | 4/18 | 80 / 56 |
 
 The two settings produced identical publication sets. The zero observed false publications on M and on v7 each have a Wilson upper endpoint of 13.8% per 24-job arm. A withheld invalid case that failed before review does not count as a specialist success. Even when the revised reviewer rejected a bad proposal, follow-up model requests and agent steps increased. This is an opportunity to avoid repeating a proposal when the environment offers no new evidence.
 
@@ -61,6 +64,7 @@ The two settings produced identical publication sets. The zero observed false pu
 | R | 2366 / 5657 | 2358 / 5352 | 13/24 | 39 |
 | M | 4609 / 9206 | 4358 / 8159 | 13/24 | 39 |
 | v7 | 7677 / 15313 | 8091 / 12608 | 15/24 | 45 |
+| v13 | 6044 / 11068 | 6072 / 9801 | 15/24 | 45 |
 
 Times measure worker execution, excluding API setup, per-episode pacing and subsequent inspection. The test machine ran other local suites during the study. Arm order was randomized within each case with seed 205. Percentiles use nearest rank. Shared-host timing cannot isolate a scheduling speedup. Driver-process peak RSS is recorded per revision and excludes the browser tree. No real model was used. Provider calls, provider tokens and billed inference cost were all zero. Simulated requests have no meaningful token or billing estimate. Human intervention was not modeled. Keep parallel dispatch opt-in.
 
@@ -132,6 +136,12 @@ On v8, ten valid claims and nine incorrect claims were publishable. On v13 all t
 
 A independently passed all 48 subject and 32 property controls. All seven valid unit cases were retained, with no incompatible or negated observation approved. It also retained all eight correct single-interval observations, withheld all eight wrong ones, and passed every caption, typed interval and cross-format combination.
 
+v13 repeated the above direct results and all prior label, alias, quoted comparison, coverage, observation and scheduling controls. Upgrades from R, v7 and v8 declined the stale proposals and retained the debit. It also reproduced the timing defects below. The coordinator correction C was tested on a separate branch.
+
+Across the 18 v13 browser format jobs, both statements were observed in every trial. All nine valid completions remained publishable. The six disputes and three mismatched subjects were withheld from completion. Median and p95 worker times were 3633 and 6764 ms. In raw format-worker records, `published` means the proposed text and exact citation occurred in the stored claim list. It can be true for excerpts in a partial result. `publishable` checks the independent completion receipt and must agree with completed status. Three failed jobs retained a literal quote for the wrong subject. These do not count as completed. [retained.py](retained.py) supports separate inspection of the API's partial-result fields and counts.
+
+The alias study repeated with both arms matching the same four valid and six invalid decisions. Each arm still used 32 simulated calls and 20 steps. Five opt-in jobs delegated 15 units in total. Median and p95 were 3345 and 8132 ms inline and 3750 and 8976 ms opt-in.
+
 ### Interrupted admission
 
 [interruptions.py](interruptions.py) deliberately delays the worker thread before or after the SQL reservation and sends one or two cancellation requests. This uses the actual coordinator, SQLite lease, four-role assignment and I/O pool. Each cancelled review must keep the charge, drain the executor, free its ticket and permit a new check on the same lease. The retry must retain the correct objection and charge the four roles again. A 100 ms window lets a competing cleanup transition run before releasing the delayed thread. This is a controlled scheduling test. It cannot estimate how often two cancellations would overlap in production.
@@ -149,6 +159,22 @@ v12 repeated that result. [cleanup.py](cleanup.py) then occupied every available
 | Active SQL release | 4/12 | 12/12 |
 
 Each row is a separate, deliberately adverse schedule. C joined the running child checks before submitting the interrupt. No release entered a full queue. All corrected cases retained their charges, cleared the ticket and permitted a retry that reported the correct objection. C also passed all 20 earlier scheduling checks and gave the expected decisions in all 48 concurrent review attempts below. The review does not establish liveness during indefinite DB unavailability or cancellation of another process holding a remote resource.
+
+### Worker handoff and account debits
+
+[waiting.py](waiting.py) fills every I/O slot with unrelated local work before submitting a review. There are three pool sizes and three cancellation counts. C correctly handled all three uncancelled controls. The six stopped calls still charged a total of 24 roles before any specialist reached the dispatch point. G passed all nine cases with zero debits on the six withdrawn submissions. All retries reached the expected objection. Charges still apply when cancellation arrives after dispatch.
+
+[handoff.py](handoff.py) submits an actual API task, claims the job, and runs the worker. It replaces the browser loop with a measured price and two background quotes. A favorable synthetic verifier feeds the normal completion flow, specialist review, checkpoint, worker publication and legacy SQLite memory storage. Exactly one task receives no stop. Six separate jobs receive four cancellation requests at one of six points. Each needs a single final outcome, no live claim or ticket, the expected dispatch charges and no pending I/O. The uncontested job and a cancellation after a committed result must preserve exactly one verified event, completion event and saved memory. A stop earlier must publish nothing. In the memory case the test inspects an actual flushed record before releasing the blocked transaction.
+
+The first attempt to reuse one fixture database for all seven cases on v12 stopped when a stranded claim prevented admission. The replay isolates every case in a fresh process and database. This preserves a stranded lease for inspection without contaminating the next measurement.
+
+| Revision | Passed | Stranded claims | Premature memory writes committed |
+|---|---:|---:|---:|
+| v12 | 1/7 | 3 | 2 |
+| C | 5/7 | 0 | 2 |
+| G | 7/7 | 0 | 0 |
+
+On v12 the cancellation after commit preserved the one result, but the worker returned a cancellation exception. C joined the release cleanly yet committed the two earlier handoffs stopped before SQL storage or while the new memory was still uncommitted. G rolled back the staged memory and retained the one already committed result. G passed the 20 scheduling, eight admission, nine saturated pool and twelve SQL release checks. The 48 synthetic capacity outcomes remained correct. These tests do not establish behavior for an external action or a real account.
 
 ### Concurrent review capacity
 
@@ -202,12 +228,19 @@ python -I "$d/rerun.py" 8c921daddbf086a478fe341ea4e0a126dea87ee6 "$out/v10" \
   --run formats fields dynamic observed format-worker rates cycles \
   --format-from 52dd3538c089a4d3725a1e58cef0a1a2b1d66c4e
 python -I "$d/rerun.py" 8a4c036f26887226b3dfb03c7785edea98ae323f "$out/v11" --run rates cycles formats basis interruptions
-python -I "$d/rerun.py" 3451f89c4f85147a978b5f7d11fa1cff10f6e59e "$out/v12" --run rates cycles formats basis interruptions cleanup joining capacity units
+python -I "$d/rerun.py" 3451f89c4f85147a978b5f7d11fa1cff10f6e59e "$out/v12" --run rates cycles formats basis interruptions cleanup joining capacity units handoff
 python -I "$d/rerun.py" bc02e36481f737fc323af22c96d2aabfc2071650 "$out/cancellation" \
-  --run scheduling interruptions cleanup joining capacity
+  --run scheduling interruptions cleanup joining capacity waiting handoff
+python -I "$d/rerun.py" 525b76e7d3f8b348ee27bfb826e2c2cb233272a2 "$out/withdrawal" \
+  --run scheduling interruptions cleanup joining capacity waiting handoff
 python -I "$d/rerun.py" 53261f7d1ec1f849e046788dee41dc5191b86fa1 "$out/owners-standalone" \
   --run units subjects properties basis cycles rates formats
-python -I "$d/rerun.py" 6c8c85136a2bf5d335ea8258fa4762e17ad96222 "$out/v13-owners" --run owners
+python -I "$d/rerun.py" 6c8c85136a2bf5d335ea8258fa4762e17ad96222 "$out/v13" \
+  --run owners subjects properties units basis formats rates cycles fields dynamic observed direct followup aliases labels \
+  dimensions literal passage cross scheduling interruptions cleanup joining format-worker alias-browser browser \
+  --resume-from ea7f568f0c399fcf7420b706e2c0b1efe442bd45 \
+  --format-from 52dd3538c089a4d3725a1e58cef0a1a2b1d66c4e \
+  --passage-from c3d641c2923bcd58e3a4ea4a817d4b3ab45b20ea
 ```
 
 [INPUTS](INPUTS) pins the datasets, probes, replay driver and grader. [RESULTS](RESULTS) pins the raw JSON and [summary](summary.json). Filenames begin with the first seven Git characters. A bare hash contains the first direct panel. The suffix identifies the follow-up or other diagnostic. Each rerun writes its own raw results and report to a new output directory. Exclude nondeterministic timing and resource records when comparing browser repeats. The driver stores raw diagnostic records one per line, normalizing JSON whitespace and preserving original order and values. The v9 direct, follow-up, cross-subject, labels and passage reports were regenerated byte-for-byte after normalization. The M direct, follow-up, labels, literal, aliases and dimensions reports were independently regenerated byte-for-byte through the replay driver.

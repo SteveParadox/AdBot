@@ -46,7 +46,7 @@ def provider(quote, calls):
     return cast
 
 
-async def exercise(server, client, layout, variant, offer):
+async def exercise(server, client, layout, variant, offer, *, prose_audit=False):
     from app.agent.model import ModelClient
     from app.agent.claim_review import publishable
     from app.db import AgentTask, transaction
@@ -77,7 +77,8 @@ async def exercise(server, client, layout, variant, offer):
     with patch.object(ModelClient, "request", provider(chosen, calls)):
         await execute(*job)
     elapsed = time.perf_counter() - start_time
-    status = client.get("/api/agent/tasks/" + job[0]).raise_for_status().json()["status"]
+    output = client.get("/api/agent/tasks/" + job[0]).raise_for_status().json()
+    status = output["status"]
     with transaction() as session:
         task = session.get(AgentTask, job[0])
         answer = task.result or {}
@@ -86,13 +87,26 @@ async def exercise(server, client, layout, variant, offer):
         published = any(c["text"] == chosen and {seen.get(k) for k in c["evidence_ids"]} == {chosen}
                         for c in answer.get("claims", []))
         current = publishable(answer, task.memory, require_receipt=True)
+    if prose_audit:
+        result = output["result"] or {}
+        verification = result.get("verification", {})
+        execution = output["execution"]
+        return {"layout": layout, "variant": variant, "status": status, "elapsed_ms": round(elapsed * 1000, 3),
+                "both_seen": {field, prose} <= set(seen.values()), "page_loads": server.hits,
+                "partial": result.get("partial", False), "candidate_retained": published,
+                "public_candidate": any(c["text"] == chosen for c in result.get("claims", [])),
+                "public_support_count": len(verification.get("supported_criteria", {})),
+                "public_missing_count": len(verification.get("missing_criteria", [])),
+                "public_verified_evidence": execution.get("verified_evidence_count"),
+                "coverage_verified": execution["coverage_verified"], "live_outcome": execution["assessment"]["outcome"],
+                "complete": verification.get("complete"), "publishable": current}
     return {"layout": layout, "variant": variant, "proposal": offer, "status": status,
             "elapsed_ms": round(elapsed * 1000, 3), "published": published, "publishable": current,
             "both_seen": {field, prose} <= set(seen.values()), "roles": receipt.get("roles", []),
             "disputed": bool(receipt.get("disputed")), "simulated_calls": calls, "page_loads": server.hits}
 
 
-def launch():
+def launch(*, prose_audit=False):
     from app.main import app
     from app.config import settings
     from fastapi.testclient import TestClient
@@ -115,13 +129,13 @@ def launch():
                 next_start = time.monotonic()
                 for layout in FIELDS:
                     for variant in ALTERNATIVES:
-                        for offer in ("display", "prose"):
+                        for offer in (("prose",) if prose_audit else ("display", "prose")):
                             if (remaining := next_start - time.monotonic()) > 0:
                                 time.sleep(remaining)
                             next_start = time.monotonic() + max(2.4, 300 / cfg.rate_per_minute)
-                            row = asyncio.run(exercise(server, client, layout, variant, offer))
+                            row = asyncio.run(exercise(server, client, layout, variant, offer, prose_audit=prose_audit))
                             rows.append(row)
-                            print(layout, variant, offer, row["status"], row["both_seen"], row["published"],
+                            print(layout, variant, offer, row["status"], row["both_seen"], row.get("published"),
                                   row["publishable"], file=sys.stderr, flush=True)
         finally:
             server.shutdown()

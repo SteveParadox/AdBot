@@ -16,9 +16,9 @@ sys.path.insert(0, str(HERE))
 from audit import archive, evaluate  # noqa: E402
 
 SUITES = (
-    "direct", "followup", "scheduling", "capacity", "interruptions", "cleanup", "joining", "aliases", "fields", "labels",
-    "dimensions", "owners", "subjects", "properties", "cross", "units", "basis", "rates", "cycles", "formats", "format-worker",
-    "dynamic", "observed", "literal", "passage", "browser", "alias-browser",
+    "direct", "followup", "scheduling", "capacity", "interruptions", "cleanup", "joining", "waiting", "handoff", "aliases", "fields", "labels",
+    "dimensions", "owners", "identities", "subjects", "properties", "cross", "units", "basis", "rates", "cycles", "formats", "format-worker",
+    "retained", "dynamic", "observed", "literal", "passage", "browser", "alias-browser",
 )
 
 
