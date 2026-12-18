@@ -1,0 +1,42 @@
+[
+  {
+    "slug": "review-delivery-9d6b5ce-before-records",
+    "sha": "e4467eb8e1556e15691bbbb3f1cd8a97b69a42f9",
+    "at": "2026-12-18T05:38:49+00:00",
+    "rc": 0,
+    "elapsed_s": 22.385,
+    "max_rss_kib": 187972,
+    "user_s": 11.107,
+    "system_s": 1.243
+  },
+  {
+    "slug": "review-delivery-9d6b5ce-before-prose",
+    "sha": "e4467eb8e1556e15691bbbb3f1cd8a97b69a42f9",
+    "at": "2026-12-18T05:39:11+00:00",
+    "rc": 0,
+    "elapsed_s": 30.565,
+    "max_rss_kib": 180440,
+    "user_s": 12.537,
+    "system_s": 1.434
+  },
+  {
+    "slug": "review-delivery-9d6b5ce-after-records",
+    "sha": "9d6b5cee2c82c0acc260d8a83b55dbc8f6da4361",
+    "at": "2026-12-18T05:39:42+00:00",
+    "rc": 0,
+    "elapsed_s": 33.042,
+    "max_rss_kib": 180144,
+    "user_s": 11.469,
+    "system_s": 1.268
+  },
+  {
+    "slug": "review-delivery-9d6b5ce-after-prose",
+    "sha": "9d6b5cee2c82c0acc260d8a83b55dbc8f6da4361",
+    "at": "2026-12-18T05:40:15+00:00",
+    "rc": 0,
+    "elapsed_s": 35.9,
+    "max_rss_kib": 195256,
+    "user_s": 10.628,
+    "system_s": 1.417
+  }
+]
