@@ -257,7 +257,8 @@ def extract(response, shopping):
     lines = text.splitlines()
     if len(lines) > 300:
         metadata["extraction_truncated"] = True
-    blocks = [value for line in lines[:300] if len(value := _observed_line(line, metadata)) >= 25]
+    minimum = 4 if shopping and products else 25
+    blocks = [value for line in lines[:300] if len(value := _observed_line(line, metadata)) >= minimum]
     title = metadata.get("og:title") or metadata.get("title") or urlsplit(response.url).hostname
     return Document(
         response.url, canonical, title[:200],
@@ -312,11 +313,15 @@ def product_fields(product, origin="json-ld"):
             region = shipping.get("shippingDestination")
             item["country"] = clean(region.get("addressCountry"), 2).upper() if isinstance(region, dict) else ""
             rate = shipping.get("shippingRate")
-            if isinstance(rate, dict):
-                # A tiered, location-dependent or variable rate is not a fixed charge.
-                limited = (any(k in rate for k in ("minValue", "maxValue", "eligibleTransactionVolume"))
-                           or any(k in shipping for k in ("doesNotShip", "eligibleTransactionVolume"))
-                           or isinstance(region, dict) and any(k in region for k in ("addressRegion", "postalCode")))
+            if shipping.get("doesNotShip", False) is not False:
+                item["doesNotShip"] = True
+            # A restricted territory or order minimum also qualifies a
+            # "free shipping" label when there is no explicit rate.
+            limited = (item.get("doesNotShip") or "eligibleTransactionVolume" in shipping
+                       or isinstance(region, dict) and any(k in region for k in ("addressRegion", "postalCode")))
+            if isinstance(rate, dict) or limited:
+                rate = rate if isinstance(rate, dict) else {}
+                limited = limited or any(k in rate for k in ("minValue", "maxValue", "eligibleTransactionVolume"))
                 item["shippingRate"] = {
                     "value": "" if limited else clean(rate.get("value"), 40),
                     "currency": clean(rate.get("currency"), 10).upper(),

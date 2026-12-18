@@ -8,12 +8,16 @@ from .shopping import (
 )
 
 _MONEY = rf"(?:(?:[₦€£$¥₹₩]|[A-Z]{{3}})\s*{_AMOUNT}|{_AMOUNT}\s*(?:{_CURRENCY_WORD.pattern}|[A-Z]{{3}})\b)"
+_ORDER_AMOUNT = re.compile(
+    rf"({_MONEY}) (?:combined|total|together|for (?:the )?(?:pair|set|order)|between them|across (?:both|all))\b",
+    re.I)
 _FLOOR = re.compile(
     rf"(?<!no )(?<!not )\b(above|over|more than|greater than|at least|no less than|not less than|between|from) ({_MONEY})"
     r"(?=$|[ .!?,;])", re.I)
 _TRANSPORT = r"(?:shipping|delivery|postage|freight)"
-_DELIVERY = re.compile(rf"\b(?:(?:including|plus|with) (?:all |the )?{_TRANSPORT}|"
-                       rf"{_TRANSPORT} (?:included|inclusive)|delivered price)\b", re.I)
+_DELIVERY = re.compile(
+    rf"\b(?:(?:including|inclusive of|after|plus|with) (?:all |the )?{_TRANSPORT}|"
+    rf"{_TRANSPORT} (?:fees? |costs? |charges? )?(?:included|inclusive)|delivered price)\b", re.I)
 _FREE = re.compile(rf"\bfree {_TRANSPORT}\b", re.I)
 _FEE = re.compile(r"\d{1,12}(?:\.\d{1,6})?")
 
@@ -66,6 +70,9 @@ class Pricing:
 def pricing(question, country):
     """Resolve one interval or one combined ceiling. Unbound money stays unverified."""
     text = " ".join(question.split())
+    # Only a modifier attached to an amount changes the cost basis.
+    # A user may also ask to compare items together at a per-item price.
+    text = _ORDER_AMOUNT.sub(lambda m: m[1] + " in total" if _mentions_price(m[1]) else m[0], text)
     freight = "free" if _FREE.search(text) else "include" if _DELIVERY.search(text) else ""
     requested, upper = price_ceiling(text, country)
     if upper or not requested:
@@ -124,6 +131,53 @@ def affordable(request, items):
         if not limit.permits(total, item["currency"]):
             break
         selected.append(item)
+    return selected
+
+
+def cheapest_assignment(request, candidates):
+    """Minimize a selected set with distinct rows and columns.
+
+    A cardinality-only match can exchange a cheap witness for an expensive
+    one while assigning a second seller. Starting from the empty matching,
+    find the least additional cost of one more witness. Traversing a matched
+    column refunds its old row, so a path may reassign earlier choices.
+    """
+    matched = {}
+    selected = []
+    while len(matched) < min(len(candidates), request.minimum):
+        owner = {column: row for row, column in matched.items()}
+        delta = dict.fromkeys((row for row in candidates if row not in matched), Decimal(0))
+        best = {}
+        # A shortest alternating path visits each current match at most
+        # once. Bound relaxation by the size of the inventory, not the user count.
+        for _ in range(len(matched) + 1):
+            changed = False
+            for row, cost in tuple(delta.items()):
+                for column, item in candidates[row].items():
+                    added = cost + by_cost(item)
+                    if column in best and added >= best[column][0]:
+                        continue
+                    best[column] = added, row
+                    if column in owner:
+                        prior = owner[column]
+                        delta[prior] = added - by_cost(candidates[prior][column])
+                        changed = True
+            if not changed:
+                break
+        end = min((col for col in best if col not in owner), key=lambda c: best[c][0], default=None)
+        if end is None:
+            break
+        for _ in range(len(matched) + 1):
+            row = best[end][1]
+            matched[row], end = end, matched.get(row)
+            if end is None:
+                break
+        else:
+            break
+        proposed = [candidates[row][column] for row, column in matched.items()]
+        if len(affordable(request, proposed)) < len(proposed):
+            break
+        selected = proposed
     return selected
 
 

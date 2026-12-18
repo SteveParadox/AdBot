@@ -29,7 +29,7 @@ def purchase(question):
 
 def add(session, index, model="R28", price="45.50", *, retailer=None, stock="InStock", currency="EUR",
         name="Valley fountain", brand="Valley", gtin="", claim=None, condition="NewCondition", link=None,
-        destination=None, shipping_rate=None, specifications=None):
+        destination=None, shipping_rate=None, specifications=None, shipping_constraints=None):
     """One observed product and one independently quotable observation."""
     host = f"merchant{index}.org"
     url = f"https://{host}/details"
@@ -42,12 +42,14 @@ def add(session, index, model="R28", price="45.50", *, retailer=None, stock="InS
         data["offers"]["seller"] = {"name": retailer}
     if link:
         data["offers"]["url"] = link
-    if destination or shipping_rate:
+    if destination or shipping_rate or shipping_constraints:
         details = data["offers"]["shippingDetails"] = {}
         if destination:
             details["shippingDestination"] = {"addressCountry": destination}
         if shipping_rate:
             details["shippingRate"] = shipping_rate
+        if shipping_constraints:
+            details.update(shipping_constraints)
     if specifications:
         data["additionalProperty"] = [{"name": key, "value": value} for key, value in specifications.items()]
     if claim is None:

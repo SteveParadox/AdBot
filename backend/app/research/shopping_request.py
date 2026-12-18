@@ -5,8 +5,8 @@ from dataclasses import dataclass
 import re
 from urllib.parse import urlsplit
 
-from ..agent.cardinality import Bound, requested_bounds
-from .offer_costs import affordable, by_cost, combined
+from ..agent.cardinality import Bound, COUNT_PATTERN, count_limits, requested_bounds
+from .offer_costs import affordable, by_cost, cheapest_assignment, combined
 from .offer_requirements import ItemRules, identity as _key, item_rules
 from .ranking import domain_group
 from .shopping import norm, valid_gtin
@@ -30,8 +30,10 @@ _PROPERTY = re.compile(
     r"\b\d+(?:\.\d+)?\s*(?:[gmtk]i?b|[kmg]?hz|[km]g|mm|cm|inches|years?|hours?|watts?)\b")
 _BOUNDARY = re.compile(
     r" (?:below|under|up(?: to)?|at most|costing|priced?|less than|no more than|cheaper than|"
+    r"above|over|more than|greater than|no less than|not less than|between|"
     r"budget|within|in|from|with|for|that|and|near|by|across|available|each|to|including|at|"
-    r"not more than|not exceeding|maximum|costs?|which|where|on|per|except|excluding|made|manufactured|produced)\b|[.!?,;:<>≤]")
+    r"not more than|not exceeding|maximum|costs?|which|where|on|per|except|excluding|"
+    r"(?:not )?(?:made|manufactured|produced))\b|[.!?,;:<>≤]")
 _SAME = re.compile(r"\b(?:the )?same (?:product|model|item)\b")
 _SEPARATE = re.compile(r"\b(?:distinct|different|separate|unique) (?:" + "|".join(sorted(_SELLERS)) + r")s\b")
 _STOCK = re.compile(r"\b(?:in[ -]stock|immediately available|available (?:now|immediately))\b")
@@ -40,6 +42,11 @@ _RELATION = re.compile(
     r"(?:of|for|sell(?:s|ing)?|offer(?:s|ing)?|stock(?:s|ing)?|"
     r"carr(?:y|ying|ies)|suppl(?:y|ying|ies)|provid(?:e|es|ing)) (?:(?:a|an|the) )?")
 _DISTRIBUTED = re.compile(r"\b(?:each of|from each|per (?:" + "|".join(sorted(_SELLERS)) + r"))\b")
+_ORG = rf"(?:brand|manufacturer|maker|{'|'.join(sorted(_SELLERS))})s"
+_UNIQUE = r"(?:different|distinct|separate|unique)"
+_COORDINATED = re.compile(rf"\b(?:from|across|by) (?:{COUNT_PATTERN} )?(?:{_UNIQUE} )?{_ORG} and "
+                          rf"(?={COUNT_PATTERN} (?:{_UNIQUE} )?{_ORG}\b)", re.I)
+_COUNTED = re.compile(rf"\b(?:from|across|by) ({COUNT_PATTERN}) (?:{_UNIQUE} )?({_ORG})\b", re.I)
 
 
 def _singular(term):
@@ -82,7 +89,7 @@ def _named(product, subject):
     # Preserve a previously satisfied, explicitly typed category constraint.
     return matched or any(c["status"] == "met" and c["requirement"].startswith("Product category: ")
                           and _label(c["requirement"].partition(": ")[2]) == subject
-                          for c in product["suitability"]["requirements"])
+                          for c in product.get("suitability", {}).get("requirements", ()))
 
 
 @dataclass(frozen=True)
@@ -111,6 +118,10 @@ class Purchase:
                  "from different sellers" if self.separate_sellers else ""]
         return " ".join(item for item in parts if item)
 
+    def relevant(self, item):
+        """A relevant alternative may still fail the price or availability checks."""
+        return _named(item, self.subject)
+
     def eligible(self, item):
         if self.same_product and not (valid_gtin(item["gtin"]) or _key(item["model"])
                                       or _key(item.get("brand")) and _key(item["variant"].get("mpn"))):
@@ -124,12 +135,22 @@ class Purchase:
                 and item["availability"] not in {"Out of stock", "Sold out", "Discontinued"}
                 and (not self.stock or item["availability"] in {"In stock", "Limited availability"})
                 and item["suitability"]["status"] in {"met", "not_requested"}
-                and _named(item, self.subject))
+                and self.relevant(item))
 
 
 def purchase_request(question):
     """Parse only user text. Quantities about sources and technical units have other checks."""
-    text = " ".join(question.casefold().split())
+    secondary_counts = []
+
+    def counted(match):
+        # Handle only the distribution with a dedicated witness assignment.
+        # Any other distribution still reaches the shared count guard.
+        secondary_counts.append(count_limits(match[1]))
+        return "from different " + match[2]
+
+    question = _COORDINATED.sub(lambda m: m[0] + "from ", " ".join(question.split()))
+    question = _COUNTED.sub(counted, question)
+    text = question.casefold()
     request = _COMMAND.sub("find ", _PROPERTY.sub("", _STOCK.sub("", text)))
     # The general quantity grammar reserves "second" for durations.
     request = re.sub(r"\b(?:second[ -]hand|pre[ -]owned)\b", "used", request)
@@ -171,6 +192,7 @@ def purchase_request(question):
     subject = sorted(subjects)[0] if len(subjects) == 1 else ()
     condition = next(iter(conditions)) if len(conditions) == 1 else None
     criteria = item_rules(question)
+    unresolved |= any(low != minimum or invalid for low, _, invalid in secondary_counts)
     unresolved |= len(conditions) > 1 or criteria.unresolved
     return Purchase(unit, minimum, maximum, subject, unresolved, bool(_STOCK.search(text)),
                     condition, same, bool(_SEPARATE.search(text)), criteria)
@@ -235,6 +257,7 @@ def _witnesses(request, eligible):
     groups = defaultdict(dict)
     pair_brands = request.criteria.separate_brands
     pair_sellers = request.separate_sellers and request.unit == "products"
+    by_model = {}
     for product, model in zip(eligible, _models(eligible), strict=True):
         seller = _seller(product)
         if request.unit == "sellers":
@@ -244,7 +267,14 @@ def _witnesses(request, eligible):
         else:
             key = model
         group = groups[model if request.same_product else None]
-        if pair_brands or pair_sellers:
+        if pair_brands and pair_sellers:
+            # Two independent assignments can choose the same seller twice.
+            # Match each brand to one merchant, then guard cross-brand aliases.
+            by_model[id(product)] = model
+            brand = _key(product.get("brand"))
+            if brand and seller:
+                group.setdefault(brand, {}).setdefault(seller, product)
+        elif pair_brands or pair_sellers:
             secondary = _key(product.get("brand")) if pair_brands else seller
             if secondary:
                 group.setdefault(key, {}).setdefault(secondary, product)
@@ -252,11 +282,11 @@ def _witnesses(request, eligible):
             group.setdefault(key, product)
     candidates = max(groups.values(), key=len, default={})
     if pair_brands or pair_sellers:
-        matched = _assign_secondary(candidates)
+        matched = cheapest_assignment(request, candidates) if combined(eligible) else _assign_secondary(candidates)
         if pair_brands and pair_sellers:
             unique = {}
             for item in matched:
-                unique.setdefault(_seller(item), item)
+                unique.setdefault(by_model[id(item)], item)
             return list(unique.values())
         return matched
     return list(candidates.values())
