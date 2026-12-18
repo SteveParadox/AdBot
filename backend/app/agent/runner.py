@@ -15,6 +15,7 @@ from ..browser import BrowserCrashed, Runner
 from ..config import settings
 from ..concurrency import database_call
 from ..db import AgentStep, AgentTask, emit, transaction
+from ..document_status import usable_document
 from ..jobs import owned_job
 from . import qualification
 from .contracts import AnswerDraft, Decision, ExcerptSelection, Verification
@@ -440,7 +441,7 @@ class AgentRunner(Runner):
 
         def match(source, identifier):
             nonlocal best
-            if not source.get("url", "").startswith(("http://", "https://")) or (source.get("http_status") or 0) >= 400:
+            if not source.get("url", "").startswith(("http://", "https://")) or not usable_document(source.get("http_status")):
                 return
             candidates = [source.get("text"), source.get("viewport_text"), source.get("quote")]
             candidates.extend(chunk["quote"] for chunk in source.get("research_chunks", []))
@@ -890,6 +891,8 @@ class AgentRunner(Runner):
             raise ValueError("Some records could not be classified against the requested entity")
 
     def capture_records(self, decision, observation, controller, step_id):
+        if not usable_document(observation.get("http_status")):
+            raise ValueError("A failed response or partial document cannot establish a qualifying collection")
         capture = decision.capture
         from .deliverables import requested_outputs
         exhaustive = requested_outputs(self.objective, self.options.get("success_criteria", ())).exhaustive
@@ -901,8 +904,6 @@ class AgentRunner(Runner):
         group = controller.observer.structural_groups.get(capture.group)
         if group is None or not any(summary["id"] == capture.group for summary in observation.get("record_groups", [])):
             raise ValueError("The selected record group was not offered in this observation")
-        if getattr(self, "enumeration_mode", False) and (observation.get("http_status") or 0) >= 400:
-            raise ValueError("A failed response cannot establish a qualifying collection")
         if getattr(self, "enumeration_mode", False):
             from .structure import rejected_group
 

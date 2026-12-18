@@ -7,6 +7,7 @@ authoritative. No site-specific selectors, paths or product names.
 import re
 from urllib.parse import urlsplit
 
+from ..document_status import usable_document
 from .contracts import Decision
 from .outcomes import normalized as normalized_identity
 from .routing import words, semantic_terms
@@ -192,7 +193,7 @@ def automatic_capture(observation, groups, objective, *, rejected=(), max_rows=4
     Validate against full observed rows, not their clipped summaries. Semantic
     classification still decides whether each individual candidate qualifies.
     """
-    if (observation.get("http_status") or 0) >= 400 or any(
+    if not usable_document(observation.get("http_status")) or any(
         dialog.get("visible") for dialog in observation.get("dialogs", [])
     ):
         return None
