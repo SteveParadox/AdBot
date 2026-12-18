@@ -191,10 +191,13 @@ _MARKETS = {"NG": "NGN", "US": "USD", "GB": "GBP", "CA": "CAD", "AU": "AUD",
             "JP": "JPY", "IN": "INR", "ZA": "ZAR", "KE": "KES", "GH": "GHS", "BR": "BRL"}
 _SCALES = {"million": 1_000_000, "m": 1_000_000, "thousand": 1000, "k": 1000}
 _STRICT = {"under", "below", "less than", "cheaper than", "<"}
+_PRICE_RELATION = (
+    r"(?P<op>\b(?:under|below|less than or equal to|less than|cheaper than|up to|at most|"
+    r"(?:no|not) more than|not exceeding|not to exceed|within(?: (?:the |my )?budget(?: of)?)?|"
+    r"budget(?: of| to| is)?|maximum(?: (?:budget|price))?(?: of| is)?)\b|<=?|≤)\s*[:=]?\s*"
+)
 _CEILING = re.compile(
-    r"(?P<op>\b(?:under|below|less than|cheaper than|up to|at most|no more than|not exceeding|"
-    r"within(?: (?:the |my )?budget(?: of)?)?|budget(?: of| to)?|maximum(?: (?:budget|price))?(?: of)?)\b|<=?|≤)"
-    r"\s*[:=]?\s*(?P<before>₦|€|£|\$|[A-Z]{3}(?=\s*\d))?\s*"
+    _PRICE_RELATION + r"(?P<before>[₦€£$¥₹₩]|[A-Z]{3}(?=\s*\d))?\s*"
     # Consume the whole numeric token even when the grouping is invalid.
     # A full stop or comma outside the number is ordinary punctuation.
     r"(?P<value>\d+(?:[.,]\d+)*)\s*(?P<scale>million\b|thousand\b|m\b|k\b)?",
@@ -205,8 +208,39 @@ _NON_MONEY = re.compile(
     r"^(?:[gmtk]i?b|[kmg]?hz|watts?|[km]g|g|mm|cm|inches|hours?|years?|minutes?|days?|"
     r"percent|items?|products?|offers?|retailers?|sellers?|results?)\b|^%", re.I,
 )
-_PERIODIC = re.compile(r"^(?:/|per\b|monthly\b|weekly\b|annually\b|a (?:month|week|day|year)\b)", re.I)
+_PERIODIC = re.compile(
+    r"^(?:(?:/|per\b)(?!\s*(?:unit|item)\b)|monthly\b|weekly\b|annually\b|a (?:month|week|day|year)\b)", re.I)
 _CURRENCY_WORD = re.compile(r"(?:naira|euros?|british pounds?|pounds? sterling|(?:US )?dollars?)\b", re.I)
+_AGGREGATE = re.compile(r"\b(?:(?:combined|total) (?:budget|price|cost)|in total|altogether|for both)\b", re.I)
+_AMOUNT = r"\d+(?:[.,]\d+)*(?:\s*(?:million|thousand|m|k)\b)?"
+_PREFIXED = re.compile(_PRICE_RELATION + "$", re.I)
+_POSTFIX = re.compile(
+    rf"(?<![\w.,])(?P<amount>(?:[₦€£$¥₹₩]|[A-Z]{{3}})\s*{_AMOUNT}|{_AMOUNT}\s*(?:{_CURRENCY_WORD.pattern}|[A-Z]{{3}}))"
+    r"\s+(?:or (?:less|lower|below)|at most|maximum)\b", re.I)
+_DENOMINATION = re.compile(
+    rf"[₦€£$¥₹₩](?=\s*\d)|\b(?P<before>[A-Z]{{3}})\s*(?=\d)|"
+    rf"(?<=\d)\s*(?:{_CURRENCY_WORD.pattern}|(?P<after>[A-Z]{{3}})\b)", re.I)
+
+
+def _mentions_price(text):
+    """Recognize explicit unconsumed money, including unsupported ranges and floors."""
+    for part in _DENOMINATION.finditer(text):
+        code = part["before"] or part["after"]
+        if not code or code.isupper() and currency_code(code):
+            return True
+    return False
+
+
+def requests_price_limit(question):
+    """A money citation alone does not change a general research route."""
+    text = " ".join(question.split())
+    return _mentions_price(text) and bool(_CEILING.search(text) or _POSTFIX.search(text))
+
+
+def _prefix_ceiling(match):
+    if _PREFIXED.search(match.string[max(0, match.start() - 60):match.start()]):
+        return match[0]
+    return "at most " + match["amount"] if _mentions_price(match["amount"]) else match[0]
 
 
 def _dollar(country):
@@ -243,8 +277,11 @@ def price_ceiling(question, country=None):
     specification limit is not by itself a monetary instruction.
     """
     result = None
-    text = " ".join(question.split())
+    text = _POSTFIX.sub(_prefix_ceiling, " ".join(question.split()))
+    consumed = 0
     for match in _CEILING.finditer(text):
+        if _mentions_price(text[consumed:match.start()]):
+            return True, None
         before = match["before"] or ""
         tail = text[match.end():].lstrip()
         if not before and _NON_MONEY.match(tail):
@@ -268,8 +305,9 @@ def price_ceiling(question, country=None):
         terminal = not tail or tail[0] in ".?!,;"
         if not explicit and not terminal and (country not in _MARKETS or len(number.partition(".")[0]) < 3):
             continue
+        consumed = len(text) - len(tail)
         if (not _MONEY.fullmatch(number) or len(number.replace(",", "")) > 24
-                or _PERIODIC.match(tail)):
+                or _PERIODIC.match(tail) or _AGGREGATE.search(text)):
             return True, None
         if before == "$":
             if after:
@@ -288,6 +326,8 @@ def price_ceiling(question, country=None):
             return True, None
         strict = op in _STRICT or bool(result and result.strict)
         result = Ceiling(currency, value, strict)
+    if _mentions_price(text[consumed:]):
+        return True, None
     return result is not None, result
 
 

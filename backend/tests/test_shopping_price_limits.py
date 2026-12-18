@@ -92,6 +92,46 @@ def test_purchase_objective_with_explicit_budget_uses_shopping_validator(item):
     "Calculate the percentage below $600.",
     "Find up to three independent articles.",
     "Find collections below 400 GB.",
+    "Find a report on the £500 fine.",
 ])
 def test_non_purchase_questions_are_not_routed_solely_on_numbers(text):
     assert route(Question(question=text), [])[1] != Mode.SHOPPING
+
+
+@pytest.mark.parametrize("limit", [
+    "less than or equal to £9.75", "not more than 9.75 GBP", "not to exceed GBP 9.75",
+    "with a maximum price of £9.75", "with a budget of £9.75", "budget is £9.75",
+    "for £9.75 or less", "for GBP 9.75 at most", "for 9.75 GBP maximum",
+    "for 9.75 British pounds or lower", "under £9.76 per item", "up to £9.75 per unit",
+])
+def test_equivalent_phrases_preserve_the_purchase_ceiling(limit):
+    for observed_amount, valid in [("9.75", True), ("9.76", False)]:
+        item = rank_products([observed(observed_amount)], "Find two lamps " + limit)[0]
+        assert item["budget_requested"] and item["within_budget"] is valid
+
+
+@pytest.mark.parametrize("limit", [
+    "priced between €18 and €20", "costing over €18", "under £25 and above £15",
+    "with a budget of at least £15", "for a combined budget of £15", "for £15 in total",
+    "under £100 for both", "under £900 plus 20 EUR", "below £20 or $10",
+    "under £25–£40", "at least 99 GBP", "under ¥1000", "for £50",
+])
+def test_unhandled_price_relations_are_not_treated_as_unconstrained(limit):
+    item = rank_products([observed("1")], "Find two lamps " + limit)[0]
+    assert item["budget_requested"] and item["within_budget"] is None
+
+
+@pytest.mark.parametrize("prompt", [
+    "Find up to 3 lamps", "Return five or fewer items", "Find 3 lamps in a 2 metre box",
+    "Find 3 pumps at most 5 kg each", "The shelf holds 3 or fewer units.",
+])
+def test_unrelated_numbers_do_not_set_a_budget(prompt):
+    assert budget_constraint(prompt, "GB") == (False, None)
+
+
+@pytest.mark.parametrize("text", [
+    "Find two clocks below €10 or $10.", "List camping kits under €45 per month.",
+    "Find a ruler with a budget of £9,50.",
+])
+def test_ambiguous_currency_limit_stays_on_the_purchase_verification_path(text):
+    assert route(Question(question=text), [])[1] == Mode.SHOPPING

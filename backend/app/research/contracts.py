@@ -127,9 +127,9 @@ def route(question, history):
             r"\b(?:find|show|recommend|compare|list|choose|shop for|buy|purchase|offers?|products?)\b", text):
         # Treat an explicit currency limit as a purchase constraint in a
         # discovery request. A technical specification alone does not count.
-        from .shopping import price_ceiling
+        from .shopping import requests_price_limit
 
-        if price_ceiling(question.question)[1]:
+        if requests_price_limit(question.question):
             return "product_discovery", Mode.SHOPPING
     if intent == "follow_up":
         if re.search(r"\b(verify|fact.?check)\b", text):
