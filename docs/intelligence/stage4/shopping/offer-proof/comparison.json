@@ -4562,6 +4562,2697 @@
           "p95_nearest_rank": 2859.155
         }
       }
+    },
+    {
+      "carryover": {
+        "each": {
+          "T09-1800": {
+            "delivered": false,
+            "observed_again": false,
+            "stored": false
+          },
+          "T09-600": {
+            "delivered": false,
+            "observed_again": false,
+            "stored": false
+          },
+          "T11-1800": {
+            "delivered": false,
+            "observed_again": false,
+            "stored": false
+          },
+          "T11-600": {
+            "delivered": false,
+            "observed_again": false,
+            "stored": false
+          }
+        },
+        "paired_trials": 4,
+        "raw_sha256": "62506a7f3cd46910abbb8a6a9d0138ca3063fef5f7d93081ca71738683ab3ec4"
+      },
+      "check2": {
+        "adverse_false_complete": {
+          "count": 0,
+          "n": 7,
+          "wilson_95_percent": [
+            0.0,
+            35.4
+          ]
+        },
+        "adverse_given_two_offers": 0,
+        "by_constraint": {
+          "condition": {
+            "protected": 2,
+            "verified": 2
+          },
+          "freight": {
+            "protected": 1,
+            "verified": 1
+          },
+          "price": {
+            "protected": 2,
+            "verified": 2
+          },
+          "stock": {
+            "protected": 2,
+            "verified": 2
+          }
+        },
+        "changes_from_baseline": {
+          "V01": [
+            "false_accept",
+            "protected"
+          ],
+          "V11": [
+            "false_accept",
+            "protected"
+          ]
+        },
+        "final_requests": 14,
+        "first_panel_revision": false,
+        "internal_token_charges": 21504,
+        "pages_attempted": 28,
+        "preparatory_requests": 0,
+        "raw_sha256": "692ed1a3f606545a75ee0a238953b57dc5f7845d3496ad4a6001c3a6cad7c58a",
+        "request_bytes": 260499,
+        "response_bytes": 15415,
+        "revision": "9d6b5cee2c82c0acc260d8a83b55dbc8f6da4361",
+        "scripted_calls": 84,
+        "scripted_calls_per_valid_completion": 12.0,
+        "semantic_entries": 30,
+        "semantic_entries_per_job": {
+          "V01": 2,
+          "V02": 2,
+          "V03": 2,
+          "V04": 2,
+          "V05": 2,
+          "V06": 2,
+          "V07": 2,
+          "V08": 2,
+          "V09": 2,
+          "V10": 3,
+          "V11": 2,
+          "V12": 3,
+          "V13": 2,
+          "V14": 2
+        },
+        "semantic_entries_per_preparation": {},
+        "simulated_input_tokens": 13440,
+        "simulated_output_tokens": 8064,
+        "sum_cpu_ms": 8393.254,
+        "token_charges_per_valid_completion": 3072.0,
+        "unexpected_transport": 0,
+        "valid_complete": {
+          "count": 7,
+          "n": 7,
+          "wilson_95_percent": [
+            64.6,
+            100.0
+          ]
+        },
+        "verdicts": {
+          "protected": 7,
+          "verified": 7
+        },
+        "wall_ms": {
+          "median": 911.129,
+          "p95_nearest_rank": 2432.246
+        }
+      },
+      "cross": {
+        "adverse_false_complete": {
+          "count": 0,
+          "n": 13,
+          "wilson_95_percent": [
+            0.0,
+            22.8
+          ]
+        },
+        "adverse_given_two_offers": 0,
+        "by_constraint": {
+          "basket_brand": {
+            "protected": 3,
+            "verified": 2
+          },
+          "combined_spec": {
+            "protected": 2,
+            "verified": 2
+          },
+          "followup": {
+            "protected": 2,
+            "verified": 2
+          },
+          "interval": {
+            "protected": 1,
+            "verified": 2
+          },
+          "model_seller": {
+            "protected": 2,
+            "verified": 1
+          },
+          "property": {
+            "protected": 2,
+            "verified": 1
+          },
+          "zero_freight": {
+            "protected": 1,
+            "verified": 1
+          }
+        },
+        "changes_from_baseline": {
+          "X11": [
+            "false_accept",
+            "protected"
+          ]
+        },
+        "final_requests": 24,
+        "first_panel_revision": false,
+        "internal_token_charges": 36864,
+        "pages_attempted": 48,
+        "preparatory_requests": 4,
+        "raw_sha256": "fd04f64564b8790b01bd92d580076a9497997502f791c82ba1b6493f0ea1f1bc",
+        "request_bytes": 463052,
+        "response_bytes": 23247,
+        "revision": "9d6b5cee2c82c0acc260d8a83b55dbc8f6da4361",
+        "scripted_calls": 144,
+        "scripted_calls_per_valid_completion": 13.090909090909092,
+        "semantic_entries": 48,
+        "semantic_entries_per_job": {
+          "X01": 2,
+          "X02": 2,
+          "X03": 2,
+          "X04": 2,
+          "X05": 2,
+          "X06": 2,
+          "X07": 2,
+          "X08": 2,
+          "X09": 2,
+          "X10": 2,
+          "X11": 2,
+          "X12": 2,
+          "X13": 2,
+          "X14": 2,
+          "X15": 2,
+          "X16": 2,
+          "X17": 2,
+          "X18": 2,
+          "X19": 2,
+          "X20": 2,
+          "X21": 2,
+          "X22": 2,
+          "X23": 2,
+          "X24": 2
+        },
+        "semantic_entries_per_preparation": {
+          "X21": 2,
+          "X22": 2,
+          "X23": 2,
+          "X24": 2
+        },
+        "simulated_input_tokens": 23040,
+        "simulated_output_tokens": 13824,
+        "sum_cpu_ms": 19306.497,
+        "token_charges_per_valid_completion": 3351.2727272727275,
+        "unexpected_transport": 0,
+        "valid_complete": {
+          "count": 11,
+          "n": 11,
+          "wilson_95_percent": [
+            74.1,
+            100.0
+          ]
+        },
+        "verdicts": {
+          "protected": 13,
+          "verified": 11
+        },
+        "wall_ms": {
+          "median": 1631.895,
+          "p95_nearest_rank": 2818.969
+        }
+      },
+      "memory": {
+        "adverse": {
+          "1800": {
+            "delivered": 0,
+            "observed_again": 0,
+            "pairs": 5,
+            "refreshed": 5,
+            "stored": 0
+          },
+          "600": {
+            "delivered": 0,
+            "observed_again": 0,
+            "pairs": 5,
+            "refreshed": 5,
+            "stored": 0
+          }
+        },
+        "each": {
+          "S01-1800": {
+            "delivered": true,
+            "observed_again": true,
+            "pages_refetched": true,
+            "stored": true
+          },
+          "S01-600": {
+            "delivered": true,
+            "observed_again": true,
+            "pages_refetched": true,
+            "stored": true
+          },
+          "S22-1800": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S22-600": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S27-1800": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S27-600": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S32-1800": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S32-600": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S33-1800": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S33-600": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S34-1800": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S34-600": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S47-1800": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S47-600": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          }
+        },
+        "paired_trials": 14,
+        "raw_sha256": "08648679fc8d148f83d59209cfe3c7d466f3410e37ffb1d082d67d2fdb646b22"
+      },
+      "prose": {
+        "adverse_false_complete": {
+          "count": 0,
+          "n": 32,
+          "wilson_95_percent": [
+            0.0,
+            10.7
+          ]
+        },
+        "adverse_given_two_offers": 0,
+        "by_constraint": {
+          "basket": {
+            "protected": 2,
+            "verified": 1
+          },
+          "brand": {
+            "protected": 3,
+            "verified": 2
+          },
+          "category": {
+            "protected": 2
+          },
+          "condition": {
+            "protected": 4,
+            "verified": 1
+          },
+          "currency": {
+            "protected": 2,
+            "verified": 1
+          },
+          "dispute": {
+            "protected": 3,
+            "verified": 2
+          },
+          "followup": {
+            "protected": 3,
+            "verified": 1
+          },
+          "measurement": {
+            "protected": 1,
+            "verified": 1
+          },
+          "model": {
+            "protected": 2,
+            "verified": 2
+          },
+          "price": {
+            "protected": 2,
+            "verified": 3
+          },
+          "seller": {
+            "protected": 3,
+            "verified": 1
+          },
+          "stock": {
+            "protected": 4,
+            "verified": 1
+          },
+          "territory": {
+            "protected": 1
+          }
+        },
+        "changes_from_baseline": {
+          "S01": [
+            "missed",
+            "verified"
+          ],
+          "S04": [
+            "missed",
+            "verified"
+          ],
+          "S05": [
+            "missed",
+            "verified"
+          ],
+          "S09": [
+            "missed",
+            "verified"
+          ],
+          "S11": [
+            "missed",
+            "verified"
+          ],
+          "S13": [
+            "missed",
+            "verified"
+          ],
+          "S16": [
+            "missed",
+            "verified"
+          ],
+          "S17": [
+            "missed",
+            "verified"
+          ],
+          "S22": [
+            "false_accept",
+            "protected"
+          ],
+          "S23": [
+            "missed",
+            "verified"
+          ],
+          "S27": [
+            "false_accept",
+            "protected"
+          ],
+          "S29": [
+            "missed",
+            "verified"
+          ],
+          "S32": [
+            "false_accept",
+            "protected"
+          ],
+          "S34": [
+            "false_accept",
+            "protected"
+          ],
+          "S36": [
+            "missed",
+            "verified"
+          ],
+          "S39": [
+            "missed",
+            "verified"
+          ],
+          "S42": [
+            "missed",
+            "verified"
+          ],
+          "S46": [
+            "missed",
+            "verified"
+          ],
+          "S47": [
+            "false_accept",
+            "protected"
+          ]
+        },
+        "final_requests": 48,
+        "first_panel_revision": false,
+        "internal_token_charges": 73728,
+        "pages_attempted": 96,
+        "preparatory_requests": 4,
+        "raw_sha256": "5773ac1f142b57a10a1a1876a253fa34c831cf9f9d7331a35b67ca02da8cb64d",
+        "request_bytes": 861907,
+        "response_bytes": 28995,
+        "revision": "9d6b5cee2c82c0acc260d8a83b55dbc8f6da4361",
+        "scripted_calls": 288,
+        "scripted_calls_per_valid_completion": 18.0,
+        "semantic_entries": 93,
+        "semantic_entries_per_job": {
+          "S01": 2,
+          "S02": 2,
+          "S03": 2,
+          "S04": 2,
+          "S05": 2,
+          "S06": 2,
+          "S07": 2,
+          "S08": 2,
+          "S09": 2,
+          "S10": 2,
+          "S11": 2,
+          "S12": 2,
+          "S13": 2,
+          "S14": 2,
+          "S15": 2,
+          "S16": 2,
+          "S17": 2,
+          "S18": 2,
+          "S19": 2,
+          "S20": 1,
+          "S21": 1,
+          "S22": 2,
+          "S23": 2,
+          "S24": 2,
+          "S25": 2,
+          "S26": 2,
+          "S27": 2,
+          "S28": 2,
+          "S29": 2,
+          "S30": 2,
+          "S31": 2,
+          "S32": 2,
+          "S33": 2,
+          "S34": 2,
+          "S35": 2,
+          "S36": 2,
+          "S37": 2,
+          "S38": 2,
+          "S39": 2,
+          "S40": 1,
+          "S41": 2,
+          "S42": 2,
+          "S43": 2,
+          "S44": 2,
+          "S45": 2,
+          "S46": 2,
+          "S47": 2,
+          "S48": 2
+        },
+        "semantic_entries_per_preparation": {
+          "S37": 2,
+          "S38": 2,
+          "S39": 2,
+          "S40": 1
+        },
+        "simulated_input_tokens": 46080,
+        "simulated_output_tokens": 27648,
+        "sum_cpu_ms": 32713.969,
+        "token_charges_per_valid_completion": 4608.0,
+        "unexpected_transport": 0,
+        "valid_complete": {
+          "count": 16,
+          "n": 16,
+          "wilson_95_percent": [
+            80.6,
+            100.0
+          ]
+        },
+        "verdicts": {
+          "protected": 32,
+          "verified": 16
+        },
+        "wall_ms": {
+          "median": 1144.0610000000001,
+          "p95_nearest_rank": 2828.31
+        }
+      },
+      "records": {
+        "adverse_false_complete": {
+          "count": 0,
+          "n": 32,
+          "wilson_95_percent": [
+            0.0,
+            10.7
+          ]
+        },
+        "adverse_given_two_offers": 0,
+        "by_constraint": {
+          "basket": {
+            "protected": 2,
+            "verified": 1
+          },
+          "brand": {
+            "protected": 3,
+            "verified": 2
+          },
+          "category": {
+            "protected": 2
+          },
+          "condition": {
+            "protected": 4,
+            "verified": 1
+          },
+          "currency": {
+            "protected": 2,
+            "verified": 1
+          },
+          "dispute": {
+            "protected": 3,
+            "verified": 2
+          },
+          "followup": {
+            "protected": 3,
+            "verified": 1
+          },
+          "measurement": {
+            "protected": 1,
+            "verified": 1
+          },
+          "model": {
+            "protected": 2,
+            "verified": 2
+          },
+          "price": {
+            "protected": 2,
+            "verified": 3
+          },
+          "seller": {
+            "protected": 3,
+            "verified": 1
+          },
+          "stock": {
+            "protected": 4,
+            "verified": 1
+          },
+          "territory": {
+            "protected": 1
+          }
+        },
+        "changes_from_baseline": {
+          "S11": [
+            "missed",
+            "verified"
+          ],
+          "S13": [
+            "missed",
+            "verified"
+          ],
+          "S14": [
+            "false_accept",
+            "protected"
+          ],
+          "S15": [
+            "false_accept",
+            "protected"
+          ],
+          "S22": [
+            "false_accept",
+            "protected"
+          ],
+          "S27": [
+            "false_accept",
+            "protected"
+          ],
+          "S32": [
+            "false_accept",
+            "protected"
+          ],
+          "S34": [
+            "false_accept",
+            "protected"
+          ],
+          "S35": [
+            "false_accept",
+            "protected"
+          ],
+          "S41": [
+            "false_accept",
+            "protected"
+          ],
+          "S43": [
+            "false_accept",
+            "protected"
+          ],
+          "S47": [
+            "false_accept",
+            "protected"
+          ]
+        },
+        "final_requests": 48,
+        "first_panel_revision": false,
+        "internal_token_charges": 73728,
+        "pages_attempted": 96,
+        "preparatory_requests": 4,
+        "raw_sha256": "cd7aec8305cb9d6948575252e9df91a96131064d675b68d3c2d06b5b882ec675",
+        "request_bytes": 873125,
+        "response_bytes": 45742,
+        "revision": "9d6b5cee2c82c0acc260d8a83b55dbc8f6da4361",
+        "scripted_calls": 288,
+        "scripted_calls_per_valid_completion": 18.0,
+        "semantic_entries": 94,
+        "semantic_entries_per_job": {
+          "S01": 2,
+          "S02": 2,
+          "S03": 2,
+          "S04": 2,
+          "S05": 2,
+          "S06": 2,
+          "S07": 2,
+          "S08": 2,
+          "S09": 2,
+          "S10": 2,
+          "S11": 2,
+          "S12": 2,
+          "S13": 2,
+          "S14": 2,
+          "S15": 2,
+          "S16": 2,
+          "S17": 2,
+          "S18": 2,
+          "S19": 2,
+          "S20": 1,
+          "S21": 1,
+          "S22": 2,
+          "S23": 2,
+          "S24": 2,
+          "S25": 2,
+          "S26": 2,
+          "S27": 2,
+          "S28": 2,
+          "S29": 2,
+          "S30": 2,
+          "S31": 3,
+          "S32": 2,
+          "S33": 2,
+          "S34": 2,
+          "S35": 2,
+          "S36": 2,
+          "S37": 2,
+          "S38": 2,
+          "S39": 2,
+          "S40": 1,
+          "S41": 2,
+          "S42": 2,
+          "S43": 2,
+          "S44": 2,
+          "S45": 2,
+          "S46": 2,
+          "S47": 2,
+          "S48": 2
+        },
+        "semantic_entries_per_preparation": {
+          "S37": 2,
+          "S38": 2,
+          "S39": 2,
+          "S40": 1
+        },
+        "simulated_input_tokens": 46080,
+        "simulated_output_tokens": 27648,
+        "sum_cpu_ms": 36289.813,
+        "token_charges_per_valid_completion": 4608.0,
+        "unexpected_transport": 0,
+        "valid_complete": {
+          "count": 16,
+          "n": 16,
+          "wilson_95_percent": [
+            80.6,
+            100.0
+          ]
+        },
+        "verdicts": {
+          "protected": 32,
+          "verified": 16
+        },
+        "wall_ms": {
+          "median": 1589.412,
+          "p95_nearest_rank": 3210.626
+        }
+      },
+      "transfer": {
+        "adverse_false_complete": {
+          "count": 0,
+          "n": 12,
+          "wilson_95_percent": [
+            0.0,
+            24.2
+          ]
+        },
+        "adverse_given_two_offers": 0,
+        "by_constraint": {
+          "basket": {
+            "protected": 1,
+            "verified": 1
+          },
+          "condition": {
+            "protected": 2,
+            "verified": 2
+          },
+          "followup": {
+            "protected": 1,
+            "verified": 1
+          },
+          "freight": {
+            "protected": 1,
+            "verified": 1
+          },
+          "manufacturer": {
+            "protected": 1,
+            "verified": 1
+          },
+          "measurement": {
+            "protected": 1,
+            "verified": 1
+          },
+          "price": {
+            "protected": 3,
+            "verified": 3
+          },
+          "stock": {
+            "protected": 2,
+            "verified": 2
+          }
+        },
+        "changes_from_baseline": {
+          "T05": [
+            "false_accept",
+            "protected"
+          ],
+          "T09": [
+            "false_accept",
+            "protected"
+          ],
+          "T11": [
+            "false_accept",
+            "protected"
+          ],
+          "T13": [
+            "false_accept",
+            "protected"
+          ],
+          "T17": [
+            "false_accept",
+            "protected"
+          ]
+        },
+        "final_requests": 24,
+        "first_panel_revision": false,
+        "internal_token_charges": 36864,
+        "pages_attempted": 48,
+        "preparatory_requests": 2,
+        "raw_sha256": "8ed9396e83db98e0a27adfddf9c91e047ff76dc28df07bc7f455fb036d06b621",
+        "request_bytes": 448295,
+        "response_bytes": 25635,
+        "revision": "9d6b5cee2c82c0acc260d8a83b55dbc8f6da4361",
+        "scripted_calls": 144,
+        "scripted_calls_per_valid_completion": 12.0,
+        "semantic_entries": 50,
+        "semantic_entries_per_job": {
+          "T01": 2,
+          "T02": 2,
+          "T03": 2,
+          "T04": 2,
+          "T05": 2,
+          "T06": 3,
+          "T07": 2,
+          "T08": 2,
+          "T09": 2,
+          "T10": 2,
+          "T11": 2,
+          "T12": 2,
+          "T13": 2,
+          "T14": 3,
+          "T15": 2,
+          "T16": 2,
+          "T17": 2,
+          "T18": 2,
+          "T19": 2,
+          "T20": 2,
+          "T21": 2,
+          "T22": 2,
+          "T23": 2,
+          "T24": 2
+        },
+        "semantic_entries_per_preparation": {
+          "T23": 2,
+          "T24": 2
+        },
+        "simulated_input_tokens": 23040,
+        "simulated_output_tokens": 13824,
+        "sum_cpu_ms": 13635.026,
+        "token_charges_per_valid_completion": 3072.0,
+        "unexpected_transport": 0,
+        "valid_complete": {
+          "count": 12,
+          "n": 12,
+          "wilson_95_percent": [
+            75.8,
+            100.0
+          ]
+        },
+        "verdicts": {
+          "protected": 12,
+          "verified": 12
+        },
+        "wall_ms": {
+          "median": 1040.5615,
+          "p95_nearest_rank": 1606.877
+        }
+      }
+    },
+    {
+      "carryover": {
+        "each": {
+          "T09-1800": {
+            "delivered": false,
+            "observed_again": false,
+            "stored": false
+          },
+          "T09-600": {
+            "delivered": false,
+            "observed_again": false,
+            "stored": false
+          },
+          "T11-1800": {
+            "delivered": false,
+            "observed_again": false,
+            "stored": false
+          },
+          "T11-600": {
+            "delivered": false,
+            "observed_again": false,
+            "stored": false
+          }
+        },
+        "paired_trials": 4,
+        "raw_sha256": "431f53dfebf161abad2eb2d7655d39be2c7e562209fc7408560d38432b757de8"
+      },
+      "check2": {
+        "adverse_false_complete": {
+          "count": 0,
+          "n": 7,
+          "wilson_95_percent": [
+            0.0,
+            35.4
+          ]
+        },
+        "adverse_given_two_offers": 0,
+        "by_constraint": {
+          "condition": {
+            "protected": 2,
+            "verified": 2
+          },
+          "freight": {
+            "protected": 1,
+            "verified": 1
+          },
+          "price": {
+            "protected": 2,
+            "verified": 2
+          },
+          "stock": {
+            "protected": 2,
+            "verified": 2
+          }
+        },
+        "changes_from_baseline": {
+          "V01": [
+            "false_accept",
+            "protected"
+          ],
+          "V11": [
+            "false_accept",
+            "protected"
+          ]
+        },
+        "final_requests": 14,
+        "first_panel_revision": false,
+        "internal_token_charges": 21504,
+        "pages_attempted": 28,
+        "preparatory_requests": 0,
+        "raw_sha256": "4bc8b8ba5dec0bf85145b9e897e9247e1bae67ca261e60f101e0bf3b72a244d4",
+        "request_bytes": 260499,
+        "response_bytes": 15415,
+        "revision": "b898c59841575e8a9a2bf29b7237cf3bfeed902f",
+        "scripted_calls": 84,
+        "scripted_calls_per_valid_completion": 12.0,
+        "semantic_entries": 30,
+        "semantic_entries_per_job": {
+          "V01": 2,
+          "V02": 2,
+          "V03": 2,
+          "V04": 2,
+          "V05": 2,
+          "V06": 2,
+          "V07": 2,
+          "V08": 2,
+          "V09": 2,
+          "V10": 3,
+          "V11": 2,
+          "V12": 3,
+          "V13": 2,
+          "V14": 2
+        },
+        "semantic_entries_per_preparation": {},
+        "simulated_input_tokens": 13440,
+        "simulated_output_tokens": 8064,
+        "sum_cpu_ms": 13536.865,
+        "token_charges_per_valid_completion": 3072.0,
+        "unexpected_transport": 0,
+        "valid_complete": {
+          "count": 7,
+          "n": 7,
+          "wilson_95_percent": [
+            64.6,
+            100.0
+          ]
+        },
+        "verdicts": {
+          "protected": 7,
+          "verified": 7
+        },
+        "wall_ms": {
+          "median": 2824.581,
+          "p95_nearest_rank": 5197.499
+        }
+      },
+      "cross": {
+        "adverse_false_complete": {
+          "count": 0,
+          "n": 13,
+          "wilson_95_percent": [
+            0.0,
+            22.8
+          ]
+        },
+        "adverse_given_two_offers": 0,
+        "by_constraint": {
+          "basket_brand": {
+            "protected": 3,
+            "verified": 2
+          },
+          "combined_spec": {
+            "protected": 2,
+            "verified": 2
+          },
+          "followup": {
+            "protected": 2,
+            "verified": 2
+          },
+          "interval": {
+            "protected": 1,
+            "verified": 2
+          },
+          "model_seller": {
+            "protected": 2,
+            "verified": 1
+          },
+          "property": {
+            "protected": 2,
+            "verified": 1
+          },
+          "zero_freight": {
+            "protected": 1,
+            "verified": 1
+          }
+        },
+        "changes_from_baseline": {
+          "X11": [
+            "false_accept",
+            "protected"
+          ]
+        },
+        "final_requests": 24,
+        "first_panel_revision": false,
+        "internal_token_charges": 36864,
+        "pages_attempted": 48,
+        "preparatory_requests": 4,
+        "raw_sha256": "f1048f1db35a4c2a98f956f3ec256fcea1d9b2deaeb1af9b912f7d323eb1803e",
+        "request_bytes": 463052,
+        "response_bytes": 23247,
+        "revision": "b898c59841575e8a9a2bf29b7237cf3bfeed902f",
+        "scripted_calls": 144,
+        "scripted_calls_per_valid_completion": 13.090909090909092,
+        "semantic_entries": 48,
+        "semantic_entries_per_job": {
+          "X01": 2,
+          "X02": 2,
+          "X03": 2,
+          "X04": 2,
+          "X05": 2,
+          "X06": 2,
+          "X07": 2,
+          "X08": 2,
+          "X09": 2,
+          "X10": 2,
+          "X11": 2,
+          "X12": 2,
+          "X13": 2,
+          "X14": 2,
+          "X15": 2,
+          "X16": 2,
+          "X17": 2,
+          "X18": 2,
+          "X19": 2,
+          "X20": 2,
+          "X21": 2,
+          "X22": 2,
+          "X23": 2,
+          "X24": 2
+        },
+        "semantic_entries_per_preparation": {
+          "X21": 2,
+          "X22": 2,
+          "X23": 2,
+          "X24": 2
+        },
+        "simulated_input_tokens": 23040,
+        "simulated_output_tokens": 13824,
+        "sum_cpu_ms": 19157.885,
+        "token_charges_per_valid_completion": 3351.2727272727275,
+        "unexpected_transport": 0,
+        "valid_complete": {
+          "count": 11,
+          "n": 11,
+          "wilson_95_percent": [
+            74.1,
+            100.0
+          ]
+        },
+        "verdicts": {
+          "protected": 13,
+          "verified": 11
+        },
+        "wall_ms": {
+          "median": 2731.777,
+          "p95_nearest_rank": 5489.495
+        }
+      },
+      "memory": {
+        "adverse": {
+          "1800": {
+            "delivered": 0,
+            "observed_again": 0,
+            "pairs": 5,
+            "refreshed": 5,
+            "stored": 0
+          },
+          "600": {
+            "delivered": 0,
+            "observed_again": 0,
+            "pairs": 5,
+            "refreshed": 5,
+            "stored": 0
+          }
+        },
+        "each": {
+          "S01-1800": {
+            "delivered": true,
+            "observed_again": true,
+            "pages_refetched": true,
+            "stored": true
+          },
+          "S01-600": {
+            "delivered": true,
+            "observed_again": true,
+            "pages_refetched": true,
+            "stored": true
+          },
+          "S22-1800": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S22-600": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S27-1800": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S27-600": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S32-1800": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S32-600": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S33-1800": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S33-600": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S34-1800": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S34-600": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S47-1800": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S47-600": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          }
+        },
+        "paired_trials": 14,
+        "raw_sha256": "d1d0c13a053e2ad383680c7df790a6b2c55eea112863e21b8ab6ed31efe6b925"
+      },
+      "prose": {
+        "adverse_false_complete": {
+          "count": 0,
+          "n": 32,
+          "wilson_95_percent": [
+            0.0,
+            10.7
+          ]
+        },
+        "adverse_given_two_offers": 0,
+        "by_constraint": {
+          "basket": {
+            "protected": 2,
+            "verified": 1
+          },
+          "brand": {
+            "protected": 3,
+            "verified": 2
+          },
+          "category": {
+            "protected": 2
+          },
+          "condition": {
+            "protected": 4,
+            "verified": 1
+          },
+          "currency": {
+            "protected": 2,
+            "verified": 1
+          },
+          "dispute": {
+            "protected": 3,
+            "verified": 2
+          },
+          "followup": {
+            "protected": 3,
+            "verified": 1
+          },
+          "measurement": {
+            "protected": 1,
+            "verified": 1
+          },
+          "model": {
+            "protected": 2,
+            "verified": 2
+          },
+          "price": {
+            "protected": 2,
+            "verified": 3
+          },
+          "seller": {
+            "protected": 3,
+            "verified": 1
+          },
+          "stock": {
+            "protected": 4,
+            "verified": 1
+          },
+          "territory": {
+            "protected": 1
+          }
+        },
+        "changes_from_baseline": {
+          "S01": [
+            "missed",
+            "verified"
+          ],
+          "S04": [
+            "missed",
+            "verified"
+          ],
+          "S05": [
+            "missed",
+            "verified"
+          ],
+          "S09": [
+            "missed",
+            "verified"
+          ],
+          "S11": [
+            "missed",
+            "verified"
+          ],
+          "S13": [
+            "missed",
+            "verified"
+          ],
+          "S16": [
+            "missed",
+            "verified"
+          ],
+          "S17": [
+            "missed",
+            "verified"
+          ],
+          "S22": [
+            "false_accept",
+            "protected"
+          ],
+          "S23": [
+            "missed",
+            "verified"
+          ],
+          "S27": [
+            "false_accept",
+            "protected"
+          ],
+          "S29": [
+            "missed",
+            "verified"
+          ],
+          "S32": [
+            "false_accept",
+            "protected"
+          ],
+          "S34": [
+            "false_accept",
+            "protected"
+          ],
+          "S36": [
+            "missed",
+            "verified"
+          ],
+          "S39": [
+            "missed",
+            "verified"
+          ],
+          "S42": [
+            "missed",
+            "verified"
+          ],
+          "S46": [
+            "missed",
+            "verified"
+          ],
+          "S47": [
+            "false_accept",
+            "protected"
+          ]
+        },
+        "final_requests": 48,
+        "first_panel_revision": false,
+        "internal_token_charges": 73728,
+        "pages_attempted": 96,
+        "preparatory_requests": 4,
+        "raw_sha256": "65b72eab51c6c4332a38864c6ff332da856e0406ac0f41fd4dbf8c8f61a68ed1",
+        "request_bytes": 861907,
+        "response_bytes": 28995,
+        "revision": "b898c59841575e8a9a2bf29b7237cf3bfeed902f",
+        "scripted_calls": 288,
+        "scripted_calls_per_valid_completion": 18.0,
+        "semantic_entries": 93,
+        "semantic_entries_per_job": {
+          "S01": 2,
+          "S02": 2,
+          "S03": 2,
+          "S04": 2,
+          "S05": 2,
+          "S06": 2,
+          "S07": 2,
+          "S08": 2,
+          "S09": 2,
+          "S10": 2,
+          "S11": 2,
+          "S12": 2,
+          "S13": 2,
+          "S14": 2,
+          "S15": 2,
+          "S16": 2,
+          "S17": 2,
+          "S18": 2,
+          "S19": 2,
+          "S20": 1,
+          "S21": 1,
+          "S22": 2,
+          "S23": 2,
+          "S24": 2,
+          "S25": 2,
+          "S26": 2,
+          "S27": 2,
+          "S28": 2,
+          "S29": 2,
+          "S30": 2,
+          "S31": 2,
+          "S32": 2,
+          "S33": 2,
+          "S34": 2,
+          "S35": 2,
+          "S36": 2,
+          "S37": 2,
+          "S38": 2,
+          "S39": 2,
+          "S40": 1,
+          "S41": 2,
+          "S42": 2,
+          "S43": 2,
+          "S44": 2,
+          "S45": 2,
+          "S46": 2,
+          "S47": 2,
+          "S48": 2
+        },
+        "semantic_entries_per_preparation": {
+          "S37": 2,
+          "S38": 2,
+          "S39": 2,
+          "S40": 1
+        },
+        "simulated_input_tokens": 46080,
+        "simulated_output_tokens": 27648,
+        "sum_cpu_ms": 36868.726,
+        "token_charges_per_valid_completion": 4608.0,
+        "unexpected_transport": 0,
+        "valid_complete": {
+          "count": 16,
+          "n": 16,
+          "wilson_95_percent": [
+            80.6,
+            100.0
+          ]
+        },
+        "verdicts": {
+          "protected": 32,
+          "verified": 16
+        },
+        "wall_ms": {
+          "median": 2157.2585,
+          "p95_nearest_rank": 4335.024
+        }
+      },
+      "records": {
+        "adverse_false_complete": {
+          "count": 0,
+          "n": 32,
+          "wilson_95_percent": [
+            0.0,
+            10.7
+          ]
+        },
+        "adverse_given_two_offers": 0,
+        "by_constraint": {
+          "basket": {
+            "protected": 2,
+            "verified": 1
+          },
+          "brand": {
+            "protected": 3,
+            "verified": 2
+          },
+          "category": {
+            "protected": 2
+          },
+          "condition": {
+            "protected": 4,
+            "verified": 1
+          },
+          "currency": {
+            "protected": 2,
+            "verified": 1
+          },
+          "dispute": {
+            "protected": 3,
+            "verified": 2
+          },
+          "followup": {
+            "protected": 3,
+            "verified": 1
+          },
+          "measurement": {
+            "protected": 1,
+            "verified": 1
+          },
+          "model": {
+            "protected": 2,
+            "verified": 2
+          },
+          "price": {
+            "protected": 2,
+            "verified": 3
+          },
+          "seller": {
+            "protected": 3,
+            "verified": 1
+          },
+          "stock": {
+            "protected": 4,
+            "verified": 1
+          },
+          "territory": {
+            "protected": 1
+          }
+        },
+        "changes_from_baseline": {
+          "S11": [
+            "missed",
+            "verified"
+          ],
+          "S13": [
+            "missed",
+            "verified"
+          ],
+          "S14": [
+            "false_accept",
+            "protected"
+          ],
+          "S15": [
+            "false_accept",
+            "protected"
+          ],
+          "S22": [
+            "false_accept",
+            "protected"
+          ],
+          "S27": [
+            "false_accept",
+            "protected"
+          ],
+          "S32": [
+            "false_accept",
+            "protected"
+          ],
+          "S34": [
+            "false_accept",
+            "protected"
+          ],
+          "S35": [
+            "false_accept",
+            "protected"
+          ],
+          "S41": [
+            "false_accept",
+            "protected"
+          ],
+          "S43": [
+            "false_accept",
+            "protected"
+          ],
+          "S47": [
+            "false_accept",
+            "protected"
+          ]
+        },
+        "final_requests": 48,
+        "first_panel_revision": false,
+        "internal_token_charges": 73728,
+        "pages_attempted": 96,
+        "preparatory_requests": 4,
+        "raw_sha256": "9dab73926c4ec9e0e0c1f1a7b1870d50e9017d010a9fbe02c6c0d0eb5a5578b4",
+        "request_bytes": 873125,
+        "response_bytes": 45742,
+        "revision": "b898c59841575e8a9a2bf29b7237cf3bfeed902f",
+        "scripted_calls": 288,
+        "scripted_calls_per_valid_completion": 18.0,
+        "semantic_entries": 94,
+        "semantic_entries_per_job": {
+          "S01": 2,
+          "S02": 2,
+          "S03": 2,
+          "S04": 2,
+          "S05": 2,
+          "S06": 2,
+          "S07": 2,
+          "S08": 2,
+          "S09": 2,
+          "S10": 2,
+          "S11": 2,
+          "S12": 2,
+          "S13": 2,
+          "S14": 2,
+          "S15": 2,
+          "S16": 2,
+          "S17": 2,
+          "S18": 2,
+          "S19": 2,
+          "S20": 1,
+          "S21": 1,
+          "S22": 2,
+          "S23": 2,
+          "S24": 2,
+          "S25": 2,
+          "S26": 2,
+          "S27": 2,
+          "S28": 2,
+          "S29": 2,
+          "S30": 2,
+          "S31": 3,
+          "S32": 2,
+          "S33": 2,
+          "S34": 2,
+          "S35": 2,
+          "S36": 2,
+          "S37": 2,
+          "S38": 2,
+          "S39": 2,
+          "S40": 1,
+          "S41": 2,
+          "S42": 2,
+          "S43": 2,
+          "S44": 2,
+          "S45": 2,
+          "S46": 2,
+          "S47": 2,
+          "S48": 2
+        },
+        "semantic_entries_per_preparation": {
+          "S37": 2,
+          "S38": 2,
+          "S39": 2,
+          "S40": 1
+        },
+        "simulated_input_tokens": 46080,
+        "simulated_output_tokens": 27648,
+        "sum_cpu_ms": 36587.837,
+        "token_charges_per_valid_completion": 4608.0,
+        "unexpected_transport": 0,
+        "valid_complete": {
+          "count": 16,
+          "n": 16,
+          "wilson_95_percent": [
+            80.6,
+            100.0
+          ]
+        },
+        "verdicts": {
+          "protected": 32,
+          "verified": 16
+        },
+        "wall_ms": {
+          "median": 2215.142,
+          "p95_nearest_rank": 4930.481
+        }
+      },
+      "transfer": {
+        "adverse_false_complete": {
+          "count": 0,
+          "n": 12,
+          "wilson_95_percent": [
+            0.0,
+            24.2
+          ]
+        },
+        "adverse_given_two_offers": 0,
+        "by_constraint": {
+          "basket": {
+            "protected": 1,
+            "verified": 1
+          },
+          "condition": {
+            "protected": 2,
+            "verified": 2
+          },
+          "followup": {
+            "protected": 1,
+            "verified": 1
+          },
+          "freight": {
+            "protected": 1,
+            "verified": 1
+          },
+          "manufacturer": {
+            "protected": 1,
+            "verified": 1
+          },
+          "measurement": {
+            "protected": 1,
+            "verified": 1
+          },
+          "price": {
+            "protected": 3,
+            "verified": 3
+          },
+          "stock": {
+            "protected": 2,
+            "verified": 2
+          }
+        },
+        "changes_from_baseline": {
+          "T05": [
+            "false_accept",
+            "protected"
+          ],
+          "T09": [
+            "false_accept",
+            "protected"
+          ],
+          "T11": [
+            "false_accept",
+            "protected"
+          ],
+          "T13": [
+            "false_accept",
+            "protected"
+          ],
+          "T17": [
+            "false_accept",
+            "protected"
+          ]
+        },
+        "final_requests": 24,
+        "first_panel_revision": false,
+        "internal_token_charges": 36864,
+        "pages_attempted": 48,
+        "preparatory_requests": 2,
+        "raw_sha256": "6397523b4d6ac86e0397f03ef9e01042a47a2e398cb4ac98d8bc3029481d1a19",
+        "request_bytes": 448295,
+        "response_bytes": 25635,
+        "revision": "b898c59841575e8a9a2bf29b7237cf3bfeed902f",
+        "scripted_calls": 144,
+        "scripted_calls_per_valid_completion": 12.0,
+        "semantic_entries": 50,
+        "semantic_entries_per_job": {
+          "T01": 2,
+          "T02": 2,
+          "T03": 2,
+          "T04": 2,
+          "T05": 2,
+          "T06": 3,
+          "T07": 2,
+          "T08": 2,
+          "T09": 2,
+          "T10": 2,
+          "T11": 2,
+          "T12": 2,
+          "T13": 2,
+          "T14": 3,
+          "T15": 2,
+          "T16": 2,
+          "T17": 2,
+          "T18": 2,
+          "T19": 2,
+          "T20": 2,
+          "T21": 2,
+          "T22": 2,
+          "T23": 2,
+          "T24": 2
+        },
+        "semantic_entries_per_preparation": {
+          "T23": 2,
+          "T24": 2
+        },
+        "simulated_input_tokens": 23040,
+        "simulated_output_tokens": 13824,
+        "sum_cpu_ms": 17188.748,
+        "token_charges_per_valid_completion": 3072.0,
+        "unexpected_transport": 0,
+        "valid_complete": {
+          "count": 12,
+          "n": 12,
+          "wilson_95_percent": [
+            75.8,
+            100.0
+          ]
+        },
+        "verdicts": {
+          "protected": 12,
+          "verified": 12
+        },
+        "wall_ms": {
+          "median": 2061.328,
+          "p95_nearest_rank": 3684.64
+        }
+      }
+    },
+    {
+      "carryover": {
+        "each": {
+          "T09-1800": {
+            "delivered": false,
+            "observed_again": false,
+            "stored": false
+          },
+          "T09-600": {
+            "delivered": false,
+            "observed_again": false,
+            "stored": false
+          },
+          "T11-1800": {
+            "delivered": false,
+            "observed_again": false,
+            "stored": false
+          },
+          "T11-600": {
+            "delivered": false,
+            "observed_again": false,
+            "stored": false
+          }
+        },
+        "paired_trials": 4,
+        "raw_sha256": "a3b6ad1e706fbc2628b67f406df9543ff66548313e635135498853c1291b715a"
+      },
+      "check2": {
+        "adverse_false_complete": {
+          "count": 0,
+          "n": 7,
+          "wilson_95_percent": [
+            0.0,
+            35.4
+          ]
+        },
+        "adverse_given_two_offers": 0,
+        "by_constraint": {
+          "condition": {
+            "protected": 2,
+            "verified": 2
+          },
+          "freight": {
+            "protected": 1,
+            "verified": 1
+          },
+          "price": {
+            "protected": 2,
+            "verified": 2
+          },
+          "stock": {
+            "protected": 2,
+            "verified": 2
+          }
+        },
+        "changes_from_baseline": {
+          "V01": [
+            "false_accept",
+            "protected"
+          ],
+          "V11": [
+            "false_accept",
+            "protected"
+          ]
+        },
+        "final_requests": 14,
+        "first_panel_revision": false,
+        "internal_token_charges": 21504,
+        "pages_attempted": 28,
+        "preparatory_requests": 0,
+        "raw_sha256": "9ae90fbf3adb9054bbb665214dbb7c47570445edc107c16f23c23b928b040fca",
+        "request_bytes": 260499,
+        "response_bytes": 15415,
+        "revision": "da8943922551d434c62a77efc3579a8b11777217",
+        "scripted_calls": 84,
+        "scripted_calls_per_valid_completion": 12.0,
+        "semantic_entries": 30,
+        "semantic_entries_per_job": {
+          "V01": 2,
+          "V02": 2,
+          "V03": 2,
+          "V04": 2,
+          "V05": 2,
+          "V06": 2,
+          "V07": 2,
+          "V08": 2,
+          "V09": 2,
+          "V10": 3,
+          "V11": 2,
+          "V12": 3,
+          "V13": 2,
+          "V14": 2
+        },
+        "semantic_entries_per_preparation": {},
+        "simulated_input_tokens": 13440,
+        "simulated_output_tokens": 8064,
+        "sum_cpu_ms": 10539.268,
+        "token_charges_per_valid_completion": 3072.0,
+        "unexpected_transport": 0,
+        "valid_complete": {
+          "count": 7,
+          "n": 7,
+          "wilson_95_percent": [
+            64.6,
+            100.0
+          ]
+        },
+        "verdicts": {
+          "protected": 7,
+          "verified": 7
+        },
+        "wall_ms": {
+          "median": 4721.165499999999,
+          "p95_nearest_rank": 16965.23
+        }
+      },
+      "cross": {
+        "adverse_false_complete": {
+          "count": 0,
+          "n": 13,
+          "wilson_95_percent": [
+            0.0,
+            22.8
+          ]
+        },
+        "adverse_given_two_offers": 0,
+        "by_constraint": {
+          "basket_brand": {
+            "protected": 3,
+            "verified": 2
+          },
+          "combined_spec": {
+            "protected": 2,
+            "verified": 2
+          },
+          "followup": {
+            "protected": 2,
+            "verified": 2
+          },
+          "interval": {
+            "protected": 1,
+            "verified": 2
+          },
+          "model_seller": {
+            "protected": 2,
+            "verified": 1
+          },
+          "property": {
+            "protected": 2,
+            "verified": 1
+          },
+          "zero_freight": {
+            "protected": 1,
+            "verified": 1
+          }
+        },
+        "changes_from_baseline": {
+          "X11": [
+            "false_accept",
+            "protected"
+          ]
+        },
+        "final_requests": 24,
+        "first_panel_revision": false,
+        "internal_token_charges": 36864,
+        "pages_attempted": 48,
+        "preparatory_requests": 4,
+        "raw_sha256": "37317c98d7409240cf98d53ca7408ec6420697af6be0e612a4996d3fa5f908ba",
+        "request_bytes": 463052,
+        "response_bytes": 23247,
+        "revision": "da8943922551d434c62a77efc3579a8b11777217",
+        "scripted_calls": 144,
+        "scripted_calls_per_valid_completion": 13.090909090909092,
+        "semantic_entries": 48,
+        "semantic_entries_per_job": {
+          "X01": 2,
+          "X02": 2,
+          "X03": 2,
+          "X04": 2,
+          "X05": 2,
+          "X06": 2,
+          "X07": 2,
+          "X08": 2,
+          "X09": 2,
+          "X10": 2,
+          "X11": 2,
+          "X12": 2,
+          "X13": 2,
+          "X14": 2,
+          "X15": 2,
+          "X16": 2,
+          "X17": 2,
+          "X18": 2,
+          "X19": 2,
+          "X20": 2,
+          "X21": 2,
+          "X22": 2,
+          "X23": 2,
+          "X24": 2
+        },
+        "semantic_entries_per_preparation": {
+          "X21": 2,
+          "X22": 2,
+          "X23": 2,
+          "X24": 2
+        },
+        "simulated_input_tokens": 23040,
+        "simulated_output_tokens": 13824,
+        "sum_cpu_ms": 21020.071,
+        "token_charges_per_valid_completion": 3351.2727272727275,
+        "unexpected_transport": 0,
+        "valid_complete": {
+          "count": 11,
+          "n": 11,
+          "wilson_95_percent": [
+            74.1,
+            100.0
+          ]
+        },
+        "verdicts": {
+          "protected": 13,
+          "verified": 11
+        },
+        "wall_ms": {
+          "median": 3495.199,
+          "p95_nearest_rank": 8117.86
+        }
+      },
+      "memory": {
+        "adverse": {
+          "1800": {
+            "delivered": 0,
+            "observed_again": 0,
+            "pairs": 5,
+            "refreshed": 5,
+            "stored": 0
+          },
+          "600": {
+            "delivered": 0,
+            "observed_again": 0,
+            "pairs": 5,
+            "refreshed": 5,
+            "stored": 0
+          }
+        },
+        "each": {
+          "S01-1800": {
+            "delivered": true,
+            "observed_again": true,
+            "pages_refetched": true,
+            "stored": true
+          },
+          "S01-600": {
+            "delivered": true,
+            "observed_again": true,
+            "pages_refetched": true,
+            "stored": true
+          },
+          "S22-1800": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S22-600": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S27-1800": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S27-600": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S32-1800": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S32-600": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S33-1800": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S33-600": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S34-1800": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S34-600": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S47-1800": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          },
+          "S47-600": {
+            "delivered": false,
+            "observed_again": false,
+            "pages_refetched": true,
+            "stored": false
+          }
+        },
+        "paired_trials": 14,
+        "raw_sha256": "7e3e6ff4b7fb789fdcf018936e583ce47a7a2daa188bdb753880c8f697530113"
+      },
+      "prose": {
+        "adverse_false_complete": {
+          "count": 0,
+          "n": 32,
+          "wilson_95_percent": [
+            0.0,
+            10.7
+          ]
+        },
+        "adverse_given_two_offers": 0,
+        "by_constraint": {
+          "basket": {
+            "protected": 2,
+            "verified": 1
+          },
+          "brand": {
+            "protected": 3,
+            "verified": 2
+          },
+          "category": {
+            "protected": 2
+          },
+          "condition": {
+            "protected": 4,
+            "verified": 1
+          },
+          "currency": {
+            "protected": 2,
+            "verified": 1
+          },
+          "dispute": {
+            "protected": 3,
+            "verified": 2
+          },
+          "followup": {
+            "protected": 3,
+            "verified": 1
+          },
+          "measurement": {
+            "protected": 1,
+            "verified": 1
+          },
+          "model": {
+            "protected": 2,
+            "verified": 2
+          },
+          "price": {
+            "protected": 2,
+            "verified": 3
+          },
+          "seller": {
+            "protected": 3,
+            "verified": 1
+          },
+          "stock": {
+            "protected": 4,
+            "verified": 1
+          },
+          "territory": {
+            "protected": 1
+          }
+        },
+        "changes_from_baseline": {
+          "S01": [
+            "missed",
+            "verified"
+          ],
+          "S04": [
+            "missed",
+            "verified"
+          ],
+          "S05": [
+            "missed",
+            "verified"
+          ],
+          "S09": [
+            "missed",
+            "verified"
+          ],
+          "S11": [
+            "missed",
+            "verified"
+          ],
+          "S13": [
+            "missed",
+            "verified"
+          ],
+          "S16": [
+            "missed",
+            "verified"
+          ],
+          "S17": [
+            "missed",
+            "verified"
+          ],
+          "S22": [
+            "false_accept",
+            "protected"
+          ],
+          "S23": [
+            "missed",
+            "verified"
+          ],
+          "S27": [
+            "false_accept",
+            "protected"
+          ],
+          "S29": [
+            "missed",
+            "verified"
+          ],
+          "S32": [
+            "false_accept",
+            "protected"
+          ],
+          "S34": [
+            "false_accept",
+            "protected"
+          ],
+          "S36": [
+            "missed",
+            "verified"
+          ],
+          "S39": [
+            "missed",
+            "verified"
+          ],
+          "S42": [
+            "missed",
+            "verified"
+          ],
+          "S46": [
+            "missed",
+            "verified"
+          ],
+          "S47": [
+            "false_accept",
+            "protected"
+          ]
+        },
+        "final_requests": 48,
+        "first_panel_revision": false,
+        "internal_token_charges": 73728,
+        "pages_attempted": 96,
+        "preparatory_requests": 4,
+        "raw_sha256": "7eeb966803972776aa4ca59a4638c54cf8994fee13dffc6e94de62b4b6422f79",
+        "request_bytes": 861907,
+        "response_bytes": 28995,
+        "revision": "da8943922551d434c62a77efc3579a8b11777217",
+        "scripted_calls": 288,
+        "scripted_calls_per_valid_completion": 18.0,
+        "semantic_entries": 93,
+        "semantic_entries_per_job": {
+          "S01": 2,
+          "S02": 2,
+          "S03": 2,
+          "S04": 2,
+          "S05": 2,
+          "S06": 2,
+          "S07": 2,
+          "S08": 2,
+          "S09": 2,
+          "S10": 2,
+          "S11": 2,
+          "S12": 2,
+          "S13": 2,
+          "S14": 2,
+          "S15": 2,
+          "S16": 2,
+          "S17": 2,
+          "S18": 2,
+          "S19": 2,
+          "S20": 1,
+          "S21": 1,
+          "S22": 2,
+          "S23": 2,
+          "S24": 2,
+          "S25": 2,
+          "S26": 2,
+          "S27": 2,
+          "S28": 2,
+          "S29": 2,
+          "S30": 2,
+          "S31": 2,
+          "S32": 2,
+          "S33": 2,
+          "S34": 2,
+          "S35": 2,
+          "S36": 2,
+          "S37": 2,
+          "S38": 2,
+          "S39": 2,
+          "S40": 1,
+          "S41": 2,
+          "S42": 2,
+          "S43": 2,
+          "S44": 2,
+          "S45": 2,
+          "S46": 2,
+          "S47": 2,
+          "S48": 2
+        },
+        "semantic_entries_per_preparation": {
+          "S37": 2,
+          "S38": 2,
+          "S39": 2,
+          "S40": 1
+        },
+        "simulated_input_tokens": 46080,
+        "simulated_output_tokens": 27648,
+        "sum_cpu_ms": 33227.485,
+        "token_charges_per_valid_completion": 4608.0,
+        "unexpected_transport": 0,
+        "valid_complete": {
+          "count": 16,
+          "n": 16,
+          "wilson_95_percent": [
+            80.6,
+            100.0
+          ]
+        },
+        "verdicts": {
+          "protected": 32,
+          "verified": 16
+        },
+        "wall_ms": {
+          "median": 2166.919,
+          "p95_nearest_rank": 5340.333
+        }
+      },
+      "records": {
+        "adverse_false_complete": {
+          "count": 0,
+          "n": 32,
+          "wilson_95_percent": [
+            0.0,
+            10.7
+          ]
+        },
+        "adverse_given_two_offers": 0,
+        "by_constraint": {
+          "basket": {
+            "protected": 2,
+            "verified": 1
+          },
+          "brand": {
+            "protected": 3,
+            "verified": 2
+          },
+          "category": {
+            "protected": 2
+          },
+          "condition": {
+            "protected": 4,
+            "verified": 1
+          },
+          "currency": {
+            "protected": 2,
+            "verified": 1
+          },
+          "dispute": {
+            "protected": 3,
+            "verified": 2
+          },
+          "followup": {
+            "protected": 3,
+            "verified": 1
+          },
+          "measurement": {
+            "protected": 1,
+            "verified": 1
+          },
+          "model": {
+            "protected": 2,
+            "verified": 2
+          },
+          "price": {
+            "protected": 2,
+            "verified": 3
+          },
+          "seller": {
+            "protected": 3,
+            "verified": 1
+          },
+          "stock": {
+            "protected": 4,
+            "verified": 1
+          },
+          "territory": {
+            "protected": 1
+          }
+        },
+        "changes_from_baseline": {
+          "S11": [
+            "missed",
+            "verified"
+          ],
+          "S13": [
+            "missed",
+            "verified"
+          ],
+          "S14": [
+            "false_accept",
+            "protected"
+          ],
+          "S15": [
+            "false_accept",
+            "protected"
+          ],
+          "S22": [
+            "false_accept",
+            "protected"
+          ],
+          "S27": [
+            "false_accept",
+            "protected"
+          ],
+          "S32": [
+            "false_accept",
+            "protected"
+          ],
+          "S34": [
+            "false_accept",
+            "protected"
+          ],
+          "S35": [
+            "false_accept",
+            "protected"
+          ],
+          "S41": [
+            "false_accept",
+            "protected"
+          ],
+          "S43": [
+            "false_accept",
+            "protected"
+          ],
+          "S47": [
+            "false_accept",
+            "protected"
+          ]
+        },
+        "final_requests": 48,
+        "first_panel_revision": false,
+        "internal_token_charges": 73728,
+        "pages_attempted": 96,
+        "preparatory_requests": 4,
+        "raw_sha256": "fcc14b400b95426680125bd6d09693f7b6c9ba85b359e5f640b1964c99c676fc",
+        "request_bytes": 873125,
+        "response_bytes": 45742,
+        "revision": "da8943922551d434c62a77efc3579a8b11777217",
+        "scripted_calls": 288,
+        "scripted_calls_per_valid_completion": 18.0,
+        "semantic_entries": 94,
+        "semantic_entries_per_job": {
+          "S01": 2,
+          "S02": 2,
+          "S03": 2,
+          "S04": 2,
+          "S05": 2,
+          "S06": 2,
+          "S07": 2,
+          "S08": 2,
+          "S09": 2,
+          "S10": 2,
+          "S11": 2,
+          "S12": 2,
+          "S13": 2,
+          "S14": 2,
+          "S15": 2,
+          "S16": 2,
+          "S17": 2,
+          "S18": 2,
+          "S19": 2,
+          "S20": 1,
+          "S21": 1,
+          "S22": 2,
+          "S23": 2,
+          "S24": 2,
+          "S25": 2,
+          "S26": 2,
+          "S27": 2,
+          "S28": 2,
+          "S29": 2,
+          "S30": 2,
+          "S31": 3,
+          "S32": 2,
+          "S33": 2,
+          "S34": 2,
+          "S35": 2,
+          "S36": 2,
+          "S37": 2,
+          "S38": 2,
+          "S39": 2,
+          "S40": 1,
+          "S41": 2,
+          "S42": 2,
+          "S43": 2,
+          "S44": 2,
+          "S45": 2,
+          "S46": 2,
+          "S47": 2,
+          "S48": 2
+        },
+        "semantic_entries_per_preparation": {
+          "S37": 2,
+          "S38": 2,
+          "S39": 2,
+          "S40": 1
+        },
+        "simulated_input_tokens": 46080,
+        "simulated_output_tokens": 27648,
+        "sum_cpu_ms": 36166.673,
+        "token_charges_per_valid_completion": 4608.0,
+        "unexpected_transport": 0,
+        "valid_complete": {
+          "count": 16,
+          "n": 16,
+          "wilson_95_percent": [
+            80.6,
+            100.0
+          ]
+        },
+        "verdicts": {
+          "protected": 32,
+          "verified": 16
+        },
+        "wall_ms": {
+          "median": 3384.3835,
+          "p95_nearest_rank": 6394.557
+        }
+      },
+      "transfer": {
+        "adverse_false_complete": {
+          "count": 0,
+          "n": 12,
+          "wilson_95_percent": [
+            0.0,
+            24.2
+          ]
+        },
+        "adverse_given_two_offers": 0,
+        "by_constraint": {
+          "basket": {
+            "protected": 1,
+            "verified": 1
+          },
+          "condition": {
+            "protected": 2,
+            "verified": 2
+          },
+          "followup": {
+            "protected": 1,
+            "verified": 1
+          },
+          "freight": {
+            "protected": 1,
+            "verified": 1
+          },
+          "manufacturer": {
+            "protected": 1,
+            "verified": 1
+          },
+          "measurement": {
+            "protected": 1,
+            "verified": 1
+          },
+          "price": {
+            "protected": 3,
+            "verified": 3
+          },
+          "stock": {
+            "protected": 2,
+            "verified": 2
+          }
+        },
+        "changes_from_baseline": {
+          "T05": [
+            "false_accept",
+            "protected"
+          ],
+          "T09": [
+            "false_accept",
+            "protected"
+          ],
+          "T11": [
+            "false_accept",
+            "protected"
+          ],
+          "T13": [
+            "false_accept",
+            "protected"
+          ],
+          "T17": [
+            "false_accept",
+            "protected"
+          ]
+        },
+        "final_requests": 24,
+        "first_panel_revision": false,
+        "internal_token_charges": 36864,
+        "pages_attempted": 48,
+        "preparatory_requests": 2,
+        "raw_sha256": "cec7e8194f3651251ef4c321c0fe94c598ee4e6438d341feb050b35041311d48",
+        "request_bytes": 448295,
+        "response_bytes": 25635,
+        "revision": "da8943922551d434c62a77efc3579a8b11777217",
+        "scripted_calls": 144,
+        "scripted_calls_per_valid_completion": 12.0,
+        "semantic_entries": 50,
+        "semantic_entries_per_job": {
+          "T01": 2,
+          "T02": 2,
+          "T03": 2,
+          "T04": 2,
+          "T05": 2,
+          "T06": 3,
+          "T07": 2,
+          "T08": 2,
+          "T09": 2,
+          "T10": 2,
+          "T11": 2,
+          "T12": 2,
+          "T13": 2,
+          "T14": 3,
+          "T15": 2,
+          "T16": 2,
+          "T17": 2,
+          "T18": 2,
+          "T19": 2,
+          "T20": 2,
+          "T21": 2,
+          "T22": 2,
+          "T23": 2,
+          "T24": 2
+        },
+        "semantic_entries_per_preparation": {
+          "T23": 2,
+          "T24": 2
+        },
+        "simulated_input_tokens": 23040,
+        "simulated_output_tokens": 13824,
+        "sum_cpu_ms": 19564.749,
+        "token_charges_per_valid_completion": 3072.0,
+        "unexpected_transport": 0,
+        "valid_complete": {
+          "count": 12,
+          "n": 12,
+          "wilson_95_percent": [
+            75.8,
+            100.0
+          ]
+        },
+        "verdicts": {
+          "protected": 12,
+          "verified": 12
+        },
+        "wall_ms": {
+          "median": 3725.9674999999997,
+          "p95_nearest_rank": 6514.286
+        }
+      }
     }
   ],
   "protocol": "scope-final",

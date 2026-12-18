@@ -1,0 +1,50 @@
+[
+  {
+    "at": "2026-12-18T06:35:14+00:00",
+    "command": [
+      "python",
+      "-IB",
+      "$audit/merchant_trace.py",
+      "$out/app-$final",
+      "$out/merchant.ndjson"
+    ],
+    "elapsed_s": 42.537,
+    "input_bytes": 144412,
+    "max_rss_kib": 187536,
+    "median_ms": 3167.958,
+    "model_calls": 48,
+    "output_bytes": 7152,
+    "p95_ms": 6402.673,
+    "rc": 0,
+    "sha": "fd2f7475b3be30ae2ee025f2a246914a0fdb6ffe",
+    "simulated_tokens": 12288,
+    "slug": "shopproof-fd2f747-merchant",
+    "system_s": 1.053,
+    "trials": 8,
+    "user_s": 10.75
+  },
+  {
+    "at": "2026-12-18T06:35:58+00:00",
+    "command": [
+      "python",
+      "-IB",
+      "$audit/conjunction_trace.py",
+      "$out/app-$final",
+      "$out/conjunction.ndjson"
+    ],
+    "elapsed_s": 34.181,
+    "input_bytes": 145851,
+    "max_rss_kib": 180404,
+    "median_ms": 2387.958,
+    "model_calls": 48,
+    "output_bytes": 7134,
+    "p95_ms": 5002.057,
+    "rc": 0,
+    "sha": "fd2f7475b3be30ae2ee025f2a246914a0fdb6ffe",
+    "simulated_tokens": 12288,
+    "slug": "shopproof-fd2f747-conjunction",
+    "system_s": 1.41,
+    "trials": 8,
+    "user_s": 9.604
+  }
+]
