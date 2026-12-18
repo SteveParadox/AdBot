@@ -3,6 +3,7 @@ import asyncio
 import csv
 import json
 import os
+import secrets
 from pathlib import Path
 import sys
 import tempfile
@@ -11,7 +12,7 @@ from types import SimpleNamespace
 HERE = Path(__file__).resolve().parent
 TEMP = tempfile.TemporaryDirectory(prefix="operand-review-")
 sys.path.insert(0, str(Path.cwd() / "backend"))
-os.environ.update(ADBOT_AI_PROVIDER="disabled", ADBOT_AI_FALLBACK_PROVIDER="disabled",
+os.environ.update(ADBOT_API_KEYS=secrets.token_hex(24), ADBOT_AI_PROVIDER="disabled", ADBOT_AI_FALLBACK_PROVIDER="disabled",
                   ADBOT_REDIS_URL="", ADBOT_DATABASE_URL="sqlite:///" + TEMP.name + "/review.sqlite",
                   ADBOT_ARTIFACT_DIR=TEMP.name, ADBOT_FIXTURE_MODE="true")
 
