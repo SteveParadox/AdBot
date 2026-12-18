@@ -691,6 +691,10 @@ def read(item, subject):
     joint = lead.endswith(" and") and _COMBINATION.match(tail) and not role
     direct = bool(mention and not external and (joint or (has_boundary and (len(words(lead)) <= 2 or offer_end))))
     denied = bool(has_denial(text) or _CONTRARY.search(text))
+    if denied and direct:
+        from .qualifiers import agreement_only
+        denied = any((has_denial(part) or _CONTRARY.search(part)) and not agreement_only(part)
+                     for part in re.split(r"(?<=[.!?;])\s+", text))
     excluded = bool(mention and (_NEGATED_OBJECT.search(lead) or _WITHDRAWAL.match(tail)))
     if denied and not mention and not has_denial(subject):
         excluded = bool(_noun("non-" + subject).search(text))

@@ -44,8 +44,8 @@ def _outside_name(sentence, item):
 def other_actor(name, text, subject):
     """Separate an oblique title reference from statements about the offer.
 
-    A name as subject, a role connected to the request or a second reference
-    can link the clauses. In those cases leave the original evidence intact.
+    A name as subject or a role connected to the request can link the
+    clauses. Repetition of an oblique mention does not establish a role.
     """
     if not name or len(name) > len(text):
         return ()
@@ -67,7 +67,28 @@ def other_actor(name, text, subject):
                 or title.search(tail) or signals._COOFFER.search(clause)
                 or _roots(subject) & _roots(lead + " " + tail)):
             return ()
-    return tuple(remaining) if len(remaining) == len(parts) - 1 else ()
+    return tuple(remaining) if len(remaining) < len(parts) else ()
+
+
+def attributable_claims(name, text, subject):
+    """Bound the amount of prose that can support a weak identity score.
+
+    Look first for an explicit offer, including one expressed without the
+    requested words. Keep sentences linked by direct references or common
+    terms. Extra background may still *deny* a match in the full review.
+    """
+    parts = _SENTENCE.split(text)
+    if len(parts) < 2:
+        return ()
+    offers = [part for part in parts if signals._CURRENT_OFFER.search(part)]
+    if offers:
+        core = _roots(subject) | _roots(" ".join(offers))
+        relevant = tuple(part for part in parts if (
+            part in offers or _roots(part) & core or _REFERENCE.search(part.casefold())
+        ))
+        if len(relevant) < len(parts):
+            return relevant
+    return other_actor(name, text, subject)
 
 
 def disputed_support(name, review, features, audience, category):
@@ -75,7 +96,7 @@ def disputed_support(name, review, features, audience, category):
     if (review.confirmation_only or features["assertion"] or "detail_offering" in features
             or max(features["offering"], features["function"], features["role_entailment"]) >= 0):
         return False
-    statements = other_actor(name, review.evidence, review.subject)
+    statements = attributable_claims(name, review.evidence, review.subject)
     if not statements:
         return False
     sought = _roots(review.subject)
@@ -85,7 +106,8 @@ def disputed_support(name, review, features, audience, category):
     # Count every word here, even repeats and grammatical particles. If
     # this can explain the positive, the attribution is inconclusive.
     # Only the length feature varies. All full-text checks stay intact.
-    bound = signals.detail_bound(" ".join(claims))
+    scoped = " ".join(claims)
+    bound = signals.detail(scoped) if signals._CURRENT_OFFER.search(scoped) else signals.detail_bound(scoped)
     if bound >= features["detail"]:
         return False
     adjusted = dict(features, detail=bound)

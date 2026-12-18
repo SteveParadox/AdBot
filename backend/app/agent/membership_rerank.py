@@ -78,10 +78,10 @@ def corroborates(probes, review, features, scores, audience, category_support, *
     # A separate speaker can inflate both length and trigram overlap. Keep
     # every model opinion fixed. Removing unrelated metadata may veto a
     # provisional match but can never promote it or spend another probe.
-    if name and not features["assertion"]:
-        from .discourse import other_actor
+    if not features["assertion"]:
+        from .discourse import attributable_claims
         from .membership_signals import detail
-        attributable = other_actor(name, review.evidence, review.subject)
+        attributable = attributable_claims(name, review.evidence, review.subject)
         if attributable:
             statement = " ".join(attributable)
             reduced = dict(features, detail=min(features["detail"], detail(statement)))
