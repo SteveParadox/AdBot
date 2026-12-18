@@ -516,6 +516,9 @@ class AgentRunner(Runner):
 
         evidence = {e["id"]: e for e in self.memory["evidence"]}
         if any(key not in evidence for claim in decision.claims for key in claim.evidence_ids):
+            if getattr(self, "research_mode", False):
+                from .partial_review import withhold_unbound
+                withhold_unbound(self.memory, decision.claims, evidence)
             raise ValueError("Completion cites missing or unobserved evidence")
         artifact_context = await database_call(self.artifact_verification_context)
         structured = self.memory.get("structured_capture")
@@ -2473,39 +2476,8 @@ class AgentRunner(Runner):
                             checks=[check for result in results for check in result.checks])
 
     def keep_research_partial(self, verification, criteria, offered, claim_checks=None):
-        if self.memory.get("claim_review", {}).get("disputed"):
-            from .progress import source_partial
-            self.memory["research_partial"] = source_partial(self.memory["evidence"], criteria)
-            self.memory["research_partial"]["verification"]["explanation"] = (
-                "Conflicting observations remain unresolved. Retained excerpts are unverified."
-            )
-            return
-        previous = self.memory.get("research_partial", {})
-        supported = dict(previous.get("verification", {}).get("supported_criteria", {}))
-        for criterion in criteria:
-            checks = [check for check in verification.checks if check.criterion == criterion]
-            if len(checks) == 1 and self.research_check_supported(checks[0], offered):
-                supported[criterion] = checks[0].evidence_ids
-            elif len(checks) == 1 and set(supported.get(criterion, [])) <= offered:
-                supported.pop(criterion, None)
-        claim_ids = set()
-        for criterion, allowed in (claim_checks or {}).items():
-            checks = [check for check in verification.checks if check.criterion == criterion]
-            if len(checks) == 1 and checks[0].met and set(checks[0].evidence_ids) <= offered & allowed:
-                claim_ids.update(checks[0].evidence_ids)
-        if not (supported or claim_ids or previous):
-            return
-        ids = (claim_ids | {row["id"] for row in previous.get("evidence", [])}
-               | {identifier for identifiers in supported.values() for identifier in identifiers})
-        evidence = [row for row in self.memory["evidence"] if row["id"] in ids]
-        self.memory["research_partial"] = {
-            "partial": True,
-            "claims": [{"text": row["quote"], "evidence_ids": [row["id"]]} for row in evidence],
-            "evidence": evidence,
-            "verification": {"complete": False, "explanation": "These verified excerpts cover part of the research objective.",
-                             "supported_criteria": supported,
-                             "missing_criteria": [criterion for criterion in criteria if criterion not in supported]},
-        }
+        from .partial_review import retain_progress
+        retain_progress(self.memory, verification, criteria, offered, claim_checks, self.research_check_supported)
 
     def research_check_supported(self, check, offered):
         cited = set(check.evidence_ids)

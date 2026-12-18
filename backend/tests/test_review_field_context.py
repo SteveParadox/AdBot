@@ -41,13 +41,31 @@ def test_two_unrelated_headings_cannot_hide_a_conflict_in_the_observed_record():
     assert disputed(observed([*rows, ("Cost: €24", "Basin", 1)]))
 
 
-def test_capture_includes_an_invalidating_field_without_assuming_it_supports_the_objective():
+@pytest.mark.parametrize("notice", [
+    "Record status: withdrawn", "Correction: the listed code is incorrect", "Warning: data are placeholders",
+    "The clerk replaced HK-922 yesterday.", "Record was deleted.", "Current value: AT-211 replaces HK-922",
+    "Erratum: HK-922 is a transcription error", "Inventory note: code assignment is incomplete",
+])
+def test_capture_includes_an_invalidating_field_without_assuming_it_supports_the_objective(notice):
     question = "What is the inventory code of Ridge Lake?"
     title = "Ridge Lake"
     chunks = ranked_chunks(
-        [{"heading": title, "quote": text} for text in ["Inventory code: HK-922", "Record status: withdrawn"]],
+        [{"heading": title, "quote": text} for text in ["Inventory code: HK-922", notice]],
         question, title)
     page = {"url": "https://catalog.example/", "research_chunks": chunks, "title": title}
     store = []
     assert capture_evidence(page, store, 1, [], [question]) == 2
-    assert store[1]["criteria_hints"] == []
+    assert all(row["verification_status"] == "candidate" for row in store)
+    index = {row["id"]: row for row in store}
+    target = next(row for row in store if row["quote"] == "Inventory code: HK-922")
+    claim = Assertion(1, target["quote"], (target["id"],))
+    counter = _Counterevidence(tuple((k, row["quote"]) for k, row in index.items()), index, [claim])
+    assert challenge([(1, target["quote"])], counter)
+
+
+@pytest.mark.parametrize("other,expected", [
+    ("Replace value 7 with 8", True), ("7 was misprinted.", True), ("17 was misprinted.", False),
+    ("Reference: 12.7 is invalid", False), ("Area 7a is invalid.", False), ("Gate status: invalid", False),
+])
+def test_short_values_need_a_direct_reference(other, expected):
+    assert disputed(observed([("Code: 7", "West", 4), (other, "West", 4)])) is expected
