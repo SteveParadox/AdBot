@@ -60,6 +60,19 @@ All eight supplemental action cases used a synthetic request and the actual SQL 
 
 The metadata mutations model persistence faults. They do not imply a remotely accessible way to alter stored fields. These specific issues predate the integrated repair. They require separate follow-up before approval of the complete delivery scope.
 
+## Local resource observations
+
+The integrated repair's independent controls used zero live inference calls and zero billed tokens. Durations include fixture overhead. The runs shared host resources and have no repeat-trial confidence intervals.
+
+| Suite | Wall s | Median case s | p95 case s | Child CPU s | Child peak KiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Delivery | 33.598 | 1.066 | 1.715 | 10.506 | 130140 |
+| Handoff | 37.488 | 0.919 | 1.376 | 12.228 | 128716 |
+| Coordination | 24.298 | 1.087 | 2.331 | 8.434 | 128136 |
+| Retention and approvals | 38.024 | 0.626 | 1.598 | 13.984 | 128932 |
+
+The eight related repository test files ran separately with the browser marker excluded. The first implementation passed 135/135 in 94.386 seconds in the archived rerun. An initial same-revision worktree run also passed 135/135. The repaired integration passed 160/160 in 117.875 seconds. The application's export tests changed between builds. Compare the four fixed independent suites above for behavior under identical controls. The repository test file list and individual grades are in the regression JSON files.
+
 ## Reproduction and audit trail
 
 Use a local clone containing each reviewed revision and an environment with the backend test requirements installed. The recorded environment used Linux x86_64, CPython 3.12.14, SQLite 3.53.1, SQLAlchemy 2.0.44, pytest 8.4.2, pytest-asyncio 1.2.0, FastAPI 0.143.3, Starlette 1.8.0, httpx 0.28.1 and redis 6.4.0. From this directory run the following for the integrated repair. Substitute the exact comparison or first integration SHA as needed. Each command writes a fresh file.
