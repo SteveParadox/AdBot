@@ -11,7 +11,7 @@ from ..jobs import owned_job
 from ..public_urls import redact_url, sensitive_url
 from .engine import capture, digest, process_record
 from .persistence import issue, save_page
-from .privacy import PrivateObservation, public_evidence, require_public
+from .privacy import PrivateObservation, private_text, public_evidence, require_public
 
 
 def snapshot(session, job, dataset_id):
@@ -105,10 +105,12 @@ async def enrich(runner, definition, raw, text, options):
             continue
         if candidate.value is None:
             continue
-        if (not candidate.quote or "[redacted]" in candidate.quote or candidate.quote not in text
+        if "[redacted]" in candidate.quote:
+            raise PrivateObservation()
+        require_public(runner.extraction_source, [candidate.value, candidate.quote])
+        if (not candidate.quote or candidate.quote not in text
                 or candidate.quote not in observed or candidate.value not in candidate.quote):
             raise ValueError("AI extraction rejected: value lacks exact observed evidence")
-        require_public(runner.extraction_source, [candidate.value, candidate.quote])
         raw[name] = candidate.value
         evidence = raw.setdefault("_evidence", {})
         if sum(len(v) for v in evidence.values()) + len(candidate.quote) > 8000:
@@ -275,6 +277,7 @@ async def _capture_windows(runner, page, definition, options, required, limited=
             await database_call(issue, runner.id, runner.token, source, "metadata", {"errors": captured["metadataErrors"]})
         results = []
         private_count = 0
+        masked_gap = False
         for raw in captured["records"]:
             observed_text = raw.pop("_observed_text", captured["text"])
             if steps:
@@ -290,9 +293,14 @@ async def _capture_windows(runner, page, definition, options, required, limited=
                                     {"error": "Record exceeds transfer budget"})
                 continue
             try:
-                if any(raw.get(k) in (None, "") and (options["ai_fallback"] or rule["method"] == "ai")
-                       for k, rule in definition["fields"].items()):
+                pending = [k for k, rule in definition["fields"].items()
+                           if raw.get(k) in (None, "") and (options["ai_fallback"] or rule["method"] == "ai")]
+                if pending:
                     raw = await enrich(runner, definition, raw, observed_text, options)
+                    # A remaining gap after withholding evidence must not
+                    # establish an exhaustive inventory or trigger removals.
+                    if any(raw.get(k) in (None, "") for k in pending) and private_text(observed_text):
+                        masked_gap = True
                 results.append(process_record(raw, definition, source))
             except PrivateObservation:
                 private_count += 1
@@ -327,7 +335,7 @@ async def _capture_windows(runner, page, definition, options, required, limited=
         # No new rows within the observation interval is not proof of an
         # exhaustive inventory, even when the scrollbar appears to be at the end.
         truncated = captured["truncated"] or reason in {"record_limit", "scroll_limit", "button_limit", "rate_limited", "no_new_records"}
-        await database_call(save_page, runner.id, runner.token, source, results, truncated,
+        await database_call(save_page, runner.id, runner.token, source, results, truncated or masked_gap,
                             empty_confirmed=confirmed, scroll_stop=reason, private_count=private_count)
         if reason or not steps:
             return True

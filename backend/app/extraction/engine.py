@@ -53,7 +53,7 @@ CAPTURE = r"""({schema,limit,source,credentialPattern}) => {
    for(const [name,rule] of Object.entries(schema.fields)){
      let v=null;
      if(privateName(rule.attribute) || (rule.method==='meta'&&privateName(rule.selector)) ||
-        (rule.method==='jsonld'&&privateName(rule.path))){
+        (rule.method==='jsonld'&&(rule.path||name).split('.').some(privateName))){
        values._private_control=true;
        continue;
      }
