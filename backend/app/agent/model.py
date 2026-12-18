@@ -80,6 +80,59 @@ def cloud_output_limit(kind, payload, maximum):
     return min(maximum, target)
 
 
+def _wire_chars(body):
+    return len(json.dumps(body, ensure_ascii=False, separators=(",", ":")))
+
+
+def _retry_format(body, system, kind, schema, max_chars, *, bounded, allow_object):
+    """Renegotiate only the compact request. Never restore a pre-413 observation."""
+    previous = _wire_chars(body) if bounded else None
+    strict = body["response_format"]["type"] == "json_schema"
+    if strict and allow_object:
+        body["response_format"] = {"type": "json_object"}
+    else:
+        body.pop("response_format")
+    body.pop("provider", None)
+
+    messages = list(body["messages"])
+    content = messages[1]["content"]
+    text = content[0]["text"] if isinstance(content, list) else content
+    compact = json.loads(text)
+    compact.pop("purpose", None)
+    compact.pop("schema", None)
+    if previous is not None:
+        # Moving the schema out of response_format frees space in the
+        # request. Do not spend more than that on the fallback prompt.
+        recovered = max(0, previous - _wire_chars(body))
+        max_chars = min(max_chars, len(system) + len(text) + recovered)
+    try:
+        text = bounded_request_text(system, kind, compact, schema, max_chars, reduced=True, include_schema=True)
+    except ModelError as exc:
+        raise ModelContextExceeded("Response schema cannot fit the learned request limit") from exc
+    updated = [{"type": "text", "text": text}, *content[1:]] if isinstance(content, list) else text
+    messages[1] = {**messages[1], "content": updated}
+    body["messages"] = messages
+    if previous is not None and _wire_chars(body) > previous:
+        raise ModelContextExceeded("Compatible response contract exceeds the learned wire payload limit")
+    return "structured output" if strict else "json object"
+
+
+def _validation_feedback(provider_body, validation_errors, *, native):
+    correction = "Return one JSON object matching the response schema. Use the required keys and types."
+    if validation_errors:
+        correction += " Validation errors: " + ", ".join(
+            f"{error['field']}: {error['type']}" for error in validation_errors
+        )
+    messages = provider_body["messages"]
+    if native:
+        provider_body["messages"] = [*messages, {"role": "user", "content": correction}]
+    else:
+        provider_body["messages"] = [
+            {**messages[0], "content": messages[0]["content"] + "\n" + correction},
+            *messages[1:],
+        ]
+
+
 class ModelClient:
     def __init__(self):
         self.models_used = set()
@@ -159,7 +212,7 @@ class ModelClient:
                 if binding is not None:
                     metadata["hint_binding"] = binding
             while True:
-                metadata["request_chars"] = len(json.dumps(provider_body, ensure_ascii=False, separators=(",", ":")))
+                metadata["request_chars"] = _wire_chars(provider_body)
                 metadata["estimated_input_tokens"] = prompt
                 try:
                     receipt = await reserve_shared(key, prompt + completion, cfg.ai_provider_rpm, cfg.ai_provider_tpm)
@@ -739,43 +792,12 @@ class ModelClient:
                                          or category == "reasoning parameter"
                                          and ("reasoning" in provider_body or "reasoning_effort" in provider_body))):
                                 if category == "structured output":
-                                    previous_wire_chars = len(json.dumps(provider_body, ensure_ascii=False, separators=(",", ":")))
-                                    if provider_body["response_format"]["type"] == "json_schema":
-                                        if registry.get(capability_scope, "json_mode").state == "unsupported":
-                                            provider_body.pop("response_format")
-                                        else:
-                                            provider_body["response_format"] = {"type": "json_object"}
-                                    else:
-                                        provider_body.pop("response_format")
-                                        category = "json object"
-                                    provider_body.pop("provider", None)
-                                    messages = copy.deepcopy(provider_body["messages"])
-                                    value = messages[1]["content"]
                                     include_schema = True
-                                    # Negotiate from the compact observation; moving the
-                                    # schema out of response_format may reuse its space,
-                                    # but must not restore the pre-413 observation.
-                                    current_text = value[0]["text"] if isinstance(value, list) else value
-                                    compact_payload = json.loads(current_text)
-                                    compact_payload.pop("purpose", None)
-                                    compact_payload.pop("schema", None)
-                                    recovered_chars = max(0, previous_wire_chars - len(json.dumps(
-                                        provider_body, ensure_ascii=False, separators=(",", ":"))))
-                                    bounded_wire = size_retry or learned_limit is not None
-                                    ceiling = min(cfg.ai_max_request_chars - len(system),
-                                                  len(current_text) + recovered_chars if bounded_wire else cfg.ai_max_request_chars)
-                                    try:
-                                        compatible_text = bounded_request_text(
-                                            system, kind, compact_payload, schema, ceiling + len(system),
-                                            reduced=True, include_schema=True,
-                                        )
-                                    except ModelError as exc:
-                                        raise ModelContextExceeded("Response schema cannot fit the learned request limit") from exc
-                                    messages[1]["content"] = ([{"type": "text", "text": compatible_text}, *value[1:]]
-                                                              if isinstance(value, list) else compatible_text)
-                                    provider_body["messages"] = messages
-                                    if bounded_wire and len(json.dumps(provider_body, ensure_ascii=False, separators=(",", ":"))) > previous_wire_chars:
-                                        raise ModelContextExceeded("Compatible response contract exceeds the learned wire payload limit")
+                                    category = _retry_format(
+                                        provider_body, system, kind, schema, cfg.ai_max_request_chars,
+                                        bounded=size_retry or learned_limit is not None,
+                                        allow_object=registry.get(capability_scope, "json_mode").state != "unsupported",
+                                    )
                                 else:
                                     provider_body.pop("reasoning_effort", None)
                                     provider_body.pop("reasoning", None)
@@ -927,19 +949,7 @@ class ModelClient:
                         reason, validation_errors, malformed_reply = validation_failure(exc, schema)
                         await record_unavailable(reason, validation_errors=validation_errors, failure_category="response_contract")
                         if malformed_reply and not context_retry and not cloud_chain and (has_fallback or attempt + 1 < attempts):
-                            correction = "Return one JSON object matching the response schema. Use the required keys and types."
-                            if validation_errors:
-                                correction += " Validation errors: " + ", ".join(
-                                    f"{error['field']}: {error['type']}" for error in validation_errors
-                                )
-                            messages = provider_body["messages"]
-                            if native:
-                                provider_body["messages"] = [*messages, {"role": "user", "content": correction}]
-                            else:
-                                provider_body["messages"] = [
-                                    {**messages[0], "content": messages[0]["content"] + "\n" + correction},
-                                    *messages[1:],
-                                ]
+                            _validation_feedback(provider_body, validation_errors, native=native)
                             context_retry = True
                             continue
                         if can_handoff:
