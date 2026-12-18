@@ -98,6 +98,38 @@ def test_one_rejected_load_per_invocation_and_cold_admission(monkeypatch):
     assert attempts == [offline_nli.PRIMARY] and model.limit == model.usage["pairs"] == 0
 
 
+@pytest.mark.parametrize("values,valid", [
+    ([-2.3456789123], True),
+    ([4.0, 1.0], False),
+    ([float("nan")], False),
+    ([float("inf")], False),
+])
+def test_relevance_is_a_bounded_singleton_call_with_a_raw_score(monkeypatch, values, valid):
+    class Output(list):
+        shape = (1, len(values))
+
+    encoded = SimpleNamespace(ids=[2, 9, 10, 3], attention_mask=[1] * 4)
+    tokenizer = SimpleNamespace(encode=lambda *_: encoded)
+    module = SimpleNamespace(array=lambda x, **_: x, int64=int)
+    graph = SimpleNamespace(get_inputs=lambda: [], run=lambda *_: [Output([values])])
+    asset = offline_nli.RERANKER
+    monkeypatch.setattr(offline_nli, "installed", lambda: True)
+    monkeypatch.setattr(offline_nli, "_load", lambda _: (module, tokenizer, graph))
+    monkeypatch.setattr(offline_nli, "_WARM", set())
+    model = offline_nli.LocalInference(1, 30)
+    request = ("Find lighting.", "Indoor illumination", asset)
+    if valid:
+        assert model.score(*request) == model.score(*request) == -2.345678912
+        assert model.usage["cache_hits"] == 1
+    else:
+        with pytest.raises(offline_nli.Unavailable):
+            model.score(*request)
+        assert not model.scores
+    with pytest.raises(offline_nli.Unavailable):
+        model.score("Find lamps.", "Another product", asset)
+    assert model.usage["pairs"] == 1 and model.usage["tokens"] == 4
+
+
 async def test_slow_initialization_does_not_block_the_worker_or_refund_reservations(monkeypatch):
     from threading import Event
 

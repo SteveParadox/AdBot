@@ -1,4 +1,4 @@
-"""Explicitly installed CPU-only NLI. The worker has no download path."""
+"""Explicitly installed CPU entailment and ranking models with no download path."""
 
 import hashlib
 import math
@@ -40,15 +40,21 @@ COUNTER = Asset(
     "model_quint8_avx2.onnx", 87_377_068, "21b14751a95520953bfcc607ceeb617de7cbeaeb6d60f4c8966716c743985337",
     8_656_624, "5124ef2ead1a10a717703bc436de7f353da76d6340e4587719b42b1693707964",
 )
-ASSETS = (PRIMARY, COUNTER)
+RERANKER = Asset(
+    "mixedbread-ai/mxbai-rerank-xsmall-v1", "b5c6e9da73abc3711f593f705371cdbe9e0fe422",
+    "model_quantized.onnx", 87_245_802, "15ef19a6de90be7d52b627f2c784107bd806e64826450f41fb75fa4f0179ab30",
+    8_649_139, "305674b4d785287feecfb5f73f24aa75e9b57c87c579cfe24fbd207987d4b4c4",
+)
+ASSETS = (PRIMARY, COUNTER, RERANKER)
 REVISION = "membership-v1-" + hashlib.sha256("".join(a.revision for a in ASSETS).encode()).hexdigest()[:16]
 ASSET_DIR = Path(sys.prefix) / "share" / "adbot" / REVISION
 _CPU = threading.BoundedSemaphore(1)
 # Reserve initialization slack on a cold worker. Digest verification and
 # native graph compilation are substantially slower than a single pair.
-# Read and updated only under _CPU, for the two process-local LRU entries.
+# Read and updated only under _CPU, for the process-local LRU entries.
 _WARM = set()
-_COLD_SECONDS = {PRIMARY: 8, COUNTER: 3}
+_COLD_SECONDS = {PRIMARY: 8, COUNTER: 3, RERANKER: 4}
+_WIDTH = {PRIMARY: 2, COUNTER: 3, RERANKER: 1}
 
 
 class Unavailable(Exception):
@@ -138,6 +144,21 @@ class Paused(Exception):
     """Release the CPU slot and yield to the job pause gate before another pair."""
 
 
+def _prediction(asset, output):
+    if output.shape != (1, _WIDTH[asset]):
+        raise Unavailable("Unexpected semantic model output")
+    logits = tuple(map(float, output[0]))
+    if not all(map(math.isfinite, logits)):
+        raise Unavailable("Nonfinite semantic model output")
+    if asset == RERANKER:
+        # A relevance logit has no entailment class. Preserve its scale
+        # for independent calibration against the two classifier outputs.
+        return round(logits[0], 9)
+    weights = [math.exp(v - max(logits)) for v in logits]
+    distribution = tuple(value / sum(weights) for value in weights)
+    return distribution[0] if asset == PRIMARY else distribution
+
+
 class LocalInference:
     """One job-local cache and a shared admission and result deadline.
 
@@ -201,14 +222,10 @@ class LocalInference:
                     "attention_mask": np.array([encoded.attention_mask], dtype=np.int64)}
             if any(item.name == "token_type_ids" for item in session.get_inputs()):
                 feed["token_type_ids"] = np.array([encoded.type_ids], dtype=np.int64)
-            logits = tuple(map(float, session.run(None, feed)[0][0]))
-            if (len(logits) != (2 if asset == PRIMARY else 3) or not all(map(math.isfinite, logits))
-                    or time.monotonic() > self.deadline):
-                raise Unavailable("Invalid or late local inference")
-            weights = [math.exp(v - max(logits)) for v in logits]
-            distribution = tuple(value / sum(weights) for value in weights)
-            # The two pinned classifiers expose different output vocabularies.
-            self.scores[key] = distribution[0] if asset == PRIMARY else distribution
+            prediction = _prediction(asset, session.run(None, feed)[0])
+            if self.cancelled.is_set() or time.monotonic() > self.deadline:
+                raise Unavailable("Late local inference")
+            self.scores[key] = prediction
             return self.scores[key]
         except (Paused, Unavailable):
             raise
