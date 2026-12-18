@@ -13,6 +13,7 @@ from app.research.contracts import Mode
 from app.research.publication import publishable
 from app.research.retrieval import Response, extract
 from app.research.search import Hit
+from app.research.synthesis import report_markdown
 from test_research_objective import engine
 
 
@@ -228,3 +229,24 @@ async def test_another_shop_can_have_its_own_price():
     add(session, 1, name=name, claim=f"The {name} costs €45.50.")
     add(session, 2, name=name, price="39")
     await assert_verdict(session, 2, True, unit="offers")
+
+
+@pytest.mark.parametrize("change", ["answer", "claim", "reference", "duplicate_observation", "fact_requirements"])
+async def test_fresh_projection_digest_cannot_substitute_unsupported_prose_or_evidence(change):
+    session = purchase("Find two fountains under €50.")
+    add(session, 1)
+    add(session, 2, model="R51")
+    result = await session.run()
+    assert result["quality"] == "complete"
+    if change == "answer":
+        result["answer"] = "The Valley fountain costs €700."
+    elif change == "claim":
+        result["claims"][0]["text"] = "The Valley fountain costs €700."
+        result["answer"] = report_markdown(result["claims"], session.evidence, session.sources, Mode.SHOPPING)
+    elif change == "reference":
+        result["claims"][0]["evidence"] = ["absent"]
+    elif change == "duplicate_observation":
+        result["evidence"].append(deepcopy(result["evidence"][0]))
+    else:
+        result["verification"]["fact_requirements"] = [{"gap": "unsupported"}]
+    assert not publishable(runner(session, result), time.time())
