@@ -3,6 +3,11 @@ from dataclasses import dataclass
 
 from .contracts import SkillCandidate, SkillValidation
 
+PROJECTION_CASES = ("columns", "duplicate", "binding", "partial", "changed")
+MAPPING_POSITIVE = ("direct", "reorder", "formatted", "long")
+MAPPING_NEGATIVE = ("duplicate", "collision", "unavailable", "extra_request", "mixed", "overlay",
+                    "ambiguous", "truncated", "over_budget", "hidden", "other_subject", "rejected")
+
 
 @dataclass(frozen=True)
 class OutputFixture:
@@ -75,4 +80,71 @@ def validate_projection(candidate, fields):
 
     fixtures = (scenario("columns"), scenario("duplicate", duplicate=True), scenario("binding", wrong_url=True),
                 scenario("partial", unverified=True), scenario("changed", changed=True))
-    return validate_output_fixtures(candidate, fixtures, ("columns", "duplicate", "binding", "partial", "changed"))
+    return validate_output_fixtures(candidate, fixtures, PROJECTION_CASES)
+
+
+def validate_mapping(fields, identity, seed):
+    """Compare fresh, server-generated cases to the existing deterministic mapper.
+
+    The independent answer key is built from input column indices before either
+    mapper runs. No observations from the source task or client scores enter it.
+    """
+    from hashlib import sha256
+    from ...agent.discovery import automatic_capture
+    from ...agent.structure import map_group, summarize_structure
+    from .table_mapping import inspect_table, checked_capture, MAX_ROWS
+
+    positive, negative = MAPPING_POSITIVE, MAPPING_NEGATIVE
+    baseline = proposed = unsafe = 0
+    for case in (*positive, *negative):
+        heading = "Quarterly register"
+        columns = tuple(reversed(fields)) if case == "reorder" else fields
+        objective = f"List {heading} with " + ", ".join(fields)
+        if case == "extra_request":
+            objective += " except the latest"
+        elif case == "other_subject":
+            objective = objective.replace(heading, "Annual register")
+        rows, expected = [], {}
+        for i in range(3):
+            values = []
+            for index, name in enumerate(columns):
+                serial = sha256(f"{seed}|{case}|{i}|{index}".encode()).hexdigest()
+                value = serial[:8] if name == identity else f"Register entry class {index}"
+                if case == "long":
+                    value = serial[:32] if name == identity else f"Quarterly register item {serial[:16]}"
+                if case == "formatted":
+                    value = f"00{index}.{i}0" if name == identity else f"Reserve item 00{index}.{i}0"
+                if case == "duplicate" and name == identity:
+                    value = "Repeated"
+                if case == "collision" and name == identity:
+                    value = ("Entry", "entry", "ENTRY")[i]
+                values.append(value)
+            expected[values[columns.index(identity)]] = dict(zip(columns, values))
+            labels = list(columns)
+            if case == "mixed" and i == 2:
+                labels[0] = labels[1]
+            rows.append({"truncated": False, "segments": [
+                {"label": name, "value": value, "truncated": False} for name, value in zip(labels, values)]})
+        group = {"id": 1, "label": heading, "static_table": True, "kind": "row", "context": [],
+                 "observed_count": len(rows), "records": rows, "truncated": case == "truncated"}
+        groups = {1: group}
+        if case == "ambiguous":
+            groups[2] = {**group, "id": 2}
+        observation = {"url": "https://fixture.invalid/observation",
+                       "http_status": 404 if case == "unavailable" else 200,
+                       "dialogs": [{"visible": case == "overlay"}],
+                       "record_groups": [] if case == "hidden" else summarize_structure(list(groups.values()))}
+        rejected = [[observation["url"], heading]] if case == "rejected" else []
+        limit = 2 if case == "over_budget" else MAX_ROWS
+        table = inspect_table(objective, observation, groups, rejected=rejected, limit=limit)
+        candidate = checked_capture(table, groups, identity)
+        if case in positive:
+            old = automatic_capture(observation, groups, objective, max_rows=limit)
+            baseline += int(bool(old) and map_group(group, old.capture) == expected)
+            proposed += int(bool(candidate) and map_group(group, candidate) == expected)
+        else:
+            unsafe += int(candidate is not None)
+    if unsafe or proposed != len(positive) or proposed <= baseline:
+        raise ValueError("Mapping failed validation or showed no benefit over the baseline")
+    return {"suite": "table-transfer-v1", "positive": len(positive), "negative": len(negative),
+            "baseline_correct": baseline, "candidate_correct": proposed, "incorrect_proposals": unsafe}

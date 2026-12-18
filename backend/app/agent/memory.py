@@ -60,9 +60,11 @@ def semantic_action_key(decision, observation):
     if target:
         context = target.get("context") or {}
         identity["heading"] = context.get("heading")
-        for key in ("row_header", "legend"):
+        for key in ("row_header", "legend", "item_label", "column_header"):
             if context.get(key):
                 identity[key] = context[key]
+        if (target.get("frame") or {}).get("path"):
+            identity["frame_path"] = target["frame"]["path"]
     material = {
         "url": observation.get("url"), "tab": observation.get("tab_id"), "action": action,
         "target": identity, "direction": decision.get("direction"),
@@ -77,7 +79,7 @@ def semantic_action_key(decision, observation):
     return hashlib.sha256(json.dumps(material, sort_keys=True).encode()).hexdigest()
 
 
-def relevant_memories(session, owner, website_id, objective):
+def relevant_memories(session, owner, website_id, objective, *, recheck_ids=None):
     if not settings().agent_memory_enabled:
         return []
     if settings().memory_enabled:
@@ -85,16 +87,25 @@ def relevant_memories(session, owner, website_id, objective):
         return (best_effort(context, session, Scope(owner, website_id), objective) or {}).get("items", [])
 
     words = set(re.findall(r"\w{3,}", objective.lower()))
-    records = session.scalars(
+    query = (
         select(AgentMemory)
         .where(AgentMemory.owner == owner, AgentMemory.website_id == website_id, AgentMemory.expires_at > time.time(),
                ~select(MemoryPolicy.owner).where(MemoryPolicy.owner == owner, MemoryPolicy.enabled.is_(False)).exists())
         .order_by(AgentMemory.created_at.desc())
         .limit(100)
-    ).all()
+    )
+    if recheck_ids is not None:
+        # Legacy deletion has no policy-row lock. Lock just the selected
+        # records during admission rather than the full retrieval window.
+        query = query.where(AgentMemory.id.in_(recheck_ids)).with_for_update(read=True)
+    records = session.scalars(query).all()
     ranked = sorted(records, key=lambda m: len(words & set(re.findall(r"\w{3,}", m.objective.lower()))), reverse=True)
-    return [
-        {
+    from ..cognition.memory.screening import screened
+    hints = []
+    for m in ranked[:3]:
+        if not words & set(re.findall(r"\w{3,}", m.objective.lower())):
+            continue
+        item = {
             "id": m.id,
             "objective": m.objective[:600],
             "content": {
@@ -103,13 +114,13 @@ def relevant_memories(session, owner, website_id, objective):
             },
             "warning": "Historical hints only; verify against the current page",
         }
-        for m in ranked[:3]
-        if words & set(re.findall(r"\w{3,}", m.objective.lower()))
-    ]
+        if screened(item):
+            hints.append(item)
+    return hints
 
 
 def save_memory(session, job, task):
-    if not settings().agent_memory_enabled or not task.options.get("memory_enabled"):
+    if not settings().agent_memory_enabled or task.options.get("memory_enabled") is not True:
         return
     from ..cognition.memory.service import best_effort
     if settings().memory_enabled:
@@ -121,10 +132,11 @@ def save_memory(session, job, task):
 
 def _save_legacy(session, job, task):
     # A rollout toggle must not override opt-out or race a workspace wipe.
-    from ..cognition.memory.service import policy, source_key
+    from ..cognition.memory.service import policy, safe, source_key
     current = policy(session, job.owner, lock=True)
     if not current.enabled or session.get(MemoryTombstone, (job.owner, source_key(job.owner, job.id))):
         return
+    safe([task.objective, task.result], byte_limit=min(256_000, settings().memory_max_bytes))
     session.add(
         AgentMemory(
             owner=job.owner,
