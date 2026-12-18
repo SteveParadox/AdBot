@@ -25,7 +25,7 @@ def response(native, status):
 
 
 @pytest.mark.parametrize("native", [False, True])
-@pytest.mark.parametrize("signal", ["stop", "message", "choice", "status", "invalid", "rejection"])
+@pytest.mark.parametrize("signal", ["stop", "message", "choice", "status", "invalid", "rejection", "part", "filtered"])
 async def test_alternate_protocol_decline_ends_the_attempt(native, signal, gateway, monkeypatch):
     body = response(native, "would otherwise pass")
     if native:
@@ -39,6 +39,10 @@ async def test_alternate_protocol_decline_ends_the_attempt(native, signal, gatew
         other["message"] = {"refusal": "declined"}
     elif signal == "choice":
         other["refusal"] = "declined"
+    elif signal == "part":
+        other["message"] = {"content": [{"type": "refusal", "refusal": "declined"}]}
+    elif signal == "filtered":
+        other["message"] = {"status": "content_filter"}
     else:
         other["status"] = "blocked"
     if signal == "invalid":
