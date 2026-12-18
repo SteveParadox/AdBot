@@ -16,10 +16,11 @@ from .membership_signals import (
     Reading, dependent_offer, principal_offer, read, recipient_missing, separate_activity, supporting_claims,
 )
 from .offline_nli import COUNTER, LocalInference, Unavailable, installed
+from .qualifiers import qualified_text
 from .routing import literal_category, literal_tag, words
 
 
-POLICY_VERSION = "membership-v6"
+POLICY_VERSION = "membership-v7"
 
 
 def _result(item, verdict="unknown", evidence="", method="insufficient"):
@@ -117,6 +118,13 @@ def prepare(item):
         if not same_label(actual, target):
             return _result(item, "nonmatch", actual, "record_type")
 
+    prose = qualified_text(description, subject, name=name)
+    if prose is None or (description and not prose):
+        return _result(item, method="conflict")
+    if prose != description:
+        description = prose
+        item = dict(item, description=description)
+        observed = "\n".join((name, label, description))
     row = {"name": name, "category": label, "quote": observed, "description": description,
            "collection_kind": item.get("collection_kind")}
     positive, negative, other, ambiguous = (

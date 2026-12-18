@@ -639,6 +639,7 @@ def _membership_record(row, entity):
     """Present the same evidence types to direct, installed and paired review."""
     from .classification import _denied, identity_signals, safe_excerpt, same_label
     from .evidence_roles import context_veto, retracted
+    from .qualifiers import evidence_view, qualified_text
 
     name = row["identity"]
     labels = row.get("observed_labels", [])
@@ -650,8 +651,13 @@ def _membership_record(row, entity):
     subject = entity.removeprefix("semantic:")
     if not subject:
         return record
+    view = evidence_view(record, subject)
+    if view is None:
+        record["classification_conflict"] = True
+        return record
+    description = view["description"]
     if description:
-        positive, negative, other, ambiguous = identity_signals(record, subject)
+        positive, negative, other, ambiguous = identity_signals(view, subject)
         labelled = same_label(category, subject)
         if (retracted(description) or ambiguous or (positive and (negative or other or (category and not labelled)))
                 or (negative and other) or (labelled and (negative or other))):
@@ -659,10 +665,21 @@ def _membership_record(row, entity):
     # Omitted/context-only columns cannot support a match. They can still
     # disclose counterevidence or an instruction omitted by the projection.
     for header, value in row.get("observed_columns", ()):
-        if value == name or column_role(header) not in {"context", "identity"}:
+        role = column_role(header)
+        if header and not safe_excerpt(header, header):
+            record["classification_conflict"] = True
+        if (value == name and role == "identity") or role not in {"context", "identity"}:
+            continue
+        if not safe_excerpt(value, value):
+            record["classification_conflict"] = True
+            continue
+        value = qualified_text(value, subject, header=header, name=name)
+        if value is None:
+            record["classification_conflict"] = True
+        if not value:
             continue
         note = {"name": name, "description": value, "quote": value}
-        if (not safe_excerpt(value, value) or _denied(value, subject) or context_veto(value, subject)
+        if (_denied(value, subject) or context_veto(value, subject)
                 or any(identity_signals(note, subject))):
             record["classification_conflict"] = True
     return record
@@ -764,9 +781,13 @@ def prepare_classification(objective, capture, entity, category, *, local_review
 def supported_membership(row, entity, verdict, quote):
     """Installed and provider-backed judgments face the same evidence vetoes."""
     from .classification import grounded_assessment
+    from .qualifiers import qualified_text
 
-    return (quote in descriptive_evidence(row)
-            and grounded_assessment(verdict, quote, _membership_record(row, entity), entity))
+    subject = entity.removeprefix("semantic:")
+    for field in descriptive_evidence(row):
+        if quote == field or quote == qualified_text(field, subject, name=row["identity"]):
+            return grounded_assessment(verdict, quote, _membership_record(row, entity), entity)
+    return False
 
 
 def apply_classification(objective, row, assessment, excerpts, category, entity):

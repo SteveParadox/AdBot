@@ -77,10 +77,13 @@ _WITHDRAWN = re.compile(
     rf"{_REFERENCE} "
     r"(?:(?:is|was|remains|proved|has (?:since )?been|had been|should be|must be|can be|to be) )?"
     r"(?:(?:now|since|formally|officially|entirely|actually) )?"
+    r"(?:(?:dismissed|rejected|ruled|marked|declared|found|judged|proven)(?: as| to be)? )?"
     r"(?:wrong|erroneous|incorrect|false|invalid|inaccurate|misleading|no longer (?:correct|valid|current)|"
     r"rescinded|superseded|disavowed|disregarded|revoked|invalidated|void|ignored|"
     r"(?:made|issued|entered|posted|published|provided|included) (?:in error|by mistake))|"
     rf"(?:disregard|ignore|retract|rescind|disavow|withdraw|revoke)s? {_REFERENCE}|"
+    rf"(?:dismissed|rejected|ruled|marked|declared|found|judged|proven) {_REFERENCE} "
+    r"(?:(?:as|to be) )?(?:wrong|erroneous|incorrect|false|invalid|inaccurate|misleading)|"
     r"(?:it|they|this|these|this (?:offer|item|product|service|model)) "
     r"(?:is|are|was|were|has|have)(?: (?:all|now|since|been|officially)){0,4} (?:retired|rescinded|superseded)|"
     r"(?:page|listing|entry|description|text|claim) (?:describes?|refers? to|is about) "
@@ -91,6 +94,10 @@ _WITHDRAWN = re.compile(
 
 def retracted(text):
     return bool(_RETRACTION.search(text) or _WITHDRAWN.search(" ".join(text.split())))
+
+
+def assertion_reference(text):
+    return bool(re.fullmatch(_REFERENCE, text, re.I))
 
 
 def relationship(text, subject):

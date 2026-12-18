@@ -5,11 +5,14 @@ import json
 import re
 from urllib.parse import urlsplit
 
-from .classification import classification_scope, direct_assessment, grounded_assessment, same_label, verdict_digest
+from .classification import (
+    classification_scope, direct_assessment, grounded_assessment, safe_excerpt, same_label, verdict_digest,
+)
 from .collection_state import COLLECTION_STATE, filtered_url, same_partial_view, sensitive_url
 from .contracts import Decision, Target
 from .offline_collection import METHOD as OFFLINE_METHOD
 from .progress import canonical_url
+from .qualifiers import evidence_view
 from .routing import collection_kinds, collection_role, collection_topic, directory_intent, words  # noqa: F401
 from .table_coverage import TABLE_COVERAGE, table_progress
 
@@ -754,10 +757,13 @@ def _supported(state, row):
         return False
     quote = row.get("classification_quote")
     if row.get("method") in {"semantic_directory", OFFLINE_METHOD}:
-        return bool(quote and quote in row["quote"]
-                    and row.get("review_digest") == verdict_digest(state["classification_scope"], row)
-                    and (row["method"] == OFFLINE_METHOD
-                         or grounded_assessment(row["classification"], quote, row, state["entity"])))
+        if (not safe_excerpt(quote, row["quote"])
+                or row.get("review_digest") != verdict_digest(state["classification_scope"], row)):
+            return False
+        if row["method"] == OFFLINE_METHOD:
+            view = evidence_view(row, state["entity"].removeprefix("semantic:"))
+            return bool(view and quote in view["quote"])
+        return grounded_assessment(row["classification"], quote, row, state["entity"])
     return row.get("method") == "visible_directory" and _classify(state["entity"], row) == (row["classification"], quote)
 
 
