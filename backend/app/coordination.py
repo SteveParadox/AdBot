@@ -69,8 +69,10 @@ def assign(runner, routing):
         routing.strict_sessions.add(("browser", runner.id))
 
     with transaction() as session:
-        owned_job(session, runner.id, runner.token)
+        job = owned_job(session, runner.id, runner.token)
         row = session.get(NetworkAssignment, runner.id)
+        if row is None and job.execution_state.get("network_identity_bound"):
+            raise InterruptedError("Session assignment lease lost")
         previous = (row.user_agent, row.endpoint) if row else None
     if previous:
         ua, endpoint = previous
@@ -114,6 +116,8 @@ def assign(runner, routing):
             row.active = True
             row.expires_at = job.lease_until
         else:
+            if job.execution_state.get("network_identity_bound"):
+                raise InterruptedError("Session assignment lease lost")
             session.add(
                 NetworkAssignment(
                     job_id=job.id, token=runner.token, user_agent=ua, endpoint=endpoint, expires_at=job.lease_until
@@ -129,6 +133,8 @@ def assign(runner, routing):
                 endpoint=endpoint,
                 client=runner.cfg["browser"],
             )
+        if not job.execution_state.get("network_identity_bound"):
+            job.execution_state = {**job.execution_state, "network_identity_bound": True}
     routing.assignment_tokens[("browser", runner.id)] = runner.token
     return ua
 
@@ -141,10 +147,8 @@ def route_changed(identifier, endpoint, token):
     with transaction() as session:
         job = owned_job(session, identifier, token, write=True)
         row = session.get(NetworkAssignment, identifier, with_for_update=True)
-        if row is None:
-            return
         now = time.time()
-        if row.token != token or not row.active or row.expires_at <= now or job.lease_until <= now:
+        if row is None or row.token != token or not row.active or row.expires_at <= now or job.lease_until <= now:
             raise InterruptedError("Session assignment lease lost")
         row.endpoint = endpoint
         emit(session, identifier, "egress_changed", "Approved proxy failover applied", endpoint=endpoint)

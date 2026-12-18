@@ -96,7 +96,7 @@ def acquire(session, name, token, now, *, deadline=None):
             return False
     if session.execute(
         update(Lease)
-        .where(Lease.name == name, Lease.expires_at <= now)
+        .where(Lease.name == name, Lease.expires_at <= now, Lease.token != token)
         .values(token=token, expires_at=expiry)
     ).rowcount:
         return True
@@ -143,7 +143,8 @@ def claim():
         session.flush()
         jobs = session.scalars(
             select(Job)
-            .where(Job.status == "queued", Job.cancel_requested.is_(False),Job.job_type.not_in(control.disabled),
+            .where(Job.status == "queued", Job.cancel_requested.is_(False), Job.pause_requested.is_(False),
+                   Job.job_type.not_in(control.disabled),
                    or_(Job.job_type == "research", Job.website_id.not_in(control.disabled_websites)),
                    or_(control.enabled,Job.manual_release.is_(True)),
                    or_(Job.depends_on.is_(None),select(parent.id).where(parent.id==Job.depends_on,parent.status=='completed').exists()))
@@ -189,7 +190,8 @@ def claim():
                     return None
                 changed = session.execute(
                     update(Job)
-                    .where(Job.id == job.id, Job.status == "queued", Job.cancel_requested.is_(False))
+                    .where(Job.id == job.id, Job.status == "queued", Job.cancel_requested.is_(False),
+                           Job.pause_requested.is_(False))
                     .values(
                         status="running",
                         lease_token=token,
@@ -200,6 +202,11 @@ def claim():
                 if not changed or now + settings().lease_seconds <= time.time():
                     savepoint.rollback()
                     continue
+                # Only a new queue claim may authorize another runner. Preserve
+                # all receipts and checkpoints written since the queue scan.
+                if job.execution_state.get("worker_started"):
+                    session.refresh(job, attribute_names=["execution_state"])
+                    job.execution_state = {k: v for k, v in job.execution_state.items() if k != "worker_started"}
                 emit(session, job.id, "started", "Worker acquired job")
                 return job.id, token
     return None
@@ -281,7 +288,7 @@ def recover_expired():
 def _complete_claim(job, leases, require_execution):
     names = {row.name for row in leases}
     execution = "execution:" + job.id
-    if require_execution and execution not in names:
+    if (require_execution or job.execution_state.get("worker_started")) and execution not in names:
         return False
     names.discard(execution)
     # Every claim has exactly one browser slot and an agent has a second,
@@ -307,6 +314,8 @@ def _locked_claim(session, job, token, require_execution):
     # A slot may have passed to a different job during any of the lock waits.
     now = time.time()
     deadlines = [job.lease_until, *(row.expires_at for row in leases)]
+    if network is None and job.execution_state.get("network_identity_bound"):
+        return None
     if network is not None:
         if network.token == token:
             if not network.active:
