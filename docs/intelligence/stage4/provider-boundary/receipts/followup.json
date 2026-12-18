@@ -1,0 +1,160 @@
+{
+  "claims": [
+    {
+      "body_bytes": 140342,
+      "grades": {
+        "pass": 93
+      },
+      "median_ms": 36.336,
+      "observed_usage": {
+        "cached_tokens": 19,
+        "estimated_input": 15715,
+        "estimated_output": 15104,
+        "reasoning_tokens": 5,
+        "reported_input": 7335,
+        "reported_output": 712
+      },
+      "p95_ms": 485.538,
+      "repeat": 1,
+      "requests": 134,
+      "samples": 93,
+      "sha256_json_lines": "3f16f2576e22e3a2cbbdb7f0e7bdd2e81069a44c0fecc90db74f4826312877dc"
+    },
+    {
+      "body_bytes": 140342,
+      "grades": {
+        "pass": 93
+      },
+      "median_ms": 36.448,
+      "observed_usage": {
+        "cached_tokens": 19,
+        "estimated_input": 15715,
+        "estimated_output": 15104,
+        "reasoning_tokens": 5,
+        "reported_input": 7335,
+        "reported_output": 712
+      },
+      "p95_ms": 327.958,
+      "repeat": 2,
+      "requests": 134,
+      "samples": 93,
+      "sha256_json_lines": "320bba105de0546663f44ddea599f8656011dbce2fe71bc3c69243cce6cff919"
+    },
+    {
+      "body_bytes": 140342,
+      "grades": {
+        "pass": 93
+      },
+      "median_ms": 62.647,
+      "observed_usage": {
+        "cached_tokens": 19,
+        "estimated_input": 15715,
+        "estimated_output": 15104,
+        "reasoning_tokens": 5,
+        "reported_input": 7284,
+        "reported_output": 704
+      },
+      "p95_ms": 681.688,
+      "repeat": 3,
+      "requests": 134,
+      "samples": 93,
+      "sha256_json_lines": "be14386e0f22abd7b58e53533bd00c4105ba4cbaa5f4b0e756c8053f1e12f8bf"
+    }
+  ],
+  "paired": [
+    {
+      "after": "943c5f46a7879905d585d11b2206429255b66b70",
+      "before": "7d0f68c58aa187a52a05924693c88cd575385586",
+      "passed_after": 18,
+      "passed_before": 5,
+      "selection": [
+        "tests/test_model_refusal_metadata.py"
+      ],
+      "sha256": {
+        "backend/tests/test_model_refusal_metadata.py": "5f2c5ca61f56c0184e36217bed1469836fd94c950747a75be9f15a0e4d0d8525"
+      },
+      "stage": "mixed18",
+      "total": 18
+    },
+    {
+      "after": "e849b9ed1047d23ddf10fc0661dc2730e3c71108",
+      "before": "7a43ad079429d2df92f8e55449846cf3676a301d",
+      "passed_after": 18,
+      "passed_before": 4,
+      "selection": [
+        "tests/test_model_rejection_usage.py"
+      ],
+      "sha256": {
+        "backend/tests/test_model_rejection_usage.py": "68a54825ac81bdc096f0c446d9ad00063eae3b5638ec72287e267b4ffda41e25"
+      },
+      "stage": "charges",
+      "total": 18
+    },
+    {
+      "after": "ec76bdbcab013d6f0e72d3027ca4a8667584d562",
+      "before": "bbac5711d20b04eee393fb144aeb588c6f2c74a5",
+      "passed_after": 34,
+      "passed_before": 25,
+      "selection": [
+        "tests/test_provider_settlement.py",
+        "tests/test_model_rejection_usage.py"
+      ],
+      "sha256": {
+        "backend/tests/test_model_rejection_usage.py": "9e5de3004ac05aab24d13d12282d93e7fba72deb7a601759b62ca566ca57c27f",
+        "backend/tests/test_provider_settlement.py": "2c8fe3ab2ebe7d9dc7b3745084e8d16113239c33b90824bb498b007ab8c2f441"
+      },
+      "stage": "durable",
+      "total": 34
+    },
+    {
+      "after": "2160bb6576a400b6dd7c3710c846c086149b6793",
+      "before": "2cc654a7224ed25401c3e918a24d9bfe1251c64c",
+      "passed_after": 22,
+      "passed_before": 17,
+      "selection": [
+        "tests/test_provider_settlement.py"
+      ],
+      "sha256": {
+        "backend/tests/test_provider_settlement.py": "750d43907e1ac90ec2a3ddfe05d7df679bb24477d591496d9d967e9f9b28045c"
+      },
+      "stage": "callbacks",
+      "total": 22
+    },
+    {
+      "after": "1408258a7c9a25f7dfd62cc3f12309404302e003",
+      "before": "62ee48ea4b33e5da8a70cb895fece6e1bab087fd",
+      "passed_after": 24,
+      "passed_before": 23,
+      "selection": [
+        "tests/test_provider_settlement.py"
+      ],
+      "sha256": {
+        "backend/tests/test_provider_settlement.py": "c6844e28f946724e3041b6dc3dba99b3f99dba91432bd1629586807b90de54e4"
+      },
+      "stage": "native-drain",
+      "total": 24
+    },
+    {
+      "after": "f42ad20714c35f251c633490d150c1940bd87d2f",
+      "before": "31ef3b528f2a97f5f2ad15703e7ad0d62db469ad",
+      "passed_after": 2,
+      "passed_before": 0,
+      "selection": [
+        "tests/test_provider_settlement.py",
+        "-k",
+        "inflight_stop"
+      ],
+      "sha256": {
+        "backend/tests/test_provider_settlement.py": "d619ddfc61e2afde0f0108913b6f4f8f95c6f9090cfd25c240be8fb96b90ecec"
+      },
+      "stage": "stopped-wire",
+      "total": 2
+    }
+  ],
+  "revision": "f42ad20714c35f251c633490d150c1940bd87d2f",
+  "timing": {
+    "median_ms": 40.062,
+    "p95_ms": 485.538,
+    "samples": 279
+  }
+}

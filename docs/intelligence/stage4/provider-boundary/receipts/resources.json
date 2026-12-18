@@ -1,0 +1,1197 @@
+{
+ "environment": {
+  "python": "3.12.14",
+  "sqlite": "3.53.1",
+  "httpx": "0.28.1",
+  "pytest": "8.4.2",
+  "pydantic": "2.12.3",
+  "sqlalchemy": "2.0.44"
+ },
+ "notes": [
+  "Commands are argv lists from backend except portable replay commands from this study directory. JUnit output paths are omitted.",
+  "The local wrapper recorded Git HEAD at run start. A working tree has no guaranteed clean commit unless replayed from an archive.",
+  "RSS is peak resident memory in KiB. Times are wall, user CPU and system CPU seconds. Shared host. Several reviews ran concurrently.",
+  "A probe process can exit successfully while reporting failed grades. Consult the case records. No inference service was called."
+ ],
+ "commands": {
+  "baseline": [
+   "python",
+   "-m",
+   "pytest",
+   "--tb=short",
+   "-q",
+   "-m",
+   "not browser",
+   "tests/test_provider_boundaries.py",
+   "tests/test_provider_budget_restore.py",
+   "tests/test_provider_consumers.py",
+   "tests/test_provider_controls.py",
+   "tests/test_provider_error_integrity.py",
+   "tests/test_provider_handoff.py",
+   "tests/test_provider_quota_windows.py",
+   "tests/test_provider_reconciliation.py",
+   "tests/test_provider_reliability.py",
+   "tests/test_reviewed_routing.py",
+   "tests/test_model_response_contract.py",
+   "tests/test_cloud_failover.py",
+   "tests/test_prompt_lookup_budget.py",
+   "tests/test_research_recovery.py"
+  ],
+  "before-p1": [
+   "taskset",
+   "-c",
+   "0",
+   "python",
+   "-I",
+   "-B",
+   "../scripts/provider_review/probe.py",
+   "before"
+  ],
+  "matrix-red": [
+   "python",
+   "-m",
+   "pytest",
+   "--tb=short",
+   "-q",
+   "-m",
+   "not browser",
+   "tests/test_provider_response_policy.py"
+  ],
+  "claims-before-p1": [
+   "taskset",
+   "-c",
+   "0",
+   "python",
+   "-I",
+   "-B",
+   "../docs/intelligence/stage4/provider-boundary/with_claims.py",
+   "before"
+  ],
+  "first-regression": [
+   "python",
+   "-m",
+   "pytest",
+   "--tb=short",
+   "-q",
+   "-m",
+   "not browser",
+   "tests/test_provider_boundaries.py",
+   "tests/test_provider_budget_restore.py",
+   "tests/test_provider_consumers.py",
+   "tests/test_provider_controls.py",
+   "tests/test_provider_error_integrity.py",
+   "tests/test_provider_handoff.py",
+   "tests/test_provider_quota_windows.py",
+   "tests/test_provider_reconciliation.py",
+   "tests/test_provider_reliability.py",
+   "tests/test_provider_response_policy.py",
+   "tests/test_reviewed_routing.py",
+   "tests/test_model_response_contract.py",
+   "tests/test_cloud_failover.py",
+   "tests/test_prompt_lookup_budget.py",
+   "tests/test_research_recovery.py",
+   "tests/test_execution_orchestration.py"
+  ],
+  "slice-red": [
+   "python",
+   "-m",
+   "pytest",
+   "--tb=short",
+   "-q",
+   "-m",
+   "not browser",
+   "tests/test_provider_response_policy.py",
+   "-k",
+   "slice_spent"
+  ],
+  "claims-after-p1": [
+   "taskset",
+   "-c",
+   "0",
+   "python",
+   "-I",
+   "-B",
+   "../docs/intelligence/stage4/provider-boundary/with_claims.py",
+   "after"
+  ],
+  "after-p1": [
+   "taskset",
+   "-c",
+   "0",
+   "python",
+   "-I",
+   "-B",
+   "../scripts/provider_review/probe.py",
+   "after"
+  ],
+  "consumer-checks": [
+   "python",
+   "-m",
+   "pytest",
+   "--tb=short",
+   "-q",
+   "-m",
+   "not browser",
+   "tests/test_execution_orchestration.py",
+   "tests/test_verification_incident.py"
+  ],
+  "integration": [
+   "python",
+   "-m",
+   "pytest",
+   "--tb=short",
+   "-q",
+   "-m",
+   "not browser",
+   "tests/test_provider_boundaries.py",
+   "tests/test_provider_budget_restore.py",
+   "tests/test_provider_consumers.py",
+   "tests/test_provider_controls.py",
+   "tests/test_provider_error_integrity.py",
+   "tests/test_provider_handoff.py",
+   "tests/test_provider_quota_windows.py",
+   "tests/test_provider_reconciliation.py",
+   "tests/test_provider_reliability.py",
+   "tests/test_provider_response_policy.py",
+   "tests/test_reviewed_routing.py",
+   "tests/test_model_response_contract.py",
+   "tests/test_cloud_failover.py",
+   "tests/test_prompt_lookup_budget.py",
+   "tests/test_research_recovery.py",
+   "tests/test_execution_orchestration.py",
+   "tests/test_verification_incident.py"
+  ],
+  "portable": [
+   "python",
+   "-B",
+   "replay.py",
+   "FRESH_DIRECTORY"
+  ],
+  "mixed-red": [
+   "python",
+   "-m",
+   "pytest",
+   "--tb=short",
+   "-q",
+   "-m",
+   "not browser",
+   "tests/test_model_refusal_metadata.py"
+  ],
+  "candidate-all": [
+   "python",
+   "-m",
+   "pytest",
+   "--tb=short",
+   "-q",
+   "-m",
+   "not browser",
+   "tests/test_provider_boundaries.py",
+   "tests/test_provider_budget_restore.py",
+   "tests/test_provider_consumers.py",
+   "tests/test_provider_controls.py",
+   "tests/test_provider_error_integrity.py",
+   "tests/test_provider_handoff.py",
+   "tests/test_provider_quota_windows.py",
+   "tests/test_provider_reconciliation.py",
+   "tests/test_provider_reliability.py",
+   "tests/test_provider_response_policy.py",
+   "tests/test_reviewed_routing.py",
+   "tests/test_model_response_contract.py",
+   "tests/test_cloud_failover.py",
+   "tests/test_prompt_lookup_budget.py",
+   "tests/test_research_recovery.py",
+   "tests/test_execution_orchestration.py",
+   "tests/test_verification_incident.py",
+   "tests/test_model_refusal_metadata.py"
+  ],
+  "charges-red": [
+   "python",
+   "-m",
+   "pytest",
+   "--tb=short",
+   "-q",
+   "-m",
+   "not browser",
+   "tests/test_model_rejection_usage.py"
+  ],
+  "durable-red": [
+   "python",
+   "-m",
+   "pytest",
+   "--tb=short",
+   "-q",
+   "-m",
+   "not browser",
+   "tests/test_provider_settlement.py",
+   "tests/test_model_rejection_usage.py"
+  ],
+  "callbacks-red": [
+   "python",
+   "-m",
+   "pytest",
+   "--tb=short",
+   "-q",
+   "-m",
+   "not browser",
+   "tests/test_provider_settlement.py"
+  ],
+  "handoff-all": [
+   "python",
+   "-m",
+   "pytest",
+   "--tb=short",
+   "-q",
+   "-m",
+   "not browser",
+   "tests/test_provider_boundaries.py",
+   "tests/test_provider_budget_restore.py",
+   "tests/test_provider_consumers.py",
+   "tests/test_provider_controls.py",
+   "tests/test_provider_error_integrity.py",
+   "tests/test_provider_handoff.py",
+   "tests/test_provider_quota_windows.py",
+   "tests/test_provider_reconciliation.py",
+   "tests/test_provider_reliability.py",
+   "tests/test_provider_response_policy.py",
+   "tests/test_provider_settlement.py",
+   "tests/test_reviewed_routing.py",
+   "tests/test_model_response_contract.py",
+   "tests/test_cloud_failover.py",
+   "tests/test_prompt_lookup_budget.py",
+   "tests/test_research_recovery.py",
+   "tests/test_execution_orchestration.py",
+   "tests/test_verification_incident.py",
+   "tests/test_model_refusal_metadata.py",
+   "tests/test_model_rejection_usage.py"
+  ],
+  "stopped-wire-red": [
+   "python",
+   "-m",
+   "pytest",
+   "--tb=short",
+   "-q",
+   "-m",
+   "not browser",
+   "tests/test_provider_settlement.py",
+   "-k",
+   "inflight_stop"
+  ],
+  "recheck-portable": [
+   "python",
+   "-B",
+   "recheck.py",
+   "FRESH_DIRECTORY"
+  ]
+ },
+ "runs": [
+  {
+   "name": "baseline",
+   "head": "9a09ff009cc2bb5a1290d7a39f9cf33cd9446595",
+   "at": "2026-12-18T06:34:57+00:00",
+   "rc": 0,
+   "elapsed_s": 102.003,
+   "max_rss_kib": 141776,
+   "user_s": 36.426,
+   "system_s": 3.231,
+   "app": "8b8fb9d1d110523510fd7bd91e1b8b4c6f422391",
+   "command": "baseline",
+   "pytest": "349 passed, 3 deselected, 3 warnings in 91.77s (0:01:31)"
+  },
+  {
+   "name": "before-p1",
+   "head": "9a09ff009cc2bb5a1290d7a39f9cf33cd9446595",
+   "at": "2026-12-18T06:36:53+00:00",
+   "rc": 0,
+   "elapsed_s": 14.613,
+   "max_rss_kib": 105604,
+   "user_s": 5.902,
+   "system_s": 0.719,
+   "app": "8b8fb9d1d110523510fd7bd91e1b8b4c6f422391",
+   "command": "before-p1"
+  },
+  {
+   "name": "before-p2",
+   "head": "9a09ff009cc2bb5a1290d7a39f9cf33cd9446595",
+   "at": "2026-12-18T06:37:08+00:00",
+   "rc": 0,
+   "elapsed_s": 13.359,
+   "max_rss_kib": 105632,
+   "user_s": 5.508,
+   "system_s": 0.738,
+   "app": "8b8fb9d1d110523510fd7bd91e1b8b4c6f422391",
+   "command": "before-p1"
+  },
+  {
+   "name": "before-p3",
+   "head": "9a09ff009cc2bb5a1290d7a39f9cf33cd9446595",
+   "at": "2026-12-18T06:37:22+00:00",
+   "rc": 0,
+   "elapsed_s": 10.589,
+   "max_rss_kib": 105760,
+   "user_s": 5.716,
+   "system_s": 0.477,
+   "app": "8b8fb9d1d110523510fd7bd91e1b8b4c6f422391",
+   "command": "before-p1"
+  },
+  {
+   "name": "matrix-red",
+   "head": "2d0db81989925442bda1a892b1b53d163033205c",
+   "at": "2026-12-18T06:37:47+00:00",
+   "rc": 1,
+   "elapsed_s": 9.868,
+   "max_rss_kib": 119740,
+   "user_s": 6.045,
+   "system_s": 0.927,
+   "app": "8b8fb9d1d110523510fd7bd91e1b8b4c6f422391",
+   "command": "matrix-red",
+   "pytest": "19 failed, 8 passed, 3 warnings in 4.23s"
+  },
+  {
+   "name": "claims-before-p1",
+   "head": "123d03e053f2b0ac4b7e49ea6c3fc89bf78f1764",
+   "at": "2026-12-18T06:38:51+00:00",
+   "rc": 0,
+   "elapsed_s": 17.279,
+   "max_rss_kib": 103136,
+   "user_s": 5.628,
+   "system_s": 0.555,
+   "app": "8b8fb9d1d110523510fd7bd91e1b8b4c6f422391",
+   "command": "claims-before-p1"
+  },
+  {
+   "name": "claims-before-p2",
+   "head": "123d03e053f2b0ac4b7e49ea6c3fc89bf78f1764",
+   "at": "2026-12-18T06:39:09+00:00",
+   "rc": 0,
+   "elapsed_s": 19.684,
+   "max_rss_kib": 103124,
+   "user_s": 7.379,
+   "system_s": 0.787,
+   "app": "8b8fb9d1d110523510fd7bd91e1b8b4c6f422391",
+   "command": "claims-before-p1"
+  },
+  {
+   "name": "claims-before-p3",
+   "head": "123d03e053f2b0ac4b7e49ea6c3fc89bf78f1764",
+   "at": "2026-12-18T06:39:29+00:00",
+   "rc": 0,
+   "elapsed_s": 14.668,
+   "max_rss_kib": 103144,
+   "user_s": 6.13,
+   "system_s": 0.715,
+   "app": "8b8fb9d1d110523510fd7bd91e1b8b4c6f422391",
+   "command": "claims-before-p1"
+  },
+  {
+   "name": "matrix-extraction",
+   "head": "7f7ae6ccda6170d1f89194b6f0f38fb2e7c2bd56",
+   "at": "2026-12-18T06:40:26+00:00",
+   "rc": 1,
+   "elapsed_s": 14.666,
+   "max_rss_kib": 119360,
+   "user_s": 6.887,
+   "system_s": 0.859,
+   "app": "98cd69aefc0bd87ddbb69a3c8e20b3f444c88291",
+   "command": "matrix-red",
+   "pytest": "19 failed, 8 passed, 3 warnings in 6.98s"
+  },
+  {
+   "name": "matrix-green",
+   "head": "7f7ae6ccda6170d1f89194b6f0f38fb2e7c2bd56",
+   "at": "2026-12-18T06:41:05+00:00",
+   "rc": 0,
+   "elapsed_s": 16.186,
+   "max_rss_kib": 113996,
+   "user_s": 5.982,
+   "system_s": 0.769,
+   "source": "Exploratory working tree before the runtime commit. HEAD is not a snapshot of these edits.",
+   "command": "matrix-red",
+   "pytest": "27 passed, 3 warnings in 7.26s"
+  },
+  {
+   "name": "first-regression",
+   "head": "c9a0009898ac0caa2ca823b219a06ceef91f8b15",
+   "at": "2026-12-18T06:41:24+00:00",
+   "rc": 0,
+   "elapsed_s": 107.885,
+   "max_rss_kib": 139772,
+   "user_s": 35.842,
+   "system_s": 3.443,
+   "app": "63fe1fe88a7e298539bb0a1456ed27b71e147139",
+   "command": "first-regression",
+   "pytest": "402 passed, 6 deselected, 3 warnings in 97.17s (0:01:37)"
+  },
+  {
+   "name": "timers-red",
+   "head": "7ff1eb8b3980ae99048f0bc8b67646583d0d62e1",
+   "at": "2026-12-18T06:43:37+00:00",
+   "rc": 1,
+   "elapsed_s": 16.211,
+   "max_rss_kib": 115244,
+   "user_s": 7.258,
+   "system_s": 1.245,
+   "app": "63fe1fe88a7e298539bb0a1456ed27b71e147139",
+   "command": "matrix-red",
+   "pytest": "9 failed, 29 passed, 3 warnings in 7.31s"
+  },
+  {
+   "name": "timers-green",
+   "head": "7ff1eb8b3980ae99048f0bc8b67646583d0d62e1",
+   "at": "2026-12-18T06:44:30+00:00",
+   "rc": 0,
+   "elapsed_s": 16.544,
+   "max_rss_kib": 113880,
+   "user_s": 6.117,
+   "system_s": 0.941,
+   "source": "Exploratory working tree before the runtime commit. HEAD is not a snapshot of these edits.",
+   "command": "matrix-red",
+   "pytest": "38 passed, 3 warnings in 10.12s"
+  },
+  {
+   "name": "metadata-red",
+   "head": "79088a75958207bab48cb391b52475bd85b6cb6f",
+   "at": "2026-12-18T06:46:01+00:00",
+   "rc": 1,
+   "elapsed_s": 24.524,
+   "max_rss_kib": 115756,
+   "user_s": 8.507,
+   "system_s": 1.454,
+   "app": "42638b28a0bb20bb72517b10ae210391d85617b2",
+   "command": "matrix-red",
+   "pytest": "11 failed, 41 passed, 3 warnings in 14.77s"
+  },
+  {
+   "name": "before52",
+   "head": "79088a75958207bab48cb391b52475bd85b6cb6f",
+   "at": "2026-12-18T06:46:35+00:00",
+   "rc": 1,
+   "elapsed_s": 51.617,
+   "max_rss_kib": 118592,
+   "user_s": 11.084,
+   "system_s": 1.953,
+   "source": "Archived baseline application with response controls from the recorded HEAD",
+   "app": "8b8fb9d1d110523510fd7bd91e1b8b4c6f422391",
+   "command": "matrix-red",
+   "pytest": "39 failed, 13 passed, 3 warnings in 27.21s"
+  },
+  {
+   "name": "metadata-green",
+   "head": "2f52ba8becbf46092d15baec5b222b2e89cdbb93",
+   "at": "2026-12-18T06:47:02+00:00",
+   "rc": 0,
+   "elapsed_s": 26.652,
+   "max_rss_kib": 114316,
+   "user_s": 9.416,
+   "system_s": 1.1,
+   "app": "1d738b9235f438769d18c84d1d0321a5d9ab27f1",
+   "command": "matrix-red",
+   "pytest": "52 passed, 3 warnings in 13.05s"
+  },
+  {
+   "name": "slice-red",
+   "head": "8dca859098f93da95f26f61a3e64e251d911be2d",
+   "at": "2026-12-18T06:48:02+00:00",
+   "rc": 1,
+   "elapsed_s": 10.607,
+   "max_rss_kib": 110548,
+   "user_s": 4.242,
+   "system_s": 0.809,
+   "app": "1d738b9235f438769d18c84d1d0321a5d9ab27f1",
+   "command": "slice-red",
+   "pytest": "1 failed, 52 deselected, 3 warnings in 1.06s"
+  },
+  {
+   "name": "before53",
+   "head": "8dca859098f93da95f26f61a3e64e251d911be2d",
+   "at": "2026-12-18T06:48:09+00:00",
+   "rc": 1,
+   "elapsed_s": 47.578,
+   "max_rss_kib": 118756,
+   "user_s": 11.732,
+   "system_s": 1.67,
+   "source": "Archived baseline application with response controls from the recorded HEAD",
+   "app": "8b8fb9d1d110523510fd7bd91e1b8b4c6f422391",
+   "command": "matrix-red",
+   "pytest": "40 failed, 13 passed, 3 warnings in 30.84s"
+  },
+  {
+   "name": "after53",
+   "head": "d42a776a9d6faf6df0dcf981bdcca337ee52eade",
+   "at": "2026-12-18T06:48:31+00:00",
+   "rc": 1,
+   "elapsed_s": 26.32,
+   "max_rss_kib": 114108,
+   "user_s": 9.873,
+   "system_s": 1.494,
+   "app": "11d23056113fd595f8f7e8631ec02e0a283252b0",
+   "command": "matrix-red",
+   "pytest": "1 failed, 52 passed, 3 warnings in 14.81s"
+  },
+  {
+   "name": "final-after",
+   "head": "93b39e2407944eceed2b1dde1f11406751e57fcd",
+   "at": "2026-12-18T06:49:30+00:00",
+   "rc": 0,
+   "elapsed_s": 24.502,
+   "max_rss_kib": 116096,
+   "user_s": 8.485,
+   "system_s": 1.365,
+   "app": "11d23056113fd595f8f7e8631ec02e0a283252b0",
+   "command": "matrix-red",
+   "pytest": "53 passed, 3 warnings in 13.83s"
+  },
+  {
+   "name": "final-before",
+   "head": "93b39e2407944eceed2b1dde1f11406751e57fcd",
+   "at": "2026-12-18T06:49:30+00:00",
+   "rc": 1,
+   "elapsed_s": 31.37,
+   "max_rss_kib": 118704,
+   "user_s": 8.655,
+   "system_s": 1.919,
+   "source": "Archived baseline application with response controls from the recorded HEAD",
+   "app": "8b8fb9d1d110523510fd7bd91e1b8b4c6f422391",
+   "command": "matrix-red",
+   "pytest": "40 failed, 13 passed, 3 warnings in 13.02s"
+  },
+  {
+   "name": "release53",
+   "head": "6d4d6ca0d6e3359548063b351f2ead9fa52761cb",
+   "at": "2026-12-18T06:50:39+00:00",
+   "rc": 0,
+   "elapsed_s": 10.848,
+   "max_rss_kib": 114188,
+   "user_s": 7.085,
+   "system_s": 1.129,
+   "app": "3eec8d3c45219f6659c405ce26ae92c3ea862343",
+   "command": "matrix-red",
+   "pytest": "53 passed, 3 warnings in 5.18s"
+  },
+  {
+   "name": "claims-after-p1",
+   "head": "6d4d6ca0d6e3359548063b351f2ead9fa52761cb",
+   "at": "2026-12-18T06:50:52+00:00",
+   "rc": 0,
+   "elapsed_s": 17.078,
+   "max_rss_kib": 103172,
+   "user_s": 7.034,
+   "system_s": 0.945,
+   "app": "3eec8d3c45219f6659c405ce26ae92c3ea862343",
+   "command": "claims-after-p1"
+  },
+  {
+   "name": "locked-original",
+   "head": "6d4d6ca0d6e3359548063b351f2ead9fa52761cb",
+   "at": "2026-12-18T06:51:02+00:00",
+   "rc": 0,
+   "elapsed_s": 82.555,
+   "max_rss_kib": 138512,
+   "user_s": 35.044,
+   "system_s": 3.306,
+   "app": "3eec8d3c45219f6659c405ce26ae92c3ea862343",
+   "command": "baseline",
+   "pytest": "349 passed, 3 deselected, 3 warnings in 71.29s (0:01:11)"
+  },
+  {
+   "name": "claims-after-p2",
+   "head": "6d4d6ca0d6e3359548063b351f2ead9fa52761cb",
+   "at": "2026-12-18T06:51:09+00:00",
+   "rc": 0,
+   "elapsed_s": 23.07,
+   "max_rss_kib": 103032,
+   "user_s": 7.215,
+   "system_s": 0.741,
+   "app": "3eec8d3c45219f6659c405ce26ae92c3ea862343",
+   "command": "claims-after-p1"
+  },
+  {
+   "name": "claims-after-p3",
+   "head": "6d4d6ca0d6e3359548063b351f2ead9fa52761cb",
+   "at": "2026-12-18T06:51:32+00:00",
+   "rc": 0,
+   "elapsed_s": 15.501,
+   "max_rss_kib": 103112,
+   "user_s": 6.77,
+   "system_s": 0.636,
+   "app": "3eec8d3c45219f6659c405ce26ae92c3ea862343",
+   "command": "claims-after-p1"
+  },
+  {
+   "name": "after-p1",
+   "head": "6d4d6ca0d6e3359548063b351f2ead9fa52761cb",
+   "at": "2026-12-18T06:51:54+00:00",
+   "rc": 0,
+   "elapsed_s": 15.506,
+   "max_rss_kib": 105792,
+   "user_s": 6.303,
+   "system_s": 0.73,
+   "app": "3eec8d3c45219f6659c405ce26ae92c3ea862343",
+   "command": "after-p1"
+  },
+  {
+   "name": "after-p2",
+   "head": "6d4d6ca0d6e3359548063b351f2ead9fa52761cb",
+   "at": "2026-12-18T06:52:10+00:00",
+   "rc": 0,
+   "elapsed_s": 12.623,
+   "max_rss_kib": 105644,
+   "user_s": 5.136,
+   "system_s": 0.608,
+   "app": "3eec8d3c45219f6659c405ce26ae92c3ea862343",
+   "command": "after-p1"
+  },
+  {
+   "name": "after-p3",
+   "head": "6d4d6ca0d6e3359548063b351f2ead9fa52761cb",
+   "at": "2026-12-18T06:52:23+00:00",
+   "rc": 0,
+   "elapsed_s": 13.735,
+   "max_rss_kib": 105692,
+   "user_s": 6.136,
+   "system_s": 0.528,
+   "app": "3eec8d3c45219f6659c405ce26ae92c3ea862343",
+   "command": "after-p1"
+  },
+  {
+   "name": "consumer-checks",
+   "head": "6d4d6ca0d6e3359548063b351f2ead9fa52761cb",
+   "at": "2026-12-18T06:52:46+00:00",
+   "rc": 0,
+   "elapsed_s": 12.787,
+   "max_rss_kib": 115536,
+   "user_s": 7.361,
+   "system_s": 0.774,
+   "app": "3eec8d3c45219f6659c405ce26ae92c3ea862343",
+   "command": "consumer-checks",
+   "pytest": "29 passed, 4 deselected, 3 warnings in 4.22s"
+  },
+  {
+   "name": "integration",
+   "head": "6d4d6ca0d6e3359548063b351f2ead9fa52761cb",
+   "at": "2026-12-18T06:53:06+00:00",
+   "rc": 0,
+   "elapsed_s": 124.254,
+   "max_rss_kib": 139488,
+   "user_s": 42.931,
+   "system_s": 4.101,
+   "app": "3eec8d3c45219f6659c405ce26ae92c3ea862343",
+   "command": "integration",
+   "pytest": "431 passed, 7 deselected, 3 warnings in 113.75s (0:01:53)"
+  },
+  {
+   "name": "portable",
+   "head": "073e5a32a6ede249119dc1e2bd669b5658022260",
+   "at": "2026-12-18T06:54:17+00:00",
+   "rc": 0,
+   "elapsed_s": 531.982,
+   "max_rss_kib": 117332,
+   "user_s": 117.575,
+   "system_s": 14.791,
+   "source": "Archived revisions from the replay script",
+   "command": "portable",
+   "archive_observed_latency": {
+    "after": {
+     "median_ms": 63.398,
+     "p95_ms": 505.809,
+     "samples": 279
+    },
+    "before": {
+     "median_ms": 66.93,
+     "p95_ms": 541.239,
+     "samples": 279
+    },
+    "claims-after": {
+     "median_ms": 83.021,
+     "p95_ms": 626.763,
+     "samples": 279
+    },
+    "claims-before": {
+     "median_ms": 104.37,
+     "p95_ms": 1056.359,
+     "samples": 279
+    }
+   },
+   "archive_panel_counts": [
+    [
+     "before",
+     1,
+     {
+      "fail": 1,
+      "harness-error": 2,
+      "pass": 90
+     }
+    ],
+    [
+     "before",
+     2,
+     {
+      "fail": 1,
+      "harness-error": 2,
+      "pass": 90
+     }
+    ],
+    [
+     "before",
+     3,
+     {
+      "fail": 1,
+      "harness-error": 2,
+      "pass": 90
+     }
+    ],
+    [
+     "after",
+     1,
+     {
+      "fail": 1,
+      "harness-error": 2,
+      "pass": 90
+     }
+    ],
+    [
+     "after",
+     2,
+     {
+      "fail": 1,
+      "harness-error": 2,
+      "pass": 90
+     }
+    ],
+    [
+     "after",
+     3,
+     {
+      "fail": 1,
+      "harness-error": 2,
+      "pass": 90
+     }
+    ],
+    [
+     "claims-before",
+     1,
+     {
+      "pass": 93
+     }
+    ],
+    [
+     "claims-before",
+     2,
+     {
+      "pass": 93
+     }
+    ],
+    [
+     "claims-before",
+     3,
+     {
+      "pass": 93
+     }
+    ],
+    [
+     "claims-after",
+     1,
+     {
+      "pass": 93
+     }
+    ],
+    [
+     "claims-after",
+     2,
+     {
+      "pass": 93
+     }
+    ],
+    [
+     "claims-after",
+     3,
+     {
+      "pass": 93
+     }
+    ]
+   ]
+  },
+  {
+   "name": "mixed-red",
+   "head": "2496d55565f25d5afe65080b88e82971434170d9",
+   "at": "2026-12-18T06:56:10+00:00",
+   "rc": 1,
+   "elapsed_s": 12.176,
+   "max_rss_kib": 108924,
+   "user_s": 4.684,
+   "system_s": 0.868,
+   "app": "3eec8d3c45219f6659c405ce26ae92c3ea862343",
+   "command": "mixed-red",
+   "pytest": "9 failed, 5 passed, 3 warnings in 3.01s"
+  },
+  {
+   "name": "mixed18-red",
+   "head": "7d0f68c58aa187a52a05924693c88cd575385586",
+   "at": "2026-12-18T06:56:46+00:00",
+   "rc": 1,
+   "elapsed_s": 12.608,
+   "max_rss_kib": 109100,
+   "user_s": 4.804,
+   "system_s": 0.556,
+   "app": "3eec8d3c45219f6659c405ce26ae92c3ea862343",
+   "command": "mixed-red",
+   "pytest": "13 failed, 5 passed, 3 warnings in 3.66s"
+  },
+  {
+   "name": "mixed18-green",
+   "head": "943c5f46a7879905d585d11b2206429255b66b70",
+   "at": "2026-12-18T06:57:12+00:00",
+   "rc": 0,
+   "elapsed_s": 26.345,
+   "max_rss_kib": 108188,
+   "user_s": 7.988,
+   "system_s": 1.08,
+   "app": "a48758d597cb63b32d23574ec03302ba3b32004d",
+   "command": "mixed-red",
+   "pytest": "18 passed, 3 warnings in 5.98s"
+  },
+  {
+   "name": "candidate-all",
+   "head": "943c5f46a7879905d585d11b2206429255b66b70",
+   "at": "2026-12-18T06:57:52+00:00",
+   "rc": 0,
+   "elapsed_s": 153.91,
+   "max_rss_kib": 142200,
+   "user_s": 40.513,
+   "system_s": 5.026,
+   "app": "a48758d597cb63b32d23574ec03302ba3b32004d",
+   "command": "candidate-all",
+   "pytest": "449 passed, 7 deselected, 3 warnings in 137.95s (0:02:17)",
+   "passes_by_file": {
+    "tests.test_provider_boundaries": 77,
+    "tests.test_provider_budget_restore": 3,
+    "tests.test_provider_consumers": 3,
+    "tests.test_provider_controls": 10,
+    "tests.test_provider_error_integrity": 22,
+    "tests.test_provider_handoff": 28,
+    "tests.test_provider_quota_windows": 2,
+    "tests.test_provider_reconciliation": 5,
+    "tests.test_provider_reliability": 33,
+    "tests.test_provider_response_policy": 53,
+    "tests.test_reviewed_routing": 44,
+    "tests.test_model_response_contract": 22,
+    "tests.test_cloud_failover": 84,
+    "tests.test_prompt_lookup_budget": 10,
+    "tests.test_research_recovery": 6,
+    "tests.test_execution_orchestration": 26,
+    "tests.test_verification_incident": 3,
+    "tests.test_model_refusal_metadata": 18
+   }
+  },
+  {
+   "name": "charges-red",
+   "head": "7a43ad079429d2df92f8e55449846cf3676a301d",
+   "at": "2026-12-18T07:03:13+00:00",
+   "rc": 1,
+   "elapsed_s": 17.771,
+   "max_rss_kib": 109156,
+   "user_s": 7.816,
+   "system_s": 0.968,
+   "app": "a48758d597cb63b32d23574ec03302ba3b32004d",
+   "command": "charges-red",
+   "pytest": "14 failed, 4 passed, 3 warnings in 5.98s"
+  },
+  {
+   "name": "charges-green",
+   "head": "e849b9ed1047d23ddf10fc0661dc2730e3c71108",
+   "at": "2026-12-18T07:10:51+00:00",
+   "rc": 0,
+   "elapsed_s": 7.646,
+   "max_rss_kib": 108536,
+   "user_s": 3.695,
+   "system_s": 0.513,
+   "app": "daa0ed7d297dcc7270f959364be01c9bc3bdba53",
+   "command": "charges-red",
+   "pytest": "18 passed, 3 warnings in 3.69s"
+  },
+  {
+   "name": "durable-red",
+   "head": "bbac5711d20b04eee393fb144aeb588c6f2c74a5",
+   "at": "2026-12-18T07:15:15+00:00",
+   "rc": 1,
+   "elapsed_s": 25.329,
+   "max_rss_kib": 124104,
+   "user_s": 9.136,
+   "system_s": 1.178,
+   "app": "daa0ed7d297dcc7270f959364be01c9bc3bdba53",
+   "command": "durable-red",
+   "pytest": "9 failed, 25 passed, 3 warnings in 16.81s"
+  },
+  {
+   "name": "durable-green",
+   "head": "ec76bdbcab013d6f0e72d3027ca4a8667584d562",
+   "at": "2026-12-18T07:17:10+00:00",
+   "rc": 0,
+   "elapsed_s": 17.92,
+   "max_rss_kib": 127584,
+   "user_s": 7.675,
+   "system_s": 1.268,
+   "app": "7f891f1862c67f28e067f79f97e8ad973527fb9b",
+   "command": "durable-red",
+   "pytest": "34 passed, 3 warnings in 9.50s"
+  },
+  {
+   "name": "callbacks-red",
+   "head": "2cc654a7224ed25401c3e918a24d9bfe1251c64c",
+   "at": "2026-12-18T07:18:52+00:00",
+   "rc": 1,
+   "elapsed_s": 10.363,
+   "max_rss_kib": 127028,
+   "user_s": 7.8,
+   "system_s": 1.169,
+   "app": "7f891f1862c67f28e067f79f97e8ad973527fb9b",
+   "command": "callbacks-red",
+   "pytest": "5 failed, 17 passed, 3 warnings in 4.73s"
+  },
+  {
+   "name": "callbacks-green",
+   "head": "2160bb6576a400b6dd7c3710c846c086149b6793",
+   "at": "2026-12-18T07:19:33+00:00",
+   "rc": 0,
+   "elapsed_s": 10.927,
+   "max_rss_kib": 123404,
+   "user_s": 7.675,
+   "system_s": 0.806,
+   "app": "ab5911986b353826baf0b4860f499c48653aa43e",
+   "command": "callbacks-red",
+   "pytest": "22 passed, 3 warnings in 5.67s"
+  },
+  {
+   "name": "handoff-all",
+   "head": "2160bb6576a400b6dd7c3710c846c086149b6793",
+   "at": "2026-12-18T07:19:55+00:00",
+   "rc": 0,
+   "elapsed_s": 59.991,
+   "max_rss_kib": 139248,
+   "user_s": 38.202,
+   "system_s": 3.566,
+   "app": "ab5911986b353826baf0b4860f499c48653aa43e",
+   "command": "handoff-all",
+   "pytest": "492 passed, 7 deselected, 3 warnings in 55.09s",
+   "passes_by_file": {
+    "tests.test_provider_boundaries": 77,
+    "tests.test_provider_budget_restore": 3,
+    "tests.test_provider_consumers": 3,
+    "tests.test_provider_controls": 10,
+    "tests.test_provider_error_integrity": 22,
+    "tests.test_provider_handoff": 28,
+    "tests.test_provider_quota_windows": 2,
+    "tests.test_provider_reconciliation": 5,
+    "tests.test_provider_reliability": 33,
+    "tests.test_provider_response_policy": 53,
+    "tests.test_provider_settlement": 22,
+    "tests.test_reviewed_routing": 44,
+    "tests.test_model_response_contract": 22,
+    "tests.test_cloud_failover": 84,
+    "tests.test_prompt_lookup_budget": 10,
+    "tests.test_research_recovery": 6,
+    "tests.test_execution_orchestration": 26,
+    "tests.test_verification_incident": 3,
+    "tests.test_model_refusal_metadata": 18,
+    "tests.test_model_rejection_usage": 21
+   }
+  },
+  {
+   "name": "native-drain-red",
+   "head": "62ee48ea4b33e5da8a70cb895fece6e1bab087fd",
+   "at": "2026-12-18T07:26:57+00:00",
+   "rc": 1,
+   "elapsed_s": 33.859,
+   "max_rss_kib": 125460,
+   "user_s": 14.858,
+   "system_s": 2.207,
+   "app": "ab5911986b353826baf0b4860f499c48653aa43e",
+   "command": "callbacks-red",
+   "pytest": "1 failed, 23 passed, 3 warnings in 20.24s"
+  },
+  {
+   "name": "native-drain-green",
+   "head": "1408258a7c9a25f7dfd62cc3f12309404302e003",
+   "at": "2026-12-18T07:27:44+00:00",
+   "rc": 0,
+   "elapsed_s": 36.98,
+   "max_rss_kib": 123680,
+   "user_s": 12.575,
+   "system_s": 1.627,
+   "app": "7f2b18cb40f2c85673fdc3b3ff0da119ab838725",
+   "command": "callbacks-red",
+   "pytest": "24 passed, 3 warnings in 22.54s"
+  },
+  {
+   "name": "stopped-wire-red",
+   "head": "31ef3b528f2a97f5f2ad15703e7ad0d62db469ad",
+   "at": "2026-12-18T07:28:47+00:00",
+   "rc": 1,
+   "elapsed_s": 34.128,
+   "max_rss_kib": 117808,
+   "user_s": 11.365,
+   "system_s": 1.997,
+   "app": "7f2b18cb40f2c85673fdc3b3ff0da119ab838725",
+   "command": "stopped-wire-red",
+   "pytest": "2 failed, 24 deselected, 3 warnings in 7.03s"
+  },
+  {
+   "name": "stopped-wire-green",
+   "head": "f42ad20714c35f251c633490d150c1940bd87d2f",
+   "at": "2026-12-18T07:29:35+00:00",
+   "rc": 0,
+   "elapsed_s": 25.99,
+   "max_rss_kib": 116440,
+   "user_s": 7.861,
+   "system_s": 1.582,
+   "app": "aa90fc05a7c505b02a3cd15f92d0e55355bbf9ba",
+   "command": "stopped-wire-red",
+   "pytest": "2 passed, 24 deselected, 3 warnings in 1.10s"
+  },
+  {
+   "name": "final-all",
+   "head": "f42ad20714c35f251c633490d150c1940bd87d2f",
+   "at": "2026-12-18T07:30:01+00:00",
+   "rc": 0,
+   "elapsed_s": 144.501,
+   "max_rss_kib": 138928,
+   "user_s": 55.856,
+   "system_s": 5.348,
+   "app": "aa90fc05a7c505b02a3cd15f92d0e55355bbf9ba",
+   "command": "handoff-all",
+   "pytest": "496 passed, 7 deselected, 3 warnings in 130.61s (0:02:10)",
+   "passes_by_file": {
+    "tests.test_provider_boundaries": 77,
+    "tests.test_provider_budget_restore": 3,
+    "tests.test_provider_consumers": 3,
+    "tests.test_provider_controls": 10,
+    "tests.test_provider_error_integrity": 22,
+    "tests.test_provider_handoff": 28,
+    "tests.test_provider_quota_windows": 2,
+    "tests.test_provider_reconciliation": 5,
+    "tests.test_provider_reliability": 33,
+    "tests.test_provider_response_policy": 53,
+    "tests.test_provider_settlement": 26,
+    "tests.test_reviewed_routing": 44,
+    "tests.test_model_response_contract": 22,
+    "tests.test_cloud_failover": 84,
+    "tests.test_prompt_lookup_budget": 10,
+    "tests.test_research_recovery": 6,
+    "tests.test_execution_orchestration": 26,
+    "tests.test_verification_incident": 3,
+    "tests.test_model_refusal_metadata": 18,
+    "tests.test_model_rejection_usage": 21
+   }
+  },
+  {
+   "name": "final-claims-p1",
+   "head": "f42ad20714c35f251c633490d150c1940bd87d2f",
+   "at": "2026-12-18T07:32:35+00:00",
+   "rc": 0,
+   "elapsed_s": 17.631,
+   "max_rss_kib": 103128,
+   "user_s": 6.397,
+   "system_s": 0.543,
+   "app": "aa90fc05a7c505b02a3cd15f92d0e55355bbf9ba",
+   "command": "claims-after-p1"
+  },
+  {
+   "name": "final-claims-p2",
+   "head": "f42ad20714c35f251c633490d150c1940bd87d2f",
+   "at": "2026-12-18T07:32:53+00:00",
+   "rc": 0,
+   "elapsed_s": 17.204,
+   "max_rss_kib": 103156,
+   "user_s": 6.364,
+   "system_s": 0.825,
+   "app": "aa90fc05a7c505b02a3cd15f92d0e55355bbf9ba",
+   "command": "claims-after-p1"
+  },
+  {
+   "name": "final-claims-p3",
+   "head": "f42ad20714c35f251c633490d150c1940bd87d2f",
+   "at": "2026-12-18T07:33:10+00:00",
+   "rc": 0,
+   "elapsed_s": 23.046,
+   "max_rss_kib": 103192,
+   "user_s": 7.814,
+   "system_s": 0.83,
+   "app": "aa90fc05a7c505b02a3cd15f92d0e55355bbf9ba",
+   "command": "claims-after-p1"
+  },
+  {
+   "name": "recheck-portable",
+   "head": "56bf4567da06fe843f3a6710bb4bf350dffade09",
+   "at": "2026-12-18T07:33:41+00:00",
+   "rc": 0,
+   "elapsed_s": 148.081,
+   "max_rss_kib": 131772,
+   "user_s": 96.615,
+   "system_s": 12.682,
+   "source": "Archived revisions from the replay script",
+   "command": "recheck-portable",
+   "archive_observed_latency": {
+    "median_ms": 28.93,
+    "p95_ms": 291.059,
+    "samples": 279
+   },
+   "archive_panel_counts": [
+    [
+     1,
+     {
+      "pass": 93
+     }
+    ],
+    [
+     2,
+     {
+      "pass": 93
+     }
+    ],
+    [
+     3,
+     {
+      "pass": 93
+     }
+    ]
+   ],
+   "paired_counts": [
+    [
+     "mixed18",
+     5,
+     18,
+     18
+    ],
+    [
+     "charges",
+     4,
+     18,
+     18
+    ],
+    [
+     "durable",
+     25,
+     34,
+     34
+    ],
+    [
+     "callbacks",
+     17,
+     22,
+     22
+    ],
+    [
+     "native-drain",
+     23,
+     24,
+     24
+    ],
+    [
+     "stopped-wire",
+     0,
+     2,
+     2
+    ]
+   ]
+  }
+ ]
+}
