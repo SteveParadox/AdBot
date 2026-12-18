@@ -1,0 +1,18 @@
+{"case": "name_source_0", "expected": {"verified": true}, "group": "history", "observed": {"verified": true}, "pass": true}
+{"case": "name_source_1", "expected": {"verified": true}, "group": "history", "observed": {"verified": true}, "pass": true}
+{"case": "name_source_2", "expected": {"verified": true}, "group": "history", "observed": {"verified": true}, "pass": true}
+{"case": "name_source_3", "expected": {"verified": true}, "group": "history", "observed": {"verified": true}, "pass": true}
+{"case": "name_original_0", "expected": {"hints": 1, "selected": 1}, "group": "history", "observed": {"hints": 1, "selected": 1}, "pass": true}
+{"case": "name_relation_0", "expected": {"hints": 1, "selected": 1}, "group": "history", "observed": {"hints": 1, "selected": 1}, "pass": true}
+{"case": "name_possessive_0", "expected": {"hints": 1, "selected": 1}, "group": "history", "observed": {"hints": 1, "selected": 1}, "pass": true}
+{"case": "name_original_1", "expected": {"hints": 1, "selected": 1}, "group": "history", "observed": {"hints": 1, "selected": 1}, "pass": true}
+{"case": "name_relation_1", "expected": {"hints": 1, "selected": 1}, "group": "history", "observed": {"hints": 1, "selected": 1}, "pass": true}
+{"case": "name_possessive_1", "expected": {"hints": 1, "selected": 1}, "group": "history", "observed": {"hints": 1, "selected": 1}, "pass": true}
+{"case": "name_original_2", "expected": {"hints": 1, "selected": 1}, "group": "history", "observed": {"hints": 1, "selected": 1}, "pass": true}
+{"case": "name_relation_2", "expected": {"hints": 1, "selected": 1}, "group": "history", "observed": {"hints": 1, "selected": 1}, "pass": true}
+{"case": "name_possessive_2", "expected": {"hints": 1, "selected": 1}, "group": "history", "observed": {"hints": 0, "selected": 0}, "pass": false}
+{"case": "name_original_3", "expected": {"hints": 1, "selected": 1}, "group": "history", "observed": {"hints": 1, "selected": 1}, "pass": true}
+{"case": "name_relation_3", "expected": {"hints": 1, "selected": 1}, "group": "history", "observed": {"hints": 1, "selected": 1}, "pass": true}
+{"case": "name_possessive_3", "expected": {"hints": 1, "selected": 1}, "group": "history", "observed": {"hints": 0, "selected": 0}, "pass": false}
+{"case": "extra_article", "expected": {"hints": 0, "selected": 0}, "group": "history", "observed": {"hints": 0, "selected": 0}, "pass": true}
+{"case": "reordered", "expected": {"hints": 0, "selected": 0}, "group": "history", "observed": {"hints": 0, "selected": 0}, "pass": true}
