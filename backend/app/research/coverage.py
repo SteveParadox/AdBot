@@ -10,7 +10,7 @@ from functools import cached_property
 import re
 
 from .comparison import RELATION
-from .field_values import answer_values, counted, event_time, priced
+from .field_values import RULE_NOUNS, answer_values, counted, event_time, priced, stated_policy
 from .integrity import MONEY, NUMBER, quantities
 from .ordering import order_request, ordered
 from .ranking import TOKEN, domain_group, supporting_lineages
@@ -76,15 +76,23 @@ class Part:
             # The parser keeps calendar precision separately from the
             # event predicate. That part of the label belongs to the field.
             extra = self.field_label - facet.predicate - facet.subject
+            if facet.kind == "policy":
+                extra -= RULE_NOUNS
             if extra and not (facet.temporal and extra <= terms(facet.kind)):
                 return False
         if facet.kind == "proposition":
             return self.asserts(facet)
+        if facet.kind == "policy":
+            return True  # An explicit prohibition can also answer a request for the rule.
         requested_denial = "not" in facet.subject or "not" in facet.predicate
         return self.negative == requested_denial
 
     def answers(self, facet, context):
-        if not self.about(facet, context) or not (facet.predicate - _PRICE) <= self.words:
+        if not self.about(facet, context):
+            return False
+        if facet.kind == "policy":
+            return stated_policy(self.text, facet.subject, facet.predicate, context)
+        if not (facet.predicate - _PRICE) <= self.words:
             return False
         if facet.kind == "reason" and (not self.reason or self.tentative):
             return False
@@ -337,6 +345,8 @@ def _witnesses(facet, pairs, *, corroborate):
                     continue
                 for part in parts:
                     if not part.about(facet, context):
+                        continue
+                    if facet.kind == "policy" and proposal.negative != part.negative:
                         continue
                     overlap = (proposal.words & part.words) - facet.subject - facet.predicate - _WEAK
                     if facet.kind == "proposition":

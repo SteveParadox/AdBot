@@ -4,6 +4,7 @@ import re
 
 from pydantic import Field
 
+from ..research.requirements import question_text as _question_text
 from ..schemas import Strict
 
 
@@ -220,18 +221,6 @@ def informational_question(objective):
         r"|who (?:developed|created|built|makes|made|is)|where (?:can|do|is|are)"
         r"|is|are)\s+\S", objective, re.I,
     ))
-
-
-def _question_text(objective):
-    # A separate citation request belongs to the answer format. Only strip
-    # a closed noun phrase, e.g. "cite the register" is not a signup
-    # instruction. No following clause, conjunction or free text is allowed.
-    # Keep the original objective for planning, permissions and verification.
-    return re.sub(
-        r"(?<=[?.!]) (?:please )?(?:cite (?:sources?|references?|(?:the|your|this|that|an?) [\w-]+)"
-        r"|(?:include|provide|give) (?:an? |the |your )?(?:citations?|sources?|references?))[.!]?$",
-        "", " ".join(objective.split()), flags=re.I,
-    )
 
 
 def factual_question(objective):

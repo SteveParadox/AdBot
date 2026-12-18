@@ -1,4 +1,4 @@
-"""Distinguish measured answers from numbers that merely share a sentence."""
+"""Distinguish an answer from a mention in the same sentence."""
 import re
 
 from .integrity import MONEY, NUMBER, PERIOD, counted_labels
@@ -19,6 +19,35 @@ _TIME = re.compile(
     r"every (?:day|week|year|hour)|(?:next|this|last) (?:year|month|week))\b", re.I,
 )
 _CALENDAR = re.compile(r"(?:\b(?:in|on|during|by|since|from|until|after|before|of|was|is|year)|[:=,])\s*$", re.I)
+RULE_NOUNS = terms("policy rule term condition restriction")
+_RULE_EFFECT = re.compile(
+    r"\b(?:(?:allows?|permits|forbids?|prohibits?|requires?|authori[sz]es?|must|cannot) (?=\w)"
+    r"|(?:is|are|remains?|stays?) (?:not )?(?:allowed|permitted|forbidden|prohibited|required|"
+    r"authori[sz]ed|limited to)\b)", re.I,
+)
+_ABILITY = re.compile(
+    r"\b(?:is|are|remains?|stays?) (?:not |fully |partially |only ){0,3}([a-z]{4,})able\b", re.I,
+)
+
+
+def stated_policy(text, subject, predicate, context):
+    """Require an operative rule or an attributed capability, beyond a mention."""
+    if not predicate - subject:
+        return False
+    if effect := _RULE_EFFECT.search(text):
+        # The topic must govern the actual permission or restriction. A
+        # reminder that people must read a policy does not state the rule.
+        actor = terms(text[:effect.start()]) - RULE_NOUNS
+        if predicate <= actor <= subject | predicate:
+            return True
+    # Restrict derivation to an attributed predicate so "renewal" and
+    # "renewable" can correspond without conflating entity names.
+    if match := _ABILITY.search(text):
+        owner = terms(text[:match.start()])
+        if owner <= subject <= owner | context:
+            root = terms(match[1])
+            return all(term in root or term.removesuffix("al") in root for term in predicate)
+    return False
 
 
 def event_time(text):

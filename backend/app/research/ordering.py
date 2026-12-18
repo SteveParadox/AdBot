@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 import re
 
-from .requirements import normalized, terms
+from .requirements import factual_text, terms
 
 
 _RANK = re.compile(r"^(?:please )?(?:rank|order|prioriti[sz]e) (.+?)(?: (?:by|on|for|according to|based on) (.+))?$")
@@ -20,7 +20,7 @@ class Order:
 
 
 def order_request(objective):
-    match = _RANK.fullmatch(normalized(objective).strip(" .!?"))
+    match = _RANK.fullmatch(factual_text(objective).strip(" .!?"))
     if not match:
         return None
     names = re.split(r", *(?:and )?| (?:and|versus|vs\.?) ", match[1])
