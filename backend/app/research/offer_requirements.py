@@ -12,16 +12,26 @@ _MERCHANT = rf"(?:{'|'.join(sorted(SELLERS))})"
 _BRAND = r"(?:brands?|manufacturers?|makers?)"
 _LABEL = r"([\w&'-]+(?: [\w&'-]+){0,4}?)"
 _NEGATIVE = r"(?:except(?: for)?|excluding|exclude|other than)"
+_EXCEPTION = rf"(?:{_NEGATIVE}|not|without|avoid(?:ing)?)"
 _END = (r"(?=\s*(?:$|[.!?,;])|\s+(?:and|or|priced?|costs?|each|below|above|over|under|up|at|for|with|from|"
-        rf"in|that|{_NEGATIVE}|not|sold|offered|listed|supplied|available)\b)")
+        rf"in|that|{_EXCEPTION}|but|sold|offered|listed|supplied|available)\b)")
 _SPECIFIED = re.compile(rf"\b(?:from|by|of) (?:the )?{_LABEL} {_BRAND}{_END}")
 _BY = r"(?:manufactured|made|produced) by"
 _MAKER = re.compile(rf"\b(?:{_BY}|from (?:the )?{_BRAND}|brand[:=]) {_LABEL}{_END}")
-_TRADE = rf"(?:(?:sold|offered|listed|supplied) by(?: the {_MERCHANT})?|from (?:the )?{_MERCHANT})"
+_TRADE = rf"(?:(?:sold|offered|listed|supplied) by(?: the {_MERCHANT})?|(?:from|through) (?:the )?{_MERCHANT})"
 _SELLER = re.compile(rf"\b{_TRADE} {_LABEL}{_END}")
+_REFERENCE = (r"(?:(?:(?:the|those|these|any|all) )?(?:products?|items?|models?|offers?|listings?|units?|ones?)"
+              r"|those|these|anything)(?: (?:that|which) (?:is|are))?")
+_ROUTE = rf"(?:(?:buying|ordering|purchasing) (?:from|through)|through|using)(?: (?:the )?{_MERCHANT})?"
 _EXCLUDE_SELLER = re.compile(
-    rf"\b(?:{_NEGATIVE}|not) (?:(?:the )?(?:products?|items?|models?|offers?|listings?) )?"
-    rf"(?:{_TRADE}|(?:the )?{_MERCHANT}) {_LABEL}{_END}")
+    rf"\b{_EXCEPTION} (?:{_REFERENCE} )?(?:{_TRADE}|{_ROUTE}|(?:the )?{_MERCHANT}) {_LABEL}{_END}")
+_INHERITED = re.compile(rf"(?:\s*[,;]\s*| )(?:(?:but|and) )?{_EXCEPTION} {_LABEL}{_END}")
+_EXPLICIT_ROLE = re.compile(rf"\b(?:{_BRAND}|{_MERCHANT}|{_BY}|{_REFERENCE})\b")
+_NESTED = re.compile(rf"\b{_EXCEPTION} (?:{_REFERENCE} )?{_EXCEPTION}\b")
+_UNASSIGNED = re.compile(rf"\b(?:{_NEGATIVE}|without|avoid(?:ing)?)\b(?: {_LABEL}{_END})?")
+_UNRESOLVED_SELLER = re.compile(
+    rf"\b(?:{_NEGATIVE}|without|avoid(?:ing)?|not(?! (?:more|less|exceeding)\b))"
+    rf"(?: (?!and\b|or\b|but\b)[\w'-]+){{0,7}}? (?:{_TRADE}|{_ROUTE}|{_MERCHANT}s?)\b")
 _EXCLUDE = re.compile(
     rf"\b(?:{_NEGATIVE}|not(?= {_BY} )) "
     rf"(?:the )?(?:(?:products?|models?|items?) )?(?:(?:{_BY}|from) (?:the )?)?(?:{_BRAND} )?{_LABEL}"
@@ -62,6 +72,37 @@ def _check(requirement, observed, satisfied):
             "status": "unknown" if satisfied is None else "met" if satisfied else "not_met"}
 
 
+def _merchant_terms(text):
+    """Consume explicit seller exceptions before any manufacturer parsing."""
+    excluded = []
+    uncertain = bool(_NESTED.search(text) and (_SELLER.search(text) or _UNRESOLVED_SELLER.search(text)))
+
+    def reject(match):
+        nonlocal uncertain
+        uncertain |= match.string.startswith(" or ", match.end())
+        excluded.append(match[1])
+        return " "
+
+    remaining = _EXCLUDE_SELLER.sub(reject, text)
+    uncertain |= bool(_UNRESOLVED_SELLER.search(remaining))
+    # In "sold by A, excluding B", only the adjacent name can inherit
+    # the seller role. Explicit model and brand references take priority.
+    pieces = []
+    start = 0
+    for sale in _SELLER.finditer(remaining):
+        uncertain |= remaining.startswith(" or ", sale.end())
+        extra = _INHERITED.match(remaining, sale.end())
+        if extra and not _EXPLICIT_ROLE.search(extra[1]):
+            pieces.extend((remaining[start:extra.start()], reject(extra)))
+            start = extra.end()
+    pieces.append(remaining[start:])
+    remaining = "".join(pieces)
+    # A bare excluded name could be the maker, the model or the seller.
+    # It cannot establish a negative match on one arbitrarily chosen field.
+    uncertain |= any(not _EXPLICIT_ROLE.search(m[1] or "") for m in _UNASSIGNED.finditer(remaining))
+    return remaining, tuple(dict.fromkeys(excluded)), uncertain
+
+
 @dataclass(frozen=True)
 class Measurement:
     label: str
@@ -98,6 +139,7 @@ class ItemRules:
     unresolved: bool
     seller: str = ""
     excluded_sellers: tuple[str, ...] = ()
+    seller_uncertain: bool = False
 
     def describe(self):
         if self.brand:
@@ -115,10 +157,13 @@ class ItemRules:
 
     @property
     def seller_required(self):
-        return bool(self.seller or self.excluded_sellers)
+        return bool(self.seller or self.excluded_sellers or self.seller_uncertain)
 
     def _seller_checks(self, product):
         if not self.seller_required:
+            return
+        if self.seller_uncertain:
+            yield _check("Resolve seller restriction", None, None)
             return
         # A page hostname can identify a storefront for display. It cannot
         # establish who made an offer on a marketplace.
@@ -151,10 +196,7 @@ class ItemRules:
 def item_rules(question):
     text = " ".join(question.split())
     lower = text.casefold()
-    # Parse the merchant role first. Otherwise a generic product exclusion
-    # can swallow the entire sales relation as a manufacturer name.
-    excluded_sellers = tuple(dict.fromkeys(_EXCLUDE_SELLER.findall(lower)))
-    remaining = _EXCLUDE_SELLER.sub(" ", lower)
+    remaining, excluded_sellers, seller_uncertain = _merchant_terms(lower)
     exclusions = tuple(dict.fromkeys(_EXCLUDE.findall(remaining)))
     # Remove negative clauses before extracting required names. A product
     # "excluding items made by X" must never be filtered down to X alone.
@@ -164,9 +206,9 @@ def item_rules(question):
     seller = next(iter(sellers)) if len(sellers) == 1 else ""
     brands = set(_SPECIFIED.findall(positive) + _MAKER.findall(positive)) - _SEPARATE
     brand = next(iter(brands)) if len(brands) == 1 else ""
-    unresolved = len(brands) > 1 or len(sellers) > 1 or bool(brands.intersection(exclusions))
-    unresolved |= any(not identity(name) for name in (*sellers, *excluded_sellers))
-    unresolved |= bool(seller and identity(seller) in {identity(name) for name in excluded_sellers})
+    seller_uncertain |= len(sellers) > 1 or any(not identity(name) for name in (*sellers, *excluded_sellers))
+    seller_uncertain |= bool(seller and identity(seller) in {identity(name) for name in excluded_sellers})
+    unresolved = len(brands) > 1 or bool(brands.intersection(exclusions)) or seller_uncertain
     measurements = []
     for match in _MEASURE.finditer(text):
         before, op, number, unit, after = match.groups()
@@ -178,4 +220,4 @@ def item_rules(question):
         measurements.append(Measurement(norm(before or after), op.casefold(),
                                         Decimal(number.replace(",", "")), _unit(unit)))
     return ItemRules(brand, exclusions, bool(_DIFFERENT.search(positive)), tuple(measurements), unresolved,
-                     seller, excluded_sellers)
+                     seller, excluded_sellers, seller_uncertain)
