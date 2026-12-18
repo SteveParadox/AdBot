@@ -1,0 +1,299 @@
+{
+  "application_tree": "e8cf02d3a51fc2a48f0ed97f733c1978579c2e95",
+  "attempted": 8,
+  "cases": {
+    "test_queue[cancel-redis]": {
+      "all_finished": true,
+      "claims": [
+        "A",
+        "B",
+        "C"
+      ],
+      "collisions": [],
+      "limit_violations": [],
+      "live_leases": 0,
+      "peak": 2,
+      "pending_reads": 0,
+      "premature_close": false,
+      "progressed": true,
+      "refill_ms": null,
+      "retired": [
+        "C"
+      ],
+      "seconds": 1.067,
+      "starts": [
+        "A",
+        "B"
+      ],
+      "states": {
+        "A": "cancelled",
+        "A2": "queued",
+        "B": "completed",
+        "C": "cancelled"
+      },
+      "status": "passed",
+      "termination": "CancelledError",
+      "wakeup_calls": 1,
+      "wakeup_closed": 1,
+      "wakeup_peak": 1
+    },
+    "test_queue[cancel-timer]": {
+      "all_finished": true,
+      "claims": [
+        "A",
+        "B",
+        "C"
+      ],
+      "collisions": [],
+      "limit_violations": [],
+      "live_leases": 0,
+      "peak": 2,
+      "pending_reads": 0,
+      "premature_close": false,
+      "progressed": true,
+      "refill_ms": null,
+      "retired": [
+        "C"
+      ],
+      "seconds": 0.536,
+      "starts": [
+        "B",
+        "A"
+      ],
+      "states": {
+        "A": "cancelled",
+        "A2": "queued",
+        "B": "completed",
+        "C": "cancelled"
+      },
+      "status": "passed",
+      "termination": "CancelledError",
+      "wakeup_calls": 0,
+      "wakeup_closed": 0,
+      "wakeup_peak": 0
+    },
+    "test_queue[shrink-redis]": {
+      "all_finished": true,
+      "claims": [
+        "A",
+        "B",
+        "A2",
+        "C"
+      ],
+      "collisions": [],
+      "limit_violations": [],
+      "live_leases": 0,
+      "peak": 2,
+      "pending_reads": 0,
+      "premature_close": false,
+      "progressed": true,
+      "refill_ms": 168.75,
+      "retired": [],
+      "seconds": 1.568,
+      "starts": [
+        "B",
+        "A",
+        "A2",
+        "C"
+      ],
+      "states": {
+        "A": "completed",
+        "A2": "completed",
+        "B": "completed",
+        "C": "completed"
+      },
+      "status": "passed",
+      "termination": "CancelledError",
+      "wakeup_calls": 1,
+      "wakeup_closed": 1,
+      "wakeup_peak": 1
+    },
+    "test_queue[shrink-timer]": {
+      "all_finished": true,
+      "claims": [
+        "A",
+        "B",
+        "A2",
+        "C"
+      ],
+      "collisions": [],
+      "limit_violations": [],
+      "live_leases": 0,
+      "peak": 2,
+      "pending_reads": 0,
+      "premature_close": false,
+      "progressed": true,
+      "refill_ms": 233.64,
+      "retired": [],
+      "seconds": 2.331,
+      "starts": [
+        "B",
+        "A",
+        "A2",
+        "C"
+      ],
+      "states": {
+        "A": "completed",
+        "A2": "completed",
+        "B": "completed",
+        "C": "completed"
+      },
+      "status": "passed",
+      "termination": "CancelledError",
+      "wakeup_calls": 0,
+      "wakeup_closed": 0,
+      "wakeup_peak": 0
+    },
+    "test_queue[signal-redis]": {
+      "all_finished": true,
+      "claims": [
+        "A",
+        "B",
+        "C"
+      ],
+      "collisions": [],
+      "limit_violations": [],
+      "live_leases": 0,
+      "peak": 2,
+      "pending_reads": 0,
+      "premature_close": false,
+      "progressed": true,
+      "refill_ms": null,
+      "retired": [
+        "C"
+      ],
+      "seconds": 0.572,
+      "starts": [
+        "B",
+        "A"
+      ],
+      "states": {
+        "A": "cancelled",
+        "A2": "queued",
+        "B": "completed",
+        "C": "cancelled"
+      },
+      "status": "passed",
+      "termination": "CancelledError",
+      "wakeup_calls": 1,
+      "wakeup_closed": 1,
+      "wakeup_peak": 1
+    },
+    "test_queue[signal-timer]": {
+      "all_finished": true,
+      "claims": [
+        "A",
+        "B",
+        "C"
+      ],
+      "collisions": [],
+      "limit_violations": [],
+      "live_leases": 0,
+      "peak": 2,
+      "pending_reads": 0,
+      "premature_close": false,
+      "progressed": true,
+      "refill_ms": null,
+      "retired": [
+        "C"
+      ],
+      "seconds": 0.962,
+      "starts": [
+        "A",
+        "B"
+      ],
+      "states": {
+        "A": "cancelled",
+        "A2": "queued",
+        "B": "completed",
+        "C": "cancelled"
+      },
+      "status": "passed",
+      "termination": "CancelledError",
+      "wakeup_calls": 0,
+      "wakeup_closed": 0,
+      "wakeup_peak": 0
+    },
+    "test_queue[steady-redis]": {
+      "all_finished": true,
+      "claims": [
+        "A",
+        "B",
+        "C",
+        "A2"
+      ],
+      "collisions": [],
+      "limit_violations": [],
+      "live_leases": 0,
+      "peak": 2,
+      "pending_reads": 0,
+      "premature_close": false,
+      "progressed": true,
+      "refill_ms": 388.67,
+      "retired": [],
+      "seconds": 1.881,
+      "starts": [
+        "B",
+        "A",
+        "C",
+        "A2"
+      ],
+      "states": {
+        "A": "completed",
+        "A2": "completed",
+        "B": "completed",
+        "C": "completed"
+      },
+      "status": "passed",
+      "termination": "CancelledError",
+      "wakeup_calls": 1,
+      "wakeup_closed": 1,
+      "wakeup_peak": 1
+    },
+    "test_queue[steady-timer]": {
+      "all_finished": true,
+      "claims": [
+        "A",
+        "B",
+        "C",
+        "A2"
+      ],
+      "collisions": [],
+      "limit_violations": [],
+      "live_leases": 0,
+      "peak": 2,
+      "pending_reads": 0,
+      "premature_close": false,
+      "progressed": true,
+      "refill_ms": 76.64,
+      "retired": [],
+      "seconds": 1.108,
+      "starts": [
+        "B",
+        "A",
+        "C",
+        "A2"
+      ],
+      "states": {
+        "A": "completed",
+        "A2": "completed",
+        "B": "completed",
+        "C": "completed"
+      },
+      "status": "passed",
+      "termination": "CancelledError",
+      "wakeup_calls": 0,
+      "wakeup_closed": 0,
+      "wakeup_peak": 0
+    }
+  },
+  "child_cpu_seconds": 8.434,
+  "child_peak_rss_kib": 128136,
+  "elapsed_seconds": 24.298,
+  "harness_sha256": "242e11d2938904562512409b5967ffefd23507561932012799228aacb11426ad",
+  "helpers_sha256": "034439079fd3826b9b86ad5667e3b1cdf8f0ec2fb25fd5f5d298102b7796a954",
+  "passed": 8,
+  "python": "3.12.14",
+  "returncode": 0,
+  "revision": "d8db83af51c606c8bbfb85fa76a06cc63ba45681"
+}
