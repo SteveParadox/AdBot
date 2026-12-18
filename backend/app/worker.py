@@ -89,7 +89,7 @@ async def _execute(job_id, token):
                 return None
             budget = max(0.1, runner.cfg["max_duration_seconds"] - (time.time() - job.started_at))
             model = publication.TASK_MODELS.get(kind)
-            authority = publication.Authority.bind(job, session.get(model, job.id)) if model else None
+            authority = publication.Authority.bind(job, session.get(model, job.id), runner) if model else None
         return runner, kind, budget, authority
 
     initialized = await database_call(initialize)
@@ -286,7 +286,7 @@ async def _execute(job_id, token):
                             job.execution_state = {**job.execution_state, "failure": diagnose(session, job, error)}
                         else:
                             task.result = result
-                            if task.options.get("memory_enabled") is True:
+                            if authority.memory_enabled:
                                 from .agent.memory import save_memory
                                 save_memory(session, job, task)
                             emit(session, job_id, "goal_verified", "Objective verified against collected evidence",
@@ -347,7 +347,8 @@ async def _execute(job_id, token):
                         task = session.get(AgentTask, job_id)
                         receipt = receipt_for(task, job, task.result, publishable=False)
                         job.execution_state = {**job.execution_state, "objective_outcome": receipt}
-                    if kind == "agent" and job.status == "failed" and not withheld and settings().memory_enabled:
+                    if (kind == "agent" and job.status == "failed" and not withheld
+                            and authority.memory_enabled and settings().memory_enabled):
                         from .cognition.memory.experience import record_failed
                         from .cognition.memory.service import best_effort
                         best_effort(record_failed, session, job, session.get(AgentTask, job_id))

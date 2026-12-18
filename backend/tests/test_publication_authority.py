@@ -245,6 +245,41 @@ async def wait_paused(job_id, token):
     assert "goal_verified" not in snapshot(job_id)[2]
 
 
+@pytest.mark.parametrize("policy", ["paused", "disabled", "reenabled", "escalated", "opt_out"])
+async def test_narrowed_memory_is_stable_across_dispatch_and_publication(start, client, monkeypatch, policy):
+    requested = policy != "opt_out"
+    job_id, token = start(memory_enabled=requested)
+    if policy == "paused":
+        assert client.post(f"/api/jobs/{job_id}/pause").status_code == 200
+    elif requested:
+        monkeypatch.setattr(settings(), "agent_memory_enabled", False)
+    observed = []
+
+    async def run(runner):
+        observed.append((runner.options["memory_enabled"], len(runner.hints)))
+        await complete(runner)
+        if policy in {"reenabled", "escalated"}:
+            monkeypatch.setattr(settings(), "agent_memory_enabled", True)
+        if policy in {"escalated", "opt_out"}:
+            runner.options["memory_enabled"] = True
+
+    monkeypatch.setattr(AgentRunner, "run", run)
+    running = asyncio.create_task(worker.execute(job_id, token))
+    if policy == "paused":
+        await wait_paused(job_id, token)
+        assert not observed
+        assert client.post(f"/api/jobs/{job_id}/resume").status_code == 200
+    await running
+    assert observed == [(False, 0)]
+    status, published, events, _ = snapshot(job_id)
+    expected = policy not in {"escalated", "opt_out"}
+    assert status == ("completed" if expected else "failed")
+    assert published is expected and ("goal_verified" in events) is expected
+    with transaction() as session:
+        assert session.get(AgentTask, job_id).options["memory_enabled"] is requested
+        assert not session.scalar(select(AgentMemory.id))
+
+
 @pytest.mark.parametrize("approval_revoked", [False, True])
 async def test_paused_write_rechecks_the_original_receipt_and_never_redispatches(start, client, monkeypatch, approval_revoked):
     # Exercise the actual single-use SQL receipt. No HTTP request is sent.

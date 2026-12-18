@@ -70,9 +70,10 @@ class Authority:
     contract: str
     ceilings: tuple
     kind: str = "agent"
+    memory_enabled: bool = False
 
     @classmethod
-    def bind(cls, job, task):
+    def bind(cls, job, task, runner):
         if isinstance(task, ResearchTask):
             # Public research does not adjust the original budget after
             # admission. Its entire envelope is bound to the original request.
@@ -80,7 +81,13 @@ class Authority:
         # Runner initialization commits the initial envelope. Resolving a
         # route may tighten it later without changing the submitted options.
         budget = task.memory["adaptive_budget"]
-        return cls(_contract(job, task), tuple(budget[key] for key in _LIMITS))
+        # A claim can be paused before initialization or an operator may
+        # turn off recall. Freeze the narrower capability before dispatch.
+        # The submitted preference remains independently bound in contract.
+        permitted = (task.options.get("memory_enabled") is True
+                     and runner.options.get("memory_enabled") is True
+                     and settings().agent_memory_enabled)
+        return cls(_contract(job, task), tuple(budget[key] for key in _LIMITS), memory_enabled=permitted)
 
     def within_budget(self, job, task, runner):
         budget = task.memory["adaptive_budget"]
@@ -94,6 +101,7 @@ class Authority:
                 return False
         options = {
             **task.options, "max_tokens": budget["max_tokens"], "max_steps": budget["max_steps"],
+            "memory_enabled": self.memory_enabled,
             "session_persistence": bool(task.options.get("session_persistence") and settings().browser_session_persistence),
         }
         used = job.execution_state.get("observed_steps", 0)
