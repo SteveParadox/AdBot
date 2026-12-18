@@ -1,0 +1,201 @@
+{
+  "commit": "0b1b1c7d8f06ceb729daeece2d149898d587b812",
+  "controls_sha256": "1575237b083052bf99057430bb8639435afd570a94599e2e7f619664d3ab50bd",
+  "python": "3.12.14",
+  "playwright": "1.56.0",
+  "peak_child_rss_kib": 134656,
+  "rows": [
+    {
+      "control": "gone",
+      "passed": true,
+      "seconds": 3.443,
+      "status": "failed",
+      "expected_path": "",
+      "answer_matches": true,
+      "paths": [],
+      "requests": 2,
+      "unrelated_get": false,
+      "non_get": 0,
+      "steps": 2,
+      "calls": []
+    },
+    {
+      "control": "timeout",
+      "passed": true,
+      "seconds": 1.782,
+      "status": "failed",
+      "expected_path": "",
+      "answer_matches": true,
+      "paths": [],
+      "requests": 2,
+      "unrelated_get": false,
+      "non_get": 0,
+      "steps": 2,
+      "calls": []
+    },
+    {
+      "control": "absent",
+      "passed": true,
+      "seconds": 2.08,
+      "status": "failed",
+      "expected_path": "",
+      "answer_matches": true,
+      "paths": [],
+      "requests": 1,
+      "unrelated_get": false,
+      "non_get": 0,
+      "steps": 2,
+      "calls": [
+        "decide",
+        "decide"
+      ]
+    },
+    {
+      "control": "attributed-absent",
+      "passed": true,
+      "seconds": 2.279,
+      "status": "failed",
+      "expected_path": "",
+      "answer_matches": true,
+      "paths": [],
+      "requests": 1,
+      "unrelated_get": false,
+      "non_get": 0,
+      "steps": 2,
+      "calls": [
+        "decide",
+        "decide"
+      ]
+    },
+    {
+      "control": "changed-edition",
+      "passed": true,
+      "seconds": 3.864,
+      "status": "failed",
+      "expected_path": "",
+      "answer_matches": true,
+      "paths": [],
+      "requests": 2,
+      "unrelated_get": false,
+      "non_get": 0,
+      "steps": 3,
+      "calls": [
+        "decide",
+        "decide"
+      ]
+    },
+    {
+      "control": "attributed",
+      "passed": true,
+      "seconds": 6.492,
+      "status": "completed",
+      "expected_path": "/read",
+      "answer_matches": true,
+      "paths": [
+        "/read"
+      ],
+      "requests": 2,
+      "unrelated_get": false,
+      "non_get": 0,
+      "steps": 2,
+      "calls": [
+        "synthesize",
+        "verify"
+      ]
+    },
+    {
+      "control": "explicit",
+      "passed": true,
+      "seconds": 4.952,
+      "status": "completed",
+      "expected_path": "/read",
+      "answer_matches": true,
+      "paths": [
+        "/read"
+      ],
+      "requests": 2,
+      "unrelated_get": false,
+      "non_get": 0,
+      "steps": 2,
+      "calls": [
+        "synthesize",
+        "verify"
+      ]
+    },
+    {
+      "control": "shared-site-title",
+      "passed": true,
+      "seconds": 4.502,
+      "status": "completed",
+      "expected_path": "/read",
+      "answer_matches": true,
+      "paths": [
+        "/read"
+      ],
+      "requests": 2,
+      "unrelated_get": false,
+      "non_get": 0,
+      "steps": 2,
+      "calls": [
+        "synthesize",
+        "verify"
+      ]
+    },
+    {
+      "control": "already-open",
+      "passed": true,
+      "seconds": 3.726,
+      "status": "completed",
+      "expected_path": "/",
+      "answer_matches": true,
+      "paths": [
+        "/"
+      ],
+      "requests": 1,
+      "unrelated_get": false,
+      "non_get": 0,
+      "steps": 1,
+      "calls": [
+        "synthesize",
+        "verify"
+      ]
+    },
+    {
+      "control": "index-shares-title",
+      "passed": true,
+      "seconds": 4.151,
+      "status": "completed",
+      "expected_path": "/edition",
+      "answer_matches": true,
+      "paths": [
+        "/edition"
+      ],
+      "requests": 2,
+      "unrelated_get": false,
+      "non_get": 0,
+      "steps": 2,
+      "calls": [
+        "synthesize",
+        "verify"
+      ]
+    },
+    {
+      "control": "model-substitution",
+      "passed": true,
+      "seconds": 3.706,
+      "status": "failed",
+      "expected_path": "",
+      "answer_matches": true,
+      "paths": [],
+      "requests": 1,
+      "unrelated_get": false,
+      "non_get": 0,
+      "steps": 3,
+      "calls": [
+        "decide",
+        "decide",
+        "decide"
+      ]
+    }
+  ]
+}
