@@ -8,7 +8,7 @@ from hashlib import sha256
 import re
 from uuid import uuid4
 
-from ...agent.research import lookup_excerpts
+from ...agent.research import evidence_key, evidence_reference, lookup_excerpts
 from ...agent.review_protocol import digest
 from . import field_lookup as lookup
 
@@ -54,10 +54,10 @@ def _fixture(case, field, shape, seed):
     if case == "more_work":
         prompt += " Also provide the renewal date."
     url = "https://catalog.invalid/item"
-    ref = "dom-" + sha256((url + "\0" + text + "\0").encode()).hexdigest()[:24]
     location = "root:0/block:7/offset:0" if case == "different_location" else "root:0/block:2/offset:0"
     item = {"quote": text, "heading": heading, "row": False, "location": location}
     block = {**item, "method": "rendered_dom"}
+    ref = evidence_reference(evidence_key(url, block, heading))
     row = {**item, "id": ref, "step_id": 31, "url": url, "extraction_method": "rendered_dom",
            "source_title": heading, "content_fingerprint": sha256(text.encode()).hexdigest()}
     lines = [text, f"Z{seed[11:20]}: {'321' if value != '321' else '924'}"]

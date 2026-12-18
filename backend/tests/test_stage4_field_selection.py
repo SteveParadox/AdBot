@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from app.agent.research import capture_evidence, evidence_key, evidence_reference
 from app.cognition.skills import field_lookup as lookup
 from app.cognition.skills import field_validation as validation
 from app.cognition.skills.contracts import lookup_dispatch_stamp
@@ -26,11 +27,27 @@ def observed(label="Meter code", value="LO-070", subject="Dry Creek"):
                                     "blocking_modal": False, "evidence_cache_hit": False,
                                     "withheld_sensitive": 0, "changed_during_inspection": 0, "blocked_frames": 0,
                                     "frames_observed": 0, "frame_timeouts": 0, "open_shadow_roots": 0}}
-    row = {"id": "dom-" + sha256((url + "\0" + quote + "\0").encode()).hexdigest()[:24],
+    row = {"id": evidence_reference(evidence_key(url, chunk, subject)),
            "quote": quote, "step_id": step, "url": url, "location": chunk["location"], "source_title": subject,
            "heading": subject, "extraction_method": "rendered_dom", "row": False,
            "content_fingerprint": sha256(quote.encode()).hexdigest()}
     return page, [row], step
+
+
+def test_live_capture_and_recipe_share_the_same_owner_bound_identity():
+    page, _, step = observed()
+    block, = page["research_chunks"]
+    block["entities"] = []
+    evidence = []
+    assert capture_evidence(page, evidence, step, [], [QUESTION]) == 1
+    row, = evidence
+    assert lookup.read(QUESTION, page, evidence, step).reference == row["id"]
+    legacy = "dom-" + sha256((page["url"] + "\0" + block["quote"] + "\0").encode()).hexdigest()[:24]
+    assert lookup.read(QUESTION, page, [{**row, "id": legacy}], step) is None
+    other = observed(subject="West Lake")[1][0]
+    assert other["id"] != row["id"]
+    assert lookup.read(QUESTION, page, [{**row, "id": other["id"]}], step) is None
+    assert lookup.read(QUESTION, page, [{**row, "item_name": "West Lake"}], step) is None
 
 
 @pytest.mark.parametrize(("first", "same", "different", "kind"), [

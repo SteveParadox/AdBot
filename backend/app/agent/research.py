@@ -434,6 +434,15 @@ def evidence_scope(row, title=""):
     return row.get("item_name", "")
 
 
+def evidence_key(url, row, title=""):
+    """The same captured identity binds deduplication, citations and skill validation."""
+    return url.split("#", 1)[0], row["quote"], evidence_scope(row, title)
+
+
+def evidence_reference(key):
+    return "dom-" + hashlib.sha256("\0".join(key).encode()).hexdigest()[:24]
+
+
 def rendered_context(chunk, title):
     """Keep a field's provenance intact on both discovery and manual selection."""
     return {"heading": chunk.get("heading", ""), "source_title": title,
@@ -449,14 +458,14 @@ def capture_evidence(observation, store, step_id, entities, criteria, *, max_rec
     if not usable_document(observation.get("http_status")):
         return 0
     url = observation["url"]
-    seen = {(source["url"].split("#", 1)[0], source["quote"], evidence_scope(source)) for source in store}
+    seen = {evidence_key(source["url"], source) for source in store}
     quotes = {(source["quote"], tuple(sorted(source.get("entities", []))), evidence_scope(source)) for source in store}
     added = 0
     warnings = _field_warnings(observation.get("research_chunks", ()), criteria)
     batch_limit = max(8, sum(bool(chunk.get("ranked_item") or chunk.get("collection_item")) for chunk in observation.get("research_chunks", ())))
     for chunk in observation.get("research_chunks", ()):
         quote = chunk["quote"]
-        key = (url.split("#", 1)[0], quote, evidence_scope(chunk, observation.get("title", "")))
+        key = evidence_key(url, chunk, observation.get("title", ""))
         context = " ".join((observation.get("title", ""), chunk.get("heading", ""), urlsplit(url).path))
         # Context can establish candidate relevance, never semantic verification.
         hints = [item for item in criteria if topical_match(item, quote) or (
@@ -477,8 +486,7 @@ def capture_evidence(observation, store, step_id, entities, criteria, *, max_rec
                     alternatives.append({"url": url, "step_id": step_id, "retrieved_at": time.time()})
         if key in seen or quote_scope in quotes or not relevant:
             continue
-        digest = hashlib.sha256("\0".join(key).encode()).hexdigest()[:24]
-        store.append({"id": f"dom-{digest}", "url": url, "quote": quote, "step_id": step_id,
+        store.append({"id": evidence_reference(key), "url": url, "quote": quote, "step_id": step_id,
                       "entities": chunk["entities"], **rendered_context(chunk, observation.get("title", "")),
                       "retrieved_at": time.time(), "content_fingerprint": hashlib.sha256(quote.encode()).hexdigest(),
                       "verification_status": "candidate", "task_relevance": len(hints),

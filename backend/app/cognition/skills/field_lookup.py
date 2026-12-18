@@ -9,6 +9,7 @@ from hashlib import sha256
 import re
 from urllib.parse import urlsplit
 
+from ...agent.research import evidence_key, evidence_reference
 from ...agent.review_protocol import digest
 from ...agent.routing import factual_question, task_text_only
 from ...public_urls import sensitive_url
@@ -16,7 +17,7 @@ from ...research.integrity import UNITS, adjacent_field_conflict, ordered_field_
 from ..memory.screening import screened
 
 
-ENGINE = "literal-field-v3"
+ENGINE = "literal-field-v4"
 PERMISSION = "propose_observed_field_for_verification"
 CAPABILITY = "rendered_field"
 BUDGET = {"proposals": 1, "references": 1, "observations": 1, "fields": 12, "characters": 4000}
@@ -193,7 +194,8 @@ def read(objective, observation, evidence, step_id):
         return None
     block, row = blocks[0], references[0]
     location = block.get("location")
-    identifier = "dom-" + sha256((url + "\0" + quote + "\0").encode()).hexdigest()[:24]
+    identity = evidence_key(url, block, subject)
+    identifier = evidence_reference(identity)
     if (block.get("method") != "rendered_dom" or block.get("row") is not False
             or block.get("heading") != subject or not isinstance(location, str)
             or not re.fullmatch("root:0/block:[0-9]{1,4}/offset:0", location)
@@ -201,7 +203,7 @@ def read(objective, observation, evidence, step_id):
             or row.get("extraction_method") != "rendered_dom" or row.get("row") is not False
             or row.get("heading") != subject or row.get("source_title") != subject
             or row.get("content_fingerprint") != sha256(quote.encode()).hexdigest()
-            or row.get("location") != location):
+            or row.get("location") != location or evidence_key(url, row) != identity):
         return None
     # Apparent alternatives, competing metadata and stale-step observations
     # remain available to the standard selector and verifier.
