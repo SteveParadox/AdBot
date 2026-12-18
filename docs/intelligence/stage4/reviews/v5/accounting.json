@@ -1,0 +1,144 @@
+{
+  "installation": {
+    "python": "3.12.14",
+    "system": "Linux",
+    "machine": "x86_64",
+    "files": [
+      {
+        "revision": "a51e07b524299e309dd2b88d48b0cfa2bd9ec598",
+        "file": "tokenizer.json",
+        "bytes": 3583228,
+        "sha256": "6c8aaa9a542084f2457eab775d4eeb51f92a70c0fd9de28d5edb0ddec3c08d30"
+      },
+      {
+        "revision": "a51e07b524299e309dd2b88d48b0cfa2bd9ec598",
+        "file": "model_quantized.onnx",
+        "bytes": 398075859,
+        "sha256": "4fcd879d3433e2fff506ac86221b4656f6a960653752ee87d087efd3a64cc128"
+      },
+      {
+        "revision": "a150876415327c80daeff35ca6f68f5ed8cf5c24",
+        "file": "tokenizer.json",
+        "bytes": 8656624,
+        "sha256": "5124ef2ead1a10a717703bc436de7f353da76d6340e4587719b42b1693707964"
+      },
+      {
+        "revision": "a150876415327c80daeff35ca6f68f5ed8cf5c24",
+        "file": "model_quint8_avx2.onnx",
+        "bytes": 87377068,
+        "sha256": "21b14751a95520953bfcc607ceeb617de7cbeaeb6d60f4c8966716c743985337"
+      },
+      {
+        "revision": "b5c6e9da73abc3711f593f705371cdbe9e0fe422",
+        "file": "tokenizer.json",
+        "bytes": 8649139,
+        "sha256": "305674b4d785287feecfb5f73f24aa75e9b57c87c579cfe24fbd207987d4b4c4"
+      },
+      {
+        "revision": "b5c6e9da73abc3711f593f705371cdbe9e0fe422",
+        "file": "model_quantized.onnx",
+        "bytes": 87245802,
+        "sha256": "15ef19a6de90be7d52b627f2c784107bd806e64826450f41fb75fa4f0179ab30"
+      }
+    ],
+    "bytes": 593587720,
+    "dependencies": {
+      "numpy": "2.2.6",
+      "onnxruntime": "1.22.1",
+      "tokenizers": "0.22.2",
+      "coloredlogs": "15.0.1",
+      "filelock": "4.6.1",
+      "flatbuffers": "26.12.11",
+      "fsspec": "2026.9.0",
+      "hf-xet": "1.8.2",
+      "huggingface_hub": "1.33.0",
+      "humanfriendly": "10.1",
+      "mpmath": "1.3.0",
+      "protobuf": "7.37.0",
+      "PyYAML": "6.0.5",
+      "sympy": "1.14.0",
+      "tqdm": "4.70.2"
+    }
+  },
+  "bytes": [
+    {
+      "suffix": 0,
+      "reported_record_bytes": 846,
+      "limit_bytes": 4096,
+      "records_json_utf8": 921,
+      "state_json_utf8": 1680,
+      "complete": true
+    },
+    {
+      "suffix": 500,
+      "reported_record_bytes": 1846,
+      "limit_bytes": 4096,
+      "records_json_utf8": 2921,
+      "state_json_utf8": 3681,
+      "complete": true
+    },
+    {
+      "suffix": 900,
+      "reported_record_bytes": 2646,
+      "limit_bytes": 4096,
+      "records_json_utf8": 4521,
+      "state_json_utf8": 5281,
+      "complete": true
+    },
+    {
+      "suffix": 1250,
+      "reported_record_bytes": 3346,
+      "limit_bytes": 4096,
+      "records_json_utf8": 5921,
+      "state_json_utf8": 6681,
+      "complete": true
+    },
+    {
+      "suffix": 1450,
+      "reported_record_bytes": 3746,
+      "limit_bytes": 4096,
+      "records_json_utf8": 6721,
+      "state_json_utf8": 7481,
+      "complete": true
+    }
+  ],
+  "local": {
+    "first_reserved": 20,
+    "ordinary": {
+      "pairs": 4,
+      "result_pairs": 4,
+      "complete": true,
+      "predictions": [
+        "match",
+        "excluded"
+      ]
+    },
+    "resumed_after_settlement": {
+      "pairs": 4,
+      "result_pairs": null,
+      "complete": true,
+      "predictions": [
+        "match",
+        "excluded"
+      ]
+    }
+  },
+  "provider_disabled": {
+    "classification_calls": 1,
+    "checkpointed": [
+      0,
+      0,
+      1
+    ],
+    "refusal": "ModelError",
+    "local_pairs": 0
+  },
+  "both_disabled": {
+    "classification_calls": 1,
+    "checkpointed": [
+      1
+    ],
+    "refusal": "ModelError",
+    "local_pairs": 0
+  }
+}
