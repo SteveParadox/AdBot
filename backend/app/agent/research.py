@@ -180,9 +180,10 @@ def _field_warnings(chunks, criteria):
     if len(chunks) < 2 or not criteria:
         return set()
     focus = set().union(*(topic_terms(rule) for rule in criteria))
-    fields = [c for c in chunks[:200] if field_excerpt(c) and ":" in c["quote"]]
+    visible = [c for c in chunks[:200] if c.get("method", "rendered_dom") == "rendered_dom"]
+    fields = [c for c in visible if field_excerpt(c) and ":" in c["quote"]]
     targets = [c for c in fields if _field_match(focus, c["quote"])][:12]
-    return {id(other) for c in targets for other in fields
+    return {id(other) for c in targets for other in visible
             if c is not other and c.get("heading") == other.get("heading")
             and adjacent_field_conflict(c["quote"], other["quote"])}
 
@@ -253,10 +254,12 @@ def ranked_chunks(chunks, objective, title, entities=(), criteria=(), *, prefer_
     title_terms = terms(title)
     title_entities = [entity for entity in entities if terms(entity) <= title_terms]
     output = []
+    warnings = _field_warnings(chunks, (objective, *criteria))
     for chunk in chunks:
         quote = chunk["quote"]
         body = terms(quote)
-        if len(body) < (2 if chunk.get("row") or field_excerpt(chunk) else 4):
+        warning = id(chunk) in warnings
+        if not warning and len(body) < (2 if chunk.get("row") or field_excerpt(chunk) else 4):
             continue
         heading = chunk["heading"]
         section = terms(heading)
@@ -268,10 +271,10 @@ def ranked_chunks(chunks, objective, title, entities=(), criteria=(), *, prefer_
         hits = target & research_terms(quote)
         topical_hits = topic_terms(objective) & research_terms(quote)
         score = 3 * len(hits) + 8 * len(topical_hits) + len(target & query_context) + 3 * len(matched)
-        if hits or matched or topical_hits or len(target & query_context) >= 2:
+        if warning or hits or matched or topical_hits or len(target & query_context) >= 2:
             # A long description may repeat the subject many times. Do not let
             # that fill the capture window before requested fields are seen.
-            priority = bool(prefer_fields and topical_hits and field_excerpt(chunk))
+            priority = warning or bool(prefer_fields and topical_hits and field_excerpt(chunk))
             output.append(((priority, score), {**chunk, "entities": matched}))
     ranked = [item for _, item in sorted(output, key=lambda pair: pair[0], reverse=True)]
     leaders = []

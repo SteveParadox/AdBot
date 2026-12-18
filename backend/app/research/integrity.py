@@ -579,7 +579,9 @@ _ADVERSE_FIELD = re.compile(
     r"\b(?:withdrawn|void(?:ed)?|invalid(?:ated)?|revoked|retracted|uncertain|unconfirmed|unverified|"
     r"erroneous|wrong|errata|incorrect|false|inaccurate|disputed|questionable|missing|unreliable|"
     r"deprecated|superseded|replaced|provisional|outdated|obsolete|expired|rejected|cancelled|canceled|"
-    r"discard(?:ed)?|ignore(?:d)?|misprint|in error|no longer|instead of|rather than|do not use)\b"
+    r"discard(?:ed)?|ignore(?:d)?|misprint(?:ed)?|in error|no longer|instead of|rather than|do not use|"
+    r"erratum|errors?|replac(?:e[sd]?|ing)|delet(?:e[sd]?|ing)|remov(?:e[sd]?|ing)|retired|"
+    r"placeholders?|dummy|incomplete|prohibited|unassigned|supersedes?)\b"
 )
 
 
@@ -607,14 +609,23 @@ def adjacent_field_conflict(quote: str, other: str) -> bool:
     key, sep, description = row.partition(":")
     key = " ".join(re.findall(r"[^\W_]+", key))
     description = description.strip() if sep else row
-    if re.fullmatch(r"(?:record |document |field |data )?(?:corrections?|errata|retractions?|amendments?)", key):
+    if re.fullmatch(r"(?:record |document |field |data )?(?:corrections?|errata|erratum|retractions?|amendments?)", key):
         return description.strip(" .") not in {"none", "no", "n/a", "0", "not applicable"}
     # A scoped counterstatement can refer to the label, the literal value
     # or the whole record. Keep unrelated statuses outside this decision.
     names_field = re.search(r"(?<!\w)" + re.escape(field) + r"(?!\w)", row)
-    names_value = len(value) >= 3 and re.search(r"(?<!\w)" + re.escape(value) + r"(?!\w)", description)
+    names_value = re.search(r"(?<![\w.-])" + re.escape(value) + r"(?![\w-]|\.\d)", description)
+    if len(value) < 3 and names_value:
+        # Short numbers and initials recur in unrelated attributes.
+        # Bind them through an explicit reference to a value or change.
+        before, after = description[:names_value.start()], description[names_value.end():]
+        names_value = (re.search(r"\b(?:value|entry|code|number|replaces?|instead of|discard|ignore)\s*$", before)
+                       or re.match(r"\s+(?:was|is|has been|must be|should be)\s+", after))
     status = _RECORD_SCOPE.fullmatch(key) if sep else None
-    record = re.search(r"\b(?:record|document|entry|data|report|publication|listing|source)\b", description)
+    if not names_field and re.search(r"\b(?:note|comment|notice|remark|warning)\b", key):
+        tokens = set(re.findall(r"\w+", field))
+        names_field = bool(tokens and tokens <= set(re.findall(r"\w+", row)))
+    record = re.search(r"\b(?:record|document|entry|data|report|publication|listing|source)\b", row)
     if not (names_field or names_value or status or record):
         return False
     if status and description.strip(" .") in {"0", "no", "low", "unknown", "failed"}:
