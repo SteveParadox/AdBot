@@ -154,3 +154,20 @@ There were three exact repeats without intervening writes in the same SQLAlchemy
 
 * The first optimization to investigate is avoiding an extra empty-page read for a known exhausted bounded selection or a short final batch. Retain the current dataset version, record scope, authorization, pause, cost, lease and publication checks. An exactly full page with no known selection length needs evidence of exhaustion.
 * A more delicate option is to reuse already locked rows strictly inside the selection transaction. The second admission must still check elapsed time and cancellation, and must detect a changed assignment even when no assignment row existed on the first read. This needs proof on PostgreSQL and SQLite, including lock waits and expiry. No check was removed in this study.
+
+## Diagnosis after cancellation and interruption
+
+Reviewing the matched controls showed that a correct terminal status could still have a misleading explanation. A cancellation arriving before the first recovery could carry an error claiming that all retries had been used. An interrupted write with a pending receipt could lose its uncertainty label after a later observation. An overdue export could be diagnosed as an export options problem.
+
+The separate [diagnosis comparison](diagnosis.json) ran identical backend cases on the combined candidate and on `dff419792a101472e1704063a869b6ec333e3da1`. These are targeted regression checks designed after investigating the failures. They are excluded from the earlier 280 deliveries and eight interruption attempts.
+
+| Required behavior | Combined before | Diagnosis correction |
+|---|---:|---:|
+| Cancel without stale errors or retry advice across four job types and two retry counts | 0/8 | 8/8 |
+| Requeue ordinary worker loss only until recovery is exhausted | 0/1 | 1/1 |
+| Preserve uncertain effects across cancellation or exhaustion | 2/8 | 8/8 |
+| Distinguish an unexecuted approval from a confirmed receipt | 0/1 | 1/1 |
+| Diagnose a real overdue redelivery as a timeout while retaining export format diagnostics | 0/1 | 1/1 |
+| Total | 2/19 | 19/19 |
+
+A clean requested cancellation now clears obsolete failure and retry advice. An interrupted effect retains its disclosure and receipts even if cancellation takes precedence in the terminal status. A recovery stop after the last permitted retry identifies the worker recovery stage. The delivery retry counter and authority to retry did not change. These checks included no real external writes. The 259-test local regression command is recorded in the [ledger](LEDGER.md). The performance measurements above still describe the frozen application commits, before this final diagnosis correction.

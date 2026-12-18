@@ -75,3 +75,22 @@ python -m pytest -q --tb=short -m 'not browser' \
 * 07:03 UTC, `a353433ecf52675b34679f969b3730c37870241a` defined [statement attribution](STATEMENTS.md). The direct-export instrumentation was committed at `5d2ff2b44a6c18ee45661988f50cddd1e3b21d37`.
 * 07:04–07:05 UTC, the [intermediate-loss observation](scratch.jsonl) on `6a116555` passed all eight checks. One unreferenced partial file remained after recovery and was removed when cleanup ran just after the test lifetime elapsed.
 * 07:05–07:06 UTC, [direct export measurements](statements.jsonl) recorded 59, 71, 98 and 98 statements respectively on the four frozen snapshots. All direct delivery checks passed. The main total included one incidental configuration-watcher query. The last two revisions each recorded three repeated reads under the same SQLAlchemy transaction.
+
+## Correcting the separate lease-loss diagnosis
+
+The branch `study-recovery-reason` starts at the joint candidate `6a1165556c9dbbd5d5c7d657c803e6ec2157e358`. The only runtime commit here is `dff419792a101472e1704063a869b6ec333e3da1`. The [replay guide](REPLAY.md) documents the matched test setup.
+
+* 06:55–06:56 UTC, initial local tests reported 14 failures and two passes. Two initial test defects were corrected. The research fixture must omit its website and the repeated-recovery assertion must account for prior deliveries. After fixing both fixture issues, the initial 16 cases still had 14 genuine diagnosis failures. Eight clean cancellations reported a retry-limit error.
+* 06:56–06:58 UTC, recovery now supplies the reason for stopping to the existing diagnostic function. The first 16 cases passed, then 19/19 including damaged receipts and unexecuted approvals. The final deadline control then replaced a direct diagnostic call with an actual worker redelivery.
+* 06:58–07:02 UTC, the broad local command below passed 259 tests in 192.20 seconds. Nine browser-marked tests were deselected. Ruff passed on all three changed files. These tests used SQLite without a live provider or service.
+* 07:06 UTC, the final identical cases were replayed in fresh Git archives, preserving the original candidate. The [results](diagnosis.json) show 2/19 before and 19/19 after. Only the assertion status and case identifier are retained per case. The pre-change nonzero exit was expected.
+
+~~~sh
+python -m pytest -q --tb=short -m 'not browser' \
+  tests/test_lease_outcomes.py tests/test_queue_contention.py tests/test_stage4_lease_coordination.py \
+  tests/test_stage4_assignment_recovery.py tests/test_stage4_release_batch.py \
+  tests/test_stage4_release_order.py tests/test_stage4_redelivery.py tests/test_worker_cancellation.py \
+  tests/test_export_recovery.py tests/test_reliability_features.py tests/test_effect_receipts.py \
+  tests/test_agent_robustness.py tests/test_automation.py
+ruff check app/jobs.py app/failures.py tests/test_lease_outcomes.py
+~~~
