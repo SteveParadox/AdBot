@@ -187,12 +187,13 @@ DOM = r"""(state,budget) => {
  const roots=[[document,0]],elements=[],sensitive_values=[];
  const scan={forms:new WeakMap(),modal};
  const end=performance.now()+500;
- let visited=0,limited=false;
+ let visited=0,limited=false,deadline=false;
  for(let i=0;i<roots.length;i++){
    const [root,depth]=roots[i];
    const walker=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT);
    for(let e=walker.nextNode();e;e=walker.nextNode()){
-     if(visited>=budget.nodes||elements.length>=budget.controls||performance.now()>end){limited=true;break;}
+     if(visited>=budget.nodes||elements.length>=budget.controls){limited=true;break;}
+     if(performance.now()>end){limited=true;deadline=true;break;}
      visited++;
      if(e.shadowRoot){
        if(depth<4&&roots.length<33)roots.push([e.shadowRoot,depth+1]);
@@ -205,7 +206,7 @@ DOM = r"""(state,budget) => {
      elements.push({...item,index:elements.length,identity:state.nodes.get(e),shadow_depth:depth,
                     association:item.sensitive?null:bindings(e,state,formVersions)});
    }
-   if(limited&&(visited>=budget.nodes||elements.length>=budget.controls||performance.now()>end))break;
+   if(limited&&(visited>=budget.nodes||elements.length>=budget.controls||deadline))break;
  }
  state.controlCount=limited?null:elements.length;
  // The viewport is a sample of intersecting rendered text runs, not the
@@ -231,7 +232,7 @@ DOM = r"""(state,budget) => {
  return {source_url:location.href,title:document.title,text:(scope?.innerText||'').slice(0,12000),viewport_text:viewport.slice(0,6000),
  viewport_limited:viewport_limited||viewport.length>6000,blocking_modal:modal.present,
  headings:Array.from(headingScope?.querySelectorAll('h1,h2,h3,[role=heading]')||[]).slice(0,30).map(e=>e.textContent.slice(0,200)),elements,
- candidate_limit:limited,sensitive_values,visited,open_shadow_roots:roots.length-1,
+ candidate_limit:limited,...(deadline?{control_deadline:true}:{}),sensitive_values,visited,open_shadow_roots:roots.length-1,
  scroll:{y:Math.round(scrollY),height:document.documentElement.scrollHeight,viewport:innerHeight,at_end:scrollY+innerHeight>=document.documentElement.scrollHeight-5}};
 }""".replace("ACTIVE_MODAL", ACTIVE_MODAL).replace("METADATA_FUNCTION", METADATA).replace(
     "RELATION_IDENTITY", RELATION_IDENTITY
