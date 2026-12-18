@@ -52,4 +52,3 @@ def test_shared_event_does_not_borrow_a_different_attribute():
     objective = "When and where did the Linnet prototype launch?"
     claims, rows = fixture("The Linnet prototype launch was in 1985.", "The Linnet prototype was retired in Bern.")
     assert coverage_gaps(objective, [], claims, rows)
-

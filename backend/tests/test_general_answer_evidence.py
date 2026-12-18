@@ -51,4 +51,3 @@ async def test_general_route_needs_the_requested_fact(client, target, agent_conf
     assert publishable(result, worker.memory)
     worker.memory["planning"]["specification"]["objective"] = "When did Cedar City reopen?"
     assert not publishable(result, worker.memory)
-

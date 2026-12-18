@@ -101,4 +101,3 @@ class TableField:
                 return False
         match = _TOTAL.fullmatch(normalized(self.value))
         return bool(match and terms(match[1]) == facet.subject and facet.subject)
-

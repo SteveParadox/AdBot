@@ -187,4 +187,3 @@ async def test_visible_primary_owner_is_bound_to_single_record_not_neighboring_t
                     assert covered(goal, cost[0])
         finally:
             await browser.close()
-
