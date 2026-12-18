@@ -28,3 +28,30 @@ done
 ```
 
 The earlier PostgreSQL run intentionally exits nonzero when the database aborts recovery. Physical row order depends on storage, schema, query planner and prior updates. The test checks that both operations succeed regardless of that order. A single successful run does not establish that every possible interleaving is safe.
+
+## Recovery of multiple expired owners
+
+I then varied which owner held the resources. A crawl held the domain needed by a new agent. An expired agent on a different domain held the agent slot. The claimant acquired the agent slot while the supervisor processed both expired jobs. With the crawl first, PostgreSQL aborted recovery with SQLSTATE `40P01` even after each delivery's rows were locked in the correct order. The transaction still held the crawl's domain while it waited to release the old agent's slot. With the agent first, both operations finished. SQLite serialized both cases.
+
+The regression at `9f0c4e1a82e1042c1937cf6cb1bebffc4dd45605` runs the two expiry orders and verifies the new holder, both expired owners and their retry counts. At `815a20bc7ce8c92f6d8d3ca9436ba8e793aef2fe`, the scan reads only candidate identifiers and observed tokens. Each candidate has a separate recovery transaction. Its conditional update still requires the observed token, a leased status and an expired deadline. After acquiring the job the supervisor reads the current job state and policy. It records the recovery decision and releases that delivery's resources together. A later failure cannot undo an earlier successful recovery. Each expired job now requires a separate transaction, while an empty scan avoids reading policy or full job state.
+
+The raw reports are `batch-before-*.json`, `batch-after-*.json` and `combined-v3-*.json`. The combined version adds both multi-owner cases to the v2 workload. The targeted and combined replays exercise the same cases, so their counts are reported separately.
+
+| Engine | Two-owner cases before | Two-owner cases after | Combined v3 | Combined time |
+| --- | ---: | ---: | ---: | ---: |
+| SQLite 3.53.1 | 2/2 | 2/2 | [67/67](combined-v3-sqlite.json) | 15.097 s |
+| PostgreSQL 17.12 | 1/2 | 2/2 | [69/69](combined-v3-postgres.json) | 49.372 s |
+
+Every combined test ran without a skip. I checked that the recorded digests matched the six test modules and that all names from the v2 and two-owner suites appeared exactly once. The four delayed heartbeat trials still rejected stale reviews, and all eight cleanup trials across the engines retained the winning holder's resources. These are synthetic race regressions, with fixtures and deliberate waits included in the time measurements. Neither the fixtures nor the two engines represent separate autonomous objectives.
+
+```bash
+script=docs/intelligence/stage4/lease-review/replay.py
+before=aaaab2fc94d1f8d2a7154a9266497b3d2a4e3e6a
+after=815a20bc7ce8c92f6d8d3ca9436ba8e793aef2fe
+for engine in sqlite postgres
+do
+  python -B "$script" "$before" --database "$engine" --batch
+  python -B "$script" "$after" --database "$engine" --batch
+  python -B "$script" "$after" --database "$engine" --combined v3
+done
+```

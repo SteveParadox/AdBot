@@ -1,5 +1,7 @@
 # Follow-up delivery and pause tests
 
+For the later database cleanup fixes and the full combined suite, see [the cleanup order replay](release.md).
+
 ## Missing reservations and paused recovery
 
 The extended repair at `d9cc4efcb76f195a739fe181d6a8b82918f67fd1` synchronized live deadlines. A later review asked what would happen if a reservation expired on its own or disappeared between heartbeats. The same review checked a pause requested before lease expiry.
