@@ -5,7 +5,7 @@ membership or coverage. The existing capture, classifier and verifier remain
 authoritative. No site-specific selectors, paths or product names.
 """
 import re
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from ..document_status import usable_document
 from .contracts import Decision
@@ -136,13 +136,30 @@ def source_names(destination):
     return full, full
 
 
+def source_identity(destination, label, url):
+    """Match one complete identity. A URL suffix can corroborate, never supply missing words."""
+    full, short = source_names(destination)
+    if not full:
+        return "conflict"
+    name = source_names(label)[0]
+    leaf = unquote(urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1])
+    path = source_names(re.sub(r"\.html?$", "", leaf, flags=re.I))[0]
+    if name == full and path and full[-len(path):] == path:
+        return "full"
+    if any(set(part).intersection(short) and part not in (short, full) for part in (name, path)):
+        return "conflict"
+    if full in (name, path):
+        return "full"
+    return "short" if short in (name, path) else "unknown"
+
+
 def requested_link(observation, destination, policy, excluded):
     """Navigate only a distinct, observed destination matching the requested source."""
     if not usable_document(observation.get("http_status")) or any(
         dialog.get("visible") for dialog in observation.get("dialogs", [])
     ):
         return None
-    full, wanted = source_names(destination)
+    _, wanted = source_names(destination)
     if not wanted or not concepts(destination):
         return None
     skip = {canonical_url(url) for url in excluded} | {canonical_url(observation["url"])}
@@ -167,14 +184,13 @@ def requested_link(observation, destination, policy, excluded):
         # A generic link name may leave the identity to the path. Never
         # assemble a name from two different partial matches or ignore a
         # conflicting name, direction or version on either surface.
-        sources = [words(element.get("name") or ""), words(urlsplit(url).path)]
-        related = [tokens for tokens in sources if set(wanted).intersection(tokens)]
-        if not related:
-            continue
+        label = element.get("name") or ""
+        match = source_identity(destination, label, url)
         # An extended name can make a shorter name ambiguous, but is not
         # itself permission to choose that variant.
-        if any(tokens[-len(wanted):] != wanted and tokens[-len(full):] != full for tokens in related):
-            if any(f" {' '.join(wanted)} " in f" {' '.join(tokens)} " for tokens in related):
+        if match not in {"short", "full"}:
+            if any(f" {' '.join(wanted)} " in f" {' '.join(words(text))} "
+                   for text in (label, unquote(urlsplit(url).path))):
                 competing.add(url)
             continue
         choices.add(url)

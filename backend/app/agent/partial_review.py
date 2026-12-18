@@ -30,8 +30,8 @@ def public_partial(task):
         return partial
     criteria = task.options.get("success_criteria") or [task.objective]
     live = memory.get("evidence", [])
-    from .source_scope import supported
-    if not supported({"objective": task.objective, "success_criteria": criteria}, memory, live):
+    from .source_scope import supported as source_supported
+    if not source_supported({"objective": task.objective, "success_criteria": criteria}, memory, live):
         return source_partial(live, criteria)
     if memory.get("claim_review", {}).get("disputed"):
         return source_partial(live, criteria)

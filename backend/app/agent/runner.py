@@ -430,6 +430,9 @@ class AgentRunner(Runner):
 
         selection = Selection(decision)
         selection.add(observation, step_id)
+        name = getattr(self, "factual_destination", None)
+        if name and not selection.resolved():
+            raise ValueError("A named-source request requires a literal excerpt from its current observation")
         for item in reversed(self.memory["evidence"]):
             if selection.resolved():
                 break
@@ -453,6 +456,8 @@ class AgentRunner(Runner):
         for match in matches:
             url, source_step_id, quote = match
             context = selection.metadata(match)
+            if name:
+                context = source_scope.selection_context(self.memory, name, observation, quote)
             scope = evidence_scope({"quote": quote, **context})
             existing = known.get((url, quote, scope))
             if not context:
