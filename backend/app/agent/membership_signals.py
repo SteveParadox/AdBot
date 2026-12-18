@@ -174,6 +174,12 @@ def _terms(text):
     return {_stem(w) for w in words(text) if w not in _CONNECTIVE}
 
 
+def detail(text, seen=None):
+    """The calibrated length feature, capped even for long descriptions."""
+    terms = _terms(text) if seen is None else seen
+    return math.log1p(min(12, (len(terms) + len(words(text))) / 2))
+
+
 def _noun(subject):
     """Accept a grammatical singular/plural change, never a substring."""
     head, preposition, audience = subject.partition(" for ")
@@ -734,7 +740,7 @@ def read(item, subject):
         "scope_gap": float(missing_scope or pending),
         "denial": float(denial_signal),
         "limited_claim": float(limitation),
-        "detail": math.log1p(min(12, (len(seen) + len(words(text))) / 2)),
+        "detail": detail(text, seen),
         "promotional": float(weak),
     }
     excluded_audience = any(_excludes_audience(text, value) for value in audiences)
