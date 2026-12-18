@@ -216,6 +216,60 @@ def field_gaps(request, fields, columns):
     return not request.fields <= available
 
 
+def field_answer(instruction, observed, rows, memory):
+    """Verify a named field request against the records actually being delivered.
+
+    Page titles alone do not prove any values. Require the entire selected
+    projection, the original observed heading and each row's capture receipt.
+    This can resolve only the field question, never an additional clause.
+    """
+    from .outcomes import backed_by_capture
+    from .review_protocol import digest
+
+    if not rows or not memory:
+        return False
+    clause = re.fullmatch(r"(?:please )?(?:report|return|show|provide|give|output) "
+                          r"([^.!?;\n]+?) for ([^.!?;\n]+)\.?", instruction.strip(), re.I)
+    if not clause:
+        return False
+    fields = re.split(r",\s*(?:and )?| and | & ", clause[1], flags=re.I)
+    if not 1 <= len(fields) <= 12 or not all(_LABEL.fullmatch(name) for name in fields):
+        return False
+    required = {field_key(name) for name in fields}
+    if len(required) != len(fields):
+        return False
+    capture = memory.get("structured_capture") or {}
+    scope = capture.get("scope") or []
+    if len(scope) != 4 or not scope[2]:
+        return False
+    heading, subject = normalized(scope[2]), normalized(clause[2])
+    if not heading or subject != heading:
+        # A qualified subset requires a separate classification of the
+        # original request, with evidence from every selected record.
+        if (not capture.get("restrict_to_objective") or not subject.startswith(heading + " for ")
+                or instruction != memory["planning"]["specification"]["objective"]
+                or not re.fullmatch(r"[^\W\d_]+(?: [^\W\d_]+){0,3}", subject[len(heading) + 5:])
+                or any(r.get("classification") != "match" or not r.get("classification_evidence") for r in rows)):
+            return False
+    current = list(capture.get("records", {}).values())
+    if any(r.get("classification", "match") not in {"match", "excluded"} for r in current):
+        return False
+    expected = [r for r in current if r.get("classification", "match") == "match"]
+    if sorted(map(digest, expected)) != sorted(map(digest, rows)):
+        return False
+    for row in rows:
+        key = f"capture-{row['step_id']}"
+        source = observed.get(key)
+        if (not source or normalized(source["quote"].partition("\n")[0]) != heading
+                or not backed_by_capture(row, source, memory.get("capture_receipts", {}))):
+            return False
+        labels = row.get("observed_labels", ())
+        present = [field_key(name) for name in labels if _suitable(field_key(name), row["fields"].get(name))]
+        if any(present.count(name) != 1 for name in required):
+            return False
+    return True
+
+
 def missing_outputs(objective, criteria, result, memory, *, policy=None, dataset=None):
     """Check observed projections and authorized contributors, never prose claims."""
     from .outcomes import backed_by_capture
