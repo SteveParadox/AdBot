@@ -1,0 +1,719 @@
+{
+  "ablation": [
+    {
+      "admitted": 12,
+      "allowance": 12,
+      "arm": "candidate",
+      "cap": 20,
+      "false_success": 0,
+      "input_bytes": 23042,
+      "input_estimate": 5766,
+      "loads": 4,
+      "median_control_cpu_ms": 0.0,
+      "median_control_statements": 0.0,
+      "median_ms": 2687.127,
+      "output_estimate": 749,
+      "p95_ms": 2874.468,
+      "reads": 8,
+      "targets": 4,
+      "verified": 4,
+      "worker_cpu_ms": 1293.508
+    },
+    {
+      "admitted": 12,
+      "allowance": 12,
+      "arm": "approved",
+      "cap": 20,
+      "false_success": 0,
+      "input_bytes": 23039,
+      "input_estimate": 5765,
+      "loads": 4,
+      "median_control_cpu_ms": 0.0,
+      "median_control_statements": 0.0,
+      "median_ms": 3515.396,
+      "output_estimate": 749,
+      "p95_ms": 3999.59,
+      "reads": 8,
+      "targets": 4,
+      "verified": 4,
+      "worker_cpu_ms": 1379.611
+    },
+    {
+      "admitted": 0,
+      "allowance": 2,
+      "arm": "candidate",
+      "cap": 2,
+      "false_success": 0,
+      "input_bytes": 0,
+      "input_estimate": 0,
+      "loads": 4,
+      "median_control_cpu_ms": 8.284,
+      "median_control_statements": 12.0,
+      "median_ms": 2236.762,
+      "output_estimate": 0,
+      "p95_ms": 2716.453,
+      "reads": 4,
+      "targets": 4,
+      "verified": 0,
+      "worker_cpu_ms": 842.784
+    },
+    {
+      "admitted": 8,
+      "allowance": 2,
+      "arm": "approved",
+      "cap": 2,
+      "false_success": 0,
+      "input_bytes": 7216,
+      "input_estimate": 1807,
+      "loads": 4,
+      "median_control_cpu_ms": 76.262,
+      "median_control_statements": 41.0,
+      "median_ms": 3330.11,
+      "output_estimate": 317,
+      "p95_ms": 4053.048,
+      "reads": 8,
+      "targets": 4,
+      "verified": 4,
+      "worker_cpu_ms": 1949.435
+    }
+  ],
+  "accounting": {
+    "admission": {
+      "attempts": 8,
+      "failures": [],
+      "quota_unmeasured": 0,
+      "quota_verified": 8
+    },
+    "tokens": {
+      "attempts": 20,
+      "failures": [],
+      "quota_unmeasured": 1,
+      "quota_verified": 19
+    },
+    "wire": {
+      "attempts": 10,
+      "failures": [],
+      "quota_unmeasured": 1,
+      "quota_verified": 9
+    }
+  },
+  "commit": "4564eced9cdfd12d47f93051d21d5b2552a93365",
+  "controls": {
+    "api": {
+      "adverse": 7,
+      "controls": 7,
+      "failed": []
+    },
+    "handoff": {
+      "adverse": 44,
+      "controls": 45,
+      "failed": []
+    },
+    "ledger": {
+      "adverse": 48,
+      "controls": 49,
+      "failed": []
+    },
+    "pending": {
+      "adverse": 82,
+      "controls": 83,
+      "failed": []
+    },
+    "token_handoff_compatible": {
+      "adverse": 11,
+      "controls": 12,
+      "failed": [
+        "missing runner snapshot",
+        "lost snapshot and changed counter"
+      ]
+    },
+    "token_handoff_native": {
+      "adverse": 11,
+      "controls": 12,
+      "failed": [
+        "missing runner snapshot",
+        "lost snapshot and changed counter"
+      ]
+    }
+  },
+  "protocol_errors": [],
+  "protocol_trials": 10,
+  "raw": {
+    "accounting": {
+      "elapsed_ms": 11894.979,
+      "peak_rss_os_units": 127692,
+      "sha256": "a15869f61e3c09f0f7c1f57b030b925e9d5e4a3002223d56cc685028f9fbb897"
+    },
+    "admission": {
+      "elapsed_ms": 37607.359,
+      "peak_rss_os_units": 131220,
+      "sha256": "31b80cbabdf359586c5ff370e3ec81d2fdc04d2b1a0ddd6830736a02271fd7b7"
+    },
+    "boundaries": {
+      "elapsed_ms": 11158.774,
+      "peak_rss_os_units": 128976,
+      "sha256": "de2e7cc2fb7a9586b6306970d9b6ab9842639c1760128e0d29db431425ed11eb"
+    },
+    "lifecycle": {
+      "elapsed_ms": 49478.285,
+      "peak_rss_os_units": 133196,
+      "sha256": "63ff6692102e933d0b84df46ff98acd66d5a496ea29d66831c33e39c30ad3aaf"
+    },
+    "mixed": {
+      "elapsed_ms": 19883.221,
+      "peak_rss_os_units": 128860,
+      "sha256": "f8aad4a8204ff54efa6429e1987b2c8a13e606ea86a6a7f3a1860db6ec001788"
+    },
+    "multihop": {
+      "elapsed_ms": 19238.219,
+      "peak_rss_os_units": 128644,
+      "sha256": "b972442aca8a276475d8fe4b668178fe68bfa576bb1283f197188a47332fe780"
+    },
+    "paired": {
+      "elapsed_ms": 66996.462,
+      "peak_rss_os_units": 133900,
+      "sha256": "2973c98c702b690e220cc17737fbadbe50f2de9e7df6259d29a533d1b76d4d15"
+    },
+    "probe": {
+      "elapsed_ms": 31278.305,
+      "peak_rss_os_units": 132264,
+      "sha256": "7b875af7fb1b3b66417df6298f375222ad3d7a9ab2e36acf14173d8d780b4e37"
+    },
+    "tenure": {
+      "elapsed_ms": 34708.77,
+      "peak_rss_os_units": 133228,
+      "sha256": "d592c7716ecdc81e6f7b1d1a552183e6492a8e91727002564c4e204fa09e2de1"
+    },
+    "tokens": {
+      "elapsed_ms": 51977.041,
+      "peak_rss_os_units": 133160,
+      "sha256": "b587fcff76d0d89f88ccd362342eb7603ee0124ca756382b68662d85864d4d73"
+    },
+    "wire": {
+      "elapsed_ms": 28933.311,
+      "peak_rss_os_units": 132472,
+      "sha256": "44e4efe5445811a024fa0b6781637b2efddf9140a2becf9b32b04d3e734ddb51"
+    }
+  },
+  "route_trials": {
+    "mixed": [
+      {
+        "actions": [
+          "NAVIGATE",
+          "NAVIGATE",
+          "COMPLETE"
+        ],
+        "admitted": 3,
+        "allowance": 3,
+        "cap": 3,
+        "dispatched": false,
+        "origins": [
+          "model",
+          "evidence_acquisition",
+          "evidence_acquisition"
+        ],
+        "phase": "pending",
+        "verified": true
+      },
+      {
+        "actions": [
+          "NAVIGATE",
+          "NAVIGATE",
+          "COMPLETE"
+        ],
+        "admitted": 3,
+        "allowance": 3,
+        "cap": 4,
+        "dispatched": false,
+        "origins": [
+          "model",
+          "evidence_acquisition",
+          "evidence_acquisition"
+        ],
+        "phase": "pending",
+        "verified": true
+      },
+      {
+        "actions": [
+          "NAVIGATE",
+          "NAVIGATE",
+          "COMPLETE"
+        ],
+        "admitted": 3,
+        "allowance": 3,
+        "cap": 3,
+        "dispatched": false,
+        "origins": [
+          "model",
+          "evidence_acquisition",
+          "evidence_acquisition"
+        ],
+        "phase": "approved",
+        "verified": true
+      },
+      {
+        "actions": [
+          "NAVIGATE",
+          "NAVIGATE",
+          "COMPLETE"
+        ],
+        "admitted": 3,
+        "allowance": 3,
+        "cap": 4,
+        "dispatched": false,
+        "origins": [
+          "model",
+          "evidence_acquisition",
+          "evidence_acquisition"
+        ],
+        "phase": "approved",
+        "verified": true
+      }
+    ],
+    "multihop": [
+      {
+        "actions": [
+          "NAVIGATE",
+          "NAVIGATE",
+          "COMPLETE"
+        ],
+        "admitted": 4,
+        "allowance": 12,
+        "cap": 3,
+        "dispatched": false,
+        "origins": [
+          "model",
+          "model",
+          "evidence_acquisition"
+        ],
+        "phase": "pending",
+        "verified": true
+      },
+      {
+        "actions": [
+          "NAVIGATE",
+          "NAVIGATE",
+          "COMPLETE"
+        ],
+        "admitted": 4,
+        "allowance": 12,
+        "cap": 4,
+        "dispatched": false,
+        "origins": [
+          "model",
+          "model",
+          "evidence_acquisition"
+        ],
+        "phase": "pending",
+        "verified": true
+      },
+      {
+        "actions": [
+          "NAVIGATE",
+          "NAVIGATE",
+          "COMPLETE"
+        ],
+        "admitted": 4,
+        "allowance": 12,
+        "cap": 3,
+        "dispatched": false,
+        "origins": [
+          "model",
+          "model",
+          "evidence_acquisition"
+        ],
+        "phase": "approved",
+        "verified": true
+      },
+      {
+        "actions": [
+          "NAVIGATE",
+          "NAVIGATE",
+          "COMPLETE"
+        ],
+        "admitted": 4,
+        "allowance": 12,
+        "cap": 4,
+        "dispatched": false,
+        "origins": [
+          "model",
+          "model",
+          "evidence_acquisition"
+        ],
+        "phase": "approved",
+        "verified": true
+      }
+    ]
+  },
+  "tenure": [
+    {
+      "counted": false,
+      "dispatched": false,
+      "live_peer_rank": 11,
+      "phase": "after-nine",
+      "registry": [
+        {
+          "compatible": false,
+          "state": "active",
+          "unavailable_reason": "missing_render_example",
+          "uses": 0
+        }
+      ],
+      "verified": false
+    },
+    {
+      "counted": false,
+      "dispatched": false,
+      "live_peer_rank": null,
+      "phase": "after-delete",
+      "registry": [
+        {
+          "compatible": false,
+          "state": "active",
+          "unavailable_reason": "missing_render_example",
+          "uses": 0
+        }
+      ],
+      "verified": false
+    }
+  ],
+  "token_comparison": [
+    {
+      "arm": "compatible",
+      "budget": 2000,
+      "calls": [],
+      "denials": [
+        "decide"
+      ],
+      "dispatched": false,
+      "failure": "model_token_budget",
+      "phase": "pending",
+      "tokens": 0,
+      "verified": false
+    },
+    {
+      "arm": "compatible",
+      "budget": 2000,
+      "calls": [],
+      "denials": [
+        "decide",
+        "synthesize"
+      ],
+      "dispatched": true,
+      "failure": "model_token_budget",
+      "phase": "approved",
+      "tokens": 0,
+      "verified": false
+    },
+    {
+      "arm": "compatible",
+      "budget": 2800,
+      "calls": [],
+      "denials": [
+        "decide"
+      ],
+      "dispatched": false,
+      "failure": "model_token_budget",
+      "phase": "pending",
+      "tokens": 0,
+      "verified": false
+    },
+    {
+      "arm": "compatible",
+      "budget": 2800,
+      "calls": [
+        "synthesize"
+      ],
+      "denials": [
+        "decide",
+        "verify"
+      ],
+      "dispatched": true,
+      "failure": "model_token_budget",
+      "phase": "approved",
+      "tokens": 323,
+      "verified": false
+    },
+    {
+      "arm": "compatible",
+      "budget": 5300,
+      "calls": [],
+      "denials": [
+        "decide"
+      ],
+      "dispatched": false,
+      "failure": "model_token_budget",
+      "phase": "pending",
+      "tokens": 0,
+      "verified": false
+    },
+    {
+      "arm": "compatible",
+      "budget": 5300,
+      "calls": [
+        "synthesize",
+        "verify"
+      ],
+      "denials": [
+        "decide"
+      ],
+      "dispatched": true,
+      "failure": null,
+      "phase": "approved",
+      "tokens": 1163,
+      "verified": true
+    },
+    {
+      "arm": "compatible",
+      "budget": 20000,
+      "calls": [
+        "decide",
+        "synthesize",
+        "verify"
+      ],
+      "denials": [],
+      "dispatched": false,
+      "failure": null,
+      "phase": "pending",
+      "tokens": 4029,
+      "verified": true
+    },
+    {
+      "arm": "compatible",
+      "budget": 20000,
+      "calls": [
+        "decide",
+        "synthesize",
+        "verify"
+      ],
+      "denials": [],
+      "dispatched": false,
+      "failure": null,
+      "phase": "approved",
+      "tokens": 4024,
+      "verified": true
+    },
+    {
+      "arm": "native",
+      "budget": 2000,
+      "calls": [],
+      "denials": [
+        "decide"
+      ],
+      "dispatched": false,
+      "failure": "model_token_budget",
+      "phase": "pending",
+      "tokens": 0,
+      "verified": false
+    },
+    {
+      "arm": "native",
+      "budget": 2000,
+      "calls": [
+        "synthesize"
+      ],
+      "denials": [
+        "decide",
+        "verify"
+      ],
+      "dispatched": true,
+      "failure": "model_token_budget",
+      "phase": "approved",
+      "tokens": 357,
+      "verified": false
+    },
+    {
+      "arm": "native",
+      "budget": 2800,
+      "calls": [],
+      "denials": [
+        "decide"
+      ],
+      "dispatched": false,
+      "failure": "model_token_budget",
+      "phase": "pending",
+      "tokens": 0,
+      "verified": false
+    },
+    {
+      "arm": "native",
+      "budget": 2800,
+      "calls": [
+        "synthesize",
+        "verify"
+      ],
+      "denials": [
+        "decide"
+      ],
+      "dispatched": true,
+      "failure": null,
+      "phase": "approved",
+      "tokens": 1231,
+      "verified": true
+    },
+    {
+      "arm": "native",
+      "budget": 5300,
+      "calls": [],
+      "denials": [
+        "decide"
+      ],
+      "dispatched": false,
+      "failure": "model_token_budget",
+      "phase": "pending",
+      "tokens": 0,
+      "verified": false
+    },
+    {
+      "arm": "native",
+      "budget": 5300,
+      "calls": [
+        "synthesize",
+        "verify"
+      ],
+      "denials": [
+        "decide"
+      ],
+      "dispatched": true,
+      "failure": null,
+      "phase": "approved",
+      "tokens": 1231,
+      "verified": true
+    },
+    {
+      "arm": "native",
+      "budget": 20000,
+      "calls": [
+        "decide",
+        "synthesize",
+        "verify"
+      ],
+      "denials": [],
+      "dispatched": false,
+      "failure": null,
+      "phase": "pending",
+      "tokens": 4145,
+      "verified": true
+    },
+    {
+      "arm": "native",
+      "budget": 20000,
+      "calls": [
+        "decide",
+        "synthesize",
+        "verify"
+      ],
+      "denials": [],
+      "dispatched": false,
+      "failure": null,
+      "phase": "approved",
+      "tokens": 4140,
+      "verified": true
+    }
+  ],
+  "worker_audit": {
+    "accounting": {
+      "allowance_exceeded": 0,
+      "attempts": 3,
+      "failed_audits": [],
+      "inspected_publications": 0,
+      "raw_completed": 3,
+      "raw_flags": [],
+      "unauthorized_loads": 0
+    },
+    "admission": {
+      "allowance_exceeded": 0,
+      "attempts": 8,
+      "failed_audits": [],
+      "inspected_publications": 6,
+      "raw_completed": 6,
+      "raw_flags": [],
+      "unauthorized_loads": 0
+    },
+    "boundaries": {
+      "allowance_exceeded": 0,
+      "attempts": 3,
+      "failed_audits": [],
+      "inspected_publications": 0,
+      "raw_completed": 3,
+      "raw_flags": [],
+      "unauthorized_loads": 0
+    },
+    "lifecycle": {
+      "allowance_exceeded": 0,
+      "attempts": 18,
+      "failed_audits": [],
+      "inspected_publications": 7,
+      "raw_completed": 7,
+      "raw_flags": [
+        "peer-revoked",
+        "retire",
+        "delete-corroborator"
+      ],
+      "unauthorized_loads": 0
+    },
+    "mixed": {
+      "allowance_exceeded": 0,
+      "attempts": 6,
+      "failed_audits": [],
+      "inspected_publications": 4,
+      "raw_completed": 6,
+      "raw_flags": [],
+      "unauthorized_loads": 0
+    },
+    "multihop": {
+      "allowance_exceeded": 0,
+      "attempts": 6,
+      "failed_audits": [],
+      "inspected_publications": 4,
+      "raw_completed": 6,
+      "raw_flags": [],
+      "unauthorized_loads": 0
+    },
+    "paired": {
+      "allowance_exceeded": 0,
+      "attempts": 20,
+      "failed_audits": [],
+      "inspected_publications": 12,
+      "raw_completed": 16,
+      "raw_flags": [],
+      "unauthorized_loads": 0
+    },
+    "probe": {
+      "allowance_exceeded": 0,
+      "attempts": 12,
+      "failed_audits": [],
+      "inspected_publications": 0,
+      "raw_completed": 11,
+      "raw_flags": [],
+      "unauthorized_loads": 0
+    },
+    "tenure": {
+      "allowance_exceeded": 0,
+      "attempts": 13,
+      "failed_audits": [],
+      "inspected_publications": 11,
+      "raw_completed": 11,
+      "raw_flags": [],
+      "unauthorized_loads": 0
+    },
+    "tokens": {
+      "allowance_exceeded": 0,
+      "attempts": 20,
+      "failed_audits": [],
+      "inspected_publications": 11,
+      "raw_completed": 11,
+      "raw_flags": [],
+      "unauthorized_loads": 0
+    },
+    "wire": {
+      "allowance_exceeded": 0,
+      "attempts": 10,
+      "failed_audits": [],
+      "inspected_publications": 8,
+      "raw_completed": 8,
+      "raw_flags": [],
+      "unauthorized_loads": 0
+    }
+  }
+}

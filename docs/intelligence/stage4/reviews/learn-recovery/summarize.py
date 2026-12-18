@@ -65,7 +65,7 @@ def summarize(root, revision, admission=False):
     signatures = {}
     commits = set()
     names = ("boundaries", "accounting", "probe", "lifecycle", "multihop", "mixed", "paired", "wire")
-    for name in names + (("tokens", "admission") if admission else ()):
+    for name in names + (("tokens", "admission", "tenure") if admission else ()):
         raw = (root / f"{name}-{revision}.jsonl").read_bytes()
         rows = [json.loads(item) for item in raw.splitlines()]
         if not rows[0]["commit"].startswith(revision) or "peak_rss_os_units" not in rows[-1]:
@@ -102,8 +102,20 @@ def summarize(root, revision, admission=False):
         for kind in ("compatible", "native"):
             handoff = [r for r in panels["admission"] if r.get("arm") == kind]
             states[f"token_handoff_{kind}"] = controls(handoff, "token_handoff")
-        extra = dict(token_comparison=token_comparison(panels["tokens"]),
+        tenure = [{k: r[k] for k in ("phase", "live_peer_rank", "registry", "verified", "counted", "dispatched")}
+                  for r in panels["tenure"] if r.get("phase") in ("after-nine", "after-delete")]
+        if len(tenure) != 2 or sum(r.get("phase") == "newer" and r["verified"] for r in panels["tenure"]) != 9:
+            raise ValueError("Incomplete displacement check")
+        extra = dict(tenure=tenure, token_comparison=token_comparison(panels["tokens"]),
                      accounting={k: meter(panels[k]) for k in ("wire", "tokens", "admission")})
+        expected = {"boundaries": 3, "accounting": 3, "probe": 12, "lifecycle": 18, "multihop": 6, "mixed": 6,
+                    "paired": 20, "wire": 10, "tokens": 20, "admission": 8, "tenure": 13}
+        counts = {"api": 7, "pending": 83, "handoff": 45, "token_handoff_compatible": 12,
+                  "token_handoff_native": 12}
+        if {k: v["attempts"] for k, v in audit.items()} != expected:
+            raise ValueError(f"Incomplete worker matrix {audit}")
+        if any(states[k]["controls"] != n for k, n in counts.items()) or states["ledger"]["adverse"] != 48:
+            raise ValueError(f"Incomplete control matrix {states}")
     return dict(commit=commit, controls=states, route_trials=routes, ablation=ablation(panels["paired"]),
                 protocol_trials=len(protocol), protocol_errors=protocol_errors, worker_audit=audit, raw=signatures, **extra)
 
