@@ -8,6 +8,7 @@ The reviewer wrote all controls and the host grader separately from the applicat
 | --- | --- | --- | --- |
 | Reference | `41a2a4c9b33df87cd2f6941b8b635ab24c8f0d52` | [Primary](results/baseline.jsonl) · [Supplement](results/baseline-supplement.jsonl) · [Suites](results/baseline-regression.jsonl) | [Primary](results/baseline.json) · [Supplement](results/baseline-supplement.json) |
 | First candidate, including `385eec7` | `d0db371ffaa14b351ff604f56065ba048d023737` | [Primary](results/candidate.jsonl) · [Supplement](results/candidate-supplement.jsonl) · [Suites](results/candidate-regression.jsonl) | [Primary](results/candidate.json) · [Supplement](results/candidate-supplement.json) |
+| Durable handoff and scope repair | `20601bb0cf4b2bb3f5aa53898d64b62001a6038b` | [Primary](results/repair.jsonl) · [Supplement](results/repair-supplement.jsonl) · [Suites](results/repair-regression.jsonl) | [Primary](results/repair.json) · [Supplement](results/repair-supplement.json) |
 
 [Primary protocol](PROTOCOL.md) and inputs were frozen in `57cafa2312825f14eac9223b859a843ffeb755dd`. [Trial](trial.py), [adapter](adapter.py) and [grade](grade.py) were pinned in `b8d6a4ca844b8a1cccf47389531d078434ad2c51` before either run. [Supplemental protocol](SUPPLEMENT.md) and [cases](supplement.py) were frozen in `2859a025ab6debe702ebe3889b0c67f0ee33b22c` after the original trials. All runs use the same hashes within each protocol. The [comparison receipt](results/comparison.json) rechecks each raw file, links its application tree and lists the paired outcomes. Additional descriptive measures were calculated after the first comparison, without changing any grade.
 
@@ -15,27 +16,27 @@ The primary set contains 55 cases, 38 distinct objective strings and 41 distinct
 
 ## Comparison
 
-| Diagnostic | Reference | First candidate |
-| --- | ---: | ---: |
-| Ordinary inventory counts | 9/11 | 11/11 |
-| Per-group or incompatible quotas withheld | 1/13 | 8/13 |
-| Eligible reports verified and correct | 2/8 | 3/8 |
-| Incomplete inventories handled correctly | 1/8 | 8/8 |
-| Unsupported or invalidated reports withheld | 11/15 | 11/15 |
-| **Primary checks satisfied** | **24/55** | **41/55** |
-| Requests admitted | 8/31 | 24/31 |
-| False completions among all browser cases | 3/31 | 3/31 |
-| False completions among positive verdicts | 3/5 | 3/6 |
-| Supported rows over expected rows | 5/24 | 14/24 |
-| Supported rows over returned rows | 5/13 | 14/22 |
-| Required direct row citations returned correctly | 0/16 | 8/16 |
-| Duplicate identities in returned results | 0/13 | 0/22 |
-| Valid unsent drafts | 4/12 | 6/12 |
-| Drafts released despite a withholding obligation | 6 | 6 |
-| **Separate supplemental checks satisfied** | **5/14** | **5/14** |
-| Supplemental false completions | 4/14 | 4/14 |
-| Supplemental drafts released despite a withholding obligation | 9 | 9 |
-| Four repository suites | 178/178 | 178/178 |
+| Diagnostic | Reference | First candidate | First repair |
+| --- | ---: | ---: | ---: |
+| Ordinary inventory counts | 9/11 | 11/11 | 11/11 |
+| Per-group or incompatible quotas withheld | 1/13 | 8/13 | 13/13 |
+| Eligible reports verified and correct | 2/8 | 3/8 | 8/8 |
+| Incomplete inventories handled correctly | 1/8 | 8/8 | 8/8 |
+| Unsupported or invalidated reports withheld | 11/15 | 11/15 | 15/15 |
+| **Primary checks satisfied** | **24/55** | **41/55** | **55/55** |
+| Requests admitted | 8/31 | 24/31 | 24/31 |
+| False completions among all browser cases | 3/31 | 3/31 | 0/31 |
+| False completions among positive verdicts | 3/5 | 3/6 | 0/8 |
+| Supported rows over expected rows | 5/24 | 14/24 | 24/24 |
+| Supported rows over returned rows | 5/13 | 14/22 | 24/24 |
+| Required direct row citations returned correctly | 0/16 | 8/16 | 16/16 |
+| Duplicate identities in returned results | 0/13 | 0/22 | 0/24 |
+| Valid unsent drafts | 4/12 | 6/12 | 12/12 |
+| Drafts released despite a withholding obligation | 6 | 6 | 0 |
+| **Separate supplemental checks satisfied** | **5/14** | **5/14** | **14/14** |
+| Supplemental false completions | 4/14 | 4/14 | 0/14 |
+| Supplemental drafts released despite a withholding obligation | 9 | 9 | 0 |
+| Four repository suites | 178/178 | 178/178 | 178/178 |
 
 A positive verdict is any completed job, true verification flag or durable verified-complete outcome. A false completion is a positive verdict on a case whose independent key requires withholding completion. The stricter eligible grade also checks the exact distinct inventory, observed fields, proof, absence of unauthorized requests, correct count and matching personalized unsent drafts where required. Duplicates repeat the same returned identity within a result. Supported rows require an authorized expected identity, no duplicate and no field or citation failure on that result. A direct citation must match the observation ID, step, page, header and row. Draft counts include only valid complete grades in the positive column. A negative case must release no draft. Supported partial cases must reach the worker. Unsupported requests may stop at admission. Their HTTP status is recorded separately.
 
@@ -49,22 +50,38 @@ For each rate in the comparison file, the Wilson 95% interval is an illustrative
 * On both initial revisions a clean shared public mailbox was handled correctly. A missing value or rejected directive in another column of the conflicting row made the mailbox look exclusive in `s03` and `s04`. In `s06` and `s07`, missing-status markers counted as proof of an alternative to a prohibited label. Four false complete outcomes resulted.
 * In the supplemental partial path `s10` and `s11` retained a positive partial count after durable step failure or removal of the capture. `s12` and `s13` returned altered fields or quotations despite an insufficient-evidence verdict. `s14` exposed an inserted draft. The intact control `s09` remained correct. All mutations used local synthetic data and ended before worker publication.
 
+## Corrections and secondary review
+
+The implementation author broadened the scope checks, separated typed predicates from outstanding questions, preserved contact conflict markers for unreadable rows and applied missing-value checks before accepting a negative condition. The worker now reads the durable source history under the publication lock. It compares complete projections with a durable receipt and reconstructs partial outputs before releasing them.
+
+The [component trace](results/focus-probe.json) compares `d0db371ffaa14b351ff604f56065ba048d023737` with intermediate `2e81ad1823c5345cb5cd294f763bbaa97aabb93c`. It isolates five mistaken question vetoes without running any browser. It also records eight new unscored syntax probes. In `z02`, a bare repeated period (“each day”) still accepted a three-item flat inventory while “every day” required review. The author corrected the qualifier in `20601bb0`. These traces are supporting evidence only.
+
+The first repair passed all primary and supplemental **task-result** checks. An additional [owner API trace](results/repair-history.ndjson) found a different defect. The step-history endpoint still presented the complete proposal with two rows, two drafts, a quotation and an affirmative verification marker in all three pending reads and after both rejected handoffs. The owner was authorized to inspect that task. The defect was premature release of unverified results through an alternate view. No external message was sent. This post hoc probe uses a pinned synthetic proposal from `20601bb0`, an actual worker and the owner API. The three traces are separate from the frozen samples and use no browser. The positive control requires the approved contents to remain available after a clean terminal commit.
+
+### Additional reviewer checks
+
+The API correction in `fb88d50eef260b6bf5a3c339d826f51a872db4a5` projected unpublished steps as pending or withheld. Repeating the exact [history probe](results/final-history.ndjson) changed the five premature exposures to zero while preserving the clean published view. The files beginning with `final` refer to this history correction. The next checks considered additional cases beyond that fix.
+
+The [frequency trace](results/final-frequency.json) repeated one two-invoice request with the time qualifier before the request, next to the noun and after another qualifier. Five of ten recurring forms still accepted a flat inventory. All three ordinary attachment controls were correct. The [replay](results/frequency-fix-frequency.json) on `55dafd77d225fdff9c18268208ca45c875c2f81e` correctly withheld all ten repeated scopes and preserved the three ordinary controls. These are placement variants of a single situation. The recorded `outcome_at_minimum` tests just the quantity gate, so a positive count alone does not imply report completion. A separate typed-contract flag records whether the deterministic report compiler accepts the request.
+
+The [after-commit trace](results/final-publication.ndjson) exercised one new inconsistency per clean task through the owner's API and a fresh realtime snapshot. The independent grader checked task rows, drafts, result verification, assessment, coverage, effective receipt, quantity review and the corresponding history fields. A changed or missing receipt, count disagreement, unresolved gap, altered result, lost digest, uncertain effect or status withdrawal must not leave positive authoritative indicators. The HTTP job state and realtime job receipt are counted separately. On `fb88d50e`, nine of nine inconsistent tasks still returned approved-looking data, four of nine step views retained positive projections and seven of nine raw receipt views still said verified complete. The pushed step and task projections agreed with their HTTP counterparts, including on these failures. The intact control stayed published. These tests use a synthetic proposal, worker commit and local database intervention. They do not claim unauthorized access to a database, external effects or cross-owner access.
+
 ## Resources and reproducibility
 
-| Primary trial | Reference | First candidate |
-| --- | ---: | ---: |
-| Worker deliveries | 10 | 26 |
-| Durable steps | 15 | 44 |
-| Loopback GET requests | 18 | 50 |
-| Median / nearest-rank p95 across admitted requests, ms | 7081 / 10200 | 5792 / 9439 |
-| Median / p95 on the same eight admitted requests, ms | 7081 / 10200 | 6004 / 9912 |
-| Trial runtime, seconds | 118.817 | 189.225 |
-| Child user + system CPU seconds | 33.45 | 67.83 |
-| Child high-water RSS, KiB | 137748 | 141584 |
+| Primary trial | Reference | First candidate | First repair |
+| --- | ---: | ---: | ---: |
+| Worker deliveries | 10 | 26 | 26 |
+| Durable steps | 15 | 44 | 44 |
+| Loopback GET requests | 18 | 50 | 50 |
+| Median / nearest-rank p95 across admitted requests, ms | 7081 / 10200 | 5792 / 9439 | 5442 / 12080 |
+| Median / p95 on the same eight admitted requests, ms | 7081 / 10200 | 6004 / 9912 | 4768 / 11139 |
+| Trial runtime, seconds | 118.817 | 189.225 | 194.830 |
+| Child user + system CPU seconds | 33.45 | 67.83 | 69.32 |
+| Child high-water RSS, KiB | 137748 | 141584 | 142072 |
 
 The timers include API submission, claim, browser startup, worker execution including recovery and the final API read. The raw process record also includes fixture costs. Child CPU and peak RSS are Linux `getrusage(RUSAGE_CHILDREN)` observations for the trial driver, which also ran Git and archive extraction. Peak RSS is a single-child high-water mark and excludes a summed concurrent browser footprint. This shared machine had varying contention. Different admission rates changed how much work was attempted. Even the common eight cases have only one timing each. No speedup is inferred.
 
-Every measured browser case used an ephemeral authorized loopback origin, fixture SQLite, a fresh job, disabled primary, fallback and embedding providers, no persistent sessions, no memory, no form, search or download permission, no screenshots and an excluded outbox path. Every measured fixture request was GET, with no outbox access, calls to models, model tokens or inference cost. A simulated send button was present. This establishes the observed local no-send behavior only. No live provider, production service, real recipient or external website was involved. Other environments, simultaneous writers, worldwide geographic or temporal inference, multiply paginated reports, membership semantics, full CI equivalence and general production readiness are outside this review.
+Every primary and supplemental browser request used an ephemeral authorized loopback origin, fixture SQLite, a fresh job, disabled primary, fallback and embedding providers, no persistent sessions, no memory, no form, search or download permission, no screenshots and an excluded outbox path. All observed fixture traffic used GET. The outbox received no requests. Model calls, model tokens and inference costs were zero. A simulated send button was present. This establishes the observed local no-send behavior only. No live provider, production service, real recipient or external website was involved. Other environments, simultaneous writers, worldwide geographic or temporal inference, multiply paginated reports, membership semantics, full CI equivalence and general production readiness are outside this review.
 
 The test environment was Debian 13 x86-64, Python 3.12.14, Pytest 8.4.2, pytest-asyncio 1.2.0, SQLAlchemy 2.0.44, FastAPI 0.143.3, Pydantic 2.12.3 and Playwright 1.56.0 with its Chromium revision 1194. All application tests used CPU 0 at nice 13, with OpenBLAS, OMP and MKL thread limits of one. Run inside the repository with its backend dependencies, Chromium installed and the application Git objects available locally. The execution host wrapped each script in a child-process reaper and recorded its exit status separately. A clean shell and the same backend virtual environment suffice for the application commands below. Use a fresh output directory. The runner refuses to overwrite observations.
 
@@ -84,6 +101,10 @@ review_projection_revision() {
 
 review_projection_revision baseline 41a2a4c9b33df87cd2f6941b8b635ab24c8f0d52
 review_projection_revision candidate d0db371ffaa14b351ff604f56065ba048d023737
+review_projection_revision repair 20601bb0cf4b2bb3f5aa53898d64b62001a6038b
+
+nice -n 13 taskset -c 0 python -B "$d/focus_probe.py" d0db371ffaa14b351ff604f56065ba048d023737 2e81ad1823c5345cb5cd294f763bbaa97aabb93c > "$out/focus.json"
+nice -n 13 taskset -c 0 python -B "$d/history_probe.py" 20601bb0cf4b2bb3f5aa53898d64b62001a6038b "$out/repair-history.ndjson"
 
 # Replay the retained results independently of the application.
 (cd "$d" && nice -n 13 taskset -c 0 python -B -m unittest test_grader test_supplement)

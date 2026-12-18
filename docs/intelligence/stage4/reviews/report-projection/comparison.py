@@ -9,6 +9,7 @@ import subprocess
 import sys
 
 import cases
+import frequency_probe
 import history_probe
 import publication_probe
 import supplement
@@ -176,6 +177,24 @@ def published(path):
             "stale": {name: sorted(set(keys)) for name, keys in stale.items()}}
 
 
+def frequencies(path):
+    """Report paired syntax probes as diagnostics, never as additional independent objectives."""
+    data = json.loads(path.read_text())
+    assert len(data) == 1
+    revision, observed = next(iter(data.items()))
+    repeated = [observed[f"repeat-{index}"] for index in range(len(frequency_probe.REPEATED))]
+    attached = [observed[f"single-{index}"] for index in range(len(frequency_probe.ATTACHMENT))]
+    assert all(x["request"]["minimum"] == 2 for x in repeated + attached)
+    return {
+        "revision": revision,
+        "flat_count_accepted": [i for i, row in enumerate(repeated)
+                                if row["outcome_at_minimum"] == "verified_complete"],
+        "valid_attachment_rejected": [i for i, row in enumerate(attached)
+                                      if row["outcome_at_minimum"] != "verified_complete"],
+        "repeat_count": len(repeated), "attachment_count": len(attached),
+    }
+
+
 def compare():
     outputs = {path.stem: verify(path) for path in sorted(RESULTS.glob("*.jsonl"))}
     comparisons = {}
@@ -204,7 +223,9 @@ def compare():
         current.pop("timing", None)
     traces = {path.stem: history(path) for path in sorted(RESULTS.glob("*-history.ndjson"))}
     followup = {path.stem: published(path) for path in sorted(RESULTS.glob("*-publication.ndjson"))}
-    return {"receipts": outputs, "comparisons": comparisons, "history": traces, "post_commit": followup}
+    scope = {path.stem: frequencies(path) for path in sorted(RESULTS.glob("*-frequency.json"))}
+    return {"receipts": outputs, "comparisons": comparisons, "history": traces, "post_commit": followup,
+            "syntax": scope}
 
 
 if __name__ == "__main__":
