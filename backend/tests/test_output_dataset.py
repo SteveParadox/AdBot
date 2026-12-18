@@ -10,19 +10,20 @@ from app.agent.outcomes import receipt_for
 from app.agent.runner import AgentRunner
 from app.config import settings
 from app.db import AgentTask, DatasetExport, ExtractedRecord, ExtractionRun, Job, Website, transaction
+from app.extraction.engine import process_record
 from app.extraction.persistence import save_page
 from app.jobs import claim
 from app.schemas import TargetConfig
 from app.worker import execute
 from conftest import KEY
-from test_extraction import normalized, setup_dataset
+from test_extraction import definition, normalized, setup_dataset
 
 
 URL = "https://example.org/catalog"
 EXHAUSTIVE = "Collect all products including name and price."
 
 
-def seeded(client, monkeypatch, *, objective=EXHAUSTIVE, criteria=None, mode="valid"):
+def seeded(client, monkeypatch, *, objective=EXHAUSTIVE, criteria=None, mode="valid", options=None, schema=None):
     # Admit the configured workflow. No model is invoked in these tests.
     monkeypatch.setattr(settings(), "ai_provider", "local")
     # Register synthetic data locally without the website API's DNS validation.
@@ -32,24 +33,82 @@ def seeded(client, monkeypatch, *, objective=EXHAUSTIVE, criteria=None, mode="va
         session.add(site)
         session.flush()
         target = {"id": site.id}
-    _, dataset = setup_dataset(client, target)
+    _, dataset = setup_dataset(client, target, options, schema)
     response = client.post("/api/agent/tasks", json={
         "website_id": target["id"], "dataset_id": dataset["id"], "memory_enabled": False,
         "objective": objective, "success_criteria": criteria or [],
     })
     assert response.status_code == 201, response.text
     identifier, token = claim()
-    rows = [normalized(price=None) if mode == "missing" else normalized()]
+    rows = [product(URL, schema, None if mode == "missing" else "$12.30")]
     if mode == "invalid":
         rows.append(normalized(price="not a price"))
     save_page(identifier, token, URL, rows, truncated=mode == "truncated")
     return identifier, token
 
 
+def product(url, schema=None, price="$12.30"):
+    return process_record({"name": "Orion", "price": price, "product_url": "/product/1"}, schema or definition(), url)
+
+
 def receipt(identifier, result=None):
     with transaction() as session:
         task, job = session.get(AgentTask, identifier), session.get(Job, identifier)
         return receipt_for(task, job, result or {"claims": [{"text": "Data captured"}]}, publishable=True)
+
+
+def test_equal_duplicate_on_another_page_keeps_its_first_verified_source(client, monkeypatch):
+    identifier, token = seeded(client, monkeypatch)
+    second = URL + "/2"
+    save_page(identifier, token, second, [product(second)])
+    verdict = receipt(identifier)
+    assert verdict["outcome"] == "verified_complete" and verdict["verified_count"] == 1
+    with transaction() as session:
+        assert session.scalar(select(ExtractedRecord)).provenance["source_url"] == URL
+        assert session.get(ExtractionRun, identifier).pages == 2
+
+
+@pytest.mark.parametrize("policy", ["skip", "review"])
+def test_conflicting_observation_suppressed_by_dataset_policy_invalidates_previous_proof(client, monkeypatch, policy):
+    identifier, token = seeded(client, monkeypatch, options={"duplicate_policy": policy})
+    save_page(identifier, token, URL, [product(URL, price="$123")])
+    verdict = receipt(identifier)
+    assert verdict["outcome"] != "verified_complete" and verdict["verified_count"] == 0
+    assert "extraction_partial" in verdict["missing"]
+    with transaction() as session:
+        assert session.scalar(select(ExtractedRecord)).data["price"] == "12.30"
+
+
+def test_ignored_field_change_on_the_same_page_cannot_reuse_an_earlier_price(client, monkeypatch):
+    schema = {**definition(), "ignored_change_fields": ["price"]}
+    identifier, token = seeded(client, monkeypatch, schema=schema)
+    assert receipt(identifier)["outcome"] == "verified_complete"
+    save_page(identifier, token, URL, [product(URL, schema, "$123")])
+    verdict = receipt(identifier)
+    assert verdict["outcome"] != "verified_complete" and "extraction_partial" in verdict["missing"]
+
+
+def test_repeating_an_old_value_cannot_clear_a_pending_duplicate_review(client, monkeypatch):
+    identifier, token = seeded(client, monkeypatch, options={"duplicate_policy": "review"},
+                               objective="List 1 product. Include name and price.")
+    second, third = URL + "/2", URL + "/3"
+    save_page(identifier, token, second, [product(second, price="$123")])
+    save_page(identifier, token, third, [product(third)])
+    verdict = receipt(identifier)
+    assert verdict["outcome"] != "verified_complete" and verdict["verified_count"] == 0
+    retained_count = AgentRunner(identifier, token).dataset_count()
+    assert retained_count == 0
+
+
+def test_revision_policy_still_accepts_the_record_it_really_updated(client, monkeypatch):
+    identifier, token = seeded(client, monkeypatch, options={"duplicate_policy": "revision"})
+    second = URL + "/2"
+    save_page(identifier, token, second, [product(second, price="$123.00")])
+    verdict = receipt(identifier)
+    assert verdict["outcome"] == "verified_complete" and verdict["verified_count"] == 1
+    with transaction() as session:
+        row = session.scalar(select(ExtractedRecord))
+        assert row.data["price"] == "123.00" and row.provenance["source_url"] == second
 
 
 @pytest.mark.parametrize("mode", ["invalid", "truncated", "partial", "zero_pages", "failed"])
