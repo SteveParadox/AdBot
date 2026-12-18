@@ -30,3 +30,47 @@ npm ls --depth=0 --offline
 npm run build --offline
 npm run test --offline -- --maxWorkers=1 --reporter=dot --no-color
 ```
+
+## Control admission before dispatch
+
+After the earlier repairs, I tested changes arriving between a valid claim and the first worker control poll. The monitor and runner were scheduled concurrently. Even after durable cancellation or a pause, the runner could begin work before the monitor acquired the job. I also checked that the two new bookkeeping flags stayed out of API payloads.
+
+The six tests frozen at `f37668fe62ac1de41572ed790b3f5e915b8f5f5f` failed on both engines against `6b8f27cd2ab6f5a6e44e43158f1f3ef5a557335c`. In five cases the synthetic runner entered its run method before a pending individual pause, pause during construction, global pause, cancellation or emergency stop took effect. The sixth checked serialization, which still exposed the two Boolean flags. The fields contained no identity or credential.
+
+The worker at `9423e52170632c5c65d04476f8e97db9789729f5` closes the existing runner gate before scheduling work and waits for the first successful ownership and control checks. A paused runner stays blocked until the existing monitor admits it. Cancellation uses the existing terminal path. The serializer removes both internal flags. The tests check dispatch and owner-visible outcomes, including successful execution after resume. The runner object is still constructed before dispatch.
+
+| Combined run on the final worker revision | SQLite | PostgreSQL |
+| --- | ---: | ---: |
+| Earlier four suites | 57/57 | 59/59 |
+| Admission and output checks | 6/6 | 6/6 |
+| All selected cases | 63/63 | 65/65 |
+| Pytest wall time including fixtures and deliberate lock waits | 18.018 s | 64.283 s |
+
+All four deliberately delayed heartbeats again rejected the former holder. Each test observed one live job after the contender claimed capacity, zero live slots under the old token and no stale review admission. No external action, provider call or browser operation was needed. These interleavings do not estimate a production failure rate.
+
+The files `dispatch-before-*.json` record the six-case comparison. The `final-*.json` files rerun all suites in a single process per engine. There are no extra attempts in the totals for the earlier development trials. Reproduce this comparison from the repository root.
+
+```bash
+script=docs/intelligence/stage4/lease-review/replay.py
+for engine in sqlite postgres
+do
+  python -B "$script" 6b8f27cd2ab6f5a6e44e43158f1f3ef5a557335c --database "$engine" --dispatch
+  python -B "$script" 9423e52170632c5c65d04476f8e97db9789729f5 --database "$engine" --combined
+done
+```
+
+The earlier revision intentionally exits nonzero. The [direct SQLite check](local-dispatch.txt) passed 59 tests with three warnings. It repeats selected cases from the combined run. It also exercises worker concurrency, failure categories and controls. Use the same backend environment as the first [lease report](results.md).
+
+```bash
+cd backend
+python -B -m pytest -q --disable-warnings --tb=no \
+  tests/test_stage4_dispatch.py tests/test_stage4_redelivery.py \
+  tests/test_stage4_lease_coordination.py tests/test_stage4_assignment_recovery.py \
+  tests/test_automation_review.py::test_approved_failover_persists_route_and_identity \
+  tests/test_automation_review.py::test_authenticated_sessions_fail_closed_on_route_loss \
+  tests/test_automation_review.py::test_running_job_obeys_global_pause_resume_and_emergency \
+  tests/test_automation_review.py::test_retry_cannot_bypass_failed_dependency \
+  tests/test_reliability_features.py::test_worker_slow_heartbeat_does_not_block_loop \
+  tests/test_reliability_features.py::test_worker_failure_diagnostics \
+  tests/test_concurrency.py::test_worker_execution_overlap_and_failure_isolation
+```

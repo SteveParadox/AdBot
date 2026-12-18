@@ -91,6 +91,7 @@ def run():
     parser.add_argument("--database", required=True, choices=["sqlite", "postgres"])
     suite = parser.add_mutually_exclusive_group()
     suite.add_argument("--original", action="store_true")
+    suite.add_argument("--combined", action="store_true")
     for name in EXTRA:
         suite.add_argument("--" + name, action="store_const", const=name, dest="additional")
     args = parser.parse_args()
@@ -112,10 +113,15 @@ def run():
         os.chdir(temp / "backend")
         sys.path.insert(0, os.getcwd())
         shutil.copyfile(ROOT / "backend" / TEST, TEST)
-        extra = EXTRA.get(args.additional)
-        if extra:
+        modules = {name: path for name, path in EXTRA.items() if args.combined or name == args.additional}
+        for extra in modules.values():
             shutil.copyfile(ROOT / "backend" / extra, extra)
-        nodes = ORIGINAL if args.original else [str(extra or TEST)]
+        if args.combined:
+            nodes = [str(TEST), *map(str, modules.values()), *ORIGINAL]
+        elif args.original:
+            nodes = ORIGINAL
+        else:
+            nodes = [str(EXTRA.get(args.additional, TEST))]
         with fresh_database(args.database, temp) as uri:
             os.environ["ADBOT_TEST_DATABASE_URL"] = uri
             with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
@@ -133,11 +139,12 @@ def run():
         os.chdir(ROOT)
     print(json.dumps({
         "revision": sha, "database": args.database, "version": version, "python": platform.python_version(),
-        "suite": "original" if args.original else f"{args.additional or 'lease'}-review-v1",
+        "suite": "original" if args.original else "combined-review-v1" if args.combined else
+                 f"{args.additional or 'lease'}-review-v1",
         "model_calls": 0, "browser_actions": 0,
         "test_sha256": hashlib.sha256((ROOT / "backend" / TEST).read_bytes()).hexdigest(),
-        **({args.additional + "_sha256": hashlib.sha256((ROOT / "backend" / extra).read_bytes()).hexdigest()}
-           if extra else {}),
+        **{name + "_sha256": hashlib.sha256((ROOT / "backend" / path).read_bytes()).hexdigest()
+           for name, path in modules.items()},
         "pytest_exit": int(status), "elapsed_ms": elapsed, "outcomes": Counter(r["outcome"] for r in results.rows),
         "cases": results.rows,
     }, indent=2))
