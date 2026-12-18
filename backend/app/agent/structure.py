@@ -778,15 +778,25 @@ def prepare_classification(objective, capture, entity, category, *, local_review
     return pending
 
 
-def supported_membership(row, entity, verdict, quote):
+def supported_membership(row, entity, verdict, quote, *, objective=None):
     """Installed and provider-backed judgments face the same evidence vetoes."""
+    from .catalog_context import content_span
     from .classification import grounded_assessment
     from .qualifiers import qualified_text
 
     subject = entity.removeprefix("semantic:")
-    for field in descriptive_evidence(row):
-        if quote == field or quote == qualified_text(field, subject, name=row["identity"]):
+    descriptions = descriptive_evidence(row)
+    for field in descriptions:
+        prose = qualified_text(field, subject, name=row["identity"])
+        if quote == field or quote == prose:
             return grounded_assessment(verdict, quote, _membership_record(row, entity), entity)
+        # Only the local evaluator can return an inner span. Reproduce it
+        # from the complete field and objective, retaining the original
+        # observation and all column-level vetoes for independent review.
+        if (objective and prose and len(descriptions) == 1
+                and quote == content_span(prose, subject, row["identity"], objective=objective)):
+            record = _membership_record(row, entity)
+            return grounded_assessment(verdict, quote, dict(record, description=quote), entity)
     return False
 
 

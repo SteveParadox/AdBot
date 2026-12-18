@@ -14,7 +14,7 @@ from .routing import collection_role, collection_topic, literal_category, litera
 
 # Old votes need fresh independent review when the evidence contract changes.
 # Version only the verdict, preserving observations and spent resources.
-REVIEW_POLICY = "paired-v22"
+REVIEW_POLICY = "paired-v23"
 
 
 class RecordAssessment(Strict):
@@ -214,7 +214,7 @@ def explicit_topic(row, topic, *, subject=None):
     if labelled or positive or negative:
         reading = read(row, subject)
         if (reading.conflict or reading.needs_detail or (negative and reading.explicit_offer)
-                or (positive and reading.excluded)):
+                or (positive and reading.excluded) or ((positive or labelled) and reading.secondary)):
             return "unknown", None
     if labelled or positive:
         description = row.get("description", "")

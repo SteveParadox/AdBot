@@ -269,7 +269,7 @@ async def assess_structured(runner, pending, entity, cfg):
             verdict = {"match": "match", "nonmatch": "excluded"}.get(decision["prediction"])
             if not verdict:
                 continue
-            if not supported_membership(row, entity, verdict, decision["evidence"]):
+            if not supported_membership(row, entity, verdict, decision["evidence"], objective=runner.objective):
                 # A definitive local exclusion and an aligned category are
                 # unresolved together. Never cache a timeout or abstention.
                 if verdict == "excluded" and index in conflicts:

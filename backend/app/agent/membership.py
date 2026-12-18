@@ -5,12 +5,13 @@ import math
 import os
 import re
 
+from .catalog_context import content_span, requested_phrase
 from .classification import (
     _denied, _forms, _label, direct_assessment, identity_signals, literal_label_equal, membership_topic, opposite_label,
     safe_excerpt, same_label,
 )
 from .evidence_roles import has_denial, label_needs_review, secondary_role, status_only
-from .membership_calibration import distribution, log_odds, verdict
+from .membership_calibration import UNCERTAIN, distribution, log_odds, verdict
 from .membership_rerank import Probes, corroborates
 from .membership_signals import (
     Reading, dependent_offer, principal_offer, read, recipient_missing, separate_activity, supporting_claims,
@@ -20,7 +21,7 @@ from .qualifiers import qualified_text
 from .routing import literal_category, literal_tag, words
 
 
-POLICY_VERSION = "membership-v11"
+POLICY_VERSION = "membership-v12"
 
 
 def _result(item, verdict="unknown", evidence="", method="insufficient"):
@@ -121,6 +122,8 @@ def prepare(item):
     prose = qualified_text(description, subject, name=name)
     if prose is None or (description and not prose):
         return _result(item, method="conflict")
+    if prose:
+        prose = content_span(prose, subject, name, objective=item.get("objective") or "")
     if prose != description:
         description = prose
         item = dict(item, description=description)
@@ -315,6 +318,42 @@ def signals(model, review):
     return features, audience, category_support
 
 
+def _context_check(probes, review, features, scores, decision, objective):
+    """Spend spare probes on the actual request in a multi-sentence record.
+
+    The two readings of one description are correlated. Only a strong
+    contradiction in both supports exclusion. A functional paraphrase
+    requires support for the *entire* subject before either extra probe.
+    """
+    text = review.evidence
+    if (not probes.remaining or review.exclusion_only or features["scope_gap"]
+            or sum(len(words(part)) >= 4 for part in re.split(r"(?<=[.!?;])\s+", text)) < 2):
+        return decision
+    if decision != "match" and (
+        probes.remaining < 2 or scores[1] >= UNCERTAIN or features["denial"] or features["limited_claim"]
+        or review.reading.audience or review.reading.conditions or review.reading.requirement
+        or _perspectives(review.subject)[1] != review.subject or features["focus_entailment"] < 0
+    ):
+        return decision
+    phrase = requested_phrase(review.subject, objective)
+    if not phrase:
+        return decision
+    against, supports, _ = probes.score(text, f"They offer {phrase}.", COUNTER)
+    if decision == "match" and against < .80:
+        return decision
+    if decision != "match" and (supports < .60 or against > .10):
+        return decision
+    if not probes.remaining:
+        return "unknown"
+    context = f"Customer request: {objective}\nListing: {text}"
+    contrary, fulfills, _ = probes.score(context, "The customer can obtain what they are asking for here.", COUNTER)
+    if decision == "match":
+        return "nonmatch" if contrary >= .80 else "unknown"
+    if fulfills >= .80 and contrary <= .10:
+        return "match"
+    return decision
+
+
 def _semantic(item, model):
     review = prepare(item)
     if not isinstance(review, Review):
@@ -331,9 +370,12 @@ def _semantic(item, model):
             return _result(item, "nonmatch", review.evidence, "scope")
         scores = distribution(features)
         decision = verdict(features, scores, audience, category_support)
-        if decision != "match" and corroborates(probes, review, features, scores, audience, category_support):
-            return _result(item, "match", review.evidence, "reranked_entailment")
         method = "entailment" if decision == "match" else "different_offering"
+        if decision != "match" and corroborates(probes, review, features, scores, audience, category_support):
+            decision, method = "match", "reranked_entailment"
+        checked = _context_check(probes, review, features, scores, decision, item.get("objective") or "")
+        if checked != decision:
+            decision, method = checked, "request_entailment"
     if decision == "unknown":
         return _result(item)
     return _result(item, decision, review.evidence, method)
