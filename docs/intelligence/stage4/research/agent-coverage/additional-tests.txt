@@ -1,0 +1,15 @@
+tests/test_factual_obligations.py
+tests/test_factual_lookup.py
+tests/test_durable_review.py
+tests/test_review_coordination.py
+tests/test_execution_orchestration.py
+tests/test_adaptive_research_foundation.py
+tests/test_research_measurements.py
+tests/test_adaptation.py
+tests/test_agent_answer_obligations.py
+tests/test_agent_export_authority.py
+tests/test_cardinality.py
+tests/test_planning.py
+tests/test_qualification_integrity.py
+tests/test_extraction.py::test_persistence_versions_dedup_changes_exports_and_ownership
+tests/test_reliability_features.py::test_agent_query_artifact_verifies_selected_scope
