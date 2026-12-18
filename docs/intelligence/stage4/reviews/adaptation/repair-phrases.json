@@ -1,0 +1,5 @@
+{
+  "revision": "4794c99b4f5e0c0f398a5c51d6111a423450e532",
+  "inputs_sha256": "2dcee5aa9dc38944fe534c0b4acebc94a190de82f412dbbcfc8ec6a25632b9ff",
+  "observed": {"symbols": "SI units", "dates": "ISO dates", "period": "January to March", "region": null, "coast": null, "year": null, "lower": null, "proper": null, "prefix": null, "trailing": "Autumn Chronicle", "named": "Atlas Register", "combo": {"result": "conflict"}}
+}

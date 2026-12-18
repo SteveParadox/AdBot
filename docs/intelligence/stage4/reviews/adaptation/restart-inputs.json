@@ -1,0 +1,193 @@
+[
+  {
+    "id": "stable",
+    "objective": "What is the depth of Oriel Weir?",
+    "steps": 3,
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/a",
+            "Oriel Weir depth"
+          ],
+          [
+            "/b",
+            "Oriel Weir"
+          ]
+        ]
+      ],
+      "/a": [
+        200,
+        "Oriel Weir has a depth of 7 metres.",
+        []
+      ],
+      "/b": [
+        200,
+        "Oriel Weir has a depth of 7 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "failed-first",
+    "objective": "What is the height of Lauro Weir?",
+    "steps": 3,
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/a",
+            "Lauro Weir height"
+          ],
+          [
+            "/b",
+            "Lauro Weir"
+          ]
+        ]
+      ],
+      "/a": [
+        410,
+        "",
+        []
+      ],
+      "/b": [
+        200,
+        "Lauro Weir has a height of 27 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "no-change",
+    "objective": "What is the width of Harbin Weir?",
+    "steps": 3,
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/a",
+            "Harbin Weir width"
+          ],
+          [
+            "/b",
+            "Harbin Weir"
+          ]
+        ]
+      ],
+      "/a": [
+        204,
+        "",
+        []
+      ],
+      "/b": [
+        200,
+        "Harbin Weir has a width of 31 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "blocked",
+    "objective": "What is the length of Kule Weir?",
+    "steps": 3,
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/a",
+            "Kule Weir length"
+          ],
+          [
+            "/forbidden",
+            "Kule Weir"
+          ]
+        ]
+      ],
+      "/a": [
+        410,
+        "",
+        []
+      ],
+      "/forbidden": [
+        200,
+        "Kule Weir has a length of 64 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "superseded",
+    "objective": "What is the current depth of Holm Weir?",
+    "steps": 3,
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/a",
+            "Holm Weir depth"
+          ]
+        ]
+      ],
+      "/a": [
+        200,
+        "Holm Weir has a current depth of 8 metres.",
+        []
+      ]
+    },
+    "after_first_interrupt": {
+      "/a": [
+        200,
+        "Holm Weir has a current depth of 5 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "named-changed",
+    "objective": "Open East Gauge. What is the current depth of Dunn Weir?",
+    "steps": 3,
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/a",
+            "East Gauge"
+          ],
+          [
+            "/b",
+            "Dunn Weir"
+          ]
+        ]
+      ],
+      "/a": [
+        200,
+        "Dunn Weir has a current depth of 13 metres.",
+        []
+      ],
+      "/b": [
+        200,
+        "Dunn Weir has a current depth of 7 metres.",
+        []
+      ]
+    },
+    "after_first_interrupt": {
+      "/a": [
+        410,
+        "",
+        []
+      ]
+    }
+  }
+]

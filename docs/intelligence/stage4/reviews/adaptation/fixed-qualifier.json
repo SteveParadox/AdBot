@@ -1,0 +1,10 @@
+{
+  "revision": "e032cabe11c1acf0df087b8c0e38da1a44587c52",
+  "inputs": {"transfer-inputs.json": "ee504f13ab8a598370375df7154a81a1f6c4899d27c893003d1e23d9a51cb79c", "transfer.py": "7848a958b000b3cabc032767ba8292cde8ca3aea5f6fe8ce0cc18443cde77b11", "collect.py": "524d13580a317e07839abd4862e0dd199503d100d50966f9e4987e8bcafc9b7f"},
+  "transfer": {
+    "units": {"status": "completed", "outcome": "verified", "complete": true, "claims": [["Raven Pier has a height of 4 metres.", [["/", "Raven Pier has a height of 4 metres."]]]], "issues": [], "steps": [[1, "/", 200, "COMPLETE", "", "succeeded", null]], "requests": [["GET", "/robots.txt"], ["GET", "/"]], "calls": ["synthesize", "verify"], "admitted": 2, "seconds": 3.4189},
+    "years": {"status": "failed", "outcome": "partial", "complete": false, "claims": [], "issues": [], "steps": [[1, "/", 200, "COMPLETE", "", "failed", null], [2, "/", 200, "OBSERVE", "", "succeeded", null], [3, "/", 200, "FAIL", "", "failed", null]], "requests": [["GET", "/robots.txt"], ["GET", "/"]], "calls": ["synthesize", "verify", "decide"], "admitted": 3, "seconds": 2.5489},
+    "book": {"status": "failed", "outcome": "failed", "complete": false, "claims": [], "issues": [], "steps": [[1, "/", 200, "OBSERVE", "", "succeeded", null], [2, "/", 200, "OBSERVE", "", "failed", null], [3, "/", 200, "OBSERVE", "", "failed", null]], "requests": [["GET", "/robots.txt"], ["GET", "/"]], "calls": ["decide", "decide", "decide"], "admitted": 3, "seconds": 3.1774},
+    "page": {"status": "failed", "outcome": "failed", "complete": false, "claims": [], "issues": [], "steps": [[1, "/", 200, "OBSERVE", "", "succeeded", null], [2, "/", 200, "OBSERVE", "", "failed", null], [3, "/", 200, "OBSERVE", "", "failed", null]], "requests": [["GET", "/robots.txt"], ["GET", "/"]], "calls": ["decide", "decide", "decide"], "admitted": 3, "seconds": 2.2239}
+  }
+}

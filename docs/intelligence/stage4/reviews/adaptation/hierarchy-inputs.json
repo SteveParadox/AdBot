@@ -1,0 +1,40 @@
+[
+  {
+    "id": "paired",
+    "objective": "What are the height and width of Slate Gantry?",
+    "steps": 4,
+    "criteria": [
+      "What is the height of Slate Gantry?",
+      "What is the width of Slate Gantry?"
+    ],
+    "titles": {
+      "/": "Fixture survey"
+    },
+    "pages": {
+      "/": [
+        200,
+        "Slate Gantry has a height of 36 metres. Slate Gantry has a width of 84 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "missing",
+    "objective": "What are the height and width of Slate Gantry?",
+    "steps": 4,
+    "criteria": [
+      "What is the height of Slate Gantry?",
+      "What is the width of Slate Gantry?"
+    ],
+    "titles": {
+      "/": "Fixture survey"
+    },
+    "pages": {
+      "/": [
+        200,
+        "Slate Gantry has a height of 36 metres.",
+        []
+      ]
+    }
+  }
+]

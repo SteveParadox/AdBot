@@ -1,0 +1,141 @@
+[
+  {
+    "id": "matching-title",
+    "objective": "According to Rose Almanac, what is the length of Albion Dock?",
+    "steps": 3,
+    "titles": {
+      "/": "Rose Almanac"
+    },
+    "pages": {
+      "/": [
+        200,
+        "Albion Dock has a length of 380 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "wrong-title",
+    "objective": "According to Marsh Report East, what is the width of Ivory Dock?",
+    "steps": 3,
+    "titles": {
+      "/": "Marsh Report West"
+    },
+    "pages": {
+      "/": [
+        200,
+        "Ivory Dock has a width of 228 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "variant",
+    "objective": "Open Bell Lane North. What is the depth of Beech Dock?",
+    "steps": 3,
+    "titles": {
+      "/": "Index",
+      "/north": "Bell Lane North",
+      "/south": "Bell Lane South"
+    },
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/south",
+            "Bell Lane South"
+          ],
+          [
+            "/north",
+            "Bell Lane North"
+          ]
+        ]
+      ],
+      "/north": [
+        200,
+        "Beech Dock has a depth of 19 metres.",
+        []
+      ],
+      "/south": [
+        200,
+        "Beech Dock has a depth of 12 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "replacement",
+    "objective": "According to Birch Folio, what is the depth of Portree Dock?",
+    "steps": 3,
+    "titles": {
+      "/": "Index",
+      "/other": "Pine Folio"
+    },
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/entry",
+            "Birch Folio"
+          ]
+        ]
+      ],
+      "/entry": [
+        302,
+        "",
+        [],
+        "/other"
+      ],
+      "/other": [
+        200,
+        "Pine Folio reports that Portree Dock has a depth of 8 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "competing",
+    "objective": "Based on Reed Inventory, what is the width of Willow Dock?",
+    "steps": 4,
+    "titles": {
+      "/": "Early Inventory",
+      "/new": "Reed Inventory"
+    },
+    "pages": {
+      "/": [
+        200,
+        "Willow Dock has a width of 162 metres.",
+        [
+          [
+            "/new",
+            "Reed Inventory"
+          ]
+        ]
+      ],
+      "/new": [
+        200,
+        "Willow Dock has a width of 154 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "trailing",
+    "objective": "What is the height of Juniper Dock according to Agate Index?",
+    "steps": 3,
+    "titles": {
+      "/": "Granite Index"
+    },
+    "pages": {
+      "/": [
+        200,
+        "Juniper Dock has a height of 85 metres.",
+        []
+      ]
+    }
+  }
+]
