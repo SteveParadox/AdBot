@@ -1,0 +1,303 @@
+{
+  "revision": "a4e6779c2f63fc350be2a01ed38d922390fdc304",
+  "python": "3.12.14",
+  "arms": [
+    {
+      "generation": "disabled",
+      "offline": "disabled",
+      "exhaustive": true,
+      "panel": "insufficient",
+      "attempts": [
+        {
+          "outcome": "ValueError Some records could not be classified against the requested entity",
+          "capture_calls": 1,
+          "job_calls": 3,
+          "rows": {
+            "Channel": "unknown",
+            "Icepack": "excluded"
+          }
+        },
+        {
+          "outcome": "ValueError Some records could not be classified against the requested entity",
+          "capture_calls": 1,
+          "job_calls": 3,
+          "rows": {
+            "Channel": "unknown",
+            "Icepack": "excluded"
+          }
+        }
+      ],
+      "checkpoints": [],
+      "model_usage": {
+        "reported_input": 0,
+        "reported_output": 0,
+        "estimated_input": 0,
+        "estimated_output": 0,
+        "reasoning_tokens": 0,
+        "cached_tokens": 0
+      },
+      "local_usage": null,
+      "wall_ms": 4.31
+    },
+    {
+      "generation": "disabled",
+      "offline": "installed",
+      "exhaustive": true,
+      "panel": "insufficient",
+      "attempts": [
+        {
+          "outcome": "ValueError Some records could not be classified against the requested entity",
+          "capture_calls": 1,
+          "job_calls": 3,
+          "rows": {
+            "Channel": "unknown",
+            "Icepack": "excluded"
+          }
+        },
+        {
+          "outcome": "ValueError Some records could not be classified against the requested entity",
+          "capture_calls": 1,
+          "job_calls": 3,
+          "rows": {
+            "Channel": "unknown",
+            "Icepack": "excluded"
+          }
+        }
+      ],
+      "checkpoints": [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "model_usage": {
+        "reported_input": 0,
+        "reported_output": 0,
+        "estimated_input": 0,
+        "estimated_output": 0,
+        "reasoning_tokens": 0,
+        "cached_tokens": 0
+      },
+      "local_usage": {
+        "asset": "membership-v1-f7a8bc7dd0922b01",
+        "policy": "membership-v5",
+        "pairs": 0,
+        "tokens": 0,
+        "elapsed_ms": 3,
+        "cpu_ms": 0,
+        "cache_hits": 0,
+        "reserved_pairs": 0,
+        "reserved_ms": 0,
+        "unavailable": 0,
+        "assessed": 2,
+        "abstained": 2
+      },
+      "wall_ms": 4.43
+    },
+    {
+      "generation": "disabled",
+      "offline": "disabled",
+      "exhaustive": false,
+      "panel": "insufficient",
+      "attempts": [
+        {
+          "outcome": "returned",
+          "capture_calls": 1,
+          "job_calls": 3,
+          "rows": {
+            "Channel": "unknown",
+            "Icepack": "excluded"
+          }
+        },
+        {
+          "outcome": "returned",
+          "capture_calls": 1,
+          "job_calls": 3,
+          "rows": {
+            "Channel": "unknown",
+            "Icepack": "excluded"
+          }
+        }
+      ],
+      "checkpoints": [],
+      "model_usage": {
+        "reported_input": 0,
+        "reported_output": 0,
+        "estimated_input": 0,
+        "estimated_output": 0,
+        "reasoning_tokens": 0,
+        "cached_tokens": 0
+      },
+      "local_usage": null,
+      "wall_ms": 2.91
+    },
+    {
+      "generation": "local",
+      "offline": "disabled",
+      "exhaustive": true,
+      "panel": "aligned",
+      "attempts": [
+        {
+          "outcome": "ValueError Some records could not be classified against the requested entity",
+          "capture_calls": 1,
+          "job_calls": 3,
+          "rows": {
+            "Channel": "unknown",
+            "Icepack": "unknown"
+          }
+        },
+        {
+          "outcome": "ValueError Some records could not be classified against the requested entity",
+          "capture_calls": 1,
+          "job_calls": 3,
+          "rows": {
+            "Channel": "unknown",
+            "Icepack": "unknown"
+          }
+        }
+      ],
+      "checkpoints": [],
+      "model_usage": {
+        "reported_input": 0,
+        "reported_output": 0,
+        "estimated_input": 0,
+        "estimated_output": 0,
+        "reasoning_tokens": 0,
+        "cached_tokens": 0
+      },
+      "local_usage": null,
+      "wall_ms": 7.21
+    },
+    {
+      "generation": "local",
+      "offline": "installed",
+      "exhaustive": true,
+      "panel": "aligned",
+      "attempts": [
+        {
+          "outcome": "returned",
+          "capture_calls": 1,
+          "job_calls": 3,
+          "rows": {
+            "Channel": "match",
+            "Icepack": "match"
+          }
+        },
+        {
+          "outcome": "returned",
+          "capture_calls": 1,
+          "job_calls": 3,
+          "rows": {
+            "Channel": "match",
+            "Icepack": "match"
+          }
+        }
+      ],
+      "checkpoints": [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "model_usage": {
+        "reported_input": 0,
+        "reported_output": 0,
+        "estimated_input": 0,
+        "estimated_output": 0,
+        "reasoning_tokens": 0,
+        "cached_tokens": 0
+      },
+      "local_usage": {
+        "asset": "membership-v1-f7a8bc7dd0922b01",
+        "policy": "membership-v5",
+        "pairs": 6,
+        "tokens": 121,
+        "elapsed_ms": 17708,
+        "cpu_ms": 9524,
+        "cache_hits": 6,
+        "reserved_pairs": 0,
+        "reserved_ms": 0,
+        "unavailable": 0,
+        "assessed": 2,
+        "abstained": 0
+      },
+      "wall_ms": 17715.99
+    },
+    {
+      "generation": "local",
+      "offline": "installed",
+      "exhaustive": true,
+      "panel": "disagreement",
+      "attempts": [
+        {
+          "outcome": "ValueError Some records could not be classified against the requested entity",
+          "capture_calls": 1,
+          "job_calls": 3,
+          "rows": {
+            "Channel": "match",
+            "Icepack": "unknown"
+          }
+        },
+        {
+          "outcome": "ValueError Some records could not be classified against the requested entity",
+          "capture_calls": 1,
+          "job_calls": 3,
+          "rows": {
+            "Channel": "match",
+            "Icepack": "unknown"
+          }
+        }
+      ],
+      "checkpoints": [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "model_usage": {
+        "reported_input": 0,
+        "reported_output": 0,
+        "estimated_input": 0,
+        "estimated_output": 0,
+        "reasoning_tokens": 0,
+        "cached_tokens": 0
+      },
+      "local_usage": {
+        "asset": "membership-v1-f7a8bc7dd0922b01",
+        "policy": "membership-v5",
+        "pairs": 12,
+        "tokens": 234,
+        "elapsed_ms": 1309,
+        "cpu_ms": 702,
+        "cache_hits": 0,
+        "reserved_pairs": 0,
+        "reserved_ms": 0,
+        "unavailable": 0,
+        "assessed": 2,
+        "abstained": 0
+      },
+      "wall_ms": 1319.42
+    }
+  ],
+  "process_peak_rss_linux_kib": 946508
+}
