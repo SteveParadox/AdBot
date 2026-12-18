@@ -8,6 +8,79 @@ from math import isfinite
 import re
 
 
+_READ_FAILURES = {
+    "navigation_failed": "The previous read failed. Inspect a different observed source",
+    "unusable_document": "The response cannot support an answer. Inspect a different observed source",
+    "empty_document": "Use the last discovery step on an observed source and reserve calls for verification",
+}
+
+
+def _source_key(url):
+    from .progress import canonical_url
+
+    return hashlib.sha256(canonical_url(url).encode()).hexdigest()
+
+
+def record_read(memory, step, destination, after=None):
+    """Remember failed reads without retaining a second copy of the URL.
+
+    This only changes the priority of existing links. A read failure never
+    creates a new destination, a model retry or an additional action budget.
+    """
+    if after is None:
+        cause = "navigation_failed"
+    elif after.get("http_status") in {202, 206, 404, 410, 500, 502, 504}:
+        cause = "unusable_document"
+    elif (after.get("http_status") == 200 and not memory.get("evidence")
+          and after.get("relevance", {}).get("category") == "irrelevant_page"):
+        cause = "empty_document"
+    else:
+        return
+    issues = memory["planning"].setdefault("read_issues", [])
+    issues.append({"step": step, "source": _source_key(destination), "cause": cause})
+    del issues[:-20]
+
+
+def retired_sources(memory, observation):
+    """An attempted read can fail before the browser leaves the original URL."""
+    blocked = {entry["source"] for entry in memory.get("planning", {}).get("read_issues", ())
+               if entry["cause"] != "empty_document"}
+    if not blocked:
+        return set()
+    urls = set(memory.get("discovery_frontier", {}))
+    urls.update(element["href"] for element in observation.get("elements", ()) if element.get("href"))
+    retired = set()
+    for url in urls:
+        try:
+            if _source_key(url) in blocked:
+                retired.add(url)
+        except ValueError:
+            continue  # Malformed links remain subject to the normal destination checks.
+    return retired
+
+
+def read_issue(memory, page, step, remaining):
+    """A source switch needs a fresh reason and a later verification step."""
+    from .budgeting import model_call_available
+
+    state = memory["planning"]
+    issues = state.get("read_issues")
+    if (not issues or issues[-1]["step"] != step - 1 or remaining < 2
+            or page.get("blocking_modal") or any(d.get("visible") for d in page.get("dialogs", ()))
+            or memory.get("evidence") or state.get("complex_plan")):
+        return None
+    last = issues[-1]
+    if last["cause"] == "empty_document":
+        # A sparse page may still be loading. Prefer the existing render
+        # probe unless one discovery step remains and model admissions have
+        # already been set aside for synthesis and verification.
+        if (remaining != 2 or page.get("relevance", {}).get("category") != "irrelevant_page"
+                or any(e.get("busy") or e.get("role") in {"progressbar", "status"} for e in page.get("elements", ()))
+                or model_call_available(memory.get("adaptive_budget"), len(memory.get("model_requests", ())), "decide")):
+            return None
+    return last["cause"]
+
+
 def recommend(params):
     def choice(strategy, reason):
         return {"strategy": strategy, "reason": reason}
@@ -38,6 +111,8 @@ def recommend(params):
     stale = max(params.get("stagnant_steps", 0), params.get("repeated_actions", 0))
     if stale >= 10:
         return choice("stop", "The bounded recovery window has elapsed")
+    if failure in _READ_FAILURES and alternative == "alternative_source" and steps >= 2:
+        return choice(alternative, _READ_FAILURES[failure])
     if failure == "crash":
         return choice("restore", "Restore observed work and recheck pending dependencies")
     if failure in {"stale_element", "missing_element"} and stale < 2:
@@ -63,7 +138,7 @@ def recommend(params):
     return choice("direct", "Use the current observation and the simplest available method")
 
 
-def progress(memory, *, step, remaining, research, controls):
+def progress(memory, *, step, remaining, research, controls, read_failure=None):
     """Record an observation delta once. An extra URL or repeated quote is not progress."""
     state = memory["planning"]
     spec = state["specification"]
@@ -122,6 +197,7 @@ def progress(memory, *, step, remaining, research, controls):
     if controls and not memory.get("render_probe") and not portfolio.get("observe_change", {}).get("attempts"):
         alternatives.append("reobserve")
     note = recommend({
+        "failure": read_failure or "",
         "steps_left": remaining, "requests_left": calls, "evidence_count": len(observations),
         "stagnant_steps": stagnant, "complexity": complexity, "coverage": covered / max(1, len(criteria)),
         "risk": "high" if spec.get("permissions", {}).get("form_input") else "low",
@@ -129,5 +205,6 @@ def progress(memory, *, step, remaining, research, controls):
         "failed_strategies": stalled, "alternatives": alternatives,
     })
     state["adaptation"] = {**note, "step": step, "steps_left": remaining, "requests_left": calls,
-                           "stagnation": stagnant, "complexity": complexity}
+                           "stagnation": stagnant, "complexity": complexity,
+                           **({"read_failure": read_failure} if read_failure else {})}
     return state["adaptation"]
