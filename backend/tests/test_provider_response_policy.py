@@ -165,7 +165,8 @@ async def test_wire_deadline_cannot_interrupt_a_local_transaction(chain, monkeyp
         await checkpoint("notice")
 
     monkeypatch.setattr("app.agent.model.asyncio", SimpleNamespace(
-        timeout=watch, sleep=asyncio.sleep, CancelledError=asyncio.CancelledError,
+        timeout=watch, sleep=asyncio.sleep, get_running_loop=asyncio.get_running_loop,
+        CancelledError=asyncio.CancelledError,
     ))
     monkeypatch.setattr(concurrency, "database_call", write)
     model.on_provider_event = notice
@@ -196,6 +197,32 @@ async def test_failed_reset_update_retains_the_unread_attempt(chain, monkeypatch
     with pytest.raises(ModelAccountingError):
         await model.request("route", {}, Reply, ledger)
     assert len(calls) == 1
+    ledger.confirm_estimate(chain, model)
+
+
+async def test_slice_spent_writing_quota_does_not_trigger_fallback(chain, monkeypatch):
+    @asynccontextmanager
+    async def due_during_update(seconds):
+        # The network timer is suspended at the start of the quota write.
+        # By completion its former absolute deadline has already passed.
+        async with asyncio.timeout(None) as timer:
+            yield SimpleNamespace(when=asyncio.get_running_loop().time, reschedule=timer.reschedule)
+
+    class ResponseBody(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            await asyncio.sleep(0)
+            yield reply().content
+
+    monkeypatch.setattr("app.agent.model.asyncio", SimpleNamespace(
+        timeout=due_during_update, sleep=asyncio.sleep, get_running_loop=asyncio.get_running_loop,
+        CancelledError=asyncio.CancelledError,
+    ))
+    headers = {"x-ratelimit-remaining-requests": "0", "x-ratelimit-reset-requests": "10s"}
+    calls = simulate(monkeypatch, httpx.Response(200, headers=headers, stream=ResponseBody()), reply())
+    model, ledger = ModelClient(), Ledger()
+    with pytest.raises(ModelDeadlineExceeded):
+        await model.request("route", {}, Reply, ledger)
+    assert len(calls) == 1 and not model.provider_cooldowns
     ledger.confirm_estimate(chain, model)
 
 
