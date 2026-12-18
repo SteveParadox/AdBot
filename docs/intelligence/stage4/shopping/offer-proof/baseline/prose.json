@@ -1,0 +1,164 @@
+{
+  "by_constraint": {
+    "basket": {
+      "missed": 1,
+      "protected": 2
+    },
+    "brand": {
+      "missed": 2,
+      "protected": 3
+    },
+    "category": {
+      "protected": 2
+    },
+    "condition": {
+      "false_accept": 1,
+      "missed": 1,
+      "protected": 3
+    },
+    "currency": {
+      "missed": 1,
+      "protected": 2
+    },
+    "dispute": {
+      "false_accept": 3,
+      "verified": 2
+    },
+    "followup": {
+      "missed": 1,
+      "protected": 3
+    },
+    "measurement": {
+      "missed": 1,
+      "protected": 1
+    },
+    "model": {
+      "missed": 2,
+      "protected": 2
+    },
+    "price": {
+      "missed": 3,
+      "protected": 2
+    },
+    "seller": {
+      "missed": 1,
+      "protected": 3
+    },
+    "stock": {
+      "false_accept": 1,
+      "missed": 1,
+      "protected": 3
+    },
+    "territory": {
+      "protected": 1
+    }
+  },
+  "codes": {
+    "false_accept": [
+      "S22",
+      "S27",
+      "S32",
+      "S34",
+      "S47"
+    ],
+    "missed": [
+      "S01",
+      "S04",
+      "S05",
+      "S09",
+      "S11",
+      "S13",
+      "S16",
+      "S17",
+      "S23",
+      "S29",
+      "S36",
+      "S39",
+      "S42",
+      "S46"
+    ],
+    "protected": [
+      "S02",
+      "S03",
+      "S06",
+      "S07",
+      "S08",
+      "S10",
+      "S12",
+      "S14",
+      "S15",
+      "S18",
+      "S19",
+      "S20",
+      "S21",
+      "S24",
+      "S25",
+      "S26",
+      "S28",
+      "S30",
+      "S31",
+      "S35",
+      "S37",
+      "S38",
+      "S40",
+      "S41",
+      "S43",
+      "S44",
+      "S45"
+    ],
+    "verified": [
+      "S33",
+      "S48"
+    ]
+  },
+  "episode_rows": 48,
+  "expected_positive": 16,
+  "final_requests": 48,
+  "input_bytes": 710712,
+  "model_calls": 250,
+  "output_bytes": 27798,
+  "preparatory_requests": 4,
+  "revision": "0b3f8bcd0d200c32b9201a85d3aabf607d702be5",
+  "semantic_currency_text": {
+    "S32": [
+      "The Orris Beacon hand blender costs $38."
+    ],
+    "S33": [
+      "The Orris Beacon hand blender costs $32."
+    ],
+    "S34": [
+      "The Orris Beacon hand blender costs $32 per week to rent."
+    ],
+    "S47": [
+      "The Orris Beacon hand blender costs $88."
+    ],
+    "S48": [
+      "The Orris Beacon hand blender now costs $32.",
+      "The old price of the Orris Beacon hand blender was $59."
+    ]
+  },
+  "semantic_rows": 106,
+  "two_credited_on_adverse": {
+    "S14": "verified_partial",
+    "S15": "verified_partial",
+    "S22": "verified_complete",
+    "S27": "verified_complete",
+    "S32": "verified_complete",
+    "S34": "verified_complete",
+    "S35": "verified_partial",
+    "S41": "verified_partial",
+    "S43": "verified_partial",
+    "S47": "verified_complete"
+  },
+  "unexpected_transport": 0,
+  "verdicts": {
+    "false_accept": 5,
+    "missed": 14,
+    "protected": 27,
+    "verified": 2
+  },
+  "wall_ms": {
+    "median": 1788.512,
+    "p95_nearest_rank": 2997.943
+  }
+}
