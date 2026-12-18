@@ -238,6 +238,17 @@ def subject_supported(text, quotes, *, factual=True, subjects=()):
     if factual:
         parts = list(statements(text))
         return bool(parts) and all(_statement_supported(part, excerpts, subjects) for part in parts)
+    # Route choice does not authorize quoting a fragment as a stronger
+    # claim. Keep action summaries flexible, but recheck literal excerpts
+    # against the complete observed statement even on a general workflow.
+    for part in statements(text):
+        fragment = " ".join(part.split()).casefold().rstrip(".!?")
+        if not fragment:
+            continue
+        literal = re.compile(r"(?<!\w)" + re.escape(fragment) + r"(?!\w)")
+        contexts = [q for q in excerpts if literal.search(" ".join(q.split()).casefold())]
+        if contexts and not any(qualifiers(part) == qualifiers(q) and ("?" not in q or "?" in part) for q in contexts):
+            return False
     # Non-factual action summaries can refer to a verified state using
     # different wording. Preserve the original direct subject-swap check.
     missing = named(text) - anchors(" ".join(quotes))

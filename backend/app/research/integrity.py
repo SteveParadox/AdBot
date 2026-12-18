@@ -90,7 +90,11 @@ def qualifiers(text):
     flags = set()
     if re.search(r"\bnot\b(?!\s+(?:only|less than|more than|fewer than)\b)|n['’]t\b|\b(?:never|no longer)\b", text, re.I):
         flags.add("negated")
-    if re.search(r"\b(?:if|could|would|might|possibly|potentially|hypothetically|pending|subject to|unless)\b"
+    if re.search(r"\b(?:untrue|false|incorrect|debunked|unfounded|misleading|inaccurate|unverified)\b"
+                 r"|\b(?:den(?:y|ies|ied)|reject(?:s|ed)?|disput(?:e|es|ed)|refut(?:e|es|ed))\s+"
+                 r"(?:(?:a|the|these|those|any|earlier)\s+)?(?:that|claims?|reports?|allegations?|rumou?rs?)\b", text, re.I):
+        flags.add("disputed")
+    if re.search(r"\b(?:if|could|would|might|possibly|potentially|hypothetical(?:ly)?|pending|subject to|unless)\b"
                  r"|\bmay\s+[a-z]", text, re.I):
         flags.add("conditional")
     if re.search(r"\b(?:proposed|expected|scheduled|plans? to|planned to|hopes? to)\b", text, re.I):
