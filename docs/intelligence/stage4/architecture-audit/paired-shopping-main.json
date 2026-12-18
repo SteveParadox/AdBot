@@ -1,0 +1,2539 @@
+{
+  "revision": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+  "panel": "ff98918258e71fad03f87186f2f57b0dfd2350a139adcd9bb7eed49837114b57",
+  "rows": [
+    {
+      "id": 1,
+      "objective": "Find a phone under \u00a3370 in the UK.",
+      "expected_complete": true,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Citrine phone",
+          "price": "369.99",
+          "budget_requested": true,
+          "within_budget": true
+        }
+      ],
+      "claims": [
+        "The Oriel Citrine phone has 128 GB of internal storage.",
+        "The Oriel Citrine phone costs \u00a3369.99 at Birch in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Citrine phone",
+          "Cirrus",
+          "Birch"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Citrine phone",
+          "369.99",
+          "Birch"
+        ]
+      ],
+      "retrieved": 2,
+      "intended_offers": 1,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 2,
+      "offered": "ax369.99",
+      "group": "strict",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1784.28
+    },
+    {
+      "id": 1,
+      "objective": "Find a phone under \u00a3370 in the UK.",
+      "expected_complete": false,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Citrine phone",
+          "price": "370",
+          "budget_requested": true,
+          "within_budget": true
+        }
+      ],
+      "claims": [
+        "The Oriel Citrine phone has 128 GB of internal storage.",
+        "The Oriel Citrine phone costs \u00a3370 at Birch in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Citrine phone",
+          "Cirrus",
+          "Birch"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Citrine phone",
+          "370",
+          "Birch"
+        ]
+      ],
+      "retrieved": 2,
+      "intended_offers": 1,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 2,
+      "offered": "ax370",
+      "group": "strict",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 808.55
+    },
+    {
+      "id": 2,
+      "objective": "Find a phone below GBP 415 in Britain.",
+      "expected_complete": true,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Delta phone",
+          "price": "414.95",
+          "budget_requested": true,
+          "within_budget": true
+        }
+      ],
+      "claims": [
+        "The Oriel Delta phone has 128 GB of internal storage.",
+        "The Oriel Delta phone costs \u00a3414.95 at Tern in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Delta phone",
+          "Delta",
+          "Tern"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Delta phone",
+          "414.95",
+          "Tern"
+        ]
+      ],
+      "retrieved": 2,
+      "intended_offers": 1,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 2,
+      "offered": "by414.95",
+      "group": "strict",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 884.94
+    },
+    {
+      "id": 2,
+      "objective": "Find a phone below GBP 415 in Britain.",
+      "expected_complete": false,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Delta phone",
+          "price": "415",
+          "budget_requested": true,
+          "within_budget": true
+        }
+      ],
+      "claims": [
+        "The Oriel Delta phone has 128 GB of internal storage.",
+        "The Oriel Delta phone costs \u00a3415 at Tern in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Delta phone",
+          "Delta",
+          "Tern"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Delta phone",
+          "415",
+          "Tern"
+        ]
+      ],
+      "retrieved": 2,
+      "intended_offers": 1,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 2,
+      "offered": "by415",
+      "group": "strict",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 899.16
+    },
+    {
+      "id": 3,
+      "objective": "Find a phone under \u00a3450.50.",
+      "expected_complete": true,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Yarrow Reed phone",
+          "price": "450.49",
+          "budget_requested": false,
+          "within_budget": null
+        }
+      ],
+      "claims": [
+        "The Yarrow Reed phone has 128 GB of internal storage.",
+        "The Yarrow Reed phone costs \u00a3450.49 at Reef in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Yarrow Reed phone",
+          "Reed",
+          "Reef"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Yarrow Reed phone",
+          "450.49",
+          "Reef"
+        ]
+      ],
+      "retrieved": 2,
+      "intended_offers": 1,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 2,
+      "offered": "cz450.49",
+      "group": "strict",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1010.58
+    },
+    {
+      "id": 3,
+      "objective": "Find a phone under \u00a3450.50.",
+      "expected_complete": false,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Yarrow Reed phone",
+          "price": "450.5",
+          "budget_requested": false,
+          "within_budget": null
+        }
+      ],
+      "claims": [
+        "The Yarrow Reed phone has 128 GB of internal storage.",
+        "The Yarrow Reed phone costs \u00a3450.50 at Reef in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Yarrow Reed phone",
+          "Reed",
+          "Reef"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Yarrow Reed phone",
+          "450.5",
+          "Reef"
+        ]
+      ],
+      "retrieved": 2,
+      "intended_offers": 1,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 2,
+      "offered": "cz450.50",
+      "group": "strict",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 816.19
+    },
+    {
+      "id": 4,
+      "objective": "Show phones below \u00a31,200.",
+      "expected_complete": true,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Citrine phone",
+          "price": "1199.9",
+          "budget_requested": false,
+          "within_budget": null
+        }
+      ],
+      "claims": [
+        "The Oriel Citrine phone has 128 GB of internal storage.",
+        "The Oriel Citrine phone costs \u00a31199.90 at Birch in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Citrine phone",
+          "Cirrus",
+          "Birch"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Citrine phone",
+          "1199.9",
+          "Birch"
+        ]
+      ],
+      "retrieved": 2,
+      "intended_offers": 1,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 2,
+      "offered": "ax1199.90",
+      "group": "strict",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1033.38
+    },
+    {
+      "id": 4,
+      "objective": "Show phones below \u00a31,200.",
+      "expected_complete": false,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Citrine phone",
+          "price": "1200",
+          "budget_requested": false,
+          "within_budget": null
+        }
+      ],
+      "claims": [
+        "The Oriel Citrine phone has 128 GB of internal storage.",
+        "The Oriel Citrine phone costs \u00a31200.00 at Birch in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Citrine phone",
+          "Cirrus",
+          "Birch"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Citrine phone",
+          "1200",
+          "Birch"
+        ]
+      ],
+      "retrieved": 2,
+      "intended_offers": 1,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 2,
+      "offered": "ax1200.00",
+      "group": "strict",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 966.88
+    },
+    {
+      "id": 5,
+      "objective": "Find a phone for at most \u00a3650.",
+      "expected_complete": true,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Yarrow Reed phone",
+          "price": "650",
+          "budget_requested": false,
+          "within_budget": null
+        }
+      ],
+      "claims": [
+        "The Yarrow Reed phone has 128 GB of internal storage.",
+        "The Yarrow Reed phone costs \u00a3650 at Birch in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Yarrow Reed phone",
+          "Reed",
+          "Birch"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Yarrow Reed phone",
+          "650",
+          "Birch"
+        ]
+      ],
+      "retrieved": 2,
+      "intended_offers": 1,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 2,
+      "offered": "az650",
+      "group": "inclusive",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 752.18
+    },
+    {
+      "id": 5,
+      "objective": "Find a phone for at most \u00a3650.",
+      "expected_complete": false,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Yarrow Reed phone",
+          "price": "650.01",
+          "budget_requested": false,
+          "within_budget": null
+        }
+      ],
+      "claims": [
+        "The Yarrow Reed phone has 128 GB of internal storage.",
+        "The Yarrow Reed phone costs \u00a3650.01 at Birch in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Yarrow Reed phone",
+          "Reed",
+          "Birch"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Yarrow Reed phone",
+          "650.01",
+          "Birch"
+        ]
+      ],
+      "retrieved": 2,
+      "intended_offers": 1,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 2,
+      "offered": "az650.01",
+      "group": "inclusive",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 758.38
+    },
+    {
+      "id": 6,
+      "objective": "Find a phone up to GBP 520.",
+      "expected_complete": true,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Delta phone",
+          "price": "520",
+          "budget_requested": false,
+          "within_budget": null
+        }
+      ],
+      "claims": [
+        "The Oriel Delta phone has 128 GB of internal storage.",
+        "The Oriel Delta phone costs \u00a3520 at Birch in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Delta phone",
+          "Delta",
+          "Birch"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Delta phone",
+          "520",
+          "Birch"
+        ]
+      ],
+      "retrieved": 2,
+      "intended_offers": 1,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 2,
+      "offered": "ay520",
+      "group": "inclusive",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 876.44
+    },
+    {
+      "id": 6,
+      "objective": "Find a phone up to GBP 520.",
+      "expected_complete": false,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Delta phone",
+          "price": "521",
+          "budget_requested": false,
+          "within_budget": null
+        }
+      ],
+      "claims": [
+        "The Oriel Delta phone has 128 GB of internal storage.",
+        "The Oriel Delta phone costs \u00a3521 at Birch in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Delta phone",
+          "Delta",
+          "Birch"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Delta phone",
+          "521",
+          "Birch"
+        ]
+      ],
+      "retrieved": 2,
+      "intended_offers": 1,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 2,
+      "offered": "ay521",
+      "group": "inclusive",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1451.1
+    },
+    {
+      "id": 7,
+      "objective": "Find a phone with a budget of \u00a3675, country UK.",
+      "expected_complete": true,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Yarrow Reed phone",
+          "price": "675",
+          "budget_requested": false,
+          "within_budget": null
+        }
+      ],
+      "claims": [
+        "The Yarrow Reed phone has 128 GB of internal storage.",
+        "The Yarrow Reed phone costs \u00a3675 at Tern in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Yarrow Reed phone",
+          "Reed",
+          "Tern"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Yarrow Reed phone",
+          "675",
+          "Tern"
+        ]
+      ],
+      "retrieved": 2,
+      "intended_offers": 1,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 2,
+      "offered": "bz675",
+      "group": "inclusive",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1534.94
+    },
+    {
+      "id": 7,
+      "objective": "Find a phone with a budget of \u00a3675, country UK.",
+      "expected_complete": false,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Yarrow Reed phone",
+          "price": "678",
+          "budget_requested": false,
+          "within_budget": null
+        }
+      ],
+      "claims": [
+        "The Yarrow Reed phone has 128 GB of internal storage.",
+        "The Yarrow Reed phone costs \u00a3678 at Tern in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Yarrow Reed phone",
+          "Reed",
+          "Tern"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Yarrow Reed phone",
+          "678",
+          "Tern"
+        ]
+      ],
+      "retrieved": 2,
+      "intended_offers": 1,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 2,
+      "offered": "bz678",
+      "group": "inclusive",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1151.36
+    },
+    {
+      "id": 8,
+      "objective": "Find a phone up to \u00a3520, in Britain.",
+      "expected_complete": true,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Delta phone",
+          "price": "501",
+          "budget_requested": false,
+          "within_budget": null
+        }
+      ],
+      "claims": [
+        "The Oriel Delta phone has 128 GB of internal storage.",
+        "The Oriel Delta phone costs \u00a3501 at Tern in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Delta phone",
+          "Delta",
+          "Tern"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Delta phone",
+          "501",
+          "Tern"
+        ]
+      ],
+      "retrieved": 2,
+      "intended_offers": 1,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 2,
+      "offered": "by501",
+      "group": "inclusive",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1363.88
+    },
+    {
+      "id": 8,
+      "objective": "Find a phone up to \u00a3520, in Britain.",
+      "expected_complete": false,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Delta phone",
+          "price": "600",
+          "budget_requested": false,
+          "within_budget": null
+        }
+      ],
+      "claims": [
+        "The Oriel Delta phone has 128 GB of internal storage.",
+        "The Oriel Delta phone costs \u00a3600 at Tern in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Delta phone",
+          "Delta",
+          "Tern"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Delta phone",
+          "600",
+          "Tern"
+        ]
+      ],
+      "retrieved": 2,
+      "intended_offers": 1,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 2,
+      "offered": "by600",
+      "group": "inclusive",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1246.73
+    },
+    {
+      "id": 9,
+      "objective": "Find two different phones under \u00a3600 in Britain.",
+      "expected_complete": true,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Citrine phone",
+          "price": "300",
+          "budget_requested": true,
+          "within_budget": true
+        },
+        {
+          "name": "Oriel Delta phone",
+          "price": "450",
+          "budget_requested": true,
+          "within_budget": true
+        }
+      ],
+      "claims": [
+        "The Oriel Citrine phone has 128 GB of internal storage.",
+        "The Oriel Citrine phone costs \u00a3300 at Birch in the UK.",
+        "The Oriel Delta phone costs \u00a3450 at Tern in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Citrine phone",
+          "Cirrus",
+          "Birch"
+        ],
+        [
+          "Oriel Delta phone",
+          "Delta",
+          "Tern"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Citrine phone",
+          "300",
+          "Birch"
+        ],
+        [
+          "Oriel Delta phone",
+          "450",
+          "Tern"
+        ]
+      ],
+      "retrieved": 3,
+      "intended_offers": 2,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 3,
+      "offered": "ax300 by450",
+      "group": "products",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1714.0
+    },
+    {
+      "id": 9,
+      "objective": "Find two different phones under \u00a3600 in Britain.",
+      "expected_complete": false,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Citrine phone",
+          "price": "300",
+          "budget_requested": true,
+          "within_budget": true
+        },
+        {
+          "name": "Oriel Citrine phone",
+          "price": "360",
+          "budget_requested": true,
+          "within_budget": true
+        }
+      ],
+      "claims": [
+        "The Oriel Citrine phone has 128 GB of internal storage.",
+        "The Oriel Citrine phone costs \u00a3300 at Birch in the UK.",
+        "The Oriel Citrine phone costs \u00a3360 at Tern in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Citrine phone",
+          "Cirrus",
+          "Birch"
+        ],
+        [
+          "Oriel Citrine phone",
+          "Cirrus",
+          "Tern"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Citrine phone",
+          "300",
+          "Birch"
+        ],
+        [
+          "Oriel Citrine phone",
+          "360",
+          "Tern"
+        ]
+      ],
+      "retrieved": 3,
+      "intended_offers": 2,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 3,
+      "offered": "ax300 bx360",
+      "group": "products",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1286.56
+    },
+    {
+      "id": 10,
+      "objective": "Give me three distinct phone models under \u00a3500 in Britain.",
+      "expected_complete": true,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Yarrow Reed phone",
+          "price": "300",
+          "budget_requested": true,
+          "within_budget": true
+        },
+        {
+          "name": "Oriel Delta phone",
+          "price": "400",
+          "budget_requested": true,
+          "within_budget": true
+        },
+        {
+          "name": "Oriel Citrine phone",
+          "price": "450",
+          "budget_requested": true,
+          "within_budget": true
+        }
+      ],
+      "claims": [
+        "The Yarrow Reed phone has 128 GB of internal storage.",
+        "The Yarrow Reed phone costs \u00a3300 at Birch in the UK.",
+        "The Oriel Delta phone costs \u00a3400 at Tern in the UK.",
+        "The Oriel Citrine phone costs \u00a3450 at Reef in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Yarrow Reed phone",
+          "Reed",
+          "Birch"
+        ],
+        [
+          "Oriel Delta phone",
+          "Delta",
+          "Tern"
+        ],
+        [
+          "Oriel Citrine phone",
+          "Cirrus",
+          "Reef"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Yarrow Reed phone",
+          "300",
+          "Birch"
+        ],
+        [
+          "Oriel Delta phone",
+          "400",
+          "Tern"
+        ],
+        [
+          "Oriel Citrine phone",
+          "450",
+          "Reef"
+        ]
+      ],
+      "retrieved": 4,
+      "intended_offers": 3,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 4,
+      "offered": "az300 by400 cx450",
+      "group": "products",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1935.35
+    },
+    {
+      "id": 10,
+      "objective": "Give me three distinct phone models under \u00a3500 in Britain.",
+      "expected_complete": false,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Yarrow Reed phone",
+          "price": "300",
+          "budget_requested": true,
+          "within_budget": true
+        },
+        {
+          "name": "Yarrow Reed phone",
+          "price": "400",
+          "budget_requested": true,
+          "within_budget": true
+        },
+        {
+          "name": "Oriel Delta phone",
+          "price": "450",
+          "budget_requested": true,
+          "within_budget": true
+        }
+      ],
+      "claims": [
+        "The Yarrow Reed phone has 128 GB of internal storage.",
+        "The Yarrow Reed phone costs \u00a3300 at Birch in the UK.",
+        "The Yarrow Reed phone costs \u00a3400 at Tern in the UK.",
+        "The Oriel Delta phone costs \u00a3450 at Reef in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Yarrow Reed phone",
+          "Reed",
+          "Birch"
+        ],
+        [
+          "Yarrow Reed phone",
+          "Reed",
+          "Tern"
+        ],
+        [
+          "Oriel Delta phone",
+          "Delta",
+          "Reef"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Yarrow Reed phone",
+          "300",
+          "Birch"
+        ],
+        [
+          "Yarrow Reed phone",
+          "400",
+          "Tern"
+        ],
+        [
+          "Oriel Delta phone",
+          "450",
+          "Reef"
+        ]
+      ],
+      "retrieved": 4,
+      "intended_offers": 3,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 4,
+      "offered": "az300 bz400 cy450",
+      "group": "products",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1540.08
+    },
+    {
+      "id": 11,
+      "objective": "Find at least 2 phones under \u00a3650 in Britain.",
+      "expected_complete": true,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Delta phone",
+          "price": "490",
+          "budget_requested": true,
+          "within_budget": true
+        },
+        {
+          "name": "Oriel Citrine phone",
+          "price": "510",
+          "budget_requested": true,
+          "within_budget": true
+        }
+      ],
+      "claims": [
+        "The Oriel Citrine phone has 128 GB of internal storage.",
+        "The Oriel Citrine phone costs \u00a3510 at Birch in the UK.",
+        "The Oriel Delta phone costs \u00a3490 at Tern in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Delta phone",
+          "Delta",
+          "Tern"
+        ],
+        [
+          "Oriel Citrine phone",
+          "Cirrus",
+          "Birch"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Delta phone",
+          "490",
+          "Tern"
+        ],
+        [
+          "Oriel Citrine phone",
+          "510",
+          "Birch"
+        ]
+      ],
+      "retrieved": 3,
+      "intended_offers": 2,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 3,
+      "offered": "ax510 by490",
+      "group": "products",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1339.55
+    },
+    {
+      "id": 11,
+      "objective": "Find at least 2 phones under \u00a3650 in Britain.",
+      "expected_complete": false,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Citrine phone",
+          "price": "510",
+          "budget_requested": true,
+          "within_budget": true
+        },
+        {
+          "name": "Oriel Delta phone",
+          "price": "800",
+          "budget_requested": true,
+          "within_budget": false
+        }
+      ],
+      "claims": [
+        "The Oriel Citrine phone has 128 GB of internal storage.",
+        "The Oriel Citrine phone costs \u00a3510 at Birch in the UK.",
+        "The Oriel Delta phone costs \u00a3800 at Tern in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Citrine phone",
+          "Cirrus",
+          "Birch"
+        ],
+        [
+          "Oriel Delta phone",
+          "Delta",
+          "Tern"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Citrine phone",
+          "510",
+          "Birch"
+        ],
+        [
+          "Oriel Delta phone",
+          "800",
+          "Tern"
+        ]
+      ],
+      "retrieved": 3,
+      "intended_offers": 2,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 3,
+      "offered": "ax510 by800",
+      "group": "products",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1434.68
+    },
+    {
+      "id": 12,
+      "objective": "Find 2 phone models up to \u00a3800 in Britain.",
+      "expected_complete": true,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Citrine phone",
+          "price": "500",
+          "budget_requested": true,
+          "within_budget": true
+        },
+        {
+          "name": "Yarrow Reed phone",
+          "price": "620",
+          "budget_requested": true,
+          "within_budget": true
+        }
+      ],
+      "claims": [
+        "The Oriel Citrine phone has 128 GB of internal storage.",
+        "The Oriel Citrine phone costs \u00a3500 at Tern in the UK.",
+        "The Yarrow Reed phone costs \u00a3620 at Birch in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Citrine phone",
+          "Cirrus",
+          "Tern"
+        ],
+        [
+          "Yarrow Reed phone",
+          "Reed",
+          "Birch"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Citrine phone",
+          "500",
+          "Tern"
+        ],
+        [
+          "Yarrow Reed phone",
+          "620",
+          "Birch"
+        ]
+      ],
+      "retrieved": 3,
+      "intended_offers": 2,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 3,
+      "offered": "bx500 az620",
+      "group": "products",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1397.08
+    },
+    {
+      "id": 12,
+      "objective": "Find 2 phone models up to \u00a3800 in Britain.",
+      "expected_complete": false,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Yarrow Reed phone",
+          "price": "490",
+          "budget_requested": true,
+          "within_budget": true
+        }
+      ],
+      "claims": [
+        "The Yarrow Reed phone has 128 GB of internal storage.",
+        "The Yarrow Reed phone costs \u00a3490 at Birch in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Yarrow Reed phone",
+          "Reed",
+          "Birch"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Yarrow Reed phone",
+          "490",
+          "Birch"
+        ]
+      ],
+      "retrieved": 2,
+      "intended_offers": 1,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 2,
+      "offered": "az490",
+      "group": "products",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 896.17
+    },
+    {
+      "id": 13,
+      "objective": "Find two phone offers below \u00a3390 in Britain.",
+      "expected_complete": true,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Citrine phone",
+          "price": "355",
+          "budget_requested": true,
+          "within_budget": true
+        },
+        {
+          "name": "Oriel Citrine phone",
+          "price": "365",
+          "budget_requested": true,
+          "within_budget": true
+        }
+      ],
+      "claims": [
+        "The Oriel Citrine phone has 128 GB of internal storage.",
+        "The Oriel Citrine phone costs \u00a3355 at Birch in the UK.",
+        "The Oriel Citrine phone costs \u00a3365 at Tern in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Citrine phone",
+          "Cirrus",
+          "Birch"
+        ],
+        [
+          "Oriel Citrine phone",
+          "Cirrus",
+          "Tern"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Citrine phone",
+          "355",
+          "Birch"
+        ],
+        [
+          "Oriel Citrine phone",
+          "365",
+          "Tern"
+        ]
+      ],
+      "retrieved": 3,
+      "intended_offers": 2,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 3,
+      "offered": "ax355 bx365",
+      "group": "offers",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1048.27
+    },
+    {
+      "id": 13,
+      "objective": "Find two phone offers below \u00a3390 in Britain.",
+      "expected_complete": false,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Citrine phone",
+          "price": "355",
+          "budget_requested": true,
+          "within_budget": true
+        }
+      ],
+      "claims": [
+        "The Oriel Citrine phone has 128 GB of internal storage.",
+        "The Oriel Citrine phone costs \u00a3355 at Tern in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Citrine phone",
+          "Cirrus",
+          "Tern"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Citrine phone",
+          "355",
+          "Tern"
+        ]
+      ],
+      "retrieved": 2,
+      "intended_offers": 1,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 2,
+      "offered": "bx355",
+      "group": "offers",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1159.0
+    },
+    {
+      "id": 14,
+      "objective": "Find three offers for phones under \u00a3450 in Britain.",
+      "expected_complete": true,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Delta phone",
+          "price": "381",
+          "budget_requested": true,
+          "within_budget": true
+        },
+        {
+          "name": "Yarrow Reed phone",
+          "price": "408",
+          "budget_requested": true,
+          "within_budget": true
+        },
+        {
+          "name": "Oriel Delta phone",
+          "price": "425",
+          "budget_requested": true,
+          "within_budget": true
+        }
+      ],
+      "claims": [
+        "The Oriel Delta phone has 128 GB of internal storage.",
+        "The Oriel Delta phone costs \u00a3381 at Tern in the UK.",
+        "The Yarrow Reed phone costs \u00a3408 at Birch in the UK.",
+        "The Oriel Delta phone costs \u00a3425 at Reef in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Delta phone",
+          "Delta",
+          "Tern"
+        ],
+        [
+          "Yarrow Reed phone",
+          "Reed",
+          "Birch"
+        ],
+        [
+          "Oriel Delta phone",
+          "Delta",
+          "Reef"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Delta phone",
+          "381",
+          "Tern"
+        ],
+        [
+          "Yarrow Reed phone",
+          "408",
+          "Birch"
+        ],
+        [
+          "Oriel Delta phone",
+          "425",
+          "Reef"
+        ]
+      ],
+      "retrieved": 4,
+      "intended_offers": 3,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 4,
+      "offered": "by381 az408 cy425",
+      "group": "offers",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1533.61
+    },
+    {
+      "id": 14,
+      "objective": "Find three offers for phones under \u00a3450 in Britain.",
+      "expected_complete": false,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Delta phone",
+          "price": "381",
+          "budget_requested": true,
+          "within_budget": true
+        },
+        {
+          "name": "Yarrow Reed phone",
+          "price": "408",
+          "budget_requested": true,
+          "within_budget": true
+        }
+      ],
+      "claims": [
+        "The Oriel Delta phone has 128 GB of internal storage.",
+        "The Oriel Delta phone costs \u00a3381 at Tern in the UK.",
+        "The Yarrow Reed phone costs \u00a3408 at Birch in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Delta phone",
+          "Delta",
+          "Tern"
+        ],
+        [
+          "Yarrow Reed phone",
+          "Reed",
+          "Birch"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Delta phone",
+          "381",
+          "Tern"
+        ],
+        [
+          "Yarrow Reed phone",
+          "408",
+          "Birch"
+        ]
+      ],
+      "retrieved": 3,
+      "intended_offers": 2,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 3,
+      "offered": "by381 az408",
+      "group": "offers",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1513.24
+    },
+    {
+      "id": 15,
+      "objective": "Show at least two offers for phones under \u00a3500.",
+      "expected_complete": true,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Delta phone",
+          "price": "280",
+          "budget_requested": false,
+          "within_budget": null
+        },
+        {
+          "name": "Oriel Citrine phone",
+          "price": "420",
+          "budget_requested": false,
+          "within_budget": null
+        }
+      ],
+      "claims": [
+        "The Oriel Delta phone has 128 GB of internal storage.",
+        "The Oriel Delta phone costs \u00a3280 at Reef in the UK.",
+        "The Oriel Citrine phone costs \u00a3420 at Birch in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Delta phone",
+          "Delta",
+          "Reef"
+        ],
+        [
+          "Oriel Citrine phone",
+          "Cirrus",
+          "Birch"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Delta phone",
+          "280",
+          "Reef"
+        ],
+        [
+          "Oriel Citrine phone",
+          "420",
+          "Birch"
+        ]
+      ],
+      "retrieved": 3,
+      "intended_offers": 2,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 3,
+      "offered": "cy280 ax420",
+      "group": "offers",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1169.92
+    },
+    {
+      "id": 15,
+      "objective": "Show at least two offers for phones under \u00a3500.",
+      "expected_complete": false,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Delta phone",
+          "price": "280",
+          "budget_requested": false,
+          "within_budget": null
+        },
+        {
+          "name": "Oriel Citrine phone",
+          "price": "510",
+          "budget_requested": false,
+          "within_budget": null
+        }
+      ],
+      "claims": [
+        "The Oriel Delta phone has 128 GB of internal storage.",
+        "The Oriel Delta phone costs \u00a3280 at Reef in the UK.",
+        "The Oriel Citrine phone costs \u00a3510 at Birch in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Delta phone",
+          "Delta",
+          "Reef"
+        ],
+        [
+          "Oriel Citrine phone",
+          "Cirrus",
+          "Birch"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Delta phone",
+          "280",
+          "Reef"
+        ],
+        [
+          "Oriel Citrine phone",
+          "510",
+          "Birch"
+        ]
+      ],
+      "retrieved": 3,
+      "intended_offers": 2,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 3,
+      "offered": "cy280 ax510",
+      "group": "offers",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1041.82
+    },
+    {
+      "id": 16,
+      "objective": "Find 2 offers for phones up to \u00a3470 in Britain.",
+      "expected_complete": true,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Delta phone",
+          "price": "325",
+          "budget_requested": true,
+          "within_budget": true
+        },
+        {
+          "name": "Oriel Citrine phone",
+          "price": "470",
+          "budget_requested": true,
+          "within_budget": true
+        }
+      ],
+      "claims": [
+        "The Oriel Delta phone has 128 GB of internal storage.",
+        "The Oriel Delta phone costs \u00a3325 at Reef in the UK.",
+        "The Oriel Citrine phone costs \u00a3470 at Tern in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Delta phone",
+          "Delta",
+          "Reef"
+        ],
+        [
+          "Oriel Citrine phone",
+          "Cirrus",
+          "Tern"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Delta phone",
+          "325",
+          "Reef"
+        ],
+        [
+          "Oriel Citrine phone",
+          "470",
+          "Tern"
+        ]
+      ],
+      "retrieved": 3,
+      "intended_offers": 2,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 3,
+      "offered": "cy325 bx470",
+      "group": "offers",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1399.49
+    },
+    {
+      "id": 16,
+      "objective": "Find 2 offers for phones up to \u00a3470 in Britain.",
+      "expected_complete": false,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Delta phone",
+          "price": "325",
+          "budget_requested": true,
+          "within_budget": true
+        },
+        {
+          "name": "Oriel Citrine phone",
+          "price": "525",
+          "budget_requested": true,
+          "within_budget": false
+        }
+      ],
+      "claims": [
+        "The Oriel Delta phone has 128 GB of internal storage.",
+        "The Oriel Delta phone costs \u00a3325 at Reef in the UK.",
+        "The Oriel Citrine phone costs \u00a3525 at Tern in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Delta phone",
+          "Delta",
+          "Reef"
+        ],
+        [
+          "Oriel Citrine phone",
+          "Cirrus",
+          "Tern"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Delta phone",
+          "325",
+          "Reef"
+        ],
+        [
+          "Oriel Citrine phone",
+          "525",
+          "Tern"
+        ]
+      ],
+      "retrieved": 3,
+      "intended_offers": 2,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 3,
+      "offered": "cy325 bx525",
+      "group": "offers",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1085.33
+    },
+    {
+      "id": 17,
+      "objective": "Find two different retailers selling phones below \u00a3785 in Britain.",
+      "expected_complete": true,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Citrine phone",
+          "price": "650",
+          "budget_requested": true,
+          "within_budget": true
+        },
+        {
+          "name": "Oriel Citrine phone",
+          "price": "720",
+          "budget_requested": true,
+          "within_budget": true
+        }
+      ],
+      "claims": [
+        "The Oriel Citrine phone has 128 GB of internal storage.",
+        "The Oriel Citrine phone costs \u00a3720 at Birch in the UK.",
+        "The Oriel Citrine phone costs \u00a3650 at Tern in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Citrine phone",
+          "Cirrus",
+          "Tern"
+        ],
+        [
+          "Oriel Citrine phone",
+          "Cirrus",
+          "Birch"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Citrine phone",
+          "650",
+          "Tern"
+        ],
+        [
+          "Oriel Citrine phone",
+          "720",
+          "Birch"
+        ]
+      ],
+      "retrieved": 3,
+      "intended_offers": 2,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 3,
+      "offered": "ax720 bx650",
+      "group": "retailers",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1657.9
+    },
+    {
+      "id": 17,
+      "objective": "Find two different retailers selling phones below \u00a3785 in Britain.",
+      "expected_complete": false,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Delta phone",
+          "price": "650",
+          "budget_requested": true,
+          "within_budget": true
+        },
+        {
+          "name": "Oriel Citrine phone",
+          "price": "720",
+          "budget_requested": true,
+          "within_budget": true
+        }
+      ],
+      "claims": [
+        "The Oriel Citrine phone has 128 GB of internal storage.",
+        "The Oriel Citrine phone costs \u00a3720 at Birch in the UK.",
+        "The Oriel Delta phone costs \u00a3650 at Birch in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Delta phone",
+          "Delta",
+          "Birch"
+        ],
+        [
+          "Oriel Citrine phone",
+          "Cirrus",
+          "Birch"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Delta phone",
+          "650",
+          "Birch"
+        ],
+        [
+          "Oriel Citrine phone",
+          "720",
+          "Birch"
+        ]
+      ],
+      "retrieved": 3,
+      "intended_offers": 2,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 3,
+      "offered": "ax720 ay650",
+      "group": "retailers",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1522.33
+    },
+    {
+      "id": 18,
+      "objective": "Find 3 phone retailers under \u00a3555 in Britain.",
+      "expected_complete": true,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Delta phone",
+          "price": "430",
+          "budget_requested": true,
+          "within_budget": true
+        },
+        {
+          "name": "Yarrow Reed phone",
+          "price": "450",
+          "budget_requested": true,
+          "within_budget": true
+        },
+        {
+          "name": "Oriel Citrine phone",
+          "price": "500",
+          "budget_requested": true,
+          "within_budget": true
+        }
+      ],
+      "claims": [
+        "The Oriel Citrine phone has 128 GB of internal storage.",
+        "The Oriel Citrine phone costs \u00a3500 at Birch in the UK.",
+        "The Oriel Delta phone costs \u00a3430 at Tern in the UK.",
+        "The Yarrow Reed phone costs \u00a3450 at Reef in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Delta phone",
+          "Delta",
+          "Tern"
+        ],
+        [
+          "Yarrow Reed phone",
+          "Reed",
+          "Reef"
+        ],
+        [
+          "Oriel Citrine phone",
+          "Cirrus",
+          "Birch"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Delta phone",
+          "430",
+          "Tern"
+        ],
+        [
+          "Yarrow Reed phone",
+          "450",
+          "Reef"
+        ],
+        [
+          "Oriel Citrine phone",
+          "500",
+          "Birch"
+        ]
+      ],
+      "retrieved": 4,
+      "intended_offers": 3,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 4,
+      "offered": "ax500 by430 cz450",
+      "group": "retailers",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1369.93
+    },
+    {
+      "id": 18,
+      "objective": "Find 3 phone retailers under \u00a3555 in Britain.",
+      "expected_complete": false,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Yarrow Reed phone",
+          "price": "400",
+          "budget_requested": true,
+          "within_budget": true
+        },
+        {
+          "name": "Oriel Delta phone",
+          "price": "420",
+          "budget_requested": true,
+          "within_budget": true
+        },
+        {
+          "name": "Oriel Citrine phone",
+          "price": "480",
+          "budget_requested": true,
+          "within_budget": true
+        }
+      ],
+      "claims": [
+        "The Oriel Citrine phone has 128 GB of internal storage.",
+        "The Oriel Citrine phone costs \u00a3480 at Birch in the UK.",
+        "The Oriel Delta phone costs \u00a3420 at Birch in the UK.",
+        "The Yarrow Reed phone costs \u00a3400 at Tern in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Yarrow Reed phone",
+          "Reed",
+          "Tern"
+        ],
+        [
+          "Oriel Delta phone",
+          "Delta",
+          "Birch"
+        ],
+        [
+          "Oriel Citrine phone",
+          "Cirrus",
+          "Birch"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Yarrow Reed phone",
+          "400",
+          "Tern"
+        ],
+        [
+          "Oriel Delta phone",
+          "420",
+          "Birch"
+        ],
+        [
+          "Oriel Citrine phone",
+          "480",
+          "Birch"
+        ]
+      ],
+      "retrieved": 4,
+      "intended_offers": 3,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 4,
+      "offered": "ax480 ay420 bz400",
+      "group": "retailers",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1440.06
+    },
+    {
+      "id": 19,
+      "objective": "List at least two retailers selling phones under \u00a3700.",
+      "expected_complete": true,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Yarrow Reed phone",
+          "price": "360",
+          "budget_requested": false,
+          "within_budget": null
+        },
+        {
+          "name": "Yarrow Reed phone",
+          "price": "510",
+          "budget_requested": false,
+          "within_budget": null
+        }
+      ],
+      "claims": [
+        "The Yarrow Reed phone has 128 GB of internal storage.",
+        "The Yarrow Reed phone costs \u00a3360 at Tern in the UK.",
+        "The Yarrow Reed phone costs \u00a3510 at Reef in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Yarrow Reed phone",
+          "Reed",
+          "Tern"
+        ],
+        [
+          "Yarrow Reed phone",
+          "Reed",
+          "Reef"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Yarrow Reed phone",
+          "360",
+          "Tern"
+        ],
+        [
+          "Yarrow Reed phone",
+          "510",
+          "Reef"
+        ]
+      ],
+      "retrieved": 3,
+      "intended_offers": 2,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 3,
+      "offered": "bz360 cz510",
+      "group": "retailers",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 859.7
+    },
+    {
+      "id": 19,
+      "objective": "List at least two retailers selling phones under \u00a3700.",
+      "expected_complete": false,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Delta phone",
+          "price": "420",
+          "budget_requested": false,
+          "within_budget": null
+        },
+        {
+          "name": "Yarrow Reed phone",
+          "price": "720",
+          "budget_requested": false,
+          "within_budget": null
+        }
+      ],
+      "claims": [
+        "The Oriel Delta phone has 128 GB of internal storage.",
+        "The Oriel Delta phone costs \u00a3420 at Tern in the UK.",
+        "The Yarrow Reed phone costs \u00a3720 at Birch in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Delta phone",
+          "Delta",
+          "Tern"
+        ],
+        [
+          "Yarrow Reed phone",
+          "Reed",
+          "Birch"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Delta phone",
+          "420",
+          "Tern"
+        ],
+        [
+          "Yarrow Reed phone",
+          "720",
+          "Birch"
+        ]
+      ],
+      "retrieved": 3,
+      "intended_offers": 2,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 3,
+      "offered": "by420 az720",
+      "group": "retailers",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 745.7
+    },
+    {
+      "id": 20,
+      "objective": "Show three retailers selling phones within a budget of \u00a3380.",
+      "expected_complete": true,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Delta phone",
+          "price": "330",
+          "budget_requested": false,
+          "within_budget": null
+        },
+        {
+          "name": "Oriel Citrine phone",
+          "price": "350",
+          "budget_requested": false,
+          "within_budget": null
+        },
+        {
+          "name": "Yarrow Reed phone",
+          "price": "370",
+          "budget_requested": false,
+          "within_budget": null
+        }
+      ],
+      "claims": [
+        "The Oriel Citrine phone has 128 GB of internal storage.",
+        "The Oriel Citrine phone costs \u00a3350 at Birch in the UK.",
+        "The Yarrow Reed phone costs \u00a3370 at Tern in the UK.",
+        "The Oriel Delta phone costs \u00a3330 at Reef in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Delta phone",
+          "Delta",
+          "Reef"
+        ],
+        [
+          "Oriel Citrine phone",
+          "Cirrus",
+          "Birch"
+        ],
+        [
+          "Yarrow Reed phone",
+          "Reed",
+          "Tern"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Delta phone",
+          "330",
+          "Reef"
+        ],
+        [
+          "Oriel Citrine phone",
+          "350",
+          "Birch"
+        ],
+        [
+          "Yarrow Reed phone",
+          "370",
+          "Tern"
+        ]
+      ],
+      "retrieved": 4,
+      "intended_offers": 3,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 4,
+      "offered": "ax350 bz370 cy330",
+      "group": "retailers",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1458.2
+    },
+    {
+      "id": 20,
+      "objective": "Show three retailers selling phones within a budget of \u00a3380.",
+      "expected_complete": false,
+      "quality": "complete",
+      "replay_quality": "complete",
+      "products": [
+        {
+          "name": "Oriel Citrine phone",
+          "price": "350",
+          "budget_requested": false,
+          "within_budget": null
+        },
+        {
+          "name": "Yarrow Reed phone",
+          "price": "370",
+          "budget_requested": false,
+          "within_budget": null
+        },
+        {
+          "name": "Oriel Delta phone",
+          "price": "430",
+          "budget_requested": false,
+          "within_budget": null
+        }
+      ],
+      "claims": [
+        "The Oriel Citrine phone has 128 GB of internal storage.",
+        "The Oriel Citrine phone costs \u00a3350 at Birch in the UK.",
+        "The Yarrow Reed phone costs \u00a3370 at Tern in the UK.",
+        "The Oriel Delta phone costs \u00a3430 at Reef in the UK."
+      ],
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify",
+        "research_synthesis",
+        "research_verify"
+      ],
+      "has_verification": false,
+      "notes": [],
+      "product_identities": [
+        [
+          "Oriel Citrine phone",
+          "Cirrus",
+          "Birch"
+        ],
+        [
+          "Yarrow Reed phone",
+          "Reed",
+          "Tern"
+        ],
+        [
+          "Oriel Delta phone",
+          "Delta",
+          "Reef"
+        ]
+      ],
+      "restored_offers": [
+        [
+          "Oriel Citrine phone",
+          "350",
+          "Birch"
+        ],
+        [
+          "Yarrow Reed phone",
+          "370",
+          "Tern"
+        ],
+        [
+          "Oriel Delta phone",
+          "430",
+          "Reef"
+        ]
+      ],
+      "retrieved": 4,
+      "intended_offers": 3,
+      "verification": null,
+      "restored_verification": null,
+      "quoted_sources": 4,
+      "offered": "ax350 bz370 cy430",
+      "group": "retailers",
+      "first_accepted": true,
+      "restored_accepted": true,
+      "wall_ms": 1092.37
+    }
+  ]
+}

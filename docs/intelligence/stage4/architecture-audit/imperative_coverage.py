@@ -8,14 +8,13 @@ import asyncio
 from contextlib import contextmanager
 import json
 from pathlib import Path
-import subprocess
 import sys
 from types import SimpleNamespace
 
 from pytest import MonkeyPatch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from memory_controls import AgentRunner, conftest, fixture, worker  # noqa: E402
+from memory_controls import AgentRunner, conftest, enqueue, revision, snapshot, worker  # noqa: E402
 from app.agent.claim_review import completion_digest  # noqa: E402
 from app.agent.contracts import Decision, Verification  # noqa: E402
 from app.concurrency import database_call  # noqa: E402
@@ -35,12 +34,10 @@ PAIRS = (
 )
 
 
-async def trial(question, quote, expected):
+async def trial(question, quote, expected, *, include_research=False):
     with (MonkeyPatch.context() as patch, contextmanager(conftest.database.__wrapped__)(),
           contextmanager(conftest.client.__wrapped__)() as client):
-        target = conftest.target.__wrapped__(client)
-        start = fixture.start.__wrapped__(client, target, patch)
-        job_id, token = start(question, memory_enabled=False)
+        job_id, token = enqueue(client, patch, question, memory_enabled=False)
         trace = {"objective": question, "quote": quote, "expected_answer": expected,
                  "verifier_calls": 0, "before_handoff": False}
 
@@ -59,15 +56,22 @@ async def trial(question, quote, expected):
             runner.ask_model = verify
             route = await runner.execution_route()
             trace["route"] = route.name
-            if route.name not in {"general", "workflow", "navigation"}:
+            research = route.name in {"informational", "research"}
+            if route.name not in {"general", "workflow", "navigation"} and not (include_research and research):
                 return
-            runner.research_mode = False
+            runner.research_mode = research
+            runner.informational_mode = route.name == "informational"
             await database_call(runner.persist_resolved_budget, route)
             await runner.prepare_plan({"url": url, "title": "Catalog", "headings": []}, deterministic=True)
             decision = Decision(decision="COMPLETE", observation=quote, expected_result="Verified value",
                                 reason="Confirm the observation", confidence=1,
                                 claims=[{"text": quote, "evidence_ids": ["proof"]}])
-            result = await runner.complete(decision)
+            try:
+                result = await runner.complete(decision)
+            except ValueError as exc:
+                if include_research:
+                    trace["decline"] = str(exc)[:220]
+                raise
             runner.memory["completion_digest"] = completion_digest(result)
             await runner.checkpoint(runner.controller)
             runner.verified_result = result
@@ -75,14 +79,14 @@ async def trial(question, quote, expected):
 
         patch.setattr(AgentRunner, "run", simulated)
         await worker.execute(job_id, token)
-        status, published, events, state = fixture.snapshot(job_id)
+        status, published, events, state = snapshot(job_id)
         return {**trace, "status": status, "published": published, "goal_verified": "goal_verified" in events,
                 "outcome": state.get("objective_outcome", {}).get("outcome")}
 
 
 if __name__ == "__main__":
     print(json.dumps({
-        "revision": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+        "revision": revision,
         "protocol": "general and workflow objective verification only",
         "results": [asyncio.run(trial(question, quote, ok)) for question, good, bad in PAIRS
                     for quote, ok in ((good, True), (bad, False))],
