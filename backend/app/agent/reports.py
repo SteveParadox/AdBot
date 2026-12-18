@@ -289,6 +289,11 @@ def reconcile(runner):
         _check_history(session, runner.id, spec, runner.memory.get("report_capture") or [], runner.policy)
 
 
+def completed_review(count):
+    return {"verified_count": count, "required_count": count, "outcome": "verified_complete", "ready": True,
+            "missing": []}
+
+
 def _current(session, job, task, complete):
     memory = task.memory
     plan = memory.get("planning") or {}
@@ -314,6 +319,7 @@ def _current(session, job, task, complete):
                               .order_by(AgentStep.number.desc()).limit(1).with_for_update(read=True)
                               .execution_options(populate_existing=True))
         return bool(not partial and last and last.status == "succeeded" and last.decision.get("decision") == "COMPLETE"
+                    and digest(memory.get("quantity_review")) == digest(completed_review(spec.count))
                     and completion_digest(last.outcome) == memory.get("completion_digest"))
     return partial_matches(spec, memory)
 
@@ -368,6 +374,6 @@ def complete(runner, spec, page):
     evaluate(planning, page, result["evidence"], verified=True, collection_complete=True, source_verified=True)
     if any(node["status"] != "completed" for node in planning["plan"]["subtasks"]):
         raise ValueError("The report still has unfinished dependencies")
-    memory["quantity_review"].update(outcome="verified_complete", missing=[])
+    memory["quantity_review"] = completed_review(spec.count)
     memory.pop("research_partial", None)
     return result
