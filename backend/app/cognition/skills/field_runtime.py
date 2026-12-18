@@ -1,0 +1,136 @@
+"""Admit one current, literal citation into the existing verification path."""
+from dataclasses import dataclass, field
+from hashlib import sha256
+import time
+
+from ...agent.effects import uncertain
+from ...agent.review_protocol import digest
+from ...automation import get_policy
+from ...config import settings
+from ...db import AgentStep, AgentTask, SkillRevision, transaction
+from ...jobs import claim_deadline, owned_job
+from ..memory.service import policy
+from . import field_lookup as lookup, field_registry, registry
+
+
+ORIGIN = "reviewed_field_skill"
+_INVALID = (AttributeError, KeyError, TypeError, ValueError, IndexError, StopIteration)
+
+
+def _binding(job, task):
+    return digest([job.id, job.owner, job.website_id, job.snapshot, task.job_id, task.objective, task.options, task.mode])
+
+
+def _current(session, job, runner, step_id, *, status):
+    """Read under the delivery's write lock. Never load a source before controls pass."""
+    task = session.get(AgentTask, job.id)
+    control = get_policy(session)
+    if (not settings().memory_enabled or not settings().agent_memory_enabled or job.status != "running"
+            or job.job_type != "agent" or job.cancel_requested or job.pause_requested or uncertain(job.execution_state)
+            or job.owner != runner.memory_owner or job.website_id != runner.memory_namespace
+            or job.id != runner.id or job.lease_token != runner.token or job.snapshot != runner.snapshot
+            or control.paused or control.emergency_stop or "agent" in control.disabled
+            or job.website_id in control.disabled_websites or task is None or task.objective != runner.objective
+            or task.mode != runner.mode or not lookup.eligible(runner.objective, runner.options, runner.memory)
+            or task.memory["adaptive_budget"]["deadline"] <= time.time()):
+        return None
+    step = session.get(AgentStep, step_id)
+    if not step or step.job_id != job.id or step.number != 1 or step.status != status:
+        return None
+    evidence = task.memory.get("evidence", [])
+    if runner.memory.get("evidence") != evidence:
+        return None
+    origin = field_registry.scope(session, job, task, step.observation["url"])
+    observed = lookup.read(task.objective, step.observation, evidence, step_id)
+    if not observed:
+        return None
+    deadline = claim_deadline(session, job, runner.token)
+    if deadline is None or not policy(session, job.owner, lock=True).enabled:
+        return None
+    active = session.scalar(registry._eligible(session, job.owner).where(
+        SkillRevision.website_id == job.website_id,
+        SkillRevision.skill_id == field_registry.stream(job.website_id, observed.label),
+        SkillRevision.state == "active", SkillRevision.source_job_id != job.id))
+    if (not active or active.last_action not in {"approve", "rollback"} or not active.reviewed_at
+            or not registry._compatible(active) or active.manifest.get("permission") != lookup.PERMISSION
+            or active.manifest["origin_digest"] != origin):
+        return None
+    registry._revalidate(session, active)
+    shape = lookup.Format(**active.manifest["lookup"])
+    reading = lookup.select(active.manifest["fields"][0], shape, task.objective, step.observation, evidence, step_id)
+    if not reading or min(deadline, task.memory["adaptive_budget"]["deadline"]) <= time.time():
+        return None
+    return active, reading, step, _binding(job, task)
+
+
+@dataclass(frozen=True, slots=True)
+class Selection:
+    version: int
+    revision: int
+    digest: str
+    index: int
+    step_id: int
+    reading: lookup.Reading
+    binding: str
+    lease: bytes = field(repr=False)
+
+    @property
+    def receipt(self):
+        return {"version": self.version, "revision": self.revision, "digest": self.digest}
+
+    def recheck(self, session, job, runner, *, publish=False, decision=None, observation=None):
+        """Revalidate at dispatch and inside the final worker transaction."""
+        try:
+            current = _current(session, job, runner, self.step_id, status="succeeded" if publish else "observed")
+            if current is None:
+                return False
+            active, reading, step, binding = current
+            if ((active.version, active.revision, active.digest) != (self.version, self.revision, self.digest)
+                    or reading != self.reading or binding != self.binding
+                    or job.execution_state.get("lookup_proposed") != self.receipt
+                    or sha256(job.lease_token.encode()).digest() != self.lease):
+                return False
+            row = next(e for e in runner.memory["evidence"] if e["id"] == reading.reference)
+            claims = [{"text": row["quote"], "evidence_ids": [reading.reference]}]
+            if step.decision.get("decision") != "COMPLETE" or step.decision.get("claims") != claims:
+                return False
+            if publish:
+                return all(obj.get("claims") == claims and obj.get("decision_origin") == ORIGIN
+                           and obj.get("lookup_version") == self.version
+                           for obj in (step.outcome, runner.verified_result))
+            return (decision.model_dump() == step.decision and
+                    lookup.read(runner.objective, observation, runner.memory["evidence"], self.step_id) == reading)
+        except _INVALID:
+            return False
+
+
+def propose(runner, observation, excerpts):
+    """Reserve a single proposal per job, even across retries or worker loss."""
+    if not settings().memory_enabled or not settings().agent_memory_enabled or not excerpts:
+        return None
+    try:
+        step_id = excerpts[0]["step_id"]
+        value = lookup.read(runner.objective, observation, runner.memory["evidence"], step_id)
+        if not value:
+            return None
+        choices = [i for i, row in enumerate(excerpts, 1) if row["id"] == value.reference
+                   and row in runner.memory["evidence"]]
+        if len(choices) != 1:
+            return None
+        with transaction() as session:
+            job = owned_job(session, runner.id, runner.token, write=True)
+            if "lookup_proposed" in job.execution_state:
+                return None
+            current = _current(session, job, runner, step_id, status="observed")
+            if not current:
+                return None
+            active, reading, _, binding = current
+            if reading != value:
+                return None
+            selection = Selection(active.version, active.revision, active.digest, choices[0], step_id, reading,
+                                  binding, sha256(runner.token.encode()).digest())
+            job.execution_state = {**job.execution_state, "lookup_proposed": selection.receipt}
+            return selection
+    except _INVALID:
+        # Before admission only, incompatible records fall back to ordinary synthesis.
+        return None
