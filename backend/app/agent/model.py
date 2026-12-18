@@ -697,7 +697,9 @@ class ModelClient:
                                 provider_retry_after = shared_reset
                                 await quota_update(cooldown, quota_key, shared_reset)
                             if response.status_code != 200:
-                                rejection = classify_rejection(response.status_code, await response_bytes(response), provider_body)
+                                rejection = classify_rejection(
+                                    response.status_code, await response_bytes(response), provider_body, native=native,
+                                )
                                 if rejection.context:
                                     if rejection.status == 413:
                                         size_retry = True
@@ -860,6 +862,9 @@ class ModelClient:
                             break
                         raise
                     except ModelError as exc:
+                        # A failed or cancelled notification must not strand
+                        # a reservation or allow a second attempt to settle it.
+                        await admission.retain()
                         if retryable and (has_fallback or cloud_chain):
                             await quota_update(cooldown, quota_key, max(provider_retry_after, cfg.ai_failure_cooldown_seconds))
                         elif not retryable and can_handoff and response_received:
@@ -868,7 +873,6 @@ class ModelClient:
                             self.contract_cooldowns[contract_key] = time.monotonic() + cfg.ai_failure_cooldown_seconds
                             await quota_update(cooldown, health_key, cfg.ai_failure_cooldown_seconds)
                         await record_unavailable(str(exc), max(provider_retry_after, cfg.ai_failure_cooldown_seconds) if retryable else None)
-                        await admission.retain()
                         if has_fallback or cloud_chain:
                             self.fallback_active = True
                             self.active_provider_index = next_provider_index
@@ -880,12 +884,11 @@ class ModelClient:
                         await admission.retain()
                         raise
                     except (httpx.TransportError, TimeoutError) as exc:
+                        # Dispatch may incur usage even without a response.
+                        await admission.retain()
                         if has_fallback or cloud_chain:
                             await quota_update(cooldown, quota_key, cfg.ai_failure_cooldown_seconds)
                         await record_unavailable(exc.__class__.__name__, cfg.ai_failure_cooldown_seconds)
-                        # Dispatch may incur usage even without a response.
-                        # Retain its admitted estimate instead of claiming zero.
-                        await admission.retain()
                         if deadline is not None and time.monotonic() >= deadline:
                             raise ModelDeadlineExceeded("Task time budget exhausted during model request") from exc
                         if has_fallback or cloud_chain:
@@ -900,9 +903,9 @@ class ModelClient:
                         unavailable = True
                         break
                     except (ValueError, KeyError, IndexError, TypeError, RecursionError) as exc:
+                        await admission.retain()
                         reason, validation_errors, malformed_reply = validation_failure(exc, schema)
                         await record_unavailable(reason, validation_errors=validation_errors, failure_category="response_contract")
-                        await admission.retain()
                         if malformed_reply and not context_retry and not cloud_chain and (has_fallback or attempt + 1 < attempts):
                             correction = "Return one JSON object matching the response schema. Use the required keys and types."
                             if validation_errors:

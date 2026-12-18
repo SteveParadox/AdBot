@@ -187,7 +187,7 @@ def _generated(value):
     return False
 
 
-def rejection_diagnostic(raw):
+def rejection_diagnostic(raw, *, native=False):
     """Separate endpoint diagnostics from arbitrary generated text in an error.
 
     Only use complete, bounded error metadata. The returned text is transient
@@ -197,11 +197,17 @@ def rejection_diagnostic(raw):
         raise ModelUnclearRejection("Provider rejection exceeds inspection limit")
     if not raw:
         return "", False, False
+
+    def refused(data):
+        # Native backends can return either a native failure or the
+        # surrounding gateway's OpenAI-compatible error envelope.
+        return explicit_refusal(data, native=False) or (native and explicit_refusal(data, native=True))
+
     try:
         value = _json(raw)
     except (ValueError, RecursionError):
         markers = _invalid_metadata(raw)
-        if explicit_refusal(markers, native=False):
+        if refused(markers):
             return "", False, True
         if _generated(markers):
             return "", True, False
@@ -211,7 +217,7 @@ def rejection_diagnostic(raw):
     if not isinstance(value, dict):
         return "", False, False
     error = value.get("error", value)
-    if explicit_refusal(value, native=False):
+    if refused(value):
         return "", False, True
     if isinstance(error, dict) and error.get("code") in ("tool_use_failed", "json_validate_failed"):
         return error["code"], True, False

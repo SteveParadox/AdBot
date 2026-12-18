@@ -98,12 +98,17 @@ async def response_bytes(response):
     successful = response.status_code == 200
     limit = 2_000_000 if successful else MAX_REJECTION_BYTES
     raw = bytearray()
-    async for chunk in response.aiter_bytes():
-        if len(raw) + len(chunk) > limit:
-            if not successful:
-                raise ModelUnclearRejection("Provider rejection exceeds inspection limit")
-            raise ModelError("Model response exceeds size limit")
-        raw.extend(chunk)
+    try:
+        async for chunk in response.aiter_bytes():
+            if len(raw) + len(chunk) > limit:
+                if not successful:
+                    raise ModelUnclearRejection("Provider rejection exceeds inspection limit")
+                raise ModelError("Model response exceeds size limit")
+            raw.extend(chunk)
+    except httpx.DecodingError:
+        if not successful:
+            raise ModelUnclearRejection("Provider rejection could not be decoded") from None
+        raise ModelError("Invalid provider response envelope encoding") from None
     return raw
 
 
@@ -121,7 +126,9 @@ class Rejection:
 
     @property
     def uncertain_usage(self):
-        return self.generated or self.status >= 500 or self.status == 408
+        # An unrecognized success status (e.g. accepted for processing)
+        # cannot establish that the request was rejected before generation.
+        return self.generated or self.status >= 500 or self.status == 408 or 200 <= self.status < 300
 
     @property
     def reason(self):
@@ -131,12 +138,14 @@ class Rejection:
         return reason
 
 
-def classify_rejection(status, raw, submitted):
+def classify_rejection(status, raw, submitted, *, native):
     """A reply can carry a refusal or generation cost even when HTTP failed."""
-    diagnostic, generated, blocked = rejection_diagnostic(raw)
+    diagnostic, generated, blocked = rejection_diagnostic(raw, native=native)
     if blocked:
         raise ModelRefusal("Provider declined to return a usable response")
-    if status == 413 or context_rejection(status, diagnostic):
+    # Contradictory size and generation signals give no safe basis for
+    # refunding the attempt or learning a smaller permanent request limit.
+    if not generated and (status == 413 or context_rejection(status, diagnostic)):
         return Rejection(status, generated, context=True)
     category = feature = None
     if status in {400, 403, 422}:
