@@ -14,10 +14,11 @@ import time
 from xml.etree import ElementTree
 
 HERE = Path(__file__).resolve().parent
+ROOT = Path(subprocess.check_output(["git", "rev-parse", "--show-toplevel"], cwd=HERE, text=True).strip())
 
 
 def git(*args):
-    return subprocess.check_output(["git", *args], cwd=HERE)
+    return subprocess.check_output(["git", *args], cwd=ROOT)
 
 
 def run(revision, suite):
