@@ -458,6 +458,27 @@ def test_semantic_checkpoint_requires_review_bound_to_record_and_source():
     assert directory_result(state)["partial"] and not directory_result(state)["claims"]
 
 
+def test_restored_abstention_rechecks_unchanged_observation_after_policy_upgrade(monkeypatch):
+    from app.agent import classification, directory as module
+
+    text = "Aalto is a ceramic kiln. Accessory only: No"
+    sample = observation([{**row("Aalto", ""), "description": text, "quote": text}])
+    state = {"classification_calls": 2, "offline_semantics": {"pairs": 8}}
+    with monkeypatch.context() as legacy:
+        legacy.setattr(module, "direct_assessment", lambda entity, row: ("unknown", None))
+        legacy.setattr(classification, "REVIEW_POLICY", "legacy")
+        directory = DirectoryCollection("semantic:ceramic kilns", state)
+        directory.advance(sample, 1, Policy())
+    record, = state["records"].values()
+    assert record["classification"] == "unknown"
+    restored = DirectoryCollection(directory.entity, state)
+    assert record["classification"] == "match"
+    restored.advance(sample, 2, Policy())
+    assert not record.get("classification_conflict")
+    assert directory_result(state)["verification"]["complete"]
+    assert state["classification_calls"] == 2 and state["offline_semantics"] == {"pairs": 8}
+
+
 def test_changed_review_contract_invalidates_votes_without_losing_work_or_refunding_calls(monkeypatch):
     from app.agent import classification
 

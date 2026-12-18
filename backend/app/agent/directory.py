@@ -5,6 +5,7 @@ import json
 import re
 from urllib.parse import urlsplit
 
+from . import classification
 from .classification import (
     classification_scope, direct_assessment, grounded_assessment, safe_excerpt, same_label, verdict_digest,
 )
@@ -434,14 +435,22 @@ class DirectoryCollection:
         self.state = state
         for name, default in (("records", {}), ("pages", []), ("attempted", []), ("totals", [])):
             state.setdefault(name, default)
+        upgraded = state.get("assessment_policy") != classification.REVIEW_POLICY
         for row in state["records"].values():
-            if row.get("classification") != "unknown" and not _supported(state, row):
+            # An abstention can become decidable with newer deterministic
+            # rules. Otherwise observing the identical card again would
+            # misinterpret the policy change as a source contradiction.
+            if row.get("classification") == "unknown" and (
+                    not upgraded or not row.get("id") or row.get("classification_conflict")):
+                continue
+            if not _supported(state, row):
                 verdict, quote = _classify(entity, row)
                 row.update(classification=verdict, method="visible_directory")
                 row.pop("review_digest", None)
                 row.pop("classification_quote", None)
                 if quote:
                     row["classification_quote"] = quote
+        state["assessment_policy"] = classification.REVIEW_POLICY
         # Rebuild from the verified checkpoint. An older writer may have
         # counted only row values, or used a larger allowance.
         state["record_bytes"] = self.record_size(state["records"])
