@@ -57,8 +57,11 @@ async def test_download(case, client, target, request):
         replacement = file.with_name("replacement.tmp")
         replacement.write_bytes(b"!" * len(before.content))
         replacement.replace(file)
-        with TestClient(ready, raise_server_exceptions=False) as local:
+        local = TestClient(ready, raise_server_exceptions=False)
+        try:
             after = local.get("/")
+        finally:
+            local.close()
     else:
         after = client.get(endpoint)
     other = client.get(endpoint, headers=OTHER_AUTH)

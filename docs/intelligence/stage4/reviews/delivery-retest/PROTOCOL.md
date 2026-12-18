@@ -27,3 +27,7 @@ The first observations produced 9/23 and 18/23 passes. Register these follow-ups
 * Check persisted selection between API creation and dispatch. Changes to the requested columns or format must not silently change the user's resulting download. Mutations are controlled in-process database fault injection, with no claim of a remotely reachable path to change stored metadata.
 * Verify completion immediately before and after the final transaction's deadline, and explicit cancellation or an operator stop at the final handoff. Require a reason on failed work. Simulate SQL time under lock using an injected publication clock only.
 * Follow reassigned-site interruption through the normal recovery and claim loop for at most six additional deliveries. Confirm that withheld publication reaches a bounded terminal decision. Repeat with the owner retained as the paired positive. Compare the cost of direct denial with retry.
+
+### HTTP response fixture correction
+
+The first handoff runs (97ee48b) used a context-managed TestClient around a standalone Starlette response. This incorrectly tried to run ASGI lifespan on a response, so stale_open was unmeasured on both revisions. Retry the same comparison using explicit TestClient.close to consume only the authorized ASGI HTTP response. All other cases, labels and expectations remain unchanged. Retain original run summaries separately.
