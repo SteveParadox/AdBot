@@ -1309,14 +1309,19 @@ class AgentRunner(Runner):
             issue = (read_issue(self.memory, observation, number, self.options["max_steps"] - number + 1)
                      if self.factual_lookup else None)
             alternative_read = self.discovery_alternative(observation) if issue else None
+            if not alternative_read and issue != "required_source_unavailable":
+                issue = None
             strategy = decide_strategy(self.memory, observation, research=research, step=number,
                                        maximum=self.options["max_steps"], history_items=len(self.hints),
-                                       read_failure=issue if alternative_read else None)
+                                       read_failure=issue)
             remember_strategy(self.memory["planning"], strategy)
             if strategy.method == "stop":
                 await self.checkpoint(controller)
+                if issue:
+                    raise RuntimeError(strategy.reason)
                 raise RuntimeError("Research stopped after repeated actions without new evidence or objective progress")
             decision = None
+            requested_read = None
             destination = None
             checked_destination = None
             decision_origin = "deterministic"
@@ -1353,8 +1358,9 @@ class AgentRunner(Runner):
                                                               self.discovery_exclusions())
                     if (self.factual_destination and len(self.memory["visited_urls"]) == 1
                             and not self.memory["planning"].get("complex_plan")):
-                        decision = requested_link(observation, self.factual_destination, self.policy,
-                                                  self.discovery_exclusions(observation))
+                        decision = requested_read = requested_link(
+                            observation, self.factual_destination, self.policy, self.discovery_exclusions(observation),
+                        )
                     if decision is None and read_search and general_discovery and not self.memory["evidence"]:
                         decision, opener_key = self.discover_search(observation, approved_posts)
                     if general_discovery and decision is None and not self.memory["evidence"]:
@@ -1784,7 +1790,7 @@ class AgentRunner(Runner):
                     self.rank_research(after)
                     await self.save_research_observation(after, step_id, controller, persist=False)
                     if self.factual_lookup and decision.decision == "NAVIGATE":
-                        record_read(self.memory, number, decision.url, after)
+                        record_read(self.memory, number, decision.url, after, required=decision is requested_read)
                     next_observation = after
                 elif (enumeration or general_discovery or decision.control_query) and not no_browser_action:
                     next_observation = after
@@ -2002,7 +2008,7 @@ class AgentRunner(Runner):
                 self.memory["planning"]["last_failed_step"] = number
                 if (self.factual_lookup and isinstance(exc, NavigationFailed)
                         and decision and decision.decision == "NAVIGATE"):
-                    record_read(self.memory, number, decision.url)
+                    record_read(self.memory, number, decision.url, required=decision is requested_read)
                 if ambiguous_write:
                     category = "uncertain_submission"
                 elif controller.write_blocked:

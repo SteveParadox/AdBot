@@ -22,3 +22,6 @@ async def test_worker_recovers_only_through_observed_authorized_sources(client, 
         assert result["methods"]["alternative_source"]["gains"] == 1
     if case.backup == "bad-citation":
         assert result["status"] == "failed"
+    if case.backup == "restricted":
+        assert not result["calls"] and result["timeouts"] == 1
+        assert result["changes"][-1]["to"] == "stop"

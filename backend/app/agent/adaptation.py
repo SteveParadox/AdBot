@@ -21,7 +21,7 @@ def _source_key(url):
     return hashlib.sha256(canonical_url(url).encode()).hexdigest()
 
 
-def record_read(memory, step, destination, after=None):
+def record_read(memory, step, destination, after=None, *, required=False):
     """Remember failed reads without retaining a second copy of the URL.
 
     This only changes the priority of existing links. A read failure never
@@ -37,7 +37,7 @@ def record_read(memory, step, destination, after=None):
     else:
         return
     issues = memory["planning"].setdefault("read_issues", [])
-    issues.append({"step": step, "source": _source_key(destination), "cause": cause})
+    issues.append({"step": step, "source": _source_key(destination), "cause": cause, "required": required})
     del issues[:-20]
 
 
@@ -65,11 +65,15 @@ def read_issue(memory, page, step, remaining):
 
     state = memory["planning"]
     issues = state.get("read_issues")
-    if (not issues or issues[-1]["step"] != step - 1 or remaining < 2
+    if (not issues or issues[-1]["step"] != step - 1
             or page.get("blocking_modal") or any(d.get("visible") for d in page.get("dialogs", ()))
             or memory.get("evidence") or state.get("complex_plan")):
         return None
     last = issues[-1]
+    if last.get("required") and last["cause"] != "empty_document":
+        return "required_source_unavailable"
+    if remaining < 2:
+        return None
     if last["cause"] == "empty_document":
         # A sparse page may still be loading. Prefer the existing render
         # probe unless one discovery step remains and model admissions have
@@ -90,6 +94,8 @@ def recommend(params):
         return choice("reconcile", "Check the original receipt before any further external action")
     if failure == "authorization":
         return choice("seek_authorization", "The requested action needs authorization")
+    if failure == "required_source_unavailable":
+        return choice("stop", "The requested source remained unavailable after the permitted read attempts")
     if params.get("verified") is True and not params.get("contradictions") and not failure:
         return choice("finish", "The independent completion check passed")
     steps, calls = params.get("steps_left", 0), params.get("requests_left", 0)
@@ -111,8 +117,6 @@ def recommend(params):
     stale = max(params.get("stagnant_steps", 0), params.get("repeated_actions", 0))
     if stale >= 10:
         return choice("stop", "The bounded recovery window has elapsed")
-    if failure in _READ_FAILURES and alternative == "alternative_source" and steps >= 2:
-        return choice(alternative, _READ_FAILURES[failure])
     if failure == "crash":
         return choice("restore", "Restore observed work and recheck pending dependencies")
     if failure in {"stale_element", "missing_element"} and stale < 2:
@@ -124,6 +128,10 @@ def recommend(params):
                       "Use an eligible fallback or repair the rejected contract")
     if params.get("contradictions") or (params.get("risk") == "high" and params.get("evidence_count")):
         return choice("verify", "Check competing evidence independently before acting")
+    if failure in _READ_FAILURES:
+        if alternative == "alternative_source" and steps >= 2:
+            return choice(alternative, _READ_FAILURES[failure])
+        return choice("stop", "No eligible alternative can be read and checked within the remaining steps")
     if stale >= 2 or failure:
         return choice(alternative or ("revise" if "revise" not in failed else "stop"),
                       "No measurable improvement from repeating the current method")
@@ -149,23 +157,33 @@ def progress(memory, *, step, remaining, research, controls, read_failure=None):
                     for row in evidence if row.get("quote")}
     criteria = spec.get("success_criteria", [])
     coverage = memory.get("research_coverage", {}).get("criteria", {})
-    covered = sum(bool(coverage.get(key)) for key in criteria)
+    supported = {i for i, key in enumerate(criteria) if coverage.get(key)}
+    covered = len(supported)
     plan = state.get("plan", {}).get("subtasks", [])
-    reviewed = sum(node["status"] == "completed" for node in plan)
+    finished = {node["id"] for node in plan if node["status"] == "completed"}
     quantity = memory.get("quantity_review", {})
     matches = quantity.get("verified_count", 0)
     inventory = memory.get("directory") or memory.get("structured_capture") or {}
     rows = len(inventory.get("records", {}))
     high = state.setdefault("observed_progress", {})
     before = high.get("high_water", {})
-    now = {"observations": len(observations), "criteria": covered, "dependencies": reviewed,
+    now = {"observations": len(observations), "criteria": covered, "dependencies": len(finished),
            "observed_records": rows, "verified_records": matches}
     gains = [key for key, value in now.items() if value > before.get(key, 0)]
+    new_step = step > high.get("step", 0)
+    if new_step:
+        # The number of supported branches can stay flat when one is
+        # invalidated and another advances. Only credit each sibling once.
+        for key, current in (("criteria", supported), ("dependencies", finished)):
+            field = "seen_" + key
+            prior = set(high.get(field, ()))
+            if field in high and current - prior and key not in gains:
+                gains.append(key + "_breadth")
+            high[field] = sorted(prior | current)
     needs_coverage = research and bool(criteria) and (covered < len(criteria) or bool(memory.get("verification_feedback")))
     # Retain raw observation counts for diagnostics. A growing archive of
     # excerpts for an already covered topic does not discharge a dependency.
     improved = bool(set(gains) - {"observations"}) or (bool(gains) and not needs_coverage)
-    new_step = step > high.get("step", 0)
     executed = state.get("last_failed_step") != step - 1
     if new_step:
         if not high.get("step") or gains:

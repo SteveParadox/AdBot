@@ -4,7 +4,7 @@ import json
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from ..document_status import usable_document
-from .research import topic_terms, research_terms
+from .research import evidence_scope, topic_terms, research_terms
 
 
 def canonical_url(url):
@@ -18,10 +18,20 @@ def canonical_url(url):
 
 def content_fingerprint(page):
     material = [canonical_url(page["url"]), page.get("title"), page.get("headings"),
-                [(row.get("heading"), row.get("quote")) for row in page.get("research_chunks", [])]]
+                [(row.get("heading"), " ".join(row.get("quote", "").split()))
+                 for row in page.get("research_chunks", [])]]
     if not page.get("research_chunks"):
         material.append(" ".join(page.get("text", "").split()))
     return hashlib.sha256(json.dumps(material, sort_keys=True).encode()).hexdigest()
+
+
+def _evidence_identity(row):
+    """Deduplicate presentation churn while tracking different record owners."""
+    if not row.get("quote"):
+        return row["id"]
+    quote = " ".join(row["quote"].split())
+    scope = evidence_scope({**row, "quote": quote})
+    return hashlib.sha256(json.dumps([quote, scope, sorted(row.get("entities", []))]).encode()).hexdigest()
 
 
 def assess_page(page, objective, known=()):
@@ -82,7 +92,7 @@ def guard_strategy(memory, decision, page):
         return
     state = memory.setdefault("semantic_progress", {"seen": [], "strategies": {}, "edges": []})
     fingerprint = content_fingerprint(page)
-    evidence = sorted(row["id"] for row in memory.get("evidence", []))
+    evidence = sorted({_evidence_identity(row) for row in memory.get("evidence", [])})
     epoch = hashlib.sha256(json.dumps(evidence).encode()).hexdigest()
     if state.get("evidence") != epoch:
         state["strategies"] = {}
