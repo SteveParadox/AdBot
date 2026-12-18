@@ -35,7 +35,7 @@ def observation(subject, text):
 
 
 def record(session, scope, subject="West Dyno", text=FIELD, *, change=None, modern=True, question=QUESTION,
-           page=None, status="succeeded"):
+           page=None, status="succeeded", publishable_claim=True):
     """Model a completed task, including the independently computed completion receipts."""
     job = Job(owner=scope.owner, website_id=scope.namespace, job_type="agent", status="completed", snapshot={})
     session.add(job)
@@ -63,7 +63,9 @@ def record(session, scope, subject="West Dyno", text=FIELD, *, change=None, mode
     if modern:
         task.memory = {**task.memory, "completion_digest": completion_digest(task.result)}
         job.execution_state = {"objective_outcome": receipt_for(task, job, task.result, publishable=True)}
-        assert publishable(task.result, task.memory, require_receipt=True)
+        # An optimistic terminal receipt cannot make a metadata field
+        # answer an explicit question about a named, rendered subject.
+        assert publishable(task.result, task.memory, require_receipt=True) is publishable_claim
         assert integration.terminal_receipt_allows_learning(session, job, task)
     session.flush()
     integration.task_outcome(session, job, task.objective, task.result)
@@ -96,7 +98,9 @@ def test_current_subject_recalled_with_exact_source_and_no_extra_permissions(tar
 
 @pytest.mark.parametrize("kwargs", [
     {"change": {"source_title": "Other machine"}}, {"change": {"heading": ""}},
-    {"change": {"record_subject": "Other machine"}}, {"change": {"extraction_method": "metadata"}},
+    {"change": {"record_subject": "Other machine"}},
+    {"change": {"extraction_method": "metadata"}, "publishable_claim": False},
+    {"change": {"extraction_method": "metadata"}, "question": "Output rating for West Dyno"},
     {"change": {"step_id": True}}, {"modern": False}, {"question": "Output rating for Dyno West"},
     {"question": "Output rating for West Dyno XL"}, {"question": "West Dyno rotor type"},
     {"change": {"step_id": 828288}}, {"status": "failed"}, {"page": {"http_status": 206}},
