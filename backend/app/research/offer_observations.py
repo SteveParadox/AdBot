@@ -28,7 +28,9 @@ _PREDICATE = re.compile(
     rf"|(?:(?:available {_QUALIFIER}for|available by|on|by) )?(?P<order>{_ORDER})"
     rf"|(?P<stock>{_STOCK})(?: (?:to order|for (?:immediate )?(?:purchase|sale|delivery|dispatch|shipping)))?)"
     r"(?: only| now| today| online)?[.!]?$")
-_COORDINATE = re.compile(r"[,;] (?:and |but |yet )?| (?:and|but|yet) ")
+_CONTRAST = r"(?:rather than|instead of|as opposed to)"
+_COORDINATE = re.compile(rf"([,;] (?:(?:and|but|yet|{_CONTRAST}) )?| (?:and|but|yet|{_CONTRAST}) )")
+_DENIED_ALTERNATIVE = re.compile(_CONTRAST)
 _VOLATILE = re.compile(
     rf"\b(?:{_STOCK}|{_ORDER}|(?:is|are|condition|as|in)[: ]+{_QUALIFIER}(?:not |no longer )?(?:{_CONDITION})"
     rf"|(?:{_CONDITION}) (?:units?|condition)|deposits?|down payments?|instalments?|installments?)\b", re.I)
@@ -38,10 +40,9 @@ _FINANCE = re.compile(
 _BOUND = re.compile(r"^(?:now |currently )?(?:costs?|is|are|can|must|may|comes|remains|requires|price|has a price)\b|^[:–-] ")
 _UNAVAILABLE = {"Out of stock", "Sold out", "Discontinued"}
 _ORDER_ONLY = {"Preorder", "Backorder", "Presale"}
-_EXTRA = r"(?:(?:sales )?tax(?:es)?|vat|shipping|delivery|postage|freight|handling|fees?)"
-_EXCLUDED_CHARGE = re.compile(
-    r",? (?:before|excluding|without|plus|exclusive of) "
-    rf"(?:(?:(?:an?|the) )?optional [a-z-]+(?: [a-z-]+){{0,7}}|{_EXTRA}(?: and {_EXTRA})?)[.!]?$", re.I)
+_EXCLUDING = re.compile(r",? (?:before|prior to|excluding|without|plus|exclusive of) ", re.I)
+_CHARGE = re.compile(r"tax(?:es)?|vat|shipping|delivery|postage|freight|handling|fees?|(?:sur)?charges?|costs?|extras?")
+_PHRASE = re.compile(r"[a-z-]+(?: [a-z-]+){0,8}")
 _EACH = re.compile(r" (?:each|apiece|per (?:unit|item|piece))[.!]?$", re.I)
 
 
@@ -60,8 +61,8 @@ def interleave_evidence(rows):
     return [row for pair in zip_longest(records, quotes) for row in pair if row is not None]
 
 
-def _conflicting_state(state, item):
-    negative = bool(state["negative"])
+def _conflicting_state(state, item, denied):
+    negative = bool(state["negative"]) != denied
     if condition := state["condition"]:
         value = re.sub(r"^(?:factory|brand|certified|previously) ", "", condition.replace("-", " "))
         if value in {"second hand", "pre owned"}:
@@ -83,11 +84,31 @@ def _conflicting_state(state, item):
 def _state_conflict(predicate, item):
     # A coordinated state may continue the same actor. Stop immediately at
     # a new subject or action so "includes new batteries" cannot change it.
-    for clause in _COORDINATE.split(predicate, maxsplit=3):
+    clauses = ["", *_COORDINATE.split(predicate, maxsplit=3)]
+    for connector, clause in zip(clauses[::2], clauses[1::2], strict=True):
         if not (state := _PREDICATE.fullmatch(clause)):
             break
-        if issue := _conflicting_state(state, item):
+        if issue := _conflicting_state(state, item, bool(_DENIED_ALTERNATIVE.search(connector))):
             return issue
+
+
+def _base_price(quote):
+    """Only base-price modifiers can be removed from a current comparison.
+
+    A preposition alone cannot distinguish an extra charge from an earlier
+    price before a sale. Check the noun of every coordinated expense, keeping
+    dates, unknown phrases, bundled totals and recurring rates in scope.
+    """
+    for marker in _EXCLUDING.finditer(quote):
+        if not NUMBER.search(quote, 0, marker.start()):
+            continue
+        tail = quote[marker.end():].rstrip(".!").casefold()
+        charges = re.split(r", (?:and )?| (?:and|&) ", tail, maxsplit=3)
+        if all(_PHRASE.fullmatch(c) and (_CHARGE.fullmatch(c.rpartition(" ")[2])
+                                         or "optional" in c.split()[:-1]) for c in charges):
+            quote = quote[:marker.start()]
+            break
+    return _EACH.sub("", quote)
 
 
 def _position(row):
@@ -128,11 +149,10 @@ def _scoped(quotes, items):
             direct[key] = actor, predicate
             observations[key] = {"quote": f"{actor} {predicate}"}
     for key, row in observations.items():
-        # Per-item labels and explicitly excluded extra charges refer
-        # to the base price. Retain all other temporal and rate qualifiers
-        # for the shared measurement comparison. Never rewrite evidence.
+        # Feed only the veto index a projected base price. The original
+        # quote remains the sole citable observation.
         quote = row["quote"]
-        normalized = _EACH.sub("", _EXCLUDED_CHARGE.sub("", quote))
+        normalized = _base_price(quote)
         if normalized != quote:
             observations[key] = {"quote": normalized}
     return Observations(observations), direct
