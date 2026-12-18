@@ -1,5 +1,6 @@
 """Compare fixed-input revisions without pooling duplicate provider arms."""
 from pathlib import Path
+from collections import Counter
 import csv
 import json
 import sys
@@ -14,10 +15,32 @@ from sensitivity import interval  # noqa: E402
 from transfer_memory_grade import summarize as carryover  # noqa: E402
 
 
+def receipt_check(path):
+    """Post-trial consistency only. An exact price citation can still contradict prose."""
+    rows = [json.loads(s) for s in path.read_text().splitlines()]
+    counters = Counter()
+    exceptions = []
+    for row in rows:
+        cited = [p for p in row["products"] if p["cited"]]
+        counters["selected_offers"] += len(cited)
+        counters["selected_binding_matches"] += sum(p["bound"] for p in cited)
+        counters["selected_distinct_sources"] += len({p["source"] for p in cited})
+        counters["requests_with_no_selected_offer"] += int(not cited)
+        counters["unresolved_requests"] += row["outcome"] == "unresolved"
+        full = row["outcome"] == "verified_complete"
+        if (row["credited"] != len(cited) or not all(p["bound"] for p in cited)
+                or len({p["source"] for p in cited}) != len(cited)
+                or full != row["complete"] or full != (row["quality"] == "complete")
+                or full != (row["missing"] == []) or full and row["credited"] < row["minimum"]):
+            exceptions.append(row["code"])
+    return {"checks": counters, "exceptions": exceptions}
+
+
 def summarize(directory):
     outcomes = {}
     labels_by_code = {}
     panels = {}
+    receipts = {}
     paired = []
     for name in ("cross", "check2", "transfer", "records", "prose"):
         labels = HERE / "expected.tsv" if name in ("records", "prose") else HERE / name / "expected.tsv"
@@ -25,6 +48,7 @@ def summarize(directory):
             labels_by_code.update({row["code"]: row["whole"] == "1"
                                    for row in csv.DictReader(source, delimiter="\t")})
         counts = grade(directory / (name + ".jsonl"), labels)
+        receipts[name] = receipt_check(directory / (name + ".jsonl"))
         panels[name] = counts["verdicts"]
         by_code = {c: key for key, ids in counts["codes"].items() for c in ids}
         for code, key in by_code.items():
@@ -55,6 +79,7 @@ def summarize(directory):
         "illustrative_wilson_95_adverse_confirmed": interval(false, adverse),
         "illustrative_wilson_95_positive_complete": interval(positive, applicable),
         "arms": panels,
+        "receipts": receipts,
         "usage": account(directory)["scored"],
     }
 
