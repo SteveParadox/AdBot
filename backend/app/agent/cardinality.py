@@ -49,6 +49,7 @@ _TERMINATOR = re.compile(
     r"\b(?:in|on|about|regarding|from|by|at|where|under|over|within|with|who|whose|that|which|and|but|or|plus|to|"
     r"for|across|based|located|including|excluding|using|near|per|each)\b|[.!?,;:]"
 )
+_GROUP_QUOTA = re.compile(r"(?:per|(?:for|in|from|within|at|on|across|by) (?:each|every)) \w")
 _OUTPUT = re.compile(r"(?:(?:single|summary|final|combined|structured) )?(?:reports?|files?|tables?|"
                      r"summar(?:y|ies)|spreadsheets?|paragraphs?|drafts?|columns?|formats?|documents?)$")
 _GENERIC = frozenset("things entries items results records rows matches examples".split())
@@ -124,7 +125,9 @@ def requested_bounds(instruction):
             continue
         if last >= 0 and _OUTPUT.fullmatch(subject):
             continue
-        if tail.startswith(("per ", "each ")):
+        # Only a modifier on the counted noun distributes this quota.
+        # Later prices per unit and evidence for each row are separate.
+        if tail.startswith(("per ", "each ")) or _GROUP_QUOTA.match(tail[len(subject):].lstrip()):
             unresolved = True
         fragment = re.split(r"[.;!?]", tail, maxsplit=1)[0]
         for count in _DISTRIBUTED.finditer(fragment):
