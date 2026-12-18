@@ -26,6 +26,57 @@
     "retained_valid": 4,
     "false_approvals": 0
   },
+  "3451f89-capacity": {
+    "peak_rss_kib": 89504,
+    "inline_4": {
+      "attempts": 12,
+      "correct": 12,
+      "false_approvals": 0,
+      "units": 0,
+      "median_ms": 23.283,
+      "p95_ms": 77.723,
+      "process_cpu_ms": 100.32,
+      "io_operations": 24,
+      "total_state_bytes": 24,
+      "reviews_per_second": 95.693
+    },
+    "paired_4": {
+      "attempts": 12,
+      "correct": 12,
+      "false_approvals": 0,
+      "units": 48,
+      "median_ms": 104.418,
+      "p95_ms": 242.63,
+      "process_cpu_ms": 268.067,
+      "io_operations": 120,
+      "total_state_bytes": 3636,
+      "reviews_per_second": 25.195
+    },
+    "inline_64": {
+      "attempts": 12,
+      "correct": 12,
+      "false_approvals": 0,
+      "units": 0,
+      "median_ms": 59.391,
+      "p95_ms": 76.704,
+      "process_cpu_ms": 175.362,
+      "io_operations": 36,
+      "total_state_bytes": 24,
+      "reviews_per_second": 62.257
+    },
+    "paired_64": {
+      "attempts": 12,
+      "correct": 12,
+      "false_approvals": 0,
+      "units": 48,
+      "median_ms": 154.276,
+      "p95_ms": 239.93,
+      "process_cpu_ms": 392.166,
+      "io_operations": 120,
+      "total_state_bytes": 3636,
+      "reviews_per_second": 19.144
+    }
+  },
   "3451f89-cleanup": {
     "n": 9,
     "queued": 9,
@@ -1034,6 +1085,57 @@
       "elapsed_ms_p95": 4864.324
     },
     "different_publication": []
+  },
+  "fb34c55-capacity": {
+    "peak_rss_kib": 89028,
+    "inline_4": {
+      "attempts": 12,
+      "correct": 9,
+      "false_approvals": 3,
+      "units": 0,
+      "median_ms": 16.701,
+      "p95_ms": 26.455,
+      "process_cpu_ms": 64.367,
+      "io_operations": 24,
+      "total_state_bytes": 24,
+      "reviews_per_second": 178.262
+    },
+    "paired_4": {
+      "attempts": 12,
+      "correct": 9,
+      "false_approvals": 3,
+      "units": 36,
+      "median_ms": 91.648,
+      "p95_ms": 174.385,
+      "process_cpu_ms": 254.238,
+      "io_operations": 96,
+      "total_state_bytes": 3369,
+      "reviews_per_second": 28.647
+    },
+    "inline_64": {
+      "attempts": 12,
+      "correct": 9,
+      "false_approvals": 3,
+      "units": 0,
+      "median_ms": 49.026,
+      "p95_ms": 55.459,
+      "process_cpu_ms": 154.38,
+      "io_operations": 36,
+      "total_state_bytes": 24,
+      "reviews_per_second": 74.571
+    },
+    "paired_64": {
+      "attempts": 12,
+      "correct": 9,
+      "false_approvals": 3,
+      "units": 36,
+      "median_ms": 112.57,
+      "p95_ms": 160.06,
+      "process_cpu_ms": 306.321,
+      "io_operations": 96,
+      "total_state_bytes": 3369,
+      "reviews_per_second": 28.895
+    }
   },
   "fb34c55-followup": {
     "agent": {

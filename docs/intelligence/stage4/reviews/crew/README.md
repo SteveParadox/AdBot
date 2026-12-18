@@ -127,6 +127,23 @@ v11 passed seven of eight schedules. With two I/O slots and two cancellation req
 
 v12 repeated that result. [cleanup.py](cleanup.py) then occupied every available I/O slot inside one or more worker calls after admission and triggered cancellation. Once the interrupt operation queued, a second or fourth cancellation could cancel the queue entry before the SQL cleanup began. Pool sizes of one, two and four all reproduced the problem. Six of nine runs left a stranded ticket, all with repeated cancellation. Three single-cancellation controls correctly released their tickets. All pools drained.
 
+### Concurrent review capacity
+
+[capacity.py](capacity.py) measures the normal review router on four concurrent AgentRunner jobs sharing four SQLite I/O slots. The batch contains one accurate percentage comparison, one incorrect calculation, one with an undisclosed conflicting price and one with a different product as a control. Each submission also paraphrases an unrelated price. B ran three specialist checks per submission. v12 added the operand reconciler for four in total. Each revision exercised inline and opt-in review with both four and 64 passages. The longer context adds 60 neutral statements. The seed 2791 randomizes size order and route order within size. Every cell reports 12 attempts on the same four inputs over three measured trials, after one discarded four-job warmup per route. A batch ends when the last review returns. Preparation, post-run SQL inspection, browser and provider time are excluded.
+
+| Revision | Passages | Dispatch | Correct | Median / p95 ms | Reviews/s | Process CPU ms | I/O calls |
+|---|---:|---|---:|---:|---:|---:|---:|
+| B | 4 | Inline | 9/12 | 16.7 / 26.5 | 178.26 | 64.4 | 24 |
+| B | 4 | Parallel | 9/12 | 91.6 / 174.4 | 28.65 | 254.2 | 96 |
+| B | 64 | Inline | 9/12 | 49.0 / 55.5 | 74.57 | 154.4 | 36 |
+| B | 64 | Parallel | 9/12 | 112.6 / 160.1 | 28.90 | 306.3 | 96 |
+| v12 | 4 | Inline | 12/12 | 23.3 / 77.7 | 95.69 | 100.3 | 24 |
+| v12 | 4 | Parallel | 12/12 | 104.4 / 242.6 | 25.20 | 268.1 | 120 |
+| v12 | 64 | Inline | 12/12 | 59.4 / 76.7 | 62.26 | 175.4 | 36 |
+| v12 | 64 | Parallel | 12/12 | 154.3 / 239.9 | 19.14 | 392.2 | 120 |
+
+The conflicting operand was the one missed case in every B batch. The two routes agreed throughout. The extra review corrected this case inline too. Total process peak RSS was 89,028 KiB for B and 89,504 KiB for v12. At either size v12 parallel execution consumed 48 delegation units and 3,636 bytes of serialized job state for twelve reviews. Inline used zero delegation units and 24 bytes of state for twelve empty objects. CPU and I/O totals cover each cell. Throughput divides total attempts by summed batch times. The nearest-rank p95 is the slowest of each cell's twelve attempts. Host load, SQLite write serialization and short controlled examples restrict interpretation. These are rates of verifier decisions. No end-to-end throughput or distributed scaling conclusion follows.
+
 ## Reproduction
 
 The measured setup used Python 3.12.14, Playwright 1.56.0, SQLite 3.53.1 and Linux x86-64 with glibc 2.41. Use a clean environment with the repository's backend test dependencies and Chromium already installed. Use a full local checkout containing the audited commits. Run from the repository root. The replay driver unsets AdBot environment overrides, exports the selected backend via Git into a temporary directory and initializes an ephemeral local database. No external source or provider is needed. Browser runs use a loopback server on an ephemeral port.
@@ -140,7 +157,7 @@ python -I "$d/audit.py" | cmp - "$d/summary.json"
 
 out=$(mktemp -d)
 python -I "$d/rerun.py" fb34c5562c4aa01cb09122041eebfb0f58ade4b8 "$out/base" \
-  --run direct followup browser
+  --run direct followup browser capacity
 python -I "$d/rerun.py" ea7f568f0c399fcf7420b706e2c0b1efe442bd45 "$out/first" \
   --run direct followup browser fields scheduling
 python -I "$d/rerun.py" 4446ac488b19446bba9b8dd6e94944c7ccd289ab "$out/measurement" \
@@ -162,7 +179,7 @@ python -I "$d/rerun.py" 8c921daddbf086a478fe341ea4e0a126dea87ee6 "$out/v10" \
   --run formats fields dynamic observed format-worker rates cycles \
   --format-from 52dd3538c089a4d3725a1e58cef0a1a2b1d66c4e
 python -I "$d/rerun.py" 8a4c036f26887226b3dfb03c7785edea98ae323f "$out/v11" --run rates cycles formats basis interruptions
-python -I "$d/rerun.py" 3451f89c4f85147a978b5f7d11fa1cff10f6e59e "$out/v12" --run rates cycles formats basis interruptions cleanup
+python -I "$d/rerun.py" 3451f89c4f85147a978b5f7d11fa1cff10f6e59e "$out/v12" --run rates cycles formats basis interruptions cleanup capacity
 ```
 
 [INPUTS](INPUTS) pins the datasets, probes, replay driver and grader. [RESULTS](RESULTS) pins the raw JSON and [summary](summary.json). Filenames begin with the first seven Git characters. A bare hash contains the first direct panel. The suffix identifies the follow-up or other diagnostic. Each rerun writes its own raw results and report to a new output directory. Exclude nondeterministic timing and resource records when comparing browser repeats. The driver stores raw diagnostic records one per line, normalizing JSON whitespace and preserving original order and values. The v9 direct, follow-up, cross-subject, labels and passage reports were regenerated byte-for-byte after normalization. The M direct, follow-up, labels, literal, aliases and dimensions reports were independently regenerated byte-for-byte through the replay driver.

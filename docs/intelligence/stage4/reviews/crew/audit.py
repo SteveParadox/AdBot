@@ -127,8 +127,43 @@ def browser(raw, alias):
     return report
 
 
+def throughput(data):
+    labels = {"aligned": True, "calculation": False, "counterprice": False, "unrelated": True}
+    expected = {(trial, count, choice) for trial in (1, 2, 3) for count in (4, 64) for choice in (False, True)}
+    groups = data["batches"]
+    verify(data["slots"] == 4 and data["seed"] == 2791 and data["io_drained"], "Incomplete pool")
+    verify(len(groups) == 12 and {(b["trial"], b["observations"], b["parallel"]) for b in groups} == expected,
+           "Incomplete capacity groups")
+    summary = {"peak_rss_kib": data["rss_kib"]}
+    for count in (4, 64):
+        for mode, parallel in (("inline", False), ("paired", True)):
+            batches = [b for b in groups if b["observations"] == count and b["parallel"] is parallel]
+            for batch in batches:
+                verify(len(batch["attempts"]) == 4 and {r["case"] for r in batch["attempts"]} == set(labels),
+                       "Missing concurrent review")
+            attempts = [r for batch in batches for r in batch["attempts"]]
+            verify(all(r["mode"] == mode and r["units"] == (len(r["roles"]) if parallel else 0)
+                       for r in attempts), "Wrong dispatch or charge")
+            delays = sorted(r["elapsed_ms"] for r in attempts)
+            seconds = sum(b["elapsed_ms"] for b in batches) / 1000
+            correct = sum(r["accepted"] == labels[r["case"]] for r in attempts)
+            summary[mode + "_" + str(count)] = {
+                "attempts": len(attempts), "correct": correct,
+                "false_approvals": sum(r["accepted"] and not labels[r["case"]] for r in attempts),
+                "units": sum(r["units"] for r in attempts), "median_ms": round(median(delays), 3),
+                "p95_ms": round(delays[math.ceil(.95 * len(delays)) - 1], 3),
+                "process_cpu_ms": round(sum(b["cpu_ms"] for b in batches), 3),
+                "io_operations": sum(b["io_operations"] for b in batches),
+                "total_state_bytes": sum(r["state_bytes"] for r in attempts),
+                "reviews_per_second": round(len(attempts) / seconds, 3),
+            }
+    return summary
+
+
 def evaluate(file):
     rows = json.loads(file.read_text())
+    if file.stem.endswith("-capacity"):
+        return throughput(rows)
     if "-to-" in file.stem:
         verify(rows["consistent"] == (rows["resume"]["accepted"] == rows["clean"]["accepted"]),
                "Invalid recovery comparison")
