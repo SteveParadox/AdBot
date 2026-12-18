@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
 import time
 
 HERE = Path(__file__).resolve().parent
@@ -49,7 +50,45 @@ def local_server(directory, image):
             yield url, connection
     finally:
         docker("stop", "-t", "3", live)
-        assert live not in docker("ps", "-aq", "--no-trunc", "--filter", f"id={live}").splitlines()
+        for _ in range(20):
+            if live not in docker("ps", "-aq", "--no-trunc", "--filter", f"id={live}").splitlines():
+                break
+            time.sleep(.05)
+        else:
+            raise RuntimeError("Disposable Redis container did not exit")
+
+
+@contextmanager
+def roles(connection):
+    """Keep only aggregate counts from this disposable socket server."""
+    stop = threading.Event()
+    stats = {"samples": 0, "errors": 0}
+    readers, publishers = set(), set()
+
+    def observe():
+        from redis.exceptions import RedisError
+
+        while not stop.wait(.025):
+            try:
+                clients = connection.client_list()
+            except RedisError:
+                stats["errors"] += 1
+                continue
+            stats["samples"] += 1
+            for item in clients:
+                if item["cmd"] == "blpop":
+                    readers.add(item["id"])
+                if item["cmd"] == "set":
+                    publishers.add(item["id"])
+
+    thread = threading.Thread(target=observe)
+    thread.start()
+    try:
+        yield stats
+    finally:
+        stop.set()
+        thread.join()
+        stats.update(readers=len(readers), publishers=len(publishers), shared=len(readers & publishers))
 
 
 def worker(url):
@@ -82,13 +121,14 @@ def worker(url):
         before = server()
         os.environ["ADBOT_REDIS_URL"] = url
         try:
-            start, costs = load(1, len(jobs))
+            with roles(connection) as counts:
+                start, costs = load(1, len(jobs))
         finally:
             os.environ["ADBOT_REDIS_URL"] = ""
         after = server()
         result = inspect(client, keys, SimpleNamespace(reads=[], other=0, blocked=0), jobs, start, {})
     engine.dispose()
-    encoded = json.dumps(dict(costs=costs, before=before, after=after, **result), allow_nan=False)
+    encoded = json.dumps(dict(costs=costs, before=before, after=after, roles=counts, **result), allow_nan=False)
     assert not any(k in encoded for k in keys)
     print(encoded)
 
