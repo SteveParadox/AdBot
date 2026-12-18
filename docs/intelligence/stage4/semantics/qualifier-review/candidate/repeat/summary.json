@@ -119,8 +119,8 @@
         "false_negatives": []
       }
     },
-    "elapsed_s": 0.077,
-    "peak_rss_linux_kib": 70664
+    "elapsed_s": 0.548,
+    "peak_rss_linux_kib": 70972
   },
   "native": {
     "correct": 44,
@@ -158,8 +158,8 @@
       "pairs": 102,
       "cache_hits": 0,
       "tokens": 2232,
-      "cpu_ms": 13465,
-      "elapsed_ms": 31123,
+      "cpu_ms": 17759,
+      "elapsed_ms": 35899,
       "unavailable": 0
     },
     "groups": {
@@ -219,8 +219,8 @@
         "false_negatives": []
       }
     },
-    "elapsed_s": 31.305,
-    "peak_rss_linux_kib": 1107968
+    "elapsed_s": 35.946,
+    "peak_rss_linux_kib": 1105836
   },
   "assets": 593587720,
   "resource_checks": {

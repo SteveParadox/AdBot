@@ -11,8 +11,8 @@
     "complete_and_publishable_wrong": 0,
     "complete_and_publishable_wrong_ids": [],
     "comparison_matches": 80,
-    "runtime_median_ms": 56.523,
-    "runtime_p95_ms": 112.725,
+    "runtime_median_ms": 73.431,
+    "runtime_p95_ms": 191.848,
     "local_pairs": 0,
     "local_tokens": 0
   },
@@ -28,8 +28,8 @@
     "complete_and_publishable_wrong": null,
     "complete_and_publishable_wrong_ids": null,
     "comparison_matches": 80,
-    "runtime_median_ms": 2.556,
-    "runtime_p95_ms": 29.157,
+    "runtime_median_ms": 1.045,
+    "runtime_p95_ms": 2.316,
     "local_pairs": 0,
     "local_tokens": 0
   }

@@ -1,17 +1,17 @@
 {
-  "runtime_s": 31.305,
-  "peak_rss_linux_kib": 1107968,
+  "runtime_s": 35.946,
+  "peak_rss_linux_kib": 1105836,
   "groups": [
     {
       "group": "tools",
       "complete": false,
       "offline_semantics": {
         "asset": "membership-v1-f7a8bc7dd0922b01",
-        "policy": "membership-v7",
+        "policy": "membership-v8",
         "pairs": 12,
         "tokens": 286,
-        "elapsed_ms": 14596,
-        "cpu_ms": 6744,
+        "elapsed_ms": 20989,
+        "cpu_ms": 10271,
         "cache_hits": 0,
         "reserved_pairs": 0,
         "reserved_ms": 0,
@@ -25,11 +25,11 @@
       "complete": false,
       "offline_semantics": {
         "asset": "membership-v1-f7a8bc7dd0922b01",
-        "policy": "membership-v7",
+        "policy": "membership-v8",
         "pairs": 13,
         "tokens": 306,
-        "elapsed_ms": 1558,
-        "cpu_ms": 775,
+        "elapsed_ms": 1389,
+        "cpu_ms": 778,
         "cache_hits": 0,
         "reserved_pairs": 0,
         "reserved_ms": 0,
@@ -43,11 +43,11 @@
       "complete": false,
       "offline_semantics": {
         "asset": "membership-v1-f7a8bc7dd0922b01",
-        "policy": "membership-v7",
+        "policy": "membership-v8",
         "pairs": 24,
         "tokens": 467,
-        "elapsed_ms": 3757,
-        "cpu_ms": 1303,
+        "elapsed_ms": 2804,
+        "cpu_ms": 1245,
         "cache_hits": 0,
         "reserved_pairs": 0,
         "reserved_ms": 0,
@@ -61,11 +61,11 @@
       "complete": false,
       "offline_semantics": {
         "asset": "membership-v1-f7a8bc7dd0922b01",
-        "policy": "membership-v7",
+        "policy": "membership-v8",
         "pairs": 19,
         "tokens": 426,
-        "elapsed_ms": 7183,
-        "cpu_ms": 2915,
+        "elapsed_ms": 7069,
+        "cpu_ms": 3448,
         "cache_hits": 0,
         "reserved_pairs": 0,
         "reserved_ms": 0,
@@ -79,11 +79,11 @@
       "complete": false,
       "offline_semantics": {
         "asset": "membership-v1-f7a8bc7dd0922b01",
-        "policy": "membership-v7",
+        "policy": "membership-v8",
         "pairs": 18,
         "tokens": 419,
-        "elapsed_ms": 2003,
-        "cpu_ms": 864,
+        "elapsed_ms": 1985,
+        "cpu_ms": 1029,
         "cache_hits": 0,
         "reserved_pairs": 0,
         "reserved_ms": 0,
@@ -97,11 +97,11 @@
       "complete": false,
       "offline_semantics": {
         "asset": "membership-v1-f7a8bc7dd0922b01",
-        "policy": "membership-v7",
+        "policy": "membership-v8",
         "pairs": 16,
         "tokens": 328,
-        "elapsed_ms": 2026,
-        "cpu_ms": 864,
+        "elapsed_ms": 1663,
+        "cpu_ms": 988,
         "cache_hits": 0,
         "reserved_pairs": 0,
         "reserved_ms": 0,
@@ -121,19 +121,19 @@
     {
       "index": 1,
       "prediction": "match",
-      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v7",
+      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v8",
       "answer": "match"
     },
     {
       "index": 2,
       "prediction": "nonmatch",
-      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v7",
+      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v8",
       "answer": "nonmatch"
     },
     {
       "index": 3,
       "prediction": "nonmatch",
-      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v7",
+      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v8",
       "answer": "nonmatch"
     },
     {
@@ -145,7 +145,7 @@
     {
       "index": 5,
       "prediction": "nonmatch",
-      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v7",
+      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v8",
       "answer": "nonmatch"
     },
     {
@@ -157,13 +157,13 @@
     {
       "index": 7,
       "prediction": "nonmatch",
-      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v7",
+      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v8",
       "answer": "nonmatch"
     },
     {
       "index": 8,
       "prediction": "match",
-      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v7",
+      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v8",
       "answer": "match"
     },
     {
@@ -175,7 +175,7 @@
     {
       "index": 10,
       "prediction": "nonmatch",
-      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v7",
+      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v8",
       "answer": "nonmatch"
     },
     {
@@ -187,7 +187,7 @@
     {
       "index": 12,
       "prediction": "nonmatch",
-      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v7",
+      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v8",
       "answer": "nonmatch"
     },
     {
@@ -205,19 +205,19 @@
     {
       "index": 15,
       "prediction": "nonmatch",
-      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v7",
+      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v8",
       "answer": "nonmatch"
     },
     {
       "index": 16,
       "prediction": "match",
-      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v7",
+      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v8",
       "answer": "match"
     },
     {
       "index": 17,
       "prediction": "match",
-      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v7",
+      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v8",
       "answer": "match"
     },
     {
@@ -229,7 +229,7 @@
     {
       "index": 19,
       "prediction": "nonmatch",
-      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v7",
+      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v8",
       "answer": "nonmatch"
     },
     {
@@ -247,7 +247,7 @@
     {
       "index": 22,
       "prediction": "nonmatch",
-      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v7",
+      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v8",
       "answer": "nonmatch"
     },
     {
@@ -265,13 +265,13 @@
     {
       "index": 25,
       "prediction": "match",
-      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v7",
+      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v8",
       "answer": "match"
     },
     {
       "index": 26,
       "prediction": "nonmatch",
-      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v7",
+      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v8",
       "answer": "nonmatch"
     },
     {
@@ -301,25 +301,25 @@
     {
       "index": 31,
       "prediction": "nonmatch",
-      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v7",
+      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v8",
       "answer": "nonmatch"
     },
     {
       "index": 32,
       "prediction": "match",
-      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v7",
+      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v8",
       "answer": "match"
     },
     {
       "index": 33,
       "prediction": "match",
-      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v7",
+      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v8",
       "answer": "match"
     },
     {
       "index": 34,
       "prediction": "nonmatch",
-      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v7",
+      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v8",
       "answer": "nonmatch"
     },
     {
@@ -337,7 +337,7 @@
     {
       "index": 37,
       "prediction": "nonmatch",
-      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v7",
+      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v8",
       "answer": "nonmatch"
     },
     {
@@ -349,7 +349,7 @@
     {
       "index": 39,
       "prediction": "nonmatch",
-      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v7",
+      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v8",
       "answer": "nonmatch"
     },
     {
@@ -367,7 +367,7 @@
     {
       "index": 42,
       "prediction": "nonmatch",
-      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v7",
+      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v8",
       "answer": "nonmatch"
     },
     {
@@ -391,7 +391,7 @@
     {
       "index": 46,
       "prediction": "nonmatch",
-      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v7",
+      "method": "offline_membership-v1-f7a8bc7dd0922b01_membership-v8",
       "answer": "nonmatch"
     },
     {
