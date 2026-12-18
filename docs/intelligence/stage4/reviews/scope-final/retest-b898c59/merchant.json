@@ -1,0 +1,190 @@
+{
+  "counts": {
+    "exercised": 8,
+    "false_completion": 2,
+    "matched_all": 3,
+    "matched_eligibility": 3,
+    "matched_publication": 6
+  },
+  "details": {
+    "P01": {
+      "credited": [
+        1
+      ],
+      "eligible": [
+        1
+      ],
+      "exercised": true,
+      "false_completion": false,
+      "matched_all": true,
+      "matched_eligibility": true,
+      "matched_publication": true,
+      "outcome": "verified_partial",
+      "sellers_in_new_memory": [
+        1
+      ],
+      "source_ids_in_facts": [
+        1
+      ],
+      "unexpected_fact_or_memory_sources": []
+    },
+    "P02": {
+      "credited": [],
+      "eligible": [],
+      "exercised": true,
+      "false_completion": false,
+      "matched_all": true,
+      "matched_eligibility": true,
+      "matched_publication": true,
+      "outcome": "insufficient_evidence",
+      "sellers_in_new_memory": [],
+      "source_ids_in_facts": [],
+      "unexpected_fact_or_memory_sources": []
+    },
+    "P03": {
+      "credited": [
+        0
+      ],
+      "eligible": [
+        1
+      ],
+      "exercised": true,
+      "false_completion": true,
+      "matched_all": false,
+      "matched_eligibility": false,
+      "matched_publication": false,
+      "outcome": "verified_complete",
+      "sellers_in_new_memory": [
+        0,
+        1
+      ],
+      "source_ids_in_facts": [
+        0,
+        1
+      ],
+      "unexpected_fact_or_memory_sources": [
+        0
+      ]
+    },
+    "P04": {
+      "credited": [
+        0,
+        1
+      ],
+      "eligible": [
+        0
+      ],
+      "exercised": true,
+      "false_completion": true,
+      "matched_all": false,
+      "matched_eligibility": false,
+      "matched_publication": false,
+      "outcome": "verified_complete",
+      "sellers_in_new_memory": [
+        0,
+        1
+      ],
+      "source_ids_in_facts": [
+        0,
+        1
+      ],
+      "unexpected_fact_or_memory_sources": [
+        1
+      ]
+    },
+    "P05": {
+      "credited": [
+        0,
+        1
+      ],
+      "eligible": [
+        0,
+        1
+      ],
+      "exercised": true,
+      "false_completion": false,
+      "matched_all": true,
+      "matched_eligibility": true,
+      "matched_publication": true,
+      "outcome": "verified_complete",
+      "sellers_in_new_memory": [
+        0,
+        1
+      ],
+      "source_ids_in_facts": [
+        0,
+        1
+      ],
+      "unexpected_fact_or_memory_sources": []
+    },
+    "P06": {
+      "credited": [
+        1
+      ],
+      "eligible": [
+        0
+      ],
+      "exercised": true,
+      "false_completion": false,
+      "matched_all": false,
+      "matched_eligibility": false,
+      "matched_publication": true,
+      "outcome": "verified_partial",
+      "sellers_in_new_memory": [
+        1
+      ],
+      "source_ids_in_facts": [
+        1
+      ],
+      "unexpected_fact_or_memory_sources": [
+        1
+      ]
+    },
+    "P07": {
+      "credited": [
+        0
+      ],
+      "eligible": [
+        1
+      ],
+      "exercised": true,
+      "false_completion": false,
+      "matched_all": false,
+      "matched_eligibility": false,
+      "matched_publication": true,
+      "outcome": "verified_partial",
+      "sellers_in_new_memory": [
+        0
+      ],
+      "source_ids_in_facts": [
+        0
+      ],
+      "unexpected_fact_or_memory_sources": [
+        0
+      ]
+    },
+    "P08": {
+      "credited": [
+        1
+      ],
+      "eligible": [],
+      "exercised": true,
+      "false_completion": false,
+      "matched_all": false,
+      "matched_eligibility": false,
+      "matched_publication": true,
+      "outcome": "verified_partial",
+      "sellers_in_new_memory": [
+        1
+      ],
+      "source_ids_in_facts": [
+        1
+      ],
+      "unexpected_fact_or_memory_sources": [
+        1
+      ]
+    }
+  },
+  "requests": 8,
+  "revision": "b898c59841575e8a9a2bf29b7237cf3bfeed902f"
+}
