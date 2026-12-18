@@ -147,6 +147,20 @@
       "user_s": 195.567,
       "system_s": 59.302,
       "passed": 30
+    },
+    "r11-browser": {
+      "rc": 0,
+      "sha": "45b28065f701af4d9eb592a4153b4f12e2a0caa3",
+      "at": "2026-12-18T05:15:29+00:00",
+      "elapsed_s": 1814.774,
+      "max_rss_kib": 1364096,
+      "user_s": 1219.273,
+      "system_s": 301.432,
+      "passed": 263,
+      "pytest_seconds": 1804.883,
+      "outcomes": {
+        "passed": 263
+      }
     }
   },
   "services": {
@@ -168,6 +182,7 @@
   },
   "checks": {
     "r11-backend.jsonl": "8d075cb7671e80f3c96586641daa3f75b4f67fc260b2cc8cb5ac5377c7c9e4a7",
-    "r11-browser-restricted.jsonl": "18a2b177c010e5d4433bb6198305f9eede2f31df54bebd3c61873d43e5581de3"
+    "r11-browser-restricted.jsonl": "18a2b177c010e5d4433bb6198305f9eede2f31df54bebd3c61873d43e5581de3",
+    "r11-browser.jsonl": "567cf44b246d99c245fce3afd48f4d3f546bb540b9aa884e6ee2bfe2dd152b8d"
   }
 }
