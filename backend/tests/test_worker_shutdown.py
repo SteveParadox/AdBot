@@ -141,3 +141,54 @@ async def test_shutdown_owns_claim_committed_before_delivery(client, target, age
     assert snapshot(job_id)[:2] == ("cancelled", False)
     released(*assignments[0])
     assert isinstance(result, asyncio.CancelledError) if trigger == "cancel" else result is None
+
+
+@pytest.mark.parametrize("trigger", ["cancel", "signal"])
+async def test_stop_reaches_live_child_while_next_pickup_is_blocked(monkeypatch, trigger):
+    loop = asyncio.get_running_loop()
+    started, stopped, blocked = asyncio.Event(), asyncio.Event(), asyncio.Event()
+    signals, attempts, release = [], [], threading.Event()
+
+    def pickup():
+        attempts.append(True)
+        if len(attempts) == 1:
+            return "fixture", "first"
+        loop.call_soon_threadsafe(blocked.set)
+        assert release.wait(10)
+
+    async def run(*args, **kwargs):
+        started.set()
+        try:
+            await asyncio.Event().wait()
+        finally:
+            stopped.set()
+
+    async def ready():
+        return True
+
+    monkeypatch.setattr(loop, "add_signal_handler", lambda _sig, callback: signals.append(callback))
+    monkeypatch.setattr(settings(), "redis_url", "")
+    monkeypatch.setattr(settings(), "resource_monitoring_enabled", False)
+    monkeypatch.setattr(worker, "pressured", lambda *_: False)
+    monkeypatch.setattr(worker, "manager", lambda: SimpleNamespace(start=lambda: None, close=ready))
+    monkeypatch.setattr(worker, "recover_expired", lambda: None)
+    monkeypatch.setattr(worker, "claim", pickup)
+    monkeypatch.setattr(worker, "execute", run)
+    monkeypatch.setattr(automation, "pulse", lambda *_: None)
+    monkeypatch.setattr(automation, "get_policy", lambda: SimpleNamespace(concurrency=2))
+    monkeypatch.setattr("app.agent.model.warm_local_fallback", ready)
+    main = asyncio.create_task(worker.main())
+    try:
+        await asyncio.wait_for(started.wait(), 5)
+        await asyncio.wait_for(blocked.wait(), 5)
+        if trigger == "cancel":
+            main.cancel()
+        else:
+            signals[0]()
+        await asyncio.wait_for(stopped.wait(), 1)
+        assert not main.done()
+    finally:
+        release.set()
+        result, = await asyncio.wait_for(asyncio.gather(main, return_exceptions=True), 5)
+    assert len(attempts) == 2
+    assert isinstance(result, asyncio.CancelledError) if trigger == "cancel" else result is None
