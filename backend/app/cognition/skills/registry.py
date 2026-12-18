@@ -74,7 +74,7 @@ def _candidate(session, job, task, episode, report, version, *, existing=None):
     if isinstance(report, field_registry.Source):
         return field_registry.candidate(job, episode, report, version, existing=existing)
     if isinstance(report, recovery_registry.Source):
-        return recovery_registry.candidate(session, job, episode, report, version, existing=existing)
+        return recovery_registry.candidate(session, job, task, episode, report, version, existing=existing)
     fields = report.columns
     safe(fields)
     references = sorted({ref for row in report.rows for ref in row.evidence_ids})
@@ -195,14 +195,15 @@ def _projection(task):
     return report
 
 
-def _material(session, job, task, *, existing=None):
+def _material(session, job, task, *, existing=None, finalizing=False):
     if not isinstance(task.result, dict):
         raise ValueError("Missing source result")
     if task.result.get("structured_records"):
         return _projection(task)
     try:
         if job.execution_state.get("observed_steps") == 2:
-            return recovery_registry.source(session, job, task, required_peer=(existing or {}).get("peer_key"))
+            return recovery_registry.source(session, job, task, required_peer=(existing or {}).get("peer_key"),
+                                            finalizing=finalizing)
         return field_registry.source(session, job, task)
     except (KeyError, TypeError, AttributeError, IndexError, StopIteration) as exc:
         raise ValueError("Incomplete lookup source") from exc
@@ -287,7 +288,7 @@ def on_verified_lookup(session, job, task, episode):
                 job.execution_state = {**state, tag + "_counted": stamp}
         return
     try:
-        material = _material(session, job, task)
+        material = _material(session, job, task, finalizing=True)
     except ValueError:
         return  # General research answers need not have a reusable field.
     if isinstance(material, field_registry.Source):

@@ -140,8 +140,10 @@ export function VersionReview({ skill, site, disabled, review }: {
           The initial page must match the observed status, busy flag ({String(recovery.busy)}) and one {recovery.control},
           including its visible label and any link path.
           This spends a step and waits up to 300 ms. It cannot click, reload, navigate or supply an answer.
-          A fallback step is reserved whenever ordinary selection can run.
+          The step limit must cover the model call limit. Existing deterministic routes take priority.
           Fresh evidence and independent verification are required.</dd>
+        <dt>Eligible tasks</dt><dd>Use autonomous mode with memory enabled. Turn off form input, search input,
+          downloads and session persistence. Leave the dataset and output format unset.</dd>
         <dt>Live prerequisites</dt><dd>Approval and use require the retained source and another current verified
           example for a different subject. That exact second example must be among the eight most recent eligible
           three-call tasks on this site.</dd>

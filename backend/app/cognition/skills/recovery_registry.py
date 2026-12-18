@@ -1,13 +1,16 @@
 """Require corroborating verified render transitions before proposing or using a skill."""
 from dataclasses import asdict, dataclass, replace
 import json
+import math
 import re
 import time
 
 from sqlalchemy import select
 
+from ...agent.budgeting import adaptive_budget
 from ...agent.claim_review import publishable
 from ...agent.review_protocol import digest
+from ...agent.routing import select_route
 from ...db import AgentStep, AgentTask, Job, MemoryEntry
 from . import field_registry, recovery, recovery_validation as validation
 from .contracts import SkillCandidate, SkillOperation, SkillValidation, eligible_for_review
@@ -30,7 +33,24 @@ class Source:
     peer_trace: str = ""
 
 
-def _settled(task):
+def _settled(job, task, *, finalizing):
+    budget = task.memory["adaptive_budget"]
+    if not isinstance(budget, dict) or type(job.started_at) not in (int, float) or not math.isfinite(job.started_at):
+        return False
+    expected = adaptive_budget(task.objective, select_route(task.objective, task.options), task.options,
+                               started_at=job.started_at, duration=job.snapshot["configuration"]["max_duration_seconds"],
+                               previous=budget)
+    # The fenced worker records the episode just before setting completed_at.
+    # Every replay, including explicit proposals, requires the final timestamp.
+    now = time.time()
+    completed = job.completed_at
+    if completed is None and finalizing and job.lease_token and job.lease_until > now:
+        completed = now
+    if (digest(expected) != digest(budget) or budget["tier"] != "simple" or budget["max_steps"] < 2
+            or budget["max_model_calls"] < 3 or budget["max_tokens"] < task.prompt_tokens + task.completion_tokens
+            or type(completed) not in (float, int) or not job.created_at <= job.started_at <= completed <= now
+            or completed > budget["deadline"] or not math.isfinite(task.model_latency_ms) or task.model_latency_ms < 0):
+        return False
     requests = task.memory.get("model_requests", [])
     usage = list(task.memory.get("model_usage", {}).values())
     if (not usage or len(usage) > 3 or type(task.model_calls) is not int or task.model_calls != 3
@@ -47,22 +67,23 @@ def _settled(task):
     return True
 
 
-def _confirmed(episode):
+def _confirmed(session, job, task, episode):
+    from ..memory.experience import describe
+
     p = episode.properties
     return (episode.usefulness >= 0 and p.get("worker_receipt") == "confirmed" and p.get("outcome") == "verified"
             and p.get("route") == "informational" and p.get("strategy") == "default" and p.get("model_calls") == "3"
-            and p.get("failed_steps") == "0" and p.get("successful_steps") == "2"
-            and not any(p.get(k) for k in ("lookup_version", "mapping_version", "refresh_version")))
+            and p == describe(session, job, task, "verified", receipt=True))
 
 
-def source(session, job, task, *, corroborate=True, required_peer=None):
+def source(session, job, task, *, corroborate=True, required_peer=None, finalizing=False):
     """Use the worker's first action and its *post*-action evidence, never a model rationale."""
     if (job.status != "completed" or job.retry_count or job.execution_state.get("objective_outcome", {}).get(
             "outcome") != "verified_complete" or task.model_calls != 3
             or any(key in job.execution_state for key in ("lookup_proposed", "refresh_proposed", "refresh_dispatched"))
             or task.memory.get("render_probe") or not recovery.eligible(task.objective, task.options, task.memory)
             or not task.memory.get("review_stamp") or not publishable(task.result, task.memory, require_receipt=True)
-            or not _settled(task)):
+            or not _settled(job, task, finalizing=finalizing)):
         raise ValueError("A worker-confirmed render transition is required")
     steps = session.scalars(select(AgentStep).where(AgentStep.job_id == job.id).order_by(AgentStep.number).limit(3)).all()
     if [s.number for s in steps] != [1, 2] or any(
@@ -72,7 +93,8 @@ def source(session, job, task, *, corroborate=True, required_peer=None):
     before, after = first.observation, last.observation
     result = first.outcome
     pattern = recovery.profile(task.objective, before)
-    if (not pattern or first.decision.get("decision") != "OBSERVE"
+    if (not pattern or not job.started_at <= first.created_at <= last.created_at <= (job.completed_at or time.time())
+            or first.decision.get("decision") != "OBSERVE"
             or any(first.decision.get(k) is not None for k in ("control_query", "target", "url", "text", "tab_id"))
             or result.get("decision_origin") != "model" or result.get("url_changed") is not False
             or not all(result.get(k) is True for k in (
@@ -87,7 +109,9 @@ def source(session, job, task, *, corroborate=True, required_peer=None):
     origin = field_registry.scope(session, job, task, before["url"], observations=2)
     reading = field_registry.verified_reading(task, last, first.id)
     trace = digest([reading.fingerprint, task.memory["completion_digest"], job.execution_state["objective_outcome"],
-                    task.options, job.snapshot, task.objective, task.mode, first.id, last.id, before, result])
+                    task.options, job.snapshot, task.objective, task.mode, first.id, last.id, before, result,
+                    job.started_at, first.created_at, last.created_at, task.memory["adaptive_budget"],
+                    task.memory["model_requests"], task.memory["model_usage"], task.model_latency_ms])
     subject = re.sub("[^a-z0-9]", "", before["title"].lower())
     material = Source(pattern, origin, trace, reading.reference, subject, recovery.display(before))
     return _bind_peer(session, job, material, required_peer) if corroborate else material
@@ -121,7 +145,7 @@ def _bind_peer(session, job, material, required):
             if not current:
                 continue
             peer, task, episode = current
-            if not _confirmed(episode):
+            if not _confirmed(session, peer, task, episode):
                 continue
             registry._check_episode(session, peer, task, episode)
             other = source(session, peer, task, corroborate=False)
@@ -138,8 +162,8 @@ def stream(site, origin, pattern):
     return digest([site, origin, recovery.CAPABILITY, asdict(pattern)])
 
 
-def candidate(session, job, episode, material, version, *, existing):
-    if not _confirmed(episode) or existing is not None and not compatible_manifest(existing):
+def candidate(session, job, task, episode, material, version, *, existing):
+    if not _confirmed(session, job, task, episode) or existing is not None and not compatible_manifest(existing):
         raise ValueError("A compatible verified source is required")
     peer_expiry = material.peer_expiry
     if peer_expiry is None:

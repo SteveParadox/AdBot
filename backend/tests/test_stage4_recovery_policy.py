@@ -5,7 +5,17 @@ import json
 import pytest
 
 from app.agent.review_protocol import digest
-from app.cognition.skills import recovery, recovery_validation as panel
+from app.cognition.skills import recovery, recovery_validation as panel, recovery_runtime
+
+
+@pytest.mark.parametrize("steps,calls,allowed", [
+    (2, 2, True), (3, 3, True), (12, 12, True), (20, 12, True), (2, 3, False), (3, 12, False),
+    (11, 12, False), (20, 1, False), (2, True, False), (None, 2, False), (5, None, False),
+])
+def test_preserves_model_led_paths_without_releasing_reserved_calls(steps, calls, allowed):
+    budget = dict(max_steps=steps, max_model_calls=calls, tier="simple")
+    assert recovery_runtime.has_room(budget) is allowed
+    assert not recovery_runtime.has_room({**budget, "tier": "configured"})
 
 
 @pytest.mark.parametrize("role,busy", [("link", False), ("link", True), ("button", True), ("button", False)])

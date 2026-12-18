@@ -231,8 +231,8 @@ def review(client, version, action):
 
 
 async def evaluate(client, cohorts, mode, output):
-    if mode == "contrast":
-        return await contrast(client, cohorts, output)
+    if mode in {"contrast", "capacity"}:
+        return await contrast(client, cohorts, output, capacity=mode == "capacity")
     async with loopback() as web:
         for i, cohort in enumerate(cohorts):
             site = register(client, web)
@@ -278,7 +278,7 @@ async def evaluate(client, cohorts, mode, output):
                 await run(record, "retired", limit=2)
 
 
-async def contrast(client, cohorts, output):
+async def contrast(client, cohorts, output, *, capacity):
     """Separate preregistered sensitivity panel. Only the historical origin and prior behavior differ."""
     panel = dict(cohorts[0], signal="Reference window", busy=False, control="link", redirect="Reference window")
     targets = [c["targets"][0] for c in cohorts[:2]]
@@ -290,13 +290,13 @@ async def contrast(client, cohorts, output):
             with patch.object(settings(), "fixture_port", port):
                 origins.append((key, web, register(client, web), port))
 
-        async def run(origin, record, phase, condition, *, cap=2, policy="worker"):
+        async def run(origin, record, phase, condition, *, cap=2, allowance=12, policy="worker"):
             key, web, site, port = origin
             content = dict(panel, redirect="Reference updated") if condition == "changed" else panel
             case = {"automatic": "fresh", "missing": "stalled"}.get(condition, "redirect")
             with patch.object(settings(), "fixture_port", port):
                 row = await attempt(client, web, site, content, record, phase, case=case, step_cap=cap, paired=True,
-                                    policy=policy, prefer_link=phase != "teacher")
+                                    policy=policy, prefer_link=phase != "teacher", limit=allowance)
                 versions = discover(client, site)
             row.update(cohort=key, condition=condition, candidates=len(versions),
                        registry=[(v["state"], v["uses"]) for v in versions])
@@ -311,10 +311,11 @@ async def contrast(client, cohorts, output):
                 with patch.object(settings(), "fixture_port", port):
                     item, = discover(client, site)
                     review(client, item, "approve")
-            for cap in (2, 3):
+            budgets = ((2, 2), (3, 3), (20, 12)) if capacity else ((2, 12), (3, 12))
+            for cap, allowance in budgets:
                 for origin in origins:
                     for record in targets:
                         for policy in (("worker", "broad") if phase == "candidate" else ("worker",)):
-                            await run(origin, record, phase, origin[0], cap=cap, policy=policy)
+                            await run(origin, record, phase, origin[0], cap=cap, allowance=allowance, policy=policy)
                 for condition in ("drift", "changed", "missing"):
-                    await run(origins[0], targets[0], phase, condition, cap=cap)
+                    await run(origins[0], targets[0], phase, condition, cap=cap, allowance=allowance)

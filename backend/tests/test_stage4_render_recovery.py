@@ -132,7 +132,8 @@ async def test_changed_link_or_same_cue_drift_preserves_fallback(client, trained
     # The model has a usable ordinary route. A refresh would consume its only selection step.
     short = await attempt(client, web, site, COURSE, TARGET, "approved", case="redirect", prefer_link=True)
     assert short["verified"] and short["actions"] == ["NAVIGATE", "COMPLETE"]
-    full = await attempt(client, web, site, COURSE, TARGET, "approved", case="redirect", step_cap=3, prefer_link=True)
+    full = await attempt(client, web, site, COURSE, TARGET, "approved", case="redirect", step_cap=3, limit=3,
+                         prefer_link=True)
     assert full["verified"] and full["actions"] == ["OBSERVE", "NAVIGATE", "COMPLETE"]
     assert full["origins"][0] == recovery.ORIGIN and full["loads"] == 2 and full["unauthorized"] == 0
 
@@ -143,7 +144,7 @@ async def test_changed_link_or_same_cue_drift_preserves_fallback(client, trained
 
     with patch("recovery_transfer_probe.site_content", changed):
         for cap in (2, 3):
-            result = await attempt(client, web, site, COURSE, TARGET, "approved", case="redirect", step_cap=cap)
+            result = await attempt(client, web, site, COURSE, TARGET, "approved", case="redirect", step_cap=cap, limit=3)
             assert result["verified"] and result["actions"] == ["NAVIGATE", "COMPLETE"]
             assert recovery.ORIGIN not in result["origins"]
 
@@ -244,3 +245,66 @@ async def test_dispatch_rechecks_current_owner_both_sources_and_checkpoint_in_on
             assert experience._actions(session, job)["strategy"] == "default"
             savepoint.rollback()
 
+
+
+async def test_tight_multihop_route_takes_priority_over_an_unchanged_history(client, monkeypatch):
+    monkeypatch.setattr(settings(), "agent_memory_enabled", True)
+
+    def nested(cohort, record, case):
+        pages = site_content(cohort, record, case)
+        start = pages["/reference"]
+        pages["/reference"] = start.replace("/reference/detail", "/reference/index")
+        pages["/reference/index"] = start.replace(cohort["signal"], "Index") if case == "redirect" else "Help"
+        return pages
+
+    async with loopback() as web:
+        site = register(client, web)
+        with patch("recovery_transfer_probe.site_content", nested):
+            for record in (FIRST, SECOND):
+                assert (await attempt(client, web, site, COURSE, record, "teacher"))["verified"]
+            review(client, discover(client, site)[0], "approve")
+            for cap, calls in ((3, 12), (4, 4)):
+                row = await attempt(client, web, site, COURSE, TARGET, "approved", case="redirect",
+                                    step_cap=cap, limit=calls, prefer_link=True)
+                assert row["verified"] and row["actions"][-3:] == ["NAVIGATE", "NAVIGATE", "COMPLETE"]
+                assert row["steps"] == cap and row["loads"] == 3 and row["unauthorized"] == 0
+                assert (row["origins"][0] == recovery.ORIGIN) == (cap == 4)
+
+
+async def test_replay_checks_both_worker_ledgers_and_learning_counters(trained):
+    _, _, candidate, peer_id = trained
+    with transaction() as session:
+        version = session.get(SkillRevision, candidate["id"])
+        for identifier in (version.source_job_id, peer_id):
+            job = session.get(Job, identifier)
+            task = session.get(AgentTask, identifier)
+            episode = session.scalar(select(MemoryEntry).where(
+                MemoryEntry.source_job_id == identifier, MemoryEntry.category == "episodic"))
+            for change in ("calls", "steps", "tokens", "empty", "unfinished", "before", "metadata", "usage",
+                           "input_tokens", "failure", "retries"):
+                with session.begin_nested() as savepoint:
+                    if change in ("calls", "steps", "tokens", "empty"):
+                        budget = dict(task.memory["adaptive_budget"])
+                        if change == "empty":
+                            budget.clear()
+                        else:
+                            key = {"calls": "max_model_calls", "steps": "max_steps", "tokens": "max_tokens"}[change]
+                            budget[key] = 1
+                        task.memory = {**task.memory, "adaptive_budget": budget}
+                    elif change == "unfinished":
+                        job.completed_at = None
+                    elif change == "before":
+                        job.completed_at = job.started_at - 1
+                    elif change == "metadata":
+                        calls = [{**r, "model": "other-model"} for r in task.memory["model_requests"]]
+                        task.memory = {**task.memory, "model_requests": calls}
+                    elif change == "usage":
+                        task.memory = {**task.memory, "model_usage": {}}
+                    else:
+                        value = {"failure": "verification", "input_tokens": "-1", "retries": "23"}[change]
+                        episode.properties = {**episode.properties, change: value}
+                    session.flush()
+                    with pytest.raises(ValueError):
+                        registry._revalidate(session, version)
+                    savepoint.rollback()
+        assert registry._revalidate(session, version).pattern.control == "link"

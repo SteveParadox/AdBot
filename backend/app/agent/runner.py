@@ -1354,21 +1354,6 @@ class AgentRunner(Runner):
                         decision = decision or await self.research_decision(observation, final=final)
                         if decision is None and self.informational_mode:
                             decision = await self.informational_decision(observation, final=final)
-                        # A passive recheck can defer an inferred link only if
-                        # navigation and completion still fit after the recheck.
-                        if (self.factual_lookup and not self.factual_destination and strategy.method == "discover"
-                                and self.options.get("memory_enabled") and cfg.memory_enabled
-                                and number == 1 and number < self.options["max_steps"]
-                                and (decision is None or decision.decision == "NAVIGATE"
-                                     and number + 1 < self.options["max_steps"])):
-                            from ..cognition.skills import recovery, recovery_runtime
-
-                            reviewed_refresh = await database_call(recovery_runtime.propose, self, step_id, observation)
-                            if reviewed_refresh:
-                                decision, decision_origin = reviewed_refresh.decision, recovery.ORIGIN
-                                self.memory["render_probe"] = True
-                                remember_strategy(self.memory["planning"], replace(
-                                    strategy, method="observe_change", reason=decision.reason, alternatives=("discover",)))
                         if self.reviewed_field:
                             decision_origin = "reviewed_field_skill"
                         if (final and decision is None and not self.memory["planning"].get("complex_plan")
@@ -1428,6 +1413,17 @@ class AgentRunner(Runner):
                             )
                             if reviewed_mapping:
                                 decision, decision_origin = reviewed_mapping.decision, "reviewed_table_skill"
+                        if (decision is None and research and self.factual_lookup and strategy.method == "discover"
+                                and self.options.get("memory_enabled") and cfg.memory_enabled
+                                and number == 1 and number < self.options["max_steps"]):
+                            from ..cognition.skills import recovery, recovery_runtime
+
+                            reviewed_refresh = await database_call(recovery_runtime.propose, self, step_id, observation)
+                            if reviewed_refresh:
+                                decision, decision_origin = reviewed_refresh.decision, recovery.ORIGIN
+                                self.memory["render_probe"] = True
+                                remember_strategy(self.memory["planning"], replace(
+                                    strategy, method="observe_change", reason=decision.reason, alternatives=("discover",)))
                         if decision is None:
                             decision_origin = "model"
                             if self.options.get("memory_enabled") and settings().memory_enabled:

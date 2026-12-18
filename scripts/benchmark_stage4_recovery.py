@@ -16,7 +16,7 @@ from benchmark_stage4_memory import configure
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tree", type=Path, default=Path.cwd())
-    parser.add_argument("--mode", choices=["inspect", "baseline", "full", "contrast"], required=True)
+    parser.add_argument("--mode", choices=["inspect", "baseline", "full", "contrast", "capacity"], required=True)
     parser.add_argument("--panel", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
@@ -36,7 +36,7 @@ def main():
             print(json.dumps(item, ensure_ascii=False, separators=(",", ":"), allow_nan=False),
                   file=log, flush=True)
 
-        emit(dict(suite="origin-contrast-v1" if args.mode == "contrast" else "status-refresh-v1", mode=args.mode,
+        emit(dict(suite="origin-contrast-v1" if args.mode in {"contrast", "capacity"} else "status-refresh-v1", mode=args.mode,
                   panel_sha256=hashlib.sha256(raw).hexdigest(), environment=config))
         with TestClient(app) as client:
             client.headers.update({"Authorization": "Bearer " + os.environ["ADBOT_API_KEYS"]})
