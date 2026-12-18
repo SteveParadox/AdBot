@@ -1,0 +1,12 @@
+{
+  "accepted": true,
+  "files": {
+    "predictions.json": "554836d8b5d9e8026525eba7d9cf215976314a3ccb577fde6dc1f81ae8338cb6",
+    "report.json": "e6130923a35618bb753607f400b22f5756c1e5b47cfb6987de9e39bcc24ce8d4",
+    "runtime.json": "b79890bc8329abf80ff19862bd5a5d1670f7158aa870cccb164c19f3c1d7978f",
+    "start.json": "e6f00fbd141d901f7df6597040a55b74cd8418a663996e07e43b446a10ba9a9f",
+    "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.json": "0ae3f98589943534ed6e026cd0c4ebbfcc60a9e9a79600d387186243a0d035f1"
+  },
+  "finished_unix_ns": 1797578616163610024
+}
