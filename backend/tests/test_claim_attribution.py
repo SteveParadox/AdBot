@@ -211,3 +211,27 @@ def test_a_secondary_provider_cannot_erase_the_sellers_own_qualified_offer():
 def test_word_in_subject_is_not_a_dispute():
     text = "Summit is a conflict resolution service. We help families."
     assert decide(text, "conflict resolution services")["prediction"] == "match"
+
+
+@pytest.mark.parametrize("text", [
+    "These clamps let you secure a survey pole against the rail. Each kit contains two fasteners.",
+    "A connector allows you to mount a survey pole in the corner.",
+    "This pouch lets you carry a survey pole. It has two reinforced straps.",
+    "We will introduce a survey pole next year. For now we only sell handles.",
+    "New models are planned. We plan to launch a survey pole once funding is secured.",
+])
+def test_user_owned_and_deferred_equipment_is_not_evidence_of_supply(text):
+    assert decide(text, "survey poles")["prediction"] != "match"
+
+
+@pytest.mark.parametrize("text", [
+    "I run a community room. You must arrange the food service yourself.",
+    "Our shop ships the ice packs. Make a separate booking with another company for food preparation.",
+    "We rent the room. For the menu, please make a separate appointment with the cook.",
+])
+def test_a_referral_does_not_support_an_unstated_function(text):
+    assert decide(text, "catering", model=Agree())["prediction"] != "match"
+
+
+def test_planned_activity_for_another_item_does_not_withdraw_a_current_offer():
+    assert decide("We offer survey poles. We will introduce a new case next year.", "survey poles")["prediction"] == "match"

@@ -103,6 +103,19 @@ _INTERFACE = _pattern(
 )
 # A verb taking the customer's existing item, or only that item's
 # output, does not assert that the item itself is supplied.
+_ENABLED_USE = re.compile(
+    r"\b(?:lets? you|(?:allows?|enables?) you to) (?:mount|attach|fit|install|repair|hold|protect|"
+    r"carry|store|support|secure|connect|position|hang)(?: (?:an?|the|your|their))?$"
+)
+_REFERRAL = _pattern(
+    r"(?:make|book|schedule|arrange) (?:an? )?separate (?:appointment|booking|reservation|contract) with|"
+    r"(?:you (?:must|need to|have to)|please) (?:arrange|book|organize|organise|hire) "
+    r"(?:[\w'-]+ ){1,6}(?:yourself|separately|elsewhere)"
+)
+_FUTURE_SUPPLY = re.compile(
+    r"\b(?:will|plans? to|intends? to) (?:soon )?(?:introduce|supply|launch|sell|offer|provide)"
+    r"(?: (?:our|an?|the|these|new|first)){0,3}$"
+)
 _USER_OBJECT = re.compile(
     r"\b(?:mount|attach|fit|install|repair|hold|protect|carry|store|support|secure|connect|position|hang)s? "
     r"(?:(?:an?|the) existing|your|their|his|her|another)(?: own)?$"
@@ -759,7 +772,14 @@ def read(item, subject):
     if (not direct and not _CLAUSES.search(text)
             and (_GENERATED.match(text) or (_INPUT.match(text) and not _terms(subject) & seen))):
         incomplete = True
-    if mention and (_HISTORICAL.search(lead) or _PAST_USE.match(tail)) and not _also_offered(text, noun):
+    # An item that the customer could attach or obtain later is not
+    # necessarily included. Keep the entire claim when attribution is
+    # uncertain, and require a separate affirmative offer to resolve it.
+    if (mention and (_HISTORICAL.search(lead) or _PAST_USE.match(tail)
+                     or _ENABLED_USE.search(lead) or _FUTURE_SUPPLY.search(lead))
+            and not _also_offered(text, noun)):
+        incomplete = True
+    if not mention and _REFERRAL.search(text):
         incomplete = True
     inquiry = _UNANSWERED.search(text)
     if inquiry:
