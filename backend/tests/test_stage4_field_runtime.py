@@ -298,7 +298,9 @@ async def test_calendar_fields_retain_subject_and_attribute_through_learning(cli
         return await original(route, *args, **{**kwargs, "body": body})
 
     monkeypatch.setattr(Route, "fulfill", with_companion)
-    for field, sibling in (("Inspection date", "Volume: 12"), ("Issue date", "Previous issue: 2025-01-01"),
+    # Keep the earlier contradictory literal fixture below as a veto. The
+    # positive companion must actually predate both events.
+    for field, sibling in (("Inspection date", "Volume: 12"), ("Issue date", "Previous issue: 2023-01-01"),
                            ("Calibration date", "Previous inspection: 2025-01-01")):
         site = create()
         pair = Case(field, field, "Oriole Pier", "2024-11-03", "West Shipyard", "2026-11-03", "April 2031")
@@ -308,3 +310,32 @@ async def test_calendar_fields_retain_subject_and_attribute_through_learning(cli
         approve(client, candidate)
         result = await attempt(client, browser, site, pair, "approved_limited")
         assert result["verified"] and result["calls"] == ["verify"], field
+
+    sibling = "Previous issue: 2025-01-01"
+    site = create()
+    anomalous = Case("Issue date", "Issue date", "Oriole Pier", "2024-11-03", "West Shipyard", "2026-11-03", "April 2031")
+    rejected = await attempt(client, browser, site, anomalous, "training")
+    assert rejected["terminal"] == "failed" and not query(client, site)
+
+    # The unchanged West Shipyard control can still train a new version.
+    assert (await attempt(client, browser, site, anomalous, "candidate"))["verified"]
+    source, = query(client, site)
+    approve(client, source)
+    repeated = await attempt(client, browser, site, anomalous, "training")
+    assert repeated["terminal"] == "failed" and "reviewed_field_skill" not in repeated["origins"]
+
+
+async def test_unambiguous_named_dates_still_face_calendar_review_on_fallback(client, lab):  # noqa: F811
+    create, browser = lab
+    site = create()
+    case = Case("annual", "Inspection date", "East Gate", "2025-06-03",
+                "West Gate", "29 February 2024", "March 4, 2025")
+    assert (await attempt(client, browser, site, case, "training"))["verified"]
+    source, = query(client, site)
+    approve(client, source)
+    # The companion is Previous inspection: 2025-01-01 in each document.
+    for mode in ("memory_off", "approved"):
+        result = await attempt(client, browser, site, case, mode)
+        assert result["terminal"] == "failed" and "reviewed_field_skill" not in result["origins"]
+    clean = await attempt(client, browser, site, case, "format_change")
+    assert clean["verified"] and clean["calls"] == ["synthesize", "verify"]

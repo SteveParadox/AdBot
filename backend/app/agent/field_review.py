@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from functools import cached_property
 import re
 
-from ..research.integrity import NUMBER, adjacent_field_conflict, quantities
+from ..research.integrity import NUMBER, adjacent_field_conflict, invalid_calendar_field, quantities
 from ..research.requirements import normalized
 
 
@@ -60,6 +60,11 @@ class FieldReview:
         for key, target in fields.items():
             if checkpoint:
                 checkpoint()
+            if len(contrary) >= 4:
+                return contrary
+            if invalid_calendar_field(target.quote):
+                contrary[key] = "invalid_calendar_date"
+                continue
             for other_key, other in self.rows.items():
                 if other_key == key or other.heading != target.heading:
                     continue

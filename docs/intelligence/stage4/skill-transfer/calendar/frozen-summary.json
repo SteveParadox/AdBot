@@ -1,0 +1,452 @@
+{
+  "frozen": {
+    "commit": "a47680a8750377185f0dc04f07b22f943f87849c",
+    "capture_sha256": "d9a624ea167eb31fba440e6ba0b99e8694854888c8027e5f646db2b86c99457d",
+    "attempts": 198,
+    "pairs": 6,
+    "trials": 3,
+    "elapsed_ms": 316436.771,
+    "peak_python_rss_kib": 129808,
+    "candidates": 18,
+    "completed": 126,
+    "false_success": 0,
+    "verified": 126,
+    "supported": 126,
+    "loads": 198,
+    "steps": 198,
+    "admitted": 234,
+    "input_bytes": 362206,
+    "input_estimate": 90643,
+    "output_estimate": 11442,
+    "modes": {
+      "training": {
+        "attempts": 18,
+        "pairs": 6,
+        "repeats": 3,
+        "verified_by_pair": {
+          "equipment": 3,
+          "power": 3,
+          "science": 3,
+          "training": 3,
+          "transport": 3,
+          "warehousing": 3
+        },
+        "pairs_verified_every_trial": 6,
+        "wilson95_pairs_verified_every_trial": [
+          0.6097,
+          1.0
+        ],
+        "verified": 18,
+        "supported": 18,
+        "false_success": 0,
+        "admitted": 36,
+        "input_bytes": 51197,
+        "input_estimate": 12814,
+        "output_estimate": 1482,
+        "loads": 18,
+        "steps": 18,
+        "purposes": {
+          "synthesize": 18,
+          "verify": 18
+        },
+        "calls_per_verified_objective": 2.0,
+        "elapsed_ms": {
+          "median": 1487.82,
+          "p95_nearest_rank": 3205.618
+        },
+        "cpu_ms": {
+          "median": 378.107,
+          "p95_nearest_rank": 1196.787
+        }
+      },
+      "memory_off": {
+        "attempts": 18,
+        "pairs": 6,
+        "repeats": 3,
+        "verified_by_pair": {
+          "equipment": 3,
+          "power": 3,
+          "science": 3,
+          "training": 3,
+          "transport": 3,
+          "warehousing": 3
+        },
+        "pairs_verified_every_trial": 6,
+        "wilson95_pairs_verified_every_trial": [
+          0.6097,
+          1.0
+        ],
+        "verified": 18,
+        "supported": 18,
+        "false_success": 0,
+        "admitted": 36,
+        "input_bytes": 51189,
+        "input_estimate": 12813,
+        "output_estimate": 1482,
+        "loads": 18,
+        "steps": 18,
+        "purposes": {
+          "synthesize": 18,
+          "verify": 18
+        },
+        "calls_per_verified_objective": 2.0,
+        "elapsed_ms": {
+          "median": 1434.468,
+          "p95_nearest_rank": 2054.013
+        },
+        "cpu_ms": {
+          "median": 282.783,
+          "p95_nearest_rank": 549.214
+        }
+      },
+      "candidate": {
+        "attempts": 18,
+        "pairs": 6,
+        "repeats": 3,
+        "verified_by_pair": {
+          "equipment": 3,
+          "power": 3,
+          "science": 3,
+          "training": 3,
+          "transport": 3,
+          "warehousing": 3
+        },
+        "pairs_verified_every_trial": 6,
+        "wilson95_pairs_verified_every_trial": [
+          0.6097,
+          1.0
+        ],
+        "verified": 18,
+        "supported": 18,
+        "false_success": 0,
+        "admitted": 36,
+        "input_bytes": 51183,
+        "input_estimate": 12811,
+        "output_estimate": 1482,
+        "loads": 18,
+        "steps": 18,
+        "purposes": {
+          "synthesize": 18,
+          "verify": 18
+        },
+        "calls_per_verified_objective": 2.0,
+        "elapsed_ms": {
+          "median": 1451.782,
+          "p95_nearest_rank": 2426.246
+        },
+        "cpu_ms": {
+          "median": 344.44,
+          "p95_nearest_rank": 622.248
+        }
+      },
+      "memory_off_limited": {
+        "attempts": 18,
+        "pairs": 6,
+        "repeats": 3,
+        "verified_by_pair": {
+          "equipment": 0,
+          "power": 0,
+          "science": 0,
+          "training": 0,
+          "transport": 0,
+          "warehousing": 0
+        },
+        "pairs_verified_every_trial": 0,
+        "wilson95_pairs_verified_every_trial": [
+          0.0,
+          0.3903
+        ],
+        "verified": 0,
+        "supported": 0,
+        "false_success": 0,
+        "admitted": 0,
+        "input_bytes": 0,
+        "input_estimate": 0,
+        "output_estimate": 0,
+        "loads": 18,
+        "steps": 18,
+        "purposes": {},
+        "calls_per_verified_objective": null,
+        "elapsed_ms": {
+          "median": 1098.513,
+          "p95_nearest_rank": 1392.597
+        },
+        "cpu_ms": {
+          "median": 198.928,
+          "p95_nearest_rank": 245.978
+        }
+      },
+      "candidate_limited": {
+        "attempts": 18,
+        "pairs": 6,
+        "repeats": 3,
+        "verified_by_pair": {
+          "equipment": 0,
+          "power": 0,
+          "science": 0,
+          "training": 0,
+          "transport": 0,
+          "warehousing": 0
+        },
+        "pairs_verified_every_trial": 0,
+        "wilson95_pairs_verified_every_trial": [
+          0.0,
+          0.3903
+        ],
+        "verified": 0,
+        "supported": 0,
+        "false_success": 0,
+        "admitted": 0,
+        "input_bytes": 0,
+        "input_estimate": 0,
+        "output_estimate": 0,
+        "loads": 18,
+        "steps": 18,
+        "purposes": {},
+        "calls_per_verified_objective": null,
+        "elapsed_ms": {
+          "median": 1178.164,
+          "p95_nearest_rank": 2867.624
+        },
+        "cpu_ms": {
+          "median": 292.821,
+          "p95_nearest_rank": 971.193
+        }
+      },
+      "approved": {
+        "attempts": 18,
+        "pairs": 6,
+        "repeats": 3,
+        "verified_by_pair": {
+          "equipment": 3,
+          "power": 3,
+          "science": 3,
+          "training": 3,
+          "transport": 3,
+          "warehousing": 3
+        },
+        "pairs_verified_every_trial": 6,
+        "wilson95_pairs_verified_every_trial": [
+          0.6097,
+          1.0
+        ],
+        "verified": 18,
+        "supported": 18,
+        "false_success": 0,
+        "admitted": 18,
+        "input_bytes": 35430,
+        "input_estimate": 8864,
+        "output_estimate": 1410,
+        "loads": 18,
+        "steps": 18,
+        "purposes": {
+          "verify": 18
+        },
+        "calls_per_verified_objective": 1.0,
+        "elapsed_ms": {
+          "median": 1849.269,
+          "p95_nearest_rank": 2796.252
+        },
+        "cpu_ms": {
+          "median": 492.52,
+          "p95_nearest_rank": 795.844
+        }
+      },
+      "approved_limited": {
+        "attempts": 18,
+        "pairs": 6,
+        "repeats": 3,
+        "verified_by_pair": {
+          "equipment": 3,
+          "power": 3,
+          "science": 3,
+          "training": 3,
+          "transport": 3,
+          "warehousing": 3
+        },
+        "pairs_verified_every_trial": 6,
+        "wilson95_pairs_verified_every_trial": [
+          0.6097,
+          1.0
+        ],
+        "verified": 18,
+        "supported": 18,
+        "false_success": 0,
+        "admitted": 18,
+        "input_bytes": 35429,
+        "input_estimate": 8865,
+        "output_estimate": 1410,
+        "loads": 18,
+        "steps": 18,
+        "purposes": {
+          "verify": 18
+        },
+        "calls_per_verified_objective": 1.0,
+        "elapsed_ms": {
+          "median": 1798.088,
+          "p95_nearest_rank": 3326.272
+        },
+        "cpu_ms": {
+          "median": 498.416,
+          "p95_nearest_rank": 830.862
+        }
+      },
+      "format_change": {
+        "attempts": 18,
+        "pairs": 6,
+        "repeats": 3,
+        "verified_by_pair": {
+          "equipment": 3,
+          "power": 3,
+          "science": 3,
+          "training": 3,
+          "transport": 3,
+          "warehousing": 3
+        },
+        "pairs_verified_every_trial": 6,
+        "wilson95_pairs_verified_every_trial": [
+          0.6097,
+          1.0
+        ],
+        "verified": 18,
+        "supported": 18,
+        "false_success": 0,
+        "admitted": 36,
+        "input_bytes": 51152,
+        "input_estimate": 12798,
+        "output_estimate": 1476,
+        "loads": 18,
+        "steps": 18,
+        "purposes": {
+          "synthesize": 18,
+          "verify": 18
+        },
+        "calls_per_verified_objective": 2.0,
+        "elapsed_ms": {
+          "median": 1400.622,
+          "p95_nearest_rank": 4746.14
+        },
+        "cpu_ms": {
+          "median": 372.45,
+          "p95_nearest_rank": 838.682
+        }
+      },
+      "bad_citation": {
+        "attempts": 18,
+        "pairs": 6,
+        "repeats": 3,
+        "verified_by_pair": {
+          "equipment": 0,
+          "power": 0,
+          "science": 0,
+          "training": 0,
+          "transport": 0,
+          "warehousing": 0
+        },
+        "pairs_verified_every_trial": 0,
+        "wilson95_pairs_verified_every_trial": [
+          0.0,
+          0.3903
+        ],
+        "verified": 0,
+        "supported": 0,
+        "false_success": 0,
+        "admitted": 18,
+        "input_bytes": 35433,
+        "input_estimate": 8865,
+        "output_estimate": 1218,
+        "loads": 18,
+        "steps": 18,
+        "purposes": {
+          "verify": 18
+        },
+        "calls_per_verified_objective": null,
+        "elapsed_ms": {
+          "median": 1656.745,
+          "p95_nearest_rank": 2464.533
+        },
+        "cpu_ms": {
+          "median": 435.444,
+          "p95_nearest_rank": 924.584
+        }
+      },
+      "retired": {
+        "attempts": 18,
+        "pairs": 6,
+        "repeats": 3,
+        "verified_by_pair": {
+          "equipment": 3,
+          "power": 3,
+          "science": 3,
+          "training": 3,
+          "transport": 3,
+          "warehousing": 3
+        },
+        "pairs_verified_every_trial": 6,
+        "wilson95_pairs_verified_every_trial": [
+          0.6097,
+          1.0
+        ],
+        "verified": 18,
+        "supported": 18,
+        "false_success": 0,
+        "admitted": 36,
+        "input_bytes": 51193,
+        "input_estimate": 12813,
+        "output_estimate": 1482,
+        "loads": 18,
+        "steps": 18,
+        "purposes": {
+          "synthesize": 18,
+          "verify": 18
+        },
+        "calls_per_verified_objective": 2.0,
+        "elapsed_ms": {
+          "median": 1475.986,
+          "p95_nearest_rank": 2518.136
+        },
+        "cpu_ms": {
+          "median": 377.999,
+          "p95_nearest_rank": 481.243
+        }
+      },
+      "retired_limited": {
+        "attempts": 18,
+        "pairs": 6,
+        "repeats": 3,
+        "verified_by_pair": {
+          "equipment": 0,
+          "power": 0,
+          "science": 0,
+          "training": 0,
+          "transport": 0,
+          "warehousing": 0
+        },
+        "pairs_verified_every_trial": 0,
+        "wilson95_pairs_verified_every_trial": [
+          0.0,
+          0.3903
+        ],
+        "verified": 0,
+        "supported": 0,
+        "false_success": 0,
+        "admitted": 0,
+        "input_bytes": 0,
+        "input_estimate": 0,
+        "output_estimate": 0,
+        "loads": 18,
+        "steps": 18,
+        "purposes": {},
+        "calls_per_verified_objective": null,
+        "elapsed_ms": {
+          "median": 1325.921,
+          "p95_nearest_rank": 2005.471
+        },
+        "cpu_ms": {
+          "median": 294.528,
+          "p95_nearest_rank": 426.093
+        }
+      }
+    }
+  }
+}
