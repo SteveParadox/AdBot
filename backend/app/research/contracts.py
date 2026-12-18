@@ -123,6 +123,14 @@ def route(question, history):
         intent = "follow_up"
     if question.mode != Mode.AUTO:
         return intent, question.mode
+    if intent in {"general", "technical"} and re.search(
+            r"\b(?:find|show|recommend|compare|list|choose|shop for|buy|purchase|offers?|products?)\b", text):
+        # Treat an explicit currency limit as a purchase constraint in a
+        # discovery request. A technical specification alone does not count.
+        from .shopping import requests_price_limit
+
+        if requests_price_limit(question.question):
+            return "product_discovery", Mode.SHOPPING
     if intent == "follow_up":
         if re.search(r"\b(verify|fact.?check)\b", text):
             return intent, Mode.FACT_CHECK

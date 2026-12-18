@@ -7,6 +7,7 @@ or cross-retailer merging on a shared title.
 import hashlib
 import json
 import re
+from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 
 import pycountry
@@ -186,55 +187,164 @@ def visible_products(tree):
     return result
 
 
-def budget_constraint(question, country=None):
-    """Return whether a monetary budget was requested and an unambiguous limit.
+_MARKETS = {"NG": "NGN", "US": "USD", "GB": "GBP", "CA": "CAD", "AU": "AUD",
+            "JP": "JPY", "IN": "INR", "ZA": "ZAR", "KE": "KES", "GH": "GHS", "BR": "BRL"}
+_SCALES = {"million": 1_000_000, "m": 1_000_000, "thousand": 1000, "k": 1000}
+_STRICT = {"under", "below", "less than", "cheaper than", "<"}
+_PRICE_RELATION = (
+    r"(?P<op>\b(?:under|below|less than or equal to|(?<!no )(?<!not )less than|cheaper than|up to|at most|"
+    r"(?:no|not) more than|not exceeding|not to exceed|within(?: (?:the |my )?budget(?: of)?)?|"
+    r"budget(?: of| to| is)?|maximum(?: (?:budget|price))?(?: of| is)?)\b|<=?|≤)\s*[:=]?\s*"
+)
+_CEILING = re.compile(
+    _PRICE_RELATION + r"(?P<before>[₦€£$¥₹₩]|[A-Z]{3}(?=\s*\d))?\s*"
+    # Consume the whole numeric token even when the grouping is invalid.
+    # A full stop or comma outside the number is ordinary punctuation.
+    r"(?P<value>\d+(?:[.,]\d+)*)\s*(?P<scale>million\b|thousand\b|m\b|k\b)?",
+    re.I,
+)
+_MONEY = re.compile(r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?")
+_NON_MONEY = re.compile(
+    r"^(?:[gmtk]i?b|[kmg]?hz|watts?|[km]g|g|mm|cm|inches|hours?|years?|minutes?|days?|"
+    r"percent|items?|products?|offers?|retailers?|sellers?|results?)\b|^%", re.I,
+)
+_PERIODIC = re.compile(
+    r"^(?:(?:/|per\b)(?!\s*(?:unit|item)\b)|monthly\b|weekly\b|annually\b|a (?:month|week|day|year)\b)", re.I)
+_CURRENCY_WORD = re.compile(r"(?:naira|euros?|british pounds?|pounds? sterling|(?:US )?dollars?)\b", re.I)
+_AGGREGATE = re.compile(r"\b(?:(?:combined|total) (?:budget|price|cost)|in total|altogether|for both)\b", re.I)
+_AMOUNT = r"\d+(?:[.,]\d+)*(?:\s*(?:million|thousand|m|k)\b)?"
+_REPRICE = re.compile(
+    r"(?:please )?(?:(?:keep|remove|drop) (?:the |my )?budget|"
+    r"(?:make it|(?:change|increase|raise|reduce|lower) (?:the |my )?budget(?: to)?) "
+    rf"(?:{_PRICE_RELATION})?(?:[₦€£$¥₹₩]|[A-Z]{{3}})?\s*{_AMOUNT}"
+    rf"(?:\s*(?:{_CURRENCY_WORD.pattern}|[A-Z]{{3}}))?)[.!?]?", re.I)
+_PREFIXED = re.compile(_PRICE_RELATION + "$", re.I)
+_POSTFIX = re.compile(
+    rf"(?<![\w.,])(?P<amount>(?:[₦€£$¥₹₩]|[A-Z]{{3}})\s*{_AMOUNT}|{_AMOUNT}\s*(?:{_CURRENCY_WORD.pattern}|[A-Z]{{3}}))"
+    r"\s+(?:or (?:less|lower|below)|at most|maximum)\b", re.I)
+_DENOMINATION = re.compile(
+    rf"[₦€£$¥₹₩](?=\s*\d)|\b(?P<before>[A-Z]{{3}})\s*(?=\d)|"
+    rf"(?<=\d)\s*(?:{_CURRENCY_WORD.pattern}|(?P<after>[A-Z]{{3}})\b)", re.I)
 
-    Do not treat 'under 8 GB VRAM' or 'up to 1 TB' as a currency budget.
+
+def _mentions_price(text):
+    """Recognize explicit unconsumed money, including unsupported ranges and floors."""
+    for part in _DENOMINATION.finditer(text):
+        code = part["before"] or part["after"]
+        if not code or code.isupper() and currency_code(code):
+            return True
+    return False
+
+
+def requests_price_limit(question):
+    """A money citation alone does not change a general research route."""
+    text = " ".join(question.split())
+    return _mentions_price(text) and bool(_CEILING.search(text) or _POSTFIX.search(text))
+
+
+def price_revision(text):
+    """An entire turn that only revises or removes the current budget."""
+    return bool(_REPRICE.fullmatch(" ".join(text.split())))
+
+
+def _prefix_ceiling(match):
+    if _PREFIXED.search(match.string[max(0, match.start() - 60):match.start()]):
+        return match[0]
+    return "at most " + match["amount"] if _mentions_price(match["amount"]) else match[0]
+
+
+def _dollar(country):
+    return _MARKETS.get(country, "USD") if country in {None, "US", "CA", "AU"} else None
+
+
+def _currency_word(word, country):
+    word = word.casefold()
+    if word.startswith("dollar"):
+        return _dollar(country)
+    if word.startswith("us "):
+        return "USD"
+    if word.startswith("euro"):
+        return "EUR"
+    return "NGN" if word == "naira" else "GBP"
+
+
+@dataclass(frozen=True)
+class Ceiling:
+    currency: str
+    value: Decimal
+    strict: bool
+
+    def permits(self, price, currency):
+        if price is None or currency != self.currency:
+            return None
+        return price < self.value if self.strict else price <= self.value
+
+
+def price_ceiling(question, country=None):
+    """Recover an unambiguous single-purchase price ceiling, retaining strictness.
+
+    Multiple incompatible budgets and ambiguous money stay unresolved. A
+    specification limit is not by itself a monetary instruction.
     """
-    markets = {"NG": "NGN", "US": "USD", "GB": "GBP", "CA": "CAD", "AU": "AUD",
-               "JP": "JPY", "IN": "INR", "ZA": "ZAR", "KE": "KES", "GH": "GHS", "BR": "BRL"}
-    pattern = re.compile(
-        r"\b(?P<limit>under|below|budget(?: of)?|up to|maximum(?: budget)?|at most)\s*"
-        r"(?P<before>₦|€|£|\$|[A-Z]{3}(?=\s*\d))?\s*"
-        r"(?P<value>(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)"
-        r"(?![\d,.])\s*(?P<scale>million\b|thousand\b|m\b|k\b)?"
-        r"\s*(?P<after>[A-Z]{3}\b)?", re.I,
-    )
-    requested = False
-    targets = set()
-    for match in pattern.finditer(question):
-        tail = question[match.end():].lstrip()
-        if re.match(r"^(?:gb|tb|mb|kb|hz|ghz|mhz|watts?|kg|cm|mm|inches|hours?|years?)\b", tail, re.I):
+    result = None
+    text = _POSTFIX.sub(_prefix_ceiling, " ".join(question.split()))
+    consumed = 0
+    for match in _CEILING.finditer(text):
+        if _mentions_price(text[consumed:match.start()]):
+            return True, None
+        before = match["before"] or ""
+        tail = text[match.end():].lstrip()
+        if not before and _NON_MONEY.match(tail):
             continue
-        if match["after"] and not currency_code(match["after"]):
-            # Regex may capture a non-currency word such as 'for'; ignore it.
-            # A captured unit like 'GB' is handled by the tail check above.
-            if match["after"].casefold() in {"gib", "tib", "mib", "ghz", "mhz"}:
-                continue
-        before, after = match["before"] or "", match["after"] or ""
-        codes = [currency_code(v) for v in (before, after) if v and v != "$" and currency_code(v)]
-        explicit = bool(before or codes or match["scale"] or match["limit"].casefold().startswith("budget"))
-        if not explicit and not (country in markets and Decimal(match["value"].replace(",", "")) >= 100):
+        if word := _CURRENCY_WORD.match(tail):
+            after = _currency_word(word[0], country)
+            if not after:
+                return True, None
+            tail = tail[word.end():].lstrip()
+        else:
+            code = re.match(r"([A-Z]{3})\b", tail, re.I)
+            after = currency_code(code[1]) if code else None
+            if after:
+                tail = tail[code.end():].lstrip()
+            elif code and code[1].isupper() and not before:
+                return True, None
+        currency = currency_code(before)
+        op = match["op"].casefold()
+        number = match["value"]
+        explicit = before or after or match["scale"] or "budget" in op
+        terminal = not tail or tail[0] in ".?!,;"
+        if not explicit and not terminal and (country not in _MARKETS or len(number.partition(".")[0]) < 3):
             continue
-        requested = True
-        if before and before != "$" and not currency_code(before):
-            continue
-        if before == "$" and not codes:
-            codes = [markets.get(country, "USD")] if country in {None, "US", "CA", "AU"} else []
-            if not codes:
-                continue
-        code = one(codes) if codes else markets.get(country)
-        if not code:
-            continue
-        try:
-            value = Decimal(match["value"].replace(",", "")) * {
-                "million": 1000000, "m": 1000000, "thousand": 1000, "k": 1000,
-            }.get((match["scale"] or "").casefold(), 1)
-        except InvalidOperation:
-            continue
-        if 0 < value < Decimal("1000000000000000"):
-            targets.add((code, value))
-    return requested, next(iter(targets)) if len(targets) == 1 else None
+        consumed = len(text) - len(tail)
+        if (not _MONEY.fullmatch(number) or len(number.replace(",", "")) > 24
+                or _PERIODIC.match(tail) or _AGGREGATE.search(text)):
+            return True, None
+        if before == "$":
+            if after:
+                if after not in {"USD", "CAD", "AUD"}:
+                    return True, None
+                currency = after
+            else:
+                currency = _dollar(country)
+        elif not before:
+            currency = after or _MARKETS.get(country)
+        if not currency or (after and after != currency):
+            return True, None
+        scale = _SCALES.get((match["scale"] or "").casefold(), 1)
+        value = Decimal(number.replace(",", "")) * scale
+        if not 0 < value < 10**15 or result and (result.currency, result.value) != (currency, value):
+            return True, None
+        strict = op in _STRICT or bool(result and result.strict)
+        result = Ceiling(currency, value, strict)
+    if _mentions_price(text[consumed:]):
+        return True, None
+    return result is not None, result
+
+
+def budget_constraint(question, country=None):
+    """Legacy amount projection. Eligibility must also check the relation."""
+    requested, limit = price_ceiling(question, country)
+    return requested, (limit.currency, limit.value) if limit else None
 
 
 def condition_value(value):
@@ -312,14 +422,14 @@ def requirements(question):
             for op, target in sorted(values) if target is not None]
 
 
-def suitability(product, question):
+def suitability(product, question, *, requested_condition=None, additional=()):
     specs = {}
     for name, value in product.get("specifications", {}).items():
         key = SPEC_NAMES.get(norm(name), name)
         specs.setdefault(key, set()).add(tidy(value))
     observed = {key: one(values) for key, values in specs.items()}
     rules = requirements(question)
-    checks = []
+    checks = list(additional)
     for key, op, target in rules:
         actual = capacity(observed.get(key))
         status = ("unknown" if actual is None else "met" if
@@ -367,18 +477,18 @@ def suitability(product, question):
     # A condition preference is explicit only in ordinary purchase wording.
     # Comparisons and alternatives do not require every offer to be new.
     condition = product.get("variant", {}).get("condition", "unknown")
-    if not re.search(r"\b(?:compare|versus|vs\.?|or)\b", question, re.I):
-        wanted = None
+    wanted = requested_condition
+    if not wanted and not re.search(r"\b(?:compare|versus|vs\.?|or)\b", question, re.I):
         if re.search(r"\b(?:new only|brand new|new (?:laptops?|phones?|products?))\b", question, re.I):
             wanted = "new"
         elif re.search(r"\b(?:refurbished only|refurbished (?:laptops?|phones?|products?))\b", question, re.I):
             wanted = "refurbished"
         elif re.search(r"\b(?:used only|second.hand (?:laptops?|phones?|products?)|used (?:laptops?|phones?|products?))\b", question, re.I):
             wanted = "used"
-        if wanted:
-            checks.append({"requirement": f"Condition {wanted}", "observed": condition,
-                           "status": "unknown" if condition == "unknown" else
-                           "met" if condition == wanted else "not_met"})
+    if wanted:
+        checks.append({"requirement": f"Condition {wanted}", "observed": condition,
+                       "status": "unknown" if condition == "unknown" else
+                       "met" if condition == wanted else "not_met"})
     # A workload heuristic, not a benchmark or claim of model compatibility.
     ai = bool(re.search(r"\b(?:ai engineering|machine learning|deep learning|local llms?|ai training)\b", question, re.I))
     workload = []
