@@ -1,0 +1,22 @@
+{
+  "T09-1800": {
+    "delivered": false,
+    "observed_again": false,
+    "stored": false
+  },
+  "T09-600": {
+    "delivered": false,
+    "observed_again": false,
+    "stored": false
+  },
+  "T11-1800": {
+    "delivered": false,
+    "observed_again": false,
+    "stored": false
+  },
+  "T11-600": {
+    "delivered": false,
+    "observed_again": false,
+    "stored": false
+  }
+}
