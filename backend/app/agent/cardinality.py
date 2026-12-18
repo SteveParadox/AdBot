@@ -76,7 +76,8 @@ class Bound:
     needs_review: bool
 
 
-def _bounds(instruction):
+def requested_bounds(instruction):
+    """Yield each count and its original subject before combining obligations."""
     text = " ".join(normalize("NFKC", instruction).casefold().split())
     last = -1
     for hit in _REQUEST.finditer(text):
@@ -130,14 +131,14 @@ def _bounds(instruction):
 
 def count_limits(count):
     """Interpret one isolated quantifier, including ranges and upper bounds."""
-    item = next(_bounds(count + " items"), None)
+    item = next(requested_bounds(count + " items"), None)
     if not item:
         return 1, None, True
     return item.minimum, item.maximum, item.needs_review
 
 
 def _obligations(instructions):
-    bounds = [item for text in instructions for item in _bounds(text)]
+    bounds = [item for text in instructions for item in requested_bounds(text)]
     if not bounds:
         return []
     units = {item.subject.split()[-1] for item in bounds if item.subject}

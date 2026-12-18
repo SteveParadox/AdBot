@@ -27,6 +27,8 @@ from .ranking import Independence, source_signals, supporting_groups, supporting
 from .retrieval import Fetcher
 from .scope import checks as scope_checks
 from .search import Hit, ProviderPool, rank_hits, terms
+from . import shopping_review
+from .shopping_request import distinct, purchase_request
 from .synthesis import (batch_rows, evidence_rows, fits, objective_checks, offered_evidence,
                         profile_for, report_markdown, unique_claims)
 from .tables import coverage as table_coverage
@@ -256,10 +258,7 @@ class Research:
         return " ".join(p for p in (self.question.question, names, self.context["topic"][:300]) if p)
 
     def shopping_question(self):
-        if self.intent != "follow_up":
-            return self.question.question
-        # Observed product/source names are data, not user constraints.
-        return " ".join(p for p in (self.question.question, self.context["constraints"]) if p)
+        return shopping_review.shopping_question(self.question.question, self.context, self.intent)
 
     def planning_context(self):
         # Only prior user questions, never retailer descriptions or answers,
@@ -657,12 +656,15 @@ class Research:
 
     def sufficient(self):
         if self.mode == Mode.SHOPPING:
-            offers = rank_products(self.products, self.shopping_question(), self.country)
-            eligible = [p for p in offers if p["price"] and (not p["budget_requested"] or p["within_budget"] is True)
-                        and p["availability"] not in {"Out of stock", "Sold out", "Discontinued"}
-                        and p["suitability"]["status"] in {"met", "not_requested"}]
+            question = self.shopping_question()
+            request = purchase_request(question)
+            if request.unresolved or len(self.products) < max(5, request.minimum):
+                return False
+            offers = rank_products(self.products, question, self.country)
+            eligible, _ = shopping_review.reviewed_offers(request, offers, self.evidence)
             domains = {self.sources[p["source_id"]]["independence_group"] for p in eligible}
-            return len(domains) >= 3 and len(eligible) >= 5
+            return (len(domains) >= 3 and len(eligible) >= 5
+                    and len(distinct(request, eligible)) >= request.minimum)
         if self.mode == Mode.FACT_CHECK:
             return False
         if any(not row["evidence"] for row in scope_checks(self.question.question, self.evidence)):
@@ -1017,7 +1019,7 @@ class Research:
         """Reconcile answer coverage with all preceding retrieval and claim checks."""
         checks = self.evidence_graph["objective_checks"]
         missing = list(checks["missing"])
-        if self.evidence_graph["conflicts"]:
+        if self.evidence_graph["conflicts"] and "conflicting_evidence" not in missing:
             missing.append("conflicting_evidence")
         if self.metrics["invalid_citation_claims"]:
             missing.append("invalid_citations")
@@ -1035,7 +1037,14 @@ class Research:
             elif row["gap"] == "maximum_fact_count":
                 self.notes.append(f"Fact requirement {i} has {count} distinct supported facts. "
                                   f"The requested maximum is {row['maximum']}.")
-        if set(checks["missing"]) - {"fact_count", "maximum_fact_count"}:
+        inventory = checks.get("shopping")
+        if inventory and inventory["price_conflicts"]:
+            self.notes.append("A listed price conflicts with another statement on the same page. "
+                              "The disputed offer is excluded from the verified count.")
+        if inventory and inventory["shortfall"]:
+            self.notes.append(f"Verified {inventory['verified']} distinct {inventory['unit']} with eligible offers. "
+                              f"The requested minimum is {inventory['minimum']}.")
+        if set(checks["missing"]) - {"fact_count", "maximum_fact_count", "purchase_count"}:
             self.notes.append("The cited facts do not establish all requested details or source requirements.")
         self.metrics["objective_gaps"] = len(missing)
         if not missing:
@@ -1055,8 +1064,7 @@ class Research:
         if self.mode == Mode.DIRECT:
             await self.stage("answering", "Preparing the answer")
         else:
-            if self.mode != Mode.SHOPPING:
-                verification = self.verify_objective()
+            verification = self.verify_objective()
             answer = report_markdown(self.claims, self.evidence, self.sources, self.mode)
         self.metrics["first_answer_ms"] = round((time.monotonic() - self.started) * 1000)
         self.metrics["total_ms"] = self.metrics["first_answer_ms"]
@@ -1195,14 +1203,17 @@ class Research:
             self.metrics["research_subquestions"] = len(self.gap_plan.questions)
             self.metrics["research_subquestions_answered"] = len(self.gap_plan.questions) - len(unresolved)
         if self.mode == Mode.SHOPPING:
-            self.products = rank_products(self.products, self.shopping_question(), self.country)
+            question = self.shopping_question()
+            self.products = rank_products(self.products, question, self.country)
+            if not shopping_review.bound_inventory(self.products, self.evidence, self.sources, self.country, 20):
+                raise ValueError("Purchase observations changed during verification")
+            self.products = shopping_review.limited_products(self.products, question, self.country)
+            checks = shopping_review.objective_checks(question, self.products, self.claims, self.evidence, self.sources)
+            self.evidence_graph["objective_checks"] = checks
             if not self.products:
                 self.notes.append("No retrieved offers had usable product and market details.")
                 self.result_quality = "partial"
-            elif not any(p["price"] and (not p["budget_requested"] or p["within_budget"] is True)
-                         and p["suitability"]["status"] in {"met", "not_requested"}
-                         and p["availability"] not in {"Out of stock", "Sold out", "Discontinued"}
-                         for p in self.products):
+            elif not checks["shopping"]["verified"]:
                 self.notes.append("No retrieved offer had a usable price and met the observed requirements; unknown specifications are not assumed to match.")
                 self.result_quality = "partial"
         if self.model_failed:

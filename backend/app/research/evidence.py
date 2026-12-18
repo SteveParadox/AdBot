@@ -18,7 +18,8 @@ from .retrieval import clean
 from .ranking import lexical_scores, source_signals, supporting_groups
 from .statements import subject_supported
 from .search import terms
-from .shopping import budget_constraint, comparable_identity, condition_value, suitability
+from .shopping import comparable_identity, condition_value, price_ceiling, suitability
+from .shopping_request import distinct, purchase_request
 
 
 def source_domain(url):
@@ -178,20 +179,25 @@ def country_from(question, country=None):
     return None
 
 
+def _offer_url(source, offer):
+    url = source["url"]
+    if offer.get("url"):
+        try:
+            candidate = PublicPolicy().check(urljoin(url, offer["url"]))
+            if urlsplit(candidate).hostname == source["domain"]:
+                return candidate
+        except ValueError:
+            pass
+    return url
+
+
 def product_evidence(doc, source, country):
     products, evidence = [], []
     for index, raw in enumerate(doc.products):
         if not raw["name"]:
             continue
         for offer_index, offer in enumerate(raw["offers"] or [{}]):
-            product_url = source["url"]
-            if offer.get("url"):
-                try:
-                    candidate = PublicPolicy().check(urljoin(product_url, offer["url"]))
-                    if urlsplit(candidate).hostname == source["domain"]:
-                        product_url = candidate
-                except ValueError:
-                    pass
+            product_url = _offer_url(source, offer)
             geo = market_hint(country, source, offer)
             if geo == "excluded" or (country and geo == "unknown"):
                 continue
@@ -243,6 +249,10 @@ def product_evidence(doc, source, country):
                            "specifications": data["specifications"], "variant": variant,
                            "brand": raw["brand"], "model": raw["model"], "category": raw.get("category", ""),
                            "product_condition": raw.get("itemCondition", "")}
+            if gtin:
+                observation["gtin"] = gtin
+            if raw["rating"]:
+                observation["rating"] = raw["rating"]
             if origin == "dom":
                 # Price and stock appear only in the validated offer object.
                 raw_fields = raw.get("observations", {})
@@ -264,22 +274,29 @@ def product_evidence(doc, source, country):
     return products, evidence
 
 
+def _prioritize_distinct(request, ordered):
+    """Do not let duplicates exhaust a window before another eligible unit is seen."""
+    selected = distinct(request, [item for item in ordered if request.eligible(item)])[:request.minimum]
+    keep = {id(item) for item in selected}
+    return [*selected, *(item for item in ordered if id(item) not in keep)]
+
+
 def rank_products(products, question, country=None):
     # Exact offer identity preserves storage, memory, condition and seller
     # differences. The same variation can still be compared across retailers.
     text = question.casefold()
-    budget_requested, target = budget_constraint(question, country_from(question, country))
+    budget_requested, target = price_ceiling(question, country_from(question, country))
     unique = {}
     for product in products:
         if "offer_observed_at" in product and not offer_is_current(product["offer_observed_at"], product.get("offer_valid_until")):
             product["price"] = product["currency"] = product["availability"] = None
             product["offer_freshness"] = "stale_or_unknown"
         key = (canonical_key(product["url"]), product["retailer"], product["price"], product["currency"],
-               product["availability"], product["name"], product["model"], product["gtin"],
+               product["availability"], product["name"], product.get("brand"), product["model"], product["gtin"],
                json.dumps(product["variant"], sort_keys=True), json.dumps(product["specifications"], sort_keys=True))
         price = Decimal(product["price"]) if product["price"] else None
         product["budget_requested"] = budget_requested
-        product["within_budget"] = price <= target[1] if target and target[0] == product["currency"] and price is not None else None
+        product["within_budget"] = target.permits(price, product["currency"]) if target else None
         product["suitability"] = suitability(product, question)
         product["comparison_group"] = comparable_identity(product)
         unique.setdefault(key, product)
@@ -297,7 +314,18 @@ def rank_products(products, question, country=None):
         0 if cheapest else -p["suitability"]["score"],
         p["currency"] or "~",
         Decimal(p["price"]) if p["price"] else Decimal("Infinity"),
-    ))[:20]
+        p["url"], p.get("evidence_id", ""),
+    ))
+    request = purchase_request(question)
+    if request.minimum > 1:
+        prioritized = _prioritize_distinct(request, ordered)
+        if len(prioritized) > 20:
+            # Seller assignments can depend on offers outside the display.
+            # Resolve ties on the same retained pool seen at publication.
+            visible = {id(p) for p in prioritized[:20]}
+            prioritized = _prioritize_distinct(request, [p for p in ordered if id(p) in visible])
+        ordered = prioritized
+    ordered = ordered[:20]
     groups = {}
     for item in ordered:
         identity = item["comparison_group"]
