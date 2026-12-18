@@ -61,6 +61,10 @@ def validate(root):
         ("claim", CANDIDATE), ("claim", RECOVERY), ("receipt", RECOVERY), ("receipt", CANDIDATE)]
     assert all(checks(r) == r["checks"] for r in rows)
     results["restart"] = len(rows)
+    intermediate, = read(root / "scratch.jsonl")
+    assert intermediate["profile"] == "scratch" and intermediate["sha"] == JOINT
+    assert checks(intermediate) == intermediate["checks"]
+    results["scratch"] = 1
     return results
 
 

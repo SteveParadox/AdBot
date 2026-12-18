@@ -22,11 +22,14 @@ nice -n 12 python -B backlog.py "$out/backlog.jsonl" "$main" "$before" "$recover
 nice -n 12 python -B backlog.py "$out/backlog-after.jsonl" "$queue" "$recovery"
 nice -n 12 python -B restart.py "$out/restart.jsonl"
 nice -n 12 python -B run.py "$out/combined.jsonl" --revisions "$joint"
+nice -n 12 python -B restart.py "$out/scratch.jsonl" --scratch
 ~~~
 
 The first command defaults to `main` and `before`, all four worker settings, all normal and interruption cases, and two rounds in opposing order. The worker setting `2:2` means two processes with a shared two-slot ceiling. Each scheduler retains four I/O threads. The interruption controls always start two workers. Each output path must be unused. The supervisor refuses to reuse files. If a prerequisite is missing, the launcher records unavailability and exits without fabricating an outcome.
 
 The restart script deliberately exits a disposable worker process immediately after its selected commit and waits for the real lease deadline. It runs four trials at the frozen `before` and `recovery` revisions. No process outside the temporary fixture is signaled. On a container without an init process, launch these commands through a child subreaper to collect browser descendants. In this study an outer subreaper recorded resource totals and reaped orphaned children.
+
+The separate `--scratch` diagnostic uses only `joint`. It runs the [intermediate-loss protocol](SCRATCH.md), which includes waiting for the file's configured 60-second lifetime. Cleanup uses the ordinary application function on the test database.
 
 For the separate Redis profile, use a local Docker engine on `/var/run/docker.sock` with access to the host temporary directory. Have `redis:7.4-alpine` installed in advance. The script resolves the installed image ID and disallows pulling. It creates a disposable, read-only container with networking disabled and a single private directory for the Unix socket. The optional backend path adds the skipped counter test and an in-memory Chromium isolation test after the timed trials. The script closes that server and checks its removal after the comparison.
 

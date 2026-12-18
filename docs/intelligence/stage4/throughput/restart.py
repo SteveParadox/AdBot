@@ -17,11 +17,12 @@ from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 LOST = 75
+MODES = ("claim", "receipt", "scratch")
 
 
 def interrupted_child(mode):
     if (os.environ.get("ADBOT_DATABASE_URL") != "sqlite:///jobs.db" or
-            not Path("disposable-test").is_file() or mode not in ("claim", "receipt")):
+            not Path("disposable-test").is_file() or mode not in MODES):
         raise RuntimeError("Missing private test setup")
     sys.path.insert(0, str(Path.cwd()))
     from sqlalchemy import event
@@ -33,6 +34,8 @@ def interrupted_child(mode):
     def arm(session, _context):
         if mode == "claim":
             selected = any(isinstance(e, AutomationEvent) and e.event_type == "started" for e in session.new)
+        elif mode == "scratch":
+            selected = any(isinstance(e, DatasetExport) and e.rows and e.bytes and not e.filename for e in session.dirty)
         else:
             selected = any(isinstance(e, DatasetExport) and e.filename for e in session.dirty)
         if selected:
@@ -59,12 +62,15 @@ def snapshot(session, key):
 
 
 def supervisor(mode):
-    if (mode not in ("claim", "receipt") or not Path("disposable-test").is_file()
+    if (mode not in MODES or not Path("disposable-test").is_file()
             or {p.name for p in Path.cwd().iterdir()} != {"app", "disposable-test"}):
         raise RuntimeError("Restart controls require a fresh private application archive")
     sys.path[:0] = [str(Path.cwd()), str(HERE)]
     logging.disable(logging.CRITICAL)
     keys = [secrets.token_urlsafe(32) for _ in range(2)]
+    if mode == "scratch":
+        from scratch import LIFETIME, Writing, seed_json
+        os.environ["ADBOT_EXTRACTION_EXPORT_TTL_SECONDS"] = str(LIFETIME)
     os.environ.update(
         ADBOT_API_KEYS=",".join(keys), ADBOT_DATABASE_URL="sqlite:///jobs.db", ADBOT_REDIS_URL="",
         ADBOT_AI_PROVIDER="disabled", ADBOT_AI_FALLBACK_PROVIDER="disabled", ADBOT_AI_PROVIDER_ORDER=" ",
@@ -86,7 +92,7 @@ def supervisor(mode):
 
     Base.metadata.create_all(engine)
     with TestClient(app) as client:
-        jobs = seed(client, keys, "persisted", 0)
+        jobs = seed_json(client, keys) if mode == "scratch" else seed(client, keys, "persisted", 0)
         key = jobs["file00"]["key"]
         with Session() as db:
             assert db.get(Job, key).snapshot["configuration"]["max_duration_seconds"] == seconds
@@ -100,12 +106,17 @@ def supervisor(mode):
             before = snapshot(db, key)
             live = job.status == "running" and time.time() < expiry
             started = bool(job.execution_state.get("worker_started"))
+            writing = Writing(db, job) if mode == "scratch" else None
         preview = client.get(f"/api/extraction/exports/{key}/download", headers=auth(keys[0]))
+        if writing:
+            writing.before(client, keys)
         since = time.time()
         restart, costs = load(1, 1)
         result = inspect(client, keys, SimpleNamespace(reads=[], other=0, blocked=0), jobs, restart, {})
         with Session() as db:
             after = snapshot(db, key)
+        if writing:
+            result["scratch"] = writing.cleanup(client, keys, after)
     engine.dispose()
     encoded = json.dumps(dict(
         profile=mode, seconds=seconds, live=live, marked_started=started, before_http=preview.status_code,
@@ -117,6 +128,10 @@ def supervisor(mode):
 
 def checks(row):
     from grade import accepted
+
+    if row["profile"] == "scratch":
+        from scratch import checks as scratch_checks
+        return scratch_checks(row)
 
     job = row["jobs"]["file00"]
     recovered = [t for _, ev, t in row["events"] if ev == "recovered"]
@@ -132,13 +147,17 @@ def checks(row):
         released=not (row["live_leases"] or row["assignments"] or job["active_lease"]))
 
 
-def run(output):
+def run(output, scratch):
     from run import CANDIDATE, ENVIRONMENT, git
 
     revisions = (CANDIDATE, "3162cc1d17b794c1d19009965f5082fb39a24f67")
+    cases = (("claim", revisions), ("receipt", revisions[::-1]))
+    if scratch:
+        from scratch import REVISION
+        cases = (("scratch", (REVISION,)),)
     with output.open("x") as f:
-        for mode in ("claim", "receipt"):
-            for sha in revisions if mode == "claim" else revisions[::-1]:
+        for mode, pair in cases:
+            for sha in pair:
                 archive = git("archive", f"{sha}:backend", "app")
                 with tempfile.TemporaryDirectory() as root:
                     with tarfile.open(fileobj=io.BytesIO(archive)) as members:
@@ -166,4 +185,6 @@ if __name__ == "__main__":
     else:
         cli = argparse.ArgumentParser()
         cli.add_argument("output", type=Path)
-        run(cli.parse_args().output)
+        cli.add_argument("--scratch", action="store_true", help="only run the intermediate observation")
+        args = cli.parse_args()
+        run(args.output, args.scratch)
