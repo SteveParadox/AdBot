@@ -35,6 +35,8 @@ def compare(path, revisions, profiles):
 
 
 def validate(root):
+    from statements import checks as statement_checks
+
     results = {}
 
     def record(name, summary):
@@ -46,6 +48,7 @@ def validate(root):
         ("refill", (CANDIDATE, REFILL), MIXED),
         ("recovery", (RECOVERY,), FAULTS),
         ("combined", (JOINT,), MIXED + FAULTS),
+        ("burst", (BASE, JOINT), ("burst",)),
     ):
         record(name, compare(root / f"{name}.jsonl", revisions, profiles))
     for name, correction in (("redis", REFILL), ("redis-after", IDLE)):
@@ -65,6 +68,10 @@ def validate(root):
     assert intermediate["profile"] == "scratch" and intermediate["sha"] == JOINT
     assert checks(intermediate) == intermediate["checks"]
     results["scratch"] = 1
+    statements = list(read(root / "statements.jsonl"))
+    assert [r["sha"] for r in statements] == [BASE, CANDIDATE, RECOVERY, JOINT]
+    assert all(statement_checks(r) == r["checks"] for r in statements)
+    results["statements"] = len(statements)
     return results
 
 

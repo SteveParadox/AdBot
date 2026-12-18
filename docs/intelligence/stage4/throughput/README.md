@@ -130,3 +130,27 @@ Both queues together verified all 280 normal deliveries, split 136 and 144 betwe
 Compared with main, median handoff fell from 435.8 to 66.4 ms in the one-slot burst and from 471.8 to 52.7 ms in the one-slot mixed queue. Across the normal batches, observed spare time with a distinct ready domain fell from 115.78 to 35.90 slot-seconds. CPU fell from 98.62 to 96.08 seconds and peak summed worker RSS fell from 201.8 to 189.8 MiB. The largest separately recorded child peak was 120.0 MiB on main and 119.0 MiB on the candidate. These peaks are sampled differently and should not be summed.
 
 **The candidate increased SQL volume and several settings slowed down.** Statements rose from 23,366 on main and 27,215 on the initial integration to 34,119. Throughput fell relative to main for both four-slot loads and for the two-worker burst. In that last setting it fell from 4.023 to 1.990 jobs/s while p95 rose from 4.348 to 10.738 seconds. Mixed throughput rose at three settings, including 0.592 to 0.925 jobs/s for two workers. The separately paired scheduler experiment and contention counts isolate narrower improvements. These results do not establish a production concurrency setting or a general speedup.
+
+### Disk use when an interrupted writer has no receipt
+
+The [separate experiment](SCRATCH.md) on `6a116555` interrupted the JSON writer after a batch transaction, before a final file receipt. The [recording](scratch.jsonl) shows the job had counted 100 rows and 24,692 bytes. Its physical file held 24,214 bytes and occupied 24,576 bytes of disk blocks. Parsing the incomplete document failed. The requester received HTTP 409 and the other owner received 404.
+
+After natural lease expiry the new worker generated one fresh, complete 24,694-byte file. It served all 100 expected rows once. **One additional unreferenced internal file remained until cleanup.** With the lifetime reduced to the supported 60-second minimum, calling the existing cleanup function at age 30.87 seconds retained that file. Calling it at age 60.25 seconds removed it. The final download stayed byte-identical and the cross-owner request still returned 404. This single test did not verify scheduled maintenance or a disk bound under repeated crashes. The default export lifetime is 86,400 seconds. Operators must account for temporary space until cleanup actually runs.
+
+## Why the SQL count increased
+
+The [direct diagnostic](STATEMENTS.md) and [operation counts](statements.jsonl) cover a single 100-row export per revision, outside scheduler polling. Each produced one correct file, one start and one completion. No other workspace could read it. Each released its leases and assignments. These counts include all statements seen on the fixture's SQLAlchemy engine during claim and execution, including one API configuration-watcher query observed on main.
+
+| Revision | Total | SELECT | UPDATE | INSERT | Savepoint and release | Repeated SELECT within transaction |
+|---|---:|---:|---:|---:|---:|---:|
+| Main | 59 | 31 | 14 | 6 | 8 | 0 |
+| Initial integration | 71 | 38 | 19 | 6 | 8 | 0 |
+| Recovery repair at `3162cc1` | 98 | 62 | 22 | 6 | 8 | 3 |
+| Combined at `6a116555` | 98 | 62 | 22 | 6 | 8 | 3 |
+
+Of the 27 additional calls between the initial integration and the combined version, 14 came from seven additional pairs of assignment and lease queries under `claim_deadline`. Seven were checks of current website ownership. The remaining six are the net change across policy, final publication, receipt and transaction operations. The 27-call difference in one example does not explain every batch total.
+
+There were three exact repeats without intervening writes in the same SQLAlchemy transaction. Their sites were `_locked_claim`, `_locked_leases` and `holds_site`. Inspection points to the two admission checks around selection in the opening export transaction. Other repetitions cross writes or transactions where eligibility can change.
+
+* The first optimization to investigate is avoiding an extra empty-page read for a known exhausted bounded selection or a short final batch. Retain the current dataset version, record scope, authorization, pause, cost, lease and publication checks. An exactly full page with no known selection length needs evidence of exhaustion.
+* A more delicate option is to reuse already locked rows strictly inside the selection transaction. The second admission must still check elapsed time and cancellation, and must detect a changed assignment even when no assignment row existed on the first read. This needs proof on PostgreSQL and SQLite, including lock waits and expiry. No check was removed in this study.
