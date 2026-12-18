@@ -16,7 +16,7 @@ from .field_values import (
     price_terms, priced, stated_policy, supplied_by,
 )
 from .integrity import MONEY, NUMBER, event_precision, quantities, rate_periods
-from .measurement_frame import _PHYSICAL
+from .measurement_frame import _PHYSICAL, scalar_units
 from .ordering import order_request, ordered
 from .ranking import TOKEN, domain_group, supporting_lineages
 from .requirements import (
@@ -72,6 +72,30 @@ class Part:
         return terms(self.text.partition(":")[0]) if _FIELD.match(self.text) else frozenset()
 
     @cached_property
+    def literal(self):
+        """Preserve the actual owner, full property name and scalar compatibility."""
+        if self.field:
+            owner = ordered_subject(self.field.owner or self.field.label)
+            label = self.field.label if self.field.owner else self.field.header
+            value = self.field.value
+        elif self.field_owner and self.field_label:
+            owner = self.field_owner
+            label, _, value = self.text.partition(":")
+        else:
+            return None
+        label = normalized(label)
+        compatible = None
+        if units := scalar_units(label):
+            value = value.strip().removesuffix(".")
+            amounts = quantities(value) if NUMBER.fullmatch(value) else set()
+            compatible = len(amounts) == 1 and next(iter(amounts))[0] in units
+        return owner, ordered_subject(label), compatible
+
+    def exact_property(self, facet):
+        return (self.literal is not None and bool(facet.property_order)
+                and self.literal[:2] == (facet.subject_order, facet.property_order))
+
+    @cached_property
     def status(self):
         return declared_status(self.text)
 
@@ -97,13 +121,13 @@ class Part:
             return False
         if facet.subject_order and facet.kind == "detail" and facet.predicate:
             owner, requested = self.measured.owner, facet.subject_order
-            if (self.field_owner == requested and self.field_label == facet.predicate
-                    and not facet.predicate & (_PRICE | _DIMENSIONS)
-                    and ordered_subject(self.text.partition(":")[0]) == facet.property_order):
+            if self.exact_property(facet) and not facet.predicate & _PRICE:
                 # A multi-word label can also parse as an independent noun
                 # phrase. Only the exact requested property of the exact
                 # rendered owner may use the shorter label/value syntax.
-                owner = self.field_owner
+                if self.literal[2] is False:
+                    return False
+                owner = requested
             if owner != requested:
                 if facet.predicate & (_PRICE | _DIMENSIONS):
                     return False
@@ -133,6 +157,8 @@ class Part:
             return False
         if facet.kind == "policy":
             return stated_policy(self.text, facet.subject, facet.predicate, context)
+        if self.exact_property(facet) and self.literal[2] is True:
+            return not (self.tentative or self.negative or facet.temporal)
         if self.field and not self.negative and not self.tentative:
             if facet.kind == "output":
                 return self.field.output(facet)

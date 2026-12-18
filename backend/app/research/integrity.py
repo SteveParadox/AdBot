@@ -22,7 +22,7 @@ UNITS = (
     r"usd|ngn|eur|gbp|cad|aud|jpy|inr|zar|naira|dollars?|euros?|pounds?|"
     r"gb|tb|mb|kb|gib|tib|mib|kwh|mwh|kw|mw|watts?|w|"
     r"ghz|mhz|khz|hz|kg|mg|g|tonnes?|tons?|kilograms?|milligrams?|grams?|"
-    r"km|cm|mm|m|(?:kilo|centi|milli)?(?:metres?|meters?)|miles?|litres?|liters?|"
+    r"km|cm|mm|m|(?:kilo|centi|milli)?(?:metres?|meters?)|miles?|feet|foot|ft|inch(?:es)?|yards?|yd|litres?|liters?|"
     r"milliseconds?|ms|seconds?|minutes?|hours?|days?|weeks?|months?|years?|"
     r"million|billion|trillion|thousand"
 )
@@ -82,7 +82,8 @@ ALIASES = {"percent": "%", "percentage": "%", "percentage point": "pp", "percent
            "basis point": "bps", "basis points": "bps", "watts": "w", "watt": "w",
            "milliseconds": "ms", "millisecond": "ms", "seconds": "second", "minutes": "minute",
            "hours": "hour", "days": "day", "weeks": "week", "months": "month", "years": "year",
-           "metres": "m", "metre": "m", "meters": "m", "meter": "m", "miles": "mile"}
+           "metres": "m", "metre": "m", "meters": "m", "meter": "m", "miles": "mile",
+           "feet": "ft", "foot": "ft", "inches": "inch", "yd": "yard", "yards": "yard"}
 for short, names in {
     "g": ("gram",), "kg": ("kilogram",), "mg": ("milligram",), "tonne": ("tonne",), "ton": ("ton",),
     "km": ("kilometre", "kilometer"), "cm": ("centimetre", "centimeter"), "mm": ("millimetre", "millimeter"),

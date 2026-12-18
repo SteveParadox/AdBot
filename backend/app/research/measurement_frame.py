@@ -1,5 +1,5 @@
 """Bind short, explicit measurement predicates without borrowing an entity or condition."""
-from decimal import Decimal
+from decimal import Decimal, localcontext
 import re
 from typing import NamedTuple
 
@@ -20,10 +20,31 @@ class Frame(NamedTuple):
             return self.attribute
 
 
-_LENGTH = {"km", "m", "cm", "mm", "mile"}
+_LENGTH = {"km", "m", "cm", "mm", "mile", "ft", "inch", "yard"}
 _MASS = {"g", "mg", "kg", "tonne", "ton"}
 _DIMENSIONS = {"tall": "height", "high": "height", "long": "length", "wide": "width", "deep": "depth"}
 _PHYSICAL = frozenset(_DIMENSIONS.values()) | {"weight", "mass", "altitude", "elevation"}
+_SCALARS = {
+    **dict.fromkeys((_PHYSICAL - {"weight", "mass"}) | {"thickness", "diameter", "radius", "distance"}, _LENGTH),
+    **dict.fromkeys(("weight", "mass"), _MASS),
+    **dict.fromkeys(("duration", "latency", "runtime"), {"ms", "second", "minute", "hour", "day", "week", "month", "year"}),
+    "power": {"mW", "w", "kw", "mw"},
+    "energy": {"mWh", "kwh", "mwh"},
+    "frequency": {"mHz", "hz", "khz", "mhz", "ghz"},
+    "volume": {"litre"},
+}
+
+
+def scalar_units(label):
+    """Only explicit scalar properties have a dimension check here.
+
+    Use the full qualified label for subject binding and disputes. Checking
+    a measurement family alone cannot establish *which* part was measured.
+    """
+    head = re.sub(r" (?:rating|input|output)$", "", label).rpartition(" ")[-1]
+    return _SCALARS.get(head)
+
+
 _ALIASES = {"cost": "price", "costs": "price", "weighs": "weight", "weighed": "weight"}
 _NOUN = r"(?:price|cost|weight|mass|height|width|depth|length|elevation|altitude)"
 _FIELD = re.compile(rf"(?:(\w+) )?({_NOUN})(?: \(({FIELD_RATE})\))?")
@@ -210,11 +231,18 @@ def price_label(frame):
 
 _METRIC = {"mg": ("g", -3), "kg": ("g", 3), "tonne": ("g", 6),
            "mm": ("m", -3), "cm": ("m", -2), "km": ("m", 3)}
+_METRES = {"ft": Decimal("0.3048"), "inch": Decimal("0.0254"),
+           "yard": Decimal("0.9144"), "mile": Decimal("1609.344")}
 
 
 def canonical_quantity(unit, value):
-    """Compare exact metric scales without changing citation support or rounding."""
+    """Compare exactly defined scales without changing citation support or rounding."""
     numerator, separator, denominator = unit.partition("/")
+    if numerator in _METRES:
+        scale = _METRES[numerator]
+        with localcontext() as ctx:
+            ctx.prec = len(value.as_tuple().digits) + len(scale.as_tuple().digits)
+            return "m" + separator + denominator, value * scale
     if numerator not in _METRIC:
         return unit, value
     base, power = _METRIC[numerator]

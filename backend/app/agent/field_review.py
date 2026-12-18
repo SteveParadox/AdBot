@@ -5,7 +5,7 @@ from functools import cached_property
 import re
 
 from ..research.integrity import NUMBER, adjacent_field_conflict, invalid_calendar_field, quantities
-from ..research.measurement_frame import field_measurement
+from ..research.measurement_frame import canonical_quantity, field_measurement
 from ..research.requirements import normalized
 from ..research.table_fields import TableField
 
@@ -49,8 +49,10 @@ class Observation:
         if value:
             # A suffix or model identifier is part of the literal value.
             # Normalize amounts only when the whole field is a measurement.
-            if NUMBER.fullmatch(value) and (amount := quantities(value)):
-                value = frozenset(amount)
+            # Keep SI prefixes case-sensitive during numerical comparison.
+            literal = raw.strip().removesuffix(".")
+            if NUMBER.fullmatch(literal) and (amount := quantities(literal)):
+                value = frozenset(canonical_quantity(unit, number) for unit, number in amount)
             return normalized(label), value
         return None
 

@@ -19,7 +19,7 @@ from .publication import commit_fence
 from .review_protocol import digest
 
 
-VERSION = 14
+VERSION = 15
 # Read the current task and controls together, only after the ownership
 # lock has been acquired. Never cache the returned values between admissions.
 _ADMISSION = (

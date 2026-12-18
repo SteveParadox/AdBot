@@ -550,7 +550,7 @@ async def test_publication_requires_original_verifier_snapshot(runner, change):
     assert not claim_review.publishable(result, runner.memory, require_receipt=True)
 
 
-@pytest.mark.parametrize("previous_version", [3, 4, 5])
+@pytest.mark.parametrize("previous_version", [3, 4, 5, 14])
 async def test_measurement_policy_update_cannot_reuse_an_old_verdict_or_refund_it(runner, previous_version):
     from app.agent.coordination import VERSION
     from app.agent.review_protocol import digest
@@ -561,7 +561,7 @@ async def test_measurement_policy_update_cannot_reuse_an_old_verdict_or_refund_i
     result = {"claims": [claims[0].model_dump()], "verification": proof.model_dump(), "evidence": [dict(evidence["a"])]}
     runner.memory["planning"] = {"plan": {"subtasks": [{"kind": "verify", "status": "completed"}]}}
     runner.memory["completion_digest"] = claim_review.completion_digest(result)
-    assert VERSION >= 6
+    assert VERSION >= 15
     assert claim_review.publishable(result, runner.memory, require_receipt=True)
     runner.memory["claim_review"]["version"] = previous_version
     runner.memory["review_stamp"] = digest(runner.memory["claim_review"])
