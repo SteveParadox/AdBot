@@ -17,6 +17,7 @@ from ..db import AgentStep, AgentTask, emit, transaction
 from ..document_status import usable_document
 from ..jobs import owned_job
 from . import qualification
+from .adaptation import read_issue, record_read, retired_sources
 from .contracts import AnswerDraft, Decision, ExcerptSelection, Verification
 from .controller import Controller, NavigationFailed
 from .directory import DirectoryCollection, directory_link, directory_result, matching_collection
@@ -1305,13 +1306,22 @@ class AgentRunner(Runner):
                     consecutive_failures = 0
             from ..cognition.strategy import decide_strategy, remember_strategy
 
+            issue = (read_issue(self.memory, observation, number, self.options["max_steps"] - number + 1)
+                     if self.factual_lookup else None)
+            alternative_read = self.discovery_alternative(observation) if issue else None
+            if not alternative_read and issue != "required_source_unavailable":
+                issue = None
             strategy = decide_strategy(self.memory, observation, research=research, step=number,
-                                       maximum=self.options["max_steps"], history_items=len(self.hints))
+                                       maximum=self.options["max_steps"], history_items=len(self.hints),
+                                       read_failure=issue)
             remember_strategy(self.memory["planning"], strategy)
             if strategy.method == "stop":
                 await self.checkpoint(controller)
+                if issue:
+                    raise RuntimeError(strategy.reason)
                 raise RuntimeError("Research stopped after repeated actions without new evidence or objective progress")
             decision = None
+            requested_read = None
             destination = None
             checked_destination = None
             decision_origin = "deterministic"
@@ -1348,8 +1358,9 @@ class AgentRunner(Runner):
                                                               self.discovery_exclusions())
                     if (self.factual_destination and len(self.memory["visited_urls"]) == 1
                             and not self.memory["planning"].get("complex_plan")):
-                        decision = requested_link(observation, self.factual_destination, self.policy,
-                                                  self.discovery_exclusions())
+                        decision = requested_read = requested_link(
+                            observation, self.factual_destination, self.policy, self.discovery_exclusions(observation),
+                        )
                     if decision is None and read_search and general_discovery and not self.memory["evidence"]:
                         decision, opener_key = self.discover_search(observation, approved_posts)
                     if general_discovery and decision is None and not self.memory["evidence"]:
@@ -1368,7 +1379,7 @@ class AgentRunner(Runner):
                         elif strategy.method == "alternative_source" or (
                             retry_navigation and strategy.method != "finalize"
                         ):
-                            decision = self.discovery_alternative(observation)
+                            decision = alternative_read or self.discovery_alternative(observation)
                         final = strategy.method == "finalize"
                         decision = decision or await self.research_decision(observation, final=final)
                         if decision is None and self.informational_mode:
@@ -1778,6 +1789,8 @@ class AgentRunner(Runner):
                 if research and not no_browser_action:
                     self.rank_research(after)
                     await self.save_research_observation(after, step_id, controller, persist=False)
+                    if self.factual_lookup and decision.decision == "NAVIGATE":
+                        record_read(self.memory, number, decision.url, after, required=decision is requested_read)
                     next_observation = after
                 elif (enumeration or general_discovery or decision.control_query) and not no_browser_action:
                     next_observation = after
@@ -1811,6 +1824,8 @@ class AgentRunner(Runner):
                 }
                 outcome["trace"] = controller.engine.trace.copy()
                 outcome["decision_origin"] = ("search_discovery" if scoped_search or opener_key is not None else decision_origin)
+                if decision is alternative_read:
+                    outcome["read_recovery"] = issue
                 if reviewed_mapping:
                     outcome["mapping_version"] = reviewed_mapping.version
                 if self.reviewed_field:
@@ -1991,6 +2006,9 @@ class AgentRunner(Runner):
                 # A rejected proposal consumes a retry, not another executed
                 # research action. Do not let strategy changes reset that cap.
                 self.memory["planning"]["last_failed_step"] = number
+                if (self.factual_lookup and isinstance(exc, NavigationFailed)
+                        and decision and decision.decision == "NAVIGATE"):
+                    record_read(self.memory, number, decision.url, required=decision is requested_read)
                 if ambiguous_write:
                     category = "uncertain_submission"
                 elif controller.write_blocked:
@@ -2085,8 +2103,12 @@ class AgentRunner(Runner):
                 if not rejected_group(observation["url"], group, self.memory.get("rejected_collection_scopes", []))]
 
     def remember_discovery(self, observation):
+        # An unusable response cannot introduce fresh recovery targets.
+        if getattr(self, "factual_lookup", False) and not usable_document(observation.get("http_status")):
+            return
         self.memory["discovery_frontier"] = update_frontier(
-            self.memory.get("discovery_frontier", {}), observation, self.objective, self.policy, self.discovery_exclusions()
+            self.memory.get("discovery_frontier", {}), observation, self.objective, self.policy,
+            self.discovery_exclusions(observation)
         )
         previous = self.memory.get("discovery_group_signatures", [])
         self.memory["discovery_group_signatures"] = list(dict.fromkeys(
@@ -2125,8 +2147,9 @@ class AgentRunner(Runner):
                            "or an unexplored source. A new URL is not qualifying evidence.",
         }
 
-    def discovery_exclusions(self):
-        return {destination_key(url) for url in self.memory.get("visited_urls", [])} | set(
+    def discovery_exclusions(self, observation=None):
+        retired = retired_sources(self.memory, observation or {}) if getattr(self, "factual_lookup", False) else set()
+        return retired | {destination_key(url) for url in self.memory.get("visited_urls", [])} | set(
             self.memory.get("rejected_collection_sources", [])
         ) | set(self.memory.get("policy_restrictions", {}))
 
@@ -2298,7 +2321,7 @@ class AgentRunner(Runner):
         if final or getattr(self, "factual_destination", None):
             return None
         if not evidence or signature == self.memory.get("informational_evidence"):
-            return navigation_candidate(observation, self.objective, self.policy, excluded=self.discovery_exclusions())
+            return navigation_candidate(observation, self.objective, self.policy, excluded=self.discovery_exclusions(observation))
         return None
 
     async def research_decision(self, observation, *, final=False):

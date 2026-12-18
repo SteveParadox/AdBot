@@ -19,7 +19,7 @@ class Strategy:
         return asdict(self)
 
 
-def decide_strategy(memory, observation, *, research, step, maximum, history_items):
+def decide_strategy(memory, observation, *, research, step, maximum, history_items, read_failure=None):
     """Use observed coverage for search priority only. It cannot establish success."""
     state = memory["planning"]
     requirements = state["specification"]["success_criteria"]
@@ -32,13 +32,16 @@ def decide_strategy(memory, observation, *, research, step, maximum, history_ite
     rejected = bool(memory.get("verification_feedback"))
     from ..agent.adaptation import progress
 
-    adaptive = progress(memory, step=step, remaining=remaining, research=research, controls=controls)
+    adaptive = progress(memory, step=step, remaining=remaining, research=research, controls=controls,
+                        read_failure=read_failure)
     if not research:
         choice = ("follow_plan", "Plan and observed action prerequisites", ())
     elif adaptive["strategy"] == "stop":
         choice = ("stop", adaptive["reason"], ())
     elif count and remaining <= 1:
         choice = ("finalize", "Last step reserved for supported conclusions", ("partial",))
+    elif read_failure and adaptive["strategy"] == "alternative_source":
+        choice = ("alternative_source", adaptive["reason"], ("discover", "partial"))
     elif adaptive["strategy"] == "reobserve" and not memory.get("render_probe") and not observation.get("dialogs"):
         choice = ("observe_change", "Recheck the current rendering after unsuccessful navigation", ("partial",))
     elif adaptive["strategy"] == "revise" and count:
