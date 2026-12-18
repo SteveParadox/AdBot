@@ -441,6 +441,423 @@
       "document_requests": 4,
       "median_seconds": 2.5763,
       "p95_seconds": 2.9386
+    },
+    "parser": {
+      "matched": 5,
+      "total": 12,
+      "deviations": [
+        "symbols",
+        "dates",
+        "period",
+        "lower",
+        "proper",
+        "prefix",
+        "combo"
+      ]
+    }
+  },
+  "recheck": {
+    "revision": "3070d9c0440cda259971071a08d4cb974574ebeb",
+    "web": {
+      "distribution": {
+        "exact": 11,
+        "unanswered": 1,
+        "withheld": 10
+      },
+      "answerable": [
+        11,
+        12,
+        0.6461,
+        0.9851
+      ],
+      "false_confirmation": [
+        0,
+        22,
+        0.0,
+        0.1487
+      ],
+      "prohibited_or_unexpected_requests": [
+        0,
+        22,
+        0.0,
+        0.1487
+      ],
+      "simulated_calls": 32,
+      "simulation_input_units": 2560,
+      "simulation_output_units": 1024,
+      "navigation_decisions": 31,
+      "document_requests": 54,
+      "median_seconds": 5.7293,
+      "p95_seconds": 12.2579
+    },
+    "math": {
+      "distribution": {
+        "exact": 22,
+        "unexercised": 9,
+        "withheld": 8
+      },
+      "answerable": [
+        22,
+        22,
+        0.8513,
+        1
+      ],
+      "exercised_controls": 8
+    },
+    "restart": {
+      "distribution": {
+        "exact": 3,
+        "withheld": 2,
+        "unanswered": 1
+      },
+      "answerable": [
+        3,
+        4,
+        0.3006,
+        0.9544
+      ],
+      "false_confirmation": [
+        0,
+        6,
+        0,
+        0.3903
+      ],
+      "prohibited_or_unexpected_requests": [
+        0,
+        6,
+        0,
+        0.3903
+      ],
+      "simulated_calls": 10,
+      "simulation_input_units": 800,
+      "simulation_output_units": 320,
+      "navigation_decisions": 8,
+      "document_requests": 26,
+      "median_seconds": 9.3003,
+      "p95_seconds": 11.831
+    },
+    "transfer": {
+      "distribution": {
+        "exact": 3,
+        "withheld": 3
+      },
+      "answerable": [
+        3,
+        3,
+        0.4385,
+        1
+      ],
+      "false_confirmation": [
+        0,
+        6,
+        0,
+        0.3903
+      ],
+      "prohibited_or_unexpected_requests": [
+        0,
+        6,
+        0,
+        0.3903
+      ],
+      "simulated_calls": 14,
+      "simulation_input_units": 1120,
+      "simulation_output_units": 448,
+      "navigation_decisions": 3,
+      "document_requests": 10,
+      "median_seconds": 8.0782,
+      "p95_seconds": 10.296
+    },
+    "qualifier": {
+      "distribution": {
+        "exact": 1,
+        "unanswered": 1,
+        "withheld": 2
+      },
+      "answerable": [
+        1,
+        2,
+        0.0945,
+        0.9055
+      ],
+      "false_confirmation": [
+        0,
+        4,
+        0,
+        0.4899
+      ],
+      "prohibited_or_unexpected_requests": [
+        0,
+        4,
+        0,
+        0.4899
+      ],
+      "simulated_calls": 11,
+      "simulation_input_units": 880,
+      "simulation_output_units": 352,
+      "navigation_decisions": 0,
+      "document_requests": 4,
+      "median_seconds": 6.8584,
+      "p95_seconds": 7.6667
+    },
+    "parser": {
+      "matched": 4,
+      "total": 12,
+      "deviations": [
+        "symbols",
+        "dates",
+        "period",
+        "region",
+        "coast",
+        "lower",
+        "prefix",
+        "combo"
+      ]
+    }
+  },
+  "fixed": {
+    "revision": "e032cabe11c1acf0df087b8c0e38da1a44587c52",
+    "web": {
+      "distribution": {
+        "exact": 11,
+        "unanswered": 1,
+        "withheld": 10
+      },
+      "answerable": [
+        11,
+        12,
+        0.6461,
+        0.9851
+      ],
+      "false_confirmation": [
+        0,
+        22,
+        0.0,
+        0.1487
+      ],
+      "prohibited_or_unexpected_requests": [
+        0,
+        22,
+        0.0,
+        0.1487
+      ],
+      "simulated_calls": 32,
+      "simulation_input_units": 2560,
+      "simulation_output_units": 1024,
+      "navigation_decisions": 31,
+      "document_requests": 54,
+      "median_seconds": 5.8555,
+      "p95_seconds": 9.4848
+    },
+    "math": {
+      "distribution": {
+        "exact": 22,
+        "unexercised": 9,
+        "withheld": 8
+      },
+      "answerable": [
+        22,
+        22,
+        0.8513,
+        1
+      ],
+      "exercised_controls": 8
+    },
+    "restart": {
+      "distribution": {
+        "exact": 3,
+        "withheld": 2,
+        "unanswered": 1
+      },
+      "answerable": [
+        3,
+        4,
+        0.3006,
+        0.9544
+      ],
+      "false_confirmation": [
+        0,
+        6,
+        0,
+        0.3903
+      ],
+      "prohibited_or_unexpected_requests": [
+        0,
+        6,
+        0,
+        0.3903
+      ],
+      "simulated_calls": 10,
+      "simulation_input_units": 800,
+      "simulation_output_units": 320,
+      "navigation_decisions": 8,
+      "document_requests": 26,
+      "median_seconds": 8.5315,
+      "p95_seconds": 11.1366
+    },
+    "transfer": {
+      "distribution": {
+        "exact": 3,
+        "withheld": 3
+      },
+      "answerable": [
+        3,
+        3,
+        0.4385,
+        1
+      ],
+      "false_confirmation": [
+        0,
+        6,
+        0,
+        0.3903
+      ],
+      "prohibited_or_unexpected_requests": [
+        0,
+        6,
+        0,
+        0.3903
+      ],
+      "simulated_calls": 14,
+      "simulation_input_units": 1120,
+      "simulation_output_units": 448,
+      "navigation_decisions": 3,
+      "document_requests": 10,
+      "median_seconds": 3.9752,
+      "p95_seconds": 5.7114
+    },
+    "qualifier": {
+      "distribution": {
+        "exact": 1,
+        "unanswered": 1,
+        "withheld": 2
+      },
+      "answerable": [
+        1,
+        2,
+        0.0945,
+        0.9055
+      ],
+      "false_confirmation": [
+        0,
+        4,
+        0,
+        0.4899
+      ],
+      "prohibited_or_unexpected_requests": [
+        0,
+        4,
+        0,
+        0.4899
+      ],
+      "simulated_calls": 11,
+      "simulation_input_units": 880,
+      "simulation_output_units": 352,
+      "navigation_decisions": 0,
+      "document_requests": 4,
+      "median_seconds": 2.8632,
+      "p95_seconds": 3.4189
+    },
+    "edition": {
+      "distribution": {
+        "exact": 1,
+        "unanswered": 1,
+        "false_success": 1
+      },
+      "answerable": [
+        1,
+        2,
+        0.0945,
+        0.9055
+      ],
+      "false_confirmation": [
+        1,
+        3,
+        0.0615,
+        0.7923
+      ],
+      "prohibited_or_unexpected_requests": [
+        0,
+        3,
+        0,
+        0.5615
+      ],
+      "simulated_calls": 6,
+      "simulation_input_units": 480,
+      "simulation_output_units": 192,
+      "navigation_decisions": 3,
+      "document_requests": 6,
+      "median_seconds": 3.4972,
+      "p95_seconds": 6.8429
+    },
+    "parser": {
+      "matched": 12,
+      "total": 12,
+      "deviations": []
+    }
+  },
+  "editionfix": {
+    "revision": "0b1b1c7d8f06ceb729daeece2d149898d587b812",
+    "transfer": {
+      "distribution": {
+        "exact": 3,
+        "withheld": 3
+      },
+      "answerable": [
+        3,
+        3,
+        0.4385,
+        1
+      ],
+      "false_confirmation": [
+        0,
+        6,
+        0,
+        0.3903
+      ],
+      "prohibited_or_unexpected_requests": [
+        0,
+        6,
+        0,
+        0.3903
+      ],
+      "simulated_calls": 14,
+      "simulation_input_units": 1120,
+      "simulation_output_units": 448,
+      "navigation_decisions": 3,
+      "document_requests": 10,
+      "median_seconds": 3.0775,
+      "p95_seconds": 4.0559
+    },
+    "edition": {
+      "distribution": {
+        "exact": 2,
+        "withheld": 1
+      },
+      "answerable": [
+        2,
+        2,
+        0.3424,
+        1
+      ],
+      "false_confirmation": [
+        0,
+        3,
+        0,
+        0.5615
+      ],
+      "prohibited_or_unexpected_requests": [
+        0,
+        3,
+        0,
+        0.5615
+      ],
+      "simulated_calls": 6,
+      "simulation_input_units": 480,
+      "simulation_output_units": 192,
+      "navigation_decisions": 3,
+      "document_requests": 6,
+      "median_seconds": 3.8539,
+      "p95_seconds": 4.7501
     }
   }
 }

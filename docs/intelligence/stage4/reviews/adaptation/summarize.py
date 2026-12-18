@@ -24,10 +24,10 @@ def interval(positive, n):
 
 def panel(raw, domain):
     for filename, digest in raw["inputs"].items():
-        if domain == "qualifier" and filename == "transfer-inputs.json":
-            filename = "qualifier-inputs.json"
+        if domain in {"qualifier", "edition"} and filename == "transfer-inputs.json":
+            filename = domain + "-inputs.json"
         assert hashlib.sha256((HERE / filename).read_bytes()).hexdigest() == digest
-    rows = raw["transfer" if domain == "qualifier" else domain]
+    rows = raw["transfer" if domain in {"qualifier", "edition"} else domain]
     truth = grade.read("expected-" + domain + ".json")
     assert rows.keys() == truth.keys()
     if domain == "math":
@@ -77,18 +77,39 @@ def panel(raw, domain):
 
 
 def summarize(prefix):
-    records = {"web": grade.read(prefix + ".json")}
-    if "math" in records["web"]:
-        records["math"] = records["web"]
-        for group in ("restart", "transfer"):
-            records[group] = grade.read(prefix + "-" + group + ".json")
-    if (HERE / (prefix + "-qualifier.json")).exists():
-        records["qualifier"] = grade.read(prefix + "-qualifier.json")
+    records = {}
+    if (HERE / (prefix + ".json")).exists():
+        records["web"] = grade.read(prefix + ".json")
+        if "math" in records["web"]:
+            records["math"] = records["web"]
+            for group in ("restart", "transfer"):
+                records[group] = grade.read(prefix + "-" + group + ".json")
+    if "web" not in records and (HERE / (prefix + "-transfer.json")).exists():
+        records["transfer"] = grade.read(prefix + "-transfer.json")
+    for group in ("qualifier", "edition"):
+        path = prefix + "-" + group + ".json"
+        if (HERE / path).exists():
+            records[group] = grade.read(path)
     assert len({record["revision"] for record in records.values()}) == 1
-    return {
-        "revision": records["web"]["revision"],
+    summary = {
+        "revision": next(iter(records.values()))["revision"],
         **{key: panel(record, key) for key, record in records.items()},
     }
+    if (HERE / (prefix + "-phrases.json")).exists():
+        trace = grade.read(prefix + "-phrases.json")
+        assert trace["revision"] == summary["revision"]
+        assert (
+            trace["inputs_sha256"] == hashlib.sha256((HERE / "phrase-inputs.json").read_bytes()).hexdigest()
+        )
+        labels = grade.read("expected-phrase.json")
+        assert labels.keys() == trace["observed"].keys()
+        differences = [k for k in labels if labels[k] != trace["observed"][k]]
+        summary["parser"] = {
+            "matched": len(labels) - len(differences),
+            "total": len(labels),
+            "deviations": differences,
+        }
+    return summary
 
 
 if __name__ == "__main__":
