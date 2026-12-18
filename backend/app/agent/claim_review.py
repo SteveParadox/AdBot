@@ -185,13 +185,13 @@ def completion_digest(result):
                                      allow_nan=False).encode()).hexdigest()
 
 
-def publishable(result, memory, *, require_receipt=False):
+def publishable(result, memory, *, require_receipt=False, assisted_projection=False):
     """Reconcile worker completion with the latest durable task snapshot."""
     try:
         if require_receipt or "completion_digest" in memory:
             if memory.get("completion_digest") != completion_digest(result):
                 return False
-        return _confirmed(result, memory)
+        return _confirmed(result, memory, assisted_projection=assisted_projection and not require_receipt)
     except (TypeError, ValueError, KeyError, AttributeError, IndexError):
         # Incomplete and incompatible legacy snapshots cannot promote skills.
         return False
@@ -235,7 +235,7 @@ def _reviewed(claims, memory, stored, verification):
                 ((claim["text"], claim["evidence_ids"]) for claim in claims), stored))
 
 
-def _confirmed(result, memory):
+def _confirmed(result, memory, *, assisted_projection=False):
     if not isinstance(result, dict) or result.get("partial"):
         return False
     verification = result.get("verification") or {}
@@ -285,9 +285,15 @@ def _confirmed(result, memory):
     if not checks or any(c.get("met") is not True or not c.get("evidence_ids")
                          or not set(c["evidence_ids"]) <= observed for c in checks):
         return False
-    # Older checkpoints may have one unnamed check and no objective
-    # specification. Modern verification must cover distinct named checks.
-    if (len(checks) != 1 or "criterion" in checks[0] or "review_stamp" in memory or "specification" in planning) and (
+    # Some older assisted captures stored the plan but had no explicit
+    # acceptance criteria. One unnamed check can support presentation of
+    # their existing rows only, never a new publication or a learned action.
+    legacy_rows = (assisted_projection and not claims and result.get("structured_records")
+                   and planning.get("route") == "enumeration"
+                   and planning.get("specification", {}).get("success_criteria") == []
+                   and not {"claim_review", "review_stamp", "completion_digest"}.intersection(memory))
+    if (len(checks) != 1 or "criterion" in checks[0] or "review_stamp" in memory
+            or "specification" in planning and not legacy_rows) and (
             len({c["criterion"] for c in checks}) != len(checks) or any(not c["criterion"].strip() for c in checks)):
         return False
     if "research_requirements" in planning or planning.get("route") in {"research", "informational", "comparison"}:

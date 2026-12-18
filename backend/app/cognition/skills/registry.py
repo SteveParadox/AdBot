@@ -164,7 +164,7 @@ def _projection(task):
     from ...agent.claim_review import publishable
     fields = field_names(task.result)
     report = project(task.result, fields)
-    if not publishable(task.result, task.memory):
+    if not publishable(task.result, task.memory, assisted_projection=task.mode == "assisted"):
         raise ValueError("Current source verification is required")
     recorded = (task.memory.get("structured_capture") or {}).get("records")
     if not isinstance(recorded, dict) or len(recorded) > settings().agent_collection_max_rows:
