@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
+from sqlalchemy.orm.attributes import flag_modified
 
 from app.agent.runner import AgentRunner
 from app.db import AgentTask, Job, transaction
@@ -48,7 +49,13 @@ def restore(identifier, pristine, event):
     with transaction() as session:
         task = session.get(AgentTask, identifier)
         task.result, task.memory, task.objective, task.options = result, memory, objective, options
-        session.get(Job, identifier).execution_state = state
+        job = session.get(Job, identifier)
+        job.execution_state = state
+        # JSON true differs from 1 even though the corresponding Python values compare equal.
+        flag_modified(job, "execution_state")
+    if event == "boolean_count":
+        with transaction() as session:
+            assert session.get(Job, identifier).execution_state["objective_outcome"]["verified_count"] is True
 
 
 def snapshots(client, identifier):
