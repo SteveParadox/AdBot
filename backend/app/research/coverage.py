@@ -10,7 +10,7 @@ from functools import cached_property
 import re
 
 from .comparison import RELATION
-from .field_values import RULE_NOUNS, answer_values, counted, event_time, priced, stated_policy
+from .field_values import RULE_NOUNS, answer_values, counted, event_time, priced, stated_policy, supplied_by
 from .integrity import MONEY, NUMBER, quantities
 from .ordering import order_request, ordered
 from .ranking import TOKEN, domain_group, supporting_lineages
@@ -102,7 +102,8 @@ class Part:
             if facet.predicate & _PRICE:
                 return self.field.price(facet)
         if not (facet.predicate - _PRICE) <= self.words:
-            return False
+            return (facet.kind == "detail" and not (facet.temporal or facet.numeric or self.tentative)
+                    and supplied_by(self.text, facet.subject, facet.predicate, context))
         if facet.kind == "reason" and (not self.reason or self.tentative):
             return False
         if facet.kind == "activity" and not self.activity(facet.subject):

@@ -89,6 +89,34 @@ def test_repeated_citation_instructions_do_not_add_an_answer_field():
     both_routes(question, [PRICE], [0], complete=True)
 
 
+@pytest.mark.parametrize(("field", "predicate", "supplier"), [
+    ("funding source", "funded", "a municipal grant"),
+    ("heating supply", "heated", "a geothermal system"),
+    ("cooling source", "cooled", "a heat pump"),
+])
+def test_follow_up_after_a_fact_count_binds_the_supplied_resource(field, predicate, supplier):
+    question = f"Give two facts about Finch Hall. Include a description of its {field}."
+    fact = "Finch Hall has a mural on the north facade."
+    answer = f"Finch Hall is {predicate} by {supplier}."
+    both_routes(question, [fact, answer], [0, 1], complete=True)
+    for irrelevant in [
+        "Finch Hall is open to visitors in July.",
+        f"{supplier.capitalize()} is {predicate} by Finch Hall.",
+        f"Finch Hall might be {predicate} by {supplier}.",
+        f"The annex of Finch Hall is {predicate} by {supplier}.",
+        f"Finch Hall is {predicate}."
+    ]:
+        both_routes(question, [fact, answer, irrelevant], [0, 2], complete=False)
+
+
+def test_quantity_identifies_the_subject_of_an_independent_follow_up_field():
+    question = "Give two details about Finch Hall and include its roof color."
+    records = ["Finch Hall has a purple roof color.", "Finch Hall rents out a studio.",
+               "Finch Hall has a bell tower.", "Gold Hall has a green roof color."]
+    both_routes(question, records, [0, 1], complete=True)
+    both_routes(question, records, [1, 2, 3], complete=False)
+
+
 @pytest.mark.parametrize(("statement", "complete"), [
     ("The Acorn permit is renewable each spring.", True),
     ("The Acorn permit is not renewable.", True),
