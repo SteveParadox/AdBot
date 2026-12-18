@@ -1,57 +1,12 @@
-"""Necessary objective checks after claim support and before publication.
+"""Bind research observations and selected citations to the immutable objective.
 
-These tests can reject an unsupported answer. Neither literal topic coverage
-nor the presence of a date is a verification signal by itself.
+Shared question and count checks operate on already reviewed statements.
+The agent additionally requires named verification checks and durable steps.
 """
-import re
-from unicodedata import normalize
 
-from ..research.statements import statements
+from ..research.coverage import answers_time, count_distinct, coverage_gaps, facet_hits, fact_audit, passages
+from ..research.requirements import facets
 from .research import STOP, coverage, research_terms
-from .routing import words
-
-
-_TIME_QUESTION = re.compile(
-    r"^(?:please )?(?:when (?:does|is|will|did|was|are|do|were|has|have) |"
-    r"(?:on |at |in )?(?:what|which) (?:day|date|time|year|month) |"
-    r"(?:tell me|find|give me|identify|provide|show)(?: the)? "
-    r"(?:[\w'-]+ ){0,3}(?:day|date|time|year|month) (?:of|for) )", re.I,
-)
-_TIME = re.compile(
-    r"\b(?:[12]\d{3}|[01]?\d[.:][0-5]\d|2[0-3]:[0-5]\d|\d{1,2}\s*[ap]\.?m\.?|"
-    r"\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|"
-    r"(?:mon|tues|wednes|thurs|fri|satur|sun)days?|weekdays?|weekends?|"
-    r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may(?= \d)|jun(?:e)?|jul(?:y)?|"
-    r"aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|"
-    r"tomorrow|today|yesterday|noon|midnight|daily|monthly|annually|weekly|"
-    r"every (?:day|week|year|hour)|(?:next|this|last) (?:year|month|week))\b", re.I,
-)
-_TEMPORAL_STOP = STOP | frozenset(
-    "when at find the day date time year month answer what provide identify give will did was were "
-    "has have list cite tell me by sources source its this that happen take place".split()
-)
-_CONDITION = re.compile(r"\b(?:if|once|upon|after|before|during|whenever|when|until)\b", re.I)
-_ABOUT = re.compile(r"\b(?:facts?|details?) (?:about|on|regarding) ([^,.;?!]{1,160})", re.I)
-
-
-def _identity(text):
-    return tuple(words(normalize("NFKC", text)))
-
-
-def _terms(text):
-    return {word.removesuffix("s") if len(word) > 4 and not word.endswith(("us", "is", "ss")) else word
-            for word in _identity(text) if word not in STOP}
-
-
-def _time_focus(text):
-    focus = set()
-    for word in _terms(text) - _TEMPORAL_STOP:
-        # Preserve both the entity and the requested event. An unrelated
-        # time on the same page, or the opposite event, cannot fill a gap.
-        if len(word) > 5 and word.endswith(("ing", "ed")):
-            word = word.removesuffix("ing").removesuffix("ed")
-        focus.add(word.removesuffix("e") if len(word) >= 4 else word)
-    return focus
 
 
 _FORMAT_WORDS = STOP | frozenset(
@@ -59,6 +14,11 @@ _FORMAT_WORDS = STOP | frozenset(
     "must include identify explain determine report evidence cite source link supported visible "
     "public correct complete clear accurately separately available official factual objective".split()
 )
+
+
+def answers_question(objective, claims):
+    """Retain timing checks for answers outside the research adapter."""
+    return answers_time(objective, claims)
 
 
 def _topics(text):
@@ -78,28 +38,49 @@ def distinguishing_terms(spec, criterion):
     return focus.difference(*peers) if peers else set()
 
 
+def _requested(spec, criterion):
+    if criterion not in spec.get("success_criteria", ()):
+        return []
+    objective = spec.get("objective", "")
+    return facets(criterion, context=facets(objective) if criterion != objective else ())
+
+
+def _matching(requested, excerpts):
+    groups = [facet_hits(facet, excerpts) for facet in requested]
+    return set.union(*groups) if groups and all(groups) else set()
+
+
 def observed_coverage(spec, evidence, entities, criteria):
-    """Limit even provisional branch progress to compatible passages."""
+    """Re-derive branch progress from present observations, including after resume."""
     progress = coverage(evidence, entities, criteria)
-    quotes, topics = {row["id"]: row["quote"] for row in evidence}, {}
+    rows = {row["id"]: row for row in evidence}
+    topics, excerpts = {}, None
     for rule, candidates in progress["criteria"].items():
+        requested = _requested(spec, rule)
+        if requested:
+            # Morphological variants can answer the question even if the
+            # discovery ranker missed them. A topical page alone cannot.
+            if excerpts is None:
+                excerpts = passages(rows)
+            matching = _matching(requested, excerpts)
+            progress["criteria"][rule] = [key for key in rows if key in matching]
+            continue
         focus = distinguishing_terms(spec, rule)
         if not focus:
             continue
         for key in candidates:
             if key not in topics:
-                topics[key] = _topics(quotes[key])
+                topics[key] = _topics(rows[key]["quote"])
         progress["criteria"][rule] = [key for key in candidates if focus & topics[key]]
     return progress
 
 
 def requirement_supported(spec, criterion, citations, evidence, claims=None):
-    """Veto substitution of one explicit research topic for another.
-
-    Only use requirements with discriminating terms *also present in the
-    original objective*. Formatting directions and paraphrased rubrics do not
-    become extraction queries. Discovery hints never contribute proof.
-    """
+    """Check the criterion's own citations before any aggregate decision."""
+    requested = _requested(spec, criterion)
+    if requested:
+        rows = {row["id"]: row for row in evidence if row["id"] in citations}
+        return bool(_matching(requested, passages(rows)))
     distinct = distinguishing_terms(spec, criterion)
     if not distinct:
         return True
@@ -108,65 +89,50 @@ def requirement_supported(spec, criterion, citations, evidence, claims=None):
         return False
     if claims is None:
         return True
-    # Citing the right page for an unrelated sentence is still a gap.
     return any(relevant.intersection(claim["evidence_ids"]) and distinct & _topics(claim["text"]) for claim in claims)
 
 
+def approved_claims(claims, checks, claim_checks):
+    """Use exactly the citation subset accepted in the per-claim review."""
+    approved = {c.criterion: set(c.evidence_ids) for c in checks if c.met}
+    answer = []
+    for number, claim in enumerate(claims, 1):
+        row = claim.model_dump()
+        label = f"Claim {number}: {claim.text}"
+        if label in claim_checks:
+            row["evidence_ids"] = [key for key in claim.evidence_ids if key in approved.get(label, ())]
+        answer.append(row)
+    return answer
+
+
 def research_gaps(spec, checks, evidence, claims):
-    """Recheck the original contract, not just the model-selected subset."""
-    by_criterion = {check["criterion"]: check["evidence_ids"] for check in checks if check.get("met") is True}
-    return [key for key in spec.get("success_criteria", ())
-            if key not in by_criterion or not requirement_supported(spec, key, by_criterion[key], evidence, claims)]
+    """Enforce both the whole objective and each named criterion.
+
+    Only a selected assertion can fill a gap. A real but unselected quote
+    cited by an optimistic objective check alone cannot count.
+    """
+    by_criterion = {check["criterion"]: set(check["evidence_ids"]) for check in checks if check.get("met") is True}
+    rules = spec.get("success_criteria", ())
+    citations = {key for item in claims for key in item.get("evidence_ids", [])}
+    rows = {row["id"]: row for row in evidence if row["id"] in citations}
+    missing = [key for key in rules if key not in by_criterion
+               or not requirement_supported(spec, key, by_criterion[key], rows.values(), claims)]
+    if missing:
+        return missing
+    return coverage_gaps(spec.get("objective", ""), rules, claims, rows)
 
 
-def answers_question(objective, claims):
-    """Check specific event-time questions against the answer, not the page."""
-    question = " ".join(objective.split())
-    if not _TIME_QUESTION.match(question):
-        return True
-    focus = _time_focus(question)
-    # 'When' can also ask about a condition rather than a clock time.
-    condition_allowed = question.lower().removeprefix("please ").startswith("when ")
-    for claim in claims:
-        for part in statements(claim["text"]):
-            if not _TIME.search(part) and not (condition_allowed and _CONDITION.search(part)):
-                continue
-            if focus <= _time_focus(part):
-                return True
-    return False
+def _observations(evidence, supported):
+    rows = [row for row in evidence if row.get("id") in supported and row.get("step_id")]
+    by_id = {row["id"]: row for row in rows}
+    return by_id if len(by_id) == len(rows) else {}
 
 
 def count_facts(objective, claims, evidence, supported):
-    """Count distinct cited assertions. Rewording one observation adds no fact."""
-    requested = _ABOUT.search(" ".join(objective.split()))
-    subject = _terms(requested[1]) if requested else set()
-    observations = {row["id"]: row for row in evidence if row.get("id") in supported and row.get("step_id")}
-    if len(observations) != sum(row.get("id") in supported and bool(row.get("step_id")) for row in evidence):
-        return 0
-    accepted, used = set(), set()
-    for claim in claims:
-        refs = set(claim.get("evidence_ids", []))
-        text = claim.get("text", "")
-        identity = _identity(text)
-        if not identity or identity in accepted or not refs or not refs <= observations.keys():
-            continue
-        # Use one best supporting assertion, never turn multiple citations
-        # for one claim into several independent facts.
-        terms = _terms(text)
-        candidates = []
-        for ref in sorted(refs):
-            source = observations[ref]
-            context = _terms(source.get("heading") or "")
-            for part in statements(source.get("quote") or ""):
-                evidence_terms = _terms(part)
-                if not subject <= (evidence_terms | context):
-                    continue
-                overlap = (evidence_terms & terms) - subject
-                if overlap:
-                    candidates.append((len(overlap), _identity(part)))
-        if candidates:
-            _, key = max(candidates)
-            if key not in used:
-                used.add(key)
-                accepted.add(identity)
-    return len(accepted)
+    observations = _observations(evidence, supported)
+    items = list(claims)
+    audit = fact_audit(objective, (), items, observations)
+    if len(audit) == 1:
+        return audit[0]["verified"]
+    distinct = count_distinct(items, observations)
+    return min(distinct, sum(row["verified"] for row in audit)) if audit else distinct

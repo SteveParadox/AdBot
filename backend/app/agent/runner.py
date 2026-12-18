@@ -650,12 +650,10 @@ class AgentRunner(Runner):
             problems.extend(await review(self, decision.claims, verification, claim_checks, evidence,
                                          subjects if research and comparison else ()))
         if research:
-            from .answer_scope import answers_question, research_gaps
-            answer = [claim.model_dump() for claim in decision.claims]
-            if not answers_question(self.objective, answer):
-                problems.append("The cited answer lacks the requested event and its timing")
-            gaps = research_gaps((planning or {}).get("specification", {}), [c.model_dump() for c in checks],
-                                 evidence.values(), answer)
+            from .answer_scope import approved_claims, research_gaps
+            answer = approved_claims(decision.claims, checks, claim_checks)
+            contract = {"objective": self.objective, "success_criteria": self.options.get("success_criteria", [])}
+            gaps = research_gaps(contract, [c.model_dump() for c in checks], evidence.values(), answer)
             problems.extend("Missing evidence for requested topic: " + gap[:160] for gap in gaps)
             problems.extend("Insufficient subject coverage: " + check.criterion[:160]
                             for check in checks if check.criterion not in claim_checks
@@ -2754,13 +2752,14 @@ class AgentRunner(Runner):
 
         def persist():
             with transaction() as session:
-                job = owned_job(session, self.id, self.token)
+                job = owned_job(session, self.id, self.token, write=True)
+                if job.snapshot.get("extraction") != snap:
+                    raise ValueError("The authorized dataset changed before export")
                 run = session.get(ExtractionRun, self.id)
                 if run and (run.truncated or run.invalid_count):
                     raise ValueError(
                         "Structured capture is partial or invalid; resolve dataset diagnostics before claiming a complete export"
                     )
-                job.snapshot = {**job.snapshot, "export_schema": snap["definition"]}
                 artifact = session.get(DatasetExport, self.id)
                 if artifact is None:
                     session.add(
@@ -2772,7 +2771,7 @@ class AgentRunner(Runner):
                                 "columns": [],
                                 "include_revisions": False,
                                 "source_record_hashes": job.execution_state.get("agent_record_scope", {}),
-                        "query": self.options.get("dataset_query"),
+                                "query": self.options.get("dataset_query"),
                             },
                             expires_at=time.time() + settings().extraction_export_ttl_seconds,
                         )
