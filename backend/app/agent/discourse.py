@@ -13,7 +13,11 @@ from .evidence_roles import has_denial, retracted
 
 _SENTENCE = re.compile(r"(?<=[.!?;])\s+")
 _REFERENCE = re.compile(
-    r"\b(?:it|that|this|they|those|these|them|one|such|either|neither|both|same|previous|above)\b"
+    r"\b(?:it|they|them|such|either|neither|both|same|previous|above)\b|"
+    r"\b(?:that|this|those|these)(?=$|[,.!?:;]| (?:is|are|was|were|has|have|can|should|will|does|do)\b)"
+)
+_OUTDATED = signals._pattern(
+    r"retired|stopped|ceased|closed|ended|discontinued|used to|no longer|previously|formerly"
 )
 
 
@@ -22,7 +26,7 @@ def _disputed(text, subject):
     return bool(
         retracted(text) or has_denial(subject) or "?" in text or signals._REVERSAL.search(text)
         or signals._PREREQUISITE.search(text) or signals._conditional_identity(text, subject)
-        or signals._INCOMPATIBLE.search(text) or signals._PROPOSED.search(text)
+        or signals._INCOMPATIBLE.search(text) or signals._PROPOSED.search(text) or _OUTDATED.search(text)
     )
 
 
@@ -47,7 +51,9 @@ def independent_statement(item, subject, reading):
     if not 2 <= len(parts) <= 8 or _disputed(description.casefold(), subject):
         return None
     sought = signals._terms(subject)
-    requested = sought | signals._terms(item.get("objective") or "")
+    requested = sought | signals._terms(reading.audience) | signals._terms(reading.requirement)
+    for _, condition in reading.conditions:
+        requested |= signals._terms(condition)
     noun = signals._noun(subject)
     if not sought:
         return None
@@ -61,7 +67,7 @@ def independent_statement(item, subject, reading):
             # An unbound reference may qualify the original offer. An
             # attribution may be a competing account of the same service.
             if (_REFERENCE.search(clause) or signals._ATTRIBUTED.search(clause)
-                    or signals._EXCLUSIVE.search(clause) or signals._IRREALIS.search(clause)):
+                    or signals._EXCLUSIVE.search(clause)):
                 return None
             caveats.append(clause)
         else:
@@ -69,9 +75,23 @@ def independent_statement(item, subject, reading):
     if not caveats or not statements:
         return None
     adverse = set().union(*(signals._terms(clause) for clause in caveats))
-    if adverse & requested:
+    eligible = [
+        (part, clause) for part, clause in statements
+        if not signals._IRREALIS.search(clause) and not signals._DATED.search(clause)
+    ]
+    if not eligible:
         return None
-    for original, clause in statements:
-        if noun.search(clause) and not signals._IRREALIS.search(clause):
+    if adverse & requested:
+        if (not reading.needs_detail and any(has_denial(c) for c in caveats)
+                and all(not sought & signals._terms(c) for _, c in statements)):
+            return eligible[0][0], True
+        return None
+    for original, clause in eligible:
+        if noun.search(clause) and not signals._MATERIAL.search(clause):
             return original, False
+    if not reading.needs_detail and not reading.features["scope_gap"]:
+        relevant = max(eligible, key=lambda part: len(sought & signals._terms(part[1])))
+        if (len(sought & signals._terms(relevant[1])) >= 2
+                and not adverse & signals._terms(relevant[1])):
+            return relevant[0], False
     return None
