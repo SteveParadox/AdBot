@@ -1,0 +1,26 @@
+{
+  "stable": {
+    "source": "/a",
+    "quote": "Oriel Weir has a depth of 7 metres."
+  },
+  "failed-first": {
+    "source": "/b",
+    "quote": "Lauro Weir has a height of 27 metres."
+  },
+  "no-change": {
+    "source": "/b",
+    "quote": "Harbin Weir has a width of 31 metres."
+  },
+  "blocked": {
+    "source": null,
+    "quote": null
+  },
+  "superseded": {
+    "source": "/a",
+    "quote": "Holm Weir has a current depth of 5 metres."
+  },
+  "named-changed": {
+    "source": null,
+    "quote": null
+  }
+}
