@@ -69,6 +69,11 @@ def identity(value):
     return re.sub(r"[\W_]", "", norm(value))
 
 
+def _merchant_spelling(value):
+    """A possible conjunction alias can veto an exclusion, never prove identity."""
+    return identity(norm(value).replace("&", " and "))
+
+
 def _unit(unit):
     # Preserve case-sensitive unit symbols. Only fold ordinary plural words.
     if len(unit) > 3 and not unit.isupper():
@@ -97,9 +102,14 @@ def _merchant_terms(text):
     def reject(match):
         nonlocal uncertain
         uncertain |= continued(match)
-        names = [name for name in match.groups() if name]
+        names = tuple(name for name in match.groups() if name)
         uncertain |= len(names) > 1 and bool(_ITEM_ROLE.search(names[1]))
-        excluded.extend(names)
+        # Keep a bare conjunction intact until we can check the actual
+        # merchant names. Repeating the sales relation disambiguates a list.
+        if len(names) == 2 and match.string[match.end(1):match.start(2)] != " and ":
+            excluded.extend((name,) for name in names)
+        else:
+            excluded.append(names)
         # Preserve a clause boundary after removing the merchant phrase.
         return ";"
 
@@ -158,16 +168,20 @@ class ItemRules:
     measurements: tuple[Measurement, ...]
     unresolved: bool
     seller: str = ""
-    excluded_sellers: tuple[str, ...] = ()
+    seller_groups: tuple[tuple[str, ...], ...] = ()
     seller_uncertain: bool = False
+
+    @property
+    def excluded_sellers(self):
+        return tuple(dict.fromkeys(name for group in self.seller_groups for name in group))
 
     def describe(self):
         if self.brand:
             yield f"from the {self.brand} brand"
         if self.seller:
             yield f"sold by {self.seller}"
-        for excluded in self.excluded_sellers:
-            yield f"excluding items sold by {excluded}"
+        for group in self.seller_groups:
+            yield f"excluding items sold by {' and '.join(group)}"
         for excluded in self.exclusions:
             yield f"excluding {excluded} models"
         if self.separate_brands:
@@ -177,7 +191,7 @@ class ItemRules:
 
     @property
     def seller_required(self):
-        return bool(self.seller or self.excluded_sellers or self.seller_uncertain)
+        return bool(self.seller or self.seller_groups or self.seller_uncertain)
 
     def _seller_checks(self, product):
         if not self.seller_required:
@@ -191,8 +205,19 @@ class ItemRules:
         name = identity(seller)
         if self.seller:
             yield _check("Seller " + self.seller, seller, name == identity(self.seller) if name else None)
-        for label in self.excluded_sellers:
-            yield _check("Exclude seller " + label, seller, name != identity(label) if name else None)
+        spelling = _merchant_spelling(seller)
+        for group in self.seller_groups:
+            # "A and B" can refer to two shops or the literal name of one
+            # shop. Neither interpretation permits credit for a disputed name.
+            joined = " and ".join(group)
+            if len(group) > 1 and spelling == _merchant_spelling(joined):
+                yield _check("Resolve seller name " + joined, seller, None)
+                continue
+            for label in group:
+                allowed = name != identity(label) if name else None
+                if allowed and spelling == _merchant_spelling(label):
+                    allowed = None
+                yield _check("Exclude seller " + label, seller, allowed)
 
     @property
     def identity_required(self):
@@ -224,7 +249,8 @@ class ItemRules:
 def item_rules(question):
     text = " ".join(question.split())
     lower = text.casefold()
-    remaining, excluded_sellers, seller_uncertain = _merchant_terms(lower)
+    remaining, seller_groups, seller_uncertain = _merchant_terms(lower)
+    excluded_sellers = {name for group in seller_groups for name in group}
     exclusions = tuple(dict.fromkeys(_EXCLUDE.findall(remaining)))
     # Remove negative clauses before extracting required names. A product
     # "excluding items made by X" must never be filtered down to X alone.
@@ -248,4 +274,4 @@ def item_rules(question):
         measurements.append(Measurement(norm(before or after), op.casefold(),
                                         Decimal(number.replace(",", "")), _unit(unit)))
     return ItemRules(brand, exclusions, bool(_DIFFERENT.search(positive)), tuple(measurements), unresolved,
-                     seller, excluded_sellers, seller_uncertain)
+                     seller, seller_groups, seller_uncertain)
