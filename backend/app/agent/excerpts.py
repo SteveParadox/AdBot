@@ -3,7 +3,7 @@ import re
 
 from ..document_status import usable_document
 from ..research.integrity import qualifiers
-from .research import terms
+from .research import field_excerpt, rendered_context, terms
 
 _END = re.compile(r"""(?<=[.!?])["'’”)]*\s+|\r?\n[ \t]*\r?\n""")
 _LINE = re.compile(r"\r?\n")
@@ -60,6 +60,29 @@ class Selection:
         self.query = {word[:6] for word in terms(text) if len(word) > 2} if not decision.source_quote else set()
         self.best = (0.0, None)
         self.found = {}
+        self.context = {}
+
+    def _match(self, source, identifier, quote):
+        """Attach only a whole, unambiguous rendered field from the matching step.
+
+        Browser innerText separates cells with tabs. The observer folds
+        that whitespace and records the individual cells. Never recover
+        context by searching a different observation of the same URL.
+        """
+        url = source["url"]
+        literal = " ".join(quote.split())
+        rows = [row for row in source.get("research_chunks", ())
+                if row["quote"] == literal and field_excerpt(row)]
+        if not rows:
+            return url, identifier, quote
+        key = (url, identifier, literal)
+        self.context[key] = rendered_context(rows[0], source.get("title", "")) if len(rows) == 1 else None
+        return key
+
+    def metadata(self, match):
+        if (context := self.context.get(match, {})) is None:
+            raise ValueError("Source field is ambiguous across observed records")
+        return context
 
     def add(self, source, identifier):
         url = source.get("url", "")
@@ -73,7 +96,7 @@ class Selection:
                 if part not in self.found and (hit := pattern.search(value)):
                     quote = _statement(value, hit)
                     if quote:
-                        self.found[part] = (url, identifier, quote)
+                        self.found[part] = self._match(source, identifier, quote)
             if len(self.query) < 2:
                 continue
             for passage in re.split(r"(?<=[.!?])\s+|(?:\r?\n){2,}", value):

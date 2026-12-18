@@ -417,20 +417,36 @@ def ranked_chunks(chunks, objective, title, entities=(), criteria=(), *, prefer_
     return leaders + [item for item in ranked if item not in leaders]
 
 
+def evidence_scope(row):
+    """A repeated price or field value may describe a different observed record."""
+    if field_excerpt(row):
+        return "\0".join(row.get(k) or "" for k in ("item_name", "heading", "table_owner", "table_header"))
+    return row.get("item_name", "")
+
+
+def rendered_context(chunk, title):
+    """Keep a field's provenance intact on both discovery and manual selection."""
+    return {"heading": chunk.get("heading", ""), "source_title": title,
+            **{k: chunk[k] for k in ("ranked_item", "collection_item", "item_name", "rank", "row",
+                                       "record_subject", "table_header", *CELL_CONTEXT) if k in chunk},
+            "location": chunk.get("location", chunk.get("heading", "")),
+            "extraction_method": chunk.get("method", "rendered_dom")}
+
+
 def capture_evidence(observation, store, step_id, entities, criteria, *, max_records=40):
     if len(store) >= max_records:
         return 0
     if not usable_document(observation.get("http_status")):
         return 0
     url = observation["url"]
-    seen = {(source["url"].split("#", 1)[0], source["quote"], source.get("item_name", "")) for source in store}
-    quotes = {(source["quote"], tuple(sorted(source.get("entities", []))), source.get("item_name", "")) for source in store}
+    seen = {(source["url"].split("#", 1)[0], source["quote"], evidence_scope(source)) for source in store}
+    quotes = {(source["quote"], tuple(sorted(source.get("entities", []))), evidence_scope(source)) for source in store}
     added = 0
     warnings = _field_warnings(observation.get("research_chunks", ()), criteria)
     batch_limit = max(8, sum(bool(chunk.get("ranked_item") or chunk.get("collection_item")) for chunk in observation.get("research_chunks", ())))
     for chunk in observation.get("research_chunks", ()):
         quote = chunk["quote"]
-        key = (url.split("#", 1)[0], quote, chunk.get("item_name", ""))
+        key = (url.split("#", 1)[0], quote, evidence_scope(chunk))
         context = " ".join((observation.get("title", ""), chunk.get("heading", ""), urlsplit(url).path))
         # Context can establish candidate relevance, never semantic verification.
         hints = [item for item in criteria if topical_match(item, quote) or (
@@ -440,11 +456,11 @@ def capture_evidence(observation, store, step_id, entities, criteria, *, max_rec
             and topical_match(item, context + " " + quote)
         )]
         relevant = (bool(chunk["entities"]) if entities else bool(hints)) or id(chunk) in warnings
-        quote_scope = (quote, tuple(sorted(chunk["entities"])), chunk.get("item_name", ""))
+        quote_scope = (quote, tuple(sorted(chunk["entities"])), key[2])
         if quote_scope in quotes and key not in seen and relevant:
             original = next((item for item in store if item["quote"] == quote
                              and tuple(sorted(item.get("entities", []))) == quote_scope[1]
-                             and item.get("item_name", "") == quote_scope[2]), None)
+                             and evidence_scope(item) == quote_scope[2]), None)
             if original is not None:
                 alternatives = original.setdefault("duplicate_sources", [])
                 if url not in {item["url"] for item in alternatives} and len(alternatives) < 12:
@@ -453,13 +469,8 @@ def capture_evidence(observation, store, step_id, entities, criteria, *, max_rec
             continue
         digest = hashlib.sha256("\0".join(key).encode()).hexdigest()[:24]
         store.append({"id": f"dom-{digest}", "url": url, "quote": quote, "step_id": step_id,
-                      "entities": chunk["entities"], "heading": chunk["heading"],
-                      "source_title": observation.get("title", ""),
-                      **{key: chunk[key] for key in ("ranked_item", "collection_item", "item_name", "rank", "row",
-                                                    "record_subject", "table_header", *CELL_CONTEXT) if key in chunk},
+                      "entities": chunk["entities"], **rendered_context(chunk, observation.get("title", "")),
                       "retrieved_at": time.time(), "content_fingerprint": hashlib.sha256(quote.encode()).hexdigest(),
-                      "location": chunk.get("location", chunk.get("heading", "")),
-                      "extraction_method": chunk.get("method", "rendered_dom"),
                       "verification_status": "candidate", "task_relevance": len(hints),
                       "criteria_hints": [item for item in criteria if (
                           bool(terms(item) & terms(quote)) if entities else item in hints

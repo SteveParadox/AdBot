@@ -241,6 +241,10 @@ def factual_question(objective, *, compound=False):
         r"(?:(?:according to|based on|using|from|in|on) [^,?!;]{1,140}, )?"
         r"(?:(?:who|what|when|where|which|why|how (?:many|much|long|often|far|soon)|"
         r"do(?:es)?|did|have|has|was|were|will|can)\b.+\?$|"
+        # Without a question mark, require an interrogative construction
+        # and only one clause. The whole-objective exclusions above apply.
+        r"(?:(?:what|where|when|who) (?:is|are|was|were|did|does|do)|how (?:many|much)) "
+        r"(?!.*\b(?:and|or|but|also)\b)[^.!?;,]+\.?$|"
         r"(?:describe|explain|outline|summari[sz]e)\s+[^.!?;]+[.!?]?$)",
         text, re.I,
     )

@@ -425,6 +425,7 @@ class AgentRunner(Runner):
 
     async def extract(self, decision, observation, step_id):
         from .excerpts import Selection
+        from .research import evidence_scope
 
         selection = Selection(decision)
         selection.add(observation, step_id)
@@ -446,19 +447,27 @@ class AgentRunner(Runner):
                             break
             await database_call(historical_sources)
         matches = selection.finish()
-        known = {(row["url"], row["quote"]): row for row in self.memory["evidence"]}
+        known = {(row["url"], row["quote"], evidence_scope(row)): row for row in self.memory["evidence"]}
         additions, result = [], {}
-        for url, source_step_id, quote in matches:
-            existing = known.get((url, quote))
+        for match in matches:
+            url, source_step_id, quote = match
+            context = selection.metadata(match)
+            scope = evidence_scope({"quote": quote, **context})
+            existing = known.get((url, quote, scope))
+            if not context:
+                previous = [row for (link, text, _), row in known.items() if link == url and text == quote]
+                if len(previous) > 1:
+                    raise ValueError("Source excerpt is ambiguous across observed records")
+                existing = next(iter(previous), existing)
             if existing:
                 item = {**existing, "already_collected": True}
             else:
-                digest = hashlib.sha256(f"{url}\0{quote}".encode()).hexdigest()[:24]
-                item = {"id": f"evidence-{digest}", "url": url, "quote": quote, "step_id": source_step_id}
-                if url == observation.get("url"):
+                binding = f"{url}\0{quote}" + (f"\0{scope}" if scope else "")
+                digest = hashlib.sha256(binding.encode()).hexdigest()[:24]
+                item = {"id": f"evidence-{digest}", "url": url, "quote": quote, "step_id": source_step_id, **context}
+                if not context and step_id == source_step_id and url == observation.get("url"):
                     item["source_title"] = observation.get("title", "")
-                    item["heading"] = next(iter(observation.get("headings", [])), "")
-                known[url, quote] = item
+                known[url, quote, scope] = item
                 additions.append(item)
             result.setdefault(item["id"], item)
         if len(self.memory["evidence"]) + len(additions) > settings().agent_max_evidence_records:
