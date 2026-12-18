@@ -699,7 +699,12 @@ def read(item, subject):
     if denied and not mention and not has_denial(subject):
         excluded = bool(_noun("non-" + subject).search(text))
     conditional = "if" in text and _conditional_identity(text, subject)
-    incomplete = bool(conditional or _PREREQUISITE.search(text) or "?" in text or status_only(text) or _needs_detail(text)
+    status = status_only(text)
+    if direct and status:
+        from .qualifiers import independent_status
+        status = any(status_only(part) and not independent_status(part, subject, item.get("name"))
+                     for part in re.split(r"(?<=[.!?;])\s+", text))
+    incomplete = bool(conditional or _PREREQUISITE.search(text) or "?" in text or status or _needs_detail(text)
                       or len(missing) > 1 or any(_topic_only(text, value) for value in audiences))
     # A capability of the generated object or an operation on existing
     # content can resemble an offer. If no separate assertion attributes

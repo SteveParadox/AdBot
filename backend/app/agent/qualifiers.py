@@ -69,6 +69,7 @@ _OPEN_DISPUTE = re.compile(
     r"(?:discrepancy|contradiction|disagreement))\b"
 )
 _TOPIC = re.compile(rf" {_DISPUTE_PREP} ([^.!?;|]+)")
+_FRONTED = re.compile(rf"(?:^|[.!?;|] )(?:{_DISPUTE_PREP}) ([^,.!?;|]{{1,160}}), $")
 _REFERS_BACK = re.compile(
     r"\b(?:(?:this|that|the|our|its) (?:very |actual |advertised |same )?"
     r"(?:claim|offer(?:ing)?|item|product|service|listing)|(?:whether|if) (?:it|they))\b"
@@ -78,23 +79,33 @@ _NO_DISPUTE = re.compile(
 )
 
 
-def _disputed(text, subject, name):
-    """Associate an explicit disagreement with its stated topic, if present."""
+def _disputes(text):
     for match in _OPEN_DISPUTE.finditer(text):
+        prior = _FRONTED.search(text, max(0, match.start() - 180), match.start())
         post = _TOPIC.match(text, match.end())
-        topic = " ".join(filter(None, (match["owner"], post and post[1])))
-        if not topic or _REFERS_BACK.search(topic):
-            return True
-        # A shortened reference is enough to veto a positive decision. It
-        # cannot assert membership or override a negative observation.
-        from .membership_signals import _terms
+        topic = " ".join(filter(None, (prior and prior[1], match["owner"], post and post[1])))
+        yield topic, prior.start() if prior else match.start(), post.end() if post else match.end()
 
-        if _terms(topic) & _terms(subject):
-            return True
-        named = " ".join(name.casefold().split())
-        if named and re.search(rf"(?<!\w){re.escape(named)}(?!\w)", topic):
-            return True
-    return False
+
+def _relevant(topic, subject, name):
+    """A shortened reference can veto a decision. It cannot establish one."""
+    if not topic or _REFERS_BACK.search(topic):
+        return True
+    from .membership_signals import _terms
+
+    if _terms(topic) & _terms(subject):
+        return True
+    named = " ".join((name or "").casefold().split())
+    return bool(named and re.search(rf"(?<!\w){re.escape(named)}(?!\w)", topic))
+
+
+def independent_status(clause, subject, name):
+    """Accept only a separate account of a short, unrelated nominal topic."""
+    text = clause.strip(" .!;")
+    return any(start == 0 and end == len(text) and not _relevant(topic, subject, name)
+               and re.fullmatch(r"[\w'’-]+(?: [\w'’-]+){0,5}", topic)
+               and not _CLAUSE.search(topic) and not _RESTRICTS.search(topic)
+               for topic, start, end in _disputes(text))
 
 
 def agreement_only(clause):
@@ -207,7 +218,7 @@ def qualified_text(text, subject, *, header="", name=""):
     Table headings are separately observed. A card can print the same pair
     inline. Check every bounded field, even after a full-length claim.
     """
-    if _disputed(" ".join(text.casefold().split()), subject, name):
+    if any(_relevant(topic, subject, name) for topic, _, _ in _disputes(" ".join(text.casefold().split()))):
         return None
     if header:
         effect = _field(header, text, subject, name)
