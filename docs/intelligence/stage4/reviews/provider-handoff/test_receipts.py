@@ -72,3 +72,33 @@ def test_combined_runtime(monkeypatch):
         assert case["sql"]["A"][2] == (62.5 if name == "success_low_quota" else 0)
         if name.startswith("slow_") and name != "slow_health":
             assert [row[1] for row in case["wire"]] == ["json_schema", "json_object"]
+
+
+def test_executor_stop_and_reconciliation():
+    """Supplemental stop checks use a separately frozen, real executor workload."""
+    receipts = sorted((ROOT / "cleanup").glob("*.json"))
+    assert ROOT / "cleanup" / "final.json" in receipts
+    for path in receipts:
+        document = json.loads(path.read_text(encoding="utf-8"))
+        assert document["protocol"] == "provider-executor-wait-v1"
+        assert document["source_sha256"] == {
+            filename: hashlib.sha256((ROOT / filename).read_bytes()).hexdigest()
+            for filename in ("compare.py", "probe.py", "cleanup/check.py")
+        }
+        for run in document["results"]:
+            rows = run["samples"]
+            assert [(row["executor"], row["delayed"]) for row in rows] == [
+                (mode, delayed) for mode in ("standalone", "managed") for delayed in (False, True)
+            ]
+            assert run["total"] == len(rows) == 4
+            assert run["passed"] == sum(not row["failed_checks"] for row in rows)
+            for row in rows:
+                assert row["calls"] == 1 and row["cancelled"]
+                if row["delayed"]:
+                    assert row["quota"] in ([1, 19], [0, 0])
+                    assert row["stopped_while_blocked"] == (not row["failed_checks"])
+                else:
+                    assert row["quota"] == [0, 0]
+            if path.name == "final.json":
+                assert run["passed"] == 4
+                assert run["revision"] == read(ROOT / "final.json")["results"][0]["revision"]

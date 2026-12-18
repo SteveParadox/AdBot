@@ -40,3 +40,6 @@ The wire and interruption samples list the endpoint, response format and byte le
 | Baseline | `9a09ff009cc2bb5a1290d7a39f9cf33cd9446595` | `8b8fb9d1d110523510fd7bd91e1b8b4c6f422391` |
 | Initial candidate | `943c5f46a7879905d585d11b2206429255b66b70` | `a48758d597cb63b32d23574ec03302ba3b32004d` |
 | Metadata correction | `e849b9ed1047d23ddf10fc0661dc2730e3c71108` | `daa0ed7d297dcc7270f959364be01c9bc3bdba53` |
+| Native output correction | `f9aefc2db0e7d868fa497a7f45d6505884c26d2d` | `bb40876eac5b1c652db6d761fec40bdd1ddb159a` |
+| Internal ledger correction | `ec76bdbcab013d6f0e72d3027ca4a8667584d562` | `7f891f1862c67f28e067f79f97e8ad973527fb9b` |
+| Plain callback correction | `2160bb6576a400b6dd7c3710c846c086149b6793` | `ab5911986b353826baf0b4860f499c48653aa43e` |
