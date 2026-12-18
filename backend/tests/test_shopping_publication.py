@@ -3,17 +3,19 @@
 import time
 
 import pytest
+from sqlalchemy import select
 
 from app import worker
 from app.agent.review_protocol import digest
+from app.cognition.memory.integration import task_outcome
 from app.config import settings
-from app.db import Job, transaction
+from app.db import Job, MemoryEntry, transaction
 from app.jobs import claim, recover_expired
 from app.research.checkpoint import freeze
 from app.research.runner import ResearchRunner
 from app.research.service import Research
 from test_research_publication import snapshot
-from test_shopping_verification import add
+from test_shopping_verification import add, purchase
 
 
 @pytest.mark.parametrize("limit,second,expected", [
@@ -88,3 +90,26 @@ async def test_new_projection_digest_cannot_override_the_offer_evidence(client, 
     assert prepared == ["partial"]
     assert status == "failed" and not result and not learned
     assert "answer_chunk" not in events and "completed" not in events
+
+
+async def test_disputed_price_never_becomes_a_learned_fact(client, monkeypatch):
+    monkeypatch.setattr(settings(), "memory_enabled", True)
+    question = "Find two fountains under €50."
+    engine = purchase(question)
+    name = "Valley Exposition Art Nouveau fountain"
+    disputed = f"The {name} costs €96."
+    unaffected = "The Valley fountain offers two decorative finishes."
+    add(engine, 1, name=name, claim=disputed)
+    add(engine, 2, model="R51", claim=unaffected)
+    result = await engine.run()
+    assert result["verification"]["outcome"] == "unresolved"
+    with transaction() as db:
+        job = Job(owner="shopping-test", job_type="research", status="completed", snapshot={})
+        db.add(job)
+        db.flush()
+        task_outcome(db, job, question, result)
+        learned = db.scalars(select(MemoryEntry.content).where(
+            MemoryEntry.source_job_id == job.id, MemoryEntry.category == "semantic")).all()
+        assert learned == [unaffected]
+    assert next(c["kind"] for c in result["claims"] if c["text"] == disputed) == "excerpt"
+    assert result["evidence_graph"]["conflicts"]

@@ -7,7 +7,7 @@ import re
 
 from .coverage import fact_audit
 from .evidence import _offer_url, citation_markdown, claim_supported, market_hint, rank_products, valid_reference
-from .graph import Observations
+from .graph import Observations, reconcile
 from .integrity import NUMBER
 from .measurement_frame import field_measurement
 from .ranking import supporting_lineages
@@ -89,7 +89,7 @@ def _mentions(fact, product):
                if len(name) >= 2 and any(c.isalpha() for c in name))
 
 
-def _price_conflicts(eligible, evidence):
+def _price_conflicts(products, evidence):
     """Compare direct present-tense price statements only within the same page.
 
     Different sellers can legitimately quote different amounts. The shared
@@ -97,7 +97,7 @@ def _price_conflicts(eligible, evidence):
     Uncited observations can veto a claim but can never supply missing support.
     """
     pages = defaultdict(list)
-    for item in eligible:
+    for item in products:
         amount = field_measurement(item["name"], "price", (item["currency"], Decimal(item["price"])))
         if amount:
             pages[item["source_id"]].append((item["evidence_id"], amount))
@@ -112,6 +112,36 @@ def _price_conflicts(eligible, evidence):
             if contrary := observations.contrary_measurement(amount):
                 conflicts[offer] = sorted(contrary)
     return conflicts
+
+
+def reconcile_offers(claims, evidence, sources, products):
+    """Keep disputed quotations as excerpts before rendering or learning from them."""
+    cited = {i for claim in claims for i in claim["evidence"]}
+    priced = [p for p in products if p["price"] and p["evidence_id"] in evidence]
+    conflicts = {offer: ids for offer, ids in _price_conflicts(priced, evidence).items()
+                 if offer in cited or cited.intersection(ids)}
+    if not conflicts:
+        return reconcile(claims, evidence, sources)
+
+    opposed = {i for ids in conflicts.values() for i in ids}
+    pending = []
+    demoted = 0
+    for claim in claims:
+        references = {quote for i in claim["evidence"] for quote in conflicts.get(i, [i]) if quote in opposed}
+        if not references or claim["kind"] == "excerpt":
+            pending.append(claim)
+            continue
+        demoted += 1
+        for key in sorted(references):
+            pending.append({"kind": "excerpt", "text": evidence[key]["quote"], "evidence": [key]})
+
+    checked, graph, disputed, contextual = reconcile(pending, evidence, sources)
+    for offer, ids in conflicts.items():
+        graph["conflicts"].append({"reason": "offer_price", "evidence": [offer, *ids]})
+        source = evidence[offer]["source_id"]
+        graph["publications"][source] = sources[source].get("published_at")
+        graph["observations"].update(dict.fromkeys([offer, *ids], source))
+    return checked, graph, disputed + demoted, contextual
 
 
 def reviewed_offers(request, products, evidence):
@@ -179,9 +209,13 @@ def current_review(runner):
     if rank_products([p.copy() for p in products], question, country) != products:
         return False
     claims = result["claims"]
+    disputed = {i for conflict in result["evidence_graph"]["conflicts"]
+                if conflict["reason"] == "offer_price" for i in conflict["evidence"]}
     for claim in claims:
         ids = claim["evidence"]
         if not isinstance(ids, list) or not 1 <= len(ids) <= 4 or len(set(ids)) != len(ids):
+            return False
+        if claim["kind"] != "excerpt" and disputed.intersection(ids):
             return False
         if not claim_supported(claim["kind"], claim["text"], [evidence[i]["quote"] for i in ids]):
             return False
