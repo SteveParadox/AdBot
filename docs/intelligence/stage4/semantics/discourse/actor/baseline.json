@@ -1,0 +1,27 @@
+{
+  "counts": {
+    "assessed": 3176,
+    "eligible": 314,
+    "paired_features": 312,
+    "positives": 827,
+    "prior_scope_changes": 109,
+    "title_in_challenge": 25,
+    "title_in_neutral": 325
+  },
+  "results": {
+    "match": 3,
+    "nonmatch": 3,
+    "unknown": 3
+  },
+  "sensitive_to_original_word_count": {
+    "neutral/379609f8dacf64e15539": "nonmatch",
+    "neutral/4d812bb275c0ad9dbfa5": "nonmatch",
+    "neutral/644c7b402ca59f25d3c1": "unknown",
+    "neutral/6568198f9aa2e7cebf00": "match",
+    "neutral/759c08fc81626df52d83": "match",
+    "neutral/7ed18f76168e0c1944e6": "match",
+    "neutral/837ae08e08327923d2d1f1b4": "unknown",
+    "neutral/b998eb48e5a2d5c091f2": "unknown",
+    "neutral/bfd2b09c0e6c97ae8405": "nonmatch"
+  }
+}
