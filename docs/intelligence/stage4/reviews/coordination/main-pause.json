@@ -1,0 +1,122 @@
+{
+  "checkout": "main",
+  "database": "sqlite",
+  "harness": "860ef8333f79c2e07fed3fbf0ec5dfaf5737d02fc63c4d5e358da2296c9af2b7",
+  "lab": "1ab9f794c87c633af0d412c908bffbfc7dbe55935f354192f6a6b3caf628e2e0",
+  "schema": {
+    "version": "3.53.1",
+    "head": "3143c02248f8",
+    "alembic_check": "ok",
+    "default_parallel_flag": null
+  },
+  "scenarios": [
+    {
+      "source": "job",
+      "action": "resume",
+      "waiting": {
+        "status": "completed",
+        "job_active": false,
+        "execution_active": false,
+        "published": true,
+        "receipts": 1,
+        "outcome": null
+      },
+      "duplicate_rejected": false,
+      "calls": [
+        "synthetic_observation",
+        "verified"
+      ],
+      "final": {
+        "status": "completed",
+        "job_active": false,
+        "execution_active": false,
+        "published": true,
+        "receipts": 1,
+        "outcome": null
+      },
+      "timed_out": false,
+      "passed": false
+    },
+    {
+      "source": "job",
+      "action": "cancel",
+      "waiting": {
+        "status": "completed",
+        "job_active": false,
+        "execution_active": false,
+        "published": true,
+        "receipts": 1,
+        "outcome": null
+      },
+      "duplicate_rejected": false,
+      "calls": [
+        "synthetic_observation",
+        "verified"
+      ],
+      "final": {
+        "status": "completed",
+        "job_active": false,
+        "execution_active": false,
+        "published": true,
+        "receipts": 1,
+        "outcome": null
+      },
+      "timed_out": false,
+      "passed": false
+    },
+    {
+      "source": "policy",
+      "action": "resume",
+      "waiting": {
+        "status": "completed",
+        "job_active": false,
+        "execution_active": false,
+        "published": true,
+        "receipts": 1,
+        "outcome": null
+      },
+      "duplicate_rejected": false,
+      "calls": [
+        "synthetic_observation",
+        "verified"
+      ],
+      "final": {
+        "status": "completed",
+        "job_active": false,
+        "execution_active": false,
+        "published": true,
+        "receipts": 1,
+        "outcome": null
+      },
+      "timed_out": false,
+      "passed": false
+    },
+    {
+      "source": "policy",
+      "action": "cancel",
+      "waiting": {
+        "status": "completed",
+        "job_active": false,
+        "execution_active": false,
+        "published": true,
+        "receipts": 1,
+        "outcome": null
+      },
+      "duplicate_rejected": false,
+      "calls": [
+        "synthetic_observation",
+        "verified"
+      ],
+      "final": {
+        "status": "completed",
+        "job_active": false,
+        "execution_active": false,
+        "published": true,
+        "receipts": 1,
+        "outcome": null
+      },
+      "timed_out": false,
+      "passed": false
+    }
+  ]
+}

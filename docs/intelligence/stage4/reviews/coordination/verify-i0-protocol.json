@@ -1,0 +1,133 @@
+{
+  "checkout": "verify-i0",
+  "database": "sqlite",
+  "harness": "ebcaa6e7ebc6865692fef8e3cf0eed8f8f9a78f78cd6e539df377a1dcf1edf39",
+  "lab": "1ab9f794c87c633af0d412c908bffbfc7dbe55935f354192f6a6b3caf628e2e0",
+  "schema": {
+    "version": "3.53.1",
+    "head": "3143c02248f8",
+    "alembic_check": "ok",
+    "default_parallel_flag": false
+  },
+  "probes": {
+    "ledger_minimization": {
+      "raw_identifiers_or_text": false,
+      "api_ledger": false,
+      "passed": true
+    },
+    "ceiling": {
+      "initial": {
+        "result": []
+      },
+      "repeat": {
+        "result": []
+      },
+      "usage": {
+        "units": 2,
+        "active": false,
+        "entries": 1,
+        "json_bytes": 253
+      },
+      "reused": [
+        "analyst",
+        "critic"
+      ],
+      "changed": {
+        "error": "ValueError"
+      },
+      "passed": true
+    },
+    "three_or_none": {
+      "outcome": {
+        "error": "ValueError"
+      },
+      "usage": {
+        "units": 0,
+        "active": false,
+        "entries": 0,
+        "json_bytes": 2
+      },
+      "passed": true
+    },
+    "foreign_worker": {
+      "response": {
+        "error": "ValueError"
+      },
+      "units": 0,
+      "active": false,
+      "entries": 0,
+      "json_bytes": 2,
+      "passed": true
+    },
+    "wrong_role": {
+      "response": {
+        "error": "ValueError"
+      },
+      "units": 2,
+      "active": false,
+      "entries": 1,
+      "json_bytes": 238,
+      "passed": true
+    },
+    "missing_reference": {
+      "response": {
+        "error": "ValueError"
+      },
+      "units": 2,
+      "active": false,
+      "entries": 1,
+      "json_bytes": 238,
+      "passed": true
+    },
+    "boolean_index": {
+      "response": {
+        "error": "ValueError"
+      },
+      "units": 2,
+      "active": false,
+      "entries": 0,
+      "json_bytes": 156,
+      "passed": true
+    },
+    "budget_type": {
+      "response": {
+        "error": "ValueError"
+      },
+      "units": 0,
+      "active": false,
+      "entries": 0,
+      "json_bytes": 2,
+      "passed": true
+    },
+    "changed_source": {
+      "response": {
+        "error": "ValueError"
+      },
+      "units": 2,
+      "active": false,
+      "entries": 1,
+      "json_bytes": 253,
+      "passed": true
+    },
+    "elapsed_deadline": {
+      "response": {
+        "error": "TimeoutError"
+      },
+      "units": 0,
+      "active": false,
+      "entries": 0,
+      "json_bytes": 2,
+      "passed": true
+    },
+    "ledger_tamper": {
+      "response": {
+        "error": "ValueError"
+      },
+      "units": 2,
+      "active": false,
+      "entries": 1,
+      "json_bytes": 254,
+      "passed": true
+    }
+  }
+}

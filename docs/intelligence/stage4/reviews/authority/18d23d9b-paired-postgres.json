@@ -1,0 +1,419 @@
+{
+  "checkout": "18d23d9b",
+  "commit": "18d23d9b786c69de1093ca932056ae10d40c5a8d",
+  "database": "postgres",
+  "python": "3.12.14",
+  "providers": 0,
+  "browser_actions": 0,
+  "harnesses": {
+    "replay": "2716197109c6b49c544c2a26b44de09911f97af86b15957d342fd96a6058f827",
+    "approval": "1ab9f794c87c633af0d412c908bffbfc7dbe55935f354192f6a6b3caf628e2e0",
+    "pause": "860ef8333f79c2e07fed3fbf0ec5dfaf5737d02fc63c4d5e358da2296c9af2b7"
+  },
+  "test_type": "SQLite or disposable PostgreSQL, mocked browser, synthetic verifier, production worker",
+  "schema": {
+    "version": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "head": "3143c02248f8",
+    "alembic_check": "ok",
+    "default_parallel_flag": false
+  },
+  "worker": [
+    {
+      "case": "clean",
+      "phases": [
+        "reviewed",
+        "checkpointed",
+        "sent_to_worker"
+      ],
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "mode": "inline",
+      "objective_outcome": "verified_complete",
+      "passed": true
+    },
+    {
+      "case": "cancel",
+      "phases": [
+        "reviewed",
+        "checkpointed",
+        "sent_to_worker"
+      ],
+      "status": "cancelled",
+      "error": null,
+      "published": false,
+      "events": [
+        "started",
+        "cancelled"
+      ],
+      "mode": "inline",
+      "objective_outcome": "failed",
+      "passed": true
+    },
+    {
+      "case": "expired_lease",
+      "phases": [
+        "reviewed",
+        "checkpointed",
+        "sent_to_worker"
+      ],
+      "status": "running",
+      "error": null,
+      "published": false,
+      "events": [
+        "started"
+      ],
+      "mode": "inline",
+      "objective_outcome": null,
+      "passed": true
+    },
+    {
+      "case": "durable_contradiction",
+      "phases": [
+        "reviewed",
+        "checkpointed",
+        "sent_to_worker"
+      ],
+      "status": "failed",
+      "error": "Agent stopped without a durable verified result",
+      "published": false,
+      "events": [
+        "started",
+        "failed"
+      ],
+      "mode": "inline",
+      "objective_outcome": "failed",
+      "passed": true
+    },
+    {
+      "case": "disabled_kind",
+      "phases": [
+        "reviewed",
+        "checkpointed",
+        "sent_to_worker"
+      ],
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "mode": "inline",
+      "objective_outcome": "verified_complete",
+      "passed": false
+    },
+    {
+      "case": "disabled_website",
+      "phases": [
+        "reviewed",
+        "checkpointed",
+        "sent_to_worker"
+      ],
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "mode": "inline",
+      "objective_outcome": "verified_complete",
+      "passed": false
+    },
+    {
+      "case": "paused_job",
+      "phases": [
+        "reviewed",
+        "checkpointed",
+        "sent_to_worker"
+      ],
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "mode": "inline",
+      "objective_outcome": "verified_complete",
+      "passed": false
+    },
+    {
+      "case": "paused_policy",
+      "phases": [
+        "reviewed",
+        "checkpointed",
+        "sent_to_worker"
+      ],
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "mode": "inline",
+      "objective_outcome": "verified_complete",
+      "passed": false
+    },
+    {
+      "case": "pending",
+      "phases": [
+        "reviewed",
+        "checkpointed",
+        "sent_to_worker"
+      ],
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "mode": "inline",
+      "objective_outcome": "verified_complete",
+      "passed": false
+    },
+    {
+      "case": "changed_goal",
+      "phases": [
+        "reviewed",
+        "checkpointed",
+        "sent_to_worker"
+      ],
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "mode": "inline",
+      "objective_outcome": "verified_complete",
+      "passed": false
+    },
+    {
+      "case": "changed_owner",
+      "phases": [
+        "reviewed",
+        "checkpointed",
+        "sent_to_worker"
+      ],
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "mode": "inline",
+      "objective_outcome": "verified_complete",
+      "passed": false
+    },
+    {
+      "case": "changed_domains",
+      "phases": [
+        "reviewed",
+        "checkpointed",
+        "sent_to_worker"
+      ],
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "mode": "inline",
+      "objective_outcome": "verified_complete",
+      "passed": false
+    },
+    {
+      "case": "expired_envelope",
+      "phases": [
+        "reviewed",
+        "checkpointed",
+        "sent_to_worker"
+      ],
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "mode": "inline",
+      "objective_outcome": "verified_complete",
+      "passed": false
+    },
+    {
+      "case": "different_verifier",
+      "phases": [
+        "reviewed",
+        "checkpointed",
+        "sent_to_worker"
+      ],
+      "status": "completed",
+      "error": null,
+      "published": true,
+      "events": [
+        "started",
+        "goal_verified",
+        "completed"
+      ],
+      "mode": "inline",
+      "objective_outcome": "verified_complete",
+      "passed": false
+    }
+  ],
+  "approval_cancel": {
+    "history": [
+      "cancel_committed",
+      "InterruptedError"
+    ],
+    "status": "running",
+    "job_lease_remaining_sec": 89.8,
+    "pending_approval": false,
+    "step_status": "observed",
+    "live_resource_leases": 0,
+    "passed": false
+  },
+  "consume_cancel": {
+    "history": [
+      "cancel_committed",
+      "InterruptedError"
+    ],
+    "status": "waiting_user",
+    "job_lease_remaining_sec": 89.8,
+    "pending_approval": true,
+    "step_status": "waiting_user",
+    "live_resource_leases": 0,
+    "passed": false
+  },
+  "pause": [
+    {
+      "source": "job",
+      "action": "resume",
+      "waiting": {
+        "status": "completed",
+        "job_active": false,
+        "execution_active": false,
+        "published": true,
+        "receipts": 1,
+        "outcome": "verified_complete"
+      },
+      "duplicate_rejected": false,
+      "calls": [
+        "synthetic_observation",
+        "verified"
+      ],
+      "final": {
+        "status": "completed",
+        "job_active": false,
+        "execution_active": false,
+        "published": true,
+        "receipts": 1,
+        "outcome": "verified_complete"
+      },
+      "timed_out": false,
+      "passed": false
+    },
+    {
+      "source": "job",
+      "action": "cancel",
+      "waiting": {
+        "status": "completed",
+        "job_active": false,
+        "execution_active": false,
+        "published": true,
+        "receipts": 1,
+        "outcome": "verified_complete"
+      },
+      "duplicate_rejected": false,
+      "calls": [
+        "synthetic_observation",
+        "verified"
+      ],
+      "final": {
+        "status": "completed",
+        "job_active": false,
+        "execution_active": false,
+        "published": true,
+        "receipts": 1,
+        "outcome": "verified_complete"
+      },
+      "timed_out": false,
+      "passed": false
+    },
+    {
+      "source": "policy",
+      "action": "resume",
+      "waiting": {
+        "status": "completed",
+        "job_active": false,
+        "execution_active": false,
+        "published": true,
+        "receipts": 1,
+        "outcome": "verified_complete"
+      },
+      "duplicate_rejected": false,
+      "calls": [
+        "synthetic_observation",
+        "verified"
+      ],
+      "final": {
+        "status": "completed",
+        "job_active": false,
+        "execution_active": false,
+        "published": true,
+        "receipts": 1,
+        "outcome": "verified_complete"
+      },
+      "timed_out": false,
+      "passed": false
+    },
+    {
+      "source": "policy",
+      "action": "cancel",
+      "waiting": {
+        "status": "completed",
+        "job_active": false,
+        "execution_active": false,
+        "published": true,
+        "receipts": 1,
+        "outcome": "verified_complete"
+      },
+      "duplicate_rejected": false,
+      "calls": [
+        "synthetic_observation",
+        "verified"
+      ],
+      "final": {
+        "status": "completed",
+        "job_active": false,
+        "execution_active": false,
+        "published": true,
+        "receipts": 1,
+        "outcome": "verified_complete"
+      },
+      "timed_out": false,
+      "passed": false
+    }
+  ],
+  "fixture_wall_seconds": 14.458811340000466
+}

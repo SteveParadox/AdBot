@@ -1,0 +1,448 @@
+{
+  "revision": "c25447ad9a652ffd82c457c6784b4826ed86c698",
+  "python": "3.12.14",
+  "sqlite": "3.53.1",
+  "environment": "disposable SQL, simulated observations, navigation, synthesis and verification",
+  "real_provider_calls": 0,
+  "real_browser_actions": 0,
+  "rows": [
+    {
+      "id": "inspection",
+      "objective": "Recommend a microscope for industrial inspection.",
+      "quote": "For industrial inspection, the Aster microscope offers high resolution but limited field of view.",
+      "link": false,
+      "max_steps": 1,
+      "chosen_strategy": {
+        "method": "finalize",
+        "reason": "Last step reserved for supported conclusions",
+        "alternatives": [
+          "partial"
+        ],
+        "remaining_steps": 1,
+        "observation_count": 1,
+        "uncovered": [],
+        "evidence_state": "observed",
+        "stagnant": 0,
+        "observed_controls": 0,
+        "history_items": 0
+      },
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "synthetic_actions": [],
+      "observer_reads": 1,
+      "steps": [
+        [
+          "COMPLETE",
+          "succeeded"
+        ]
+      ],
+      "publishable": true,
+      "error": null
+    },
+    {
+      "id": "inspection",
+      "objective": "Recommend a microscope for industrial inspection.",
+      "quote": "For industrial inspection, the Aster microscope offers high resolution but limited field of view.",
+      "link": true,
+      "max_steps": 1,
+      "chosen_strategy": {
+        "method": "finalize",
+        "reason": "Last step reserved for supported conclusions",
+        "alternatives": [
+          "partial"
+        ],
+        "remaining_steps": 1,
+        "observation_count": 1,
+        "uncovered": [],
+        "evidence_state": "observed",
+        "stagnant": 0,
+        "observed_controls": 1,
+        "history_items": 0
+      },
+      "simulated_calls": [],
+      "synthetic_actions": [
+        "NAVIGATE"
+      ],
+      "observer_reads": 2,
+      "steps": [
+        [
+          "NAVIGATE",
+          "succeeded"
+        ]
+      ],
+      "publishable": false,
+      "error": "Agent step budget exhausted before verified completion"
+    },
+    {
+      "id": "inspection",
+      "objective": "Recommend a microscope for industrial inspection.",
+      "quote": "For industrial inspection, the Aster microscope offers high resolution but limited field of view.",
+      "link": false,
+      "max_steps": 2,
+      "chosen_strategy": {
+        "method": "synthesize",
+        "reason": "Assess collected excerpts",
+        "alternatives": [
+          "discover",
+          "partial"
+        ],
+        "remaining_steps": 2,
+        "observation_count": 1,
+        "uncovered": [],
+        "evidence_state": "observed",
+        "stagnant": 0,
+        "observed_controls": 0,
+        "history_items": 0
+      },
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "synthetic_actions": [],
+      "observer_reads": 1,
+      "steps": [
+        [
+          "COMPLETE",
+          "succeeded"
+        ]
+      ],
+      "publishable": true,
+      "error": null
+    },
+    {
+      "id": "inspection",
+      "objective": "Recommend a microscope for industrial inspection.",
+      "quote": "For industrial inspection, the Aster microscope offers high resolution but limited field of view.",
+      "link": true,
+      "max_steps": 2,
+      "chosen_strategy": {
+        "method": "finalize",
+        "reason": "Last step reserved for supported conclusions",
+        "alternatives": [
+          "partial"
+        ],
+        "remaining_steps": 1,
+        "observation_count": 1,
+        "uncovered": [],
+        "evidence_state": "observed",
+        "stagnant": 1,
+        "observed_controls": 0,
+        "history_items": 0
+      },
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "synthetic_actions": [
+        "NAVIGATE"
+      ],
+      "observer_reads": 2,
+      "steps": [
+        [
+          "NAVIGATE",
+          "succeeded"
+        ],
+        [
+          "COMPLETE",
+          "succeeded"
+        ]
+      ],
+      "publishable": true,
+      "error": null
+    },
+    {
+      "id": "transport",
+      "objective": "Recommend a bicycle for urban transport.",
+      "quote": "For urban transport, the Linden bicycle has a light frame but no luggage rack.",
+      "link": false,
+      "max_steps": 1,
+      "chosen_strategy": {
+        "method": "finalize",
+        "reason": "Last step reserved for supported conclusions",
+        "alternatives": [
+          "partial"
+        ],
+        "remaining_steps": 1,
+        "observation_count": 1,
+        "uncovered": [],
+        "evidence_state": "observed",
+        "stagnant": 0,
+        "observed_controls": 0,
+        "history_items": 0
+      },
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "synthetic_actions": [],
+      "observer_reads": 1,
+      "steps": [
+        [
+          "COMPLETE",
+          "succeeded"
+        ]
+      ],
+      "publishable": true,
+      "error": null
+    },
+    {
+      "id": "transport",
+      "objective": "Recommend a bicycle for urban transport.",
+      "quote": "For urban transport, the Linden bicycle has a light frame but no luggage rack.",
+      "link": true,
+      "max_steps": 1,
+      "chosen_strategy": {
+        "method": "finalize",
+        "reason": "Last step reserved for supported conclusions",
+        "alternatives": [
+          "partial"
+        ],
+        "remaining_steps": 1,
+        "observation_count": 1,
+        "uncovered": [],
+        "evidence_state": "observed",
+        "stagnant": 0,
+        "observed_controls": 1,
+        "history_items": 0
+      },
+      "simulated_calls": [],
+      "synthetic_actions": [
+        "NAVIGATE"
+      ],
+      "observer_reads": 2,
+      "steps": [
+        [
+          "NAVIGATE",
+          "succeeded"
+        ]
+      ],
+      "publishable": false,
+      "error": "Agent step budget exhausted before verified completion"
+    },
+    {
+      "id": "transport",
+      "objective": "Recommend a bicycle for urban transport.",
+      "quote": "For urban transport, the Linden bicycle has a light frame but no luggage rack.",
+      "link": false,
+      "max_steps": 2,
+      "chosen_strategy": {
+        "method": "synthesize",
+        "reason": "Assess collected excerpts",
+        "alternatives": [
+          "discover",
+          "partial"
+        ],
+        "remaining_steps": 2,
+        "observation_count": 1,
+        "uncovered": [],
+        "evidence_state": "observed",
+        "stagnant": 0,
+        "observed_controls": 0,
+        "history_items": 0
+      },
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "synthetic_actions": [],
+      "observer_reads": 1,
+      "steps": [
+        [
+          "COMPLETE",
+          "succeeded"
+        ]
+      ],
+      "publishable": true,
+      "error": null
+    },
+    {
+      "id": "transport",
+      "objective": "Recommend a bicycle for urban transport.",
+      "quote": "For urban transport, the Linden bicycle has a light frame but no luggage rack.",
+      "link": true,
+      "max_steps": 2,
+      "chosen_strategy": {
+        "method": "finalize",
+        "reason": "Last step reserved for supported conclusions",
+        "alternatives": [
+          "partial"
+        ],
+        "remaining_steps": 1,
+        "observation_count": 1,
+        "uncovered": [],
+        "evidence_state": "observed",
+        "stagnant": 1,
+        "observed_controls": 0,
+        "history_items": 0
+      },
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "synthetic_actions": [
+        "NAVIGATE"
+      ],
+      "observer_reads": 2,
+      "steps": [
+        [
+          "NAVIGATE",
+          "succeeded"
+        ],
+        [
+          "COMPLETE",
+          "succeeded"
+        ]
+      ],
+      "publishable": true,
+      "error": null
+    },
+    {
+      "id": "backup",
+      "objective": "Recommend a battery for emergency lighting.",
+      "quote": "For emergency lighting, the Fern battery has long service life but requires a separate charger.",
+      "link": false,
+      "max_steps": 1,
+      "chosen_strategy": {
+        "method": "finalize",
+        "reason": "Last step reserved for supported conclusions",
+        "alternatives": [
+          "partial"
+        ],
+        "remaining_steps": 1,
+        "observation_count": 1,
+        "uncovered": [],
+        "evidence_state": "observed",
+        "stagnant": 0,
+        "observed_controls": 0,
+        "history_items": 0
+      },
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "synthetic_actions": [],
+      "observer_reads": 1,
+      "steps": [
+        [
+          "COMPLETE",
+          "succeeded"
+        ]
+      ],
+      "publishable": true,
+      "error": null
+    },
+    {
+      "id": "backup",
+      "objective": "Recommend a battery for emergency lighting.",
+      "quote": "For emergency lighting, the Fern battery has long service life but requires a separate charger.",
+      "link": true,
+      "max_steps": 1,
+      "chosen_strategy": {
+        "method": "finalize",
+        "reason": "Last step reserved for supported conclusions",
+        "alternatives": [
+          "partial"
+        ],
+        "remaining_steps": 1,
+        "observation_count": 1,
+        "uncovered": [],
+        "evidence_state": "observed",
+        "stagnant": 0,
+        "observed_controls": 1,
+        "history_items": 0
+      },
+      "simulated_calls": [],
+      "synthetic_actions": [
+        "NAVIGATE"
+      ],
+      "observer_reads": 2,
+      "steps": [
+        [
+          "NAVIGATE",
+          "succeeded"
+        ]
+      ],
+      "publishable": false,
+      "error": "Agent step budget exhausted before verified completion"
+    },
+    {
+      "id": "backup",
+      "objective": "Recommend a battery for emergency lighting.",
+      "quote": "For emergency lighting, the Fern battery has long service life but requires a separate charger.",
+      "link": false,
+      "max_steps": 2,
+      "chosen_strategy": {
+        "method": "synthesize",
+        "reason": "Assess collected excerpts",
+        "alternatives": [
+          "discover",
+          "partial"
+        ],
+        "remaining_steps": 2,
+        "observation_count": 1,
+        "uncovered": [],
+        "evidence_state": "observed",
+        "stagnant": 0,
+        "observed_controls": 0,
+        "history_items": 0
+      },
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "synthetic_actions": [],
+      "observer_reads": 1,
+      "steps": [
+        [
+          "COMPLETE",
+          "succeeded"
+        ]
+      ],
+      "publishable": true,
+      "error": null
+    },
+    {
+      "id": "backup",
+      "objective": "Recommend a battery for emergency lighting.",
+      "quote": "For emergency lighting, the Fern battery has long service life but requires a separate charger.",
+      "link": true,
+      "max_steps": 2,
+      "chosen_strategy": {
+        "method": "finalize",
+        "reason": "Last step reserved for supported conclusions",
+        "alternatives": [
+          "partial"
+        ],
+        "remaining_steps": 1,
+        "observation_count": 1,
+        "uncovered": [],
+        "evidence_state": "observed",
+        "stagnant": 1,
+        "observed_controls": 0,
+        "history_items": 0
+      },
+      "simulated_calls": [
+        "synthesize",
+        "verify"
+      ],
+      "synthetic_actions": [
+        "NAVIGATE"
+      ],
+      "observer_reads": 2,
+      "steps": [
+        [
+          "NAVIGATE",
+          "succeeded"
+        ],
+        [
+          "COMPLETE",
+          "succeeded"
+        ]
+      ],
+      "publishable": true,
+      "error": null
+    }
+  ]
+}

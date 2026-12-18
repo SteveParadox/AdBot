@@ -1,0 +1,226 @@
+[
+  {
+    "file": "main-sqlite.json",
+    "sha256": "fe30a612c8a6760eb67791714141e9e683c0849deac537e1f56958b7130db0f6",
+    "database": "sqlite",
+    "checkout": "main",
+    "migrations": "ok",
+    "heartbeat": false,
+    "concurrent_failures": [
+      "duplicate",
+      "cancel",
+      "recover"
+    ],
+    "terminal_failures": [
+      "disabled_kind",
+      "disabled_website",
+      "paused_job",
+      "paused_policy",
+      "pending",
+      "changed_goal",
+      "changed_owner",
+      "changed_domains",
+      "expired_envelope",
+      "different_verifier"
+    ],
+    "evidence": {
+      "cases": 14,
+      "inline_passes": 8,
+      "paired_passes": 8,
+      "disagreements": [],
+      "both_failed": [
+        "source-contradiction",
+        "same-quote-twice",
+        "two-statements",
+        "general-paraphrase",
+        "conflicting-units",
+        "explicit-denial"
+      ]
+    },
+    "capture_to_worker": {
+      "cases": 6,
+      "inline_passes": 2,
+      "paired_passes": 2,
+      "disagreements": [],
+      "both_failed": [
+        "single-rephrase",
+        "two-citations",
+        "two-statements",
+        "general-paraphrase"
+      ]
+    },
+    "inline": {
+      "n": 12,
+      "passed": 6,
+      "median_ms": 3.695,
+      "max_ms": 5.7,
+      "mean_process_ms": 3.731,
+      "units_sum": 0,
+      "max_state_bytes": 2
+    },
+    "paired": {
+      "n": 12,
+      "passed": 6,
+      "median_ms": 28.069,
+      "max_ms": 66.822,
+      "mean_process_ms": 7.224,
+      "units_sum": 24,
+      "max_state_bytes": 18
+    }
+  },
+  {
+    "file": "verify-i2-sqlite.json",
+    "sha256": "e7a224729dd0a7a7efee1af16f80d4e1c42f4583333de274232c714e99acbabf",
+    "database": "sqlite",
+    "checkout": "verify-i2",
+    "migrations": "ok",
+    "heartbeat": true,
+    "concurrent_failures": [],
+    "terminal_failures": [],
+    "evidence": {
+      "cases": 14,
+      "inline_passes": 14,
+      "paired_passes": 14,
+      "disagreements": [],
+      "both_failed": []
+    },
+    "capture_to_worker": {
+      "cases": 6,
+      "inline_passes": 6,
+      "paired_passes": 6,
+      "disagreements": [],
+      "both_failed": []
+    },
+    "inline": {
+      "n": 12,
+      "passed": 12,
+      "median_ms": 43.921,
+      "max_ms": 80.61,
+      "mean_process_ms": 9.462,
+      "units_sum": 0,
+      "max_state_bytes": 2
+    },
+    "paired": {
+      "n": 12,
+      "passed": 12,
+      "median_ms": 120.947,
+      "max_ms": 228.46,
+      "mean_process_ms": 24.008,
+      "units_sum": 27,
+      "max_state_bytes": 272
+    }
+  },
+  {
+    "file": "main-postgres.json",
+    "sha256": "cd81e38c31551d5158eaf38cceab881ffe68cdc8f0839a03d05530c074240a5b",
+    "database": "postgres",
+    "checkout": "main",
+    "migrations": "ok",
+    "heartbeat": false,
+    "concurrent_failures": [
+      "duplicate",
+      "cancel",
+      "recover"
+    ],
+    "terminal_failures": [
+      "disabled_kind",
+      "disabled_website",
+      "paused_job",
+      "paused_policy",
+      "pending",
+      "changed_goal",
+      "changed_owner",
+      "changed_domains",
+      "expired_envelope",
+      "different_verifier"
+    ],
+    "ancillary": false,
+    "evidence": {
+      "cases": 14,
+      "inline_passes": 8,
+      "paired_passes": 8,
+      "disagreements": [],
+      "both_failed": [
+        "source-contradiction",
+        "same-quote-twice",
+        "two-statements",
+        "general-paraphrase",
+        "conflicting-units",
+        "explicit-denial"
+      ]
+    },
+    "capture_to_worker": {
+      "cases": 6,
+      "inline_passes": 2,
+      "paired_passes": 2,
+      "disagreements": [],
+      "both_failed": [
+        "single-rephrase",
+        "two-citations",
+        "two-statements",
+        "general-paraphrase"
+      ]
+    },
+    "inline": {
+      "n": 12,
+      "passed": 6,
+      "median_ms": 1.912,
+      "max_ms": 2.411,
+      "mean_process_ms": 2.006,
+      "units_sum": 0,
+      "max_state_bytes": 2
+    },
+    "paired": {
+      "n": 12,
+      "passed": 6,
+      "median_ms": 21.053,
+      "max_ms": 35.651,
+      "mean_process_ms": 7.172,
+      "units_sum": 24,
+      "max_state_bytes": 18
+    }
+  },
+  {
+    "file": "verify-i2-postgres.json",
+    "sha256": "211c8b0f081c541897d55df9554ac42e0b423cfa299cf17d13ad765369c68cb8",
+    "database": "postgres",
+    "checkout": "verify-i2",
+    "migrations": "ok",
+    "heartbeat": true,
+    "concurrent_failures": [],
+    "terminal_failures": [],
+    "ancillary": true,
+    "evidence": {
+      "cases": 14,
+      "inline_passes": 14,
+      "paired_passes": 14,
+      "disagreements": [],
+      "both_failed": []
+    },
+    "capture_to_worker": {
+      "cases": 6,
+      "inline_passes": 6,
+      "paired_passes": 6,
+      "disagreements": [],
+      "both_failed": []
+    },
+    "inline": {
+      "n": 12,
+      "passed": 12,
+      "median_ms": 88.448,
+      "max_ms": 158.295,
+      "mean_process_ms": 13.617,
+      "units_sum": 0,
+      "max_state_bytes": 2
+    },
+    "paired": {
+      "n": 12,
+      "passed": 12,
+      "median_ms": 179.887,
+      "max_ms": 218.343,
+      "mean_process_ms": 22.003,
+      "units_sum": 27,
+      "max_state_bytes": 272
+    }
+  }
+]

@@ -1,0 +1,136 @@
+{
+  "checkout": "main",
+  "database": "sqlite",
+  "harness": "ebcaa6e7ebc6865692fef8e3cf0eed8f8f9a78f78cd6e539df377a1dcf1edf39",
+  "lab": "1ab9f794c87c633af0d412c908bffbfc7dbe55935f354192f6a6b3caf628e2e0",
+  "schema": {
+    "version": "3.53.1",
+    "head": "3143c02248f8",
+    "alembic_check": "ok",
+    "default_parallel_flag": null
+  },
+  "probes": {
+    "ledger_minimization": {
+      "raw_identifiers_or_text": false,
+      "api_ledger": false,
+      "passed": true
+    },
+    "ceiling": {
+      "initial": {
+        "result": []
+      },
+      "repeat": {
+        "error": "ValueError"
+      },
+      "usage": {
+        "units": 2,
+        "active": false,
+        "entries": 0,
+        "json_bytes": 18
+      },
+      "reused": [],
+      "changed": {
+        "error": "ValueError"
+      },
+      "passed": false
+    },
+    "three_or_none": {
+      "outcome": {
+        "result": []
+      },
+      "usage": {
+        "units": 2,
+        "active": false,
+        "entries": 0,
+        "json_bytes": 18
+      },
+      "passed": false
+    },
+    "foreign_worker": {
+      "response": {
+        "result": []
+      },
+      "units": 2,
+      "active": false,
+      "entries": 0,
+      "json_bytes": 18,
+      "passed": false
+    },
+    "wrong_role": {
+      "response": {
+        "result": [
+          "conflicting_observation for claim 1"
+        ]
+      },
+      "units": 2,
+      "active": false,
+      "entries": 0,
+      "json_bytes": 18,
+      "passed": false
+    },
+    "missing_reference": {
+      "response": {
+        "result": [
+          "unsupported_detail for claim 1"
+        ]
+      },
+      "units": 2,
+      "active": false,
+      "entries": 0,
+      "json_bytes": 18,
+      "passed": false
+    },
+    "boolean_index": {
+      "response": {
+        "result": [
+          "unsupported_detail for claim True"
+        ]
+      },
+      "units": 2,
+      "active": false,
+      "entries": 0,
+      "json_bytes": 18,
+      "passed": false
+    },
+    "budget_type": {
+      "response": {
+        "result": []
+      },
+      "units": 2,
+      "active": false,
+      "entries": 0,
+      "json_bytes": 18,
+      "passed": false
+    },
+    "changed_source": {
+      "response": {
+        "result": []
+      },
+      "units": 2,
+      "active": false,
+      "entries": 0,
+      "json_bytes": 18,
+      "passed": false
+    },
+    "elapsed_deadline": {
+      "response": {
+        "error": "TimeoutError"
+      },
+      "units": 0,
+      "active": false,
+      "entries": 0,
+      "json_bytes": 2,
+      "passed": true
+    },
+    "ledger_tamper": {
+      "response": {
+        "result": []
+      },
+      "units": 4,
+      "active": false,
+      "entries": 0,
+      "json_bytes": 58,
+      "passed": false
+    }
+  }
+}

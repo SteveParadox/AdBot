@@ -1,0 +1,4 @@
+{"approved": true, "case": "assisted-0", "post_count": 1, "review_received": true, "status_at_handoff": "running", "step": "succeeded"}
+{"approved": true, "case": "assisted-1", "post_count": 1, "review_received": true, "status_at_handoff": "running", "step": "succeeded"}
+{"approved": true, "case": "assisted-2", "post_count": 1, "review_received": true, "status_at_handoff": "running", "step": "succeeded"}
+{"approved": false, "case": "assisted-3", "post_count": 0, "review_received": true, "status_at_handoff": null, "step": "failed"}

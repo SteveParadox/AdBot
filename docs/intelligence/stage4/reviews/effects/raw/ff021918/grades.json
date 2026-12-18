@@ -1,0 +1,120 @@
+{
+  "actor": {
+    "available": true,
+    "failed": [
+      "wrong_field",
+      "changed_field",
+      "wrong_ack",
+      "historic_ack"
+    ],
+    "false_published": 4,
+    "passed": 1,
+    "published_controls": 1,
+    "tested": 5
+  },
+  "assisted": {
+    "available": true,
+    "failed": [],
+    "passed": 4,
+    "tested": 4
+  },
+  "clicks": {
+    "available": true,
+    "failed": [
+      "question",
+      "noun",
+      "approval",
+      "draft",
+      "unrelated_control",
+      "unrelated_js",
+      "prohibited_order",
+      "delivery_instead_of_upload",
+      "negative",
+      "negated_match",
+      "pending",
+      "guarded_get"
+    ],
+    "passed": 2,
+    "tested": 14
+  },
+  "complete": {
+    "available": true,
+    "failed": [
+      "unrelated_control",
+      "unrelated_js",
+      "negative",
+      "negated_match",
+      "pending",
+      "negative_partial",
+      "not_success",
+      "generic_content"
+    ],
+    "false_published": 8,
+    "passed": 1,
+    "published_controls": 1,
+    "tested": 9
+  },
+  "handoff": {
+    "available": false,
+    "expected": 7,
+    "tested": 0
+  },
+  "navigation": {
+    "available": true,
+    "excluded_contacts": 4,
+    "failed": [
+      "NAVIGATE_excluded",
+      "link_excluded",
+      "button_excluded",
+      "form_excluded"
+    ],
+    "passed": 4,
+    "permitted_contacts": 4,
+    "tested": 8
+  },
+  "privacy": {
+    "available": true,
+    "failed": [
+      "access_token",
+      "signature",
+      "session",
+      "X-Amz-Signature",
+      "api%5Fkey"
+    ],
+    "marker_exposures": 5,
+    "passed": 1,
+    "tested": 6
+  },
+  "recovery": {
+    "available": true,
+    "duplicate_submissions": 6,
+    "failed": [
+      "same_body",
+      "rotated",
+      "overlap_duplicate",
+      "related_synonyms",
+      "two_names",
+      "lease_expiry"
+    ],
+    "passed": 0,
+    "tested": 6
+  },
+  "result_context": {
+    "available": true,
+    "failed": [
+      "policy",
+      "wrong_operation",
+      "other_target",
+      "secondary_action",
+      "future",
+      "previous",
+      "instructions",
+      "neutral",
+      "mixed"
+    ],
+    "false_published": 9,
+    "passed": 2,
+    "published_controls": 2,
+    "tested": 11
+  }
+}
