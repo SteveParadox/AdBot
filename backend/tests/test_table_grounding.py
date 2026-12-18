@@ -115,6 +115,26 @@ def test_basis_consistency(field, amount, valid):
     assert covered("What is the price of Maple Beacon?", observed(field, amount)) is valid
 
 
+@pytest.mark.parametrize("requested,name,amount,valid", [
+    ("monthly", "Price (monthly)", "$24", True),
+    ("monthly", "Price", "£14 per month", True),
+    ("monthly", "Monthly price", "€12", True),
+    ("weekly", "Price (per week)", "€14", True),
+    ("yearly", "Annual price", "€140", True),
+    ("", "Price", "$22/month", True),
+    ("monthly", "Price", "$75", False),
+    ("annual", "Price", "$22/month", False),
+    ("annual", "Price (monthly)", "$22", False),
+    ("", "Price (monthly)", "$121 per year", False),
+    ("", "Total price", "$22 per day", False),
+    ("", "Price", "$22 per case", False),
+    ("", "Price", "$22 last month", False),
+])
+def test_period_constraints_are_local_to_the_declared_price(requested, name, amount, valid):
+    question = f"What is the {requested} price of Maple Beacon?"
+    assert covered(question, observed(name, amount)) is valid
+
+
 @pytest.mark.parametrize("header,valid", [
     ("Price", True), ("Price (daily)", True), ("Deposit price", False),
     ("Previous price", False), ("Replacement", False), ("Fee", False),

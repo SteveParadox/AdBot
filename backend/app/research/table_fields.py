@@ -7,14 +7,14 @@ cited text. These checks never supply unobserved units or change that quote.
 from dataclasses import dataclass
 import re
 
-from .integrity import MONEY, NUMBER, quantities
+from .integrity import MONEY, NUMBER, quantities, rate_periods
 from .ranking import TOKEN
 from .requirements import normalized, terms
 
 
 _SIGNATURE = re.compile(r"[\w.]+\([^()]{0,80}\)")
 _BASIS = re.compile(
-    r" \((?:(?:daily|weekly|monthly|annual(?:ly)?|hourly|yearly)|per (?:hour|day|week|month|year|unit)|"
+    r" \((?:(?:daily|weekly|monthly|quarterly|annual(?:ly)?|hourly|yearly)|per (?:hour|day|week|month|quarter|year|unit)|"
     r"(?:incl(?:uding)?|excl(?:uding)?)\.? (?:tax(?:es)?|vat))\)$", re.I)
 _RESULT = re.compile(r"(?:return(?:s|ed)?(?: value)?|result|output|description|meaning)s?", re.I)
 _STATE = re.compile(r"(?:state|status|condition|availability|quantity|count)", re.I)
@@ -70,15 +70,24 @@ class TableField:
         if facet.subject_order and name != facet.subject_order:
             return False
         money = list(quantities(self.value))
-        if not NUMBER.fullmatch(self.value) or len(money) != 1 or money[0][0] not in MONEY:
+        if not NUMBER.fullmatch(self.value) or len(money) != 1:
+            return False
+        unit, _, period = money[0][0].partition("/")
+        if unit not in MONEY or (period and period not in rate_periods(self.value)):
+            return False
+        # A cycle may be stated in either cell. Reject competing cycles,
+        # unobserved requested intervals and price conversions.
+        observed = rate_periods(label) | rate_periods(self.value)
+        requested = rate_periods(" ".join(sorted(facet.predicate)))
+        if len(observed) > 1 or requested and requested != observed:
             return False
         if currency := _CURRENCY.search(label):
-            unit = money[0][0]
             if currency[1] != unit and not (unit == "$" and currency[1] in _DOLLAR):
                 return False
             label = label[:currency.start()]
-        field = terms(_BASIS.sub("", label))
-        return bool(field and field == facet.predicate - _SHOWN and field <= _MONEY)
+        field = {k for k in terms(_BASIS.sub("", label)) if not rate_periods(k)}
+        target = {k for k in facet.predicate - _SHOWN if not rate_periods(k)}
+        return bool(field and field == target and field <= _MONEY)
 
     def instances(self, facet):
         """A count of the already named item under an explicit condition."""
