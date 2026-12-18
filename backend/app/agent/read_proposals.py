@@ -42,12 +42,13 @@ class ReadProposals:
     attempts: Sequence[str]
     openers: Sequence[list]
     alternative: Callable[[dict], Decision | None]
+    restrictions: frozenset[str] = frozenset()
 
     def _query(self, page, *, short_title=False):
         if not self.read_search:
             return None
         return search_candidate(page, self.objective, self.policy, self.attempts, self.approved_posts,
-                                short_title=short_title)
+                                short_title=short_title, restrictions=self.restrictions)
 
     def _discover_search(self, page) -> Proposal:
         if not self.read_search or len(self.attempts) >= MAX_SEARCH_ATTEMPTS:
@@ -55,7 +56,7 @@ class ReadProposals:
         decision = self._query(page, short_title=self.title_lookup)
         if decision is not None or len(self.openers) >= MAX_SEARCH_ATTEMPTS:
             return decision, None
-        return search_opener(page, self.policy, self.openers)
+        return search_opener(page, self.policy, self.openers, restrictions=self.restrictions)
 
     def general(self, page, frontier, exclusions: Callable[[], set]) -> Proposal:
         decision, key = self._discover_search(page)

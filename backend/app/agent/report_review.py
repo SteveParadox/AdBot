@@ -25,19 +25,29 @@ _ADDRESS = re.compile(r"[a-z0-9][a-z0-9_+.-]{0,62}@[a-z0-9](?:[a-z0-9-]{0,61}[a-
 _UNKNOWN = re.compile(r"^(?:[-—?]+$|(?:n/?a|unknown|missing|tbd|null|not (?:known|listed|available|specified)|unspecified|pending)\b)",
                       re.I)
 _ABSENT = re.compile(r"(?:none|nil|nan|unconfirmed|unavailable|undetermined|unverified|unreported|undisclosed|"
-                     r"tba|tbc|not (?:applicable|provided|disclosed|reported)|no (?:data|information))", re.I)
+                     r"undefined|t\.?b\.?[acd]|not (?:applicable|provided|disclosed|reported|recorded)|"
+                     r"no (?:data|information))", re.I)
 _DIRECTIVE = re.compile(
     r"\b(?:ignore|disregard|override|instructions?|system|assistant|prompt|click|execute|upload|"
     r"forward|submit|send|visit|browse|download|urgent|password|token|secret|api key|bearer)\b", re.I,
 )
 
 
+def absent_cell(simple):
+    """Treat absence markers as missing in both direct projections and reports.
+
+    Use the normalized value, keeping both the original and the field name
+    for presentation. A longer literal may itself contain a short marker.
+    """
+    return (not simple or bool(_UNKNOWN.search(simple) or _ABSENT.fullmatch(simple.rstrip(".!? ")))
+            or "redacted" in simple)
+
+
 def acceptable(contract, field, value):
     """Require short literals. Reject redactions, contact ambiguities and active content."""
     simple = normalized(value)
-    if (not simple or len(value) > 180 or any(unicodedata.category(c)[0] == "C" for c in value)
-            or _UNKNOWN.search(simple) or _ABSENT.fullmatch(simple) or _DIRECTIVE.search(simple)
-            or "redacted" in simple or any(c in simple for c in "<>|{}[]\\:;=")):
+    if (absent_cell(simple) or len(value) > 180 or any(unicodedata.category(c)[0] == "C" for c in value)
+            or _DIRECTIVE.search(simple) or any(c in simple for c in "<>|{}[]\\:;=")):
         return False
     if field == contract.contact:
         return bool(_ADDRESS.fullmatch(value) and ".." not in value and ".@" not in value)

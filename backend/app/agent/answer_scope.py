@@ -28,9 +28,14 @@ def question_gaps(spec, checks, evidence, claims, *, records=None, memory=None):
     their question clauses are independently assessed here. A verifier's
     positive vote on the enclosing workflow cannot substitute for an answer.
     """
+    from .deliverables import field_answer, named_projection
+
     objective = spec.get("objective", "")
-    questions = [text for text in dict.fromkeys([objective, *spec.get("success_criteria", ())])
-                 if answer_required(text)]
+    instructions = dict.fromkeys([objective, *spec.get("success_criteria", ())])
+    projections = {text for text in instructions if named_projection(text)} if records and (
+        memory or {}
+    ).get("structured_capture") else set()
+    questions = [text for text in instructions if text in projections or answer_required(text)]
     if not questions:
         return [] if answers_question(objective, claims) else ["event_time"]
     cited = {key for claim in claims for key in claim.get("evidence_ids", ())}
@@ -42,9 +47,10 @@ def question_gaps(spec, checks, evidence, claims, *, records=None, memory=None):
         eligible = assigned.get(question, cited) & cited
         rows = {key: row for key, row in observations.items() if key in eligible}
         gaps = coverage_gaps(question, (), claims, rows, observations=observations)
-        if "question_focus" in gaps and records:
-            from .deliverables import field_answer
-            if field_answer(question, rows, records, memory):
+        if question in projections:
+            if not field_answer(question, rows, records, memory):
+                gaps.append("field_scope")
+            elif "question_focus" in gaps:
                 gaps.remove("question_focus")
         missing.extend(gaps)
     return list(dict.fromkeys(missing))

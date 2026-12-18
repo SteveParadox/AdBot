@@ -633,6 +633,8 @@ def interaction_options(spec, options):
 
 def check_input_restrictions(decision, target, options):
     """Apply literal exclusions to both planned and live controls, including keyboard edits."""
+    from .discovery import opens_search
+
     action, role = decision.decision, target.get("role")
     key_edit = action == "PRESS_KEY" and decision.key not in {"Tab", "Shift+Tab", "Escape"}
     value_edit = action in {"TYPE", "SEARCH", "SET_SLIDER", "SET_CHECKED", "SELECT_OPTION"}
@@ -642,13 +644,13 @@ def check_input_restrictions(decision, target, options):
     text_role = role in {"textbox", "combobox", "searchbox", "spinbutton"}
     search = (role == "searchbox" or target.get("type") == "search" or form.get("search")
               or (target.get("search_interface") or {}).get("search_semantics"))
-    if options.get("block_search") and (action == "SEARCH" or search):
+    if options.get("block_search") and (action == "SEARCH" or search or opens_search(target)):
         raise PermissionError("Explicit task prohibition blocks site search")
     if options.get("block_forms") and (form or value_edit or text_role or role in {
         "checkbox", "radio", "switch", "option", "slider", "listbox",
     }):
         raise PermissionError("Explicit task prohibition blocks form input")
-    if options.get("block_text") and (action == "TYPE" or (key_edit and text_role)):
+    if options.get("block_text") and (action in {"TYPE", "SEARCH"} or (key_edit and text_role)):
         raise PermissionError("Explicit task prohibition blocks form input")
 
 
@@ -693,7 +695,14 @@ def guard(state, decision, observation):
     post_search = spec["permissions"].get("approved_post_search", [])
     if decision.decision == "PRESS_KEY" and not decision.target:
         target = next((e for e in observation.get("elements", []) if e.get("focused")), {})
-    check_input_restrictions(decision, target, interaction_options(spec, {}))
+    effective = interaction_options(spec, {})
+    check_input_restrictions(decision, target, effective)
+    if effective["block_search"] and decision.decision in {"NAVIGATE", "OPEN_TAB"} and decision.url:
+        from .discovery import search_destinations
+        from .progress import canonical_url
+
+        if canonical_url(decision.url) in search_destinations(observation):
+            raise PermissionError("Explicit task prohibition blocks site search")
     ambiguities = state["specification"]["ambiguities"] + state["plan"]["intent"]["ambiguities"]
     if any(a["category"] == "clarify" for a in ambiguities):
         if (activation and not target.get("href") or decision.decision in {"EXPORT_DATASET", "COMPLETE", "SEARCH"}):
