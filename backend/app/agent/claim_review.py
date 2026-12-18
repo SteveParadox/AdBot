@@ -366,7 +366,8 @@ def _confirmed(result, memory, *, assisted_projection=False):
         if research_gaps(planning["specification"], checks, stored.values(), claims):
             return False
     elif planning.get("route") != "enumeration" and question_gaps(
-            planning.get("specification", {}), checks, stored.values(), claims):
+            planning.get("specification", {}), checks, stored.values(), claims,
+            records=result.get("structured_records"), memory=memory):
         return False
     supported = {key for c in checks for key in c["evidence_ids"]}
     for index, claim in enumerate(claims, 1):
