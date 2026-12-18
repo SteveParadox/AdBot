@@ -59,6 +59,9 @@ def snapshot(session, key):
 
 
 def supervisor(mode):
+    if (mode not in ("claim", "receipt") or not Path("disposable-test").is_file()
+            or {p.name for p in Path.cwd().iterdir()} != {"app", "disposable-test"}):
+        raise RuntimeError("Restart controls require a fresh private application archive")
     sys.path[:0] = [str(Path.cwd()), str(HERE)]
     logging.disable(logging.CRITICAL)
     keys = [secrets.token_urlsafe(32) for _ in range(2)]
@@ -81,7 +84,6 @@ def supervisor(mode):
     def duration(_mapper, _connection, site):
         site.configuration = {**site.configuration, "max_duration_seconds": seconds}
 
-    Path("disposable-test").touch(exist_ok=False)
     Base.metadata.create_all(engine)
     with TestClient(app) as client:
         jobs = seed(client, keys, "persisted", 0)
@@ -141,6 +143,7 @@ def run(output):
                 with tempfile.TemporaryDirectory() as root:
                     with tarfile.open(fileobj=io.BytesIO(archive)) as members:
                         members.extractall(root, filter="data")
+                    (Path(root) / "disposable-test").touch(exist_ok=False)
                     proc = subprocess.run(
                         [sys.executable, "-IB", Path(__file__).resolve(), "--supervisor", mode],
                         text=True, capture_output=True, cwd=root, env={k: os.environ[k] for k in ENVIRONMENT if k in os.environ})
