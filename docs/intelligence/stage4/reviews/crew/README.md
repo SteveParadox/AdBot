@@ -16,6 +16,7 @@ This review found a real improvement in checking the two prices behind a numeric
 | v10 | `8c921daddbf086a478fe341ea4e0a126dea87ee6` | Integrated comparison of typed fields against prose |
 | v11 | `8a4c036f26887226b3dfb03c7785edea98ae323f` | Shared rate and currency parsing |
 | v12 | `3451f89c4f85147a978b5f7d11fa1cff10f6e59e` | Explicit intervals in unequal typed fields |
+| C | `bc02e36481f737fc323af22c96d2aabfc2071650` | Nested cancellation and I/O joining on top of v12 |
 
 The reviewer read the production diff and developer tests, then composed [44 controlled cases](cases.tsv) before running the candidate. The cases were frozen in `526611c`. An initial import failed because settings required a local fixture credential. The adapter generated a fresh ephemeral one in `2ab3902`. The cases and expected decisions stayed unchanged. The developer subsequently received that first panel for diagnosis.
 
@@ -129,6 +130,16 @@ v11 passed seven of eight schedules. With two I/O slots and two cancellation req
 
 v12 repeated that result. [cleanup.py](cleanup.py) then occupied every available I/O slot inside one or more worker calls after admission and triggered cancellation. Once the interrupt operation queued, a second or fourth cancellation could cancel the queue entry before the SQL cleanup began. Pool sizes of one, two and four all reproduced the problem. Six of nine runs left a stranded ticket, all with repeated cancellation. Three single-cancellation controls correctly released their tickets. All pools drained.
 
+[joining.py](joining.py) interrupts the task while release is already running, immediately before or after the SQL update. With one and four I/O slots, this uses zero, one or five further cancellation signals and a 50 ms observation window. On v12 the cancelled caller returned early in eight of twelve schedules. In four schedules the ticket was visibly active at that instant. The ongoing release eventually cleared the ticket in all twelve. C now waits for the owned operations to finish before returning.
+
+| Controlled schedule | v12 | C |
+|---|---:|---:|
+| Admission | 7/8 | 8/8 |
+| All slots occupied | 3/9 | 9/9 |
+| Active SQL release | 4/12 | 12/12 |
+
+Each row is a separate, deliberately adverse schedule. C joined the running child checks before submitting the interrupt. No release entered a full queue. All corrected cases retained their charges, cleared the ticket and permitted a retry that reported the correct objection. C also passed all 20 earlier scheduling checks and gave the expected decisions in all 48 concurrent review attempts below. The review does not establish liveness during indefinite DB unavailability or cancellation of another process holding a remote resource.
+
 ### Concurrent review capacity
 
 [capacity.py](capacity.py) measures the normal review router on four concurrent AgentRunner jobs sharing four SQLite I/O slots. The batch contains one accurate percentage comparison, one incorrect calculation, one with an undisclosed conflicting price and one with a different product as a control. Each submission also paraphrases an unrelated price. B ran three specialist checks per submission. v12 added the operand reconciler for four in total. Each revision exercised inline and opt-in review with both four and 64 passages. The longer context adds 60 neutral statements. The seed 2791 randomizes size order and route order within size. Every cell reports 12 attempts on the same four inputs over three measured trials, after one discarded four-job warmup per route. A batch ends when the last review returns. Preparation, post-run SQL inspection, browser and provider time are excluded.
@@ -181,7 +192,9 @@ python -I "$d/rerun.py" 8c921daddbf086a478fe341ea4e0a126dea87ee6 "$out/v10" \
   --run formats fields dynamic observed format-worker rates cycles \
   --format-from 52dd3538c089a4d3725a1e58cef0a1a2b1d66c4e
 python -I "$d/rerun.py" 8a4c036f26887226b3dfb03c7785edea98ae323f "$out/v11" --run rates cycles formats basis interruptions
-python -I "$d/rerun.py" 3451f89c4f85147a978b5f7d11fa1cff10f6e59e "$out/v12" --run rates cycles formats basis interruptions cleanup capacity units
+python -I "$d/rerun.py" 3451f89c4f85147a978b5f7d11fa1cff10f6e59e "$out/v12" --run rates cycles formats basis interruptions cleanup joining capacity units
+python -I "$d/rerun.py" bc02e36481f737fc323af22c96d2aabfc2071650 "$out/cancellation" \
+  --run scheduling interruptions cleanup joining capacity
 ```
 
 [INPUTS](INPUTS) pins the datasets, probes, replay driver and grader. [RESULTS](RESULTS) pins the raw JSON and [summary](summary.json). Filenames begin with the first seven Git characters. A bare hash contains the first direct panel. The suffix identifies the follow-up or other diagnostic. Each rerun writes its own raw results and report to a new output directory. Exclude nondeterministic timing and resource records when comparing browser repeats. The driver stores raw diagnostic records one per line, normalizing JSON whitespace and preserving original order and values. The v9 direct, follow-up, cross-subject, labels and passage reports were regenerated byte-for-byte after normalization. The M direct, follow-up, labels, literal, aliases and dimensions reports were independently regenerated byte-for-byte through the replay driver.

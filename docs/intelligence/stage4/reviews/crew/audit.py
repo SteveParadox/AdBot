@@ -268,20 +268,26 @@ def evaluate(file):
     if file.stem.endswith("-fields"):
         verify(len(rows) == 6, "Incomplete observation controls")
         return {"passed": sum(r["ok"] for r in rows), "misses": [r["test"] for r in rows if not r["ok"]]}
-    if file.stem.endswith("-cleanup"):
-        expected = {(slots, count) for slots in (1, 2, 4) for count in (1, 2, 4)}
-        verify(len(rows) == 9 and {(r["slots"], r["cancellations"]) for r in rows} == expected,
-               "Incomplete queued interruption matrix")
-        return {"n": 9, "queued": sum(r["queued"] for r in rows), "stranded": sum(bool(r["active"]) for r in rows),
+    if file.stem.endswith(("-interruptions", "-cleanup", "-joining")):
+        controls = {}
+        if file.stem.endswith("-cleanup"):
+            expected = {(slots, count) for slots in (1, 2, 4) for count in (1, 2, 4)}
+            tested = {(r["slots"], r["cancellations"]) for r in rows}
+            controls["queued"] = sum(r["queued"] for r in rows)
+        elif file.stem.endswith("-joining"):
+            expected = {(slots, stage, count) for slots in (1, 4) for stage in ("before", "after")
+                        for count in (0, 1, 5)}
+            tested = {(r["slots"], r["blocked"], r["extra"]) for r in rows}
+            controls["early_return"] = sum(r["returned_early"] for r in rows)
+            controls["active_at_early_return"] = sum(r["active_at_early_return"] for r in rows)
+        else:
+            expected = {(slots, stage, count) for slots in (1, 2) for stage in ("before", "after") for count in (1, 2)}
+            tested = {(r["slots"], r["blocked"], r["cancellations"]) for r in rows}
+        verify(len(rows) == len(expected) and tested == expected, "Incomplete interruption matrix")
+        return {"n": len(rows), **controls, "stranded": sum(bool(r["active"]) for r in rows),
                 "passed": sum(r["cancelled"] and not r["pending"] and not r["active"] and r["retry_correct"]
-                              and r["charged_before_retry"] == 4 and r["charged_after_retry"] == 8 for r in rows)}
-    if file.stem.endswith("-interruptions"):
-        expected = {(slots, stage, count) for slots in (1, 2) for stage in ("before", "after") for count in (1, 2)}
-        verify(len(rows) == 8 and {(r["slots"], r["blocked"], r["cancellations"]) for r in rows} == expected,
-               "Incomplete interruption matrix")
-        return {"n": 8, "stranded": sum(bool(r["active"]) for r in rows),
-                "passed": sum(r["cancelled"] and not r["pending"] and not r["active"] and r["retry_correct"]
-                              and r["charged_before_retry"] == 4 and r["charged_after_retry"] == 8 for r in rows)}
+                              and r["charged_before_retry"] == 4 and r["charged_after_retry"] == 8
+                              and not r.get("returned_early") for r in rows)}
     if file.stem.endswith("-scheduling"):
         verify(len({r["test"] for r in rows["checks"]}) == len(rows["checks"]) == 20, "Incomplete lease tests")
         return {"drained": rows["io_drained"], "passed": sum(r["ok"] for r in rows["checks"]),

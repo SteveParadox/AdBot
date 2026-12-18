@@ -99,6 +99,13 @@
     "stranded": 1,
     "passed": 7
   },
+  "3451f89-joining": {
+    "n": 12,
+    "early_return": 8,
+    "active_at_early_return": 4,
+    "stranded": 0,
+    "passed": 4
+  },
   "3451f89-rates": {
     "n": 30,
     "matched": 30,
@@ -445,6 +452,80 @@
     "matched": 28,
     "false_approvals": 2,
     "retained_valid": 20
+  },
+  "bc02e36-capacity": {
+    "peak_rss_kib": 87656,
+    "inline_4": {
+      "attempts": 12,
+      "correct": 12,
+      "false_approvals": 0,
+      "units": 0,
+      "median_ms": 26.066,
+      "p95_ms": 33.068,
+      "process_cpu_ms": 55.78,
+      "io_operations": 24,
+      "total_state_bytes": 24,
+      "reviews_per_second": 157.194
+    },
+    "paired_4": {
+      "attempts": 12,
+      "correct": 12,
+      "false_approvals": 0,
+      "units": 48,
+      "median_ms": 156.981,
+      "p95_ms": 245.242,
+      "process_cpu_ms": 220.129,
+      "io_operations": 120,
+      "total_state_bytes": 3636,
+      "reviews_per_second": 18.325
+    },
+    "inline_64": {
+      "attempts": 12,
+      "correct": 12,
+      "false_approvals": 0,
+      "units": 0,
+      "median_ms": 115.955,
+      "p95_ms": 151.831,
+      "process_cpu_ms": 162.407,
+      "io_operations": 36,
+      "total_state_bytes": 24,
+      "reviews_per_second": 33.447
+    },
+    "paired_64": {
+      "attempts": 12,
+      "correct": 12,
+      "false_approvals": 0,
+      "units": 48,
+      "median_ms": 341.629,
+      "p95_ms": 465.119,
+      "process_cpu_ms": 322.554,
+      "io_operations": 120,
+      "total_state_bytes": 3636,
+      "reviews_per_second": 11.508
+    }
+  },
+  "bc02e36-cleanup": {
+    "n": 9,
+    "queued": 0,
+    "stranded": 0,
+    "passed": 9
+  },
+  "bc02e36-interruptions": {
+    "n": 8,
+    "stranded": 0,
+    "passed": 8
+  },
+  "bc02e36-joining": {
+    "n": 12,
+    "early_return": 0,
+    "active_at_early_return": 0,
+    "stranded": 0,
+    "passed": 12
+  },
+  "bc02e36-scheduling": {
+    "drained": true,
+    "passed": 20,
+    "misses": []
   },
   "c3d641c-aliases": {
     "correct": 10,
