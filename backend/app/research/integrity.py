@@ -626,6 +626,40 @@ def _calendar_day_text(value):
     return f"{match[5]}-{month:02d}-{int(match[1] or match[4]):02d}"
 
 
+_WEEKDAY = re.compile(r"\b(?:(?:mon|tues|wednes|thurs|fri|satur|sun|week)days?|weekends?|daily|every day)\b")
+_CLOCK = re.compile(r"\b(?:[01]?\d:[0-5]\d|2[0-3]:[0-5]\d|(?:0?[1-9]|1[0-2])\s*[ap]\.?m|noon|midnight)\b")
+_MONTH = re.compile(r"\b(?:" + "|".join(_MONTHS) + r")\b")
+
+
+def event_precision(text, kind):
+    """Check the requested calendar unit on an already matched event statement."""
+    text = _field_text(text)
+    if kind == "time":
+        return bool(_CLOCK.search(text))
+    if kind == "day":
+        return bool(_WEEKDAY.search(text))
+    if kind not in {"date", "month", "year"}:
+        return True
+    # Calendar validity is distinct from publication time. A scheduled
+    # event can legitimately have a future date.
+    explicit = False
+    for pattern in (ISO_DATE, _NAMED_DAY):
+        for match in pattern.finditer(text):
+            if day := _calendar_day_text(match[0]):
+                try:
+                    date.fromisoformat(day)
+                except ValueError:
+                    return False
+                explicit = True
+    if explicit:
+        return True
+    if kind == "year":
+        return bool(re.search(r"(?<![\w£€$₦.])[12]\d{3}\b", text))
+    if kind == "month":
+        return bool(_MONTH.search(text))
+    return False
+
+
 class _CalendarField(NamedTuple):
     event: tuple[str, ...]
     explicit: bool

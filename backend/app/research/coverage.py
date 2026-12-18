@@ -14,7 +14,7 @@ from .field_values import (
     RULE_NOUNS, answer_values, counted, event_time, measured_clauses, measured_field, measurement,
     ordered_name, price_terms, priced, stated_policy, supplied_by,
 )
-from .integrity import MONEY, NUMBER, quantities, rate_periods
+from .integrity import MONEY, NUMBER, event_precision, quantities, rate_periods
 from .measurement_frame import _PHYSICAL
 from .ordering import order_request, ordered
 from .ranking import TOKEN, domain_group, supporting_lineages
@@ -149,10 +149,7 @@ class Part:
                 return False
             if not (self.temporal or facet.conditional and self.condition):
                 return False
-            if facet.kind == "year" and not re.search(r"\b[12]\d{3}\b", self.text):
-                return False
-            if facet.kind == "day" and not re.search(
-                    r"\b(?:(?:mon|tues|wednes|thurs|fri|satur|sun|week)days?|weekends?|daily|every day)\b", self.text, re.I):
+            if not event_precision(self.text, facet.kind):
                 return False
         if facet.kind == "count":
             return counted(self.text, self.measures, facet.predicate)

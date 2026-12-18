@@ -47,7 +47,8 @@ _FOLLOW_UP = re.compile(
     r"(?: (?!and\b|or\b|then\b|to\b)[\w-]+){1,6}[.!]?$", re.I,
 )
 _INQUIRY = (rf"(?:verify|confirm|determine|check|tell me|find(?: out)?|{_ATTRIBUTE}|identify|"
-            r"calculate|review|examine|investigate|look up|retrieve|return(?! to\b)|quote)")
+            r"calculate|review|examine|investigate|look up|retrieve|return(?! to\b)|quote|"
+            r"i(?: (?:need|want|would like)|['’]d like) to (?:know|find out|learn))")
 _LEAD = re.compile(rf"^(?:please )?(?:{_INQUIRY}(?: the)? )?")
 _DIMENSION = {"tall": "height", "high": "height", "wide": "width", "deep": "depth"}
 _QUESTION = rf"(?:what|which|where|who|when|how (?:many|much|long|soon|{'|'.join(_DIMENSION)}))"
@@ -227,7 +228,7 @@ def _facet(subject, label, question, auxiliary=""):
     if temporal:
         label = _TEMPORAL.sub("", label)
     kind = {"where": "location", "how many": "count"}.get(question, "detail")
-    if precision and question in {"what", "which"}:
+    if precision and question in {"what", "which", ""}:
         kind = precision[0].removesuffix("s")
     return Facet(subject, terms(label), temporal, when, question in {"how many", "how much"},
                  kind=kind, auxiliary=auxiliary)
@@ -326,7 +327,7 @@ def _parse(clause, previous):
         if not _RATE_POSITION.search(body, rate.end()):
             interval = _INTERVAL[rate[1]] + " "
             body = " ".join((body[:rate.start()] + body[rate.end():]).split())
-    if question == "how much" and (measure := re.fullmatch(r"(.+) (cost|weigh)", body)):
+    if question == "how much" and (measure := re.fullmatch(r"(.+) (cost|weigh)s?", body)):
         attribute = "weight" if measure[2] == "weigh" else interval + "cost"
         return [_with_name(_facet(terms(measure[1]), attribute, question), measure[1])]
     if question.startswith("how ") and question[4:] in _DIMENSION:
@@ -374,7 +375,7 @@ def _parse(clause, previous):
 def _with_name(facet, phrase):
     from dataclasses import replace
 
-    return replace(facet, subject_order=tuple(TOKEN.findall(re.sub(r"^(?:the|an?) ", "", phrase))))
+    return replace(facet, subject_order=tuple(TOKEN.findall(re.sub(r"^(?:the|an?|my|our|your|their) ", "", phrase))))
 
 
 def answer_required(instruction):

@@ -61,3 +61,39 @@ def test_period_is_a_price_qualifier_not_an_event_or_subject(text):
 ])
 def test_general_actions_are_not_properties(text):
     assert not question_gaps({"objective": text}, [], [], [])
+
+
+def covers(text, quote):
+    check = {"met": True, "criterion": text, "evidence_ids": ["a"]}
+    return not question_gaps(
+        {"objective": text, "success_criteria": [text]}, [check],
+        [{"id": "a", "url": "https://store.example", "quote": quote}],
+        [{"text": quote, "evidence_ids": ["a"]}],
+    )
+
+
+@pytest.mark.parametrize("lead", [
+    "I need to know", "I'd like to know", "Please tell me", "I would like to know",
+    "I want to know", "Could you tell me", "I’d like to find out",
+])
+@pytest.mark.parametrize("determiner", ["our", "my", "the"])
+def test_personal_requests_keep_the_named_fact_and_do_not_authorize_a_different_one(lead, determiner):
+    task = f"{lead} the weight of {determiner} Larch stand."
+    assert covers(task, "The Larch stand weighs 5 kg.")
+    assert not covers(task, "The Larch stand costs €57.")
+    assert not covers(task, "The Larch stand XL weighs 9 kg.")
+
+
+@pytest.mark.parametrize("request_text,valid,unrelated", [
+    ("opening days", "opens on weekends", "opens at 08:45"),
+    ("opening time", "opens at noon", "opens on Saturdays"),
+    ("closing time", "closes at 21:30", "closes on Friday"),
+    ("launch date", "launched on 15 July 2024", "launched in 2024"),
+    ("launch date", "launched on 2024-02-29", "launched on 2023-02-29"),
+    ("launch month", "launched in October", "launched in 2023"),
+    ("launch year", "launched in 1983", "launched in August"),
+])
+def test_factual_timing_has_the_requested_precision(request_text, valid, unrelated):
+    task = f"Provide the {request_text} of the Union line."
+    assert covers(task, f"The Union line {valid}.")
+    assert not covers(task, f"The Union line {unrelated}.")
