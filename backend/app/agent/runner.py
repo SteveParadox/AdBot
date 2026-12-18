@@ -1404,6 +1404,7 @@ class AgentRunner(Runner):
                         objective=self.objective, policy=self.policy, title_lookup=self.title_lookup_mode,
                         read_search=read_search, auto_search=auto_search, approved_posts=approved_posts,
                         attempts=self.memory.get("search_attempts", ()), openers=self.memory.get("search_openers", ()),
+                        restrictions=frozenset(self.memory.get("policy_restrictions", ())),
                         alternative=self.discovery_alternative,
                     )
                     terminal = None

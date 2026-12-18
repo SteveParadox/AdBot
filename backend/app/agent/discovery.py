@@ -440,20 +440,29 @@ def task_token_allowance(maximum, spent, *, fallback_reserve, primary, purpose=N
     return max(0, available - fallback), fallback, final
 
 
-_NEGATIVE_INPUT = r"\b(?:do\s+not|must\s+not|mustn['’]t|never|without|no|don['’]t|avoid)\s+"
+_NEGATIVE_INPUT = r"\b(?:do\s+not|must\s+not|mustn['’]t|never|without|no|don['’]t|avoid|refrain\s+from)\s+"
+# Only follow the denied operation through its own object. A separate
+# prohibition on sending mail or visiting a place must not suppress lookup.
+_OWNER = (
+    r"(?:(?:the|this|that|a|an|any|your|its|our|their|new|own|on-site|"
+    r"(?:web)?site(?:['’]s)?|page(?:['’]s)?|read[- ]only)\s+){0,6}"
+)
 _NO_FORM = re.compile(
     _NEGATIVE_INPUT
     + r"(?:(?:use|using|fill(?:ing)?(?:\s+out)?|complete|completing)\s+)?"
-    r"(?:(?:the|a|any|site|website)\s+)*(?:forms?|form input)\b", re.I,
+    + _OWNER + r"(?:forms?|form input)\b", re.I,
 )
 _NO_TEXT = re.compile(
-    _NEGATIVE_INPUT + r"(?:typ(?:e|ing)|enter(?:ing)?|input(?:ting)?|writ(?:e|ing))\s+"
-    r"(?:(?:any|the|new)\s+)*(?:text|data|information|anything|input)\b", re.I,
+    _NEGATIVE_INPUT + r"(?:typ(?:e|ing)\b|(?:enter(?:ing)?|input(?:ting)?|writ(?:e|ing))\s+"
+    r"(?:(?:in|into|on)\s+)?" + _OWNER +
+    r"(?:text|data|information|anything|input|fields?|values?|characters?|words?)\b)", re.I,
 )
 _NO_SEARCH = re.compile(
     _NEGATIVE_INPUT +
-    r"(?:(?:use|using|perform|performing|fill|filling)\s+)?(?:(?:the|a|any|site|website|read.only)\s+)*"
-    r"(?:search(?:es|ing|\s+bars?)?|forms?|form input|enter(?:ing)?\s+(?:text|data)|submit(?:ting)?|submissions?)\b",
+    r"(?:(?:use|using|perform(?:ing)?|fill(?:ing)?|run(?:ning)?|send(?:ing)?|enter(?:ing)?|"
+    r"input(?:ting)?|mak(?:e|ing)|execut(?:e|ing)|issu(?:e|ing)|open(?:ing)?)\s+"
+    r"(?:(?:in|into|out|through|via)\s+)?)?" + _OWNER +
+    r"(?:search(?:es|ing|box(?:es)?)?|quer(?:y|ies|ying)|forms?|form input|submit(?:ting)?|submissions?)\b",
     re.I,
 )
 MAX_SEARCH_ATTEMPTS = 8
@@ -521,7 +530,7 @@ def search_attempt_key(element, query, page_url=""):
     return action._replace(query="", fragment="").geturl() + identity + "\n" + " ".join(words(query))
 
 
-def search_candidate(observation, objective, policy, attempts, approved_posts=(), *, short_title=False):
+def search_candidate(observation, objective, policy, attempts, approved_posts=(), *, short_title=False, restrictions=()):
     query = objective_query(objective)
     if len(attempts) >= MAX_SEARCH_ATTEMPTS or not search_query_allowed(objective, query):
         return None
@@ -533,7 +542,10 @@ def search_candidate(observation, objective, policy, attempts, approved_posts=()
         if not search_control(element, approved_posts):
             continue
         try:
-            policy.check((element.get("form") or {}).get("action") or observation["url"])
+            action = (element.get("form") or {}).get("action") or observation["url"]
+            if canonical_url(action) in restrictions:
+                continue
+            policy.check(action)
             untried = [text for text in queries if search_attempt_key(element, text, observation["url"]) not in attempts]
         except ValueError:
             continue
@@ -545,19 +557,27 @@ def search_candidate(observation, objective, policy, attempts, approved_posts=()
     return None
 
 
-def search_opener(observation, policy, attempts):
+def opens_search(element):
+    """A narrowly named affordance, not a link that merely mentions search."""
+    return element.get("role") in {"link", "button"} and bool(
+        _SEARCH_OPENER.fullmatch(" ".join(words(element.get("name") or "")))
+    )
+
+
+def search_opener(observation, policy, attempts, *, restrictions=()):
     """Return a visible search affordance and a stable key for bounded discovery."""
     for element in observation.get("elements", []):
-        name = " ".join(words(element.get("name") or ""))
-        if (element.get("role") not in {"link", "button"} or not element.get("actionable")
+        if (not opens_search(element) or not element.get("actionable")
                 or element.get("visible") is False or element.get("form") or element.get("expanded")
-                or any(element.get(key) for key in ("disabled", "blocked_by_modal", "ambiguous", "sensitive"))
-                or not _SEARCH_OPENER.fullmatch(name)):
+                or any(element.get(key) for key in ("disabled", "blocked_by_modal", "ambiguous", "sensitive"))):
             continue
         href = element.get("href")
         try:
+            if canonical_url(href or observation["url"]) in restrictions:
+                continue
             if href:
                 policy.check(href)
+            name = " ".join(words(element.get("name") or ""))
             key = [destination_key(observation["url"]), element["role"], name, href]
         except ValueError:
             continue

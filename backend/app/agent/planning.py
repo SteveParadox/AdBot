@@ -633,6 +633,8 @@ def interaction_options(spec, options):
 
 def check_input_restrictions(decision, target, options):
     """Apply literal exclusions to both planned and live controls, including keyboard edits."""
+    from .discovery import opens_search
+
     action, role = decision.decision, target.get("role")
     key_edit = action == "PRESS_KEY" and decision.key not in {"Tab", "Shift+Tab", "Escape"}
     value_edit = action in {"TYPE", "SEARCH", "SET_SLIDER", "SET_CHECKED", "SELECT_OPTION"}
@@ -642,13 +644,13 @@ def check_input_restrictions(decision, target, options):
     text_role = role in {"textbox", "combobox", "searchbox", "spinbutton"}
     search = (role == "searchbox" or target.get("type") == "search" or form.get("search")
               or (target.get("search_interface") or {}).get("search_semantics"))
-    if options.get("block_search") and (action == "SEARCH" or search):
+    if options.get("block_search") and (action == "SEARCH" or search or opens_search(target)):
         raise PermissionError("Explicit task prohibition blocks site search")
     if options.get("block_forms") and (form or value_edit or text_role or role in {
         "checkbox", "radio", "switch", "option", "slider", "listbox",
     }):
         raise PermissionError("Explicit task prohibition blocks form input")
-    if options.get("block_text") and (action == "TYPE" or (key_edit and text_role)):
+    if options.get("block_text") and (action in {"TYPE", "SEARCH"} or (key_edit and text_role)):
         raise PermissionError("Explicit task prohibition blocks form input")
 
 
