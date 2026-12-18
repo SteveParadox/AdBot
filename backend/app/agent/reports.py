@@ -169,6 +169,8 @@ def propose(runner, spec, page, offers):
     candidate = frontier_candidate(memory.get("discovery_frontier", {}), page, runner.policy, memory["visited_urls"])
     if candidate and _safe_path(candidate.url):
         return candidate
+    if spec.multiple_sources and verified >= spec.count:
+        raise RuntimeError("The requested records came from only one source domain")
     if spec.multiple_pages and verified >= spec.count:
         raise RuntimeError("The requested records did not span multiple source pages")
     raise RuntimeError(f"Only {verified} of {spec.count} qualifying records verified on the available sources")

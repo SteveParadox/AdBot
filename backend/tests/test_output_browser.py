@@ -46,6 +46,7 @@ async def test_two_pages_from_one_origin_do_not_meet_two_sources(client, site): 
             "and Service. Prepare outreach drafts about Service. Do not send.")
     saved = await perform(client, site, task)
     assert saved["status"] == "failed" and saved["result"]["partial"]
+    assert "only one source domain" in saved["error_message"]
     assert not saved["result"]["report"]["drafts"]
     assert saved["result"]["report"]["source_families"] == 1
     assert len(saved["result"]["structured_records"]) == 2 and ("GET", "/next") in requests
