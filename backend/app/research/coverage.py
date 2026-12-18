@@ -16,6 +16,7 @@ from .ordering import order_request, ordered
 from .ranking import TOKEN, domain_group, supporting_lineages
 from .requirements import comparison_facets, fact_limits, facets, normalized, proposition, source_limit, terms
 from .statements import DENIAL, NEGATION, declared_status, statements
+from .table_fields import TableField
 
 
 _CONDITION = re.compile(r"\b(?:if|once|upon|after|before|during|whenever|when|until)\b", re.I)
@@ -50,6 +51,7 @@ class Part:
     reason: bool
     tentative: bool
     location: bool
+    field: TableField | None = None
 
     @cached_property
     def measures(self):
@@ -84,7 +86,16 @@ class Part:
         return self.negative == requested_denial
 
     def answers(self, facet, context):
-        if not self.about(facet, context) or not (facet.predicate - _PRICE) <= self.words:
+        if not self.about(facet, context):
+            return False
+        if self.field and not self.negative and not self.tentative:
+            if facet.kind == "output":
+                return self.field.output(facet)
+            if facet.kind == "count" and self.field.instances(facet):
+                return True
+            if facet.predicate & _PRICE and self.field.owner:
+                return self.field.price(facet)
+        if not (facet.predicate - _PRICE) <= self.words:
             return False
         if facet.kind == "reason" and (not self.reason or self.tentative):
             return False
@@ -153,8 +164,10 @@ class Part:
         return False
 
 
-def _parts(text):
-    for part in statements(text):
+def _parts(text, field=None):
+    # Do not split at a period inside a parenthesized field qualifier.
+    # The exact two-cell shape still has to pass the field-specific guard.
+    for part in ([text] if field else statements(text)):
         if "?" in part or _UNKNOWN.search(part):
             continue
         values = frozenset(quantities(part)) if NUMBER.search(part) else frozenset()
@@ -165,7 +178,7 @@ def _parts(text):
                        bool(_CONDITION.search(part)), values, terms(NUMBER.sub(" ", part)) if money else None,
                        bool(DENIAL.search(part) or NEGATION.search(part) or re.search(r"\b(?:never|no longer)\b", part, re.I)),
                        bool(_REASON.search(part)), bool(_TENTATIVE.search(part)),
-                       any(not event_time(m[1]) for m in _WHERE.finditer(part)))
+                       any(not event_time(m[1]) for m in _WHERE.finditer(part)), field)
 
 
 def _context(row):
@@ -180,7 +193,12 @@ def _context(row):
 
 def passages(evidence):
     """Parse once per bounded evidence window, independent of the number of criteria."""
-    return {key: (_context(row), tuple(_parts(row["quote"]))) for key, row in evidence.items()}
+    result = {}
+    for key, row in evidence.items():
+        field = TableField.read(row)
+        context = terms(field.owner) if field and field.owner else _context(row)
+        result[key] = context, tuple(_parts(row["quote"], field))
+    return result
 
 
 def facet_hits(facet, excerpts):
@@ -342,6 +360,11 @@ def _witnesses(facet, pairs, *, corroborate):
                     if facet.kind == "proposition":
                         if part.denies(facet) != proposal.denies(facet):
                             continue
+                    elif facet.kind == "output" and proposal.field and part.field == proposal.field:
+                        # The name can share every word with the result
+                        # ("center() Center..."). Agreement must include
+                        # the entire signature and its literal description.
+                        overlap = {proposal.field.label}
                     elif not overlap:
                         continue
                     if direct and part.answers(facet, context):

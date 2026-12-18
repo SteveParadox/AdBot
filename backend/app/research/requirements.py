@@ -175,6 +175,7 @@ class Facet:
     auxiliary: str = ""
     amounts: frozenset = frozenset()
     status: tuple = ()
+    parent: frozenset[str] = frozenset()
 
 
 def _facet(subject, label, question, auxiliary=""):
@@ -230,6 +231,9 @@ def _broad(clause, previous):
     if re.fullmatch(r"(?:explain|provide|give) (?:the )?(?:evidence|reasons?|basis|justification) "
                     r"(?:for|behind) (?:the )?(?:ranking|order|recommendation)", text):
         return [Facet(frozenset(), frozenset(), kind="reason")]
+    if match := re.fullmatch(r"(?:research |identify |find )?which (?:function|method|routine|operator) "
+                             r"(returns|computes|produces|calculates) (?:the |an? )?(.+)", text):
+        return [Facet(terms(match[2]), terms(match[1]), kind="output", order=tuple(match[2].split()))]
     if match := re.fullmatch(rf"(?:research |identify |find )?which \w+ ((?!{_AUX}\b)\w+(?:s|ed) .+)", text):
         # The answer supplies the name. The stated operation and object
         # must appear in the selected assertion and its own evidence.
@@ -279,7 +283,7 @@ def _parse(clause, previous):
     if question == "how many":
         count = re.match(r"(.+?) (?:do|does|did|are|is|were|was) (.+)$", body)
         if count:
-            return [_facet(terms(count[2]) or previous, count[1], question)]
+            return [Facet(terms(count[2]) or previous, terms(count[1]), numeric=True, kind="count", parent=previous)]
     pair = re.match(r"(.+?) (?:of|for|at) (.+)$", body)
     if pair and question not in {"where", "when"}:
         subject = terms(pair[2]) or previous

@@ -11,11 +11,20 @@ def digest(value):
 
 
 FIELD_CONTEXT = ("heading", "source_title", "row", "extraction_method", "record_subject")
+CELL_CONTEXT = ("table_label", "table_value", "table_owner")
+
+
+def observed_context(row):
+    """Keep pre-cell receipts valid, bind all three new fields together."""
+    keys = FIELD_CONTEXT
+    if any(key in row for key in CELL_CONTEXT):
+        keys += CELL_CONTEXT
+    return tuple(row.get(k) for k in keys)
 
 
 def provenance(row):
     """Label/value rows rely on observed field context as well as literal text."""
-    return tuple(row.get(k) for k in ("step_id", "url", "quote", *FIELD_CONTEXT))
+    return (row.get("step_id"), row.get("url"), row.get("quote"), *observed_context(row))
 
 
 def publication(claims, evidence):

@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 
 from ..document_status import usable_document
 from ..research.comparison import comparison_number_supported as comparison_number_supported
+from .review_protocol import CELL_CONTEXT
 from .routing import semantic_terms, words
 
 
@@ -42,12 +43,63 @@ READ_RESEARCH = r"""(query) => {
    }
  }
  const roots = [root];
+ // A key/value can omit its subject only in a single, bounded property
+ // table owned by a visible, independently titled record. A running
+ // heading outside the record never supplies ownership.
+ const owners = new WeakMap();
+ const primary = table => {
+   if (!table || !table.matches('article > table,main > table,[role=main] > table') ||
+       table.matches('[aria-label],[aria-labelledby],[summary]') || table.caption ||
+       table.rows.length < 2 || table.rows.length > 128) return '';
+   const record = table.parentElement;
+   if (record.closest('li,[role=listitem]') || record.querySelectorAll('table').length !== 1 ||
+       record.querySelector('article,[role=article]')) return '';
+   const titles=record.querySelectorAll('h1,[role=heading][aria-level="1"]');
+   if (titles.length !== 1 || !titles[0].getClientRects().length ||
+       getComputedStyle(titles[0]).visibility !== 'visible' ||
+       !(titles[0].compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING)) return '';
+   const name=label(titles[0]).replace(/\s+/g,' ');
+   const title=document.title.replace(/\s+/g,' ').trim();
+   if (!name || !title.startsWith(name) || !/^(?:$|\s*[-–—|·:»])/.test(title.slice(name.length))) return '';
+   const fields = new Set();
+   for (const row of table.rows) {
+     const [key,value]=row.cells;
+     if (row.cells.length!==2 || !key.matches('th:not([scope]),th[scope=row]') || !value.matches('td') ||
+         row.closest(excluded) || [...row.cells].some(c=>c.colSpan!==1 || c.rowSpan!==1)) return '';
+     const field=label(key).toLowerCase();
+     if (!field || fields.has(field)) return '';
+     fields.add(field);
+   }
+   return name;
+ };
+ const cells = (node, heading, quote) => {
+   if (!node.matches('tr') || node.cells.length !== 2 || quote.length>320) return null;
+   const [key,value]=node.cells;
+   if (!value.matches('td') || node.querySelector('table') ||
+       [...node.cells].some(c=>c.colSpan!==1 || c.rowSpan!==1 || !c.getClientRects().length ||
+         getComputedStyle(c).visibility!=='visible')) return null;
+   const left=label(key).replace(/\s+/g,' '), right=label(value).replace(/\s+/g,' ');
+   if (!left || !right || left+' '+right!==quote) return null;
+   const table=node.closest('table');
+   if (!table) return null;
+   if (!owners.has(table)) owners.set(table,primary(table));
+   let owner=owners.get(table);
+   // A named subsection may introduce a different entity. A generic
+   // section title is acceptable when its qualifier is itself a field
+   // family in this table, never solely on the page title.
+   if (owner && heading !== owner) {
+     const section=/^(?:(\S+) )?(?:details|properties|information|specifications|attributes|facts|measurements)$/i.exec(heading);
+     if (!section || (section[1] && ![...table.rows].some(row=>
+         label(row.cells[0]).toLowerCase().startsWith(section[1].toLowerCase()+' ')))) owner='';
+   }
+   return {table_label:left,table_value:right,table_owner:owner};
+ };
  const snippets = new Map();
  const wanted = new Set(query);
  const words = text => new Set(text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []);
  const hits = text => [...words(text)].filter(term => wanted.has(term)).length;
  const remember = (heading, quote, row, location='', method='rendered_dom', item=null) => {
-   const key = (item?.item_name || heading) + '\0' + quote;
+   const key = (item?.item_name || item?.table_owner || heading) + '\0' + quote;
    if (snippets.has(key)) return;
    const score = hits(quote)*4 + hits(heading);
    if (snippets.size >= 96) {
@@ -110,8 +162,9 @@ READ_RESEARCH = r"""(query) => {
        const owned = subjectCard && !start && node.matches('p') &&
          node.closest('article,li,[role=listitem]') === subjectCard &&
          node === subjectCard.querySelector('p') && item?.item_name === heading;
+       const field = row && !start && !item ? cells(node, heading, excerpt) : null;
        remember(heading, excerpt, row, `root:${ri}/block:${scanned}/offset:${start}`, 'rendered_dom',
-         owned ? {...item, record_subject:heading} : item);
+         owned ? {...item, record_subject:heading} : field || item);
      }
    }
  }
@@ -373,7 +426,7 @@ def capture_evidence(observation, store, step_id, entities, criteria, *, max_rec
                       "entities": chunk["entities"], "heading": chunk["heading"],
                       "source_title": observation.get("title", ""),
                       **{key: chunk[key] for key in ("ranked_item", "collection_item", "item_name", "rank", "row",
-                                                    "record_subject") if key in chunk},
+                                                    "record_subject", *CELL_CONTEXT) if key in chunk},
                       "retrieved_at": time.time(), "content_fingerprint": hashlib.sha256(quote.encode()).hexdigest(),
                       "location": chunk.get("location", chunk.get("heading", "")),
                       "extraction_method": chunk.get("method", "rendered_dom"),

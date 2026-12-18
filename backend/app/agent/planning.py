@@ -324,12 +324,13 @@ def restore_contract(state, expected, maximum):
 
 
 def _source_digest(row):
-    from .review_protocol import FIELD_CONTEXT
+    from .review_protocol import observed_context
 
     # An assessment may change. The underlying observation cannot.
     values = [row.get(k) for k in ("id", "url", "source_url", "step_id", "quote", "record_id")]
-    if any(row.get(k) for k in FIELD_CONTEXT):
-        values.extend(row.get(k) for k in FIELD_CONTEXT)
+    context = observed_context(row)
+    if any(context):
+        values.extend(context)
     return hashlib.sha256(json.dumps(values, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
