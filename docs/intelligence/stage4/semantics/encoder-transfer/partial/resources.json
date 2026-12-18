@@ -1,0 +1,27 @@
+{
+  "mode": "archived_nli_fresh_reranking",
+  "assessed": 1008,
+  "usage": {
+    "asset": "membership-v1-f7a8bc7dd0922b01",
+    "pairs": 31,
+    "cache_hits": 0,
+    "tokens": 791,
+    "cpu_ms": 4051,
+    "elapsed_ms": 26769,
+    "unavailable": 0
+  },
+  "revision": "265851d9474b0e1c2dee0f282398db1045bdc85a",
+  "source_digests": {
+    "classification": "7a31b9d06fee8bb0468490105b0428d9f43b6cc2d0309261d90f26ff61cbac37",
+    "evidence_roles": "f68a6066d570c5d529639a8b9d9cebd27acc9a8adedb03a0108e3952fa2ae94b",
+    "membership": "8bdd80c5a03308879c06237818f45de76b859574ee4c0068e4f6c53453a75fc8",
+    "membership_calibration": "a3e58263101bcf4d8597886f21ab403a5df893b67acdafc9ae349a9267debde3",
+    "membership_rerank": "c58b3c44ff42c3cb552e1da1b824d38806daa08a4c8de678a14e04cc2e4a957d",
+    "membership_signals": "8ff28e4620c5744cb7355bbed15f13d1f6489516607bb36251b8eec26c1346f3",
+    "offline_nli": "81d6388001b0dd29c0aa544aa2908dc219d098efa75aa00bfce6706849b3d846",
+    "routing": "b7fda0f7d25593b4960df27981219c38e77dc630905410039c98fcacf0bb1db6"
+  },
+  "wall_s": 34.982337647998065,
+  "cpu_s": 5.358185985,
+  "rss_kib": 452564
+}
