@@ -106,6 +106,7 @@ async def test_shutdown_joins_each_owned_resource_in_order(phase, monkeypatch):
         await asyncio.gather(task, *resources, return_exceptions=True)
         await close_pool()
 
+
 @pytest.mark.parametrize("trigger", ["cancel", "signal"])
 async def test_shutdown_owns_claim_committed_before_delivery(client, target, agent_config, monkeypatch, trigger):  # noqa: F811
     job_id = new_task(client, target, mode="autonomous", memory_enabled=False)["id"]
@@ -187,3 +188,56 @@ async def test_stop_reaches_live_child_while_next_pickup_is_blocked(monkeypatch,
         result, = await asyncio.wait_for(asyncio.gather(main, return_exceptions=True), 5)
     assert len(attempts) == 2
     assert isinstance(result, asyncio.CancelledError) if trigger == "cancel" else result is None
+
+
+@pytest.mark.parametrize("phase", ["wakeup", "recovery", "policy"])
+async def test_signal_reaches_live_jobs_during_scheduler_waits(monkeypatch, phase):
+    loop = asyncio.get_running_loop()
+    started, blocked, stopped = asyncio.Event(), asyncio.Event(), asyncio.Event()
+    signals = isolate_scheduler(monkeypatch)
+    release = threading.Event()
+    wakeup = asyncio.Event()
+
+    def pause(name):
+        if phase == name and started.is_set():
+            loop.call_soon_threadsafe(blocked.set)
+            assert release.wait(10)
+
+    async def hold(*args, **kwargs):
+        started.set()
+        try:
+            await asyncio.Event().wait()
+        finally:
+            stopped.set()
+
+    class RedisStub:
+        async def ping(self):
+            pass
+
+        async def blpop(self, *args, **kwargs):
+            await started.wait()
+            if phase == "wakeup":
+                blocked.set()
+                await wakeup.wait()
+
+        async def aclose(self):
+            pass
+
+    monkeypatch.setattr(settings(), "redis_url", "redis://fixture.invalid")
+    monkeypatch.setattr(Redis, "from_url", lambda url: RedisStub())
+    monkeypatch.setattr(worker, "recover_expired", lambda: pause("recovery"))
+    monkeypatch.setattr(worker, "claim", lambda: ("fixture", "assignment"))
+    monkeypatch.setattr(worker, "execute", hold)
+    monkeypatch.setattr(automation, "get_policy", lambda: pause("policy") or SimpleNamespace(concurrency=1))
+    main = asyncio.create_task(worker.main())
+    try:
+        await asyncio.wait_for(blocked.wait(), 5)
+        signals[0]()
+        signals[1]()
+        await asyncio.wait_for(stopped.wait(), 1)
+        if phase != "wakeup":
+            assert not main.done()
+    finally:
+        release.set()
+        wakeup.set()
+        assert await asyncio.wait_for(main, 5) is None
