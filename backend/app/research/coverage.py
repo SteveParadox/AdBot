@@ -71,10 +71,13 @@ class Part:
     def about(self, facet, context):
         if facet.kind == "unresolved" or not facet.subject <= self.words | context:
             return False
-        if (not facet.subject <= self.words and self.field_label
-                and self.field_label - facet.predicate - facet.subject):
+        if not facet.subject <= self.words and self.field_label:
             # A field label can name a different entity under a page heading.
-            return False
+            # The parser keeps calendar precision separately from the
+            # event predicate. That part of the label belongs to the field.
+            extra = self.field_label - facet.predicate - facet.subject
+            if extra and not (facet.temporal and extra <= terms(facet.kind)):
+                return False
         if facet.kind == "proposition":
             return self.asserts(facet)
         requested_denial = "not" in facet.subject or "not" in facet.predicate
