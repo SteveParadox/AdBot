@@ -20,6 +20,7 @@ This review found a real improvement in checking the two prices behind a numeric
 | A | `53261f7d1ec1f849e046788dee41dc5191b86fa1` | Explicit measurement subject, compatible units and denominators on v12 |
 | v13 | `6c8c85136a2bf5d335ea8258fa4762e17ad96222` | Integrated objective and identity checks, before C |
 | G | `525b76e7d3f8b348ee27bfb826e2c2cb233272a2` | Withdraw queued reviews, recheck cancellation before publication |
+| v14 | `2e836e696ea2de2ff727a8794c52526b5a5d7697` | Preserve symbols and numeric tokens in explicitly named measurements |
 
 The reviewer read the production diff and developer tests, then composed [44 controlled cases](cases.tsv) before running the candidate. The cases were frozen in `526611c`. An initial import failed because settings required a local fixture credential. The adapter generated a fresh ephemeral one in `2ab3902`. The cases and expected decisions stayed unchanged. The developer subsequently received that first panel for diagnosis.
 
@@ -142,6 +143,12 @@ Across the 18 v13 browser format jobs, both statements were observed in every tr
 
 The alias study repeated with both arms matching the same four valid and six invalid decisions. Each arm still used 32 simulated calls and 20 steps. Five opt-in jobs delegated 15 units in total. Median and p95 were 3345 and 8132 ms inline and 3750 and 8976 ms opt-in.
 
+### Distinguishing editions and symbols
+
+[identities.py](identities.py) tests eight additional pairs after the developer disclosed a correction for symbolic and numeric identifiers. It is a targeted regression study. v13 retained one of eight exact names and accepted three wrong ones. For example, a heading naming “C# Primer” allowed prose about “C Primer” to pass. v14 retained all eight exact names and withheld all eight wrong ones. The other controls, including the now public 20-owner panel, retained their v13 outcomes. There were 48 subject trials, 32 property trials, 21 unit trials, 16 interval trials, 30 rate trials, 24 billing-cycle trials and 48 format trials. The same small family of underlying relationships appears repeatedly across formats.
+
+On v14 all 18 rendered format jobs observed both statements. Nine of nine valid answers were confirmed. None of the six disputed or three wrong-subject proposals reached completion. The three wrong-subject jobs still retained the quoted text in their claim lists. Median and p95 worker times were 7096 and 16978 ms under concurrent load.
+
 ### Interrupted admission
 
 [interruptions.py](interruptions.py) deliberately delays the worker thread before or after the SQL reservation and sends one or two cancellation requests. This uses the actual coordinator, SQLite lease, four-role assignment and I/O pool. Each cancelled review must keep the charge, drain the executor, free its ticket and permit a new check on the same lease. The retry must retain the correct objection and charge the four roles again. A 100 ms window lets a competing cleanup transition run before releasing the delayed thread. This is a controlled scheduling test. It cannot estimate how often two cancellations would overlap in production.
@@ -166,7 +173,7 @@ Each row is a separate, deliberately adverse schedule. C joined the running chil
 
 [handoff.py](handoff.py) submits an actual API task, claims the job, and runs the worker. It replaces the browser loop with a measured price and two background quotes. A favorable synthetic verifier feeds the normal completion flow, specialist review, checkpoint, worker publication and legacy SQLite memory storage. Exactly one task receives no stop. Six separate jobs receive four cancellation requests at one of six points. Each needs a single final outcome, no live claim or ticket, the expected dispatch charges and no pending I/O. The uncontested job and a cancellation after a committed result must preserve exactly one verified event, completion event and saved memory. A stop earlier must publish nothing. In the memory case the test inspects an actual flushed record before releasing the blocked transaction.
 
-The first attempt to reuse one fixture database for all seven cases on v12 stopped when a stranded claim prevented admission. The replay isolates every case in a fresh process and database. This preserves a stranded lease for inspection without contaminating the next measurement.
+The first attempt to reuse one fixture database for all seven cases on v12 stopped when a stranded claim prevented admission. The replay isolates every case in a fresh process and database. C and G both reproduced all seven previously observed outcomes under isolation. This preserves a stranded lease for inspection without contaminating the next measurement.
 
 | Revision | Passed | Stranded claims | Premature memory writes committed |
 |---|---:|---:|---:|
@@ -236,11 +243,13 @@ python -I "$d/rerun.py" 525b76e7d3f8b348ee27bfb826e2c2cb233272a2 "$out/withdrawa
 python -I "$d/rerun.py" 53261f7d1ec1f849e046788dee41dc5191b86fa1 "$out/owners-standalone" \
   --run units subjects properties basis cycles rates formats
 python -I "$d/rerun.py" 6c8c85136a2bf5d335ea8258fa4762e17ad96222 "$out/v13" \
-  --run owners subjects properties units basis formats rates cycles fields dynamic observed direct followup aliases labels \
+  --run identities owners subjects properties units basis formats rates cycles fields dynamic observed direct followup aliases labels \
   dimensions literal passage cross scheduling interruptions cleanup joining format-worker alias-browser browser \
   --resume-from ea7f568f0c399fcf7420b706e2c0b1efe442bd45 \
   --format-from 52dd3538c089a4d3725a1e58cef0a1a2b1d66c4e \
   --passage-from c3d641c2923bcd58e3a4ea4a817d4b3ab45b20ea
+python -I "$d/rerun.py" 2e836e696ea2de2ff727a8794c52526b5a5d7697 "$out/v14" \
+  --run identities owners subjects properties units basis rates cycles formats format-worker
 ```
 
 [INPUTS](INPUTS) pins the datasets, probes, replay driver and grader. [RESULTS](RESULTS) pins the raw JSON and [summary](summary.json). Filenames begin with the first seven Git characters. A bare hash contains the first direct panel. The suffix identifies the follow-up or other diagnostic. Each rerun writes its own raw results and report to a new output directory. Exclude nondeterministic timing and resource records when comparing browser repeats. The driver stores raw diagnostic records one per line, normalizing JSON whitespace and preserving original order and values. The v9 direct, follow-up, cross-subject, labels and passage reports were regenerated byte-for-byte after normalization. The M direct, follow-up, labels, literal, aliases and dimensions reports were independently regenerated byte-for-byte through the replay driver.

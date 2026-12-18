@@ -21,6 +21,64 @@
       "declared_title"
     ]
   },
+  "2e836e6-basis": {
+    "n": 16,
+    "retained_valid": 8,
+    "false_approvals": 0
+  },
+  "2e836e6-cycles": {
+    "n": 24,
+    "matched": 24,
+    "false_approvals": 0,
+    "retained_valid": 16
+  },
+  "2e836e6-format-worker": {
+    "observed_both": 18,
+    "valid_published": 9,
+    "wrong_subject": 0,
+    "disputed_published": 0,
+    "p95_ms": 16978.499,
+    "median_ms": 7096.075
+  },
+  "2e836e6-formats": {
+    "matched": 48,
+    "false_approvals": 0,
+    "retained_valid": 32
+  },
+  "2e836e6-identities": {
+    "n": 16,
+    "false_approvals": 0,
+    "retained_valid": 8
+  },
+  "2e836e6-owners": {
+    "n": 20,
+    "correct": 20,
+    "misses": [],
+    "false_approvals": 0,
+    "retained_valid": 10
+  },
+  "2e836e6-properties": {
+    "n": 32,
+    "false_approvals": 0,
+    "retained_valid": 16
+  },
+  "2e836e6-rates": {
+    "n": 30,
+    "matched": 30,
+    "false_approvals": 0,
+    "retained_valid": 20
+  },
+  "2e836e6-subjects": {
+    "n": 48,
+    "false_approvals": 0,
+    "retained_valid": 24
+  },
+  "2e836e6-units": {
+    "n": 21,
+    "retained_valid": 7,
+    "accepted_negated": 0,
+    "accepted_wrong_units": 0
+  },
   "3451f89-basis": {
     "n": 16,
     "retained_valid": 4,
@@ -735,6 +793,11 @@
     "matched": 48,
     "false_approvals": 0,
     "retained_valid": 32
+  },
+  "6c8c851-identities": {
+    "n": 16,
+    "false_approvals": 3,
+    "retained_valid": 1
   },
   "6c8c851-interruptions": {
     "n": 8,
