@@ -60,6 +60,8 @@ class FieldReview:
         for key, target in fields.items():
             if checkpoint:
                 checkpoint()
+            if len(contrary) >= 4:
+                return contrary
             if invalid_calendar_field(target.quote):
                 contrary[key] = "invalid_calendar_date"
                 continue

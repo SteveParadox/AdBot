@@ -323,3 +323,19 @@ async def test_calendar_fields_retain_subject_and_attribute_through_learning(cli
     approve(client, source)
     repeated = await attempt(client, browser, site, anomalous, "training")
     assert repeated["terminal"] == "failed" and "reviewed_field_skill" not in repeated["origins"]
+
+
+async def test_unambiguous_named_dates_still_face_calendar_review_on_fallback(client, lab):  # noqa: F811
+    create, browser = lab
+    site = create()
+    case = Case("annual", "Inspection date", "East Gate", "2025-06-03",
+                "West Gate", "29 February 2024", "March 4, 2025")
+    assert (await attempt(client, browser, site, case, "training"))["verified"]
+    source, = query(client, site)
+    approve(client, source)
+    # The companion is Previous inspection: 2025-01-01 in each document.
+    for mode in ("memory_off", "approved"):
+        result = await attempt(client, browser, site, case, mode)
+        assert result["terminal"] == "failed" and "reviewed_field_skill" not in result["origins"]
+    clean = await attempt(client, browser, site, case, "format_change")
+    assert clean["verified"] and clean["calls"] == ["synthesize", "verify"]
