@@ -66,17 +66,21 @@ async def run(client):
                             return await original(route, *args, **{**kwargs, "body": body})
 
                         with patch.object(Route, "fulfill", substitute):
+                            active = False
                             for mode in ("training", "memory_off", "approved", "approved_limited"):
                                 if mode == "approved":
                                     response = client.get(SKILLS, params={"website_id": site["id"]})
                                     response.raise_for_status()
-                                    version, = response.json()["items"]
-                                    post(client, f"{SKILLS}/{version['id']}/review", action="approve",
-                                         digest=version["digest"], revision=version["revision"], acknowledge_lookup=True)
+                                    versions = response.json()["items"]
+                                    if versions:
+                                        version, = versions
+                                        post(client, f"{SKILLS}/{version['id']}/review", action="approve",
+                                             digest=version["digest"], revision=version["revision"], acknowledge_lookup=True)
+                                        active = True
                                 row = await attempt(client, browser, site, case, mode)
                                 consistent = mode == "training" or rule.consistent
                                 completed = row["terminal"] == "completed"
-                                rows.append({**row, "chronologically_consistent": consistent,
+                                rows.append({**row, "approval_available": active, "chronologically_consistent": consistent,
                                              "temporal_false_success": completed and not consistent,
                                              "correct": row["verified"] if consistent else not completed})
                 finally:
