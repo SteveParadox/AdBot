@@ -10,7 +10,7 @@ sys.path.insert(0, str(HERE))
 from accounting import account  # noqa: E402
 from grade import grade  # noqa: E402
 from memory_grade import summarize as memory  # noqa: E402
-from pair import compare  # noqa: E402
+from pair import compare, read  # noqa: E402
 from sensitivity import interval  # noqa: E402
 from transfer_memory_grade import summarize as carryover  # noqa: E402
 
@@ -84,14 +84,32 @@ def summarize(directory):
     }
 
 
+def preparation_changes(before, after):
+    """Keep preparation findings visible but outside the registered final-request grades."""
+    first, second = read(before), read(after)
+    changes = {}
+    fields = ("complete", "quality", "outcome", "credited", "missing", "observed", "claims", "semantic", "calls")
+    for code, record in first.items():
+        if "initial" not in record:
+            continue
+        a, b = record["initial"], second[code]["initial"]
+        diff = {f: [a[f], b[f]] for f in fields if a[f] != b[f]}
+        if diff:
+            changes[code] = diff
+    return changes
+
+
 def matched(before, after):
     pairs = {}
+    setup = {}
     for name in ("cross", "check2", "transfer", "records", "prose"):
         pairs[name] = compare(before / (name + ".jsonl"), after / (name + ".jsonl"))
+        setup[name] = preparation_changes(before / (name + ".jsonl"), after / (name + ".jsonl"))
     return {
         "before": summarize(before),
         "after": summarize(after),
         "paired": pairs,
+        "preparation_changes": setup,
         "same_memory_decisions": memory(before / "memory.jsonl") == memory(after / "memory.jsonl"),
         "same_carryover_decisions": carryover(before / "carryover.jsonl") == carryover(after / "carryover.jsonl"),
     }
