@@ -137,15 +137,22 @@ def source_names(destination):
 
 
 def source_identity(destination, label, url):
-    """Match one complete identity. A URL suffix can corroborate, never supply missing words."""
+    """Require one complete identity. A shorter suffix can only corroborate."""
     full, short = source_names(destination)
     if not full:
         return "conflict"
     name = source_names(label)[0]
     leaf = unquote(urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1])
     path = source_names(re.sub(r"\.html?$", "", leaf, flags=re.I))[0]
-    if name == full and path and full[-len(path):] == path:
+    if any(value == full and other and full[-len(other):] == other
+           for value, other in ((name, path), (path, name))):
         return "full"
+    # A bare edition or version can disagree with the full name without
+    # sharing a single token. Keep this check symmetric across both surfaces.
+    if any(re.search(r"\d", word) for word in full) and any(
+        re.search(r"\d", word) and word not in full for word in (*name, *path)
+    ):
+        return "conflict"
     if any(set(part).intersection(short) and part not in (short, full) for part in (name, path)):
         return "conflict"
     if full in (name, path):
