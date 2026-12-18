@@ -17,7 +17,7 @@ _UNIT = "(?:" + "|".join(word for word, n in _SMALL.items() if 0 < n < 10) + ")"
 _SUB = "(?:" + "|".join(_TENS) + ")"
 _SUB = rf"(?:{_SUB}(?:[ -]{_UNIT})?|{'|'.join(_SMALL)})"
 _GROUP = rf"(?:(?:{_UNIT}|a) hundred(?: (?:and )?{_SUB})?|{_SUB})"
-_NUMBER = rf"(?:\d{{1,3}}(?:,\d{{3}})+|\d{{1,12}}|{_GROUP} thousand(?: (?:and )?{_GROUP})?|{_GROUP})\b"
+COUNT_PATTERN = rf"(?:\d{{1,3}}(?:,\d{{3}})+|\d{{1,12}}|{_GROUP} thousand(?: (?:and )?{_GROUP})?|{_GROUP})\b"
 _REQUEST = re.compile(
     r"(?:\b(?P<verb>list|collect|identify|extract|return|show|gather|find|provide|give|locate|compile|include|"
     r"verify|retrieve|obtain|supply|enumerate|contain|contains|comprise|require|deliver|output|what are|which are)\s+|"
@@ -26,14 +26,14 @@ _REQUEST = re.compile(
     r"(?:(?:a|the|all) )?(?:(?:first|top|best|next) )?"
     r"(?:(?P<op>at least|no fewer than|a minimum of|minimum of|exactly|up to|at most|no more than|"
     r"a maximum of|maximum of|more than|fewer than|less than|between|from) )?"
-    rf"(?P<value>{_NUMBER})(?!\.\d)"
+    rf"(?P<value>{COUNT_PATTERN})(?!\.\d)"
 )
-_RANGE = re.compile(rf"(?: (and|to|through) | *[-–—] *)(?P<value>{_NUMBER})")
+_RANGE = re.compile(rf"(?: (and|to|through) | *[-–—] *)(?P<value>{COUNT_PATTERN})")
 _SUFFIX = re.compile(r"(?: or (more|fewer|less)\b|\+)")
-_ALTERNATE = re.compile(rf" (?:or|and) {_NUMBER}")
+_ALTERNATE = re.compile(rf" (?:or|and) {COUNT_PATTERN}")
 _DISTRIBUTED = re.compile(
     rf"\b(?:each (?:with|having|including)|per (?:\w+ )?|from|across) "
-    rf"(?:(?:exactly|at least|at most) )?{_NUMBER} +(\w+)"
+    rf"(?:(?:exactly|at least|at most) )?{COUNT_PATTERN} +(\w+)"
 )
 _MEASURE = re.compile(
     r"(?:years?|months?|weeks?|days?|hours?|minutes?|seconds?|percent|am|pm|km|kg|miles?|meters?|"
