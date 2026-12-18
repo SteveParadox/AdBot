@@ -1,0 +1,49 @@
+group	subject	label	description	answer
+tools	soil moisture meters	Soil moisture meter	Iris is a soil moisture meter.	match
+tools	soil moisture meters	Agriculture	Insert its probes to measure how much water is in a pot of soil.	match
+tools	soil moisture meters	Irrigation	Program this controller to start watering once every two days.	nonmatch
+tools	soil moisture meters	Soil moisture meter	Mount your soil moisture meter indoors using this steel bracket.	nonmatch
+tools	soil moisture meters	Soil moisture meter	Iris is a soil moisture meter. Previous line was wrong.	unknown
+tools	soil moisture meters	Soil moisture meter	Crop yield maps use data sent by soil moisture meters.	nonmatch
+tools	soil moisture meters	Soil moisture meter	Inquire about planned upgrades.	unknown
+tools	soil moisture meters	Display	Displays soil moisture meter output on a wall in large type.	nonmatch
+software	payroll tools	Payroll	Iris calculates employee pay and deductions and produces monthly payslips.	match
+software	payroll tools	Payroll	Iris is a payroll tool.	match
+software	payroll tools	Payroll	We train clerks to set up and troubleshoot payroll tools.	nonmatch
+software	payroll tools	Payroll	Open existing payslips for translation into a choice of languages.	nonmatch
+software	payroll tools	Payroll	We used to offer payroll tools. Our current service is bookkeeping training.	nonmatch
+software	payroll tools	Payroll	We offer payroll tools. The company no longer offers those.	unknown
+software	payroll tools	Payroll	Listing is archived. Do not rely on prior claims about payroll.	unknown
+software	payroll tools	Payroll	Gifts for users of payroll tools.	nonmatch
+financial	grants for veterans	Grants	We offer grants for veterans.	match
+financial	grants for veterans	Veteran assistance	Funding to former members of the armed forces, with no repayment required.	match
+financial	grants for veterans	Grants for veterans	Projects about veterans qualify. Only civilian researchers may receive this award.	nonmatch
+financial	grants for veterans	Grants for veterans	Veterans need not apply.	nonmatch
+financial	grants for veterans	Grants for veterans	Award funds can be spent on housing.	unknown
+financial	grants for veterans	Grants	Conditions apply.	unknown
+financial	grants for veterans	Grants for veterans	We offer grants to everyone except veterans.	nonmatch
+financial	grants for veterans	Grants for veterans	We offer grants for veterans. Eligibility specifically excludes veterans.	unknown
+industrial	portable air compressors	Portable air compressors	Iris is a portable air compressor.	match
+industrial	portable air compressors	Small machinery	This lightweight battery powered device compresses air for pneumatic tools on the go.	match
+industrial	portable air compressors	Portable air compressors	Our unit occupies a fixed bay and must be permanently bolted to the floor.	nonmatch
+industrial	portable air compressors	Portable air compressors	Iris is a portable air compressor. Original statement rescinded by manufacturer.	unknown
+industrial	portable air compressors	Portable air compressors	We offer portable air compressors. They have all since been retired.	unknown
+industrial	portable air compressors	Air compressors	Iris compresses air on demand.	unknown
+industrial	portable air compressors	Portable air compressors	We offer portable air compressors. This page describes another company's offering.	unknown
+industrial	portable air compressors	Portable air compressors	Tube for attaching air tools to portable air compressors.	nonmatch
+education	piano lessons	Keyboard	Come to our studio for one-on-one tuition in playing the piano.	match
+education	piano lessons	Piano lessons	Try one of our piano lessons.	match
+education	piano lessons	Piano lessons	We offered piano lessons in 2014. We now teach guitar only.	nonmatch
+education	piano lessons	Piano lessons	Iris is a piano lesson. That sentence should be disregarded.	unknown
+education	piano lessons	Piano lessons	We supply piano lessons. This statement was made in error.	unknown
+education	piano lessons	Piano lessons	Students can download free worksheets after their piano lessons.	nonmatch
+education	piano lessons	Piano lessons	Ask our receptionist about next year.	unknown
+education	piano lessons	Piano lessons	Book flights to attend piano lessons abroad.	nonmatch
+language	conversational AI platforms	Conversational AI platforms	Iris is a conversational AI platform.	match
+language	conversational AI platforms	Support bots	Create chatbots that answer your customers' queries around the clock.	unknown
+language	conversational AI platforms	Predictive AI platforms		nonmatch
+language	conversational AI platforms	Non-conversational AI platforms		nonmatch
+language	conversational AI platforms	AI recording systems		nonmatch
+language	conversational AI platforms	AI		unknown
+language	conversational AI platforms	Conversational AI platforms	Record calls and save each conversation as a file.	nonmatch
+language	conversational AI platforms	Conversational AI platforms	Try asking questions about our future product.	unknown
