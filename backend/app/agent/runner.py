@@ -621,6 +621,13 @@ class AgentRunner(Runner):
             problems.extend("Insufficient subject coverage: " + check.criterion[:160]
                             for check in checks if check.criterion not in claim_checks
                             and not self.research_check_supported(check, verification_ids))
+        elif not enumeration:
+            from .answer_scope import approved_claims, question_gaps
+
+            contract = {"objective": self.objective, "success_criteria": self.options.get("success_criteria", [])}
+            gaps = question_gaps(contract, [c.model_dump() for c in checks], evidence.values(),
+                                 approved_claims(decision.claims, checks, claim_checks))
+            problems.extend("Missing evidence for requested topic: " + gap for gap in gaps)
         valid = not problems
         if structured:
             proof_ids = {identifier for identifier in evidence if identifier.startswith("capture-")}

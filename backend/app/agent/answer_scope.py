@@ -4,6 +4,8 @@ Shared question and count checks operate on already reviewed statements.
 The agent additionally requires named verification checks and durable steps.
 """
 
+import re
+
 from ..research.coverage import answers_time, count_distinct, coverage_gaps, facet_hits, fact_audit, passages
 from ..research.requirements import fact_limits, facets, source_limit
 from .research import STOP, coverage, ranking_gap, research_terms
@@ -19,6 +21,30 @@ _FORMAT_WORDS = STOP | frozenset(
 def answers_question(objective, claims):
     """Retain timing checks for answers outside the research adapter."""
     return answers_time(objective, claims)
+
+
+def question_gaps(spec, checks, evidence, claims):
+    """Keep explicit questions binding even outside the preferred research route.
+
+    Workflow actions may have additional non-factual success checks. Only
+    their question clauses are independently assessed here. A verifier's
+    positive vote on the enclosing workflow cannot substitute for an answer.
+    """
+    objective = spec.get("objective", "")
+    questions = [text for text in dict.fromkeys([objective, *spec.get("success_criteria", ())])
+                 if re.search(r"\?(?:\s|$)", text)]
+    if not questions:
+        return [] if answers_question(objective, claims) else ["event_time"]
+    cited = {key for claim in claims for key in claim.get("evidence_ids", ())}
+    rows = {row["id"]: row for row in evidence if row["id"] in cited}
+    assigned = {check["criterion"]: set(check["evidence_ids"]) for check in checks
+                if check.get("met") and check.get("criterion")}
+    missing = []
+    for question in questions:
+        eligible = assigned.get(question, cited)
+        missing.extend(coverage_gaps(question, (), claims,
+                                     {key: row for key, row in rows.items() if key in eligible}))
+    return list(dict.fromkeys(missing))
 
 
 def _topics(text):
