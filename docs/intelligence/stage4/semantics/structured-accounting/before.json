@@ -1,0 +1,285 @@
+{
+  "revision": "f76215d29559acf5f8e92d7a3aefb38159c43579",
+  "python": "3.12.14",
+  "arms": [
+    {
+      "generation": "disabled",
+      "offline": "disabled",
+      "exhaustive": true,
+      "panel": "insufficient",
+      "attempts": [
+        {
+          "outcome": "ModelError AI provider is disabled",
+          "capture_calls": 2,
+          "job_calls": 4,
+          "rows": {
+            "Channel": "unknown",
+            "Icepack": "excluded"
+          }
+        },
+        {
+          "outcome": "ModelError AI provider is disabled",
+          "capture_calls": 3,
+          "job_calls": 5,
+          "rows": {
+            "Channel": "unknown",
+            "Icepack": "excluded"
+          }
+        }
+      ],
+      "checkpoints": [
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          5
+        ]
+      ],
+      "model_usage": {
+        "reported_input": 0,
+        "reported_output": 0,
+        "estimated_input": 0,
+        "estimated_output": 0,
+        "reasoning_tokens": 0,
+        "cached_tokens": 0
+      },
+      "local_usage": null,
+      "wall_ms": 2.94
+    },
+    {
+      "generation": "disabled",
+      "offline": "installed",
+      "exhaustive": true,
+      "panel": "insufficient",
+      "attempts": [
+        {
+          "outcome": "ModelError AI provider is disabled",
+          "capture_calls": 2,
+          "job_calls": 4,
+          "rows": {
+            "Channel": "unknown",
+            "Icepack": "excluded"
+          }
+        },
+        {
+          "outcome": "ModelError AI provider is disabled",
+          "capture_calls": 3,
+          "job_calls": 5,
+          "rows": {
+            "Channel": "unknown",
+            "Icepack": "excluded"
+          }
+        }
+      ],
+      "checkpoints": [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          5
+        ]
+      ],
+      "model_usage": {
+        "reported_input": 0,
+        "reported_output": 0,
+        "estimated_input": 0,
+        "estimated_output": 0,
+        "reasoning_tokens": 0,
+        "cached_tokens": 0
+      },
+      "local_usage": {
+        "asset": "membership-v1-f7a8bc7dd0922b01",
+        "policy": "membership-v5",
+        "pairs": 0,
+        "tokens": 0,
+        "elapsed_ms": 4,
+        "cpu_ms": 0,
+        "cache_hits": 0,
+        "reserved_pairs": 0,
+        "reserved_ms": 0,
+        "unavailable": 0,
+        "assessed": 2,
+        "abstained": 2
+      },
+      "wall_ms": 3.64
+    },
+    {
+      "generation": "disabled",
+      "offline": "disabled",
+      "exhaustive": false,
+      "panel": "insufficient",
+      "attempts": [
+        {
+          "outcome": "ModelError AI provider is disabled",
+          "capture_calls": 2,
+          "job_calls": 4,
+          "rows": {
+            "Channel": "unknown",
+            "Icepack": "excluded"
+          }
+        },
+        {
+          "outcome": "ModelError AI provider is disabled",
+          "capture_calls": 3,
+          "job_calls": 5,
+          "rows": {
+            "Channel": "unknown",
+            "Icepack": "excluded"
+          }
+        }
+      ],
+      "checkpoints": [
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          5
+        ]
+      ],
+      "model_usage": {
+        "reported_input": 0,
+        "reported_output": 0,
+        "estimated_input": 0,
+        "estimated_output": 0,
+        "reasoning_tokens": 0,
+        "cached_tokens": 0
+      },
+      "local_usage": null,
+      "wall_ms": 1.0
+    },
+    {
+      "generation": "local",
+      "offline": "disabled",
+      "exhaustive": true,
+      "panel": "aligned",
+      "attempts": [
+        {
+          "outcome": "ValueError Some records could not be classified against the requested entity",
+          "capture_calls": 1,
+          "job_calls": 3,
+          "rows": {
+            "Channel": "unknown",
+            "Icepack": "unknown"
+          }
+        },
+        {
+          "outcome": "ValueError Some records could not be classified against the requested entity",
+          "capture_calls": 1,
+          "job_calls": 3,
+          "rows": {
+            "Channel": "unknown",
+            "Icepack": "unknown"
+          }
+        }
+      ],
+      "checkpoints": [],
+      "model_usage": {
+        "reported_input": 0,
+        "reported_output": 0,
+        "estimated_input": 0,
+        "estimated_output": 0,
+        "reasoning_tokens": 0,
+        "cached_tokens": 0
+      },
+      "local_usage": null,
+      "wall_ms": 1.77
+    },
+    {
+      "generation": "local",
+      "offline": "installed",
+      "exhaustive": true,
+      "panel": "aligned",
+      "attempts": [
+        {
+          "outcome": "ValueError Some records could not be classified against the requested entity",
+          "capture_calls": 1,
+          "job_calls": 3,
+          "rows": {
+            "Channel": "unknown",
+            "Icepack": "unknown"
+          }
+        },
+        {
+          "outcome": "ValueError Some records could not be classified against the requested entity",
+          "capture_calls": 1,
+          "job_calls": 3,
+          "rows": {
+            "Channel": "unknown",
+            "Icepack": "unknown"
+          }
+        }
+      ],
+      "checkpoints": [],
+      "model_usage": {
+        "reported_input": 0,
+        "reported_output": 0,
+        "estimated_input": 0,
+        "estimated_output": 0,
+        "reasoning_tokens": 0,
+        "cached_tokens": 0
+      },
+      "local_usage": null,
+      "wall_ms": 1.61
+    },
+    {
+      "generation": "local",
+      "offline": "installed",
+      "exhaustive": true,
+      "panel": "disagreement",
+      "attempts": [
+        {
+          "outcome": "ValueError Some records could not be classified against the requested entity",
+          "capture_calls": 1,
+          "job_calls": 3,
+          "rows": {
+            "Channel": "unknown",
+            "Icepack": "unknown"
+          }
+        },
+        {
+          "outcome": "ValueError Some records could not be classified against the requested entity",
+          "capture_calls": 1,
+          "job_calls": 3,
+          "rows": {
+            "Channel": "unknown",
+            "Icepack": "unknown"
+          }
+        }
+      ],
+      "checkpoints": [],
+      "model_usage": {
+        "reported_input": 0,
+        "reported_output": 0,
+        "estimated_input": 0,
+        "estimated_output": 0,
+        "reasoning_tokens": 0,
+        "cached_tokens": 0
+      },
+      "local_usage": null,
+      "wall_ms": 1.63
+    }
+  ],
+  "process_peak_rss_linux_kib": 87424
+}
