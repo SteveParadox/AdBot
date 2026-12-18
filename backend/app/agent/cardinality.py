@@ -7,6 +7,7 @@ from dataclasses import dataclass
 import re
 from unicodedata import normalize
 
+from ..research.integrity import UNITS
 from ..research.periods import calendar_adjunct
 
 
@@ -63,6 +64,24 @@ _PRICE_BASIS = re.compile(
     r"|[$£€]\d+(?:\.\d+)?)$"
 )
 _DENOMINATOR = re.compile(r"(?:unit|item|person|user|seat|gram|kilogram|litre|liter)s?\b")
+# Keep countable nouns out of scalar predicates. Supplement the shared
+# measurement grammar with named SI derived units. Scale words alone do
+# not say what is being counted.
+_SCALAR_UNIT = (
+    rf"(?!(?:thousand|million|billion|trillion)\b)(?:{UNITS}|"
+    r"(?:radian|steradian|newton|pascal|joule|coulomb|volt|farad|ohm|weber|tesla|"
+    r"lumen|becquerel|gray|sievert|katal)s?|hertz|siemens|henr(?:y|ies)|lux)"
+)
+_AMOUNT_END = re.compile(rf"\d(?: *{_SCALAR_UNIT})?$")
+_NEXT_CLAUSE = re.compile(
+    r"(?:except|without|other than|not|avoid(?:ing)?|after|before|inclusive of|exclusive of|"
+    r"(?:\w+ed|sold) (?:by|from))\b"
+)
+_PROPERTY = re.compile(
+    r"(?:have|has|provides?|offers?) (?:at (?:least|most)|(?:less|more) than|exactly|under|above|"
+    r"below|over|up to|no (?:more|less) than) "
+    rf"(?:\d{{1,3}}(?:,\d{{3}}){{1,3}}|\d{{1,12}})(?:\.\d{{1,9}})? *{_SCALAR_UNIT} of \w"
+)
 _OUTPUT = re.compile(r"(?:(?:single|summary|final|combined|structured) )?(?:reports?|files?|tables?|"
                      r"summar(?:y|ies)|spreadsheets?|paragraphs?|drafts?|columns?|formats?|documents?)$")
 _GENERIC = frozenset("things entries items results records rows matches examples".split())
@@ -100,8 +119,15 @@ def _distributed(prefix, fragment):
     # "Each day" imposes a quota even after another qualifier. "Each with
     # a receipt" attaches an output. Numeric subgroups are checked separately.
     for qualifier in _GROUP_QUOTA.finditer(scope):
+        before, after = scope[:qualifier.start()].rstrip(), scope[qualifier.end():]
+        if qualifier[0] == "each ":
+            # In "€20 each excluding tax", each ends the unit price.
+            # A following verb can instead bind a scalar to each row.
+            # Keep looking for a genuine group after either construction.
+            if ((_AMOUNT_END.search(before) and (_TERMINATOR.match(after) or _NEXT_CLAUSE.match(after)))
+                    or _PROPERTY.match(after)):
+                continue
         if qualifier[0] == "per ":
-            before, after = scope[:qualifier.start()].rstrip(), scope[qualifier.end():]
             if ((_PRICE_BASIS.search(before) or _MEASURE.fullmatch(before.rpartition(" ")[2]))
                     and (_DENOMINATOR.match(after) or _MEASURE.match(after))):
                 # A second qualifier may still impose a quota on the same inventory.
@@ -116,6 +142,9 @@ def requested_bounds(instruction):
     last = -1
     for hit in _REQUEST.finditer(text):
         if hit.start() < last or hit["also"] and last < 0:
+            continue
+        # A verb inside a measured row property is not a second command.
+        if last >= 0 and text[:hit.start()].endswith("each ") and _PROPERTY.match(text, hit.start()):
             continue
         if not hit["verb"] and calendar_adjunct(text[hit.start():].lstrip(",; ")):
             continue
