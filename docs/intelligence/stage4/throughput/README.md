@@ -109,3 +109,24 @@ Two backend controls later showed a second SQL check immediately after the regul
 | `fed13905` | 32/32 | 3.908 | 2.933 / 4.300 | 4.357, 3.831 | 4.237 | 2,218 |
 
 Each repeat again passed 15/16 checks. Only the original total-connection condition failed. All four trials had exactly one observed reader and a distinct publisher, no unexplained connection, zero sampling errors and no blocked reader at shutdown. Worker RSS reached 84.9 MiB in both arms. The corrected version used more CPU and SQL in this sample while finishing the burst sooner. These two Redis experiments ran at separate times. A comparison between `8aec5bf` and `fed13905` across runs would confound the change with host load.
+
+## Combined candidate
+
+The [24 recordings](combined.jsonl) and [summary](combined.summary.json) use `6a1165556c9dbbd5d5c7d657c803e6ec2157e358` with the scheduler, queue, deadline, export and submission changes. This is a separately timed follow-up with the same application inputs, equipment, limits and two rounds. It predates the diagnosis correction. Its ordering within each round follows the original protocol. The main and candidate revisions were measured at different times.
+
+Both queues together verified all 280 normal deliveries, split 136 and 144 between the two owners. Each of the 280 cross-owner requests returned 404. Every setting reached its requested ceiling. No trial exceeded it, violated a domain lock, repeated a start, reordered the aging or dependency controls, duplicated rows or attempted a write to the fixture. The 25,600 file rows, 192 citation-linked table records and 72 configured records matched. The 40 required content reads had no repetitions. Model calls, input tokens and output tokens were all zero. All eight interruption controls passed, including both receipt-loss and both overdue attempts.
+
+| Load | Processes and slots | Jobs/s | Median / p95 seconds | CPU seconds per verified job | Occupancy | Worker RSS MiB | SQL statements |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Burst | 1:1 | 2.038 | 5.569 / 7.895 | 0.193 | 46.4% | 82.0 | 3,026 |
+| Burst | 1:2 | 2.269 | 4.969 / 6.994 | 0.143 | 60.0% | 82.9 | 3,109 |
+| Burst | 1:4 | 2.241 | 4.586 / 9.677 | 0.140 | 48.5% | 84.5 | 3,396 |
+| Burst | 2:2 | 1.990 | 4.816 / 10.738 | 0.220 | 56.3% | 165.0 | 3,456 |
+| Mixed | 1:1 | 0.837 | 19.586 / 23.409 | 0.450 | 86.1% | 106.7 | 4,379 |
+| Mixed | 1:2 | 0.986 | 5.164 / 18.175 | 0.436 | 55.2% | 106.7 | 4,967 |
+| Mixed | 1:4 | 0.882 | 6.725 / 21.034 | 0.523 | 45.6% | 108.2 | 5,494 |
+| Mixed | 2:2 | 0.925 | 5.730 / 19.544 | 0.533 | 60.4% | 189.8 | 6,292 |
+
+Compared with main, median handoff fell from 435.8 to 66.4 ms in the one-slot burst and from 471.8 to 52.7 ms in the one-slot mixed queue. Across the normal batches, observed spare time with a distinct ready domain fell from 115.78 to 35.90 slot-seconds. CPU fell from 98.62 to 96.08 seconds and peak summed worker RSS fell from 201.8 to 189.8 MiB. The largest separately recorded child peak was 120.0 MiB on main and 119.0 MiB on the candidate. These peaks are sampled differently and should not be summed.
+
+**The candidate increased SQL volume and several settings slowed down.** Statements rose from 23,366 on main and 27,215 on the initial integration to 34,119. Throughput fell relative to main for both four-slot loads and for the two-worker burst. In that last setting it fell from 4.023 to 1.990 jobs/s while p95 rose from 4.348 to 10.738 seconds. Mixed throughput rose at three settings, including 0.592 to 0.925 jobs/s for two workers. The separately paired scheduler experiment and contention counts isolate narrower improvements. These results do not establish a production concurrency setting or a general speedup.
