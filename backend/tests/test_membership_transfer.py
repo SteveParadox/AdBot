@@ -200,3 +200,49 @@ def test_external_constraints_work_in_either_order(tail):
     assert [h for _, h in model.calls[-2:]] == [
         "This can be used without a fee.", "This offering is intended for children.",
     ]
+
+
+@pytest.mark.parametrize("subject, expected", [
+    ("continuous coating systems", "a continuous coating system"),
+    ("porous paving materials", "a porous paving material"),
+    ("axis tracking devices", "an axis tracking device"),
+    ("wireless charging docks", "a wireless charging dock"),
+    ("shops offering local deliveries", "shops offering local deliveries"),
+])
+def test_an_adjective_ending_in_s_does_not_open_a_relative_clause(subject, expected):
+    from app.agent.membership import role_claim
+
+    assert role_claim(subject) == f"This listing is for {expected} itself."
+
+
+def test_an_interface_into_another_system_does_not_prove_ownership():
+    from app.agent.membership import evaluate
+
+    row = _request("layout design software", "A font pack that loads into popular layout design applications.")
+    assert evaluate([row], use_installed=False)[0]["prediction"] == "nonmatch"
+
+
+@pytest.mark.parametrize("description", [
+    "First solar concentrator released in 2003. Explore our newer equipment at the showroom.",
+    "An extension for solar concentrators was proposed. The concentrator is on our roadmap.",
+])
+def test_stale_or_proposed_offers_cannot_become_positive_by_topic_similarity(description):
+    from app.agent.membership import evaluate
+
+    row = _request("solar concentrators", description)
+    assert evaluate([row], model=IndependentConditions())[0]["prediction"] != "match"
+
+
+def test_a_date_does_not_cancel_a_separately_supported_current_offer():
+    from app.agent.membership import evaluate
+
+    row = _request("solar concentrators", "We opened in 2003. We offer solar concentrators.")
+    assert evaluate([row], use_installed=False)[0]["prediction"] == "match"
+
+
+def test_a_distance_alone_cannot_pin_down_a_qualitative_proximity_requirement():
+    from app.agent.membership import evaluate
+
+    row = _request("restaurants near the beach", "We serve dinner at a restaurant 35 km from the beach.")
+    result, = evaluate([row], model=IndependentConditions())
+    assert result["prediction"] != "match"

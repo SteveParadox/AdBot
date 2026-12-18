@@ -15,7 +15,7 @@ from .offline_nli import COUNTER, LocalInference, Unavailable, installed
 from .routing import literal_category, literal_tag, words
 
 
-POLICY_VERSION = "membership-v3.3"
+POLICY_VERSION = "membership-v3.4"
 
 
 def _result(item, verdict="unknown", evidence="", method="insufficient"):
@@ -55,8 +55,10 @@ def _article(phrase):
 def _kind(subject):
     # Only inflect a nominal head. A final word can also be the object
     # of a relative clause or a preposition.
-    if (re.match(r"^(?:a|an|the) ", subject) or
-            re.search(r" (?:i|we|you|that|which|who|whose) |\b\w+(?<!s)s \w+(?:ing|ed)\b", subject)):
+    terms = subject.split()
+    if (re.match(r"^(?:a|an|the) ", subject) or re.search(r" (?:i|we|you|that|which|who|whose) ", subject)
+            or any(next_word.endswith(("ing", "ed")) and len(_forms(word)) > 1
+                   for word, next_word in zip(terms, terms[1:]))):
         return subject
     head = re.split(r" (?:for|with|without|of|near|on|to|in|by|at|from) ", subject, maxsplit=1)[0]
     singular = min(_forms(head), key=lambda word: (len(word), word))
@@ -177,6 +179,8 @@ def _label_verdict(model, review):
 
 def _scope(model, review):
     description, reading = review.evidence, review.reading
+    if reading.unbounded_distance:
+        return "unknown"
     checks = [("This can be used without " if word == "without" else "It is near ") + value + "."
               for word, value in reading.conditions]
     if reading.requirement:
