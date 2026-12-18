@@ -1,0 +1,326 @@
+{
+  "revision": "8d0c8e823e6bf17b2a163b05aee38a0b827f1aaf",
+  "inputs": {
+    "web.json": "1c0d1079b1ba5c563acf745d4a85c9d7314bbcbe09edba7bdb2138a9a371af99",
+    "math.json": "041a9f9b8e92df856bdb898af270e7ed36ba377aab4a5a1a18a98e2922d95104",
+    "plans.py": "a0a82ef9d3111eb641a729ae5f87bd6e095ac6c1067dffc6c78c3fbf836869b4"
+  },
+  "plans": {
+    "branches": [
+      [
+        "research",
+        null,
+        []
+      ],
+      [
+        "collect_0",
+        "research",
+        [
+          "research"
+        ]
+      ],
+      [
+        "collect_1",
+        "research",
+        [
+          "research"
+        ]
+      ],
+      [
+        "verify",
+        null,
+        [
+          "collect_0",
+          "collect_1"
+        ]
+      ]
+    ],
+    "planner_rejections": {
+      "dependency_cycle": true,
+      "hierarchy_cycle": true,
+      "missing_arm": true,
+      "repeated_parent": true,
+      "invented_progress": true,
+      "inflated_budget": true,
+      "narrowed_goal": true
+    },
+    "partial": {
+      "completed": [
+        "collect_0",
+        "research"
+      ],
+      "ready": [
+        "collect_1"
+      ],
+      "actions": {
+        "research": 1,
+        "collect_0": 0,
+        "collect_1": 0,
+        "verify": 0
+      }
+    },
+    "prior_to_review": {
+      "completed": [
+        "collect_0",
+        "collect_1",
+        "research"
+      ],
+      "ready": [
+        "verify"
+      ],
+      "actions": {
+        "research": 1,
+        "collect_0": 0,
+        "collect_1": 1,
+        "verify": 0
+      }
+    },
+    "verdict": {
+      "completed": [
+        "collect_0",
+        "collect_1",
+        "research",
+        "verify"
+      ],
+      "ready": [],
+      "actions": {
+        "research": 1,
+        "collect_0": 0,
+        "collect_1": 1,
+        "verify": 0
+      }
+    },
+    "reordered": {
+      "completed": [
+        "collect_0",
+        "collect_1",
+        "research"
+      ],
+      "ready": [
+        "verify"
+      ],
+      "actions": {
+        "verify": 0,
+        "collect_1": 1,
+        "collect_0": 0,
+        "research": 1
+      }
+    },
+    "reordered_idempotent": true,
+    "missing_first": {
+      "completed": [
+        "collect_1",
+        "research"
+      ],
+      "ready": [
+        "collect_0"
+      ],
+      "actions": {
+        "verify": 0,
+        "collect_1": 1,
+        "collect_0": 0,
+        "research": 1
+      }
+    },
+    "missing_first_idempotent": true,
+    "none": {
+      "completed": [],
+      "ready": [
+        "research"
+      ],
+      "actions": {
+        "verify": 0,
+        "collect_1": 1,
+        "collect_0": 0,
+        "research": 1
+      }
+    },
+    "none_idempotent": true,
+    "restore_rejections": {
+      "new_grants": true,
+      "substitution": true,
+      "duplicate": true
+    },
+    "missing_proof": {
+      "completed": [
+        "collect_0",
+        "research"
+      ],
+      "ready": [
+        "collect_1"
+      ],
+      "actions": {
+        "research": 1,
+        "collect_0": 0,
+        "collect_1": 1,
+        "verify": 0
+      }
+    },
+    "live_evidence_shrink": {
+      "completed": [
+        "collect_0",
+        "collect_1",
+        "research"
+      ],
+      "ready": [
+        "verify"
+      ],
+      "actions": {
+        "research": 0,
+        "collect_0": 0,
+        "collect_1": 0,
+        "verify": 0
+      }
+    },
+    "live_after_review": {
+      "completed": [
+        "collect_0",
+        "research"
+      ],
+      "ready": [
+        "collect_1"
+      ],
+      "actions": {
+        "research": 0,
+        "collect_0": 0,
+        "collect_1": 0,
+        "verify": 0
+      }
+    },
+    "failure_class": "transient",
+    "interrupted_replan": {
+      "completed": [
+        "collect_0",
+        "research"
+      ],
+      "ready": [
+        "recover_1"
+      ],
+      "actions": {
+        "research": 0,
+        "collect_0": 0,
+        "recover_1": 0,
+        "collect_1": 1,
+        "verify": 0
+      }
+    },
+    "after_reinspection": {
+      "completed": [
+        "collect_0",
+        "recover_1",
+        "research"
+      ],
+      "ready": [
+        "collect_1"
+      ],
+      "actions": {
+        "research": 0,
+        "collect_0": 0,
+        "recover_1": 0,
+        "collect_1": 1,
+        "verify": 0
+      }
+    },
+    "prohibited_click": true,
+    "authorization_class": "requires_authorization",
+    "after_denial": {
+      "completed": [
+        "collect_0",
+        "recover_1",
+        "research"
+      ],
+      "ready": [],
+      "actions": {
+        "research": 0,
+        "collect_0": 0,
+        "recover_1": 0,
+        "collect_1": 1,
+        "verify": 0
+      }
+    },
+    "bounded_replans": true,
+    "progress": [
+      {
+        "step": 1,
+        "gains": [
+          "observations",
+          "criteria",
+          "dependencies"
+        ],
+        "advanced": true,
+        "stalls": 0,
+        "strategy": "gather",
+        "replayed": true
+      },
+      {
+        "step": 2,
+        "gains": [
+          "criteria_breadth",
+          "dependencies_breadth"
+        ],
+        "advanced": true,
+        "stalls": 0,
+        "strategy": "gather",
+        "replayed": true
+      },
+      {
+        "step": 3,
+        "gains": [],
+        "advanced": false,
+        "stalls": 1,
+        "strategy": "gather",
+        "replayed": true
+      },
+      {
+        "step": 4,
+        "gains": [],
+        "advanced": false,
+        "stalls": 2,
+        "strategy": "alternative_source",
+        "replayed": true
+      },
+      {
+        "step": 5,
+        "gains": [],
+        "advanced": false,
+        "stalls": 3,
+        "strategy": "alternative_source",
+        "replayed": true
+      },
+      {
+        "step": 6,
+        "gains": [],
+        "advanced": false,
+        "stalls": 4,
+        "strategy": "alternative_source",
+        "replayed": true
+      },
+      {
+        "step": 7,
+        "gains": [],
+        "advanced": false,
+        "stalls": 5,
+        "strategy": "alternative_source",
+        "replayed": true
+      }
+    ],
+    "navigation_rejected": {
+      "exact": [
+        false,
+        false,
+        true
+      ],
+      "whitespace": [
+        false,
+        false,
+        true
+      ],
+      "changed": [
+        false,
+        false,
+        false
+      ]
+    }
+  },
+  "plans_seconds": 2.319
+}

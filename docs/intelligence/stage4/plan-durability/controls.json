@@ -1,0 +1,79 @@
+{
+  "sha256": "74fde71c4ebff7c9a306f3dd0df89e6fe0f2d8ebb65536948943ef072fbef873",
+  "initial": "8d0c8e823e6bf17b2a163b05aee38a0b827f1aaf",
+  "final": "e5ebefc660f171068c4fb8bb20e196b347bb60cd",
+  "cases": {
+    "test_live_evidence_loss_reopens_only_affected_branch_and_descendants[False]": {
+      "initial": "failure",
+      "final": "passed"
+    },
+    "test_live_evidence_loss_reopens_only_affected_branch_and_descendants[True]": {
+      "initial": "failure",
+      "final": "passed"
+    },
+    "test_live_evidence_checks_identity_before_updating_receipts[False]": {
+      "initial": "failure",
+      "final": "passed"
+    },
+    "test_live_evidence_checks_identity_before_updating_receipts[True]": {
+      "initial": "failure",
+      "final": "passed"
+    },
+    "test_live_dependency_loss_prevents_export_or_verification_without_resetting_charges": {
+      "initial": "failure",
+      "final": "passed"
+    },
+    "test_checkpoint_active_pointer_follows_retry_and_denial": {
+      "initial": "failure",
+      "final": "passed"
+    },
+    "test_explicit_alternative_moves_the_single_active_marker": {
+      "initial": "failure",
+      "final": "passed"
+    },
+    "test_premature_export_does_not_spend_collection_actions": {
+      "initial": "failure",
+      "final": "passed"
+    },
+    "test_export_cannot_spend_a_parallel_collection_budget": {
+      "initial": "failure",
+      "final": "passed"
+    },
+    "test_public_plan_reflects_execution_without_rewriting_the_checkpoint[failed]": {
+      "initial": "failure",
+      "final": "passed"
+    },
+    "test_public_plan_reflects_execution_without_rewriting_the_checkpoint[cancelled]": {
+      "initial": "failure",
+      "final": "passed"
+    },
+    "test_public_plan_reflects_execution_without_rewriting_the_checkpoint[paused]": {
+      "initial": "failure",
+      "final": "passed"
+    },
+    "test_public_plan_reflects_execution_without_rewriting_the_checkpoint[waiting_user]": {
+      "initial": "failure",
+      "final": "passed"
+    },
+    "test_public_plan_reflects_execution_without_rewriting_the_checkpoint[running]": {
+      "initial": "passed",
+      "final": "passed"
+    },
+    "test_staged_verdict_in_result_only_shows_verified_when_job_confirmed[True]": {
+      "initial": "passed",
+      "final": "passed"
+    },
+    "test_staged_verdict_in_result_only_shows_verified_when_job_confirmed[False]": {
+      "initial": "failure",
+      "final": "passed"
+    },
+    "test_new_claim_does_not_activate_an_interrupted_selection_before_worker_start": {
+      "initial": "failure",
+      "final": "passed"
+    },
+    "test_lease_expiry_requeue_then_cancellation_never_advertise_a_running_verifier": {
+      "initial": "failure",
+      "final": "passed"
+    }
+  }
+}

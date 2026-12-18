@@ -334,6 +334,22 @@ def _source_digest(row):
     return hashlib.sha256(json.dumps(values, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
+def _checked_sources(state, evidence):
+    """Reject duplicate IDs and substitution before replacing any live or restored receipts."""
+    proofs = state.get("observation_receipts") or {}
+    sources = {}
+    for row in evidence:
+        key = row["id"]
+        if key in sources:
+            raise ValueError("Duplicate observation identifiers in checkpoint")
+        # Large collections can have many uncited rows. Only hash an
+        # observation when checking a prior receipt or binding a new one.
+        if key in proofs and proofs[key] != _source_digest(row):
+            raise ValueError("Checkpoint contains a substituted observation")
+        sources[key] = proofs.get(key)
+    return sources
+
+
 def reconcile_observations(state, evidence, *, dataset_count=0, artifact=False):
     """Revalidate a restored branch against current inputs, preserving consumed budgets.
 
@@ -341,13 +357,7 @@ def reconcile_observations(state, evidence, *, dataset_count=0, artifact=False):
     ID. A legacy plan without bindings can re-derive research progress from
     surviving observations. This routine never schedules a browser action.
     """
-    proofs = state.get("observation_receipts") or {}
-    sources = {row["id"]: _source_digest(row) for row in evidence}
-    if len(sources) != len(evidence):
-        raise ValueError("Duplicate observation identifiers in checkpoint")
-    changed = {key for key in proofs if key in sources and proofs[key] != sources[key]}
-    if changed:
-        raise ValueError("Checkpoint contains a substituted observation")
+    sources = _checked_sources(state, evidence)
     nodes = {node["id"]: node for node in state["plan"]["subtasks"]}
     completed, reopened = set(), []
     requirements = state.get("research_requirements")
@@ -361,7 +371,7 @@ def reconcile_observations(state, evidence, *, dataset_count=0, artifact=False):
         kind, required = node["kind"], node["evidence_ids"]
         supported = (
             kind in {"research", "collect"} and bool(required)
-            and all(k in proofs and k in sources for k in required)
+            and all(sources.get(k) for k in required)
             or kind == "dataset" and dataset_count > 0
             or kind == "export" and artifact and dataset_count > 0
         )
@@ -379,9 +389,8 @@ def reconcile_observations(state, evidence, *, dataset_count=0, artifact=False):
             reopened.append(key)
             node.update(status="pending", evidence_ids=[], outcome="")
     if reopened:
-        state["active_subtask"] = None
-        state["ready_subtasks"] = [node["id"] for node in ready(state)]
         state["restored_dependencies"] = reopened
+    _select_ready(state)
     return reopened
 
 
@@ -503,6 +512,7 @@ def reopen_research(state, evidence):
 
 def evaluate(state, observation, evidence, dataset_count=0, artifact=False, verified=False,
              *, collection_complete=None, source_verified=None, verified_criteria=None):
+    sources = _checked_sources(state, evidence)
     research_ids = collect_ids = None
     research_ready = collect_ready = True
     requirements = state.get("research_requirements")
@@ -529,15 +539,14 @@ def evaluate(state, observation, evidence, dataset_count=0, artifact=False, veri
             _select_ready(state)
             return
     nodes = {node["id"]: node for node in state["plan"]["subtasks"]}
-    observed_ids = {row["id"] for row in evidence}
-    # Final verification is a fresh evaluation, including restored plans.
-    if verified:
-        for node in nodes.values():
-            if node["status"] == "completed":
-                node.update(status="pending", evidence_ids=[], outcome="")
-    completed = {node["id"] for node in nodes.values() if node["status"] == "completed"}
+    # Derive the dependency closure anew on every observation. Losing a
+    # citation, dataset or source can invalidate downstream work before
+    # verification. Keep all budgets, denials and failures intact.
+    completed = set()
     for identifier in TopologicalSorter({key: node["dependencies"] for key, node in nodes.items()}).static_order():
         node = nodes[identifier]
+        if node["status"] == "completed":
+            node.update(status="pending", evidence_ids=[], outcome="")
         action_denial = (
             node["status"] == "blocked" and verified and bool(evidence) and can_reconcile_read_denial(state, node)
         )
@@ -556,7 +565,7 @@ def evaluate(state, observation, evidence, dataset_count=0, artifact=False, veri
         if verified and verified_criteria is not None and node["kind"] in {"collect", "verify"}:
             # A positive summary verdict cannot manufacture observations.
             # Check each branch independently even if another has evidence.
-            if any(not verified_criteria.get(key) or not set(verified_criteria[key]) <= observed_ids
+            if any(not verified_criteria.get(key) or not set(verified_criteria[key]) <= sources.keys()
                    for key in node["criteria"]):
                 continue
         satisfied = (
@@ -590,19 +599,22 @@ def evaluate(state, observation, evidence, dataset_count=0, artifact=False, veri
                 else "Observed checkpoint; final semantic verification is still required"
             )
     retained = {key for node in nodes.values() if node["status"] == "completed" for key in node["evidence_ids"]}
-    state["observation_receipts"] = {row["id"]: _source_digest(row) for row in evidence if row["id"] in retained}
+    state["observation_receipts"] = {
+        row["id"]: sources[row["id"]] or _source_digest(row) for row in evidence if row["id"] in retained
+    }
     _select_ready(state)
 
 
-def _select_ready(state):
+def _select_ready(state, preferred=None):
     available = ready(state)
     state["ready_subtasks"] = [node["id"] for node in available]
-    state["active_subtask"] = available[0]["id"] if available else None
+    selected = next((n for n in available if n["id"] == preferred), available[0] if available else None)
+    state["active_subtask"] = selected["id"] if selected else None
     for node in state["plan"]["subtasks"]:
         if node["status"] == "active" and node["id"] != state["active_subtask"]:
             node["status"] = "pending"
-    if available:
-        available[0]["status"] = "active"
+    if selected:
+        selected["status"] = "active"
 
 
 def interaction_options(spec, options):
@@ -647,6 +659,10 @@ def guard(state, decision, observation):
     if decision.subtask_id and decision.subtask_id not in {n["id"] for n in nodes}:
         raise ValueError("Requested subtask has unfinished dependencies or is no longer active")
     active = next((n for n in nodes if n["id"] == decision.subtask_id), nodes[0] if nodes else None)
+    # Exactly one export phase owns the artifact and its action budget.
+    # A parallel branch cannot pay for an omitted or misdirected phase ID.
+    if decision.decision == "EXPORT_DATASET" and not decision.subtask_id:
+        active = next((n for n in nodes if n["kind"] == "export"), active)
     if not active and decision.decision not in {"ASK_USER", "FAIL"}:
         raise ValueError("No executable subtask remains with satisfied dependencies")
     if active and active.get("actions", active["attempts"]) >= active["step_budget"]:
@@ -682,6 +698,8 @@ def guard(state, decision, observation):
     if any(a["category"] == "clarify" for a in ambiguities):
         if (activation and not target.get("href") or decision.decision in {"EXPORT_DATASET", "COMPLETE", "SEARCH"}):
             raise PermissionError("Critical task ambiguity requires clarification before this action")
+    if decision.decision == "EXPORT_DATASET" and active["kind"] != "export":
+        raise ValueError("Requested export subtask has unfinished dependencies or an incorrect subtask ID")
     if (
         decision.decision in {"TYPE", "SEARCH", "SET_SLIDER", "SET_CHECKED", "SELECT_OPTION"}
         and not state["specification"]["permissions"]["form_input"]
@@ -696,7 +714,7 @@ def guard(state, decision, observation):
         # Migrate legacy checkpoints whose attempts counted individual actions.
         active["actions"] = active.get("actions", active["attempts"]) + 1
         active["attempts"] = min(active["max_attempts"], 1 + state.get("retry_counts", {}).get(active["id"], 0))
-    state["active_subtask"] = active["id"] if active else None
+    _select_ready(state, active["id"] if active else None)
     return active
 
 
@@ -772,6 +790,7 @@ def replan(state, reason, observation, *, action_only=False):
                 if active["kind"] == "export" and any(n["id"] == parent and n["kind"] == "dataset" for n in nodes)
             ]
             state["active_subtask"] = recovery["id"]
+        _select_ready(state, state["active_subtask"])
     state["generation"] += 1
     state["replans"].append(
         {
