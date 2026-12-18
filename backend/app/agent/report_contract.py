@@ -276,7 +276,7 @@ def compile_report(objective, options, has_dataset=False):
         clean = " ".join(text.split())
         if not clean or len(clean) > 4000:
             return None
-        for clause in re.split(r"\. +|; *", clean.removesuffix(".")):
+        for clause in language.clauses(clean):
             if clause not in clauses:
                 clauses.append(clause)
     first = language.headline(clauses[0]) if clauses else None

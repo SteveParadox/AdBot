@@ -63,6 +63,23 @@ SOURCE = re.compile(
     r"(?:cite (?:the |a )?source|(?:include|provide|show) (?:the |a )?source (?:url|link)) for each (.{1,80})",
     re.I,
 )
+
+
+def clauses(text):
+    return re.split(r"\. +|; *", " ".join(text.split()).removesuffix("."))
+
+
+def after_row_citations(spec):
+    """For the question checker only, after row-level citations have been proved."""
+    def remaining(text):
+        parts = clauses(text)
+        rest = [part for part in parts if not SOURCE.fullmatch(part)]
+        return text if len(rest) == len(parts) else ". ".join(rest)
+
+    return {**spec, "objective": remaining(spec["objective"]),
+            "success_criteria": [remaining(text) for text in spec["success_criteria"]]}
+
+
 _DRAFT_STYLE = r"(?:an? )?(?:personalized |personalised )?"
 DRAFT = re.compile(
     rf"(?:(?:prepare|write|create|compose) {_DRAFT_STYLE}(?:outreach |e-?mail )?drafts?|"

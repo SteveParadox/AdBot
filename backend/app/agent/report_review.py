@@ -10,7 +10,9 @@ import re
 import unicodedata
 
 from .report_contract import compile_report, label_key, literal_text, normalized
+from ..public_urls import sensitive_url
 from ..research.ranking import domain_group
+from ..security import normalize
 
 
 def digest(value):
@@ -201,6 +203,26 @@ def build(contract, memory, *, final=False):
     }
 
 
+def _row_citations(result, count):
+    """Require one direct, canonical observation link for each cited identity."""
+    observations = {entry["id"]: entry for entry in result["evidence"]}
+    rows = result["structured_records"]
+    if len(rows) != count or len(observations) != len(result["evidence"]):
+        return False
+    for row in rows:
+        key, url = row.get("evidence_id"), row["source_url"]
+        entry = observations.get(key)
+        if (not entry or key != f"capture-{row['step_id']}" or entry["step_id"] != row["step_id"]
+                or entry["url"] != url or sensitive_url(url)):
+            return False
+        try:
+            if normalize(url) != url:
+                return False
+        except ValueError:
+            return False
+    return True
+
+
 def publishable(result, memory):
     """Separate, deterministic publication check over the durable observations."""
     spec = memory["planning"]["specification"]
@@ -208,4 +230,5 @@ def publishable(result, memory):
     if not contract or not memory.get("report_capture") or result.get("artifact") or "directory" in result:
         return False
     current = build(contract, memory, final=True)
-    return current["verification"]["complete"] and all(result.get(k) == v for k, v in current.items())
+    return (current["verification"]["complete"] and all(result.get(k) == v for k, v in current.items())
+            and (not contract.cite_rows or _row_citations(result, contract.count)))
