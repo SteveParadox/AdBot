@@ -47,6 +47,31 @@ def lock_controls(session):
     # SQLite's first write is owned_job(write=True), before the policy read.
 
 
+def review_window(session, identifier, token):
+    """Lock the current review and its authority without extending the worker lease."""
+    from ..jobs import admission_deadline, owned_job
+
+    lock_controls(session)
+    job = owned_job(session, identifier, token, write=True)
+    task = session.get(AgentTask, identifier, with_for_update=True)
+    lease = admission_deadline(session, job)
+    policy = get_policy(session)
+    # Pausing preserves the operator's ability to respond. Dispatch checks
+    # pause separately and cannot spend the approval until after resumption.
+    if (not task or job.job_type != "agent" or job.cancel_requested or policy.emergency_stop
+            or "agent" in policy.disabled or job.website_id in policy.disabled_websites
+            or not isinstance(task.memory, dict)):
+        raise InterruptedError("Review authority withdrawn")
+    budget = task.memory.get("adaptive_budget")
+    deadline = budget.get("deadline") if isinstance(budget, dict) else None
+    if type(deadline) not in (int, float) or not math.isfinite(deadline):
+        raise InterruptedError("Review deadline missing")
+    deadline = min(deadline, job.started_at + job.snapshot["configuration"]["max_duration_seconds"])
+    if deadline <= time.time():
+        raise DeadlineExpired
+    return job, task, lease, deadline
+
+
 def _contract(job, task):
     if isinstance(task, ResearchTask):
         from ..research.checkpoint import policy_stamp

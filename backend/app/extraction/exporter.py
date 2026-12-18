@@ -43,6 +43,8 @@ def flatten(value, prefix=""):
 
 def intact(artifact, *, allow_legacy=False, snapshot=None):
     """Recheck the published bytes against the receipt of the fenced writer."""
+    if not isinstance(artifact.options, dict):
+        return False
     checksum = artifact.options.get("content_sha256")
     if (not checksum and not allow_legacy) or not artifact.filename:
         return False
@@ -98,6 +100,8 @@ def bind_intent(job, artifact):
 
 def _as_submitted(job, artifact):
     state = job.execution_state
+    if not all(isinstance(value, dict) for value in (state, job.snapshot, artifact.options)):
+        return False
     if "export_intent" not in state and "export_intent" not in job.snapshot:
         # Jobs admitted before submission fingerprints were introduced.
         return True
@@ -137,7 +141,8 @@ def checked_snapshot(job, artifact, *, allow_legacy=False, snapshot=None):
             and "export_request" not in state and "export_receipt" not in state):
         return intact(artifact, allow_legacy=True, snapshot=snapshot)
     request = state.get("export_request")
-    return bool(request and artifact.options.get("receipt_version") == 1
+    version = artifact.options.get("receipt_version")
+    return bool(request and type(version) is int and version == 1
                 and artifact.job_id == job.id and state.get("export_filename") == artifact.filename
                 and state.get("export_receipt") == _receipt(request, artifact)
                 and intact(artifact, snapshot=snapshot) and artifact.expires_at > time.time())
@@ -427,6 +432,11 @@ def cleanup(session):
             select(Job).where(Job.status.not_in(["completed", "failed", "cancelled"]))
         )
     }
+    # A committed file can be older than its publication time. Clock drift
+    # or copying stored bytes must not shorten the database retention window.
+    active_files.update(session.scalars(select(DatasetExport.filename).where(
+        DatasetExport.filename.is_not(None), DatasetExport.expires_at >= now,
+    )))
     root = settings().artifact_dir / "exports"
     if root.exists():
         for path in root.iterdir():

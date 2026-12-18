@@ -416,25 +416,28 @@ class AgentRunner(Runner):
     async def review(self, step_id, decision, controller, observation):
         if not controller.needs_review(decision, self.mode):
             return False
+        from .publication import commit_fence, review_window
 
         def request_review():
             with transaction() as session:
-                job = owned_job(session, self.id, self.token, write=True)
-                if job.cancel_requested:
-                    raise InterruptedError("Task cancelled before review")
-                session.get(AgentTask, self.id).pending_step_id = step_id
-                session.get(AgentStep, step_id).status = "waiting_user"
+                job, task, lease, deadline = review_window(session, self.id, self.token)
+                step = session.get(AgentStep, step_id)
+                if (not step or step.job_id != self.id or task.pending_step_id is not None
+                        or step.approved is not None or step.status not in {"observed", "executing"}):
+                    raise InterruptedError("Review step is no longer available")
+                task.pending_step_id = step_id
+                step.status = "waiting_user"
                 job.status = "waiting_user"
                 emit(session, self.id, "review_requested",
                      decision.text if decision.decision == "ASK_USER" else "Review proposed browser action",
                      step_id=step_id, decision=decision.model_dump())
+                commit_fence(session, lease, deadline)
 
         def consume_review():
             with transaction() as session:
-                job = owned_job(session, self.id, self.token, write=True)
-                task = session.get(AgentTask, self.id)
+                job, task, lease, deadline = review_window(session, self.id, self.token)
                 step = session.get(AgentStep, step_id)
-                if (job.cancel_requested or task.pending_step_id != step_id or step.job_id != job.id
+                if (not step or task.pending_step_id != step_id or step.job_id != job.id
                         or step.status != "waiting_user"):
                     raise InterruptedError("The requested review is no longer current")
                 if step.approved is not None:
@@ -443,6 +446,7 @@ class AgentRunner(Runner):
                     task.pending_step_id = None
                     if job.status == "waiting_user" and not job.pause_requested:
                         job.status = "running"
+                    commit_fence(session, lease, deadline)
                 return step.approved, step.user_answer
 
         await database_call(request_review)

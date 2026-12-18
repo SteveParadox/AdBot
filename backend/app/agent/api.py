@@ -379,13 +379,22 @@ def steps(identifier: str, owner: Owner, offset: Offset = 0, limit: Limit = 100,
 
 @router.post("/tasks/{identifier}/review")
 def review(identifier: str, data: ReviewInput, owner: Owner):
+    from .publication import DeadlineExpired, commit_fence, review_window
+
     with transaction() as session:
-        job, task = task_for(session, identifier, owner)
-        step = session.get(AgentStep, data.step_id)
+        token = owned(session, Job, identifier, owner).lease_token
+        try:
+            job, task, lease, deadline = review_window(session, identifier, token)
+        except (InterruptedError, DeadlineExpired):
+            raise HTTPException(409, "This review is stale or already answered") from None
+        if job.owner != owner:
+            raise HTTPException(404, "Resource not found")
+        step = session.scalar(select(AgentStep).where(AgentStep.job_id == identifier)
+                              .order_by(AgentStep.number.desc()).limit(1).with_for_update())
         if (
             job.status not in {"running", "paused", "waiting_user"}
             or not step
-            or step.job_id != identifier
+            or step.id != data.step_id
             or task.pending_step_id != step.id
             or step.status != "waiting_user"
             or step.approved is not None
@@ -405,6 +414,10 @@ def review(identifier: str, data: ReviewInput, owner: Owner):
             "User approved action" if data.approved else "User declined action",
             step_id=step.id,
         )
+        try:
+            commit_fence(session, lease, deadline)
+        except (InterruptedError, DeadlineExpired):
+            raise HTTPException(409, "This review expired before the answer was recorded") from None
         return {"accepted": True}
 
 
