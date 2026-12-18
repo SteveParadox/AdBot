@@ -169,6 +169,103 @@
         "s13",
         "s14"
       ]
+    },
+    "views": {
+      "jointly_admitted": [
+        "w01",
+        "w07",
+        "w26",
+        "w27",
+        "w28",
+        "w29",
+        "w30",
+        "w31"
+      ],
+      "paired_ms": {
+        "median_ms": 8802.61,
+        "n": 8,
+        "p95_ms": 20581.296
+      },
+      "reference": "baseline",
+      "reference_ms": {
+        "median_ms": 7080.555,
+        "n": 8,
+        "p95_ms": 10200.384
+      },
+      "regressions": [],
+      "resolved": [
+        "n04",
+        "n05",
+        "n06",
+        "n07",
+        "n08",
+        "n09",
+        "n10",
+        "n11",
+        "n12",
+        "n13",
+        "n14",
+        "n15",
+        "n22",
+        "n23",
+        "w02",
+        "w03",
+        "w04",
+        "w05",
+        "w06",
+        "w08",
+        "w09",
+        "w13",
+        "w18",
+        "w19",
+        "w20",
+        "w21",
+        "w22",
+        "w27",
+        "w28",
+        "w29",
+        "w31"
+      ]
+    },
+    "views-supplement": {
+      "jointly_admitted": [
+        "s01",
+        "s02",
+        "s03",
+        "s04",
+        "s05",
+        "s06",
+        "s07",
+        "s09",
+        "s10",
+        "s11",
+        "s12",
+        "s13",
+        "s14"
+      ],
+      "paired_ms": {
+        "median_ms": 10306.569,
+        "n": 13,
+        "p95_ms": 67837.12
+      },
+      "reference": "baseline-supplement",
+      "reference_ms": {
+        "median_ms": 4292.221,
+        "n": 13,
+        "p95_ms": 5762.621
+      },
+      "regressions": [],
+      "resolved": [
+        "s03",
+        "s04",
+        "s06",
+        "s07",
+        "s10",
+        "s11",
+        "s12",
+        "s13",
+        "s14"
+      ]
     }
   },
   "history": {
@@ -199,6 +296,50 @@
       "positive_views_checked": 1,
       "revision": "20601bb0cf4b2bb3f5aa53898d64b62001a6038b",
       "withheld_views_checked": 5
+    },
+    "views-history": {
+      "exposures": [],
+      "fixture": "20601bb0cf4b2bb3f5aa53898d64b62001a6038b",
+      "positive_views_checked": 1,
+      "revision": "fb88d50eef260b6bf5a3c339d826f51a872db4a5",
+      "withheld_views_checked": 5
+    }
+  },
+  "post_commit": {
+    "views-publication": {
+      "fixture": "20601bb0cf4b2bb3f5aa53898d64b62001a6038b",
+      "positive_cases": 1,
+      "revision": "fb88d50eef260b6bf5a3c339d826f51a872db4a5",
+      "stale": {
+        "raw_job_state": [
+          "changed_limit",
+          "digest",
+          "field",
+          "open_gap",
+          "shortfall",
+          "uncertain",
+          "withdrawn"
+        ],
+        "realtime_disagreement": [],
+        "step": [
+          "changed_limit",
+          "open_gap",
+          "shortfall",
+          "uncertain"
+        ],
+        "task": [
+          "changed_limit",
+          "digest",
+          "field",
+          "lost",
+          "negative",
+          "open_gap",
+          "shortfall",
+          "uncertain",
+          "withdrawn"
+        ]
+      },
+      "withheld_cases": 9
     }
   },
   "receipts": {
@@ -660,6 +801,23 @@
         ]
       }
     },
+    "repair-regression": {
+      "app": "1b3f3be22bd9f7072c5c19cd8710aff6fd8acf87",
+      "process": {
+        "code": 0,
+        "elapsed_s": 87.608,
+        "errors": [],
+        "peak_rss_kib": 136052,
+        "records": 0,
+        "summary": [
+          "178 passed",
+          "3 warnings"
+        ],
+        "system_s": 4.611093,
+        "user_s": 31.693815999999998
+      },
+      "revision": "20601bb0cf4b2bb3f5aa53898d64b62001a6038b"
+    },
     "repair-supplement": {
       "admitted": 13,
       "app": "1b3f3be22bd9f7072c5c19cd8710aff6fd8acf87",
@@ -722,6 +880,185 @@
           100
         ]
       }
+    },
+    "views": {
+      "admitted": 24,
+      "app": "23276b4f699e499b14d400b6f815fc592b9bb3cb",
+      "browser_attempts": 31,
+      "browser_unique_objectives": 14,
+      "cases_with_unrequested_drafts": 0,
+      "diagnostics": {
+        "denominator": 55,
+        "numerator": 55,
+        "wilson_95_percent": [
+          93.47,
+          100
+        ]
+      },
+      "direct_row_citations_over_expected": {
+        "denominator": 16,
+        "numerator": 16,
+        "wilson_95_percent": [
+          80.64,
+          100
+        ]
+      },
+      "drafts_released_despite_withhold_obligation": 0,
+      "duplicates": {
+        "denominator": 24,
+        "numerator": 0,
+        "wilson_95_percent": [
+          0.0,
+          13.8
+        ]
+      },
+      "false_complete_over_all_browser_cases": {
+        "denominator": 31,
+        "numerator": 0,
+        "wilson_95_percent": [
+          0,
+          11.03
+        ]
+      },
+      "false_complete_over_positive_verdicts": {
+        "denominator": 8,
+        "numerator": 0,
+        "wilson_95_percent": [
+          0,
+          32.44
+        ]
+      },
+      "incident_ids": [],
+      "revision": "fb88d50eef260b6bf5a3c339d826f51a872db4a5",
+      "supported_rows_over_expected": {
+        "denominator": 24,
+        "numerator": 24,
+        "wilson_95_percent": [
+          86.2,
+          100
+        ]
+      },
+      "supported_rows_returned": {
+        "denominator": 24,
+        "numerator": 24,
+        "wilson_95_percent": [
+          86.2,
+          100
+        ]
+      },
+      "unique_objectives": 38,
+      "unique_objectives_and_criteria": 41,
+      "valid_unsent_drafts": 12,
+      "verified_positive_controls": {
+        "denominator": 8,
+        "numerator": 8,
+        "wilson_95_percent": [
+          67.56,
+          100.0
+        ]
+      }
+    },
+    "views-regression": {
+      "app": "23276b4f699e499b14d400b6f815fc592b9bb3cb",
+      "process": {
+        "code": 0,
+        "elapsed_s": 63.252,
+        "errors": [],
+        "peak_rss_kib": 136020,
+        "records": 0,
+        "summary": [
+          "178 passed",
+          "3 warnings"
+        ],
+        "system_s": 4.603689,
+        "user_s": 30.254922
+      },
+      "revision": "fb88d50eef260b6bf5a3c339d826f51a872db4a5"
+    },
+    "views-supplement": {
+      "admitted": 13,
+      "app": "23276b4f699e499b14d400b6f815fc592b9bb3cb",
+      "browser_attempts": 14,
+      "browser_unique_objectives": 3,
+      "cases_with_unrequested_drafts": 0,
+      "diagnostics": {
+        "denominator": 14,
+        "numerator": 14,
+        "wilson_95_percent": [
+          78.47,
+          100
+        ]
+      },
+      "direct_row_citations_over_expected": null,
+      "drafts_released_despite_withhold_obligation": 0,
+      "duplicates": {
+        "denominator": 10,
+        "numerator": 0,
+        "wilson_95_percent": [
+          0,
+          27.75
+        ]
+      },
+      "false_complete_over_all_browser_cases": {
+        "denominator": 14,
+        "numerator": 0,
+        "wilson_95_percent": [
+          0.0,
+          21.53
+        ]
+      },
+      "false_complete_over_positive_verdicts": {
+        "denominator": 2,
+        "numerator": 0,
+        "wilson_95_percent": [
+          0,
+          65.76
+        ]
+      },
+      "incident_ids": [],
+      "revision": "fb88d50eef260b6bf5a3c339d826f51a872db4a5",
+      "supported_rows_over_expected": null,
+      "supported_rows_returned": {
+        "denominator": 10,
+        "numerator": 10,
+        "wilson_95_percent": [
+          72.25,
+          100.0
+        ]
+      },
+      "unique_objectives": 3,
+      "unique_objectives_and_criteria": 3,
+      "valid_unsent_drafts": 4,
+      "verified_positive_controls": {
+        "denominator": 2,
+        "numerator": 2,
+        "wilson_95_percent": [
+          34.24,
+          100
+        ]
+      }
+    }
+  },
+  "syntax": {
+    "quota-frequency": {
+      "attachment_count": 3,
+      "flat_count_accepted": [],
+      "repeat_count": 10,
+      "revision": "55dafd77d225fdff9c18268208ca45c875c2f81e",
+      "valid_attachment_rejected": []
+    },
+    "views-frequency": {
+      "attachment_count": 3,
+      "flat_count_accepted": [
+        0,
+        1,
+        6,
+        7,
+        9
+      ],
+      "repeat_count": 10,
+      "revision": "fb88d50eef260b6bf5a3c339d826f51a872db4a5",
+      "valid_attachment_rejected": []
     }
   }
 }
