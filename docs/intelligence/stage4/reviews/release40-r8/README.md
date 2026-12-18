@@ -1,5 +1,7 @@
 # PR 40 independent release recheck
 
+**Follow-up.** The [restoration correction](restoration/README.md) passed the previously failing JSON upgrade checks at `fba31abb2923ed4814579798e5d83ead1840af30`. The findings below describe the earlier `bbfb300` candidate.
+
 **The prior false approvals are corrected in `bbfb300b3630bf43d1ffb3d67440761922a274d0`.** No material publication or disabled-provider defect remains in the controls reviewed here. A cross-version restoration test still loses coverage when an older development build abstained on an otherwise valid record. That issue is a deployment concern if such jobs are in flight. This review covers a bounded set of public regressions. It does not establish the unseen-category or wider release gates.
 
 The candidate backend tree is `7408e82b9f38c5d6520ab73f1ec8b7a8e1a7a731`, identical to the backend at `e0127b21009012c88de273f493cf6bd13ae9d223`. The prior release review ran on `81fd17a80e40ddc6d256810d6faf38cc1ab0436b`, backend tree `6fb0328009a6052713299cc45a0715106e057430`. All scripts from [release40](../release40/) and [v5](../v5/) passed their original SHA-256 manifests before replay. No private evaluator data was accessed.
