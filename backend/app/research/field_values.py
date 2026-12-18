@@ -1,9 +1,11 @@
 """Distinguish an answer from a mention in the same sentence."""
 import re
+from typing import NamedTuple
 
-from .integrity import MONEY, NUMBER, PERIOD, counted_labels
-from .measurement_frame import frame
-from .requirements import terms
+from .integrity import MONEY, NUMBER, PERIOD, _FREQUENCY, counted_labels, quantities
+from .measurement_frame import field_measurement, frame
+from .ranking import TOKEN
+from .requirements import normalized, terms
 
 
 _MEASURE = re.compile(r"(?:\b(?:is|are|was|were|costs?|prices?|equals?|at|of|for|totals?)|[:=])\s*$", re.I)
@@ -107,6 +109,115 @@ def counted(text, amounts, predicate):
         if predicate <= terms(left) and terms(left.split()[-1]) & predicate:
             return not re.match(r"\s+[^\W\d_]+", text[number.end():])
     return False
+
+
+_OWNER_DATE = re.compile(r"^(?:in|on|as of|during) (?:\d{4}(?:-\d\d-\d\d)?)[, ]+")
+_NOMINAL = re.compile(r"^(?:the )?(?P<label>(?:[\w-]+ ){1,4}?)of (?P<owner>.+) (?:is|was|equals?|totals?)$")
+_POSSESSION = re.compile(r"^(?P<owner>.+) (?:has|had) (?:an? )?(?P<label>(?:[\w-]+ ){1,4})of$")
+_POSSESSIVE = re.compile(r"^(?P<owner>.+)['’]s (?P<label>(?:[\w-]+ ){1,4})(?:is|was|equals?|totals?)$")
+_DIRECT = re.compile(r"(?:(.+?) )?(?:costs|weighs|is(?: priced at)?) ", re.I)
+_JOIN = re.compile(r"\s+and\s+", re.I)
+_FREE = re.compile(r"(.+) is free[.!]?")
+_PRICE_LABEL = re.compile(r"(?:(?:" + "|".join(_FREQUENCY) + r"|current) )?(?:cost|price)")
+
+
+def measured_clauses(text):
+    """Resolve a shared subject only for short, affirmative measurements.
+
+    This view is local to coverage. Never rewrite a citation or use a
+    qualifier from one clause to complete a different measurement.
+    """
+    if len(text) > 600 or " and " not in text.casefold() or not NUMBER.search(text):
+        return (text,)
+    pieces = _JOIN.split(text, maxsplit=3)
+    if not 2 <= len(pieces) <= 3:
+        return (text,)
+    owner, result, seen = "", [], set()
+    for clause in pieces:
+        match = _DIRECT.match(clause)
+        if not match or not (number := NUMBER.match(clause, match.end())):
+            return (text,)
+        amount = quantities(number.group())
+        if len(amount) != 1:
+            return (text,)
+        if match[1]:
+            owner = match[1]
+        elif not owner:
+            return (text,)
+        prefix = "" if match[1] else owner + " "
+        identity = frame(prefix + match[0], clause[number.end():], next(iter(amount))[0])
+        if (not identity or identity.past or identity.scope or identity in seen
+                or not (identity.attribute == "price" or identity.dimension)):
+            return (text,)
+        seen.add(identity)
+        result.append(prefix + clause)
+    return result
+
+
+def ordered_name(label):
+    return tuple(TOKEN.findall(normalized(label).removeprefix("the ")))
+
+
+class Measurement(NamedTuple):
+    owner: tuple[str, ...] = ()
+    dimension: str = ""
+
+
+def measured_field(owner, label, value):
+    """Use the same dimension and unit rules as field/prose dispute checks."""
+    amounts = quantities(value) if NUMBER.fullmatch(value) else ()
+    if len(amounts) == 1 and (bound := field_measurement(" ".join(owner), label, next(iter(amounts)))):
+        if "/" not in bound[1] and bound[0].dimension:
+            return Measurement(owner, bound[0].dimension)
+    return Measurement(owner)
+
+
+def measurement(text, amounts, field_owner):
+    """Recover the entire grammatical owner, including editions and modifiers.
+
+    A heading can introduce a bare field. It must never replace a subject
+    already stated in the value's own clause.
+    """
+    if not amounts and (free := _FREE.fullmatch(normalized(text))):
+        return Measurement(ordered_name(free[1]))
+    typed = [u for u, _ in amounts if u]
+    if len(typed) != 1:
+        return Measurement()
+    for number in NUMBER.finditer(text):
+        if not (number["symbol"] or number["currency"] or number["unit"]):
+            continue
+        prefix = _OWNER_DATE.sub("", normalized(text[:number.start()]))
+        if len(prefix) > 240:
+            break
+        value = text[number.start():].rstrip(" .!")
+        if prefix.endswith((":", "=")):
+            label = prefix[:-1].strip()
+            if field_owner and (" " not in label or _PRICE_LABEL.fullmatch(label)):
+                return measured_field(field_owner, label, value)
+            prefix = label + " is"
+        identity = frame(prefix, text[number.end():], typed[0])
+        dimension = (identity.dimension or "") if identity else ""
+        for syntax in (_NOMINAL, _POSSESSION, _POSSESSIVE):
+            if match := syntax.fullmatch(prefix):
+                label = match["label"].strip()
+                if typed[0].partition("/")[0] in MONEY and not _PRICE_LABEL.fullmatch(label):
+                    return Measurement()
+                owner = ordered_name(match["owner"])
+                if not identity or identity.attribute == "of":
+                    return measured_field(owner, label, value)
+                return Measurement(owner, dimension)
+        if identity and (dimension or identity.attribute in {"price", "value"}):
+            return Measurement(ordered_name(identity.subject), dimension)
+        break
+    return Measurement()
+
+
+def price_terms(predicate, observed):
+    """An explicit interval needs an unambiguous bound observation."""
+    requested = predicate & _FREQUENCY.keys()
+    if len(observed) > 1 or requested and {_FREQUENCY[term] for term in requested} != observed:
+        return None
+    return predicate - requested
 
 
 def priced(text, amounts, subject=()):

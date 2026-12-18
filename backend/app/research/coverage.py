@@ -10,8 +10,12 @@ from functools import cached_property
 import re
 
 from .comparison import RELATION, supported_dimensions
-from .field_values import RULE_NOUNS, answer_values, counted, event_time, priced, stated_policy, supplied_by
-from .integrity import MONEY, NUMBER, quantities
+from .field_values import (
+    RULE_NOUNS, answer_values, counted, event_time, measured_clauses, measured_field, measurement,
+    ordered_name, price_terms, priced, stated_policy, supplied_by,
+)
+from .integrity import MONEY, NUMBER, quantities, rate_periods
+from .measurement_frame import _PHYSICAL
 from .ordering import order_request, ordered
 from .ranking import TOKEN, domain_group, supporting_lineages
 from .requirements import comparison_facets, fact_limits, facets, normalized, proposition, source_limit, terms
@@ -30,6 +34,7 @@ _FIELD = re.compile(r"^[^:]{1,60}:\s+\S")
 _UNKNOWN = re.compile(r"\b(?:unknown|unconfirmed|unspecified|undisclosed|not (?:yet )?(?:known|confirmed|stated|given|specified))\b"
                       r"|:\s*(?:n/?a|tb[da]|pending|unavailable|not applicable)[.!]?\s*$", re.I)
 _PRICE = terms("price cost")
+_DIMENSIONS = terms(" ".join(_PHYSICAL))
 _FREE = terms("free")
 _ACTIVITIES = terms("function activity purpose operations capability")
 _WEAK = terms("only also both latest current currently use used very all some now report according here")
@@ -53,6 +58,7 @@ class Part:
     location: bool
     field: TableField | None = None
     record_subject: str = ""
+    field_owner: tuple[str, ...] = ()
 
     @cached_property
     def measures(self):
@@ -66,6 +72,18 @@ class Part:
     def status(self):
         return declared_status(self.text)
 
+    @cached_property
+    def measured(self):
+        if self.field:
+            owner = ordered_name(self.field.owner or self.field.label)
+            label = self.field.label if self.field.owner else self.field.header
+            return measured_field(owner, label, self.field.value)
+        return measurement(self.text, self.measures, self.field_owner)
+
+    @cached_property
+    def rates(self):
+        return rate_periods(self.text)
+
     def denies(self, facet):
         if facet.status and self.status:
             return self.status[1] != facet.status[1]
@@ -74,6 +92,10 @@ class Part:
     def about(self, facet, context):
         if facet.kind == "unresolved" or not facet.subject <= self.words | context:
             return False
+        if facet.subject_order and facet.kind == "detail" and facet.predicate:
+            if facet.predicate & (_PRICE | _DIMENSIONS) or self.measures and self.measured.owner:
+                if self.measured.owner != facet.subject_order:
+                    return False
         if not facet.subject <= self.words and self.field_label:
             # A field label can name a different entity under a page heading.
             # The parser keeps calendar precision separately from the
@@ -102,7 +124,16 @@ class Part:
                 return True
             if facet.predicate & _PRICE:
                 return self.field.price(facet)
-        if not (facet.predicate - _PRICE) <= self.words:
+        required = facet.predicate - _PRICE
+        if facet.predicate & _PRICE:
+            required = price_terms(required, self.rates)
+            if required is None:
+                return False
+        if facet.kind == "detail" and facet.subject_order and (dimensions := required & _DIMENSIONS):
+            if self.tentative or facet.temporal or dimensions != terms(self.measured.dimension):
+                return False
+            required -= dimensions
+        if not required <= self.words:
             return (facet.kind == "detail" and not (facet.temporal or facet.numeric or self.tentative)
                     and supplied_by(self.text, facet.subject, facet.predicate, context))
         if facet.kind == "reason" and (not self.reason or self.tentative):
@@ -173,10 +204,11 @@ class Part:
         return False
 
 
-def _parts(text, field=None, record_subject=""):
+def _parts(text, field=None, record_subject="", field_owner=()):
     # Do not split at a period inside a parenthesized field qualifier.
     # The exact two-cell shape still has to pass the field-specific guard.
-    for part in ([text] if field else statements(text)):
+    clauses = [text] if field else (part for s in statements(text) for part in measured_clauses(s))
+    for part in clauses:
         owner, record_subject = record_subject, ""
         if "?" in part or _UNKNOWN.search(part):
             continue
@@ -188,7 +220,8 @@ def _parts(text, field=None, record_subject=""):
                        bool(_CONDITION.search(part)), values, terms(NUMBER.sub(" ", part)) if money else None,
                        bool(DENIAL.search(part) or NEGATION.search(part) or re.search(r"\b(?:never|no longer)\b", part, re.I)),
                        bool(_REASON.search(part)), bool(_TENTATIVE.search(part)),
-                       any(not event_time(m[1]) for m in _WHERE.finditer(part)), field, owner)
+                       any(not event_time(m[1]) for m in _WHERE.finditer(part)), field, owner,
+                       field_owner if _FIELD.match(part) else ())
 
 
 def _context(row):
@@ -214,7 +247,8 @@ def passages(evidence):
         subject = row.get("record_subject", "")
         owned = (subject and row.get("extraction_method") == "rendered_dom"
                  and subject == row.get("heading") and not row.get("row"))
-        result[key] = context, tuple(_parts(row["quote"], field, subject if owned else ""))
+        heading = ordered_name(row.get("heading") or row.get("source_title") or "") if context else ()
+        result[key] = context, tuple(_parts(row["quote"], field, subject if owned else "", heading))
     return result
 
 
