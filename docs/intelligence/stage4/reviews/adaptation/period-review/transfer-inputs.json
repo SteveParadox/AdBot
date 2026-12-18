@@ -1,0 +1,44 @@
+[
+  {
+    "id": "undated-present",
+    "objective": "From 2020 to 2022, what was the width of Keld Pier?",
+    "steps": 3,
+    "titles": {"/": "Previous surveys"},
+    "pages": {"/": [200, "Keld Pier has a width of 25 metres.", []]}
+  },
+  {
+    "id": "undated-past",
+    "objective": "From 2020 to 2022, what was the width of Keld Pier?",
+    "steps": 3,
+    "titles": {"/": "Previous surveys"},
+    "pages": {"/": [200, "Keld Pier had a width of 25 metres.", []]}
+  },
+  {
+    "id": "overlap",
+    "objective": "From 2020 to 2022, what was the width of Keld Pier?",
+    "steps": 3,
+    "titles": {"/": "Previous surveys"},
+    "pages": {"/": [200, "From 2020 to 2021, Keld Pier had a width of 25 metres.", []]}
+  },
+  {
+    "id": "trailing",
+    "objective": "From 2020 to 2022, what was the width of Keld Pier?",
+    "steps": 3,
+    "titles": {"/": "Previous surveys"},
+    "pages": {"/": [200, "Keld Pier was 25 metres wide between 2020 and 2022.", []]}
+  },
+  {
+    "id": "survey-day",
+    "objective": "How deep was Sedge Lake on 2023-10-12?",
+    "steps": 3,
+    "titles": {"/": "Lake soundings"},
+    "pages": {"/": [200, "On 2023-10-12, Sedge Lake was 18 metres deep.", []]}
+  },
+  {
+    "id": "previous-day",
+    "objective": "How deep was Sedge Lake on 2023-10-12?",
+    "steps": 3,
+    "titles": {"/": "Lake soundings"},
+    "pages": {"/": [200, "On 2023-10-11, Sedge Lake was 18 metres deep.", []]}
+  }
+]

@@ -1,0 +1,7 @@
+# Worker recheck of dated measurements
+
+Repeat the four original [qualifiers](../qualifier-protocol.md) on the immediate parent `8d0c8e823e6bf17b2a163b05aee38a0b827f1aaf` and measurement revision `8d2bc0efa72f09ad2c69fd92261e6ce6a73dcc85`. These are disclosed regressions. Add six paired controls after reading the repair. Compare only within a panel. These six variants represent two questions.
+
+Use the unmodified [worker harness](../transfer.py) and [original scoring](../grade.py). Keep the objective, budget, page title and numerical value of the original range question. An undated present or past indication cannot establish a particular historical range. A range missing its last requested year is also insufficient. A statement with the same dates placed after the value should count. For a different question about depth on one specified day, accept the matching date and withhold the previous day's measurement. Require the exact quotation and path on a verified completion. Rate a verified result on an unsupported case as a false success. Withholding does not establish that the agent explained a gap correctly. Report any unexercised or unanswered positive.
+
+As a separate structural control, run the unchanged [plan checks](../check_plans.py) for `683cc241e42b4278bd37848d76a99dee34733415` against the archived earlier trace. This is a direct state probe and does not run browser tasks.
