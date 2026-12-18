@@ -14,9 +14,10 @@ _OFFERS = {"offer", "price", "deal", "listing", "quote"}
 _GENERIC = {"item", "product", "option", "result", "choice", "model", "recommendation", "suggestion", "alternative"}
 _UNITS = _SELLERS | _OFFERS | _GENERIC
 _EXCLUDE = {"source", "citation", "reference", "fact", "detail"}
+_CONDITION = re.compile(r"\b(?:brand new|new|used|refurbished)\b")
 _MODIFIERS = re.compile(
     r"^(?:(?:different|distinct|separate|unique|qualifying|matching|eligible|verified|suitable|individual|"
-    r"best|top|cheapest|affordable|available|in.stock|brand new|new|used|refurbished) )+")
+    rf"best|top|cheapest|affordable|available|in[ -]stock|{_CONDITION.pattern}(?: only)?) )+")
 _COMMAND = re.compile(
     r"\b(?:compare|recommend|shortlist|suggest|buy|get|shop for|search for|i (?:need|want|would like)|"
     r"i(?:'m| am) looking for|what are|which are) ")
@@ -51,8 +52,12 @@ def _label(text):
     return tuple(_singular(w) for w in re.findall(r"[^\W_]+", norm(text)))
 
 
-def _subject(text):
-    words = _label(_MODIFIERS.sub("", _BOUNDARY.split(" " + text, 1)[0].strip()))
+def _subject(text, conditions):
+    phrase = _BOUNDARY.split(" " + text, 1)[0].strip()
+    words = _label(_MODIFIERS.sub("", phrase))
+    if (prefix := _MODIFIERS.match(phrase)) and not (len(words) == 1 and words[0] in _SELLERS):
+        for label in _CONDITION.findall(prefix[0]):
+            conditions.add(label.removeprefix("brand "))
     if words and words[-1] in _UNITS:
         words = words[:-1]
     return words
@@ -86,8 +91,21 @@ class Purchase:
     subject: tuple
     unresolved: bool
     stock: bool
+    condition: str | None
     same_product: bool
     separate_sellers: bool
+
+    def inventory_scope(self):
+        """Carry a bounded inventory requirement across a budget-only revision."""
+        if self.unresolved or len(self.subject) > 8 or any(not w.isalpha() or len(w) > 32 for w in self.subject):
+            return None
+        count = str(self.minimum)
+        if self.maximum is not None:
+            count = f"between {self.minimum} and {self.maximum}"
+        parts = ["find", count, "in stock" if self.stock else "", self.condition, *self.subject, self.unit,
+                 "for the same model" if self.same_product else "",
+                 "from different sellers" if self.separate_sellers else ""]
+        return " ".join(item for item in parts if item)
 
     def eligible(self, item):
         if self.same_product and not (valid_gtin(item["gtin"]) or _key(item["model"])
@@ -104,14 +122,16 @@ def purchase_request(question):
     """Parse only user text. Quantities about sources and technical units have other checks."""
     text = " ".join(question.casefold().split())
     request = _COMMAND.sub("find ", _PROPERTY.sub("", _STOCK.sub("", text)))
+    # The general quantity grammar reserves "second" for durations.
+    request = re.sub(r"\b(?:second[ -]hand|pre[ -]owned)\b", "used", request)
     request = re.sub(r"\b(find|show|give|locate) (?:me )?an? (?!list of )", r"\1 one ", request)
     # In "stores offering drills" the quantified head is the store.
     # Preserve the object as a separate filter on each store's offer.
-    objects = defaultdict(set)
+    objects, conditions = defaultdict(set), set()
 
     def relation(match):
         noun = _singular(match[1])
-        if target := _subject(match.string[match.end():]):
+        if target := _subject(match.string[match.end():], conditions):
             objects[noun].add(target)
         return match[1] + " for "
 
@@ -130,7 +150,7 @@ def purchase_request(question):
         kinds.add("sellers" if noun in _SELLERS else "offers" if noun in _OFFERS else "products")
         if noun in objects and not _SAME.search(text):
             subjects.update(objects[noun])
-        if subject := _subject(phrase):
+        if subject := _subject(phrase, conditions):
             subjects.add(subject)
         minimum = max(minimum, bound.minimum)
         if bound.maximum is not None:
@@ -140,8 +160,9 @@ def purchase_request(question):
     same = bool(_SAME.search(text))
     unresolved |= len(kinds) > 1 or len(subjects) > 1 or maximum is not None and maximum < minimum
     subject = sorted(subjects)[0] if len(subjects) == 1 else ()
-    return Purchase(unit, minimum, maximum, subject, unresolved, bool(_STOCK.search(text)), same,
-                    bool(_SEPARATE.search(text)))
+    condition = next(iter(conditions)) if len(conditions) == 1 else None
+    return Purchase(unit, minimum, maximum, subject, unresolved or len(conditions) > 1, bool(_STOCK.search(text)),
+                    condition, same, bool(_SEPARATE.search(text)))
 
 
 def _key(value):

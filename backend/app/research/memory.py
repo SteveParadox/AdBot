@@ -4,7 +4,8 @@ import re
 from decimal import Decimal
 
 from .evidence import country_from
-from .shopping import price_ceiling, requirements
+from .shopping import price_ceiling, price_revision, requirements
+from .shopping_request import purchase_request
 from .search import terms
 
 MAX_TURNS = 32
@@ -112,6 +113,8 @@ def user_slots(text, country):
 
 def constraint_text(slots):
     parts = []
+    if slots.get("inventory"):
+        parts.append(slots["inventory"])
     if slots.get("budget"):
         currency, limit = slots["budget"]
         relation = "under" if slots.get("budget_strict") else "budget"
@@ -214,6 +217,20 @@ def build_context(question, history, intent, mode):
         else:
             slots[key] = value
     refs, unresolved = resolve_references(text, anchor) if anchor else ([], [])
+    prior_scope = slots.pop("inventory", None)
+    if str(mode) == "shopping" and anchor.get("mode") == "shopping" and price_revision(text):
+        # Keep only the earlier user-requested units and filters. Round-trip
+        # the scope before allowing it into search or verification.
+        previous = anchor["question"]
+        if price_revision(previous):
+            previous = prior_scope or ""
+        if previous:
+            request = purchase_request(previous)
+            scope = request.inventory_scope()
+            if scope and purchase_request(scope) == request:
+                slots["inventory"] = scope
+            else:
+                unresolved.append("purchase scope")
     alternative = bool(re.search(r"\b(?:other|different|additional|new) (?:retailers|sources|products|options)\b", text, re.I))
     urls = [r["url"] for r in refs if r.get("url")]
     if anchor and not alternative and not urls and not unresolved:

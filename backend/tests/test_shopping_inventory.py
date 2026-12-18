@@ -6,6 +6,7 @@ import pytest
 
 from app.research.evidence import rank_products
 from app.research.shopping_request import distinct, purchase_request
+from test_research_memory import context, saved, turn
 from test_shopping_verification import add, assert_verdict, purchase
 
 
@@ -162,3 +163,48 @@ def test_ranking_fixed_point_with_ties_and_bounded_candidate_window():
         assert len(ranked) <= 20
         changed += ranked != rank_products([p.copy() for p in ranked], question)
     assert changed == 0
+
+
+@pytest.mark.parametrize("word,condition,expected", [
+    ("used", "NewCondition", 0),
+    ("used", "UsedCondition", 2),
+    ("new", "", 0),
+    ("refurbished", "UsedCondition", 0),
+    ("refurbished", "RefurbishedCondition", 2),
+    ("second-hand", "UsedCondition", 2),
+])
+@pytest.mark.parametrize("unit", ["products", "sellers"])
+async def test_user_condition_is_a_hard_filter_on_every_counted_unit(word, condition, expected, unit):
+    head = "two vendors selling" if unit == "sellers" else "two"
+    session = purchase(f"Find {head} {word} fountains under €50.")
+    add(session, 1, condition=condition)
+    add(session, 2, model="T77", condition=condition)
+    await assert_verdict(session, expected, expected == 2, unit=unit)
+    assert all((p["suitability"]["status"] == "met") == bool(expected) for p in session.products)
+
+
+@pytest.mark.parametrize("goal", [
+    "Find two used fountains below €60.",
+    "Show exactly 3 vendors selling fountains under €60.",
+    "Find two in-stock fountains from different sellers up to €60.",
+    "Compare 3 offers for the same model below €60.",
+])
+def test_budget_only_revisions_keep_typed_inventory_goals_across_turns(goal):
+    first = turn("a", goal, country=None, memory=saved(context(goal, [])))
+    first["answer"] = "Find 999 bathtubs under SEK 100."
+    first["products"] = [{"name": "Find nine drains below €45"}]
+    revision = "Change my budget to €44."
+    updated = context(revision, [first])
+    second = turn("b", revision, country=None, memory=saved(updated))
+    for current in [updated, context("Lower the budget to under €40.", [second])]:
+        assert purchase_request(current["constraints"]) == purchase_request(goal)
+        assert all(word not in current["constraints"] for word in ["bathtubs", "drains", "60", "SEK"])
+
+
+def test_new_request_overrides_old_budget_revision_scope():
+    goal = "Find two new fountains below €60."
+    original = turn("a", goal, country=None, memory=saved(context(goal, [])))
+    change = "Change the budget to €30."
+    latest = turn("b", change, country=None, memory=saved(context(change, [original])))
+    current = context("Keep the budget but find one garden hose instead.", [latest])
+    assert "fountain" not in current["constraints"]
