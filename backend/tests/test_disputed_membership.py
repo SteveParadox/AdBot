@@ -83,3 +83,72 @@ def test_direct_or_model_decisions_cannot_settle_an_explicit_open_conflict(objec
 def test_resolved_or_unrelated_sources_do_not_create_spurious_disputes(statement):
     text = "We offer electric motor repairs. " + statement
     assert qualified_text(text, "electric motor repairs") == text
+
+
+@pytest.mark.parametrize("comment", [
+    "A committee gave North Works the local community prize in March.",
+    "A committee voted for North Works last year. Another jury voted for North Works in May.",
+    "Our building opens every day during the summer holidays.",
+    "A volunteer maintains this list and reviews the entries each week.",
+    "The board thanked the company for its support at the annual event.",
+    "The town recognised North Works at an event. The hall had timber floors.",
+])
+@pytest.mark.parametrize("name", ["North Works", ""])
+@pytest.mark.parametrize("prepend", [True, False])
+def test_metadata_cannot_lengthen_an_unrelated_sellers_offer(comment, name, prepend):
+    activity = "We sell copper."
+    text = " ".join((comment, activity) if prepend else (activity, comment))
+    for strength, against, focus in itertools.product((.05, .1, .2, .4), (.05, .1, .35, .8, .9), (.05, .1, .35, .8)):
+        prior = decision(activity, Model(strength, against, focus), name=name)
+        received = decision(text, Model(strength, against, focus), name=name)
+        if prior["prediction"] != "match":
+            assert received["prediction"] != "match", (strength, against, focus, received)
+
+
+@pytest.mark.parametrize("objection", [
+    "Our current statements contradict each other regarding whether we offer the repairs.",
+    "The reports contradict one another about whether the service is provided.",
+    "The accounts disagree on whether the advertised offer is available.",
+    "The two versions are still in conflict over the availability of this service.",
+    "The assertions are inconsistent as to whether it is available.",
+    "These two statements of the availability of this offer contradict each other.",
+    "The reports about electric motors remain inconsistent.",
+    "The accounts concerning motor repairs have not been reconciled.",
+    "Nobody has resolved the discrepancy about our offering.",
+    "No one has resolved the disagreement regarding North Works.",
+    "The current claims are incompatible on whether we actually do repairs.",
+    "The accounts disagree about parking. Our reports disagree concerning this service.",
+])
+@pytest.mark.parametrize("before", [True, False])
+def test_an_unresolved_topic_attached_to_the_same_assertion_blocks_acceptance(objection, before):
+    main = "We offer electric motor repairs."
+    text = " ".join((objection, main) if before else (main, objection))
+    assert qualified_text(text, "electric motor repairs", name="North Works") is None
+    assert decision(text, Model(1.))["prediction"] == "unknown"
+    tag = decision(text, operation="exact_tag", tags=["electric motor repairs"], requested_label="electric motor repairs")
+    assert tag["prediction"] == "match"
+
+
+@pytest.mark.parametrize("statement", [
+    "The current descriptions do not contradict each other.",
+    "The two reports do not disagree.",
+    "The statements disagree over parking.",
+    "The two statements about staffing remain inconsistent.",
+    "The claims contradict one another about whether our warehouse has a canteen.",
+    "The two accounts describe train schedules.",
+    "Nobody has resolved the disagreement regarding travel reimbursement.",
+])
+def test_a_dispute_elsewhere_does_not_veto_an_explicit_offer(statement):
+    text = "We offer electric motor repairs. " + statement
+    assert qualified_text(text, "electric motor repairs") == text
+    assert decision(text)["prediction"] == "match"
+
+
+@pytest.mark.parametrize("text", [
+    "We offer electric motor repairs. The reports do not agree on this service.",
+    "We offer electric motor repairs. Our reports do not contradict each other. We do not offer repairs.",
+    "We offer electric motor repairs. The two statements do not contradict each other about our withdrawal.",
+    "We do not offer electric motor repairs. The reports do not disagree.",
+])
+def test_negation_of_a_dispute_cannot_establish_a_positive_by_itself(text):
+    assert decision(text)["prediction"] != "match"
