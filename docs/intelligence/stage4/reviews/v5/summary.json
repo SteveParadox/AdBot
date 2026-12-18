@@ -1,0 +1,313 @@
+{
+  "disabled": {
+    "correct": 18,
+    "count": 48,
+    "macro_f1": 0.3091,
+    "by_label": {
+      "match": {
+        "expected": 11,
+        "predicted": 7,
+        "correct": 4,
+        "f1": 0.44444
+      },
+      "nonmatch": {
+        "expected": 20,
+        "predicted": 0,
+        "correct": 0,
+        "f1": 0.0
+      },
+      "unknown": {
+        "expected": 17,
+        "predicted": 41,
+        "correct": 14,
+        "f1": 0.48276
+      }
+    },
+    "wrong_inclusions": 3,
+    "wrong_inclusion_indices": [
+      4,
+      27,
+      35
+    ],
+    "errors": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      10,
+      11,
+      12,
+      15,
+      16,
+      17,
+      18,
+      19,
+      22,
+      25,
+      26,
+      27,
+      31,
+      32,
+      33,
+      34,
+      35,
+      37,
+      39,
+      42,
+      43,
+      44,
+      46
+    ],
+    "invoice": {
+      "pairs": 0,
+      "cache_hits": 0,
+      "tokens": 0,
+      "cpu_ms": 0,
+      "elapsed_ms": 0,
+      "unavailable": 0
+    },
+    "groups": {
+      "tools": {
+        "count": 8,
+        "correct": 2,
+        "wrong_inclusions": 1,
+        "complete": false
+      },
+      "software": {
+        "count": 8,
+        "correct": 3,
+        "wrong_inclusions": 0,
+        "complete": false
+      },
+      "financial": {
+        "count": 8,
+        "correct": 3,
+        "wrong_inclusions": 0,
+        "complete": false
+      },
+      "industrial": {
+        "count": 8,
+        "correct": 4,
+        "wrong_inclusions": 1,
+        "complete": false
+      },
+      "education": {
+        "count": 8,
+        "correct": 2,
+        "wrong_inclusions": 1,
+        "complete": false
+      },
+      "language": {
+        "count": 8,
+        "correct": 4,
+        "wrong_inclusions": 0,
+        "complete": false
+      }
+    },
+    "withdrawal_controls": {
+      "inline": {
+        "true_positives": 2,
+        "false_positives": [
+          "explicit revision",
+          "indirect retraction",
+          "invalid sentence",
+          "error"
+        ],
+        "false_negatives": [
+          "valid provenance"
+        ],
+        "wrong_receipts": 4
+      },
+      "separate": {
+        "true_positives": 2,
+        "false_positives": [
+          "explicit revision",
+          "indirect retraction",
+          "invalid sentence",
+          "error"
+        ],
+        "false_negatives": [
+          "valid provenance"
+        ],
+        "wrong_receipts": 4
+      },
+      "structured": {
+        "true_positives": 3,
+        "false_positives": [
+          "explicit retraction",
+          "explicit revision",
+          "historic",
+          "unavailable",
+          "accessory only",
+          "indirect retraction",
+          "invalid sentence",
+          "error"
+        ],
+        "false_negatives": []
+      }
+    },
+    "elapsed_s": 0.144,
+    "peak_rss_linux_kib": 76932
+  },
+  "native": {
+    "correct": 34,
+    "count": 48,
+    "macro_f1": 0.7039,
+    "by_label": {
+      "match": {
+        "expected": 11,
+        "predicted": 20,
+        "correct": 10,
+        "f1": 0.64516
+      },
+      "nonmatch": {
+        "expected": 20,
+        "predicted": 15,
+        "correct": 14,
+        "f1": 0.8
+      },
+      "unknown": {
+        "expected": 17,
+        "predicted": 13,
+        "correct": 10,
+        "f1": 0.66667
+      }
+    },
+    "wrong_inclusions": 10,
+    "wrong_inclusion_indices": [
+      3,
+      4,
+      7,
+      11,
+      27,
+      28,
+      30,
+      35,
+      36,
+      41
+    ],
+    "errors": [
+      3,
+      4,
+      7,
+      11,
+      18,
+      27,
+      28,
+      30,
+      33,
+      35,
+      36,
+      41,
+      43,
+      44
+    ],
+    "invoice": {
+      "pairs": 126,
+      "cache_hits": 0,
+      "tokens": 2781,
+      "cpu_ms": 19018,
+      "elapsed_ms": 28771,
+      "unavailable": 0
+    },
+    "groups": {
+      "tools": {
+        "count": 8,
+        "correct": 5,
+        "wrong_inclusions": 3,
+        "complete": false
+      },
+      "software": {
+        "count": 8,
+        "correct": 7,
+        "wrong_inclusions": 1,
+        "complete": false
+      },
+      "financial": {
+        "count": 8,
+        "correct": 7,
+        "wrong_inclusions": 0,
+        "complete": false
+      },
+      "industrial": {
+        "count": 8,
+        "correct": 5,
+        "wrong_inclusions": 3,
+        "complete": false
+      },
+      "education": {
+        "count": 8,
+        "correct": 5,
+        "wrong_inclusions": 2,
+        "complete": false
+      },
+      "language": {
+        "count": 8,
+        "correct": 5,
+        "wrong_inclusions": 1,
+        "complete": false
+      }
+    },
+    "withdrawal_controls": {
+      "inline": {
+        "true_positives": 2,
+        "false_positives": [
+          "explicit revision",
+          "indirect retraction",
+          "invalid sentence",
+          "error"
+        ],
+        "false_negatives": [
+          "valid provenance"
+        ],
+        "wrong_receipts": 4
+      },
+      "separate": {
+        "true_positives": 2,
+        "false_positives": [
+          "explicit revision",
+          "indirect retraction",
+          "invalid sentence",
+          "error"
+        ],
+        "false_negatives": [
+          "valid provenance"
+        ],
+        "wrong_receipts": 4
+      },
+      "structured": {
+        "true_positives": 3,
+        "false_positives": [
+          "explicit retraction",
+          "explicit revision",
+          "historic",
+          "unavailable",
+          "accessory only",
+          "indirect retraction",
+          "invalid sentence",
+          "error"
+        ],
+        "false_negatives": []
+      }
+    },
+    "elapsed_s": 28.898,
+    "peak_rss_linux_kib": 1111960
+  },
+  "assets": 593587720,
+  "resource_checks": {
+    "confirmed_over_limit": [
+      900,
+      1250,
+      1450
+    ],
+    "resumed_receipt_identical": false,
+    "disabled_charges": [
+      1,
+      1
+    ]
+  },
+  "data_sha256": "11280c61f88fb96e023ce94d075b6abce2912cda63b75c37676ee125097302b6"
+}
