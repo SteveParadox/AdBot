@@ -106,7 +106,7 @@ def grade(sample):
 
 
 def git(*args):
-    return subprocess.check_output(["git", *args], cwd=HERE)
+    return subprocess.check_output(["git", *args], cwd=HERE.parents[4])
 
 
 def evaluate(sha):
