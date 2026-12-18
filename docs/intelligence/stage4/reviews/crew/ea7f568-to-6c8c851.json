@@ -1,0 +1,8 @@
+{
+"before":"ea7f568f0c399fcf7420b706e2c0b1efe442bd45",
+"after":"6c8c85136a2bf5d335ea8258fa4762e17ad96222",
+"consistent":true,
+"prior":{"phase":"prior","version":6,"accepted":true,"feedback":[],"reused":[],"units":3},
+"resume":{"phase":"resume","version":13,"accepted":false,"feedback":["unsupported_detail for claim 1"],"reused":[],"units":6},
+"clean":{"phase":"clean","version":13,"accepted":false,"feedback":["unsupported_detail for claim 1"],"reused":[],"units":3}
+}

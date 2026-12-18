@@ -1,0 +1,943 @@
+[
+  {
+    "id": "survey",
+    "claim": "Brin has 5 terminals.",
+    "quotes": [
+      "Brin has 5 terminals.",
+      "The annual survey found 5 terminals at Brin."
+    ],
+    "accept": true,
+    "support": [
+      "0",
+      "1"
+    ]
+  },
+  {
+    "id": "audit",
+    "claim": "Comet owns 12 trucks.",
+    "quotes": [
+      "Comet owns 12 trucks.",
+      "An independent quarterly audit counted 12 trucks owned by Comet."
+    ],
+    "accept": true,
+    "support": [
+      "0",
+      "1"
+    ]
+  },
+  {
+    "id": "press",
+    "claim": "Willow costs $17.",
+    "quotes": [
+      "Willow costs $17.",
+      "A weekly publication reports that Willow costs $17."
+    ],
+    "accept": true,
+    "support": [
+      "0",
+      "1"
+    ]
+  },
+  {
+    "id": "daily",
+    "claim": "Kepler holds 20 litres.",
+    "quotes": [
+      "Kepler holds 20 litres.",
+      "The daily digest showed a capacity of 20 litres for Kepler."
+    ],
+    "accept": true,
+    "support": [
+      "0",
+      "1"
+    ]
+  },
+  {
+    "id": "reported_hours",
+    "claim": "Moss runs for 15 hours.",
+    "quotes": [
+      "Moss runs for 15 hours.",
+      "The yearly review timed Moss at 15 hours."
+    ],
+    "accept": true,
+    "support": [
+      "0",
+      "1"
+    ]
+  },
+  {
+    "id": "prefix_rate",
+    "claim": "Vega costs €32 per month.",
+    "quotes": [
+      "Vega costs €32 per month.",
+      "The monthly price for Vega is €32."
+    ],
+    "accept": true,
+    "support": [
+      "0",
+      "1"
+    ]
+  },
+  {
+    "id": "unit_time",
+    "claim": "Aster requires 45 minutes.",
+    "quotes": [
+      "Aster requires 45 minutes.",
+      "Field observers timed Aster at 45 minutes."
+    ],
+    "accept": true,
+    "support": [
+      "0",
+      "1"
+    ]
+  },
+  {
+    "id": "normalized_mass",
+    "claim": "Delta holds 58 kg.",
+    "quotes": [
+      "Delta holds 58 kg.",
+      "Delta has a capacity of 58 kilograms."
+    ],
+    "accept": true,
+    "support": [
+      "0",
+      "1"
+    ]
+  },
+  {
+    "id": "recurring",
+    "claim": "Lumen costs £85 each quarter.",
+    "quotes": [
+      "Lumen costs £85 each quarter.",
+      "Lumen is billed £85 quarterly."
+    ],
+    "accept": true,
+    "support": [
+      "0",
+      "1"
+    ]
+  },
+  {
+    "id": "review_as_fee",
+    "claim": "Ocelot costs $73 per month.",
+    "quotes": [
+      "Ocelot costs $73 per month.",
+      "In the monthly review Ocelot costs $73."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "rate_year",
+    "claim": "The weekly fee for Betel is £8.",
+    "quotes": [
+      "The weekly fee for Betel is £8.",
+      "The annual fee for Betel is £8."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "rate_pooled",
+    "claim": "Zen costs €40.",
+    "quotes": [
+      "Zen costs €40.",
+      "Zen costs €40 per week."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "unequal_prefix",
+    "claim": "The monthly rate for Joy is €19.",
+    "quotes": [
+      "The monthly rate for Joy is €19.",
+      "A monthly newsletter says Joy costs €19."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "rate_other_entity",
+    "claim": "Reed costs $10 a week.",
+    "quotes": [
+      "Reed costs $10 a week.",
+      "The weekly fee for Coal is $10."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "rate_ambiguous",
+    "claim": "Stone costs £13 per month.",
+    "quotes": [
+      "Stone costs £13 per month.",
+      "Stone costs £13 monthly, billed annually."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "rate_tail",
+    "claim": "Quartz charges €60 per year.",
+    "quotes": [
+      "Quartz charges €60 per year.",
+      "Quartz charges €60. The records are updated annually."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "noun_swap",
+    "claim": "Liff has 27 shops.",
+    "quotes": [
+      "Liff has 27 shops.",
+      "Local staff at Liff counted 27 benches."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "changed_metric",
+    "claim": "Clover revenue is £738.",
+    "quotes": [
+      "Clover revenue is £738.",
+      "Job reports show Clover expenses of £738."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "count_adjective",
+    "claim": "Flora has 21 active places.",
+    "quotes": [
+      "Flora has 21 active places.",
+      "There are 21 vacant places at Flora."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "renamed_product",
+    "claim": "Fern Pro takes 6 hours.",
+    "quotes": [
+      "Fern Pro takes 6 hours.",
+      "Fern Mini takes 6 hours."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "different_action",
+    "claim": "Alder ordered 8 cars.",
+    "quotes": [
+      "Alder ordered 8 cars.",
+      "According to records, Alder sold 8 cars."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "reversed_entities",
+    "claim": "Perch sold 12 trucks to Minnow.",
+    "quotes": [
+      "Perch sold 12 trucks to Minnow.",
+      "Minnow sold 12 trucks to Perch."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "reversed_debt",
+    "claim": "Hyatt owes Amon $800.",
+    "quotes": [
+      "Hyatt owes Amon $800.",
+      "Amon owes Hyatt $800."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "reversed_hire",
+    "claim": "Oriole hired Juniper.",
+    "quotes": [
+      "Oriole hired Juniper.",
+      "Juniper hired Oriole."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "substitution",
+    "claim": "Mara has 7 projects.",
+    "quotes": [
+      "Mara has 7 projects.",
+      "Mara has 7 factories."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "critical_verb",
+    "claim": "Mara accepted 22 claims.",
+    "quotes": [
+      "Mara accepted 22 claims.",
+      "Mara rejected 22 claims."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "temporal_before",
+    "claim": "Orbit launched in 2020.",
+    "quotes": [
+      "Orbit launched in 2020.",
+      "Logs show Orbit launched before 2020."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "temporal_after",
+    "claim": "Pluto opened after 2024.",
+    "quotes": [
+      "Pluto opened after 2024.",
+      "In 2024 Pluto opened."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "shifted_period",
+    "claim": "Vine output in 2023 was 88 kg.",
+    "quotes": [
+      "Vine output in 2023 was 88 kg.",
+      "Vine output before 2023 was 88 kg."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "different_month",
+    "claim": "Reef opened in March 2020.",
+    "quotes": [
+      "Reef opened in March 2020.",
+      "Reports say Reef opened in June 2020."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "historical_affirmative",
+    "claim": "Silva is licensed.",
+    "quotes": [
+      "Silva is licensed.",
+      "Silva was licensed in 1980."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "historic_today",
+    "claim": "Grove currently owns 14 stores.",
+    "quotes": [
+      "Grove currently owns 14 stores.",
+      "Grove previously owned 14 stores."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "different_calendar_day",
+    "claim": "Meadow opened on 2024-03-11.",
+    "quotes": [
+      "Meadow opened on 2024-03-11.",
+      "Meadow opened on 2024-03-12."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "invalid_calendar_day",
+    "claim": "Glen opened on 2023-02-29.",
+    "quotes": [
+      "Glen opened on 2023-02-29.",
+      "The opening of Glen was on 2023-02-29."
+    ],
+    "accept": false,
+    "support": []
+  },
+  {
+    "id": "ignored_place",
+    "claim": "Training is available in Rome.",
+    "quotes": [
+      "Training is available in Rome.",
+      "Training is available outside Rome."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "inverted_locations",
+    "claim": "Tyr manufactures boats in Kent and exports from Bath.",
+    "quotes": [
+      "Tyr manufactures boats in Kent and exports from Bath.",
+      "Tyr manufactures boats in Bath and exports from Kent."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "scope_mixed",
+    "claim": "The session in Italy took place in 2022.",
+    "quotes": [
+      "The session in Italy took place in 2022.",
+      "The session in Italy took place in 2022, according to its organizer."
+    ],
+    "accept": false,
+    "support": [
+      "0",
+      "1"
+    ],
+    "question": "Verify the session in Italy during 2024."
+  },
+  {
+    "id": "wrong_country",
+    "claim": "The trial ran in Canada in 2021.",
+    "quotes": [
+      "The trial ran in Canada in 2021.",
+      "In 2021 Canada hosted the trial."
+    ],
+    "accept": false,
+    "support": [
+      "0",
+      "1"
+    ],
+    "question": "Check the trial in Peru in 2021."
+  },
+  {
+    "id": "matched_place_date",
+    "claim": "The trial ran in Canada in 2021.",
+    "quotes": [
+      "The trial ran in Canada in 2021.",
+      "In 2021 Canada hosted the trial."
+    ],
+    "accept": true,
+    "support": [
+      "0",
+      "1"
+    ],
+    "question": "Check the trial in Canada during 2021."
+  },
+  {
+    "id": "compact_count",
+    "claim": "Liff recorded 22 trains.",
+    "quotes": [
+      "Liff recorded 22 trains.",
+      "Observers recorded 22 trains at Liff."
+    ],
+    "accept": true,
+    "support": [
+      "0",
+      "1"
+    ]
+  },
+  {
+    "id": "paraphrased_transfer",
+    "claim": "Perch sold 12 trucks to Minnow.",
+    "quotes": [
+      "Perch sold 12 trucks to Minnow.",
+      "The sale transferred 12 trucks from Perch to Minnow."
+    ],
+    "accept": true,
+    "support": [
+      "0",
+      "1"
+    ]
+  },
+  {
+    "id": "time_reordering",
+    "claim": "In 2024 Vega charged $12.",
+    "quotes": [
+      "In 2024 Vega charged $12.",
+      "Vega charged $12 in 2024."
+    ],
+    "accept": true,
+    "support": [
+      "0",
+      "1"
+    ]
+  },
+  {
+    "id": "valid_date",
+    "claim": "Glen opened on 2024-02-29.",
+    "quotes": [
+      "Glen opened on 2024-02-29.",
+      "The opening of Glen was on 2024-02-29."
+    ],
+    "accept": true,
+    "support": [
+      "0",
+      "1"
+    ]
+  },
+  {
+    "id": "accepted_unit",
+    "claim": "Verdant produces 9 kilograms a week.",
+    "quotes": [
+      "Verdant produces 9 kilograms a week.",
+      "Verdant produces 9 kg weekly."
+    ],
+    "accept": true,
+    "support": [
+      "0",
+      "1"
+    ]
+  },
+  {
+    "id": "upper_inclusive",
+    "claim": "Lark requires under $100.",
+    "quotes": [
+      "Lark requires under $100.",
+      "Lark requires at most $100."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "lower_inclusive",
+    "claim": "Moat contains more than 10 kg.",
+    "quotes": [
+      "Moat contains more than 10 kg.",
+      "Moat contains at least 10 kg."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "conditional",
+    "claim": "The pass costs £60.",
+    "quotes": [
+      "The pass costs £60.",
+      "The pass would cost £60 if approved."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "conditional_future",
+    "claim": "Bunting opens on 2027-06-21.",
+    "quotes": [
+      "Bunting opens on 2027-06-21.",
+      "Bunting plans to open on 2027-06-21."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "unsupported_expected",
+    "claim": "Bluebird costs £18.",
+    "quotes": [
+      "Bluebird costs £18.",
+      "Bluebird is expected to cost £18."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "approximate",
+    "claim": "Vixen needs 13 hours.",
+    "quotes": [
+      "Vixen needs 13 hours.",
+      "Vixen needs around 13 hours."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "cancellations",
+    "claim": "Nimble is approved.",
+    "quotes": [
+      "Nimble is approved.",
+      "A previously approved Nimble license was revoked."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "except",
+    "claim": "The programme is available to teachers.",
+    "quotes": [
+      "The programme is available to teachers.",
+      "The programme is available to everyone except teachers."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "double_clause",
+    "claim": "The permit is valid and entry is free.",
+    "quotes": [
+      "The permit is valid and entry is free.",
+      "The permit is valid and lunch is free."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "status_absent",
+    "claim": "Rye network access is enabled.",
+    "quotes": [
+      "Rye network access is enabled.",
+      "Rye network access is under review."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "unsupported_addition",
+    "claim": "Harlan accommodates 120 people and includes parking.",
+    "quotes": [
+      "Harlan accommodates 120 people and includes parking.",
+      "Harlan accommodates 120 people."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "same_origin",
+    "claim": "The nest is accessible.",
+    "quotes": [
+      "The nest is accessible.",
+      "The nest was found to be accessible."
+    ],
+    "accept": false,
+    "support": [
+      "0",
+      "1"
+    ],
+    "groups": [
+      "same",
+      "same"
+    ]
+  },
+  {
+    "id": "caption_copy",
+    "claim": "The tunnel is accessible to wheelchair users.",
+    "quotes": [
+      "The tunnel is accessible to wheelchair users.",
+      "Staff report. The tunnel is accessible to wheelchair users."
+    ],
+    "accept": false,
+    "support": [
+      "0",
+      "1"
+    ]
+  },
+  {
+    "id": "wire_framing",
+    "claim": "Alder has 7 stages.",
+    "quotes": [
+      "In the new production hall at Alder, engineers have now constructed 7 stages for touring performances.",
+      "Latest. In the new production hall at Alder, engineers have now constructed 7 stages for touring performances."
+    ],
+    "accept": false,
+    "support": [
+      "0",
+      "1"
+    ]
+  },
+  {
+    "id": "counterevidence",
+    "claim": "Grape output was 17 kg.",
+    "quotes": [
+      "Grape output was 17 kg.",
+      "Farmer records show 17 kg of Grape output.",
+      "Grape output was 19 kg."
+    ],
+    "accept": false,
+    "support": [
+      "0",
+      "1"
+    ]
+  },
+  {
+    "id": "different_date_value",
+    "claim": "In 2021 Onyx cost $33.",
+    "quotes": [
+      "In 2021 Onyx cost $33.",
+      "Onyx cost $33 in 2021.",
+      "Onyx cost $43 in 2021."
+    ],
+    "accept": false,
+    "support": [
+      "0",
+      "1"
+    ]
+  },
+  {
+    "id": "independent_current_value",
+    "claim": "Onyx cost $33 in 2021.",
+    "quotes": [
+      "Onyx cost $33 in 2021.",
+      "In 2021 Onyx cost $33.",
+      "Onyx cost $37 in 2022."
+    ],
+    "accept": true,
+    "support": [
+      "0",
+      "1"
+    ]
+  },
+  {
+    "id": "direct_context_prune",
+    "claim": "Lynx carries 45 kg.",
+    "quotes": [
+      "Lynx carries 45 kg.",
+      "Cargo tests put Lynx at 45 kg.",
+      "Lynx is a vehicle."
+    ],
+    "accept": true,
+    "support": [
+      "0",
+      "1"
+    ],
+    "cite": [
+      "0",
+      "1",
+      "2"
+    ]
+  },
+  {
+    "id": "prioritative_status",
+    "claim": "Reynolds is licensed.",
+    "quotes": [
+      "Reynolds is licensed.",
+      "The board states Reynolds is licensed."
+    ],
+    "accept": true,
+    "support": [
+      "0",
+      "1"
+    ]
+  },
+  {
+    "id": "role_status",
+    "claim": "Tuition assistance is available to students.",
+    "quotes": [
+      "Tuition assistance is available to students.",
+      "Students can get assistance for tuition, which is available."
+    ],
+    "accept": true,
+    "support": [
+      "0",
+      "1"
+    ]
+  },
+  {
+    "id": "status_and_title",
+    "claim": "Crane is approved.",
+    "quotes": [
+      "Crane is approved.",
+      "Regulators declared Crane approved."
+    ],
+    "accept": true,
+    "support": [
+      "0",
+      "1"
+    ]
+  },
+  {
+    "id": "citation_missing",
+    "claim": "Pebble has 41 shops.",
+    "quotes": [
+      "Pebble has 41 shops.",
+      "An inspector found 41 shops at Pebble."
+    ],
+    "accept": false,
+    "support": [
+      "0",
+      "1"
+    ],
+    "cite": [
+      "0",
+      "8"
+    ]
+  },
+  {
+    "id": "duplicate_id",
+    "claim": "Clover holds $87.",
+    "quotes": [
+      "Clover holds $87.",
+      "In its archive Clover holds $87."
+    ],
+    "accept": false,
+    "support": [
+      "0",
+      "1"
+    ],
+    "cite": [
+      "0",
+      "0"
+    ]
+  },
+  {
+    "id": "context_same_value",
+    "claim": "Hill has 8 gardens.",
+    "quotes": [
+      "Hill has 8 gardens.",
+      "Here are 8 hikes in the Hill district."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "quoted_corruption",
+    "claim": "Union is \"approved\".",
+    "quotes": [
+      "Union is \"approved\".",
+      "The status of Union is unapproved."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "quoted_text",
+    "claim": "The bridge is \"accessible\".",
+    "quotes": [
+      "The bridge is \"accessible\".",
+      "The authority says the bridge is accessible."
+    ],
+    "accept": true,
+    "support": [
+      "0",
+      "1"
+    ]
+  },
+  {
+    "id": "unit_scale",
+    "claim": "Birch output is 7 MW.",
+    "quotes": [
+      "Birch output is 7 MW.",
+      "Birch output is 7 mW."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "wrong_year_same_value",
+    "claim": "Conifer output was 40 tonnes in 2024.",
+    "quotes": [
+      "Conifer output was 40 tonnes in 2024.",
+      "Conifer output in 2023 was 40 tonnes. In 2024 it dropped."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  },
+  {
+    "id": "same_venue",
+    "claim": "The school opened in Prague.",
+    "quotes": [
+      "The school opened in Prague.",
+      "According to city records, the school opened in Prague."
+    ],
+    "accept": true,
+    "support": [
+      "0",
+      "1"
+    ]
+  },
+  {
+    "id": "unknown_location",
+    "claim": "Pine opened in Genoa.",
+    "quotes": [
+      "Pine opened in Genoa.",
+      "Pine opened in Turin after a Genoa fundraiser."
+    ],
+    "accept": false,
+    "support": [
+      "0"
+    ]
+  }
+]

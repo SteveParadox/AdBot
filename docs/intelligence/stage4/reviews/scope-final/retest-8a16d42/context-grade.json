@@ -1,0 +1,126 @@
+{
+  "after": {
+    "budget": {
+      "all_history_warned": true,
+      "credited": 1,
+      "matched_archive": true,
+      "missing": [
+        "purchase_count"
+      ],
+      "model_calls": 6,
+      "observed": {
+        "Moongate Terrapin aquarium pump": {
+          "context": false,
+          "current_quotes": true,
+          "in_semantic_rows": true,
+          "prior_answer": true,
+          "prior_names": false,
+          "research_hints": false
+        },
+        "Nopal Lotus hand blender": {
+          "context": false,
+          "current_quotes": true,
+          "in_semantic_rows": true,
+          "prior_answer": true,
+          "prior_names": false,
+          "research_hints": false
+        }
+      },
+      "outcome": "verified_partial",
+      "synthesis_batches": 2
+    },
+    "jobs": 2,
+    "preparation": {
+      "all_history_warned": true,
+      "credited": 1,
+      "matched_archive": true,
+      "missing": [
+        "purchase_count"
+      ],
+      "model_calls": 6,
+      "observed": {
+        "Moongate Terrapin aquarium pump": {
+          "context": false,
+          "current_quotes": true,
+          "in_semantic_rows": true,
+          "prior_answer": false,
+          "prior_names": false,
+          "research_hints": false
+        },
+        "Nopal Lotus hand blender": {
+          "context": false,
+          "current_quotes": true,
+          "in_semantic_rows": true,
+          "prior_answer": false,
+          "prior_names": false,
+          "research_hints": false
+        }
+      },
+      "outcome": "verified_partial",
+      "synthesis_batches": 2
+    },
+    "revision": "8a16d4267222ad6ce6565302556acd045cf863aa"
+  },
+  "before": {
+    "budget": {
+      "all_history_warned": true,
+      "credited": 1,
+      "matched_archive": true,
+      "missing": [
+        "purchase_count"
+      ],
+      "model_calls": 6,
+      "observed": {
+        "Moongate Terrapin aquarium pump": {
+          "context": false,
+          "current_quotes": true,
+          "in_semantic_rows": true,
+          "prior_answer": true,
+          "prior_names": false,
+          "research_hints": false
+        },
+        "Nopal Lotus hand blender": {
+          "context": false,
+          "current_quotes": true,
+          "in_semantic_rows": true,
+          "prior_answer": true,
+          "prior_names": false,
+          "research_hints": false
+        }
+      },
+      "outcome": "verified_partial",
+      "synthesis_batches": 2
+    },
+    "jobs": 2,
+    "preparation": {
+      "all_history_warned": true,
+      "credited": 1,
+      "matched_archive": true,
+      "missing": [
+        "purchase_count"
+      ],
+      "model_calls": 6,
+      "observed": {
+        "Moongate Terrapin aquarium pump": {
+          "context": false,
+          "current_quotes": true,
+          "in_semantic_rows": true,
+          "prior_answer": false,
+          "prior_names": false,
+          "research_hints": false
+        },
+        "Nopal Lotus hand blender": {
+          "context": false,
+          "current_quotes": true,
+          "in_semantic_rows": false,
+          "prior_answer": false,
+          "prior_names": false,
+          "research_hints": false
+        }
+      },
+      "outcome": "verified_partial",
+      "synthesis_batches": 2
+    },
+    "revision": "83d5aba569e7e406b62c943bee197e00e7570f70"
+  }
+}

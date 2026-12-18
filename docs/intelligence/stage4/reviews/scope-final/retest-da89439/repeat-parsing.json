@@ -1,0 +1,76 @@
+{
+  "parsed": {
+    "Find Tundra Dune hygrometers sold by Foss Retail.": {
+      "minimum": 1,
+      "saved_scope": "find 1 tundra dune hygrometer products sold by foss retail",
+      "subject": [
+        "tundra",
+        "dune",
+        "hygrometer"
+      ],
+      "unit": "products",
+      "unresolved": false
+    },
+    "Find a Selva April pocket radio in stock.": {
+      "minimum": 1,
+      "saved_scope": "find 1 in stock selva april pocket radio products",
+      "subject": [
+        "selva",
+        "april",
+        "pocket",
+        "radio"
+      ],
+      "unit": "products",
+      "unresolved": false
+    },
+    "Find a refurbished Mistral Zenith flash meter.": {
+      "minimum": 1,
+      "saved_scope": "find 1 refurbished mistral zenith flash meter products",
+      "subject": [
+        "mistral",
+        "zenith",
+        "flash",
+        "meter"
+      ],
+      "unit": "products",
+      "unresolved": false
+    },
+    "Find a used Redwood Darter aquarium pump in stock.": {
+      "minimum": 1,
+      "saved_scope": "find 1 in stock used redwood darter aquarium pump products",
+      "subject": [
+        "redwood",
+        "darter",
+        "aquarium",
+        "pump"
+      ],
+      "unit": "products",
+      "unresolved": false
+    },
+    "Find available Orchid Cairn seed dispensers in stock.": {
+      "minimum": 1,
+      "saved_scope": "find 1 in stock orchid cairn seed dispenser products",
+      "subject": [
+        "orchid",
+        "cairn",
+        "seed",
+        "dispenser"
+      ],
+      "unit": "products",
+      "unresolved": false
+    },
+    "Find out what the Orris Beacon hand blender costs.": {
+      "minimum": 1,
+      "saved_scope": "find 1 orris beacon hand blender products",
+      "subject": [
+        "orris",
+        "beacon",
+        "hand",
+        "blender"
+      ],
+      "unit": "products",
+      "unresolved": false
+    }
+  },
+  "revision": "da8943922551d434c62a77efc3579a8b11777217"
+}

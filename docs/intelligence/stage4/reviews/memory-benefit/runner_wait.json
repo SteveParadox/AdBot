@@ -1,0 +1,1 @@
+{"events": [{"event": "waiting"}, {"event": "deleted", "fresh_items": 0}, {"event": "model_http", "marker_present": true}], "fault": "runner_wait", "reused_after_delete": true}

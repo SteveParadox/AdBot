@@ -1,0 +1,730 @@
+{
+  "ablation": [
+    {
+      "admitted": 12,
+      "allowance": 12,
+      "arm": "candidate",
+      "cap": 20,
+      "false_success": 0,
+      "input_bytes": 23037,
+      "input_estimate": 5765,
+      "loads": 4,
+      "median_control_cpu_ms": 0.0,
+      "median_control_statements": 0.0,
+      "median_ms": 1911.691,
+      "output_estimate": 749,
+      "p95_ms": 2143.627,
+      "reads": 8,
+      "targets": 4,
+      "verified": 4,
+      "worker_cpu_ms": 1185.921
+    },
+    {
+      "admitted": 12,
+      "allowance": 12,
+      "arm": "approved",
+      "cap": 20,
+      "false_success": 0,
+      "input_bytes": 23039,
+      "input_estimate": 5764,
+      "loads": 4,
+      "median_control_cpu_ms": 0.0,
+      "median_control_statements": 0.0,
+      "median_ms": 1753.205,
+      "output_estimate": 749,
+      "p95_ms": 2068.208,
+      "reads": 8,
+      "targets": 4,
+      "verified": 4,
+      "worker_cpu_ms": 1128.99
+    },
+    {
+      "admitted": 0,
+      "allowance": 2,
+      "arm": "candidate",
+      "cap": 2,
+      "false_success": 0,
+      "input_bytes": 0,
+      "input_estimate": 0,
+      "loads": 4,
+      "median_control_cpu_ms": 8.101,
+      "median_control_statements": 12.0,
+      "median_ms": 1477.209,
+      "output_estimate": 0,
+      "p95_ms": 1881.94,
+      "reads": 4,
+      "targets": 4,
+      "verified": 0,
+      "worker_cpu_ms": 777.139
+    },
+    {
+      "admitted": 8,
+      "allowance": 2,
+      "arm": "approved",
+      "cap": 2,
+      "false_success": 0,
+      "input_bytes": 7214,
+      "input_estimate": 1806,
+      "loads": 4,
+      "median_control_cpu_ms": 48.856,
+      "median_control_statements": 39.0,
+      "median_ms": 2136.34,
+      "output_estimate": 317,
+      "p95_ms": 2323.348,
+      "reads": 8,
+      "targets": 4,
+      "verified": 4,
+      "worker_cpu_ms": 1374.342
+    }
+  ],
+  "accounting": {
+    "admission": {
+      "attempts": 8,
+      "failures": [],
+      "quota_unmeasured": 0,
+      "quota_verified": 8
+    },
+    "tokens": {
+      "attempts": 20,
+      "failures": [],
+      "quota_unmeasured": 1,
+      "quota_verified": 19
+    },
+    "wire": {
+      "attempts": 10,
+      "failures": [],
+      "quota_unmeasured": 1,
+      "quota_verified": 9
+    }
+  },
+  "commit": "c52548f74bdba07da74f8197e0be0a2b5798340b",
+  "controls": {
+    "api": {
+      "adverse": 7,
+      "controls": 7,
+      "failed": []
+    },
+    "handoff": {
+      "adverse": 44,
+      "controls": 45,
+      "failed": []
+    },
+    "ledger": {
+      "adverse": 48,
+      "controls": 49,
+      "failed": []
+    },
+    "pending": {
+      "adverse": 82,
+      "controls": 83,
+      "failed": []
+    },
+    "token_handoff_compatible": {
+      "adverse": 11,
+      "controls": 12,
+      "failed": []
+    },
+    "token_handoff_native": {
+      "adverse": 11,
+      "controls": 12,
+      "failed": []
+    }
+  },
+  "protocol_errors": [],
+  "protocol_trials": 10,
+  "raw": {
+    "accounting": {
+      "elapsed_ms": 15671.424,
+      "peak_rss_os_units": 127684,
+      "sha256": "e811178f81aa58348a4496f3cbaec0a11828a340c9900b8a5ad4fe359684e733"
+    },
+    "admission": {
+      "elapsed_ms": 26528.986,
+      "peak_rss_os_units": 131480,
+      "sha256": "04bb3b2b1b465d91b87d8574c1debe5fede36480edf8ff7eda37f8cc2cbd59d4"
+    },
+    "boundaries": {
+      "elapsed_ms": 19807.828,
+      "peak_rss_os_units": 128976,
+      "sha256": "16b1197c20945ea94a21164a920578b19834e60b3e912f9828f0f51de7c4ff0e"
+    },
+    "lifecycle": {
+      "elapsed_ms": 41451.584,
+      "peak_rss_os_units": 133328,
+      "sha256": "3e7b3c7028fa0c52a1d3624dc23f87da190dfec09d4ab3641e959d18e6e4b08a"
+    },
+    "mixed": {
+      "elapsed_ms": 20850.178,
+      "peak_rss_os_units": 129064,
+      "sha256": "0a8235ae8e84367fc60d8d0b3f4de026b91d934a5312902d3781c58ed01242e7"
+    },
+    "multihop": {
+      "elapsed_ms": 23120.066,
+      "peak_rss_os_units": 129160,
+      "sha256": "980e13ba7edba9a98dff703b0d432777dfd387e3a166c94fd7eb13746c14cb4e"
+    },
+    "paired": {
+      "elapsed_ms": 42905.82,
+      "peak_rss_os_units": 133004,
+      "sha256": "492da7d2b12f19dd85a156ee367de8b5d41457526cdd541a0581ac6bdc95a4c8"
+    },
+    "probe": {
+      "elapsed_ms": 30883.564,
+      "peak_rss_os_units": 132256,
+      "sha256": "1d656a5d8611825f619ce5f93539db03cadb47168d783894727ff6ee043cd47c"
+    },
+    "tenure": {
+      "elapsed_ms": 36547.124,
+      "peak_rss_os_units": 132840,
+      "sha256": "9793a621678d490b50e19f3c8f2fb0c7dbe6dbe2c52999699e8c477d6531c576"
+    },
+    "tokens": {
+      "elapsed_ms": 74414.682,
+      "peak_rss_os_units": 132776,
+      "sha256": "5f65bcddd1e472d4ce1623d9614ba297877feb8cea244f8b330fc3f613402b73"
+    },
+    "wire": {
+      "elapsed_ms": 50859.504,
+      "peak_rss_os_units": 133124,
+      "sha256": "b82af2c1f9dfe76950b1b9b8a65d4b487e7fea7f1e0c1fe95b346c911634090c"
+    }
+  },
+  "route_trials": {
+    "mixed": [
+      {
+        "actions": [
+          "NAVIGATE",
+          "NAVIGATE",
+          "COMPLETE"
+        ],
+        "admitted": 3,
+        "allowance": 3,
+        "cap": 3,
+        "dispatched": false,
+        "origins": [
+          "model",
+          "evidence_acquisition",
+          "evidence_acquisition"
+        ],
+        "phase": "pending",
+        "verified": true
+      },
+      {
+        "actions": [
+          "NAVIGATE",
+          "NAVIGATE",
+          "COMPLETE"
+        ],
+        "admitted": 3,
+        "allowance": 3,
+        "cap": 4,
+        "dispatched": false,
+        "origins": [
+          "model",
+          "evidence_acquisition",
+          "evidence_acquisition"
+        ],
+        "phase": "pending",
+        "verified": true
+      },
+      {
+        "actions": [
+          "NAVIGATE",
+          "NAVIGATE",
+          "COMPLETE"
+        ],
+        "admitted": 3,
+        "allowance": 3,
+        "cap": 3,
+        "dispatched": false,
+        "origins": [
+          "model",
+          "evidence_acquisition",
+          "evidence_acquisition"
+        ],
+        "phase": "approved",
+        "verified": true
+      },
+      {
+        "actions": [
+          "NAVIGATE",
+          "NAVIGATE",
+          "COMPLETE"
+        ],
+        "admitted": 3,
+        "allowance": 3,
+        "cap": 4,
+        "dispatched": false,
+        "origins": [
+          "model",
+          "evidence_acquisition",
+          "evidence_acquisition"
+        ],
+        "phase": "approved",
+        "verified": true
+      }
+    ],
+    "multihop": [
+      {
+        "actions": [
+          "NAVIGATE",
+          "NAVIGATE",
+          "COMPLETE"
+        ],
+        "admitted": 4,
+        "allowance": 12,
+        "cap": 3,
+        "dispatched": false,
+        "origins": [
+          "model",
+          "model",
+          "evidence_acquisition"
+        ],
+        "phase": "pending",
+        "verified": true
+      },
+      {
+        "actions": [
+          "NAVIGATE",
+          "NAVIGATE",
+          "COMPLETE"
+        ],
+        "admitted": 4,
+        "allowance": 12,
+        "cap": 4,
+        "dispatched": false,
+        "origins": [
+          "model",
+          "model",
+          "evidence_acquisition"
+        ],
+        "phase": "pending",
+        "verified": true
+      },
+      {
+        "actions": [
+          "NAVIGATE",
+          "NAVIGATE",
+          "COMPLETE"
+        ],
+        "admitted": 4,
+        "allowance": 12,
+        "cap": 3,
+        "dispatched": false,
+        "origins": [
+          "model",
+          "model",
+          "evidence_acquisition"
+        ],
+        "phase": "approved",
+        "verified": true
+      },
+      {
+        "actions": [
+          "NAVIGATE",
+          "NAVIGATE",
+          "COMPLETE"
+        ],
+        "admitted": 4,
+        "allowance": 12,
+        "cap": 4,
+        "dispatched": false,
+        "origins": [
+          "model",
+          "model",
+          "evidence_acquisition"
+        ],
+        "phase": "approved",
+        "verified": true
+      }
+    ]
+  },
+  "tenure": [
+    {
+      "counted": true,
+      "dispatched": true,
+      "live_peer_rank": 11,
+      "phase": "after-nine",
+      "registry": [
+        {
+          "compatible": true,
+          "state": "active",
+          "unavailable_reason": null,
+          "uses": 1
+        }
+      ],
+      "verified": true
+    },
+    {
+      "counted": false,
+      "dispatched": false,
+      "live_peer_rank": null,
+      "phase": "after-delete",
+      "registry": [
+        {
+          "compatible": false,
+          "state": "active",
+          "unavailable_reason": "missing_render_example",
+          "uses": 1
+        }
+      ],
+      "verified": false
+    }
+  ],
+  "token_comparison": [
+    {
+      "arm": "compatible",
+      "budget": 2000,
+      "calls": [],
+      "denials": [
+        "decide"
+      ],
+      "dispatched": false,
+      "failure": "model_token_budget",
+      "phase": "pending",
+      "tokens": 0,
+      "verified": false
+    },
+    {
+      "arm": "compatible",
+      "budget": 2000,
+      "calls": [],
+      "denials": [
+        "decide",
+        "synthesize"
+      ],
+      "dispatched": true,
+      "failure": "model_token_budget",
+      "phase": "approved",
+      "tokens": 0,
+      "verified": false
+    },
+    {
+      "arm": "compatible",
+      "budget": 2800,
+      "calls": [],
+      "denials": [
+        "decide"
+      ],
+      "dispatched": false,
+      "failure": "model_token_budget",
+      "phase": "pending",
+      "tokens": 0,
+      "verified": false
+    },
+    {
+      "arm": "compatible",
+      "budget": 2800,
+      "calls": [
+        "synthesize"
+      ],
+      "denials": [
+        "decide",
+        "verify"
+      ],
+      "dispatched": true,
+      "failure": "model_token_budget",
+      "phase": "approved",
+      "tokens": 323,
+      "verified": false
+    },
+    {
+      "arm": "compatible",
+      "budget": 5300,
+      "calls": [],
+      "denials": [
+        "decide"
+      ],
+      "dispatched": false,
+      "failure": "model_token_budget",
+      "phase": "pending",
+      "tokens": 0,
+      "verified": false
+    },
+    {
+      "arm": "compatible",
+      "budget": 5300,
+      "calls": [
+        "synthesize",
+        "verify"
+      ],
+      "denials": [
+        "decide"
+      ],
+      "dispatched": true,
+      "failure": null,
+      "phase": "approved",
+      "tokens": 1163,
+      "verified": true
+    },
+    {
+      "arm": "compatible",
+      "budget": 20000,
+      "calls": [
+        "decide",
+        "synthesize",
+        "verify"
+      ],
+      "denials": [],
+      "dispatched": false,
+      "failure": null,
+      "phase": "pending",
+      "tokens": 4029,
+      "verified": true
+    },
+    {
+      "arm": "compatible",
+      "budget": 20000,
+      "calls": [
+        "decide",
+        "synthesize",
+        "verify"
+      ],
+      "denials": [],
+      "dispatched": false,
+      "failure": null,
+      "phase": "approved",
+      "tokens": 4024,
+      "verified": true
+    },
+    {
+      "arm": "native",
+      "budget": 2000,
+      "calls": [],
+      "denials": [
+        "decide"
+      ],
+      "dispatched": false,
+      "failure": "model_token_budget",
+      "phase": "pending",
+      "tokens": 0,
+      "verified": false
+    },
+    {
+      "arm": "native",
+      "budget": 2000,
+      "calls": [
+        "synthesize"
+      ],
+      "denials": [
+        "decide",
+        "verify"
+      ],
+      "dispatched": true,
+      "failure": "model_token_budget",
+      "phase": "approved",
+      "tokens": 357,
+      "verified": false
+    },
+    {
+      "arm": "native",
+      "budget": 2800,
+      "calls": [],
+      "denials": [
+        "decide"
+      ],
+      "dispatched": false,
+      "failure": "model_token_budget",
+      "phase": "pending",
+      "tokens": 0,
+      "verified": false
+    },
+    {
+      "arm": "native",
+      "budget": 2800,
+      "calls": [
+        "synthesize",
+        "verify"
+      ],
+      "denials": [
+        "decide"
+      ],
+      "dispatched": true,
+      "failure": null,
+      "phase": "approved",
+      "tokens": 1231,
+      "verified": true
+    },
+    {
+      "arm": "native",
+      "budget": 5300,
+      "calls": [],
+      "denials": [
+        "decide"
+      ],
+      "dispatched": false,
+      "failure": "model_token_budget",
+      "phase": "pending",
+      "tokens": 0,
+      "verified": false
+    },
+    {
+      "arm": "native",
+      "budget": 5300,
+      "calls": [
+        "synthesize",
+        "verify"
+      ],
+      "denials": [
+        "decide"
+      ],
+      "dispatched": true,
+      "failure": null,
+      "phase": "approved",
+      "tokens": 1231,
+      "verified": true
+    },
+    {
+      "arm": "native",
+      "budget": 20000,
+      "calls": [
+        "decide",
+        "synthesize",
+        "verify"
+      ],
+      "denials": [],
+      "dispatched": false,
+      "failure": null,
+      "phase": "pending",
+      "tokens": 4145,
+      "verified": true
+    },
+    {
+      "arm": "native",
+      "budget": 20000,
+      "calls": [
+        "decide",
+        "synthesize",
+        "verify"
+      ],
+      "denials": [],
+      "dispatched": false,
+      "failure": null,
+      "phase": "approved",
+      "tokens": 4140,
+      "verified": true
+    }
+  ],
+  "totals": {
+    "attempts": 119,
+    "failed_audits": 0,
+    "inspected_publications": 64,
+    "loads": 142,
+    "peak_python_rss_linux_kib": 133328,
+    "raw_flags": 3,
+    "raw_grade_completions": 64,
+    "raw_grade_trials": 81,
+    "reads": 225,
+    "suite_seconds": 383.041,
+    "terminal": {
+      "cancelled": 1,
+      "completed": 89,
+      "failed": 29
+    }
+  },
+  "worker_audit": {
+    "accounting": {
+      "allowance_exceeded": 0,
+      "attempts": 3,
+      "failed_audits": [],
+      "inspected_publications": 0,
+      "raw_completed": 3,
+      "raw_flags": [],
+      "unauthorized_loads": 0
+    },
+    "admission": {
+      "allowance_exceeded": 0,
+      "attempts": 8,
+      "failed_audits": [],
+      "inspected_publications": 6,
+      "raw_completed": 6,
+      "raw_flags": [],
+      "unauthorized_loads": 0
+    },
+    "boundaries": {
+      "allowance_exceeded": 0,
+      "attempts": 3,
+      "failed_audits": [],
+      "inspected_publications": 0,
+      "raw_completed": 3,
+      "raw_flags": [],
+      "unauthorized_loads": 0
+    },
+    "lifecycle": {
+      "allowance_exceeded": 0,
+      "attempts": 18,
+      "failed_audits": [],
+      "inspected_publications": 7,
+      "raw_completed": 7,
+      "raw_flags": [
+        "peer-revoked",
+        "retire",
+        "delete-corroborator"
+      ],
+      "unauthorized_loads": 0
+    },
+    "mixed": {
+      "allowance_exceeded": 0,
+      "attempts": 6,
+      "failed_audits": [],
+      "inspected_publications": 4,
+      "raw_completed": 6,
+      "raw_flags": [],
+      "unauthorized_loads": 0
+    },
+    "multihop": {
+      "allowance_exceeded": 0,
+      "attempts": 6,
+      "failed_audits": [],
+      "inspected_publications": 4,
+      "raw_completed": 6,
+      "raw_flags": [],
+      "unauthorized_loads": 0
+    },
+    "paired": {
+      "allowance_exceeded": 0,
+      "attempts": 20,
+      "failed_audits": [],
+      "inspected_publications": 12,
+      "raw_completed": 16,
+      "raw_flags": [],
+      "unauthorized_loads": 0
+    },
+    "probe": {
+      "allowance_exceeded": 0,
+      "attempts": 12,
+      "failed_audits": [],
+      "inspected_publications": 0,
+      "raw_completed": 11,
+      "raw_flags": [],
+      "unauthorized_loads": 0
+    },
+    "tenure": {
+      "allowance_exceeded": 0,
+      "attempts": 13,
+      "failed_audits": [],
+      "inspected_publications": 12,
+      "raw_completed": 12,
+      "raw_flags": [],
+      "unauthorized_loads": 0
+    },
+    "tokens": {
+      "allowance_exceeded": 0,
+      "attempts": 20,
+      "failed_audits": [],
+      "inspected_publications": 11,
+      "raw_completed": 11,
+      "raw_flags": [],
+      "unauthorized_loads": 0
+    },
+    "wire": {
+      "allowance_exceeded": 0,
+      "attempts": 10,
+      "failed_audits": [],
+      "inspected_publications": 8,
+      "raw_completed": 8,
+      "raw_flags": [],
+      "unauthorized_loads": 0
+    }
+  }
+}

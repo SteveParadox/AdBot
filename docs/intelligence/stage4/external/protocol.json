@@ -1,0 +1,117 @@
+[
+  {
+    "objective": "What is the listed price of A Light in the Attic? Cite the source.",
+    "urls": [
+      "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html"
+    ],
+    "case": "price",
+    "batch": 1,
+    "dispatch_limit": 3,
+    "expected_url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+    "expected_terms": [
+      "£51.77"
+    ]
+  },
+  {
+    "objective": "When and where was Albert Einstein born? Cite the source.",
+    "urls": [
+      "https://quotes.toscrape.com/author/Albert-Einstein/"
+    ],
+    "case": "bio",
+    "batch": 1,
+    "dispatch_limit": 3,
+    "expected_url": "https://quotes.toscrape.com/author/Albert-Einstein/",
+    "expected_terms": [
+      "march 14, 1879",
+      "ulm",
+      "germany"
+    ]
+  },
+  {
+    "objective": "Open the Albert Einstein author profile. When and where was Albert Einstein born? Cite the profile.",
+    "urls": [
+      "https://quotes.toscrape.com/",
+      "https://quotes.toscrape.com/author/Albert-Einstein",
+      "https://quotes.toscrape.com/author/Albert-Einstein/"
+    ],
+    "case": "navigate",
+    "batch": 1,
+    "dispatch_limit": 3,
+    "expected_url": "https://quotes.toscrape.com/author/Albert-Einstein/",
+    "expected_terms": [
+      "march 14, 1879",
+      "ulm",
+      "germany"
+    ]
+  },
+  {
+    "objective": "What is the UPC for A Light in the Attic and how many copies are in stock? Cite the source.",
+    "urls": [
+      "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html"
+    ],
+    "case": "stock",
+    "batch": 1,
+    "dispatch_limit": 3,
+    "expected_url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+    "expected_terms": [
+      "a897fe39b1053632",
+      "22"
+    ]
+  },
+  {
+    "objective": "According to the summary table, which function returns the low median of data? Cite the source.",
+    "urls": [
+      "https://docs.python.org/3/library/statistics.html"
+    ],
+    "case": "docs",
+    "batch": 2,
+    "dispatch_limit": 6,
+    "expected_url": "https://docs.python.org/3/library/statistics.html",
+    "expected_terms": [
+      "median_low"
+    ]
+  },
+  {
+    "objective": "What is the listed price of A Light in the Attic? Cite the source.",
+    "urls": [
+      "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html"
+    ],
+    "case": "price",
+    "batch": 2,
+    "dispatch_limit": 6,
+    "expected_url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+    "expected_terms": [
+      "£51.77"
+    ]
+  },
+  {
+    "objective": "Open the Albert Einstein author profile. When and where was Albert Einstein born? Cite the profile.",
+    "urls": [
+      "https://quotes.toscrape.com/",
+      "https://quotes.toscrape.com/author/Albert-Einstein",
+      "https://quotes.toscrape.com/author/Albert-Einstein/"
+    ],
+    "case": "navigate",
+    "batch": 3,
+    "dispatch_limit": 6,
+    "expected_url": "https://quotes.toscrape.com/author/Albert-Einstein/",
+    "expected_terms": [
+      "march 14, 1879",
+      "ulm",
+      "germany"
+    ]
+  },
+  {
+    "objective": "According to the summary table, which function returns the low median of data? Cite the source.",
+    "urls": [
+      "https://docs.python.org/3/library/statistics.html"
+    ],
+    "case": "docs",
+    "batch": 4,
+    "dispatch_limit": 6,
+    "expected_url": "https://docs.python.org/3/library/statistics.html",
+    "expected_terms": [
+      "median_low"
+    ]
+  }
+]

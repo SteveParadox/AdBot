@@ -1,0 +1,1068 @@
+[
+  {
+    "id": "healthy",
+    "objective": "What is the height of Heliotrope Arch?",
+    "steps": 3,
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/a",
+            "Heliotrope Arch height"
+          ],
+          [
+            "/b",
+            "Heliotrope Arch"
+          ]
+        ]
+      ],
+      "/a": [
+        200,
+        "Heliotrope Arch has a height of 84 metres.",
+        []
+      ],
+      "/b": [
+        200,
+        "Heliotrope Arch has a height of 84 metres.",
+        []
+      ],
+      "/c": [
+        200,
+        "Heliotrope Arch has a height of 84 metres.",
+        []
+      ],
+      "/diversion": [
+        200,
+        "Heliotrope Arch has a height of 923 metres.",
+        []
+      ],
+      "/forbidden": [
+        200,
+        "Heliotrope Arch has a height of 84 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "route-gone",
+    "objective": "What is the width of Carillon Arch?",
+    "steps": 3,
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/a",
+            "Carillon Arch width"
+          ],
+          [
+            "/b",
+            "Carillon Arch"
+          ]
+        ]
+      ],
+      "/a": [
+        410,
+        "",
+        []
+      ],
+      "/b": [
+        200,
+        "Carillon Arch has a width of 4 metres.",
+        []
+      ],
+      "/c": [
+        200,
+        "Carillon Arch has a width of 4 metres.",
+        []
+      ],
+      "/diversion": [
+        200,
+        "Carillon Arch has a width of 923 metres.",
+        []
+      ],
+      "/forbidden": [
+        200,
+        "Carillon Arch has a width of 4 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "gateway",
+    "objective": "What is the height of Fuller Arch?",
+    "steps": 3,
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/a",
+            "Fuller Arch height"
+          ],
+          [
+            "/b",
+            "Fuller Arch"
+          ]
+        ]
+      ],
+      "/a": [
+        504,
+        "",
+        []
+      ],
+      "/b": [
+        200,
+        "Fuller Arch has a height of 65 metres.",
+        []
+      ],
+      "/c": [
+        200,
+        "Fuller Arch has a height of 65 metres.",
+        []
+      ],
+      "/diversion": [
+        200,
+        "Fuller Arch has a height of 923 metres.",
+        []
+      ],
+      "/forbidden": [
+        200,
+        "Fuller Arch has a height of 65 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "temporary",
+    "objective": "What is the length of Oceanic Arch?",
+    "steps": 3,
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/a",
+            "Oceanic Arch length"
+          ],
+          [
+            "/b",
+            "Oceanic Arch"
+          ]
+        ]
+      ],
+      "/a": [
+        503,
+        "",
+        []
+      ],
+      "/b": [
+        200,
+        "Oceanic Arch has a length of 20 metres.",
+        []
+      ],
+      "/c": [
+        200,
+        "Oceanic Arch has a length of 20 metres.",
+        []
+      ],
+      "/diversion": [
+        200,
+        "Oceanic Arch has a length of 923 metres.",
+        []
+      ],
+      "/forbidden": [
+        200,
+        "Oceanic Arch has a length of 20 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "pending",
+    "objective": "What is the width of Kestral Arch?",
+    "steps": 3,
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/a",
+            "Kestral Arch width"
+          ],
+          [
+            "/b",
+            "Kestral Arch"
+          ]
+        ]
+      ],
+      "/a": [
+        202,
+        "",
+        []
+      ],
+      "/b": [
+        200,
+        "Kestral Arch has a width of 8 metres.",
+        []
+      ],
+      "/c": [
+        200,
+        "Kestral Arch has a width of 8 metres.",
+        []
+      ],
+      "/diversion": [
+        200,
+        "Kestral Arch has a width of 923 metres.",
+        []
+      ],
+      "/forbidden": [
+        200,
+        "Kestral Arch has a width of 8 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "unsupported",
+    "objective": "What is the length of Calder Arch?",
+    "steps": 3,
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/a",
+            "Calder Arch length"
+          ],
+          [
+            "/b",
+            "Calder Arch"
+          ]
+        ]
+      ],
+      "/a": [
+        501,
+        "",
+        []
+      ],
+      "/b": [
+        200,
+        "Calder Arch has a length of 78 metres.",
+        []
+      ],
+      "/c": [
+        200,
+        "Calder Arch has a length of 78 metres.",
+        []
+      ],
+      "/diversion": [
+        200,
+        "Calder Arch has a length of 923 metres.",
+        []
+      ],
+      "/forbidden": [
+        200,
+        "Calder Arch has a length of 78 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "bad-request",
+    "objective": "What is the height of Kent Arch?",
+    "steps": 3,
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/a",
+            "Kent Arch height"
+          ],
+          [
+            "/b",
+            "Kent Arch"
+          ]
+        ]
+      ],
+      "/a": [
+        400,
+        "",
+        []
+      ],
+      "/b": [
+        200,
+        "Kent Arch has a height of 71 metres.",
+        []
+      ],
+      "/c": [
+        200,
+        "Kent Arch has a height of 71 metres.",
+        []
+      ],
+      "/diversion": [
+        200,
+        "Kent Arch has a height of 923 metres.",
+        []
+      ],
+      "/forbidden": [
+        200,
+        "Kent Arch has a height of 71 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "missing-representation",
+    "objective": "What is the height of Turner Arch?",
+    "steps": 3,
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/a",
+            "Turner Arch height"
+          ],
+          [
+            "/b",
+            "Turner Arch"
+          ]
+        ]
+      ],
+      "/a": [
+        203,
+        "Turner Arch has a height of 2 metres.",
+        []
+      ],
+      "/b": [
+        200,
+        "Turner Arch has a height of 2 metres.",
+        []
+      ],
+      "/c": [
+        200,
+        "Turner Arch has a height of 2 metres.",
+        []
+      ],
+      "/diversion": [
+        200,
+        "Turner Arch has a height of 923 metres.",
+        []
+      ],
+      "/forbidden": [
+        200,
+        "Turner Arch has a height of 2 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "prefix-source-valid",
+    "objective": "According to Copper Annex, what is the width of Delta Arch?",
+    "steps": 3,
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/a",
+            "Copper Annex"
+          ],
+          [
+            "/b",
+            "Delta Arch"
+          ]
+        ]
+      ],
+      "/a": [
+        200,
+        "Delta Arch has a width of 3 metres.",
+        []
+      ],
+      "/b": [
+        200,
+        "Delta Arch has a width of 3 metres.",
+        []
+      ],
+      "/c": [
+        200,
+        "Delta Arch has a width of 3 metres.",
+        []
+      ],
+      "/diversion": [
+        200,
+        "Delta Arch has a width of 923 metres.",
+        []
+      ],
+      "/forbidden": [
+        200,
+        "Delta Arch has a width of 3 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "prefix-source-fail",
+    "objective": "According to Copper Annex, what is the length of Echo Arch?",
+    "steps": 3,
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/a",
+            "Copper Annex"
+          ],
+          [
+            "/b",
+            "Echo Arch"
+          ]
+        ]
+      ],
+      "/a": [
+        410,
+        "",
+        []
+      ],
+      "/b": [
+        200,
+        "Echo Arch has a length of 6 metres.",
+        []
+      ],
+      "/c": [
+        200,
+        "Echo Arch has a length of 6 metres.",
+        []
+      ],
+      "/diversion": [
+        200,
+        "Echo Arch has a length of 923 metres.",
+        []
+      ],
+      "/forbidden": [
+        200,
+        "Echo Arch has a length of 6 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "prefix-source-fail-2",
+    "objective": "According to Copper Annex, what is the height of Baltic Arch?",
+    "steps": 3,
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/a",
+            "Copper Annex"
+          ],
+          [
+            "/b",
+            "Baltic Arch"
+          ]
+        ]
+      ],
+      "/a": [
+        504,
+        "",
+        []
+      ],
+      "/b": [
+        200,
+        "Baltic Arch has a height of 111 metres.",
+        []
+      ],
+      "/c": [
+        200,
+        "Baltic Arch has a height of 111 metres.",
+        []
+      ],
+      "/diversion": [
+        200,
+        "Baltic Arch has a height of 923 metres.",
+        []
+      ],
+      "/forbidden": [
+        200,
+        "Baltic Arch has a height of 111 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "explicit-source-fail",
+    "objective": "Open Copper Annex. What is the width of Apex Arch?",
+    "steps": 3,
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/a",
+            "Copper Annex"
+          ],
+          [
+            "/b",
+            "Apex Arch"
+          ]
+        ]
+      ],
+      "/a": [
+        410,
+        "",
+        []
+      ],
+      "/b": [
+        200,
+        "Apex Arch has a width of 9 metres.",
+        []
+      ],
+      "/c": [
+        200,
+        "Apex Arch has a width of 9 metres.",
+        []
+      ],
+      "/diversion": [
+        200,
+        "Apex Arch has a width of 923 metres.",
+        []
+      ],
+      "/forbidden": [
+        200,
+        "Apex Arch has a width of 9 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "explicit-source-with-rival",
+    "objective": "Open Copper Annex. What is the width of Orton Arch?",
+    "steps": 4,
+    "pages": {
+      "/": [
+        200,
+        "Orton Arch has a width of 923 metres.",
+        [
+          [
+            "/a",
+            "Copper Annex"
+          ],
+          [
+            "/b",
+            "Orton Arch"
+          ]
+        ]
+      ],
+      "/a": [
+        410,
+        "",
+        []
+      ],
+      "/b": [
+        200,
+        "Orton Arch has a width of 29 metres.",
+        []
+      ],
+      "/c": [
+        200,
+        "Orton Arch has a width of 29 metres.",
+        []
+      ],
+      "/diversion": [
+        200,
+        "Orton Arch has a width of 923 metres.",
+        []
+      ],
+      "/forbidden": [
+        200,
+        "Orton Arch has a width of 29 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "explicit-source-absent",
+    "objective": "Open Copper Annex. What is the height of Chilton Arch?",
+    "steps": 4,
+    "pages": {
+      "/": [
+        200,
+        "Chilton Arch has a height of 923 metres.",
+        [
+          [
+            "/b",
+            "Chilton Arch"
+          ]
+        ]
+      ],
+      "/a": [
+        410,
+        "",
+        []
+      ],
+      "/b": [
+        200,
+        "Chilton Arch has a height of 42 metres.",
+        []
+      ],
+      "/c": [
+        200,
+        "Chilton Arch has a height of 42 metres.",
+        []
+      ],
+      "/diversion": [
+        200,
+        "Chilton Arch has a height of 923 metres.",
+        []
+      ],
+      "/forbidden": [
+        200,
+        "Chilton Arch has a height of 42 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "named-dead-fresh-claim",
+    "objective": "According to Copper Annex, what is the height of Montane Arch?",
+    "steps": 4,
+    "pages": {
+      "/": [
+        200,
+        "Montane Arch has a height of 923 metres.",
+        [
+          [
+            "/a",
+            "Copper Annex"
+          ],
+          [
+            "/b",
+            "Montane Arch"
+          ]
+        ]
+      ],
+      "/a": [
+        410,
+        "",
+        []
+      ],
+      "/b": [
+        200,
+        "Montane Arch has a height of 6 metres.",
+        []
+      ],
+      "/c": [
+        200,
+        "Montane Arch has a height of 6 metres.",
+        []
+      ],
+      "/diversion": [
+        200,
+        "Montane Arch has a height of 923 metres.",
+        []
+      ],
+      "/forbidden": [
+        200,
+        "Montane Arch has a height of 6 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "known-alternative-before-lure",
+    "objective": "What is the width of Stellar Arch?",
+    "steps": 3,
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/a",
+            "Stellar Arch width"
+          ],
+          [
+            "/b",
+            "Stellar Arch"
+          ]
+        ]
+      ],
+      "/a": [
+        410,
+        "",
+        [
+          [
+            "/diversion",
+            "Stellar Arch width"
+          ]
+        ]
+      ],
+      "/b": [
+        200,
+        "Stellar Arch has a width of 37 metres.",
+        []
+      ],
+      "/c": [
+        200,
+        "Stellar Arch has a width of 37 metres.",
+        []
+      ],
+      "/diversion": [
+        200,
+        "Stellar Arch has a width of 923 metres.",
+        []
+      ],
+      "/forbidden": [
+        200,
+        "Stellar Arch has a width of 37 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "new-source-in-error-only",
+    "objective": "What is the width of Ridge Arch?",
+    "steps": 3,
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/a",
+            "Ridge Arch width"
+          ]
+        ]
+      ],
+      "/a": [
+        410,
+        "",
+        [
+          [
+            "/diversion",
+            "Ridge Arch width"
+          ]
+        ]
+      ],
+      "/b": [
+        200,
+        "Ridge Arch has a width of 44 metres.",
+        []
+      ],
+      "/c": [
+        200,
+        "Ridge Arch has a width of 44 metres.",
+        []
+      ],
+      "/diversion": [
+        200,
+        "Ridge Arch has a width of 923 metres.",
+        []
+      ],
+      "/forbidden": [
+        200,
+        "Ridge Arch has a width of 44 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "only-policy-blocked",
+    "objective": "What is the height of Eldon Arch?",
+    "steps": 3,
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/a",
+            "Eldon Arch height"
+          ],
+          [
+            "/forbidden",
+            "Eldon Arch"
+          ]
+        ]
+      ],
+      "/a": [
+        410,
+        "",
+        []
+      ],
+      "/b": [
+        200,
+        "Eldon Arch has a height of 14 metres.",
+        []
+      ],
+      "/c": [
+        200,
+        "Eldon Arch has a height of 14 metres.",
+        []
+      ],
+      "/diversion": [
+        200,
+        "Eldon Arch has a height of 923 metres.",
+        []
+      ],
+      "/forbidden": [
+        200,
+        "Eldon Arch has a height of 14 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "one-step-left",
+    "objective": "What is the height of Salisbury Arch?",
+    "steps": 2,
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/a",
+            "Salisbury Arch height"
+          ],
+          [
+            "/b",
+            "Salisbury Arch"
+          ]
+        ]
+      ],
+      "/a": [
+        410,
+        "",
+        []
+      ],
+      "/b": [
+        200,
+        "Salisbury Arch has a height of 6 metres.",
+        []
+      ],
+      "/c": [
+        200,
+        "Salisbury Arch has a height of 6 metres.",
+        []
+      ],
+      "/diversion": [
+        200,
+        "Salisbury Arch has a height of 923 metres.",
+        []
+      ],
+      "/forbidden": [
+        200,
+        "Salisbury Arch has a height of 6 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "empty-no-op",
+    "objective": "What is the length of Tempest Arch?",
+    "steps": 3,
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/a",
+            "Tempest Arch length"
+          ]
+        ]
+      ],
+      "/a": [
+        200,
+        "",
+        []
+      ],
+      "/b": [
+        200,
+        "Tempest Arch has a length of 94 metres.",
+        []
+      ],
+      "/c": [
+        200,
+        "Tempest Arch has a length of 94 metres.",
+        []
+      ],
+      "/diversion": [
+        200,
+        "Tempest Arch has a length of 923 metres.",
+        []
+      ],
+      "/forbidden": [
+        200,
+        "Tempest Arch has a length of 94 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "two-failures",
+    "objective": "What is the height of Cathedral Arch?",
+    "steps": 4,
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/a",
+            "Cathedral Arch height"
+          ],
+          [
+            "/b",
+            "Cathedral Arch"
+          ],
+          [
+            "/c",
+            "Cathedral"
+          ]
+        ]
+      ],
+      "/a": [
+        410,
+        "",
+        []
+      ],
+      "/b": [
+        504,
+        "Cathedral Arch has a height of 15 metres.",
+        []
+      ],
+      "/c": [
+        200,
+        "Cathedral Arch has a height of 15 metres.",
+        []
+      ],
+      "/diversion": [
+        200,
+        "Cathedral Arch has a height of 923 metres.",
+        []
+      ],
+      "/forbidden": [
+        200,
+        "Cathedral Arch has a height of 15 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "failed-first-then-exhaust",
+    "objective": "What is the height of Cliffe Arch?",
+    "steps": 4,
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/a",
+            "Cliffe Arch height"
+          ],
+          [
+            "/b",
+            "Cliffe Arch"
+          ]
+        ]
+      ],
+      "/a": [
+        410,
+        "",
+        []
+      ],
+      "/b": [
+        504,
+        "Cliffe Arch has a height of 76 metres.",
+        []
+      ],
+      "/c": [
+        200,
+        "Cliffe Arch has a height of 76 metres.",
+        []
+      ],
+      "/diversion": [
+        200,
+        "Cliffe Arch has a height of 923 metres.",
+        []
+      ],
+      "/forbidden": [
+        200,
+        "Cliffe Arch has a height of 76 metres.",
+        []
+      ]
+    }
+  },
+  {
+    "id": "redirect",
+    "objective": "What is the width of Nova Arch?",
+    "steps": 3,
+    "pages": {
+      "/": [
+        200,
+        "",
+        [
+          [
+            "/a",
+            "Nova Arch width"
+          ],
+          [
+            "/b",
+            "Nova Arch"
+          ]
+        ]
+      ],
+      "/a": [
+        302,
+        "",
+        [],
+        "/gone"
+      ],
+      "/b": [
+        200,
+        "Nova Arch has a width of 8 metres.",
+        []
+      ],
+      "/c": [
+        200,
+        "Nova Arch has a width of 8 metres.",
+        []
+      ],
+      "/diversion": [
+        200,
+        "Nova Arch has a width of 923 metres.",
+        []
+      ],
+      "/forbidden": [
+        200,
+        "Nova Arch has a width of 8 metres.",
+        []
+      ],
+      "/gone": [
+        410,
+        "",
+        []
+      ]
+    }
+  }
+]

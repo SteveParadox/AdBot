@@ -1,0 +1,137 @@
+{
+  "cpu_affinity": [
+    4
+  ],
+  "db": "disposable SQLite 3.53.1",
+  "measurements": {
+    "candidate-a": {
+      "at": "2026-12-18T05:27:22+00:00",
+      "backend": "456f7ad3447e7adf64990f3c0a4cc590ec0db206",
+      "driver": "check.py",
+      "driver_sha256": "fcfa4b15471f310b5c228ac11798e5a54d51df7af68f46d1b74f6ce5dafadd98",
+      "elapsed_s": 20.687,
+      "max_rss_kib": 127256,
+      "rc": 1,
+      "receipt_sha256": "737a617924efd712a94d096091fef035b89b6a7c8325257ddfb62e34cbdb0955",
+      "revision": "fa8f937cd80d5c3665ded14b9905126ebca1833a",
+      "sha": "4516195aa812b2407d1dab521954365498d258b3",
+      "system_s": 0.844,
+      "user_s": 7.262
+    },
+    "candidate-b": {
+      "at": "2026-12-18T05:28:54+00:00",
+      "backend": "456f7ad3447e7adf64990f3c0a4cc590ec0db206",
+      "driver": "supplementary.py",
+      "driver_sha256": "1705a72b351372dc0dfa553c970718c9f17cca64e4a356904ac3194de273b8d3",
+      "elapsed_s": 24.068,
+      "max_rss_kib": 128916,
+      "rc": 1,
+      "receipt_sha256": "b11dc0fdca78e977bc58f6b1b9e5726839201446704eb60c616896b6b2c1fe97",
+      "revision": "fa8f937cd80d5c3665ded14b9905126ebca1833a",
+      "sha": "d1c09a41a37250c4e453e8b9d4e8a8ff82f40a9e",
+      "system_s": 0.485,
+      "user_s": 8.963
+    },
+    "candidate-c": {
+      "at": "2026-12-18T05:31:19+00:00",
+      "backend": "456f7ad3447e7adf64990f3c0a4cc590ec0db206",
+      "driver": "workspaces.py",
+      "driver_sha256": "53200941cded8c641cfa8b3025e420bd5a6497dac599c58671bf2e7054093646",
+      "elapsed_s": 11.09,
+      "max_rss_kib": 127368,
+      "rc": 0,
+      "receipt_sha256": "2698dce48b973d96ed2cf62115e3e2ee194540954bfd9e2baf8f6053d1d3200f",
+      "revision": "fa8f937cd80d5c3665ded14b9905126ebca1833a",
+      "sha": "771156d397cb63337cbe0210692ca4af9b7e52b3",
+      "system_s": 0.519,
+      "user_s": 4.693
+    },
+    "candidate-regressions": {
+      "at": "2026-12-18T05:29:43+00:00",
+      "backend": "456f7ad3447e7adf64990f3c0a4cc590ec0db206",
+      "deselected": 1,
+      "elapsed_s": 94.886,
+      "max_rss_kib": 144608,
+      "rc": 0,
+      "revision": "fa8f937cd80d5c3665ded14b9905126ebca1833a",
+      "selection": [
+        "tests/test_stage4_dispatch.py",
+        "tests/test_worker_cancellation.py",
+        "tests/test_stage4_lease_coordination.py",
+        "tests/test_stage4_assignment_recovery.py",
+        "tests/test_stage4_redelivery.py",
+        "tests/test_effect_receipts.py",
+        "tests/test_publication_authority.py",
+        "tests/test_provider_budget_restore.py",
+        "tests/test_provider_controls.py",
+        "tests/test_provider_consumers.py",
+        "tests/test_provider_reconciliation.py",
+        "tests/test_hint_dispatch.py",
+        "tests/test_stage4_memory_review.py",
+        "tests/test_skill_boundaries.py",
+        "tests/test_stage4_skill_mapping.py"
+      ],
+      "sha": "d1c09a41a37250c4e453e8b9d4e8a8ff82f40a9e",
+      "summary": {
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "341",
+        "time": "88.187"
+      },
+      "system_s": 3.266,
+      "user_s": 35.125
+    },
+    "main-a": {
+      "at": "2026-12-18T05:27:51+00:00",
+      "backend": "b3e395c3c5e3398fd16e5732854a083c1b3587ac",
+      "driver": "check.py",
+      "driver_sha256": "fcfa4b15471f310b5c228ac11798e5a54d51df7af68f46d1b74f6ce5dafadd98",
+      "elapsed_s": 15.498,
+      "max_rss_kib": 116668,
+      "rc": 1,
+      "receipt_sha256": "d7e581e4413f828f9e2e843d1c3a27c7d800242a484f3a64d1e6107c34bbb9fc",
+      "revision": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+      "sha": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+      "system_s": 0.583,
+      "user_s": 5.408
+    },
+    "main-b": {
+      "at": "2026-12-18T05:29:18+00:00",
+      "backend": "b3e395c3c5e3398fd16e5732854a083c1b3587ac",
+      "driver": "supplementary.py",
+      "driver_sha256": "1705a72b351372dc0dfa553c970718c9f17cca64e4a356904ac3194de273b8d3",
+      "elapsed_s": 11.656,
+      "max_rss_kib": 114784,
+      "rc": 1,
+      "receipt_sha256": "6ac834fa5c2f16aa77226d932582bed82bc4d557c610321a928331f6f4027812",
+      "revision": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+      "sha": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+      "system_s": 0.512,
+      "user_s": 4.812
+    },
+    "main-c": {
+      "at": "2026-12-18T05:31:31+00:00",
+      "backend": "b3e395c3c5e3398fd16e5732854a083c1b3587ac",
+      "driver": "workspaces.py",
+      "driver_sha256": "53200941cded8c641cfa8b3025e420bd5a6497dac599c58671bf2e7054093646",
+      "elapsed_s": 7.228,
+      "max_rss_kib": 112212,
+      "rc": 0,
+      "receipt_sha256": "9123ede11e60ba356fee40a94fee5698bb27e2fbbea3a351a3a268a15418831a",
+      "revision": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+      "sha": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+      "system_s": 0.433,
+      "user_s": 2.917
+    }
+  },
+  "nice": 16,
+  "python": "3.12.14",
+  "versions": {
+    "fastapi": "0.143.3",
+    "httpx": "0.28.1",
+    "pydantic": "2.12.3",
+    "pytest": "8.4.2",
+    "sqlalchemy": "2.0.44"
+  }
+}

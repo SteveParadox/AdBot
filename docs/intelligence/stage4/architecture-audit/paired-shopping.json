@@ -1,0 +1,33 @@
+{
+  "protocol": "shopping-objectives-v1",
+  "market": "GB",
+  "currency": "GBP",
+  "products": {
+    "x": ["Oriel Citrine phone", "Oriel", "Cirrus", "OR-C"],
+    "y": ["Oriel Delta phone", "Oriel", "Delta", "OR-D"],
+    "z": ["Yarrow Reed phone", "Yarrow", "Reed", "YR-R"]
+  },
+  "sellers": {"a":"Birch", "b":"Tern", "c":"Reef"},
+  "objectives": [
+    ["strict", "Find a phone under £370 in the UK.", "ax369.99", "ax370"],
+    ["strict", "Find a phone below GBP 415 in Britain.", "by414.95", "by415"],
+    ["strict", "Find a phone under £450.50.", "cz450.49", "cz450.50"],
+    ["strict", "Show phones below £1,200.", "ax1199.90", "ax1200.00"],
+    ["inclusive", "Find a phone for at most £650.", "az650", "az650.01"],
+    ["inclusive", "Find a phone up to GBP 520.", "ay520", "ay521"],
+    ["inclusive", "Find a phone with a budget of £675, country UK.", "bz675", "bz678"],
+    ["inclusive", "Find a phone up to £520, in Britain.", "by501", "by600"],
+    ["products", "Find two different phones under £600 in Britain.", "ax300 by450", "ax300 bx360"],
+    ["products", "Give me three distinct phone models under £500 in Britain.", "az300 by400 cx450", "az300 bz400 cy450"],
+    ["products", "Find at least 2 phones under £650 in Britain.", "ax510 by490", "ax510 by800"],
+    ["products", "Find 2 phone models up to £800 in Britain.", "bx500 az620", "az490"],
+    ["offers", "Find two phone offers below £390 in Britain.", "ax355 bx365", "bx355"],
+    ["offers", "Find three offers for phones under £450 in Britain.", "by381 az408 cy425", "by381 az408"],
+    ["offers", "Show at least two offers for phones under £500.", "cy280 ax420", "cy280 ax510"],
+    ["offers", "Find 2 offers for phones up to £470 in Britain.", "cy325 bx470", "cy325 bx525"],
+    ["retailers", "Find two different retailers selling phones below £785 in Britain.", "ax720 bx650", "ax720 ay650"],
+    ["retailers", "Find 3 phone retailers under £555 in Britain.", "ax500 by430 cz450", "ax480 ay420 bz400"],
+    ["retailers", "List at least two retailers selling phones under £700.", "bz360 cz510", "by420 az720"],
+    ["retailers", "Show three retailers selling phones within a budget of £380.", "ax350 bz370 cy330", "ax350 bz370 cy430"]
+  ]
+}

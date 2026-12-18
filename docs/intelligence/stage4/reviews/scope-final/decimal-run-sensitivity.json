@@ -1,0 +1,28 @@
+{
+  "verified": {
+    "count": 2,
+    "denominator": 16,
+    "estimate": 0.125,
+    "illustrative_wilson_95": [
+      0.035,
+      0.3602
+    ],
+    "omit_one_constraint_family": [
+      0.0,
+      0.1538
+    ]
+  },
+  "false_accept": {
+    "count": 5,
+    "denominator": 32,
+    "estimate": 0.1562,
+    "illustrative_wilson_95": [
+      0.0686,
+      0.3175
+    ],
+    "omit_one_constraint_family": [
+      0.069,
+      0.1724
+    ]
+  }
+}

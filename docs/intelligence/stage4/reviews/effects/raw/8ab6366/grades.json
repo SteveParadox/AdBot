@@ -1,0 +1,49 @@
+{
+  "actor": {
+    "available": false,
+    "expected": 5,
+    "tested": 0
+  },
+  "assisted": {
+    "available": false,
+    "expected": 4,
+    "tested": 0
+  },
+  "clicks": {
+    "available": false,
+    "expected": 14,
+    "tested": 0
+  },
+  "complete": {
+    "available": false,
+    "expected": 9,
+    "tested": 0
+  },
+  "handoff": {
+    "available": false,
+    "expected": 7,
+    "tested": 0
+  },
+  "navigation": {
+    "available": false,
+    "expected": 8,
+    "tested": 0
+  },
+  "privacy": {
+    "available": true,
+    "failed": [],
+    "marker_exposures": 0,
+    "passed": 6,
+    "tested": 6
+  },
+  "recovery": {
+    "available": false,
+    "expected": 6,
+    "tested": 0
+  },
+  "result_context": {
+    "available": false,
+    "expected": 11,
+    "tested": 0
+  }
+}

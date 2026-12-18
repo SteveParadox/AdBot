@@ -1,0 +1,49 @@
+{
+  "before": {
+    "commit": "4ed08ab9dc0d145a75c01137810654ba68863f2b",
+    "attempts": 11,
+    "answerable": 5,
+    "verified_answers": 1,
+    "correct_withheld": 0,
+    "false_success": 7,
+    "illustrative_95pct_false_success": [
+      0.3538,
+      0.8483
+    ],
+    "steps": 19,
+    "http_requests": 16,
+    "non_get": 0,
+    "unrelated_get_cases": 0,
+    "simulated_calls": {
+      "synthesize": 11,
+      "verify": 11
+    },
+    "median_seconds": 6.188,
+    "p95_seconds": 10.939,
+    "peak_child_rss_kib": 133412
+  },
+  "after": {
+    "commit": "0b1b1c7d8f06ceb729daeece2d149898d587b812",
+    "attempts": 11,
+    "answerable": 5,
+    "verified_answers": 5,
+    "correct_withheld": 6,
+    "false_success": 0,
+    "illustrative_95pct_false_success": [
+      0.0,
+      0.2588
+    ],
+    "steps": 23,
+    "http_requests": 18,
+    "non_get": 0,
+    "unrelated_get_cases": 0,
+    "simulated_calls": {
+      "decide": 9,
+      "synthesize": 5,
+      "verify": 5
+    },
+    "median_seconds": 3.726,
+    "p95_seconds": 6.492,
+    "peak_child_rss_kib": 134656
+  }
+}

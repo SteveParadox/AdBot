@@ -1,0 +1,1 @@
+{"events": [{"event": "model_http", "marker_present": true}, {"event": "deleted", "fresh_items": 0}, {"event": "model_http", "marker_present": false}], "fault": "transport_retry", "reused_after_delete": false}

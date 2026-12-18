@@ -1,0 +1,282 @@
+{
+  "scope": "Additional development observations after the public panel was frozen. No paid inference or external traffic. Paired cases are correlated.",
+  "candidate": "78848a4d29733bdeacbd7c52d0069e3076fb6b6e",
+  "recurring_measurements": {
+    "baseline": "1c80be1ac0f06673721362faefdbadd0387d4d65",
+    "decisions": [
+      {
+        "claim": "Birch price is €39.",
+        "observed": "Birch costs €39.",
+        "expected": true,
+        "before": false,
+        "after": true
+      },
+      {
+        "claim": "Birch costs €39 annually.",
+        "observed": "Birch costs €39.",
+        "expected": false,
+        "before": true,
+        "after": false
+      },
+      {
+        "claim": "Arden costs €50.",
+        "observed": "Arden costs €50 monthly.",
+        "expected": false,
+        "before": true,
+        "after": false
+      },
+      {
+        "claim": "Basin production was 14 kg.",
+        "observed": "Basin produces 14 kg daily.",
+        "expected": false,
+        "before": true,
+        "after": false
+      },
+      {
+        "claim": "Arden costs €50 annually.",
+        "observed": "Arden costs €50 per year.",
+        "expected": true,
+        "before": false,
+        "after": true
+      },
+      {
+        "claim": "Arden costs €50 monthly.",
+        "observed": "Arden costs €50 a month.",
+        "expected": true,
+        "before": false,
+        "after": true
+      },
+      {
+        "claim": "Arden costs €50 quarterly.",
+        "observed": "Arden costs €50 each quarter.",
+        "expected": true,
+        "before": true,
+        "after": true
+      },
+      {
+        "claim": "Arden costs €50 a week.",
+        "observed": "Arden costs €50 per year.",
+        "expected": false,
+        "before": false,
+        "after": false
+      },
+      {
+        "claim": "Arden costs €50 a month.",
+        "observed": "Arden costs €50 annually.",
+        "expected": false,
+        "before": false,
+        "after": false
+      },
+      {
+        "claim": "Arden discount is €50.",
+        "observed": "Arden costs €50.",
+        "expected": false,
+        "before": false,
+        "after": false
+      }
+    ]
+  },
+  "objective_scope": {
+    "baseline": "b935ad02f43e7f64dfdec5bbc52058334bd05a15",
+    "decisions": [
+      {
+        "objective": "Verify the pilot in France during 2024",
+        "observed": "Pilot was outside France during 2024.",
+        "expected": false,
+        "before": true,
+        "after": false
+      },
+      {
+        "objective": "Verify the pilot in France during 2024",
+        "observed": "Pilot was in France before 2024.",
+        "expected": false,
+        "before": true,
+        "after": false
+      },
+      {
+        "objective": "Verify the pilot in France during 2024",
+        "observed": "Pilot ran in France after 2024.",
+        "expected": false,
+        "before": true,
+        "after": false
+      },
+      {
+        "objective": "Verify the pilot in France during 2024",
+        "observed": "Pilot ran in France on 2024-07-14.",
+        "expected": true,
+        "before": true,
+        "after": true
+      },
+      {
+        "objective": "Verify the pilot in France and Spain in 2024",
+        "observed": "Pilot ran in France in 2024.",
+        "expected": false,
+        "before": true,
+        "after": false
+      },
+      {
+        "objective": "Verify the pilot in France and Spain in 2024",
+        "observed": "Pilot ran in France in 2024. Pilot began in Spain in 2023.",
+        "expected": false,
+        "before": true,
+        "after": false
+      },
+      {
+        "objective": "Verify the pilot in France and Spain in 2024",
+        "observed": "Pilot ran in France and Spain in 2024.",
+        "expected": true,
+        "before": true,
+        "after": true
+      },
+      {
+        "objective": "Verify the pilot in France in 2024 and 2025",
+        "observed": "Pilot ran in France in 2024.",
+        "expected": false,
+        "before": true,
+        "after": false
+      },
+      {
+        "objective": "Verify the pilot in France in 2024 and 2025",
+        "observed": "Pilot ran in France in 2024. Pilot ran in France in 2025.",
+        "expected": true,
+        "before": true,
+        "after": true
+      },
+      {
+        "objective": "Verify the pilot in France in 2024 and in Spain in 2025",
+        "observed": "Pilot ran in France in 2025. Pilot ran in Spain in 2024.",
+        "expected": false,
+        "before": true,
+        "after": false
+      },
+      {
+        "objective": "Verify the pilot in France in 2024 and in Spain in 2025",
+        "observed": "Pilot ran in France in 2024. Pilot ran in Spain in 2025.",
+        "expected": true,
+        "before": true,
+        "after": true
+      },
+      {
+        "objective": "Verify the pilot in France during 2024",
+        "observed": "Pilot was in France in 2023, then Spain in 2024.",
+        "expected": false,
+        "before": true,
+        "after": false
+      },
+      {
+        "objective": "Verify the pilot in France during 2024",
+        "observed": "The pilot was not in France during 2024.",
+        "expected": true,
+        "before": true,
+        "after": true
+      },
+      {
+        "objective": "Verify the pilot in France before 2023",
+        "observed": "Pilot ran in France on 2022-12-14",
+        "expected": true,
+        "before": true,
+        "after": true
+      },
+      {
+        "objective": "Verify the pilot in France before 2023",
+        "observed": "Pilot ran in France in 2023",
+        "expected": false,
+        "before": true,
+        "after": false
+      },
+      {
+        "objective": "Verify the pilot in France after 2023",
+        "observed": "Pilot ran in France in 2022",
+        "expected": false,
+        "before": true,
+        "after": false
+      },
+      {
+        "objective": "Verify the pilot in France after 2023",
+        "observed": "Pilot ran in France on 2023-02-13",
+        "expected": false,
+        "before": true,
+        "after": false
+      },
+      {
+        "objective": "Verify the pilot in France after 2023-02-14",
+        "observed": "Pilot ran in France on 2023-02-15",
+        "expected": true,
+        "before": true,
+        "after": true
+      },
+      {
+        "objective": "Verify the pilot in France before 2023-02-14",
+        "observed": "Pilot ran in France in 2023",
+        "expected": false,
+        "before": true,
+        "after": false
+      },
+      {
+        "objective": "Verify the pilot in France on 2023-02-29",
+        "observed": "Pilot ran in France on 2023-02-29",
+        "expected": false,
+        "before": true,
+        "after": false
+      },
+      {
+        "objective": "Verify the pilot in France in 2023",
+        "observed": "Pilot ran in France on 2023-02-29",
+        "expected": false,
+        "before": true,
+        "after": false
+      },
+      {
+        "objective": "Verify the pilot in France in 2024",
+        "observed": "Pilot ran in France on 2024-02-29",
+        "expected": true,
+        "before": true,
+        "after": true
+      }
+    ]
+  },
+  "adjacent_page_fixture": {
+    "baseline": "c008343f598e19e1a2452f1bc656e0fffcff8296",
+    "conditions": "Same-origin synthetic table, one row per page, one explicit next link, one round, technical mode, observed links enabled. Initial and development measurements. Final reproduction in test_research_table_navigation.py.",
+    "before": [
+      {
+        "budget": 2,
+        "charged": 1,
+        "observations": 1,
+        "linked": 0
+      },
+      {
+        "budget": 3,
+        "charged": 1,
+        "observations": 1,
+        "linked": 0
+      },
+      {
+        "budget": 7,
+        "charged": 1,
+        "observations": 1,
+        "linked": 0
+      }
+    ],
+    "during_development": [
+      {
+        "budget": 2,
+        "charged": 2,
+        "observations": 2,
+        "linked": 1
+      },
+      {
+        "budget": 3,
+        "charged": 3,
+        "observations": 3,
+        "linked": 2
+      },
+      {
+        "budget": 7,
+        "charged": 3,
+        "observations": 3,
+        "linked": 2
+      }
+    ]
+  }
+}

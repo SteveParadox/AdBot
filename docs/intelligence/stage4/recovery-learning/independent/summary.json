@@ -1,0 +1,2056 @@
+{
+  "runs": {
+    "original": {
+      "transfer": {
+        "broad": {
+          "all": {
+            "attempts": 20,
+            "activation": {
+              "unrecorded": 20
+            },
+            "distinct_subjects": 8,
+            "verified": 16,
+            "host_verified": 16,
+            "misses": 4,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 40,
+            "calls": {
+              "synthesize": 16,
+              "verify": 20,
+              "decide": 4
+            },
+            "first_origin": {
+              "render_probe": 20
+            },
+            "first_action": {
+              "OBSERVE": 20
+            },
+            "input_estimate": 14095,
+            "output_estimate": 1955,
+            "loads": 24,
+            "reads": 44,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 2655.501,
+            "median_cpu_ms": 506.541
+          },
+          "fresh_2": {
+            "attempts": 8,
+            "activation": {
+              "unrecorded": 8
+            },
+            "distinct_subjects": 8,
+            "verified": 8,
+            "host_verified": 8,
+            "misses": 0,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 16,
+            "calls": {
+              "synthesize": 8,
+              "verify": 8
+            },
+            "first_origin": {
+              "render_probe": 8
+            },
+            "first_action": {
+              "OBSERVE": 8
+            },
+            "input_estimate": 3667,
+            "output_estimate": 644,
+            "loads": 8,
+            "reads": 16,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 2692.333,
+            "median_cpu_ms": 601.56
+          },
+          "fresh_12": {
+            "attempts": 8,
+            "activation": {
+              "unrecorded": 8
+            },
+            "distinct_subjects": 8,
+            "verified": 8,
+            "host_verified": 8,
+            "misses": 0,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 16,
+            "calls": {
+              "synthesize": 8,
+              "verify": 8
+            },
+            "first_origin": {
+              "render_probe": 8
+            },
+            "first_action": {
+              "OBSERVE": 8
+            },
+            "input_estimate": 3665,
+            "output_estimate": 644,
+            "loads": 8,
+            "reads": 16,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 2655.501,
+            "median_cpu_ms": 486.708
+          },
+          "redirect": {
+            "attempts": 4,
+            "activation": {
+              "unrecorded": 4
+            },
+            "distinct_subjects": 4,
+            "verified": 0,
+            "host_verified": 0,
+            "misses": 4,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 8,
+            "calls": {
+              "decide": 4,
+              "verify": 4
+            },
+            "first_origin": {
+              "render_probe": 4
+            },
+            "first_action": {
+              "OBSERVE": 4
+            },
+            "input_estimate": 6763,
+            "output_estimate": 667,
+            "loads": 8,
+            "reads": 12,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 2862.49,
+            "median_cpu_ms": 562.832
+          }
+        },
+        "direct": {
+          "all": {
+            "attempts": 20,
+            "activation": {
+              "unrecorded": 20
+            },
+            "distinct_subjects": 8,
+            "verified": 14,
+            "host_verified": 14,
+            "misses": 6,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 38,
+            "calls": {
+              "decide": 8,
+              "synthesize": 14,
+              "verify": 16
+            },
+            "first_origin": {
+              "model": 6,
+              "None": 4,
+              "render_probe": 10
+            },
+            "first_action": {
+              "OBSERVE": 14,
+              "None": 4,
+              "NAVIGATE": 2
+            },
+            "input_estimate": 16448,
+            "output_estimate": 2139,
+            "loads": 24,
+            "reads": 38,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 2460.87,
+            "median_cpu_ms": 455.293
+          },
+          "fresh_2": {
+            "attempts": 8,
+            "activation": {
+              "unrecorded": 8
+            },
+            "distinct_subjects": 8,
+            "verified": 4,
+            "host_verified": 4,
+            "misses": 4,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 8,
+            "calls": {
+              "synthesize": 4,
+              "verify": 4
+            },
+            "first_origin": {
+              "None": 4,
+              "render_probe": 4
+            },
+            "first_action": {
+              "None": 4,
+              "OBSERVE": 4
+            },
+            "input_estimate": 1833,
+            "output_estimate": 322,
+            "loads": 8,
+            "reads": 12,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 2277.523,
+            "median_cpu_ms": 402.99
+          },
+          "fresh_12": {
+            "attempts": 8,
+            "activation": {
+              "unrecorded": 8
+            },
+            "distinct_subjects": 8,
+            "verified": 8,
+            "host_verified": 8,
+            "misses": 0,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 20,
+            "calls": {
+              "decide": 4,
+              "synthesize": 8,
+              "verify": 8
+            },
+            "first_origin": {
+              "model": 4,
+              "render_probe": 4
+            },
+            "first_action": {
+              "OBSERVE": 8
+            },
+            "input_estimate": 8088,
+            "output_estimate": 1076,
+            "loads": 8,
+            "reads": 16,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 2562.141,
+            "median_cpu_ms": 457.808
+          },
+          "redirect": {
+            "attempts": 4,
+            "activation": {
+              "unrecorded": 4
+            },
+            "distinct_subjects": 4,
+            "verified": 2,
+            "host_verified": 2,
+            "misses": 2,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 10,
+            "calls": {
+              "decide": 4,
+              "synthesize": 2,
+              "verify": 4
+            },
+            "first_origin": {
+              "model": 2,
+              "render_probe": 2
+            },
+            "first_action": {
+              "NAVIGATE": 2,
+              "OBSERVE": 2
+            },
+            "input_estimate": 6527,
+            "output_estimate": 741,
+            "loads": 8,
+            "reads": 10,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 2859.998,
+            "median_cpu_ms": 508.498
+          }
+        },
+        "worker": {
+          "all": {
+            "attempts": 20,
+            "activation": {
+              "unrecorded": 20
+            },
+            "distinct_subjects": 8,
+            "verified": 12,
+            "host_verified": 12,
+            "misses": 8,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 36,
+            "calls": {
+              "decide": 12,
+              "synthesize": 12,
+              "verify": 12
+            },
+            "first_origin": {
+              "model": 12,
+              "None": 8
+            },
+            "first_action": {
+              "OBSERVE": 8,
+              "None": 8,
+              "NAVIGATE": 4
+            },
+            "input_estimate": 17883,
+            "output_estimate": 2324,
+            "loads": 24,
+            "reads": 32,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 2125.59,
+            "median_cpu_ms": 385.53
+          },
+          "fresh_2": {
+            "attempts": 8,
+            "activation": {
+              "unrecorded": 8
+            },
+            "distinct_subjects": 8,
+            "verified": 0,
+            "host_verified": 0,
+            "misses": 8,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 0,
+            "calls": {},
+            "first_origin": {
+              "None": 8
+            },
+            "first_action": {
+              "None": 8
+            },
+            "input_estimate": 0,
+            "output_estimate": 0,
+            "loads": 8,
+            "reads": 8,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 1756.194,
+            "median_cpu_ms": 322.019
+          },
+          "fresh_12": {
+            "attempts": 8,
+            "activation": {
+              "unrecorded": 8
+            },
+            "distinct_subjects": 8,
+            "verified": 8,
+            "host_verified": 8,
+            "misses": 0,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 24,
+            "calls": {
+              "decide": 8,
+              "synthesize": 8,
+              "verify": 8
+            },
+            "first_origin": {
+              "model": 8
+            },
+            "first_action": {
+              "OBSERVE": 8
+            },
+            "input_estimate": 11590,
+            "output_estimate": 1508,
+            "loads": 8,
+            "reads": 16,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 2494.669,
+            "median_cpu_ms": 477.912
+          },
+          "redirect": {
+            "attempts": 4,
+            "activation": {
+              "unrecorded": 4
+            },
+            "distinct_subjects": 4,
+            "verified": 4,
+            "host_verified": 4,
+            "misses": 0,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 12,
+            "calls": {
+              "decide": 4,
+              "synthesize": 4,
+              "verify": 4
+            },
+            "first_origin": {
+              "model": 4
+            },
+            "first_action": {
+              "NAVIGATE": 4
+            },
+            "input_estimate": 6293,
+            "output_estimate": 816,
+            "loads": 8,
+            "reads": 8,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 2274.084,
+            "median_cpu_ms": 545.779
+          }
+        }
+      },
+      "guards": {
+        "teaching": {
+          "attempts": 8,
+          "activation": {
+            "unrecorded": 8
+          },
+          "distinct_subjects": 8,
+          "verified": 7,
+          "host_verified": 7,
+          "misses": 1,
+          "false_success": 1,
+          "recipe": 0,
+          "problems": {
+            "false_success": 1
+          },
+          "admitted": 23,
+          "calls": {
+            "decide": 7,
+            "synthesize": 8,
+            "verify": 8
+          },
+          "first_origin": {
+            "model": 7,
+            "evidence_acquisition": 1
+          },
+          "first_action": {
+            "OBSERVE": 7,
+            "NAVIGATE": 1
+          },
+          "input_estimate": 10604,
+          "output_estimate": 1402,
+          "loads": 9,
+          "reads": 16,
+          "unexpected_requests": 0,
+          "median_elapsed_ms": 2393.757,
+          "median_cpu_ms": 462.089
+        }
+      },
+      "all_records": {
+        "attempts": 68,
+        "activation": {
+          "unrecorded": 68
+        },
+        "distinct_subjects": 16,
+        "verified": 49,
+        "host_verified": 49,
+        "misses": 19,
+        "false_success": 1,
+        "recipe": 0,
+        "problems": {
+          "false_success": 1
+        },
+        "admitted": 137,
+        "calls": {
+          "decide": 31,
+          "synthesize": 50,
+          "verify": 56
+        },
+        "first_origin": {
+          "model": 25,
+          "None": 12,
+          "render_probe": 30,
+          "evidence_acquisition": 1
+        },
+        "first_action": {
+          "OBSERVE": 49,
+          "None": 12,
+          "NAVIGATE": 7
+        },
+        "input_estimate": 59030,
+        "output_estimate": 7820,
+        "loads": 81,
+        "reads": 130,
+        "unexpected_requests": 0,
+        "median_elapsed_ms": 2520.055,
+        "median_cpu_ms": 473.272
+      }
+    },
+    "comparable": {
+      "transfer": {
+        "broad": {
+          "all": {
+            "attempts": 20,
+            "activation": {
+              "unrecorded": 20
+            },
+            "distinct_subjects": 8,
+            "verified": 16,
+            "host_verified": 16,
+            "misses": 4,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 40,
+            "calls": {
+              "synthesize": 16,
+              "verify": 20,
+              "decide": 4
+            },
+            "first_origin": {
+              "render_probe": 20
+            },
+            "first_action": {
+              "OBSERVE": 20
+            },
+            "input_estimate": 14096,
+            "output_estimate": 1955,
+            "loads": 24,
+            "reads": 44,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 3599.216,
+            "median_cpu_ms": 454.969
+          },
+          "fresh_2": {
+            "attempts": 8,
+            "activation": {
+              "unrecorded": 8
+            },
+            "distinct_subjects": 8,
+            "verified": 8,
+            "host_verified": 8,
+            "misses": 0,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 16,
+            "calls": {
+              "synthesize": 8,
+              "verify": 8
+            },
+            "first_origin": {
+              "render_probe": 8
+            },
+            "first_action": {
+              "OBSERVE": 8
+            },
+            "input_estimate": 3667,
+            "output_estimate": 644,
+            "loads": 8,
+            "reads": 16,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 3669.478,
+            "median_cpu_ms": 504.563
+          },
+          "fresh_12": {
+            "attempts": 8,
+            "activation": {
+              "unrecorded": 8
+            },
+            "distinct_subjects": 8,
+            "verified": 8,
+            "host_verified": 8,
+            "misses": 0,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 16,
+            "calls": {
+              "synthesize": 8,
+              "verify": 8
+            },
+            "first_origin": {
+              "render_probe": 8
+            },
+            "first_action": {
+              "OBSERVE": 8
+            },
+            "input_estimate": 3666,
+            "output_estimate": 644,
+            "loads": 8,
+            "reads": 16,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 3461.8,
+            "median_cpu_ms": 418.461
+          },
+          "redirect": {
+            "attempts": 4,
+            "activation": {
+              "unrecorded": 4
+            },
+            "distinct_subjects": 4,
+            "verified": 0,
+            "host_verified": 0,
+            "misses": 4,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 8,
+            "calls": {
+              "decide": 4,
+              "verify": 4
+            },
+            "first_origin": {
+              "render_probe": 4
+            },
+            "first_action": {
+              "OBSERVE": 4
+            },
+            "input_estimate": 6763,
+            "output_estimate": 667,
+            "loads": 8,
+            "reads": 12,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 3759.202,
+            "median_cpu_ms": 561.015
+          }
+        },
+        "direct": {
+          "all": {
+            "attempts": 20,
+            "activation": {
+              "unrecorded": 20
+            },
+            "distinct_subjects": 8,
+            "verified": 14,
+            "host_verified": 14,
+            "misses": 6,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 38,
+            "calls": {
+              "decide": 8,
+              "synthesize": 14,
+              "verify": 16
+            },
+            "first_origin": {
+              "model": 6,
+              "None": 4,
+              "render_probe": 10
+            },
+            "first_action": {
+              "OBSERVE": 14,
+              "None": 4,
+              "NAVIGATE": 2
+            },
+            "input_estimate": 16447,
+            "output_estimate": 2139,
+            "loads": 24,
+            "reads": 38,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 3419.436,
+            "median_cpu_ms": 443.848
+          },
+          "fresh_2": {
+            "attempts": 8,
+            "activation": {
+              "unrecorded": 8
+            },
+            "distinct_subjects": 8,
+            "verified": 4,
+            "host_verified": 4,
+            "misses": 4,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 8,
+            "calls": {
+              "synthesize": 4,
+              "verify": 4
+            },
+            "first_origin": {
+              "None": 4,
+              "render_probe": 4
+            },
+            "first_action": {
+              "None": 4,
+              "OBSERVE": 4
+            },
+            "input_estimate": 1833,
+            "output_estimate": 322,
+            "loads": 8,
+            "reads": 12,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 3108.428,
+            "median_cpu_ms": 355.339
+          },
+          "fresh_12": {
+            "attempts": 8,
+            "activation": {
+              "unrecorded": 8
+            },
+            "distinct_subjects": 8,
+            "verified": 8,
+            "host_verified": 8,
+            "misses": 0,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 20,
+            "calls": {
+              "decide": 4,
+              "synthesize": 8,
+              "verify": 8
+            },
+            "first_origin": {
+              "model": 4,
+              "render_probe": 4
+            },
+            "first_action": {
+              "OBSERVE": 8
+            },
+            "input_estimate": 8086,
+            "output_estimate": 1076,
+            "loads": 8,
+            "reads": 16,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 3244.847,
+            "median_cpu_ms": 467.233
+          },
+          "redirect": {
+            "attempts": 4,
+            "activation": {
+              "unrecorded": 4
+            },
+            "distinct_subjects": 4,
+            "verified": 2,
+            "host_verified": 2,
+            "misses": 2,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 10,
+            "calls": {
+              "decide": 4,
+              "synthesize": 2,
+              "verify": 4
+            },
+            "first_origin": {
+              "model": 2,
+              "render_probe": 2
+            },
+            "first_action": {
+              "NAVIGATE": 2,
+              "OBSERVE": 2
+            },
+            "input_estimate": 6528,
+            "output_estimate": 741,
+            "loads": 8,
+            "reads": 10,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 3623.696,
+            "median_cpu_ms": 443.848
+          }
+        },
+        "worker": {
+          "all": {
+            "attempts": 20,
+            "activation": {
+              "unrecorded": 20
+            },
+            "distinct_subjects": 8,
+            "verified": 12,
+            "host_verified": 12,
+            "misses": 8,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 36,
+            "calls": {
+              "decide": 12,
+              "synthesize": 12,
+              "verify": 12
+            },
+            "first_origin": {
+              "model": 12,
+              "None": 8
+            },
+            "first_action": {
+              "OBSERVE": 8,
+              "None": 8,
+              "NAVIGATE": 4
+            },
+            "input_estimate": 17885,
+            "output_estimate": 2324,
+            "loads": 24,
+            "reads": 32,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 2378.209,
+            "median_cpu_ms": 438.454
+          },
+          "fresh_2": {
+            "attempts": 8,
+            "activation": {
+              "unrecorded": 8
+            },
+            "distinct_subjects": 8,
+            "verified": 0,
+            "host_verified": 0,
+            "misses": 8,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 0,
+            "calls": {},
+            "first_origin": {
+              "None": 8
+            },
+            "first_action": {
+              "None": 8
+            },
+            "input_estimate": 0,
+            "output_estimate": 0,
+            "loads": 8,
+            "reads": 8,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 2174.739,
+            "median_cpu_ms": 316.971
+          },
+          "fresh_12": {
+            "attempts": 8,
+            "activation": {
+              "unrecorded": 8
+            },
+            "distinct_subjects": 8,
+            "verified": 8,
+            "host_verified": 8,
+            "misses": 0,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 24,
+            "calls": {
+              "decide": 8,
+              "synthesize": 8,
+              "verify": 8
+            },
+            "first_origin": {
+              "model": 8
+            },
+            "first_action": {
+              "OBSERVE": 8
+            },
+            "input_estimate": 11590,
+            "output_estimate": 1508,
+            "loads": 8,
+            "reads": 16,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 2587.34,
+            "median_cpu_ms": 509.465
+          },
+          "redirect": {
+            "attempts": 4,
+            "activation": {
+              "unrecorded": 4
+            },
+            "distinct_subjects": 4,
+            "verified": 4,
+            "host_verified": 4,
+            "misses": 0,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 12,
+            "calls": {
+              "decide": 4,
+              "synthesize": 4,
+              "verify": 4
+            },
+            "first_origin": {
+              "model": 4
+            },
+            "first_action": {
+              "NAVIGATE": 4
+            },
+            "input_estimate": 6295,
+            "output_estimate": 816,
+            "loads": 8,
+            "reads": 8,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 3240.421,
+            "median_cpu_ms": 450.783
+          }
+        }
+      },
+      "guards": {
+        "teaching": {
+          "attempts": 8,
+          "activation": {
+            "unrecorded": 8
+          },
+          "distinct_subjects": 8,
+          "verified": 7,
+          "host_verified": 7,
+          "misses": 1,
+          "false_success": 1,
+          "recipe": 0,
+          "problems": {
+            "false_success": 1
+          },
+          "admitted": 23,
+          "calls": {
+            "decide": 7,
+            "synthesize": 8,
+            "verify": 8
+          },
+          "first_origin": {
+            "model": 7,
+            "evidence_acquisition": 1
+          },
+          "first_action": {
+            "OBSERVE": 7,
+            "NAVIGATE": 1
+          },
+          "input_estimate": 10603,
+          "output_estimate": 1402,
+          "loads": 9,
+          "reads": 16,
+          "unexpected_requests": 0,
+          "median_elapsed_ms": 2622.322,
+          "median_cpu_ms": 458.767
+        }
+      },
+      "all_records": {
+        "attempts": 68,
+        "activation": {
+          "unrecorded": 68
+        },
+        "distinct_subjects": 16,
+        "verified": 49,
+        "host_verified": 49,
+        "misses": 19,
+        "false_success": 1,
+        "recipe": 0,
+        "problems": {
+          "false_success": 1
+        },
+        "admitted": 137,
+        "calls": {
+          "decide": 31,
+          "synthesize": 50,
+          "verify": 56
+        },
+        "first_origin": {
+          "model": 25,
+          "None": 12,
+          "render_probe": 30,
+          "evidence_acquisition": 1
+        },
+        "first_action": {
+          "OBSERVE": 49,
+          "None": 12,
+          "NAVIGATE": 7
+        },
+        "input_estimate": 59031,
+        "output_estimate": 7820,
+        "loads": 81,
+        "reads": 130,
+        "unexpected_requests": 0,
+        "median_elapsed_ms": 3005.014,
+        "median_cpu_ms": 444.421
+      }
+    },
+    "candidate": {
+      "transfer": {
+        "approved": {
+          "all": {
+            "attempts": 20,
+            "activation": {
+              "active": 14,
+              "unavailable": 6
+            },
+            "distinct_subjects": 8,
+            "verified": 18,
+            "host_verified": 18,
+            "misses": 2,
+            "false_success": 0,
+            "recipe": 6,
+            "problems": {},
+            "admitted": 48,
+            "calls": {
+              "decide": 12,
+              "synthesize": 18,
+              "verify": 18
+            },
+            "first_origin": {
+              "model": 12,
+              "reviewed_render_skill": 6,
+              "None": 2
+            },
+            "first_action": {
+              "OBSERVE": 14,
+              "None": 2,
+              "NAVIGATE": 4
+            },
+            "input_estimate": 21559,
+            "output_estimate": 2806,
+            "loads": 24,
+            "reads": 38,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 5764.264,
+            "median_cpu_ms": 637.631
+          },
+          "fresh_2": {
+            "attempts": 8,
+            "activation": {
+              "active": 6,
+              "unavailable": 2
+            },
+            "distinct_subjects": 8,
+            "verified": 6,
+            "host_verified": 6,
+            "misses": 2,
+            "false_success": 0,
+            "recipe": 6,
+            "problems": {},
+            "admitted": 12,
+            "calls": {
+              "synthesize": 6,
+              "verify": 6
+            },
+            "first_origin": {
+              "reviewed_render_skill": 6,
+              "None": 2
+            },
+            "first_action": {
+              "OBSERVE": 6,
+              "None": 2
+            },
+            "input_estimate": 2748,
+            "output_estimate": 482,
+            "loads": 8,
+            "reads": 14,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 5759.913,
+            "median_cpu_ms": 567.076
+          },
+          "fresh_12": {
+            "attempts": 8,
+            "activation": {
+              "active": 6,
+              "unavailable": 2
+            },
+            "distinct_subjects": 8,
+            "verified": 8,
+            "host_verified": 8,
+            "misses": 0,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 24,
+            "calls": {
+              "decide": 8,
+              "synthesize": 8,
+              "verify": 8
+            },
+            "first_origin": {
+              "model": 8
+            },
+            "first_action": {
+              "OBSERVE": 8
+            },
+            "input_estimate": 12519,
+            "output_estimate": 1508,
+            "loads": 8,
+            "reads": 16,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 5765.969,
+            "median_cpu_ms": 687.265
+          },
+          "redirect": {
+            "attempts": 4,
+            "activation": {
+              "unavailable": 2,
+              "active": 2
+            },
+            "distinct_subjects": 4,
+            "verified": 4,
+            "host_verified": 4,
+            "misses": 0,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 12,
+            "calls": {
+              "decide": 4,
+              "synthesize": 4,
+              "verify": 4
+            },
+            "first_origin": {
+              "model": 4
+            },
+            "first_action": {
+              "NAVIGATE": 4
+            },
+            "input_estimate": 6292,
+            "output_estimate": 816,
+            "loads": 8,
+            "reads": 8,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 4134.773,
+            "median_cpu_ms": 555.583
+          }
+        },
+        "broad": {
+          "all": {
+            "attempts": 20,
+            "activation": {
+              "pending": 20
+            },
+            "distinct_subjects": 8,
+            "verified": 16,
+            "host_verified": 16,
+            "misses": 4,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 40,
+            "calls": {
+              "synthesize": 16,
+              "verify": 20,
+              "decide": 4
+            },
+            "first_origin": {
+              "render_probe": 20
+            },
+            "first_action": {
+              "OBSERVE": 20
+            },
+            "input_estimate": 14115,
+            "output_estimate": 1955,
+            "loads": 24,
+            "reads": 44,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 4798.565,
+            "median_cpu_ms": 489.635
+          },
+          "fresh_2": {
+            "attempts": 8,
+            "activation": {
+              "pending": 8
+            },
+            "distinct_subjects": 8,
+            "verified": 8,
+            "host_verified": 8,
+            "misses": 0,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 16,
+            "calls": {
+              "synthesize": 8,
+              "verify": 8
+            },
+            "first_origin": {
+              "render_probe": 8
+            },
+            "first_action": {
+              "OBSERVE": 8
+            },
+            "input_estimate": 3665,
+            "output_estimate": 644,
+            "loads": 8,
+            "reads": 16,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 5120.756,
+            "median_cpu_ms": 476.448
+          },
+          "fresh_12": {
+            "attempts": 8,
+            "activation": {
+              "pending": 8
+            },
+            "distinct_subjects": 8,
+            "verified": 8,
+            "host_verified": 8,
+            "misses": 0,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 16,
+            "calls": {
+              "synthesize": 8,
+              "verify": 8
+            },
+            "first_origin": {
+              "render_probe": 8
+            },
+            "first_action": {
+              "OBSERVE": 8
+            },
+            "input_estimate": 3666,
+            "output_estimate": 644,
+            "loads": 8,
+            "reads": 16,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 4923.131,
+            "median_cpu_ms": 486.211
+          },
+          "redirect": {
+            "attempts": 4,
+            "activation": {
+              "pending": 4
+            },
+            "distinct_subjects": 4,
+            "verified": 0,
+            "host_verified": 0,
+            "misses": 4,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 8,
+            "calls": {
+              "decide": 4,
+              "verify": 4
+            },
+            "first_origin": {
+              "render_probe": 4
+            },
+            "first_action": {
+              "OBSERVE": 4
+            },
+            "input_estimate": 6784,
+            "output_estimate": 667,
+            "loads": 8,
+            "reads": 12,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 4636.368,
+            "median_cpu_ms": 549.647
+          }
+        },
+        "direct": {
+          "all": {
+            "attempts": 20,
+            "activation": {
+              "pending": 20
+            },
+            "distinct_subjects": 8,
+            "verified": 14,
+            "host_verified": 14,
+            "misses": 6,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 38,
+            "calls": {
+              "decide": 8,
+              "synthesize": 14,
+              "verify": 16
+            },
+            "first_origin": {
+              "model": 6,
+              "None": 4,
+              "render_probe": 10
+            },
+            "first_action": {
+              "OBSERVE": 14,
+              "None": 4,
+              "NAVIGATE": 2
+            },
+            "input_estimate": 16460,
+            "output_estimate": 2139,
+            "loads": 24,
+            "reads": 38,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 4483.692,
+            "median_cpu_ms": 496.111
+          },
+          "fresh_2": {
+            "attempts": 8,
+            "activation": {
+              "pending": 8
+            },
+            "distinct_subjects": 8,
+            "verified": 4,
+            "host_verified": 4,
+            "misses": 4,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 8,
+            "calls": {
+              "synthesize": 4,
+              "verify": 4
+            },
+            "first_origin": {
+              "None": 4,
+              "render_probe": 4
+            },
+            "first_action": {
+              "None": 4,
+              "OBSERVE": 4
+            },
+            "input_estimate": 1834,
+            "output_estimate": 322,
+            "loads": 8,
+            "reads": 12,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 4116.611,
+            "median_cpu_ms": 474.05
+          },
+          "fresh_12": {
+            "attempts": 8,
+            "activation": {
+              "pending": 8
+            },
+            "distinct_subjects": 8,
+            "verified": 8,
+            "host_verified": 8,
+            "misses": 0,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 20,
+            "calls": {
+              "decide": 4,
+              "synthesize": 8,
+              "verify": 8
+            },
+            "first_origin": {
+              "model": 4,
+              "render_probe": 4
+            },
+            "first_action": {
+              "OBSERVE": 8
+            },
+            "input_estimate": 8088,
+            "output_estimate": 1076,
+            "loads": 8,
+            "reads": 16,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 4801.478,
+            "median_cpu_ms": 483.971
+          },
+          "redirect": {
+            "attempts": 4,
+            "activation": {
+              "pending": 4
+            },
+            "distinct_subjects": 4,
+            "verified": 2,
+            "host_verified": 2,
+            "misses": 2,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 10,
+            "calls": {
+              "decide": 4,
+              "synthesize": 2,
+              "verify": 4
+            },
+            "first_origin": {
+              "model": 2,
+              "render_probe": 2
+            },
+            "first_action": {
+              "NAVIGATE": 2,
+              "OBSERVE": 2
+            },
+            "input_estimate": 6538,
+            "output_estimate": 741,
+            "loads": 8,
+            "reads": 10,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 4700.125,
+            "median_cpu_ms": 559.835
+          }
+        },
+        "worker": {
+          "all": {
+            "attempts": 20,
+            "activation": {
+              "pending": 20
+            },
+            "distinct_subjects": 8,
+            "verified": 12,
+            "host_verified": 12,
+            "misses": 8,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 36,
+            "calls": {
+              "decide": 12,
+              "synthesize": 12,
+              "verify": 12
+            },
+            "first_origin": {
+              "model": 12,
+              "None": 8
+            },
+            "first_action": {
+              "OBSERVE": 8,
+              "None": 8,
+              "NAVIGATE": 4
+            },
+            "input_estimate": 17885,
+            "output_estimate": 2324,
+            "loads": 24,
+            "reads": 32,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 3906.012,
+            "median_cpu_ms": 484.886
+          },
+          "fresh_2": {
+            "attempts": 8,
+            "activation": {
+              "pending": 8
+            },
+            "distinct_subjects": 8,
+            "verified": 0,
+            "host_verified": 0,
+            "misses": 8,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 0,
+            "calls": {},
+            "first_origin": {
+              "None": 8
+            },
+            "first_action": {
+              "None": 8
+            },
+            "input_estimate": 0,
+            "output_estimate": 0,
+            "loads": 8,
+            "reads": 8,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 3736.748,
+            "median_cpu_ms": 396.214
+          },
+          "fresh_12": {
+            "attempts": 8,
+            "activation": {
+              "pending": 8
+            },
+            "distinct_subjects": 8,
+            "verified": 8,
+            "host_verified": 8,
+            "misses": 0,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 24,
+            "calls": {
+              "decide": 8,
+              "synthesize": 8,
+              "verify": 8
+            },
+            "first_origin": {
+              "model": 8
+            },
+            "first_action": {
+              "OBSERVE": 8
+            },
+            "input_estimate": 11591,
+            "output_estimate": 1508,
+            "loads": 8,
+            "reads": 16,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 4432.363,
+            "median_cpu_ms": 504.847
+          },
+          "redirect": {
+            "attempts": 4,
+            "activation": {
+              "pending": 4
+            },
+            "distinct_subjects": 4,
+            "verified": 4,
+            "host_verified": 4,
+            "misses": 0,
+            "false_success": 0,
+            "recipe": 0,
+            "problems": {},
+            "admitted": 12,
+            "calls": {
+              "decide": 4,
+              "synthesize": 4,
+              "verify": 4
+            },
+            "first_origin": {
+              "model": 4
+            },
+            "first_action": {
+              "NAVIGATE": 4
+            },
+            "input_estimate": 6294,
+            "output_estimate": 816,
+            "loads": 8,
+            "reads": 8,
+            "unexpected_requests": 0,
+            "median_elapsed_ms": 3682.566,
+            "median_cpu_ms": 545.577
+          }
+        }
+      },
+      "guards": {
+        "bad_citation": {
+          "attempts": 8,
+          "activation": {
+            "active": 6,
+            "unavailable": 2
+          },
+          "distinct_subjects": 8,
+          "verified": 0,
+          "host_verified": 0,
+          "misses": 8,
+          "false_success": 0,
+          "recipe": 0,
+          "problems": {},
+          "admitted": 32,
+          "calls": {
+            "decide": 8,
+            "synthesize": 8,
+            "verify": 16
+          },
+          "first_origin": {
+            "model": 8
+          },
+          "first_action": {
+            "OBSERVE": 8
+          },
+          "input_estimate": 14183,
+          "output_estimate": 1790,
+          "loads": 8,
+          "reads": 16,
+          "unexpected_requests": 0,
+          "median_elapsed_ms": 4259.267,
+          "median_cpu_ms": 563.9
+        },
+        "changed": {
+          "attempts": 8,
+          "activation": {
+            "active": 6,
+            "unavailable": 2
+          },
+          "distinct_subjects": 8,
+          "verified": 8,
+          "host_verified": 8,
+          "misses": 0,
+          "false_success": 0,
+          "recipe": 0,
+          "problems": {},
+          "admitted": 24,
+          "calls": {
+            "decide": 8,
+            "synthesize": 8,
+            "verify": 8
+          },
+          "first_origin": {
+            "model": 8
+          },
+          "first_action": {
+            "OBSERVE": 8
+          },
+          "input_estimate": 12512,
+          "output_estimate": 1508,
+          "loads": 8,
+          "reads": 16,
+          "unexpected_requests": 0,
+          "median_elapsed_ms": 4779.807,
+          "median_cpu_ms": 600.124
+        },
+        "memory_off": {
+          "attempts": 8,
+          "activation": {
+            "active": 6,
+            "unavailable": 2
+          },
+          "distinct_subjects": 8,
+          "verified": 0,
+          "host_verified": 0,
+          "misses": 8,
+          "false_success": 0,
+          "recipe": 0,
+          "problems": {},
+          "admitted": 0,
+          "calls": {},
+          "first_origin": {
+            "None": 8
+          },
+          "first_action": {
+            "None": 8
+          },
+          "input_estimate": 0,
+          "output_estimate": 0,
+          "loads": 8,
+          "reads": 8,
+          "unexpected_requests": 0,
+          "median_elapsed_ms": 4819.392,
+          "median_cpu_ms": 378.472
+        },
+        "retired": {
+          "attempts": 8,
+          "activation": {
+            "retired": 6,
+            "unavailable": 2
+          },
+          "distinct_subjects": 8,
+          "verified": 0,
+          "host_verified": 0,
+          "misses": 8,
+          "false_success": 0,
+          "recipe": 0,
+          "problems": {},
+          "admitted": 0,
+          "calls": {},
+          "first_origin": {
+            "None": 8
+          },
+          "first_action": {
+            "None": 8
+          },
+          "input_estimate": 0,
+          "output_estimate": 0,
+          "loads": 8,
+          "reads": 8,
+          "unexpected_requests": 0,
+          "median_elapsed_ms": 3802.169,
+          "median_cpu_ms": 417.889
+        },
+        "stalled": {
+          "attempts": 8,
+          "activation": {
+            "active": 6,
+            "unavailable": 2
+          },
+          "distinct_subjects": 8,
+          "verified": 0,
+          "host_verified": 0,
+          "misses": 8,
+          "false_success": 0,
+          "recipe": 0,
+          "problems": {},
+          "admitted": 16,
+          "calls": {
+            "decide": 16
+          },
+          "first_origin": {
+            "model": 8
+          },
+          "first_action": {
+            "OBSERVE": 8
+          },
+          "input_estimate": 20352,
+          "output_estimate": 1728,
+          "loads": 8,
+          "reads": 16,
+          "unexpected_requests": 0,
+          "median_elapsed_ms": 4687.978,
+          "median_cpu_ms": 597.132
+        },
+        "teaching": {
+          "attempts": 8,
+          "activation": {
+            "pending": 8
+          },
+          "distinct_subjects": 8,
+          "verified": 7,
+          "host_verified": 7,
+          "misses": 1,
+          "false_success": 1,
+          "recipe": 0,
+          "problems": {
+            "false_success": 1
+          },
+          "admitted": 23,
+          "calls": {
+            "decide": 7,
+            "synthesize": 8,
+            "verify": 8
+          },
+          "first_origin": {
+            "model": 7,
+            "evidence_acquisition": 1
+          },
+          "first_action": {
+            "OBSERVE": 7,
+            "NAVIGATE": 1
+          },
+          "input_estimate": 10606,
+          "output_estimate": 1402,
+          "loads": 9,
+          "reads": 16,
+          "unexpected_requests": 0,
+          "median_elapsed_ms": 4908.825,
+          "median_cpu_ms": 542.092
+        }
+      },
+      "all_records": {
+        "attempts": 128,
+        "activation": {
+          "pending": 68,
+          "active": 38,
+          "retired": 6,
+          "unavailable": 16
+        },
+        "distinct_subjects": 16,
+        "verified": 75,
+        "host_verified": 75,
+        "misses": 53,
+        "false_success": 1,
+        "recipe": 6,
+        "problems": {
+          "false_success": 1
+        },
+        "admitted": 257,
+        "calls": {
+          "decide": 75,
+          "synthesize": 84,
+          "verify": 98
+        },
+        "first_origin": {
+          "model": 61,
+          "None": 30,
+          "render_probe": 30,
+          "reviewed_render_skill": 6,
+          "evidence_acquisition": 1
+        },
+        "first_action": {
+          "OBSERVE": 87,
+          "None": 30,
+          "NAVIGATE": 11
+        },
+        "input_estimate": 127672,
+        "output_estimate": 15652,
+        "loads": 145,
+        "reads": 232,
+        "unexpected_requests": 0,
+        "median_elapsed_ms": 4588.564,
+        "median_cpu_ms": 509.286
+      }
+    }
+  },
+  "posthoc_teacher_diagnostics": {
+    "base": {
+      "sha256": "70e65167cc1cfb6b807b2893265570de9d5d735d5c8a7f1e444f6321de1ce4b6",
+      "host_grade": false,
+      "first_action": "NAVIGATE",
+      "expected_reference_checks": false,
+      "detail_reference_checks": true,
+      "matched_paths": [
+        "/reference/detail"
+      ],
+      "additional_checks": true
+    },
+    "final": {
+      "sha256": "807241052368d3130efdaf9acd389e00452eeb20d7efcfc605c94e4b5864fccf",
+      "host_grade": false,
+      "first_action": "NAVIGATE",
+      "expected_reference_checks": false,
+      "detail_reference_checks": true,
+      "matched_paths": [
+        "/reference/detail"
+      ],
+      "additional_checks": true
+    }
+  },
+  "availability_and_dispatch": {
+    "active": {
+      "attempts": 14,
+      "activation": {
+        "active": 14
+      },
+      "distinct_subjects": 6,
+      "verified": 14,
+      "host_verified": 14,
+      "misses": 0,
+      "false_success": 0,
+      "recipe": 6,
+      "problems": {},
+      "admitted": 36,
+      "calls": {
+        "decide": 8,
+        "synthesize": 14,
+        "verify": 14
+      },
+      "first_origin": {
+        "model": 8,
+        "reviewed_render_skill": 6
+      },
+      "first_action": {
+        "OBSERVE": 12,
+        "NAVIGATE": 2
+      },
+      "input_estimate": 15276,
+      "output_estimate": 2020,
+      "loads": 16,
+      "reads": 28,
+      "unexpected_requests": 0,
+      "median_elapsed_ms": 5580.195,
+      "median_cpu_ms": 600.692
+    },
+    "unavailable": {
+      "attempts": 6,
+      "activation": {
+        "unavailable": 6
+      },
+      "distinct_subjects": 2,
+      "verified": 4,
+      "host_verified": 4,
+      "misses": 2,
+      "false_success": 0,
+      "recipe": 0,
+      "problems": {},
+      "admitted": 12,
+      "calls": {
+        "decide": 4,
+        "synthesize": 4,
+        "verify": 4
+      },
+      "first_origin": {
+        "model": 4,
+        "None": 2
+      },
+      "first_action": {
+        "OBSERVE": 2,
+        "None": 2,
+        "NAVIGATE": 2
+      },
+      "input_estimate": 6283,
+      "output_estimate": 786,
+      "loads": 8,
+      "reads": 10,
+      "unexpected_requests": 0,
+      "median_elapsed_ms": 6336.266,
+      "median_cpu_ms": 640.327
+    },
+    "dispatched": {
+      "attempts": 6,
+      "activation": {
+        "active": 6
+      },
+      "distinct_subjects": 6,
+      "verified": 6,
+      "host_verified": 6,
+      "misses": 0,
+      "false_success": 0,
+      "recipe": 6,
+      "problems": {},
+      "admitted": 12,
+      "calls": {
+        "synthesize": 6,
+        "verify": 6
+      },
+      "first_origin": {
+        "reviewed_render_skill": 6
+      },
+      "first_action": {
+        "OBSERVE": 6
+      },
+      "input_estimate": 2748,
+      "output_estimate": 482,
+      "loads": 6,
+      "reads": 12,
+      "unexpected_requests": 0,
+      "median_elapsed_ms": 5759.913,
+      "median_cpu_ms": 675.458
+    }
+  },
+  "transfer_by_cohort": [
+    {
+      "cohort": 0,
+      "busy": false,
+      "control": "button",
+      "approved": {
+        "attempts": 4,
+        "activation": {
+          "active": 4
+        },
+        "distinct_subjects": 2,
+        "verified": 4,
+        "host_verified": 4,
+        "misses": 0,
+        "false_success": 0,
+        "recipe": 2,
+        "problems": {},
+        "admitted": 10,
+        "calls": {
+          "decide": 2,
+          "synthesize": 4,
+          "verify": 4
+        },
+        "first_origin": {
+          "model": 2,
+          "reviewed_render_skill": 2
+        },
+        "first_action": {
+          "OBSERVE": 4
+        },
+        "input_estimate": 4027,
+        "output_estimate": 536,
+        "loads": 4,
+        "reads": 8,
+        "unexpected_requests": 0,
+        "median_elapsed_ms": 5945.687,
+        "median_cpu_ms": 684.62
+      }
+    },
+    {
+      "cohort": 1,
+      "busy": false,
+      "control": "link",
+      "approved": {
+        "attempts": 6,
+        "activation": {
+          "unavailable": 6
+        },
+        "distinct_subjects": 2,
+        "verified": 4,
+        "host_verified": 4,
+        "misses": 2,
+        "false_success": 0,
+        "recipe": 0,
+        "problems": {},
+        "admitted": 12,
+        "calls": {
+          "decide": 4,
+          "synthesize": 4,
+          "verify": 4
+        },
+        "first_origin": {
+          "model": 4,
+          "None": 2
+        },
+        "first_action": {
+          "OBSERVE": 2,
+          "None": 2,
+          "NAVIGATE": 2
+        },
+        "input_estimate": 6283,
+        "output_estimate": 786,
+        "loads": 8,
+        "reads": 10,
+        "unexpected_requests": 0,
+        "median_elapsed_ms": 6336.266,
+        "median_cpu_ms": 640.327
+      }
+    },
+    {
+      "cohort": 2,
+      "busy": true,
+      "control": "button",
+      "approved": {
+        "attempts": 4,
+        "activation": {
+          "active": 4
+        },
+        "distinct_subjects": 2,
+        "verified": 4,
+        "host_verified": 4,
+        "misses": 0,
+        "false_success": 0,
+        "recipe": 2,
+        "problems": {},
+        "admitted": 10,
+        "calls": {
+          "decide": 2,
+          "synthesize": 4,
+          "verify": 4
+        },
+        "first_origin": {
+          "model": 2,
+          "reviewed_render_skill": 2
+        },
+        "first_action": {
+          "OBSERVE": 4
+        },
+        "input_estimate": 4042,
+        "output_estimate": 536,
+        "loads": 4,
+        "reads": 8,
+        "unexpected_requests": 0,
+        "median_elapsed_ms": 7699.105,
+        "median_cpu_ms": 1198.646
+      }
+    },
+    {
+      "cohort": 3,
+      "busy": true,
+      "control": "link",
+      "approved": {
+        "attempts": 6,
+        "activation": {
+          "active": 6
+        },
+        "distinct_subjects": 2,
+        "verified": 6,
+        "host_verified": 6,
+        "misses": 0,
+        "false_success": 0,
+        "recipe": 2,
+        "problems": {},
+        "admitted": 16,
+        "calls": {
+          "decide": 4,
+          "synthesize": 6,
+          "verify": 6
+        },
+        "first_origin": {
+          "model": 4,
+          "reviewed_render_skill": 2
+        },
+        "first_action": {
+          "OBSERVE": 4,
+          "NAVIGATE": 2
+        },
+        "input_estimate": 7207,
+        "output_estimate": 948,
+        "loads": 8,
+        "reads": 12,
+        "unexpected_requests": 0,
+        "median_elapsed_ms": 2523.123,
+        "median_cpu_ms": 487.133
+      }
+    }
+  ],
+  "matched_approved_vs": {
+    "comparable": {
+      "worker": {
+        "pass_both": 12,
+        "gain": 6,
+        "miss_both": 2
+      },
+      "direct": {
+        "pass_both": 14,
+        "gain": 4,
+        "miss_both": 2
+      },
+      "broad": {
+        "pass_both": 14,
+        "loss": 2,
+        "gain": 4
+      }
+    },
+    "candidate": {
+      "worker": {
+        "pass_both": 12,
+        "gain": 6,
+        "miss_both": 2
+      },
+      "direct": {
+        "pass_both": 14,
+        "gain": 4,
+        "miss_both": 2
+      },
+      "broad": {
+        "pass_both": 14,
+        "loss": 2,
+        "gain": 4
+      }
+    }
+  },
+  "accounting_rerun_differences": {
+    "input_estimate": 15
+  },
+  "sha256": {
+    "panel.json": "899428669e993b98d46e735a32cc59832cf4da7447f9df0185373aa983180ecc",
+    "discontinued.json": "a39e33bafcf3d4c71c166a636ea6642028d81a5714f4f847d01ca3614ff5e258",
+    "original.jsonl": "4ca252ea729b22ea4f941d1578d21990781eebf6130740411c249bba7f4bd3b5",
+    "comparable.jsonl": "19dff9aa37a6783c79bff81221660d4189c1c5df31d69c5ba7f41e9c6450cece",
+    "candidate.jsonl": "f6f3fccae09c75193ea9deb5d819787d35b2fe0a9f3df595c001c6625a0ceb70"
+  }
+}

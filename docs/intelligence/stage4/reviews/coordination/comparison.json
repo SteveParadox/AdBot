@@ -1,0 +1,270 @@
+[
+  {
+    "file": "main-sqlite.json",
+    "sha256": "fe30a612c8a6760eb67791714141e9e683c0849deac537e1f56958b7130db0f6",
+    "database": "sqlite",
+    "checkout": "main",
+    "migrations": "ok",
+    "heartbeat": false,
+    "concurrent_failures": [
+      "duplicate",
+      "cancel",
+      "recover"
+    ],
+    "terminal_failures": [
+      "disabled_kind",
+      "disabled_website",
+      "paused_job",
+      "paused_policy",
+      "pending",
+      "changed_goal",
+      "changed_owner",
+      "changed_domains",
+      "expired_envelope",
+      "different_verifier"
+    ],
+    "evidence": {
+      "cases": 14,
+      "inline_passes": 8,
+      "paired_passes": 8,
+      "disagreements": [],
+      "both_failed": [
+        "source-contradiction",
+        "same-quote-twice",
+        "two-statements",
+        "general-paraphrase",
+        "conflicting-units",
+        "explicit-denial"
+      ]
+    },
+    "capture_to_worker": {
+      "cases": 6,
+      "inline_passes": 2,
+      "paired_passes": 2,
+      "disagreements": [],
+      "both_failed": [
+        "single-rephrase",
+        "two-citations",
+        "two-statements",
+        "general-paraphrase"
+      ]
+    },
+    "inline": {
+      "n": 12,
+      "passed": 6,
+      "median_ms": 3.695,
+      "max_ms": 5.7,
+      "mean_process_ms": 3.731,
+      "units_sum": 0,
+      "max_state_bytes": 2
+    },
+    "paired": {
+      "n": 12,
+      "passed": 6,
+      "median_ms": 28.069,
+      "max_ms": 66.822,
+      "mean_process_ms": 7.224,
+      "units_sum": 24,
+      "max_state_bytes": 18
+    }
+  },
+  {
+    "file": "verify-i0-sqlite.json",
+    "sha256": "3be1499b8827886b2f43dc492043f9a4667548520d5b8ee610471cd3b486db26",
+    "database": "sqlite",
+    "checkout": "verify-i0",
+    "migrations": "ok",
+    "heartbeat": false,
+    "concurrent_failures": [
+      "approval_cancel",
+      "consume_cancel"
+    ],
+    "terminal_failures": [
+      "disabled_kind",
+      "disabled_website",
+      "paused_job",
+      "paused_policy",
+      "pending",
+      "changed_goal",
+      "changed_owner",
+      "changed_domains",
+      "expired_envelope",
+      "different_verifier"
+    ],
+    "evidence": {
+      "cases": 14,
+      "inline_passes": 11,
+      "paired_passes": 11,
+      "disagreements": [],
+      "both_failed": [
+        "same-quote-twice",
+        "two-statements",
+        "general-paraphrase"
+      ]
+    },
+    "capture_to_worker": {
+      "cases": 6,
+      "inline_passes": 3,
+      "paired_passes": 3,
+      "disagreements": [],
+      "both_failed": [
+        "two-citations",
+        "two-statements",
+        "general-paraphrase"
+      ]
+    },
+    "inline": {
+      "n": 12,
+      "passed": 12,
+      "median_ms": 31.248,
+      "max_ms": 39.318,
+      "mean_process_ms": 8.377,
+      "units_sum": 0,
+      "max_state_bytes": 2
+    },
+    "paired": {
+      "n": 12,
+      "passed": 12,
+      "median_ms": 109.065,
+      "max_ms": 216.663,
+      "mean_process_ms": 32.495,
+      "units_sum": 30,
+      "max_state_bytes": 273
+    }
+  },
+  {
+    "file": "main-postgres.json",
+    "sha256": "cd81e38c31551d5158eaf38cceab881ffe68cdc8f0839a03d05530c074240a5b",
+    "database": "postgres",
+    "checkout": "main",
+    "migrations": "ok",
+    "heartbeat": false,
+    "concurrent_failures": [
+      "duplicate",
+      "cancel",
+      "recover"
+    ],
+    "terminal_failures": [
+      "disabled_kind",
+      "disabled_website",
+      "paused_job",
+      "paused_policy",
+      "pending",
+      "changed_goal",
+      "changed_owner",
+      "changed_domains",
+      "expired_envelope",
+      "different_verifier"
+    ],
+    "ancillary": false,
+    "evidence": {
+      "cases": 14,
+      "inline_passes": 8,
+      "paired_passes": 8,
+      "disagreements": [],
+      "both_failed": [
+        "source-contradiction",
+        "same-quote-twice",
+        "two-statements",
+        "general-paraphrase",
+        "conflicting-units",
+        "explicit-denial"
+      ]
+    },
+    "capture_to_worker": {
+      "cases": 6,
+      "inline_passes": 2,
+      "paired_passes": 2,
+      "disagreements": [],
+      "both_failed": [
+        "single-rephrase",
+        "two-citations",
+        "two-statements",
+        "general-paraphrase"
+      ]
+    },
+    "inline": {
+      "n": 12,
+      "passed": 6,
+      "median_ms": 1.912,
+      "max_ms": 2.411,
+      "mean_process_ms": 2.006,
+      "units_sum": 0,
+      "max_state_bytes": 2
+    },
+    "paired": {
+      "n": 12,
+      "passed": 6,
+      "median_ms": 21.053,
+      "max_ms": 35.651,
+      "mean_process_ms": 7.172,
+      "units_sum": 24,
+      "max_state_bytes": 18
+    }
+  },
+  {
+    "file": "verify-i0-postgres.json",
+    "sha256": "182432aa5a3e9c8df28139d005295fb8b1f014028f17380e76f9cbf6e1e824aa",
+    "database": "postgres",
+    "checkout": "verify-i0",
+    "migrations": "ok",
+    "heartbeat": false,
+    "concurrent_failures": [
+      "approval_cancel",
+      "consume_cancel"
+    ],
+    "terminal_failures": [
+      "disabled_kind",
+      "disabled_website",
+      "paused_job",
+      "paused_policy",
+      "pending",
+      "changed_goal",
+      "changed_owner",
+      "changed_domains",
+      "expired_envelope",
+      "different_verifier"
+    ],
+    "ancillary": false,
+    "evidence": {
+      "cases": 14,
+      "inline_passes": 11,
+      "paired_passes": 11,
+      "disagreements": [],
+      "both_failed": [
+        "same-quote-twice",
+        "two-statements",
+        "general-paraphrase"
+      ]
+    },
+    "capture_to_worker": {
+      "cases": 6,
+      "inline_passes": 3,
+      "paired_passes": 3,
+      "disagreements": [],
+      "both_failed": [
+        "two-citations",
+        "two-statements",
+        "general-paraphrase"
+      ]
+    },
+    "inline": {
+      "n": 12,
+      "passed": 12,
+      "median_ms": 46.521,
+      "max_ms": 60.448,
+      "mean_process_ms": 11.299,
+      "units_sum": 0,
+      "max_state_bytes": 2
+    },
+    "paired": {
+      "n": 12,
+      "passed": 12,
+      "median_ms": 94.31,
+      "max_ms": 134.451,
+      "mean_process_ms": 23.221,
+      "units_sum": 30,
+      "max_state_bytes": 273
+    }
+  }
+]

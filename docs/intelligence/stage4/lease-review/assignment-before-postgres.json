@@ -1,0 +1,91 @@
+{
+  "revision": "18d23d9b786c69de1093ca932056ae10d40c5a8d",
+  "database": "postgres",
+  "version": "17.12 (Debian 17.12-1.pgdg13+1)",
+  "python": "3.12.14",
+  "suite": "assignment-review-v1",
+  "model_calls": 0,
+  "browser_actions": 0,
+  "test_sha256": "660d9c2ac2d9d17be84a04b0840bf582d78a6729fbd40f6ec25cb9acc566467e",
+  "assignment_sha256": "bb39004e7352656d9c7ee0c9f0d330f910cfc11efeb6a9190471c02f52e3ad5c",
+  "pytest_exit": 1,
+  "elapsed_ms": 15471.862,
+  "outcomes": {
+    "failed": 9,
+    "passed": 3
+  },
+  "cases": [
+    {
+      "case": "tests/test_stage4_assignment_recovery.py::test_lost_assignment_cannot_be_reactivated_or_rerouted[expired-bind]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 122.15
+    },
+    {
+      "case": "tests/test_stage4_assignment_recovery.py::test_lost_assignment_cannot_be_reactivated_or_rerouted[expired-update]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 214.998
+    },
+    {
+      "case": "tests/test_stage4_assignment_recovery.py::test_lost_assignment_cannot_be_reactivated_or_rerouted[inactive-bind]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 109.917
+    },
+    {
+      "case": "tests/test_stage4_assignment_recovery.py::test_lost_assignment_cannot_be_reactivated_or_rerouted[inactive-update]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 181.197
+    },
+    {
+      "case": "tests/test_stage4_assignment_recovery.py::test_lost_assignment_cannot_be_reactivated_or_rerouted[other_holder-bind]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 93.545
+    },
+    {
+      "case": "tests/test_stage4_assignment_recovery.py::test_lost_assignment_cannot_be_reactivated_or_rerouted[other_holder-update]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 74.107
+    },
+    {
+      "case": "tests/test_stage4_assignment_recovery.py::test_changed_identity_during_binding_must_be_revalidated",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 114.58
+    },
+    {
+      "case": "tests/test_stage4_assignment_recovery.py::test_previous_inactive_identity_can_be_rebound_under_new_token",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 126.243
+    },
+    {
+      "case": "tests/test_stage4_assignment_recovery.py::test_route_change_waiting_for_assignment_lock_observes_expiry",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 1180.883
+    },
+    {
+      "case": "tests/test_stage4_assignment_recovery.py::test_worker_checks_resources_before_construction_and_before_run[before]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 86.834
+    },
+    {
+      "case": "tests/test_stage4_assignment_recovery.py::test_worker_checks_resources_before_construction_and_before_run[during]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 134.528
+    },
+    {
+      "case": "tests/test_stage4_assignment_recovery.py::test_duplicate_delivery_cannot_launch_or_release_the_active_worker",
+      "phase": "call",
+      "outcome": "failed",
+      "duration_ms": 176.543
+    }
+  ]
+}

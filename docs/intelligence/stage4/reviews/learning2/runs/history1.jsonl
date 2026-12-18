@@ -1,0 +1,11 @@
+{"case": "subject_0", "expected": {"hints": 1, "selected": 1}, "group": "history", "observed": {"hints": 1, "selected": 1}, "pass": true}
+{"case": "subject_1", "expected": {"hints": 1, "selected": 1}, "group": "history", "observed": {"hints": 1, "selected": 1}, "pass": true}
+{"case": "subject_2", "expected": {"hints": 1, "selected": 1}, "group": "history", "observed": {"hints": 1, "selected": 1}, "pass": true}
+{"case": "prefix_only", "expected": {"hints": 0, "selected": 0}, "group": "history", "observed": {"hints": 0, "selected": 0}, "pass": true}
+{"case": "other_predicate", "expected": {"hints": 0, "selected": 0}, "group": "history", "observed": {"hints": 0, "selected": 0}, "pass": true}
+{"case": "unknown_extension", "expected": {"hints": 0, "selected": 0}, "group": "history", "observed": {"hints": 0, "selected": 0}, "pass": true}
+{"case": "subject_display", "expected": {"bound": 3, "cards": 3}, "group": "history", "observed": {"bound": 0, "cards": 3}, "pass": false}
+{"case": "conflict", "expected": {"disputed": 2, "edges": 1, "records": 4}, "group": "history", "observed": {"disputed": 2, "edges": 1, "records": 4}, "pass": true}
+{"case": "preserve_disagreement", "expected": {"hints": 0, "selected": 0}, "group": "history", "observed": {"hints": 0, "selected": 0}, "pass": true}
+{"case": "retained_1", "expected": {"hints": 1, "selected": 1}, "group": "history", "observed": {"hints": 1, "selected": 1}, "pass": true}
+{"case": "retained_2", "expected": {"hints": 1, "selected": 1}, "group": "history", "observed": {"hints": 1, "selected": 1}, "pass": true}

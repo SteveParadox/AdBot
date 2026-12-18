@@ -1,0 +1,265 @@
+run	cohort	subject	field	phase	activation	policy	condition	memory	allowance	terminal	verified	supported	first_action	first_origin	admitted	purposes	input_estimate	output_estimate	loads	reads	elapsed_ms	cpu_ms	violations
+original	0	Rospoint Flask	Sample volume	teacher-0	unrecorded	worker	teaching	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1456	190	1	2	3312.863	916.941	-
+original	0	Asridge Shed	Rack capacity	teacher-1	unrecorded	worker	teaching	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1442	189	1	2	2212.245	448.869	-
+original	0	Branmere Gauge	Catalog tag	candidate	unrecorded	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1449	189	1	2	2938.128	471.071	-
+original	0	Branmere Gauge	Catalog tag	candidate	unrecorded	worker	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	1520.228	251.963	-
+original	0	Branmere Gauge	Catalog tag	candidate	unrecorded	direct	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1566	189	1	2	2560.295	448.448	-
+original	0	Branmere Gauge	Catalog tag	candidate	unrecorded	direct	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	2202.114	343.308	-
+original	0	Branmere Gauge	Catalog tag	candidate	unrecorded	broad	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	461	81	1	2	2636.271	506.75	-
+original	0	Branmere Gauge	Catalog tag	candidate	unrecorded	broad	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	461	81	1	2	2141.526	621.382	-
+original	0	Elstone Tram	Wheelbase	candidate	unrecorded	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1433	187	1	2	2005.719	353.416	-
+original	0	Elstone Tram	Wheelbase	candidate	unrecorded	worker	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	2248.075	393.507	-
+original	0	Elstone Tram	Wheelbase	candidate	unrecorded	direct	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1549	187	1	2	1643.135	388.85	-
+original	0	Elstone Tram	Wheelbase	candidate	unrecorded	direct	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	1425.088	316.707	-
+original	0	Elstone Tram	Wheelbase	candidate	unrecorded	broad	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	453	79	1	2	1900.808	345.025	-
+original	0	Elstone Tram	Wheelbase	candidate	unrecorded	broad	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	453	79	1	2	2384.665	428.401	-
+original	1	Asvale Mill	Mold reference	teacher-0	unrecorded	worker	teaching	True	12	completed	False	False	NAVIGATE	evidence_acquisition	2	synthesize,verify	465	82	2	2	2079.436	403.762	false_success
+original	1	Zendale Depot	Crate tally	teacher-1	unrecorded	worker	teaching	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1449	188	1	2	1630.061	540.522	-
+original	1	Mirwick Stand	Fixture mark	candidate	unrecorded	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1458	189	1	2	2551.738	365.11	-
+original	1	Mirwick Stand	Fixture mark	candidate	unrecorded	worker	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	1452.053	325.83	-
+original	1	Mirwick Stand	Fixture mark	candidate	unrecorded	worker	redirect	True	12	completed	True	True	NAVIGATE	model	3	decide,synthesize,verify	1577	204	2	2	2033.322	495.814	-
+original	1	Mirwick Stand	Fixture mark	candidate	unrecorded	direct	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1575	189	1	2	2067.383	412.831	-
+original	1	Mirwick Stand	Fixture mark	candidate	unrecorded	direct	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	2352.932	385.368	-
+original	1	Mirwick Stand	Fixture mark	candidate	unrecorded	direct	redirect	True	12	completed	True	True	NAVIGATE	model	3	decide,synthesize,verify	1577	204	2	2	3358.55	462.137	-
+original	1	Mirwick Stand	Fixture mark	candidate	unrecorded	broad	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	461	81	1	2	3503.484	506.331	-
+original	1	Mirwick Stand	Fixture mark	candidate	unrecorded	broad	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	462	81	1	2	4400.159	629.213	-
+original	1	Mirwick Stand	Fixture mark	candidate	unrecorded	broad	redirect	True	12	failed	False	False	OBSERVE	render_probe	2	decide,verify	1694	167	2	3	5177.755	672.807	-
+original	1	Kelley Pump	Intake volume	candidate	unrecorded	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1449	189	1	2	2437.601	577.286	-
+original	1	Kelley Pump	Intake volume	candidate	unrecorded	worker	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	2011.388	322.292	-
+original	1	Kelley Pump	Intake volume	candidate	unrecorded	worker	redirect	True	12	completed	True	True	NAVIGATE	model	3	decide,synthesize,verify	1568	204	2	2	2514.846	595.743	-
+original	1	Kelley Pump	Intake volume	candidate	unrecorded	direct	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1565	189	1	2	2141.545	522.502	-
+original	1	Kelley Pump	Intake volume	candidate	unrecorded	direct	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	1671.691	420.611	-
+original	1	Kelley Pump	Intake volume	candidate	unrecorded	direct	redirect	True	12	completed	True	True	NAVIGATE	model	3	decide,synthesize,verify	1568	204	2	2	1845.535	368.99	-
+original	1	Kelley Pump	Intake volume	candidate	unrecorded	broad	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	457	81	1	2	2621.719	367.788	-
+original	1	Kelley Pump	Intake volume	candidate	unrecorded	broad	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	457	81	1	2	2456.119	419.584	-
+original	1	Kelley Pump	Intake volume	candidate	unrecorded	broad	redirect	True	12	failed	False	False	OBSERVE	render_probe	2	decide,verify	1687	167	2	3	2548.152	482.413	-
+original	2	Quenwood Hoist	Lift height	teacher-0	unrecorded	worker	teaching	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1451	189	1	2	1714.03	421.398	-
+original	2	Dalmont Silo	Panel gauge	teacher-1	unrecorded	worker	teaching	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1442	188	1	2	2641.999	393.243	-
+original	2	Fendale Motor	Shaft length	candidate	unrecorded	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1449	189	1	2	3006.59	607.547	-
+original	2	Fendale Motor	Shaft length	candidate	unrecorded	worker	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	1944.727	321.747	-
+original	2	Fendale Motor	Shaft length	candidate	unrecorded	direct	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	460	81	1	2	3838.077	425.617	-
+original	2	Fendale Motor	Shaft length	candidate	unrecorded	direct	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	460	81	1	2	2953.401	490.859	-
+original	2	Fendale Motor	Shaft length	candidate	unrecorded	broad	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	460	81	1	2	2305.003	398.094	-
+original	2	Fendale Motor	Shaft length	candidate	unrecorded	broad	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	460	81	1	2	4961.628	626.513	-
+original	2	Lumfen Workshop	Bay tally	candidate	unrecorded	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1445	187	1	2	2332.831	569.324	-
+original	2	Lumfen Workshop	Bay tally	candidate	unrecorded	worker	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	1567.66	231.669	-
+original	2	Lumfen Workshop	Bay tally	candidate	unrecorded	direct	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	455	79	1	2	3627.212	556.138	-
+original	2	Lumfen Workshop	Bay tally	candidate	unrecorded	direct	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	455	79	1	2	3477.715	542.174	-
+original	2	Lumfen Workshop	Bay tally	candidate	unrecorded	broad	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	455	79	1	2	4826.585	678.837	-
+original	2	Lumfen Workshop	Bay tally	candidate	unrecorded	broad	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	455	79	1	2	3897.99	581.738	-
+original	3	Talpoint Loom	Spool count	teacher-0	unrecorded	worker	teaching	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1450	188	1	2	3307.878	475.308	-
+original	3	Asmere Winch	Drum radius	teacher-1	unrecorded	worker	teaching	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1449	188	1	2	2575.269	491.585	-
+original	3	Junley Mixer	Rotor mass	candidate	unrecorded	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1444	188	1	2	2660.671	484.752	-
+original	3	Junley Mixer	Rotor mass	candidate	unrecorded	worker	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	2217.857	554.6	-
+original	3	Junley Mixer	Rotor mass	candidate	unrecorded	worker	redirect	True	12	completed	True	True	NAVIGATE	model	3	decide,synthesize,verify	1564	203	2	2	3856.163	815.993	-
+original	3	Junley Mixer	Rotor mass	candidate	unrecorded	direct	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	454	80	1	2	3730.408	519.561	-
+original	3	Junley Mixer	Rotor mass	candidate	unrecorded	direct	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	454	80	1	2	2652.184	513.748	-
+original	3	Junley Mixer	Rotor mass	candidate	unrecorded	direct	redirect	True	12	failed	False	False	OBSERVE	render_probe	2	decide,verify	1684	166	2	3	4231.252	656.947	-
+original	3	Junley Mixer	Rotor mass	candidate	unrecorded	broad	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	455	80	1	2	2674.731	476.167	-
+original	3	Junley Mixer	Rotor mass	candidate	unrecorded	broad	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	455	80	1	2	2550.629	839.88	-
+original	3	Junley Mixer	Rotor mass	candidate	unrecorded	broad	redirect	True	12	failed	False	False	OBSERVE	render_probe	2	decide,verify	1683	166	2	3	2525.265	471.235	-
+original	3	Ilwick Compass	Series label	candidate	unrecorded	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1463	190	1	2	1873.045	373.567	-
+original	3	Ilwick Compass	Series label	candidate	unrecorded	worker	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	1457.139	219.159	-
+original	3	Ilwick Compass	Series label	candidate	unrecorded	worker	redirect	True	12	completed	True	True	NAVIGATE	model	3	decide,synthesize,verify	1584	205	2	2	2003.706	377.554	-
+original	3	Ilwick Compass	Series label	candidate	unrecorded	direct	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	464	82	1	2	2563.987	467.168	-
+original	3	Ilwick Compass	Series label	candidate	unrecorded	direct	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	464	82	1	2	1950.212	306.245	-
+original	3	Ilwick Compass	Series label	candidate	unrecorded	direct	redirect	True	12	failed	False	False	OBSERVE	render_probe	2	decide,verify	1698	167	2	3	2361.445	554.859	-
+original	3	Ilwick Compass	Series label	candidate	unrecorded	broad	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	463	82	1	2	2794.204	497.249	-
+original	3	Ilwick Compass	Series label	candidate	unrecorded	broad	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	464	82	1	2	2834.037	525.163	-
+original	3	Ilwick Compass	Series label	candidate	unrecorded	broad	redirect	True	12	failed	False	False	OBSERVE	render_probe	2	decide,verify	1699	167	2	3	3176.828	643.25	-
+comparable	0	Rospoint Flask	Sample volume	teacher-0	unrecorded	worker	teaching	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1456	190	1	2	2761.235	736.721	-
+comparable	0	Asridge Shed	Rack capacity	teacher-1	unrecorded	worker	teaching	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1443	189	1	2	1803.968	473.486	-
+comparable	0	Branmere Gauge	Catalog tag	candidate	unrecorded	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1449	189	1	2	2037.961	639.869	-
+comparable	0	Branmere Gauge	Catalog tag	candidate	unrecorded	worker	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	1272.313	250.664	-
+comparable	0	Branmere Gauge	Catalog tag	candidate	unrecorded	direct	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1565	189	1	2	2834.905	458.867	-
+comparable	0	Branmere Gauge	Catalog tag	candidate	unrecorded	direct	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	2308.876	297.019	-
+comparable	0	Branmere Gauge	Catalog tag	candidate	unrecorded	broad	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	461	81	1	2	2904.748	414.367	-
+comparable	0	Branmere Gauge	Catalog tag	candidate	unrecorded	broad	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	461	81	1	2	3691.393	775.937	-
+comparable	0	Elstone Tram	Wheelbase	candidate	unrecorded	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1433	187	1	2	2946.655	411.006	-
+comparable	0	Elstone Tram	Wheelbase	candidate	unrecorded	worker	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	2100.922	287.912	-
+comparable	0	Elstone Tram	Wheelbase	candidate	unrecorded	direct	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1549	187	1	2	2639.806	408.969	-
+comparable	0	Elstone Tram	Wheelbase	candidate	unrecorded	direct	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	2211.319	314.553	-
+comparable	0	Elstone Tram	Wheelbase	candidate	unrecorded	broad	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	453	79	1	2	2420.533	306.789	-
+comparable	0	Elstone Tram	Wheelbase	candidate	unrecorded	broad	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	453	79	1	2	2039.953	405.304	-
+comparable	1	Asvale Mill	Mold reference	teacher-0	unrecorded	worker	teaching	True	12	completed	False	False	NAVIGATE	evidence_acquisition	2	synthesize,verify	465	82	2	2	2348.908	388.104	false_success
+comparable	1	Zendale Depot	Crate tally	teacher-1	unrecorded	worker	teaching	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1450	188	1	2	2343.26	550.097	-
+comparable	1	Mirwick Stand	Fixture mark	candidate	unrecorded	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1457	189	1	2	1959.979	528.568	-
+comparable	1	Mirwick Stand	Fixture mark	candidate	unrecorded	worker	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	1712.095	320.811	-
+comparable	1	Mirwick Stand	Fixture mark	candidate	unrecorded	worker	redirect	True	12	completed	True	True	NAVIGATE	model	3	decide,synthesize,verify	1577	204	2	2	1886.989	433.571	-
+comparable	1	Mirwick Stand	Fixture mark	candidate	unrecorded	direct	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1574	189	1	2	1415.881	320.476	-
+comparable	1	Mirwick Stand	Fixture mark	candidate	unrecorded	direct	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	1679.569	256.665	-
+comparable	1	Mirwick Stand	Fixture mark	candidate	unrecorded	direct	redirect	True	12	completed	True	True	NAVIGATE	model	3	decide,synthesize,verify	1577	204	2	2	2719.398	423.015	-
+comparable	1	Mirwick Stand	Fixture mark	candidate	unrecorded	broad	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	461	81	1	2	1962.229	414.417	-
+comparable	1	Mirwick Stand	Fixture mark	candidate	unrecorded	broad	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	462	81	1	2	2115.094	465.145	-
+comparable	1	Mirwick Stand	Fixture mark	candidate	unrecorded	broad	redirect	True	12	failed	False	False	OBSERVE	render_probe	2	decide,verify	1693	167	2	3	2210.637	535.652	-
+comparable	1	Kelley Pump	Intake volume	candidate	unrecorded	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1449	189	1	2	2330.397	435.617	-
+comparable	1	Kelley Pump	Intake volume	candidate	unrecorded	worker	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	2602.062	530.626	-
+comparable	1	Kelley Pump	Intake volume	candidate	unrecorded	worker	redirect	True	12	completed	True	True	NAVIGATE	model	3	decide,synthesize,verify	1569	204	2	2	3814.999	460.273	-
+comparable	1	Kelley Pump	Intake volume	candidate	unrecorded	direct	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1565	189	1	2	3096.84	564.894	-
+comparable	1	Kelley Pump	Intake volume	candidate	unrecorded	direct	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	2558.373	311.862	-
+comparable	1	Kelley Pump	Intake volume	candidate	unrecorded	direct	redirect	True	12	completed	True	True	NAVIGATE	model	3	decide,synthesize,verify	1568	204	2	2	4359.291	644.644	-
+comparable	1	Kelley Pump	Intake volume	candidate	unrecorded	broad	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	457	81	1	2	4038.354	441.958	-
+comparable	1	Kelley Pump	Intake volume	candidate	unrecorded	broad	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	457	81	1	2	4657.196	436.158	-
+comparable	1	Kelley Pump	Intake volume	candidate	unrecorded	broad	redirect	True	12	failed	False	False	OBSERVE	render_probe	2	decide,verify	1687	167	2	3	5083.38	586.379	-
+comparable	2	Quenwood Hoist	Lift height	teacher-0	unrecorded	worker	teaching	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1450	189	1	2	3162.17	477.992	-
+comparable	2	Dalmont Silo	Panel gauge	teacher-1	unrecorded	worker	teaching	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1442	188	1	2	4208.542	444.048	-
+comparable	2	Fendale Motor	Shaft length	candidate	unrecorded	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1449	189	1	2	4652.025	548.962	-
+comparable	2	Fendale Motor	Shaft length	candidate	unrecorded	worker	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	4694.966	803.312	-
+comparable	2	Fendale Motor	Shaft length	candidate	unrecorded	direct	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	460	81	1	2	3746.414	475.599	-
+comparable	2	Fendale Motor	Shaft length	candidate	unrecorded	direct	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	460	81	1	2	4012.773	458.608	-
+comparable	2	Fendale Motor	Shaft length	candidate	unrecorded	broad	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	460	81	1	2	3746.454	422.504	-
+comparable	2	Fendale Motor	Shaft length	candidate	unrecorded	broad	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	460	81	1	2	3789.766	484.303	-
+comparable	2	Lumfen Workshop	Bay tally	candidate	unrecorded	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1445	187	1	2	2748.657	541.865	-
+comparable	2	Lumfen Workshop	Bay tally	candidate	unrecorded	worker	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	2248.557	328.532	-
+comparable	2	Lumfen Workshop	Bay tally	candidate	unrecorded	direct	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	455	79	1	2	3392.853	477.844	-
+comparable	2	Lumfen Workshop	Bay tally	candidate	unrecorded	direct	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	455	79	1	2	3938.811	580.997	-
+comparable	2	Lumfen Workshop	Bay tally	candidate	unrecorded	broad	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	455	79	1	2	3407.728	512.301	-
+comparable	2	Lumfen Workshop	Bay tally	candidate	unrecorded	broad	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	455	79	1	2	3550.87	526.789	-
+comparable	3	Talpoint Loom	Spool count	teacher-0	unrecorded	worker	teaching	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1449	188	1	2	2483.409	371.345	-
+comparable	3	Asmere Winch	Drum radius	teacher-1	unrecorded	worker	teaching	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1448	188	1	2	2850.611	368.992	-
+comparable	3	Junley Mixer	Rotor mass	candidate	unrecorded	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1445	188	1	2	3910.767	490.362	-
+comparable	3	Junley Mixer	Rotor mass	candidate	unrecorded	worker	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	2292.953	291.716	-
+comparable	3	Junley Mixer	Rotor mass	candidate	unrecorded	worker	redirect	True	12	completed	True	True	NAVIGATE	model	3	decide,synthesize,verify	1565	203	2	2	3292.633	441.292	-
+comparable	3	Junley Mixer	Rotor mass	candidate	unrecorded	direct	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	454	80	1	2	3875.464	485.775	-
+comparable	3	Junley Mixer	Rotor mass	candidate	unrecorded	direct	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	454	80	1	2	3658.483	396.125	-
+comparable	3	Junley Mixer	Rotor mass	candidate	unrecorded	direct	redirect	True	12	failed	False	False	OBSERVE	render_probe	2	decide,verify	1684	166	2	3	3801.374	432.655	-
+comparable	3	Junley Mixer	Rotor mass	candidate	unrecorded	broad	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	455	80	1	2	3515.871	361.447	-
+comparable	3	Junley Mixer	Rotor mass	candidate	unrecorded	broad	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	455	80	1	2	3647.563	628.381	-
+comparable	3	Junley Mixer	Rotor mass	candidate	unrecorded	broad	redirect	True	12	failed	False	False	OBSERVE	render_probe	2	decide,verify	1684	166	2	3	3063.372	391.864	-
+comparable	3	Ilwick Compass	Series label	candidate	unrecorded	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1463	190	1	2	2426.022	331.873	-
+comparable	3	Ilwick Compass	Series label	candidate	unrecorded	worker	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	2055.464	313.13	-
+comparable	3	Ilwick Compass	Series label	candidate	unrecorded	worker	redirect	True	12	completed	True	True	NAVIGATE	model	3	decide,synthesize,verify	1584	205	2	2	3188.21	522.369	-
+comparable	3	Ilwick Compass	Series label	candidate	unrecorded	direct	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	464	82	1	2	3532.966	409.183	-
+comparable	3	Ilwick Compass	Series label	candidate	unrecorded	direct	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	464	82	1	2	4509.949	536.548	-
+comparable	3	Ilwick Compass	Series label	candidate	unrecorded	direct	redirect	True	12	failed	False	False	OBSERVE	render_probe	2	decide,verify	1699	167	2	3	3446.018	455.041	-
+comparable	3	Ilwick Compass	Series label	candidate	unrecorded	broad	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	464	82	1	2	4488.092	444.793	-
+comparable	3	Ilwick Compass	Series label	candidate	unrecorded	broad	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	464	82	1	2	4193.484	524.824	-
+comparable	3	Ilwick Compass	Series label	candidate	unrecorded	broad	redirect	True	12	failed	False	False	OBSERVE	render_probe	2	decide,verify	1699	167	2	3	4455.031	698.578	-
+candidate	0	Rospoint Flask	Sample volume	teacher-0	pending	worker	teaching	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1456	190	1	2	4319.987	840.192	-
+candidate	0	Asridge Shed	Rack capacity	teacher-1	pending	worker	teaching	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1443	189	1	2	3813.126	489.179	-
+candidate	0	Branmere Gauge	Catalog tag	candidate	pending	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1449	189	1	2	3817.38	501.543	-
+candidate	0	Branmere Gauge	Catalog tag	candidate	pending	worker	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	4045.776	401.517	-
+candidate	0	Branmere Gauge	Catalog tag	candidate	pending	direct	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1566	189	1	2	6109.415	480.21	-
+candidate	0	Branmere Gauge	Catalog tag	candidate	pending	direct	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	4199.383	388.493	-
+candidate	0	Branmere Gauge	Catalog tag	candidate	pending	broad	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	461	81	1	2	5528.531	622.046	-
+candidate	0	Branmere Gauge	Catalog tag	candidate	pending	broad	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	461	81	1	2	5560.216	480.224	-
+candidate	0	Elstone Tram	Wheelbase	candidate	pending	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1433	187	1	2	6397.426	591.356	-
+candidate	0	Elstone Tram	Wheelbase	candidate	pending	worker	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	4908.797	440.191	-
+candidate	0	Elstone Tram	Wheelbase	candidate	pending	direct	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1548	187	1	2	4890.309	530.607	-
+candidate	0	Elstone Tram	Wheelbase	candidate	pending	direct	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	5014.508	477.669	-
+candidate	0	Elstone Tram	Wheelbase	candidate	pending	broad	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	453	79	1	2	8406.84	959.325	-
+candidate	0	Elstone Tram	Wheelbase	candidate	pending	broad	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	453	79	1	2	5537.425	459.989	-
+candidate	0	Branmere Gauge	Catalog tag	approved	active	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1565	189	1	2	5886.296	512.374	-
+candidate	0	Branmere Gauge	Catalog tag	approved	active	worker	fresh_2	True	2	completed	True	True	OBSERVE	reviewed_render_skill	2	synthesize,verify	461	81	1	2	6193.149	634.986	-
+candidate	0	Branmere Gauge	Catalog tag	approved	active	worker	memory_off	False	2	failed	False	False		-	0	-	0	0	1	1	5243.846	376.614	-
+candidate	0	Branmere Gauge	Catalog tag	approved	active	worker	stalled	True	12	failed	False	False	OBSERVE	model	2	decide,decide	2538	216	1	2	5635.941	630.031	-
+candidate	0	Branmere Gauge	Catalog tag	approved	active	worker	changed	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1565	189	1	2	5077.023	581.391	-
+candidate	0	Branmere Gauge	Catalog tag	approved	active	worker	bad_citation	True	12	failed	False	False	OBSERVE	model	4	decide,synthesize,verify,verify	1774	225	1	2	4965.328	502.693	-
+candidate	0	Elstone Tram	Wheelbase	approved	active	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1548	187	1	2	5645.642	734.255	-
+candidate	0	Elstone Tram	Wheelbase	approved	active	worker	fresh_2	True	2	completed	True	True	OBSERVE	reviewed_render_skill	2	synthesize,verify	453	79	1	2	6005.078	753.068	-
+candidate	0	Elstone Tram	Wheelbase	approved	active	worker	memory_off	False	2	failed	False	False		-	0	-	0	0	1	1	6308.722	380.331	-
+candidate	0	Elstone Tram	Wheelbase	approved	active	worker	stalled	True	12	failed	False	False	OBSERVE	model	2	decide,decide	2522	216	1	2	7766.744	643.412	-
+candidate	0	Elstone Tram	Wheelbase	approved	active	worker	changed	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1548	187	1	2	5860.728	617.832	-
+candidate	0	Elstone Tram	Wheelbase	approved	active	worker	bad_citation	True	12	failed	False	False	OBSERVE	model	4	decide,synthesize,verify,verify	1753	222	1	2	7112.736	707.764	-
+candidate	0	Branmere Gauge	Catalog tag	retired	retired	worker	retired	True	2	failed	False	False		-	0	-	0	0	1	1	4664.398	403.596	-
+candidate	0	Elstone Tram	Wheelbase	retired	retired	worker	retired	True	2	failed	False	False		-	0	-	0	0	1	1	3746.706	302.405	-
+candidate	1	Asvale Mill	Mold reference	teacher-0	pending	worker	teaching	True	12	completed	False	False	NAVIGATE	evidence_acquisition	2	synthesize,verify	465	82	2	2	5497.662	501.3	false_success
+candidate	1	Zendale Depot	Crate tally	teacher-1	pending	worker	teaching	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1450	188	1	2	7397.332	539.653	-
+candidate	1	Mirwick Stand	Fixture mark	candidate	pending	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1458	189	1	2	5153.468	967.769	-
+candidate	1	Mirwick Stand	Fixture mark	candidate	pending	worker	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	2791.118	259.219	-
+candidate	1	Mirwick Stand	Fixture mark	candidate	pending	worker	redirect	True	12	completed	True	True	NAVIGATE	model	3	decide,synthesize,verify	1577	204	2	2	3958.403	570.537	-
+candidate	1	Mirwick Stand	Fixture mark	candidate	pending	direct	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1575	189	1	2	4712.647	547.819	-
+candidate	1	Mirwick Stand	Fixture mark	candidate	pending	direct	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	3595.19	379.646	-
+candidate	1	Mirwick Stand	Fixture mark	candidate	pending	direct	redirect	True	12	completed	True	True	NAVIGATE	model	3	decide,synthesize,verify	1576	204	2	2	4644.039	532.654	-
+candidate	1	Mirwick Stand	Fixture mark	candidate	pending	broad	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	462	81	1	2	4370.534	408.974	-
+candidate	1	Mirwick Stand	Fixture mark	candidate	pending	broad	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	461	81	1	2	4349.71	422.365	-
+candidate	1	Mirwick Stand	Fixture mark	candidate	pending	broad	redirect	True	12	failed	False	False	OBSERVE	render_probe	2	decide,verify	1698	167	2	3	5695.564	483.097	-
+candidate	1	Kelley Pump	Intake volume	candidate	pending	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1449	189	1	2	4726.935	449.715	-
+candidate	1	Kelley Pump	Intake volume	candidate	pending	worker	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	3048.533	307.213	-
+candidate	1	Kelley Pump	Intake volume	candidate	pending	worker	redirect	True	12	completed	True	True	NAVIGATE	model	3	decide,synthesize,verify	1568	204	2	2	5478.651	545.048	-
+candidate	1	Kelley Pump	Intake volume	candidate	pending	direct	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1565	189	1	2	5541.786	504.489	-
+candidate	1	Kelley Pump	Intake volume	candidate	pending	direct	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	4093.231	359.777	-
+candidate	1	Kelley Pump	Intake volume	candidate	pending	direct	redirect	True	12	completed	True	True	NAVIGATE	model	3	decide,synthesize,verify	1569	204	2	2	4756.211	557.147	-
+candidate	1	Kelley Pump	Intake volume	candidate	pending	broad	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	457	81	1	2	4475.227	475.006	-
+candidate	1	Kelley Pump	Intake volume	candidate	pending	broad	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	457	81	1	2	4704.088	472.673	-
+candidate	1	Kelley Pump	Intake volume	candidate	pending	broad	redirect	True	12	failed	False	False	OBSERVE	render_probe	2	decide,verify	1692	167	2	3	4379.692	526.678	-
+candidate	1	Mirwick Stand	Fixture mark	approved	unavailable	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1573	189	1	2	5174.814	640.276	-
+candidate	1	Mirwick Stand	Fixture mark	approved	unavailable	worker	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	3830.276	424.86	-
+candidate	1	Mirwick Stand	Fixture mark	approved	unavailable	worker	memory_off	False	2	failed	False	False		-	0	-	0	0	1	1	4614.298	287.995	-
+candidate	1	Mirwick Stand	Fixture mark	approved	unavailable	worker	stalled	True	12	failed	False	False	OBSERVE	model	2	decide,decide	2555	216	1	2	4742.409	840.862	-
+candidate	1	Mirwick Stand	Fixture mark	approved	unavailable	worker	changed	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1573	189	1	2	4562.829	582.416	-
+candidate	1	Mirwick Stand	Fixture mark	approved	unavailable	worker	bad_citation	True	12	failed	False	False	OBSERVE	model	4	decide,synthesize,verify,verify	1783	225	1	2	4189.588	558.536	-
+candidate	1	Mirwick Stand	Fixture mark	approved	unavailable	worker	redirect	True	12	completed	True	True	NAVIGATE	model	3	decide,synthesize,verify	1576	204	2	2	7005.655	640.378	-
+candidate	1	Kelley Pump	Intake volume	approved	unavailable	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1565	189	1	2	8817.668	763.421	-
+candidate	1	Kelley Pump	Intake volume	approved	unavailable	worker	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	6789.646	499.166	-
+candidate	1	Kelley Pump	Intake volume	approved	unavailable	worker	memory_off	False	2	failed	False	False		-	0	-	0	0	1	1	6284.704	359.855	-
+candidate	1	Kelley Pump	Intake volume	approved	unavailable	worker	stalled	True	12	failed	False	False	OBSERVE	model	2	decide,decide	2545	216	1	2	4633.547	564.233	-
+candidate	1	Kelley Pump	Intake volume	approved	unavailable	worker	changed	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1566	189	1	2	8915.831	752.165	-
+candidate	1	Kelley Pump	Intake volume	approved	unavailable	worker	bad_citation	True	12	failed	False	False	OBSERVE	model	4	decide,synthesize,verify,verify	1773	224	1	2	4731.498	549.184	-
+candidate	1	Kelley Pump	Intake volume	approved	unavailable	worker	redirect	True	12	completed	True	True	NAVIGATE	model	3	decide,synthesize,verify	1569	204	2	2	5882.887	714.069	-
+candidate	1	Mirwick Stand	Fixture mark	retired	unavailable	worker	retired	True	2	failed	False	False		-	0	-	0	0	1	1	6018.791	618.177	-
+candidate	1	Kelley Pump	Intake volume	retired	unavailable	worker	retired	True	2	failed	False	False		-	0	-	0	0	1	1	4230.271	430.496	-
+candidate	2	Quenwood Hoist	Lift height	teacher-0	pending	worker	teaching	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1450	189	1	2	5643.526	608.41	-
+candidate	2	Dalmont Silo	Panel gauge	teacher-1	pending	worker	teaching	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1442	188	1	2	6188.797	665.645	-
+candidate	2	Fendale Motor	Shaft length	candidate	pending	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1449	189	1	2	5397.336	603.12	-
+candidate	2	Fendale Motor	Shaft length	candidate	pending	worker	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	3853.621	402.867	-
+candidate	2	Fendale Motor	Shaft length	candidate	pending	direct	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	460	81	1	2	4900.315	487.733	-
+candidate	2	Fendale Motor	Shaft length	candidate	pending	direct	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	460	81	1	2	4139.992	470.431	-
+candidate	2	Fendale Motor	Shaft length	candidate	pending	broad	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	460	81	1	2	5371.036	441.463	-
+candidate	2	Fendale Motor	Shaft length	candidate	pending	broad	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	460	81	1	2	6354.896	1108.746	-
+candidate	2	Lumfen Workshop	Bay tally	candidate	pending	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1445	187	1	2	4137.79	468.229	-
+candidate	2	Lumfen Workshop	Bay tally	candidate	pending	worker	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	4786.652	390.911	-
+candidate	2	Lumfen Workshop	Bay tally	candidate	pending	direct	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	455	79	1	2	4323.345	453.984	-
+candidate	2	Lumfen Workshop	Bay tally	candidate	pending	direct	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	455	79	1	2	4960.466	530.445	-
+candidate	2	Lumfen Workshop	Bay tally	candidate	pending	broad	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	455	79	1	2	5419.116	507.133	-
+candidate	2	Lumfen Workshop	Bay tally	candidate	pending	broad	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	455	79	1	2	6696.502	669.712	-
+candidate	2	Fendale Motor	Shaft length	approved	active	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1565	189	1	2	8804.655	1447.476	-
+candidate	2	Fendale Motor	Shaft length	approved	active	worker	fresh_2	True	2	completed	True	True	OBSERVE	reviewed_render_skill	2	synthesize,verify	460	81	1	2	15930.279	2172.01	-
+candidate	2	Fendale Motor	Shaft length	approved	active	worker	memory_off	False	2	failed	False	False		-	0	-	0	0	1	1	4432.915	380.527	-
+candidate	2	Fendale Motor	Shaft length	approved	active	worker	stalled	True	12	failed	False	False	OBSERVE	model	2	decide,decide	2543	216	1	2	7743.788	935.801	-
+candidate	2	Fendale Motor	Shaft length	approved	active	worker	changed	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1562	189	1	2	4996.785	664.003	-
+candidate	2	Fendale Motor	Shaft length	approved	active	worker	bad_citation	True	12	failed	False	False	OBSERVE	model	4	decide,synthesize,verify,verify	1774	224	1	2	4328.947	642.824	-
+candidate	2	Lumfen Workshop	Bay tally	approved	active	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1562	187	1	2	6593.555	949.815	-
+candidate	2	Lumfen Workshop	Bay tally	approved	active	worker	fresh_2	True	2	completed	True	True	OBSERVE	reviewed_render_skill	2	synthesize,verify	455	79	1	2	5514.748	715.931	-
+candidate	2	Lumfen Workshop	Bay tally	approved	active	worker	memory_off	False	2	failed	False	False		-	0	-	0	0	1	1	5024.487	436.185	-
+candidate	2	Lumfen Workshop	Bay tally	approved	active	worker	stalled	True	12	failed	False	False	OBSERVE	model	2	decide,decide	2545	216	1	2	4038.241	548.286	-
+candidate	2	Lumfen Workshop	Bay tally	approved	active	worker	changed	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1558	187	1	2	3472.761	681.481	-
+candidate	2	Lumfen Workshop	Bay tally	approved	active	worker	bad_citation	True	12	failed	False	False	OBSERVE	model	4	decide,synthesize,verify,verify	1769	223	1	2	4033.314	742.733	-
+candidate	2	Fendale Motor	Shaft length	retired	retired	worker	retired	True	2	failed	False	False		-	0	-	0	0	1	1	3404.172	458.217	-
+candidate	2	Lumfen Workshop	Bay tally	retired	retired	worker	retired	True	2	failed	False	False		-	0	-	0	0	1	1	3857.632	975.253	-
+candidate	3	Talpoint Loom	Spool count	teacher-0	pending	worker	teaching	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1451	188	1	2	3045.581	501.17	-
+candidate	3	Asmere Winch	Drum radius	teacher-1	pending	worker	teaching	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1449	188	1	2	2886.975	544.532	-
+candidate	3	Junley Mixer	Rotor mass	candidate	pending	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1445	188	1	2	2802.643	508.152	-
+candidate	3	Junley Mixer	Rotor mass	candidate	pending	worker	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	3619.875	522.768	-
+candidate	3	Junley Mixer	Rotor mass	candidate	pending	worker	redirect	True	12	completed	True	True	NAVIGATE	model	3	decide,synthesize,verify	1565	203	2	2	3406.729	546.105	-
+candidate	3	Junley Mixer	Rotor mass	candidate	pending	direct	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	455	80	1	2	2892.227	431.867	-
+candidate	3	Junley Mixer	Rotor mass	candidate	pending	direct	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	455	80	1	2	3469.294	526.072	-
+candidate	3	Junley Mixer	Rotor mass	candidate	pending	direct	redirect	True	12	failed	False	False	OBSERVE	render_probe	2	decide,verify	1689	166	2	3	3106.41	562.523	-
+candidate	3	Junley Mixer	Rotor mass	candidate	pending	broad	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	454	80	1	2	4308.386	476.249	-
+candidate	3	Junley Mixer	Rotor mass	candidate	pending	broad	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	454	80	1	2	3763.429	510.42	-
+candidate	3	Junley Mixer	Rotor mass	candidate	pending	broad	redirect	True	12	failed	False	False	OBSERVE	render_probe	2	decide,verify	1689	166	2	3	3483.19	572.615	-
+candidate	3	Ilwick Compass	Series label	candidate	pending	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1463	190	1	2	2100.448	386.719	-
+candidate	3	Ilwick Compass	Series label	candidate	pending	worker	fresh_2	True	2	failed	False	False		-	0	-	0	0	1	1	2709.894	302.595	-
+candidate	3	Ilwick Compass	Series label	candidate	pending	worker	redirect	True	12	completed	True	True	NAVIGATE	model	3	decide,synthesize,verify	1584	205	2	2	3117.737	508.026	-
+candidate	3	Ilwick Compass	Series label	candidate	pending	direct	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	464	82	1	2	3165.195	479.707	-
+candidate	3	Ilwick Compass	Series label	candidate	pending	direct	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	464	82	1	2	3840.111	525.188	-
+candidate	3	Ilwick Compass	Series label	candidate	pending	direct	redirect	True	12	failed	False	False	OBSERVE	render_probe	2	decide,verify	1704	167	2	3	5433.856	746.703	-
+candidate	3	Ilwick Compass	Series label	candidate	pending	broad	fresh_12	True	12	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	464	82	1	2	3503.214	496.172	-
+candidate	3	Ilwick Compass	Series label	candidate	pending	broad	fresh_2	True	2	completed	True	True	OBSERVE	render_probe	2	synthesize,verify	464	82	1	2	2677.157	403.482	-
+candidate	3	Ilwick Compass	Series label	candidate	pending	broad	redirect	True	12	failed	False	False	OBSERVE	render_probe	2	decide,verify	1705	167	2	3	4893.043	1033.175	-
+candidate	3	Junley Mixer	Rotor mass	approved	active	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1561	188	1	2	3401.834	566.397	-
+candidate	3	Junley Mixer	Rotor mass	approved	active	worker	fresh_2	True	2	completed	True	True	OBSERVE	reviewed_render_skill	2	synthesize,verify	455	80	1	2	3473.997	492.3	-
+candidate	3	Junley Mixer	Rotor mass	approved	active	worker	memory_off	False	2	failed	False	False		-	0	-	0	0	1	1	2487.568	235.169	-
+candidate	3	Junley Mixer	Rotor mass	approved	active	worker	stalled	True	12	failed	False	False	OBSERVE	model	2	decide,decide	2542	216	1	2	2545.285	435.329	-
+candidate	3	Junley Mixer	Rotor mass	approved	active	worker	changed	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1561	188	1	2	3402.466	544.13	-
+candidate	3	Junley Mixer	Rotor mass	approved	active	worker	bad_citation	True	12	failed	False	False	OBSERVE	model	4	decide,synthesize,verify,verify	1767	222	1	2	2513.658	569.264	-
+candidate	3	Junley Mixer	Rotor mass	approved	active	worker	redirect	True	12	completed	True	True	NAVIGATE	model	3	decide,synthesize,verify	1564	203	2	2	2386.66	426.927	-
+candidate	3	Ilwick Compass	Series label	approved	active	worker	fresh_12	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1580	190	1	2	2426.639	482.115	-
+candidate	3	Ilwick Compass	Series label	approved	active	worker	fresh_2	True	2	completed	True	True	OBSERVE	reviewed_render_skill	2	synthesize,verify	464	82	1	2	2619.606	492.151	-
+candidate	3	Ilwick Compass	Series label	approved	active	worker	memory_off	False	2	failed	False	False		-	0	-	0	0	1	1	3004.871	431.083	-
+candidate	3	Ilwick Compass	Series label	approved	active	worker	stalled	True	12	failed	False	False	OBSERVE	model	2	decide,decide	2562	216	1	2	3164.121	547.034	-
+candidate	3	Ilwick Compass	Series label	approved	active	worker	changed	True	12	completed	True	True	OBSERVE	model	3	decide,synthesize,verify	1579	190	1	2	2601.823	476.31	-
+candidate	3	Ilwick Compass	Series label	approved	active	worker	bad_citation	True	12	failed	False	False	OBSERVE	model	4	decide,synthesize,verify,verify	1790	225	1	2	2546.393	411.032	-
+candidate	3	Ilwick Compass	Series label	approved	active	worker	redirect	True	12	completed	True	True	NAVIGATE	model	3	decide,synthesize,verify	1583	205	2	2	2369.538	470.788	-
+candidate	3	Junley Mixer	Rotor mass	retired	retired	worker	retired	True	2	failed	False	False		-	0	-	0	0	1	1	2159.996	320.367	-
+candidate	3	Ilwick Compass	Series label	retired	retired	worker	retired	True	2	failed	False	False		-	0	-	0	0	1	1	2685.521	405.281	-

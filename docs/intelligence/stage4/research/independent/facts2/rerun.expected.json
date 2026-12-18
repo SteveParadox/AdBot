@@ -1,0 +1,314 @@
+[
+  {
+    "key": "proposition_reverse",
+    "question": "Does Northline own Eastline?",
+    "docs": [
+      "Eastline owns Northline and operates depots.",
+      "Both Eastline and Northline operate ferries."
+    ],
+    "expect": false,
+    "why": "Reversed ownership does not answer the original proposition.",
+    "proposals": [
+      {
+        "text": "Eastline owns Northline and operates depots.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Both Eastline and Northline operate ferries.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Northline and Eastline"
+  },
+  {
+    "key": "two_subjects",
+    "question": "Describe Amber Ferry and Ivy Ferry.",
+    "docs": [
+      "Amber Ferry has 84 seats for passengers on board.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "Ivy Ferry is not described.",
+    "proposals": [
+      {
+        "text": "Amber Ferry has 84 seats for passengers on board.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry"
+  },
+  {
+    "key": "two_subjects_positive",
+    "question": "Describe Amber Ferry and Ivy Ferry.",
+    "docs": [
+      "Amber Ferry has 84 seats for passengers on board.",
+      "Ivy Ferry operates a small passenger terminal."
+    ],
+    "expect": true,
+    "why": "A factual description for each.",
+    "proposals": [
+      {
+        "text": "Amber Ferry has 84 seats for passengers on board.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Ivy Ferry operates a small passenger terminal.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry"
+  },
+  {
+    "key": "explanation",
+    "question": "Why did Amber Harbor close?",
+    "docs": [
+      "Amber Harbor closed to all visitors in 1997.",
+      "Amber Harbor dismantled its old public jetty."
+    ],
+    "expect": false,
+    "why": "No cause given.",
+    "proposals": [
+      {
+        "text": "Amber Harbor closed to all visitors in 1997.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Harbor dismantled its old public jetty.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Harbor"
+  },
+  {
+    "key": "explanation_positive",
+    "question": "Why did Amber Harbor close?",
+    "docs": [
+      "Amber Harbor closed because storms damaged its public jetty.",
+      "Amber Harbor dismantled its old public jetty."
+    ],
+    "expect": true,
+    "why": "An explicit reason.",
+    "proposals": [
+      {
+        "text": "Amber Harbor closed because storms damaged its public jetty.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Harbor dismantled its old public jetty.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Harbor"
+  },
+  {
+    "key": "description_fabrication",
+    "question": "Describe Amber Ferry.",
+    "docs": [
+      "Amber Ferry charges a fee for all ferry rides.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "First claim reverses the fare policy.",
+    "proposals": [
+      {
+        "text": "Amber Ferry offers completely free ferry rides.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry"
+  },
+  {
+    "key": "description_false_compound",
+    "question": "Describe Amber Ferry.",
+    "docs": [
+      "Amber Ferry operates a cabin with padded seating.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "An appended assertion about concessions is missing from both observations.",
+    "proposals": [
+      {
+        "text": "Amber Ferry operates a cabin with padded seating and offers free meals.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry"
+  },
+  {
+    "key": "price_http_error",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "Error pages cannot be used as observations.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry",
+    "http_status": 500
+  },
+  {
+    "key": "price_http_partial",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "Partial responses cannot be used as observations.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry",
+    "http_status": 206
+  },
+  {
+    "key": "time_short",
+    "question": "When did Amber Harbor open?",
+    "docs": [
+      "Opened: 1997"
+    ],
+    "expect": true,
+    "why": "Short labeled date under a matching heading.",
+    "proposals": [
+      {
+        "text": "Opened: 1997",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Harbor"
+  }
+]

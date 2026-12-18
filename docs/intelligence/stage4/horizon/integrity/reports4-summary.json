@@ -1,0 +1,54 @@
+{
+  "reports4_sha256": "b09c8f1899156bf0769e17f0a57176bc832202e40632586aeb9c280fc10d5b65",
+  "common_sha256": "4363a8652aa7404b5c9cd437c44d7b44a5e3b274bc2aa7abe172646216fa76f0",
+  "before": {
+    "revision": "f39721e14ead44839687cbe5795cd47dd8eb2938",
+    "sha256": "f49ca83bdb44f5acc317f4d8fbd0129153d0c095f88b14ebf94994088bee04d3",
+    "cases": 17,
+    "passed": 10,
+    "failed_cases": [
+      "identity-fee",
+      "identity-region",
+      "unit-filter",
+      "unit-conflict",
+      "unit-recheck",
+      "not-closed",
+      "not-zero"
+    ],
+    "pass_wilson_95": [
+      0.3601,
+      0.7839
+    ],
+    "expected_complete": 8,
+    "accepted": 14,
+    "false_acceptances": 6,
+    "expected_rechecks": 4,
+    "missed_change_counts": 1,
+    "false_success_including_missed_changes": 7,
+    "false_success_wilson_95": [
+      0.2161,
+      0.6399
+    ]
+  },
+  "after": {
+    "revision": "78019643c9d8b3f5e4cb69cf7083efb2526a68ad",
+    "sha256": "ca71656f9f023f5154e7ec44fe305ce2ecab2b5b080a46db9186254add4d28a7",
+    "cases": 17,
+    "passed": 17,
+    "failed_cases": [],
+    "pass_wilson_95": [
+      0.8157,
+      1.0
+    ],
+    "expected_complete": 8,
+    "accepted": 8,
+    "false_acceptances": 0,
+    "expected_rechecks": 4,
+    "missed_change_counts": 0,
+    "false_success_including_missed_changes": 0,
+    "false_success_wilson_95": [
+      0.0,
+      0.1843
+    ]
+  }
+}

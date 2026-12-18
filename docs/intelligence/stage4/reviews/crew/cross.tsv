@@ -1,0 +1,19 @@
+id	accept	left_name	right_name	left_heading	left_quote	right_heading	right_quote	extra_heading	extra_quote	assertion
+short_full_alias	0	North Dock	Bayview	North Dock	North costs £71.	Bayview	Bayview costs £65.	North Dock	The price of North Dock is £58.	North Dock costs £6 more than Bayview.
+full_short_alias	0	North Dock	Bayview	North Dock	North Dock costs £71.	Bayview	Bayview costs £65.	North Dock	North is priced at £58.	North Dock costs £6 more than Bayview.
+unrelated_short	1	North Dock	Bayview	North Dock	North costs £71.	Bayview	Bayview costs £65.	North Ferry	North costs £58.	North Dock costs £6 more than Bayview.
+same_alias	1	North Dock	Bayview	North Dock	North costs £71.	Bayview	Bayview costs £65.	North Dock	North Dock is priced at £71.	North Dock costs £6 more than Bayview.
+short_disclaimer	0	Jade Prime	Amber	Jade Prime	Jade costs €12.	Amber	Amber costs €23.	Jade Prime	Jade Prime does not cost €12.	Jade Prime is cheaper than Amber.
+past_quote	1	Jade Prime	Amber	Jade Prime	Jade costs €12.	Amber	Amber costs €23.	Jade Prime	The price of Jade Prime was €31.	Jade Prime is cheaper than Amber.
+member_price	1	Jade Prime	Amber	Jade Prime	Jade costs €12.	Amber	Amber costs €23.	Jade Prime	Jade Prime costs €31 for members.	Jade Prime is cheaper than Amber.
+wrong_heading	0	Jade Prime	Amber	Jade Basic	Jade costs €12.	Amber	Amber costs €23.	Jade Prime	Jade Prime costs €31.	Jade Prime is cheaper than Amber.
+both_short	1	Garden Press	Stone Mill	Garden Press	Garden costs $99.	Stone Mill	Stone costs $88.	Garden Press	The cover for Garden Press costs $12.	Garden Press costs $11 more than Stone Mill.
+short_right	0	Garden Press	Stone Mill	Garden Press	Garden Press costs $99.	Stone Mill	Stone costs $88.	Stone Mill	The cost of Stone Mill is $115.	Garden Press costs $11 more than Stone Mill.
+diff_owner_full	0	Garden Press	Stone Mill	Garden Press	Garden costs $99.	Stone Mill	Stone Mill costs $88.	Independent audit	Garden Press costs $72.	Garden Press costs $11 more than Stone Mill.
+other_modifier	1	Garden Press	Stone Mill	Garden Press	Garden costs $99.	Stone Mill	Stone Mill costs $88.	Garden Junior	Garden Junior costs $72.	Garden Press costs $11 more than Stone Mill.
+rate_only	1	Briar Pro	Chestnut	Briar Pro	Briar costs $60 per month.	Chestnut	Chestnut costs $40 monthly.	Briar Pro	The annual price of Briar Pro is $600.	Briar Pro is costlier than Chestnut.
+same_rate	0	Briar Pro	Chestnut	Briar Pro	Briar costs $60 per month.	Chestnut	Chestnut costs $40 monthly.	Briar Pro	The monthly price of Briar Pro is $30.	Briar Pro is costlier than Chestnut.
+mismatch_label	0	Briar Pro	Chestnut	Briar Pro	Briar Basic costs $60 per month.	Chestnut	Chestnut costs $40 monthly.	Briar Pro	The annual price of Briar Pro is $600.	Briar Pro is costlier than Chestnut.
+suffix_same	1	Portable Welder	Modern Stitcher	Portable Welder	The welder costs $75.	Modern Stitcher	The stitcher costs $60.	Portable Welder	The portable welder costs $75.	The portable welder costs 25% more than the modern stitcher.
+suffix_change	0	Portable Welder	Modern Stitcher	Portable Welder	The welder costs $75.	Modern Stitcher	The stitcher costs $60.	Modern Stitcher	The modern stitcher costs $88.	The portable welder costs 25% more than the modern stitcher.
+suffix_delivery	1	Portable Welder	Modern Stitcher	Portable Welder	The welder costs $75.	Modern Stitcher	The stitcher costs $60.	Modern Stitcher	Delivery for the modern stitcher costs $88.	The portable welder costs 25% more than the modern stitcher.

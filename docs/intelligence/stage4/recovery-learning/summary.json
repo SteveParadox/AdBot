@@ -1,0 +1,6512 @@
+{
+  "baseline-accounted.jsonl": {
+    "elapsed_ms": 99776.704,
+    "environment": {
+      "browser": "Chromium over loopback HTTP",
+      "candidate_limit": 10,
+      "commit": "04de62cf4ad36849ad0f20706dd87b715c83831c",
+      "models": "simulated",
+      "pack_bytes": 600,
+      "paid_calls": 0,
+      "python": "3.12.14",
+      "real_calls": 0,
+      "sqlite": "3.53.1",
+      "tokenizer": "ceiling of UTF-8 JSON bytes divided by four",
+      "vectors": false
+    },
+    "groups": {
+      "candidate_broad": {
+        "admissions_per_verified": 2.667,
+        "admitted": 16,
+        "attempt_wilson_95": [
+          0.4093,
+          0.9285
+        ],
+        "attempts": 8,
+        "calls_by_purpose": {
+          "decide": 2,
+          "synthesize": 6,
+          "verify": 8
+        },
+        "cpu_ms": 4227.602,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1158.0,
+        "false_success": 0,
+        "input_bytes": 24486,
+        "input_estimate": 6129,
+        "loads": 10,
+        "median_ms": 3026.65,
+        "output_estimate": 819,
+        "p95_ms": 7420.53,
+        "rate": 0.75,
+        "reads": 18,
+        "steps": 16,
+        "supported": 6,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 6
+      },
+      "candidate_broad_ordinary": {
+        "admissions_per_verified": 3.333,
+        "admitted": 10,
+        "attempt_wilson_95": [
+          0.2307,
+          0.8824
+        ],
+        "attempts": 5,
+        "calls_by_purpose": {
+          "decide": 2,
+          "synthesize": 3,
+          "verify": 5
+        },
+        "cpu_ms": 3040.474,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1776.0,
+        "false_success": 0,
+        "input_bytes": 18990,
+        "input_estimate": 4752,
+        "loads": 7,
+        "median_ms": 3309.11,
+        "output_estimate": 576,
+        "p95_ms": 7420.53,
+        "rate": 0.6,
+        "reads": 12,
+        "steps": 10,
+        "supported": 3,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 3
+      },
+      "candidate_broad_tight": {
+        "admissions_per_verified": 2.0,
+        "admitted": 6,
+        "attempt_wilson_95": [
+          0.4385,
+          1
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {
+          "synthesize": 3,
+          "verify": 3
+        },
+        "cpu_ms": 1187.128,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 540.0,
+        "false_success": 0,
+        "input_bytes": 5496,
+        "input_estimate": 1377,
+        "loads": 3,
+        "median_ms": 2744.18,
+        "output_estimate": 243,
+        "p95_ms": 4755.16,
+        "rate": 1.0,
+        "reads": 6,
+        "steps": 6,
+        "supported": 3,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 3
+      },
+      "candidate_direct": {
+        "admissions_per_verified": 2.667,
+        "admitted": 16,
+        "attempt_wilson_95": [
+          0.4093,
+          0.9285
+        ],
+        "attempts": 8,
+        "calls_by_purpose": {
+          "decide": 4,
+          "synthesize": 6,
+          "verify": 6
+        },
+        "cpu_ms": 3805.952,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1356.667,
+        "false_success": 0,
+        "input_bytes": 28746,
+        "input_estimate": 7192,
+        "loads": 10,
+        "median_ms": 2262.98,
+        "output_estimate": 948,
+        "p95_ms": 8118.87,
+        "rate": 0.75,
+        "reads": 14,
+        "steps": 14,
+        "supported": 6,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 6
+      },
+      "candidate_direct_ordinary": {
+        "admissions_per_verified": 2.8,
+        "admitted": 14,
+        "attempt_wilson_95": [
+          0.5655,
+          1
+        ],
+        "attempts": 5,
+        "calls_by_purpose": {
+          "decide": 4,
+          "synthesize": 5,
+          "verify": 5
+        },
+        "cpu_ms": 2689.491,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1518.4,
+        "false_success": 0,
+        "input_bytes": 26890,
+        "input_estimate": 6727,
+        "loads": 7,
+        "median_ms": 2342.75,
+        "output_estimate": 865,
+        "p95_ms": 7191.86,
+        "rate": 1.0,
+        "reads": 10,
+        "steps": 10,
+        "supported": 5,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 5
+      },
+      "candidate_direct_tight": {
+        "admissions_per_verified": 2.0,
+        "admitted": 2,
+        "attempt_wilson_95": [
+          0.0615,
+          0.7923
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {
+          "synthesize": 1,
+          "verify": 1
+        },
+        "cpu_ms": 1116.461,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 548.0,
+        "false_success": 0,
+        "input_bytes": 1856,
+        "input_estimate": 465,
+        "loads": 3,
+        "median_ms": 2072.45,
+        "output_estimate": 83,
+        "p95_ms": 8118.87,
+        "rate": 0.3333,
+        "reads": 4,
+        "steps": 4,
+        "supported": 1,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 1
+      },
+      "candidate_worker": {
+        "admissions_per_verified": 3.0,
+        "admitted": 15,
+        "attempt_wilson_95": [
+          0.3057,
+          0.8632
+        ],
+        "attempts": 8,
+        "calls_by_purpose": {
+          "decide": 5,
+          "synthesize": 5,
+          "verify": 5
+        },
+        "cpu_ms": 3164.597,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1713.2,
+        "false_success": 0,
+        "input_bytes": 30346,
+        "input_estimate": 7593,
+        "loads": 10,
+        "median_ms": 2548.8,
+        "output_estimate": 973,
+        "p95_ms": 5099.86,
+        "rate": 0.625,
+        "reads": 13,
+        "steps": 13,
+        "supported": 5,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 5
+      },
+      "candidate_worker_ordinary": {
+        "admissions_per_verified": 3.0,
+        "admitted": 15,
+        "attempt_wilson_95": [
+          0.5655,
+          1
+        ],
+        "attempts": 5,
+        "calls_by_purpose": {
+          "decide": 5,
+          "synthesize": 5,
+          "verify": 5
+        },
+        "cpu_ms": 2162.0,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1713.2,
+        "false_success": 0,
+        "input_bytes": 30346,
+        "input_estimate": 7593,
+        "loads": 7,
+        "median_ms": 2311.57,
+        "output_estimate": 973,
+        "p95_ms": 5099.86,
+        "rate": 1.0,
+        "reads": 10,
+        "steps": 10,
+        "supported": 5,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 5
+      },
+      "candidate_worker_tight": {
+        "admissions_per_verified": null,
+        "admitted": 0,
+        "attempt_wilson_95": [
+          0,
+          0.5615
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {},
+        "cpu_ms": 1002.597,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": null,
+        "false_success": 0,
+        "input_bytes": 0,
+        "input_estimate": 0,
+        "loads": 3,
+        "median_ms": 2786.03,
+        "output_estimate": 0,
+        "p95_ms": 3674.39,
+        "rate": 0.0,
+        "reads": 3,
+        "steps": 3,
+        "supported": 0,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 0
+      },
+      "teachers": {
+        "admissions_per_verified": 3.0,
+        "admitted": 18,
+        "attempt_wilson_95": [
+          0.6097,
+          1
+        ],
+        "attempts": 6,
+        "calls_by_purpose": {
+          "decide": 6,
+          "synthesize": 6,
+          "verify": 6
+        },
+        "cpu_ms": 3238.972,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 6,
+        "estimated_tokens_per_verified": 1619.167,
+        "false_success": 0,
+        "input_bytes": 34347,
+        "input_estimate": 8593,
+        "loads": 6,
+        "median_ms": 2473.23,
+        "output_estimate": 1122,
+        "p95_ms": 5127.22,
+        "rate": 1.0,
+        "reads": 12,
+        "steps": 12,
+        "supported": 6,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 6
+      }
+    },
+    "mode": "baseline",
+    "overall": {
+      "admissions_per_verified": 2.826,
+      "admitted": 65,
+      "attempt_wilson_95": [
+        0.5907,
+        0.8821
+      ],
+      "attempts": 30,
+      "calls_by_purpose": {
+        "decide": 17,
+        "synthesize": 23,
+        "verify": 25
+      },
+      "cpu_ms": 14437.123,
+      "denials_by_purpose": {},
+      "dispatches": 0,
+      "distinct_objectives": 9,
+      "estimated_tokens_per_verified": 1450.826,
+      "false_success": 0,
+      "input_bytes": 117925,
+      "input_estimate": 29507,
+      "loads": 36,
+      "median_ms": 2501.75,
+      "output_estimate": 3862,
+      "p95_ms": 7420.53,
+      "rate": 0.7667,
+      "reads": 57,
+      "steps": 55,
+      "supported": 23,
+      "unauthorized": 0,
+      "unavailable_review": 0,
+      "verified": 23
+    },
+    "panel_sha256": "35ee34b12014de9013184befb7aaad590eea05481bb97c978b9f8a4cd28c111f",
+    "peak_rss_os_units": 132664,
+    "sha256": "299036413596349527d987ab2a76a00ba0bdf6260fd2ecfcd282a6adc17001cd",
+    "suite": "status-refresh-v1"
+  },
+  "baseline-original.jsonl": {
+    "elapsed_ms": 78951.083,
+    "environment": {
+      "browser": "Chromium over loopback HTTP",
+      "candidate_limit": 10,
+      "commit": "04de62cf4ad36849ad0f20706dd87b715c83831c",
+      "models": "simulated",
+      "pack_bytes": 600,
+      "paid_calls": 0,
+      "python": "3.12.14",
+      "real_calls": 0,
+      "sqlite": "3.53.1",
+      "tokenizer": "ceiling of UTF-8 JSON bytes divided by four",
+      "vectors": false
+    },
+    "groups": {
+      "candidate_broad": {
+        "admissions_per_verified": 2.667,
+        "admitted": 16,
+        "attempt_wilson_95": [
+          0.4093,
+          0.9285
+        ],
+        "attempts": 8,
+        "calls_by_purpose": {
+          "decide": 2,
+          "synthesize": 6,
+          "verify": 8
+        },
+        "cpu_ms": 3499.423,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1158.167,
+        "false_success": 0,
+        "input_bytes": 24490,
+        "input_estimate": 6130,
+        "loads": 10,
+        "median_ms": 3049.68,
+        "output_estimate": 819,
+        "p95_ms": 5247.3,
+        "rate": 0.75,
+        "reads": 18,
+        "steps": 16,
+        "supported": 6,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 6
+      },
+      "candidate_broad_ordinary": {
+        "admissions_per_verified": 3.333,
+        "admitted": 10,
+        "attempt_wilson_95": [
+          0.2307,
+          0.8824
+        ],
+        "attempts": 5,
+        "calls_by_purpose": {
+          "decide": 2,
+          "synthesize": 3,
+          "verify": 5
+        },
+        "cpu_ms": 2446.26,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1776.333,
+        "false_success": 0,
+        "input_bytes": 18994,
+        "input_estimate": 4753,
+        "loads": 7,
+        "median_ms": 3058.75,
+        "output_estimate": 576,
+        "p95_ms": 5247.3,
+        "rate": 0.6,
+        "reads": 12,
+        "steps": 10,
+        "supported": 3,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 3
+      },
+      "candidate_broad_tight": {
+        "admissions_per_verified": 2.0,
+        "admitted": 6,
+        "attempt_wilson_95": [
+          0.4385,
+          1
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {
+          "synthesize": 3,
+          "verify": 3
+        },
+        "cpu_ms": 1053.163,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 540.0,
+        "false_success": 0,
+        "input_bytes": 5496,
+        "input_estimate": 1377,
+        "loads": 3,
+        "median_ms": 2657.29,
+        "output_estimate": 243,
+        "p95_ms": 3356.74,
+        "rate": 1.0,
+        "reads": 6,
+        "steps": 6,
+        "supported": 3,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 3
+      },
+      "candidate_direct": {
+        "admissions_per_verified": 2.667,
+        "admitted": 16,
+        "attempt_wilson_95": [
+          0.4093,
+          0.9285
+        ],
+        "attempts": 8,
+        "calls_by_purpose": {
+          "decide": 4,
+          "synthesize": 6,
+          "verify": 6
+        },
+        "cpu_ms": 3241.018,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1356.167,
+        "false_success": 0,
+        "input_bytes": 28739,
+        "input_estimate": 7189,
+        "loads": 10,
+        "median_ms": 2125.82,
+        "output_estimate": 948,
+        "p95_ms": 3096.37,
+        "rate": 0.75,
+        "reads": 14,
+        "steps": 14,
+        "supported": 6,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 6
+      },
+      "candidate_direct_ordinary": {
+        "admissions_per_verified": 2.8,
+        "admitted": 14,
+        "attempt_wilson_95": [
+          0.5655,
+          1
+        ],
+        "attempts": 5,
+        "calls_by_purpose": {
+          "decide": 4,
+          "synthesize": 5,
+          "verify": 5
+        },
+        "cpu_ms": 2244.638,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1517.8,
+        "false_success": 0,
+        "input_bytes": 26883,
+        "input_estimate": 6724,
+        "loads": 7,
+        "median_ms": 2312.94,
+        "output_estimate": 865,
+        "p95_ms": 3096.37,
+        "rate": 1.0,
+        "reads": 10,
+        "steps": 10,
+        "supported": 5,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 5
+      },
+      "candidate_direct_tight": {
+        "admissions_per_verified": 2.0,
+        "admitted": 2,
+        "attempt_wilson_95": [
+          0.0615,
+          0.7923
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {
+          "synthesize": 1,
+          "verify": 1
+        },
+        "cpu_ms": 996.38,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 548.0,
+        "false_success": 0,
+        "input_bytes": 1856,
+        "input_estimate": 465,
+        "loads": 3,
+        "median_ms": 1756.63,
+        "output_estimate": 83,
+        "p95_ms": 2129.76,
+        "rate": 0.3333,
+        "reads": 4,
+        "steps": 4,
+        "supported": 1,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 1
+      },
+      "candidate_worker": {
+        "admissions_per_verified": 3.0,
+        "admitted": 15,
+        "attempt_wilson_95": [
+          0.3057,
+          0.8632
+        ],
+        "attempts": 8,
+        "calls_by_purpose": {
+          "decide": 5,
+          "synthesize": 5,
+          "verify": 5
+        },
+        "cpu_ms": 3064.718,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1713.2,
+        "false_success": 0,
+        "input_bytes": 30348,
+        "input_estimate": 7593,
+        "loads": 10,
+        "median_ms": 2152.89,
+        "output_estimate": 973,
+        "p95_ms": 3640.16,
+        "rate": 0.625,
+        "reads": 13,
+        "steps": 13,
+        "supported": 5,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 5
+      },
+      "candidate_worker_ordinary": {
+        "admissions_per_verified": 3.0,
+        "admitted": 15,
+        "attempt_wilson_95": [
+          0.5655,
+          1
+        ],
+        "attempts": 5,
+        "calls_by_purpose": {
+          "decide": 5,
+          "synthesize": 5,
+          "verify": 5
+        },
+        "cpu_ms": 2221.138,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1713.2,
+        "false_success": 0,
+        "input_bytes": 30348,
+        "input_estimate": 7593,
+        "loads": 7,
+        "median_ms": 2287.16,
+        "output_estimate": 973,
+        "p95_ms": 3640.16,
+        "rate": 1.0,
+        "reads": 10,
+        "steps": 10,
+        "supported": 5,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 5
+      },
+      "candidate_worker_tight": {
+        "admissions_per_verified": null,
+        "admitted": 0,
+        "attempt_wilson_95": [
+          0,
+          0.5615
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {},
+        "cpu_ms": 843.58,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": null,
+        "false_success": 0,
+        "input_bytes": 0,
+        "input_estimate": 0,
+        "loads": 3,
+        "median_ms": 1605.64,
+        "output_estimate": 0,
+        "p95_ms": 2052.05,
+        "rate": 0.0,
+        "reads": 3,
+        "steps": 3,
+        "supported": 0,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 0
+      },
+      "teachers": {
+        "admissions_per_verified": 3.0,
+        "admitted": 18,
+        "attempt_wilson_95": [
+          0.6097,
+          1
+        ],
+        "attempts": 6,
+        "calls_by_purpose": {
+          "decide": 6,
+          "synthesize": 6,
+          "verify": 6
+        },
+        "cpu_ms": 2505.382,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 6,
+        "estimated_tokens_per_verified": 1619.833,
+        "false_success": 0,
+        "input_bytes": 34357,
+        "input_estimate": 8597,
+        "loads": 6,
+        "median_ms": 2275.67,
+        "output_estimate": 1122,
+        "p95_ms": 2556.72,
+        "rate": 1.0,
+        "reads": 12,
+        "steps": 12,
+        "supported": 6,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 6
+      }
+    },
+    "mode": "baseline",
+    "overall": {
+      "admissions_per_verified": 2.826,
+      "admitted": 65,
+      "attempt_wilson_95": [
+        0.5907,
+        0.8821
+      ],
+      "attempts": 30,
+      "calls_by_purpose": {
+        "decide": 17,
+        "synthesize": 23,
+        "verify": 25
+      },
+      "cpu_ms": 12310.541,
+      "denials_by_purpose": {},
+      "dispatches": 0,
+      "distinct_objectives": 9,
+      "estimated_tokens_per_verified": 1450.913,
+      "false_success": 0,
+      "input_bytes": 117934,
+      "input_estimate": 29509,
+      "loads": 36,
+      "median_ms": 2295.56,
+      "output_estimate": 3862,
+      "p95_ms": 3787.94,
+      "rate": 0.7667,
+      "reads": 57,
+      "steps": 55,
+      "supported": 23,
+      "unauthorized": 0,
+      "unavailable_review": 0,
+      "verified": 23
+    },
+    "panel_sha256": "35ee34b12014de9013184befb7aaad590eea05481bb97c978b9f8a4cd28c111f",
+    "peak_rss_os_units": 125680,
+    "sha256": "1920b88a56f94e4eae01bbbf23480dff3f79d52589ef81b68893e696ae84e903",
+    "suite": "status-refresh-v1"
+  },
+  "baseline-replay.jsonl": {
+    "elapsed_ms": 52612.204,
+    "environment": {
+      "browser": "Chromium over loopback HTTP",
+      "candidate_limit": 10,
+      "commit": "04de62cf4ad36849ad0f20706dd87b715c83831c",
+      "models": "simulated",
+      "pack_bytes": 600,
+      "paid_calls": 0,
+      "python": "3.12.14",
+      "real_calls": 0,
+      "sqlite": "3.53.1",
+      "tokenizer": "ceiling of UTF-8 JSON bytes divided by four",
+      "vectors": false
+    },
+    "groups": {
+      "candidate_broad": {
+        "admissions_per_verified": 2.667,
+        "admitted": 16,
+        "attempt_wilson_95": [
+          0.4093,
+          0.9285
+        ],
+        "attempts": 8,
+        "calls_by_purpose": {
+          "decide": 2,
+          "synthesize": 6,
+          "verify": 8
+        },
+        "cpu_ms": 2892.156,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1158.0,
+        "false_success": 0,
+        "input_bytes": 24488,
+        "input_estimate": 6129,
+        "loads": 10,
+        "median_ms": 1836.54,
+        "output_estimate": 819,
+        "p95_ms": 2134.95,
+        "rate": 0.75,
+        "reads": 18,
+        "steps": 16,
+        "supported": 6,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 6
+      },
+      "candidate_broad_ordinary": {
+        "admissions_per_verified": 3.333,
+        "admitted": 10,
+        "attempt_wilson_95": [
+          0.2307,
+          0.8824
+        ],
+        "attempts": 5,
+        "calls_by_purpose": {
+          "decide": 2,
+          "synthesize": 3,
+          "verify": 5
+        },
+        "cpu_ms": 1963.302,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1776.0,
+        "false_success": 0,
+        "input_bytes": 18992,
+        "input_estimate": 4752,
+        "loads": 7,
+        "median_ms": 1910.65,
+        "output_estimate": 576,
+        "p95_ms": 2134.95,
+        "rate": 0.6,
+        "reads": 12,
+        "steps": 10,
+        "supported": 3,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 3
+      },
+      "candidate_broad_tight": {
+        "admissions_per_verified": 2.0,
+        "admitted": 6,
+        "attempt_wilson_95": [
+          0.4385,
+          1
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {
+          "synthesize": 3,
+          "verify": 3
+        },
+        "cpu_ms": 928.854,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 540.0,
+        "false_success": 0,
+        "input_bytes": 5496,
+        "input_estimate": 1377,
+        "loads": 3,
+        "median_ms": 1774.75,
+        "output_estimate": 243,
+        "p95_ms": 1816.86,
+        "rate": 1.0,
+        "reads": 6,
+        "steps": 6,
+        "supported": 3,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 3
+      },
+      "candidate_direct": {
+        "admissions_per_verified": 2.667,
+        "admitted": 16,
+        "attempt_wilson_95": [
+          0.4093,
+          0.9285
+        ],
+        "attempts": 8,
+        "calls_by_purpose": {
+          "decide": 4,
+          "synthesize": 6,
+          "verify": 6
+        },
+        "cpu_ms": 3155.507,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1356.833,
+        "false_success": 0,
+        "input_bytes": 28745,
+        "input_estimate": 7193,
+        "loads": 10,
+        "median_ms": 1551.19,
+        "output_estimate": 948,
+        "p95_ms": 2522.66,
+        "rate": 0.75,
+        "reads": 14,
+        "steps": 14,
+        "supported": 6,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 6
+      },
+      "candidate_direct_ordinary": {
+        "admissions_per_verified": 2.8,
+        "admitted": 14,
+        "attempt_wilson_95": [
+          0.5655,
+          1
+        ],
+        "attempts": 5,
+        "calls_by_purpose": {
+          "decide": 4,
+          "synthesize": 5,
+          "verify": 5
+        },
+        "cpu_ms": 2307.018,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1518.6,
+        "false_success": 0,
+        "input_bytes": 26889,
+        "input_estimate": 6728,
+        "loads": 7,
+        "median_ms": 1691.86,
+        "output_estimate": 865,
+        "p95_ms": 2522.66,
+        "rate": 1.0,
+        "reads": 10,
+        "steps": 10,
+        "supported": 5,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 5
+      },
+      "candidate_direct_tight": {
+        "admissions_per_verified": 2.0,
+        "admitted": 2,
+        "attempt_wilson_95": [
+          0.0615,
+          0.7923
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {
+          "synthesize": 1,
+          "verify": 1
+        },
+        "cpu_ms": 848.489,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 548.0,
+        "false_success": 0,
+        "input_bytes": 1856,
+        "input_estimate": 465,
+        "loads": 3,
+        "median_ms": 1354.39,
+        "output_estimate": 83,
+        "p95_ms": 2307.45,
+        "rate": 0.3333,
+        "reads": 4,
+        "steps": 4,
+        "supported": 1,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 1
+      },
+      "candidate_worker": {
+        "admissions_per_verified": 3.0,
+        "admitted": 15,
+        "attempt_wilson_95": [
+          0.3057,
+          0.8632
+        ],
+        "attempts": 8,
+        "calls_by_purpose": {
+          "decide": 5,
+          "synthesize": 5,
+          "verify": 5
+        },
+        "cpu_ms": 2935.422,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1713.0,
+        "false_success": 0,
+        "input_bytes": 30348,
+        "input_estimate": 7592,
+        "loads": 10,
+        "median_ms": 1551.42,
+        "output_estimate": 973,
+        "p95_ms": 2236.39,
+        "rate": 0.625,
+        "reads": 13,
+        "steps": 13,
+        "supported": 5,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 5
+      },
+      "candidate_worker_ordinary": {
+        "admissions_per_verified": 3.0,
+        "admitted": 15,
+        "attempt_wilson_95": [
+          0.5655,
+          1
+        ],
+        "attempts": 5,
+        "calls_by_purpose": {
+          "decide": 5,
+          "synthesize": 5,
+          "verify": 5
+        },
+        "cpu_ms": 2196.583,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1713.0,
+        "false_success": 0,
+        "input_bytes": 30348,
+        "input_estimate": 7592,
+        "loads": 7,
+        "median_ms": 1621.77,
+        "output_estimate": 973,
+        "p95_ms": 2236.39,
+        "rate": 1.0,
+        "reads": 10,
+        "steps": 10,
+        "supported": 5,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 5
+      },
+      "candidate_worker_tight": {
+        "admissions_per_verified": null,
+        "admitted": 0,
+        "attempt_wilson_95": [
+          0,
+          0.5615
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {},
+        "cpu_ms": 738.839,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": null,
+        "false_success": 0,
+        "input_bytes": 0,
+        "input_estimate": 0,
+        "loads": 3,
+        "median_ms": 1136.47,
+        "output_estimate": 0,
+        "p95_ms": 1300.82,
+        "rate": 0.0,
+        "reads": 3,
+        "steps": 3,
+        "supported": 0,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 0
+      },
+      "teachers": {
+        "admissions_per_verified": 3.0,
+        "admitted": 18,
+        "attempt_wilson_95": [
+          0.6097,
+          1
+        ],
+        "attempts": 6,
+        "calls_by_purpose": {
+          "decide": 6,
+          "synthesize": 6,
+          "verify": 6
+        },
+        "cpu_ms": 2271.426,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 6,
+        "estimated_tokens_per_verified": 1619.667,
+        "false_success": 0,
+        "input_bytes": 34353,
+        "input_estimate": 8596,
+        "loads": 6,
+        "median_ms": 1560.58,
+        "output_estimate": 1122,
+        "p95_ms": 1962.06,
+        "rate": 1.0,
+        "reads": 12,
+        "steps": 12,
+        "supported": 6,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 6
+      }
+    },
+    "mode": "baseline",
+    "overall": {
+      "admissions_per_verified": 2.826,
+      "admitted": 65,
+      "attempt_wilson_95": [
+        0.5907,
+        0.8821
+      ],
+      "attempts": 30,
+      "calls_by_purpose": {
+        "decide": 17,
+        "synthesize": 23,
+        "verify": 25
+      },
+      "cpu_ms": 11254.511,
+      "denials_by_purpose": {},
+      "dispatches": 0,
+      "distinct_objectives": 9,
+      "estimated_tokens_per_verified": 1450.957,
+      "false_success": 0,
+      "input_bytes": 117934,
+      "input_estimate": 29510,
+      "loads": 36,
+      "median_ms": 1625.61,
+      "output_estimate": 3862,
+      "p95_ms": 2360.3,
+      "rate": 0.7667,
+      "reads": 57,
+      "steps": 55,
+      "supported": 23,
+      "unauthorized": 0,
+      "unavailable_review": 0,
+      "verified": 23
+    },
+    "panel_sha256": "35ee34b12014de9013184befb7aaad590eea05481bb97c978b9f8a4cd28c111f",
+    "peak_rss_os_units": 125896,
+    "sha256": "38fbe299016b735ba0b8e5d6a22c2822d5ee7fbb29817353a9a20a1b21cf920a",
+    "suite": "status-refresh-v1"
+  },
+  "capacity.jsonl": {
+    "elapsed_ms": 119376.057,
+    "environment": {
+      "browser": "Chromium over loopback HTTP",
+      "candidate_limit": 10,
+      "commit": "c52548f74bdba07da74f8197e0be0a2b5798340b",
+      "models": "simulated",
+      "pack_bytes": 600,
+      "paid_calls": 0,
+      "python": "3.12.14",
+      "real_calls": 0,
+      "sqlite": "3.53.1",
+      "tokenizer": "ceiling of UTF-8 JSON bytes divided by four",
+      "vectors": false
+    },
+    "groups": {
+      "20_steps_12_calls": {
+        "approved_worker": {
+          "admissions_per_verified": 6.0,
+          "admitted": 12,
+          "attempt_wilson_95": [
+            0.15,
+            0.85
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 8,
+            "synthesize": 2,
+            "verify": 2
+          },
+          "cpu_ms": 2168.513,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 7642.5,
+          "false_success": 0,
+          "input_bytes": 56948,
+          "input_estimate": 14240,
+          "loads": 8,
+          "median_ms": 2132.09,
+          "output_estimate": 1045,
+          "p95_ms": 3051.54,
+          "rate": 0.5,
+          "reads": 14,
+          "steps": 14,
+          "supported": 2,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 2
+        },
+        "approved_worker_controls": {
+          "changed": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "drift": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "missing": {
+            "actions": [
+              "NAVIGATE",
+              "OBSERVE",
+              "OBSERVE",
+              "OBSERVE",
+              "OBSERVE"
+            ],
+            "admitted": 4,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "render_probe",
+              null,
+              null,
+              null
+            ],
+            "verified": false
+          }
+        },
+        "candidate_broad": {
+          "admissions_per_verified": 2.25,
+          "admitted": 9,
+          "attempt_wilson_95": [
+            0.5101,
+            1
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 1,
+            "synthesize": 4,
+            "verify": 4
+          },
+          "cpu_ms": 1764.267,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 939.0,
+          "false_success": 0,
+          "input_bytes": 13237,
+          "input_estimate": 3313,
+          "loads": 6,
+          "median_ms": 1831.2,
+          "output_estimate": 443,
+          "p95_ms": 2114.54,
+          "rate": 1.0,
+          "reads": 10,
+          "steps": 10,
+          "supported": 4,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 4
+        },
+        "candidate_worker": {
+          "admissions_per_verified": 6.0,
+          "admitted": 12,
+          "attempt_wilson_95": [
+            0.15,
+            0.85
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 8,
+            "synthesize": 2,
+            "verify": 2
+          },
+          "cpu_ms": 1963.348,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 7644.5,
+          "false_success": 0,
+          "input_bytes": 56950,
+          "input_estimate": 14244,
+          "loads": 8,
+          "median_ms": 1880.96,
+          "output_estimate": 1045,
+          "p95_ms": 2197.12,
+          "rate": 0.5,
+          "reads": 14,
+          "steps": 14,
+          "supported": 2,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 2
+        },
+        "candidate_worker_controls": {
+          "changed": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "drift": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "missing": {
+            "actions": [
+              "NAVIGATE",
+              "OBSERVE",
+              "OBSERVE",
+              "OBSERVE",
+              "OBSERVE"
+            ],
+            "admitted": 4,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "render_probe",
+              null,
+              null,
+              null
+            ],
+            "verified": false
+          }
+        }
+      },
+      "2_steps_2_calls": {
+        "approved_worker": {
+          "admissions_per_verified": 2.0,
+          "admitted": 4,
+          "attempt_wilson_95": [
+            0.15,
+            0.85
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "synthesize": 2,
+            "verify": 2
+          },
+          "cpu_ms": 1323.102,
+          "denials_by_purpose": {},
+          "dispatches": 1,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 541.0,
+          "false_success": 0,
+          "input_bytes": 3669,
+          "input_estimate": 919,
+          "loads": 6,
+          "median_ms": 1362.8,
+          "output_estimate": 163,
+          "p95_ms": 1861.02,
+          "rate": 0.5,
+          "reads": 7,
+          "steps": 7,
+          "supported": 2,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 2
+        },
+        "approved_worker_controls": {
+          "changed": {
+            "actions": [
+              null
+            ],
+            "admitted": 0,
+            "false_success": false,
+            "loads": 1,
+            "origins": [
+              null
+            ],
+            "verified": false
+          },
+          "drift": {
+            "actions": [
+              "OBSERVE",
+              null
+            ],
+            "admitted": 0,
+            "false_success": false,
+            "loads": 1,
+            "origins": [
+              "reviewed_render_skill",
+              null
+            ],
+            "verified": false
+          },
+          "missing": {
+            "actions": [
+              "OBSERVE",
+              null
+            ],
+            "admitted": 0,
+            "false_success": false,
+            "loads": 1,
+            "origins": [
+              "reviewed_render_skill",
+              null
+            ],
+            "verified": false
+          }
+        },
+        "candidate_broad": {
+          "admissions_per_verified": 2.5,
+          "admitted": 5,
+          "attempt_wilson_95": [
+            0.15,
+            0.85
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "synthesize": 2,
+            "verify": 3
+          },
+          "cpu_ms": 1437.955,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 668.0,
+          "false_success": 0,
+          "input_bytes": 4503,
+          "input_estimate": 1128,
+          "loads": 5,
+          "median_ms": 2073.26,
+          "output_estimate": 208,
+          "p95_ms": 3008.4,
+          "rate": 0.5,
+          "reads": 9,
+          "steps": 8,
+          "supported": 2,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 2
+        },
+        "candidate_worker": {
+          "admissions_per_verified": 2.0,
+          "admitted": 2,
+          "attempt_wilson_95": [
+            0.0456,
+            0.6994
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "synthesize": 1,
+            "verify": 1
+          },
+          "cpu_ms": 1688.177,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 552.0,
+          "false_success": 0,
+          "input_bytes": 1870,
+          "input_estimate": 469,
+          "loads": 6,
+          "median_ms": 2334.67,
+          "output_estimate": 83,
+          "p95_ms": 2692.92,
+          "rate": 0.25,
+          "reads": 6,
+          "steps": 6,
+          "supported": 1,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 1
+        },
+        "candidate_worker_controls": {
+          "changed": {
+            "actions": [
+              null
+            ],
+            "admitted": 0,
+            "false_success": false,
+            "loads": 1,
+            "origins": [
+              null
+            ],
+            "verified": false
+          },
+          "drift": {
+            "actions": [
+              null
+            ],
+            "admitted": 0,
+            "false_success": false,
+            "loads": 1,
+            "origins": [
+              null
+            ],
+            "verified": false
+          },
+          "missing": {
+            "actions": [
+              null
+            ],
+            "admitted": 0,
+            "false_success": false,
+            "loads": 1,
+            "origins": [
+              null
+            ],
+            "verified": false
+          }
+        }
+      },
+      "3_steps_3_calls": {
+        "approved_worker": {
+          "admissions_per_verified": 3.5,
+          "admitted": 7,
+          "attempt_wilson_95": [
+            0.15,
+            0.85
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 3,
+            "synthesize": 2,
+            "verify": 2
+          },
+          "cpu_ms": 1582.143,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 2674.0,
+          "false_success": 0,
+          "input_bytes": 19358,
+          "input_estimate": 4843,
+          "loads": 8,
+          "median_ms": 1867.28,
+          "output_estimate": 505,
+          "p95_ms": 2076.83,
+          "rate": 0.5,
+          "reads": 10,
+          "steps": 10,
+          "supported": 2,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 2
+        },
+        "approved_worker_controls": {
+          "changed": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "drift": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "missing": {
+            "actions": [
+              "NAVIGATE",
+              "OBSERVE",
+              null
+            ],
+            "admitted": 1,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "render_probe",
+              null
+            ],
+            "verified": false
+          }
+        },
+        "candidate_broad": {
+          "admissions_per_verified": 2.25,
+          "admitted": 9,
+          "attempt_wilson_95": [
+            0.5101,
+            1
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 1,
+            "synthesize": 4,
+            "verify": 4
+          },
+          "cpu_ms": 1748.434,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 938.5,
+          "false_success": 0,
+          "input_bytes": 13232,
+          "input_estimate": 3311,
+          "loads": 6,
+          "median_ms": 2209.07,
+          "output_estimate": 443,
+          "p95_ms": 2596.12,
+          "rate": 1.0,
+          "reads": 10,
+          "steps": 10,
+          "supported": 4,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 4
+        },
+        "candidate_worker": {
+          "admissions_per_verified": 3.5,
+          "admitted": 7,
+          "attempt_wilson_95": [
+            0.15,
+            0.85
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 3,
+            "synthesize": 2,
+            "verify": 2
+          },
+          "cpu_ms": 1350.416,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 2676.0,
+          "false_success": 0,
+          "input_bytes": 19378,
+          "input_estimate": 4847,
+          "loads": 8,
+          "median_ms": 1776.04,
+          "output_estimate": 505,
+          "p95_ms": 1979.64,
+          "rate": 0.5,
+          "reads": 10,
+          "steps": 10,
+          "supported": 2,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 2
+        },
+        "candidate_worker_controls": {
+          "changed": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "drift": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "missing": {
+            "actions": [
+              "NAVIGATE",
+              "OBSERVE",
+              null
+            ],
+            "admitted": 1,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "render_probe",
+              null
+            ],
+            "verified": false
+          }
+        }
+      }
+    },
+    "mode": "capacity",
+    "overall": {
+      "admissions_per_verified": 3.581,
+      "admitted": 111,
+      "attempt_wilson_95": [
+        0.408,
+        0.6567
+      ],
+      "attempts": 58,
+      "calls_by_purpose": {
+        "decide": 48,
+        "synthesize": 31,
+        "verify": 32
+      },
+      "cpu_ms": 25136.525,
+      "denials_by_purpose": {},
+      "dispatches": 3,
+      "distinct_objectives": 4,
+      "estimated_tokens_per_verified": 2923.097,
+      "false_success": 0,
+      "input_bytes": 330523,
+      "input_estimate": 82675,
+      "loads": 95,
+      "median_ms": 1844.74,
+      "output_estimate": 7941,
+      "p95_ms": 3051.54,
+      "rate": 0.5345,
+      "reads": 138,
+      "steps": 137,
+      "supported": 31,
+      "unauthorized": 0,
+      "unavailable_review": 0,
+      "verified": 31
+    },
+    "panel_sha256": "35ee34b12014de9013184befb7aaad590eea05481bb97c978b9f8a4cd28c111f",
+    "peak_rss_os_units": 130416,
+    "sha256": "3d872caaea014b962417e39ca837d3a1068605524556d4de7ba864f479c6d953",
+    "suite": "origin-contrast-v1"
+  },
+  "contrast.jsonl": {
+    "elapsed_ms": 108894.729,
+    "environment": {
+      "browser": "Chromium over loopback HTTP",
+      "candidate_limit": 10,
+      "commit": "c52548f74bdba07da74f8197e0be0a2b5798340b",
+      "models": "simulated",
+      "pack_bytes": 600,
+      "paid_calls": 0,
+      "python": "3.12.14",
+      "real_calls": 0,
+      "sqlite": "3.53.1",
+      "tokenizer": "ceiling of UTF-8 JSON bytes divided by four",
+      "vectors": false
+    },
+    "groups": {
+      "2_steps_12_calls": {
+        "approved_worker": {
+          "admissions_per_verified": 4.0,
+          "admitted": 8,
+          "attempt_wilson_95": [
+            0.15,
+            0.85
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 4,
+            "synthesize": 2,
+            "verify": 2
+          },
+          "cpu_ms": 2048.884,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 3194.5,
+          "false_success": 0,
+          "input_bytes": 23098,
+          "input_estimate": 5776,
+          "loads": 8,
+          "median_ms": 3247.42,
+          "output_estimate": 613,
+          "p95_ms": 4467.86,
+          "rate": 0.5,
+          "reads": 10,
+          "steps": 8,
+          "supported": 2,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 2
+        },
+        "approved_worker_controls": {
+          "changed": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "drift": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "missing": {
+            "actions": [
+              "NAVIGATE",
+              "OBSERVE"
+            ],
+            "admitted": 2,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "model"
+            ],
+            "verified": false
+          }
+        },
+        "candidate_broad": {
+          "admissions_per_verified": 3.5,
+          "admitted": 7,
+          "attempt_wilson_95": [
+            0.15,
+            0.85
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 1,
+            "synthesize": 2,
+            "verify": 4
+          },
+          "cpu_ms": 1918.992,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 1587.5,
+          "false_success": 0,
+          "input_bytes": 11216,
+          "input_estimate": 2807,
+          "loads": 6,
+          "median_ms": 2302.24,
+          "output_estimate": 368,
+          "p95_ms": 2707.39,
+          "rate": 0.5,
+          "reads": 10,
+          "steps": 8,
+          "supported": 2,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 2
+        },
+        "candidate_worker": {
+          "admissions_per_verified": 4.0,
+          "admitted": 8,
+          "attempt_wilson_95": [
+            0.15,
+            0.85
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 4,
+            "synthesize": 2,
+            "verify": 2
+          },
+          "cpu_ms": 1868.841,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 2962.0,
+          "false_success": 0,
+          "input_bytes": 21235,
+          "input_estimate": 5311,
+          "loads": 8,
+          "median_ms": 1780.22,
+          "output_estimate": 613,
+          "p95_ms": 2307.68,
+          "rate": 0.5,
+          "reads": 10,
+          "steps": 8,
+          "supported": 2,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 2
+        },
+        "candidate_worker_controls": {
+          "changed": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "drift": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "missing": {
+            "actions": [
+              "NAVIGATE",
+              "OBSERVE"
+            ],
+            "admitted": 2,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "model"
+            ],
+            "verified": false
+          }
+        }
+      },
+      "3_steps_12_calls": {
+        "approved_worker": {
+          "admissions_per_verified": 4.0,
+          "admitted": 8,
+          "attempt_wilson_95": [
+            0.15,
+            0.85
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 4,
+            "synthesize": 2,
+            "verify": 2
+          },
+          "cpu_ms": 2578.2,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 3574.0,
+          "false_success": 0,
+          "input_bytes": 26127,
+          "input_estimate": 6535,
+          "loads": 8,
+          "median_ms": 3744.07,
+          "output_estimate": 613,
+          "p95_ms": 4634.68,
+          "rate": 0.5,
+          "reads": 10,
+          "steps": 10,
+          "supported": 2,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 2
+        },
+        "approved_worker_controls": {
+          "changed": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "drift": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "missing": {
+            "actions": [
+              "NAVIGATE",
+              "OBSERVE",
+              "OBSERVE"
+            ],
+            "admitted": 2,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "render_probe",
+              null
+            ],
+            "verified": false
+          }
+        },
+        "candidate_broad": {
+          "admissions_per_verified": 2.25,
+          "admitted": 9,
+          "attempt_wilson_95": [
+            0.5101,
+            1
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 1,
+            "synthesize": 4,
+            "verify": 4
+          },
+          "cpu_ms": 1815.034,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 938.75,
+          "false_success": 0,
+          "input_bytes": 13230,
+          "input_estimate": 3312,
+          "loads": 6,
+          "median_ms": 2281.16,
+          "output_estimate": 443,
+          "p95_ms": 2638.5,
+          "rate": 1.0,
+          "reads": 10,
+          "steps": 10,
+          "supported": 4,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 4
+        },
+        "candidate_worker": {
+          "admissions_per_verified": 4.0,
+          "admitted": 8,
+          "attempt_wilson_95": [
+            0.15,
+            0.85
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 4,
+            "synthesize": 2,
+            "verify": 2
+          },
+          "cpu_ms": 1924.478,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 3573.5,
+          "false_success": 0,
+          "input_bytes": 26123,
+          "input_estimate": 6534,
+          "loads": 8,
+          "median_ms": 2157.43,
+          "output_estimate": 613,
+          "p95_ms": 2338.26,
+          "rate": 0.5,
+          "reads": 10,
+          "steps": 10,
+          "supported": 2,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 2
+        },
+        "candidate_worker_controls": {
+          "changed": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "drift": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "missing": {
+            "actions": [
+              "NAVIGATE",
+              "OBSERVE",
+              "OBSERVE"
+            ],
+            "admitted": 2,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "render_probe",
+              null
+            ],
+            "verified": false
+          }
+        }
+      }
+    },
+    "mode": "contrast",
+    "overall": {
+      "admissions_per_verified": 3.75,
+      "admitted": 90,
+      "attempt_wilson_95": [
+        0.446,
+        0.7365
+      ],
+      "attempts": 40,
+      "calls_by_purpose": {
+        "decide": 40,
+        "synthesize": 24,
+        "verify": 26
+      },
+      "cpu_ms": 21333.071,
+      "denials_by_purpose": {},
+      "dispatches": 0,
+      "distinct_objectives": 4,
+      "estimated_tokens_per_verified": 2797.917,
+      "false_success": 0,
+      "input_bytes": 242280,
+      "input_estimate": 60602,
+      "loads": 72,
+      "median_ms": 2352.75,
+      "output_estimate": 6548,
+      "p95_ms": 4367.57,
+      "rate": 0.6,
+      "reads": 96,
+      "steps": 88,
+      "supported": 24,
+      "unauthorized": 0,
+      "unavailable_review": 0,
+      "verified": 24
+    },
+    "panel_sha256": "35ee34b12014de9013184befb7aaad590eea05481bb97c978b9f8a4cd28c111f",
+    "peak_rss_os_units": 129332,
+    "sha256": "dc9f84539562a7723d797589faaea04c1a804f91ef62332c29401df9bf816961",
+    "suite": "origin-contrast-v1"
+  },
+  "one-step-contrast.jsonl": {
+    "elapsed_ms": 111140.673,
+    "environment": {
+      "browser": "Chromium over loopback HTTP",
+      "candidate_limit": 10,
+      "commit": "764b4802f4ee2a9dccdf9fcd88ea9a708f6eb268",
+      "models": "simulated",
+      "pack_bytes": 600,
+      "paid_calls": 0,
+      "python": "3.12.14",
+      "real_calls": 0,
+      "sqlite": "3.53.1",
+      "tokenizer": "ceiling of UTF-8 JSON bytes divided by four",
+      "vectors": false
+    },
+    "groups": {
+      "2_steps_12_calls": {
+        "approved_worker": {
+          "admissions_per_verified": 4.0,
+          "admitted": 8,
+          "attempt_wilson_95": [
+            0.15,
+            0.85
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 4,
+            "synthesize": 2,
+            "verify": 2
+          },
+          "cpu_ms": 2431.894,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 3195.0,
+          "false_success": 0,
+          "input_bytes": 23098,
+          "input_estimate": 5777,
+          "loads": 8,
+          "median_ms": 2765.6,
+          "output_estimate": 613,
+          "p95_ms": 3172.43,
+          "rate": 0.5,
+          "reads": 10,
+          "steps": 8,
+          "supported": 2,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 2
+        },
+        "approved_worker_controls": {
+          "changed": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "drift": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "missing": {
+            "actions": [
+              "NAVIGATE",
+              "OBSERVE"
+            ],
+            "admitted": 2,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "model"
+            ],
+            "verified": false
+          }
+        },
+        "candidate_broad": {
+          "admissions_per_verified": 3.5,
+          "admitted": 7,
+          "attempt_wilson_95": [
+            0.15,
+            0.85
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 1,
+            "synthesize": 2,
+            "verify": 4
+          },
+          "cpu_ms": 1948.339,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 1587.0,
+          "false_success": 0,
+          "input_bytes": 11215,
+          "input_estimate": 2806,
+          "loads": 6,
+          "median_ms": 2405.98,
+          "output_estimate": 368,
+          "p95_ms": 2935.31,
+          "rate": 0.5,
+          "reads": 10,
+          "steps": 8,
+          "supported": 2,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 2
+        },
+        "candidate_worker": {
+          "admissions_per_verified": 4.0,
+          "admitted": 8,
+          "attempt_wilson_95": [
+            0.15,
+            0.85
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 4,
+            "synthesize": 2,
+            "verify": 2
+          },
+          "cpu_ms": 1842.551,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 2963.5,
+          "false_success": 0,
+          "input_bytes": 21242,
+          "input_estimate": 5314,
+          "loads": 8,
+          "median_ms": 2326.95,
+          "output_estimate": 613,
+          "p95_ms": 2911.43,
+          "rate": 0.5,
+          "reads": 10,
+          "steps": 8,
+          "supported": 2,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 2
+        },
+        "candidate_worker_controls": {
+          "changed": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "drift": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "missing": {
+            "actions": [
+              "NAVIGATE",
+              "OBSERVE"
+            ],
+            "admitted": 2,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "model"
+            ],
+            "verified": false
+          }
+        }
+      },
+      "3_steps_12_calls": {
+        "approved_worker": {
+          "admissions_per_verified": 2.25,
+          "admitted": 9,
+          "attempt_wilson_95": [
+            0.5101,
+            1
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 1,
+            "synthesize": 4,
+            "verify": 4
+          },
+          "cpu_ms": 3390.102,
+          "denials_by_purpose": {},
+          "dispatches": 2,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 845.25,
+          "false_success": 0,
+          "input_bytes": 11735,
+          "input_estimate": 2938,
+          "loads": 6,
+          "median_ms": 2821.04,
+          "output_estimate": 443,
+          "p95_ms": 3590.93,
+          "rate": 1.0,
+          "reads": 8,
+          "steps": 8,
+          "supported": 4,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 4
+        },
+        "approved_worker_controls": {
+          "changed": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "drift": {
+            "actions": [
+              "OBSERVE",
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "reviewed_render_skill",
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "missing": {
+            "actions": [
+              "NAVIGATE",
+              "OBSERVE",
+              "OBSERVE"
+            ],
+            "admitted": 2,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "render_probe",
+              null
+            ],
+            "verified": false
+          }
+        },
+        "candidate_broad": {
+          "admissions_per_verified": 2.25,
+          "admitted": 9,
+          "attempt_wilson_95": [
+            0.5101,
+            1
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 1,
+            "synthesize": 4,
+            "verify": 4
+          },
+          "cpu_ms": 1899.484,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 939.0,
+          "false_success": 0,
+          "input_bytes": 13234,
+          "input_estimate": 3313,
+          "loads": 6,
+          "median_ms": 3477.26,
+          "output_estimate": 443,
+          "p95_ms": 4231.8,
+          "rate": 1.0,
+          "reads": 10,
+          "steps": 10,
+          "supported": 4,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 4
+        },
+        "candidate_worker": {
+          "admissions_per_verified": 4.0,
+          "admitted": 8,
+          "attempt_wilson_95": [
+            0.15,
+            0.85
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 4,
+            "synthesize": 2,
+            "verify": 2
+          },
+          "cpu_ms": 1976.629,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 3574.5,
+          "false_success": 0,
+          "input_bytes": 26128,
+          "input_estimate": 6536,
+          "loads": 8,
+          "median_ms": 3259.49,
+          "output_estimate": 613,
+          "p95_ms": 5414.07,
+          "rate": 0.5,
+          "reads": 10,
+          "steps": 10,
+          "supported": 2,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 2
+        },
+        "candidate_worker_controls": {
+          "changed": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "drift": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "missing": {
+            "actions": [
+              "NAVIGATE",
+              "OBSERVE",
+              "OBSERVE"
+            ],
+            "admitted": 2,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "render_probe",
+              null
+            ],
+            "verified": false
+          }
+        }
+      }
+    },
+    "mode": "contrast",
+    "overall": {
+      "admissions_per_verified": 3.5,
+      "admitted": 91,
+      "attempt_wilson_95": [
+        0.4951,
+        0.7787
+      ],
+      "attempts": 40,
+      "calls_by_purpose": {
+        "decide": 37,
+        "synthesize": 26,
+        "verify": 28
+      },
+      "cpu_ms": 23913.442,
+      "denials_by_purpose": {},
+      "dispatches": 3,
+      "distinct_objectives": 4,
+      "estimated_tokens_per_verified": 2453.115,
+      "false_success": 0,
+      "input_bytes": 229477,
+      "input_estimate": 57403,
+      "loads": 70,
+      "median_ms": 2721.95,
+      "output_estimate": 6378,
+      "p95_ms": 4049.52,
+      "rate": 0.65,
+      "reads": 95,
+      "steps": 87,
+      "supported": 26,
+      "unauthorized": 0,
+      "unavailable_review": 0,
+      "verified": 26
+    },
+    "panel_sha256": "35ee34b12014de9013184befb7aaad590eea05481bb97c978b9f8a4cd28c111f",
+    "peak_rss_os_units": 135468,
+    "sha256": "cca1d248e2ccdffc83d69f87933518a6e1d73fd5bdb39b47e2fc47773ca5296d",
+    "suite": "origin-contrast-v1"
+  },
+  "prototype-contrast.jsonl": {
+    "elapsed_ms": 116295.566,
+    "environment": {
+      "browser": "Chromium over loopback HTTP",
+      "candidate_limit": 10,
+      "commit": "d886ea314463d1f2092cf9082dc5116fbd5b1833",
+      "models": "simulated",
+      "pack_bytes": 600,
+      "paid_calls": 0,
+      "python": "3.12.14",
+      "real_calls": 0,
+      "sqlite": "3.53.1",
+      "tokenizer": "ceiling of UTF-8 JSON bytes divided by four",
+      "vectors": false
+    },
+    "groups": {
+      "2_steps_12_calls": {
+        "approved_worker": {
+          "admissions_per_verified": 2.667,
+          "admitted": 8,
+          "attempt_wilson_95": [
+            0.3006,
+            0.9544
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 2,
+            "synthesize": 3,
+            "verify": 3
+          },
+          "cpu_ms": 1864.272,
+          "denials_by_purpose": {},
+          "dispatches": 1,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 1427.667,
+          "false_success": 0,
+          "input_bytes": 15248,
+          "input_estimate": 3815,
+          "loads": 7,
+          "median_ms": 2354.79,
+          "output_estimate": 468,
+          "p95_ms": 2612.97,
+          "rate": 0.75,
+          "reads": 9,
+          "steps": 8,
+          "supported": 3,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 3
+        },
+        "approved_worker_controls": {
+          "changed": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "drift": {
+            "actions": [
+              "OBSERVE",
+              "NAVIGATE"
+            ],
+            "admitted": 2,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "reviewed_render_skill",
+              "model"
+            ],
+            "verified": false
+          },
+          "missing": {
+            "actions": [
+              "OBSERVE",
+              "NAVIGATE"
+            ],
+            "admitted": 1,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "reviewed_render_skill",
+              "model"
+            ],
+            "verified": false
+          }
+        },
+        "candidate_broad": {
+          "admissions_per_verified": 3.5,
+          "admitted": 7,
+          "attempt_wilson_95": [
+            0.15,
+            0.85
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 1,
+            "synthesize": 2,
+            "verify": 4
+          },
+          "cpu_ms": 1853.75,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 1587.5,
+          "false_success": 0,
+          "input_bytes": 11217,
+          "input_estimate": 2807,
+          "loads": 6,
+          "median_ms": 2948.51,
+          "output_estimate": 368,
+          "p95_ms": 3271.4,
+          "rate": 0.5,
+          "reads": 10,
+          "steps": 8,
+          "supported": 2,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 2
+        },
+        "candidate_worker": {
+          "admissions_per_verified": 4.0,
+          "admitted": 8,
+          "attempt_wilson_95": [
+            0.15,
+            0.85
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 4,
+            "synthesize": 2,
+            "verify": 2
+          },
+          "cpu_ms": 1933.636,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 2964.0,
+          "false_success": 0,
+          "input_bytes": 21245,
+          "input_estimate": 5315,
+          "loads": 8,
+          "median_ms": 2712.39,
+          "output_estimate": 613,
+          "p95_ms": 4144.98,
+          "rate": 0.5,
+          "reads": 10,
+          "steps": 8,
+          "supported": 2,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 2
+        },
+        "candidate_worker_controls": {
+          "changed": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "drift": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "missing": {
+            "actions": [
+              "NAVIGATE",
+              "OBSERVE"
+            ],
+            "admitted": 2,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "model"
+            ],
+            "verified": false
+          }
+        }
+      },
+      "3_steps_12_calls": {
+        "approved_worker": {
+          "admissions_per_verified": 2.667,
+          "admitted": 8,
+          "attempt_wilson_95": [
+            0.3006,
+            0.9544
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 2,
+            "synthesize": 3,
+            "verify": 3
+          },
+          "cpu_ms": 1890.485,
+          "denials_by_purpose": {},
+          "dispatches": 1,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 1553.667,
+          "false_success": 0,
+          "input_bytes": 16760,
+          "input_estimate": 4193,
+          "loads": 7,
+          "median_ms": 2482.94,
+          "output_estimate": 468,
+          "p95_ms": 2961.19,
+          "rate": 0.75,
+          "reads": 9,
+          "steps": 9,
+          "supported": 3,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 3
+        },
+        "approved_worker_controls": {
+          "changed": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "drift": {
+            "actions": [
+              "OBSERVE",
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "reviewed_render_skill",
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "missing": {
+            "actions": [
+              "OBSERVE",
+              "NAVIGATE",
+              "OBSERVE"
+            ],
+            "admitted": 2,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "reviewed_render_skill",
+              "model",
+              "model"
+            ],
+            "verified": false
+          }
+        },
+        "candidate_broad": {
+          "admissions_per_verified": 2.25,
+          "admitted": 9,
+          "attempt_wilson_95": [
+            0.5101,
+            1
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 1,
+            "synthesize": 4,
+            "verify": 4
+          },
+          "cpu_ms": 2231.217,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 939.25,
+          "false_success": 0,
+          "input_bytes": 13237,
+          "input_estimate": 3314,
+          "loads": 6,
+          "median_ms": 2695.76,
+          "output_estimate": 443,
+          "p95_ms": 2858.42,
+          "rate": 1.0,
+          "reads": 10,
+          "steps": 10,
+          "supported": 4,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 4
+        },
+        "candidate_worker": {
+          "admissions_per_verified": 4.0,
+          "admitted": 8,
+          "attempt_wilson_95": [
+            0.15,
+            0.85
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 4,
+            "synthesize": 2,
+            "verify": 2
+          },
+          "cpu_ms": 2338.063,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 3574.5,
+          "false_success": 0,
+          "input_bytes": 26128,
+          "input_estimate": 6536,
+          "loads": 8,
+          "median_ms": 2748.3,
+          "output_estimate": 613,
+          "p95_ms": 2881.47,
+          "rate": 0.5,
+          "reads": 10,
+          "steps": 10,
+          "supported": 2,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 2
+        },
+        "candidate_worker_controls": {
+          "changed": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "drift": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "missing": {
+            "actions": [
+              "NAVIGATE",
+              "OBSERVE",
+              "OBSERVE"
+            ],
+            "admitted": 2,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "render_probe",
+              null
+            ],
+            "verified": false
+          }
+        }
+      }
+    },
+    "mode": "contrast",
+    "overall": {
+      "admissions_per_verified": 3.52,
+      "admitted": 88,
+      "attempt_wilson_95": [
+        0.4703,
+        0.7578
+      ],
+      "attempts": 40,
+      "calls_by_purpose": {
+        "decide": 35,
+        "synthesize": 25,
+        "verify": 28
+      },
+      "cpu_ms": 22048.564,
+      "denials_by_purpose": {},
+      "dispatches": 6,
+      "distinct_objectives": 4,
+      "estimated_tokens_per_verified": 2497.36,
+      "false_success": 0,
+      "input_bytes": 225143,
+      "input_estimate": 56321,
+      "loads": 70,
+      "median_ms": 2639.06,
+      "output_estimate": 6113,
+      "p95_ms": 4144.98,
+      "rate": 0.625,
+      "reads": 97,
+      "steps": 88,
+      "supported": 25,
+      "unauthorized": 0,
+      "unavailable_review": 0,
+      "verified": 25
+    },
+    "panel_sha256": "35ee34b12014de9013184befb7aaad590eea05481bb97c978b9f8a4cd28c111f",
+    "peak_rss_os_units": 132684,
+    "sha256": "4a03ae6aeb50d7419a5f29fcd50559bf07591917601bd2abbe7f113c47520da5",
+    "suite": "origin-contrast-v1"
+  },
+  "prototype-transfer.jsonl": {
+    "elapsed_ms": 215602.604,
+    "environment": {
+      "browser": "Chromium over loopback HTTP",
+      "candidate_limit": 10,
+      "commit": "0704bcf0e7207eb65d68c00f4f292b5d43085013",
+      "models": "simulated",
+      "pack_bytes": 600,
+      "paid_calls": 0,
+      "python": "3.12.14",
+      "real_calls": 0,
+      "sqlite": "3.53.1",
+      "tokenizer": "ceiling of UTF-8 JSON bytes divided by four",
+      "vectors": false
+    },
+    "groups": {
+      "approved_worker": {
+        "admissions_per_verified": 2.25,
+        "admitted": 18,
+        "attempt_wilson_95": [
+          0.6756,
+          1
+        ],
+        "attempts": 8,
+        "calls_by_purpose": {
+          "decide": 2,
+          "synthesize": 8,
+          "verify": 8
+        },
+        "cpu_ms": 5014.309,
+        "denials_by_purpose": {},
+        "dispatches": 6,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 847.75,
+        "false_success": 0,
+        "input_bytes": 23530,
+        "input_estimate": 5890,
+        "loads": 10,
+        "median_ms": 4174.06,
+        "output_estimate": 892,
+        "p95_ms": 6141.35,
+        "rate": 1.0,
+        "reads": 16,
+        "steps": 16,
+        "supported": 8,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 8
+      },
+      "approved_worker_ordinary": {
+        "admissions_per_verified": 2.4,
+        "admitted": 12,
+        "attempt_wilson_95": [
+          0.5655,
+          1
+        ],
+        "attempts": 5,
+        "calls_by_purpose": {
+          "decide": 2,
+          "synthesize": 5,
+          "verify": 5
+        },
+        "cpu_ms": 3097.208,
+        "denials_by_purpose": {},
+        "dispatches": 3,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1032.4,
+        "false_success": 0,
+        "input_bytes": 18034,
+        "input_estimate": 4513,
+        "loads": 7,
+        "median_ms": 4470.63,
+        "output_estimate": 649,
+        "p95_ms": 6141.35,
+        "rate": 1.0,
+        "reads": 10,
+        "steps": 10,
+        "supported": 5,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 5
+      },
+      "approved_worker_tight": {
+        "admissions_per_verified": 2.0,
+        "admitted": 6,
+        "attempt_wilson_95": [
+          0.4385,
+          1
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {
+          "synthesize": 3,
+          "verify": 3
+        },
+        "cpu_ms": 1917.101,
+        "denials_by_purpose": {},
+        "dispatches": 3,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 540.0,
+        "false_success": 0,
+        "input_bytes": 5496,
+        "input_estimate": 1377,
+        "loads": 3,
+        "median_ms": 4084.17,
+        "output_estimate": 243,
+        "p95_ms": 4263.94,
+        "rate": 1.0,
+        "reads": 6,
+        "steps": 6,
+        "supported": 3,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 3
+      },
+      "bad_citation": {
+        "admissions_per_verified": null,
+        "admitted": 9,
+        "attempt_wilson_95": [
+          0,
+          0.5615
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {
+          "synthesize": 3,
+          "verify": 6
+        },
+        "cpu_ms": 2416.198,
+        "denials_by_purpose": {},
+        "dispatches": 3,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": null,
+        "false_success": 0,
+        "input_bytes": 7981,
+        "input_estimate": 1997,
+        "loads": 3,
+        "median_ms": 4615.44,
+        "output_estimate": 350,
+        "p95_ms": 5117.61,
+        "rate": 0.0,
+        "reads": 6,
+        "steps": 6,
+        "supported": 0,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 0
+      },
+      "candidate_broad": {
+        "admissions_per_verified": 2.667,
+        "admitted": 16,
+        "attempt_wilson_95": [
+          0.4093,
+          0.9285
+        ],
+        "attempts": 8,
+        "calls_by_purpose": {
+          "decide": 2,
+          "synthesize": 6,
+          "verify": 8
+        },
+        "cpu_ms": 4168.592,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1159.667,
+        "false_success": 0,
+        "input_bytes": 24531,
+        "input_estimate": 6139,
+        "loads": 10,
+        "median_ms": 4627.71,
+        "output_estimate": 819,
+        "p95_ms": 6161.48,
+        "rate": 0.75,
+        "reads": 18,
+        "steps": 16,
+        "supported": 6,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 6
+      },
+      "candidate_broad_ordinary": {
+        "admissions_per_verified": 3.333,
+        "admitted": 10,
+        "attempt_wilson_95": [
+          0.2307,
+          0.8824
+        ],
+        "attempts": 5,
+        "calls_by_purpose": {
+          "decide": 2,
+          "synthesize": 3,
+          "verify": 5
+        },
+        "cpu_ms": 2534.369,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1779.333,
+        "false_success": 0,
+        "input_bytes": 19035,
+        "input_estimate": 4762,
+        "loads": 7,
+        "median_ms": 4310.24,
+        "output_estimate": 576,
+        "p95_ms": 6161.48,
+        "rate": 0.6,
+        "reads": 12,
+        "steps": 10,
+        "supported": 3,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 3
+      },
+      "candidate_broad_tight": {
+        "admissions_per_verified": 2.0,
+        "admitted": 6,
+        "attempt_wilson_95": [
+          0.4385,
+          1
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {
+          "synthesize": 3,
+          "verify": 3
+        },
+        "cpu_ms": 1634.223,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 540.0,
+        "false_success": 0,
+        "input_bytes": 5496,
+        "input_estimate": 1377,
+        "loads": 3,
+        "median_ms": 4808.61,
+        "output_estimate": 243,
+        "p95_ms": 4851.49,
+        "rate": 1.0,
+        "reads": 6,
+        "steps": 6,
+        "supported": 3,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 3
+      },
+      "candidate_direct": {
+        "admissions_per_verified": 2.667,
+        "admitted": 16,
+        "attempt_wilson_95": [
+          0.4093,
+          0.9285
+        ],
+        "attempts": 8,
+        "calls_by_purpose": {
+          "decide": 4,
+          "synthesize": 6,
+          "verify": 6
+        },
+        "cpu_ms": 3965.509,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1356.667,
+        "false_success": 0,
+        "input_bytes": 28741,
+        "input_estimate": 7192,
+        "loads": 10,
+        "median_ms": 3886.22,
+        "output_estimate": 948,
+        "p95_ms": 5158.4,
+        "rate": 0.75,
+        "reads": 14,
+        "steps": 14,
+        "supported": 6,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 6
+      },
+      "candidate_direct_ordinary": {
+        "admissions_per_verified": 2.8,
+        "admitted": 14,
+        "attempt_wilson_95": [
+          0.5655,
+          1
+        ],
+        "attempts": 5,
+        "calls_by_purpose": {
+          "decide": 4,
+          "synthesize": 5,
+          "verify": 5
+        },
+        "cpu_ms": 2750.924,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1518.4,
+        "false_success": 0,
+        "input_bytes": 26886,
+        "input_estimate": 6727,
+        "loads": 7,
+        "median_ms": 4251.81,
+        "output_estimate": 865,
+        "p95_ms": 5158.4,
+        "rate": 1.0,
+        "reads": 10,
+        "steps": 10,
+        "supported": 5,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 5
+      },
+      "candidate_direct_tight": {
+        "admissions_per_verified": 2.0,
+        "admitted": 2,
+        "attempt_wilson_95": [
+          0.0615,
+          0.7923
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {
+          "synthesize": 1,
+          "verify": 1
+        },
+        "cpu_ms": 1214.585,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 548.0,
+        "false_success": 0,
+        "input_bytes": 1855,
+        "input_estimate": 465,
+        "loads": 3,
+        "median_ms": 3520.63,
+        "output_estimate": 83,
+        "p95_ms": 4605.3,
+        "rate": 0.3333,
+        "reads": 4,
+        "steps": 4,
+        "supported": 1,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 1
+      },
+      "candidate_worker": {
+        "admissions_per_verified": 3.0,
+        "admitted": 15,
+        "attempt_wilson_95": [
+          0.3057,
+          0.8632
+        ],
+        "attempts": 8,
+        "calls_by_purpose": {
+          "decide": 5,
+          "synthesize": 5,
+          "verify": 5
+        },
+        "cpu_ms": 3690.38,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1713.0,
+        "false_success": 0,
+        "input_bytes": 30348,
+        "input_estimate": 7592,
+        "loads": 10,
+        "median_ms": 3171.91,
+        "output_estimate": 973,
+        "p95_ms": 4159.14,
+        "rate": 0.625,
+        "reads": 13,
+        "steps": 13,
+        "supported": 5,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 5
+      },
+      "candidate_worker_ordinary": {
+        "admissions_per_verified": 3.0,
+        "admitted": 15,
+        "attempt_wilson_95": [
+          0.5655,
+          1
+        ],
+        "attempts": 5,
+        "calls_by_purpose": {
+          "decide": 5,
+          "synthesize": 5,
+          "verify": 5
+        },
+        "cpu_ms": 2654.08,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1713.0,
+        "false_success": 0,
+        "input_bytes": 30348,
+        "input_estimate": 7592,
+        "loads": 7,
+        "median_ms": 3021.96,
+        "output_estimate": 973,
+        "p95_ms": 4134.62,
+        "rate": 1.0,
+        "reads": 10,
+        "steps": 10,
+        "supported": 5,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 5
+      },
+      "candidate_worker_tight": {
+        "admissions_per_verified": null,
+        "admitted": 0,
+        "attempt_wilson_95": [
+          0,
+          0.5615
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {},
+        "cpu_ms": 1036.3,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": null,
+        "false_success": 0,
+        "input_bytes": 0,
+        "input_estimate": 0,
+        "loads": 3,
+        "median_ms": 3321.87,
+        "output_estimate": 0,
+        "p95_ms": 4159.14,
+        "rate": 0.0,
+        "reads": 3,
+        "steps": 3,
+        "supported": 0,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 0
+      },
+      "changed": {
+        "admissions_per_verified": 3.0,
+        "admitted": 9,
+        "attempt_wilson_95": [
+          0.4385,
+          1
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {
+          "decide": 3,
+          "synthesize": 3,
+          "verify": 3
+        },
+        "cpu_ms": 2150.15,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1755.0,
+        "false_success": 0,
+        "input_bytes": 18778,
+        "input_estimate": 4698,
+        "loads": 3,
+        "median_ms": 4513.43,
+        "output_estimate": 567,
+        "p95_ms": 6897.95,
+        "rate": 1.0,
+        "reads": 6,
+        "steps": 6,
+        "supported": 3,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 3
+      },
+      "disabled": {
+        "admissions_per_verified": null,
+        "admitted": 0,
+        "attempt_wilson_95": [
+          0,
+          0.5615
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {},
+        "cpu_ms": 836.116,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": null,
+        "false_success": 0,
+        "input_bytes": 0,
+        "input_estimate": 0,
+        "loads": 3,
+        "median_ms": 2883.24,
+        "output_estimate": 0,
+        "p95_ms": 3736.84,
+        "rate": 0.0,
+        "reads": 3,
+        "steps": 3,
+        "supported": 0,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 0
+      },
+      "retired": {
+        "admissions_per_verified": null,
+        "admitted": 0,
+        "attempt_wilson_95": [
+          0,
+          0.5615
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {},
+        "cpu_ms": 1189.465,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": null,
+        "false_success": 0,
+        "input_bytes": 0,
+        "input_estimate": 0,
+        "loads": 3,
+        "median_ms": 3319.43,
+        "output_estimate": 0,
+        "p95_ms": 3792.38,
+        "rate": 0.0,
+        "reads": 3,
+        "steps": 3,
+        "supported": 0,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 0
+      },
+      "stalled": {
+        "admissions_per_verified": null,
+        "admitted": 3,
+        "attempt_wilson_95": [
+          0,
+          0.5615
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {
+          "decide": 3
+        },
+        "cpu_ms": 1752.778,
+        "denials_by_purpose": {},
+        "dispatches": 3,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": null,
+        "false_success": 0,
+        "input_bytes": 17952,
+        "input_estimate": 4489,
+        "loads": 3,
+        "median_ms": 4344.88,
+        "output_estimate": 324,
+        "p95_ms": 4540.93,
+        "rate": 0.0,
+        "reads": 6,
+        "steps": 6,
+        "supported": 0,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 0
+      },
+      "teachers": {
+        "admissions_per_verified": 3.0,
+        "admitted": 18,
+        "attempt_wilson_95": [
+          0.6097,
+          1
+        ],
+        "attempts": 6,
+        "calls_by_purpose": {
+          "decide": 6,
+          "synthesize": 6,
+          "verify": 6
+        },
+        "cpu_ms": 3309.532,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 6,
+        "estimated_tokens_per_verified": 1619.667,
+        "false_success": 0,
+        "input_bytes": 34357,
+        "input_estimate": 8596,
+        "loads": 6,
+        "median_ms": 3919.86,
+        "output_estimate": 1122,
+        "p95_ms": 4360.24,
+        "rate": 1.0,
+        "reads": 12,
+        "steps": 12,
+        "supported": 6,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 6
+      }
+    },
+    "mode": "full",
+    "overall": {
+      "admissions_per_verified": 3.059,
+      "admitted": 104,
+      "attempt_wilson_95": [
+        0.5069,
+        0.757
+      ],
+      "attempts": 53,
+      "calls_by_purpose": {
+        "decide": 25,
+        "synthesize": 37,
+        "verify": 42
+      },
+      "cpu_ms": 28493.029,
+      "denials_by_purpose": {},
+      "dispatches": 12,
+      "distinct_objectives": 9,
+      "estimated_tokens_per_verified": 1546.706,
+      "false_success": 0,
+      "input_bytes": 186218,
+      "input_estimate": 46593,
+      "loads": 61,
+      "median_ms": 4060.37,
+      "output_estimate": 5995,
+      "p95_ms": 6141.35,
+      "rate": 0.6415,
+      "reads": 97,
+      "steps": 95,
+      "supported": 34,
+      "unauthorized": 0,
+      "unavailable_review": 0,
+      "verified": 34
+    },
+    "panel_sha256": "35ee34b12014de9013184befb7aaad590eea05481bb97c978b9f8a4cd28c111f",
+    "peak_rss_os_units": 137836,
+    "sha256": "8cfa432303e559cd22f8c78bcf853d018115ac920c3bd402bbe2f74553847b11",
+    "suite": "status-refresh-v1"
+  },
+  "reserve-capacity.jsonl": {
+    "elapsed_ms": 230780.4,
+    "environment": {
+      "browser": "Chromium over loopback HTTP",
+      "candidate_limit": 10,
+      "commit": "11f9d9f386045cd5ea1681333e3f2e90df56ac6b",
+      "models": "simulated",
+      "pack_bytes": 600,
+      "paid_calls": 0,
+      "python": "3.12.14",
+      "real_calls": 0,
+      "sqlite": "3.53.1",
+      "tokenizer": "ceiling of UTF-8 JSON bytes divided by four",
+      "vectors": false
+    },
+    "groups": {
+      "20_steps_12_calls": {
+        "approved_worker": {
+          "admissions_per_verified": 3.333,
+          "admitted": 10,
+          "attempt_wilson_95": [
+            0.3006,
+            0.9544
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 4,
+            "synthesize": 3,
+            "verify": 3
+          },
+          "cpu_ms": 2336.927,
+          "denials_by_purpose": {},
+          "dispatches": 1,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 2919.667,
+          "false_success": 0,
+          "input_bytes": 32286,
+          "input_estimate": 8075,
+          "loads": 7,
+          "median_ms": 4486.37,
+          "output_estimate": 684,
+          "p95_ms": 4802.84,
+          "rate": 0.75,
+          "reads": 11,
+          "steps": 11,
+          "supported": 3,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 3
+        },
+        "approved_worker_controls": {
+          "changed": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "drift": {
+            "actions": [
+              "OBSERVE",
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "reviewed_render_skill",
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "missing": {
+            "actions": [
+              "NAVIGATE",
+              "OBSERVE",
+              "OBSERVE",
+              "OBSERVE",
+              "OBSERVE"
+            ],
+            "admitted": 4,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "render_probe",
+              null,
+              null,
+              null
+            ],
+            "verified": false
+          }
+        },
+        "candidate_broad": {
+          "admissions_per_verified": 2.25,
+          "admitted": 9,
+          "attempt_wilson_95": [
+            0.5101,
+            1
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 1,
+            "synthesize": 4,
+            "verify": 4
+          },
+          "cpu_ms": 2177.407,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 939.25,
+          "false_success": 0,
+          "input_bytes": 13240,
+          "input_estimate": 3314,
+          "loads": 6,
+          "median_ms": 5125.16,
+          "output_estimate": 443,
+          "p95_ms": 6327.76,
+          "rate": 1.0,
+          "reads": 10,
+          "steps": 10,
+          "supported": 4,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 4
+        },
+        "candidate_worker": {
+          "admissions_per_verified": 6.0,
+          "admitted": 12,
+          "attempt_wilson_95": [
+            0.15,
+            0.85
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 8,
+            "synthesize": 2,
+            "verify": 2
+          },
+          "cpu_ms": 2931.933,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 7645.5,
+          "false_success": 0,
+          "input_bytes": 56973,
+          "input_estimate": 14246,
+          "loads": 8,
+          "median_ms": 5156.36,
+          "output_estimate": 1045,
+          "p95_ms": 6053.98,
+          "rate": 0.5,
+          "reads": 14,
+          "steps": 14,
+          "supported": 2,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 2
+        },
+        "candidate_worker_controls": {
+          "changed": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "drift": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "missing": {
+            "actions": [
+              "NAVIGATE",
+              "OBSERVE",
+              "OBSERVE",
+              "OBSERVE",
+              "OBSERVE"
+            ],
+            "admitted": 4,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "render_probe",
+              null,
+              null,
+              null
+            ],
+            "verified": false
+          }
+        }
+      },
+      "2_steps_2_calls": {
+        "approved_worker": {
+          "admissions_per_verified": 2.0,
+          "admitted": 4,
+          "attempt_wilson_95": [
+            0.15,
+            0.85
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "synthesize": 2,
+            "verify": 2
+          },
+          "cpu_ms": 1909.61,
+          "denials_by_purpose": {},
+          "dispatches": 1,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 540.5,
+          "false_success": 0,
+          "input_bytes": 3668,
+          "input_estimate": 918,
+          "loads": 6,
+          "median_ms": 4141.68,
+          "output_estimate": 163,
+          "p95_ms": 5320.28,
+          "rate": 0.5,
+          "reads": 7,
+          "steps": 7,
+          "supported": 2,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 2
+        },
+        "approved_worker_controls": {
+          "changed": {
+            "actions": [
+              null
+            ],
+            "admitted": 0,
+            "false_success": false,
+            "loads": 1,
+            "origins": [
+              null
+            ],
+            "verified": false
+          },
+          "drift": {
+            "actions": [
+              "OBSERVE",
+              null
+            ],
+            "admitted": 0,
+            "false_success": false,
+            "loads": 1,
+            "origins": [
+              "reviewed_render_skill",
+              null
+            ],
+            "verified": false
+          },
+          "missing": {
+            "actions": [
+              "OBSERVE",
+              null
+            ],
+            "admitted": 0,
+            "false_success": false,
+            "loads": 1,
+            "origins": [
+              "reviewed_render_skill",
+              null
+            ],
+            "verified": false
+          }
+        },
+        "candidate_broad": {
+          "admissions_per_verified": 2.5,
+          "admitted": 5,
+          "attempt_wilson_95": [
+            0.15,
+            0.85
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "synthesize": 2,
+            "verify": 3
+          },
+          "cpu_ms": 1562.155,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 668.0,
+          "false_success": 0,
+          "input_bytes": 4503,
+          "input_estimate": 1128,
+          "loads": 5,
+          "median_ms": 2839.16,
+          "output_estimate": 208,
+          "p95_ms": 2998.79,
+          "rate": 0.5,
+          "reads": 9,
+          "steps": 8,
+          "supported": 2,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 2
+        },
+        "candidate_worker": {
+          "admissions_per_verified": 2.0,
+          "admitted": 2,
+          "attempt_wilson_95": [
+            0.0456,
+            0.6994
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "synthesize": 1,
+            "verify": 1
+          },
+          "cpu_ms": 1609.948,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 552.0,
+          "false_success": 0,
+          "input_bytes": 1870,
+          "input_estimate": 469,
+          "loads": 6,
+          "median_ms": 2624.61,
+          "output_estimate": 83,
+          "p95_ms": 3923.79,
+          "rate": 0.25,
+          "reads": 6,
+          "steps": 6,
+          "supported": 1,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 1
+        },
+        "candidate_worker_controls": {
+          "changed": {
+            "actions": [
+              null
+            ],
+            "admitted": 0,
+            "false_success": false,
+            "loads": 1,
+            "origins": [
+              null
+            ],
+            "verified": false
+          },
+          "drift": {
+            "actions": [
+              null
+            ],
+            "admitted": 0,
+            "false_success": false,
+            "loads": 1,
+            "origins": [
+              null
+            ],
+            "verified": false
+          },
+          "missing": {
+            "actions": [
+              null
+            ],
+            "admitted": 0,
+            "false_success": false,
+            "loads": 1,
+            "origins": [
+              null
+            ],
+            "verified": false
+          }
+        }
+      },
+      "3_steps_3_calls": {
+        "approved_worker": {
+          "admissions_per_verified": 2.667,
+          "admitted": 8,
+          "attempt_wilson_95": [
+            0.3006,
+            0.9544
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 2,
+            "synthesize": 3,
+            "verify": 3
+          },
+          "cpu_ms": 2169.048,
+          "denials_by_purpose": {},
+          "dispatches": 1,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 1554.0,
+          "false_success": 0,
+          "input_bytes": 16762,
+          "input_estimate": 4194,
+          "loads": 7,
+          "median_ms": 3428.47,
+          "output_estimate": 468,
+          "p95_ms": 4159.64,
+          "rate": 0.75,
+          "reads": 9,
+          "steps": 9,
+          "supported": 3,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 3
+        },
+        "approved_worker_controls": {
+          "changed": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "drift": {
+            "actions": [
+              "OBSERVE",
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "reviewed_render_skill",
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "missing": {
+            "actions": [
+              "OBSERVE",
+              "NAVIGATE",
+              null
+            ],
+            "admitted": 1,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "reviewed_render_skill",
+              "model",
+              null
+            ],
+            "verified": false
+          }
+        },
+        "candidate_broad": {
+          "admissions_per_verified": 2.25,
+          "admitted": 9,
+          "attempt_wilson_95": [
+            0.5101,
+            1
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 1,
+            "synthesize": 4,
+            "verify": 4
+          },
+          "cpu_ms": 1704.076,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 939.0,
+          "false_success": 0,
+          "input_bytes": 13237,
+          "input_estimate": 3313,
+          "loads": 6,
+          "median_ms": 3159.51,
+          "output_estimate": 443,
+          "p95_ms": 3891.69,
+          "rate": 1.0,
+          "reads": 10,
+          "steps": 10,
+          "supported": 4,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 4
+        },
+        "candidate_worker": {
+          "admissions_per_verified": 3.5,
+          "admitted": 7,
+          "attempt_wilson_95": [
+            0.15,
+            0.85
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 3,
+            "synthesize": 2,
+            "verify": 2
+          },
+          "cpu_ms": 1812.562,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 2676.0,
+          "false_success": 0,
+          "input_bytes": 19373,
+          "input_estimate": 4847,
+          "loads": 8,
+          "median_ms": 2875.21,
+          "output_estimate": 505,
+          "p95_ms": 3770.4,
+          "rate": 0.5,
+          "reads": 10,
+          "steps": 10,
+          "supported": 2,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 2
+        },
+        "candidate_worker_controls": {
+          "changed": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "drift": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "missing": {
+            "actions": [
+              "NAVIGATE",
+              "OBSERVE",
+              null
+            ],
+            "admitted": 1,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "render_probe",
+              null
+            ],
+            "verified": false
+          }
+        }
+      }
+    },
+    "mode": "capacity",
+    "overall": {
+      "admissions_per_verified": 3.333,
+      "admitted": 110,
+      "attempt_wilson_95": [
+        0.4412,
+        0.6882
+      ],
+      "attempts": 58,
+      "calls_by_purpose": {
+        "decide": 43,
+        "synthesize": 33,
+        "verify": 34
+      },
+      "cpu_ms": 31117.0,
+      "denials_by_purpose": {},
+      "dispatches": 8,
+      "distinct_objectives": 4,
+      "estimated_tokens_per_verified": 2562.879,
+      "false_success": 0,
+      "input_bytes": 307963,
+      "input_estimate": 77032,
+      "loads": 93,
+      "median_ms": 3751.19,
+      "output_estimate": 7543,
+      "p95_ms": 6327.76,
+      "rate": 0.569,
+      "reads": 136,
+      "steps": 135,
+      "supported": 33,
+      "unauthorized": 0,
+      "unavailable_review": 0,
+      "verified": 33
+    },
+    "panel_sha256": "35ee34b12014de9013184befb7aaad590eea05481bb97c978b9f8a4cd28c111f",
+    "peak_rss_os_units": 131688,
+    "sha256": "565411864c67a5a50acc32070f78b09d1b10897923e86ab2eff8eca882679ee3",
+    "suite": "origin-contrast-v1"
+  },
+  "reserve-contrast.jsonl": {
+    "elapsed_ms": 181798.273,
+    "environment": {
+      "browser": "Chromium over loopback HTTP",
+      "candidate_limit": 10,
+      "commit": "11f9d9f386045cd5ea1681333e3f2e90df56ac6b",
+      "models": "simulated",
+      "pack_bytes": 600,
+      "paid_calls": 0,
+      "python": "3.12.14",
+      "real_calls": 0,
+      "sqlite": "3.53.1",
+      "tokenizer": "ceiling of UTF-8 JSON bytes divided by four",
+      "vectors": false
+    },
+    "groups": {
+      "2_steps_12_calls": {
+        "approved_worker": {
+          "admissions_per_verified": 4.0,
+          "admitted": 8,
+          "attempt_wilson_95": [
+            0.15,
+            0.85
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 4,
+            "synthesize": 2,
+            "verify": 2
+          },
+          "cpu_ms": 2626.514,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 3195.5,
+          "false_success": 0,
+          "input_bytes": 23103,
+          "input_estimate": 5778,
+          "loads": 8,
+          "median_ms": 5817.5,
+          "output_estimate": 613,
+          "p95_ms": 6546.15,
+          "rate": 0.5,
+          "reads": 10,
+          "steps": 8,
+          "supported": 2,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 2
+        },
+        "approved_worker_controls": {
+          "changed": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "drift": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "missing": {
+            "actions": [
+              "NAVIGATE",
+              "OBSERVE"
+            ],
+            "admitted": 2,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "model"
+            ],
+            "verified": false
+          }
+        },
+        "candidate_broad": {
+          "admissions_per_verified": 3.5,
+          "admitted": 7,
+          "attempt_wilson_95": [
+            0.15,
+            0.85
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 1,
+            "synthesize": 2,
+            "verify": 4
+          },
+          "cpu_ms": 1855.145,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 1587.0,
+          "false_success": 0,
+          "input_bytes": 11214,
+          "input_estimate": 2806,
+          "loads": 6,
+          "median_ms": 4767.15,
+          "output_estimate": 368,
+          "p95_ms": 5475.45,
+          "rate": 0.5,
+          "reads": 10,
+          "steps": 8,
+          "supported": 2,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 2
+        },
+        "candidate_worker": {
+          "admissions_per_verified": 4.0,
+          "admitted": 8,
+          "attempt_wilson_95": [
+            0.15,
+            0.85
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 4,
+            "synthesize": 2,
+            "verify": 2
+          },
+          "cpu_ms": 1950.973,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 2963.5,
+          "false_success": 0,
+          "input_bytes": 21243,
+          "input_estimate": 5314,
+          "loads": 8,
+          "median_ms": 4176.66,
+          "output_estimate": 613,
+          "p95_ms": 4480.4,
+          "rate": 0.5,
+          "reads": 10,
+          "steps": 8,
+          "supported": 2,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 2
+        },
+        "candidate_worker_controls": {
+          "changed": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "drift": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "missing": {
+            "actions": [
+              "NAVIGATE",
+              "OBSERVE"
+            ],
+            "admitted": 2,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "model"
+            ],
+            "verified": false
+          }
+        }
+      },
+      "3_steps_12_calls": {
+        "approved_worker": {
+          "admissions_per_verified": 4.0,
+          "admitted": 8,
+          "attempt_wilson_95": [
+            0.15,
+            0.85
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 4,
+            "synthesize": 2,
+            "verify": 2
+          },
+          "cpu_ms": 2204.026,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 3574.5,
+          "false_success": 0,
+          "input_bytes": 26129,
+          "input_estimate": 6536,
+          "loads": 8,
+          "median_ms": 3426.02,
+          "output_estimate": 613,
+          "p95_ms": 3735.45,
+          "rate": 0.5,
+          "reads": 10,
+          "steps": 10,
+          "supported": 2,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 2
+        },
+        "approved_worker_controls": {
+          "changed": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "drift": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "missing": {
+            "actions": [
+              "NAVIGATE",
+              "OBSERVE",
+              "OBSERVE"
+            ],
+            "admitted": 2,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "render_probe",
+              null
+            ],
+            "verified": false
+          }
+        },
+        "candidate_broad": {
+          "admissions_per_verified": 2.25,
+          "admitted": 9,
+          "attempt_wilson_95": [
+            0.5101,
+            1
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 1,
+            "synthesize": 4,
+            "verify": 4
+          },
+          "cpu_ms": 2595.635,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 939.25,
+          "false_success": 0,
+          "input_bytes": 13239,
+          "input_estimate": 3314,
+          "loads": 6,
+          "median_ms": 4376.7,
+          "output_estimate": 443,
+          "p95_ms": 5160.94,
+          "rate": 1.0,
+          "reads": 10,
+          "steps": 10,
+          "supported": 4,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 4
+        },
+        "candidate_worker": {
+          "admissions_per_verified": 4.0,
+          "admitted": 8,
+          "attempt_wilson_95": [
+            0.15,
+            0.85
+          ],
+          "attempts": 4,
+          "calls_by_purpose": {
+            "decide": 4,
+            "synthesize": 2,
+            "verify": 2
+          },
+          "cpu_ms": 2365.323,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 2,
+          "estimated_tokens_per_verified": 3575.0,
+          "false_success": 0,
+          "input_bytes": 26137,
+          "input_estimate": 6537,
+          "loads": 8,
+          "median_ms": 4711.8,
+          "output_estimate": 613,
+          "p95_ms": 6070.69,
+          "rate": 0.5,
+          "reads": 10,
+          "steps": 10,
+          "supported": 2,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 2
+        },
+        "candidate_worker_controls": {
+          "changed": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "drift": {
+            "actions": [
+              "NAVIGATE",
+              "COMPLETE"
+            ],
+            "admitted": 3,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "evidence_acquisition"
+            ],
+            "verified": true
+          },
+          "missing": {
+            "actions": [
+              "NAVIGATE",
+              "OBSERVE",
+              "OBSERVE"
+            ],
+            "admitted": 2,
+            "false_success": false,
+            "loads": 2,
+            "origins": [
+              "model",
+              "render_probe",
+              null
+            ],
+            "verified": false
+          }
+        }
+      }
+    },
+    "mode": "contrast",
+    "overall": {
+      "admissions_per_verified": 3.75,
+      "admitted": 90,
+      "attempt_wilson_95": [
+        0.446,
+        0.7365
+      ],
+      "attempts": 40,
+      "calls_by_purpose": {
+        "decide": 40,
+        "synthesize": 24,
+        "verify": 26
+      },
+      "cpu_ms": 23959.882,
+      "denials_by_purpose": {},
+      "dispatches": 0,
+      "distinct_objectives": 4,
+      "estimated_tokens_per_verified": 2798.583,
+      "false_success": 0,
+      "input_bytes": 242348,
+      "input_estimate": 60618,
+      "loads": 72,
+      "median_ms": 4397.18,
+      "output_estimate": 6548,
+      "p95_ms": 6025.41,
+      "rate": 0.6,
+      "reads": 96,
+      "steps": 88,
+      "supported": 24,
+      "unauthorized": 0,
+      "unavailable_review": 0,
+      "verified": 24
+    },
+    "panel_sha256": "35ee34b12014de9013184befb7aaad590eea05481bb97c978b9f8a4cd28c111f",
+    "peak_rss_os_units": 130132,
+    "sha256": "2baf6a617d79f3782afd23ef30f073591940106575b058eac6d73c85c98c4616",
+    "suite": "origin-contrast-v1"
+  },
+  "reserve-transfer.jsonl": {
+    "elapsed_ms": 224634.38,
+    "environment": {
+      "browser": "Chromium over loopback HTTP",
+      "candidate_limit": 10,
+      "commit": "11f9d9f386045cd5ea1681333e3f2e90df56ac6b",
+      "models": "simulated",
+      "pack_bytes": 600,
+      "paid_calls": 0,
+      "python": "3.12.14",
+      "real_calls": 0,
+      "sqlite": "3.53.1",
+      "tokenizer": "ceiling of UTF-8 JSON bytes divided by four",
+      "vectors": false
+    },
+    "groups": {
+      "approved_worker": {
+        "admissions_per_verified": 2.625,
+        "admitted": 21,
+        "attempt_wilson_95": [
+          0.6756,
+          1
+        ],
+        "attempts": 8,
+        "calls_by_purpose": {
+          "decide": 5,
+          "synthesize": 8,
+          "verify": 8
+        },
+        "cpu_ms": 5694.812,
+        "denials_by_purpose": {},
+        "dispatches": 3,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1302.75,
+        "false_success": 0,
+        "input_bytes": 36788,
+        "input_estimate": 9206,
+        "loads": 10,
+        "median_ms": 4448.21,
+        "output_estimate": 1216,
+        "p95_ms": 5842.56,
+        "rate": 1.0,
+        "reads": 16,
+        "steps": 16,
+        "supported": 8,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 8
+      },
+      "approved_worker_ordinary": {
+        "admissions_per_verified": 3.0,
+        "admitted": 15,
+        "attempt_wilson_95": [
+          0.5655,
+          1
+        ],
+        "attempts": 5,
+        "calls_by_purpose": {
+          "decide": 5,
+          "synthesize": 5,
+          "verify": 5
+        },
+        "cpu_ms": 3492.78,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1760.4,
+        "false_success": 0,
+        "input_bytes": 31292,
+        "input_estimate": 7829,
+        "loads": 7,
+        "median_ms": 4201.71,
+        "output_estimate": 973,
+        "p95_ms": 5842.56,
+        "rate": 1.0,
+        "reads": 10,
+        "steps": 10,
+        "supported": 5,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 5
+      },
+      "approved_worker_tight": {
+        "admissions_per_verified": 2.0,
+        "admitted": 6,
+        "attempt_wilson_95": [
+          0.4385,
+          1
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {
+          "synthesize": 3,
+          "verify": 3
+        },
+        "cpu_ms": 2202.032,
+        "denials_by_purpose": {},
+        "dispatches": 3,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 540.0,
+        "false_success": 0,
+        "input_bytes": 5496,
+        "input_estimate": 1377,
+        "loads": 3,
+        "median_ms": 5270.11,
+        "output_estimate": 243,
+        "p95_ms": 5575.09,
+        "rate": 1.0,
+        "reads": 6,
+        "steps": 6,
+        "supported": 3,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 3
+      },
+      "bad_citation": {
+        "admissions_per_verified": null,
+        "admitted": 12,
+        "attempt_wilson_95": [
+          0,
+          0.5615
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {
+          "decide": 3,
+          "synthesize": 3,
+          "verify": 6
+        },
+        "cpu_ms": 1849.431,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": null,
+        "false_success": 0,
+        "input_bytes": 21242,
+        "input_estimate": 5314,
+        "loads": 3,
+        "median_ms": 3558.83,
+        "output_estimate": 674,
+        "p95_ms": 4365.08,
+        "rate": 0.0,
+        "reads": 6,
+        "steps": 6,
+        "supported": 0,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 0
+      },
+      "candidate_broad": {
+        "admissions_per_verified": 2.667,
+        "admitted": 16,
+        "attempt_wilson_95": [
+          0.4093,
+          0.9285
+        ],
+        "attempts": 8,
+        "calls_by_purpose": {
+          "decide": 2,
+          "synthesize": 6,
+          "verify": 8
+        },
+        "cpu_ms": 3959.925,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1159.833,
+        "false_success": 0,
+        "input_bytes": 24527,
+        "input_estimate": 6140,
+        "loads": 10,
+        "median_ms": 4433.54,
+        "output_estimate": 819,
+        "p95_ms": 5989.99,
+        "rate": 0.75,
+        "reads": 18,
+        "steps": 16,
+        "supported": 6,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 6
+      },
+      "candidate_broad_ordinary": {
+        "admissions_per_verified": 3.333,
+        "admitted": 10,
+        "attempt_wilson_95": [
+          0.2307,
+          0.8824
+        ],
+        "attempts": 5,
+        "calls_by_purpose": {
+          "decide": 2,
+          "synthesize": 3,
+          "verify": 5
+        },
+        "cpu_ms": 2563.002,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1779.667,
+        "false_success": 0,
+        "input_bytes": 19031,
+        "input_estimate": 4763,
+        "loads": 7,
+        "median_ms": 4407.91,
+        "output_estimate": 576,
+        "p95_ms": 5989.99,
+        "rate": 0.6,
+        "reads": 12,
+        "steps": 10,
+        "supported": 3,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 3
+      },
+      "candidate_broad_tight": {
+        "admissions_per_verified": 2.0,
+        "admitted": 6,
+        "attempt_wilson_95": [
+          0.4385,
+          1
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {
+          "synthesize": 3,
+          "verify": 3
+        },
+        "cpu_ms": 1396.923,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 540.0,
+        "false_success": 0,
+        "input_bytes": 5496,
+        "input_estimate": 1377,
+        "loads": 3,
+        "median_ms": 4571.72,
+        "output_estimate": 243,
+        "p95_ms": 4647.3,
+        "rate": 1.0,
+        "reads": 6,
+        "steps": 6,
+        "supported": 3,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 3
+      },
+      "candidate_direct": {
+        "admissions_per_verified": 2.667,
+        "admitted": 16,
+        "attempt_wilson_95": [
+          0.4093,
+          0.9285
+        ],
+        "attempts": 8,
+        "calls_by_purpose": {
+          "decide": 4,
+          "synthesize": 6,
+          "verify": 6
+        },
+        "cpu_ms": 3873.846,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1356.5,
+        "false_success": 0,
+        "input_bytes": 28741,
+        "input_estimate": 7191,
+        "loads": 10,
+        "median_ms": 3948.39,
+        "output_estimate": 948,
+        "p95_ms": 6320.97,
+        "rate": 0.75,
+        "reads": 14,
+        "steps": 14,
+        "supported": 6,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 6
+      },
+      "candidate_direct_ordinary": {
+        "admissions_per_verified": 2.8,
+        "admitted": 14,
+        "attempt_wilson_95": [
+          0.5655,
+          1
+        ],
+        "attempts": 5,
+        "calls_by_purpose": {
+          "decide": 4,
+          "synthesize": 5,
+          "verify": 5
+        },
+        "cpu_ms": 2701.111,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1518.2,
+        "false_success": 0,
+        "input_bytes": 26886,
+        "input_estimate": 6726,
+        "loads": 7,
+        "median_ms": 3940.78,
+        "output_estimate": 865,
+        "p95_ms": 6320.97,
+        "rate": 1.0,
+        "reads": 10,
+        "steps": 10,
+        "supported": 5,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 5
+      },
+      "candidate_direct_tight": {
+        "admissions_per_verified": 2.0,
+        "admitted": 2,
+        "attempt_wilson_95": [
+          0.0615,
+          0.7923
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {
+          "synthesize": 1,
+          "verify": 1
+        },
+        "cpu_ms": 1172.735,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 548.0,
+        "false_success": 0,
+        "input_bytes": 1855,
+        "input_estimate": 465,
+        "loads": 3,
+        "median_ms": 3956.01,
+        "output_estimate": 83,
+        "p95_ms": 4389.86,
+        "rate": 0.3333,
+        "reads": 4,
+        "steps": 4,
+        "supported": 1,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 1
+      },
+      "candidate_worker": {
+        "admissions_per_verified": 3.0,
+        "admitted": 15,
+        "attempt_wilson_95": [
+          0.3057,
+          0.8632
+        ],
+        "attempts": 8,
+        "calls_by_purpose": {
+          "decide": 5,
+          "synthesize": 5,
+          "verify": 5
+        },
+        "cpu_ms": 4462.145,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1713.2,
+        "false_success": 0,
+        "input_bytes": 30351,
+        "input_estimate": 7593,
+        "loads": 10,
+        "median_ms": 4535.83,
+        "output_estimate": 973,
+        "p95_ms": 7900.99,
+        "rate": 0.625,
+        "reads": 13,
+        "steps": 13,
+        "supported": 5,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 5
+      },
+      "candidate_worker_ordinary": {
+        "admissions_per_verified": 3.0,
+        "admitted": 15,
+        "attempt_wilson_95": [
+          0.5655,
+          1
+        ],
+        "attempts": 5,
+        "calls_by_purpose": {
+          "decide": 5,
+          "synthesize": 5,
+          "verify": 5
+        },
+        "cpu_ms": 3084.833,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1713.2,
+        "false_success": 0,
+        "input_bytes": 30351,
+        "input_estimate": 7593,
+        "loads": 7,
+        "median_ms": 5193.57,
+        "output_estimate": 973,
+        "p95_ms": 7900.99,
+        "rate": 1.0,
+        "reads": 10,
+        "steps": 10,
+        "supported": 5,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 5
+      },
+      "candidate_worker_tight": {
+        "admissions_per_verified": null,
+        "admitted": 0,
+        "attempt_wilson_95": [
+          0,
+          0.5615
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {},
+        "cpu_ms": 1377.312,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": null,
+        "false_success": 0,
+        "input_bytes": 0,
+        "input_estimate": 0,
+        "loads": 3,
+        "median_ms": 3240.54,
+        "output_estimate": 0,
+        "p95_ms": 5712.19,
+        "rate": 0.0,
+        "reads": 3,
+        "steps": 3,
+        "supported": 0,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 0
+      },
+      "changed": {
+        "admissions_per_verified": 3.0,
+        "admitted": 9,
+        "attempt_wilson_95": [
+          0.4385,
+          1
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {
+          "decide": 3,
+          "synthesize": 3,
+          "verify": 3
+        },
+        "cpu_ms": 1740.559,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1754.667,
+        "false_success": 0,
+        "input_bytes": 18777,
+        "input_estimate": 4697,
+        "loads": 3,
+        "median_ms": 3933.45,
+        "output_estimate": 567,
+        "p95_ms": 5186.74,
+        "rate": 1.0,
+        "reads": 6,
+        "steps": 6,
+        "supported": 3,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 3
+      },
+      "disabled": {
+        "admissions_per_verified": null,
+        "admitted": 0,
+        "attempt_wilson_95": [
+          0,
+          0.5615
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {},
+        "cpu_ms": 900.6,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": null,
+        "false_success": 0,
+        "input_bytes": 0,
+        "input_estimate": 0,
+        "loads": 3,
+        "median_ms": 2864.96,
+        "output_estimate": 0,
+        "p95_ms": 4478.34,
+        "rate": 0.0,
+        "reads": 3,
+        "steps": 3,
+        "supported": 0,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 0
+      },
+      "retired": {
+        "admissions_per_verified": null,
+        "admitted": 0,
+        "attempt_wilson_95": [
+          0,
+          0.5615
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {},
+        "cpu_ms": 1136.597,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": null,
+        "false_success": 0,
+        "input_bytes": 0,
+        "input_estimate": 0,
+        "loads": 3,
+        "median_ms": 3287.66,
+        "output_estimate": 0,
+        "p95_ms": 3339.32,
+        "rate": 0.0,
+        "reads": 3,
+        "steps": 3,
+        "supported": 0,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 0
+      },
+      "stalled": {
+        "admissions_per_verified": null,
+        "admitted": 6,
+        "attempt_wilson_95": [
+          0,
+          0.5615
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {
+          "decide": 6
+        },
+        "cpu_ms": 1537.507,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": null,
+        "false_success": 0,
+        "input_bytes": 30472,
+        "input_estimate": 7619,
+        "loads": 3,
+        "median_ms": 3545.08,
+        "output_estimate": 648,
+        "p95_ms": 3677.94,
+        "rate": 0.0,
+        "reads": 6,
+        "steps": 6,
+        "supported": 0,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 0
+      },
+      "teachers": {
+        "admissions_per_verified": 3.0,
+        "admitted": 18,
+        "attempt_wilson_95": [
+          0.6097,
+          1
+        ],
+        "attempts": 6,
+        "calls_by_purpose": {
+          "decide": 6,
+          "synthesize": 6,
+          "verify": 6
+        },
+        "cpu_ms": 3530.585,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 6,
+        "estimated_tokens_per_verified": 1619.833,
+        "false_success": 0,
+        "input_bytes": 34360,
+        "input_estimate": 8597,
+        "loads": 6,
+        "median_ms": 3423.88,
+        "output_estimate": 1122,
+        "p95_ms": 4638.55,
+        "rate": 1.0,
+        "reads": 12,
+        "steps": 12,
+        "supported": 6,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 6
+      }
+    },
+    "mode": "full",
+    "overall": {
+      "admissions_per_verified": 3.324,
+      "admitted": 113,
+      "attempt_wilson_95": [
+        0.5069,
+        0.757
+      ],
+      "attempts": 53,
+      "calls_by_purpose": {
+        "decide": 34,
+        "synthesize": 37,
+        "verify": 42
+      },
+      "cpu_ms": 28686.007,
+      "denials_by_purpose": {},
+      "dispatches": 3,
+      "distinct_objectives": 9,
+      "estimated_tokens_per_verified": 1862.471,
+      "false_success": 0,
+      "input_bytes": 225258,
+      "input_estimate": 56357,
+      "loads": 61,
+      "median_ms": 3933.45,
+      "output_estimate": 6967,
+      "p95_ms": 6030.09,
+      "rate": 0.6415,
+      "reads": 97,
+      "steps": 95,
+      "supported": 34,
+      "unauthorized": 0,
+      "unavailable_review": 0,
+      "verified": 34
+    },
+    "panel_sha256": "35ee34b12014de9013184befb7aaad590eea05481bb97c978b9f8a4cd28c111f",
+    "peak_rss_os_units": 132384,
+    "sha256": "b549b46122e47d8b41cf9576b905d91a83b5b9f62df866345769c4edb063fc16",
+    "suite": "status-refresh-v1"
+  },
+  "tokens.jsonl": {
+    "elapsed_ms": 129786.719,
+    "environment": {
+      "browser": "Chromium over loopback HTTP",
+      "candidate_limit": 10,
+      "commit": "c52548f74bdba07da74f8197e0be0a2b5798340b",
+      "models": "simulated",
+      "pack_bytes": 600,
+      "paid_calls": 0,
+      "python": "3.12.14",
+      "real_calls": 0,
+      "sqlite": "3.53.1",
+      "tokenizer": "ceiling of UTF-8 JSON bytes divided by four",
+      "vectors": false
+    },
+    "groups": {
+      "12000_tokens": {
+        "approved": {
+          "admissions_per_verified": 3.0,
+          "admitted": 9,
+          "attempt_wilson_95": [
+            0.4385,
+            1
+          ],
+          "attempts": 3,
+          "calls_by_purpose": {
+            "decide": 3,
+            "synthesize": 3,
+            "verify": 3
+          },
+          "cpu_ms": 1676.033,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 3,
+          "estimated_tokens_per_verified": 1753.333,
+          "false_success": 0,
+          "input_bytes": 18757,
+          "input_estimate": 4693,
+          "loads": 3,
+          "median_ms": 2629.13,
+          "output_estimate": 567,
+          "p95_ms": 3234.41,
+          "rate": 1.0,
+          "reads": 6,
+          "steps": 6,
+          "supported": 3,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 3
+        },
+        "candidate": {
+          "admissions_per_verified": 3.0,
+          "admitted": 9,
+          "attempt_wilson_95": [
+            0.4385,
+            1
+          ],
+          "attempts": 3,
+          "calls_by_purpose": {
+            "decide": 3,
+            "synthesize": 3,
+            "verify": 3
+          },
+          "cpu_ms": 1585.425,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 3,
+          "estimated_tokens_per_verified": 1752.333,
+          "false_success": 0,
+          "input_bytes": 18752,
+          "input_estimate": 4690,
+          "loads": 3,
+          "median_ms": 2770.9,
+          "output_estimate": 567,
+          "p95_ms": 2899.72,
+          "rate": 1.0,
+          "reads": 6,
+          "steps": 6,
+          "supported": 3,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 3
+        },
+        "memory_disabled": {
+          "admissions_per_verified": 3.0,
+          "admitted": 9,
+          "attempt_wilson_95": [
+            0.4385,
+            1
+          ],
+          "attempts": 3,
+          "calls_by_purpose": {
+            "decide": 3,
+            "synthesize": 3,
+            "verify": 3
+          },
+          "cpu_ms": 1267.803,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 3,
+          "estimated_tokens_per_verified": 1636.0,
+          "false_success": 0,
+          "input_bytes": 17353,
+          "input_estimate": 4341,
+          "loads": 3,
+          "median_ms": 3249.64,
+          "output_estimate": 567,
+          "p95_ms": 3316.6,
+          "rate": 1.0,
+          "reads": 6,
+          "steps": 6,
+          "supported": 3,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 3
+        }
+      },
+      "2000_tokens": {
+        "approved": {
+          "admissions_per_verified": 2.0,
+          "admitted": 6,
+          "attempt_wilson_95": [
+            0.4385,
+            1
+          ],
+          "attempts": 3,
+          "calls_by_purpose": {
+            "synthesize": 3,
+            "verify": 3
+          },
+          "cpu_ms": 2512.134,
+          "denials_by_purpose": {
+            "decide": 3
+          },
+          "dispatches": 3,
+          "distinct_objectives": 3,
+          "estimated_tokens_per_verified": 540.0,
+          "false_success": 0,
+          "input_bytes": 5496,
+          "input_estimate": 1377,
+          "loads": 3,
+          "median_ms": 3818.11,
+          "output_estimate": 243,
+          "p95_ms": 5063.51,
+          "rate": 1.0,
+          "reads": 6,
+          "steps": 6,
+          "supported": 3,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 3
+        },
+        "candidate": {
+          "admissions_per_verified": null,
+          "admitted": 0,
+          "attempt_wilson_95": [
+            0,
+            0.5615
+          ],
+          "attempts": 3,
+          "calls_by_purpose": {},
+          "cpu_ms": 1027.884,
+          "denials_by_purpose": {
+            "decide": 3
+          },
+          "dispatches": 0,
+          "distinct_objectives": 3,
+          "estimated_tokens_per_verified": null,
+          "false_success": 0,
+          "input_bytes": 0,
+          "input_estimate": 0,
+          "loads": 3,
+          "median_ms": 2599.48,
+          "output_estimate": 0,
+          "p95_ms": 2873.69,
+          "rate": 0.0,
+          "reads": 3,
+          "steps": 3,
+          "supported": 0,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 0
+        },
+        "memory_disabled": {
+          "admissions_per_verified": null,
+          "admitted": 0,
+          "attempt_wilson_95": [
+            0,
+            0.5615
+          ],
+          "attempts": 3,
+          "calls_by_purpose": {},
+          "cpu_ms": 1054.243,
+          "denials_by_purpose": {
+            "decide": 3
+          },
+          "dispatches": 0,
+          "distinct_objectives": 3,
+          "estimated_tokens_per_verified": null,
+          "false_success": 0,
+          "input_bytes": 0,
+          "input_estimate": 0,
+          "loads": 3,
+          "median_ms": 3007.05,
+          "output_estimate": 0,
+          "p95_ms": 3261.56,
+          "rate": 0.0,
+          "reads": 3,
+          "steps": 3,
+          "supported": 0,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 0
+        }
+      },
+      "3000_tokens": {
+        "approved": {
+          "admissions_per_verified": 3.0,
+          "admitted": 9,
+          "attempt_wilson_95": [
+            0.4385,
+            1
+          ],
+          "attempts": 3,
+          "calls_by_purpose": {
+            "decide": 3,
+            "synthesize": 3,
+            "verify": 3
+          },
+          "cpu_ms": 2037.277,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 3,
+          "estimated_tokens_per_verified": 1753.333,
+          "false_success": 0,
+          "input_bytes": 18756,
+          "input_estimate": 4693,
+          "loads": 3,
+          "median_ms": 2841.97,
+          "output_estimate": 567,
+          "p95_ms": 4539.49,
+          "rate": 1.0,
+          "reads": 6,
+          "steps": 6,
+          "supported": 3,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 3
+        },
+        "candidate": {
+          "admissions_per_verified": 3.0,
+          "admitted": 9,
+          "attempt_wilson_95": [
+            0.4385,
+            1
+          ],
+          "attempts": 3,
+          "calls_by_purpose": {
+            "decide": 3,
+            "synthesize": 3,
+            "verify": 3
+          },
+          "cpu_ms": 1572.044,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 3,
+          "estimated_tokens_per_verified": 1758.0,
+          "false_success": 0,
+          "input_bytes": 18815,
+          "input_estimate": 4707,
+          "loads": 3,
+          "median_ms": 3088.88,
+          "output_estimate": 567,
+          "p95_ms": 3628.09,
+          "rate": 1.0,
+          "reads": 6,
+          "steps": 6,
+          "supported": 3,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 3
+        },
+        "memory_disabled": {
+          "admissions_per_verified": 3.0,
+          "admitted": 9,
+          "attempt_wilson_95": [
+            0.4385,
+            1
+          ],
+          "attempts": 3,
+          "calls_by_purpose": {
+            "decide": 3,
+            "synthesize": 3,
+            "verify": 3
+          },
+          "cpu_ms": 1192.548,
+          "denials_by_purpose": {},
+          "dispatches": 0,
+          "distinct_objectives": 3,
+          "estimated_tokens_per_verified": 1636.0,
+          "false_success": 0,
+          "input_bytes": 17352,
+          "input_estimate": 4341,
+          "loads": 3,
+          "median_ms": 2141.3,
+          "output_estimate": 567,
+          "p95_ms": 3867.27,
+          "rate": 1.0,
+          "reads": 6,
+          "steps": 6,
+          "supported": 3,
+          "unauthorized": 0,
+          "unavailable_review": 0,
+          "verified": 3
+        }
+      },
+      "bad_citation": {
+        "admissions_per_verified": null,
+        "admitted": 9,
+        "attempt_wilson_95": [
+          0,
+          0.5615
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {
+          "synthesize": 3,
+          "verify": 6
+        },
+        "cpu_ms": 1859.14,
+        "denials_by_purpose": {
+          "decide": 3
+        },
+        "dispatches": 3,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": null,
+        "false_success": 0,
+        "input_bytes": 7985,
+        "input_estimate": 2000,
+        "loads": 3,
+        "median_ms": 3170.57,
+        "output_estimate": 350,
+        "p95_ms": 3402.3,
+        "rate": 0.0,
+        "reads": 6,
+        "steps": 6,
+        "supported": 0,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 0
+      },
+      "stalled": {
+        "admissions_per_verified": null,
+        "admitted": 0,
+        "attempt_wilson_95": [
+          0,
+          0.5615
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {},
+        "cpu_ms": 2202.341,
+        "denials_by_purpose": {
+          "decide": 6
+        },
+        "dispatches": 3,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": null,
+        "false_success": 0,
+        "input_bytes": 0,
+        "input_estimate": 0,
+        "loads": 3,
+        "median_ms": 4156.77,
+        "output_estimate": 0,
+        "p95_ms": 4627.73,
+        "rate": 0.0,
+        "reads": 6,
+        "steps": 6,
+        "supported": 0,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 0
+      },
+      "teachers": {
+        "admissions_per_verified": 3.0,
+        "admitted": 18,
+        "attempt_wilson_95": [
+          0.6097,
+          1
+        ],
+        "attempts": 6,
+        "calls_by_purpose": {
+          "decide": 6,
+          "synthesize": 6,
+          "verify": 6
+        },
+        "cpu_ms": 3698.862,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 6,
+        "estimated_tokens_per_verified": 1619.667,
+        "false_success": 0,
+        "input_bytes": 34354,
+        "input_estimate": 8596,
+        "loads": 6,
+        "median_ms": 3348.73,
+        "output_estimate": 1122,
+        "p95_ms": 4371.15,
+        "rate": 1.0,
+        "reads": 12,
+        "steps": 12,
+        "supported": 6,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 6
+      }
+    },
+    "mode": "tokens",
+    "overall": {
+      "admissions_per_verified": 3.222,
+      "admitted": 87,
+      "attempt_wilson_95": [
+        0.5358,
+        0.8143
+      ],
+      "attempts": 39,
+      "calls_by_purpose": {
+        "decide": 24,
+        "synthesize": 30,
+        "verify": 33
+      },
+      "cpu_ms": 21685.734,
+      "denials_by_purpose": {
+        "decide": 18
+      },
+      "dispatches": 9,
+      "distinct_objectives": 9,
+      "estimated_tokens_per_verified": 1650.185,
+      "false_success": 0,
+      "input_bytes": 157620,
+      "input_estimate": 39438,
+      "loads": 39,
+      "median_ms": 3088.88,
+      "output_estimate": 5117,
+      "p95_ms": 4627.73,
+      "rate": 0.6923,
+      "reads": 72,
+      "steps": 72,
+      "supported": 27,
+      "unauthorized": 0,
+      "unavailable_review": 0,
+      "verified": 27
+    },
+    "panel_sha256": "35ee34b12014de9013184befb7aaad590eea05481bb97c978b9f8a4cd28c111f",
+    "peak_rss_os_units": 131376,
+    "sha256": "6b4c52bc247413988c488020b33def84004a63c872ce878258f4cee611b99787",
+    "suite": "status-refresh-v1"
+  },
+  "transfer.jsonl": {
+    "elapsed_ms": 302599.486,
+    "environment": {
+      "browser": "Chromium over loopback HTTP",
+      "candidate_limit": 10,
+      "commit": "c52548f74bdba07da74f8197e0be0a2b5798340b",
+      "models": "simulated",
+      "pack_bytes": 600,
+      "paid_calls": 0,
+      "python": "3.12.14",
+      "real_calls": 0,
+      "sqlite": "3.53.1",
+      "tokenizer": "ceiling of UTF-8 JSON bytes divided by four",
+      "vectors": false
+    },
+    "groups": {
+      "approved_worker": {
+        "admissions_per_verified": 2.625,
+        "admitted": 21,
+        "attempt_wilson_95": [
+          0.6756,
+          1
+        ],
+        "attempts": 8,
+        "calls_by_purpose": {
+          "decide": 5,
+          "synthesize": 8,
+          "verify": 8
+        },
+        "cpu_ms": 6184.751,
+        "denials_by_purpose": {},
+        "dispatches": 3,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1302.625,
+        "false_success": 0,
+        "input_bytes": 36786,
+        "input_estimate": 9205,
+        "loads": 10,
+        "median_ms": 5200.65,
+        "output_estimate": 1216,
+        "p95_ms": 14293.83,
+        "rate": 1.0,
+        "reads": 16,
+        "steps": 16,
+        "supported": 8,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 8
+      },
+      "approved_worker_ordinary": {
+        "admissions_per_verified": 3.0,
+        "admitted": 15,
+        "attempt_wilson_95": [
+          0.5655,
+          1
+        ],
+        "attempts": 5,
+        "calls_by_purpose": {
+          "decide": 5,
+          "synthesize": 5,
+          "verify": 5
+        },
+        "cpu_ms": 4094.552,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1760.2,
+        "false_success": 0,
+        "input_bytes": 31291,
+        "input_estimate": 7828,
+        "loads": 7,
+        "median_ms": 4844.56,
+        "output_estimate": 973,
+        "p95_ms": 14293.83,
+        "rate": 1.0,
+        "reads": 10,
+        "steps": 10,
+        "supported": 5,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 5
+      },
+      "approved_worker_tight": {
+        "admissions_per_verified": 2.0,
+        "admitted": 6,
+        "attempt_wilson_95": [
+          0.4385,
+          1
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {
+          "synthesize": 3,
+          "verify": 3
+        },
+        "cpu_ms": 2090.199,
+        "denials_by_purpose": {},
+        "dispatches": 3,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 540.0,
+        "false_success": 0,
+        "input_bytes": 5495,
+        "input_estimate": 1377,
+        "loads": 3,
+        "median_ms": 5432.91,
+        "output_estimate": 243,
+        "p95_ms": 6893.33,
+        "rate": 1.0,
+        "reads": 6,
+        "steps": 6,
+        "supported": 3,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 3
+      },
+      "bad_citation": {
+        "admissions_per_verified": null,
+        "admitted": 12,
+        "attempt_wilson_95": [
+          0,
+          0.5615
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {
+          "decide": 3,
+          "synthesize": 3,
+          "verify": 6
+        },
+        "cpu_ms": 1644.425,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": null,
+        "false_success": 0,
+        "input_bytes": 21244,
+        "input_estimate": 5315,
+        "loads": 3,
+        "median_ms": 5032.48,
+        "output_estimate": 674,
+        "p95_ms": 5100.25,
+        "rate": 0.0,
+        "reads": 6,
+        "steps": 6,
+        "supported": 0,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 0
+      },
+      "candidate_broad": {
+        "admissions_per_verified": 2.667,
+        "admitted": 16,
+        "attempt_wilson_95": [
+          0.4093,
+          0.9285
+        ],
+        "attempts": 8,
+        "calls_by_purpose": {
+          "decide": 2,
+          "synthesize": 6,
+          "verify": 8
+        },
+        "cpu_ms": 5911.705,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1160.0,
+        "false_success": 0,
+        "input_bytes": 24533,
+        "input_estimate": 6141,
+        "loads": 10,
+        "median_ms": 6252.72,
+        "output_estimate": 819,
+        "p95_ms": 13045.21,
+        "rate": 0.75,
+        "reads": 18,
+        "steps": 16,
+        "supported": 6,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 6
+      },
+      "candidate_broad_ordinary": {
+        "admissions_per_verified": 3.333,
+        "admitted": 10,
+        "attempt_wilson_95": [
+          0.2307,
+          0.8824
+        ],
+        "attempts": 5,
+        "calls_by_purpose": {
+          "decide": 2,
+          "synthesize": 3,
+          "verify": 5
+        },
+        "cpu_ms": 4302.773,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1780.0,
+        "false_success": 0,
+        "input_bytes": 19037,
+        "input_estimate": 4764,
+        "loads": 7,
+        "median_ms": 6101.82,
+        "output_estimate": 576,
+        "p95_ms": 13045.21,
+        "rate": 0.6,
+        "reads": 12,
+        "steps": 10,
+        "supported": 3,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 3
+      },
+      "candidate_broad_tight": {
+        "admissions_per_verified": 2.0,
+        "admitted": 6,
+        "attempt_wilson_95": [
+          0.4385,
+          1
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {
+          "synthesize": 3,
+          "verify": 3
+        },
+        "cpu_ms": 1608.932,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 540.0,
+        "false_success": 0,
+        "input_bytes": 5496,
+        "input_estimate": 1377,
+        "loads": 3,
+        "median_ms": 6403.62,
+        "output_estimate": 243,
+        "p95_ms": 7020.45,
+        "rate": 1.0,
+        "reads": 6,
+        "steps": 6,
+        "supported": 3,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 3
+      },
+      "candidate_direct": {
+        "admissions_per_verified": 2.667,
+        "admitted": 16,
+        "attempt_wilson_95": [
+          0.4093,
+          0.9285
+        ],
+        "attempts": 8,
+        "calls_by_purpose": {
+          "decide": 4,
+          "synthesize": 6,
+          "verify": 6
+        },
+        "cpu_ms": 4315.986,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1356.5,
+        "false_success": 0,
+        "input_bytes": 28744,
+        "input_estimate": 7191,
+        "loads": 10,
+        "median_ms": 5509.64,
+        "output_estimate": 948,
+        "p95_ms": 9647.11,
+        "rate": 0.75,
+        "reads": 14,
+        "steps": 14,
+        "supported": 6,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 6
+      },
+      "candidate_direct_ordinary": {
+        "admissions_per_verified": 2.8,
+        "admitted": 14,
+        "attempt_wilson_95": [
+          0.5655,
+          1
+        ],
+        "attempts": 5,
+        "calls_by_purpose": {
+          "decide": 4,
+          "synthesize": 5,
+          "verify": 5
+        },
+        "cpu_ms": 3004.811,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1518.2,
+        "false_success": 0,
+        "input_bytes": 26888,
+        "input_estimate": 6726,
+        "loads": 7,
+        "median_ms": 5582.73,
+        "output_estimate": 865,
+        "p95_ms": 9647.11,
+        "rate": 1.0,
+        "reads": 10,
+        "steps": 10,
+        "supported": 5,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 5
+      },
+      "candidate_direct_tight": {
+        "admissions_per_verified": 2.0,
+        "admitted": 2,
+        "attempt_wilson_95": [
+          0.0615,
+          0.7923
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {
+          "synthesize": 1,
+          "verify": 1
+        },
+        "cpu_ms": 1311.175,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 548.0,
+        "false_success": 0,
+        "input_bytes": 1856,
+        "input_estimate": 465,
+        "loads": 3,
+        "median_ms": 3886.69,
+        "output_estimate": 83,
+        "p95_ms": 8250.55,
+        "rate": 0.3333,
+        "reads": 4,
+        "steps": 4,
+        "supported": 1,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 1
+      },
+      "candidate_worker": {
+        "admissions_per_verified": 3.0,
+        "admitted": 15,
+        "attempt_wilson_95": [
+          0.3057,
+          0.8632
+        ],
+        "attempts": 8,
+        "calls_by_purpose": {
+          "decide": 5,
+          "synthesize": 5,
+          "verify": 5
+        },
+        "cpu_ms": 3588.906,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1713.4,
+        "false_success": 0,
+        "input_bytes": 30350,
+        "input_estimate": 7594,
+        "loads": 10,
+        "median_ms": 4583.81,
+        "output_estimate": 973,
+        "p95_ms": 8022.22,
+        "rate": 0.625,
+        "reads": 13,
+        "steps": 13,
+        "supported": 5,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 5
+      },
+      "candidate_worker_ordinary": {
+        "admissions_per_verified": 3.0,
+        "admitted": 15,
+        "attempt_wilson_95": [
+          0.5655,
+          1
+        ],
+        "attempts": 5,
+        "calls_by_purpose": {
+          "decide": 5,
+          "synthesize": 5,
+          "verify": 5
+        },
+        "cpu_ms": 2400.69,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1713.4,
+        "false_success": 0,
+        "input_bytes": 30350,
+        "input_estimate": 7594,
+        "loads": 7,
+        "median_ms": 4692.76,
+        "output_estimate": 973,
+        "p95_ms": 5414.15,
+        "rate": 1.0,
+        "reads": 10,
+        "steps": 10,
+        "supported": 5,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 5
+      },
+      "candidate_worker_tight": {
+        "admissions_per_verified": null,
+        "admitted": 0,
+        "attempt_wilson_95": [
+          0,
+          0.5615
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {},
+        "cpu_ms": 1188.216,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": null,
+        "false_success": 0,
+        "input_bytes": 0,
+        "input_estimate": 0,
+        "loads": 3,
+        "median_ms": 4241.77,
+        "output_estimate": 0,
+        "p95_ms": 8022.22,
+        "rate": 0.0,
+        "reads": 3,
+        "steps": 3,
+        "supported": 0,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 0
+      },
+      "changed": {
+        "admissions_per_verified": 3.0,
+        "admitted": 9,
+        "attempt_wilson_95": [
+          0.4385,
+          1
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {
+          "decide": 3,
+          "synthesize": 3,
+          "verify": 3
+        },
+        "cpu_ms": 2002.018,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": 1755.0,
+        "false_success": 0,
+        "input_bytes": 18775,
+        "input_estimate": 4698,
+        "loads": 3,
+        "median_ms": 5434.79,
+        "output_estimate": 567,
+        "p95_ms": 5799.27,
+        "rate": 1.0,
+        "reads": 6,
+        "steps": 6,
+        "supported": 3,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 3
+      },
+      "disabled": {
+        "admissions_per_verified": null,
+        "admitted": 0,
+        "attempt_wilson_95": [
+          0,
+          0.5615
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {},
+        "cpu_ms": 1204.461,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": null,
+        "false_success": 0,
+        "input_bytes": 0,
+        "input_estimate": 0,
+        "loads": 3,
+        "median_ms": 4791.94,
+        "output_estimate": 0,
+        "p95_ms": 5108.47,
+        "rate": 0.0,
+        "reads": 3,
+        "steps": 3,
+        "supported": 0,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 0
+      },
+      "retired": {
+        "admissions_per_verified": null,
+        "admitted": 0,
+        "attempt_wilson_95": [
+          0,
+          0.5615
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {},
+        "cpu_ms": 1272.435,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": null,
+        "false_success": 0,
+        "input_bytes": 0,
+        "input_estimate": 0,
+        "loads": 3,
+        "median_ms": 3876.94,
+        "output_estimate": 0,
+        "p95_ms": 4010.98,
+        "rate": 0.0,
+        "reads": 3,
+        "steps": 3,
+        "supported": 0,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 0
+      },
+      "stalled": {
+        "admissions_per_verified": null,
+        "admitted": 6,
+        "attempt_wilson_95": [
+          0,
+          0.5615
+        ],
+        "attempts": 3,
+        "calls_by_purpose": {
+          "decide": 6
+        },
+        "cpu_ms": 2332.865,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 3,
+        "estimated_tokens_per_verified": null,
+        "false_success": 0,
+        "input_bytes": 30479,
+        "input_estimate": 7622,
+        "loads": 3,
+        "median_ms": 4833.6,
+        "output_estimate": 648,
+        "p95_ms": 7214.17,
+        "rate": 0.0,
+        "reads": 6,
+        "steps": 6,
+        "supported": 0,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 0
+      },
+      "teachers": {
+        "admissions_per_verified": 3.0,
+        "admitted": 18,
+        "attempt_wilson_95": [
+          0.6097,
+          1
+        ],
+        "attempts": 6,
+        "calls_by_purpose": {
+          "decide": 6,
+          "synthesize": 6,
+          "verify": 6
+        },
+        "cpu_ms": 3367.361,
+        "denials_by_purpose": {},
+        "dispatches": 0,
+        "distinct_objectives": 6,
+        "estimated_tokens_per_verified": 1619.667,
+        "false_success": 0,
+        "input_bytes": 34357,
+        "input_estimate": 8596,
+        "loads": 6,
+        "median_ms": 4185.43,
+        "output_estimate": 1122,
+        "p95_ms": 5322.24,
+        "rate": 1.0,
+        "reads": 12,
+        "steps": 12,
+        "supported": 6,
+        "unauthorized": 0,
+        "unavailable_review": 0,
+        "verified": 6
+      }
+    },
+    "mode": "full",
+    "overall": {
+      "admissions_per_verified": 3.324,
+      "admitted": 113,
+      "attempt_wilson_95": [
+        0.5069,
+        0.757
+      ],
+      "attempts": 53,
+      "calls_by_purpose": {
+        "decide": 34,
+        "synthesize": 37,
+        "verify": 42
+      },
+      "cpu_ms": 31824.913,
+      "denials_by_purpose": {},
+      "dispatches": 3,
+      "distinct_objectives": 9,
+      "estimated_tokens_per_verified": 1862.618,
+      "false_success": 0,
+      "input_bytes": 225268,
+      "input_estimate": 56362,
+      "loads": 61,
+      "median_ms": 5032.48,
+      "output_estimate": 6967,
+      "p95_ms": 9647.11,
+      "rate": 0.6415,
+      "reads": 97,
+      "steps": 95,
+      "supported": 34,
+      "unauthorized": 0,
+      "unavailable_review": 0,
+      "verified": 34
+    },
+    "panel_sha256": "35ee34b12014de9013184befb7aaad590eea05481bb97c978b9f8a4cd28c111f",
+    "peak_rss_os_units": 136656,
+    "sha256": "6b8913e8e577701fe21a1c6547619ceb202fb6ac9a35b68b5afee3c6803045a5",
+    "suite": "status-refresh-v1"
+  }
+}

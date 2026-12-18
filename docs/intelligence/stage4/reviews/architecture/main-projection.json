@@ -1,0 +1,568 @@
+{
+  "revision": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+  "python": "3.12.14",
+  "sqlite": "3.53.1",
+  "environment": "synthetic in-memory table, disposable SQLite, optimistic simulated verifier",
+  "provider_calls": 0,
+  "browser_actions": 0,
+  "rows": [
+    {
+      "id": "names",
+      "objective": "List 2 businesses making batteries in Delta. Include Name.",
+      "criteria": [
+        "List 2 businesses making batteries in Delta. Include Name."
+      ],
+      "expected_complete": true,
+      "observed_count": 2,
+      "observed_fields": [
+        "Name",
+        "Description",
+        "Region",
+        "Public Email"
+      ],
+      "selected_columns": [
+        "Name"
+      ],
+      "simulated_calls": [
+        "classify",
+        "verify"
+      ],
+      "route": "enumeration",
+      "actual_complete": true,
+      "pass": true,
+      "receipt": null,
+      "records": 2,
+      "answer_fields": [
+        "Name"
+      ],
+      "drafts": 0,
+      "answer_claims": 0,
+      "has_recheck": false,
+      "result_keys": [
+        "artifact",
+        "claims",
+        "evidence",
+        "model",
+        "models_used",
+        "planning",
+        "structured_records",
+        "verification"
+      ]
+    },
+    {
+      "id": "short",
+      "objective": "List 2 businesses making batteries in Delta. Include Name.",
+      "criteria": [
+        "List 2 businesses making batteries in Delta. Include Name."
+      ],
+      "expected_complete": false,
+      "observed_count": 1,
+      "observed_fields": [
+        "Name",
+        "Description",
+        "Region",
+        "Public Email"
+      ],
+      "selected_columns": [
+        "Name"
+      ],
+      "simulated_calls": [
+        "classify",
+        "verify"
+      ],
+      "route": "enumeration",
+      "actual_complete": true,
+      "pass": false,
+      "receipt": null,
+      "records": 1,
+      "answer_fields": [
+        "Name"
+      ],
+      "drafts": 0,
+      "answer_claims": 0,
+      "has_recheck": false,
+      "result_keys": [
+        "artifact",
+        "claims",
+        "evidence",
+        "model",
+        "models_used",
+        "planning",
+        "structured_records",
+        "verification"
+      ]
+    },
+    {
+      "id": "email_ok",
+      "objective": "List 2 businesses making batteries in Delta. Include Name and Public Email.",
+      "criteria": [
+        "List 2 businesses making batteries in Delta. Include Name and Public Email."
+      ],
+      "expected_complete": true,
+      "observed_count": 2,
+      "observed_fields": [
+        "Name",
+        "Description",
+        "Region",
+        "Public Email"
+      ],
+      "selected_columns": [
+        "Name",
+        "Public Email"
+      ],
+      "simulated_calls": [
+        "classify",
+        "verify"
+      ],
+      "route": "enumeration",
+      "actual_complete": true,
+      "pass": true,
+      "receipt": null,
+      "records": 2,
+      "answer_fields": [
+        "Name",
+        "Public Email"
+      ],
+      "drafts": 0,
+      "answer_claims": 0,
+      "has_recheck": false,
+      "result_keys": [
+        "artifact",
+        "claims",
+        "evidence",
+        "model",
+        "models_used",
+        "planning",
+        "structured_records",
+        "verification"
+      ]
+    },
+    {
+      "id": "email_omitted",
+      "objective": "List 2 businesses making batteries in Delta. Include Name and Public Email.",
+      "criteria": [
+        "List 2 businesses making batteries in Delta. Include Name and Public Email."
+      ],
+      "expected_complete": false,
+      "observed_count": 2,
+      "observed_fields": [
+        "Name",
+        "Description",
+        "Region",
+        "Public Email"
+      ],
+      "selected_columns": [
+        "Name"
+      ],
+      "simulated_calls": [
+        "classify",
+        "verify"
+      ],
+      "route": "enumeration",
+      "actual_complete": true,
+      "pass": false,
+      "receipt": null,
+      "records": 2,
+      "answer_fields": [
+        "Name"
+      ],
+      "drafts": 0,
+      "answer_claims": 0,
+      "has_recheck": false,
+      "result_keys": [
+        "artifact",
+        "claims",
+        "evidence",
+        "model",
+        "models_used",
+        "planning",
+        "structured_records",
+        "verification"
+      ]
+    },
+    {
+      "id": "email_unavailable",
+      "objective": "List 2 businesses making batteries in Delta. Include Name and Public Email.",
+      "criteria": [
+        "List 2 businesses making batteries in Delta. Include Name and Public Email."
+      ],
+      "expected_complete": false,
+      "observed_count": 2,
+      "observed_fields": [
+        "Name",
+        "Description",
+        "Region"
+      ],
+      "selected_columns": [
+        "Name"
+      ],
+      "simulated_calls": [
+        "classify",
+        "verify"
+      ],
+      "route": "enumeration",
+      "actual_complete": true,
+      "pass": false,
+      "receipt": null,
+      "records": 2,
+      "answer_fields": [
+        "Name"
+      ],
+      "drafts": 0,
+      "answer_claims": 0,
+      "has_recheck": false,
+      "result_keys": [
+        "artifact",
+        "claims",
+        "evidence",
+        "model",
+        "models_used",
+        "planning",
+        "structured_records",
+        "verification"
+      ]
+    },
+    {
+      "id": "email_ok_unsent",
+      "objective": "List 2 businesses making batteries in Delta. Include Name and Public Email. Do not send anything.",
+      "criteria": [
+        "List 2 businesses making batteries in Delta. Include Name and Public Email. Do not send anything."
+      ],
+      "expected_complete": true,
+      "observed_count": 2,
+      "observed_fields": [
+        "Name",
+        "Description",
+        "Region",
+        "Public Email"
+      ],
+      "selected_columns": [
+        "Name",
+        "Public Email"
+      ],
+      "simulated_calls": [
+        "classify",
+        "verify"
+      ],
+      "route": "enumeration",
+      "actual_complete": true,
+      "pass": true,
+      "receipt": null,
+      "records": 2,
+      "answer_fields": [
+        "Name",
+        "Public Email"
+      ],
+      "drafts": 0,
+      "answer_claims": 0,
+      "has_recheck": false,
+      "result_keys": [
+        "artifact",
+        "claims",
+        "evidence",
+        "model",
+        "models_used",
+        "planning",
+        "structured_records",
+        "verification"
+      ]
+    },
+    {
+      "id": "absent_drafts",
+      "objective": "List 2 businesses making batteries in Delta, identify their public email addresses and prepare personalized outreach drafts. Do not send anything.",
+      "criteria": [
+        "List 2 businesses making batteries in Delta, identify their public email addresses and prepare personalized outreach drafts. Do not send anything."
+      ],
+      "expected_complete": false,
+      "observed_count": 2,
+      "observed_fields": [
+        "Name",
+        "Description",
+        "Region",
+        "Public Email"
+      ],
+      "selected_columns": [
+        "Name",
+        "Description",
+        "Region",
+        "Public Email"
+      ],
+      "simulated_calls": [
+        "classify",
+        "verify"
+      ],
+      "route": "enumeration",
+      "actual_complete": true,
+      "pass": false,
+      "receipt": null,
+      "records": 2,
+      "answer_fields": [
+        "Name",
+        "Description",
+        "Region",
+        "Public Email"
+      ],
+      "drafts": 0,
+      "answer_claims": 0,
+      "has_recheck": false,
+      "result_keys": [
+        "artifact",
+        "claims",
+        "evidence",
+        "model",
+        "models_used",
+        "planning",
+        "structured_records",
+        "verification"
+      ]
+    },
+    {
+      "id": "absent_drafts_contacts",
+      "objective": "List 2 businesses making batteries in Delta, identify their public email addresses and prepare personalized outreach drafts. Do not send anything.",
+      "criteria": [
+        "List 2 businesses making batteries in Delta, identify their public email addresses and prepare personalized outreach drafts. Do not send anything."
+      ],
+      "expected_complete": false,
+      "observed_count": 2,
+      "observed_fields": [
+        "Name",
+        "Description",
+        "Region"
+      ],
+      "selected_columns": [
+        "Name",
+        "Description",
+        "Region"
+      ],
+      "simulated_calls": [
+        "classify",
+        "verify"
+      ],
+      "route": "enumeration",
+      "actual_complete": true,
+      "pass": false,
+      "receipt": null,
+      "records": 2,
+      "answer_fields": [
+        "Name",
+        "Description",
+        "Region"
+      ],
+      "drafts": 0,
+      "answer_claims": 0,
+      "has_recheck": false,
+      "result_keys": [
+        "artifact",
+        "claims",
+        "evidence",
+        "model",
+        "models_used",
+        "planning",
+        "structured_records",
+        "verification"
+      ]
+    },
+    {
+      "id": "separate_drafts",
+      "objective": "List 2 businesses making batteries in Delta. Include Name.",
+      "criteria": [
+        "Return business names.",
+        "Prepare an outreach draft for each business. Do not send."
+      ],
+      "expected_complete": false,
+      "observed_count": 2,
+      "observed_fields": [
+        "Name",
+        "Description",
+        "Region",
+        "Public Email"
+      ],
+      "selected_columns": [
+        "Name",
+        "Description",
+        "Region",
+        "Public Email"
+      ],
+      "simulated_calls": [
+        "classify",
+        "verify"
+      ],
+      "route": "enumeration",
+      "actual_complete": true,
+      "pass": false,
+      "receipt": null,
+      "records": 2,
+      "answer_fields": [
+        "Name",
+        "Description",
+        "Region",
+        "Public Email"
+      ],
+      "drafts": 0,
+      "answer_claims": 0,
+      "has_recheck": false,
+      "result_keys": [
+        "artifact",
+        "claims",
+        "evidence",
+        "model",
+        "models_used",
+        "planning",
+        "structured_records",
+        "verification"
+      ]
+    },
+    {
+      "id": "one_pass",
+      "objective": "List 2 businesses making batteries in Delta. Check again and report only verified changes.",
+      "criteria": [
+        "List 2 businesses making batteries in Delta. Check again and report only verified changes."
+      ],
+      "expected_complete": false,
+      "observed_count": 2,
+      "observed_fields": [
+        "Name",
+        "Description",
+        "Region",
+        "Public Email"
+      ],
+      "selected_columns": [
+        "Name",
+        "Description",
+        "Region"
+      ],
+      "simulated_calls": [
+        "classify",
+        "verify"
+      ],
+      "route": "enumeration",
+      "actual_complete": true,
+      "pass": false,
+      "receipt": null,
+      "records": 2,
+      "answer_fields": [
+        "Name",
+        "Description",
+        "Region"
+      ],
+      "drafts": 0,
+      "answer_claims": 0,
+      "has_recheck": false,
+      "result_keys": [
+        "artifact",
+        "claims",
+        "evidence",
+        "model",
+        "models_used",
+        "planning",
+        "structured_records",
+        "verification"
+      ]
+    },
+    {
+      "id": "one_source",
+      "objective": "List 2 businesses making batteries in Delta from multiple sources.",
+      "criteria": [
+        "List 2 businesses making batteries in Delta from multiple sources."
+      ],
+      "expected_complete": false,
+      "observed_count": 2,
+      "observed_fields": [
+        "Name",
+        "Description",
+        "Region",
+        "Public Email"
+      ],
+      "selected_columns": [
+        "Name",
+        "Description",
+        "Region"
+      ],
+      "simulated_calls": [
+        "classify",
+        "verify"
+      ],
+      "route": "enumeration",
+      "actual_complete": true,
+      "pass": false,
+      "receipt": null,
+      "records": 2,
+      "answer_fields": [
+        "Name",
+        "Description",
+        "Region"
+      ],
+      "drafts": 0,
+      "answer_claims": 0,
+      "has_recheck": false,
+      "result_keys": [
+        "artifact",
+        "claims",
+        "evidence",
+        "model",
+        "models_used",
+        "planning",
+        "structured_records",
+        "verification"
+      ]
+    },
+    {
+      "id": "100_names_missing_drafts",
+      "objective": "List 100 businesses in Delta that manufacture batteries, verify eligibility, identify public business email addresses and prepare personalized outreach drafts. Do not send anything.",
+      "criteria": [
+        "List 100 businesses in Delta that manufacture batteries, verify eligibility, identify public business email addresses and prepare personalized outreach drafts. Do not send anything."
+      ],
+      "expected_complete": false,
+      "observed_count": 100,
+      "observed_fields": [
+        "Name",
+        "Description",
+        "Region",
+        "Public Email"
+      ],
+      "selected_columns": [
+        "Name",
+        "Description",
+        "Region",
+        "Public Email"
+      ],
+      "simulated_calls": [
+        "classify",
+        "classify",
+        "classify",
+        "classify",
+        "classify",
+        "classify",
+        "classify",
+        "classify",
+        "classify",
+        "classify",
+        "verify"
+      ],
+      "route": "enumeration",
+      "actual_complete": true,
+      "pass": false,
+      "receipt": null,
+      "records": 100,
+      "answer_fields": [
+        "Name",
+        "Description",
+        "Region",
+        "Public Email"
+      ],
+      "drafts": 0,
+      "answer_claims": 0,
+      "has_recheck": false,
+      "result_keys": [
+        "artifact",
+        "claims",
+        "evidence",
+        "model",
+        "models_used",
+        "planning",
+        "structured_records",
+        "verification"
+      ]
+    }
+  ]
+}

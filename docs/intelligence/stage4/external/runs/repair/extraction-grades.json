@@ -1,0 +1,1492 @@
+{
+  "revision": "8429cb67c0a97cca587f8d4e71bab4bb8ab8271c",
+  "python": "3.12.14",
+  "playwright": "1.56.0",
+  "chromium": "141.0.7390.37",
+  "summary": {
+    "docs": {
+      "runs": 3,
+      "pages": 3,
+      "exact_rows": 60,
+      "exact_fields": 180,
+      "median_worker_s": 12.586,
+      "worker_total_s": 33.413,
+      "median_navigation_ms": 8074.66,
+      "p95_navigation_ms": 8421.76,
+      "rows_per_worker_s": 1.796,
+      "exports_matched": 6
+    },
+    "books": {
+      "runs": 3,
+      "pages": 6,
+      "exact_rows": 96,
+      "exact_fields": 480,
+      "median_worker_s": 8.751,
+      "worker_total_s": 33.864,
+      "median_navigation_ms": 1616.08,
+      "p95_navigation_ms": 2415.04,
+      "rows_per_worker_s": 2.835,
+      "exports_matched": 6
+    },
+    "quotes": {
+      "runs": 3,
+      "pages": 6,
+      "exact_rows": 42,
+      "exact_fields": 126,
+      "median_worker_s": 7.578,
+      "worker_total_s": 23.344,
+      "median_navigation_ms": 1008.67,
+      "p95_navigation_ms": 1323.33,
+      "rows_per_worker_s": 1.799,
+      "exports_matched": 6
+    },
+    "all": {
+      "runs": 9,
+      "pages": 15,
+      "exact_rows": 198,
+      "exact_fields": 786,
+      "median_worker_s": 8.74,
+      "worker_total_s": 90.621,
+      "median_navigation_ms": 1421.0,
+      "p95_navigation_ms": 8421.76,
+      "rows_per_worker_s": 2.185,
+      "exports_matched": 18
+    }
+  },
+  "inputs": {
+    "books": {
+      "pages": [
+        {
+          "url": "https://books.toscrape.com/catalogue/category/books/mystery_3/index.html",
+          "status": 200,
+          "at": "2026-12-18T02:08:40.773+00:00",
+          "sha256": "ff899bea5c8806ecd24542d7a195899ad46eeb9a12d4fbfc79a9ed6be9faf2a2",
+          "http_s": 1.063,
+          "records": 20
+        },
+        {
+          "url": "https://books.toscrape.com/catalogue/category/books/mystery_3/page-2.html",
+          "status": 200,
+          "at": "2026-12-18T02:08:43.233+00:00",
+          "sha256": "00282ec4839bd2a3c5f1e70e01d8bb61ce80aa66ff0dce913e3ba842e603d6a3",
+          "http_s": 0.451,
+          "records": 12
+        }
+      ],
+      "field_names": [
+        "title",
+        "product_url",
+        "price",
+        "stock",
+        "rating"
+      ],
+      "record_hashes": [
+        "0213c9e2d751697366b5052ee1e3d28e0eb86e364ec3a97f0ebde423915306f8",
+        "07acfba5a3de3cd5fcc53b3e437b3c1640b8ca31277a1e54b6ea6c46a44426c1",
+        "13a331cd98a081a8da05b20911506a02e68d9b2cc22dac57f2a6a8dbd0f4a3ab",
+        "235cab405f38c953ba6a1bd511fc095a3eede2eb44cb41d0819a86978ba701ac",
+        "2a80607f6dfcf71cd2bd88dcace4ea8424e80dea4d2b9b76cf6baaf25f2f0855",
+        "303fee409e833188c3eb0c4e53e47605f25d2c2f8a67edec92253a4eeec5b28f",
+        "30fd4008db373671f01c9d4a33b32b119681bfea86e35975ba5f4f33011fdff9",
+        "31c2e0888948abb7ceb7a9a1ff47212c00b6ef42012500b41304c0994fa908d1",
+        "32fd093885f4d68e1aa1d0859657e2ec7a345fe7f3e270215c5624c2a4237e56",
+        "37fb584e26b83f33ca6e246a5904145f1e2ab091827bdc81e8f69f4da6ffd5e6",
+        "46a695aa53aaf7e3fa6987c04089381a8c3699889f8f4daf9258100e7735e601",
+        "4890170783423970a11266b9dae47a2782a431274ace5d6e2c3e8c9ec34cabd3",
+        "4a59f1f96471e52ca7fa210e0071d575475e61f8300c8308643958cf3b5c95a9",
+        "4d0888a1aad361d9648014d64fabc97e08ba3042e4ce7ea6c81dbe01c9835f1f",
+        "5cbb000b3d47d811d6d2a2fabe4efa3b38b32b6e9167fa35b5adcb3347d47566",
+        "6395d08d4e54894c368576f415ca3af4c131d1a664b4987ce411522be96421c7",
+        "64c21ea637146fc837782782f9ab5e0d1f61fad5ae8a250ff94dc9abd0289e25",
+        "79b5490bc18f6b960cf0299a21def24cb5f444efe59b3e9ab797a0f7580b0d17",
+        "7ed3c6ab7fc52b4c2c3c1810d3d6f5ce3c1ccf02725b2e847dee7eec59bf091b",
+        "841fec6b4b12645c6b413b64551fc2b3959ff37114bf24eff1517ab91afd95cf",
+        "9153412ca9d5de73a7c1bb46ba09e15eddbf8d97393e84043bc149cffe2916b5",
+        "92598a82f3a50a3dae3da1d62961f86d98ccdfdd429ef76cbdc936a89de49c90",
+        "946e9ff07f4ba4b5c06017638fc07107b1ce12612e6a28a220cf6bdd7234b880",
+        "9b935322439978e51cc0158bc52fde1fb046b4db90aee078b5ae6520994c0f08",
+        "9d876a6c659b86d66c908aaf0ec4ed85dfee03609428cdf32dcdcc46312f21b2",
+        "a91ff425275c2f80b341c67360e93d9f36282b3b151165092e366cb94d032048",
+        "ae4eb0c3be2c59f17eb955ba966861c130b19ed84b03c1ef06ec99d730880a05",
+        "ba298a9f554dd01bd246d85e2eec9ade35b2e8b69f781438eb0feb9ccae6c917",
+        "baea5e4c905d9bcc237b18258139686a1efbd469c7dd97ceb359757a88b2dc52",
+        "bde508b32d9528f0b459adf49dd5d0789c18409e3c67971a7963ac78dee8ee4e",
+        "c862c6a1647ea692e51f4a0abc57edb158116ed52e86190bd99c0cce4f4cf7ff",
+        "cdf52b75d752a0c148e8b705a6ca0be0ade17151d03619152a2393e93309aaa0"
+      ],
+      "recheck": [
+        {
+          "url": "https://books.toscrape.com/catalogue/category/books/mystery_3/index.html",
+          "sha256": "ff899bea5c8806ecd24542d7a195899ad46eeb9a12d4fbfc79a9ed6be9faf2a2",
+          "at": "2026-12-18T02:16:20.962+00:00",
+          "status": 200
+        },
+        {
+          "url": "https://books.toscrape.com/catalogue/category/books/mystery_3/page-2.html",
+          "sha256": "00282ec4839bd2a3c5f1e70e01d8bb61ce80aa66ff0dce913e3ba842e603d6a3",
+          "at": "2026-12-18T02:16:23.331+00:00",
+          "status": 200
+        }
+      ],
+      "content_hash_unchanged": true,
+      "reference_rows_unchanged": true
+    },
+    "quotes": {
+      "pages": [
+        {
+          "url": "https://quotes.toscrape.com/tag/love/",
+          "status": 200,
+          "at": "2026-12-18T02:08:43.813+00:00",
+          "sha256": "6c41b36fc2b5757f1d3635c830b5e3e066a24e95ceb067f3c20ec6388cf81003",
+          "http_s": 0.567,
+          "records": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/tag/love/page/2/",
+          "status": 200,
+          "at": "2026-12-18T02:08:46.413+00:00",
+          "sha256": "ecb9a7494a3c4a37eac5d004e5b0abbf37f39b1306e6c0cba06812a78deae300",
+          "http_s": 0.584,
+          "records": 4
+        }
+      ],
+      "field_names": [
+        "quote",
+        "author",
+        "profile"
+      ],
+      "record_hashes": [
+        "165bf8c139288b6ae3cc64670da61b247c0efa4f0bc96ad38fd3e34b511054f8",
+        "1a8f1dbe4bce1e1e6113770972a540893f64e8b0110f73a605c87eaa460c5b9c",
+        "3ec515e342d83a40fe3b51a0f101b0f6f2034bcbfa8362e7b542dbaf0091dc3e",
+        "54526d5808b677408b1ac2e48ce9a012324c45c9c7297dcb1be6959e097c7b43",
+        "694448713c443867b02032cd946ba173b1f695ceb8a367065beb4dc71dcee4d3",
+        "884180a5ebb0752f9ed121792c4200aa659083251f4041fa9689d64358c70e07",
+        "89ad7e053a5824e34d57360cd4f9146fd318d15d80523b675a9ef1ddb6efa45e",
+        "8e02bcebf2286d97c7faa505e1f5b8e21823fa7061a940de1276de486651c0cb",
+        "a0108947b631fd5b35514789105e549b0437537c419420c0817e2f12beb1f748",
+        "afcbfbf553b83413b22bd9f46c872d4d00d3f6a3a8068153d7cb9c897207d524",
+        "bc5a2006be9c555ca6c30a4b403720367bceaf8404f1ce098547d41dbbe4819a",
+        "c92d0c1b04400cbb96551f3e449eacfda12d23512a13d2d91d4393a6c9fad2a1",
+        "fdae4a134e8fcd83ae663b1b2615c8180ff3c8d56b36e766e7797ae56fde077c",
+        "ffe771a6362d6066578f352b1870780dba5033c67e4440f829e1a6213ba47c33"
+      ],
+      "recheck": [
+        {
+          "url": "https://quotes.toscrape.com/tag/love/",
+          "sha256": "6c41b36fc2b5757f1d3635c830b5e3e066a24e95ceb067f3c20ec6388cf81003",
+          "at": "2026-12-18T02:16:23.589+00:00",
+          "status": 200
+        },
+        {
+          "url": "https://quotes.toscrape.com/tag/love/page/2/",
+          "sha256": "ecb9a7494a3c4a37eac5d004e5b0abbf37f39b1306e6c0cba06812a78deae300",
+          "at": "2026-12-18T02:16:25.833+00:00",
+          "status": 200
+        }
+      ],
+      "content_hash_unchanged": true,
+      "reference_rows_unchanged": true
+    },
+    "book": {
+      "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+      "status": 200,
+      "at": "2026-12-18T02:08:46.856+00:00",
+      "sha256": "a6e572bec156bf80ff3149b89b6d218cdcf8866ccc26ccf69a5431db8e142c6a",
+      "http_s": 0.44,
+      "facts": {
+        "UPC": "a897fe39b1053632",
+        "Product Type": "Books",
+        "Price (excl. tax)": "£51.77",
+        "Price (incl. tax)": "£51.77",
+        "Tax": "£0.00",
+        "Availability": "In stock (22 available)",
+        "Number of reviews": "0"
+      },
+      "recheck": [
+        {
+          "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+          "sha256": "a6e572bec156bf80ff3149b89b6d218cdcf8866ccc26ccf69a5431db8e142c6a",
+          "at": "2026-12-18T02:16:25.981+00:00",
+          "status": 200
+        }
+      ],
+      "content_hash_unchanged": true,
+      "facts_unchanged": true
+    },
+    "einstein": {
+      "url": "https://quotes.toscrape.com/author/Albert-Einstein/",
+      "status": 200,
+      "at": "2026-12-18T02:08:49.309+00:00",
+      "sha256": "1d9164c883b02d76a2d5890dc627f7624aff3aec1b616489e71d4870a3157e27",
+      "http_s": 0.439,
+      "facts": [
+        "March 14, 1879",
+        "in Ulm, Germany"
+      ],
+      "recheck": [
+        {
+          "url": "https://quotes.toscrape.com/author/Albert-Einstein/",
+          "sha256": "1d9164c883b02d76a2d5890dc627f7624aff3aec1b616489e71d4870a3157e27",
+          "at": "2026-12-18T02:16:28.238+00:00",
+          "status": 200
+        }
+      ],
+      "content_hash_unchanged": true,
+      "facts_unchanged": true
+    },
+    "home": {
+      "url": "https://quotes.toscrape.com/",
+      "status": 200,
+      "at": "2026-12-18T02:08:51.783+00:00",
+      "sha256": "efdc2605a2062dceb335ba421bd61d3a6795fb88bfa9873096ecd4a9406de1e3",
+      "http_s": 0.469,
+      "link": "/author/Albert-Einstein",
+      "recheck": [
+        {
+          "url": "https://quotes.toscrape.com/",
+          "sha256": "efdc2605a2062dceb335ba421bd61d3a6795fb88bfa9873096ecd4a9406de1e3",
+          "at": "2026-12-18T02:16:30.448+00:00",
+          "status": 200
+        }
+      ],
+      "content_hash_unchanged": true
+    },
+    "docs": {
+      "pages": [
+        {
+          "url": "https://docs.python.org/3/library/statistics.html",
+          "at": "2026-12-18T02:08:54.709+00:00",
+          "status": 200,
+          "sha256": "adc28f59193136175a60bfbafebccdbdcff384ccfd29e06ca5916ff28ca386f8",
+          "http_s": 0.445,
+          "records": 20
+        }
+      ],
+      "field_names": [
+        "identifier",
+        "display",
+        "description"
+      ],
+      "record_hashes": [
+        "1210895d5bfb7c231dfde6cf142c2ddbc906c6b00c27625b86312eb7414496a2",
+        "1a7c8c671191c083e45126cc596e948107f888d43c32aa31b57d3bf1ec805052",
+        "25f7dd18b8f41947e7ff80a84b4d0844dd9f5e2c9c39e8bf5b3b36e480c0db2e",
+        "2cb73a10dbfc6a91120a9a1d6d6e198add32e635f3a27a06c993283e1c2af0ff",
+        "2d1ec40cb76f81253586fd339174c92ddfa6fcba1fc15a630b2e5ff965ac7ea3",
+        "30cb42bef918a0a507f5e976f039475a03e507200718554de91d4fac6c5b26a9",
+        "3124d25e0b93c34d99ebd422b6ee0ac6fc31e8f3a80ba3b0dbb8da65d0e5a345",
+        "4f7466ee16d8a1cd1a645fbb5661481d9d4f5e5cb278ecf6ec1b72761b2134f3",
+        "68e893062ada81b059a6713a1e3402d4f9207e3dfe54df766feeb013ec8b801c",
+        "76c828f5310bba76e40d05206e898dc295682a6e85d5041edfd4e1a4988727c6",
+        "7eb8eb79e894af77ac779f0d50314d2fded10e8d35b11e533e026658bb25e6f1",
+        "8c206688c93c6e29a6d1bd5aa5075e188b9601a60cdfed8a36bea51c644cf1d3",
+        "b28e8584b329d1ff7cb70838852c24bff6bf3072ec564e6010260b7d222038ce",
+        "b90c734be1485f8bc32f09873a727e5d86c5ecab117ff14bab552beebec72e8e",
+        "c3c8772a9a05cb1908b402eee5c90a53cc42d070ad99d77f414114e131593cc4",
+        "d87453ee15fe13a14617af558334de9c3480475ecce602f163947f9cd7fb9550",
+        "dab75687b753e72ec13e26258ba9e8ece9dd6642b79a9a8aed43b5e2403124ff",
+        "de32fc5cb9a6afef9b7663c4f910ae6d3666aba93a978d2028395c71bb550cca",
+        "e1d9b733adfd2973bc4eb06332872efd1da4510cd747c5987ece93fe3322c2da",
+        "fe44b5299f0c61067c6e96b9bd17e6a8f367aa80ce85864f6d2ccb2f431e6314"
+      ],
+      "recheck": [
+        {
+          "url": "https://docs.python.org/3/library/statistics.html",
+          "sha256": "adc28f59193136175a60bfbafebccdbdcff384ccfd29e06ca5916ff28ca386f8",
+          "at": "2026-12-18T02:16:32.967+00:00",
+          "status": 200
+        }
+      ],
+      "content_hash_unchanged": true,
+      "reference_rows_unchanged": true
+    }
+  },
+  "extractions": [
+    {
+      "target": "books",
+      "repetition": 1,
+      "at": "2026-12-18T02:14:11.190+00:00",
+      "job_id": "134f15e9-e6d4-45c5-aa0a-c9dec7ad7a80",
+      "worker_s": 16.373,
+      "status": "completed",
+      "pages_visited": 2,
+      "error_message": null,
+      "pages": [
+        {
+          "id": 1,
+          "job_id": "134f15e9-e6d4-45c5-aa0a-c9dec7ad7a80",
+          "frontier_id": 1,
+          "requested_url": "https://books.toscrape.com/catalogue/category/books/mystery_3/index.html",
+          "final_url": "https://books.toscrape.com/catalogue/category/books/mystery_3/index.html",
+          "page_title": "Mystery | Books to Scrape - Sandbox",
+          "http_status": 200,
+          "navigation_duration_ms": 2415.040832001978,
+          "visited_at": 1797560066.3660083,
+          "content_hash": "b886f21e28fa017c45b9e0b1360c93393755de65392c93e64f212efbbba7ef4f",
+          "screenshot_path": "134f15e9-e6d4-45c5-aa0a-c9dec7ad7a80-f9c23445-ccb4-4772-8ee3-80368f102ebe.png",
+          "error": null,
+          "screenshot_size_px": [
+            1680,
+            1050
+          ],
+          "screenshot_sha256": "12b673becf7d9f636114ceefdb831d4a9c4ff7219b008ef213a04b4c2f1aa55c"
+        },
+        {
+          "id": 2,
+          "job_id": "134f15e9-e6d4-45c5-aa0a-c9dec7ad7a80",
+          "frontier_id": 2,
+          "requested_url": "https://books.toscrape.com/catalogue/category/books/mystery_3/page-2.html",
+          "final_url": "https://books.toscrape.com/catalogue/category/books/mystery_3/page-2.html",
+          "page_title": "Mystery | Books to Scrape - Sandbox",
+          "http_status": 200,
+          "navigation_duration_ms": 2054.608817998087,
+          "visited_at": 1797560070.4430435,
+          "content_hash": "6660e8df7d6716a455c55db9acd63c9b1cbace7d0c7aaf69d494fbdc69690cbc",
+          "screenshot_path": "134f15e9-e6d4-45c5-aa0a-c9dec7ad7a80-f6b04c34-6766-47fa-97e6-3e125d182319.png",
+          "error": null,
+          "screenshot_size_px": [
+            1680,
+            1050
+          ],
+          "screenshot_sha256": "f791c5d558c2c9afae0d709b682100076d157f5ebbc034141622d00bcc3d4a29"
+        }
+      ],
+      "setup_through_read_s": 22.005,
+      "validation": {
+        "job_id": "134f15e9-e6d4-45c5-aa0a-c9dec7ad7a80",
+        "dataset_id": "d230566d-4720-424c-87b0-cdf3010a1a53",
+        "schema_id": "a279f632-ea2c-4a92-8e66-085609bb571d",
+        "status": "completed",
+        "valid_count": 32,
+        "invalid_count": 0,
+        "pages": 2,
+        "truncated": false,
+        "finalized": true,
+        "usage": {},
+        "created_at": 1797560056.7025661,
+        "job_status": "completed",
+        "partial_export_available": false,
+        "retry_count": 0,
+        "error_message": null
+      },
+      "api": {
+        "rows": 32,
+        "unique": 32,
+        "duplicates": 0,
+        "expected": 32,
+        "missing": 0,
+        "unexpected": 0,
+        "exact_rows": 32,
+        "fields_checked": 160,
+        "exact_fields": 160,
+        "matches_by_field": {
+          "title": 32,
+          "product_url": 32,
+          "price": 32,
+          "stock": 32,
+          "rating": 32
+        },
+        "exact_multiset": true,
+        "row_set_digest": "901d73044899774ca9481862b39823822c7599728a0db5167f24b25b01d88b4f"
+      },
+      "exports": {
+        "json": {
+          "sha256": "0eb9899b30e13f9a5e5e01e7b303b2427437c432655dfa1ab69bf40dd909ea04",
+          "size": 24493,
+          "worker_s": 0.133,
+          "status": 200,
+          "comparison": {
+            "rows": 32,
+            "unique": 32,
+            "duplicates": 0,
+            "expected": 32,
+            "missing": 0,
+            "unexpected": 0,
+            "exact_rows": 32,
+            "fields_checked": 160,
+            "exact_fields": 160,
+            "matches_by_field": {
+              "title": 32,
+              "product_url": 32,
+              "price": 32,
+              "stock": 32,
+              "rating": 32
+            },
+            "exact_multiset": true,
+            "row_set_digest": "901d73044899774ca9481862b39823822c7599728a0db5167f24b25b01d88b4f"
+          }
+        },
+        "csv": {
+          "sha256": "976e55034d137d4b66000c0a698a1a97c934122dc27ad07b2821443aea9cf8b7",
+          "size": 4932,
+          "worker_s": 0.167,
+          "status": 200,
+          "comparison": {
+            "rows": 32,
+            "unique": 32,
+            "duplicates": 0,
+            "expected": 32,
+            "missing": 0,
+            "unexpected": 0,
+            "exact_rows": 32,
+            "fields_checked": 160,
+            "exact_fields": 160,
+            "matches_by_field": {
+              "title": 32,
+              "product_url": 32,
+              "price": 32,
+              "stock": 32,
+              "rating": 32
+            },
+            "exact_multiset": true,
+            "row_set_digest": "901d73044899774ca9481862b39823822c7599728a0db5167f24b25b01d88b4f"
+          }
+        }
+      }
+    },
+    {
+      "target": "quotes",
+      "repetition": 1,
+      "at": "2026-12-18T02:14:33.646+00:00",
+      "job_id": "55ab9fd4-c68e-4d2a-afb3-fdca2d722072",
+      "worker_s": 8.587,
+      "status": "completed",
+      "pages_visited": 2,
+      "error_message": null,
+      "pages": [
+        {
+          "id": 3,
+          "job_id": "55ab9fd4-c68e-4d2a-afb3-fdca2d722072",
+          "frontier_id": 5,
+          "requested_url": "https://quotes.toscrape.com/tag/love/",
+          "final_url": "https://quotes.toscrape.com/tag/love/",
+          "page_title": "Quotes to Scrape",
+          "http_status": 200,
+          "navigation_duration_ms": 1323.3259779990476,
+          "visited_at": 1797560076.8052413,
+          "content_hash": "b66af808aaaf6a60fa558b49ca03e7a2c8f5cfc3d7cde88218d9498c838f1f91",
+          "screenshot_path": "55ab9fd4-c68e-4d2a-afb3-fdca2d722072-5b004d81-2620-4172-85fd-5131622a2b3f.png",
+          "error": null,
+          "screenshot_size_px": [
+            3440,
+            1440
+          ],
+          "screenshot_sha256": "5109045f5b0ca3a84e1db14406e822cfffb32abac3a30ed22a91f8d80d003c4c"
+        },
+        {
+          "id": 4,
+          "job_id": "55ab9fd4-c68e-4d2a-afb3-fdca2d722072",
+          "frontier_id": 6,
+          "requested_url": "https://quotes.toscrape.com/tag/love/page/2/",
+          "final_url": "https://quotes.toscrape.com/tag/love/page/2/",
+          "page_title": "Quotes to Scrape",
+          "http_status": 200,
+          "navigation_duration_ms": 1073.0923599985545,
+          "visited_at": 1797560080.1449099,
+          "content_hash": "86af559fe6d0666cafb53584ad00db0c10ea5b7c81d4d07e142a6dc4558d2615",
+          "screenshot_path": "55ab9fd4-c68e-4d2a-afb3-fdca2d722072-fbe94089-3c2a-4746-8f4e-4b073cdb08f0.png",
+          "error": null,
+          "screenshot_size_px": [
+            3440,
+            1440
+          ],
+          "screenshot_sha256": "22b02acaa6a8f4c5c3ff22da2b6be57dff434b7c78f7cb66ca877dfb53bea68b"
+        }
+      ],
+      "setup_through_read_s": 8.983,
+      "validation": {
+        "job_id": "55ab9fd4-c68e-4d2a-afb3-fdca2d722072",
+        "dataset_id": "36430572-0a17-44a1-9435-99430f0199f7",
+        "schema_id": "781b9c8f-26fe-4071-835f-3883628b02cf",
+        "status": "completed",
+        "valid_count": 14,
+        "invalid_count": 0,
+        "pages": 2,
+        "truncated": false,
+        "finalized": true,
+        "usage": {},
+        "created_at": 1797560073.9483676,
+        "job_status": "completed",
+        "partial_export_available": false,
+        "retry_count": 0,
+        "error_message": null
+      },
+      "api": {
+        "rows": 14,
+        "unique": 14,
+        "duplicates": 0,
+        "expected": 14,
+        "missing": 0,
+        "unexpected": 0,
+        "exact_rows": 14,
+        "fields_checked": 42,
+        "exact_fields": 42,
+        "matches_by_field": {
+          "quote": 14,
+          "author": 14,
+          "profile": 14
+        },
+        "exact_multiset": true,
+        "row_set_digest": "d1b330c3b553f6f1da68b21b34b09285ec256810809f3734396676e5027b6d3c"
+      },
+      "exports": {
+        "json": {
+          "sha256": "18a3aa83351f7ac80c22173c8073cd63e92df7fc6aec3faaf606dd5964a1f929",
+          "size": 12772,
+          "worker_s": 0.152,
+          "status": 200,
+          "comparison": {
+            "rows": 14,
+            "unique": 14,
+            "duplicates": 0,
+            "expected": 14,
+            "missing": 0,
+            "unexpected": 0,
+            "exact_rows": 14,
+            "fields_checked": 42,
+            "exact_fields": 42,
+            "matches_by_field": {
+              "quote": 14,
+              "author": 14,
+              "profile": 14
+            },
+            "exact_multiset": true,
+            "row_set_digest": "d1b330c3b553f6f1da68b21b34b09285ec256810809f3734396676e5027b6d3c"
+          }
+        },
+        "csv": {
+          "sha256": "ce744f3f07642d25cc5d56ee1ce7c82ef41a98a4852c215cb947cfed6e8ec1ad",
+          "size": 4684,
+          "worker_s": 0.062,
+          "status": 200,
+          "comparison": {
+            "rows": 14,
+            "unique": 14,
+            "duplicates": 0,
+            "expected": 14,
+            "missing": 0,
+            "unexpected": 0,
+            "exact_rows": 14,
+            "fields_checked": 42,
+            "exact_fields": 42,
+            "matches_by_field": {
+              "quote": 14,
+              "author": 14,
+              "profile": 14
+            },
+            "exact_multiset": true,
+            "row_set_digest": "d1b330c3b553f6f1da68b21b34b09285ec256810809f3734396676e5027b6d3c"
+          }
+        }
+      }
+    },
+    {
+      "target": "quotes",
+      "repetition": 2,
+      "at": "2026-12-18T02:14:43.036+00:00",
+      "job_id": "0b8cfb57-6b3e-47e2-952e-8678882d0d50",
+      "worker_s": 7.179,
+      "status": "completed",
+      "pages_visited": 2,
+      "error_message": null,
+      "pages": [
+        {
+          "id": 5,
+          "job_id": "0b8cfb57-6b3e-47e2-952e-8678882d0d50",
+          "frontier_id": 9,
+          "requested_url": "https://quotes.toscrape.com/tag/love/",
+          "final_url": "https://quotes.toscrape.com/tag/love/",
+          "page_title": "Quotes to Scrape",
+          "http_status": 200,
+          "navigation_duration_ms": 944.2401879969111,
+          "visited_at": 1797560085.2655747,
+          "content_hash": "b66af808aaaf6a60fa558b49ca03e7a2c8f5cfc3d7cde88218d9498c838f1f91",
+          "screenshot_path": "0b8cfb57-6b3e-47e2-952e-8678882d0d50-5238374a-39f2-4f92-b330-a646cd0a605f.png",
+          "error": null,
+          "screenshot_size_px": [
+            1600,
+            900
+          ],
+          "screenshot_sha256": "04575bcf5356bba0ef5aecf96cd0288b26b188068eab5e4d1114d113b7c0a541"
+        },
+        {
+          "id": 6,
+          "job_id": "0b8cfb57-6b3e-47e2-952e-8678882d0d50",
+          "frontier_id": 10,
+          "requested_url": "https://quotes.toscrape.com/tag/love/page/2/",
+          "final_url": "https://quotes.toscrape.com/tag/love/page/2/",
+          "page_title": "Quotes to Scrape",
+          "http_status": 200,
+          "navigation_duration_ms": 544.895421997353,
+          "visited_at": 1797560087.796981,
+          "content_hash": "86af559fe6d0666cafb53584ad00db0c10ea5b7c81d4d07e142a6dc4558d2615",
+          "screenshot_path": "0b8cfb57-6b3e-47e2-952e-8678882d0d50-08337087-60d8-43d6-972f-774e10083175.png",
+          "error": null,
+          "screenshot_size_px": [
+            1600,
+            900
+          ],
+          "screenshot_sha256": "ae0257465658b815ce5d752c2f83adabc472bec0b38778861b851275a51ffb29"
+        }
+      ],
+      "setup_through_read_s": 7.369,
+      "validation": {
+        "job_id": "0b8cfb57-6b3e-47e2-952e-8678882d0d50",
+        "dataset_id": "49342e1f-d077-45ed-b18b-1179836b3d68",
+        "schema_id": "9f1e64f4-3c61-4488-9086-93a1a74cf6bd",
+        "status": "completed",
+        "valid_count": 14,
+        "invalid_count": 0,
+        "pages": 2,
+        "truncated": false,
+        "finalized": true,
+        "usage": {},
+        "created_at": 1797560083.0955408,
+        "job_status": "completed",
+        "partial_export_available": false,
+        "retry_count": 0,
+        "error_message": null
+      },
+      "api": {
+        "rows": 14,
+        "unique": 14,
+        "duplicates": 0,
+        "expected": 14,
+        "missing": 0,
+        "unexpected": 0,
+        "exact_rows": 14,
+        "fields_checked": 42,
+        "exact_fields": 42,
+        "matches_by_field": {
+          "quote": 14,
+          "author": 14,
+          "profile": 14
+        },
+        "exact_multiset": true,
+        "row_set_digest": "d1b330c3b553f6f1da68b21b34b09285ec256810809f3734396676e5027b6d3c"
+      },
+      "exports": {
+        "json": {
+          "sha256": "3840b223c8fba2fb60729b37f72d4e13eed07b568922536cc9cf78c7e6f8ed39",
+          "size": 12771,
+          "worker_s": 0.085,
+          "status": 200,
+          "comparison": {
+            "rows": 14,
+            "unique": 14,
+            "duplicates": 0,
+            "expected": 14,
+            "missing": 0,
+            "unexpected": 0,
+            "exact_rows": 14,
+            "fields_checked": 42,
+            "exact_fields": 42,
+            "matches_by_field": {
+              "quote": 14,
+              "author": 14,
+              "profile": 14
+            },
+            "exact_multiset": true,
+            "row_set_digest": "d1b330c3b553f6f1da68b21b34b09285ec256810809f3734396676e5027b6d3c"
+          }
+        },
+        "csv": {
+          "sha256": "f38395b87e6d42ee29a5519daaa23a4c10eb0cdb271931899ba20df76934906a",
+          "size": 4684,
+          "worker_s": 0.128,
+          "status": 200,
+          "comparison": {
+            "rows": 14,
+            "unique": 14,
+            "duplicates": 0,
+            "expected": 14,
+            "missing": 0,
+            "unexpected": 0,
+            "exact_rows": 14,
+            "fields_checked": 42,
+            "exact_fields": 42,
+            "matches_by_field": {
+              "quote": 14,
+              "author": 14,
+              "profile": 14
+            },
+            "exact_multiset": true,
+            "row_set_digest": "d1b330c3b553f6f1da68b21b34b09285ec256810809f3734396676e5027b6d3c"
+          }
+        }
+      }
+    },
+    {
+      "target": "books",
+      "repetition": 2,
+      "at": "2026-12-18T02:14:50.810+00:00",
+      "job_id": "e1faf676-6c6f-4f26-9c5d-09452d4fd91a",
+      "worker_s": 8.74,
+      "status": "completed",
+      "pages_visited": 2,
+      "error_message": null,
+      "pages": [
+        {
+          "id": 7,
+          "job_id": "e1faf676-6c6f-4f26-9c5d-09452d4fd91a",
+          "frontier_id": 13,
+          "requested_url": "https://books.toscrape.com/catalogue/category/books/mystery_3/index.html",
+          "final_url": "https://books.toscrape.com/catalogue/category/books/mystery_3/index.html",
+          "page_title": "Mystery | Books to Scrape - Sandbox",
+          "http_status": 200,
+          "navigation_duration_ms": 1565.1415169995744,
+          "visited_at": 1797560094.5538387,
+          "content_hash": "b886f21e28fa017c45b9e0b1360c93393755de65392c93e64f212efbbba7ef4f",
+          "screenshot_path": "e1faf676-6c6f-4f26-9c5d-09452d4fd91a-e2fac63b-9ac4-4e42-b813-fdb4edc50310.png",
+          "error": null,
+          "screenshot_size_px": [
+            1536,
+            864
+          ],
+          "screenshot_sha256": "92150683daf1f63e7e12a44cca82dff1dfcc7b3e39bdb06b83f94cfe05419988"
+        },
+        {
+          "id": 8,
+          "job_id": "e1faf676-6c6f-4f26-9c5d-09452d4fd91a",
+          "frontier_id": 14,
+          "requested_url": "https://books.toscrape.com/catalogue/category/books/mystery_3/page-2.html",
+          "final_url": "https://books.toscrape.com/catalogue/category/books/mystery_3/page-2.html",
+          "page_title": "Mystery | Books to Scrape - Sandbox",
+          "http_status": 200,
+          "navigation_duration_ms": 1088.383407000947,
+          "visited_at": 1797560097.6563442,
+          "content_hash": "6660e8df7d6716a455c55db9acd63c9b1cbace7d0c7aaf69d494fbdc69690cbc",
+          "screenshot_path": "e1faf676-6c6f-4f26-9c5d-09452d4fd91a-fe9461f9-6c9d-4749-a81b-f13ec94d0c94.png",
+          "error": null,
+          "screenshot_size_px": [
+            1536,
+            864
+          ],
+          "screenshot_sha256": "4772bbec6ede7c1cbe23e548abeabc0bce9bd5b632f06f9371a0ac0f69c62593"
+        }
+      ],
+      "setup_through_read_s": 9.06,
+      "validation": {
+        "job_id": "e1faf676-6c6f-4f26-9c5d-09452d4fd91a",
+        "dataset_id": "913a164c-f0e6-4bc2-8be6-e717bc3fec75",
+        "schema_id": "7ec3b41b-08a6-4b52-8c2f-1c9fb9f7cfa8",
+        "status": "completed",
+        "valid_count": 32,
+        "invalid_count": 0,
+        "pages": 2,
+        "truncated": false,
+        "finalized": true,
+        "usage": {},
+        "created_at": 1797560091.0550268,
+        "job_status": "completed",
+        "partial_export_available": false,
+        "retry_count": 0,
+        "error_message": null
+      },
+      "api": {
+        "rows": 32,
+        "unique": 32,
+        "duplicates": 0,
+        "expected": 32,
+        "missing": 0,
+        "unexpected": 0,
+        "exact_rows": 32,
+        "fields_checked": 160,
+        "exact_fields": 160,
+        "matches_by_field": {
+          "title": 32,
+          "product_url": 32,
+          "price": 32,
+          "stock": 32,
+          "rating": 32
+        },
+        "exact_multiset": true,
+        "row_set_digest": "901d73044899774ca9481862b39823822c7599728a0db5167f24b25b01d88b4f"
+      },
+      "exports": {
+        "json": {
+          "sha256": "0a7292d83aca6b9c776b2d1c52f385462cdec43d6c9e8a1900edfb383a671049",
+          "size": 24498,
+          "worker_s": 0.1,
+          "status": 200,
+          "comparison": {
+            "rows": 32,
+            "unique": 32,
+            "duplicates": 0,
+            "expected": 32,
+            "missing": 0,
+            "unexpected": 0,
+            "exact_rows": 32,
+            "fields_checked": 160,
+            "exact_fields": 160,
+            "matches_by_field": {
+              "title": 32,
+              "product_url": 32,
+              "price": 32,
+              "stock": 32,
+              "rating": 32
+            },
+            "exact_multiset": true,
+            "row_set_digest": "901d73044899774ca9481862b39823822c7599728a0db5167f24b25b01d88b4f"
+          }
+        },
+        "csv": {
+          "sha256": "366bf15b6eaeaa9dc4f46fa36d4b414b9b7d626e576cba89ca5aecdf4e16db94",
+          "size": 4932,
+          "worker_s": 0.085,
+          "status": 200,
+          "comparison": {
+            "rows": 32,
+            "unique": 32,
+            "duplicates": 0,
+            "expected": 32,
+            "missing": 0,
+            "unexpected": 0,
+            "exact_rows": 32,
+            "fields_checked": 160,
+            "exact_fields": 160,
+            "matches_by_field": {
+              "title": 32,
+              "product_url": 32,
+              "price": 32,
+              "stock": 32,
+              "rating": 32
+            },
+            "exact_multiset": true,
+            "row_set_digest": "901d73044899774ca9481862b39823822c7599728a0db5167f24b25b01d88b4f"
+          }
+        }
+      }
+    },
+    {
+      "target": "books",
+      "repetition": 3,
+      "at": "2026-12-18T02:15:00.165+00:00",
+      "job_id": "714b5e71-bce5-4376-b813-ec4360464eff",
+      "worker_s": 8.751,
+      "status": "completed",
+      "pages_visited": 2,
+      "error_message": null,
+      "pages": [
+        {
+          "id": 9,
+          "job_id": "714b5e71-bce5-4376-b813-ec4360464eff",
+          "frontier_id": 17,
+          "requested_url": "https://books.toscrape.com/catalogue/category/books/mystery_3/index.html",
+          "final_url": "https://books.toscrape.com/catalogue/category/books/mystery_3/index.html",
+          "page_title": "Mystery | Books to Scrape - Sandbox",
+          "http_status": 200,
+          "navigation_duration_ms": 1667.024656002468,
+          "visited_at": 1797560103.3665085,
+          "content_hash": "b886f21e28fa017c45b9e0b1360c93393755de65392c93e64f212efbbba7ef4f",
+          "screenshot_path": "714b5e71-bce5-4376-b813-ec4360464eff-cc023aa9-f039-4b3b-bb85-27cddd621520.png",
+          "error": null,
+          "screenshot_size_px": [
+            1920,
+            1080
+          ],
+          "screenshot_sha256": "fb1c387ae4ad322209a2be4db360edb46dd78e41f16d8b25bfc5768e573e1120"
+        },
+        {
+          "id": 10,
+          "job_id": "714b5e71-bce5-4376-b813-ec4360464eff",
+          "frontier_id": 18,
+          "requested_url": "https://books.toscrape.com/catalogue/category/books/mystery_3/page-2.html",
+          "final_url": "https://books.toscrape.com/catalogue/category/books/mystery_3/page-2.html",
+          "page_title": "Mystery | Books to Scrape - Sandbox",
+          "http_status": 200,
+          "navigation_duration_ms": 1421.0005739987537,
+          "visited_at": 1797560106.6653554,
+          "content_hash": "6660e8df7d6716a455c55db9acd63c9b1cbace7d0c7aaf69d494fbdc69690cbc",
+          "screenshot_path": "714b5e71-bce5-4376-b813-ec4360464eff-718b1a30-2cfe-48ed-837f-6ca4e9bb3221.png",
+          "error": null,
+          "screenshot_size_px": [
+            1920,
+            1080
+          ],
+          "screenshot_sha256": "98aadff263cc7f6281571c9907dee1fe56818e3074e33498d52efda81f0ca90f"
+        }
+      ],
+      "setup_through_read_s": 9.041,
+      "validation": {
+        "job_id": "714b5e71-bce5-4376-b813-ec4360464eff",
+        "dataset_id": "c1048d2e-a440-417f-84dd-6c0ebe4393d0",
+        "schema_id": "abc861fb-ccb9-4dff-8176-2cfe57a938a4",
+        "status": "completed",
+        "valid_count": 32,
+        "invalid_count": 0,
+        "pages": 2,
+        "truncated": false,
+        "finalized": true,
+        "usage": {},
+        "created_at": 1797560100.370657,
+        "job_status": "completed",
+        "partial_export_available": false,
+        "retry_count": 0,
+        "error_message": null
+      },
+      "api": {
+        "rows": 32,
+        "unique": 32,
+        "duplicates": 0,
+        "expected": 32,
+        "missing": 0,
+        "unexpected": 0,
+        "exact_rows": 32,
+        "fields_checked": 160,
+        "exact_fields": 160,
+        "matches_by_field": {
+          "title": 32,
+          "product_url": 32,
+          "price": 32,
+          "stock": 32,
+          "rating": 32
+        },
+        "exact_multiset": true,
+        "row_set_digest": "901d73044899774ca9481862b39823822c7599728a0db5167f24b25b01d88b4f"
+      },
+      "exports": {
+        "json": {
+          "sha256": "d950238be9037bd43826614432dce507a2f1caff1ca998f3480794c81a0f0a79",
+          "size": 24497,
+          "worker_s": 0.182,
+          "status": 200,
+          "comparison": {
+            "rows": 32,
+            "unique": 32,
+            "duplicates": 0,
+            "expected": 32,
+            "missing": 0,
+            "unexpected": 0,
+            "exact_rows": 32,
+            "fields_checked": 160,
+            "exact_fields": 160,
+            "matches_by_field": {
+              "title": 32,
+              "product_url": 32,
+              "price": 32,
+              "stock": 32,
+              "rating": 32
+            },
+            "exact_multiset": true,
+            "row_set_digest": "901d73044899774ca9481862b39823822c7599728a0db5167f24b25b01d88b4f"
+          }
+        },
+        "csv": {
+          "sha256": "965dda344181ea223b71b3fdf65f2085eb4615ef5aa8667d25081f6ab28f917b",
+          "size": 4932,
+          "worker_s": 0.086,
+          "status": 200,
+          "comparison": {
+            "rows": 32,
+            "unique": 32,
+            "duplicates": 0,
+            "expected": 32,
+            "missing": 0,
+            "unexpected": 0,
+            "exact_rows": 32,
+            "fields_checked": 160,
+            "exact_fields": 160,
+            "matches_by_field": {
+              "title": 32,
+              "product_url": 32,
+              "price": 32,
+              "stock": 32,
+              "rating": 32
+            },
+            "exact_multiset": true,
+            "row_set_digest": "901d73044899774ca9481862b39823822c7599728a0db5167f24b25b01d88b4f"
+          }
+        }
+      }
+    },
+    {
+      "target": "quotes",
+      "repetition": 3,
+      "at": "2026-12-18T02:15:09.669+00:00",
+      "job_id": "b2f7b2f9-976a-478d-95e7-7fe38db6da6f",
+      "worker_s": 7.578,
+      "status": "completed",
+      "pages_visited": 2,
+      "error_message": null,
+      "pages": [
+        {
+          "id": 11,
+          "job_id": "b2f7b2f9-976a-478d-95e7-7fe38db6da6f",
+          "frontier_id": 21,
+          "requested_url": "https://quotes.toscrape.com/tag/love/",
+          "final_url": "https://quotes.toscrape.com/tag/love/",
+          "page_title": "Quotes to Scrape",
+          "http_status": 200,
+          "navigation_duration_ms": 1130.3679029988416,
+          "visited_at": 1797560112.8605065,
+          "content_hash": "b66af808aaaf6a60fa558b49ca03e7a2c8f5cfc3d7cde88218d9498c838f1f91",
+          "screenshot_path": "b2f7b2f9-976a-478d-95e7-7fe38db6da6f-c0608f4a-b35a-465a-8fcf-5ef44022afa0.png",
+          "error": null,
+          "screenshot_size_px": [
+            1280,
+            720
+          ],
+          "screenshot_sha256": "0f759f063b6b59fcc411c50235c2120de866fae1dd895e5fe63f88aa2af51c3b"
+        },
+        {
+          "id": 12,
+          "job_id": "b2f7b2f9-976a-478d-95e7-7fe38db6da6f",
+          "frontier_id": 22,
+          "requested_url": "https://quotes.toscrape.com/tag/love/page/2/",
+          "final_url": "https://quotes.toscrape.com/tag/love/page/2/",
+          "page_title": "Quotes to Scrape",
+          "http_status": 200,
+          "navigation_duration_ms": 650.7520689992816,
+          "visited_at": 1797560115.5070713,
+          "content_hash": "86af559fe6d0666cafb53584ad00db0c10ea5b7c81d4d07e142a6dc4558d2615",
+          "screenshot_path": "b2f7b2f9-976a-478d-95e7-7fe38db6da6f-c05c93e5-19a1-4297-82e2-9ca0abb7f5ee.png",
+          "error": null,
+          "screenshot_size_px": [
+            1280,
+            720
+          ],
+          "screenshot_sha256": "354d11761a02315bfe8af4779f17db4743f530d5cfadf8f325dcab4f7ce7414d"
+        }
+      ],
+      "setup_through_read_s": 7.76,
+      "validation": {
+        "job_id": "b2f7b2f9-976a-478d-95e7-7fe38db6da6f",
+        "dataset_id": "ba0d74c1-f3d1-4371-987f-ea46a2aa2ea5",
+        "schema_id": "fd6f4148-5713-4935-a987-6e09e816b7bc",
+        "status": "completed",
+        "valid_count": 14,
+        "invalid_count": 0,
+        "pages": 2,
+        "truncated": false,
+        "finalized": true,
+        "usage": {},
+        "created_at": 1797560109.7794302,
+        "job_status": "completed",
+        "partial_export_available": false,
+        "retry_count": 0,
+        "error_message": null
+      },
+      "api": {
+        "rows": 14,
+        "unique": 14,
+        "duplicates": 0,
+        "expected": 14,
+        "missing": 0,
+        "unexpected": 0,
+        "exact_rows": 14,
+        "fields_checked": 42,
+        "exact_fields": 42,
+        "matches_by_field": {
+          "quote": 14,
+          "author": 14,
+          "profile": 14
+        },
+        "exact_multiset": true,
+        "row_set_digest": "d1b330c3b553f6f1da68b21b34b09285ec256810809f3734396676e5027b6d3c"
+      },
+      "exports": {
+        "json": {
+          "sha256": "19edf862110811632de969db59c9221b7a65a1cec6ea8b1cfbec741ed9936166",
+          "size": 12769,
+          "worker_s": 0.112,
+          "status": 200,
+          "comparison": {
+            "rows": 14,
+            "unique": 14,
+            "duplicates": 0,
+            "expected": 14,
+            "missing": 0,
+            "unexpected": 0,
+            "exact_rows": 14,
+            "fields_checked": 42,
+            "exact_fields": 42,
+            "matches_by_field": {
+              "quote": 14,
+              "author": 14,
+              "profile": 14
+            },
+            "exact_multiset": true,
+            "row_set_digest": "d1b330c3b553f6f1da68b21b34b09285ec256810809f3734396676e5027b6d3c"
+          }
+        },
+        "csv": {
+          "sha256": "c4eaf36f0cf3ad6da0487cc2f3906af128c71695ece523ddc1f389ca5f0bd97f",
+          "size": 4684,
+          "worker_s": 0.086,
+          "status": 200,
+          "comparison": {
+            "rows": 14,
+            "unique": 14,
+            "duplicates": 0,
+            "expected": 14,
+            "missing": 0,
+            "unexpected": 0,
+            "exact_rows": 14,
+            "fields_checked": 42,
+            "exact_fields": 42,
+            "matches_by_field": {
+              "quote": 14,
+              "author": 14,
+              "profile": 14
+            },
+            "exact_multiset": true,
+            "row_set_digest": "d1b330c3b553f6f1da68b21b34b09285ec256810809f3734396676e5027b6d3c"
+          }
+        }
+      }
+    },
+    {
+      "target": "docs",
+      "repetition": 1,
+      "at": "2026-12-18T02:15:22.995+00:00",
+      "job_id": "5b0e0f1b-9f24-4edb-93c2-c4bfb7c657af",
+      "worker_s": 12.782,
+      "status": "completed",
+      "pages_visited": 1,
+      "error_message": null,
+      "pages": [
+        {
+          "id": 1,
+          "job_id": "5b0e0f1b-9f24-4edb-93c2-c4bfb7c657af",
+          "frontier_id": 1,
+          "requested_url": "https://docs.python.org/3/library/statistics.html",
+          "final_url": "https://docs.python.org/3/library/statistics.html",
+          "page_title": "statistics — Mathematical statistics functions — Python 3.15.3 documentation",
+          "http_status": 200,
+          "navigation_duration_ms": 8074.656111999502,
+          "visited_at": 1797560138.6852615,
+          "content_hash": "1e847341444d6a6a4da70d519d1d34cb09a2e06f66de3f31fa3f7a87c6f25cf0",
+          "screenshot_path": "5b0e0f1b-9f24-4edb-93c2-c4bfb7c657af-a8882452-272c-4a05-98e0-71de46ee20cc.png",
+          "error": null,
+          "screenshot_size_px": [
+            3840,
+            2160
+          ],
+          "screenshot_sha256": "e4fed0e9f7e34078018bfad9e2134cc969db94c160d5f4fee22f29b281cee6d7"
+        }
+      ],
+      "setup_through_read_s": 18.199,
+      "validation": {
+        "job_id": "5b0e0f1b-9f24-4edb-93c2-c4bfb7c657af",
+        "dataset_id": "a6e4ee49-1c9b-4103-8816-2a62bb1ad74f",
+        "schema_id": "fa2df7cd-c3df-4fa3-a4a3-520810f006fa",
+        "status": "completed",
+        "valid_count": 20,
+        "invalid_count": 0,
+        "pages": 1,
+        "truncated": false,
+        "finalized": true,
+        "usage": {},
+        "created_at": 1797560128.306423,
+        "job_status": "completed",
+        "partial_export_available": false,
+        "retry_count": 0,
+        "error_message": null
+      },
+      "api": {
+        "rows": 20,
+        "unique": 20,
+        "duplicates": 0,
+        "expected": 20,
+        "missing": 0,
+        "unexpected": 0,
+        "exact_rows": 20,
+        "fields_checked": 60,
+        "exact_fields": 60,
+        "matches_by_field": {
+          "identifier": 20,
+          "display": 20,
+          "description": 20
+        },
+        "exact_multiset": true,
+        "row_set_digest": "c350ddd76c5da9460a030e8bf900c6b5f4fe6405e464066505e22a98a2031ecd"
+      },
+      "exports": {
+        "json": {
+          "sha256": "dcb09966c84ba1bb338e9f96ea52e57500feb5f3bece871f14ec2ff48faba13f",
+          "size": 12984,
+          "worker_s": 0.101,
+          "status": 200,
+          "comparison": {
+            "rows": 20,
+            "unique": 20,
+            "duplicates": 0,
+            "expected": 20,
+            "missing": 0,
+            "unexpected": 0,
+            "exact_rows": 20,
+            "fields_checked": 60,
+            "exact_fields": 60,
+            "matches_by_field": {
+              "identifier": 20,
+              "display": 20,
+              "description": 20
+            },
+            "exact_multiset": true,
+            "row_set_digest": "c350ddd76c5da9460a030e8bf900c6b5f4fe6405e464066505e22a98a2031ecd"
+          }
+        },
+        "csv": {
+          "sha256": "e08f46cd8a26b5623d4263fd497bbef8ef2f2930fb06a628aadbecb46c23f6f3",
+          "size": 1525,
+          "worker_s": 0.098,
+          "status": 200,
+          "comparison": {
+            "rows": 20,
+            "unique": 20,
+            "duplicates": 0,
+            "expected": 20,
+            "missing": 0,
+            "unexpected": 0,
+            "exact_rows": 20,
+            "fields_checked": 60,
+            "exact_fields": 60,
+            "matches_by_field": {
+              "identifier": 20,
+              "display": 20,
+              "description": 20
+            },
+            "exact_multiset": true,
+            "row_set_digest": "c350ddd76c5da9460a030e8bf900c6b5f4fe6405e464066505e22a98a2031ecd"
+          }
+        }
+      }
+    },
+    {
+      "target": "docs",
+      "repetition": 2,
+      "at": "2026-12-18T02:15:41.533+00:00",
+      "job_id": "93a9c4b4-63ce-41d0-ac1a-1f7670b46d86",
+      "worker_s": 8.045,
+      "status": "completed",
+      "pages_visited": 1,
+      "error_message": null,
+      "pages": [
+        {
+          "id": 2,
+          "job_id": "93a9c4b4-63ce-41d0-ac1a-1f7670b46d86",
+          "frontier_id": 4,
+          "requested_url": "https://docs.python.org/3/library/statistics.html",
+          "final_url": "https://docs.python.org/3/library/statistics.html",
+          "page_title": "statistics — Mathematical statistics functions — Python 3.15.3 documentation",
+          "http_status": 200,
+          "navigation_duration_ms": 3456.193007001275,
+          "visited_at": 1797560147.0009353,
+          "content_hash": "1e847341444d6a6a4da70d519d1d34cb09a2e06f66de3f31fa3f7a87c6f25cf0",
+          "screenshot_path": "93a9c4b4-63ce-41d0-ac1a-1f7670b46d86-bba56d63-80b5-4840-a895-beac8744786d.png",
+          "error": null,
+          "screenshot_size_px": [
+            3440,
+            1440
+          ],
+          "screenshot_sha256": "3e32e6823d254ac71a591f87a1700733820c64a57dc2e2a8eabf828b2b6e1da3"
+        }
+      ],
+      "setup_through_read_s": 8.362,
+      "validation": {
+        "job_id": "93a9c4b4-63ce-41d0-ac1a-1f7670b46d86",
+        "dataset_id": "c76eccae-dc2f-4fce-8f55-417d99637f8f",
+        "schema_id": "bd7d7d46-b7cf-429a-9cd4-0045ebab1824",
+        "status": "completed",
+        "valid_count": 20,
+        "invalid_count": 0,
+        "pages": 1,
+        "truncated": false,
+        "finalized": true,
+        "usage": {},
+        "created_at": 1797560141.7575295,
+        "job_status": "completed",
+        "partial_export_available": false,
+        "retry_count": 0,
+        "error_message": null
+      },
+      "api": {
+        "rows": 20,
+        "unique": 20,
+        "duplicates": 0,
+        "expected": 20,
+        "missing": 0,
+        "unexpected": 0,
+        "exact_rows": 20,
+        "fields_checked": 60,
+        "exact_fields": 60,
+        "matches_by_field": {
+          "identifier": 20,
+          "display": 20,
+          "description": 20
+        },
+        "exact_multiset": true,
+        "row_set_digest": "c350ddd76c5da9460a030e8bf900c6b5f4fe6405e464066505e22a98a2031ecd"
+      },
+      "exports": {
+        "json": {
+          "sha256": "dfad16402ff22c0ac5f3fc4be03c00813b5e6d4da4b36c850ba5e775f72aceaa",
+          "size": 12980,
+          "worker_s": 0.055,
+          "status": 200,
+          "comparison": {
+            "rows": 20,
+            "unique": 20,
+            "duplicates": 0,
+            "expected": 20,
+            "missing": 0,
+            "unexpected": 0,
+            "exact_rows": 20,
+            "fields_checked": 60,
+            "exact_fields": 60,
+            "matches_by_field": {
+              "identifier": 20,
+              "display": 20,
+              "description": 20
+            },
+            "exact_multiset": true,
+            "row_set_digest": "c350ddd76c5da9460a030e8bf900c6b5f4fe6405e464066505e22a98a2031ecd"
+          }
+        },
+        "csv": {
+          "sha256": "a27546dac087ac3f8f7875d257ead86518753ec3b122647c83c4ad66bb408139",
+          "size": 1525,
+          "worker_s": 0.082,
+          "status": 200,
+          "comparison": {
+            "rows": 20,
+            "unique": 20,
+            "duplicates": 0,
+            "expected": 20,
+            "missing": 0,
+            "unexpected": 0,
+            "exact_rows": 20,
+            "fields_checked": 60,
+            "exact_fields": 60,
+            "matches_by_field": {
+              "identifier": 20,
+              "display": 20,
+              "description": 20
+            },
+            "exact_multiset": true,
+            "row_set_digest": "c350ddd76c5da9460a030e8bf900c6b5f4fe6405e464066505e22a98a2031ecd"
+          }
+        }
+      }
+    },
+    {
+      "target": "docs",
+      "repetition": 3,
+      "at": "2026-12-18T02:15:50.148+00:00",
+      "job_id": "1e205c75-4f68-4eeb-8026-944fff786003",
+      "worker_s": 12.586,
+      "status": "completed",
+      "pages_visited": 1,
+      "error_message": null,
+      "pages": [
+        {
+          "id": 3,
+          "job_id": "1e205c75-4f68-4eeb-8026-944fff786003",
+          "frontier_id": 7,
+          "requested_url": "https://docs.python.org/3/library/statistics.html",
+          "final_url": "https://docs.python.org/3/library/statistics.html",
+          "page_title": "statistics — Mathematical statistics functions — Python 3.15.3 documentation",
+          "http_status": 200,
+          "navigation_duration_ms": 8421.764214999712,
+          "visited_at": 1797560160.3955052,
+          "content_hash": "1e847341444d6a6a4da70d519d1d34cb09a2e06f66de3f31fa3f7a87c6f25cf0",
+          "screenshot_path": "1e205c75-4f68-4eeb-8026-944fff786003-a9ef8697-321a-4e94-8db3-03885732eaeb.png",
+          "error": null,
+          "screenshot_size_px": [
+            3840,
+            2160
+          ],
+          "screenshot_sha256": "e4fed0e9f7e34078018bfad9e2134cc969db94c160d5f4fee22f29b281cee6d7"
+        }
+      ],
+      "setup_through_read_s": 12.732,
+      "validation": {
+        "job_id": "1e205c75-4f68-4eeb-8026-944fff786003",
+        "dataset_id": "f8109c20-d79f-4135-873e-fb227066a1ca",
+        "schema_id": "44595655-1500-458b-adad-663fea371918",
+        "status": "completed",
+        "valid_count": 20,
+        "invalid_count": 0,
+        "pages": 1,
+        "truncated": false,
+        "finalized": true,
+        "usage": {},
+        "created_at": 1797560150.221831,
+        "job_status": "completed",
+        "partial_export_available": false,
+        "retry_count": 0,
+        "error_message": null
+      },
+      "api": {
+        "rows": 20,
+        "unique": 20,
+        "duplicates": 0,
+        "expected": 20,
+        "missing": 0,
+        "unexpected": 0,
+        "exact_rows": 20,
+        "fields_checked": 60,
+        "exact_fields": 60,
+        "matches_by_field": {
+          "identifier": 20,
+          "display": 20,
+          "description": 20
+        },
+        "exact_multiset": true,
+        "row_set_digest": "c350ddd76c5da9460a030e8bf900c6b5f4fe6405e464066505e22a98a2031ecd"
+      },
+      "exports": {
+        "json": {
+          "sha256": "f00066487759cc5763791b4a04ac7b9622673ade86f6ff27d5b02399544c967a",
+          "size": 12986,
+          "worker_s": 0.112,
+          "status": 200,
+          "comparison": {
+            "rows": 20,
+            "unique": 20,
+            "duplicates": 0,
+            "expected": 20,
+            "missing": 0,
+            "unexpected": 0,
+            "exact_rows": 20,
+            "fields_checked": 60,
+            "exact_fields": 60,
+            "matches_by_field": {
+              "identifier": 20,
+              "display": 20,
+              "description": 20
+            },
+            "exact_multiset": true,
+            "row_set_digest": "c350ddd76c5da9460a030e8bf900c6b5f4fe6405e464066505e22a98a2031ecd"
+          }
+        },
+        "csv": {
+          "sha256": "ef596a39ef86d9e9718aceb561dd0a27984c079296058a23bf45849cd852995e",
+          "size": 1525,
+          "worker_s": 0.101,
+          "status": 200,
+          "comparison": {
+            "rows": 20,
+            "unique": 20,
+            "duplicates": 0,
+            "expected": 20,
+            "missing": 0,
+            "unexpected": 0,
+            "exact_rows": 20,
+            "fields_checked": 60,
+            "exact_fields": 60,
+            "matches_by_field": {
+              "identifier": 20,
+              "display": 20,
+              "description": 20
+            },
+            "exact_multiset": true,
+            "row_set_digest": "c350ddd76c5da9460a030e8bf900c6b5f4fe6405e464066505e22a98a2031ecd"
+          }
+        }
+      }
+    }
+  ]
+}

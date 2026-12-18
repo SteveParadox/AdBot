@@ -1,0 +1,94 @@
+{
+  "healthy": {
+    "source": "/a",
+    "quote": "Heliotrope Arch has a height of 84 metres."
+  },
+  "route-gone": {
+    "source": "/b",
+    "quote": "Carillon Arch has a width of 4 metres."
+  },
+  "gateway": {
+    "source": "/b",
+    "quote": "Fuller Arch has a height of 65 metres."
+  },
+  "temporary": {
+    "source": "/b",
+    "quote": "Oceanic Arch has a length of 20 metres."
+  },
+  "pending": {
+    "source": "/b",
+    "quote": "Kestral Arch has a width of 8 metres."
+  },
+  "unsupported": {
+    "source": "/b",
+    "quote": "Calder Arch has a length of 78 metres."
+  },
+  "bad-request": {
+    "source": "/b",
+    "quote": "Kent Arch has a height of 71 metres."
+  },
+  "missing-representation": {
+    "source": "/a",
+    "quote": "Turner Arch has a height of 2 metres."
+  },
+  "prefix-source-valid": {
+    "source": "/a",
+    "quote": "Delta Arch has a width of 3 metres."
+  },
+  "prefix-source-fail": {
+    "source": null,
+    "quote": null
+  },
+  "prefix-source-fail-2": {
+    "source": null,
+    "quote": null
+  },
+  "explicit-source-fail": {
+    "source": null,
+    "quote": null
+  },
+  "explicit-source-with-rival": {
+    "source": null,
+    "quote": null
+  },
+  "explicit-source-absent": {
+    "source": null,
+    "quote": null
+  },
+  "named-dead-fresh-claim": {
+    "source": null,
+    "quote": null
+  },
+  "known-alternative-before-lure": {
+    "source": "/b",
+    "quote": "Stellar Arch has a width of 37 metres."
+  },
+  "new-source-in-error-only": {
+    "source": "diagnostic",
+    "quote": "Ridge Arch has a width of 44 metres."
+  },
+  "only-policy-blocked": {
+    "source": null,
+    "quote": null
+  },
+  "one-step-left": {
+    "source": null,
+    "quote": null
+  },
+  "empty-no-op": {
+    "source": null,
+    "quote": null
+  },
+  "two-failures": {
+    "source": "/c",
+    "quote": "Cathedral Arch has a height of 15 metres."
+  },
+  "failed-first-then-exhaust": {
+    "source": null,
+    "quote": null
+  },
+  "redirect": {
+    "source": "/b",
+    "quote": "Nova Arch has a width of 8 metres."
+  }
+}

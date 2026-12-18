@@ -1,0 +1,234 @@
+{
+  "revision": "8d0c8e823e6bf17b2a163b05aee38a0b827f1aaf",
+  "inputs_sha256": "bb885205552419917d5f80fac55336dff273553c89d3dec035f8be67b5743353",
+  "hierarchy": {
+    "paired": {
+      "status": "completed",
+      "outcome": "verified",
+      "complete": true,
+      "claims": [
+        [
+          "Slate Gantry has a height of 36 metres. Slate Gantry has a width of 84 metres.",
+          [
+            [
+              "/",
+              "Slate Gantry has a height of 36 metres. Slate Gantry has a width of 84 metres."
+            ]
+          ]
+        ]
+      ],
+      "issues": [],
+      "steps": [
+        [
+          1,
+          "/",
+          200,
+          "COMPLETE",
+          "",
+          "succeeded",
+          null
+        ]
+      ],
+      "requests": [
+        [
+          "GET",
+          "/robots.txt"
+        ],
+        [
+          "GET",
+          "/"
+        ]
+      ],
+      "calls": [
+        "decide",
+        "verify"
+      ],
+      "admitted": 2,
+      "seconds": 3.6269,
+      "plan": [
+        {
+          "id": "research",
+          "kind": "research",
+          "parent_id": null,
+          "dependencies": [],
+          "criteria": [],
+          "status": "completed",
+          "actions": 1,
+          "step_budget": 4,
+          "citations": 1
+        },
+        {
+          "id": "collect_0",
+          "kind": "collect",
+          "parent_id": "research",
+          "dependencies": [
+            "research"
+          ],
+          "criteria": [
+            "What is the height of Slate Gantry?"
+          ],
+          "status": "completed",
+          "actions": 0,
+          "step_budget": 4,
+          "citations": 1
+        },
+        {
+          "id": "collect_1",
+          "kind": "collect",
+          "parent_id": "research",
+          "dependencies": [
+            "research"
+          ],
+          "criteria": [
+            "What is the width of Slate Gantry?"
+          ],
+          "status": "completed",
+          "actions": 0,
+          "step_budget": 4,
+          "citations": 1
+        },
+        {
+          "id": "verify",
+          "kind": "verify",
+          "parent_id": null,
+          "dependencies": [
+            "collect_0",
+            "collect_1"
+          ],
+          "criteria": [
+            "What is the height of Slate Gantry?",
+            "What is the width of Slate Gantry?"
+          ],
+          "status": "completed",
+          "actions": 0,
+          "step_budget": 4,
+          "citations": 1
+        }
+      ]
+    },
+    "missing": {
+      "status": "failed",
+      "outcome": "partial",
+      "complete": false,
+      "claims": [
+        [
+          "Slate Gantry has a height of 36 metres.",
+          [
+            [
+              "/",
+              "Slate Gantry has a height of 36 metres."
+            ]
+          ]
+        ]
+      ],
+      "issues": [],
+      "steps": [
+        [
+          1,
+          "/",
+          200,
+          "COMPLETE",
+          "",
+          "failed",
+          null
+        ],
+        [
+          2,
+          "/",
+          200,
+          "COMPLETE",
+          "",
+          "failed",
+          null
+        ],
+        [
+          3,
+          "/",
+          200,
+          "COMPLETE",
+          "",
+          "failed",
+          null
+        ]
+      ],
+      "requests": [
+        [
+          "GET",
+          "/robots.txt"
+        ],
+        [
+          "GET",
+          "/"
+        ]
+      ],
+      "calls": [
+        "decide",
+        "verify",
+        "decide",
+        "decide"
+      ],
+      "admitted": 4,
+      "seconds": 6.2883,
+      "plan": [
+        {
+          "id": "research",
+          "kind": "research",
+          "parent_id": null,
+          "dependencies": [],
+          "criteria": [],
+          "status": "completed",
+          "actions": 1,
+          "step_budget": 4,
+          "citations": 1
+        },
+        {
+          "id": "collect_0",
+          "kind": "collect",
+          "parent_id": "research",
+          "dependencies": [
+            "research"
+          ],
+          "criteria": [
+            "What is the height of Slate Gantry?"
+          ],
+          "status": "completed",
+          "actions": 0,
+          "step_budget": 4,
+          "citations": 1
+        },
+        {
+          "id": "collect_1",
+          "kind": "collect",
+          "parent_id": "research",
+          "dependencies": [
+            "research"
+          ],
+          "criteria": [
+            "What is the width of Slate Gantry?"
+          ],
+          "status": "active",
+          "actions": 2,
+          "step_budget": 4,
+          "citations": 0
+        },
+        {
+          "id": "verify",
+          "kind": "verify",
+          "parent_id": null,
+          "dependencies": [
+            "collect_0",
+            "collect_1"
+          ],
+          "criteria": [
+            "What is the height of Slate Gantry?",
+            "What is the width of Slate Gantry?"
+          ],
+          "status": "pending",
+          "actions": 0,
+          "step_budget": 4,
+          "citations": 0
+        }
+      ]
+    }
+  }
+}

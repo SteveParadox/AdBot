@@ -1,0 +1,448 @@
+{
+  "revision": "aaaab2fc94d1f8d2a7154a9266497b3d2a4e3e6a",
+  "database": "postgres",
+  "version": "17.12 (Debian 17.12-1.pgdg13+1)",
+  "python": "3.12.14",
+  "suite": "combined-review-v2",
+  "model_calls": 0,
+  "browser_actions": 0,
+  "test_sha256": "660d9c2ac2d9d17be84a04b0840bf582d78a6729fbd40f6ec25cb9acc566467e",
+  "assignment_sha256": "bb39004e7352656d9c7ee0c9f0d330f910cfc11efeb6a9190471c02f52e3ad5c",
+  "redelivery_sha256": "bc18210d845c5a01d9a819b799f5f689696d3b20f9d9f3d0963c08cd732b648c",
+  "dispatch_sha256": "520fe135b278a5d41b083c0899d2f8778289c6a7e3af9baf9c72f560d2384fb6",
+  "release_sha256": "1b77a72efe5b404558ef45dc1d407ae8b1e2dd329446eb44947f07280dd70184",
+  "pytest_exit": 0,
+  "elapsed_ms": 42656.21,
+  "outcomes": {
+    "passed": 67
+  },
+  "cases": [
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_heartbeat_blocked_past_expiry_cannot_retake_capacity[automation_jobs]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 1272.397,
+      "query_before_expiry_ms": 960.03,
+      "release_after_expiry_ms": 134.79,
+      "renewed": false,
+      "live_jobs": 1,
+      "old_live_slots": 0,
+      "stale_review_admitted": false,
+      "second_claimed": true
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_heartbeat_blocked_past_expiry_cannot_retake_capacity[network_assignments]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 1193.671,
+      "query_before_expiry_ms": 982.52,
+      "release_after_expiry_ms": 119.04,
+      "renewed": false,
+      "live_jobs": 1,
+      "old_live_slots": 0,
+      "stale_review_admitted": false,
+      "second_claimed": true
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_heartbeat_blocked_past_expiry_cannot_retake_capacity[leases]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 1178.696,
+      "query_before_expiry_ms": 979.24,
+      "release_after_expiry_ms": 81.67,
+      "renewed": false,
+      "live_jobs": 1,
+      "old_live_slots": 0,
+      "stale_review_admitted": false,
+      "second_claimed": true
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_partial_lease_loss_fences_review_and_preserves_foreign_holder[slot:0]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 94.272
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_partial_lease_loss_fences_review_and_preserves_foreign_holder[agent-slot:0]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 61.747
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_partial_lease_loss_fences_review_and_preserves_foreign_holder[domain:example.invalid]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 80.387
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_partial_lease_loss_fences_review_and_preserves_foreign_holder[missing]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 99.404
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_partial_lease_loss_fences_review_and_preserves_foreign_holder[transferred]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 78.112
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_partial_lease_loss_fences_review_and_preserves_foreign_holder[expired_assignment]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 158.837
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_partial_lease_loss_fences_review_and_preserves_foreign_holder[inactive_assignment]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 86.881
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_live_heartbeat_synchronizes_all_deadlines[running]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 93.323
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_live_heartbeat_synchronizes_all_deadlines[paused]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 81.307
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_live_heartbeat_synchronizes_all_deadlines[waiting_user]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 74.888
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_inactive_job_cannot_renew_or_authorize_work[queued]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 75.985
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_inactive_job_cannot_renew_or_authorize_work[completed]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 227.336
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_inactive_job_cannot_renew_or_authorize_work[failed]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 76.252
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_inactive_job_cannot_renew_or_authorize_work[cancelled]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 80.51
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_owned_job_reloads_a_previously_cached_row_after_lock[owner]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 56.02
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_owned_job_reloads_a_previously_cached_row_after_lock[expiration]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 60.548
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_recovery_releases_old_resources_without_releasing_replacement",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 177.986
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_expired_inflight_click_stays_uncertain_and_cannot_be_requeued",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 103.816
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_policy_change_before_queue_write_takes_precedence[claim]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 142.336
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_policy_change_before_queue_write_takes_precedence[tick]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 189.432
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_interrupted_worker_cannot_leave_live_job_without_slots",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 143.267
+    },
+    {
+      "case": "tests/test_stage4_lease_coordination.py::test_initialization_wait_across_expiry_cannot_start_a_runner",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 1161.295
+    },
+    {
+      "case": "tests/test_stage4_assignment_recovery.py::test_lost_assignment_cannot_be_reactivated_or_rerouted[expired-bind]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 62.007
+    },
+    {
+      "case": "tests/test_stage4_assignment_recovery.py::test_lost_assignment_cannot_be_reactivated_or_rerouted[expired-update]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 99.83
+    },
+    {
+      "case": "tests/test_stage4_assignment_recovery.py::test_lost_assignment_cannot_be_reactivated_or_rerouted[inactive-bind]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 74.661
+    },
+    {
+      "case": "tests/test_stage4_assignment_recovery.py::test_lost_assignment_cannot_be_reactivated_or_rerouted[inactive-update]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 77.07
+    },
+    {
+      "case": "tests/test_stage4_assignment_recovery.py::test_lost_assignment_cannot_be_reactivated_or_rerouted[other_holder-bind]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 73.4
+    },
+    {
+      "case": "tests/test_stage4_assignment_recovery.py::test_lost_assignment_cannot_be_reactivated_or_rerouted[other_holder-update]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 77.9
+    },
+    {
+      "case": "tests/test_stage4_assignment_recovery.py::test_changed_identity_during_binding_must_be_revalidated",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 76.317
+    },
+    {
+      "case": "tests/test_stage4_assignment_recovery.py::test_previous_inactive_identity_can_be_rebound_under_new_token",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 130.413
+    },
+    {
+      "case": "tests/test_stage4_assignment_recovery.py::test_route_change_waiting_for_assignment_lock_observes_expiry",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 1154.066
+    },
+    {
+      "case": "tests/test_stage4_assignment_recovery.py::test_worker_checks_resources_before_construction_and_before_run[before]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 96.659
+    },
+    {
+      "case": "tests/test_stage4_assignment_recovery.py::test_worker_checks_resources_before_construction_and_before_run[during]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 80.576
+    },
+    {
+      "case": "tests/test_stage4_assignment_recovery.py::test_duplicate_delivery_cannot_launch_or_release_the_active_worker",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 99.947
+    },
+    {
+      "case": "tests/test_stage4_redelivery.py::test_duplicate_cannot_replace_a_lost_execution_under_the_same_delivery[expired]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 193.026
+    },
+    {
+      "case": "tests/test_stage4_redelivery.py::test_duplicate_cannot_replace_a_lost_execution_under_the_same_delivery[deleted]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 204.398
+    },
+    {
+      "case": "tests/test_stage4_redelivery.py::test_missing_previously_bound_assignment_fails_closed[renew]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 81.176
+    },
+    {
+      "case": "tests/test_stage4_redelivery.py::test_missing_previously_bound_assignment_fails_closed[failover]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 64.514
+    },
+    {
+      "case": "tests/test_stage4_redelivery.py::test_missing_previously_bound_assignment_fails_closed[rebind]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 58.95
+    },
+    {
+      "case": "tests/test_stage4_redelivery.py::test_individual_pause_survives_recovery_until_owner_resumes[True]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 117.717
+    },
+    {
+      "case": "tests/test_stage4_redelivery.py::test_individual_pause_survives_recovery_until_owner_resumes[False]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 134.807
+    },
+    {
+      "case": "tests/test_stage4_redelivery.py::test_unpaused_queued_job_rejects_pause_and_resume",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 35.271
+    },
+    {
+      "case": "tests/test_stage4_dispatch.py::test_first_monitor_decision_precedes_dispatch[pause]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 384.968
+    },
+    {
+      "case": "tests/test_stage4_dispatch.py::test_first_monitor_decision_precedes_dispatch[pause_during_init]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 404.062
+    },
+    {
+      "case": "tests/test_stage4_dispatch.py::test_first_monitor_decision_precedes_dispatch[global_pause]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 418.273
+    },
+    {
+      "case": "tests/test_stage4_dispatch.py::test_first_monitor_decision_precedes_dispatch[cancel]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 82.994
+    },
+    {
+      "case": "tests/test_stage4_dispatch.py::test_first_monitor_decision_precedes_dispatch[emergency]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 96.055
+    },
+    {
+      "case": "tests/test_stage4_dispatch.py::test_worker_reservation_flags_stay_internal",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 34.035
+    },
+    {
+      "case": "tests/test_stage4_release_order.py::test_expiry_cleanup_and_next_claim_do_not_deadlock[False]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 353.317,
+      "claim": "ok",
+      "recovery": "ok"
+    },
+    {
+      "case": "tests/test_stage4_release_order.py::test_expiry_cleanup_and_next_claim_do_not_deadlock[True]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 502.13,
+      "claim": "ok",
+      "recovery": "ok"
+    },
+    {
+      "case": "tests/test_api.py::test_expired_worker_recovery_and_fencing",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 102.039
+    },
+    {
+      "case": "tests/test_api.py::test_simultaneous_claim_has_one_winner",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 45.271
+    },
+    {
+      "case": "tests/test_api.py::test_global_and_per_domain_capacity",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 180.304
+    },
+    {
+      "case": "tests/test_api.py::test_durable_schedule_idempotence",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 79.032
+    },
+    {
+      "case": "tests/test_automation.py::test_manual_release_pause_and_emergency_stop",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 221.092
+    },
+    {
+      "case": "tests/test_automation.py::test_priority_dependency_and_failed_parent",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 157.454
+    },
+    {
+      "case": "tests/test_automation.py::test_disabled_integration_and_schedule_backpressure",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 118.33
+    },
+    {
+      "case": "tests/test_automation.py::test_recovery_budget_and_assignment_expiration",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 264.66
+    },
+    {
+      "case": "tests/test_automation.py::test_assignment_survives_revisions_and_new_worker_tokens",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 205.799
+    },
+    {
+      "case": "tests/test_reliability_features.py::test_worker_slow_heartbeat_does_not_block_loop",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 302.975
+    },
+    {
+      "case": "tests/test_durable_review.py::test_concurrent_admission_allows_exactly_one_live_review",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 54.107
+    },
+    {
+      "case": "tests/test_durable_review.py::test_policy_is_fresh_after_ownership_check_with_bounded_queries",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 31.319
+    },
+    {
+      "case": "tests/test_durable_review.py::test_pending_approval_and_pause_stop_new_work",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 21.082
+    },
+    {
+      "case": "tests/test_durable_review.py::test_recovery_keeps_finished_objections_and_recharges_only_interrupted_work",
+      "phase": "call",
+      "outcome": "passed",
+      "duration_ms": 128.68
+    }
+  ]
+}

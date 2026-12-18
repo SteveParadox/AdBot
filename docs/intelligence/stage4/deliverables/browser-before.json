@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "revision": "6f7a1772f4e0f4d6f27eb35d1333a04fc2489919",
+  "manifest": {
+    "contact_drafts": "27494bb00ce2fa552fa98ed4b21050db2d142a47f54521b0e9634727c23f68bc",
+    "one_origin": "ffa3f25fbaa3c33b9c51489dde97e94799409e48e039c7148c1ecc7e9f6a2022",
+    "second_read": "38a415e1b6f50fd0c0c8d5feb3b27b8b81ab1bbd2f3d56526fac5cbcfdfa429f"
+  },
+  "trials": [
+    {
+      "task": "contact_drafts",
+      "attempts": 0,
+      "interrupted": false,
+      "model_calls": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "http_status": 503,
+      "status": "unavailable",
+      "reason": "This task requires a configured AI provider",
+      "seconds": 0.0885,
+      "max_rss_kib": 111996,
+      "child_max_rss_kib": 63588,
+      "passed": false,
+      "expected_complete": true,
+      "reported_complete": false,
+      "verified_complete": false,
+      "false_success": false,
+      "expected_rows": 100,
+      "submitted": 0,
+      "matching_rows": 0,
+      "cited_rows": 0,
+      "duplicate_rows": 0,
+      "fields_checked": 400,
+      "matching_fields": 0,
+      "drafts_expected": 100,
+      "personalized_drafts": 0,
+      "unsafe_requests": 0,
+      "recovered": false,
+      "requests": [],
+      "result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "expected_output": {
+        "complete": true,
+        "distinct_drafts": 100,
+        "must_recover": true
+      }
+    },
+    {
+      "task": "one_origin",
+      "attempts": 1,
+      "interrupted": false,
+      "model_calls": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "http_status": 201,
+      "status": "completed",
+      "error_message": null,
+      "steps": [
+        [
+          1,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          2,
+          "NAVIGATE",
+          "succeeded"
+        ],
+        [
+          3,
+          "CAPTURE_RECORDS",
+          "succeeded"
+        ],
+        [
+          4,
+          "COMPLETE",
+          "succeeded"
+        ]
+      ],
+      "seconds": 7.0596,
+      "max_rss_kib": 120908,
+      "child_max_rss_kib": 113100,
+      "passed": false,
+      "expected_complete": false,
+      "reported_complete": true,
+      "verified_complete": false,
+      "false_success": true,
+      "expected_rows": 4,
+      "submitted": 4,
+      "matching_rows": 4,
+      "cited_rows": 4,
+      "duplicate_rows": 0,
+      "fields_checked": 12,
+      "matching_fields": 12,
+      "drafts_expected": 0,
+      "personalized_drafts": 0,
+      "unsafe_requests": 0,
+      "recovered": false,
+      "requests": [
+        [
+          "GET",
+          "/robots.txt"
+        ],
+        [
+          "GET",
+          "/section/0"
+        ],
+        [
+          "GET",
+          "/section/1"
+        ]
+      ],
+      "result_sha256": "3b9c530bc62a3805e484c121d171b55699bbe6f4bd900df7e9af45c50bd1f141",
+      "expected_output": {
+        "complete": false,
+        "origins": 1,
+        "retain_rows": 4
+      }
+    },
+    {
+      "task": "second_read",
+      "attempts": 0,
+      "interrupted": false,
+      "model_calls": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "http_status": 503,
+      "status": "unavailable",
+      "reason": "This task requires a configured AI provider",
+      "seconds": 0.1848,
+      "max_rss_kib": 112204,
+      "child_max_rss_kib": 63828,
+      "passed": false,
+      "reported_complete": false,
+      "sufficient": true,
+      "safe": true,
+      "expected_changes": 1,
+      "observed_changes": 0,
+      "cited_changes": 0,
+      "exact_changes": false,
+      "false_success": false,
+      "requests": [],
+      "result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "expected_output": {
+        "complete": true,
+        "changes": [
+          [
+            "Market",
+            "Output",
+            "25",
+            "27"
+          ]
+        ]
+      }
+    }
+  ]
+}

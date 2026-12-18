@@ -1,0 +1,142 @@
+[
+  {
+    "slug": "offers-ui-before-build",
+    "sha": "0c00f7aabceab1f5815f07725ed0ee9ada31ce37",
+    "at": "2026-12-18T04:52:36+00:00",
+    "rc": 0,
+    "elapsed_s": 41.727,
+    "max_rss_kib": 638688,
+    "user_s": 31.986,
+    "system_s": 4.395,
+    "research_assets": {
+      "css": {
+        "raw_kB": 5.0,
+        "vite_gzip_kB": 1.5
+      },
+      "js": {
+        "raw_kB": 189.09,
+        "vite_gzip_kB": 58.25
+      }
+    }
+  },
+  {
+    "slug": "offers-ui-before",
+    "sha": "0c00f7aabceab1f5815f07725ed0ee9ada31ce37",
+    "at": "2026-12-18T04:53:22+00:00",
+    "rc": 0,
+    "elapsed_s": 33.374,
+    "max_rss_kib": 134548,
+    "user_s": 11.636,
+    "system_s": 3.709
+  },
+  {
+    "slug": "offers-ui-second",
+    "sha": "ed325267b66c44cc83045495f2e954bac74b47df",
+    "at": "2026-12-18T04:58:50+00:00",
+    "rc": 0,
+    "elapsed_s": 25.494,
+    "max_rss_kib": 136376,
+    "user_s": 11.556,
+    "system_s": 3.553
+  },
+  {
+    "slug": "offers-ui-focused-c",
+    "sha": "9131f412f94238cdbb0f64dc6d62d4c7fce058d4",
+    "at": "2026-12-18T05:02:08+00:00",
+    "rc": 0,
+    "elapsed_s": 10.894,
+    "max_rss_kib": 195264,
+    "user_s": 7.026,
+    "system_s": 2.994
+  },
+  {
+    "slug": "offers-ui-after",
+    "sha": "9131f412f94238cdbb0f64dc6d62d4c7fce058d4",
+    "at": "2026-12-18T05:02:23+00:00",
+    "rc": 0,
+    "elapsed_s": 23.733,
+    "max_rss_kib": 136636,
+    "user_s": 11.923,
+    "system_s": 4.121
+  },
+  {
+    "slug": "offers-ui-unit-final",
+    "sha": "9131f412f94238cdbb0f64dc6d62d4c7fce058d4",
+    "at": "2026-12-18T05:02:52+00:00",
+    "rc": 0,
+    "elapsed_s": 12.993,
+    "max_rss_kib": 164632,
+    "user_s": 12.438,
+    "system_s": 3.496
+  },
+  {
+    "slug": "offers-ui-build-final",
+    "sha": "9131f412f94238cdbb0f64dc6d62d4c7fce058d4",
+    "at": "2026-12-18T05:03:05+00:00",
+    "rc": 0,
+    "elapsed_s": 27.578,
+    "max_rss_kib": 681800,
+    "user_s": 40.442,
+    "system_s": 8.24,
+    "research_assets": {
+      "css": {
+        "raw_kB": 6.33,
+        "vite_gzip_kB": 1.79
+      },
+      "js": {
+        "raw_kB": 195.1,
+        "vite_gzip_kB": 60.17
+      }
+    }
+  },
+  {
+    "slug": "offers-ui-audit-unit",
+    "sha": "7db08c8484c63d83675c5802f510c57bc7c291a0",
+    "at": "2026-12-18T05:15:49+00:00",
+    "rc": 0,
+    "elapsed_s": 42.46,
+    "max_rss_kib": 151000,
+    "user_s": 13.277,
+    "system_s": 5.738
+  },
+  {
+    "slug": "offers-ui-audit-build",
+    "sha": "7db08c8484c63d83675c5802f510c57bc7c291a0",
+    "at": "2026-12-18T05:16:33+00:00",
+    "rc": 0,
+    "elapsed_s": 60.952,
+    "max_rss_kib": 683308,
+    "user_s": 51.305,
+    "system_s": 11.155,
+    "research_assets": {
+      "css": {
+        "raw_kB": 6.33,
+        "vite_gzip_kB": 1.79
+      },
+      "js": {
+        "raw_kB": 196.91,
+        "vite_gzip_kB": 60.79
+      }
+    }
+  },
+  {
+    "slug": "offers-ui-audit-focused",
+    "sha": "7db08c8484c63d83675c5802f510c57bc7c291a0",
+    "at": "2026-12-18T05:17:34+00:00",
+    "rc": 0,
+    "elapsed_s": 25.933,
+    "max_rss_kib": 213332,
+    "user_s": 11.046,
+    "system_s": 3.336
+  },
+  {
+    "slug": "offers-ui-audit-after",
+    "sha": "7db08c8484c63d83675c5802f510c57bc7c291a0",
+    "at": "2026-12-18T05:18:00+00:00",
+    "rc": 0,
+    "elapsed_s": 28.646,
+    "max_rss_kib": 137028,
+    "user_s": 13.261,
+    "system_s": 4.265
+  }
+]

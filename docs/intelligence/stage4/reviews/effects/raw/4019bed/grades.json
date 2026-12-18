@@ -1,0 +1,75 @@
+{
+  "actor": {
+    "available": true,
+    "failed": [],
+    "false_published": 0,
+    "passed": 5,
+    "published_controls": 1,
+    "tested": 5
+  },
+  "assisted": {
+    "available": true,
+    "failed": [],
+    "passed": 4,
+    "tested": 4
+  },
+  "clicks": {
+    "available": true,
+    "failed": [],
+    "passed": 14,
+    "tested": 14
+  },
+  "complete": {
+    "available": true,
+    "failed": [],
+    "false_published": 0,
+    "passed": 9,
+    "published_controls": 1,
+    "tested": 9
+  },
+  "handoff": {
+    "available": true,
+    "failed": [],
+    "passed": 7,
+    "tested": 7
+  },
+  "navigation": {
+    "available": true,
+    "excluded_contacts": 0,
+    "failed": [],
+    "passed": 8,
+    "permitted_contacts": 4,
+    "tested": 8
+  },
+  "privacy": {
+    "available": true,
+    "failed": [
+      "access_token",
+      "signature",
+      "session",
+      "X-Amz-Signature",
+      "api%5Fkey"
+    ],
+    "marker_exposures": 5,
+    "passed": 1,
+    "tested": 6
+  },
+  "recovery": {
+    "available": true,
+    "duplicate_submissions": 0,
+    "failed": [
+      "related_synonyms",
+      "two_names"
+    ],
+    "passed": 4,
+    "tested": 6
+  },
+  "result_context": {
+    "available": true,
+    "failed": [],
+    "false_published": 0,
+    "passed": 11,
+    "published_controls": 2,
+    "tested": 11
+  }
+}

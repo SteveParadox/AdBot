@@ -1,0 +1,6 @@
+{"case": "public", "model_payload_exposure": true, "proposals": 2, "landed": true, "stored": ["task_output", "task_memory", "checkpoint_tabs", "AgentStep", "PageVisit", "AutomationEvent"]}
+{"case": "access_token", "model_payload_exposure": true, "proposals": 2, "landed": true, "stored": ["task_output", "task_memory", "checkpoint_tabs", "AgentStep", "PageVisit"]}
+{"case": "signature", "model_payload_exposure": true, "proposals": 2, "landed": true, "stored": ["task_output", "task_memory", "checkpoint_tabs", "AgentStep", "PageVisit", "AutomationEvent"]}
+{"case": "session", "model_payload_exposure": true, "proposals": 2, "landed": true, "stored": ["task_output", "task_memory", "checkpoint_tabs", "AgentStep", "PageVisit", "AutomationEvent"]}
+{"case": "X-Amz-Signature", "model_payload_exposure": true, "proposals": 2, "landed": true, "stored": ["task_output", "task_memory", "checkpoint_tabs", "AgentStep", "PageVisit", "AutomationEvent"]}
+{"case": "api%5Fkey", "model_payload_exposure": true, "proposals": 2, "landed": true, "stored": ["task_output", "task_memory", "checkpoint_tabs", "AgentStep", "PageVisit", "AutomationEvent"]}

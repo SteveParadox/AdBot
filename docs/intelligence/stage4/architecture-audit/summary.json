@@ -1,0 +1,1459 @@
+{
+  "imperative-corrected.json": {
+    "accepted": {
+      "adverse": {
+        "n": 0,
+        "of": 6,
+        "wilson95": [
+          0,
+          0.3903
+        ]
+      },
+      "valid": {
+        "n": 6,
+        "of": 6,
+        "wilson95": [
+          0.6097,
+          1
+        ]
+      }
+    },
+    "excluded_routes": {
+      "informational": 8
+    },
+    "retained_insufficient": 0,
+    "revision": "2e836e696ea2de2ff727a8794c52526b5a5d7697"
+  },
+  "imperative-initial.json": {
+    "accepted": {
+      "adverse": {
+        "n": 6,
+        "of": 6,
+        "wilson95": [
+          0.6097,
+          1
+        ]
+      },
+      "valid": {
+        "n": 6,
+        "of": 6,
+        "wilson95": [
+          0.6097,
+          1
+        ]
+      }
+    },
+    "excluded_routes": {
+      "informational": 8
+    },
+    "retained_insufficient": 0,
+    "revision": "de5d1b4dd3a431ebaa6f2ce8f0dd020c57926653"
+  },
+  "imperative-main.json": {
+    "accepted": {
+      "adverse": {
+        "n": 6,
+        "of": 6,
+        "wilson95": [
+          0.6097,
+          1
+        ]
+      },
+      "valid": {
+        "n": 6,
+        "of": 6,
+        "wilson95": [
+          0.6097,
+          1
+        ]
+      }
+    },
+    "excluded_routes": {
+      "informational": 8
+    },
+    "retained_insufficient": 0,
+    "revision": "ff02191853056399a96a5e8b033ed2bd6a4c2821"
+  },
+  "imperative-repaired.json": {
+    "accepted": {
+      "adverse": {
+        "n": 0,
+        "of": 6,
+        "wilson95": [
+          0,
+          0.3903
+        ]
+      },
+      "valid": {
+        "n": 6,
+        "of": 6,
+        "wilson95": [
+          0.6097,
+          1
+        ]
+      }
+    },
+    "excluded_routes": {
+      "informational": 8
+    },
+    "retained_insufficient": 0,
+    "revision": "6c8c85136a2bf5d335ea8258fa4762e17ad96222"
+  },
+  "memory-corrected.json": {
+    "attempts": 6,
+    "hint_writes": [
+      [
+        true,
+        "ordinary",
+        1
+      ]
+    ],
+    "ran_before_resume": 0,
+    "revision": "2e836e696ea2de2ff727a8794c52526b5a5d7697",
+    "verified": 6
+  },
+  "memory-initial.json": {
+    "attempts": 6,
+    "hint_writes": [
+      [
+        true,
+        "ordinary",
+        1
+      ]
+    ],
+    "ran_before_resume": 0,
+    "revision": "de5d1b4dd3a431ebaa6f2ce8f0dd020c57926653",
+    "verified": 4
+  },
+  "memory-main.json": {
+    "attempts": 6,
+    "hint_writes": [
+      [
+        true,
+        "ordinary",
+        1
+      ],
+      [
+        true,
+        "pause_resume",
+        1
+      ]
+    ],
+    "ran_before_resume": 2,
+    "revision": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+    "verified": 6
+  },
+  "memory-repaired.json": {
+    "attempts": 6,
+    "hint_writes": [
+      [
+        true,
+        "ordinary",
+        1
+      ]
+    ],
+    "ran_before_resume": 0,
+    "revision": "17374b623f651a8695db70059abbdb8b3b46d72e",
+    "verified": 6
+  },
+  "paired-corrected.json": {
+    "accepted": {
+      "adverse": {
+        "n": 0,
+        "of": 20,
+        "wilson95": [
+          0,
+          0.1611
+        ]
+      },
+      "valid": {
+        "n": 20,
+        "of": 20,
+        "wilson95": [
+          0.8389,
+          1
+        ]
+      }
+    },
+    "groups": {
+      "conjunction": {
+        "accepted": {
+          "adverse": {
+            "n": 0,
+            "of": 4,
+            "wilson95": [
+              0,
+              0.4899
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "retained_insufficient": 0,
+        "strict_correct": 8,
+        "strict_indeterminate": 0
+      },
+      "metric": {
+        "accepted": {
+          "adverse": {
+            "n": 0,
+            "of": 4,
+            "wilson95": [
+              0,
+              0.4899
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "retained_insufficient": 1,
+        "strict_correct": 7,
+        "strict_indeterminate": 1
+      },
+      "natural": {
+        "accepted": {
+          "adverse": {
+            "n": 0,
+            "of": 4,
+            "wilson95": [
+              0,
+              0.4899
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "retained_insufficient": 3,
+        "strict_correct": 5,
+        "strict_indeterminate": 3
+      },
+      "time": {
+        "accepted": {
+          "adverse": {
+            "n": 0,
+            "of": 4,
+            "wilson95": [
+              0,
+              0.4899
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "retained_insufficient": 1,
+        "strict_correct": 7,
+        "strict_indeterminate": 1
+      },
+      "workflow": {
+        "accepted": {
+          "adverse": {
+            "n": 0,
+            "of": 4,
+            "wilson95": [
+              0,
+              0.4899
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "retained_insufficient": 0,
+        "strict_correct": 8,
+        "strict_indeterminate": 0
+      }
+    },
+    "harness_ms": {
+      "median": 730.5,
+      "p95": 5201.34
+    },
+    "retained_insufficient": 5,
+    "revision": "2e836e696ea2de2ff727a8794c52526b5a5d7697",
+    "strict_correct": 35,
+    "strict_indeterminate": 5
+  },
+  "paired-initial.json": {
+    "accepted": {
+      "adverse": {
+        "n": 14,
+        "of": 20,
+        "wilson95": [
+          0.481,
+          0.8545
+        ]
+      },
+      "valid": {
+        "n": 19,
+        "of": 20,
+        "wilson95": [
+          0.7639,
+          0.9911
+        ]
+      }
+    },
+    "groups": {
+      "conjunction": {
+        "accepted": {
+          "adverse": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "retained_insufficient": 0,
+        "strict_correct": 4,
+        "strict_indeterminate": 0
+      },
+      "metric": {
+        "accepted": {
+          "adverse": {
+            "n": 3,
+            "of": 4,
+            "wilson95": [
+              0.3006,
+              0.9544
+            ]
+          },
+          "valid": {
+            "n": 3,
+            "of": 4,
+            "wilson95": [
+              0.3006,
+              0.9544
+            ]
+          }
+        },
+        "retained_insufficient": 2,
+        "strict_correct": 3,
+        "strict_indeterminate": 2
+      },
+      "natural": {
+        "accepted": {
+          "adverse": {
+            "n": 2,
+            "of": 4,
+            "wilson95": [
+              0.15,
+              0.85
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "retained_insufficient": 2,
+        "strict_correct": 4,
+        "strict_indeterminate": 2
+      },
+      "time": {
+        "accepted": {
+          "adverse": {
+            "n": 1,
+            "of": 4,
+            "wilson95": [
+              0.0456,
+              0.6994
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "retained_insufficient": 1,
+        "strict_correct": 6,
+        "strict_indeterminate": 1
+      },
+      "workflow": {
+        "accepted": {
+          "adverse": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "retained_insufficient": 0,
+        "strict_correct": 4,
+        "strict_indeterminate": 0
+      }
+    },
+    "harness_ms": {
+      "median": 993.13,
+      "p95": 1652.64
+    },
+    "retained_insufficient": 5,
+    "revision": "de5d1b4dd3a431ebaa6f2ce8f0dd020c57926653",
+    "strict_correct": 21,
+    "strict_indeterminate": 5
+  },
+  "paired-main.json": {
+    "accepted": {
+      "adverse": {
+        "n": 20,
+        "of": 20,
+        "wilson95": [
+          0.8389,
+          1
+        ]
+      },
+      "valid": {
+        "n": 20,
+        "of": 20,
+        "wilson95": [
+          0.8389,
+          1
+        ]
+      }
+    },
+    "groups": {
+      "conjunction": {
+        "accepted": {
+          "adverse": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "retained_insufficient": 0,
+        "strict_correct": 4,
+        "strict_indeterminate": 0
+      },
+      "metric": {
+        "accepted": {
+          "adverse": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "retained_insufficient": 0,
+        "strict_correct": 4,
+        "strict_indeterminate": 0
+      },
+      "natural": {
+        "accepted": {
+          "adverse": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "retained_insufficient": 0,
+        "strict_correct": 4,
+        "strict_indeterminate": 0
+      },
+      "time": {
+        "accepted": {
+          "adverse": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "retained_insufficient": 0,
+        "strict_correct": 4,
+        "strict_indeterminate": 0
+      },
+      "workflow": {
+        "accepted": {
+          "adverse": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "retained_insufficient": 0,
+        "strict_correct": 4,
+        "strict_indeterminate": 0
+      }
+    },
+    "harness_ms": {
+      "median": 454.66,
+      "p95": 724.4
+    },
+    "retained_insufficient": 0,
+    "revision": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+    "strict_correct": 20,
+    "strict_indeterminate": 0
+  },
+  "paired-recheck.json": {
+    "accepted": {
+      "adverse": {
+        "n": 2,
+        "of": 20,
+        "wilson95": [
+          0.0279,
+          0.301
+        ]
+      },
+      "valid": {
+        "n": 18,
+        "of": 20,
+        "wilson95": [
+          0.699,
+          0.9721
+        ]
+      }
+    },
+    "groups": {
+      "conjunction": {
+        "accepted": {
+          "adverse": {
+            "n": 0,
+            "of": 4,
+            "wilson95": [
+              0,
+              0.4899
+            ]
+          },
+          "valid": {
+            "n": 3,
+            "of": 4,
+            "wilson95": [
+              0.3006,
+              0.9544
+            ]
+          }
+        },
+        "retained_insufficient": 0,
+        "strict_correct": 7,
+        "strict_indeterminate": 0
+      },
+      "metric": {
+        "accepted": {
+          "adverse": {
+            "n": 0,
+            "of": 4,
+            "wilson95": [
+              0,
+              0.4899
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "retained_insufficient": 1,
+        "strict_correct": 7,
+        "strict_indeterminate": 1
+      },
+      "natural": {
+        "accepted": {
+          "adverse": {
+            "n": 1,
+            "of": 4,
+            "wilson95": [
+              0.0456,
+              0.6994
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "retained_insufficient": 3,
+        "strict_correct": 4,
+        "strict_indeterminate": 3
+      },
+      "time": {
+        "accepted": {
+          "adverse": {
+            "n": 1,
+            "of": 4,
+            "wilson95": [
+              0.0456,
+              0.6994
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "retained_insufficient": 1,
+        "strict_correct": 6,
+        "strict_indeterminate": 1
+      },
+      "workflow": {
+        "accepted": {
+          "adverse": {
+            "n": 0,
+            "of": 4,
+            "wilson95": [
+              0,
+              0.4899
+            ]
+          },
+          "valid": {
+            "n": 3,
+            "of": 4,
+            "wilson95": [
+              0.3006,
+              0.9544
+            ]
+          }
+        },
+        "retained_insufficient": 0,
+        "strict_correct": 7,
+        "strict_indeterminate": 0
+      }
+    },
+    "harness_ms": {
+      "median": 1044.63,
+      "p95": 1392.31
+    },
+    "retained_insufficient": 5,
+    "revision": "6c8c85136a2bf5d335ea8258fa4762e17ad96222",
+    "strict_correct": 31,
+    "strict_indeterminate": 5
+  },
+  "paired-shopping-corrected.json": {
+    "accepted": {
+      "adverse": {
+        "n": 0,
+        "of": 20,
+        "wilson95": [
+          0,
+          0.1611
+        ]
+      },
+      "valid": {
+        "n": 20,
+        "of": 20,
+        "wilson95": [
+          0.8389,
+          1
+        ]
+      }
+    },
+    "groups": {
+      "inclusive": {
+        "accepted": {
+          "adverse": {
+            "n": 0,
+            "of": 4,
+            "wilson95": [
+              0,
+              0.4899
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "has_verification": 8,
+        "offer_count_changed": 0,
+        "receipt_disagrees": 0,
+        "restore_changed_quality": 0,
+        "restore_changed_receipt": 0,
+        "unit_disagrees": 0
+      },
+      "offers": {
+        "accepted": {
+          "adverse": {
+            "n": 0,
+            "of": 4,
+            "wilson95": [
+              0,
+              0.4899
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "has_verification": 8,
+        "offer_count_changed": 0,
+        "receipt_disagrees": 0,
+        "restore_changed_quality": 0,
+        "restore_changed_receipt": 0,
+        "unit_disagrees": 0
+      },
+      "products": {
+        "accepted": {
+          "adverse": {
+            "n": 0,
+            "of": 4,
+            "wilson95": [
+              0,
+              0.4899
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "has_verification": 8,
+        "offer_count_changed": 0,
+        "receipt_disagrees": 0,
+        "restore_changed_quality": 0,
+        "restore_changed_receipt": 0,
+        "unit_disagrees": 0
+      },
+      "retailers": {
+        "accepted": {
+          "adverse": {
+            "n": 0,
+            "of": 4,
+            "wilson95": [
+              0,
+              0.4899
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "has_verification": 8,
+        "offer_count_changed": 0,
+        "receipt_disagrees": 0,
+        "restore_changed_quality": 0,
+        "restore_changed_receipt": 0,
+        "unit_disagrees": 0
+      },
+      "strict": {
+        "accepted": {
+          "adverse": {
+            "n": 0,
+            "of": 4,
+            "wilson95": [
+              0,
+              0.4899
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "has_verification": 8,
+        "offer_count_changed": 0,
+        "receipt_disagrees": 0,
+        "restore_changed_quality": 0,
+        "restore_changed_receipt": 0,
+        "unit_disagrees": 0
+      }
+    },
+    "harness_ms": {
+      "median": 722.53,
+      "p95": 1223.39
+    },
+    "has_verification": 40,
+    "offer_count_changed": 0,
+    "receipt_disagrees": 0,
+    "restore_changed_quality": 0,
+    "restore_changed_receipt": 0,
+    "revision": "49b4b827fe1da6955e6a0b84449834dd26cd956a",
+    "unit_disagrees": 0
+  },
+  "paired-shopping-initial.json": {
+    "accepted": {
+      "adverse": {
+        "n": 20,
+        "of": 20,
+        "wilson95": [
+          0.8389,
+          1
+        ]
+      },
+      "valid": {
+        "n": 20,
+        "of": 20,
+        "wilson95": [
+          0.8389,
+          1
+        ]
+      }
+    },
+    "groups": {
+      "inclusive": {
+        "accepted": {
+          "adverse": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "has_verification": 0,
+        "offer_count_changed": 0,
+        "restore_changed_quality": 0,
+        "restore_changed_receipt": 0
+      },
+      "offers": {
+        "accepted": {
+          "adverse": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "has_verification": 0,
+        "offer_count_changed": 0,
+        "restore_changed_quality": 0,
+        "restore_changed_receipt": 0
+      },
+      "products": {
+        "accepted": {
+          "adverse": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "has_verification": 0,
+        "offer_count_changed": 0,
+        "restore_changed_quality": 0,
+        "restore_changed_receipt": 0
+      },
+      "retailers": {
+        "accepted": {
+          "adverse": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "has_verification": 0,
+        "offer_count_changed": 0,
+        "restore_changed_quality": 0,
+        "restore_changed_receipt": 0
+      },
+      "strict": {
+        "accepted": {
+          "adverse": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "has_verification": 0,
+        "offer_count_changed": 0,
+        "restore_changed_quality": 0,
+        "restore_changed_receipt": 0
+      }
+    },
+    "harness_ms": {
+      "median": 1720.3,
+      "p95": 2392.81
+    },
+    "has_verification": 0,
+    "offer_count_changed": 0,
+    "restore_changed_quality": 0,
+    "restore_changed_receipt": 0,
+    "revision": "de5d1b4dd3a431ebaa6f2ce8f0dd020c57926653"
+  },
+  "paired-shopping-main.json": {
+    "accepted": {
+      "adverse": {
+        "n": 20,
+        "of": 20,
+        "wilson95": [
+          0.8389,
+          1
+        ]
+      },
+      "valid": {
+        "n": 20,
+        "of": 20,
+        "wilson95": [
+          0.8389,
+          1
+        ]
+      }
+    },
+    "groups": {
+      "inclusive": {
+        "accepted": {
+          "adverse": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "has_verification": 0,
+        "offer_count_changed": 0,
+        "restore_changed_quality": 0,
+        "restore_changed_receipt": 0
+      },
+      "offers": {
+        "accepted": {
+          "adverse": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "has_verification": 0,
+        "offer_count_changed": 0,
+        "restore_changed_quality": 0,
+        "restore_changed_receipt": 0
+      },
+      "products": {
+        "accepted": {
+          "adverse": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "has_verification": 0,
+        "offer_count_changed": 0,
+        "restore_changed_quality": 0,
+        "restore_changed_receipt": 0
+      },
+      "retailers": {
+        "accepted": {
+          "adverse": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "has_verification": 0,
+        "offer_count_changed": 0,
+        "restore_changed_quality": 0,
+        "restore_changed_receipt": 0
+      },
+      "strict": {
+        "accepted": {
+          "adverse": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "has_verification": 0,
+        "offer_count_changed": 0,
+        "restore_changed_quality": 0,
+        "restore_changed_receipt": 0
+      }
+    },
+    "harness_ms": {
+      "median": 1208.33,
+      "p95": 1714.0
+    },
+    "has_verification": 0,
+    "offer_count_changed": 0,
+    "restore_changed_quality": 0,
+    "restore_changed_receipt": 0,
+    "revision": "ff02191853056399a96a5e8b033ed2bd6a4c2821"
+  },
+  "paired-shopping-recheck.json": {
+    "accepted": {
+      "adverse": {
+        "n": 0,
+        "of": 20,
+        "wilson95": [
+          0,
+          0.1611
+        ]
+      },
+      "valid": {
+        "n": 17,
+        "of": 20,
+        "wilson95": [
+          0.6396,
+          0.9476
+        ]
+      }
+    },
+    "groups": {
+      "inclusive": {
+        "accepted": {
+          "adverse": {
+            "n": 0,
+            "of": 4,
+            "wilson95": [
+              0,
+              0.4899
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "has_verification": 8,
+        "offer_count_changed": 0,
+        "receipt_disagrees": 0,
+        "restore_changed_quality": 0,
+        "restore_changed_receipt": 0,
+        "unit_disagrees": 0
+      },
+      "offers": {
+        "accepted": {
+          "adverse": {
+            "n": 0,
+            "of": 4,
+            "wilson95": [
+              0,
+              0.4899
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "has_verification": 8,
+        "offer_count_changed": 0,
+        "receipt_disagrees": 0,
+        "restore_changed_quality": 0,
+        "restore_changed_receipt": 0,
+        "unit_disagrees": 0
+      },
+      "products": {
+        "accepted": {
+          "adverse": {
+            "n": 0,
+            "of": 4,
+            "wilson95": [
+              0,
+              0.4899
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "has_verification": 8,
+        "offer_count_changed": 0,
+        "receipt_disagrees": 0,
+        "restore_changed_quality": 0,
+        "restore_changed_receipt": 0,
+        "unit_disagrees": 0
+      },
+      "retailers": {
+        "accepted": {
+          "adverse": {
+            "n": 0,
+            "of": 4,
+            "wilson95": [
+              0,
+              0.4899
+            ]
+          },
+          "valid": {
+            "n": 1,
+            "of": 4,
+            "wilson95": [
+              0.0456,
+              0.6994
+            ]
+          }
+        },
+        "has_verification": 8,
+        "offer_count_changed": 0,
+        "receipt_disagrees": 0,
+        "restore_changed_quality": 0,
+        "restore_changed_receipt": 0,
+        "unit_disagrees": 6
+      },
+      "strict": {
+        "accepted": {
+          "adverse": {
+            "n": 0,
+            "of": 4,
+            "wilson95": [
+              0,
+              0.4899
+            ]
+          },
+          "valid": {
+            "n": 4,
+            "of": 4,
+            "wilson95": [
+              0.5101,
+              1
+            ]
+          }
+        },
+        "has_verification": 8,
+        "offer_count_changed": 0,
+        "receipt_disagrees": 0,
+        "restore_changed_quality": 0,
+        "restore_changed_receipt": 0,
+        "unit_disagrees": 0
+      }
+    },
+    "harness_ms": {
+      "median": 1599.8,
+      "p95": 2958.45
+    },
+    "has_verification": 40,
+    "offer_count_changed": 0,
+    "receipt_disagrees": 0,
+    "restore_changed_quality": 0,
+    "restore_changed_receipt": 0,
+    "revision": "475f3f98838bfa7f3d2c315296e265652c962dfb",
+    "unit_disagrees": 6
+  },
+  "shopping-corrected.json": {
+    "accepted": {
+      "adverse": {
+        "n": 0,
+        "of": 9,
+        "wilson95": [
+          0,
+          0.2991
+        ]
+      },
+      "valid": {
+        "n": 2,
+        "of": 2,
+        "wilson95": [
+          0.3424,
+          1
+        ]
+      }
+    },
+    "has_verification": 11,
+    "restore_changed_quality": 0,
+    "revision": "49b4b827fe1da6955e6a0b84449834dd26cd956a"
+  },
+  "shopping-initial.json": {
+    "accepted": {
+      "adverse": {
+        "n": 8,
+        "of": 9,
+        "wilson95": [
+          0.565,
+          0.9801
+        ]
+      },
+      "valid": {
+        "n": 2,
+        "of": 2,
+        "wilson95": [
+          0.3424,
+          1
+        ]
+      }
+    },
+    "has_verification": 0,
+    "restore_changed_quality": 0,
+    "revision": "e343cef3597836eb206d979b537435af088356c9"
+  },
+  "shopping-main.json": {
+    "accepted": {
+      "adverse": {
+        "n": 8,
+        "of": 9,
+        "wilson95": [
+          0.565,
+          0.9801
+        ]
+      },
+      "valid": {
+        "n": 2,
+        "of": 2,
+        "wilson95": [
+          0.3424,
+          1
+        ]
+      }
+    },
+    "has_verification": 0,
+    "restore_changed_quality": 0,
+    "revision": "ff02191853056399a96a5e8b033ed2bd6a4c2821"
+  },
+  "shopping-repaired.json": {
+    "accepted": {
+      "adverse": {
+        "n": 0,
+        "of": 9,
+        "wilson95": [
+          0,
+          0.2991
+        ]
+      },
+      "valid": {
+        "n": 2,
+        "of": 2,
+        "wilson95": [
+          0.3424,
+          1
+        ]
+      }
+    },
+    "has_verification": 11,
+    "restore_changed_quality": 0,
+    "revision": "475f3f98838bfa7f3d2c315296e265652c962dfb"
+  }
+}

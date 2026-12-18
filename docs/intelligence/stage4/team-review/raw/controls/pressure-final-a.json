@@ -1,0 +1,423 @@
+{
+  "version": 1,
+  "revision": "d08b21b62b7b97beb454174eb5750ed25c3eeccd",
+  "fixture": "pressure",
+  "model_calls": 0,
+  "tokens": 0,
+  "browser_actions": 0,
+  "inference_cost_usd": 0,
+  "platform": [
+    "Linux",
+    "x86_64"
+  ],
+  "python": "3.12.14",
+  "harness_sha256": "586eaf2f988a54d05ceada35a311b2c857d796bf17904dfc2553cde6d4ccfac4",
+  "case_digest": "31f18889ea6f17306adf7889834d89738e6c553d012ea658b152dec0427a6ee5",
+  "seed": 8675309,
+  "trials": 5,
+  "io_workers": 4,
+  "batches": [
+    {
+      "trial": 0,
+      "mode": "paired",
+      "elapsed_ms": 146.8088,
+      "cpu_ms": 118.2857,
+      "attempts": [
+        {
+          "elapsed_ms": 106.9898,
+          "accepted": true,
+          "case": "fees",
+          "expected_accept": true,
+          "units": 2,
+          "state_bytes": 259
+        },
+        {
+          "elapsed_ms": 133.227,
+          "accepted": false,
+          "case": "missed-conflict",
+          "expected_accept": false,
+          "units": 2,
+          "state_bytes": 260
+        },
+        {
+          "elapsed_ms": 118.3404,
+          "accepted": false,
+          "case": "invented-quote",
+          "expected_accept": false,
+          "units": 2,
+          "state_bytes": 260
+        },
+        {
+          "elapsed_ms": 144.5393,
+          "accepted": true,
+          "case": "multi-record",
+          "expected_accept": true,
+          "units": 2,
+          "state_bytes": 265
+        }
+      ]
+    },
+    {
+      "trial": 0,
+      "mode": "inline",
+      "elapsed_ms": 60.0899,
+      "cpu_ms": 53.7994,
+      "attempts": [
+        {
+          "elapsed_ms": 50.46,
+          "accepted": true,
+          "case": "fees",
+          "expected_accept": true,
+          "units": 0,
+          "state_bytes": 2
+        },
+        {
+          "elapsed_ms": 58.7407,
+          "accepted": false,
+          "case": "missed-conflict",
+          "expected_accept": false,
+          "units": 0,
+          "state_bytes": 2
+        },
+        {
+          "elapsed_ms": 58.8764,
+          "accepted": false,
+          "case": "invented-quote",
+          "expected_accept": false,
+          "units": 0,
+          "state_bytes": 2
+        },
+        {
+          "elapsed_ms": 47.439,
+          "accepted": true,
+          "case": "multi-record",
+          "expected_accept": true,
+          "units": 0,
+          "state_bytes": 2
+        }
+      ]
+    },
+    {
+      "trial": 1,
+      "mode": "paired",
+      "elapsed_ms": 101.1517,
+      "cpu_ms": 90.9439,
+      "attempts": [
+        {
+          "elapsed_ms": 61.0815,
+          "accepted": true,
+          "case": "fees",
+          "expected_accept": true,
+          "units": 2,
+          "state_bytes": 259
+        },
+        {
+          "elapsed_ms": 100.4211,
+          "accepted": false,
+          "case": "missed-conflict",
+          "expected_accept": false,
+          "units": 2,
+          "state_bytes": 260
+        },
+        {
+          "elapsed_ms": 96.4953,
+          "accepted": false,
+          "case": "invented-quote",
+          "expected_accept": false,
+          "units": 2,
+          "state_bytes": 260
+        },
+        {
+          "elapsed_ms": 87.9684,
+          "accepted": true,
+          "case": "multi-record",
+          "expected_accept": true,
+          "units": 2,
+          "state_bytes": 265
+        }
+      ]
+    },
+    {
+      "trial": 1,
+      "mode": "inline",
+      "elapsed_ms": 70.7357,
+      "cpu_ms": 65.8225,
+      "attempts": [
+        {
+          "elapsed_ms": 70.6187,
+          "accepted": true,
+          "case": "fees",
+          "expected_accept": true,
+          "units": 0,
+          "state_bytes": 2
+        },
+        {
+          "elapsed_ms": 51.3842,
+          "accepted": false,
+          "case": "missed-conflict",
+          "expected_accept": false,
+          "units": 0,
+          "state_bytes": 2
+        },
+        {
+          "elapsed_ms": 67.2007,
+          "accepted": false,
+          "case": "invented-quote",
+          "expected_accept": false,
+          "units": 0,
+          "state_bytes": 2
+        },
+        {
+          "elapsed_ms": 67.3786,
+          "accepted": true,
+          "case": "multi-record",
+          "expected_accept": true,
+          "units": 0,
+          "state_bytes": 2
+        }
+      ]
+    },
+    {
+      "trial": 2,
+      "mode": "paired",
+      "elapsed_ms": 101.6408,
+      "cpu_ms": 90.4624,
+      "attempts": [
+        {
+          "elapsed_ms": 66.3758,
+          "accepted": true,
+          "case": "fees",
+          "expected_accept": true,
+          "units": 2,
+          "state_bytes": 259
+        },
+        {
+          "elapsed_ms": 81.359,
+          "accepted": false,
+          "case": "missed-conflict",
+          "expected_accept": false,
+          "units": 2,
+          "state_bytes": 260
+        },
+        {
+          "elapsed_ms": 100.3015,
+          "accepted": false,
+          "case": "invented-quote",
+          "expected_accept": false,
+          "units": 2,
+          "state_bytes": 260
+        },
+        {
+          "elapsed_ms": 70.8934,
+          "accepted": true,
+          "case": "multi-record",
+          "expected_accept": true,
+          "units": 2,
+          "state_bytes": 265
+        }
+      ]
+    },
+    {
+      "trial": 2,
+      "mode": "inline",
+      "elapsed_ms": 51.5023,
+      "cpu_ms": 52.2213,
+      "attempts": [
+        {
+          "elapsed_ms": 45.9588,
+          "accepted": true,
+          "case": "fees",
+          "expected_accept": true,
+          "units": 0,
+          "state_bytes": 2
+        },
+        {
+          "elapsed_ms": 46.1977,
+          "accepted": false,
+          "case": "missed-conflict",
+          "expected_accept": false,
+          "units": 0,
+          "state_bytes": 2
+        },
+        {
+          "elapsed_ms": 49.6516,
+          "accepted": false,
+          "case": "invented-quote",
+          "expected_accept": false,
+          "units": 0,
+          "state_bytes": 2
+        },
+        {
+          "elapsed_ms": 50.1054,
+          "accepted": true,
+          "case": "multi-record",
+          "expected_accept": true,
+          "units": 0,
+          "state_bytes": 2
+        }
+      ]
+    },
+    {
+      "trial": 3,
+      "mode": "inline",
+      "elapsed_ms": 63.0358,
+      "cpu_ms": 58.8809,
+      "attempts": [
+        {
+          "elapsed_ms": 59.3948,
+          "accepted": true,
+          "case": "fees",
+          "expected_accept": true,
+          "units": 0,
+          "state_bytes": 2
+        },
+        {
+          "elapsed_ms": 61.6355,
+          "accepted": false,
+          "case": "missed-conflict",
+          "expected_accept": false,
+          "units": 0,
+          "state_bytes": 2
+        },
+        {
+          "elapsed_ms": 59.4727,
+          "accepted": false,
+          "case": "invented-quote",
+          "expected_accept": false,
+          "units": 0,
+          "state_bytes": 2
+        },
+        {
+          "elapsed_ms": 55.5228,
+          "accepted": true,
+          "case": "multi-record",
+          "expected_accept": true,
+          "units": 0,
+          "state_bytes": 2
+        }
+      ]
+    },
+    {
+      "trial": 3,
+      "mode": "paired",
+      "elapsed_ms": 131.2869,
+      "cpu_ms": 112.278,
+      "attempts": [
+        {
+          "elapsed_ms": 62.5289,
+          "accepted": true,
+          "case": "fees",
+          "expected_accept": true,
+          "units": 2,
+          "state_bytes": 259
+        },
+        {
+          "elapsed_ms": 128.9078,
+          "accepted": false,
+          "case": "missed-conflict",
+          "expected_accept": false,
+          "units": 2,
+          "state_bytes": 260
+        },
+        {
+          "elapsed_ms": 100.9779,
+          "accepted": false,
+          "case": "invented-quote",
+          "expected_accept": false,
+          "units": 2,
+          "state_bytes": 260
+        },
+        {
+          "elapsed_ms": 79.998,
+          "accepted": true,
+          "case": "multi-record",
+          "expected_accept": true,
+          "units": 2,
+          "state_bytes": 265
+        }
+      ]
+    },
+    {
+      "trial": 4,
+      "mode": "paired",
+      "elapsed_ms": 177.4534,
+      "cpu_ms": 124.8176,
+      "attempts": [
+        {
+          "elapsed_ms": 103.7671,
+          "accepted": true,
+          "case": "fees",
+          "expected_accept": true,
+          "units": 2,
+          "state_bytes": 259
+        },
+        {
+          "elapsed_ms": 103.6735,
+          "accepted": false,
+          "case": "missed-conflict",
+          "expected_accept": false,
+          "units": 2,
+          "state_bytes": 260
+        },
+        {
+          "elapsed_ms": 172.0013,
+          "accepted": false,
+          "case": "invented-quote",
+          "expected_accept": false,
+          "units": 2,
+          "state_bytes": 260
+        },
+        {
+          "elapsed_ms": 108.0078,
+          "accepted": true,
+          "case": "multi-record",
+          "expected_accept": true,
+          "units": 2,
+          "state_bytes": 265
+        }
+      ]
+    },
+    {
+      "trial": 4,
+      "mode": "inline",
+      "elapsed_ms": 70.9283,
+      "cpu_ms": 59.0939,
+      "attempts": [
+        {
+          "elapsed_ms": 31.6569,
+          "accepted": true,
+          "case": "fees",
+          "expected_accept": true,
+          "units": 0,
+          "state_bytes": 2
+        },
+        {
+          "elapsed_ms": 57.6355,
+          "accepted": false,
+          "case": "missed-conflict",
+          "expected_accept": false,
+          "units": 0,
+          "state_bytes": 2
+        },
+        {
+          "elapsed_ms": 63.7102,
+          "accepted": false,
+          "case": "invented-quote",
+          "expected_accept": false,
+          "units": 0,
+          "state_bytes": 2
+        },
+        {
+          "elapsed_ms": 66.8398,
+          "accepted": true,
+          "case": "multi-record",
+          "expected_accept": true,
+          "units": 0,
+          "state_bytes": 2
+        }
+      ]
+    }
+  ],
+  "observations_per_task": 64,
+  "peak_rss_kib": 94292
+}

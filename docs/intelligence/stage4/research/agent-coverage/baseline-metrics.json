@@ -1,0 +1,22 @@
+{
+  "revision": "adec590c7e6c9fdf7f04139ed3f31a30e61a066c",
+  "python": "3.12.14",
+  "sqlite": "3.53.1",
+  "environment": "disposable SQLite, synthetic DOM data, simulated verifier",
+  "sha256": "a88e3ec87263142ac01b4d3924ccd4a20f8d26df091c877ec68512d033d73824",
+  "raw_sha256": "a414ca0cef81eec4cc1fc2365e91ddcb6db15875ee3d27b4af6055485ed86763",
+  "passed": 12,
+  "attempts": 26,
+  "positive": 9,
+  "false_success": 13,
+  "false_reject": 1,
+  "simulated_calls": {
+    "verify": 25
+  },
+  "browser_actions": 0,
+  "provider_calls": 0,
+  "wall_s": 5.683051501000591,
+  "usr_s": 3.422749,
+  "sys_s": 0.42574199999999995,
+  "rss_kib": 88928
+}

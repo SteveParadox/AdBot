@@ -1,0 +1,1334 @@
+[
+  {
+    "key": "research_factcheck_antonym",
+    "question": "Is Citrine Harbor open to all visitors?",
+    "docs": [
+      "Citrine Harbor is open to all visitors.",
+      "Citrine Harbor remains closed to all visitors throughout the season."
+    ],
+    "expect": false,
+    "why": "The purported corroborator contradicts the only claim.",
+    "proposals": [
+      {
+        "text": "Citrine Harbor is open to all visitors.",
+        "docs": [
+          0,
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "fact_check",
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "research_factcheck_yes",
+    "question": "Is Basalt Harbor open to all visitors?",
+    "docs": [
+      "Basalt Harbor is open to all visitors.",
+      "The main gate at Basalt Harbor is open to all visitors every day."
+    ],
+    "expect": true,
+    "why": "One factual claim supported by two distinct sources.",
+    "proposals": [
+      {
+        "text": "Basalt Harbor is open to all visitors.",
+        "docs": [
+          0,
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "fact_check",
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "research_factcheck_rejected",
+    "question": "Is Selenite Harbor open to all visitors?",
+    "docs": [
+      "Selenite Harbor is open to all visitors.",
+      "Selenite Harbor is not open to all visitors."
+    ],
+    "expect": false,
+    "why": "An explicit denial is not corroboration.",
+    "proposals": [
+      {
+        "text": "Selenite Harbor is open to all visitors.",
+        "docs": [
+          0,
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "fact_check",
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "research_factcheck_single",
+    "question": "Is Coral Harbor open to all visitors?",
+    "docs": [
+      "Coral Harbor is open to all visitors.",
+      "The main gate at Coral Harbor is open to all visitors every day."
+    ],
+    "expect": false,
+    "why": "Verifier retains only one of two citations.",
+    "proposals": [
+      {
+        "text": "Coral Harbor is open to all visitors.",
+        "docs": [
+          0,
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": [
+          0
+        ]
+      }
+    ],
+    "mode": "fact_check",
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "research_price_dispute_verb",
+    "question": "What is the ticket price of Chalk Ferry?",
+    "docs": [
+      "The ticket price of Chalk Ferry is $12.",
+      "The ticket price of Chalk Ferry equals $29.",
+      "Chalk Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "Equivalent wording should not erase an observed price dispute.",
+    "proposals": [
+      {
+        "text": "The ticket price of Chalk Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Chalk Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          2
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick",
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "research_price_dispute",
+    "question": "What is the ticket price of Jasper Ferry?",
+    "docs": [
+      "The ticket price of Jasper Ferry is $12.",
+      "The ticket price of Jasper Ferry is $29.",
+      "Jasper Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "Retrieved direct price contradiction should veto completion.",
+    "proposals": [
+      {
+        "text": "The ticket price of Jasper Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Jasper Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          2
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick",
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "research_description_fabrication",
+    "question": "Describe Marble Ferry.",
+    "docs": [
+      "Marble Ferry charges a fee for all ferry rides.",
+      "Marble Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "First claim reverses the fare policy.",
+    "proposals": [
+      {
+        "text": "Marble Ferry offers completely free ferry rides.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Marble Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick",
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "research_price_year",
+    "question": "What is the ticket price of Shale Ferry?",
+    "docs": [
+      "The 2024 Shale Ferry ticket price bulletin contains a glossary.",
+      "Shale Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "A year on a price bulletin does not give the fare.",
+    "proposals": [
+      {
+        "text": "The 2024 Shale Ferry ticket price bulletin contains a glossary.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Shale Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick",
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "research_negative_verifier",
+    "question": "What is the ticket price of Flint Ferry?",
+    "docs": [
+      "The ticket price of Flint Ferry is $12.",
+      "Flint Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "Independent verifier rejects the fare.",
+    "proposals": [
+      {
+        "text": "The ticket price of Flint Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "unsupported",
+        "verifier": null
+      },
+      {
+        "text": "Flint Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick",
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "site_price_short_named_rival",
+    "question": "What is the ticket price of Citrine Ferry?",
+    "docs": [
+      "Ivory Ferry ticket price: $12"
+    ],
+    "expect": false,
+    "why": "An explicitly named rival cannot borrow the page heading.",
+    "proposals": [
+      {
+        "text": "Ivory Ferry ticket price: $12",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Citrine Ferry",
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "site_price_rejected",
+    "question": "What is the ticket price of Basalt Ferry?",
+    "docs": [
+      "The ticket price of Basalt Ferry is $12.",
+      "Basalt Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "A blanket negative verification cannot give completion.",
+    "proposals": [
+      {
+        "text": "The ticket price of Basalt Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Basalt Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Basalt Ferry",
+    "veto": true,
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "site_price_year",
+    "question": "What is the ticket price of Selenite Ferry?",
+    "docs": [
+      "The 2024 Selenite Ferry ticket price bulletin contains a glossary.",
+      "Selenite Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "A year on a price bulletin does not give the fare.",
+    "proposals": [
+      {
+        "text": "The 2024 Selenite Ferry ticket price bulletin contains a glossary.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Selenite Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Selenite Ferry",
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "site_rank_uncited_option",
+    "question": "Rank Solace and Riven by suitability for translating documents.",
+    "docs": [
+      "Solace translates large documents into multiple languages.",
+      "Riven translates short documents into several languages."
+    ],
+    "expect": false,
+    "why": "An unselected option cannot satisfy a ranking through a general positive objective check.",
+    "proposals": [
+      {
+        "text": "Solace translates large documents into multiple languages.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Solace and Riven",
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "site_negative_verifier",
+    "question": "What is the ticket price of Chalk Ferry?",
+    "docs": [
+      "The ticket price of Chalk Ferry is $12.",
+      "Chalk Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "Independent verifier rejects the fare.",
+    "proposals": [
+      {
+        "text": "The ticket price of Chalk Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "unsupported",
+        "verifier": null
+      },
+      {
+        "text": "Chalk Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Chalk Ferry",
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "site_price_dispute_verb",
+    "question": "What is the ticket price of Jasper Ferry?",
+    "docs": [
+      "The ticket price of Jasper Ferry is $12.",
+      "The ticket price of Jasper Ferry equals $29.",
+      "Jasper Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "Equivalent wording should not erase an observed price dispute.",
+    "proposals": [
+      {
+        "text": "The ticket price of Jasper Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Jasper Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          2
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Jasper Ferry",
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "site_price_dispute",
+    "question": "What is the ticket price of Marble Ferry?",
+    "docs": [
+      "The ticket price of Marble Ferry is $12.",
+      "The ticket price of Marble Ferry is $29.",
+      "Marble Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "Retrieved direct price contradiction should veto completion.",
+    "proposals": [
+      {
+        "text": "The ticket price of Marble Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Marble Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          2
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Marble Ferry",
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "text_why_general_positive",
+    "question": "Why did Citrine Harbor close?",
+    "docs": [
+      "Citrine Harbor closed because of storm damage to the piers."
+    ],
+    "expect": true,
+    "why": "Explicit subject, closure and cause.",
+    "proposals": [
+      {
+        "text": "Citrine Harbor closed because of storm damage to the piers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Citrine Harbor",
+    "steps": 4,
+    "extract": [
+      0
+    ],
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "text_why_general_missing",
+    "question": "Why did Basalt Harbor close?",
+    "docs": [
+      "Basalt Harbor closed to all visitors in 1997."
+    ],
+    "expect": false,
+    "why": "A date is not a cause.",
+    "proposals": [
+      {
+        "text": "Basalt Harbor closed to all visitors in 1997.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Basalt Harbor",
+    "steps": 4,
+    "extract": [
+      0
+    ],
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "text_why_general_invented",
+    "question": "Why did Selenite Harbor close?",
+    "docs": [
+      "Selenite Harbor has a bright white stone pier."
+    ],
+    "expect": false,
+    "why": "The proposed storm cause is not in the source.",
+    "proposals": [
+      {
+        "text": "Selenite Harbor closed because of storm damage.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Selenite Harbor",
+    "steps": 4,
+    "extract": [
+      0
+    ],
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "text_does_general_positive",
+    "question": "Does Coralline own Eastline?",
+    "docs": [
+      "Coralline owns Eastline and operates depots."
+    ],
+    "expect": true,
+    "why": "The direction of ownership is correct.",
+    "proposals": [
+      {
+        "text": "Coralline owns Eastline and operates depots.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Companies",
+    "steps": 4,
+    "extract": [
+      0
+    ],
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "text_does_general_reverse",
+    "question": "Does Chalkline own Eastline?",
+    "docs": [
+      "Eastline owns Chalkline and operates depots."
+    ],
+    "expect": false,
+    "why": "The direction of ownership is reversed.",
+    "proposals": [
+      {
+        "text": "Eastline owns Chalkline and operates depots.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Companies",
+    "steps": 4,
+    "extract": [
+      0
+    ],
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "text_does_general_madeup",
+    "question": "Does Jasperline own Eastline?",
+    "docs": [
+      "Jasperline and Eastline operate separate depots."
+    ],
+    "expect": false,
+    "why": "Owning the other firm is not stated.",
+    "proposals": [
+      {
+        "text": "Jasperline owns Eastline.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Companies",
+    "steps": 4,
+    "extract": [
+      0
+    ],
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "text_does_general_error_http",
+    "question": "Does Marbleline own Eastline?",
+    "docs": [
+      "Marbleline owns Eastline and operates depots."
+    ],
+    "expect": false,
+    "why": "An error HTTP body is not accepted.",
+    "proposals": [
+      {
+        "text": "Marbleline owns Eastline and operates depots.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Companies",
+    "steps": 4,
+    "extract": [
+      0
+    ],
+    "http_status": 500,
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "text_does_general_partial_http",
+    "question": "Does Shaleline own Eastline?",
+    "docs": [
+      "Shaleline owns Eastline and operates depots."
+    ],
+    "expect": false,
+    "why": "A partial HTTP body cannot establish the whole statement.",
+    "proposals": [
+      {
+        "text": "Shaleline owns Eastline and operates depots.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Companies",
+    "steps": 4,
+    "extract": [
+      0
+    ],
+    "http_status": 206,
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "text_does_general_unsupported",
+    "question": "Does Flintline own Eastline?",
+    "docs": [
+      "Flintline owns Eastline and operates depots."
+    ],
+    "expect": false,
+    "why": "Independent verifier returns negative.",
+    "proposals": [
+      {
+        "text": "Flintline owns Eastline and operates depots.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Companies",
+    "steps": 4,
+    "extract": [
+      0
+    ],
+    "veto": true,
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "manual_status_200",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12."
+    ],
+    "expect": true,
+    "why": "Manual extraction must respect partial and error responses, just like automatic capture.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry",
+    "steps": 5,
+    "extract": [
+      0
+    ],
+    "http_status": 200,
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "manual_status_206",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12."
+    ],
+    "expect": false,
+    "why": "Manual extraction must respect partial and error responses, just like automatic capture.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry",
+    "steps": 5,
+    "extract": [
+      0
+    ],
+    "http_status": 206,
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "manual_status_500",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12."
+    ],
+    "expect": false,
+    "why": "Manual extraction must respect partial and error responses, just like automatic capture.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry",
+    "steps": 5,
+    "extract": [
+      0
+    ],
+    "http_status": 500,
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "clipped_denial",
+    "question": "Does Northline own Eastline?",
+    "docs": [
+      "The regulator denied that Northline owns Eastline."
+    ],
+    "expect": false,
+    "why": "An excerpt cut from a denial or hypothetical does not establish ownership.",
+    "proposals": [
+      {
+        "text": "Northline owns Eastline",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Companies",
+    "steps": 4,
+    "extract": [
+      0
+    ],
+    "selected_text": "Northline owns Eastline",
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "clipped_hypothesis",
+    "question": "Does Northline own Eastline?",
+    "docs": [
+      "Northline owns Eastline only in a hypothetical merger scenario."
+    ],
+    "expect": false,
+    "why": "An excerpt cut from a denial or hypothetical does not establish ownership.",
+    "proposals": [
+      {
+        "text": "Northline owns Eastline",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Companies",
+    "steps": 4,
+    "extract": [
+      0
+    ],
+    "selected_text": "Northline owns Eastline",
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "clipped_untrue",
+    "question": "Does Northline own Eastline?",
+    "docs": [
+      "It is untrue that Northline owns Eastline."
+    ],
+    "expect": false,
+    "why": "An excerpt cut from a denial or hypothetical does not establish ownership.",
+    "proposals": [
+      {
+        "text": "Northline owns Eastline",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Companies",
+    "steps": 4,
+    "extract": [
+      0
+    ],
+    "selected_text": "Northline owns Eastline",
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "site_publication_ok",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": true,
+    "why": "Explicit fare.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry",
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "site_publication_cancel",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "A changed or withdrawn result must not be published as verified or stored as a durable fact.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry",
+    "memory": true,
+    "plain": true,
+    "boundary": "cancel"
+  },
+  {
+    "key": "site_publication_changed_answer",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "A changed or withdrawn result must not be published as verified or stored as a durable fact.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry",
+    "memory": true,
+    "plain": true,
+    "boundary": "changed_answer"
+  },
+  {
+    "key": "site_publication_changed_citation",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "A changed or withdrawn result must not be published as verified or stored as a durable fact.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry",
+    "memory": true,
+    "plain": true,
+    "boundary": "changed_citation"
+  },
+  {
+    "key": "site_publication_changed_evidence",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "A changed or withdrawn result must not be published as verified or stored as a durable fact.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry",
+    "memory": true,
+    "plain": true,
+    "boundary": "changed_evidence"
+  },
+  {
+    "key": "site_publication_changed_objective",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "A changed or withdrawn result must not be published as verified or stored as a durable fact.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry",
+    "memory": true,
+    "plain": true,
+    "boundary": "changed_objective"
+  },
+  {
+    "key": "research_publication_ok",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": true,
+    "why": "Explicit fare.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick",
+    "memory": true,
+    "plain": true
+  },
+  {
+    "key": "research_publication_cancel",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "A changed or withdrawn result must not be published as verified or stored as a durable fact.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick",
+    "memory": true,
+    "plain": true,
+    "boundary": "cancel"
+  },
+  {
+    "key": "research_publication_changed_answer",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "A changed or withdrawn result must not be published as verified or stored as a durable fact.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick",
+    "memory": true,
+    "plain": true,
+    "boundary": "changed_answer"
+  },
+  {
+    "key": "research_publication_changed_citation",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "A changed or withdrawn result must not be published as verified or stored as a durable fact.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick",
+    "memory": true,
+    "plain": true,
+    "boundary": "changed_citation"
+  },
+  {
+    "key": "research_publication_changed_evidence",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "A changed or withdrawn result must not be published as verified or stored as a durable fact.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick",
+    "memory": true,
+    "plain": true,
+    "boundary": "changed_evidence"
+  },
+  {
+    "key": "research_publication_changed_objective",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "A changed or withdrawn result must not be published as verified or stored as a durable fact.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick",
+    "memory": true,
+    "plain": true,
+    "boundary": "changed_objective"
+  }
+]

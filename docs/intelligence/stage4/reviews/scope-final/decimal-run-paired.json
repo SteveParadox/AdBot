@@ -1,0 +1,37 @@
+{
+  "decision_changes": {},
+  "decisions": {
+    "verified_complete to verified_complete": 7,
+    "verified_partial to verified_partial": 41
+  },
+  "diagnostic_changes": {
+    "S05": [
+      "binding"
+    ],
+    "S23": [
+      "binding"
+    ],
+    "S24": [
+      "binding"
+    ],
+    "S25": [
+      "binding"
+    ],
+    "S26": [
+      "binding"
+    ],
+    "S27": [
+      "binding"
+    ],
+    "S28": [
+      "binding"
+    ],
+    "S45": [
+      "binding"
+    ],
+    "S46": [
+      "binding"
+    ]
+  },
+  "pairs": 48
+}

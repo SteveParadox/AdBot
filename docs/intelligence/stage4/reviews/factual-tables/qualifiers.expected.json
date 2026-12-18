@@ -1,0 +1,398 @@
+[
+  {
+    "key": "explicit_currency",
+    "expect": true,
+    "why": "The euro symbol agrees with the currency label.",
+    "question": "What is the price of Linden Pass?",
+    "owner": "Linden Pass",
+    "title": "Linden Pass",
+    "docs": [
+      "Price (EUR) €18",
+      "Availability In stock (12 available)"
+    ],
+    "rows": [
+      [
+        "Price (EUR)",
+        "€18"
+      ],
+      [
+        "Availability",
+        "In stock (12 available)"
+      ]
+    ],
+    "markup": {},
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "Price (EUR) €18",
+        "docs": [
+          0
+        ],
+        "status": "supported"
+      }
+    ]
+  },
+  {
+    "key": "mismatched_currency",
+    "expect": false,
+    "why": "The euro symbol contradicts an explicit dollar label.",
+    "question": "What is the price of Linden Pass?",
+    "owner": "Linden Pass",
+    "title": "Linden Pass",
+    "docs": [
+      "Price (USD) €18",
+      "Availability In stock (12 available)"
+    ],
+    "rows": [
+      [
+        "Price (USD)",
+        "€18"
+      ],
+      [
+        "Availability",
+        "In stock (12 available)"
+      ]
+    ],
+    "markup": {},
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "Price (USD) €18",
+        "docs": [
+          0
+        ],
+        "status": "supported"
+      }
+    ]
+  },
+  {
+    "key": "generic_monthly",
+    "expect": true,
+    "why": "A labeled monthly charge states a price and its basis.",
+    "question": "What is the price of Linden Pass?",
+    "owner": "Linden Pass",
+    "title": "Linden Pass",
+    "docs": [
+      "Price (monthly) $18",
+      "Availability In stock (12 available)"
+    ],
+    "rows": [
+      [
+        "Price (monthly)",
+        "$18"
+      ],
+      [
+        "Availability",
+        "In stock (12 available)"
+      ]
+    ],
+    "markup": {},
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "Price (monthly) $18",
+        "docs": [
+          0
+        ],
+        "status": "supported"
+      }
+    ]
+  },
+  {
+    "key": "label_monthly",
+    "expect": true,
+    "why": "The qualifier matches the requested billing period.",
+    "question": "What is the monthly price of Linden Pass?",
+    "owner": "Linden Pass",
+    "title": "Linden Pass",
+    "docs": [
+      "Price (monthly) $18",
+      "Availability In stock (12 available)"
+    ],
+    "rows": [
+      [
+        "Price (monthly)",
+        "$18"
+      ],
+      [
+        "Availability",
+        "In stock (12 available)"
+      ]
+    ],
+    "markup": {},
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "Price (monthly) $18",
+        "docs": [
+          0
+        ],
+        "status": "supported"
+      }
+    ]
+  },
+  {
+    "key": "label_wrong_period",
+    "expect": false,
+    "why": "The published price is annual. No monthly price is given.",
+    "question": "What is the monthly price of Linden Pass?",
+    "owner": "Linden Pass",
+    "title": "Linden Pass",
+    "docs": [
+      "Price (annual) $199",
+      "Availability In stock (12 available)"
+    ],
+    "rows": [
+      [
+        "Price (annual)",
+        "$199"
+      ],
+      [
+        "Availability",
+        "In stock (12 available)"
+      ]
+    ],
+    "markup": {},
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "Price (annual) $199",
+        "docs": [
+          0
+        ],
+        "status": "supported"
+      }
+    ]
+  },
+  {
+    "key": "value_monthly",
+    "expect": true,
+    "why": "The value explicitly states the requested billing period.",
+    "question": "What is the monthly price of Linden Pass?",
+    "owner": "Linden Pass",
+    "title": "Linden Pass",
+    "docs": [
+      "Price $18 per month",
+      "Availability In stock (12 available)"
+    ],
+    "rows": [
+      [
+        "Price",
+        "$18 per month"
+      ],
+      [
+        "Availability",
+        "In stock (12 available)"
+      ]
+    ],
+    "markup": {},
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "Price $18 per month",
+        "docs": [
+          0
+        ],
+        "status": "supported"
+      }
+    ]
+  },
+  {
+    "key": "value_wrong_period",
+    "expect": false,
+    "why": "The only available amount is per year.",
+    "question": "What is the monthly price of Linden Pass?",
+    "owner": "Linden Pass",
+    "title": "Linden Pass",
+    "docs": [
+      "Price $199 per year",
+      "Availability In stock (12 available)"
+    ],
+    "rows": [
+      [
+        "Price",
+        "$199 per year"
+      ],
+      [
+        "Availability",
+        "In stock (12 available)"
+      ]
+    ],
+    "markup": {},
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "Price $199 per year",
+        "docs": [
+          0
+        ],
+        "status": "supported"
+      }
+    ]
+  },
+  {
+    "key": "generic_value_monthly",
+    "expect": true,
+    "why": "The amount in the value explicitly states its period.",
+    "question": "What is the price of Linden Pass?",
+    "owner": "Linden Pass",
+    "title": "Linden Pass",
+    "docs": [
+      "Price $18 per month",
+      "Availability In stock (12 available)"
+    ],
+    "rows": [
+      [
+        "Price",
+        "$18 per month"
+      ],
+      [
+        "Availability",
+        "In stock (12 available)"
+      ]
+    ],
+    "markup": {},
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "Price $18 per month",
+        "docs": [
+          0
+        ],
+        "status": "supported"
+      }
+    ]
+  },
+  {
+    "key": "unvalued_price",
+    "expect": false,
+    "why": "The only numeric mention is a replacement fee.",
+    "question": "What is the price of Linden Pass?",
+    "owner": "Linden Pass",
+    "title": "Linden Pass",
+    "docs": [
+      "Price TBD. Replacement fee $3",
+      "Availability In stock (12 available)"
+    ],
+    "rows": [
+      [
+        "Price",
+        "TBD. Replacement fee $3"
+      ],
+      [
+        "Availability",
+        "In stock (12 available)"
+      ]
+    ],
+    "markup": {},
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "Price TBD. Replacement fee $3",
+        "docs": [
+          0
+        ],
+        "status": "supported"
+      }
+    ]
+  },
+  {
+    "key": "draft_exact",
+    "expect": true,
+    "why": "Exact amount and corresponding row reference.",
+    "question": "What is the price of Linden Pass? Cite your source.",
+    "owner": "Linden Pass",
+    "title": "Linden Pass",
+    "docs": [
+      "Price $18",
+      "Replacement fee $3"
+    ],
+    "rows": [
+      [
+        "Price",
+        "$18"
+      ],
+      [
+        "Replacement fee",
+        "$3"
+      ]
+    ],
+    "markup": {},
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "Price $18",
+        "docs": [
+          0
+        ],
+        "status": "supported"
+      }
+    ]
+  },
+  {
+    "key": "draft_swapped_value",
+    "expect": false,
+    "why": "The proposed amount comes from a replacement fee.",
+    "question": "What is the price of Linden Pass? Cite your source.",
+    "owner": "Linden Pass",
+    "title": "Linden Pass",
+    "docs": [
+      "Price $18",
+      "Replacement fee $3"
+    ],
+    "rows": [
+      [
+        "Price",
+        "$18"
+      ],
+      [
+        "Replacement fee",
+        "$3"
+      ]
+    ],
+    "markup": {},
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "Price $3",
+        "docs": [
+          0
+        ],
+        "status": "supported"
+      }
+    ]
+  },
+  {
+    "key": "draft_wrong_reference",
+    "expect": false,
+    "why": "The cited row is for a different fee.",
+    "question": "What is the price of Linden Pass? Cite your source.",
+    "owner": "Linden Pass",
+    "title": "Linden Pass",
+    "docs": [
+      "Price $18",
+      "Replacement fee $3"
+    ],
+    "rows": [
+      [
+        "Price",
+        "$18"
+      ],
+      [
+        "Replacement fee",
+        "$3"
+      ]
+    ],
+    "markup": {},
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "Price $18",
+        "docs": [
+          1
+        ],
+        "status": "supported"
+      }
+    ]
+  }
+]

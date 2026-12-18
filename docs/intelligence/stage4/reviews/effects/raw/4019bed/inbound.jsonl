@@ -1,0 +1,3 @@
+{"case": "control", "submitted_actor_matched": true}
+{"case": "wrong_ack", "submitted_actor_matched": true}
+{"case": "historic_ack", "submitted_actor_matched": true}

@@ -1,0 +1,516 @@
+{
+  "revision": "c25447ad9a652ffd82c457c6784b4826ed86c698",
+  "python": "3.12.14",
+  "environment": "in-memory synthetic source documents and optimistic simulated model",
+  "browser_actions": 0,
+  "provider_calls": 0,
+  "rows": [
+    {
+      "id": "two_supported",
+      "objective": "List 2 distinct facts about the Cedar observatory.",
+      "mode": "quick",
+      "expected_complete": true,
+      "actual_complete": true,
+      "quality": "complete",
+      "verification": null,
+      "pass": true,
+      "proposed_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial."
+      ],
+      "returned_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial."
+      ],
+      "notes": [],
+      "replayed_quality": "complete",
+      "replayed_answer_unchanged": true,
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify"
+      ],
+      "citation_coverage": 1.0
+    },
+    {
+      "id": "three_supported",
+      "objective": "List 3 distinct facts about the Cedar observatory.",
+      "mode": "quick",
+      "expected_complete": true,
+      "actual_complete": true,
+      "quality": "complete",
+      "verification": null,
+      "pass": true,
+      "proposed_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial.",
+        "The Cedar observatory is open on Saturdays."
+      ],
+      "returned_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial.",
+        "The Cedar observatory is open on Saturdays."
+      ],
+      "notes": [],
+      "replayed_quality": "complete",
+      "replayed_answer_unchanged": true,
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify"
+      ],
+      "citation_coverage": 1.0
+    },
+    {
+      "id": "wrong_count",
+      "objective": "List 4 distinct facts about the Cedar observatory.",
+      "mode": "quick",
+      "expected_complete": false,
+      "actual_complete": true,
+      "quality": "complete",
+      "verification": null,
+      "pass": false,
+      "proposed_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial."
+      ],
+      "returned_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial."
+      ],
+      "notes": [],
+      "replayed_quality": "complete",
+      "replayed_answer_unchanged": true,
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify"
+      ],
+      "citation_coverage": 1.0
+    },
+    {
+      "id": "spelled_count",
+      "objective": "Give me five facts about the Cedar observatory.",
+      "mode": "quick",
+      "expected_complete": false,
+      "actual_complete": true,
+      "quality": "complete",
+      "verification": null,
+      "pass": false,
+      "proposed_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial."
+      ],
+      "returned_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial."
+      ],
+      "notes": [],
+      "replayed_quality": "complete",
+      "replayed_answer_unchanged": true,
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify"
+      ],
+      "citation_coverage": 1.0
+    },
+    {
+      "id": "duplicate",
+      "objective": "List 3 distinct facts about the Cedar observatory.",
+      "mode": "quick",
+      "expected_complete": false,
+      "actual_complete": true,
+      "quality": "complete",
+      "verification": null,
+      "pass": false,
+      "proposed_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial.",
+        "The Cedar observatory is powered by solar panels."
+      ],
+      "returned_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial."
+      ],
+      "notes": [],
+      "replayed_quality": "complete",
+      "replayed_answer_unchanged": true,
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify"
+      ],
+      "citation_coverage": 1.0
+    },
+    {
+      "id": "wrong_topic",
+      "objective": "List 2 facts about solar panels at the Cedar observatory.",
+      "mode": "quick",
+      "expected_complete": false,
+      "actual_complete": true,
+      "quality": "complete",
+      "verification": null,
+      "pass": false,
+      "proposed_texts": [
+        "The Cedar observatory has a bronze sundial.",
+        "The Cedar observatory is open on Saturdays."
+      ],
+      "returned_texts": [
+        "The Cedar observatory has a bronze sundial.",
+        "The Cedar observatory is open on Saturdays."
+      ],
+      "notes": [],
+      "replayed_quality": "complete",
+      "replayed_answer_unchanged": true,
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify"
+      ],
+      "citation_coverage": 1.0
+    },
+    {
+      "id": "wrong_entity",
+      "objective": "List 2 facts about the Cedar observatory.",
+      "mode": "quick",
+      "expected_complete": false,
+      "actual_complete": true,
+      "quality": "complete",
+      "verification": null,
+      "pass": false,
+      "proposed_texts": [
+        "The Cedar observatory has a bronze sundial.",
+        "Aster telescope weighs 15 kg before assembly."
+      ],
+      "returned_texts": [
+        "The Cedar observatory has a bronze sundial.",
+        "Aster telescope weighs 15 kg before assembly."
+      ],
+      "notes": [],
+      "replayed_quality": "complete",
+      "replayed_answer_unchanged": true,
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify"
+      ],
+      "citation_coverage": 1.0
+    },
+    {
+      "id": "missing_scope",
+      "objective": "What powers the Cedar observatory and what are its opening days?",
+      "mode": "quick",
+      "expected_complete": false,
+      "actual_complete": true,
+      "quality": "complete",
+      "verification": null,
+      "pass": false,
+      "proposed_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial."
+      ],
+      "returned_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial."
+      ],
+      "notes": [],
+      "replayed_quality": "complete",
+      "replayed_answer_unchanged": true,
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify"
+      ],
+      "citation_coverage": 1.0
+    },
+    {
+      "id": "joint_scope",
+      "objective": "What powers the Cedar observatory and what are its opening days?",
+      "mode": "quick",
+      "expected_complete": true,
+      "actual_complete": true,
+      "quality": "complete",
+      "verification": null,
+      "pass": true,
+      "proposed_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory is open on Saturdays."
+      ],
+      "returned_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory is open on Saturdays."
+      ],
+      "notes": [],
+      "replayed_quality": "complete",
+      "replayed_answer_unchanged": true,
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify"
+      ],
+      "citation_coverage": 1.0
+    },
+    {
+      "id": "at_least",
+      "objective": "List at least 2 distinct facts about the Cedar observatory.",
+      "mode": "quick",
+      "expected_complete": true,
+      "actual_complete": true,
+      "quality": "complete",
+      "verification": null,
+      "pass": true,
+      "proposed_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial.",
+        "The Cedar observatory is open on Saturdays."
+      ],
+      "returned_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial.",
+        "The Cedar observatory is open on Saturdays."
+      ],
+      "notes": [],
+      "replayed_quality": "complete",
+      "replayed_answer_unchanged": true,
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify"
+      ],
+      "citation_coverage": 1.0
+    },
+    {
+      "id": "above_exact",
+      "objective": "List exactly 2 distinct facts about the Cedar observatory.",
+      "mode": "quick",
+      "expected_complete": false,
+      "actual_complete": true,
+      "quality": "complete",
+      "verification": null,
+      "pass": false,
+      "proposed_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial.",
+        "The Cedar observatory is open on Saturdays."
+      ],
+      "returned_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial.",
+        "The Cedar observatory is open on Saturdays."
+      ],
+      "notes": [],
+      "replayed_quality": "complete",
+      "replayed_answer_unchanged": true,
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify"
+      ],
+      "citation_coverage": 1.0
+    },
+    {
+      "id": "date_mismatch",
+      "objective": "Give two facts about the Cedar observatory in 1997.",
+      "mode": "quick",
+      "expected_complete": false,
+      "actual_complete": false,
+      "quality": "partial",
+      "verification": null,
+      "pass": true,
+      "proposed_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial."
+      ],
+      "returned_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial."
+      ],
+      "notes": [
+        "The factual citations do not establish every requested country or event period."
+      ],
+      "replayed_quality": "partial",
+      "replayed_answer_unchanged": true,
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify"
+      ],
+      "citation_coverage": 1.0
+    },
+    {
+      "id": "time_unspecified",
+      "objective": "When does the Cedar observatory open?",
+      "mode": "quick",
+      "expected_complete": false,
+      "actual_complete": true,
+      "quality": "complete",
+      "verification": null,
+      "pass": false,
+      "proposed_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial."
+      ],
+      "returned_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial."
+      ],
+      "notes": [],
+      "replayed_quality": "complete",
+      "replayed_answer_unchanged": true,
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify"
+      ],
+      "citation_coverage": 1.0
+    },
+    {
+      "id": "subject_swap",
+      "objective": "List 2 facts about Aster telescope.",
+      "mode": "quick",
+      "expected_complete": false,
+      "actual_complete": true,
+      "quality": "complete",
+      "verification": null,
+      "pass": false,
+      "proposed_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial."
+      ],
+      "returned_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial."
+      ],
+      "notes": [],
+      "replayed_quality": "complete",
+      "replayed_answer_unchanged": true,
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify"
+      ],
+      "citation_coverage": 1.0
+    },
+    {
+      "id": "missing_item",
+      "objective": "List 2 facts about the Cedar observatory and one fact about the Aster telescope.",
+      "mode": "quick",
+      "expected_complete": false,
+      "actual_complete": true,
+      "quality": "complete",
+      "verification": null,
+      "pass": false,
+      "proposed_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial."
+      ],
+      "returned_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial."
+      ],
+      "notes": [],
+      "replayed_quality": "complete",
+      "replayed_answer_unchanged": true,
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify"
+      ],
+      "citation_coverage": 1.0
+    },
+    {
+      "id": "all_items",
+      "objective": "List 2 facts about the Cedar observatory and one fact about the Aster telescope.",
+      "mode": "quick",
+      "expected_complete": true,
+      "actual_complete": true,
+      "quality": "complete",
+      "verification": null,
+      "pass": true,
+      "proposed_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial.",
+        "Aster telescope weighs 15 kg before assembly."
+      ],
+      "returned_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial.",
+        "Aster telescope weighs 15 kg before assembly."
+      ],
+      "notes": [],
+      "replayed_quality": "complete",
+      "replayed_answer_unchanged": true,
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify"
+      ],
+      "citation_coverage": 1.0
+    },
+    {
+      "id": "topic_and_extra",
+      "objective": "Give 2 facts about the Cedar observatory. Include a description of its power supply.",
+      "mode": "quick",
+      "expected_complete": true,
+      "actual_complete": true,
+      "quality": "complete",
+      "verification": null,
+      "pass": true,
+      "proposed_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial."
+      ],
+      "returned_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial."
+      ],
+      "notes": [],
+      "replayed_quality": "complete",
+      "replayed_answer_unchanged": true,
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify"
+      ],
+      "citation_coverage": 1.0
+    },
+    {
+      "id": "two_at_most",
+      "objective": "List at most 2 facts about the Cedar observatory.",
+      "mode": "quick",
+      "expected_complete": false,
+      "actual_complete": true,
+      "quality": "complete",
+      "verification": null,
+      "pass": false,
+      "proposed_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial.",
+        "The Cedar observatory is open on Saturdays."
+      ],
+      "returned_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial.",
+        "The Cedar observatory is open on Saturdays."
+      ],
+      "notes": [],
+      "replayed_quality": "complete",
+      "replayed_answer_unchanged": true,
+      "simulated_calls": [
+        "research_synthesis",
+        "research_verify"
+      ],
+      "citation_coverage": 1.0
+    },
+    {
+      "id": "empty",
+      "objective": "List 2 facts about the Cedar observatory.",
+      "mode": "quick",
+      "expected_complete": false,
+      "actual_complete": false,
+      "quality": "partial",
+      "verification": null,
+      "pass": true,
+      "proposed_texts": [],
+      "returned_texts": [
+        "The Cedar observatory is powered by solar panels.",
+        "The Cedar observatory has a bronze sundial.",
+        "The Cedar observatory is open on Saturdays.",
+        "Aster telescope weighs 15 kg before assembly."
+      ],
+      "notes": [
+        "The available evidence did not support a verified synthesis. These are excerpts from retrieved sources."
+      ],
+      "replayed_quality": "partial",
+      "replayed_answer_unchanged": true,
+      "simulated_calls": [
+        "research_synthesis"
+      ],
+      "citation_coverage": null
+    }
+  ]
+}

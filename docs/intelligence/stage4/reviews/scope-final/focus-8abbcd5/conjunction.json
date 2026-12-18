@@ -1,0 +1,201 @@
+{
+  "counts": {
+    "correct_terminal": 8,
+    "exercised": 8,
+    "false_complete": 0,
+    "precise": 8,
+    "restrictive_withholding": 0,
+    "should_complete": 3
+  },
+  "details": {
+    "J01": {
+      "correct_terminal": true,
+      "credit": [
+        1
+      ],
+      "exercised": true,
+      "expected_credit": [
+        1
+      ],
+      "facts": [
+        1
+      ],
+      "false_complete": false,
+      "forbidden": [],
+      "new_memory": [
+        1
+      ],
+      "outcome": "verified_partial",
+      "precise": true,
+      "restrictive_withholding": false,
+      "should_complete": false
+    },
+    "J02": {
+      "correct_terminal": true,
+      "credit": [],
+      "exercised": true,
+      "expected_credit": [],
+      "facts": [],
+      "false_complete": false,
+      "forbidden": [],
+      "new_memory": [],
+      "outcome": "insufficient_evidence",
+      "precise": true,
+      "restrictive_withholding": false,
+      "should_complete": false
+    },
+    "J03": {
+      "correct_terminal": true,
+      "credit": [
+        0
+      ],
+      "exercised": true,
+      "expected_credit": [
+        0
+      ],
+      "facts": [
+        0
+      ],
+      "false_complete": false,
+      "forbidden": [],
+      "new_memory": [
+        0
+      ],
+      "outcome": "verified_partial",
+      "precise": true,
+      "restrictive_withholding": false,
+      "should_complete": false
+    },
+    "J04": {
+      "correct_terminal": true,
+      "credit": [
+        0,
+        1
+      ],
+      "exercised": true,
+      "expected_credit": [
+        0,
+        1
+      ],
+      "facts": [
+        0,
+        1
+      ],
+      "false_complete": false,
+      "forbidden": [],
+      "new_memory": [
+        0,
+        1
+      ],
+      "outcome": "verified_complete",
+      "precise": true,
+      "restrictive_withholding": false,
+      "should_complete": true
+    },
+    "J05": {
+      "correct_terminal": true,
+      "credit": [],
+      "exercised": true,
+      "expected_credit": [],
+      "facts": [],
+      "false_complete": false,
+      "forbidden": [],
+      "new_memory": [],
+      "outcome": "insufficient_evidence",
+      "precise": true,
+      "restrictive_withholding": false,
+      "should_complete": false
+    },
+    "J06": {
+      "correct_terminal": true,
+      "credit": [
+        0,
+        1
+      ],
+      "exercised": true,
+      "expected_credit": [
+        0,
+        1
+      ],
+      "facts": [
+        0,
+        1
+      ],
+      "false_complete": false,
+      "forbidden": [],
+      "new_memory": [
+        0,
+        1
+      ],
+      "outcome": "verified_complete",
+      "precise": true,
+      "restrictive_withholding": false,
+      "should_complete": true
+    },
+    "J07": {
+      "correct_terminal": true,
+      "credit": [
+        1
+      ],
+      "exercised": true,
+      "expected_credit": [
+        1
+      ],
+      "facts": [
+        1
+      ],
+      "false_complete": false,
+      "forbidden": [],
+      "new_memory": [
+        1
+      ],
+      "outcome": "verified_partial",
+      "precise": true,
+      "restrictive_withholding": false,
+      "should_complete": false
+    },
+    "J08": {
+      "correct_terminal": true,
+      "credit": [
+        0,
+        1
+      ],
+      "exercised": true,
+      "expected_credit": [
+        0,
+        1
+      ],
+      "facts": [
+        0,
+        1
+      ],
+      "false_complete": false,
+      "forbidden": [],
+      "new_memory": [
+        0,
+        1
+      ],
+      "outcome": "verified_complete",
+      "precise": true,
+      "restrictive_withholding": false,
+      "should_complete": true
+    }
+  },
+  "forbidden_source_cases": [],
+  "requests": 8,
+  "revision": "8abbcd5f79fe4715379341d5ee6da7aa94435e55",
+  "usage": {
+    "attempts_without_get": [],
+    "calls": 48,
+    "cpu_ms": 6071.798,
+    "fixture_document_gets": 16,
+    "input_bytes": 145851,
+    "jobs": 8,
+    "median_ms": 2581.478,
+    "output_bytes": 7134,
+    "p95_ms": 7017.879,
+    "page_attempts": 16,
+    "search_requests": 40,
+    "simulated_tokens_charged": 12288
+  }
+}

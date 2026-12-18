@@ -1,0 +1,33 @@
+{
+  "checkout": "lease-integrated",
+  "database": "postgres",
+  "python": "3.12.14",
+  "providers": 0,
+  "browser_actions": 0,
+  "harness": "969e7b435d565e6e28a8f3059439885ff2c89838f2126834e42c66c96f98346d",
+  "schema": {
+    "version": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "head": "3143c02248f8",
+    "alembic_check": "ok",
+    "default_parallel_flag": false
+  },
+  "ancillary": {
+    "first_query_before_expiry_ms": 663.6,
+    "lock_release_after_expiry_ms": 306.42,
+    "renewed": true,
+    "active_jobs": 2,
+    "agent_limit": 1,
+    "first_live_slots": [],
+    "second_claimed": true,
+    "second_live_slots": [
+      "agent-slot:0",
+      "domain:example.invalid",
+      "slot:0"
+    ],
+    "first_review_reservation": [
+      2,
+      24
+    ],
+    "passed": false
+  }
+}

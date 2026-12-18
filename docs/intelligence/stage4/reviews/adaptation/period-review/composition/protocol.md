@@ -1,0 +1,5 @@
+# Date and requested publication together
+
+The isolated parser checks now pass. Repeat a single unfamiliar measurement objective on four loopback variants. Compare `a7fafd6bc8f8ec29fb5ba4a9285ad884fbc664b2` and `c45b63a03cd74b3b2c49c96cfffe370dfeb45160` with the [original worker harness](../../transfer.py) and [unchanged grader](../../grade.py). Run one series serially with an ephemeral authorized port, three steps per task and no retries. The implementation was read before the cases were designed.
+
+Both orders of the same two conditions should produce the same exact cited measurement when the document matches. The date-first negative removes only the time phrase to reproduce the successful undated direct check. The source-first negative changes only the publication name while preserving its first two words and the exact dated evidence. Neither should be confirmed. The direct controls separately check a conflicting year. These are paired diagnostics and do not represent four independent categories.

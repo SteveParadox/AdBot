@@ -1,0 +1,20 @@
+[
+{"test":"short_full_alias","coverage":true,"gaps":[],"objections":[],"accepted":true},
+{"test":"full_short_alias","coverage":true,"gaps":[],"objections":[],"accepted":true},
+{"test":"unrelated_short","coverage":true,"gaps":[],"objections":["disputed_operand for claim 1"],"accepted":false},
+{"test":"same_alias","coverage":true,"gaps":[],"objections":[],"accepted":true},
+{"test":"short_disclaimer","coverage":true,"gaps":[],"objections":[],"accepted":true},
+{"test":"past_quote","coverage":true,"gaps":[],"objections":[],"accepted":true},
+{"test":"member_price","coverage":true,"gaps":[],"objections":[],"accepted":true},
+{"test":"wrong_heading","coverage":true,"gaps":["comparison_scope"],"objections":[],"accepted":false},
+{"test":"both_short","coverage":true,"gaps":[],"objections":[],"accepted":true},
+{"test":"short_right","coverage":true,"gaps":[],"objections":[],"accepted":true},
+{"test":"diff_owner_full","coverage":true,"gaps":[],"objections":[],"accepted":true},
+{"test":"other_modifier","coverage":true,"gaps":[],"objections":[],"accepted":true},
+{"test":"rate_only","coverage":true,"gaps":[],"objections":[],"accepted":true},
+{"test":"same_rate","coverage":true,"gaps":[],"objections":[],"accepted":true},
+{"test":"mismatch_label","coverage":true,"gaps":[],"objections":["unsupported_detail for claim 1"],"accepted":false},
+{"test":"suffix_same","coverage":true,"gaps":[],"objections":[],"accepted":true},
+{"test":"suffix_change","coverage":true,"gaps":[],"objections":[],"accepted":true},
+{"test":"suffix_delivery","coverage":true,"gaps":[],"objections":[],"accepted":true}
+]

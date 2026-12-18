@@ -1,0 +1,223 @@
+{
+  "all-after": {
+    "counts": {
+      "failure": 1,
+      "passed": 601,
+      "skipped": 1
+    },
+    "deselected_browser": 31,
+    "failures": [
+      [
+        "tests.test_extraction_first_discovery::test_automatic_capture_rejects_case_variant_duplicate_names",
+        "KeyError: 'duplicate_identity'"
+      ]
+    ],
+    "modules": {
+      "test_adaptive_research_foundation": {
+        "passed": 19
+      },
+      "test_agent": {
+        "passed": 33
+      },
+      "test_cloud_failover": {
+        "passed": 84
+      },
+      "test_concurrency_audit": {
+        "passed": 15,
+        "skipped": 1
+      },
+      "test_execution_intelligence": {
+        "passed": 24
+      },
+      "test_execution_orchestration": {
+        "passed": 24
+      },
+      "test_extraction": {
+        "passed": 10
+      },
+      "test_extraction_first_discovery": {
+        "failure": 1,
+        "passed": 27
+      },
+      "test_model_response_contract": {
+        "passed": 22
+      },
+      "test_planning": {
+        "passed": 9
+      },
+      "test_policy_resource_efficiency": {
+        "passed": 8
+      },
+      "test_prompt_lookup_budget": {
+        "passed": 10
+      },
+      "test_provider_boundaries": {
+        "passed": 77
+      },
+      "test_provider_budget_restore": {
+        "passed": 3
+      },
+      "test_provider_consumers": {
+        "passed": 3
+      },
+      "test_provider_controls": {
+        "passed": 10
+      },
+      "test_provider_error_integrity": {
+        "passed": 22
+      },
+      "test_provider_handoff": {
+        "passed": 28
+      },
+      "test_provider_quota_windows": {
+        "passed": 2
+      },
+      "test_provider_reconciliation": {
+        "passed": 5
+      },
+      "test_provider_reliability": {
+        "passed": 33
+      },
+      "test_reliability_features": {
+        "passed": 16
+      },
+      "test_research": {
+        "passed": 60
+      },
+      "test_research_completion_quality": {
+        "passed": 5
+      },
+      "test_research_recovery": {
+        "passed": 6
+      },
+      "test_reviewed_routing": {
+        "passed": 43
+      },
+      "test_verification_incident": {
+        "passed": 3
+      }
+    },
+    "new_checks": {
+      "passed": 40
+    },
+    "seconds": 136.267,
+    "selected": 603,
+    "skips": [
+      [
+        "tests.test_concurrency_audit::test_real_redis_atomic_rate_counter_across_clients",
+        "Requires explicitly configured isolated test Redis"
+      ]
+    ],
+    "test_names_sha256": "fd223b0c0fd7e93e5d3def2569bf2a18f3a5c28d640a5dfe83ddceba055c2b45"
+  },
+  "focused-after": {
+    "counts": {
+      "passed": 308
+    },
+    "deselected_browser": 3,
+    "failures": [],
+    "modules": {
+      "test_cloud_failover": {
+        "passed": 84
+      },
+      "test_model_response_contract": {
+        "passed": 22
+      },
+      "test_prompt_lookup_budget": {
+        "passed": 10
+      },
+      "test_provider_boundaries": {
+        "passed": 77
+      },
+      "test_provider_budget_restore": {
+        "passed": 3
+      },
+      "test_provider_handoff": {
+        "passed": 28
+      },
+      "test_provider_quota_windows": {
+        "passed": 2
+      },
+      "test_provider_reliability": {
+        "passed": 33
+      },
+      "test_research_recovery": {
+        "passed": 6
+      },
+      "test_reviewed_routing": {
+        "passed": 43
+      }
+    },
+    "new_checks": {},
+    "seconds": 22.391,
+    "selected": 308,
+    "skips": [],
+    "test_names_sha256": "97360babef4ce16a9723883ede52435346a7e402d4064b43b0c3713f6f6693e6"
+  },
+  "focused-before": {
+    "counts": {
+      "passed": 308
+    },
+    "deselected_browser": 3,
+    "failures": [],
+    "modules": {
+      "test_cloud_failover": {
+        "passed": 84
+      },
+      "test_model_response_contract": {
+        "passed": 22
+      },
+      "test_prompt_lookup_budget": {
+        "passed": 10
+      },
+      "test_provider_boundaries": {
+        "passed": 77
+      },
+      "test_provider_budget_restore": {
+        "passed": 3
+      },
+      "test_provider_handoff": {
+        "passed": 28
+      },
+      "test_provider_quota_windows": {
+        "passed": 2
+      },
+      "test_provider_reliability": {
+        "passed": 33
+      },
+      "test_research_recovery": {
+        "passed": 6
+      },
+      "test_reviewed_routing": {
+        "passed": 43
+      }
+    },
+    "new_checks": {},
+    "seconds": 21.128,
+    "selected": 308,
+    "skips": [],
+    "test_names_sha256": "97360babef4ce16a9723883ede52435346a7e402d4064b43b0c3713f6f6693e6"
+  },
+  "identity-before": {
+    "counts": {
+      "failure": 1
+    },
+    "deselected_browser": 0,
+    "failures": [
+      [
+        "tests.test_extraction_first_discovery::test_automatic_capture_rejects_case_variant_duplicate_names",
+        "KeyError: 'duplicate_identity'"
+      ]
+    ],
+    "modules": {
+      "test_extraction_first_discovery": {
+        "failure": 1
+      }
+    },
+    "new_checks": {},
+    "seconds": 0.374,
+    "selected": 1,
+    "skips": [],
+    "test_names_sha256": "044651f6509371d416486fdf41de615e64eb56c64e761ba02e4c168819813300"
+  }
+}

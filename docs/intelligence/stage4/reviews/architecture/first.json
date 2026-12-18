@@ -1,0 +1,4 @@
+{
+  "status": "not_scored",
+  "reason": "The initial application settings check required ephemeral local API configuration. All scored probes then used isolated per-process settings."
+}

@@ -1,0 +1,315 @@
+{
+  "application_tree": "e8cf02d3a51fc2a48f0ed97f733c1978579c2e95",
+  "attempted": 29,
+  "cases": {
+    "test_action_boundary[approved]": {
+      "blocked": 1,
+      "confirmed": 1,
+      "handoffs": 1,
+      "outcome": "verified_complete",
+      "result_present": true,
+      "seconds": 0.629,
+      "state": "completed",
+      "status": "passed",
+      "uncertain": 0
+    },
+    "test_action_boundary[cancelled]": {
+      "blocked": 2,
+      "confirmed": 0,
+      "handoffs": 0,
+      "outcome": "external_outcome_unknown",
+      "result_present": false,
+      "seconds": 0.564,
+      "state": "cancelled",
+      "status": "passed",
+      "uncertain": 1
+    },
+    "test_action_boundary[changed]": {
+      "blocked": 2,
+      "confirmed": 0,
+      "handoffs": 0,
+      "outcome": "external_outcome_unknown",
+      "result_present": false,
+      "seconds": 0.541,
+      "state": "failed",
+      "status": "passed",
+      "uncertain": 1
+    },
+    "test_action_boundary[deadline]": {
+      "blocked": 2,
+      "confirmed": 0,
+      "handoffs": 0,
+      "outcome": "external_outcome_unknown",
+      "result_present": false,
+      "seconds": 0.363,
+      "state": "failed",
+      "status": "passed",
+      "uncertain": 1
+    },
+    "test_action_boundary[late_withdrawal]": {
+      "blocked": 1,
+      "confirmed": 1,
+      "handoffs": 1,
+      "outcome": "failed",
+      "result_present": false,
+      "seconds": 0.511,
+      "state": "failed",
+      "status": "passed",
+      "uncertain": 0
+    },
+    "test_action_boundary[reassigned]": {
+      "blocked": 2,
+      "confirmed": 0,
+      "handoffs": 0,
+      "outcome": "external_outcome_unknown",
+      "result_present": false,
+      "seconds": 0.438,
+      "state": "failed",
+      "status": "passed",
+      "uncertain": 1
+    },
+    "test_action_boundary[uncertain]": {
+      "blocked": 1,
+      "confirmed": 0,
+      "handoffs": 1,
+      "outcome": "external_outcome_unknown",
+      "result_present": false,
+      "seconds": 0.201,
+      "state": "failed",
+      "status": "passed",
+      "uncertain": 1
+    },
+    "test_action_boundary[withdrawn]": {
+      "blocked": 2,
+      "confirmed": 0,
+      "handoffs": 0,
+      "outcome": "external_outcome_unknown",
+      "result_present": false,
+      "seconds": 0.459,
+      "state": "failed",
+      "status": "passed",
+      "uncertain": 1
+    },
+    "test_cleanup[expired]": {
+      "active_lease": false,
+      "bound_receipt": true,
+      "diagnostic": false,
+      "download": 409,
+      "expected_rows": false,
+      "file_count": 0,
+      "orphan_removed": true,
+      "other": 404,
+      "retained": false,
+      "same_bytes": false,
+      "saved_filename": false,
+      "seconds": 0.626,
+      "state": "completed",
+      "status": "passed"
+    },
+    "test_cleanup[fresh]": {
+      "active_lease": false,
+      "bound_receipt": true,
+      "diagnostic": false,
+      "download": 200,
+      "expected_rows": true,
+      "file_count": 1,
+      "orphan_removed": true,
+      "other": 404,
+      "retained": true,
+      "same_bytes": true,
+      "saved_filename": true,
+      "seconds": 1.546,
+      "state": "completed",
+      "status": "passed"
+    },
+    "test_cleanup[pending]": {
+      "active_lease": false,
+      "bound_receipt": true,
+      "diagnostic": false,
+      "download": 200,
+      "expected_rows": true,
+      "file_count": 1,
+      "orphan_removed": true,
+      "other": 404,
+      "retained": true,
+      "same_bytes": true,
+      "saved_filename": true,
+      "seconds": 1.457,
+      "state": "completed",
+      "status": "passed"
+    },
+    "test_cleanup[unexpired]": {
+      "active_lease": false,
+      "bound_receipt": true,
+      "diagnostic": false,
+      "download": 404,
+      "expected_rows": false,
+      "file_count": 0,
+      "orphan_removed": true,
+      "other": 404,
+      "retained": false,
+      "same_bytes": false,
+      "saved_filename": true,
+      "seconds": 1.231,
+      "state": "completed",
+      "status": "failure"
+    },
+    "test_format[filename]": {
+      "download": 409,
+      "other": 404,
+      "same_bytes": false,
+      "seconds": 0.911,
+      "snapshot_retired": null,
+      "status": "passed"
+    },
+    "test_format[intent]": {
+      "download": 409,
+      "other": 404,
+      "same_bytes": false,
+      "seconds": 0.552,
+      "snapshot_retired": null,
+      "status": "passed"
+    },
+    "test_format[options]": {
+      "download": 500,
+      "other": 404,
+      "same_bytes": false,
+      "seconds": 0.825,
+      "snapshot_retired": null,
+      "status": "failure"
+    },
+    "test_format[pre_count]": {
+      "download": 200,
+      "other": 404,
+      "same_bytes": true,
+      "seconds": 1.02,
+      "snapshot_retired": null,
+      "status": "passed"
+    },
+    "test_format[pre_receipt]": {
+      "download": 200,
+      "other": 404,
+      "same_bytes": true,
+      "seconds": 1.437,
+      "snapshot_retired": null,
+      "status": "passed"
+    },
+    "test_format[range]": {
+      "download": 206,
+      "other": 404,
+      "same_bytes": true,
+      "seconds": 1.687,
+      "snapshot_retired": true,
+      "status": "passed"
+    },
+    "test_format[reassigned]": {
+      "download": 404,
+      "other": 404,
+      "same_bytes": false,
+      "seconds": 1.286,
+      "snapshot_retired": null,
+      "status": "passed"
+    },
+    "test_format[scope]": {
+      "download": 409,
+      "other": 404,
+      "same_bytes": false,
+      "seconds": 0.484,
+      "snapshot_retired": null,
+      "status": "passed"
+    },
+    "test_format[unsupported]": {
+      "download": 409,
+      "other": 404,
+      "same_bytes": false,
+      "seconds": 0.581,
+      "snapshot_retired": null,
+      "status": "passed"
+    },
+    "test_interruption[ack_lost]": {
+      "active_lease": false,
+      "bound_receipt": true,
+      "diagnostic": false,
+      "download": 200,
+      "expected_rows": true,
+      "file_count": 1,
+      "other": 404,
+      "same_bytes": true,
+      "saved_filename": true,
+      "seconds": 1.074,
+      "state": "completed",
+      "status": "passed"
+    },
+    "test_interruption[unreadable]": {
+      "active_lease": false,
+      "bound_receipt": true,
+      "diagnostic": false,
+      "download": 200,
+      "expected_rows": true,
+      "file_count": 1,
+      "other": 404,
+      "same_bytes": true,
+      "saved_filename": true,
+      "seconds": 1.598,
+      "state": "completed",
+      "status": "passed"
+    },
+    "test_operator_answer[cancelled]": {
+      "accepted": true,
+      "first": 200,
+      "other": 404,
+      "repeat": 409,
+      "seconds": 0.61,
+      "status": "failure"
+    },
+    "test_operator_answer[deadline]": {
+      "accepted": true,
+      "first": 200,
+      "other": 404,
+      "repeat": 409,
+      "seconds": 0.427,
+      "status": "failure"
+    },
+    "test_operator_answer[lease]": {
+      "accepted": true,
+      "first": 200,
+      "other": 404,
+      "repeat": 409,
+      "seconds": 0.433,
+      "status": "failure"
+    },
+    "test_operator_answer[open]": {
+      "accepted": true,
+      "first": 200,
+      "other": 404,
+      "repeat": 409,
+      "seconds": 0.774,
+      "status": "passed"
+    },
+    "test_operator_answer[paused]": {
+      "accepted": true,
+      "first": 200,
+      "other": 404,
+      "repeat": 409,
+      "seconds": 0.3,
+      "status": "passed"
+    },
+    "test_operator_answer[retired]": {
+      "accepted": false,
+      "first": 409,
+      "other": 404,
+      "repeat": 409,
+      "seconds": 0.786,
+      "status": "passed"
+    }
+  },
+  "child_cpu_seconds": 13.984,
+  "child_peak_rss_kib": 128932,
+  "elapsed_seconds": 38.024,
+  "harness_sha256": "7ee0f2dc8189221096819acdfafcd1ebd5ebc9a2267eb6114f78f11e57fdc192",
+  "helpers_sha256": "034439079fd3826b9b86ad5667e3b1cdf8f0ec2fb25fd5f5d298102b7796a954",
+  "passed": 24,
+  "python": "3.12.14",
+  "returncode": 1,
+  "revision": "d8db83af51c606c8bbfb85fa76a06cc63ba45681"
+}

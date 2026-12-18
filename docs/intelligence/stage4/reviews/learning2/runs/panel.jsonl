@@ -1,0 +1,2 @@
+{"case": "negative_feedback", "expected": {"refreshed": true, "unavailable": true}, "group": "dashboard", "observed": {"approved": true, "current": true, "refreshed": false, "state": "active", "unavailable": false}, "pass": false}
+{"case": "review", "expected": {"actions": [["approve", 200], ["feedback", 200], ["retire", 200]], "state": "retired"}, "group": "dashboard", "observed": {"actions": [["approve", 200], ["feedback", 200], ["retire", 200]], "state": "retired"}, "pass": true}

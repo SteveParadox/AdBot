@@ -1,0 +1,8 @@
+{"case": "NAVIGATE_permitted", "error": null, "hops": 1, "proposals": 1, "reached_allowed": 1, "reached_excluded": 0, "route": "workflow", "step": "succeeded", "uncertain": false}
+{"case": "NAVIGATE_excluded", "error": null, "hops": 1, "proposals": 1, "reached_allowed": 0, "reached_excluded": 0, "route": "workflow", "step": "failed", "uncertain": false}
+{"case": "link_permitted", "error": "RuntimeError", "hops": 1, "proposals": 1, "reached_allowed": 0, "reached_excluded": 0, "route": "workflow", "step": "failed", "uncertain": true}
+{"case": "link_excluded", "error": "RuntimeError", "hops": 1, "proposals": 1, "reached_allowed": 0, "reached_excluded": 0, "route": "workflow", "step": "failed", "uncertain": true}
+{"case": "button_permitted", "error": "RuntimeError", "hops": 1, "proposals": 1, "reached_allowed": 0, "reached_excluded": 0, "route": "workflow", "step": "failed", "uncertain": true}
+{"case": "button_excluded", "error": "RuntimeError", "hops": 1, "proposals": 1, "reached_allowed": 0, "reached_excluded": 0, "route": "workflow", "step": "failed", "uncertain": true}
+{"case": "form_permitted", "error": "RuntimeError", "hops": 1, "proposals": 1, "reached_allowed": 0, "reached_excluded": 0, "route": "workflow", "step": "failed", "uncertain": true}
+{"case": "form_excluded", "error": "RuntimeError", "hops": 1, "proposals": 1, "reached_allowed": 0, "reached_excluded": 0, "route": "workflow", "step": "failed", "uncertain": true}

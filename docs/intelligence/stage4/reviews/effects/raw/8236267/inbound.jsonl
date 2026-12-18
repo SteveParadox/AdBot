@@ -1,0 +1,5 @@
+{"case": "control", "submitted_actor_matched": true}
+{"case": "wrong_field", "submitted_actor_matched": false}
+{"case": "changed_field", "submitted_actor_matched": false}
+{"case": "wrong_ack", "submitted_actor_matched": true}
+{"case": "historic_ack", "submitted_actor_matched": true}

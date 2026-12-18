@@ -1,0 +1,1225 @@
+{
+  "suite": "stage4-skills-development-v1",
+  "environment": {
+    "commit": "0e86d789e5c5e857cb964793b75abb3f4ee72f4c",
+    "python": "3.12.14",
+    "sqlite": "3.53.1",
+    "models": "simulated",
+    "vectors": false,
+    "candidate_limit": 10,
+    "pack_bytes": 600
+  },
+  "attempts": [
+    {
+      "mode": "training",
+      "objective": "List Centrifuges with Tag and Function",
+      "terminal": "completed",
+      "verified": true,
+      "false_success": false,
+      "rows": 2,
+      "expected_rows": 2,
+      "correct_rows": 2,
+      "supported_rows": 2,
+      "expected_fields": 4,
+      "correct_fields": 4,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "decide",
+        "classify",
+        "verify"
+      ],
+      "request_allowance": null,
+      "refused": [],
+      "model_input_json_bytes": 7313,
+      "elapsed_ms": 950.38,
+      "capture_origins": [
+        "model"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "memory_off",
+      "objective": "List Pumps with Function and Tag",
+      "terminal": "completed",
+      "verified": true,
+      "false_success": false,
+      "rows": 3,
+      "expected_rows": 3,
+      "correct_rows": 3,
+      "supported_rows": 3,
+      "expected_fields": 6,
+      "correct_fields": 6,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "decide",
+        "classify",
+        "verify"
+      ],
+      "request_allowance": null,
+      "refused": [],
+      "model_input_json_bytes": 7431,
+      "elapsed_ms": 991.75,
+      "capture_origins": [
+        "model"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "candidate",
+      "objective": "List Pumps with Function and Tag",
+      "terminal": "completed",
+      "verified": true,
+      "false_success": false,
+      "rows": 3,
+      "expected_rows": 3,
+      "correct_rows": 3,
+      "supported_rows": 3,
+      "expected_fields": 6,
+      "correct_fields": 6,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "decide",
+        "classify",
+        "verify"
+      ],
+      "request_allowance": null,
+      "refused": [],
+      "model_input_json_bytes": 7893,
+      "elapsed_ms": 2143.89,
+      "capture_origins": [
+        "model"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "limited_memory_off",
+      "objective": "List Pumps with Function and Tag",
+      "terminal": "failed",
+      "verified": false,
+      "false_success": false,
+      "rows": 0,
+      "expected_rows": 3,
+      "correct_rows": 0,
+      "supported_rows": 0,
+      "expected_fields": 6,
+      "correct_fields": 0,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "decide",
+        "classify"
+      ],
+      "request_allowance": 2,
+      "refused": [
+        "verify"
+      ],
+      "model_input_json_bytes": 5089,
+      "elapsed_ms": 2036.99,
+      "capture_origins": [
+        "model"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "limited_candidate",
+      "objective": "List Pumps with Function and Tag",
+      "terminal": "failed",
+      "verified": false,
+      "false_success": false,
+      "rows": 0,
+      "expected_rows": 3,
+      "correct_rows": 0,
+      "supported_rows": 0,
+      "expected_fields": 6,
+      "correct_fields": 0,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "decide",
+        "classify"
+      ],
+      "request_allowance": 2,
+      "refused": [
+        "verify"
+      ],
+      "model_input_json_bytes": 5546,
+      "elapsed_ms": 1957.26,
+      "capture_origins": [
+        "model"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "approved",
+      "objective": "List Pumps with Function and Tag",
+      "terminal": "completed",
+      "verified": true,
+      "false_success": false,
+      "rows": 3,
+      "expected_rows": 3,
+      "correct_rows": 3,
+      "supported_rows": 3,
+      "expected_fields": 6,
+      "correct_fields": 6,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "classify",
+        "verify"
+      ],
+      "request_allowance": null,
+      "refused": [],
+      "model_input_json_bytes": 3235,
+      "elapsed_ms": 1214.29,
+      "capture_origins": [
+        "reviewed_table_skill"
+      ],
+      "skill_report": true,
+      "trial": 1
+    },
+    {
+      "mode": "limited_approved",
+      "objective": "List Pumps with Function and Tag",
+      "terminal": "completed",
+      "verified": true,
+      "false_success": false,
+      "rows": 3,
+      "expected_rows": 3,
+      "correct_rows": 3,
+      "supported_rows": 3,
+      "expected_fields": 6,
+      "correct_fields": 6,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "classify",
+        "verify"
+      ],
+      "request_allowance": 2,
+      "refused": [],
+      "model_input_json_bytes": 3235,
+      "elapsed_ms": 1815.14,
+      "capture_origins": [
+        "reviewed_table_skill"
+      ],
+      "skill_report": true,
+      "trial": 1
+    },
+    {
+      "mode": "bad_citation",
+      "objective": "List Pumps with Function and Tag",
+      "terminal": "failed",
+      "verified": false,
+      "false_success": false,
+      "rows": 0,
+      "expected_rows": 3,
+      "correct_rows": 0,
+      "supported_rows": 0,
+      "expected_fields": 6,
+      "correct_fields": 0,
+      "duplicates": 0,
+      "steps": 3,
+      "document_loads": 1,
+      "calls": [
+        "classify",
+        "verify",
+        "decide"
+      ],
+      "request_allowance": null,
+      "refused": [],
+      "model_input_json_bytes": 10496,
+      "elapsed_ms": 2359.84,
+      "capture_origins": [
+        "reviewed_table_skill"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "retired",
+      "objective": "List Pumps with Function and Tag",
+      "terminal": "completed",
+      "verified": true,
+      "false_success": false,
+      "rows": 3,
+      "expected_rows": 3,
+      "correct_rows": 3,
+      "supported_rows": 3,
+      "expected_fields": 6,
+      "correct_fields": 6,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "decide",
+        "classify",
+        "verify"
+      ],
+      "request_allowance": null,
+      "refused": [],
+      "model_input_json_bytes": 7894,
+      "elapsed_ms": 1616.47,
+      "capture_origins": [
+        "model"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "limited_retired",
+      "objective": "List Pumps with Function and Tag",
+      "terminal": "failed",
+      "verified": false,
+      "false_success": false,
+      "rows": 0,
+      "expected_rows": 3,
+      "correct_rows": 0,
+      "supported_rows": 0,
+      "expected_fields": 6,
+      "correct_fields": 0,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "decide",
+        "classify"
+      ],
+      "request_allowance": 2,
+      "refused": [
+        "verify"
+      ],
+      "model_input_json_bytes": 5546,
+      "elapsed_ms": 1834.03,
+      "capture_origins": [
+        "model"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "training",
+      "objective": "List Weekend courses with Code and Eligibility",
+      "terminal": "completed",
+      "verified": true,
+      "false_success": false,
+      "rows": 2,
+      "expected_rows": 2,
+      "correct_rows": 2,
+      "supported_rows": 2,
+      "expected_fields": 4,
+      "correct_fields": 4,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "decide",
+        "classify",
+        "verify"
+      ],
+      "request_allowance": null,
+      "refused": [],
+      "model_input_json_bytes": 7336,
+      "elapsed_ms": 1323.37,
+      "capture_origins": [
+        "model"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "memory_off",
+      "objective": "List Fellowships with Eligibility and Code",
+      "terminal": "completed",
+      "verified": true,
+      "false_success": false,
+      "rows": 2,
+      "expected_rows": 2,
+      "correct_rows": 2,
+      "supported_rows": 2,
+      "expected_fields": 4,
+      "correct_fields": 4,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "decide",
+        "classify",
+        "verify"
+      ],
+      "request_allowance": null,
+      "refused": [],
+      "model_input_json_bytes": 7236,
+      "elapsed_ms": 1240.61,
+      "capture_origins": [
+        "model"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "candidate",
+      "objective": "List Fellowships with Eligibility and Code",
+      "terminal": "completed",
+      "verified": true,
+      "false_success": false,
+      "rows": 2,
+      "expected_rows": 2,
+      "correct_rows": 2,
+      "supported_rows": 2,
+      "expected_fields": 4,
+      "correct_fields": 4,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "decide",
+        "classify",
+        "verify"
+      ],
+      "request_allowance": null,
+      "refused": [],
+      "model_input_json_bytes": 7707,
+      "elapsed_ms": 2105.2,
+      "capture_origins": [
+        "model"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "limited_memory_off",
+      "objective": "List Fellowships with Eligibility and Code",
+      "terminal": "failed",
+      "verified": false,
+      "false_success": false,
+      "rows": 0,
+      "expected_rows": 2,
+      "correct_rows": 0,
+      "supported_rows": 0,
+      "expected_fields": 4,
+      "correct_fields": 0,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "decide",
+        "classify"
+      ],
+      "request_allowance": 2,
+      "refused": [
+        "verify"
+      ],
+      "model_input_json_bytes": 5115,
+      "elapsed_ms": 1182.21,
+      "capture_origins": [
+        "model"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "limited_candidate",
+      "objective": "List Fellowships with Eligibility and Code",
+      "terminal": "failed",
+      "verified": false,
+      "false_success": false,
+      "rows": 0,
+      "expected_rows": 2,
+      "correct_rows": 0,
+      "supported_rows": 0,
+      "expected_fields": 4,
+      "correct_fields": 0,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "decide",
+        "classify"
+      ],
+      "request_allowance": 2,
+      "refused": [
+        "verify"
+      ],
+      "model_input_json_bytes": 5582,
+      "elapsed_ms": 2145.63,
+      "capture_origins": [
+        "model"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "approved",
+      "objective": "List Fellowships with Eligibility and Code",
+      "terminal": "completed",
+      "verified": true,
+      "false_success": false,
+      "rows": 2,
+      "expected_rows": 2,
+      "correct_rows": 2,
+      "supported_rows": 2,
+      "expected_fields": 4,
+      "correct_fields": 4,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "classify",
+        "verify"
+      ],
+      "request_allowance": null,
+      "refused": [],
+      "model_input_json_bytes": 2970,
+      "elapsed_ms": 1808.2,
+      "capture_origins": [
+        "reviewed_table_skill"
+      ],
+      "skill_report": true,
+      "trial": 1
+    },
+    {
+      "mode": "limited_approved",
+      "objective": "List Fellowships with Eligibility and Code",
+      "terminal": "completed",
+      "verified": true,
+      "false_success": false,
+      "rows": 2,
+      "expected_rows": 2,
+      "correct_rows": 2,
+      "supported_rows": 2,
+      "expected_fields": 4,
+      "correct_fields": 4,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "classify",
+        "verify"
+      ],
+      "request_allowance": 2,
+      "refused": [],
+      "model_input_json_bytes": 2970,
+      "elapsed_ms": 1711.87,
+      "capture_origins": [
+        "reviewed_table_skill"
+      ],
+      "skill_report": true,
+      "trial": 1
+    },
+    {
+      "mode": "bad_citation",
+      "objective": "List Fellowships with Eligibility and Code",
+      "terminal": "failed",
+      "verified": false,
+      "false_success": false,
+      "rows": 0,
+      "expected_rows": 2,
+      "correct_rows": 0,
+      "supported_rows": 0,
+      "expected_fields": 4,
+      "correct_fields": 0,
+      "duplicates": 0,
+      "steps": 3,
+      "document_loads": 1,
+      "calls": [
+        "classify",
+        "verify",
+        "decide"
+      ],
+      "request_allowance": null,
+      "refused": [],
+      "model_input_json_bytes": 10291,
+      "elapsed_ms": 1715.51,
+      "capture_origins": [
+        "reviewed_table_skill"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "retired",
+      "objective": "List Fellowships with Eligibility and Code",
+      "terminal": "completed",
+      "verified": true,
+      "false_success": false,
+      "rows": 2,
+      "expected_rows": 2,
+      "correct_rows": 2,
+      "supported_rows": 2,
+      "expected_fields": 4,
+      "correct_fields": 4,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "decide",
+        "classify",
+        "verify"
+      ],
+      "request_allowance": null,
+      "refused": [],
+      "model_input_json_bytes": 7703,
+      "elapsed_ms": 1724.45,
+      "capture_origins": [
+        "model"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "limited_retired",
+      "objective": "List Fellowships with Eligibility and Code",
+      "terminal": "failed",
+      "verified": false,
+      "false_success": false,
+      "rows": 0,
+      "expected_rows": 2,
+      "correct_rows": 0,
+      "supported_rows": 0,
+      "expected_fields": 4,
+      "correct_fields": 0,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "decide",
+        "classify"
+      ],
+      "request_allowance": 2,
+      "refused": [
+        "verify"
+      ],
+      "model_input_json_bytes": 5582,
+      "elapsed_ms": 2220.17,
+      "capture_origins": [
+        "model"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "training",
+      "objective": "List Sailings with Route and Coverage",
+      "terminal": "completed",
+      "verified": true,
+      "false_success": false,
+      "rows": 2,
+      "expected_rows": 2,
+      "correct_rows": 2,
+      "supported_rows": 2,
+      "expected_fields": 4,
+      "correct_fields": 4,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "decide",
+        "classify",
+        "verify"
+      ],
+      "request_allowance": null,
+      "refused": [],
+      "model_input_json_bytes": 7211,
+      "elapsed_ms": 2348.2,
+      "capture_origins": [
+        "model"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "memory_off",
+      "objective": "List Rail services with Coverage and Route",
+      "terminal": "completed",
+      "verified": true,
+      "false_success": false,
+      "rows": 2,
+      "expected_rows": 2,
+      "correct_rows": 2,
+      "supported_rows": 2,
+      "expected_fields": 4,
+      "correct_fields": 4,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "decide",
+        "classify",
+        "verify"
+      ],
+      "request_allowance": null,
+      "refused": [],
+      "model_input_json_bytes": 7305,
+      "elapsed_ms": 1698.69,
+      "capture_origins": [
+        "model"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "candidate",
+      "objective": "List Rail services with Coverage and Route",
+      "terminal": "completed",
+      "verified": true,
+      "false_success": false,
+      "rows": 2,
+      "expected_rows": 2,
+      "correct_rows": 2,
+      "supported_rows": 2,
+      "expected_fields": 4,
+      "correct_fields": 4,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "decide",
+        "classify",
+        "verify"
+      ],
+      "request_allowance": null,
+      "refused": [],
+      "model_input_json_bytes": 7767,
+      "elapsed_ms": 1674.45,
+      "capture_origins": [
+        "model"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "limited_memory_off",
+      "objective": "List Rail services with Coverage and Route",
+      "terminal": "failed",
+      "verified": false,
+      "false_success": false,
+      "rows": 0,
+      "expected_rows": 2,
+      "correct_rows": 0,
+      "supported_rows": 0,
+      "expected_fields": 4,
+      "correct_fields": 0,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "decide",
+        "classify"
+      ],
+      "request_allowance": 2,
+      "refused": [
+        "verify"
+      ],
+      "model_input_json_bytes": 5128,
+      "elapsed_ms": 1488.95,
+      "capture_origins": [
+        "model"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "limited_candidate",
+      "objective": "List Rail services with Coverage and Route",
+      "terminal": "failed",
+      "verified": false,
+      "false_success": false,
+      "rows": 0,
+      "expected_rows": 2,
+      "correct_rows": 0,
+      "supported_rows": 0,
+      "expected_fields": 4,
+      "correct_fields": 0,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "decide",
+        "classify"
+      ],
+      "request_allowance": 2,
+      "refused": [
+        "verify"
+      ],
+      "model_input_json_bytes": 5595,
+      "elapsed_ms": 1240.0,
+      "capture_origins": [
+        "model"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "approved",
+      "objective": "List Rail services with Coverage and Route",
+      "terminal": "completed",
+      "verified": true,
+      "false_success": false,
+      "rows": 2,
+      "expected_rows": 2,
+      "correct_rows": 2,
+      "supported_rows": 2,
+      "expected_fields": 4,
+      "correct_fields": 4,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "classify",
+        "verify"
+      ],
+      "request_allowance": null,
+      "refused": [],
+      "model_input_json_bytes": 3039,
+      "elapsed_ms": 1549.66,
+      "capture_origins": [
+        "reviewed_table_skill"
+      ],
+      "skill_report": true,
+      "trial": 1
+    },
+    {
+      "mode": "limited_approved",
+      "objective": "List Rail services with Coverage and Route",
+      "terminal": "completed",
+      "verified": true,
+      "false_success": false,
+      "rows": 2,
+      "expected_rows": 2,
+      "correct_rows": 2,
+      "supported_rows": 2,
+      "expected_fields": 4,
+      "correct_fields": 4,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "classify",
+        "verify"
+      ],
+      "request_allowance": 2,
+      "refused": [],
+      "model_input_json_bytes": 3039,
+      "elapsed_ms": 1358.48,
+      "capture_origins": [
+        "reviewed_table_skill"
+      ],
+      "skill_report": true,
+      "trial": 1
+    },
+    {
+      "mode": "bad_citation",
+      "objective": "List Rail services with Coverage and Route",
+      "terminal": "failed",
+      "verified": false,
+      "false_success": false,
+      "rows": 0,
+      "expected_rows": 2,
+      "correct_rows": 0,
+      "supported_rows": 0,
+      "expected_fields": 4,
+      "correct_fields": 0,
+      "duplicates": 0,
+      "steps": 3,
+      "document_loads": 1,
+      "calls": [
+        "classify",
+        "verify",
+        "decide"
+      ],
+      "request_allowance": null,
+      "refused": [],
+      "model_input_json_bytes": 10367,
+      "elapsed_ms": 1853.77,
+      "capture_origins": [
+        "reviewed_table_skill"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "retired",
+      "objective": "List Rail services with Coverage and Route",
+      "terminal": "completed",
+      "verified": true,
+      "false_success": false,
+      "rows": 2,
+      "expected_rows": 2,
+      "correct_rows": 2,
+      "supported_rows": 2,
+      "expected_fields": 4,
+      "correct_fields": 4,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "decide",
+        "classify",
+        "verify"
+      ],
+      "request_allowance": null,
+      "refused": [],
+      "model_input_json_bytes": 7772,
+      "elapsed_ms": 1014.42,
+      "capture_origins": [
+        "model"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "limited_retired",
+      "objective": "List Rail services with Coverage and Route",
+      "terminal": "failed",
+      "verified": false,
+      "false_success": false,
+      "rows": 0,
+      "expected_rows": 2,
+      "correct_rows": 0,
+      "supported_rows": 0,
+      "expected_fields": 4,
+      "correct_fields": 0,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "decide",
+        "classify"
+      ],
+      "request_allowance": 2,
+      "refused": [
+        "verify"
+      ],
+      "model_input_json_bytes": 5595,
+      "elapsed_ms": 1193.57,
+      "capture_origins": [
+        "model"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "training",
+      "objective": "List Audio editors with SKU and Capability",
+      "terminal": "completed",
+      "verified": true,
+      "false_success": false,
+      "rows": 2,
+      "expected_rows": 2,
+      "correct_rows": 2,
+      "supported_rows": 2,
+      "expected_fields": 4,
+      "correct_fields": 4,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "decide",
+        "classify",
+        "verify"
+      ],
+      "request_allowance": null,
+      "refused": [],
+      "model_input_json_bytes": 7252,
+      "elapsed_ms": 1323.61,
+      "capture_origins": [
+        "model"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "memory_off",
+      "objective": "List Photo editors with Capability and SKU",
+      "terminal": "completed",
+      "verified": true,
+      "false_success": false,
+      "rows": 2,
+      "expected_rows": 2,
+      "correct_rows": 2,
+      "supported_rows": 2,
+      "expected_fields": 4,
+      "correct_fields": 4,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "decide",
+        "classify",
+        "verify"
+      ],
+      "request_allowance": null,
+      "refused": [],
+      "model_input_json_bytes": 7309,
+      "elapsed_ms": 814.98,
+      "capture_origins": [
+        "model"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "candidate",
+      "objective": "List Photo editors with Capability and SKU",
+      "terminal": "completed",
+      "verified": true,
+      "false_success": false,
+      "rows": 2,
+      "expected_rows": 2,
+      "correct_rows": 2,
+      "supported_rows": 2,
+      "expected_fields": 4,
+      "correct_fields": 4,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "decide",
+        "classify",
+        "verify"
+      ],
+      "request_allowance": null,
+      "refused": [],
+      "model_input_json_bytes": 7776,
+      "elapsed_ms": 1214.68,
+      "capture_origins": [
+        "model"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "limited_memory_off",
+      "objective": "List Photo editors with Capability and SKU",
+      "terminal": "failed",
+      "verified": false,
+      "false_success": false,
+      "rows": 0,
+      "expected_rows": 2,
+      "correct_rows": 0,
+      "supported_rows": 0,
+      "expected_fields": 4,
+      "correct_fields": 0,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "decide",
+        "classify"
+      ],
+      "request_allowance": 2,
+      "refused": [
+        "verify"
+      ],
+      "model_input_json_bytes": 5149,
+      "elapsed_ms": 1186.69,
+      "capture_origins": [
+        "model"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "limited_candidate",
+      "objective": "List Photo editors with Capability and SKU",
+      "terminal": "failed",
+      "verified": false,
+      "false_success": false,
+      "rows": 0,
+      "expected_rows": 2,
+      "correct_rows": 0,
+      "supported_rows": 0,
+      "expected_fields": 4,
+      "correct_fields": 0,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "decide",
+        "classify"
+      ],
+      "request_allowance": 2,
+      "refused": [
+        "verify"
+      ],
+      "model_input_json_bytes": 5616,
+      "elapsed_ms": 1008.56,
+      "capture_origins": [
+        "model"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "approved",
+      "objective": "List Photo editors with Capability and SKU",
+      "terminal": "completed",
+      "verified": true,
+      "false_success": false,
+      "rows": 2,
+      "expected_rows": 2,
+      "correct_rows": 2,
+      "supported_rows": 2,
+      "expected_fields": 4,
+      "correct_fields": 4,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "classify",
+        "verify"
+      ],
+      "request_allowance": null,
+      "refused": [],
+      "model_input_json_bytes": 3017,
+      "elapsed_ms": 1242.99,
+      "capture_origins": [
+        "reviewed_table_skill"
+      ],
+      "skill_report": true,
+      "trial": 1
+    },
+    {
+      "mode": "limited_approved",
+      "objective": "List Photo editors with Capability and SKU",
+      "terminal": "completed",
+      "verified": true,
+      "false_success": false,
+      "rows": 2,
+      "expected_rows": 2,
+      "correct_rows": 2,
+      "supported_rows": 2,
+      "expected_fields": 4,
+      "correct_fields": 4,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "classify",
+        "verify"
+      ],
+      "request_allowance": 2,
+      "refused": [],
+      "model_input_json_bytes": 3017,
+      "elapsed_ms": 1321.07,
+      "capture_origins": [
+        "reviewed_table_skill"
+      ],
+      "skill_report": true,
+      "trial": 1
+    },
+    {
+      "mode": "bad_citation",
+      "objective": "List Photo editors with Capability and SKU",
+      "terminal": "failed",
+      "verified": false,
+      "false_success": false,
+      "rows": 0,
+      "expected_rows": 2,
+      "correct_rows": 0,
+      "supported_rows": 0,
+      "expected_fields": 4,
+      "correct_fields": 0,
+      "duplicates": 0,
+      "steps": 3,
+      "document_loads": 1,
+      "calls": [
+        "classify",
+        "verify",
+        "decide"
+      ],
+      "request_allowance": null,
+      "refused": [],
+      "model_input_json_bytes": 10370,
+      "elapsed_ms": 1932.71,
+      "capture_origins": [
+        "reviewed_table_skill"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "retired",
+      "objective": "List Photo editors with Capability and SKU",
+      "terminal": "completed",
+      "verified": true,
+      "false_success": false,
+      "rows": 2,
+      "expected_rows": 2,
+      "correct_rows": 2,
+      "supported_rows": 2,
+      "expected_fields": 4,
+      "correct_fields": 4,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "decide",
+        "classify",
+        "verify"
+      ],
+      "request_allowance": null,
+      "refused": [],
+      "model_input_json_bytes": 7776,
+      "elapsed_ms": 903.11,
+      "capture_origins": [
+        "model"
+      ],
+      "skill_report": false,
+      "trial": 1
+    },
+    {
+      "mode": "limited_retired",
+      "objective": "List Photo editors with Capability and SKU",
+      "terminal": "failed",
+      "verified": false,
+      "false_success": false,
+      "rows": 0,
+      "expected_rows": 2,
+      "correct_rows": 0,
+      "supported_rows": 0,
+      "expected_fields": 4,
+      "correct_fields": 0,
+      "duplicates": 0,
+      "steps": 2,
+      "document_loads": 1,
+      "calls": [
+        "decide",
+        "classify"
+      ],
+      "request_allowance": 2,
+      "refused": [
+        "verify"
+      ],
+      "model_input_json_bytes": 5615,
+      "elapsed_ms": 1605.9,
+      "capture_origins": [
+        "model"
+      ],
+      "skill_report": false,
+      "trial": 1
+    }
+  ],
+  "browser": "Chromium, fresh context per attempt, intercepted HTML",
+  "model_calls_unit": "simulated requests",
+  "real_model_calls": 0,
+  "paid_calls": 0,
+  "input_unit": "UTF-8 bytes of JSON payload before provider formatting",
+  "peak_rss_os_units": 123904,
+  "elapsed_ms": 66374.405
+}

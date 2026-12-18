@@ -1,0 +1,20 @@
+{"objective": "Find 100 distinct suppliers.", "criteria": [], "size": 73, "expected": false, "route": "research", "bounds": null}
+{"objective": "Identify exactly 5 suppliers.", "criteria": [], "size": 5, "expected": true, "route": "general", "bounds": null}
+{"objective": "Identify exactly 5 suppliers.", "criteria": [], "size": 6, "expected": false, "route": "general", "bounds": null}
+{"objective": "List 3 suppliers.", "criteria": [], "size": 3, "expected": true, "route": "enumeration", "bounds": null}
+{"objective": "Find 100 of the listed suppliers.", "criteria": [], "size": 73, "expected": false, "route": "research", "bounds": null}
+{"objective": "Find one hundred and twenty qualifying suppliers.", "criteria": [], "size": 100, "expected": false, "route": "research", "bounds": null}
+{"objective": "Gather one hundred twenty qualifying suppliers.", "criteria": [], "size": 100, "expected": false, "route": "general", "bounds": null}
+{"objective": "Give me the names of 100 suppliers.", "criteria": [], "size": 73, "expected": false, "route": "general", "bounds": null}
+{"objective": "Find at least 100 eligible suppliers.", "criteria": [], "size": 2, "expected": false, "route": "research", "bounds": null}
+{"objective": "Find eligible suppliers.", "criteria": ["At least 100 suppliers."], "size": 2, "expected": false, "route": "research", "bounds": null}
+{"objective": "Find suppliers.", "criteria": ["The final list must contain exactly 100 suppliers."], "size": 73, "expected": false, "route": "research", "bounds": null}
+{"objective": "Find between 5 and 10 suppliers.", "criteria": [], "size": 1, "expected": false, "route": "research", "bounds": null}
+{"objective": "Find between 5 and 10 suppliers.", "criteria": [], "size": 6, "expected": true, "route": "research", "bounds": null}
+{"objective": "Find between 5 and 10 suppliers.", "criteria": [], "size": 11, "expected": false, "route": "research", "bounds": null}
+{"objective": "Provide 2,000 qualifying businesses.", "criteria": [], "size": 2, "expected": false, "route": "general", "bounds": null}
+{"objective": "Identify 100 qualifying businesses and return exactly 1 report.", "criteria": [], "size": 100, "expected": true, "route": "general", "bounds": null}
+{"objective": "Find 3 suppliers and 2 wholesalers.", "criteria": [], "size": 3, "expected": false, "route": "research", "bounds": null}
+{"objective": "List at most 3 suppliers.", "criteria": [], "size": 4, "expected": false, "route": "enumeration", "bounds": null}
+{"objective": "List 10 or more suppliers.", "criteria": [], "size": 5, "expected": false, "route": "enumeration", "bounds": null}
+{"objective": "Read the directory and return 3 suppliers.", "criteria": [], "size": 1, "expected": false, "route": "general", "bounds": null}

@@ -1,0 +1,266 @@
+{
+  "before": "e522677aeef9838d43cce9cf86eee2ea73a55ad8",
+  "after": "b33f69c7e7781cbb6713f3ac37c9fb9b53bc2cb4",
+  "modules": {
+    "test_qualified_measurements.py": {
+      "sha256": "2b3d60b059575f10d04552a8a425399515068c9ff03dbd537e375d11be442ec9",
+      "checks": [
+        {
+          "id": "test_single_dimension_requires_absolute_units[weight-Amber Stand weighs 3 kg{}.]",
+          "before": false,
+          "after": true
+        },
+        {
+          "id": "test_single_dimension_requires_absolute_units[height-The height of Amber Stand is 9 m{}.]",
+          "before": false,
+          "after": true
+        },
+        {
+          "id": "test_single_dimension_requires_absolute_units[width-Amber Stand is 15 cm{} wide.]",
+          "before": false,
+          "after": true
+        },
+        {
+          "id": "test_single_dimension_requires_absolute_units[depth-Amber Stand's depth is 80 cm{}.]",
+          "before": false,
+          "after": true
+        },
+        {
+          "id": "test_single_dimension_requires_absolute_units[length-Amber Stand has a length of 55 cm{}.]",
+          "before": true,
+          "after": true
+        },
+        {
+          "id": "test_cycle_precedes_a_full_subject_even_with_model_digits[Ice]",
+          "before": true,
+          "after": true
+        },
+        {
+          "id": "test_cycle_precedes_a_full_subject_even_with_model_digits[Ice Flyer Mark E]",
+          "before": false,
+          "after": true
+        },
+        {
+          "id": "test_cycle_precedes_a_full_subject_even_with_model_digits[Star Deck 3]",
+          "before": false,
+          "after": true
+        },
+        {
+          "id": "test_cycle_precedes_a_full_subject_even_with_model_digits[C++ Primer]",
+          "before": false,
+          "after": true
+        },
+        {
+          "id": "test_cycle_precedes_a_full_subject_even_with_model_digits[.NET Essentials]",
+          "before": false,
+          "after": true
+        },
+        {
+          "id": "test_cycle_precedes_a_full_subject_even_with_model_digits[Wing 5.2 Plus]",
+          "before": false,
+          "after": true
+        },
+        {
+          "id": "test_cycle_precedes_a_full_subject_even_with_model_digits[A.B. Scope]",
+          "before": false,
+          "after": true
+        },
+        {
+          "id": "test_do_not_move_a_cycle_from_a_neighboring_subject[According to the monthly price of Silver Line, the fee is \\u20ac18.]",
+          "before": true,
+          "after": true
+        },
+        {
+          "id": "test_do_not_move_a_cycle_from_a_neighboring_subject[The weekly study of Lake Town says the renewal price is \\u20ac18.]",
+          "before": true,
+          "after": true
+        },
+        {
+          "id": "test_do_not_move_a_cycle_from_a_neighboring_subject[The monthly price of Snow Fleet is uncertain. The reserve fee is \\u20ac18.]",
+          "before": true,
+          "after": true
+        },
+        {
+          "id": "test_do_not_move_a_cycle_from_a_neighboring_subject[The monthly price of Silver Line. The reserve fee is \\u20ac18.]",
+          "before": true,
+          "after": true
+        },
+        {
+          "id": "test_do_not_move_a_cycle_from_a_neighboring_subject[A monthly cost survey of Frozen Isles found the entry fee is \\u20ac18.]",
+          "before": true,
+          "after": true
+        }
+      ]
+    },
+    "test_attributed_measurements.py": {
+      "sha256": "0567af5004edaa801a767703604af9281bc51fc1be05141470bc937cb03a21de",
+      "checks": [
+        {
+          "id": "test_observed_amount_conflicts_with_an_independently_attributed_property[has a price of \\u20ac61]",
+          "before": false,
+          "after": true
+        },
+        {
+          "id": "test_observed_amount_conflicts_with_an_independently_attributed_property[has a cost of \\u20ac61]",
+          "before": false,
+          "after": true
+        },
+        {
+          "id": "test_observed_amount_conflicts_with_an_independently_attributed_property[currently has a price of \\u20ac61]",
+          "before": false,
+          "after": true
+        },
+        {
+          "id": "test_observed_amount_conflicts_with_an_independently_attributed_property[has a current price of \\u20ac61]",
+          "before": false,
+          "after": true
+        },
+        {
+          "id": "test_observed_amount_conflicts_with_an_independently_attributed_property[has a price of 61 EUR]",
+          "before": false,
+          "after": true
+        },
+        {
+          "id": "test_observed_amount_conflicts_with_an_independently_attributed_property[has a price of \\u20ac61.00]",
+          "before": false,
+          "after": true
+        },
+        {
+          "id": "test_do_not_infer_a_matching_price_from_another_role_or_scope[had a price of \\u20ac61]",
+          "before": true,
+          "after": true
+        },
+        {
+          "id": "test_do_not_infer_a_matching_price_from_another_role_or_scope[has a monthly price of \\u20ac61]",
+          "before": true,
+          "after": true
+        },
+        {
+          "id": "test_do_not_infer_a_matching_price_from_another_role_or_scope[has a price of \\u20ac61 per year]",
+          "before": true,
+          "after": true
+        },
+        {
+          "id": "test_do_not_infer_a_matching_price_from_another_role_or_scope[has a price of \\u20ac61 for members]",
+          "before": true,
+          "after": true
+        },
+        {
+          "id": "test_do_not_infer_a_matching_price_from_another_role_or_scope[has a delivery price of \\u20ac61]",
+          "before": true,
+          "after": true
+        },
+        {
+          "id": "test_do_not_infer_a_matching_price_from_another_role_or_scope[has a discount of \\u20ac61]",
+          "before": true,
+          "after": true
+        },
+        {
+          "id": "test_do_not_infer_a_matching_price_from_another_role_or_scope[may have a price of \\u20ac61]",
+          "before": true,
+          "after": true
+        },
+        {
+          "id": "test_do_not_infer_a_matching_price_from_another_role_or_scope[has a price of 61 kg]",
+          "before": true,
+          "after": true
+        },
+        {
+          "id": "test_denial_only_disputes_that_exact_amount",
+          "before": false,
+          "after": true
+        },
+        {
+          "id": "test_same_physical_dimension_and_exact_metric_scale",
+          "before": false,
+          "after": true
+        },
+        {
+          "id": "test_disagreements_bind_the_entire_identifier[Vale 2-Vale 3]",
+          "before": false,
+          "after": true
+        },
+        {
+          "id": "test_disagreements_bind_the_entire_identifier[Alto 2.1-Alto 2.10]",
+          "before": false,
+          "after": true
+        },
+        {
+          "id": "test_disagreements_bind_the_entire_identifier[Pine-5-Pine 5]",
+          "before": false,
+          "after": true
+        },
+        {
+          "id": "test_disagreements_bind_the_entire_identifier[Alta+-Alta]",
+          "before": false,
+          "after": true
+        },
+        {
+          "id": "test_disagreements_bind_the_entire_identifier[C# Course-C Course]",
+          "before": false,
+          "after": true
+        },
+        {
+          "id": "test_disagreements_bind_the_entire_identifier[.NET Library-NET Library]",
+          "before": false,
+          "after": true
+        },
+        {
+          "id": "test_disagreements_bind_the_entire_identifier[A.B. Truck-A.C. Truck]",
+          "before": false,
+          "after": true
+        },
+        {
+          "id": "test_disagreements_bind_the_entire_identifier[R&D-R D]",
+          "before": false,
+          "after": true
+        },
+        {
+          "id": "test_disagreements_bind_the_entire_identifier[Light-Beam-Light Beam]",
+          "before": false,
+          "after": true
+        },
+        {
+          "id": "test_only_bound_identifier_digits_can_precede_the_measured_value[The shipping price of Vale 2 is \\u20ac61.]",
+          "before": true,
+          "after": true
+        },
+        {
+          "id": "test_only_bound_identifier_digits_can_precede_the_measured_value[Vale 2 costs \\u20ac61 for 3 years.]",
+          "before": true,
+          "after": true
+        },
+        {
+          "id": "test_only_bound_identifier_digits_can_precede_the_measured_value[Vale 2 costs \\u20ac61 in 2025.]",
+          "before": true,
+          "after": true
+        },
+        {
+          "id": "test_only_bound_identifier_digits_can_precede_the_measured_value[In 2025 Vale 2 costs \\u20ac61.]",
+          "before": true,
+          "after": true
+        },
+        {
+          "id": "test_only_bound_identifier_digits_can_precede_the_measured_value[Vale 2 costs \\u20ac61 per month.]",
+          "before": true,
+          "after": true
+        },
+        {
+          "id": "test_only_bound_identifier_digits_can_precede_the_measured_value[The cover for Vale 2 costs \\u20ac61.]",
+          "before": true,
+          "after": true
+        },
+        {
+          "id": "test_only_bound_identifier_digits_can_precede_the_measured_value[Vale 2 costs \\u20ac61 or \\u20ac75.]",
+          "before": true,
+          "after": true
+        },
+        {
+          "id": "test_only_bound_identifier_digits_can_precede_the_measured_value[Vale 2 saves \\u20ac61.]",
+          "before": true,
+          "after": true
+        }
+      ]
+    }
+  }
+}

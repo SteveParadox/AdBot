@@ -1,0 +1,55 @@
+{
+  "decision_changes": {
+    "V01": {
+      "complete": [
+        true,
+        false
+      ],
+      "credited": [
+        2,
+        1
+      ],
+      "outcome": [
+        "verified_complete",
+        "unresolved"
+      ],
+      "quality": [
+        "complete",
+        "partial"
+      ]
+    },
+    "V11": {
+      "complete": [
+        true,
+        false
+      ],
+      "credited": [
+        2,
+        1
+      ],
+      "outcome": [
+        "verified_complete",
+        "unresolved"
+      ],
+      "quality": [
+        "complete",
+        "partial"
+      ]
+    }
+  },
+  "decisions": {
+    "unresolved to unresolved": 4,
+    "verified_complete to unresolved": 2,
+    "verified_complete to verified_complete": 7,
+    "verified_partial to verified_partial": 1
+  },
+  "diagnostic_changes": {
+    "V01": [
+      "claims"
+    ],
+    "V11": [
+      "claims"
+    ]
+  },
+  "pairs": 14
+}

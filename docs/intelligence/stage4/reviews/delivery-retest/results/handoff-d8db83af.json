@@ -1,0 +1,234 @@
+{
+  "application_tree": "e8cf02d3a51fc2a48f0ed97f733c1978579c2e95",
+  "attempted": 20,
+  "cases": {
+    "test_download[checksum]": {
+      "different_download": false,
+      "download": 409,
+      "had_receipt": true,
+      "other": 404,
+      "same_bytes": false,
+      "seconds": 1.203,
+      "status": "passed"
+    },
+    "test_download[clean]": {
+      "different_download": false,
+      "download": 200,
+      "had_receipt": true,
+      "other": 404,
+      "same_bytes": true,
+      "seconds": 1.637,
+      "status": "passed"
+    },
+    "test_download[historical]": {
+      "different_download": false,
+      "download": 200,
+      "had_receipt": true,
+      "other": 404,
+      "same_bytes": true,
+      "seconds": 0.785,
+      "status": "passed"
+    },
+    "test_download[legacy]": {
+      "different_download": false,
+      "download": 409,
+      "had_receipt": true,
+      "other": 404,
+      "same_bytes": false,
+      "seconds": 0.797,
+      "status": "failure"
+    },
+    "test_download[missing_hash]": {
+      "different_download": false,
+      "download": 409,
+      "had_receipt": true,
+      "other": 404,
+      "same_bytes": false,
+      "seconds": 0.902,
+      "status": "passed"
+    },
+    "test_download[missing_ledger]": {
+      "different_download": false,
+      "download": 409,
+      "had_receipt": true,
+      "other": 404,
+      "same_bytes": false,
+      "seconds": 1.222,
+      "status": "passed"
+    },
+    "test_download[receipt]": {
+      "different_download": false,
+      "download": 409,
+      "had_receipt": true,
+      "other": 404,
+      "same_bytes": false,
+      "seconds": 0.866,
+      "status": "passed"
+    },
+    "test_download[request]": {
+      "different_download": false,
+      "download": 409,
+      "had_receipt": true,
+      "other": 404,
+      "same_bytes": false,
+      "seconds": 0.81,
+      "status": "passed"
+    },
+    "test_download[rows]": {
+      "different_download": false,
+      "download": 409,
+      "had_receipt": true,
+      "other": 404,
+      "same_bytes": false,
+      "seconds": 1.203,
+      "status": "passed"
+    },
+    "test_download[size]": {
+      "different_download": false,
+      "download": 409,
+      "had_receipt": true,
+      "other": 404,
+      "same_bytes": false,
+      "seconds": 0.965,
+      "status": "passed"
+    },
+    "test_download[stale_open]": {
+      "different_download": false,
+      "download": 200,
+      "had_receipt": true,
+      "other": 404,
+      "same_bytes": true,
+      "seconds": 0.569,
+      "status": "passed"
+    },
+    "test_final_decision[after]": {
+      "active_lease": false,
+      "bound_receipt": true,
+      "diagnostic": true,
+      "download": 409,
+      "expected_rows": false,
+      "file_count": 1,
+      "generated": 1,
+      "other": 404,
+      "saved_filename": true,
+      "seconds": 1.124,
+      "state": "failed",
+      "status": "passed"
+    },
+    "test_final_decision[before]": {
+      "active_lease": false,
+      "bound_receipt": true,
+      "diagnostic": false,
+      "download": 200,
+      "expected_rows": true,
+      "file_count": 1,
+      "generated": 1,
+      "other": 404,
+      "saved_filename": true,
+      "seconds": 0.996,
+      "state": "completed",
+      "status": "passed"
+    },
+    "test_final_decision[cancel]": {
+      "active_lease": false,
+      "bound_receipt": true,
+      "diagnostic": false,
+      "download": 409,
+      "expected_rows": false,
+      "file_count": 1,
+      "generated": 1,
+      "other": 404,
+      "saved_filename": true,
+      "seconds": 0.805,
+      "state": "cancelled",
+      "status": "passed"
+    },
+    "test_final_decision[disabled]": {
+      "active_lease": false,
+      "bound_receipt": true,
+      "diagnostic": false,
+      "download": 409,
+      "expected_rows": false,
+      "file_count": 1,
+      "generated": 1,
+      "other": 404,
+      "saved_filename": true,
+      "seconds": 0.794,
+      "state": "cancelled",
+      "status": "passed"
+    },
+    "test_final_decision[stop]": {
+      "active_lease": false,
+      "bound_receipt": true,
+      "diagnostic": false,
+      "download": 409,
+      "expected_rows": false,
+      "file_count": 1,
+      "generated": 1,
+      "other": 404,
+      "saved_filename": true,
+      "seconds": 1.376,
+      "state": "cancelled",
+      "status": "passed"
+    },
+    "test_reassigned_recovery[False]": {
+      "active_lease": false,
+      "attempts": [
+        [
+          "completed",
+          200
+        ]
+      ],
+      "bound_receipt": true,
+      "diagnostic": false,
+      "download": 200,
+      "expected_rows": true,
+      "file_count": 1,
+      "other": 404,
+      "saved_filename": true,
+      "seconds": 0.984,
+      "state": "completed",
+      "status": "passed"
+    },
+    "test_reassigned_recovery[True]": {
+      "active_lease": false,
+      "attempts": [
+        [
+          "failed",
+          409
+        ]
+      ],
+      "bound_receipt": true,
+      "diagnostic": true,
+      "download": 409,
+      "expected_rows": false,
+      "file_count": 1,
+      "other": 404,
+      "saved_filename": true,
+      "seconds": 0.935,
+      "state": "failed",
+      "status": "passed"
+    },
+    "test_submitted_selection[columns]": {
+      "download": 409,
+      "seconds": 0.717,
+      "state": "failed",
+      "status": "passed"
+    },
+    "test_submitted_selection[format]": {
+      "download": 409,
+      "seconds": 0.677,
+      "state": "failed",
+      "status": "passed"
+    }
+  },
+  "child_cpu_seconds": 12.228,
+  "child_peak_rss_kib": 128716,
+  "elapsed_seconds": 37.488,
+  "harness_sha256": "c0a1840cc17a50d7e4ca993c171e16354e0c67f3283d9a75d027b7eadd92a59e",
+  "helpers_sha256": "034439079fd3826b9b86ad5667e3b1cdf8f0ec2fb25fd5f5d298102b7796a954",
+  "passed": 19,
+  "python": "3.12.14",
+  "returncode": 1,
+  "revision": "d8db83af51c606c8bbfb85fa76a06cc63ba45681"
+}

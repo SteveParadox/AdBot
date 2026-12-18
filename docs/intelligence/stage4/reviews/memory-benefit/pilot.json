@@ -1,0 +1,5 @@
+[
+  {"id":"pilot","subject":"Belmar Conservatory","prior":"filing service","field":"Locker number",
+   "links":["Emerald","Lilac","Paprika"],"slot":1,"answer":"NF-503","revision":"ZN-912",
+   "neighbors":["Wilks Library",null,"Hailan Conservatory"],"distractors":["JB-402",null,"SD-904"]}
+]

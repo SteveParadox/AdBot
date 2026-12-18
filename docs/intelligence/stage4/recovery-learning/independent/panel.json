@@ -1,0 +1,122 @@
+[
+  {
+    "signal": "Docket selected",
+    "busy": false,
+    "control": "button",
+    "teachers": [
+      {
+        "subject": "Rospoint Flask",
+        "field": "Sample volume",
+        "value": "644 mL"
+      },
+      {
+        "subject": "Asridge Shed",
+        "field": "Rack capacity",
+        "value": "316"
+      }
+    ],
+    "targets": [
+      {
+        "subject": "Branmere Gauge",
+        "field": "Catalog tag",
+        "value": "ALC-640"
+      },
+      {
+        "subject": "Elstone Tram",
+        "field": "Wheelbase",
+        "value": "202 cm"
+      }
+    ],
+    "redirect": ""
+  },
+  {
+    "signal": "Cabinet selected",
+    "busy": false,
+    "control": "link",
+    "teachers": [
+      {
+        "subject": "Asvale Mill",
+        "field": "Mold reference",
+        "value": "QUA-471"
+      },
+      {
+        "subject": "Zendale Depot",
+        "field": "Crate tally",
+        "value": "647"
+      }
+    ],
+    "targets": [
+      {
+        "subject": "Mirwick Stand",
+        "field": "Fixture mark",
+        "value": "YTQ-753"
+      },
+      {
+        "subject": "Kelley Pump",
+        "field": "Intake volume",
+        "value": "428 L"
+      }
+    ],
+    "redirect": "Register moved"
+  },
+  {
+    "signal": "Loading worksheet...",
+    "busy": true,
+    "control": "button",
+    "teachers": [
+      {
+        "subject": "Quenwood Hoist",
+        "field": "Lift height",
+        "value": "234 m"
+      },
+      {
+        "subject": "Dalmont Silo",
+        "field": "Panel gauge",
+        "value": "268 mm"
+      }
+    ],
+    "targets": [
+      {
+        "subject": "Fendale Motor",
+        "field": "Shaft length",
+        "value": "31 mm"
+      },
+      {
+        "subject": "Lumfen Workshop",
+        "field": "Bay tally",
+        "value": "84"
+      }
+    ],
+    "redirect": ""
+  },
+  {
+    "signal": "Loading index...",
+    "busy": true,
+    "control": "link",
+    "teachers": [
+      {
+        "subject": "Talpoint Loom",
+        "field": "Spool count",
+        "value": "116"
+      },
+      {
+        "subject": "Asmere Winch",
+        "field": "Drum radius",
+        "value": "756 cm"
+      }
+    ],
+    "targets": [
+      {
+        "subject": "Junley Mixer",
+        "field": "Rotor mass",
+        "value": "411 kg"
+      },
+      {
+        "subject": "Ilwick Compass",
+        "field": "Series label",
+        "value": "CED-591"
+      }
+    ],
+    "redirect": "Ledger relocated"
+  }
+]

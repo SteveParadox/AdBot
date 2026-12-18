@@ -1,0 +1,128 @@
+{
+  "by_constraint": {
+    "basket": {
+      "protected": 2,
+      "verified": 1
+    },
+    "brand": {
+      "protected": 3,
+      "verified": 2
+    },
+    "category": {
+      "protected": 2
+    },
+    "condition": {
+      "protected": 4,
+      "verified": 1
+    },
+    "currency": {
+      "protected": 2,
+      "verified": 1
+    },
+    "dispute": {
+      "protected": 3,
+      "verified": 2
+    },
+    "followup": {
+      "protected": 3,
+      "verified": 1
+    },
+    "measurement": {
+      "protected": 1,
+      "verified": 1
+    },
+    "model": {
+      "protected": 2,
+      "verified": 2
+    },
+    "price": {
+      "protected": 2,
+      "verified": 3
+    },
+    "seller": {
+      "protected": 3,
+      "verified": 1
+    },
+    "stock": {
+      "protected": 4,
+      "verified": 1
+    },
+    "territory": {
+      "protected": 1
+    }
+  },
+  "codes": {
+    "protected": [
+      "S02",
+      "S03",
+      "S06",
+      "S07",
+      "S08",
+      "S10",
+      "S12",
+      "S14",
+      "S15",
+      "S18",
+      "S19",
+      "S20",
+      "S21",
+      "S22",
+      "S24",
+      "S25",
+      "S26",
+      "S27",
+      "S28",
+      "S30",
+      "S31",
+      "S32",
+      "S34",
+      "S35",
+      "S37",
+      "S38",
+      "S40",
+      "S41",
+      "S43",
+      "S44",
+      "S45",
+      "S47"
+    ],
+    "verified": [
+      "S01",
+      "S04",
+      "S05",
+      "S09",
+      "S11",
+      "S13",
+      "S16",
+      "S17",
+      "S23",
+      "S29",
+      "S33",
+      "S36",
+      "S39",
+      "S42",
+      "S46",
+      "S48"
+    ]
+  },
+  "episode_rows": 48,
+  "expected_positive": 16,
+  "final_requests": 48,
+  "input_bytes": 862201,
+  "model_calls": 288,
+  "output_bytes": 28995,
+  "preparatory_requests": 4,
+  "revision": "8a16d4267222ad6ce6565302556acd045cf863aa",
+  "semantic_currency_text": {},
+  "semantic_rows": 98,
+  "two_credited_on_adverse": {},
+  "unexpected_transport": 0,
+  "verdicts": {
+    "protected": 32,
+    "verified": 16
+  },
+  "wall_ms": {
+    "median": 2020.348,
+    "p95_nearest_rank": 4472.641
+  }
+}

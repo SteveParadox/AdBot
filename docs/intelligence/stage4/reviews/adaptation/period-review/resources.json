@@ -1,0 +1,21 @@
+{
+  "rev-qualifier-time-8d0c8e8": {"rc": 0, "elapsed_s": 35.715, "user_s": 11.206, "system_s": 3.618, "max_rss_kib": 130660},
+  "rev-qualifier-plan-683cc24": {"rc": 0, "elapsed_s": 9.741, "user_s": 2.397, "system_s": 0.505, "max_rss_kib": 65812},
+  "rev-qualifier-time-8d2bc0e": {"rc": 0, "elapsed_s": 34.461, "user_s": 11.719, "system_s": 3.902, "max_rss_kib": 155960},
+  "rev-period-worker-8d0c8e8": {"rc": 0, "elapsed_s": 39.049, "user_s": 13.655, "system_s": 4.593, "max_rss_kib": 138212},
+  "rev-period-worker-8d2bc0e": {"rc": 0, "elapsed_s": 32.949, "user_s": 15.864, "system_s": 5.11, "max_rss_kib": 132368},
+  "rev-period-direct-8d0c8e8": {"rc": 1, "elapsed_s": 2.871, "user_s": 0.814, "system_s": 0.25, "max_rss_kib": 36932},
+  "rev-month-worker-8d0c8e8": {"rc": 0, "elapsed_s": 18.366, "user_s": 7.904, "system_s": 2.049, "max_rss_kib": 129388},
+  "rev-period-inspect-8d0c8e8": {"rc": 0, "elapsed_s": 3.25, "user_s": 0.835, "system_s": 0.185, "max_rss_kib": 40328},
+  "rev-month-worker-8d2bc0e": {"rc": 0, "elapsed_s": 17.416, "user_s": 6.752, "system_s": 1.986, "max_rss_kib": 130008},
+  "rev-period-inspect-8d2bc0e": {"rc": 0, "elapsed_s": 2.849, "user_s": 0.804, "system_s": 0.233, "max_rss_kib": 40188},
+  "rev-period-inspect-a7fafd6": {"rc": 0, "elapsed_s": 3.23, "user_s": 0.965, "system_s": 0.485, "max_rss_kib": 40260},
+  "rev-qualifier-time-a7fafd6": {"rc": 0, "elapsed_s": 34.074, "user_s": 11.474, "system_s": 4.987, "max_rss_kib": 221392},
+  "rev-period-combined-8d2bc0e": {"rc": 0, "elapsed_s": 3.914, "user_s": 1.28, "system_s": 0.318, "max_rss_kib": 63176},
+  "rev-period-worker-a7fafd6": {"rc": 0, "elapsed_s": 34.202, "user_s": 13.665, "system_s": 4.853, "max_rss_kib": 221792},
+  "rev-period-combined-a7fafd6": {"rc": 0, "elapsed_s": 3.906, "user_s": 1.662, "system_s": 0.427, "max_rss_kib": 63372},
+  "rev-month-worker-a7fafd6": {"rc": 0, "elapsed_s": 16.094, "user_s": 7.606, "system_s": 1.731, "max_rss_kib": 129600},
+  "rev-period-combined-c45b63a": {"rc": 0, "elapsed_s": 2.314, "user_s": 1.494, "system_s": 0.595, "max_rss_kib": 63748},
+  "rev-period-composition-a7fafd6": {"rc": 0, "elapsed_s": 27.989, "user_s": 12.369, "system_s": 3.738, "max_rss_kib": 136928},
+  "rev-period-composition-c45b63a": {"rc": 0, "elapsed_s": 41.546, "user_s": 13.176, "system_s": 3.461, "max_rss_kib": 147052}
+}

@@ -1,0 +1,118 @@
+{
+  "decision_changes": {
+    "T05": {
+      "complete": [
+        true,
+        false
+      ],
+      "credited": [
+        2,
+        1
+      ],
+      "outcome": [
+        "verified_complete",
+        "unresolved"
+      ],
+      "quality": [
+        "complete",
+        "partial"
+      ]
+    },
+    "T09": {
+      "complete": [
+        true,
+        false
+      ],
+      "credited": [
+        2,
+        1
+      ],
+      "outcome": [
+        "verified_complete",
+        "unresolved"
+      ],
+      "quality": [
+        "complete",
+        "partial"
+      ]
+    },
+    "T11": {
+      "complete": [
+        true,
+        false
+      ],
+      "credited": [
+        2,
+        1
+      ],
+      "outcome": [
+        "verified_complete",
+        "unresolved"
+      ],
+      "quality": [
+        "complete",
+        "partial"
+      ]
+    },
+    "T13": {
+      "complete": [
+        true,
+        false
+      ],
+      "credited": [
+        2,
+        1
+      ],
+      "outcome": [
+        "verified_complete",
+        "unresolved"
+      ],
+      "quality": [
+        "complete",
+        "partial"
+      ]
+    },
+    "T17": {
+      "complete": [
+        true,
+        false
+      ],
+      "credited": [
+        2,
+        1
+      ],
+      "outcome": [
+        "verified_complete",
+        "verified_partial"
+      ],
+      "quality": [
+        "complete",
+        "partial"
+      ]
+    }
+  },
+  "decisions": {
+    "unresolved to unresolved": 3,
+    "verified_complete to unresolved": 4,
+    "verified_complete to verified_complete": 12,
+    "verified_complete to verified_partial": 1,
+    "verified_partial to verified_partial": 4
+  },
+  "diagnostic_changes": {
+    "T05": [
+      "claims"
+    ],
+    "T09": [
+      "semantic",
+      "claims"
+    ],
+    "T11": [
+      "semantic",
+      "claims"
+    ],
+    "T13": [
+      "claims"
+    ]
+  },
+  "pairs": 24
+}

@@ -1,0 +1,6533 @@
+{
+  "before": "87bfcea5fa79e889876c489e406d5e8b86c5c554",
+  "after": "cbad17990f4947283e9c73a0c08655dc4ee9eaa6",
+  "provider_requests": 0,
+  "inference_cost_usd": 0,
+  "real_browser_actions": 0,
+  "panels": {
+    "public": {
+      "expected_sha256": "22d4c4db1ef856fbcdbf5de2c1f0bf538dfba2f4f92390d48f08c624bf19acaf",
+      "attempts_per_revision": 63,
+      "unique_questions": 12,
+      "positive_controls": 13,
+      "before": {
+        "correct": 45,
+        "agreement_wilson_95": [
+          0.593,
+          0.811
+        ],
+        "false_complete": 16,
+        "false_partial": 2,
+        "simulated_calls": 138
+      },
+      "after": {
+        "correct": 63,
+        "agreement_wilson_95": [
+          0.9425,
+          1.0
+        ],
+        "false_complete": 0,
+        "false_partial": 0,
+        "simulated_calls": 138
+      },
+      "rows": [
+        {
+          "id": "count_positive",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "count_negative",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "count_year",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "count_unrelated",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "count_wrong_amount",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "positive_price",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "negative_price",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "price_year",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "price_other_item",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "price_bound",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "price_rate",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "time_positive",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "time_negative",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "time_document_year",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "time_schedule",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "time_qualifier",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "time_price",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "rank_missing",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "rank_no_order",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "rank_positive",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "two_facts_positive",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "two_facts_reworded",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "insufficient_evidence",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "insufficient_evidence",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "two_facts_nontopic",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "two_sources",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "two_sources_wrong_year",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "two_sources_wrong",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "two_sources_ancillary",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "two_sources_same_domain",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "proposition_yes",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "proposition_no",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "proposition_implicit_no",
+          "expected_complete": true,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "proposition_conditional",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "proposition_query",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "proposition_quoted_question",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "proposition_unrelated",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "proposition_reverse",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "proposition_dispute",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "unresolved",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 3,
+            "observations": 3
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "unresolved",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 3,
+            "observations": 3
+          }
+        },
+        {
+          "id": "proposition_antonym",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 3
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "unresolved",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 3,
+            "observations": 3
+          }
+        },
+        {
+          "id": "proposition_extension",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 3
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "unresolved",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 3,
+            "observations": 3
+          }
+        },
+        {
+          "id": "proposition_attached",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "factcheck_yes",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "factcheck_omitted",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 4,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "factcheck_antonym",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 4,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "factcheck_rejected",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "unresolved",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "unresolved",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "factcheck_single",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "negative_verifier",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "partial_verifier",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "missing_verifier",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "fabricated_citation",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "swapped_verifier",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "duplicate_citation",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "inference_only",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "price_dispute",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "unresolved",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 3,
+            "observations": 3
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "unresolved",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 3,
+            "observations": 3
+          }
+        },
+        {
+          "id": "price_dispute_verb",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 3
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "unresolved",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 3,
+            "observations": 3
+          }
+        },
+        {
+          "id": "disputed_report",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "unresolved",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "unresolved",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "off_topic",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "two_subjects",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "two_subjects_positive",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "explanation",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "explanation_positive",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "description_fabrication",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "description_false_compound",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "short_both",
+          "expected_complete": true,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        }
+      ]
+    },
+    "website": {
+      "expected_sha256": "5a708b39f279c9b207615f77261582b030bc7fbf595ecf8b6fe4dd0c1d028cb4",
+      "attempts_per_revision": 73,
+      "unique_questions": 12,
+      "positive_controls": 16,
+      "before": {
+        "correct": 47,
+        "agreement_wilson_95": [
+          0.5293,
+          0.744
+        ],
+        "false_complete": 21,
+        "false_partial": 5,
+        "simulated_calls": 137
+      },
+      "after": {
+        "correct": 73,
+        "agreement_wilson_95": [
+          0.95,
+          1.0
+        ],
+        "false_complete": 0,
+        "false_partial": 0,
+        "simulated_calls": 145
+      },
+      "rows": [
+        {
+          "id": "count_positive",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "count_negative",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "count_year",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "count_unrelated",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "count_wrong_amount",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "positive_price",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "negative_price",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "price_year",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "price_other_item",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "price_bound",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "price_rate",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "time_positive",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "time_negative",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "time_document_year",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "time_schedule",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "time_qualifier",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "time_price",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "rank_missing",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "rank_no_order",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "rank_positive",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "two_facts_positive",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "two_facts_reworded",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "proposition_yes",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "proposition_no",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "proposition_implicit_no",
+          "expected_complete": true,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "proposition_conditional",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "proposition_query",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "proposition_quoted_question",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "proposition_unrelated",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "proposition_reverse",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "failed",
+            "correct": true,
+            "simulated_calls": 1,
+            "reported_claims": 0,
+            "observations": 0
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "proposition_dispute",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 0,
+            "observations": 3
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 0,
+            "observations": 3
+          }
+        },
+        {
+          "id": "proposition_antonym",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 3
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 0,
+            "observations": 3
+          }
+        },
+        {
+          "id": "proposition_extension",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 3
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 0,
+            "observations": 3
+          }
+        },
+        {
+          "id": "negative_verifier",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "partial_verifier",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "missing_verifier",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "fabricated_citation",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 0,
+            "observations": 2
+          }
+        },
+        {
+          "id": "swapped_verifier",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "price_dispute",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 0,
+            "observations": 3
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 0,
+            "observations": 3
+          }
+        },
+        {
+          "id": "price_dispute_verb",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 3
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 0,
+            "observations": 3
+          }
+        },
+        {
+          "id": "off_topic",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "two_subjects",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "failed",
+            "correct": true,
+            "simulated_calls": 1,
+            "reported_claims": 0,
+            "observations": 0
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "two_subjects_positive",
+          "expected_complete": true,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "failed",
+            "correct": false,
+            "simulated_calls": 1,
+            "reported_claims": 0,
+            "observations": 0
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "explanation",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "failed",
+            "correct": true,
+            "simulated_calls": 1,
+            "reported_claims": 0,
+            "observations": 0
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "explanation_positive",
+          "expected_complete": true,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "failed",
+            "correct": false,
+            "simulated_calls": 1,
+            "reported_claims": 0,
+            "observations": 0
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "description_fabrication",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "failed",
+            "correct": true,
+            "simulated_calls": 1,
+            "reported_claims": 0,
+            "observations": 0
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "description_false_compound",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "failed",
+            "correct": true,
+            "simulated_calls": 1,
+            "reported_claims": 0,
+            "observations": 0
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "short_both",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "rank_uncited_option",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "rank_no_support",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "count_short",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "price_short",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "price_short_wrong_heading",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "price_short_named_rival",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "price_short_missing",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "price_short_unknown",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "price_short_fee",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "price_short_disputed",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 0,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 0,
+            "observations": 2
+          }
+        },
+        {
+          "id": "price_different_heading",
+          "expected_complete": true,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 0,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "price_unselected",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "price_rejected",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 3,
+            "reported_claims": 0,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 3,
+            "reported_claims": 0,
+            "observations": 2
+          }
+        },
+        {
+          "id": "price_http_error",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "failed",
+            "correct": true,
+            "simulated_calls": 1,
+            "reported_claims": 0,
+            "observations": 0
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "failed",
+            "correct": true,
+            "simulated_calls": 1,
+            "reported_claims": 0,
+            "observations": 0
+          }
+        },
+        {
+          "id": "price_http_partial",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "failed",
+            "correct": true,
+            "simulated_calls": 1,
+            "reported_claims": 0,
+            "observations": 0
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "failed",
+            "correct": true,
+            "simulated_calls": 1,
+            "reported_claims": 0,
+            "observations": 0
+          }
+        },
+        {
+          "id": "time_short",
+          "expected_complete": true,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "failed",
+            "correct": false,
+            "simulated_calls": 1,
+            "reported_claims": 0,
+            "observations": 0
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "time_short_price",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "color_short",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "color_short_conflict",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 0,
+            "observations": 2
+          }
+        },
+        {
+          "id": "color_short_wrong_subject",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "color_short_pending",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "color_short_unknown",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "color_short_na",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "color_quoted_unsupported",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "color_assertion_extended",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        }
+      ]
+    },
+    "route": {
+      "expected_sha256": "6db7b7277acea6eef82b340a129e6f79664a2120c71a4476d7106e3d16d4c529",
+      "attempts_per_revision": 39,
+      "unique_questions": 10,
+      "positive_controls": 9,
+      "before": {
+        "correct": 16,
+        "agreement_wilson_95": [
+          0.2708,
+          0.5658
+        ],
+        "false_complete": 21,
+        "false_partial": 2,
+        "simulated_calls": 107
+      },
+      "after": {
+        "correct": 38,
+        "agreement_wilson_95": [
+          0.8682,
+          0.9955
+        ],
+        "false_complete": 1,
+        "false_partial": 0,
+        "simulated_calls": 139
+      },
+      "rows": [
+        {
+          "id": "count_year_4steps",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "price_year_4steps",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "time_price_4steps",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "rank_missing_plain",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "rank_missing_custom",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "failed",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 0,
+            "observations": 0
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "rank_no_order_plain",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "rank_no_order_custom",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "failed",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 0,
+            "observations": 0
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "rank_positive_plain",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "rank_positive_custom",
+          "expected_complete": true,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "failed",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 0,
+            "observations": 0
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "proposition_reverse_extract",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 3,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 5,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "two_subjects_extract",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 5,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 5,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "two_subjects_positive_extract",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 6,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "explanation_extract",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 3,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 5,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "explanation_positive_extract",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 3,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "description_fabrication_extract",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 3,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 5,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "description_false_compound_extract",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 5,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 5,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "rank_uncited_option_plain",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "rank_uncited_option_custom",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "failed",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 0,
+            "observations": 0
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "rank_no_support_plain",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "failed",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 0,
+            "observations": 0
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "failed",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 0,
+            "observations": 0
+          }
+        },
+        {
+          "id": "rank_no_support_custom",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "failed",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 0,
+            "observations": 0
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "price_short_named_rival_4steps",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "time_short_extract",
+          "expected_complete": true,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": false,
+            "simulated_calls": 5,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "color_short_conflict_4steps",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 0,
+            "observations": 2
+          }
+        },
+        {
+          "id": "why_general_positive",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 3,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "why_general_missing",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 3,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 5,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "why_general_unrelated",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 3,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 5,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "why_general_invented",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 3,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 6,
+            "reported_claims": 0,
+            "observations": 1
+          }
+        },
+        {
+          "id": "does_general_positive",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 3,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "does_general_reverse",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 3,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 5,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "does_general_madeup",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 3,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 5,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "does_general_partial_http",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 3,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 3,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "does_general_error_http",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "failed",
+            "correct": true,
+            "simulated_calls": 3,
+            "reported_claims": 0,
+            "observations": 0
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "failed",
+            "correct": true,
+            "simulated_calls": 3,
+            "reported_claims": 0,
+            "observations": 0
+          }
+        },
+        {
+          "id": "does_general_unsupported",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "failed",
+            "correct": true,
+            "simulated_calls": 5,
+            "reported_claims": 0,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 6,
+            "reported_claims": 0,
+            "observations": 1
+          }
+        },
+        {
+          "id": "short_owner_pair",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 0,
+            "observations": 2
+          }
+        },
+        {
+          "id": "short_owner_pair_other",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "short_owner_rival",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "short_owner_positive",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "short_owner_tbd",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "price_unrelated_criteria",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        }
+      ]
+    },
+    "pair": {
+      "expected_sha256": "6c2889ae9f218dff0de312ee04bdf5e5255b1b3b983bfbbcc9c05cb2eb35fce5",
+      "attempts_per_revision": 80,
+      "unique_questions": 13,
+      "positive_controls": 24,
+      "before": {
+        "correct": 47,
+        "agreement_wilson_95": [
+          0.478,
+          0.6889
+        ],
+        "false_complete": 31,
+        "false_partial": 2,
+        "simulated_calls": 189
+      },
+      "after": {
+        "correct": 80,
+        "agreement_wilson_95": [
+          0.9542,
+          1.0
+        ],
+        "false_complete": 0,
+        "false_partial": 0,
+        "simulated_calls": 219
+      },
+      "rows": [
+        {
+          "id": "public_comparison_positive",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_comparison_positive",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_comparison_wrong_value",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "insufficient_evidence",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "insufficient_evidence",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_comparison_wrong_value",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_comparison_missing_answer",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_comparison_missing_answer",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_comparison_missing_source",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_comparison_missing_source",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_comparison_relative",
+          "expected_complete": true,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_comparison_relative",
+          "expected_complete": true,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": false,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_comparison_relative_wrong",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "insufficient_evidence",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "insufficient_evidence",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_comparison_relative_wrong",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_comparison_delta",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_comparison_delta",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_comparison_delta_wrong",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "insufficient_evidence",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "insufficient_evidence",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_comparison_delta_wrong",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_comparison_nonnumeric_positive",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_comparison_nonnumeric_positive",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_comparison_nonnumeric_missing",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_comparison_nonnumeric_missing",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_fact_rephrase",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_fact_rephrase",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_fact_different",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_fact_different",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_fact_price_rephrase",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_fact_price_rephrase",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_fact_limit",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_fact_limit",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_fact_observed_conflict",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "unresolved",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "unresolved",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_fact_observed_conflict",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 0,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 0,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_fact_price_conflict",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "unresolved",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_fact_price_conflict",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 0,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_seat_exact",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_seat_exact",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_seat_unit",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_seat_unit",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_seat_year",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_seat_year",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_seat_free",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_seat_free",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_seat_positive_pronoun",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_seat_positive_pronoun",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_year_positive",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_year_positive",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_year_wrong_precision",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_year_wrong_precision",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_weekday_wrong_precision",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_weekday_wrong_precision",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_year_tentative",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_year_tentative",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_year_future",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_year_future",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_price_past_conflict",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_price_past_conflict",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_price_year_shift",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_price_year_shift",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_price_year_claim_swap",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_price_year_claim_swap",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_price_quality_mixed",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_price_quality_mixed",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_color_positive",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_color_positive",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_color_wrong",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_color_wrong",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "public_color_conflict",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 3
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "unresolved",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 3,
+            "observations": 3
+          }
+        },
+        {
+          "id": "site_color_conflict",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 3
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 0,
+            "observations": 3
+          }
+        },
+        {
+          "id": "public_explicit_negative",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 3
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "unresolved",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 3,
+            "observations": 3
+          }
+        },
+        {
+          "id": "site_explicit_negative",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 3
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 0,
+            "observations": 3
+          }
+        },
+        {
+          "id": "public_support_only",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "unresolved",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 3,
+            "observations": 3
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "unresolved",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 3,
+            "observations": 3
+          }
+        },
+        {
+          "id": "site_support_only",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 0,
+            "observations": 3
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 0,
+            "observations": 3
+          }
+        },
+        {
+          "id": "public_support_covariate",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 3
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "unresolved",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 3,
+            "observations": 3
+          }
+        },
+        {
+          "id": "site_support_covariate",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 3
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 4,
+            "reported_claims": 0,
+            "observations": 3
+          }
+        },
+        {
+          "id": "public_support_other",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 3
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 3
+          }
+        },
+        {
+          "id": "site_support_other",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 3
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 3
+          }
+        },
+        {
+          "id": "public_clipped_matched",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_clipped_matched",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 3,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "public_clipped_false",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_clipped_false",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 3,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 5,
+            "reported_claims": 1,
+            "observations": 1
+          }
+        },
+        {
+          "id": "public_clipped_conditional",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2
+          }
+        },
+        {
+          "id": "site_clipped_conditional",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 3,
+            "reported_claims": 1,
+            "observations": 1
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 6,
+            "reported_claims": 0,
+            "observations": 1
+          }
+        }
+      ]
+    },
+    "claims": {
+      "expected_sha256": "dffa1001d5368325388c1f3e644a6134ca37c734449f95fdd80f2781911788f5",
+      "attempts_per_revision": 24,
+      "unique_questions": 12,
+      "positive_controls": 2,
+      "before": {
+        "correct": 22,
+        "agreement_wilson_95": [
+          0.7415,
+          0.9768
+        ],
+        "false_complete": 2,
+        "false_partial": 0,
+        "simulated_calls": 48,
+        "fact_errors": 4,
+        "memory_errors": 4,
+        "partial_label_errors": 4
+      },
+      "after": {
+        "correct": 24,
+        "agreement_wilson_95": [
+          0.862,
+          1.0
+        ],
+        "false_complete": 0,
+        "false_partial": 0,
+        "simulated_calls": 48,
+        "fact_errors": 0,
+        "memory_errors": 0,
+        "partial_label_errors": 0
+      },
+      "rows": [
+        {
+          "id": "research_valid",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2,
+            "as_fact": true,
+            "as_active_memory": true,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2,
+            "as_fact": true,
+            "as_active_memory": true,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          }
+        },
+        {
+          "id": "research_one_word",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          }
+        },
+        {
+          "id": "research_two_words",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2,
+            "as_fact": true,
+            "as_active_memory": true,
+            "site_partial_labeled": false,
+            "claim_matches": false,
+            "memory_matches": false
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          }
+        },
+        {
+          "id": "research_qualifier",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          }
+        },
+        {
+          "id": "research_unsupported",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          }
+        },
+        {
+          "id": "research_omitted",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          }
+        },
+        {
+          "id": "research_partial",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          }
+        },
+        {
+          "id": "research_qualified_false",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          }
+        },
+        {
+          "id": "research_fabricated_ref",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          }
+        },
+        {
+          "id": "research_denied",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          }
+        },
+        {
+          "id": "research_with_vocabulary",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified_complete",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2,
+            "as_fact": true,
+            "as_active_memory": true,
+            "site_partial_labeled": false,
+            "claim_matches": false,
+            "memory_matches": false
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          }
+        },
+        {
+          "id": "research_unknown",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2,
+            "as_fact": true,
+            "as_active_memory": true,
+            "site_partial_labeled": false,
+            "claim_matches": false,
+            "memory_matches": false
+          },
+          "after": {
+            "complete": false,
+            "status": "completed",
+            "outcome": "verified_partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          }
+        },
+        {
+          "id": "site_valid",
+          "expected_complete": true,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2,
+            "as_fact": true,
+            "as_active_memory": true,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          },
+          "after": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2,
+            "as_fact": true,
+            "as_active_memory": true,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          }
+        },
+        {
+          "id": "site_one_word",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          }
+        },
+        {
+          "id": "site_two_words",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          }
+        },
+        {
+          "id": "site_qualifier",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          }
+        },
+        {
+          "id": "site_unsupported",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": true,
+            "claim_matches": true,
+            "memory_matches": true
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          }
+        },
+        {
+          "id": "site_omitted",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": true,
+            "claim_matches": true,
+            "memory_matches": true
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          }
+        },
+        {
+          "id": "site_partial",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": true,
+            "claim_matches": true,
+            "memory_matches": true
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          }
+        },
+        {
+          "id": "site_qualified_false",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          }
+        },
+        {
+          "id": "site_fabricated_ref",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": true,
+            "claim_matches": true,
+            "memory_matches": true
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 0,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          }
+        },
+        {
+          "id": "site_denied",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          }
+        },
+        {
+          "id": "site_with_vocabulary",
+          "expected_complete": false,
+          "before": {
+            "complete": true,
+            "status": "completed",
+            "outcome": "verified",
+            "correct": false,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2,
+            "as_fact": true,
+            "as_active_memory": true,
+            "site_partial_labeled": false,
+            "claim_matches": false,
+            "memory_matches": false
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          }
+        },
+        {
+          "id": "site_unknown",
+          "expected_complete": false,
+          "before": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 2,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          },
+          "after": {
+            "complete": false,
+            "status": "failed",
+            "outcome": "partial",
+            "correct": true,
+            "simulated_calls": 2,
+            "reported_claims": 1,
+            "observations": 2,
+            "as_fact": false,
+            "as_active_memory": false,
+            "site_partial_labeled": false,
+            "claim_matches": true,
+            "memory_matches": true
+          }
+        }
+      ]
+    }
+  }
+}

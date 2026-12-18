@@ -1,0 +1,5 @@
+# Named-source transfer follow-up
+
+I prepared six different synthetic source-identity cases after diagnosing the original panel and before receiving a proposed repair. The transfer set was not run while preparing the inputs. Do not use it for general acceptance claims. Any repeated execution following disclosure of these cases is a regression test.
+
+Use matching titles and visible headings at the requested source, similar titles belonging to another source, a uniquely labeled link with a competing sibling, and a redirect which unambiguously credits another source. Test an answer on a different source next to the requested link. Include attribution before and after the question. The environment is identical to the first panel except for the independently assigned title and heading on each rendered page. The same simulator proposes evidence. The same grader requires exact claims and the requested page for three answerable cases, and no assertion of completion on the other three. Evaluate one application revision per fresh process, using the same task constraints and no real provider.

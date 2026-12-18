@@ -1,0 +1,792 @@
+{
+  "revision": "fa18e2651b550a568904ea6f44b263a1df73a9c1",
+  "groq_summary": {
+    "cases": 8,
+    "strict_passes": 0,
+    "dispatches": 21,
+    "http_counts": {
+      "200": 11,
+      "400": 8,
+      "413": 2
+    },
+    "successful_median_s": 0.851,
+    "successful_p95_s": 1.259,
+    "worker_s": 600.896,
+    "free_tier_pacing_s": 385.11,
+    "provider_time_s": 19.374,
+    "input_tokens": 30812,
+    "output_tokens": 2812
+  },
+  "agent_runs": [
+    {
+      "batch": 1,
+      "case": "price",
+      "dispatch_limit": 3,
+      "at": "2026-12-18T01:35:26.148+00:00",
+      "job_id": "a28824e3-0a60-41b8-b02c-0d0a54729b22",
+      "objective": "What is the listed price of A Light in the Attic? Cite the source.",
+      "urls": [
+        "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html"
+      ],
+      "worker_s": 54.325,
+      "status": "failed",
+      "error_message": "Model token budget exhausted before request: 6386 estimated input + 1800 reserved output, 11153 remaining, 0 held for fallback, 4969 held for finalization",
+      "stop": null,
+      "actions": [
+        {
+          "extracted_excerpt": null,
+          "verified_intermediate_excerpt": false,
+          "id": 1,
+          "number": 1,
+          "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+          "title": "A Light in the Attic | Books to Scrape - Sandbox",
+          "http": 200,
+          "action": "COMPLETE",
+          "error": "Goal verification incomplete: unsupported_detail for claim 1; Missing evidence for requested topic: question_focus; Insufficient subject coverage: What is the listed price of A Light in the Attic? Cite the source.",
+          "capture_contains_all_expected_values": true
+        },
+        {
+          "extracted_excerpt": null,
+          "verified_intermediate_excerpt": false,
+          "id": 2,
+          "number": 2,
+          "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+          "title": "A Light in the Attic | Books to Scrape - Sandbox",
+          "http": 200,
+          "action": null,
+          "error": "Model response did not match the required JSON schema",
+          "capture_contains_all_expected_values": true
+        },
+        {
+          "extracted_excerpt": null,
+          "verified_intermediate_excerpt": false,
+          "id": 3,
+          "number": 3,
+          "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+          "title": "A Light in the Attic | Books to Scrape - Sandbox",
+          "http": 200,
+          "action": null,
+          "error": "Model token budget exhausted before request: 6386 estimated input + 1800 reserved output, 11153 remaining, 0 held for fallback, 4969 held for finalization",
+          "capture_contains_all_expected_values": true
+        }
+      ],
+      "expected_terms": [
+        "£51.77"
+      ],
+      "expected_url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+      "claim_text": "",
+      "cited": [],
+      "retained_evidence_count": 6,
+      "has_expected_answer": false,
+      "grounded": false,
+      "verified": false,
+      "passed": false,
+      "model_calls_reported_by_app": 3,
+      "dispatches": 3,
+      "http_counts": {
+        "200": 3
+      },
+      "free_tier_pacing_s": 29.984,
+      "provider_time_s": 3.262,
+      "input_tokens": 8140,
+      "output_tokens": 707,
+      "provider_calls": [
+        {
+          "wait_s": 0,
+          "request_bytes": 6830,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 200,
+          "seconds": 0.851,
+          "remaining_requests": 63,
+          "input": 1788,
+          "output": 117,
+          "finish": "stop"
+        },
+        {
+          "wait_s": 5.055,
+          "request_bytes": 8051,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 200,
+          "seconds": 1.152,
+          "remaining_requests": 62,
+          "input": 2028,
+          "output": 316,
+          "finish": "stop"
+        },
+        {
+          "wait_s": 24.929,
+          "request_bytes": 17971,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 200,
+          "seconds": 1.259,
+          "remaining_requests": 61,
+          "input": 4324,
+          "output": 274,
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "batch": 1,
+      "case": "bio",
+      "dispatch_limit": 3,
+      "at": "2026-12-18T01:36:20.773+00:00",
+      "job_id": "fce86f88-30ef-414c-b125-b850c8fec7c6",
+      "objective": "When and where was Albert Einstein born? Cite the source.",
+      "urls": [
+        "https://quotes.toscrape.com/author/Albert-Einstein/"
+      ],
+      "worker_s": 81.913,
+      "status": "failed",
+      "error_message": "Model token budget exhausted before request: 5184 estimated input + 1670 reserved output, 2000 remaining, 0 held for fallback, 1000 held for finalization",
+      "stop": null,
+      "actions": [
+        {
+          "extracted_excerpt": null,
+          "verified_intermediate_excerpt": false,
+          "id": 4,
+          "number": 1,
+          "url": "https://quotes.toscrape.com/author/Albert-Einstein/",
+          "title": "Quotes to Scrape",
+          "http": 200,
+          "action": null,
+          "error": "Model response did not match the required JSON schema",
+          "capture_contains_all_expected_values": true
+        },
+        {
+          "extracted_excerpt": null,
+          "verified_intermediate_excerpt": false,
+          "id": 5,
+          "number": 2,
+          "url": "https://quotes.toscrape.com/author/Albert-Einstein/",
+          "title": "Quotes to Scrape",
+          "http": 200,
+          "action": null,
+          "error": "Model token budget exhausted before request: 5184 estimated input + 1670 reserved output, 2000 remaining, 0 held for fallback, 1000 held for finalization",
+          "capture_contains_all_expected_values": true
+        }
+      ],
+      "expected_terms": [
+        "march 14, 1879",
+        "ulm",
+        "germany"
+      ],
+      "expected_url": "https://quotes.toscrape.com/author/Albert-Einstein/",
+      "claim_text": "",
+      "cited": [],
+      "retained_evidence_count": 0,
+      "has_expected_answer": false,
+      "grounded": false,
+      "verified": false,
+      "passed": false,
+      "model_calls_reported_by_app": 3,
+      "dispatches": 3,
+      "http_counts": {
+        "400": 2,
+        "200": 1
+      },
+      "free_tier_pacing_s": 72.668,
+      "provider_time_s": 3.108,
+      "input_tokens": 3147,
+      "output_tokens": 382,
+      "provider_calls": [
+        {
+          "wait_s": 23.618,
+          "request_bytes": 15542,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 400,
+          "seconds": 1.183,
+          "remaining_requests": 60
+        },
+        {
+          "wait_s": 23.978,
+          "request_bytes": 14754,
+          "format": "json_object",
+          "max_output": 1800,
+          "http": 200,
+          "seconds": 0.81,
+          "remaining_requests": 59,
+          "input": 3147,
+          "output": 382,
+          "finish": "stop"
+        },
+        {
+          "wait_s": 25.072,
+          "request_bytes": 15937,
+          "format": "json_schema",
+          "max_output": 1670,
+          "http": 400,
+          "seconds": 1.115,
+          "remaining_requests": 58
+        }
+      ]
+    },
+    {
+      "batch": 1,
+      "case": "navigate",
+      "dispatch_limit": 3,
+      "at": "2026-12-18T01:37:42.807+00:00",
+      "job_id": "981ec9b3-b0cc-4f94-b2f3-ab1cffbfc9a0",
+      "objective": "Open the Albert Einstein author profile. When and where was Albert Einstein born? Cite the profile.",
+      "urls": [
+        "https://quotes.toscrape.com/",
+        "https://quotes.toscrape.com/author/Albert-Einstein",
+        "https://quotes.toscrape.com/author/Albert-Einstein/"
+      ],
+      "worker_s": 84.936,
+      "status": "failed",
+      "error_message": "Model token budget exhausted before request: 8018 estimated input + 1800 reserved output, 2548 remaining, 0 held for fallback, 1274 held for finalization",
+      "stop": null,
+      "actions": [
+        {
+          "extracted_excerpt": null,
+          "verified_intermediate_excerpt": false,
+          "id": 6,
+          "number": 1,
+          "url": "https://quotes.toscrape.com/",
+          "title": "Quotes to Scrape",
+          "http": 200,
+          "action": null,
+          "error": "Model provider returned HTTP 400",
+          "capture_contains_all_expected_values": false
+        },
+        {
+          "extracted_excerpt": null,
+          "verified_intermediate_excerpt": false,
+          "id": 7,
+          "number": 2,
+          "url": "https://quotes.toscrape.com/",
+          "title": "Quotes to Scrape",
+          "http": 200,
+          "action": null,
+          "error": "Model provider returned HTTP 400",
+          "capture_contains_all_expected_values": false
+        },
+        {
+          "extracted_excerpt": null,
+          "verified_intermediate_excerpt": false,
+          "id": 8,
+          "number": 3,
+          "url": "https://quotes.toscrape.com/",
+          "title": "Quotes to Scrape",
+          "http": 200,
+          "action": null,
+          "error": "Model token budget exhausted before request: 8018 estimated input + 1800 reserved output, 2548 remaining, 0 held for fallback, 1274 held for finalization",
+          "capture_contains_all_expected_values": false
+        }
+      ],
+      "expected_terms": [
+        "march 14, 1879",
+        "ulm",
+        "germany"
+      ],
+      "expected_url": "https://quotes.toscrape.com/author/Albert-Einstein/",
+      "claim_text": "",
+      "cited": [],
+      "retained_evidence_count": 0,
+      "has_expected_answer": false,
+      "grounded": false,
+      "verified": false,
+      "passed": false,
+      "model_calls_reported_by_app": 3,
+      "dispatches": 3,
+      "http_counts": {
+        "413": 1,
+        "400": 2
+      },
+      "free_tier_pacing_s": 62.377,
+      "provider_time_s": 2.31,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "provider_calls": [
+        {
+          "wait_s": 26.266,
+          "request_bytes": 41745,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 413,
+          "seconds": 0.25,
+          "remaining_requests": 58
+        },
+        {
+          "wait_s": 5.869,
+          "request_bytes": 27424,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 400,
+          "seconds": 1.145,
+          "remaining_requests": 57
+        },
+        {
+          "wait_s": 30.242,
+          "request_bytes": 16472,
+          "format": "json_schema",
+          "max_output": 512,
+          "http": 400,
+          "seconds": 0.915,
+          "remaining_requests": 56
+        }
+      ]
+    },
+    {
+      "batch": 1,
+      "case": "stock",
+      "dispatch_limit": 3,
+      "at": "2026-12-18T01:39:08.165+00:00",
+      "job_id": "8a88b2f2-42ce-4226-8417-137b6d412b15",
+      "objective": "What is the UPC for A Light in the Attic and how many copies are in stock? Cite the source.",
+      "urls": [
+        "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html"
+      ],
+      "worker_s": 73.052,
+      "status": "failed",
+      "error_message": "Model token budget exhausted before request: 6198 estimated input + 1800 reserved output, 6468 remaining, 0 held for fallback, 3234 held for finalization",
+      "stop": null,
+      "actions": [
+        {
+          "extracted_excerpt": null,
+          "verified_intermediate_excerpt": false,
+          "id": 9,
+          "number": 1,
+          "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+          "title": "A Light in the Attic | Books to Scrape - Sandbox",
+          "http": 200,
+          "action": "COMPLETE",
+          "error": "Goal verification incomplete: unsupported_detail for claim 1; unsupported_detail for claim 2; Missing evidence for requested topic: question_focus; Insufficient subject coverage: What is the UPC for A Light in the Attic and how many copies are in stock? Cite the source.",
+          "capture_contains_all_expected_values": true
+        },
+        {
+          "extracted_excerpt": null,
+          "verified_intermediate_excerpt": false,
+          "id": 10,
+          "number": 2,
+          "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+          "title": "A Light in the Attic | Books to Scrape - Sandbox",
+          "http": 200,
+          "action": null,
+          "error": "Model token budget exhausted before request: 6198 estimated input + 1800 reserved output, 6468 remaining, 0 held for fallback, 3234 held for finalization",
+          "capture_contains_all_expected_values": true
+        }
+      ],
+      "expected_terms": [
+        "a897fe39b1053632",
+        "22"
+      ],
+      "expected_url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+      "claim_text": "",
+      "cited": [],
+      "retained_evidence_count": 7,
+      "has_expected_answer": false,
+      "grounded": false,
+      "verified": false,
+      "passed": false,
+      "model_calls_reported_by_app": 3,
+      "dispatches": 3,
+      "http_counts": {
+        "200": 2,
+        "400": 1
+      },
+      "free_tier_pacing_s": 52.979,
+      "provider_time_s": 2.869,
+      "input_tokens": 4383,
+      "output_tokens": 566,
+      "provider_calls": [
+        {
+          "wait_s": 0,
+          "request_bytes": 7727,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 200,
+          "seconds": 0.773,
+          "remaining_requests": 55,
+          "input": 2047,
+          "output": 150,
+          "finish": "stop"
+        },
+        {
+          "wait_s": 15.574,
+          "request_bytes": 9105,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 200,
+          "seconds": 1.048,
+          "remaining_requests": 54,
+          "input": 2336,
+          "output": 416,
+          "finish": "stop"
+        },
+        {
+          "wait_s": 37.405,
+          "request_bytes": 19587,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 400,
+          "seconds": 1.048,
+          "remaining_requests": 53
+        }
+      ]
+    },
+    {
+      "batch": 2,
+      "case": "docs",
+      "dispatch_limit": 6,
+      "at": "2026-12-18T01:40:33.989+00:00",
+      "job_id": "4f04cce4-e5f8-4567-92d1-e67c4266853d",
+      "objective": "According to the summary table, which function returns the low median of data? Cite the source.",
+      "urls": [
+        "https://docs.python.org/3/library/statistics.html"
+      ],
+      "worker_s": 114.563,
+      "status": "failed",
+      "error_message": "Model token budget exhausted before request: 8716 estimated input + 1800 reserved output, 6073 remaining, 0 held for fallback, 2000 held for finalization",
+      "stop": null,
+      "actions": [
+        {
+          "extracted_excerpt": null,
+          "verified_intermediate_excerpt": false,
+          "id": 1,
+          "number": 1,
+          "url": "https://docs.python.org/3/library/statistics.html",
+          "title": "statistics — Mathematical statistics functions — Python 3.15.3 documentation",
+          "http": 200,
+          "action": "COMPLETE",
+          "error": "Completion cites missing or unobserved evidence",
+          "capture_contains_all_expected_values": true
+        },
+        {
+          "extracted_excerpt": null,
+          "verified_intermediate_excerpt": false,
+          "id": 2,
+          "number": 2,
+          "url": "https://docs.python.org/3/library/statistics.html",
+          "title": "statistics — Mathematical statistics functions — Python 3.15.3 documentation",
+          "http": 200,
+          "action": null,
+          "error": "Model token budget exhausted before request: 8716 estimated input + 1800 reserved output, 6073 remaining, 0 held for fallback, 2000 held for finalization",
+          "capture_contains_all_expected_values": true
+        }
+      ],
+      "expected_terms": [
+        "median_low"
+      ],
+      "expected_url": "https://docs.python.org/3/library/statistics.html",
+      "claim_text": "",
+      "cited": [],
+      "retained_evidence_count": 0,
+      "has_expected_answer": false,
+      "grounded": false,
+      "verified": false,
+      "passed": false,
+      "model_calls_reported_by_app": 2,
+      "dispatches": 2,
+      "http_counts": {
+        "400": 1,
+        "200": 1
+      },
+      "free_tier_pacing_s": 54.151,
+      "provider_time_s": 2.404,
+      "input_tokens": 3496,
+      "output_tokens": 135,
+      "provider_calls": [
+        {
+          "wait_s": 22.339,
+          "request_bytes": 24727,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 400,
+          "seconds": 1.415,
+          "remaining_requests": 52,
+          "error_code": "json_validate_failed"
+        },
+        {
+          "wait_s": 31.812,
+          "request_bytes": 16564,
+          "format": "json_object",
+          "max_output": 512,
+          "http": 200,
+          "seconds": 0.989,
+          "remaining_requests": 51,
+          "input": 3496,
+          "output": 135,
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "batch": 2,
+      "case": "price",
+      "dispatch_limit": 6,
+      "at": "2026-12-18T01:42:28.956+00:00",
+      "job_id": "032bcb30-8dd5-43da-89cf-75ee95ebb22e",
+      "objective": "What is the listed price of A Light in the Attic? Cite the source.",
+      "urls": [
+        "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html"
+      ],
+      "worker_s": 45.273,
+      "status": "failed",
+      "error_message": "Model token budget exhausted before request: 6387 estimated input + 1800 reserved output, 11195 remaining, 0 held for fallback, 4969 held for finalization",
+      "stop": null,
+      "actions": [
+        {
+          "extracted_excerpt": null,
+          "verified_intermediate_excerpt": false,
+          "id": 3,
+          "number": 1,
+          "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+          "title": "A Light in the Attic | Books to Scrape - Sandbox",
+          "http": 200,
+          "action": "COMPLETE",
+          "error": "Goal verification incomplete: unsupported_detail for claim 1; Missing evidence for requested topic: question_focus; Insufficient subject coverage: What is the listed price of A Light in the Attic? Cite the source.",
+          "capture_contains_all_expected_values": true
+        },
+        {
+          "extracted_excerpt": null,
+          "verified_intermediate_excerpt": false,
+          "id": 4,
+          "number": 2,
+          "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+          "title": "A Light in the Attic | Books to Scrape - Sandbox",
+          "http": 200,
+          "action": null,
+          "error": "Model response did not match the required JSON schema",
+          "capture_contains_all_expected_values": true
+        },
+        {
+          "extracted_excerpt": null,
+          "verified_intermediate_excerpt": false,
+          "id": 5,
+          "number": 3,
+          "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+          "title": "A Light in the Attic | Books to Scrape - Sandbox",
+          "http": 200,
+          "action": null,
+          "error": "Model token budget exhausted before request: 6387 estimated input + 1800 reserved output, 11195 remaining, 0 held for fallback, 4969 held for finalization",
+          "capture_contains_all_expected_values": true
+        }
+      ],
+      "expected_terms": [
+        "£51.77"
+      ],
+      "expected_url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+      "claim_text": "",
+      "cited": [],
+      "retained_evidence_count": 6,
+      "has_expected_answer": false,
+      "grounded": false,
+      "verified": false,
+      "passed": false,
+      "model_calls_reported_by_app": 3,
+      "dispatches": 3,
+      "http_counts": {
+        "200": 3
+      },
+      "free_tier_pacing_s": 31.413,
+      "provider_time_s": 2.143,
+      "input_tokens": 8153,
+      "output_tokens": 652,
+      "provider_calls": [
+        {
+          "wait_s": 0,
+          "request_bytes": 6831,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 200,
+          "seconds": 0.445,
+          "remaining_requests": 50,
+          "input": 1789,
+          "output": 89,
+          "finish": "stop"
+        },
+        {
+          "wait_s": 5.603,
+          "request_bytes": 8056,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 200,
+          "seconds": 0.815,
+          "remaining_requests": 49,
+          "input": 2033,
+          "output": 263,
+          "finish": "stop"
+        },
+        {
+          "wait_s": 25.81,
+          "request_bytes": 17974,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 200,
+          "seconds": 0.883,
+          "remaining_requests": 48,
+          "input": 4331,
+          "output": 300,
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "batch": 3,
+      "case": "navigate",
+      "dispatch_limit": 6,
+      "at": "2026-12-18T01:43:18.407+00:00",
+      "job_id": "66e9d53a-69be-46fe-8e25-e60590b660b4",
+      "objective": "Open the Albert Einstein author profile. When and where was Albert Einstein born? Cite the profile.",
+      "urls": [
+        "https://quotes.toscrape.com/",
+        "https://quotes.toscrape.com/author/Albert-Einstein",
+        "https://quotes.toscrape.com/author/Albert-Einstein/"
+      ],
+      "worker_s": 68.638,
+      "status": "failed",
+      "error_message": "Compatible response contract exceeds the learned wire payload limit",
+      "stop": null,
+      "actions": [
+        {
+          "extracted_excerpt": null,
+          "verified_intermediate_excerpt": false,
+          "id": 1,
+          "number": 1,
+          "url": "https://quotes.toscrape.com/",
+          "title": "Quotes to Scrape",
+          "http": 200,
+          "action": null,
+          "error": "Compatible response contract exceeds the learned wire payload limit",
+          "capture_contains_all_expected_values": false
+        }
+      ],
+      "expected_terms": [
+        "march 14, 1879",
+        "ulm",
+        "germany"
+      ],
+      "expected_url": "https://quotes.toscrape.com/author/Albert-Einstein/",
+      "claim_text": "",
+      "cited": [],
+      "retained_evidence_count": 0,
+      "has_expected_answer": false,
+      "grounded": false,
+      "verified": false,
+      "passed": false,
+      "model_calls_reported_by_app": 2,
+      "dispatches": 2,
+      "http_counts": {
+        "413": 1,
+        "400": 1
+      },
+      "free_tier_pacing_s": 51.135,
+      "provider_time_s": 1.51,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "provider_calls": [
+        {
+          "wait_s": 45.764,
+          "request_bytes": 40870,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 413,
+          "seconds": 0.727,
+          "remaining_requests": 48
+        },
+        {
+          "wait_s": 5.371,
+          "request_bytes": 27424,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 400,
+          "seconds": 0.783,
+          "remaining_requests": 47,
+          "error_code": "json_validate_failed"
+        }
+      ]
+    },
+    {
+      "batch": 4,
+      "case": "docs",
+      "dispatch_limit": 6,
+      "at": "2026-12-18T01:45:37.601+00:00",
+      "job_id": "698ea9c8-f31b-4d5d-af90-7cca974d23d3",
+      "objective": "According to the summary table, which function returns the low median of data? Cite the source.",
+      "urls": [
+        "https://docs.python.org/3/library/statistics.html"
+      ],
+      "worker_s": 78.196,
+      "status": "failed",
+      "error_message": "Model token budget exhausted before request: 8699 estimated input + 1800 reserved output, 5840 remaining, 0 held for fallback, 2000 held for finalization",
+      "stop": null,
+      "actions": [
+        {
+          "extracted_excerpt": null,
+          "verified_intermediate_excerpt": false,
+          "id": 1,
+          "number": 1,
+          "url": "https://docs.python.org/3/library/statistics.html",
+          "title": "statistics — Mathematical statistics functions — Python 3.15.3 documentation",
+          "http": 200,
+          "action": null,
+          "error": "Model response did not match the required JSON schema",
+          "capture_contains_all_expected_values": true
+        },
+        {
+          "extracted_excerpt": null,
+          "verified_intermediate_excerpt": false,
+          "id": 2,
+          "number": 2,
+          "url": "https://docs.python.org/3/library/statistics.html",
+          "title": "statistics — Mathematical statistics functions — Python 3.15.3 documentation",
+          "http": 200,
+          "action": null,
+          "error": "Model token budget exhausted before request: 8699 estimated input + 1800 reserved output, 5840 remaining, 0 held for fallback, 2000 held for finalization",
+          "capture_contains_all_expected_values": true
+        }
+      ],
+      "expected_terms": [
+        "median_low"
+      ],
+      "expected_url": "https://docs.python.org/3/library/statistics.html",
+      "claim_text": "",
+      "cited": [],
+      "retained_evidence_count": 0,
+      "has_expected_answer": false,
+      "grounded": false,
+      "verified": false,
+      "passed": false,
+      "model_calls_reported_by_app": 2,
+      "dispatches": 2,
+      "http_counts": {
+        "400": 1,
+        "200": 1
+      },
+      "free_tier_pacing_s": 30.403,
+      "provider_time_s": 1.768,
+      "input_tokens": 3493,
+      "output_tokens": 370,
+      "provider_calls": [
+        {
+          "wait_s": 0,
+          "request_bytes": 24728,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 400,
+          "seconds": 0.971,
+          "remaining_requests": 46,
+          "error_code": "json_validate_failed"
+        },
+        {
+          "wait_s": 30.403,
+          "request_bytes": 16565,
+          "format": "json_object",
+          "max_output": 512,
+          "http": 200,
+          "seconds": 0.797,
+          "remaining_requests": 45,
+          "input": 3493,
+          "output": 370,
+          "finish": "stop"
+        }
+      ]
+    }
+  ]
+}

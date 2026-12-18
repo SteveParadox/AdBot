@@ -1,0 +1,92 @@
+{
+  "revision": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+  "runner": "test_publication_authority.complete",
+  "results": [
+    {
+      "requested_memory": false,
+      "event": "ordinary",
+      "runner_memory": false,
+      "prior_hints": 0,
+      "verified_before_handoff": true,
+      "durable_memory": false,
+      "model_calls": 0,
+      "stored_hints": 0,
+      "status": "completed",
+      "published": true,
+      "goal_verified": true,
+      "outcome": null
+    },
+    {
+      "requested_memory": false,
+      "event": "policy_disabled",
+      "runner_memory": false,
+      "prior_hints": 0,
+      "verified_before_handoff": true,
+      "durable_memory": false,
+      "model_calls": 0,
+      "stored_hints": 0,
+      "status": "completed",
+      "published": true,
+      "goal_verified": true,
+      "outcome": null
+    },
+    {
+      "requested_memory": false,
+      "event": "pause_resume",
+      "runner_memory": false,
+      "prior_hints": 0,
+      "verified_before_handoff": true,
+      "ran_before_resume": true,
+      "durable_memory": false,
+      "model_calls": 0,
+      "stored_hints": 0,
+      "status": "completed",
+      "published": true,
+      "goal_verified": true,
+      "outcome": null
+    },
+    {
+      "requested_memory": true,
+      "event": "ordinary",
+      "runner_memory": true,
+      "prior_hints": 0,
+      "verified_before_handoff": true,
+      "durable_memory": true,
+      "model_calls": 0,
+      "stored_hints": 1,
+      "status": "completed",
+      "published": true,
+      "goal_verified": true,
+      "outcome": null
+    },
+    {
+      "requested_memory": true,
+      "event": "policy_disabled",
+      "runner_memory": true,
+      "prior_hints": 0,
+      "verified_before_handoff": true,
+      "durable_memory": true,
+      "model_calls": 0,
+      "stored_hints": 0,
+      "status": "completed",
+      "published": true,
+      "goal_verified": true,
+      "outcome": null
+    },
+    {
+      "requested_memory": true,
+      "event": "pause_resume",
+      "runner_memory": true,
+      "prior_hints": 0,
+      "verified_before_handoff": true,
+      "ran_before_resume": true,
+      "durable_memory": true,
+      "model_calls": 0,
+      "stored_hints": 1,
+      "status": "completed",
+      "published": true,
+      "goal_verified": true,
+      "outcome": null
+    }
+  ]
+}

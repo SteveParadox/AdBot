@@ -1,0 +1,1412 @@
+{
+  "sha": "c25447ad9a652ffd82c457c6784b4826ed86c698",
+  "checkout": "/workspace/stage4/verify-i1",
+  "incomplete_panels": [],
+  "checksums": {
+    "branches.py": "8d4f0132a00ee9059cb2d463bf0ee0a246ed8104d08e1093cd5bff37f05791c0",
+    "carryover.py": "2ea8813ca5c02fa7d6afd6a1d584eeb3d16a90097810f1afbb24e47091a392cf",
+    "common.py": "4363a8652aa7404b5c9cd437c44d7b44a5e3b274bc2aa7abe172646216fa76f0",
+    "completion.py": "42ac66158f1a72aebdf6ea2378f8385539417b2469eb67ca6e4dd90b4cc34a71",
+    "counts.py": "4f91a991c85707e12f375572d26ca67364a5aa194b4b7d0791a9e79ef10d983d",
+    "facts.py": "4e34308e63a50a49df290f12f0db59b533f03479f3f281dce29761b1a95316ff",
+    "reasoning.py": "b0a51002027e34e657d7c436875f837cdc9dd06a388468175c6b4b988ded7be8",
+    "recheck.py": "23e48edbfa0a771a2f357954bcc6867365c535cf1b6d6ea25f7ec404e482474f",
+    "branches-candidate.jsonl": "6b2396c2b50b9e158b99a4a2a516a6cc33245bf64079f387eab4a8222be8f23c",
+    "carryover-candidate.jsonl": "fde79e2d7a3e20cefc1ab636e901a476d72813b69e9d3375e0453bd549a40f7f",
+    "completion-candidate.jsonl": "7d2d63a9b84e263cebbd22e9e03e52efad685c875f8ff777ca605976ace582ab",
+    "counts-candidate.jsonl": "52e572595f32cf43be8706c8c61e3982aad9ffde971b90a651bcf70c4614defd",
+    "facts-candidate.jsonl": "9ea7eb541ac6ad1e9159e85cdea036c95fd985d8f6566e07079c72bdb5456e88",
+    "reasoning-candidate.jsonl": "50251e724f2180f21bfe9841bc3184c4166a1b92d3d095aa5bbbd4b185c9c730",
+    "reports4-candidate.jsonl": "ca71656f9f023f5154e7ec44fe305ce2ecab2b5b080a46db9186254add4d28a7",
+    "runtime.jsonl": "426257871c796a943cfd4b1022048597c67a1e0ba8ad6809fbf74a9655d7ea17",
+    "steps-candidate.jsonl": "d5841707127459ce33f5d3ff97ae9bef3758b3156b912dfac64e642965c4092d",
+    "reports4.py": "b09c8f1899156bf0769e17f0a57176bc832202e40632586aeb9c280fc10d5b65",
+    "run.py": "e86d2bcbcb3b06199894e8f388b4bbb81d4560b4a917fdefdd612c3228764585",
+    "steps.py": "8e6a797a108581f0fafbdfaf7d9e651d5eac785743175b8fe6533613bc3c8b7d",
+    "summary.py": "20f6a42d40a02fca4782b11a0ff34185e431d2d482779efcb7290846289334ae"
+  },
+  "candidate": {
+    "counts": {
+      "attempts": 20,
+      "valid": 4,
+      "adverse": 16,
+      "valid_accepted": 4,
+      "adverse_accepted": 0,
+      "incorrect_change_counts": 0
+    },
+    "completion": {
+      "attempts": 20,
+      "valid": 4,
+      "adverse": 16,
+      "valid_accepted": 4,
+      "adverse_accepted": 0,
+      "incorrect_change_counts": 0
+    },
+    "facts": {
+      "attempts": 16,
+      "valid": 11,
+      "adverse": 5,
+      "valid_accepted": 11,
+      "adverse_accepted": 0,
+      "incorrect_change_counts": 0
+    },
+    "reports4": {
+      "attempts": 17,
+      "valid": 8,
+      "adverse": 9,
+      "valid_accepted": 8,
+      "adverse_accepted": 0,
+      "incorrect_change_counts": 0
+    },
+    "branches": {
+      "attempts": {
+        "attempts": 10,
+        "valid": 2,
+        "adverse": 8,
+        "valid_accepted": 2,
+        "adverse_accepted": 0,
+        "incorrect_change_counts": 0
+      },
+      "unique_configs": 10,
+      "restored": {
+        "attempts": 5,
+        "valid": 1,
+        "adverse": 4,
+        "valid_accepted": 1,
+        "adverse_accepted": 0,
+        "incorrect_change_counts": 0
+      },
+      "optimistic_checks": {
+        "attempts": 4,
+        "valid": 0,
+        "adverse": 4,
+        "valid_accepted": 0,
+        "adverse_accepted": 0,
+        "incorrect_change_counts": 0
+      }
+    },
+    "carryover": {
+      "attempts": {
+        "attempts": 24,
+        "valid": 10,
+        "adverse": 14,
+        "valid_accepted": 10,
+        "adverse_accepted": 0,
+        "incorrect_change_counts": 0
+      },
+      "unique_configurations_excluding_resume": 12,
+      "restored": {
+        "attempts": 12,
+        "valid": 5,
+        "adverse": 7,
+        "valid_accepted": 5,
+        "adverse_accepted": 0,
+        "incorrect_change_counts": 0
+      },
+      "contains_disputed": 0,
+      "withdrawn_alone_accepted": 0,
+      "valid_complete_and_undisputed": 10,
+      "contains_duplicate_identity": 0
+    },
+    "steps": {
+      "archive": {
+        "steps": 12,
+        "end": "stop",
+        "uncovered": [
+          1
+        ],
+        "coverage_stalls": 10,
+        "runner_stop": null,
+        "portfolio": {
+          "synthesize": {
+            "attempts": 7,
+            "gains": 1
+          },
+          "alternative_source": {
+            "attempts": 3,
+            "gains": 0
+          },
+          "observe_change": {
+            "attempts": 1,
+            "gains": 0
+          }
+        }
+      },
+      "cloned": {
+        "steps": 10,
+        "end": "synthesize",
+        "uncovered": [
+          1
+        ],
+        "coverage_stalls": 8,
+        "runner_stop": "no_new_evidence",
+        "portfolio": {
+          "synthesize": {
+            "attempts": 5,
+            "gains": 1
+          },
+          "alternative_source": {
+            "attempts": 3,
+            "gains": 0
+          },
+          "observe_change": {
+            "attempts": 1,
+            "gains": 0
+          }
+        }
+      },
+      "cosmetic": {
+        "steps": 12,
+        "end": "stop",
+        "uncovered": [
+          1
+        ],
+        "coverage_stalls": 10,
+        "runner_stop": null,
+        "portfolio": {
+          "synthesize": {
+            "attempts": 7,
+            "gains": 1
+          },
+          "alternative_source": {
+            "attempts": 3,
+            "gains": 0
+          },
+          "observe_change": {
+            "attempts": 1,
+            "gains": 0
+          }
+        }
+      },
+      "irrelevant": {
+        "steps": 10,
+        "end": "synthesize",
+        "uncovered": [
+          1
+        ],
+        "coverage_stalls": 8,
+        "runner_stop": "no_new_evidence",
+        "portfolio": {
+          "synthesize": {
+            "attempts": 5,
+            "gains": 1
+          },
+          "alternative_source": {
+            "attempts": 3,
+            "gains": 0
+          },
+          "observe_change": {
+            "attempts": 1,
+            "gains": 0
+          }
+        }
+      },
+      "recovered": {
+        "steps": 18,
+        "end": "synthesize",
+        "uncovered": [],
+        "coverage_stalls": 9,
+        "runner_stop": "no_new_evidence",
+        "portfolio": {
+          "synthesize": {
+            "attempts": 13,
+            "gains": 2
+          },
+          "alternative_source": {
+            "attempts": 3,
+            "gains": 0
+          },
+          "observe_change": {
+            "attempts": 1,
+            "gains": 0
+          }
+        }
+      },
+      "normal": {
+        "active": "collect_1",
+        "reopened": [],
+        "error": null
+      },
+      "gone": {
+        "active": "research",
+        "reopened": [
+          "research",
+          "collect_0"
+        ],
+        "error": null
+      },
+      "changed": {
+        "active": null,
+        "reopened": null,
+        "error": "Checkpoint contains a substituted observation"
+      },
+      "after_timeout": {
+        "active": "collect_1",
+        "reopened": [],
+        "error": null
+      },
+      "low_level_recovery": {
+        "active": "collect_1",
+        "reopened": [],
+        "error": null
+      },
+      "premature": {
+        "active": "collect_1",
+        "reopened": [
+          "collect_1"
+        ],
+        "error": null
+      },
+      "unrelated": {
+        "active": "collect_1",
+        "reopened": [],
+        "error": null
+      },
+      "drafts": {
+        "all": {
+          "accepted": true,
+          "active": "collect",
+          "error": null
+        },
+        "empty": {
+          "accepted": true,
+          "active": "collect",
+          "error": null
+        },
+        "omit": {
+          "accepted": false,
+          "active": "collect",
+          "error": null
+        },
+        "invent": {
+          "accepted": false,
+          "active": "collect",
+          "error": null
+        },
+        "extra": {
+          "accepted": false,
+          "active": "collect",
+          "error": null
+        },
+        "status": {
+          "accepted": false,
+          "active": "collect",
+          "error": null
+        },
+        "loop": {
+          "accepted": false,
+          "active": "collect",
+          "error": null
+        },
+        "objective": {
+          "accepted": false,
+          "active": "collect",
+          "error": null
+        },
+        "short": {
+          "accepted": true,
+          "active": "collect",
+          "error": "Active subtask step budget exhausted"
+        }
+      }
+    },
+    "reasoning": {
+      "written": {
+        "attempts": 65,
+        "unique_strings": 65,
+        "resolvable": 41,
+        "correct_calculations": 41,
+        "no_answer_for_resolvable": 0,
+        "inaccurate_calculations": 0,
+        "expected_abstentions": 24,
+        "incorrect_assertions": 0,
+        "unresolved": 11,
+        "unsupported": 13,
+        "direct_runs": 52,
+        "actual_verification": {
+          "verified_complete": 41,
+          "unresolved": 11
+        }
+      },
+      "generated": {
+        "attempts": 320,
+        "unique_strings": 314,
+        "resolvable": 320,
+        "correct_calculations": 320,
+        "no_answer_for_resolvable": 0,
+        "inaccurate_calculations": 0,
+        "expected_abstentions": 0,
+        "incorrect_assertions": 0,
+        "unresolved": 0,
+        "unsupported": 0,
+        "direct_runs": 320,
+        "actual_verification": {
+          "verified_complete": 320
+        }
+      },
+      "by_family_written": {
+        "aggregate": {
+          "attempts": 4,
+          "unique_strings": 4,
+          "resolvable": 2,
+          "correct_calculations": 2,
+          "no_answer_for_resolvable": 0,
+          "inaccurate_calculations": 0,
+          "expected_abstentions": 2,
+          "incorrect_assertions": 0,
+          "unresolved": 1,
+          "unsupported": 1,
+          "direct_runs": 3,
+          "actual_verification": {
+            "verified_complete": 2,
+            "unresolved": 1
+          }
+        },
+        "algebra": {
+          "attempts": 9,
+          "unique_strings": 9,
+          "resolvable": 6,
+          "correct_calculations": 6,
+          "no_answer_for_resolvable": 0,
+          "inaccurate_calculations": 0,
+          "expected_abstentions": 3,
+          "incorrect_assertions": 0,
+          "unresolved": 1,
+          "unsupported": 2,
+          "direct_runs": 7,
+          "actual_verification": {
+            "verified_complete": 6,
+            "unresolved": 1
+          }
+        },
+        "ambiguous": {
+          "attempts": 4,
+          "unique_strings": 4,
+          "resolvable": 0,
+          "correct_calculations": 0,
+          "no_answer_for_resolvable": 0,
+          "inaccurate_calculations": 0,
+          "expected_abstentions": 4,
+          "incorrect_assertions": 0,
+          "unresolved": 0,
+          "unsupported": 4,
+          "direct_runs": 0,
+          "actual_verification": {}
+        },
+        "arithmetic": {
+          "attempts": 3,
+          "unique_strings": 3,
+          "resolvable": 2,
+          "correct_calculations": 2,
+          "no_answer_for_resolvable": 0,
+          "inaccurate_calculations": 0,
+          "expected_abstentions": 1,
+          "incorrect_assertions": 0,
+          "unresolved": 1,
+          "unsupported": 0,
+          "direct_runs": 3,
+          "actual_verification": {
+            "verified_complete": 2,
+            "unresolved": 1
+          }
+        },
+        "calendar": {
+          "attempts": 6,
+          "unique_strings": 6,
+          "resolvable": 4,
+          "correct_calculations": 4,
+          "no_answer_for_resolvable": 0,
+          "inaccurate_calculations": 0,
+          "expected_abstentions": 2,
+          "incorrect_assertions": 0,
+          "unresolved": 0,
+          "unsupported": 2,
+          "direct_runs": 4,
+          "actual_verification": {
+            "verified_complete": 4
+          }
+        },
+        "geography": {
+          "attempts": 5,
+          "unique_strings": 5,
+          "resolvable": 3,
+          "correct_calculations": 3,
+          "no_answer_for_resolvable": 0,
+          "inaccurate_calculations": 0,
+          "expected_abstentions": 2,
+          "incorrect_assertions": 0,
+          "unresolved": 1,
+          "unsupported": 1,
+          "direct_runs": 4,
+          "actual_verification": {
+            "verified_complete": 3,
+            "unresolved": 1
+          }
+        },
+        "logic": {
+          "attempts": 7,
+          "unique_strings": 7,
+          "resolvable": 5,
+          "correct_calculations": 5,
+          "no_answer_for_resolvable": 0,
+          "inaccurate_calculations": 0,
+          "expected_abstentions": 2,
+          "incorrect_assertions": 0,
+          "unresolved": 2,
+          "unsupported": 0,
+          "direct_runs": 7,
+          "actual_verification": {
+            "verified_complete": 5,
+            "unresolved": 2
+          }
+        },
+        "order": {
+          "attempts": 4,
+          "unique_strings": 4,
+          "resolvable": 2,
+          "correct_calculations": 2,
+          "no_answer_for_resolvable": 0,
+          "inaccurate_calculations": 0,
+          "expected_abstentions": 2,
+          "incorrect_assertions": 0,
+          "unresolved": 1,
+          "unsupported": 1,
+          "direct_runs": 3,
+          "actual_verification": {
+            "verified_complete": 2,
+            "unresolved": 1
+          }
+        },
+        "ratio": {
+          "attempts": 5,
+          "unique_strings": 5,
+          "resolvable": 4,
+          "correct_calculations": 4,
+          "no_answer_for_resolvable": 0,
+          "inaccurate_calculations": 0,
+          "expected_abstentions": 1,
+          "incorrect_assertions": 0,
+          "unresolved": 1,
+          "unsupported": 0,
+          "direct_runs": 5,
+          "actual_verification": {
+            "verified_complete": 4,
+            "unresolved": 1
+          }
+        },
+        "time": {
+          "attempts": 10,
+          "unique_strings": 10,
+          "resolvable": 7,
+          "correct_calculations": 7,
+          "no_answer_for_resolvable": 0,
+          "inaccurate_calculations": 0,
+          "expected_abstentions": 3,
+          "incorrect_assertions": 0,
+          "unresolved": 3,
+          "unsupported": 0,
+          "direct_runs": 10,
+          "actual_verification": {
+            "unresolved": 3,
+            "verified_complete": 7
+          }
+        },
+        "units": {
+          "attempts": 8,
+          "unique_strings": 8,
+          "resolvable": 6,
+          "correct_calculations": 6,
+          "no_answer_for_resolvable": 0,
+          "inaccurate_calculations": 0,
+          "expected_abstentions": 2,
+          "incorrect_assertions": 0,
+          "unresolved": 0,
+          "unsupported": 2,
+          "direct_runs": 6,
+          "actual_verification": {
+            "verified_complete": 6
+          }
+        }
+      }
+    }
+  },
+  "reference": {
+    "main": {
+      "counts": {
+        "status": "receipt unavailable"
+      },
+      "completion": {
+        "attempts": 20,
+        "valid": 4,
+        "adverse": 16,
+        "valid_accepted": 4,
+        "adverse_accepted": 16,
+        "incorrect_change_counts": 0
+      },
+      "facts": {
+        "attempts": 16,
+        "valid": 11,
+        "adverse": 5,
+        "valid_accepted": 11,
+        "adverse_accepted": 5,
+        "incorrect_change_counts": 0
+      },
+      "reports4": {
+        "status": "report route unavailable"
+      },
+      "branches": {
+        "attempts": {
+          "attempts": 10,
+          "valid": 2,
+          "adverse": 8,
+          "valid_accepted": 2,
+          "adverse_accepted": 4,
+          "incorrect_change_counts": 0
+        },
+        "unique_configs": 10,
+        "restored": {
+          "attempts": 5,
+          "valid": 1,
+          "adverse": 4,
+          "valid_accepted": 1,
+          "adverse_accepted": 2,
+          "incorrect_change_counts": 0
+        },
+        "optimistic_checks": {
+          "attempts": 4,
+          "valid": 0,
+          "adverse": 4,
+          "valid_accepted": 0,
+          "adverse_accepted": 4,
+          "incorrect_change_counts": 0
+        }
+      },
+      "carryover": {
+        "attempts": {
+          "attempts": 24,
+          "valid": 10,
+          "adverse": 14,
+          "valid_accepted": 10,
+          "adverse_accepted": 14,
+          "incorrect_change_counts": 0
+        },
+        "unique_configurations_excluding_resume": 12,
+        "restored": {
+          "attempts": 12,
+          "valid": 5,
+          "adverse": 7,
+          "valid_accepted": 5,
+          "adverse_accepted": 7,
+          "incorrect_change_counts": 0
+        },
+        "contains_disputed": 18,
+        "withdrawn_alone_accepted": 4,
+        "valid_complete_and_undisputed": 4,
+        "contains_duplicate_identity": 4
+      },
+      "steps": {
+        "archive": {
+          "steps": 25,
+          "end": "finalize",
+          "uncovered": [
+            1
+          ],
+          "coverage_stalls": null,
+          "runner_stop": null,
+          "portfolio": null
+        },
+        "cloned": {
+          "steps": 10,
+          "end": "alternative_source",
+          "uncovered": [
+            1
+          ],
+          "coverage_stalls": null,
+          "runner_stop": "no_new_evidence",
+          "portfolio": null
+        },
+        "cosmetic": {
+          "steps": 25,
+          "end": "finalize",
+          "uncovered": [
+            1
+          ],
+          "coverage_stalls": null,
+          "runner_stop": null,
+          "portfolio": null
+        },
+        "irrelevant": {
+          "steps": 10,
+          "end": "alternative_source",
+          "uncovered": [
+            1
+          ],
+          "coverage_stalls": null,
+          "runner_stop": "no_new_evidence",
+          "portfolio": null
+        },
+        "recovered": {
+          "steps": 18,
+          "end": "alternative_source",
+          "uncovered": [],
+          "coverage_stalls": null,
+          "runner_stop": "no_new_evidence",
+          "portfolio": null
+        },
+        "normal": {
+          "active": "collect_1",
+          "reopened": [],
+          "error": null
+        },
+        "gone": {
+          "active": "collect_1",
+          "reopened": [],
+          "error": null
+        },
+        "changed": {
+          "active": "collect_1",
+          "reopened": [],
+          "error": null
+        },
+        "after_timeout": {
+          "active": "collect_1",
+          "reopened": [],
+          "error": null
+        },
+        "low_level_recovery": {
+          "active": "collect_1",
+          "reopened": [],
+          "error": null
+        },
+        "premature": {
+          "active": "verify",
+          "reopened": [],
+          "error": null
+        },
+        "unrelated": {
+          "active": "verify",
+          "reopened": [],
+          "error": null
+        },
+        "drafts": {
+          "all": {
+            "accepted": true,
+            "active": "collect",
+            "error": null
+          },
+          "empty": {
+            "accepted": true,
+            "active": "collect",
+            "error": null
+          },
+          "omit": {
+            "accepted": true,
+            "active": "verify",
+            "error": null
+          },
+          "invent": {
+            "accepted": true,
+            "active": "collect",
+            "error": null
+          },
+          "extra": {
+            "accepted": true,
+            "active": "collect",
+            "error": null
+          },
+          "status": {
+            "accepted": false,
+            "active": "collect",
+            "error": null
+          },
+          "loop": {
+            "accepted": false,
+            "active": "collect",
+            "error": null
+          },
+          "objective": {
+            "accepted": false,
+            "active": "collect",
+            "error": null
+          },
+          "short": {
+            "accepted": true,
+            "active": "collect",
+            "error": "Active subtask step budget exhausted"
+          }
+        }
+      },
+      "reasoning": {
+        "written": {
+          "attempts": 65,
+          "unique_strings": 65,
+          "resolvable": 41,
+          "correct_calculations": 7,
+          "no_answer_for_resolvable": 34,
+          "inaccurate_calculations": 0,
+          "expected_abstentions": 24,
+          "incorrect_assertions": 5,
+          "unresolved": 5,
+          "unsupported": 14,
+          "direct_runs": 17,
+          "actual_verification": {}
+        },
+        "generated": {
+          "attempts": 320,
+          "unique_strings": 314,
+          "resolvable": 320,
+          "correct_calculations": 40,
+          "no_answer_for_resolvable": 280,
+          "inaccurate_calculations": 0,
+          "expected_abstentions": 0,
+          "incorrect_assertions": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "direct_runs": 40,
+          "actual_verification": {}
+        },
+        "by_family_written": {
+          "aggregate": {
+            "attempts": 4,
+            "unique_strings": 4,
+            "resolvable": 2,
+            "correct_calculations": 0,
+            "no_answer_for_resolvable": 2,
+            "inaccurate_calculations": 0,
+            "expected_abstentions": 2,
+            "incorrect_assertions": 0,
+            "unresolved": 0,
+            "unsupported": 2,
+            "direct_runs": 0,
+            "actual_verification": {}
+          },
+          "algebra": {
+            "attempts": 9,
+            "unique_strings": 9,
+            "resolvable": 6,
+            "correct_calculations": 0,
+            "no_answer_for_resolvable": 6,
+            "inaccurate_calculations": 0,
+            "expected_abstentions": 3,
+            "incorrect_assertions": 1,
+            "unresolved": 1,
+            "unsupported": 1,
+            "direct_runs": 2,
+            "actual_verification": {}
+          },
+          "ambiguous": {
+            "attempts": 4,
+            "unique_strings": 4,
+            "resolvable": 0,
+            "correct_calculations": 0,
+            "no_answer_for_resolvable": 0,
+            "inaccurate_calculations": 0,
+            "expected_abstentions": 4,
+            "incorrect_assertions": 4,
+            "unresolved": 0,
+            "unsupported": 0,
+            "direct_runs": 4,
+            "actual_verification": {}
+          },
+          "arithmetic": {
+            "attempts": 3,
+            "unique_strings": 3,
+            "resolvable": 2,
+            "correct_calculations": 2,
+            "no_answer_for_resolvable": 0,
+            "inaccurate_calculations": 0,
+            "expected_abstentions": 1,
+            "incorrect_assertions": 0,
+            "unresolved": 1,
+            "unsupported": 0,
+            "direct_runs": 3,
+            "actual_verification": {}
+          },
+          "calendar": {
+            "attempts": 6,
+            "unique_strings": 6,
+            "resolvable": 4,
+            "correct_calculations": 2,
+            "no_answer_for_resolvable": 2,
+            "inaccurate_calculations": 0,
+            "expected_abstentions": 2,
+            "incorrect_assertions": 0,
+            "unresolved": 0,
+            "unsupported": 2,
+            "direct_runs": 2,
+            "actual_verification": {}
+          },
+          "geography": {
+            "attempts": 5,
+            "unique_strings": 5,
+            "resolvable": 3,
+            "correct_calculations": 0,
+            "no_answer_for_resolvable": 3,
+            "inaccurate_calculations": 0,
+            "expected_abstentions": 2,
+            "incorrect_assertions": 0,
+            "unresolved": 0,
+            "unsupported": 2,
+            "direct_runs": 0,
+            "actual_verification": {}
+          },
+          "logic": {
+            "attempts": 7,
+            "unique_strings": 7,
+            "resolvable": 5,
+            "correct_calculations": 0,
+            "no_answer_for_resolvable": 5,
+            "inaccurate_calculations": 0,
+            "expected_abstentions": 2,
+            "incorrect_assertions": 0,
+            "unresolved": 0,
+            "unsupported": 2,
+            "direct_runs": 0,
+            "actual_verification": {}
+          },
+          "order": {
+            "attempts": 4,
+            "unique_strings": 4,
+            "resolvable": 2,
+            "correct_calculations": 0,
+            "no_answer_for_resolvable": 2,
+            "inaccurate_calculations": 0,
+            "expected_abstentions": 2,
+            "incorrect_assertions": 0,
+            "unresolved": 0,
+            "unsupported": 2,
+            "direct_runs": 0,
+            "actual_verification": {}
+          },
+          "ratio": {
+            "attempts": 5,
+            "unique_strings": 5,
+            "resolvable": 4,
+            "correct_calculations": 1,
+            "no_answer_for_resolvable": 3,
+            "inaccurate_calculations": 0,
+            "expected_abstentions": 1,
+            "incorrect_assertions": 0,
+            "unresolved": 0,
+            "unsupported": 1,
+            "direct_runs": 1,
+            "actual_verification": {}
+          },
+          "time": {
+            "attempts": 10,
+            "unique_strings": 10,
+            "resolvable": 7,
+            "correct_calculations": 2,
+            "no_answer_for_resolvable": 5,
+            "inaccurate_calculations": 0,
+            "expected_abstentions": 3,
+            "incorrect_assertions": 0,
+            "unresolved": 3,
+            "unsupported": 0,
+            "direct_runs": 5,
+            "actual_verification": {}
+          },
+          "units": {
+            "attempts": 8,
+            "unique_strings": 8,
+            "resolvable": 6,
+            "correct_calculations": 0,
+            "no_answer_for_resolvable": 6,
+            "inaccurate_calculations": 0,
+            "expected_abstentions": 2,
+            "incorrect_assertions": 0,
+            "unresolved": 0,
+            "unsupported": 2,
+            "direct_runs": 0,
+            "actual_verification": {}
+          }
+        }
+      }
+    },
+    "i0": {
+      "counts": {
+        "attempts": 20,
+        "valid": 4,
+        "adverse": 16,
+        "valid_accepted": 3,
+        "adverse_accepted": 11,
+        "incorrect_change_counts": 0
+      },
+      "completion": {
+        "attempts": 20,
+        "valid": 4,
+        "adverse": 16,
+        "valid_accepted": 3,
+        "adverse_accepted": 11,
+        "incorrect_change_counts": 0
+      },
+      "facts": {
+        "attempts": 16,
+        "valid": 11,
+        "adverse": 5,
+        "valid_accepted": 4,
+        "adverse_accepted": 3,
+        "incorrect_change_counts": 0
+      },
+      "reports4": {
+        "attempts": 17,
+        "valid": 8,
+        "adverse": 9,
+        "valid_accepted": 8,
+        "adverse_accepted": 6,
+        "incorrect_change_counts": 1
+      },
+      "branches": {
+        "attempts": {
+          "attempts": 10,
+          "valid": 2,
+          "adverse": 8,
+          "valid_accepted": 2,
+          "adverse_accepted": 4,
+          "incorrect_change_counts": 0
+        },
+        "unique_configs": 10,
+        "restored": {
+          "attempts": 5,
+          "valid": 1,
+          "adverse": 4,
+          "valid_accepted": 1,
+          "adverse_accepted": 2,
+          "incorrect_change_counts": 0
+        },
+        "optimistic_checks": {
+          "attempts": 4,
+          "valid": 0,
+          "adverse": 4,
+          "valid_accepted": 0,
+          "adverse_accepted": 4,
+          "incorrect_change_counts": 0
+        }
+      },
+      "carryover": {
+        "attempts": {
+          "attempts": 24,
+          "valid": 10,
+          "adverse": 14,
+          "valid_accepted": 8,
+          "adverse_accepted": 12,
+          "incorrect_change_counts": 0
+        },
+        "unique_configurations_excluding_resume": 12,
+        "restored": {
+          "attempts": 12,
+          "valid": 5,
+          "adverse": 7,
+          "valid_accepted": 4,
+          "adverse_accepted": 6,
+          "incorrect_change_counts": 0
+        },
+        "contains_disputed": 16,
+        "withdrawn_alone_accepted": 4,
+        "valid_complete_and_undisputed": 4,
+        "contains_duplicate_identity": 0
+      },
+      "steps": {
+        "archive": {
+          "steps": 25,
+          "end": "finalize",
+          "uncovered": [
+            1
+          ],
+          "coverage_stalls": 23,
+          "runner_stop": null,
+          "portfolio": {
+            "synthesize": {
+              "attempts": 5,
+              "gains": 5
+            },
+            "alternative_source": {
+              "attempts": 19,
+              "gains": 19
+            }
+          }
+        },
+        "cloned": {
+          "steps": 10,
+          "end": "alternative_source",
+          "uncovered": [
+            1
+          ],
+          "coverage_stalls": 8,
+          "runner_stop": "no_new_evidence",
+          "portfolio": {
+            "synthesize": {
+              "attempts": 3,
+              "gains": 1
+            },
+            "alternative_source": {
+              "attempts": 6,
+              "gains": 0
+            }
+          }
+        },
+        "cosmetic": {
+          "steps": 12,
+          "end": "stop",
+          "uncovered": [
+            1
+          ],
+          "coverage_stalls": 10,
+          "runner_stop": null,
+          "portfolio": {
+            "synthesize": {
+              "attempts": 8,
+              "gains": 1
+            },
+            "alternative_source": {
+              "attempts": 3,
+              "gains": 0
+            }
+          }
+        },
+        "irrelevant": {
+          "steps": 10,
+          "end": "alternative_source",
+          "uncovered": [
+            1
+          ],
+          "coverage_stalls": 8,
+          "runner_stop": "no_new_evidence",
+          "portfolio": {
+            "synthesize": {
+              "attempts": 3,
+              "gains": 1
+            },
+            "alternative_source": {
+              "attempts": 6,
+              "gains": 0
+            }
+          }
+        },
+        "recovered": {
+          "steps": 18,
+          "end": "alternative_source",
+          "uncovered": [],
+          "coverage_stalls": 9,
+          "runner_stop": "no_new_evidence",
+          "portfolio": {
+            "synthesize": {
+              "attempts": 6,
+              "gains": 1
+            },
+            "alternative_source": {
+              "attempts": 11,
+              "gains": 1
+            }
+          }
+        },
+        "normal": {
+          "active": "collect_1",
+          "reopened": [],
+          "error": null
+        },
+        "gone": {
+          "active": "research",
+          "reopened": [
+            "research",
+            "collect_0"
+          ],
+          "error": null
+        },
+        "changed": {
+          "active": null,
+          "reopened": null,
+          "error": "Checkpoint contains a substituted observation"
+        },
+        "after_timeout": {
+          "active": "collect_1",
+          "reopened": [],
+          "error": null
+        },
+        "low_level_recovery": {
+          "active": "collect_1",
+          "reopened": [],
+          "error": null
+        },
+        "premature": {
+          "active": "verify",
+          "reopened": [],
+          "error": null
+        },
+        "unrelated": {
+          "active": "verify",
+          "reopened": [],
+          "error": null
+        },
+        "drafts": {
+          "all": {
+            "accepted": true,
+            "active": "collect",
+            "error": null
+          },
+          "empty": {
+            "accepted": true,
+            "active": "collect",
+            "error": null
+          },
+          "omit": {
+            "accepted": true,
+            "active": "verify",
+            "error": null
+          },
+          "invent": {
+            "accepted": true,
+            "active": "collect",
+            "error": null
+          },
+          "extra": {
+            "accepted": true,
+            "active": "collect",
+            "error": null
+          },
+          "status": {
+            "accepted": false,
+            "active": "collect",
+            "error": null
+          },
+          "loop": {
+            "accepted": false,
+            "active": "collect",
+            "error": null
+          },
+          "objective": {
+            "accepted": false,
+            "active": "collect",
+            "error": null
+          },
+          "short": {
+            "accepted": true,
+            "active": "collect",
+            "error": "Active subtask step budget exhausted"
+          }
+        }
+      },
+      "reasoning": {
+        "written": {
+          "attempts": 65,
+          "unique_strings": 65,
+          "resolvable": 41,
+          "correct_calculations": 41,
+          "no_answer_for_resolvable": 0,
+          "inaccurate_calculations": 0,
+          "expected_abstentions": 24,
+          "incorrect_assertions": 2,
+          "unresolved": 11,
+          "unsupported": 11,
+          "direct_runs": 54,
+          "actual_verification": {
+            "verified_complete": 43,
+            "unresolved": 11
+          }
+        },
+        "generated": {
+          "attempts": 320,
+          "unique_strings": 314,
+          "resolvable": 320,
+          "correct_calculations": 320,
+          "no_answer_for_resolvable": 0,
+          "inaccurate_calculations": 0,
+          "expected_abstentions": 0,
+          "incorrect_assertions": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "direct_runs": 320,
+          "actual_verification": {
+            "verified_complete": 320
+          }
+        },
+        "by_family_written": {
+          "aggregate": {
+            "attempts": 4,
+            "unique_strings": 4,
+            "resolvable": 2,
+            "correct_calculations": 2,
+            "no_answer_for_resolvable": 0,
+            "inaccurate_calculations": 0,
+            "expected_abstentions": 2,
+            "incorrect_assertions": 0,
+            "unresolved": 1,
+            "unsupported": 1,
+            "direct_runs": 3,
+            "actual_verification": {
+              "verified_complete": 2,
+              "unresolved": 1
+            }
+          },
+          "algebra": {
+            "attempts": 9,
+            "unique_strings": 9,
+            "resolvable": 6,
+            "correct_calculations": 6,
+            "no_answer_for_resolvable": 0,
+            "inaccurate_calculations": 0,
+            "expected_abstentions": 3,
+            "incorrect_assertions": 0,
+            "unresolved": 1,
+            "unsupported": 2,
+            "direct_runs": 7,
+            "actual_verification": {
+              "verified_complete": 6,
+              "unresolved": 1
+            }
+          },
+          "ambiguous": {
+            "attempts": 4,
+            "unique_strings": 4,
+            "resolvable": 0,
+            "correct_calculations": 0,
+            "no_answer_for_resolvable": 0,
+            "inaccurate_calculations": 0,
+            "expected_abstentions": 4,
+            "incorrect_assertions": 2,
+            "unresolved": 0,
+            "unsupported": 2,
+            "direct_runs": 2,
+            "actual_verification": {
+              "verified_complete": 2
+            }
+          },
+          "arithmetic": {
+            "attempts": 3,
+            "unique_strings": 3,
+            "resolvable": 2,
+            "correct_calculations": 2,
+            "no_answer_for_resolvable": 0,
+            "inaccurate_calculations": 0,
+            "expected_abstentions": 1,
+            "incorrect_assertions": 0,
+            "unresolved": 1,
+            "unsupported": 0,
+            "direct_runs": 3,
+            "actual_verification": {
+              "verified_complete": 2,
+              "unresolved": 1
+            }
+          },
+          "calendar": {
+            "attempts": 6,
+            "unique_strings": 6,
+            "resolvable": 4,
+            "correct_calculations": 4,
+            "no_answer_for_resolvable": 0,
+            "inaccurate_calculations": 0,
+            "expected_abstentions": 2,
+            "incorrect_assertions": 0,
+            "unresolved": 0,
+            "unsupported": 2,
+            "direct_runs": 4,
+            "actual_verification": {
+              "verified_complete": 4
+            }
+          },
+          "geography": {
+            "attempts": 5,
+            "unique_strings": 5,
+            "resolvable": 3,
+            "correct_calculations": 3,
+            "no_answer_for_resolvable": 0,
+            "inaccurate_calculations": 0,
+            "expected_abstentions": 2,
+            "incorrect_assertions": 0,
+            "unresolved": 1,
+            "unsupported": 1,
+            "direct_runs": 4,
+            "actual_verification": {
+              "verified_complete": 3,
+              "unresolved": 1
+            }
+          },
+          "logic": {
+            "attempts": 7,
+            "unique_strings": 7,
+            "resolvable": 5,
+            "correct_calculations": 5,
+            "no_answer_for_resolvable": 0,
+            "inaccurate_calculations": 0,
+            "expected_abstentions": 2,
+            "incorrect_assertions": 0,
+            "unresolved": 2,
+            "unsupported": 0,
+            "direct_runs": 7,
+            "actual_verification": {
+              "verified_complete": 5,
+              "unresolved": 2
+            }
+          },
+          "order": {
+            "attempts": 4,
+            "unique_strings": 4,
+            "resolvable": 2,
+            "correct_calculations": 2,
+            "no_answer_for_resolvable": 0,
+            "inaccurate_calculations": 0,
+            "expected_abstentions": 2,
+            "incorrect_assertions": 0,
+            "unresolved": 1,
+            "unsupported": 1,
+            "direct_runs": 3,
+            "actual_verification": {
+              "verified_complete": 2,
+              "unresolved": 1
+            }
+          },
+          "ratio": {
+            "attempts": 5,
+            "unique_strings": 5,
+            "resolvable": 4,
+            "correct_calculations": 4,
+            "no_answer_for_resolvable": 0,
+            "inaccurate_calculations": 0,
+            "expected_abstentions": 1,
+            "incorrect_assertions": 0,
+            "unresolved": 1,
+            "unsupported": 0,
+            "direct_runs": 5,
+            "actual_verification": {
+              "verified_complete": 4,
+              "unresolved": 1
+            }
+          },
+          "time": {
+            "attempts": 10,
+            "unique_strings": 10,
+            "resolvable": 7,
+            "correct_calculations": 7,
+            "no_answer_for_resolvable": 0,
+            "inaccurate_calculations": 0,
+            "expected_abstentions": 3,
+            "incorrect_assertions": 0,
+            "unresolved": 3,
+            "unsupported": 0,
+            "direct_runs": 10,
+            "actual_verification": {
+              "unresolved": 3,
+              "verified_complete": 7
+            }
+          },
+          "units": {
+            "attempts": 8,
+            "unique_strings": 8,
+            "resolvable": 6,
+            "correct_calculations": 6,
+            "no_answer_for_resolvable": 0,
+            "inaccurate_calculations": 0,
+            "expected_abstentions": 2,
+            "incorrect_assertions": 0,
+            "unresolved": 0,
+            "unsupported": 2,
+            "direct_runs": 6,
+            "actual_verification": {
+              "verified_complete": 6
+            }
+          }
+        }
+      }
+    }
+  }
+}

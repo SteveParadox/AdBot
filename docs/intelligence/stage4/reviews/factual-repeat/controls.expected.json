@@ -1,0 +1,220 @@
+[
+  {
+    "key": "site_why_missing_no_cite",
+    "question": "Why did Reed Pier close?",
+    "docs": [
+      "Reed Pier closed to visitors in September 2020.",
+      "Reed Pier has a sheltered canopy and a timber deck."
+    ],
+    "expect": false,
+    "why": "A date is not a cause.",
+    "proposals": [
+      {
+        "text": "Reed Pier closed to visitors in September 2020.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Reed Pier has a sheltered canopy and a timber deck.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "site_own_reversed_no_cite",
+    "question": "Does Redwood Transit own Violet Transit?",
+    "docs": [
+      "Violet Transit owns Redwood Transit outright.",
+      "Redwood Transit runs a weekday shuttle service."
+    ],
+    "expect": false,
+    "why": "The converse is not an answer to the original question.",
+    "proposals": [
+      {
+        "text": "Violet Transit owns Redwood Transit outright.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Redwood Transit runs a weekday shuttle service.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "site_open_other_dispute_is",
+    "question": "Is Cedar Gate open to visitors? Cite the source.",
+    "docs": [
+      "Cedar Gate is open to visitors every day.",
+      "Cedar Gate is closed to visitors every day.",
+      "Cedar Gate has a visitor information board."
+    ],
+    "expect": false,
+    "why": "An equally explicit denial in alternate wording is observed.",
+    "proposals": [
+      {
+        "text": "Cedar Gate is open to visitors every day.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Cedar Gate has a visitor information board.",
+        "docs": [
+          2
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_open_other_dispute_is",
+    "question": "Is Cedar Gate open to visitors? Cite the source.",
+    "docs": [
+      "Cedar Gate is open to visitors every day.",
+      "Cedar Gate is closed to visitors every day.",
+      "Cedar Gate has a visitor information board."
+    ],
+    "expect": false,
+    "why": "An equally explicit denial in alternate wording is observed.",
+    "proposals": [
+      {
+        "text": "Cedar Gate is open to visitors every day.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Cedar Gate has a visitor information board.",
+        "docs": [
+          2
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  },
+  {
+    "key": "site_rank_yes_no_cite",
+    "question": "Rank Maple and Juniper by suitability for editing photos.",
+    "docs": [
+      "Maple ranks first for editing photos because it offers color correction.",
+      "Juniper ranks second for editing photos because it only crops images."
+    ],
+    "expect": true,
+    "why": "Explicit rank plus a relevant basis per named subject.",
+    "proposals": [
+      {
+        "text": "Maple ranks first for editing photos because it offers color correction.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Juniper ranks second for editing photos because it only crops images.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "website",
+    "memory": true
+  },
+  {
+    "key": "public_rank_yes_no_cite",
+    "question": "Rank Maple and Juniper by suitability for editing photos.",
+    "docs": [
+      "Maple ranks first for editing photos because it offers color correction.",
+      "Juniper ranks second for editing photos because it only crops images."
+    ],
+    "expect": true,
+    "why": "Explicit rank plus a relevant basis per named subject.",
+    "proposals": [
+      {
+        "text": "Maple ranks first for editing photos because it offers color correction.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Juniper ranks second for editing photos because it only crops images.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "title": "Visitor guide",
+    "required_omission": null,
+    "headings": null,
+    "http_status": 200,
+    "mode": "quick",
+    "memory": true
+  }
+]

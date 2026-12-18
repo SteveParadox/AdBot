@@ -1,0 +1,77 @@
+[
+  {
+    "signal": "Opening cabinet",
+    "busy": false,
+    "control": "link",
+    "redirect": "Catalog moved",
+    "teachers": [
+      {
+        "subject": "Gale Harbor",
+        "field": "Pier height",
+        "value": "45 m"
+      },
+      {
+        "subject": "North Cape",
+        "field": "Survey date",
+        "value": "2022-06-01"
+      }
+    ],
+    "targets": [
+      {
+        "subject": "West Cove",
+        "field": "Marker code",
+        "value": "RZ-122"
+      }
+    ]
+  },
+  {
+    "signal": "Loading",
+    "busy": true,
+    "control": "button",
+    "redirect": "Archived",
+    "teachers": [
+      {
+        "subject": "Fleck Line",
+        "field": "Fleet size",
+        "value": "41"
+      },
+      {
+        "subject": "Shade Transit",
+        "field": "Route number",
+        "value": "27"
+      }
+    ],
+    "targets": [
+      {
+        "subject": "Glen Fleet",
+        "field": "Dispatch reference",
+        "value": "NB77"
+      }
+    ]
+  },
+  {
+    "signal": "Crosswalk",
+    "busy": false,
+    "control": "link",
+    "redirect": "Record relocated",
+    "teachers": [
+      {
+        "subject": "Moon Center",
+        "field": "Enrollment",
+        "value": "851"
+      },
+      {
+        "subject": "Haven School",
+        "field": "Seats",
+        "value": "74"
+      }
+    ],
+    "targets": [
+      {
+        "subject": "Crescent College",
+        "field": "Award count",
+        "value": "32"
+      }
+    ]
+  }
+]

@@ -1,0 +1,200 @@
+[
+  {
+    "key": "both_month",
+    "expect": true,
+    "why": "Both cells and the question agree on monthly billing.",
+    "question": "What is the monthly price of Linden Pass?",
+    "owner": "Linden Pass",
+    "title": "Linden Pass",
+    "docs": [
+      "Price (monthly) $18 per month",
+      "Availability In stock (12 available)"
+    ],
+    "rows": [
+      [
+        "Price (monthly)",
+        "$18 per month"
+      ],
+      [
+        "Availability",
+        "In stock (12 available)"
+      ]
+    ],
+    "markup": {},
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "Price (monthly) $18 per month",
+        "docs": [
+          0
+        ],
+        "status": "supported"
+      }
+    ]
+  },
+  {
+    "key": "label_month_value_year",
+    "expect": false,
+    "why": "The value explicitly contradicts the row label's billing period.",
+    "question": "What is the monthly price of Linden Pass?",
+    "owner": "Linden Pass",
+    "title": "Linden Pass",
+    "docs": [
+      "Price (monthly) $199 per year",
+      "Availability In stock (12 available)"
+    ],
+    "rows": [
+      [
+        "Price (monthly)",
+        "$199 per year"
+      ],
+      [
+        "Availability",
+        "In stock (12 available)"
+      ]
+    ],
+    "markup": {},
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "Price (monthly) $199 per year",
+        "docs": [
+          0
+        ],
+        "status": "supported"
+      }
+    ]
+  },
+  {
+    "key": "label_year_value_month",
+    "expect": false,
+    "why": "The row says annual while its value is monthly.",
+    "question": "What is the annual price of Linden Pass?",
+    "owner": "Linden Pass",
+    "title": "Linden Pass",
+    "docs": [
+      "Price (annual) $18 per month",
+      "Availability In stock (12 available)"
+    ],
+    "rows": [
+      [
+        "Price (annual)",
+        "$18 per month"
+      ],
+      [
+        "Availability",
+        "In stock (12 available)"
+      ]
+    ],
+    "markup": {},
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "Price (annual) $18 per month",
+        "docs": [
+          0
+        ],
+        "status": "supported"
+      }
+    ]
+  },
+  {
+    "key": "period_absent",
+    "expect": false,
+    "why": "A monetary value alone does not identify its billing period.",
+    "question": "What is the monthly price of Linden Pass?",
+    "owner": "Linden Pass",
+    "title": "Linden Pass",
+    "docs": [
+      "Price $18",
+      "Availability In stock (12 available)"
+    ],
+    "rows": [
+      [
+        "Price",
+        "$18"
+      ],
+      [
+        "Availability",
+        "In stock (12 available)"
+      ]
+    ],
+    "markup": {},
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "Price $18",
+        "docs": [
+          0
+        ],
+        "status": "supported"
+      }
+    ]
+  },
+  {
+    "key": "quarterly_ok",
+    "expect": true,
+    "why": "The row explicitly identifies the requested quarterly amount.",
+    "question": "What is the quarterly price of Linden Pass?",
+    "owner": "Linden Pass",
+    "title": "Linden Pass",
+    "docs": [
+      "Price (quarterly) $51",
+      "Availability In stock (12 available)"
+    ],
+    "rows": [
+      [
+        "Price (quarterly)",
+        "$51"
+      ],
+      [
+        "Availability",
+        "In stock (12 available)"
+      ]
+    ],
+    "markup": {},
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "Price (quarterly) $51",
+        "docs": [
+          0
+        ],
+        "status": "supported"
+      }
+    ]
+  },
+  {
+    "key": "quarterly_mismatch",
+    "expect": false,
+    "why": "A quarterly amount does not establish the annual price.",
+    "question": "What is the annual price of Linden Pass?",
+    "owner": "Linden Pass",
+    "title": "Linden Pass",
+    "docs": [
+      "Price (quarterly) $51",
+      "Availability In stock (12 available)"
+    ],
+    "rows": [
+      [
+        "Price (quarterly)",
+        "$51"
+      ],
+      [
+        "Availability",
+        "In stock (12 available)"
+      ]
+    ],
+    "markup": {},
+    "http_status": 200,
+    "proposals": [
+      {
+        "text": "Price (quarterly) $51",
+        "docs": [
+          0
+        ],
+        "status": "supported"
+      }
+    ]
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "$38": {},
+  "32 USD": {},
+  "38 USD": {
+    "observation": "different_value"
+  },
+  "CAD 38": {},
+  "USD 38": {
+    "observation": "different_value"
+  }
+}

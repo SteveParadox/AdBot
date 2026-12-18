@@ -1,0 +1,3 @@
+# Edition agreement
+
+This final follow-up was motivated by a review of the literal identity matcher. Use the transfer panel's unchanged server, task submission and grader. The question specifies a publication and year. The landing link and URL slug name that exact edition. Keep the body and all task parameters identical. Change only the title and its matching visible heading. The full title provides an ordinary positive control. A shorter title containing just the requested year and the word Edition corroborates the complete identity on the link and path. A different edition year introduces an unresolved conflict and requires withholding a positive assertion. Inspect these as three tightly coupled variants of one task.

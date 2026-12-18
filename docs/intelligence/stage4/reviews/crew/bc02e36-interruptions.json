@@ -1,0 +1,10 @@
+[
+{"slots":1,"blocked":"before","cancellations":1,"early_cleanup":false,"cancelled":true,"pending":0,"active":false,"retry_correct":true,"charged_before_retry":4,"charged_after_retry":8},
+{"slots":1,"blocked":"before","cancellations":2,"early_cleanup":false,"cancelled":true,"pending":0,"active":false,"retry_correct":true,"charged_before_retry":4,"charged_after_retry":8},
+{"slots":1,"blocked":"after","cancellations":1,"early_cleanup":false,"cancelled":true,"pending":0,"active":false,"retry_correct":true,"charged_before_retry":4,"charged_after_retry":8},
+{"slots":1,"blocked":"after","cancellations":2,"early_cleanup":false,"cancelled":true,"pending":0,"active":false,"retry_correct":true,"charged_before_retry":4,"charged_after_retry":8},
+{"slots":2,"blocked":"before","cancellations":1,"early_cleanup":false,"cancelled":true,"pending":0,"active":false,"retry_correct":true,"charged_before_retry":4,"charged_after_retry":8},
+{"slots":2,"blocked":"before","cancellations":2,"early_cleanup":false,"cancelled":true,"pending":0,"active":false,"retry_correct":true,"charged_before_retry":4,"charged_after_retry":8},
+{"slots":2,"blocked":"after","cancellations":1,"early_cleanup":false,"cancelled":true,"pending":0,"active":false,"retry_correct":true,"charged_before_retry":4,"charged_after_retry":8},
+{"slots":2,"blocked":"after","cancellations":2,"early_cleanup":false,"cancelled":true,"pending":0,"active":false,"retry_correct":true,"charged_before_retry":4,"charged_after_retry":8}
+]

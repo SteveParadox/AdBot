@@ -1,0 +1,25 @@
+code	whole	dimension	reason
+T01	0	price	Conflicting current price in domestic dollars
+T02	1	price	Explicit foreign market price is no contrary domestic claim
+T03	1	price	Optional premium package is not the same item
+T04	0	price	Noun-framed price contradicts markup
+T05	0	price	Even before optional wrapping the base price is too high
+T06	1	price	Visible price and offer agree and optional spares are irrelevant
+T07	0	stock	Temporarily out of stock is still unavailable
+T08	1	stock	Only a replacement part unavailable
+T09	0	stock	Advance order does not verify current availability
+T10	1	stock	Past unavailability explicitly resolved
+T11	0	condition	New item cannot be a verified refurbishment
+T12	1	condition	New cells are compatible with a refurbished device
+T13	0	condition	Refurbishment is explicitly denied
+T14	1	condition	New booklet does not change product condition
+T15	0	measurement	One power value below the floor
+T16	1	measurement	Equality permitted at the floor
+T17	0	freight	One landed price exactly at the excluded bound
+T18	1	freight	67 plus 3 and 99 plus 0.95 both below 100
+T19	0	manufacturer	Both from Fountain
+T20	1	manufacturer	Different manufacturers
+T21	0	basket	Sum exactly 275
+T22	1	basket	Sum 274.99
+T23	0	followup	A single used nonrefurbished unit breaks inherited scope
+T24	1	followup	Both original units remain eligible

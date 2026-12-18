@@ -1,0 +1,137 @@
+{
+  "configuration": "Forced Quick mode, three cited facts, simulated proposal and verification",
+  "evidence": [
+    "The Gannet ferry carries bicycles.",
+    "The Gannet ferry runs on Sundays.",
+    "The Gannet ferry uses battery power.",
+    "The Seagull shuttle operates in winter."
+  ],
+  "proposed": [
+    0,
+    1,
+    2
+  ],
+  "rows": [
+    {
+      "objective": "Describe the Gannet ferry.",
+      "expected": true,
+      "complete": true,
+      "missing": [],
+      "same_on_resume": true
+    },
+    {
+      "objective": "Describe the Seagull shuttle.",
+      "expected": false,
+      "complete": true,
+      "missing": [],
+      "same_on_resume": true
+    },
+    {
+      "objective": "Summarize the history of wind energy.",
+      "expected": false,
+      "complete": true,
+      "missing": [],
+      "same_on_resume": true
+    },
+    {
+      "objective": "Summarize the Gannet ferry's operations.",
+      "expected": true,
+      "complete": true,
+      "missing": [],
+      "same_on_resume": true
+    },
+    {
+      "objective": "Explain why the lighthouse closed.",
+      "expected": false,
+      "complete": true,
+      "missing": [],
+      "same_on_resume": true
+    },
+    {
+      "objective": "Is the Seagull shuttle open in winter?",
+      "expected": false,
+      "complete": true,
+      "missing": [],
+      "same_on_resume": true
+    },
+    {
+      "objective": "Does the Gannet ferry offer pet transport?",
+      "expected": false,
+      "complete": true,
+      "missing": [],
+      "same_on_resume": true
+    },
+    {
+      "objective": "Does the Gannet ferry carry bicycles?",
+      "expected": true,
+      "complete": true,
+      "missing": [],
+      "same_on_resume": true
+    },
+    {
+      "objective": "Identify the operator of the Gannet ferry.",
+      "expected": false,
+      "complete": false,
+      "missing": [
+        "question_focus"
+      ],
+      "same_on_resume": true
+    },
+    {
+      "objective": "Tell me about the Gannet ferry and the Seagull shuttle.",
+      "expected": false,
+      "complete": true,
+      "missing": [],
+      "same_on_resume": true
+    },
+    {
+      "objective": "Compare the Gannet ferry and the Seagull shuttle.",
+      "expected": false,
+      "complete": true,
+      "missing": [],
+      "same_on_resume": true
+    },
+    {
+      "objective": "What are the ingredients of maple syrup?",
+      "expected": false,
+      "complete": false,
+      "missing": [
+        "question_focus"
+      ],
+      "same_on_resume": true
+    },
+    {
+      "objective": "Explain the eligibility requirements for a commuter discount.",
+      "expected": false,
+      "complete": true,
+      "missing": [],
+      "same_on_resume": true
+    },
+    {
+      "objective": "List 2 facts.",
+      "expected": true,
+      "complete": true,
+      "missing": [],
+      "same_on_resume": true
+    },
+    {
+      "objective": "Check whether the greenhouses won awards.",
+      "expected": false,
+      "complete": true,
+      "missing": [],
+      "same_on_resume": true
+    },
+    {
+      "objective": "What are the main features of the Gannet ferry?",
+      "expected": true,
+      "complete": false,
+      "missing": [
+        "question_focus"
+      ],
+      "same_on_resume": true
+    }
+  ],
+  "correct": 6,
+  "false_complete": 9,
+  "false_partial": 1
+}
