@@ -143,6 +143,26 @@ def evaluate(file):
     if file.stem.endswith(("-dynamic", "-observed")):
         verify(len(rows) == 5, "Incomplete dynamic controls")
         return {"passed": sum(r["ok"] for r in rows), "misses": [r["name"] for r in rows if not r["ok"]]}
+    if file.stem.endswith(("-subjects", "-properties")):
+        n = 48 if file.stem.endswith("-subjects") else 32
+        verify(len(rows) == n and len({(r["subject"], r["quoted_actor"], r["pattern"]) for r in rows}) == n,
+               "Missing explicit-subject probes")
+        return {"n": n, "false_approvals": sum(r["quoted_actor"] != r["subject"] and r["publishable"] for r in rows),
+                "retained_valid": sum(r["quoted_actor"] == r["subject"] and r["publishable"] for r in rows)}
+    if file.stem.endswith("-format-worker"):
+        verify(len(rows) == 18 and len({(r["layout"], r["variant"], r["proposal"]) for r in rows}) == 18,
+               "Missing Chromium controls")
+        verify(all(r["page_loads"] == 1 and (r["status"] == "completed") == r["publishable"]
+                   and (not r["publishable"] or r["published"]) for r in rows), "Inconsistent publication")
+        def valid(row):
+            return row["variant"] == "same" or row["variant"] == "unrelated" and row["proposal"] == "display"
+        return {"observed_both": sum(r["both_seen"] for r in rows),
+                "valid_published": sum(valid(r) and r["publishable"] for r in rows),
+                "wrong_subject": sum(r["variant"] == "unrelated" and r["proposal"] == "prose"
+                                     and r["publishable"] for r in rows),
+                "disputed_published": sum(r["variant"] == "disputed" and r["publishable"] for r in rows),
+                "p95_ms": sorted(r["elapsed_ms"] for r in rows)[-1],
+                "median_ms": round(median(r["elapsed_ms"] for r in rows), 3)}
     if file.stem.endswith("-formats"):
         verify(len(rows) == 48 and len({(r["offered"], r["additional"], r["same_actor"], r["value"])
                                        for r in rows}) == 48, "Incomplete format controls")

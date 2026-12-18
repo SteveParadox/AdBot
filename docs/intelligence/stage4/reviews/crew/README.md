@@ -98,6 +98,10 @@ The ten alias cases were repeated as twenty real Chromium jobs on v9. Each arm p
 
 [formats.py](formats.py) supplies an ordered pair of evidence formats, testing each of four layouts against each of the four. The same amount with alternate formatting and the same product name with an extra suffix are controls. The third trial introduces a directly conflicting price for the same subject. v8 retained all 32 controls and caught 10 of 16 conflicts. Six false approvals occurred when prose and a typed row or colon field disagreed. These are 48 combinations of a small family of observations. They do not constitute 48 independent research tasks.
 
+[format_worker.py](format_worker.py) presents real Chromium pages containing both a displayed price and a prose statement. All 18 jobs use the normal, serial review setting and an optimistic simulated proposal and verifier. Three display formats are crossed with three relationships and both proposed answers. Each page has a vertical property table, a horizontal price column or a colon field. The accompanying prose reports either the same price, a conflicting price or a price for a different product whose name extends the requested name. The prose answer about the different product must be withheld even though its exact source text exists. All 18 jobs on v8 observed both the displayed field and prose. All nine valid answers were published, as were six mutually inconsistent and three wrong-product claims. Its median worker time was 2927 ms. The nearest-rank p95 was 4552 ms.
+
+The owner transfer checks then kept a matching page title and heading while varying the explicit subject of the cited amount. [subjects.py](subjects.py) found 21/24 wrong price subjects published on v8. All 24 valid controls passed. [properties.py](properties.py) repeated this with four physical attributes. All 16 wrong subjects and all 16 correct subjects passed. These are permutations of eight price and four physical subject pairs. Additional positive and negative controls were frozen separately.
+
 ## Reproduction
 
 The measured setup used Python 3.12.14, Playwright 1.56.0, SQLite 3.53.1 and Linux x86-64 with glibc 2.41. Use a clean environment with the repository's backend test dependencies and Chromium already installed. Use a full local checkout containing the audited commits. Run from the repository root. The replay driver unsets AdBot environment overrides, exports the selected backend via Git into a temporary directory and initializes an ephemeral local database. No external source or provider is needed. Browser runs use a loopback server on an ephemeral port.
@@ -123,7 +127,8 @@ python -I "$d/rerun.py" c3d641c2923bcd58e3a4ea4a817d4b3ab45b20ea "$out/v7" \
   --run direct followup browser scheduling aliases cross dimensions labels literal passage \
   --resume-from ea7f568f0c399fcf7420b706e2c0b1efe442bd45
 python -I "$d/rerun.py" 52dd3538c089a4d3725a1e58cef0a1a2b1d66c4e "$out/v8" \
-  --run fields dynamic observed formats
+  --run fields dynamic observed formats format-worker subjects properties \
+  --format-from 52dd3538c089a4d3725a1e58cef0a1a2b1d66c4e
 python -I "$d/rerun.py" d08b21b62b7b97beb454174eb5750ed25c3eeccd "$out/v9" \
   --run direct followup scheduling aliases alias-browser cross dimensions labels literal passage \
   --resume-from ea7f568f0c399fcf7420b706e2c0b1efe442bd45 \

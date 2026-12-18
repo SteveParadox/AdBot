@@ -27,6 +27,8 @@ def child(phase, root, dossier="price"):
         quotes = ("Tern saves €75.", "Haven costs €60.", "Bonus copies are available.")
         if dossier == "passage":
             quotes = ("Iris is cheaper than Reed. Normal retail terms apply.", "Iris costs €18.", "Reed costs €10.")
+        elif dossier == "format":
+            quotes = ("Price €18", "River Trial costs €63.", "All purchases have printed receipts.")
         elif dossier != "price":
             raise ValueError("Unknown synthetic case")
         if phase == "resume":
@@ -42,7 +44,14 @@ def child(phase, root, dossier="price"):
         else:
             runner, _, evidence = prepare(("price", None, (), quotes))
         proposal = Claim(text="Tern costs €15 more than Haven.", evidence_ids=["1", "2"])
-        if dossier == "passage":
+        if dossier == "format":
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            from formats import entry
+
+            for key, layout, amount in (("1", "vertical", "€18"), ("2", "prose", "€63")):
+                metadata = entry(key, layout, amount)
+                evidence[key].update({k: v for k, v in metadata.items() if k not in ("url", "step_id")})
+        if dossier in ("passage", "format"):
             proposal = Claim(text=quotes[0], evidence_ids=["1"])
         issues = asyncio.run(check((runner, [proposal], evidence)))
         receipt = runner.memory["claim_review"]

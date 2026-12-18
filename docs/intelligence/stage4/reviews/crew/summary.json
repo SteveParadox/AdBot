@@ -253,6 +253,14 @@
     "passed": 6,
     "misses": []
   },
+  "52dd353-format-worker": {
+    "observed_both": 18,
+    "valid_published": 9,
+    "wrong_subject": 3,
+    "disputed_published": 6,
+    "p95_ms": 4552.305,
+    "median_ms": 2927.457
+  },
   "52dd353-formats": {
     "matched": 42,
     "false_approvals": 6,
@@ -261,6 +269,22 @@
   "52dd353-observed": {
     "passed": 5,
     "misses": []
+  },
+  "52dd353-properties": {
+    "n": 32,
+    "false_approvals": 16,
+    "retained_valid": 16
+  },
+  "52dd353-subjects": {
+    "n": 48,
+    "false_approvals": 21,
+    "retained_valid": 24
+  },
+  "52dd353-to-52dd353-format": {
+    "consistent": true,
+    "debit": 2,
+    "accepted_on_resume": true,
+    "accepted_fresh": true
   },
   "c3d641c-aliases": {
     "correct": 10,

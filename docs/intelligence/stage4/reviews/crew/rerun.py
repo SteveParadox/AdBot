@@ -16,7 +16,7 @@ sys.path.insert(0, str(HERE))
 from audit import evaluate  # noqa: E402
 
 SUITES = ("direct", "followup", "scheduling", "aliases", "fields", "labels", "dimensions",
-          "cross", "formats", "dynamic", "observed", "literal", "passage", "browser", "alias-browser")
+          "subjects", "properties", "cross", "formats", "format-worker", "dynamic", "observed", "literal", "passage", "browser", "alias-browser")
 
 
 def resolve(revision):
@@ -50,6 +50,7 @@ def run():
     parser.add_argument("--run", choices=SUITES, nargs="+", default=["direct", "followup"])
     parser.add_argument("--resume-from")
     parser.add_argument("--passage-from")
+    parser.add_argument("--format-from")
     args = parser.parse_args()
     for key in list(os.environ):
         if key.startswith("ADBOT_"):
@@ -80,6 +81,11 @@ def run():
             file = args.out / (previous[:7] + "-to-" + revision[:7] + "-passage.json")
             command = [HERE / "resume.py", previous, revision, "passage"]
             manifest["runs"]["resume_passage"] = collect(command, Path.cwd(), file)
+        if args.format_from:
+            previous = resolve(args.format_from)
+            file = args.out / (previous[:7] + "-to-" + revision[:7] + "-format.json")
+            command = [HERE / "resume.py", previous, revision, "format"]
+            manifest["runs"]["resume_format"] = collect(command, Path.cwd(), file)
     (args.out / "report.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
 
