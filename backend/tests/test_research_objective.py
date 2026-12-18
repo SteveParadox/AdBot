@@ -8,7 +8,7 @@ import time
 import pytest
 
 from app.research.contracts import Mode, Question, budget_for
-from app.research.checkpoint import policy_stamp
+from app.research.checkpoint import freeze, policy_stamp
 from app.research.evidence import quote_record, source_id
 from app.research.service import Research
 
@@ -21,7 +21,7 @@ OBSERVED = (
 )
 
 
-def engine(question, *, mode=Mode.QUICK, saved=None, checkpoint=None):
+def engine(question, *, mode=Mode.QUICK, saved=None, checkpoint=None, context=None):
     gate = asyncio.Event()
     gate.set()
 
@@ -29,7 +29,8 @@ def engine(question, *, mode=Mode.QUICK, saved=None, checkpoint=None):
         pass
 
     return Research("reader", Question(question=question, mode=mode), mode, "general", budget_for(mode),
-                    time.monotonic() + 45, [], emit, gate, model=object(), saved=saved, checkpoint=checkpoint)
+                    time.monotonic() + 45, [], emit, gate, model=object(), saved=saved,
+                    checkpoint=checkpoint, context=context)
 
 
 def add_source(reader, index, quote):
@@ -153,6 +154,45 @@ async def test_legacy_complete_label_still_requires_current_objective_coverage(v
     assert result["verification"]["missing"] == ["fact_count"]
     assert result["verification"]["fact_requirements"] == [
         {"minimum": 4, "maximum": None, "verified": 3, "gap": "fact_count"}]
+
+
+@pytest.mark.parametrize("change", ["url", "date", "counterevidence", "context"])
+async def test_cannot_reassign_observed_evidence_or_drop_a_dispute_on_resume(change):
+    question = "List two facts about the Gannet ferry."
+    passages = ("The Gannet ferry costs €8.", OBSERVED[1], "The Gannet ferry costs €9.")
+    result, saved = await answer(question, [0, 1], passages=passages)
+    assert result["verification"]["outcome"] == "unresolved"
+    context = engine(question).context
+    record = saved["evidence"][saved["claims"][0]["evidence"][0]]
+    source = saved["sources"][record["source_id"]]
+    if change == "url":
+        source["url"] = record["source_url"] = source["url"] + "/different"
+    elif change == "date":
+        source["published_at"] = record["published_at"] = "2024-10-01"
+    elif change == "counterevidence":
+        other = next(key for key, row in saved["evidence"].items() if row["quote"] == passages[-1])
+        saved["evidence"].pop(other)
+    else:
+        context["constraints"] = "Only use observations from the prior quarter."
+    recovered = engine(question, saved=saved, context=context)
+    assert not recovered.resumed and not recovered.evidence and not recovered.claims
+
+
+async def test_repeat_recovery_does_not_modify_captured_claims_or_accumulate_notes():
+    question = "Give three facts about the Gannet ferry."
+    original = engine(question)
+    original.search_done = original.synthesis_done = True
+    for index, quote in enumerate(OBSERVED[:2]):
+        key = add_source(original, index, quote)
+        original.claims.append({"text": quote, "kind": "fact", "evidence": [key]})
+    saved = freeze(original)
+    before = deepcopy(saved)
+    for _ in range(2):
+        recovered = engine(question, saved=saved)
+        assert recovered.resumed
+        result = await recovered.run()
+        assert result["verification"]["missing"] == ["fact_count"]
+        assert saved == before
 
 
 async def test_answer_after_pause_uses_only_still_valid_citations():
