@@ -359,3 +359,35 @@ def test_mode_selection_is_explicit(monkeypatch, mode_args):
     with pytest.raises(SystemExit) as caught:
         adapter.main()
     assert caught.value.code == 2
+
+
+def test_archived_installation_checks_are_not_scored_trials():
+    """Check committed public metadata in shallow clones. CLI replay additionally requires the Git tree."""
+    root = Path(__file__).resolve().parents[3] / "docs/intelligence/stage4/evaluation-results"
+    for label, enabled in (("absent", False), ("installed", True)):
+        raw = (root / f"models-fba31ab-{label}.json").read_bytes()
+        data = frozen.parse(raw)
+        assert frozen.canonical(data) + b"\n" == raw
+        assert all(data[k] == v for k, v in adapter.identity().items())
+        assert data["kind"] == "unscored_installation" and "trials" not in data
+        assert data["installation"] == adapter.mode(enabled)
+        assert data["input_sha256"] == frozen.digest(frozen.canonical(adapter.public_input()))
+        build = data["build"]
+        assert build["revision"] == "fba31abb2923ed4814579798e5d83ead1840af30"
+        assert build["app_tree"] == "a90bb46655d94c18c99480e1d2705e8f6706905b"
+        assert build["worker"] == adapter.diagnostic_worker()
+        assert build["image"] == sandbox.IMAGE and grade.exact(build["limits"], sandbox.LIMITS)
+        assert build["asset"] == (adapter.HASHES if enabled else None)
+        assert build["libraries"] == (adapter.LIBRARIES if enabled else adapter.BASE_LIBRARIES)
+        observed = data["reply"]["worker"]
+        assert observed["models"] == list(adapter.REVISIONS)
+        assert observed["access"]["attempted"] == 3
+        assert observed["access"]["completed"] == observed["direct_usage"]["pairs"] == (3 if enabled else 0)
+        assert observed["access"]["refused"] == (0 if enabled else 3)
+        assert (observed["direct_usage"]["tokens"] > 0) is enabled
+        assert all(
+            observed["access"][k] is enabled
+            for k in ("directory", "marker", "onnxruntime_visible", "tokenizers_visible")
+        )
+        assert all((score is not None) is enabled for score in observed["scores"])
+        assert "grade" not in observed and "passed" not in observed
