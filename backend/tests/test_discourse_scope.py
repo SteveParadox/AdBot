@@ -251,3 +251,12 @@ def test_the_record_name_cannot_stand_in_for_a_present_offer():
     row = item("electronics repairs", "Meet Ace Electronics Repairs. We sell workwear. A short update is planned for June.")
     row["name"] = "Ace Electronics Repairs"
     assert evaluate([row], model=Supporter())[0]["prediction"] != "match"
+
+
+@pytest.mark.parametrize("opening", ["Meet", "Find", "Our"])
+def test_a_title_repeated_in_prose_cannot_be_the_independent_claim(opening):
+    text = f"{opening} Marine Repairs. We sell tools to marine clients. No parking spaces are provided."
+    row = {**item("marine repairs", text), "name": "Marine Repairs"}
+    check = prepare(row)
+    assert not isinstance(check, Review) or check.exclusion_only
+    assert evaluate([row], model=Supporter())[0]["prediction"] != "match"
