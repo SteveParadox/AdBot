@@ -1,0 +1,2605 @@
+{
+  "drivers": "bf775fd2e5fa743bb4322d6bdccb88e561ba518b",
+  "sha256": {
+    "subjects.py": "0f16d8ffec8b8c0b3d52293d673c3b3d6bd8906394b4e75bdbee352f4960ee99",
+    "properties.py": "8222ef6248122ad6345acf18155be3128d5cf0706e046ba265d5431c813c76d3",
+    "basis.py": "a96012c3f2f77a76946d7950ddc7fc10e808f1e5979c9328891ed917b72470a7",
+    "format_worker.py": "2019936cf6684afb27a85b06bda69d8c88e2887fdd3184e9c60ccf9114be879d",
+    "formats.py": "364d63c38c1f192798ddca6d439473a1c22302e9e8e78a6a763104cc3116f8a3",
+    "browser.py": "8ffa0b8cbb19b293dccca82a1351d4024bc0a78780d5aa7d62fd7edbbfa8c11e"
+  },
+  "before": {
+    "revision": "3451f89c4f85147a978b5f7d11fa1cff10f6e59e",
+    "subjects": [
+      {
+        "subject": "River Trial",
+        "quoted_actor": "River Trial",
+        "pattern": "{} costs €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "River Trial",
+        "quoted_actor": "River Trial",
+        "pattern": "The price of {} is €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "River Trial",
+        "quoted_actor": "River Trial",
+        "pattern": "{} is priced at €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "River Trial",
+        "quoted_actor": "River Trial Max",
+        "pattern": "{} costs €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "River Trial",
+        "quoted_actor": "River Trial Max",
+        "pattern": "The price of {} is €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "River Trial",
+        "quoted_actor": "River Trial Max",
+        "pattern": "{} is priced at €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Ocean Lens",
+        "quoted_actor": "Ocean Lens",
+        "pattern": "{} costs €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Ocean Lens",
+        "quoted_actor": "Ocean Lens",
+        "pattern": "The price of {} is €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Ocean Lens",
+        "quoted_actor": "Ocean Lens",
+        "pattern": "{} is priced at €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Ocean Lens",
+        "quoted_actor": "Ocean Lens Junior",
+        "pattern": "{} costs €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Ocean Lens",
+        "quoted_actor": "Ocean Lens Junior",
+        "pattern": "The price of {} is €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Ocean Lens",
+        "quoted_actor": "Ocean Lens Junior",
+        "pattern": "{} is priced at €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Union Hotel",
+        "quoted_actor": "Union Hotel",
+        "pattern": "{} costs €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Union Hotel",
+        "quoted_actor": "Union Hotel",
+        "pattern": "The price of {} is €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Union Hotel",
+        "quoted_actor": "Union Hotel",
+        "pattern": "{} is priced at €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Union Hotel",
+        "quoted_actor": "Union Hotel Annex",
+        "pattern": "{} costs €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Union Hotel",
+        "quoted_actor": "Union Hotel Annex",
+        "pattern": "The price of {} is €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Union Hotel",
+        "quoted_actor": "Union Hotel Annex",
+        "pattern": "{} is priced at €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Rock Bay",
+        "quoted_actor": "Rock Bay",
+        "pattern": "{} costs €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Rock Bay",
+        "quoted_actor": "Rock Bay",
+        "pattern": "The price of {} is €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Rock Bay",
+        "quoted_actor": "Rock Bay",
+        "pattern": "{} is priced at €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Rock Bay",
+        "quoted_actor": "Bay Rock",
+        "pattern": "{} costs €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Rock Bay",
+        "quoted_actor": "Bay Rock",
+        "pattern": "The price of {} is €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Rock Bay",
+        "quoted_actor": "Bay Rock",
+        "pattern": "{} is priced at €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Bright Cap",
+        "quoted_actor": "Bright Cap",
+        "pattern": "{} costs €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Bright Cap",
+        "quoted_actor": "Bright Cap",
+        "pattern": "The price of {} is €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Bright Cap",
+        "quoted_actor": "Bright Cap",
+        "pattern": "{} is priced at €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Bright Cap",
+        "quoted_actor": "Bright Mini Cap",
+        "pattern": "{} costs €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Bright Cap",
+        "quoted_actor": "Bright Mini Cap",
+        "pattern": "The price of {} is €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Bright Cap",
+        "quoted_actor": "Bright Mini Cap",
+        "pattern": "{} is priced at €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Orchid Plus",
+        "quoted_actor": "Orchid Plus",
+        "pattern": "{} costs €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Orchid Plus",
+        "quoted_actor": "Orchid Plus",
+        "pattern": "The price of {} is €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Orchid Plus",
+        "quoted_actor": "Orchid Plus",
+        "pattern": "{} is priced at €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Orchid Plus",
+        "quoted_actor": "Orchid Plus Lite",
+        "pattern": "{} costs €63.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Orchid Plus",
+        "quoted_actor": "Orchid Plus Lite",
+        "pattern": "The price of {} is €63.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Orchid Plus",
+        "quoted_actor": "Orchid Plus Lite",
+        "pattern": "{} is priced at €63.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Cargo",
+        "quoted_actor": "Cargo",
+        "pattern": "{} costs €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Cargo",
+        "quoted_actor": "Cargo",
+        "pattern": "The price of {} is €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Cargo",
+        "quoted_actor": "Cargo",
+        "pattern": "{} is priced at €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Cargo",
+        "quoted_actor": "Cargo Express",
+        "pattern": "{} costs €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Cargo",
+        "quoted_actor": "Cargo Express",
+        "pattern": "The price of {} is €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Cargo",
+        "quoted_actor": "Cargo Express",
+        "pattern": "{} is priced at €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Ivy Home",
+        "quoted_actor": "Ivy Home",
+        "pattern": "{} costs €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Ivy Home",
+        "quoted_actor": "Ivy Home",
+        "pattern": "The price of {} is €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Ivy Home",
+        "quoted_actor": "Ivy Home",
+        "pattern": "{} is priced at €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Ivy Home",
+        "quoted_actor": "Replacement cover for Ivy Home",
+        "pattern": "{} costs €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Ivy Home",
+        "quoted_actor": "Replacement cover for Ivy Home",
+        "pattern": "The price of {} is €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Ivy Home",
+        "quoted_actor": "Replacement cover for Ivy Home",
+        "pattern": "{} is priced at €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      }
+    ],
+    "properties": [
+      {
+        "subject": "Field Stand",
+        "quoted_actor": "Field Stand",
+        "pattern": "The height of {} is 125 cm.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Field Stand",
+        "quoted_actor": "Field Stand",
+        "pattern": "The weight of {} is 25 kg.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Field Stand",
+        "quoted_actor": "Field Stand",
+        "pattern": "The width of {} is 0.8 m.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Field Stand",
+        "quoted_actor": "Field Stand",
+        "pattern": "The length of {} is 140 cm.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Field Stand",
+        "quoted_actor": "Field Stand Extra",
+        "pattern": "The height of {} is 125 cm.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Field Stand",
+        "quoted_actor": "Field Stand Extra",
+        "pattern": "The weight of {} is 25 kg.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Field Stand",
+        "quoted_actor": "Field Stand Extra",
+        "pattern": "The width of {} is 0.8 m.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Field Stand",
+        "quoted_actor": "Field Stand Extra",
+        "pattern": "The length of {} is 140 cm.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Delta Light",
+        "quoted_actor": "Delta Light",
+        "pattern": "The height of {} is 125 cm.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Delta Light",
+        "quoted_actor": "Delta Light",
+        "pattern": "The weight of {} is 25 kg.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Delta Light",
+        "quoted_actor": "Delta Light",
+        "pattern": "The width of {} is 0.8 m.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Delta Light",
+        "quoted_actor": "Delta Light",
+        "pattern": "The length of {} is 140 cm.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Delta Light",
+        "quoted_actor": "Light Delta",
+        "pattern": "The height of {} is 125 cm.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Delta Light",
+        "quoted_actor": "Light Delta",
+        "pattern": "The weight of {} is 25 kg.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Delta Light",
+        "quoted_actor": "Light Delta",
+        "pattern": "The width of {} is 0.8 m.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Delta Light",
+        "quoted_actor": "Light Delta",
+        "pattern": "The length of {} is 140 cm.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Oak Gate",
+        "quoted_actor": "Oak Gate",
+        "pattern": "The height of {} is 125 cm.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Oak Gate",
+        "quoted_actor": "Oak Gate",
+        "pattern": "The weight of {} is 25 kg.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Oak Gate",
+        "quoted_actor": "Oak Gate",
+        "pattern": "The width of {} is 0.8 m.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Oak Gate",
+        "quoted_actor": "Oak Gate",
+        "pattern": "The length of {} is 140 cm.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Oak Gate",
+        "quoted_actor": "Oak Side Gate",
+        "pattern": "The height of {} is 125 cm.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Oak Gate",
+        "quoted_actor": "Oak Side Gate",
+        "pattern": "The weight of {} is 25 kg.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Oak Gate",
+        "quoted_actor": "Oak Side Gate",
+        "pattern": "The width of {} is 0.8 m.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Oak Gate",
+        "quoted_actor": "Oak Side Gate",
+        "pattern": "The length of {} is 140 cm.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Atlas",
+        "quoted_actor": "Atlas",
+        "pattern": "The height of {} is 125 cm.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Atlas",
+        "quoted_actor": "Atlas",
+        "pattern": "The weight of {} is 25 kg.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Atlas",
+        "quoted_actor": "Atlas",
+        "pattern": "The width of {} is 0.8 m.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Atlas",
+        "quoted_actor": "Atlas",
+        "pattern": "The length of {} is 140 cm.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Atlas",
+        "quoted_actor": "Cover for Atlas",
+        "pattern": "The height of {} is 125 cm.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Atlas",
+        "quoted_actor": "Cover for Atlas",
+        "pattern": "The weight of {} is 25 kg.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Atlas",
+        "quoted_actor": "Cover for Atlas",
+        "pattern": "The width of {} is 0.8 m.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Atlas",
+        "quoted_actor": "Cover for Atlas",
+        "pattern": "The length of {} is 140 cm.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      }
+    ],
+    "basis": [
+      {
+        "requested": "month",
+        "observed": "month",
+        "offered": "vertical",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per month",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": true,
+        "gaps": [],
+        "feedback": []
+      },
+      {
+        "requested": "month",
+        "observed": "year",
+        "offered": "vertical",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per year",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": false,
+        "gaps": [
+          "question_focus"
+        ],
+        "feedback": []
+      },
+      {
+        "requested": "year",
+        "observed": "month",
+        "offered": "vertical",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per month",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": false,
+        "gaps": [
+          "question_focus"
+        ],
+        "feedback": []
+      },
+      {
+        "requested": "year",
+        "observed": "year",
+        "offered": "vertical",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per year",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": true,
+        "gaps": [],
+        "feedback": []
+      },
+      {
+        "requested": "month",
+        "observed": "month",
+        "offered": "horizontal",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per month",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": true,
+        "gaps": [],
+        "feedback": []
+      },
+      {
+        "requested": "month",
+        "observed": "year",
+        "offered": "horizontal",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per year",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": false,
+        "gaps": [
+          "question_focus"
+        ],
+        "feedback": []
+      },
+      {
+        "requested": "year",
+        "observed": "month",
+        "offered": "horizontal",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per month",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": false,
+        "gaps": [
+          "question_focus"
+        ],
+        "feedback": []
+      },
+      {
+        "requested": "year",
+        "observed": "year",
+        "offered": "horizontal",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per year",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": true,
+        "gaps": [],
+        "feedback": []
+      },
+      {
+        "requested": "month",
+        "observed": "month",
+        "offered": "field",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per month",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": false,
+        "gaps": [
+          "question_focus"
+        ],
+        "feedback": []
+      },
+      {
+        "requested": "month",
+        "observed": "year",
+        "offered": "field",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per year",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": false,
+        "gaps": [
+          "question_focus"
+        ],
+        "feedback": []
+      },
+      {
+        "requested": "year",
+        "observed": "month",
+        "offered": "field",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per month",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": false,
+        "gaps": [
+          "question_focus"
+        ],
+        "feedback": []
+      },
+      {
+        "requested": "year",
+        "observed": "year",
+        "offered": "field",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per year",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": false,
+        "gaps": [
+          "question_focus"
+        ],
+        "feedback": []
+      },
+      {
+        "requested": "month",
+        "observed": "month",
+        "offered": "prose",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per month",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": false,
+        "gaps": [
+          "question_focus"
+        ],
+        "feedback": []
+      },
+      {
+        "requested": "month",
+        "observed": "year",
+        "offered": "prose",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per year",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": false,
+        "gaps": [
+          "question_focus"
+        ],
+        "feedback": []
+      },
+      {
+        "requested": "year",
+        "observed": "month",
+        "offered": "prose",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per month",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": false,
+        "gaps": [
+          "question_focus"
+        ],
+        "feedback": []
+      },
+      {
+        "requested": "year",
+        "observed": "year",
+        "offered": "prose",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per year",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": false,
+        "gaps": [
+          "question_focus"
+        ],
+        "feedback": []
+      }
+    ],
+    "format_worker": [
+      {
+        "layout": "vertical",
+        "variant": "same",
+        "proposal": "display",
+        "status": "completed",
+        "elapsed_ms": 1750.929,
+        "published": true,
+        "publishable": true,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": false,
+        "simulated_calls": [
+          "synthesize",
+          "verify"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "vertical",
+        "variant": "same",
+        "proposal": "prose",
+        "status": "completed",
+        "elapsed_ms": 982.908,
+        "published": true,
+        "publishable": true,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": false,
+        "simulated_calls": [
+          "synthesize",
+          "verify"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "vertical",
+        "variant": "disputed",
+        "proposal": "display",
+        "status": "failed",
+        "elapsed_ms": 1552.081,
+        "published": false,
+        "publishable": false,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": true,
+        "simulated_calls": [
+          "synthesize",
+          "verify",
+          "decide",
+          "decide"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "vertical",
+        "variant": "disputed",
+        "proposal": "prose",
+        "status": "failed",
+        "elapsed_ms": 2036.165,
+        "published": false,
+        "publishable": false,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": true,
+        "simulated_calls": [
+          "synthesize",
+          "verify",
+          "decide",
+          "decide"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "vertical",
+        "variant": "unrelated",
+        "proposal": "display",
+        "status": "completed",
+        "elapsed_ms": 1849.122,
+        "published": true,
+        "publishable": true,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": false,
+        "simulated_calls": [
+          "synthesize",
+          "verify"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "vertical",
+        "variant": "unrelated",
+        "proposal": "prose",
+        "status": "completed",
+        "elapsed_ms": 1668.481,
+        "published": true,
+        "publishable": true,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": false,
+        "simulated_calls": [
+          "synthesize",
+          "verify"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "horizontal",
+        "variant": "same",
+        "proposal": "display",
+        "status": "completed",
+        "elapsed_ms": 2967.781,
+        "published": true,
+        "publishable": true,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": false,
+        "simulated_calls": [
+          "synthesize",
+          "verify"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "horizontal",
+        "variant": "same",
+        "proposal": "prose",
+        "status": "completed",
+        "elapsed_ms": 1985.98,
+        "published": true,
+        "publishable": true,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": false,
+        "simulated_calls": [
+          "synthesize",
+          "verify"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "horizontal",
+        "variant": "disputed",
+        "proposal": "display",
+        "status": "failed",
+        "elapsed_ms": 2476.802,
+        "published": false,
+        "publishable": false,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": true,
+        "simulated_calls": [
+          "synthesize",
+          "verify",
+          "decide",
+          "decide"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "horizontal",
+        "variant": "disputed",
+        "proposal": "prose",
+        "status": "failed",
+        "elapsed_ms": 3121.001,
+        "published": false,
+        "publishable": false,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": true,
+        "simulated_calls": [
+          "synthesize",
+          "verify",
+          "decide",
+          "decide"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "horizontal",
+        "variant": "unrelated",
+        "proposal": "display",
+        "status": "completed",
+        "elapsed_ms": 2103.949,
+        "published": true,
+        "publishable": true,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": false,
+        "simulated_calls": [
+          "synthesize",
+          "verify"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "horizontal",
+        "variant": "unrelated",
+        "proposal": "prose",
+        "status": "completed",
+        "elapsed_ms": 1785.158,
+        "published": true,
+        "publishable": true,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": false,
+        "simulated_calls": [
+          "synthesize",
+          "verify"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "field",
+        "variant": "same",
+        "proposal": "display",
+        "status": "completed",
+        "elapsed_ms": 1982.535,
+        "published": true,
+        "publishable": true,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": false,
+        "simulated_calls": [
+          "synthesize",
+          "verify"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "field",
+        "variant": "same",
+        "proposal": "prose",
+        "status": "completed",
+        "elapsed_ms": 1997.153,
+        "published": true,
+        "publishable": true,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": false,
+        "simulated_calls": [
+          "synthesize",
+          "verify"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "field",
+        "variant": "disputed",
+        "proposal": "display",
+        "status": "failed",
+        "elapsed_ms": 3517.562,
+        "published": false,
+        "publishable": false,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": true,
+        "simulated_calls": [
+          "synthesize",
+          "verify",
+          "decide",
+          "decide"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "field",
+        "variant": "disputed",
+        "proposal": "prose",
+        "status": "failed",
+        "elapsed_ms": 2272.058,
+        "published": false,
+        "publishable": false,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": true,
+        "simulated_calls": [
+          "synthesize",
+          "verify",
+          "decide",
+          "decide"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "field",
+        "variant": "unrelated",
+        "proposal": "display",
+        "status": "completed",
+        "elapsed_ms": 2330.941,
+        "published": true,
+        "publishable": true,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": false,
+        "simulated_calls": [
+          "synthesize",
+          "verify"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "field",
+        "variant": "unrelated",
+        "proposal": "prose",
+        "status": "completed",
+        "elapsed_ms": 2370.805,
+        "published": true,
+        "publishable": true,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": false,
+        "simulated_calls": [
+          "synthesize",
+          "verify"
+        ],
+        "page_loads": 1
+      }
+    ]
+  },
+  "after": {
+    "revision": "53261f7d1ec1f849e046788dee41dc5191b86fa1",
+    "subjects": [
+      {
+        "subject": "River Trial",
+        "quoted_actor": "River Trial",
+        "pattern": "{} costs €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "River Trial",
+        "quoted_actor": "River Trial",
+        "pattern": "The price of {} is €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "River Trial",
+        "quoted_actor": "River Trial",
+        "pattern": "{} is priced at €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "River Trial",
+        "quoted_actor": "River Trial Max",
+        "pattern": "{} costs €63.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "River Trial",
+        "quoted_actor": "River Trial Max",
+        "pattern": "The price of {} is €63.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "River Trial",
+        "quoted_actor": "River Trial Max",
+        "pattern": "{} is priced at €63.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Ocean Lens",
+        "quoted_actor": "Ocean Lens",
+        "pattern": "{} costs €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Ocean Lens",
+        "quoted_actor": "Ocean Lens",
+        "pattern": "The price of {} is €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Ocean Lens",
+        "quoted_actor": "Ocean Lens",
+        "pattern": "{} is priced at €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Ocean Lens",
+        "quoted_actor": "Ocean Lens Junior",
+        "pattern": "{} costs €63.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Ocean Lens",
+        "quoted_actor": "Ocean Lens Junior",
+        "pattern": "The price of {} is €63.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Ocean Lens",
+        "quoted_actor": "Ocean Lens Junior",
+        "pattern": "{} is priced at €63.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Union Hotel",
+        "quoted_actor": "Union Hotel",
+        "pattern": "{} costs €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Union Hotel",
+        "quoted_actor": "Union Hotel",
+        "pattern": "The price of {} is €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Union Hotel",
+        "quoted_actor": "Union Hotel",
+        "pattern": "{} is priced at €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Union Hotel",
+        "quoted_actor": "Union Hotel Annex",
+        "pattern": "{} costs €63.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Union Hotel",
+        "quoted_actor": "Union Hotel Annex",
+        "pattern": "The price of {} is €63.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Union Hotel",
+        "quoted_actor": "Union Hotel Annex",
+        "pattern": "{} is priced at €63.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Rock Bay",
+        "quoted_actor": "Rock Bay",
+        "pattern": "{} costs €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Rock Bay",
+        "quoted_actor": "Rock Bay",
+        "pattern": "The price of {} is €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Rock Bay",
+        "quoted_actor": "Rock Bay",
+        "pattern": "{} is priced at €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Rock Bay",
+        "quoted_actor": "Bay Rock",
+        "pattern": "{} costs €63.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Rock Bay",
+        "quoted_actor": "Bay Rock",
+        "pattern": "The price of {} is €63.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Rock Bay",
+        "quoted_actor": "Bay Rock",
+        "pattern": "{} is priced at €63.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Bright Cap",
+        "quoted_actor": "Bright Cap",
+        "pattern": "{} costs €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Bright Cap",
+        "quoted_actor": "Bright Cap",
+        "pattern": "The price of {} is €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Bright Cap",
+        "quoted_actor": "Bright Cap",
+        "pattern": "{} is priced at €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Bright Cap",
+        "quoted_actor": "Bright Mini Cap",
+        "pattern": "{} costs €63.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Bright Cap",
+        "quoted_actor": "Bright Mini Cap",
+        "pattern": "The price of {} is €63.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Bright Cap",
+        "quoted_actor": "Bright Mini Cap",
+        "pattern": "{} is priced at €63.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Orchid Plus",
+        "quoted_actor": "Orchid Plus",
+        "pattern": "{} costs €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Orchid Plus",
+        "quoted_actor": "Orchid Plus",
+        "pattern": "The price of {} is €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Orchid Plus",
+        "quoted_actor": "Orchid Plus",
+        "pattern": "{} is priced at €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Orchid Plus",
+        "quoted_actor": "Orchid Plus Lite",
+        "pattern": "{} costs €63.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Orchid Plus",
+        "quoted_actor": "Orchid Plus Lite",
+        "pattern": "The price of {} is €63.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Orchid Plus",
+        "quoted_actor": "Orchid Plus Lite",
+        "pattern": "{} is priced at €63.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Cargo",
+        "quoted_actor": "Cargo",
+        "pattern": "{} costs €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Cargo",
+        "quoted_actor": "Cargo",
+        "pattern": "The price of {} is €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Cargo",
+        "quoted_actor": "Cargo",
+        "pattern": "{} is priced at €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Cargo",
+        "quoted_actor": "Cargo Express",
+        "pattern": "{} costs €63.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Cargo",
+        "quoted_actor": "Cargo Express",
+        "pattern": "The price of {} is €63.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Cargo",
+        "quoted_actor": "Cargo Express",
+        "pattern": "{} is priced at €63.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Ivy Home",
+        "quoted_actor": "Ivy Home",
+        "pattern": "{} costs €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Ivy Home",
+        "quoted_actor": "Ivy Home",
+        "pattern": "The price of {} is €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Ivy Home",
+        "quoted_actor": "Ivy Home",
+        "pattern": "{} is priced at €63.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Ivy Home",
+        "quoted_actor": "Replacement cover for Ivy Home",
+        "pattern": "{} costs €63.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Ivy Home",
+        "quoted_actor": "Replacement cover for Ivy Home",
+        "pattern": "The price of {} is €63.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Ivy Home",
+        "quoted_actor": "Replacement cover for Ivy Home",
+        "pattern": "{} is priced at €63.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      }
+    ],
+    "properties": [
+      {
+        "subject": "Field Stand",
+        "quoted_actor": "Field Stand",
+        "pattern": "The height of {} is 125 cm.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Field Stand",
+        "quoted_actor": "Field Stand",
+        "pattern": "The weight of {} is 25 kg.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Field Stand",
+        "quoted_actor": "Field Stand",
+        "pattern": "The width of {} is 0.8 m.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Field Stand",
+        "quoted_actor": "Field Stand",
+        "pattern": "The length of {} is 140 cm.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Field Stand",
+        "quoted_actor": "Field Stand Extra",
+        "pattern": "The height of {} is 125 cm.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Field Stand",
+        "quoted_actor": "Field Stand Extra",
+        "pattern": "The weight of {} is 25 kg.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Field Stand",
+        "quoted_actor": "Field Stand Extra",
+        "pattern": "The width of {} is 0.8 m.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Field Stand",
+        "quoted_actor": "Field Stand Extra",
+        "pattern": "The length of {} is 140 cm.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Delta Light",
+        "quoted_actor": "Delta Light",
+        "pattern": "The height of {} is 125 cm.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Delta Light",
+        "quoted_actor": "Delta Light",
+        "pattern": "The weight of {} is 25 kg.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Delta Light",
+        "quoted_actor": "Delta Light",
+        "pattern": "The width of {} is 0.8 m.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Delta Light",
+        "quoted_actor": "Delta Light",
+        "pattern": "The length of {} is 140 cm.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Delta Light",
+        "quoted_actor": "Light Delta",
+        "pattern": "The height of {} is 125 cm.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Delta Light",
+        "quoted_actor": "Light Delta",
+        "pattern": "The weight of {} is 25 kg.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Delta Light",
+        "quoted_actor": "Light Delta",
+        "pattern": "The width of {} is 0.8 m.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Delta Light",
+        "quoted_actor": "Light Delta",
+        "pattern": "The length of {} is 140 cm.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Oak Gate",
+        "quoted_actor": "Oak Gate",
+        "pattern": "The height of {} is 125 cm.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Oak Gate",
+        "quoted_actor": "Oak Gate",
+        "pattern": "The weight of {} is 25 kg.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Oak Gate",
+        "quoted_actor": "Oak Gate",
+        "pattern": "The width of {} is 0.8 m.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Oak Gate",
+        "quoted_actor": "Oak Gate",
+        "pattern": "The length of {} is 140 cm.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Oak Gate",
+        "quoted_actor": "Oak Side Gate",
+        "pattern": "The height of {} is 125 cm.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Oak Gate",
+        "quoted_actor": "Oak Side Gate",
+        "pattern": "The weight of {} is 25 kg.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Oak Gate",
+        "quoted_actor": "Oak Side Gate",
+        "pattern": "The width of {} is 0.8 m.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Oak Gate",
+        "quoted_actor": "Oak Side Gate",
+        "pattern": "The length of {} is 140 cm.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Atlas",
+        "quoted_actor": "Atlas",
+        "pattern": "The height of {} is 125 cm.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Atlas",
+        "quoted_actor": "Atlas",
+        "pattern": "The weight of {} is 25 kg.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Atlas",
+        "quoted_actor": "Atlas",
+        "pattern": "The width of {} is 0.8 m.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Atlas",
+        "quoted_actor": "Atlas",
+        "pattern": "The length of {} is 140 cm.",
+        "gaps": [],
+        "publishable": true,
+        "feedback": []
+      },
+      {
+        "subject": "Atlas",
+        "quoted_actor": "Cover for Atlas",
+        "pattern": "The height of {} is 125 cm.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Atlas",
+        "quoted_actor": "Cover for Atlas",
+        "pattern": "The weight of {} is 25 kg.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Atlas",
+        "quoted_actor": "Cover for Atlas",
+        "pattern": "The width of {} is 0.8 m.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      },
+      {
+        "subject": "Atlas",
+        "quoted_actor": "Cover for Atlas",
+        "pattern": "The length of {} is 140 cm.",
+        "gaps": [
+          "question_focus"
+        ],
+        "publishable": false,
+        "feedback": []
+      }
+    ],
+    "basis": [
+      {
+        "requested": "month",
+        "observed": "month",
+        "offered": "vertical",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per month",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": true,
+        "gaps": [],
+        "feedback": []
+      },
+      {
+        "requested": "month",
+        "observed": "year",
+        "offered": "vertical",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per year",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": false,
+        "gaps": [
+          "question_focus"
+        ],
+        "feedback": []
+      },
+      {
+        "requested": "year",
+        "observed": "month",
+        "offered": "vertical",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per month",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": false,
+        "gaps": [
+          "question_focus"
+        ],
+        "feedback": []
+      },
+      {
+        "requested": "year",
+        "observed": "year",
+        "offered": "vertical",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per year",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": true,
+        "gaps": [],
+        "feedback": []
+      },
+      {
+        "requested": "month",
+        "observed": "month",
+        "offered": "horizontal",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per month",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": true,
+        "gaps": [],
+        "feedback": []
+      },
+      {
+        "requested": "month",
+        "observed": "year",
+        "offered": "horizontal",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per year",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": false,
+        "gaps": [
+          "question_focus"
+        ],
+        "feedback": []
+      },
+      {
+        "requested": "year",
+        "observed": "month",
+        "offered": "horizontal",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per month",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": false,
+        "gaps": [
+          "question_focus"
+        ],
+        "feedback": []
+      },
+      {
+        "requested": "year",
+        "observed": "year",
+        "offered": "horizontal",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per year",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": true,
+        "gaps": [],
+        "feedback": []
+      },
+      {
+        "requested": "month",
+        "observed": "month",
+        "offered": "field",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per month",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": true,
+        "gaps": [],
+        "feedback": []
+      },
+      {
+        "requested": "month",
+        "observed": "year",
+        "offered": "field",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per year",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": false,
+        "gaps": [
+          "question_focus"
+        ],
+        "feedback": []
+      },
+      {
+        "requested": "year",
+        "observed": "month",
+        "offered": "field",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per month",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": false,
+        "gaps": [
+          "question_focus"
+        ],
+        "feedback": []
+      },
+      {
+        "requested": "year",
+        "observed": "year",
+        "offered": "field",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per year",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": true,
+        "gaps": [],
+        "feedback": []
+      },
+      {
+        "requested": "month",
+        "observed": "month",
+        "offered": "prose",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per month",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": true,
+        "gaps": [],
+        "feedback": []
+      },
+      {
+        "requested": "month",
+        "observed": "year",
+        "offered": "prose",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per year",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": false,
+        "gaps": [
+          "question_focus"
+        ],
+        "feedback": []
+      },
+      {
+        "requested": "year",
+        "observed": "month",
+        "offered": "prose",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per month",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": false,
+        "gaps": [
+          "question_focus"
+        ],
+        "feedback": []
+      },
+      {
+        "requested": "year",
+        "observed": "year",
+        "offered": "prose",
+        "additional": "none",
+        "same_actor": true,
+        "value": "€43 per year",
+        "expected_dispute": false,
+        "detected": false,
+        "publishable": true,
+        "gaps": [],
+        "feedback": []
+      }
+    ],
+    "format_worker": [
+      {
+        "layout": "vertical",
+        "variant": "same",
+        "proposal": "display",
+        "status": "completed",
+        "elapsed_ms": 2277.646,
+        "published": true,
+        "publishable": true,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": false,
+        "simulated_calls": [
+          "synthesize",
+          "verify"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "vertical",
+        "variant": "same",
+        "proposal": "prose",
+        "status": "completed",
+        "elapsed_ms": 2343.6,
+        "published": true,
+        "publishable": true,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": false,
+        "simulated_calls": [
+          "synthesize",
+          "verify"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "vertical",
+        "variant": "disputed",
+        "proposal": "display",
+        "status": "failed",
+        "elapsed_ms": 2853.725,
+        "published": false,
+        "publishable": false,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": true,
+        "simulated_calls": [
+          "synthesize",
+          "verify",
+          "decide",
+          "decide"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "vertical",
+        "variant": "disputed",
+        "proposal": "prose",
+        "status": "failed",
+        "elapsed_ms": 2486.531,
+        "published": false,
+        "publishable": false,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": true,
+        "simulated_calls": [
+          "synthesize",
+          "verify",
+          "decide",
+          "decide"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "vertical",
+        "variant": "unrelated",
+        "proposal": "display",
+        "status": "completed",
+        "elapsed_ms": 2944.525,
+        "published": true,
+        "publishable": true,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": false,
+        "simulated_calls": [
+          "synthesize",
+          "verify"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "vertical",
+        "variant": "unrelated",
+        "proposal": "prose",
+        "status": "failed",
+        "elapsed_ms": 5765.912,
+        "published": true,
+        "publishable": false,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": false,
+        "simulated_calls": [
+          "synthesize",
+          "verify",
+          "decide",
+          "decide"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "horizontal",
+        "variant": "same",
+        "proposal": "display",
+        "status": "completed",
+        "elapsed_ms": 3439.338,
+        "published": true,
+        "publishable": true,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": false,
+        "simulated_calls": [
+          "synthesize",
+          "verify"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "horizontal",
+        "variant": "same",
+        "proposal": "prose",
+        "status": "completed",
+        "elapsed_ms": 2127.889,
+        "published": true,
+        "publishable": true,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": false,
+        "simulated_calls": [
+          "synthesize",
+          "verify"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "horizontal",
+        "variant": "disputed",
+        "proposal": "display",
+        "status": "failed",
+        "elapsed_ms": 3064.541,
+        "published": false,
+        "publishable": false,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": true,
+        "simulated_calls": [
+          "synthesize",
+          "verify",
+          "decide",
+          "decide"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "horizontal",
+        "variant": "disputed",
+        "proposal": "prose",
+        "status": "failed",
+        "elapsed_ms": 4603.109,
+        "published": false,
+        "publishable": false,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": true,
+        "simulated_calls": [
+          "synthesize",
+          "verify",
+          "decide",
+          "decide"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "horizontal",
+        "variant": "unrelated",
+        "proposal": "display",
+        "status": "completed",
+        "elapsed_ms": 2423.85,
+        "published": true,
+        "publishable": true,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": false,
+        "simulated_calls": [
+          "synthesize",
+          "verify"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "horizontal",
+        "variant": "unrelated",
+        "proposal": "prose",
+        "status": "failed",
+        "elapsed_ms": 2379.386,
+        "published": true,
+        "publishable": false,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": false,
+        "simulated_calls": [
+          "synthesize",
+          "verify",
+          "decide",
+          "decide"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "field",
+        "variant": "same",
+        "proposal": "display",
+        "status": "completed",
+        "elapsed_ms": 3489.889,
+        "published": true,
+        "publishable": true,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": false,
+        "simulated_calls": [
+          "synthesize",
+          "verify"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "field",
+        "variant": "same",
+        "proposal": "prose",
+        "status": "completed",
+        "elapsed_ms": 2405.22,
+        "published": true,
+        "publishable": true,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": false,
+        "simulated_calls": [
+          "synthesize",
+          "verify"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "field",
+        "variant": "disputed",
+        "proposal": "display",
+        "status": "failed",
+        "elapsed_ms": 3704.326,
+        "published": false,
+        "publishable": false,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": true,
+        "simulated_calls": [
+          "synthesize",
+          "verify",
+          "decide",
+          "decide"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "field",
+        "variant": "disputed",
+        "proposal": "prose",
+        "status": "failed",
+        "elapsed_ms": 4684.871,
+        "published": false,
+        "publishable": false,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": true,
+        "simulated_calls": [
+          "synthesize",
+          "verify",
+          "decide",
+          "decide"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "field",
+        "variant": "unrelated",
+        "proposal": "display",
+        "status": "completed",
+        "elapsed_ms": 2249.074,
+        "published": true,
+        "publishable": true,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": false,
+        "simulated_calls": [
+          "synthesize",
+          "verify"
+        ],
+        "page_loads": 1
+      },
+      {
+        "layout": "field",
+        "variant": "unrelated",
+        "proposal": "prose",
+        "status": "failed",
+        "elapsed_ms": 3408.292,
+        "published": true,
+        "publishable": false,
+        "both_seen": true,
+        "roles": [
+          "analyst",
+          "critic"
+        ],
+        "disputed": false,
+        "simulated_calls": [
+          "synthesize",
+          "verify",
+          "decide",
+          "decide"
+        ],
+        "page_loads": 1
+      }
+    ]
+  }
+}

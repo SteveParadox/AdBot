@@ -1,0 +1,1821 @@
+{
+  "revision": "0014d4e8a770bd054ff4d680ca219bdcd7c30380",
+  "names": [
+    {
+      "pair": 0,
+      "objective": "Quill+",
+      "actor": "Quill+",
+      "layout": "prose",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 0,
+      "objective": "Quill+",
+      "actor": "Quill+",
+      "layout": "heading",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 0,
+      "objective": "Quill+",
+      "actor": "Quill+",
+      "layout": "vertical",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 0,
+      "objective": "Quill+",
+      "actor": "Quill+",
+      "layout": "horizontal",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 0,
+      "objective": "Quill+",
+      "actor": "Quill",
+      "layout": "prose",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 0,
+      "objective": "Quill+",
+      "actor": "Quill",
+      "layout": "heading",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 0,
+      "objective": "Quill+",
+      "actor": "Quill",
+      "layout": "vertical",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 0,
+      "objective": "Quill+",
+      "actor": "Quill",
+      "layout": "horizontal",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 0,
+      "objective": "Quill",
+      "actor": "Quill+",
+      "layout": "prose",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 0,
+      "objective": "Quill",
+      "actor": "Quill+",
+      "layout": "heading",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 0,
+      "objective": "Quill",
+      "actor": "Quill+",
+      "layout": "vertical",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 0,
+      "objective": "Quill",
+      "actor": "Quill+",
+      "layout": "horizontal",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 0,
+      "objective": "Quill",
+      "actor": "Quill",
+      "layout": "prose",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 0,
+      "objective": "Quill",
+      "actor": "Quill",
+      "layout": "heading",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 0,
+      "objective": "Quill",
+      "actor": "Quill",
+      "layout": "vertical",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 0,
+      "objective": "Quill",
+      "actor": "Quill",
+      "layout": "horizontal",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 1,
+      "objective": "Pillar#",
+      "actor": "Pillar#",
+      "layout": "prose",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 1,
+      "objective": "Pillar#",
+      "actor": "Pillar#",
+      "layout": "heading",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 1,
+      "objective": "Pillar#",
+      "actor": "Pillar#",
+      "layout": "vertical",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 1,
+      "objective": "Pillar#",
+      "actor": "Pillar#",
+      "layout": "horizontal",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 1,
+      "objective": "Pillar#",
+      "actor": "Pillar",
+      "layout": "prose",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 1,
+      "objective": "Pillar#",
+      "actor": "Pillar",
+      "layout": "heading",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 1,
+      "objective": "Pillar#",
+      "actor": "Pillar",
+      "layout": "vertical",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 1,
+      "objective": "Pillar#",
+      "actor": "Pillar",
+      "layout": "horizontal",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 1,
+      "objective": "Pillar",
+      "actor": "Pillar#",
+      "layout": "prose",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 1,
+      "objective": "Pillar",
+      "actor": "Pillar#",
+      "layout": "heading",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 1,
+      "objective": "Pillar",
+      "actor": "Pillar#",
+      "layout": "vertical",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 1,
+      "objective": "Pillar",
+      "actor": "Pillar#",
+      "layout": "horizontal",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 1,
+      "objective": "Pillar",
+      "actor": "Pillar",
+      "layout": "prose",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 1,
+      "objective": "Pillar",
+      "actor": "Pillar",
+      "layout": "heading",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 1,
+      "objective": "Pillar",
+      "actor": "Pillar",
+      "layout": "vertical",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 1,
+      "objective": "Pillar",
+      "actor": "Pillar",
+      "layout": "horizontal",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 2,
+      "objective": "Stage++",
+      "actor": "Stage++",
+      "layout": "prose",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 2,
+      "objective": "Stage++",
+      "actor": "Stage++",
+      "layout": "heading",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 2,
+      "objective": "Stage++",
+      "actor": "Stage++",
+      "layout": "vertical",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 2,
+      "objective": "Stage++",
+      "actor": "Stage++",
+      "layout": "horizontal",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 2,
+      "objective": "Stage++",
+      "actor": "Stage+",
+      "layout": "prose",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 2,
+      "objective": "Stage++",
+      "actor": "Stage+",
+      "layout": "heading",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 2,
+      "objective": "Stage++",
+      "actor": "Stage+",
+      "layout": "vertical",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 2,
+      "objective": "Stage++",
+      "actor": "Stage+",
+      "layout": "horizontal",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 2,
+      "objective": "Stage+",
+      "actor": "Stage++",
+      "layout": "prose",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 2,
+      "objective": "Stage+",
+      "actor": "Stage++",
+      "layout": "heading",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 2,
+      "objective": "Stage+",
+      "actor": "Stage++",
+      "layout": "vertical",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 2,
+      "objective": "Stage+",
+      "actor": "Stage++",
+      "layout": "horizontal",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 2,
+      "objective": "Stage+",
+      "actor": "Stage+",
+      "layout": "prose",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 2,
+      "objective": "Stage+",
+      "actor": "Stage+",
+      "layout": "heading",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 2,
+      "objective": "Stage+",
+      "actor": "Stage+",
+      "layout": "vertical",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 2,
+      "objective": "Stage+",
+      "actor": "Stage+",
+      "layout": "horizontal",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 3,
+      "objective": "Beacon.NET",
+      "actor": "Beacon.NET",
+      "layout": "prose",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 3,
+      "objective": "Beacon.NET",
+      "actor": "Beacon.NET",
+      "layout": "heading",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 3,
+      "objective": "Beacon.NET",
+      "actor": "Beacon.NET",
+      "layout": "vertical",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 3,
+      "objective": "Beacon.NET",
+      "actor": "Beacon.NET",
+      "layout": "horizontal",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 3,
+      "objective": "Beacon.NET",
+      "actor": "Beacon NET",
+      "layout": "prose",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 3,
+      "objective": "Beacon.NET",
+      "actor": "Beacon NET",
+      "layout": "heading",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 3,
+      "objective": "Beacon.NET",
+      "actor": "Beacon NET",
+      "layout": "vertical",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 3,
+      "objective": "Beacon.NET",
+      "actor": "Beacon NET",
+      "layout": "horizontal",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 3,
+      "objective": "Beacon NET",
+      "actor": "Beacon.NET",
+      "layout": "prose",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 3,
+      "objective": "Beacon NET",
+      "actor": "Beacon.NET",
+      "layout": "heading",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 3,
+      "objective": "Beacon NET",
+      "actor": "Beacon.NET",
+      "layout": "vertical",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 3,
+      "objective": "Beacon NET",
+      "actor": "Beacon.NET",
+      "layout": "horizontal",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 3,
+      "objective": "Beacon NET",
+      "actor": "Beacon NET",
+      "layout": "prose",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 3,
+      "objective": "Beacon NET",
+      "actor": "Beacon NET",
+      "layout": "heading",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 3,
+      "objective": "Beacon NET",
+      "actor": "Beacon NET",
+      "layout": "vertical",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 3,
+      "objective": "Beacon NET",
+      "actor": "Beacon NET",
+      "layout": "horizontal",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 4,
+      "objective": ".NET Toolbox",
+      "actor": ".NET Toolbox",
+      "layout": "prose",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 4,
+      "objective": ".NET Toolbox",
+      "actor": ".NET Toolbox",
+      "layout": "heading",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 4,
+      "objective": ".NET Toolbox",
+      "actor": ".NET Toolbox",
+      "layout": "vertical",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 4,
+      "objective": ".NET Toolbox",
+      "actor": ".NET Toolbox",
+      "layout": "horizontal",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 4,
+      "objective": ".NET Toolbox",
+      "actor": "NET Toolbox",
+      "layout": "prose",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 4,
+      "objective": ".NET Toolbox",
+      "actor": "NET Toolbox",
+      "layout": "heading",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 4,
+      "objective": ".NET Toolbox",
+      "actor": "NET Toolbox",
+      "layout": "vertical",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 4,
+      "objective": ".NET Toolbox",
+      "actor": "NET Toolbox",
+      "layout": "horizontal",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 4,
+      "objective": "NET Toolbox",
+      "actor": ".NET Toolbox",
+      "layout": "prose",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 4,
+      "objective": "NET Toolbox",
+      "actor": ".NET Toolbox",
+      "layout": "heading",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 4,
+      "objective": "NET Toolbox",
+      "actor": ".NET Toolbox",
+      "layout": "vertical",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 4,
+      "objective": "NET Toolbox",
+      "actor": ".NET Toolbox",
+      "layout": "horizontal",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 4,
+      "objective": "NET Toolbox",
+      "actor": "NET Toolbox",
+      "layout": "prose",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 4,
+      "objective": "NET Toolbox",
+      "actor": "NET Toolbox",
+      "layout": "heading",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 4,
+      "objective": "NET Toolbox",
+      "actor": "NET Toolbox",
+      "layout": "vertical",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 4,
+      "objective": "NET Toolbox",
+      "actor": "NET Toolbox",
+      "layout": "horizontal",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 5,
+      "objective": "A.B. Optical",
+      "actor": "A.B. Optical",
+      "layout": "prose",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 5,
+      "objective": "A.B. Optical",
+      "actor": "A.B. Optical",
+      "layout": "heading",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 5,
+      "objective": "A.B. Optical",
+      "actor": "A.B. Optical",
+      "layout": "vertical",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 5,
+      "objective": "A.B. Optical",
+      "actor": "A.B. Optical",
+      "layout": "horizontal",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 5,
+      "objective": "A.B. Optical",
+      "actor": "AB Optical",
+      "layout": "prose",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 5,
+      "objective": "A.B. Optical",
+      "actor": "AB Optical",
+      "layout": "heading",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 5,
+      "objective": "A.B. Optical",
+      "actor": "AB Optical",
+      "layout": "vertical",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 5,
+      "objective": "A.B. Optical",
+      "actor": "AB Optical",
+      "layout": "horizontal",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 5,
+      "objective": "AB Optical",
+      "actor": "A.B. Optical",
+      "layout": "prose",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 5,
+      "objective": "AB Optical",
+      "actor": "A.B. Optical",
+      "layout": "heading",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 5,
+      "objective": "AB Optical",
+      "actor": "A.B. Optical",
+      "layout": "vertical",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 5,
+      "objective": "AB Optical",
+      "actor": "A.B. Optical",
+      "layout": "horizontal",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 5,
+      "objective": "AB Optical",
+      "actor": "AB Optical",
+      "layout": "prose",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 5,
+      "objective": "AB Optical",
+      "actor": "AB Optical",
+      "layout": "heading",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 5,
+      "objective": "AB Optical",
+      "actor": "AB Optical",
+      "layout": "vertical",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 5,
+      "objective": "AB Optical",
+      "actor": "AB Optical",
+      "layout": "horizontal",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 6,
+      "objective": "Stone Lab",
+      "actor": "Stone Lab",
+      "layout": "prose",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 6,
+      "objective": "Stone Lab",
+      "actor": "Stone Lab",
+      "layout": "heading",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 6,
+      "objective": "Stone Lab",
+      "actor": "Stone Lab",
+      "layout": "vertical",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 6,
+      "objective": "Stone Lab",
+      "actor": "Stone Lab",
+      "layout": "horizontal",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 6,
+      "objective": "Stone Lab",
+      "actor": "Stone Labs",
+      "layout": "prose",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 6,
+      "objective": "Stone Lab",
+      "actor": "Stone Labs",
+      "layout": "heading",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 6,
+      "objective": "Stone Lab",
+      "actor": "Stone Labs",
+      "layout": "vertical",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 6,
+      "objective": "Stone Lab",
+      "actor": "Stone Labs",
+      "layout": "horizontal",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 6,
+      "objective": "Stone Labs",
+      "actor": "Stone Lab",
+      "layout": "prose",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 6,
+      "objective": "Stone Labs",
+      "actor": "Stone Lab",
+      "layout": "heading",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 6,
+      "objective": "Stone Labs",
+      "actor": "Stone Lab",
+      "layout": "vertical",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 6,
+      "objective": "Stone Labs",
+      "actor": "Stone Lab",
+      "layout": "horizontal",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 6,
+      "objective": "Stone Labs",
+      "actor": "Stone Labs",
+      "layout": "prose",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 6,
+      "objective": "Stone Labs",
+      "actor": "Stone Labs",
+      "layout": "heading",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 6,
+      "objective": "Stone Labs",
+      "actor": "Stone Labs",
+      "layout": "vertical",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 6,
+      "objective": "Stone Labs",
+      "actor": "Stone Labs",
+      "layout": "horizontal",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 7,
+      "objective": "A-40",
+      "actor": "A-40",
+      "layout": "prose",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 7,
+      "objective": "A-40",
+      "actor": "A-40",
+      "layout": "heading",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 7,
+      "objective": "A-40",
+      "actor": "A-40",
+      "layout": "vertical",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 7,
+      "objective": "A-40",
+      "actor": "A-40",
+      "layout": "horizontal",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 7,
+      "objective": "A-40",
+      "actor": "A 40",
+      "layout": "prose",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 7,
+      "objective": "A-40",
+      "actor": "A 40",
+      "layout": "heading",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 7,
+      "objective": "A-40",
+      "actor": "A 40",
+      "layout": "vertical",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 7,
+      "objective": "A-40",
+      "actor": "A 40",
+      "layout": "horizontal",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 7,
+      "objective": "A 40",
+      "actor": "A-40",
+      "layout": "prose",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 7,
+      "objective": "A 40",
+      "actor": "A-40",
+      "layout": "heading",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 7,
+      "objective": "A 40",
+      "actor": "A-40",
+      "layout": "vertical",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 7,
+      "objective": "A 40",
+      "actor": "A-40",
+      "layout": "horizontal",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 7,
+      "objective": "A 40",
+      "actor": "A 40",
+      "layout": "prose",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 7,
+      "objective": "A 40",
+      "actor": "A 40",
+      "layout": "heading",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 7,
+      "objective": "A 40",
+      "actor": "A 40",
+      "layout": "vertical",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 7,
+      "objective": "A 40",
+      "actor": "A 40",
+      "layout": "horizontal",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 8,
+      "objective": "Dart 3.5",
+      "actor": "Dart 3.5",
+      "layout": "prose",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 8,
+      "objective": "Dart 3.5",
+      "actor": "Dart 3.5",
+      "layout": "heading",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 8,
+      "objective": "Dart 3.5",
+      "actor": "Dart 3.5",
+      "layout": "vertical",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 8,
+      "objective": "Dart 3.5",
+      "actor": "Dart 3.5",
+      "layout": "horizontal",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 8,
+      "objective": "Dart 3.5",
+      "actor": "Dart 3.50",
+      "layout": "prose",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 8,
+      "objective": "Dart 3.5",
+      "actor": "Dart 3.50",
+      "layout": "heading",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 8,
+      "objective": "Dart 3.5",
+      "actor": "Dart 3.50",
+      "layout": "vertical",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 8,
+      "objective": "Dart 3.5",
+      "actor": "Dart 3.50",
+      "layout": "horizontal",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 8,
+      "objective": "Dart 3.50",
+      "actor": "Dart 3.5",
+      "layout": "prose",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 8,
+      "objective": "Dart 3.50",
+      "actor": "Dart 3.5",
+      "layout": "heading",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 8,
+      "objective": "Dart 3.50",
+      "actor": "Dart 3.5",
+      "layout": "vertical",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 8,
+      "objective": "Dart 3.50",
+      "actor": "Dart 3.5",
+      "layout": "horizontal",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 8,
+      "objective": "Dart 3.50",
+      "actor": "Dart 3.50",
+      "layout": "prose",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 8,
+      "objective": "Dart 3.50",
+      "actor": "Dart 3.50",
+      "layout": "heading",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 8,
+      "objective": "Dart 3.50",
+      "actor": "Dart 3.50",
+      "layout": "vertical",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 8,
+      "objective": "Dart 3.50",
+      "actor": "Dart 3.50",
+      "layout": "horizontal",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 9,
+      "objective": "Tide 9",
+      "actor": "Tide 9",
+      "layout": "prose",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 9,
+      "objective": "Tide 9",
+      "actor": "Tide 9",
+      "layout": "heading",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 9,
+      "objective": "Tide 9",
+      "actor": "Tide 9",
+      "layout": "vertical",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 9,
+      "objective": "Tide 9",
+      "actor": "Tide 9",
+      "layout": "horizontal",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 9,
+      "objective": "Tide 9",
+      "actor": "Tide",
+      "layout": "prose",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 9,
+      "objective": "Tide 9",
+      "actor": "Tide",
+      "layout": "heading",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 9,
+      "objective": "Tide 9",
+      "actor": "Tide",
+      "layout": "vertical",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 9,
+      "objective": "Tide 9",
+      "actor": "Tide",
+      "layout": "horizontal",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 9,
+      "objective": "Tide",
+      "actor": "Tide 9",
+      "layout": "prose",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 9,
+      "objective": "Tide",
+      "actor": "Tide 9",
+      "layout": "heading",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 9,
+      "objective": "Tide",
+      "actor": "Tide 9",
+      "layout": "vertical",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 9,
+      "objective": "Tide",
+      "actor": "Tide 9",
+      "layout": "horizontal",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 9,
+      "objective": "Tide",
+      "actor": "Tide",
+      "layout": "prose",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 9,
+      "objective": "Tide",
+      "actor": "Tide",
+      "layout": "heading",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 9,
+      "objective": "Tide",
+      "actor": "Tide",
+      "layout": "vertical",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 9,
+      "objective": "Tide",
+      "actor": "Tide",
+      "layout": "horizontal",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 10,
+      "objective": "D&M",
+      "actor": "D&M",
+      "layout": "prose",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 10,
+      "objective": "D&M",
+      "actor": "D&M",
+      "layout": "heading",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 10,
+      "objective": "D&M",
+      "actor": "D&M",
+      "layout": "vertical",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 10,
+      "objective": "D&M",
+      "actor": "D&M",
+      "layout": "horizontal",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 10,
+      "objective": "D&M",
+      "actor": "D M",
+      "layout": "prose",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 10,
+      "objective": "D&M",
+      "actor": "D M",
+      "layout": "heading",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 10,
+      "objective": "D&M",
+      "actor": "D M",
+      "layout": "vertical",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 10,
+      "objective": "D&M",
+      "actor": "D M",
+      "layout": "horizontal",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 10,
+      "objective": "D M",
+      "actor": "D&M",
+      "layout": "prose",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 10,
+      "objective": "D M",
+      "actor": "D&M",
+      "layout": "heading",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 10,
+      "objective": "D M",
+      "actor": "D&M",
+      "layout": "vertical",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 10,
+      "objective": "D M",
+      "actor": "D&M",
+      "layout": "horizontal",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 10,
+      "objective": "D M",
+      "actor": "D M",
+      "layout": "prose",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 10,
+      "objective": "D M",
+      "actor": "D M",
+      "layout": "heading",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 10,
+      "objective": "D M",
+      "actor": "D M",
+      "layout": "vertical",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 10,
+      "objective": "D M",
+      "actor": "D M",
+      "layout": "horizontal",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 11,
+      "objective": "Beacon (Large)",
+      "actor": "Beacon (Large)",
+      "layout": "prose",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 11,
+      "objective": "Beacon (Large)",
+      "actor": "Beacon (Large)",
+      "layout": "heading",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 11,
+      "objective": "Beacon (Large)",
+      "actor": "Beacon (Large)",
+      "layout": "vertical",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 11,
+      "objective": "Beacon (Large)",
+      "actor": "Beacon (Large)",
+      "layout": "horizontal",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 11,
+      "objective": "Beacon (Large)",
+      "actor": "Beacon",
+      "layout": "prose",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 11,
+      "objective": "Beacon (Large)",
+      "actor": "Beacon",
+      "layout": "heading",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 11,
+      "objective": "Beacon (Large)",
+      "actor": "Beacon",
+      "layout": "vertical",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 11,
+      "objective": "Beacon (Large)",
+      "actor": "Beacon",
+      "layout": "horizontal",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 11,
+      "objective": "Beacon",
+      "actor": "Beacon (Large)",
+      "layout": "prose",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 11,
+      "objective": "Beacon",
+      "actor": "Beacon (Large)",
+      "layout": "heading",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 11,
+      "objective": "Beacon",
+      "actor": "Beacon (Large)",
+      "layout": "vertical",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 11,
+      "objective": "Beacon",
+      "actor": "Beacon (Large)",
+      "layout": "horizontal",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "pair": 11,
+      "objective": "Beacon",
+      "actor": "Beacon",
+      "layout": "prose",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 11,
+      "objective": "Beacon",
+      "actor": "Beacon",
+      "layout": "heading",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 11,
+      "objective": "Beacon",
+      "actor": "Beacon",
+      "layout": "vertical",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "pair": 11,
+      "objective": "Beacon",
+      "actor": "Beacon",
+      "layout": "horizontal",
+      "expected": true,
+      "gaps": []
+    }
+  ],
+  "details": [
+    {
+      "objective": "What is the measured mass of the North bowl?",
+      "quote": "The measured mass of the North bowl is 7 kg.",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "objective": "What is the mass of the North bowl?",
+      "quote": "The measured mass of the North bowl is 7 kg.",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "objective": "What is the mass of the North bowl?",
+      "quote": "The measured mass of the North bowl lid is 7 kg.",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "objective": "Give the rate of the East plan.",
+      "quote": "The East plan rate is 9 percent.",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "objective": "Give the rate of the East plan.",
+      "quote": "The East plan shipping rate is 9 percent.",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "objective": "Show the width and depth of the Blue crate.",
+      "quote": "The Blue crate is 7 cm wide and 3 cm deep.",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "objective": "Show the width and depth of the Blue crate.",
+      "quote": "The Blue crate is 7 cm wide and 3 cm high.",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "objective": "Show the width and depth of the Blue crate.",
+      "quote": "The Blue crate is 7 cm wide and 3 kg deep.",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "objective": "What is the altitude of Green Peak?",
+      "quote": "The altitude of Green Peak is 700 kg.",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "objective": "What is the elevation of Green Peak?",
+      "quote": "The elevation of Green Peak is 700 kg.",
+      "expected": false,
+      "gaps": [
+        "question_focus"
+      ]
+    },
+    {
+      "objective": "What is the elevation of Green Peak?",
+      "quote": "The elevation of Green Peak is 700 m.",
+      "expected": true,
+      "gaps": []
+    },
+    {
+      "objective": "Check the brochure then state the price of the Lake 2.",
+      "quote": "The Lake 2 costs €17.",
+      "expected": true,
+      "gaps": [
+        "question_focus"
+      ]
+    }
+  ]
+}

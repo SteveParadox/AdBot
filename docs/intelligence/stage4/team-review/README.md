@@ -2,6 +2,8 @@
 
 **Keep parallel dispatch opt-in.** The stronger comparison checks run in both modes. The parent owns the plan, permissions, browser, model calls, database writes and publication. The specialist checks are local deterministic functions working with projections of one authorized task. Their agreement cannot provide a second factual source. This study measures an optimistic proposal under adversarial review. It does not measure autonomous discovery or general Stage 4 completion.
 
+The [subject and unit follow-up](SUBJECTS.md) tests whether a correct quotation belongs to the requested item. It covers identifiers, attributes, billing periods, table ownership and the difference between a retained proposal and a verified completion.
+
 ## What changes a verdict
 
 * The analyst requires two compatible measured actors for a derived direction, absolute change, percentage or percentage-point difference. It checks the predicate, attribute, ordered names, unit, denominator, tense and condition before exact arithmetic. A declared subject can have an abbreviated observation only under its own rendered heading. Page titles, query hints and unrelated table headings confer no such authority.
