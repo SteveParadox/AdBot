@@ -65,6 +65,16 @@ it("summarizes roles, disputed citations, recovered work and historical evaluati
   expect(html).not.toContain("private-");
 });
 
+it("describes an independent objection to a comparison input", () => {
+  const disputed = {...assessment, review: {mode: "paired" as const, assertions: 1, observations: 3,
+    roles: ["analyst", "critic", "reconciler"], disputed: true, vetoes: 1,
+    findings: [{role: "reconciler", claim: 1, problem: "disputed_operand", evidence: ["source-3"]}]}};
+  const html = renderToStaticMarkup(<DecisionRecord assessment={disputed} outcome={verdict(disputed)}/>);
+  expect(html).toContain("checks both comparison inputs against other observations");
+  expect(html).toContain("disputed operand · source-3");
+  expect(html).toContain("unresolved");
+});
+
 it("displays capability routing without inventing historical ratings", () => {
   const html = renderToStaticMarkup(<DecisionRecord assessment={{...assessment,
     routing: {source: "capability", eligible_deployments: 1, local_only: true}}}/>);

@@ -14,6 +14,7 @@ const responsibilities = new Map([
   ["analyst", "checks support in cited passages"],
   ["critic", "checks for conflicting observations"],
   ["researcher", "checks attribution of numerical claims"],
+  ["reconciler", "checks both comparison inputs against other observations"],
 ]);
 
 function EvidenceReview({ review }: {review: Review}) {

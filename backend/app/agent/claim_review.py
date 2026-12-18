@@ -13,6 +13,7 @@ from types import MappingProxyType
 from ..config import settings
 from ..research.graph import Observations, cited_measurements, subject_supported
 from ..research.integrity import quoted_support
+from ..research.operands import depends_on_operands, disputed_inputs
 from ..research.statements import record_supported
 from .coordination import VERSION, dispatch, reserve as reserve
 from .field_review import FieldReview
@@ -90,6 +91,26 @@ def investigate(assertions, excerpts, index, checkpoint=None):
     return findings
 
 
+def reconcile_operands(dependencies, excerpts, contrary, checkpoint=None):
+    """The original operands and an index query suffice, without a proposed conclusion."""
+    findings, cache = [], {}
+    query = partial(contrary, checkpoint=checkpoint)
+    for number, references in dependencies:
+        conflicts = disputed_inputs(references, excerpts, query, cache, checkpoint)
+        if conflicts:
+            findings.append(Finding("reconciler", number, "disputed_operand", tuple(conflicts)))
+    return findings
+
+
+def _feedback(findings):
+    # Keep every specialist report in the receipt. A second view of the
+    # same opposing observation gives the planner no additional evidence.
+    specific = {(issue.claim, frozenset(issue.evidence)) for issue in findings
+                if issue.role in {"researcher", "reconciler"}}
+    return [f"{issue.problem} for claim {issue.claim}" for issue in findings
+            if issue.role != "critic" or (issue.claim, frozenset(issue.evidence)) not in specific]
+
+
 def delegate_review(assertions, observations, enabled=True):
     # Small submissions pay more for coordination than for both checks.
     # Retain the same checks in either path. No child can authorize execution.
@@ -148,8 +169,14 @@ async def review(runner, claims, verification, claim_checks, evidence, subjects=
         counterevidence = _Counterevidence(observations, evidence, assertions)
         calls = {"analyst": partial(analyze, assertions, excerpts, tuple(subjects), factual),
                  "critic": partial(challenge, statements, counterevidence)}
+        dependent = dict(assignment.operands)
         if "researcher" in assignment.roles:
-            calls["researcher"] = partial(investigate, assertions, excerpts, counterevidence)
+            ordinary = tuple(item for item in assertions if item.number not in dependent)
+            selected = MappingProxyType({k: excerpts[k] for item in ordinary for k in item.references})
+            calls["researcher"] = partial(investigate, ordinary, selected, counterevidence)
+        if dependent:
+            inputs = MappingProxyType({key: excerpts[key] for refs in dependent.values() for key in refs})
+            calls["reconciler"] = partial(reconcile_operands, assignment.operands, inputs, counterevidence.contrary)
         reports, usage = await dispatch(runner, assignment, binding, calls, parallel=parallel)
         if (assignment.binding(claims, verification, evidence) != binding
                 or (attached and not _current(runner.memory.get("evidence", []), evidence))):
@@ -163,7 +190,7 @@ async def review(runner, claims, verification, claim_checks, evidence, subjects=
     # A fabricated assertion contradicting its sole citation does not make
     # the source disputed. Require two different observed statements.
     unsupported = {item.claim for item in findings if item.role == "analyst"}
-    if any(item.role in {"critic", "researcher"} and item.claim not in unsupported for item in findings):
+    if any(item.role in {"critic", "researcher", "reconciler"} and item.claim not in unsupported for item in findings):
         # A general objective verdict cannot overrule a specific contradiction.
         # Invalidate earlier positive summaries, keeping the original observations.
         runner.memory.pop("research_partial", None)
@@ -178,7 +205,7 @@ async def review(runner, claims, verification, claim_checks, evidence, subjects=
         name = f"Claim {issue.claim}: {claims[issue.claim - 1].text}"
         if name in checked:
             checked[name].met = False
-    return [f"{issue.problem} for claim {issue.claim}" for issue in findings]
+    return _feedback(findings)
 
 
 def completion_digest(result):
@@ -217,11 +244,14 @@ def _recheck_legacy(claims, stored, *, verbatim_only):
                               or " ".join(item["text"].split()) != " ".join(stored[refs[0]]["quote"].split())):
             return False
         assertions.append(Assertion(number, item["text"], refs))
-    counterevidence = _Counterevidence(tuple((key, row["quote"]) for key, row in stored.items()), stored, assertions)
+    observations = tuple((key, row["quote"]) for key, row in stored.items())
+    counterevidence = _Counterevidence(observations, stored, assertions)
     excerpts = {ref: stored[ref]["quote"] for item in assertions for ref in item.references}
+    assignment = Review(tuple(assertions), observations, (), True)
     return (not analyze(assertions, excerpts, ())
             and not challenge(((item.number, item.text) for item in assertions), counterevidence)
-            and not investigate(assertions, excerpts, counterevidence))
+            and not investigate(assertions, excerpts, counterevidence)
+            and not reconcile_operands(assignment.operands, excerpts, counterevidence.contrary))
 
 
 def _reviewed(claims, memory, stored, verification):
@@ -236,6 +266,10 @@ def _reviewed(claims, memory, stored, verification):
     if review["version"] == 1 and "review_stamp" not in memory:
         return (review.get("observations") == len(stored)
                 and _recheck_legacy(claims, stored, verbatim_only=False))
+    if len(stored) > 2 and "reconciler" not in review.get("roles", []):
+        quotes = {key: row["quote"] for key, row in stored.items()}
+        if any(depends_on_operands(c["text"], tuple(dict.fromkeys(c["evidence_ids"])), quotes) for c in claims):
+            return False
     return (review.get("version") == VERSION and memory.get("review_stamp") == digest(review)
             and review.get("verifier") == digest(verification)
             and review.get("publication") == publication(

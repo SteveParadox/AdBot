@@ -4,6 +4,7 @@ import hashlib
 import json
 
 from ..research.integrity import quantities
+from ..research.operands import depends_on_operands
 
 
 def digest(value):
@@ -53,6 +54,7 @@ PROBLEMS = {
     "analyst": "unsupported_detail",
     "critic": "conflicting_observation",
     "researcher": "disputed_attribution",
+    "reconciler": "disputed_operand",
 }
 
 
@@ -63,27 +65,33 @@ class Review:
     subjects: tuple[str, ...]
     factual: bool
     roles: tuple[str, ...] = field(init=False)
+    operands: tuple[tuple[int, tuple[str, ...]], ...] = field(init=False)
 
     def __post_init__(self):
         # The same numerical assertion needs the same counterevidence
         # check on any route and regardless of how many sources cite it.
         quotes = dict(self.observations)
         roles = ("analyst", "critic")
+        operands = {item.number: item.references for item in self.assertions
+                    if len(quotes) > 2 and depends_on_operands(item.text, item.references, quotes)}
+        object.__setattr__(self, "operands", tuple(operands.items()))
         # Literal mismatches are already checked by the analyst. A long
         # passage goes straight to the metered review, never parsed here.
         for item in self.assertions:
+            if item.number in operands:
+                continue  # The reconciler already checks both cited measurements in full.
             values = quantities(item.text)
             if values and any(item.text != quotes[key] and
                               (len(quotes[key]) > 256 or values.intersection(quantities(quotes[key])))
                               for key in item.references):
                 roles += ("researcher",)
                 break
-        object.__setattr__(self, "roles", roles)
+        object.__setattr__(self, "roles", roles + (("reconciler",) if operands else ()))
 
     def binding(self, claims, verification, evidence):
         """Recompute after asynchronous work to detect changed inputs, including source provenance."""
         return digest([
-            self.roles, self.factual, self.subjects, verification.model_dump(),
+            self.roles, self.operands, self.factual, self.subjects, verification.model_dump(),
             [(item.number, item.text, item.references, item.record_subjects) for item in self.assertions],
             [(claim.text, claim.evidence_ids) for claim in claims],
             [(key, row.get("id"), provenance(row)) for key, row in evidence.items()],
@@ -96,13 +104,17 @@ class Review:
         if role not in self.roles or type(findings) is not list or len(findings) > len(numbers):
             raise ValueError("Invalid specialist response")
         checked = {}
+        dependent = dict(self.operands)
         for issue in findings:
             if (type(issue) is not Finding or issue.role != role or issue.problem != PROBLEMS[role]
                     or type(issue.claim) is not int or issue.claim not in numbers or issue.claim in checked
                     or type(issue.evidence) is not tuple or not 1 <= len(issue.evidence) <= 20
                     or any(type(ref) is not str or ref not in index for ref in issue.evidence)
                     or len(set(issue.evidence)) != len(issue.evidence)
-                    or (role == "analyst" and issue.evidence != numbers[issue.claim])):
+                    or (role == "analyst" and issue.evidence != numbers[issue.claim])
+                    or (role == "researcher" and issue.claim in dependent)
+                    or (role == "reconciler" and (issue.claim not in dependent
+                        or set(issue.evidence).intersection(dependent[issue.claim])))):
                 raise ValueError("Unbound specialist finding")
             checked[issue.claim] = [index[key] for key in issue.evidence]
         return [checked.get(item.number, []) for item in self.assertions]
