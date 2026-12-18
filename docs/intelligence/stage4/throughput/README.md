@@ -31,6 +31,25 @@ The [paired measurements](paired.jsonl) and [replay](paired.summary.json) use ma
 
 Across these normal queues, SQL volume rose from 23,366 to 27,215 statements. Recorded worker and child CPU totaled 98.62 and 95.30 seconds. The largest sampled sum of worker RSS rose from 201.8 to 210.2 MiB, excluding browser descendants. The integration drained some queues more slowly, including the two-worker burst. The independent interventions below separate specific mechanisms from the larger integration.
 
+## Waking the scheduler after a local completion
+
+The [scheduler-only comparison](refill.jsonl) and [summary](refill.summary.json) start again from `1b994f5` and apply just `8aec5bfab291ea9141c375401d5bd74598a5a07e`. Both revisions verified all 280 deliveries and passed every queue, browser, ownership and file check. The comparison held Redis disabled. The later listener correction affects the Redis path only.
+
+| Load | Processes and slots | Before jobs/s | After jobs/s | Before median / p95 | After median / p95 |
+|---|---|---:|---:|---:|---:|
+| Burst | 1:1 | 1.745 | 3.709 | 5.017 / 8.844 | 2.409 / 5.962 |
+| Burst | 1:2 | 2.436 | 5.091 | 4.203 / 7.036 | 2.039 / 4.073 |
+| Burst | 1:4 | 2.285 | 4.082 | 4.839 / 8.255 | 2.516 / 4.891 |
+| Burst | 2:2 | 3.099 | 3.989 | 3.261 / 5.495 | 2.697 / 4.626 |
+| Mixed | 1:1 | 0.700 | 0.905 | 20.773 / 30.079 | 17.348 / 23.419 |
+| Mixed | 1:2 | 0.990 | 0.942 | 8.560 / 18.257 | 5.810 / 18.305 |
+| Mixed | 1:4 | 0.905 | 0.909 | 4.383 / 19.861 | 7.041 / 19.736 |
+| Mixed | 2:2 | 1.086 | 1.218 | 8.354 / 15.900 | 2.792 / 20.687 |
+
+The most direct signal is the gap from a terminal event to the next start with one slot. Across 30 burst gaps the median fell from 441.5 to 43.0 ms, with p95 falling from 508.9 to 139.8 ms. Across 36 mixed gaps the median fell from 429.7 to 49.9 ms and p95 from 829.4 to 151.5 ms. Each round showed shorter median gaps. Occupancy rose from 20.2% to 50.6% for the one-slot burst and from 66.2% to 87.7% for the one-slot mixed queue.
+
+Across all 16 batches per revision the estimated spare time with a distinct ready domain fell from 99.77 to 27.91 slot-seconds. Total worker CPU was 89.19 and 84.85 seconds, and maximum sampled worker RSS was 188.5 and 188.0 MiB. Rechecking the queue after completions increased observed SQL traffic from 26,028 to 26,674 statements. Mixed throughput at 1:2 fell, median latency at 1:4 rose and two-worker mixed p95 rose. The study gives no uniform improvement across browser loads. Differences between repeated measurements of the same revision also show substantial host variation.
+
 ## Contended queue
 
 [Raw prefixes](backlog.jsonl), [reverse-order comparison](backlog-after.jsonl) and [protocol](BACKLOG.md). The same 16 queue states each check selection, held leases, holder renewal, running jobs and remaining backlog. Main, the initial integration, `3162cc1d17b794c1d19009965f5082fb39a24f67` and the queue-only correction `56f5dd4d4bc31c5fa9654ae7cdb86df2511e0fa7` each scored 80/80 per trial. The reverse-order comparison below uses the same scheduler and file recovery logic on both revisions. It measures a single attempted claim in each state.

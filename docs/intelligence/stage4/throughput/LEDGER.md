@@ -61,3 +61,8 @@ To reproduce the two failures, copy `tests/test_worker_refill.py` from `fed13905
 python -m pytest -q --tb=short -m 'not browser' \
   tests/test_worker_refill.py::test_empty_redis_reply_just_after_sql_fallback_does_not_repoll
 ~~~
+
+## Recorded follow-up measurements
+
+* 06:30–06:45 UTC, one uninterrupted 32-trial [scheduler comparison](refill.jsonl) finished after the reconnect. All 560 normal deliveries passed. The unchanged primary grader and supplemental replay rejected all 22 mutated observations and both malformed records. Median one-slot gaps fell in each load and run order. Mixed results were uneven at higher concurrency. The [report](README.md) lists every setting.
+* 06:44 UTC, `da8bd6d5e27b8c44d423b8024f4cd86b8a2f9578` added an archive check for missing profiles, missing repetitions, reordered revisions, mismatched application trees and summary differences. The primary grader and load fixture remained unchanged.
