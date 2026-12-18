@@ -62,41 +62,51 @@ def _statements(text):
                 # preserving time and location qualifiers.
                 frame = tuple("#" if word in OUTCOMES else word for word in words if word not in {"a", "an", "the"})
                 yield ("opposite_polarity", family, frame), positive != negated
-        period, sentence = _period_frame(sentence)
-        matches = list(NUMBER.finditer(sentence))
-        if not matches:
-            continue
-        match = matches[-1]
-        values = quantities(sentence)
-        if len(matches) > 1:
-            # Verify every omitted numeric token against the parsed owner
-            # below. Two true measurements still require separate clauses.
-            values = {(unit, value) for unit, value in values if unit}
-        if len(values) != 1:
-            continue
-        unit, value = canonical_quantity(*next(iter(values)))
-        prefix = sentence[: match.start()]
-        if unit in {"version", "date"} or unit.startswith("ambiguous_") or not unit and not COUNT.search(prefix):
-            continue
-        # Removing a leading time clause can leave a comma. The date
-        # remains mandatory in both the polarity and the measurement key.
-        lead = prefix.lstrip(" ,") if period else prefix
-        negative = bool(NEGATION.search(sentence))
-        identify = denied_frame if negative else measurement_frame
-        identity = identify(lead, sentence[match.end():], unit)
-        if len(matches) > 1 and not (identity and numbered_amount(matches, identity.subject)):
-            continue
-        if identity:
-            yield from _measured(identity, unit, value, period, negative)
-        if negative:
-            continue
-        frame = tuple("is" if word in {"equals", "equal"} else word for word in
-                      _WORDS.findall((prefix + " # " + sentence[match.end() :]).casefold()))
-        if 3 <= len(frame) <= 48:
-            yield ("different_value", frame, unit, period), value
-            if unit.partition("/")[0] in MONEY:
-                if labels := price_label(frame):
-                    yield ("different_value", "price", labels, unit, period), value
+        period, dated = _period_frame(sentence)
+        yield from _numeric_statements(dated, period)
+        # Preserve temporal matching above. A four-digit year within an
+        # explicit product name also needs a key for that exact edition.
+        if len(period) == 4 and (date := PERIOD.search(sentence)) and date.start():
+            if not _TIME_PREFIX.search(sentence[:date.start()]):
+                yield from _numeric_statements(sentence, "", edition=True)
+
+
+def _numeric_statements(sentence, period, *, edition=False):
+    """An edition may add only a fully bound actor key, never a lexical alias."""
+    matches = list(NUMBER.finditer(sentence))
+    if not matches or edition and len(matches) < 2:
+        return
+    match = matches[-1]
+    values = quantities(sentence)
+    if len(matches) > 1:
+        # Verify every omitted numeric token against the parsed owner
+        # below. Two true measurements still require separate clauses.
+        values = {(unit, value) for unit, value in values if unit}
+    if len(values) != 1:
+        return
+    unit, value = canonical_quantity(*next(iter(values)))
+    prefix = sentence[: match.start()]
+    if unit in {"version", "date"} or unit.startswith("ambiguous_") or not unit and not COUNT.search(prefix):
+        return
+    # Removing a leading time clause can leave a comma. The date
+    # remains mandatory in both the polarity and the measurement key.
+    lead = prefix.lstrip(" ,") if period else prefix
+    negative = bool(NEGATION.search(sentence))
+    identify = denied_frame if negative else measurement_frame
+    identity = identify(lead, sentence[match.end():], unit)
+    if len(matches) > 1 and not (identity and numbered_amount(matches, identity.subject)):
+        return
+    if identity:
+        yield from _measured(identity, unit, value, period, negative)
+    if negative or edition:
+        return
+    frame = tuple("is" if word in {"equals", "equal"} else word for word in
+                  _WORDS.findall((prefix + " # " + sentence[match.end() :]).casefold()))
+    if 3 <= len(frame) <= 48:
+        yield ("different_value", frame, unit, period), value
+        if unit.partition("/")[0] in MONEY:
+            if labels := price_label(frame):
+                yield ("different_value", "price", labels, unit, period), value
 
 
 def _bound_measurement(key, heading):

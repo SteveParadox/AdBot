@@ -31,9 +31,13 @@ The data are correlated, released development diagnostics. The sample lacks inde
 
 Follow-up experiments found direct acceptance of a scalar weight stated in kilograms per day, an annual amount contradicted by a monthly prefix before a long name, and missed disagreements between a product field and “has a price of” in prose. The graph could also conflate two products differing by a symbol or omit a dispute because the product name itself contained a number. These are shared checks in both dispatch modes.
 
-The follow-up patches require a scalar unit for an unqualified physical dimension, bind a frequency through a complete price predicate, preserve dotted identifiers when splitting clauses and share property attribution across coverage and the evidence graph. The graph can discard a numeric prefix only if the entire sequence appears in the bound owner. A four-digit calendar year remains a temporal constraint in dispute lookup. A product whose edition is literally such a year can therefore miss a field-to-prose disagreement.
+The follow-up patches require a scalar unit for an unqualified physical dimension, bind a frequency through a complete price predicate, preserve dotted identifiers when splitting clauses and share property attribution across coverage and the evidence graph. The graph can discard a numeric prefix only if the entire sequence appears in the bound owner.
 
 We replayed the same 50 retrospective tests on `e522677aeef9838d43cce9cf86eee2ea73a55ad8` and `b33f69c7e7781cbb6713f3ac37c9fb9b53bc2cb4`. [Per-test outcomes](raw/subjects/qualified_checks.json) retain module hashes and test names. The scalar and rate module improved from 7/17 to 17/17 and the attribution module from 16/33 to 33/33. These are developer regression checks, with several assertions in each test. Intermediate testing caught a period split inside an abbreviation and a discrepancy between missing regex groups represented by empty strings and by nulls. Replaying the corrected graph and related measurement suites passed 437 tests with three dependency warnings.
+
+### Calendar year versus product edition
+
+At `b33f69c`, temporal matching could hide a field-to-prose disagreement for an explicitly named edition such as “Amber 2024”. Nine additional tests reproduced missed disputes. Seven controls distinguish a date qualifier or separate year from the requested product name. Another requires the old time-specific check to keep working. The final check retains the temporal interpretation and adds a dispute key for the complete literal owner only when every leading number is part of that owner. The additional key can veto publication. It does not supply a missing price. The same attribution module with these 17 controls rose from 41/50 to 50/50. This superseding module is separate from the archived 33-case version above.
 
 ## Reproduction
 

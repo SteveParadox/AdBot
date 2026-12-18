@@ -73,3 +73,33 @@ def test_disagreements_bind_the_entire_identifier(actor, other):
 ])
 def test_only_bound_identifier_digits_can_precede_the_measured_value(sentence):
     assert not conflict(sentence, owner="Vale 2")
+
+
+@pytest.mark.parametrize("actor", ["Amber 2024", "Amber 2024 Plus", "Amber (2024)"])
+@pytest.mark.parametrize("form", ["{} costs €61.", "The price of {} is €61.", "{} has a price of €61."])
+def test_literal_edition_year_can_bind_a_field_in_both_directions(actor, form):
+    quote = form.format(actor)
+    assert conflict(quote, owner=actor) == {"a": "different_value"}
+    assert not conflict(quote, owner=actor, amount="61")
+    assert not conflict(quote, owner=actor.replace("2024", "2025"))
+    assert not conflict(quote, owner="Amber")
+    amount = field_measurement(actor, "Price", ("EUR", Decimal("45.50")))
+    index = Observations({"a": {"quote": "Price €45.50"}}, field_measurement=lambda _: amount)
+    assert index.contrary(quote) == {"a": "different_value"}
+
+
+@pytest.mark.parametrize("quotation", [
+    "In 2024 Amber costs €61.", "During 2024, Amber costs €61.",
+    "Amber in 2024 costs €61.", "Amber costs €61 in 2024.", "Amber costs €61 for 2024.",
+    "Amber costs €61 on 2024-04-30.", "Amber 2024 costs €61 in 2025.",
+])
+def test_explicit_temporal_context_cannot_become_a_product_edition(quotation):
+    assert not conflict(quotation, owner="Amber 2024")
+    assert not conflict(quotation, owner="Amber")
+
+
+def test_additional_literal_identity_preserves_the_original_period_check():
+    index = Observations({"a": {"quote": "Amber 2024 costs €61."}})
+    assert index.contrary("Amber costs €45 in 2024.")
+    assert not index.contrary("Amber costs €45 in 2025.")
+    assert not index.contrary("Amber costs €45.")
