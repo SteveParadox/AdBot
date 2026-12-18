@@ -1,0 +1,318 @@
+{
+  "native_challenge": {
+    "changes": [
+      {
+        "from": "match",
+        "id": "same_0_after",
+        "methods": [
+          "direct",
+          "conflict"
+        ],
+        "to": "unknown"
+      },
+      {
+        "from": "match",
+        "id": "same_0_before",
+        "methods": [
+          "direct",
+          "conflict"
+        ],
+        "to": "unknown"
+      },
+      {
+        "from": "match",
+        "id": "same_1_after",
+        "methods": [
+          "direct",
+          "conflict"
+        ],
+        "to": "unknown"
+      },
+      {
+        "from": "match",
+        "id": "same_1_before",
+        "methods": [
+          "direct",
+          "conflict"
+        ],
+        "to": "unknown"
+      },
+      {
+        "from": "match",
+        "id": "same_2_after",
+        "methods": [
+          "direct",
+          "conflict"
+        ],
+        "to": "unknown"
+      },
+      {
+        "from": "match",
+        "id": "same_2_before",
+        "methods": [
+          "direct",
+          "conflict"
+        ],
+        "to": "unknown"
+      },
+      {
+        "from": "match",
+        "id": "same_3_after",
+        "methods": [
+          "direct",
+          "conflict"
+        ],
+        "to": "unknown"
+      },
+      {
+        "from": "match",
+        "id": "same_3_before",
+        "methods": [
+          "direct",
+          "conflict"
+        ],
+        "to": "unknown"
+      },
+      {
+        "from": "unknown",
+        "id": "different_1_after",
+        "methods": [
+          "conflict",
+          "direct"
+        ],
+        "to": "match"
+      },
+      {
+        "from": "unknown",
+        "id": "different_1_before",
+        "methods": [
+          "conflict",
+          "direct"
+        ],
+        "to": "match"
+      },
+      {
+        "from": "unknown",
+        "id": "different_2_after",
+        "methods": [
+          "conflict",
+          "direct"
+        ],
+        "to": "match"
+      },
+      {
+        "from": "unknown",
+        "id": "different_2_before",
+        "methods": [
+          "conflict",
+          "direct"
+        ],
+        "to": "match"
+      },
+      {
+        "from": "unknown",
+        "id": "different_3_after",
+        "methods": [
+          "conflict",
+          "direct"
+        ],
+        "to": "match"
+      },
+      {
+        "from": "unknown",
+        "id": "different_3_before",
+        "methods": [
+          "conflict",
+          "direct"
+        ],
+        "to": "match"
+      }
+    ],
+    "r14": {
+      "cpu_s": 26.223510067000003,
+      "different": {
+        "match": 4,
+        "nonmatch": 0,
+        "unavailable": 0,
+        "unknown": 6
+      },
+      "elapsed_s": 39.11279778899916,
+      "peak_rss_kib": 887924,
+      "same": {
+        "match": 11,
+        "nonmatch": 0,
+        "unavailable": 0,
+        "unknown": 3
+      },
+      "seller": {
+        "match": 0,
+        "nonmatch": 11,
+        "unavailable": 0,
+        "unknown": 10
+      },
+      "teaching": {
+        "match": 8,
+        "nonmatch": 0,
+        "unavailable": 0,
+        "unknown": 1
+      },
+      "usage": {
+        "asset": "membership-v1-f7a8bc7dd0922b01",
+        "cache_hits": 0,
+        "cpu_ms": 25990,
+        "elapsed_ms": 38920,
+        "pairs": 162,
+        "tokens": 4501,
+        "unavailable": 0
+      }
+    },
+    "r15": {
+      "cpu_s": 16.464117892,
+      "different": {
+        "match": 10,
+        "nonmatch": 0,
+        "unavailable": 0,
+        "unknown": 0
+      },
+      "elapsed_s": 22.21366218100593,
+      "peak_rss_kib": 867220,
+      "same": {
+        "match": 3,
+        "nonmatch": 0,
+        "unavailable": 0,
+        "unknown": 11
+      },
+      "seller": {
+        "match": 0,
+        "nonmatch": 11,
+        "unavailable": 0,
+        "unknown": 10
+      },
+      "teaching": {
+        "match": 8,
+        "nonmatch": 0,
+        "unavailable": 0,
+        "unknown": 1
+      },
+      "usage": {
+        "asset": "membership-v1-f7a8bc7dd0922b01",
+        "cache_hits": 0,
+        "cpu_ms": 16259,
+        "elapsed_ms": 22020,
+        "pairs": 162,
+        "tokens": 4501,
+        "unavailable": 0
+      }
+    }
+  },
+  "native_ordinary": {
+    "changes": [],
+    "r14": {
+      "cpu_s": 30.087290982,
+      "different": {
+        "match": 6,
+        "nonmatch": 0,
+        "unavailable": 0,
+        "unknown": 0
+      },
+      "elapsed_s": 41.55808203000197,
+      "peak_rss_kib": 901476,
+      "same": {
+        "match": 0,
+        "nonmatch": 0,
+        "unavailable": 0,
+        "unknown": 10
+      },
+      "seller": {
+        "match": 0,
+        "nonmatch": 12,
+        "unavailable": 0,
+        "unknown": 7
+      },
+      "teaching": {
+        "match": 19,
+        "nonmatch": 0,
+        "unavailable": 0,
+        "unknown": 0
+      },
+      "usage": {
+        "asset": "membership-v1-f7a8bc7dd0922b01",
+        "cache_hits": 0,
+        "cpu_ms": 29784,
+        "elapsed_ms": 41309,
+        "pairs": 228,
+        "tokens": 7376,
+        "unavailable": 0
+      }
+    },
+    "r15": {
+      "cpu_s": 28.280459245,
+      "different": {
+        "match": 6,
+        "nonmatch": 0,
+        "unavailable": 0,
+        "unknown": 0
+      },
+      "elapsed_s": 37.768595171000925,
+      "peak_rss_kib": 869340,
+      "same": {
+        "match": 0,
+        "nonmatch": 0,
+        "unavailable": 0,
+        "unknown": 10
+      },
+      "seller": {
+        "match": 0,
+        "nonmatch": 12,
+        "unavailable": 0,
+        "unknown": 7
+      },
+      "teaching": {
+        "match": 19,
+        "nonmatch": 0,
+        "unavailable": 0,
+        "unknown": 0
+      },
+      "usage": {
+        "asset": "membership-v1-f7a8bc7dd0922b01",
+        "cache_hits": 0,
+        "cpu_ms": 28031,
+        "elapsed_ms": 37557,
+        "pairs": 228,
+        "tokens": 7376,
+        "unavailable": 0
+      }
+    }
+  },
+  "v15": {
+    "challenge_disputes": {
+      "match": 3,
+      "nonmatch": 0,
+      "unavailable": 0,
+      "unknown": 11
+    },
+    "challenge_failed": {
+      "post_4": 80,
+      "post_5": 80,
+      "post_6": 80,
+      "pre_4": 80,
+      "pre_5": 80,
+      "pre_6": 80,
+      "same_4_after": 1,
+      "same_4_before": 1,
+      "same_6_before": 1
+    },
+    "challenge_matches": {
+      "entailment": 306,
+      "reranked_entailment": 174
+    },
+    "challenge_unrelated": {
+      "match": 10,
+      "nonmatch": 0,
+      "unavailable": 0,
+      "unknown": 0
+    },
+    "previous_controls_failed": {},
+    "topic_correct": 4
+  }
+}
