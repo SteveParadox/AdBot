@@ -10,7 +10,7 @@ import re
 
 from .integrity import MONEY, NUMBER, quantities
 from .ranking import TOKEN, domain_group, supporting_lineages
-from .requirements import fact_limits, facets, normalized, source_limit, terms
+from .requirements import comparison_facets, fact_limits, facets, normalized, proposition, source_limit, terms
 from .statements import NEGATION, statements
 
 
@@ -24,10 +24,13 @@ _TIME = re.compile(
     r"every (?:day|week|year|hour)|(?:next|this|last) (?:year|month|week))\b", re.I,
 )
 _CONDITION = re.compile(r"\b(?:if|once|upon|after|before|during|whenever|when|until)\b", re.I)
+_REASON = re.compile(r"\b(?:because|due to|owing to|caused by|as a result of|on account of)\s+\w", re.I)
+_TENTATIVE = re.compile(r"\b(?:if|unless|might|could|subject to|possibly|potentially|pending|proposed|may(?= [a-z]))\b", re.I)
 _FIELD = re.compile(r"^[^:]{1,60}:\s+\S")
 _UNKNOWN = re.compile(r"\b(?:unknown|unconfirmed|unspecified|not (?:yet )?(?:available|known|confirmed|stated|given|specified))\b", re.I)
 _PRICE = terms("price cost")
 _FREE = terms("free")
+_ACTIVITIES = terms("function activity purpose operations capability")
 _WEAK = terms("only also both latest current currently use used very all some now report according here")
 _MAX_REQUIREMENTS = 32
 _MAX_COMPARISONS = 100_000
@@ -42,13 +45,24 @@ class Part:
     values: frozenset
     currency_label: frozenset[str] | None
     negative: bool
+    reason: bool
+    tentative: bool
 
     def about(self, facet, context):
+        if facet.kind == "unresolved" or not facet.subject <= self.words | context:
+            return False
+        if facet.kind == "proposition":
+            observed = iter(proposition(self.identity))
+            return not self.tentative and all(word in observed for word in facet.order)
         requested_denial = "not" in facet.subject or "not" in facet.predicate
-        return facet.subject <= (self.words | context) and self.negative == requested_denial
+        return self.negative == requested_denial
 
     def answers(self, facet, context):
         if not self.about(facet, context) or not (facet.predicate - _PRICE) <= self.words:
+            return False
+        if facet.kind == "reason" and (not self.reason or self.tentative):
+            return False
+        if facet.kind == "activity" and not self.activity(facet.subject):
             return False
         if facet.temporal and not (self.temporal or facet.conditional and self.condition):
             return False
@@ -58,6 +72,18 @@ class Part:
             bare = self.currency_label is not None and self.currency_label <= facet.subject
             return _FREE <= self.words or bool(self.values and (bare or self.words & _PRICE))
         return not facet.numeric or bool(self.values)
+
+    def activity(self, subject):
+        """Require an action, not a bare description of the subject's appearance."""
+        if self.words & _ACTIVITIES:
+            return True
+        pending = set(subject)
+        for word in self.identity:
+            if pending:
+                pending.difference_update(terms(word))
+            elif not word.endswith("ly"):
+                return word == "can" or (word.endswith("s") and word not in {"is", "was", "has", "s"})
+        return False
 
 
 def _parts(text):
@@ -70,7 +96,7 @@ def _parts(text):
         if words:
             yield Part(words, tuple(TOKEN.findall(normalized(part))), bool(_TIME.search(part)),
                        bool(_CONDITION.search(part)), values, terms(NUMBER.sub(" ", part)) if money else None,
-                       bool(NEGATION.search(part)))
+                       bool(NEGATION.search(part)), bool(_REASON.search(part)), bool(_TENTATIVE.search(part)))
 
 
 def _context(row):
@@ -235,7 +261,10 @@ def _witnesses(facet, pairs, *, corroborate):
                     if not part.about(facet, context):
                         continue
                     overlap = (proposal.words & part.words) - facet.subject - facet.predicate - _WEAK
-                    if not overlap:
+                    if facet.kind == "proposition":
+                        if part.negative != proposal.negative:
+                            continue
+                    elif not overlap:
                         continue
                     if direct and part.answers(facet, context):
                         primary.add(key)
@@ -243,7 +272,9 @@ def _witnesses(facet, pairs, *, corroborate):
                             return primary, answers
                     if corroborate:
                         # Matching the unit alone cannot corroborate a different value.
-                        if proposal.values or part.values:
+                        if facet.kind == "proposition":
+                            answers[("polarity", proposal.negative)].add(key)
+                        elif proposal.values or part.values:
                             if direct and part.answers(facet, context):
                                 for value in proposal.values & part.values:
                                     answers[value].add(key)
@@ -254,6 +285,47 @@ def _witnesses(facet, pairs, *, corroborate):
     return primary, answers
 
 
+def _comparison_witness(facet, distinctive, part, context, row):
+    """A shortened subject can only use its own observed label."""
+    if not facet.subject <= part.words | context:
+        if row.get("extraction_method") != "rendered_dom":
+            return False
+        # A leading noun may repeat the heading's head without its modifiers.
+        # A conflicting modifier in the sentence cannot borrow that heading.
+        words = proposition(part.identity)
+        if not words or words[0] not in distinctive:
+            return False
+        context = terms(row.get("heading") or row.get("source_title") or "")
+    return part.answers(facet, context)
+
+
+def _compared(cells, pairs, evidence):
+    """Require a joint assertion citing each requested subject and dimension."""
+    subjects = {cell.subject for cell in cells}
+    labels = {s: s.difference(*(other for other in subjects if other != s)) for s in subjects}
+    if len(subjects) < 2 or not all(labels.values()):
+        return False
+    pending = set(cells)
+    for proposals, citations in pairs:
+        wording = set().union(*(p.words for p in proposals))
+        mentioned = {subject for subject, label in labels.items() if label & wording}
+        if len(mentioned) < 2:
+            continue
+        for cell in tuple(pending):
+            if cell.subject not in mentioned or not any(p.answers(cell, cell.subject) for p in proposals):
+                continue
+            for key, context, parts in citations:
+                if any((part.words - cell.subject - cell.predicate - _WEAK)
+                       and (cell.predicate or (part.words & wording) - cell.subject - _WEAK)
+                       and _comparison_witness(cell, labels[cell.subject], part, context, evidence[key])
+                       for part in parts):
+                    pending.remove(cell)
+                    break
+        if not pending:
+            return True
+    return False
+
+
 def coverage_gaps(objective, criteria, claims, evidence, *, lineages=None, audit=None):
     """Return stable missing-requirement codes without exposing user or source text."""
     instructions = dict.fromkeys((objective, *criteria))
@@ -262,11 +334,12 @@ def coverage_gaps(objective, criteria, claims, evidence, *, lineages=None, audit
         if criterion != objective:
             requirements.extend(facets(criterion, context=requirements))
     requirements = list(dict.fromkeys(requirements))
+    comparisons = comparison_facets(objective, criteria)
     counts = fact_limits(instructions)
     sources = source_limit(instructions)
-    if not (requirements or counts or sources):
+    if not (requirements or counts or sources or comparisons):
         return []
-    obligations = len(requirements) + len(counts)
+    obligations = len(requirements) + len(counts) + len(comparisons)
     if obligations > _MAX_REQUIREMENTS:
         return ["coverage_limit"]
     pairs = list(_pairs(claims, evidence))
@@ -276,6 +349,8 @@ def coverage_gaps(objective, criteria, claims, evidence, *, lineages=None, audit
     if audit is not None:
         audit.extend(assessed)
     gaps = [item["gap"] for item in assessed if item["gap"]]
+    if comparisons and not _compared(comparisons, pairs, evidence):
+        gaps.append("comparison_scope")
     if sources:
         cited = {key for _, citations in pairs for key, _, _ in citations}
         if lineages is None:

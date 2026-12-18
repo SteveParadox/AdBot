@@ -35,18 +35,26 @@ _STOP = frozenset((
     "this these those where who what when how if s"
 ).split())
 _LEAD = re.compile(
-    r"^(?:please )?(?:(?:verify|confirm|determine|tell me|find|give me|show|identify|provide|report)"
+    r"^(?:please )?(?:(?:verify|confirm|determine|tell me|find|give(?: me)?|show|identify|provide|report)"
     r"(?: the)? )?"
 )
 _QUESTION = r"(?:what|which|where|who|when|how (?:many|much|long))"
+_AUX = r"(?:is|are|do|does|did|was|were|will|have|has|can)"
 _SPLIT = re.compile(
-    rf"(?<=[.!?;])\s+|(?:, ?| (?:and|also|as well as|then) )(?=(?:and )?{_QUESTION}\b)"
+    rf"(?<=[.!?;])\s+|(?:, ?| (?:and|also|as well as|then) )(?=(?:and )?(?:{_QUESTION}|why|{_AUX})\b)"
     r"| (?:and |and then |then )(?=(?:export|save|download|format|output)\b)"
 )
-_AUX = r"(?:is|are|do|does|did|was|were|will|have|has|can)"
 _REFERENCE = re.compile(r"\b(?:it|its|their|they|there)\b")
 _TEMPORAL = re.compile(r"\b(?:day|date|time|year|month)s?\b")
 _WIDE = re.compile(r"\b(?:best|better|good|recommend(?:ed)?|suitable|top|compare|comparison|versus|vs)\b")
+_COMPARE = re.compile(r"\b(?:compare|comparison|differences? between|versus|vs|differ from|stack up against)\b", re.I)
+_BINARY = re.compile(
+    rf"^(?:{_AUX}|(?:check|verify|confirm|determine|find out|tell me) (?:whether|if|that)) (.+)"
+)
+_DESCRIPTION = re.compile(r"^(?:describe|outline|summari[sz]e|explain|tell me (?:more )?about|research) (.+)")
+_SUMMARY = r"(?:(?:main|key|core|general|brief|notable|important) )?(?:overview|summary|description|features?|characteristics?|details?|facts?|information)"
+_ACTIVITY = r"(?:operations?|functions?|activities|capabilities|purpose)"
+_ANTECEDENT = re.compile(r"^(?:it|its|they|their|that|this|these|those)\b")
 
 
 def normalized(value):
@@ -66,6 +74,11 @@ def _stem(word):
 
 def terms(text):
     return frozenset(_stem(word) for word in TOKEN.findall(normalized(text)) if word not in _STOP)
+
+
+def proposition(words):
+    """Keep the order of actors in a closed question, independent of polarity."""
+    return tuple(_stem(word) for word in words if word not in _STOP and word not in {"not", "never"})
 
 
 def _clean(text):
@@ -150,9 +163,16 @@ class Facet:
     temporal: bool = False
     conditional: bool = False
     numeric: bool = False
+    kind: str = "detail"
+    order: tuple[str, ...] = ()
 
 
 def _facet(subject, label, question):
+    if question in {"what", "which", ""}:
+        if re.fullmatch(_SUMMARY, label):
+            return Facet(subject, frozenset())
+        if re.fullmatch(_ACTIVITY, label):
+            return Facet(subject, frozenset(), kind="activity")
     when = question == "when"
     temporal = when or bool(_TEMPORAL.search(label))
     if temporal:
@@ -160,11 +180,50 @@ def _facet(subject, label, question):
     return Facet(subject, terms(label), temporal, when, question in {"how many", "how much"})
 
 
+def _scope(phrase, previous, kind="detail"):
+    subject = terms(phrase)
+    ref = _ANTECEDENT.match(phrase)
+    if ref:
+        subject = terms(phrase[ref.end():]) | previous
+    order = ()
+    if kind == "proposition":
+        order = proposition(TOKEN.findall(phrase))
+        subject -= {"not", "never"}
+    if not subject or (ref and not previous) or (kind == "proposition" and len(subject) < 2):
+        return Facet(frozenset(), frozenset(), kind="unresolved")
+    return Facet(subject, frozenset(), kind=kind, order=order)
+
+
+def _broad(clause, previous):
+    """Recover subjects in requests that do not name a single answer field."""
+    text = clause.strip(" .!?,;").removeprefix("please ")
+    if match := _BINARY.match(text):
+        return [_scope(match[1], previous, "proposition")]
+    if match := re.fullmatch(r"(?:explain |tell me |determine )?why(?: (.*))?", text):
+        return [_scope(match[1] or "", previous, "reason")]
+    if match := re.fullmatch(r"how (?:does|do) (.+) (?:work|operate|function)", text):
+        return [_scope(match[1], previous, "activity")]
+    description = _DESCRIPTION.match(text)
+    phrase = description[1] if description else _LEAD.sub("", text)
+    phrase = re.sub(r"^(?:a|an|the) ", "", phrase)
+    if match := re.fullmatch(rf"(?:{_ACTIVITY} of (.+)|(.+)['’]s {_ACTIVITY})", phrase):
+        return [_scope(match[1] or match[2], previous, "activity")]
+    if match := re.fullmatch(rf"{_SUMMARY} (?:of|on|about|for) (.+)", phrase):
+        phrase = match[1]
+    elif not description:
+        return []
+    return [_scope(part, previous) for part in re.split(r", *(?:and )?| (?:and|as well as) ", phrase)]
+
+
 def _parse(clause, previous):
+    if _FACT.search(clause):
+        return []
+    if broad := _broad(clause, previous):
+        return broad
     text = _LEAD.sub("", clause).strip(" .!?,;")
     lead = re.match(rf"^({_QUESTION})\b *", text)
     question = lead[1] if lead else ""
-    if _WIDE.search(text) or _FACT.search(text) or (not lead and text == clause.strip(" .!?,;")):
+    if _WIDE.search(text) or (not lead and text == clause.strip(" .!?,;")):
         return []
     body = re.sub(rf"^(?:{_AUX} )?(?:the )?", "", text[lead.end():] if lead else text)
     if not body or body.startswith(("that ", "whether ")):
@@ -198,7 +257,21 @@ def facets(instruction, *, context=()):
     result = []
     for part in _SPLIT.split(_clean(instruction)):
         for facet in _parse(part.removeprefix("and "), subject):
-            if facet.subject or facet.predicate or facet.temporal:
+            if facet.subject or facet.predicate or facet.temporal or facet.kind == "unresolved":
                 result.append(facet)
                 subject = facet.subject or subject
     return list(dict.fromkeys(result))
+
+
+def comparison_facets(objective, criteria):
+    """Use the existing discovery parser for the literal comparison matrix."""
+    if not _COMPARE.search(objective):
+        return []
+    from ..agent.research import comparison_dimensions, comparison_entities
+
+    requested = _clean(objective).strip(" .")
+    subjects = [terms(name) for name in comparison_entities(requested)]
+    fields = comparison_dimensions(requested, criteria)
+    if len(set(subjects)) < 2 or not all(subjects):
+        return [Facet(frozenset(), frozenset(), kind="unresolved")]
+    return [_facet(subject, field, "") for subject in subjects for field in fields or [""]]
