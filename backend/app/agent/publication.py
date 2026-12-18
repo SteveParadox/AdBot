@@ -1,4 +1,4 @@
-"""Recheck the authority of a finished browser task at worker handoff."""
+"""Recheck an agent or public research task's authority at worker handoff."""
 
 from dataclasses import dataclass
 import math
@@ -8,15 +8,21 @@ from sqlalchemy import select, text
 
 from ..automation import get_policy
 from ..config import settings
-from ..db import AgentStep, AutomationControl, Website
+from ..db import AgentStep, AgentTask, AutomationControl, ResearchTask, Website
 from .review_protocol import digest
+
+TASK_MODELS = {"agent": AgentTask, "research": ResearchTask}
 
 
 class DeadlineExpired(TimeoutError):
     """Final storage or recording steps exhausted the publication budget."""
 
 
-def commit_fence(session, lease_until, deadline=None):
+class ProjectionChanged(RuntimeError):
+    """Storage no longer agrees with the verified response."""
+
+
+def commit_fence(session, lease_until, deadline=None, *, research=None):
     """Flush all pending writes before checking time one last time under lock."""
     session.flush()
     now = time.time()
@@ -24,6 +30,10 @@ def commit_fence(session, lease_until, deadline=None):
         raise InterruptedError("Lease expired during publication")
     if deadline is not None and deadline <= now:
         raise DeadlineExpired
+    if research is not None:
+        from ..research.publication import observations_current
+        if not observations_current(research, now):
+            raise DeadlineExpired
 
 
 def lock_controls(session):
@@ -38,9 +48,15 @@ def lock_controls(session):
 
 
 def _contract(job, task):
+    if isinstance(task, ResearchTask):
+        from ..research.checkpoint import policy_stamp
+        request = [task.question, task.mode, task.intent, task.conversation_id, task.created_at,
+                   task.budget, policy_stamp()]
+    else:
+        request = [task.objective, task.mode, task.options]
     return digest([
         job.id, job.job_type, job.owner, job.website_id, job.snapshot, job.started_at, job.payload_hash,
-        job.depends_on, job.manual_release, task.job_id, task.objective, task.mode, task.options,
+        job.depends_on, job.manual_release, task.job_id, *request,
     ])
 
 
@@ -53,9 +69,14 @@ class Authority:
 
     contract: str
     ceilings: tuple
+    kind: str = "agent"
 
     @classmethod
     def bind(cls, job, task):
+        if isinstance(task, ResearchTask):
+            # Public research does not adjust the original budget after
+            # admission. Its entire envelope is bound to the original request.
+            return cls(_contract(job, task), (), "research")
         # Runner initialization commits the initial envelope. Resolving a
         # route may tighten it later without changing the submitted options.
         budget = task.memory["adaptive_budget"]
@@ -88,12 +109,23 @@ class Authority:
         # The policy's enabled flag governs automatic pickup. An explicitly
         # released job still respects all active disable, pause and stop gates.
         if (status == "cancelled" or job.cancel_requested or policy.emergency_stop
-                or "agent" in policy.disabled or job.website_id in policy.disabled_websites):
+                or self.kind in policy.disabled or job.website_id in policy.disabled_websites
+                or self.kind == "research" and not settings().research_enabled):
             return "cancelled"
         try:
-            if (self.contract != _contract(job, task) or job.job_type != "agent"
-                    or job.id != runner.id or job.lease_token != runner.token
-                    or job.owner != runner.memory_owner or job.website_id != runner.memory_namespace
+            if (self.contract != _contract(job, task) or job.job_type != self.kind
+                    or job.id != task.job_id or job.id != runner.id or job.lease_token != runner.token):
+                return "failed"
+            if self.kind == "research":
+                from ..research.publication import authorized, publishable
+                if not authorized(session, job, task, runner, time.time()):
+                    return "failed"
+                if status != "completed":
+                    return None
+                if job.pause_requested or policy.paused:
+                    return "paused"
+                return None if publishable(runner, time.time()) else "failed"
+            if (job.owner != runner.memory_owner or job.website_id != runner.memory_namespace
                     or task.mode != runner.mode or task.objective != runner.objective
                     or digest(job.snapshot) != digest(runner.snapshot)
                     or session.scalar(select(Website.owner).where(Website.id == job.website_id)

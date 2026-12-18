@@ -1,0 +1,327 @@
+{
+  "suite_sha256": "7008d32c9776944c68e4fdbcd57c247b1e17e783d240b74df8af3c5505430e9a",
+  "storage": "SQLite",
+  "provider": "disabled",
+  "before": {
+    "revision": "b3471e285ec25dc802106f393ee2c2a66136b88a",
+    "passed": 0,
+    "trials": [
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[disabled]",
+        "status": "failure",
+        "pytest_seconds": 1.577
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[stop]",
+        "status": "failure",
+        "pytest_seconds": 0.483
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[research_off]",
+        "status": "failure",
+        "pytest_seconds": 0.298
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[policy]",
+        "status": "failure",
+        "pytest_seconds": 0.393
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[owner]",
+        "status": "failure",
+        "pytest_seconds": 0.323
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[conversation_owner]",
+        "status": "failure",
+        "pytest_seconds": 0.483
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[question]",
+        "status": "failure",
+        "pytest_seconds": 0.346
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[mode]",
+        "status": "failure",
+        "pytest_seconds": 0.304
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[intent]",
+        "status": "failure",
+        "pytest_seconds": 0.541
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[budget]",
+        "status": "failure",
+        "pytest_seconds": 0.394
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[snapshot]",
+        "status": "failure",
+        "pytest_seconds": 0.4
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[usage]",
+        "status": "failure",
+        "pytest_seconds": 0.416
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[runtime_question]",
+        "status": "failure",
+        "pytest_seconds": 0.386
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[runtime_ownership]",
+        "status": "failure",
+        "pytest_seconds": 0.34
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[runtime_context]",
+        "status": "failure",
+        "pytest_seconds": 0.353
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[answer]",
+        "status": "failure",
+        "pytest_seconds": 0.304
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[partial]",
+        "status": "failure",
+        "pytest_seconds": 0.355
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[claims]",
+        "status": "failure",
+        "pytest_seconds": 0.321
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[lost_slot]",
+        "status": "failure",
+        "pytest_seconds": 0.226
+      },
+      {
+        "name": "test_resumed_accounting_must_fit_original_budget[model_calls-calls]",
+        "status": "failure",
+        "pytest_seconds": 0.385
+      },
+      {
+        "name": "test_resumed_accounting_must_fit_original_budget[tokens_charged-tokens]",
+        "status": "failure",
+        "pytest_seconds": 0.3
+      },
+      {
+        "name": "test_resumed_accounting_must_fit_original_budget[search_requests-requests]",
+        "status": "failure",
+        "pytest_seconds": 0.371
+      },
+      {
+        "name": "test_resumed_accounting_must_fit_original_budget[pages_attempted-pages]",
+        "status": "failure",
+        "pytest_seconds": 0.322
+      },
+      {
+        "name": "test_resumed_accounting_must_fit_original_budget[browser_attempts-browsers]",
+        "status": "failure",
+        "pytest_seconds": 0.37
+      },
+      {
+        "name": "test_late_pause_holds_recovered_partial_without_redispatch[resume]",
+        "status": "failure",
+        "pytest_seconds": 0.377
+      },
+      {
+        "name": "test_late_pause_holds_recovered_partial_without_redispatch[cancel]",
+        "status": "failure",
+        "pytest_seconds": 0.416
+      },
+      {
+        "name": "test_late_pause_holds_recovered_partial_without_redispatch[disabled]",
+        "status": "failure",
+        "pytest_seconds": 0.428
+      },
+      {
+        "name": "test_late_pause_holds_recovered_partial_without_redispatch[revoke]",
+        "status": "failure",
+        "pytest_seconds": 0.471
+      },
+      {
+        "name": "test_late_pause_holds_recovered_partial_without_redispatch[replace]",
+        "status": "failure",
+        "pytest_seconds": 0.372
+      },
+      {
+        "name": "test_expiry_during_final_flush_rolls_back_answer_and_events[budget]",
+        "status": "failure",
+        "pytest_seconds": 0.454
+      },
+      {
+        "name": "test_expiry_during_final_flush_rolls_back_answer_and_events[lease]",
+        "status": "failure",
+        "pytest_seconds": 0.694
+      }
+    ]
+  },
+  "candidate": {
+    "revision": "282ba93bd47e4dd471fab1d4825a4547254f0c80",
+    "passed": 31,
+    "trials": [
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[disabled]",
+        "status": "passed",
+        "pytest_seconds": 0.703
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[stop]",
+        "status": "passed",
+        "pytest_seconds": 0.387
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[research_off]",
+        "status": "passed",
+        "pytest_seconds": 0.378
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[policy]",
+        "status": "passed",
+        "pytest_seconds": 0.263
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[owner]",
+        "status": "passed",
+        "pytest_seconds": 0.309
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[conversation_owner]",
+        "status": "passed",
+        "pytest_seconds": 0.409
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[question]",
+        "status": "passed",
+        "pytest_seconds": 0.291
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[mode]",
+        "status": "passed",
+        "pytest_seconds": 0.67
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[intent]",
+        "status": "passed",
+        "pytest_seconds": 0.633
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[budget]",
+        "status": "passed",
+        "pytest_seconds": 0.523
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[snapshot]",
+        "status": "passed",
+        "pytest_seconds": 0.359
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[usage]",
+        "status": "passed",
+        "pytest_seconds": 0.528
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[runtime_question]",
+        "status": "passed",
+        "pytest_seconds": 0.28
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[runtime_ownership]",
+        "status": "passed",
+        "pytest_seconds": 0.276
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[runtime_context]",
+        "status": "passed",
+        "pytest_seconds": 0.405
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[answer]",
+        "status": "passed",
+        "pytest_seconds": 0.284
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[partial]",
+        "status": "passed",
+        "pytest_seconds": 0.423
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[claims]",
+        "status": "passed",
+        "pytest_seconds": 0.81
+      },
+      {
+        "name": "test_changed_authority_or_output_prevents_publication_and_memory[lost_slot]",
+        "status": "passed",
+        "pytest_seconds": 0.492
+      },
+      {
+        "name": "test_resumed_accounting_must_fit_original_budget[model_calls-calls]",
+        "status": "passed",
+        "pytest_seconds": 0.226
+      },
+      {
+        "name": "test_resumed_accounting_must_fit_original_budget[tokens_charged-tokens]",
+        "status": "passed",
+        "pytest_seconds": 0.286
+      },
+      {
+        "name": "test_resumed_accounting_must_fit_original_budget[search_requests-requests]",
+        "status": "passed",
+        "pytest_seconds": 0.349
+      },
+      {
+        "name": "test_resumed_accounting_must_fit_original_budget[pages_attempted-pages]",
+        "status": "passed",
+        "pytest_seconds": 0.402
+      },
+      {
+        "name": "test_resumed_accounting_must_fit_original_budget[browser_attempts-browsers]",
+        "status": "passed",
+        "pytest_seconds": 0.554
+      },
+      {
+        "name": "test_late_pause_holds_recovered_partial_without_redispatch[resume]",
+        "status": "passed",
+        "pytest_seconds": 0.669
+      },
+      {
+        "name": "test_late_pause_holds_recovered_partial_without_redispatch[cancel]",
+        "status": "passed",
+        "pytest_seconds": 0.615
+      },
+      {
+        "name": "test_late_pause_holds_recovered_partial_without_redispatch[disabled]",
+        "status": "passed",
+        "pytest_seconds": 0.583
+      },
+      {
+        "name": "test_late_pause_holds_recovered_partial_without_redispatch[revoke]",
+        "status": "passed",
+        "pytest_seconds": 0.702
+      },
+      {
+        "name": "test_late_pause_holds_recovered_partial_without_redispatch[replace]",
+        "status": "passed",
+        "pytest_seconds": 0.759
+      },
+      {
+        "name": "test_expiry_during_final_flush_rolls_back_answer_and_events[budget]",
+        "status": "passed",
+        "pytest_seconds": 0.512
+      },
+      {
+        "name": "test_expiry_during_final_flush_rolls_back_answer_and_events[lease]",
+        "status": "passed",
+        "pytest_seconds": 0.538
+      }
+    ]
+  }
+}

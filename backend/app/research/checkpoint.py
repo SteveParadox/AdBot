@@ -5,6 +5,7 @@ loaded independently from ResearchTask.usage and are never restored here.
 """
 import json
 from collections import Counter
+from copy import deepcopy
 
 from ..config import settings
 from .evidence import source_id, valid_reference
@@ -33,14 +34,16 @@ def scope_stamp(engine):
                    engine.mode.value, engine.country, engine.freshness])
 
 
-def _synthesis_digest(scope, state):
-    """Detect accidental substitution of verifier output at a storage boundary.
+def _synthesis_digest(engine, scope, state):
+    """Detect accidental substitution of verifier inputs or output in storage.
 
     The job lease is the trust boundary. A matching digest never bypasses
     citation, conflict, freshness or objective checks when work resumes.
     """
-    return digest([scope, state["search_done"], state["synthesis_done"], state["quality"],
-                   state["model_failed"], state["claims"], state["synthesis_state"]])
+    # Include the complete set of observations. A matching cited passage
+    # cannot establish that contrary evidence survived the handoff too.
+    payload = {k: v for k, v in state.items() if k not in {"scope", "version", "policy", "synthesis_digest"}}
+    return digest([scope, engine.intent, engine.context, payload])
 
 
 def capture(engine):
@@ -60,7 +63,7 @@ def capture(engine):
         "synthesis_state": engine.synthesis_state, "synthesis_done": engine.synthesis_done,
         "metrics": engine.metrics,
     }
-    state["synthesis_digest"] = _synthesis_digest(state["scope"], state)
+    state["synthesis_digest"] = _synthesis_digest(engine, state["scope"], state)
     return state
 
 
@@ -68,7 +71,7 @@ def freeze(engine):
     # Round-trip to detach mutable state before handing it to the IO thread.
     try:
         raw = json.dumps(capture(engine), ensure_ascii=True, allow_nan=False, separators=(",", ":"))
-    except (ValueError, TypeError, OverflowError):
+    except (ValueError, TypeError, OverflowError, RecursionError):
         return None
     if len(raw.encode("ascii")) > MAX_CHECKPOINT_BYTES:
         return None
@@ -99,7 +102,7 @@ def restore(engine, state):
                 or any(type(state[key]) is not bool for key in ("search_done", "synthesis_done", "model_failed"))):
             return False
         if ((state["version"] == VERSION or "synthesis_digest" in state)
-                and state.get("synthesis_digest") != _synthesis_digest(scope, state)):
+                and state.get("synthesis_digest") != _synthesis_digest(engine, scope, state)):
             return False
         if not 0 <= state["next_round"] <= engine.budget.rounds:
             return False
@@ -184,7 +187,10 @@ def restore(engine, state):
             "model_failed": state["model_failed"], "synthesis_state": state["synthesis_state"],
             "synthesis_done": state["synthesis_done"],
         }
-    except (KeyError, TypeError, ValueError, AttributeError):
+        # Reconciliation and rendering update claims, notes and offers.
+        # Keep the captured batch available for another interruption.
+        restored = deepcopy(restored)
+    except (KeyError, TypeError, ValueError, AttributeError, OverflowError, RecursionError):
         return False
     for key, value in restored.items():
         setattr(engine, key, value)
