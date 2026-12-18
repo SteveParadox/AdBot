@@ -68,3 +68,5 @@ Run `python -IB check.py` here to validate the frozen inputs and public diagnost
 ## Independent retest
 
 The [first corrected review](retest-e547b6a/README.md) includes both 48-request replays and the first exercise of a separately frozen 24-request transfer panel, as well as the original and newly observed memory controls. Both public panels were clean at the reviewed revision. Five new transfer cases remained false confirmations. See that report for the exact SHA, source-bound symptoms and replay commands.
+
+The [second corrected review](retest-b7dff73/README.md) separates the earlier 24 released transfer questions from the first trial of 14 new controls. All five earlier false confirmations were resolved. Two of seven fresh adverse requests still received verified completion. Both receipts retained observations contradicting the credited result.
