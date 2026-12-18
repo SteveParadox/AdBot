@@ -1,0 +1,619 @@
+{
+  "app_tree": "4935ab45dd8e8b102588680962251a2d71fe8421",
+  "batch": 64,
+  "batch_budget": [
+    512,
+    180
+  ],
+  "bundle": "membership-v1-f7a8bc7dd0922b01",
+  "docker_flags": [
+    "run",
+    "-i",
+    "--rm",
+    "--pull=never",
+    "--network=none",
+    "--read-only",
+    "--user=1000:1000",
+    "--ipc=none",
+    "--cap-drop=ALL",
+    "--security-opt=no-new-privileges",
+    "--tmpfs",
+    "/tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777",
+    "--ulimit",
+    "cpu=1190:1190",
+    "--ulimit",
+    "nproc=64:64",
+    "--ulimit",
+    "core=0:0",
+    "--workdir=/tmp"
+  ],
+  "generators": "disabled",
+  "image": "sha256:c92b6727b82477d1495461898dfd6d8ab45a3d1f076c9b1523abbe3e79752482",
+  "local_provider": "installed",
+  "manifest_sha256": "c08a06f5521c265d7873130fd2639ea065b1199424ea072d2452a5bc02226205",
+  "max_active_containers": 1,
+  "nice": 12,
+  "pairs_per_item": 8,
+  "policies": [
+    "membership-v11",
+    "paired-v22"
+  ],
+  "projection_sha256": "450750c031237d297d291d19478d8991b58ae36ec1882e55df46d117a696cce1",
+  "readonly_mounts": {
+    "adapter/entry.py": "/entry.py",
+    "bundle": "/opt/runtime/share/adbot/membership-v1-f7a8bc7dd0922b01",
+    "source": "/payload"
+  },
+  "revision": "36ca649ea54fe175e8b8c36fbed31fa9fb7c8954",
+  "sha256_and_sizes": {
+    "METHODS.md": [
+      5223,
+      "a38a2444942d5007ff79d1812de5f23ae79935376e06bdb5691187b1a667564b"
+    ],
+    "adapter/entry.py": [
+      6625,
+      "a7273bc4a095c112ae1a267fa5cf9d5372dbfd9430b378f8e45da9fc067113bd"
+    ],
+    "bundle/a150876415327c80daeff35ca6f68f5ed8cf5c24/model_quint8_avx2.onnx": [
+      87377068,
+      "21b14751a95520953bfcc607ceeb617de7cbeaeb6d60f4c8966716c743985337"
+    ],
+    "bundle/a150876415327c80daeff35ca6f68f5ed8cf5c24/tokenizer.json": [
+      8656624,
+      "5124ef2ead1a10a717703bc436de7f353da76d6340e4587719b42b1693707964"
+    ],
+    "bundle/a51e07b524299e309dd2b88d48b0cfa2bd9ec598/model_quantized.onnx": [
+      398075859,
+      "4fcd879d3433e2fff506ac86221b4656f6a960653752ee87d087efd3a64cc128"
+    ],
+    "bundle/a51e07b524299e309dd2b88d48b0cfa2bd9ec598/tokenizer.json": [
+      3583228,
+      "6c8aaa9a542084f2457eab775d4eeb51f92a70c0fd9de28d5edb0ddec3c08d30"
+    ],
+    "bundle/b5c6e9da73abc3711f593f705371cdbe9e0fe422/model_quantized.onnx": [
+      87245802,
+      "15ef19a6de90be7d52b627f2c784107bd806e64826450f41fb75fa4f0179ab30"
+    ],
+    "bundle/b5c6e9da73abc3711f593f705371cdbe9e0fe422/tokenizer.json": [
+      8649139,
+      "305674b4d785287feecfb5f73f24aa75e9b57c87c579cfe24fbd207987d4b4c4"
+    ],
+    "bundle/installed": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "canary.json": [
+      1017,
+      "27dcd49ce06bfa551fd8b878b2b852fb22acb009e5abd68eb73d5b4530a93b93"
+    ],
+    "run.py": [
+      8551,
+      "17370b1157a74e48756a72a92968b05d6c1e3c864439853fc3565346ddb6b6d0"
+    ],
+    "source/app/__init__.py": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "source/app/agent/__init__.py": [
+      78,
+      "410b0ebca13b2123abd3b0ef724108008a3ae5baf470ad5d6ce4a5244d338960"
+    ],
+    "source/app/agent/api.py": [
+      24157,
+      "8886e0dca4b1d7c28782c27b7af1b551c058bd8893325b9a68f630af69a12e47"
+    ],
+    "source/app/agent/budgeting.py": [
+      3929,
+      "6950c202cd443b084d6d053bea4fff5f6e7dd551157b157f0598b7ec235d4b42"
+    ],
+    "source/app/agent/capabilities.py": [
+      3742,
+      "8436a1bcec9afaeee4d88a3db285742758a9b22e7d33fdad61459380b67d4994"
+    ],
+    "source/app/agent/capability_registry.py": [
+      3871,
+      "c9012f2eb82b5efb1593050009eb3dbaac79d5f20b5d5b462df65895901202b2"
+    ],
+    "source/app/agent/capture_review.py": [
+      17781,
+      "64d81e9b38c918e337a5fa1262fb0dfc95bb58ac43aa2c87de50f4f3739bea9f"
+    ],
+    "source/app/agent/claim_review.py": [
+      10885,
+      "87c89fad586200e41f252b816c17ff785f76b1c161ecd5d44e1cc82d7f897a70"
+    ],
+    "source/app/agent/classification.py": [
+      22088,
+      "2de91159e622908c58cd36a9ada5b3a6f34e09586b190bb61e9404a09b851321"
+    ],
+    "source/app/agent/collection_state.py": [
+      11643,
+      "7d2bdb3acf5a523d14e84f02477ba700a99cf979ebc8c4dcc8ac1a790b7178b3"
+    ],
+    "source/app/agent/context.py": [
+      1518,
+      "4985666ef1c98c43b53565d11c6255949e803d5072abbb3213a44139b31ac2b6"
+    ],
+    "source/app/agent/contracts.py": [
+      7979,
+      "6fc40682a0eecb44d70ec505d10b10bf34cc3568150c5d190af23ef48ef6efb1"
+    ],
+    "source/app/agent/controller.py": [
+      30321,
+      "63e90c3b8db1b9eba8219a46ece105da5c817f1a9d26df6cedade365c479ca8c"
+    ],
+    "source/app/agent/directory.py": [
+      47995,
+      "d984f3036516709ac9c8aed2368702c041b06b0fa2345fc8bf2cd9a1e05b5611"
+    ],
+    "source/app/agent/discovery.py": [
+      29667,
+      "51a893de9bb6980b0edd7682a4c213da0425e75b4b6f716d592d21e10238139a"
+    ],
+    "source/app/agent/evidence_roles.py": [
+      12210,
+      "475965481610161f67ccb5d629fe69e64d965cd609979ef5691ee030805e6fab"
+    ],
+    "source/app/agent/interaction.py": [
+      27928,
+      "45617e2ec82efcb952fbdd1e6cab879311f2d6d0bab8607174d522827a246f90"
+    ],
+    "source/app/agent/inventory_request.py": [
+      6646,
+      "a260ece378d1cce597e959e34a562e4a45569e3d45bfcc6854053a16bf38daed"
+    ],
+    "source/app/agent/lexicon/LICENSE.md": [
+      19861,
+      "59c91634cdb7f0eea7fa187ad34e883dc136b101325a7da1aa47f3659466eb39"
+    ],
+    "source/app/agent/lexicon/NOTICE.md": [
+      2097,
+      "b4ab8c7e23a8fead371163c74e54dcc69c349fdfc1e558f25063e3a8c1565a80"
+    ],
+    "source/app/agent/lexicon/__init__.py": [
+      2381,
+      "55fd6aaf0e328bd0cd2ad779fa344fde9f51f732925667519fba2c93ad1494d0"
+    ],
+    "source/app/agent/lexicon/actions-v1.json": [
+      71812,
+      "36b7d7499823a59dc5ff63722a107515f5a58ab84b665d619a8ae7ce4dd2159f"
+    ],
+    "source/app/agent/membership.py": [
+      17466,
+      "440f49a5c478960abb5bb7e1f5cb8c8cafd654117f29c40e5f38def01f7fc58e"
+    ],
+    "source/app/agent/membership_calibration.py": [
+      4045,
+      "a3e58263101bcf4d8597886f21ab403a5df893b67acdafc9ae349a9267debde3"
+    ],
+    "source/app/agent/membership_rerank.py": [
+      3645,
+      "c58b3c44ff42c3cb552e1da1b824d38806daa08a4c8de678a14e04cc2e4a957d"
+    ],
+    "source/app/agent/membership_signals.py": [
+      35541,
+      "379a99cc939171ccc7ff7d220eb13cef916a0d45f8f94b7a3f7d0440f8ade1a9"
+    ],
+    "source/app/agent/memory.py": [
+      5838,
+      "41b8e65e42228103c6d0af9a03382f9a953ce28dcfb96bd4d7eba2c0b95dcda1"
+    ],
+    "source/app/agent/model.py": [
+      66337,
+      "3dfe5265e5d0017b7275538c9dc90a015d5e77ebf7946d9195f9fdc05f3bdb52"
+    ],
+    "source/app/agent/model_context.py": [
+      20626,
+      "95be219aad907296903829db624678ddf1fb10156867e91e36bf96d0b178ca29"
+    ],
+    "source/app/agent/model_contract.py": [
+      7045,
+      "bc36fb0de96cb1bbe07b193290b49224957ed1ad3d0c55ba9ca759b9f9a92c1c"
+    ],
+    "source/app/agent/observe.py": [
+      166,
+      "70a3516062eda1d2952b3d9368edabade6b4b2a4ccfee45ca62b628b476d649e"
+    ],
+    "source/app/agent/offline_collection.py": [
+      13738,
+      "26974220ea6fbeca54db81729413951a873c0e3f55d8693568e1b42a5ee496a3"
+    ],
+    "source/app/agent/offline_nli.py": [
+      10180,
+      "81d6388001b0dd29c0aa544aa2908dc219d098efa75aa00bfce6706849b3d846"
+    ],
+    "source/app/agent/offline_order.py": [
+      2117,
+      "8a408980afe4cf0c73c0d45f1d20a8adae3cf168d02e3b655cf503e5f8227b64"
+    ],
+    "source/app/agent/planning.py": [
+      33407,
+      "e1b10d037468dd5d3cb9932f9cf70a28835285091a08e1c9dcb554cf18a740c1"
+    ],
+    "source/app/agent/policy_memory.py": [
+      1678,
+      "82130c2fdb16b71a08748dc5009f3474c699aad643a805ca1b62929841ffe77a"
+    ],
+    "source/app/agent/progress.py": [
+      6490,
+      "6e1650f75dfc74aaf56a54462d33d4f709a727f676e408a726f7b6417e30d8bf"
+    ],
+    "source/app/agent/provider_routing.py": [
+      6370,
+      "53a8627e7e9ba420238f646493d58d9ae205ca1d8b486ac2ddd19e841aba0229"
+    ],
+    "source/app/agent/qualifiers.py": [
+      10007,
+      "45eaacb4bbf499c957e71cf4537e4d2c5096c3798f75ab1930a3be1ffe1490dc"
+    ],
+    "source/app/agent/research.py": [
+      23632,
+      "318da1d1f358318c991aea8abb197b8e0c96287e09b910b6ba35cc2615cce652"
+    ],
+    "source/app/agent/routing.py": [
+      20182,
+      "b7fda0f7d25593b4960df27981219c38e77dc630905410039c98fcacf0bb1db6"
+    ],
+    "source/app/agent/runner.py": [
+      166850,
+      "808a4ae36b59af56c3d4070e2cc0dffce264294815090fec40875e2c4363255c"
+    ],
+    "source/app/agent/search.py": [
+      21159,
+      "92433d671600cb5d91b948ee63bd75fe68e1b170835ef063f19eb6b9da5e0560"
+    ],
+    "source/app/agent/semantic_observer.py": [
+      37284,
+      "72ec0be8f4e9674ec950dba2c0f0e12701d55fcfc86bb2ec0c1b89bb6f75d8f5"
+    ],
+    "source/app/agent/semantic_routing.py": [
+      2670,
+      "c8d6f4ffd8d4c9fcceab33c0cbbe6f7c40c451ade3f38ec08de5c0f671b3ca0a"
+    ],
+    "source/app/agent/semantics.py": [
+      19638,
+      "55fad8b932ad48d7ac56a06072f67daf33a8f779965a0c45f69e81cbe8cf0e65"
+    ],
+    "source/app/agent/structure.py": [
+      50975,
+      "70d0d20f722f576fdc6dc1e8a7ba4d06390ab711c3eb735b15bde004dd950a35"
+    ],
+    "source/app/agent/table_coverage.py": [
+      9868,
+      "e3044d62d1c2edd31a272554d06344eda5eb104151f23e75f5a0ddbee46a3c85"
+    ],
+    "source/app/api_support.py": [
+      3613,
+      "4097d8a540a52c73f93aa79c1a807debd73f4b246142237f8f42eb21e8086b21"
+    ],
+    "source/app/automation.py": [
+      6548,
+      "9b9f6afc8d183c0970e96aa2b092802d05871eacb0080ae42fc3245b9ef774a5"
+    ],
+    "source/app/automation_api.py": [
+      4785,
+      "68292cd628cbe64393ddc012c05a00d8152956e0c38c51fd0b561341a4bbcd08"
+    ],
+    "source/app/browser.py": [
+      24835,
+      "70ada86b26499b880f040ae6a7967a66e286343fc88798082eec8afaa3062c4c"
+    ],
+    "source/app/browser_ownership.py": [
+      1823,
+      "4014b24f3b0ca806c891d68267c53e1051210ee98dd4215fc2011376e3aa20b6"
+    ],
+    "source/app/cognition/memory/__init__.py": [
+      79,
+      "01cca900359c6fe2d51282fdf9ab9b87a857035977d29bd7fc20a1fc30c60733"
+    ],
+    "source/app/cognition/memory/api.py": [
+      10126,
+      "b944c8c4d0d879db9e6c87ff0a2c6596308b54f1b1eecb129a8c250a34e57f6c"
+    ],
+    "source/app/cognition/memory/contracts.py": [
+      3348,
+      "8c9f46ac46359512c2e3617945d63949275de7081174b59d4d3429ea1a304591"
+    ],
+    "source/app/cognition/memory/embeddings.py": [
+      6939,
+      "0ec914126b59057edddf793f09352e527c7d303ea33ad9fecd63676266639e6a"
+    ],
+    "source/app/cognition/memory/experience.py": [
+      6033,
+      "7e16973ac1f6227bb669aebc145d193f326478bb3582c4e02b1b151f3004a034"
+    ],
+    "source/app/cognition/memory/integration.py": [
+      7524,
+      "1abdea2c5b77b101f3e70457ace48e9684ead580b2df73bda48dcf4e8c4bd1e5"
+    ],
+    "source/app/cognition/memory/maintenance.py": [
+      2021,
+      "f24bf57a2e1479c5991cffbdfab44af9ee9d77269d25ba9c9a301b37bdc5fc34"
+    ],
+    "source/app/cognition/memory/relevance.py": [
+      3128,
+      "4b80e62e49aafd8940526cd4798445eb6e14e8dcf223ddbd5a6d820428b42a56"
+    ],
+    "source/app/cognition/memory/restore.py": [
+      3651,
+      "f593c0cee3dff9cdf8513a51ddeb90d05c6d120d074b7de04846315209df78c6"
+    ],
+    "source/app/cognition/memory/retention.py": [
+      3229,
+      "cbdde926ae8837fb89c4096d866d11651138b2020c1058516daf4ae1f2bd9cc3"
+    ],
+    "source/app/cognition/memory/schemas.py": [
+      3707,
+      "510225dcd2179a1b85ed1d785c4cac5dbea5226fa43ab3d83713fac2a7c6fc20"
+    ],
+    "source/app/cognition/memory/service.py": [
+      34194,
+      "6e2b2a961fc419a24e4168d21e06287254603a161e45eae0865b6e1b79f001b0"
+    ],
+    "source/app/cognition/memory/vector_index.py": [
+      1949,
+      "7fcae3ed1bbb102e644d1715ea268bcd88059cab4004fc8a7a999802b78f0ebd"
+    ],
+    "source/app/cognition/skills/__init__.py": [
+      73,
+      "6e82cb863af50adc24e06a632670b318062e493a703e07dd3e8da20d5af72400"
+    ],
+    "source/app/cognition/skills/api.py": [
+      1732,
+      "15665a8ae700435bb729470219f193a61fb15b9e658de04e910ed16afd703bc0"
+    ],
+    "source/app/cognition/skills/contracts.py": [
+      3545,
+      "a4246f99da58b76757c6d293175bd7dfc09f20e615dde0a51eb9cc46ab8bd074"
+    ],
+    "source/app/cognition/skills/fixtures.py": [
+      4363,
+      "7d6f0ee55b0f6f6f134cf8b4111f3995b65f420e72960bcbb0572df48a50fd4a"
+    ],
+    "source/app/cognition/skills/projection.py": [
+      5801,
+      "942f9a195155135a4f9f15a1d5128fe371660a391fbb2323dcb905c5cf9b3cdb"
+    ],
+    "source/app/cognition/skills/registry.py": [
+      12025,
+      "882795fd76abc4ff967ad93890bf12d30433289456e8f305f025bfda2e753227"
+    ],
+    "source/app/cognition/solver.py": [
+      5522,
+      "d7bc7ce5ce751a3a26e7ea156dad08cec4dba9a2a134a0cf4ac558cd0004b8b9"
+    ],
+    "source/app/cognition/strategy.py": [
+      3071,
+      "de9ac25450f21168f07ec698afb0b95704a4bb7395279eaece06eb9c95873399"
+    ],
+    "source/app/concurrency.py": [
+      3539,
+      "561ca0d9fb729d385a3967cbc84f16ce19f94c7805b4c37fc7b3978574328636"
+    ],
+    "source/app/config.py": [
+      19298,
+      "86c8a64c2745c22103d6f951e24eed6710fb72c4382c31d685cd4d730fbd0bfd"
+    ],
+    "source/app/content.py": [
+      5843,
+      "6f6ad87dba49ea04f9710cdc99c4965414e06cb9cd6cacfdc3361cb2acfee1e3"
+    ],
+    "source/app/content_defaults.json": [
+      1024,
+      "6643b9f4bbc85366f04cbb66c07aab74939dc6c7e0ed724da355d06a1047e01a"
+    ],
+    "source/app/coordination.py": [
+      5866,
+      "9d4e087b16641cc53aa2602df4e6ee310da722d758b1aad6455971275d7ff7d7"
+    ],
+    "source/app/db.py": [
+      30176,
+      "7836e4b2fcfeda0c19652123a5d3903f5f3c8b791db391f1fd92754a2cc5ae8f"
+    ],
+    "source/app/egress.py": [
+      7045,
+      "c97d93d92690f7eda03fcfbb2067e845c1b5d81e64bc528ee1bfd16b6a6a71bf"
+    ],
+    "source/app/extraction/__init__.py": [
+      83,
+      "ff6e6df9fcac042fc6cb861dc32ca3d85bb2ab946c2795cfeee13383e90d8040"
+    ],
+    "source/app/extraction/api.py": [
+      19410,
+      "849b358ef2644b6222a535dd19823483c5f5d1bd69de5a0aeba320f82e6a4622"
+    ],
+    "source/app/extraction/engine.py": [
+      10313,
+      "d88f99e12a8bd015b342ffd505ecbd156e9156c7fa22a1968b0a5947957ac3e7"
+    ],
+    "source/app/extraction/exporter.py": [
+      13062,
+      "9eab5e94ffa2166c0c11217a714c58d397606c2c700277b7d414d90082a0c4e1"
+    ],
+    "source/app/extraction/persistence.py": [
+      13634,
+      "de226ecd812f45099793292e30acad1a75c5cdb3d0c5f794d533bc20db59a203"
+    ],
+    "source/app/extraction/query.py": [
+      6540,
+      "028b6e4c6f644f3753670beb1d189b2a533f7aec3427d184f4aaf8a6af9eaa5d"
+    ],
+    "source/app/extraction/schemas.py": [
+      6471,
+      "a23dace460d78d55b92ec8fa3b1fd3a9df5f2575539f847df89d0d003979ff55"
+    ],
+    "source/app/extraction/service.py": [
+      18449,
+      "f000c393f6a0180a6ba90a4b754de474ed70826694a16013b3e8b257a6a4f442"
+    ],
+    "source/app/extraction/templates.py": [
+      3880,
+      "5c858ca597fff7667f0e81d5485904a4de2297f669a92aae127de64ad342c6ee"
+    ],
+    "source/app/failures.py": [
+      5485,
+      "35b751de9ebc10c9cb5fb727c1b25a2bc90be06f86d3e279c067ec5ffe4099fa"
+    ],
+    "source/app/fixture.py": [
+      10879,
+      "26fb141750e75e5981ca282ce728ac63c629c5bf24f875e27146c702971d53c4"
+    ],
+    "source/app/jobs.py": [
+      16351,
+      "baec7ffec6d6799e106913b9f98d29d4e171c7a040f32846c09293c2e32e6979"
+    ],
+    "source/app/main.py": [
+      30629,
+      "37507e1a8406be78367dadc01ae7d36f691a34aedd6a0ca40842ab729cbf8ed6"
+    ],
+    "source/app/network_api.py": [
+      1078,
+      "3260c9433426ceb7abe2bdcf27ef912feb1e6d4d165e205a5f5f2d48bfb1060b"
+    ],
+    "source/app/outbound.py": [
+      21971,
+      "06a8ddbc761230d85e16cc3378a252746fa57ddcbd0af659c853a063a10cb4d7"
+    ],
+    "source/app/polymorph.py": [
+      3640,
+      "9ce77d5ffa1e49b1e5f5ba74e3518caf89a40d9fe33db81c3cdbba5425c2f076"
+    ],
+    "source/app/privacy.py": [
+      9170,
+      "3fc9f3c9412474ac6b00a3956d0b39007467099e652ebe8e3b12748792af1867"
+    ],
+    "source/app/provider_quota.py": [
+      2950,
+      "5a17c969d7d933c9f5bd96709b3b37a9f68de781d1c16de2d225309e3742531a"
+    ],
+    "source/app/public_urls.py": [
+      2267,
+      "583ea6a5be672152523bfe9c119577f25c1ea6809a732cb8b1c13705afca551e"
+    ],
+    "source/app/realtime.py": [
+      6641,
+      "3ea9de5741c2820f91d8814efef8d134d68a77274c230c8ee0aff6cccc10b8db"
+    ],
+    "source/app/research/__init__.py": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "source/app/research/api.py": [
+      15210,
+      "f3b15a4479ba1c6f33e93819334fa3af08683eb4e4230c9b073eb045fa126adb"
+    ],
+    "source/app/research/checkpoint.py": [
+      7684,
+      "7296cdf076fe9547a5d23ce7e6a68b0a0e23784fcbbe813d78242d74835e259a"
+    ],
+    "source/app/research/contracts.py": [
+      5905,
+      "8762faf82b1761f00aa5620b8c9450e5ebf2dd35b98498a1fd3bf72446b7aee3"
+    ],
+    "source/app/research/evidence.py": [
+      21324,
+      "95790653e46031b44565571ee1bd3ade113851099f3319348fedd4e6c76d6f32"
+    ],
+    "source/app/research/gaps.py": [
+      3830,
+      "e8e383c6645f9275102b2b238d7bf02dd138eecc39e6089280e473066f23f67f"
+    ],
+    "source/app/research/graph.py": [
+      10957,
+      "8f750f825edb8b24528cf83a8933c330874a147ccf50592726fdd32f6942e1ba"
+    ],
+    "source/app/research/integrity.py": [
+      15630,
+      "ecb6e04b1bf379f13bbe399b1350cdb995abaac059401ad39a03a6fb028b01f7"
+    ],
+    "source/app/research/memory.py": [
+      12312,
+      "64b68973c5eb0282589f83d71c93f89c79d66ee6a85f920995ecfcf9d038ce74"
+    ],
+    "source/app/research/navigation.py": [
+      3562,
+      "160e3353c7c14dfc7e841b011c5d92260724184d7aad6c9041a94d48ec332647"
+    ],
+    "source/app/research/pdf_parser.py": [
+      4709,
+      "92d80317add7ba8c44e78d27d614aa73ee4590f1fa5e6fdf37da76b764f48509"
+    ],
+    "source/app/research/pdf_worker.py": [
+      4576,
+      "e38abba8b546c0405f331ae5b5f561558dab69ec7a670639ffd6dec34c9c963c"
+    ],
+    "source/app/research/policy.py": [
+      3587,
+      "7623e526174412a1521e03e895d520c6008d26cf5b04a049ea32d47ff279f0b7"
+    ],
+    "source/app/research/ranking.py": [
+      9680,
+      "873d47d16f940ac35b91e014f5b1fcb035ee8c1e0da33df0b1a6a947b422a133"
+    ],
+    "source/app/research/retrieval.py": [
+      34423,
+      "7e42ba29d63e0c9a1b26d401df55acbb84c9bd846f9111c2e1754f6e55bc6930"
+    ],
+    "source/app/research/runner.py": [
+      6106,
+      "14dd5ec844738dc896a3b4660fd4dc31bbfe01b7d03a6b6714c87a1c25bb2961"
+    ],
+    "source/app/research/search.py": [
+      15390,
+      "e86199bbd7da31074e12074cae53ecedfa0c87283de3f0115cd35a7002b5e88e"
+    ],
+    "source/app/research/service.py": [
+      63515,
+      "5e2e778fbdfba9e527b34db147a2c36d277fbed6336a50204d162f41cd796320"
+    ],
+    "source/app/research/shared_cache.py": [
+      4835,
+      "26db4abcf82cd91c83ffc67310abef78b97ff3137da760b39d35858aebd82ca1"
+    ],
+    "source/app/research/shopping.py": [
+      20704,
+      "31eb4b88857fcb101ca5a03fff657e46b606c6a67de7fd758b14ce8d90f0892e"
+    ],
+    "source/app/research/synthesis.py": [
+      6490,
+      "81cb071dc9ced63a839b2821068e61c425a20cd7013e77987d3df373a6d907ff"
+    ],
+    "source/app/resources.py": [
+      2586,
+      "268a3429c0a9b503722cf165040f7973ff4b6122b974cbd6c5737b85ed90f10d"
+    ],
+    "source/app/retry.py": [
+      621,
+      "3b703d416292fbbccd8230e520b8fa7f81db066220b7b1b002b9c4e19da7c5df"
+    ],
+    "source/app/scheduler.py": [
+      2415,
+      "94e87a33449c49b55952637b5d4bd0d5cbe71aaa152e33ec0e7bbaf1a2654b1d"
+    ],
+    "source/app/schemas.py": [
+      5030,
+      "1d9b7ddb118bed22fdd35a83f0677752f4bc7520ac2c047daa462751248a5310"
+    ],
+    "source/app/security.py": [
+      3432,
+      "1223db686da68105aae558b29e3ac7954116d60cceaffb45fe98bb3e2a71a311"
+    ],
+    "source/app/traffic.py": [
+      1916,
+      "b2ef3ca5881c5e46118c19d44a2b3d07d98c564872220141eacf79967fef430b"
+    ],
+    "source/app/user_agents.py": [
+      11193,
+      "417dbf2648b0ac3a4b13e14c786416564e125fb638b6e8dc6e42a12227a97309"
+    ],
+    "source/app/worker.py": [
+      21002,
+      "27b8458c2871d4c8729d81781e001c49677086509770db8d3e706442586ac905"
+    ],
+    "stage.py": [
+      3643,
+      "71764b82a3416e5d977160edce35a65fc9aeab4e0cb952410f5fd8a3bcf5e502"
+    ]
+  },
+  "wall_limit_seconds": 1200
+}
