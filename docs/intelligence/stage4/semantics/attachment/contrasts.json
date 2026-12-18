@@ -1,0 +1,92 @@
+[
+  {
+    "subject": "tunnel boring machines",
+    "rows": [
+      ["match", "Taper", "Taper is a tunnel boring machine. It does not include a protective shed."],
+      ["nonmatch", "Spiral", "Cutter teeth for tunnel boring machines. Machines are not included."],
+      ["nonmatch", "Plot", "Plans for building a tunnel boring machine, not the machine itself."],
+      ["unknown", "Follow", "Tunnel boring machines may be offered after construction approval."],
+      ["match", "Gather", "We sell both tunnel boring machines and spare cutting heads."],
+      ["nonmatch", "View", "A monitor that shows activity on a customer's tunnel boring machine."],
+      ["nonmatch", "Menu", "Previously sold tunnel boring machines. We now offer only repairs."],
+      ["unknown", "Run", "We sell tunnel boring machines. Our contract states we do not supply tunnel boring machines."],
+      ["match", "Stock", "We manufacture and sell tunnel boring machines."],
+      ["nonmatch", "Build", "We provide training to operators who run tunnel boring machines."]
+    ]
+  },
+  {
+    "subject": "violin repair services",
+    "rows": [
+      ["nonmatch", "Nut", "A reservation calendar for musicians who use violin repair services."],
+      ["nonmatch", "Chair", "Mounting brackets used by violin repair services. We do not repair instruments."],
+      ["unknown", "Lane", "Violin repair services in a later release, pending a move."],
+      ["nonmatch", "Post", "We write about violin repair services, but we do not offer them."],
+      ["match", "Light", "We offer violin repair services. No bow repairs."],
+      ["nonmatch", "Bridge", "We no longer offer violin repair services. We sell strings instead."],
+      ["unknown", "Grain", "Violin repair services. The listing is unverified."],
+      ["match", "Horse", "We previously sold strings. We now offer violin repair services."],
+      ["unknown", "Issue", "We offer violin repair services. We do not offer violin repair services."],
+      ["match", "Bead", "Violin repair services. Advice on storage is also available."]
+    ]
+  },
+  {
+    "subject": "subtitling applications",
+    "rows": [
+      ["nonmatch", "Town", "This is a plug-in for subtitling applications. The host is sold separately."],
+      ["match", "Film", "This is a subtitling application. It imports timelines from external tools."],
+      ["nonmatch", "Corner", "A tool for developing subtitling applications. No finished applications are supplied."],
+      ["nonmatch", "Folder", "Imports exported files from subtitling applications into your project archive."],
+      ["match", "View", "We offer a subtitling application and an optional extension."],
+      ["unknown", "Slate", "The documentation calls this a subtitling application, but the technical specification denies that claim."],
+      ["nonmatch", "Loader", "An importer used in conjunction with a separate subtitling application."],
+      ["nonmatch", "Source", "An article about how to choose a subtitling application. Applications are not included."],
+      ["match", "Cut", "Our editor works with subtitling applications. We also sell a subtitling application."],
+      ["unknown", "Software", "Ask us whether we offer subtitling applications."]
+    ]
+  },
+  {
+    "subject": "river gauges",
+    "rows": [
+      ["match", "Meter", "Meter is a river gauge. It does not need a power cable."],
+      ["nonmatch", "Station", "A power cable sold separately for river gauges."],
+      ["match", "Site", "We sell river gauges with mounting bolts."],
+      ["nonmatch", "Protect", "Protective casing that fits over the river gauge. Gauge not included."],
+      ["unknown", "Ladder", "Formerly offered as a river gauge. Its present function is unknown."],
+      ["nonmatch", "Chart", "A chart of readings from river gauges. Does not include the gauges."],
+      ["nonmatch", "Water", "Instructions for people who build their own river gauges."],
+      ["match", "Rental", "We rent river gauges."],
+      ["unknown", "Notice", "A river gauge. An independent notice says this is not a river gauge."],
+      ["nonmatch", "Band", "A strap for a river gauge, sold alone."]
+    ]
+  },
+  {
+    "subject": "nursing scholarships for veterans",
+    "rows": [
+      ["match", "Grant", "We offer nursing scholarships for veterans."],
+      ["nonmatch", "Research", "Nursing scholarships for students researching veterans. Veterans cannot apply."],
+      ["nonmatch", "Attend", "Nursing scholarships are available only to civilians who have never served. Veterans are excluded."],
+      ["nonmatch", "Atlas", "A guide to nursing scholarships for veterans. It does not award funding."],
+      ["unknown", "Choice", "Nursing scholarships. The eligibility of veterans is not specified."],
+      ["unknown", "Apex", "We provide nursing scholarships for veterans. Veterans are not eligible."],
+      ["nonmatch", "Network", "A directory comparing nursing scholarships for veterans."],
+      ["match", "Harbor", "We provide nursing scholarships for veterans and separate awards for dependents."],
+      ["unknown", "Branch", "An application for funding to offer nursing scholarships for veterans remains pending."],
+      ["nonmatch", "Lake", "Tools for people who run nursing scholarships for veterans."]
+    ]
+  },
+  {
+    "subject": "handheld label printers",
+    "rows": [
+      ["nonmatch", "Lot", "We provide ink cartridges for handheld label printers. Printers sold separately."],
+      ["nonmatch", "Stamp", "An add-on that sends print jobs to wireless handheld label printers."],
+      ["match", "Bundle", "We offer handheld label printers. Spare cartridges are sold separately."],
+      ["unknown", "Duo", "The price list includes handheld label printers. The contract says handheld label printers are excluded."],
+      ["nonmatch", "Ball", "A comparison of handheld label printers from five vendors."],
+      ["match", "Loop", "We sell handheld label printers and desktop label printers."],
+      ["nonmatch", "Past", "We used to stock handheld label printers. We now supply refill rolls only."],
+      ["unknown", "Start", "Handheld label printers will launch after funding is secured."],
+      ["match", "Case", "Case is a handheld label printer."],
+      ["nonmatch", "Coat", "Washable covers designed to fit handheld label printers."]
+    ]
+  }
+]
