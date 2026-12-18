@@ -8,7 +8,7 @@ import re
 from unicodedata import normalize
 
 from ..agent.cardinality import COUNT_PATTERN, SOURCE_MODIFIERS, count_limits
-from .integrity import NUMBER, quantities
+from .integrity import NUMBER, _FREQUENCY, quantities
 from .ranking import TOKEN
 from .statements import OUTCOMES
 
@@ -46,15 +46,15 @@ _FOLLOW_UP = re.compile(
     rf"(?<=\?) (?:please |also ){{0,2}}{_ATTRIBUTE} (?:the|its|their|whether|if|why|when|where)"
     r"(?: (?!and\b|or\b|then\b|to\b)[\w-]+){1,6}[.!]?$", re.I,
 )
-_LEAD = re.compile(
-    rf"^(?:please )?(?:(?:verify|confirm|determine|check|tell me|find|{_ATTRIBUTE}|identify|"
-    r"calculate|review|examine|investigate)"
-    r"(?: the)? )?"
-)
-_QUESTION = r"(?:what|which|where|who|when|how (?:many|much|long|soon))"
+_INQUIRY = (rf"(?:verify|confirm|determine|check|tell me|find(?: out)?|{_ATTRIBUTE}|identify|"
+            r"calculate|review|examine|investigate|look up|retrieve|return(?! to\b)|quote)")
+_LEAD = re.compile(rf"^(?:please )?(?:{_INQUIRY}(?: the)? )?")
+_DIMENSION = {"tall": "height", "high": "height", "wide": "width", "deep": "depth"}
+_QUESTION = rf"(?:what|which|where|who|when|how (?:many|much|long|soon|{'|'.join(_DIMENSION)}))"
 _AUX = r"(?:is|are|do|does|did|was|were|will|have|has|can)"
 _SPLIT = re.compile(
-    rf"(?<=[.!?;])\s+|(?:, ?| (?:and|also|as well as|then) )(?=(?:and )?(?:{_QUESTION}|why|{_AUX})\b)"
+    rf"(?<=[.!?;])\s+|(?:,? (?:and )?(?:then|next|afterwards|finally) |, )(?=(?:please )?{_INQUIRY} )"
+    rf"|(?:, ?| (?:and|also|as well as|then) )(?=(?:and )?(?:{_QUESTION}|why|{_AUX})\b)"
     rf"|(?:, *(?:and )?| and )(?=(?:also |please ){{0,2}}{_ATTRIBUTE} )"
     r"| (?:and |and then |then )(?=(?:export|save|download|format|output)\b)"
 )
@@ -72,6 +72,11 @@ _ACTIVITY = r"(?:operations?|functions?|activities|capabilities|purpose)"
 _ANTECEDENT = re.compile(r"^(?:it|its|they|their|that|this|these|those)\b")
 _OUTPUT = re.compile(r"^(?:an? )?(?:prompts?|template|draft|example|report|summary|response|answer|evidence|links?)\b")
 _RULE = re.compile(r"^(.+) (?:polic(?:y|ies)|rules?|terms?|conditions?|restrictions?)$")
+_INTERVAL = dict(reversed([(unit, adjective) for adjective, unit in _FREQUENCY.items()]))
+_RATE_POSITION = re.compile(rf"\bper ({'|'.join(_INTERVAL)})\b")
+_PRICE_WORD = re.compile(r"\b(?:price|cost)s?\b")
+_DELIVERABLE = re.compile(r"\b(?:lists?|catalogs?|sets?|collections?|reports?|examples?|templates?|"
+                          r"drafts?|summaries|tables?|records?|datasets?|forms?|pages?|screens?|tabs?|carts?)\b")
 
 
 def question_text(objective):
@@ -314,6 +319,18 @@ def _parse(clause, previous):
     body = re.sub(rf"^(?:{_AUX} )?(?:the )?", "", text[lead.end():] if lead else text)
     if not body or body.startswith(("that ", "whether ")):
         return [_scope("", previous)] if clause.endswith("?") else []
+    # Keep an explicit rate on the price, whether it follows the property
+    # or its owner. Never turn the denominator into an event or a name.
+    interval = ""
+    if _PRICE_WORD.search(body) and (rate := _RATE_POSITION.search(body)):
+        if not _RATE_POSITION.search(body, rate.end()):
+            interval = _INTERVAL[rate[1]] + " "
+            body = " ".join((body[:rate.start()] + body[rate.end():]).split())
+    if question == "how much" and (measure := re.fullmatch(r"(.+) (cost|weigh)", body)):
+        attribute = "weight" if measure[2] == "weigh" else interval + "cost"
+        return [_with_name(_facet(terms(measure[1]), attribute, question), measure[1])]
+    if question.startswith("how ") and question[4:] in _DIMENSION:
+        return [_with_name(_facet(terms(body), _DIMENSION[question[4:]], question), body)]
     # Explicit shared subject. Require each coordinated attribute.
     if question in {"what", "which"}:
         event = re.fullmatch(rf"(year|month|date|time|day(?: of (?:the )?week)?) ({_AUX}) (.+) (\w+)", body)
@@ -324,11 +341,18 @@ def _parse(clause, previous):
         if count:
             return [Facet(terms(count[2]) or previous, terms(count[1]), numeric=True, kind="count", parent=previous)]
     pair = re.match(r"(.+?) (?:of|for|at) (.+)$", body)
-    if pair and question not in {"where", "when"}:
-        subject = terms(pair[2]) or previous
-        fields = re.split(r" and |, (?:and )?", pair[1])
-        return [_facet(subject, label, question) if _REFERENCE.search(pair[2]) else
-                _with_name(_facet(subject, label, question), pair[2]) for label in fields]
+    possessive = re.fullmatch(r"(.+)['’]s (.+)", body) if not pair else None
+    if (pair or possessive) and question not in {"where", "when"}:
+        actor, properties = (pair[2], pair[1]) if pair else possessive.groups()
+        subject = terms(actor) or previous
+        fields = re.split(r" and |, (?:and )?", properties)
+        requested = []
+        for label in fields:
+            if interval and _PRICE_WORD.search(label):
+                label = interval + label
+            field = _facet(subject, label, question)
+            requested.append(field if _REFERENCE.search(actor) else _with_name(field, actor))
+        return requested
     if _REFERENCE.search(body) and previous:
         return [_facet(previous, body, question)]
     if not lead:
@@ -350,7 +374,29 @@ def _parse(clause, previous):
 def _with_name(facet, phrase):
     from dataclasses import replace
 
-    return replace(facet, subject_order=tuple(TOKEN.findall(phrase.removeprefix("the "))))
+    return replace(facet, subject_order=tuple(TOKEN.findall(re.sub(r"^(?:the|an?) ", "", phrase))))
+
+
+def answer_required(instruction):
+    """Require concrete requested facts even inside action-oriented work.
+
+    A workflow can mix navigation, factual lookups and output instructions.
+    Collection and output checks remain with their typed validators.
+    """
+    if re.search(r"\?(?:\s|$)", instruction):
+        return True
+    for part in _SPLIT.split(factual_text(instruction)):
+        clause = re.sub(r"^(?:and )?(?:please )?(?:also )?", "", part)
+        if re.match(rf"^(?:{_QUESTION}|why) ", clause):
+            return True
+        if not re.match(rf"^{_INQUIRY} ", clause):
+            continue
+        label = re.split(r" (?:of|for|at) ", _LEAD.sub("", clause), maxsplit=1)[0]
+        if _DELIVERABLE.search(label) and not re.search(r"['’]s ", label):
+            continue
+        if any(f.subject and (f.predicate or f.temporal) for f in _parse(clause, frozenset())):
+            return True
+    return False
 
 
 def facets(instruction, *, context=()):

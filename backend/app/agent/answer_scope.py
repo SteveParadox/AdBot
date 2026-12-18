@@ -4,10 +4,8 @@ Shared question and count checks operate on already reviewed statements.
 The agent additionally requires named verification checks and durable steps.
 """
 
-import re
-
 from ..research.coverage import answers_time, count_distinct, coverage_gaps, facet_hits, fact_audit, passages
-from ..research.requirements import fact_limits, facets, source_limit
+from ..research.requirements import answer_required, fact_limits, facets, source_limit
 from .research import STOP, coverage, ranking_gap, research_terms
 
 
@@ -24,7 +22,7 @@ def answers_question(objective, claims):
 
 
 def question_gaps(spec, checks, evidence, claims):
-    """Keep explicit questions binding even outside the preferred research route.
+    """Keep factual requests binding even outside the preferred research route.
 
     Workflow actions may have additional non-factual success checks. Only
     their question clauses are independently assessed here. A verifier's
@@ -32,7 +30,7 @@ def question_gaps(spec, checks, evidence, claims):
     """
     objective = spec.get("objective", "")
     questions = [text for text in dict.fromkeys([objective, *spec.get("success_criteria", ())])
-                 if re.search(r"\?(?:\s|$)", text)]
+                 if answer_required(text)]
     if not questions:
         return [] if answers_question(objective, claims) else ["event_time"]
     cited = {key for claim in claims for key in claim.get("evidence_ids", ())}

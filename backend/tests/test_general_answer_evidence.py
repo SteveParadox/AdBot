@@ -20,6 +20,15 @@ from test_agent import agent_config, new_task  # noqa: F401
     ("Where did the Pearl lighthouse stand?", "The Pearl lighthouse stood for fifty years.", False),
     ("What is the cost of the Fir pass?", "The Fir pass costs £12.", True),
     ("What is the cost of the Fir pass?", "The Fir pass includes breakfast.", False),
+    ("Give the cost of the Fir pass.", "The Fir pass costs £12.", True),
+    ("Give the cost of the Fir pass.", "The Fir pass includes breakfast.", False),
+    ("Tell me the Fir pass's price.", "The Fir pass costs £12.", True),
+    ("Tell me the Fir pass's price.", "The Fir pass includes breakfast.", False),
+    ("Open the brochure then check the rate of the Iris plan.", "The Iris plan rate is 7 percent.", True),
+    ("Open the brochure then check the rate of the Iris plan.", "The Iris plan was launched last year.", False),
+    ("Return the price of the Fir pass", "The Fir pass saves £12.", False),
+    ("Report the identifier and status of the Fir pass", "The Fir pass identifier is F55.", False),
+    ("What is the price of a Fir pass", "The Fir pass is valid on weekday evenings.", False),
 ])
 async def test_general_route_needs_the_requested_fact(client, target, agent_config,  # noqa: F811
                                                       question, answer, satisfied):
@@ -29,7 +38,7 @@ async def test_general_route_needs_the_requested_fact(client, target, agent_conf
     worker.memory["execution_route"] = {"name": "general"}
     worker.memory["evidence"] = [dict(id="a", step_id=1, url=target["base_url"], quote=answer)]
     worker.research_mode = False
-    await worker.prepare_plan({"url": target["base_url"]})
+    await worker.prepare_plan({"url": target["base_url"], "title": "Information", "headings": []}, deterministic=True)
     worker.checkpoint = AsyncMock()
 
     async def optimistic(kind, payload, schema):
