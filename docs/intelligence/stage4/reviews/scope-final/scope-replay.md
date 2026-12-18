@@ -6,8 +6,9 @@ These are local, disclosed regressions with scripted providers. Each application
 |---|---|---|
 | `e4467eb8e1556e15691bbbb3f1cd8a97b69a42f9` | `8a16d4267222ad6ce6565302556acd045cf863aa` | `retest-8a16d42` |
 | `9d6b5cee2c82c0acc260d8a83b55dbc8f6da4361` | `e4467eb8e1556e15691bbbb3f1cd8a97b69a42f9` | `retest-e4467eb` |
+| `b898c59841575e8a9a2bf29b7237cf3bfeed902f` | `9d6b5cee2c82c0acc260d8a83b55dbc8f6da4361` | `retest-9d6b5ce` |
 
-Set `review` to the absolute directory of this file, `tree` to the current checkout and `prior` to the previous checkout shown on the same row. Use a clean local environment. The commands below preserve serial execution at low priority. The original e4467eb worker runs used nice 12 and 9d6b5ce used nice 13. Clock time and memory depend on the host. Resource files record the process measurements for the archived runs.
+Set `review` to the absolute directory of this file, `tree` to the current checkout and `prior` to the previous checkout shown on the same row. Use a clean local environment. The commands below preserve serial execution at low priority. The last two candidates also include the [same-model comparison](same-model.md) and the [selection of offers in memory follow-ups](memory_query_review.py). The [merchant diagnostic](merchant.md) uses separate registrations, results and resource accounting. Clock time and memory depend on the host. Resource files record the process measurements for the archived runs.
 
 ```sh
 set -eu
@@ -16,17 +17,62 @@ sha=$(git -C "$tree" rev-parse HEAD)
 base=$(git -C "$prior" rev-parse --short=7 HEAD)
 previous="$review/retest-$base"
 out=$(mktemp -d)
-nice -n 13 python -IB verify_reviews.py
-for name in cross check2 transfer
+order='cross check2 transfer records carryover memory prose'
+case "$sha" in
+  e4467eb8e1556e15691bbbb3f1cd8a97b69a42f9) level=12; swap=omit ;;
+  9d6b5cee2c82c0acc260d8a83b55dbc8f6da4361) level=13; swap=after ;;
+  b898c59841575e8a9a2bf29b7237cf3bfeed902f)
+    level=14
+    swap=before
+    order='carryover memory cross records check2 transfer prose'
+    ;;
+  *) exit 1 ;;
+esac
+run_review_probe() {
+  nice -n "$level" python -IB "$@"
+}
+run_review_probe verify_reviews.py
+if test "$swap" = before
+then
+  run_review_probe same_model_trace.py "$tree" "$out/same-model.ndjson"
+fi
+for name in $order
 do
-  nice -n 13 python -IB "$name/evaluate.py" "$tree" "$out/$name.jsonl"
+  case "$name" in
+    cross|check2|transfer) script="$name/evaluate.py" ;;
+    records) script=records.py ;;
+    carryover) script=transfer_memory.py ;;
+    memory) script=memory_probe.py ;;
+    prose) script=run.py ;;
+  esac
+  run_review_probe "$script" "$tree" "$out/$name.jsonl"
 done
-nice -n 13 python -IB records.py "$tree" "$out/records.jsonl"
-nice -n 13 python -IB transfer_memory.py "$tree" "$out/carryover.jsonl"
-nice -n 13 python -IB memory_probe.py "$tree" "$out/memory.jsonl"
-nice -n 13 python -IB run.py "$tree" "$out/prose.jsonl"
-nice -n 13 python -IB trace_interval.py "$tree" "$out/trace-interval.ndjson"
-
+run_review_probe trace_interval.py "$tree" "$out/trace-interval.ndjson"
+if test "$swap" = after
+then
+  run_review_probe same_model_trace.py "$tree" "$out/same-model.ndjson"
+fi
+if test "$swap" != omit
+then
+  run_review_probe same_model_grade.py "$out" > "$out/same-model.json"
+  run_review_probe memory_query_review.py "$out" > "$out/repeat-responses.json"
+  run_review_probe query_parse.py "$tree" > "$out/repeat-parsing.json"
+  if test "$swap" = before
+  then
+    run_review_probe merchant_trace.py "$tree" "$out/merchant.ndjson"
+    run_review_probe merchant_grade.py "$out/merchant.ndjson" > "$out/merchant.json"
+  fi
+  run_review_probe upper_count.py "$prior" "$out/upper-before.ndjson"
+  run_review_probe upper_count.py "$tree" "$out/upper-after.ndjson"
+  for side in before after
+  do
+    run_review_probe upper_count_grade.py "$out/upper-$side.ndjson" > "$out/upper-$side.json"
+  done
+fi
+if test "$swap" = before
+then
+  run_review_probe selection_history.py "$previous" "$out" > "$out/selection-history.json"
+fi
 for side in before after
 do
   target="$tree"
@@ -36,13 +82,8 @@ do
   fi
   for arm in records prose
   do
-    nice -n 13 python -IB scope_memory.py "$target" "$out/delivery-$side-$arm.ndjson" --arm "$arm"
+    run_review_probe scope_memory.py "$target" "$out/delivery-$side-$arm.ndjson" --arm "$arm"
   done
-  if test "$sha" = 9d6b5cee2c82c0acc260d8a83b55dbc8f6da4361
-  then
-    nice -n 13 python -IB upper_count.py "$target" "$out/upper-$side.ndjson"
-    python -IB upper_count_grade.py "$out/upper-$side.ndjson" > "$out/upper-$side.json"
-  fi
 done
 python -IB trace_grade.py "$out" > "$out/trace-interval.json"
 python -IB transmission.py "$out" > "$out/transmission.json"
