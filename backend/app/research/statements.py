@@ -94,6 +94,18 @@ def declared_status(text):
     return family, positive != bool(NEGATION.search(text) or re.search(r"\bno longer\b", text, re.I)), word
 
 
+def canonical_status(text):
+    """Align equivalent state predicates only for the counterevidence index."""
+    match = _DECLARED.search(text)
+    if not match or match[1].casefold() == "as":
+        return text
+    # Preserve the subject, audience, dates, conditions and past/present
+    # distinction. Never alter the actual citation or claim.
+    verb = "was" if match[1].casefold() in {"was", "were"} else "is"
+    denial = " not" if re.search(r"\b(?:not|no longer)\b", match[0], re.I) else ""
+    return f"{text[:match.start()]}{verb}{denial} {match[2]}{text[match.end():]}"
+
+
 def property_value(text):
     """Conservative singular label and short, explicit literal value."""
     match = _PROPERTY.fullmatch(text.strip())

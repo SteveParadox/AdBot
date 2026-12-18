@@ -11,7 +11,7 @@ import re
 from .comparison import comparison_number_supported
 from .integrity import MONEY, NUMBER, PERIOD, quantities, quoted_support, table_statements
 from .ranking import supporting_lineages
-from .statements import NEGATION, OUTCOMES, anchors, named, property_value, statements, subject_supported
+from .statements import NEGATION, OUTCOMES, anchors, canonical_status, named, property_value, statements, subject_supported
 
 COUNT = re.compile(r"\b(?:is|was|were|are|equals?|costs?|has|had|reached|totalled|totaled)\s*$", re.I)
 _TIME_PREFIX = re.compile(r"\b(?:in|on|during|for|as of)\s+$", re.I)
@@ -47,11 +47,12 @@ def _statements(text):
             continue
         if field := property_value(sentence):
             yield ("different_value", "property", field[0]), field[1]
+        assertion = canonical_status(sentence)
         words = tuple("every" if word == "any" else word
-                      for word in re.findall(r"\w+|[%$£₦€]", NEGATION.sub("", sentence).casefold())
+                      for word in re.findall(r"\w+|[%$£₦€]", NEGATION.sub("", assertion).casefold())
                       if word != "currently")
         if 2 <= len(words) <= 48:
-            negated = bool(NEGATION.search(sentence))
+            negated = bool(NEGATION.search(assertion))
             yield ("opposite_polarity", words), negated
             status = [word for word in words if word in OUTCOMES]
             if len(status) == 1:

@@ -36,8 +36,14 @@ _STOP = frozenset((
     "are be was were been is has have had does do did can will would should could shall that which "
     "this these those where who what when how if s"
 ).split())
+_CITATION_TRAILER = re.compile(
+    r"(?:^|(?<=[?.!]) )(?:please )?(?:cite (?:sources?|references?|(?:the|your|this|that|an?) [\w-]+)"
+    r"|(?:include|provide|give) (?:an? |the |your )?(?:citations?|sources?|references?))[.!]?$", re.I,
+)
+_ATTRIBUTE = r"(?:include|specify|state|mention|supply|give(?: me)?|show|provide|report)"
+_SUPPLEMENT = re.compile(rf"^(?:please )?{_ATTRIBUTE} (.+)")
 _LEAD = re.compile(
-    r"^(?:please )?(?:(?:verify|confirm|determine|check|tell me|find|give(?: me)?|show|identify|provide|report|"
+    rf"^(?:please )?(?:(?:verify|confirm|determine|check|tell me|find|{_ATTRIBUTE}|identify|"
     r"calculate|review|examine|investigate)"
     r"(?: the)? )?"
 )
@@ -45,6 +51,7 @@ _QUESTION = r"(?:what|which|where|who|when|how (?:many|much|long|soon))"
 _AUX = r"(?:is|are|do|does|did|was|were|will|have|has|can)"
 _SPLIT = re.compile(
     rf"(?<=[.!?;])\s+|(?:, ?| (?:and|also|as well as|then) )(?=(?:and )?(?:{_QUESTION}|why|{_AUX})\b)"
+    rf"|(?:, *(?:and )?| and )(?=(?:also |please ){{0,2}}{_ATTRIBUTE} )"
     r"| (?:and |and then |then )(?=(?:export|save|download|format|output)\b)"
 )
 _REFERENCE = re.compile(r"\b(?:it|its|their|they|there)\b")
@@ -59,6 +66,16 @@ _SUMMARY = r"(?:(?:main|key|core|general|brief|notable|important) )?(?:overview|
 _ACTIVITY = r"(?:operations?|functions?|activities|capabilities|purpose)"
 _ANTECEDENT = re.compile(r"^(?:it|its|they|their|that|this|these|those)\b")
 _OUTPUT = re.compile(r"^(?:an? )?(?:prompts?|template|draft|example|report|summary|response|answer|evidence|links?)\b")
+_RULE = re.compile(r"^(.+) (?:polic(?:y|ies)|rules?|terms?|conditions?|restrictions?)$")
+
+
+def question_text(objective):
+    """Detach one closed citation phrase for routing and question parsing only.
+
+    Retain counted requirements, conjunctions and additional operations. All
+    policy, permission and source-count checks use the original objective.
+    """
+    return _CITATION_TRAILER.sub("", " ".join(objective.split()))
 
 
 def normalized(value):
@@ -85,13 +102,13 @@ def proposition(words):
     return tuple(_stem(word) for word in words if word not in _STOP and word not in {"not", "never"})
 
 
-def _clean(text):
+def factual_text(text):
     """Detach citation instructions without deleting the subject of a question."""
     def remove(match):
         if match["count"] or match["modifiers"] or match[0] != match["unit"] or match["unit"].endswith("s"):
             return " "
         return match[0]
-    text = re.sub(r"^(?:please )?(?:(?:can|could|will|would) you (?:please )?)?", "", normalized(text))
+    text = re.sub(r"^(?:please )?(?:(?:can|could|will|would) you (?:please )?)?", "", normalized(question_text(text)))
     text = re.sub(r"\b(?:and )?(?:cite (?:the )?source|with source evidence)\b", "", text)
     text = _SOURCE.sub(remove, text)
     return " ".join(text.split())
@@ -150,7 +167,7 @@ def fact_limits(instructions):
     """Keep separately quantified topics apart. Repeated rubrics intersect."""
     topics = {}
     for instruction in instructions:
-        text = _clean(instruction)
+        text = factual_text(instruction)
         bounds = list(_FACT.finditer(text))
         for index, request in enumerate(bounds):
             end = bounds[index+1].start() if index+1 < len(bounds) else len(text)
@@ -181,6 +198,8 @@ class Facet:
 
 def _facet(subject, label, question, auxiliary=""):
     if question in {"what", "which", ""}:
+        if rule := _RULE.fullmatch(label):
+            return Facet(subject, terms(rule[1]), kind="policy")
         if re.fullmatch(_SUMMARY, label):
             return Facet(subject, frozenset())
         if re.fullmatch(_ACTIVITY, label):
@@ -247,6 +266,14 @@ def _broad(clause, previous):
         return [_scope(match[1], previous, "activity")]
     if match := re.fullmatch(rf"what (?:is|are) (.+)['’]s {_SUMMARY}", text):
         return [_scope(match[1], previous)]
+    if previous and (supplement := _SUPPLEMENT.fullmatch(text)):
+        # "What is the price of X? Include the weight and color." All
+        # three answers must be about X. A named owner is parsed below.
+        body = supplement[1]
+        if (not _OUTPUT.match(body) and not re.search(r"\b(?:of|for|at|whether|if)\b", body)
+                and not re.match(rf"(?:{_QUESTION}|why|{_AUX})\b", body)):
+            return [_facet(previous, re.sub(r"^(?:the|its|their) ", "", field), "")
+                    for field in re.split(r" and |, (?:and )?", body)]
     description = _DESCRIPTION.match(text)
     phrase = description[1] if description else _LEAD.sub("", text)
     phrase = re.sub(r"^(?:a|an|the) ", "", phrase)
@@ -319,15 +346,16 @@ def facets(instruction, *, context=()):
     """Carry an explicit antecedent into coordinated questions, including split criteria."""
     subject = next((item.subject for item in context if item.subject), frozenset())
     result = []
-    parts = _SPLIT.split(_clean(instruction))
+    parts = _SPLIT.split(factual_text(instruction))
     for index, part in enumerate(parts):
+        part = re.sub(r"^(?:and )?(?:please )?(?:also )?", "", part)
         # In "when and where ...?" the two questions share the entire
         # event, including its subject, tense and predicate. Require both.
         if part in {"when", "where"} and index + 1 < len(parts):
             second, _, event = parts[index + 1].partition(" ")
             if second in {"when", "where"} and event:
                 part = f"{part} {event}"
-        for facet in _parse(part.removeprefix("and "), subject):
+        for facet in _parse(part, subject):
             if facet.subject or facet.predicate or facet.temporal or facet.kind in {"unresolved", "reason"}:
                 result.append(facet)
                 subject = facet.subject or subject
@@ -340,7 +368,7 @@ def comparison_facets(objective, criteria):
         return []
     from ..agent.research import comparison_dimensions, comparison_entities
 
-    requested = _clean(objective).strip(" .")
+    requested = factual_text(objective).strip(" .")
     subjects = [terms(name) for name in comparison_entities(requested)]
     fields = comparison_dimensions(requested, criteria)
     if len(set(subjects)) < 2 or not all(subjects):
