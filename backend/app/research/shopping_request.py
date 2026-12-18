@@ -129,7 +129,7 @@ class Purchase:
 
     def relevant(self, item):
         """A relevant alternative may still fail the price or availability checks."""
-        return _named(item, self.subject) and self.criteria.matches_seller(item)
+        return _named(item, self.subject) and self.criteria.matches_identity(item)
 
     def eligible(self, item):
         if self.same_product and not (valid_gtin(item["gtin"]) or _key(item["model"])

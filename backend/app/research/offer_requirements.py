@@ -194,10 +194,15 @@ class ItemRules:
         for label in self.excluded_sellers:
             yield _check("Exclude seller " + label, seller, name != identity(label) if name else None)
 
-    def matches_seller(self, product):
-        return not self.seller_required or all(c["status"] == "met" for c in self._seller_checks(product))
+    @property
+    def identity_required(self):
+        return bool(self.seller_required or self.brand or self.exclusions or self.separate_brands)
 
-    def checks(self, product):
+    def matches_identity(self, product):
+        """Use the same identity evidence for offer credit and factual corroboration."""
+        return not self.identity_required or all(c["status"] == "met" for c in self._identity_checks(product))
+
+    def _identity_checks(self, product):
         brand, model = product.get("brand"), product.get("model")
         known = identity(brand)
         if self.brand:
@@ -209,6 +214,9 @@ class ItemRules:
             matches = identity(label) in {known, identity(model)}
             allowed = False if matches else True if known and identity(model) else None
             yield _check("Exclude " + label, " ".join(s for s in (brand, model) if s), allowed)
+
+    def checks(self, product):
+        yield from self._identity_checks(product)
         for measurement in self.measurements:
             yield measurement.check(product)
 
