@@ -439,12 +439,29 @@ class DirectoryCollection:
                 row.pop("classification_quote", None)
                 if quote:
                     row["classification_quote"] = quote
-        state["record_bytes"] = sum(self.record_size(row) for row in state["records"].values())
+        # Rebuild from the verified checkpoint. An older writer may have
+        # counted only row values, or used a larger allowance.
+        state["record_bytes"] = self.record_size(state["records"])
+        if self._fit_records() and "observation_digest" in state:
+            state["observation_digest"] = _observation_digest(state)
+
+    def _fit_records(self):
+        state = self.state
+        rows = state["records"]
+        trimmed = False
+        while rows and (len(rows) > self.max_rows or state["record_bytes"] > self.max_bytes):
+            key, value = rows.popitem()
+            state["record_bytes"] -= self._entry_size(key, value, rows)
+            state["resource_limit"] = True
+            trimmed = True
+        return trimmed
 
     def advance(self, observation, step_id, policy):
         """Return a validated existing browser action, a terminal reason, or general fallback."""
         if not _intact(self.state) or (self.state["records"] and not self.state.get("observation_digest")):
             return None, "The observed directory evidence changed before collection resumed"
+        if self.state.get("resource_limit"):
+            return None, self.blocker()
         action, reason = self._advance(observation, step_id, policy)
         if self.state["pages"]:
             self.state["observation_digest"] = _observation_digest(self.state)
@@ -568,11 +585,14 @@ class DirectoryCollection:
                         or any(prior.get(field) != entry.get(field)
                                for field in ("name", "category", "description", "quote", "topics", "headers", "collection_kind"))
                         or (observed != "unknown" and observed != prior["classification"])):
+                    old_size = self.record_size(prior)
                     prior.update(classification="unknown", classification_conflict=True, method="visible_directory")
                     prior.pop("classification_quote", None)
                     prior.pop("review_digest", None)
+                    state["record_bytes"] += self.record_size(prior) - old_size
+                    self._fit_records()
             else:
-                size = self.record_size(entry)
+                size = self._entry_size(key, entry, state["records"])
                 if len(state["records"]) >= self.max_rows or state["record_bytes"] + size > self.max_bytes:
                     state["resource_limit"] = True
                     continue
@@ -695,6 +715,10 @@ class DirectoryCollection:
     def record_size(row):
         return len(json.dumps(row, ensure_ascii=False, separators=(",", ":")).encode())
 
+    def _entry_size(self, key, value, others):
+        """Compact UTF-8 JSON mapping delta including the key, colon and optional comma."""
+        return self.record_size(key) + 1 + self.record_size(value) + bool(others)
+
     def save_classification(self, row, verdict):
         if (not _supported(self.state, verdict) or row.get("classification_conflict")
                 or any(row.get(k) != verdict.get(k) for k in ("name", "category", "topics", "description", "quote", "collection_kind"))):
@@ -709,6 +733,8 @@ class DirectoryCollection:
 
     def blocker(self):
         state = self.state
+        if state.get("resource_limit"):
+            return "Collection reached its configured record or storage budget"
         if not state.get("source_relevance"):
             return "The source was not verified as the requested collection"
         if state.get("filtered") or state.get("truncated"):

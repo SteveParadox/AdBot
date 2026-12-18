@@ -151,6 +151,11 @@ async def classify_local(runner, controller, items, cfg, *, on_batch=None):
     if ledger["asset"] != REVISION:
         return {}
     ledger["policy"] = POLICY_VERSION
+    # Directory and task are serialized together by the worker. Use one
+    # live ledger until serialization so every reservation and settlement
+    # agrees with its public projection, even on an interrupted dispatch.
+    if "directory" in runner.memory:
+        runner.memory["directory"]["offline_semantics"] = ledger
     remaining = cfg.offline_semantic_max_pairs - ledger["pairs"] - ledger["reserved_pairs"]
     if ledger["reserved_pairs"]:
         # A lost in-flight batch could have consumed the entire reservation.
@@ -172,6 +177,11 @@ async def classify_local(runner, controller, items, cfg, *, on_batch=None):
 
 
 async def assess_directory(runner, directory, controller, cfg, *, labels_only=False):
+    # JSON restoration separates aliased objects. Recreate the projection
+    # from the authoritative quota before a cached/no-work return.
+    receipt = getattr(runner, "memory", {}).get("offline_semantics")
+    if receipt is not None:
+        directory.state["offline_semantics"] = dict(receipt)
     if literal_category(directory.entity) or literal_tag(directory.entity):
         return
     rows = {}
