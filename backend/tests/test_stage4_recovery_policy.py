@@ -1,6 +1,7 @@
 """The learned object is a condition for spending one existing observation."""
 from dataclasses import asdict
 import json
+from types import SimpleNamespace
 
 import pytest
 
@@ -17,6 +18,26 @@ def test_preserves_every_affordable_choice(steps, calls, denied_tokens, allowed)
     budget = dict(max_steps=steps, max_model_calls=calls, max_tokens=3000, tier="simple")
     assert recovery_runtime.blocked(budget, denied_tokens) is allowed
     assert not recovery_runtime.blocked({**budget, "tier": "configured"}, denied_tokens)
+
+
+def test_token_fallback_permits_only_the_same_unused_client_and_uncharged_worker():
+    task = SimpleNamespace(memory={}, model_calls=0, prompt_tokens=0, completion_tokens=0, model_latency_ms=0)
+    totals = {key: 0 for key in ("reported_input", "reported_output", "estimated_input",
+                                 "estimated_output", "reasoning_tokens", "cached_tokens")}
+    model = SimpleNamespace(usage_id="local", usage_totals=totals)
+    runner = SimpleNamespace(model=model, memory={"model_usage": {"local": dict(totals)}})
+    assert recovery_runtime._unused(runner, task, 1200)
+    assert not recovery_runtime._unused(runner, task, None)
+    for counter in totals:
+        for value in (1, -1, False):
+            runner.memory["model_usage"]["local"][counter] = value
+            assert not recovery_runtime._unused(runner, task, 1200)
+        runner.memory["model_usage"]["local"][counter] = 0
+    task.memory = {"model_requests": [{"purpose": "decide"}]}
+    assert not recovery_runtime._unused(runner, task, 1200)
+    task.memory = {}
+    runner.model.usage_id = "other"
+    assert not recovery_runtime._unused(runner, task, 1200)
 
 
 @pytest.mark.parametrize("role,busy", [("link", False), ("link", True), ("button", True), ("button", False)])

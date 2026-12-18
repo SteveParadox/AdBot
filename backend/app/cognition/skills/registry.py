@@ -366,17 +366,17 @@ def presented(session, owner, rows):
     rejected = set(session.scalars(select(MemoryEntry.id).where(
         MemoryEntry.owner == owner, MemoryEntry.id.in_([row.episode_id for row in rows]),
         MemoryEntry.usefulness < 0)))
-    batches = {}
-    items = []
-    for row in rows:
-        item = public(row, adverse=row.episode_id in rejected)
-        if item["compatible"] and "recovery" in item:
-            if row.website_id not in batches:
-                batches[row.website_id] = recovery_registry.recent(session, owner, row.website_id)
-            peers = recovery_registry.peers(batches[row.website_id], row.source_job_id)
-            if not any(key == row.manifest["peer_key"] and score >= 0 for _, _, score, key in peers):
+    items = [public(row, adverse=row.episode_id in rejected) for row in rows]
+    checks = [(item, row.website_id, row.manifest["peer_key"]) for item, row in zip(items, rows)
+              if item["compatible"] and "recovery" in item]
+    if checks:
+        pairs = set(session.execute(_source(owner).where(
+            AgentTask.model_calls == 3, MemoryEntry.usefulness >= 0,
+            MemoryEntry.dedupe_key.in_([key for _, _, key in checks])
+        ).with_only_columns(Job.website_id, MemoryEntry.dedupe_key)))
+        for item, site, key in checks:
+            if (site, key) not in pairs:
                 item.update(compatible=False, unavailable_reason="missing_render_example")
-        items.append(item)
     return items
 
 

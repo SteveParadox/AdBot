@@ -11,7 +11,7 @@ from sqlalchemy import select
 from app.agent.memory import save_memory
 from app.cognition.memory import experience
 from app.cognition.memory.service import Scope, forget, policy
-from app.cognition.skills import recovery, recovery_runtime, registry
+from app.cognition.skills import recovery, recovery_registry, recovery_runtime, registry
 from app.config import settings
 from app.db import AgentStep, AgentTask, Job, MemoryEntry, SkillRevision, Website, transaction
 from recovery_transfer_probe import SKILLS, attempt, discover, loopback, post, register, review, site_content
@@ -277,8 +277,13 @@ async def test_tight_multihop_route_takes_priority_over_an_unchanged_history(cli
                 assert row["calls"].count("decide") == (1 if inferred else 2)
 
 
-async def test_replay_checks_both_worker_ledgers_and_learning_counters(trained):
-    _, _, candidate, peer_id = trained
+async def test_replay_checks_both_worker_ledgers_and_learning_counters(client, trained, monkeypatch):
+    web, site, candidate, peer_id = trained
+    monkeypatch.setattr(recovery_registry, "PEER_LIMIT", 1)
+    # A more recent task can displace the teacher from bounded discovery,
+    # but cannot displace it from the immutable approval proof.
+    assert (await attempt(client, web, site, COURSE, TARGET, "candidate"))["verified"]
+    assert discover(client, site)[0]["compatible"]
     with transaction() as session:
         version = session.get(SkillRevision, candidate["id"])
         for identifier in (version.source_job_id, peer_id):

@@ -146,8 +146,8 @@ export function VersionReview({ skill, site, disabled, review }: {
         <dt>Eligible tasks</dt><dd>Use autonomous mode with memory enabled. Turn off form input, search input,
           downloads and session persistence. Leave the dataset and output format unset.</dd>
         <dt>Live prerequisites</dt><dd>Approval and use require the retained source and another current verified
-          example for a different subject. That exact second example must be among the eight most recent eligible
-          three-call tasks on this site.</dd>
+          example for a different subject. Proposals search up to eight recent tasks on this site.
+          Both original examples must remain eligible for reuse.</dd>
         <dt>Comparison</dt><dd>Synthetic checks measure when to recheck a page. The baseline takes the better
           result from always declining and accepting every eligible sparse state. A match does not guarantee
           that a field will appear.</dd>

@@ -117,31 +117,23 @@ def source(session, job, task, *, corroborate=True, required_peer=None, finalizi
     return _bind_peer(session, job, material, required_peer) if corroborate else material
 
 
-def recent(session, owner, website_id):
-    """Only short retention metadata enters discovery. No task or page bodies."""
-    from . import registry
-
-    candidates = registry._source(owner).where(Job.website_id == website_id, AgentTask.model_calls == 3)
-    compact = candidates.with_only_columns(Job.id, MemoryEntry.id, MemoryEntry.usefulness)
-    return [(job_id, episode_id, score, digest([recovery.ENGINE, owner, website_id, episode_id]))
-            for job_id, episode_id, score in session.execute(
-                compact.order_by(Job.completed_at.desc(), Job.id, MemoryEntry.id).limit(PEER_LIMIT + 1))]
-
-
-def peers(recent_rows, source_job_id):
-    return [row for row in recent_rows if row[0] != source_job_id][:PEER_LIMIT]
-
-
 def _bind_peer(session, job, material, required):
-    """Pin the corroborating trace at proposal. Never substitute a different teacher."""
+    """Bound discovery once. Later activity cannot displace the pinned, live example."""
     from . import registry
 
-    for peer_id, episode_id, score, key in peers(recent(session, job.owner, job.website_id), job.id):
-        if score < 0 or required is not None and required != key:
-            continue
+    scope = registry._source(job.owner).where(Job.website_id == job.website_id, Job.id != job.id,
+                                               AgentTask.model_calls == 3, MemoryEntry.usefulness >= 0)
+    if required is None:
+        query = scope.with_only_columns(Job.id, MemoryEntry.dedupe_key)
+        keys = [key for _, key in session.execute(query.order_by(
+            Job.completed_at.desc(), Job.id, MemoryEntry.id).limit(PEER_LIMIT))]
+    else:
+        # This owner-scoped fingerprint is already covered by memory erasure
+        # and suppression. No raw identifier or page string crosses versions.
+        keys = [required]
+    for key in keys:
         try:
-            current = session.execute(registry._source(job.owner).where(
-                Job.id == peer_id, Job.website_id == job.website_id, MemoryEntry.id == episode_id)).first()
+            current = session.execute(scope.where(MemoryEntry.dedupe_key == key)).first()
             if not current:
                 continue
             peer, task, episode = current
