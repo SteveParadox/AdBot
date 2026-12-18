@@ -244,3 +244,31 @@ def test_stop_during_final_receipt_flush_rolls_back(records, monkeypatch):
         exporter.export(key, token, stop)
     assert stop.is_set()
     uncommitted(key)
+
+
+@pytest.mark.parametrize("change", ["removed", "replaced"])
+def test_late_target_change_never_gets_a_replacement_receipt(records, monkeypatch, change):
+    key, token = records()
+    root = settings().artifact_dir / "exports"
+    target = root / "other.json"
+
+    def invalidate(db, job, artifact):
+        if change == "removed":
+            db.delete(artifact)
+        else:
+            # A file recorded without the matching job receipt is ambiguous.
+            target.write_bytes(b"[]")
+            artifact.filename, artifact.bytes, artifact.rows = target.name, 2, 0
+
+    seen = after_progress(monkeypatch, key, invalidate)
+    with pytest.raises(InterruptedError, match="Export target changed"):
+        exporter.export(key, token)
+    assert seen == [100]
+    with transaction() as db:
+        assert "export_receipt" not in db.get(Job, key).execution_state
+        artifact = db.get(DatasetExport, key)
+        if change == "removed":
+            assert artifact is None and not list(root.iterdir())
+        else:
+            assert (artifact.filename, artifact.bytes, artifact.rows) == (target.name, 2, 0)
+            assert list(root.iterdir()) == [target] and target.read_bytes() == b"[]"
