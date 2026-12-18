@@ -1,4 +1,4 @@
-"""Bind explicit manufacturer and property clauses to observed fields on a single item."""
+"""Bind manufacturer, merchant and property clauses to observed fields on a single item."""
 from dataclasses import dataclass
 from decimal import Decimal
 import operator
@@ -7,14 +7,23 @@ import re
 from .shopping import _CURRENCY_WORD, currency_code, norm, requirements
 
 
+SELLERS = {"seller", "shop", "vendor", "store", "retailer", "merchant", "supplier", "dealer", "distributor"}
+_MERCHANT = rf"(?:{'|'.join(sorted(SELLERS))})"
 _BRAND = r"(?:brands?|manufacturers?|makers?)"
 _LABEL = r"([\w&'-]+(?: [\w&'-]+){0,4}?)"
-_END = r"(?=$|[.!?,;]|\s+(?:and|or|priced?|costs?|each|below|above|over|under|up|at|for|with|from|in|that|excluding)\b)"
+_NEGATIVE = r"(?:except(?: for)?|excluding|exclude|other than)"
+_END = (r"(?=\s*(?:$|[.!?,;])|\s+(?:and|or|priced?|costs?|each|below|above|over|under|up|at|for|with|from|"
+        rf"in|that|{_NEGATIVE}|not|sold|offered|listed|supplied|available)\b)")
 _SPECIFIED = re.compile(rf"\b(?:from|by|of) (?:the )?{_LABEL} {_BRAND}{_END}")
 _BY = r"(?:manufactured|made|produced) by"
 _MAKER = re.compile(rf"\b(?:{_BY}|from (?:the )?{_BRAND}|brand[:=]) {_LABEL}{_END}")
+_TRADE = rf"(?:(?:sold|offered|listed|supplied) by(?: the {_MERCHANT})?|from (?:the )?{_MERCHANT})"
+_SELLER = re.compile(rf"\b{_TRADE} {_LABEL}{_END}")
+_EXCLUDE_SELLER = re.compile(
+    rf"\b(?:{_NEGATIVE}|not) (?:(?:the )?(?:products?|items?|models?|offers?|listings?) )?"
+    rf"(?:{_TRADE}|(?:the )?{_MERCHANT}) {_LABEL}{_END}")
 _EXCLUDE = re.compile(
-    rf"\b(?:except(?: for)?|excluding|exclude|other than|not(?= {_BY} )) "
+    rf"\b(?:{_NEGATIVE}|not(?= {_BY} )) "
     rf"(?:the )?(?:(?:products?|models?|items?) )?(?:(?:{_BY}|from) (?:the )?)?(?:{_BRAND} )?{_LABEL}"
     rf"(?: (?:{_BRAND}|models?|products?|items?))?{_END}")
 _SEPARATE = {"different", "distinct", "separate", "unique"}
@@ -87,10 +96,16 @@ class ItemRules:
     separate_brands: bool
     measurements: tuple[Measurement, ...]
     unresolved: bool
+    seller: str = ""
+    excluded_sellers: tuple[str, ...] = ()
 
     def describe(self):
         if self.brand:
             yield f"from the {self.brand} brand"
+        if self.seller:
+            yield f"sold by {self.seller}"
+        for excluded in self.excluded_sellers:
+            yield f"excluding items sold by {excluded}"
         for excluded in self.exclusions:
             yield f"excluding {excluded} models"
         if self.separate_brands:
@@ -98,11 +113,31 @@ class ItemRules:
         for measurement in self.measurements:
             yield measurement.describe()
 
+    @property
+    def seller_required(self):
+        return bool(self.seller or self.excluded_sellers)
+
+    def _seller_checks(self, product):
+        if not self.seller_required:
+            return
+        # A page hostname can identify a storefront for display. It cannot
+        # establish who made an offer on a marketplace.
+        seller = product.get("retailer") if product.get("seller_observed") else None
+        name = identity(seller)
+        if self.seller:
+            yield _check("Seller " + self.seller, seller, name == identity(self.seller) if name else None)
+        for label in self.excluded_sellers:
+            yield _check("Exclude seller " + label, seller, name != identity(label) if name else None)
+
+    def matches_seller(self, product):
+        return not self.seller_required or all(c["status"] == "met" for c in self._seller_checks(product))
+
     def checks(self, product):
         brand, model = product.get("brand"), product.get("model")
         known = identity(brand)
         if self.brand:
             yield _check("Brand " + self.brand, brand, known == identity(self.brand) if known else None)
+        yield from self._seller_checks(product)
         if self.separate_brands:
             yield _check("Identified manufacturer", brand, True if known else None)
         for label in self.exclusions:
@@ -116,13 +151,22 @@ class ItemRules:
 def item_rules(question):
     text = " ".join(question.split())
     lower = text.casefold()
-    exclusions = tuple(dict.fromkeys(_EXCLUDE.findall(lower)))
+    # Parse the merchant role first. Otherwise a generic product exclusion
+    # can swallow the entire sales relation as a manufacturer name.
+    excluded_sellers = tuple(dict.fromkeys(_EXCLUDE_SELLER.findall(lower)))
+    remaining = _EXCLUDE_SELLER.sub(" ", lower)
+    exclusions = tuple(dict.fromkeys(_EXCLUDE.findall(remaining)))
     # Remove negative clauses before extracting required names. A product
     # "excluding items made by X" must never be filtered down to X alone.
-    positive = _EXCLUDE.sub(" ", lower)
+    positive = _EXCLUDE.sub(" ", remaining)
+    sellers = {label for label in _SELLER.findall(positive)
+               if not re.fullmatch(rf"{_DISTINCT} {_MERCHANT}s", label)}
+    seller = next(iter(sellers)) if len(sellers) == 1 else ""
     brands = set(_SPECIFIED.findall(positive) + _MAKER.findall(positive)) - _SEPARATE
     brand = next(iter(brands)) if len(brands) == 1 else ""
-    unresolved = len(brands) > 1 or bool(brands.intersection(exclusions))
+    unresolved = len(brands) > 1 or len(sellers) > 1 or bool(brands.intersection(exclusions))
+    unresolved |= any(not identity(name) for name in (*sellers, *excluded_sellers))
+    unresolved |= bool(seller and identity(seller) in {identity(name) for name in excluded_sellers})
     measurements = []
     for match in _MEASURE.finditer(text):
         before, op, number, unit, after = match.groups()
@@ -133,4 +177,5 @@ def item_rules(question):
             unresolved = True
         measurements.append(Measurement(norm(before or after), op.casefold(),
                                         Decimal(number.replace(",", "")), _unit(unit)))
-    return ItemRules(brand, exclusions, bool(_DIFFERENT.search(positive)), tuple(measurements), unresolved)
+    return ItemRules(brand, exclusions, bool(_DIFFERENT.search(positive)), tuple(measurements), unresolved,
+                     seller, excluded_sellers)

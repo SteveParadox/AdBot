@@ -7,11 +7,10 @@ from urllib.parse import urlsplit
 
 from ..agent.cardinality import Bound, COUNT_PATTERN, count_limits, requested_bounds
 from .offer_costs import affordable, by_cost, cheapest_assignment, combined
-from .offer_requirements import ItemRules, identity as _key, item_rules
+from .offer_requirements import ItemRules, SELLERS as _SELLERS, identity as _key, item_rules
 from .ranking import domain_group
 from .shopping import norm, valid_gtin
 
-_SELLERS = {"seller", "shop", "vendor", "store", "retailer", "merchant", "supplier", "dealer", "distributor"}
 _OFFERS = {"offer", "price", "deal", "listing", "quote"}
 _GENERIC = {"item", "product", "option", "result", "choice", "model", "recommendation", "suggestion", "alternative"}
 _UNITS = _SELLERS | _OFFERS | _GENERIC
@@ -23,6 +22,9 @@ _MODIFIERS = re.compile(
 _COMMAND = re.compile(
     r"\b(?:compare|recommend|shortlist|suggest|buy|get|shop for|search for|i (?:need|want|would like)|"
     r"i(?:'m| am) looking for|what are|which are) ")
+_COST_QUESTION = re.compile(
+    r"^(?:please )?(?:(?:find out|tell me|show me|check) )?"
+    r"(?:what|how much) (?:(?:do|does) )?(?=.+\bcosts?\b)")
 _HEAD = re.compile(
     r"^(?:please )?(?:find|show|give|list|choose|locate|identify|provide) (?:me )?"
     r"(?:(?:a |the )?list of )?(?:(?:a|an|the) )?")
@@ -31,12 +33,18 @@ _PROPERTY = re.compile(
 _BOUNDARY = re.compile(
     r" (?:below|under|up(?: to)?|at most|costing|priced?|less than|no more than|cheaper than|"
     r"above|over|more than|greater than|no less than|not less than|between|"
+    r"(?:not )?(?:sold|offered|listed|supplied)(?= (?:by|from)\b|$)|not from|"
     r"budget|within|in|from|with|for|that|and|near|by|across|available|each|to|including|at|"
-    r"not more than|not exceeding|maximum|costs?|which|where|on|per|except|excluding|"
+    r"not more than|not exceeding|maximum|costs?|which|where|on|per|except|excluding|exclude|other than|"
     r"(?:not )?(?:made|manufactured|produced))\b|[.!?,;:<>≤]")
-_SAME = re.compile(r"\b(?:the )?same (?:product|model|item)\b")
+_IDENTITY = r"(?:(?:exact )?same|identical)"
+_ITEM = r"(?:product|model|item)"
+_SAME = re.compile(rf"\b(?:the )?{_IDENTITY} {_ITEM}\b")
+_SHARED_OBJECT = re.compile(rf"^{_IDENTITY} (?P<typed>{_ITEM} of (?:(?:an?|the) )?)?")
+_SHARED_SUFFIX = re.compile(rf" of (?:the )?{_IDENTITY} {_ITEM}\b")
 _SEPARATE = re.compile(r"\b(?:distinct|different|separate|unique) (?:" + "|".join(sorted(_SELLERS)) + r")s\b")
-_STOCK = re.compile(r"\b(?:in[ -]stock|immediately available|available (?:now|immediately))\b")
+_NOT_FROM_SELLER = re.compile(r"\bnot from (?=(?:the )?(?:" + "|".join(sorted(_SELLERS)) + r")\b)")
+_STOCK = re.compile(r"\b(?:in[ -]stock|immediately available|available(?: (?:now|immediately))?)\b")
 _RELATION = re.compile(
     r"\b((?:" + "|".join(sorted(_UNITS)) + r")s?) (?:(?:that|who|which) )?"
     r"(?:of|for|sell(?:s|ing)?|offer(?:s|ing)?|stock(?:s|ing)?|"
@@ -120,7 +128,7 @@ class Purchase:
 
     def relevant(self, item):
         """A relevant alternative may still fail the price or availability checks."""
-        return _named(item, self.subject)
+        return _named(item, self.subject) and self.criteria.matches_seller(item)
 
     def eligible(self, item):
         if self.same_product and not (valid_gtin(item["gtin"]) or _key(item["model"])
@@ -151,22 +159,37 @@ def purchase_request(question):
     question = _COORDINATED.sub(lambda m: m[0] + "from ", " ".join(question.split()))
     question = _COUNTED.sub(counted, question)
     text = question.casefold()
-    request = _COMMAND.sub("find ", _PROPERTY.sub("", _STOCK.sub("", text)))
+    request = _COST_QUESTION.sub("find ", text)
+    request = _COMMAND.sub("find ", _PROPERTY.sub("", _STOCK.sub("", request)))
+    # Count parsing stops before "from". Keep its negation out of the
+    # product name while item_rules reads the original, unmodified relation.
+    request = _NOT_FROM_SELLER.sub("excluding ", request)
     # The general quantity grammar reserves "second" for durations.
     request = re.sub(r"\b(?:second[ -]hand|pre[ -]owned)\b", "used", request)
     request = re.sub(r"\b(find|show|give|locate) (?:me )?an? (?!list of )", r"\1 one ", request)
     # In "stores offering drills" the quantified head is the store.
     # Preserve the object as a separate filter on each store's offer.
     objects, conditions = defaultdict(set), set()
+    same, missing_object = bool(_SAME.search(text)), False
 
     def relation(match):
+        nonlocal same, missing_object
         noun = _singular(match[1])
-        if target := _subject(match.string[match.end():], conditions):
+        clause = match.string[match.end():]
+        shared = _SHARED_OBJECT.match(clause) if noun in _SELLERS or noun in _OFFERS else None
+        # The seller count, common model and the type of product are
+        # independent. Remove only the identity qualifier from its noun.
+        subject = clause[shared.end():] if shared else clause
+        if target := _subject(_SHARED_SUFFIX.sub("", subject), conditions):
             objects[noun].add(target)
+        elif shared and (not _SAME.match(clause) or shared["typed"]):
+            missing_object = True
+        if shared:
+            same = True
         return match[1] + " for "
 
     request = _RELATION.sub(relation, " ".join(request.split()))
-    minimum, maximum, unresolved = 1, None, bool(_DISTRIBUTED.search(text))
+    minimum, maximum, unresolved = 1, None, missing_object or bool(_DISTRIBUTED.search(text))
     kinds, subjects = set(), set()
     bounds = list(requested_bounds(request))
     if not bounds and (head := _HEAD.match(request)):
@@ -178,7 +201,7 @@ def purchase_request(question):
         if noun in _EXCLUDE:
             continue
         kinds.add("sellers" if noun in _SELLERS else "offers" if noun in _OFFERS else "products")
-        if noun in objects and not _SAME.search(text):
+        if noun in objects:
             subjects.update(objects[noun])
         if subject := _subject(phrase, conditions):
             subjects.add(subject)
@@ -187,7 +210,6 @@ def purchase_request(question):
             maximum = min(maximum, bound.maximum) if maximum is not None else bound.maximum
         unresolved |= bound.needs_review
     unit = sorted(kinds)[0] if kinds else "products"
-    same = bool(_SAME.search(text))
     unresolved |= len(kinds) > 1 or len(subjects) > 1 or maximum is not None and maximum < minimum
     subject = sorted(subjects)[0] if len(subjects) == 1 else ()
     condition = next(iter(conditions)) if len(conditions) == 1 else None

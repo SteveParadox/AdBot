@@ -1,5 +1,7 @@
 # Purchase evidence and completion
 
+The [subsequent worker review](offer-proof/README.md) extends these earlier service controls to disputed seller evidence, constrained baskets, memory carryover and final publication.
+
 The branch `study-shopping-scope` starts at Stage 4 integration snapshot `17374b623f651a8695db70059abbdb8b3b46d72e`. The final measured runtime is `d2cd94dad2ee65855f36d13797cae65974fa53ce`. This work has no dependency on the offline directory classifier.
 
 ## Decision contract
