@@ -1,0 +1,300 @@
+"""Check requested outputs separately from eligibility, counts and model votes.
+
+Only the immutable task and its success criteria can impose deliverables.
+Headers and cells establish what was observed. They cannot authorize an action.
+"""
+from dataclasses import dataclass
+import math
+import re
+
+from ..public_urls import credential_name, sensitive_url
+from ..research.policy import canonical_key
+from ..research.ranking import domain_group
+from ..research.requirements import Limit, source_limit
+from ..security import Policy, normalize
+from .cardinality import COUNT_PATTERN, quantity_request
+from .report_contract import _SENSITIVE, label_key, normalized
+from .report_review import _ADDRESS, _UNKNOWN
+from .routing import exhaustive_request, requested_operation
+
+
+_MAIL = re.compile(r"\b(?:(public(?:ly available)?) )?(?:(?:business|company|contact) )?e-?mails?(?: address(?:es)?)?\b")
+_CONTACT = re.compile(r"\bpublic(?:ly available)? (?:business )?contact (?:channels?|details?|information)\b")
+_NEGATED = re.compile(r"\b(?:do not|don't|never|no|without|exclude|omit|avoid)\s+(?:\w+ ){0,3}$")
+_DRAFT = re.compile(
+    r"\b(?:prepare|write|compose|create|generate|include|provide|return|produce) (?:\w+ ){0,5}drafts?\b|"
+    r"\b(?:outreach|message|email) drafts?\b|\bdraft (?:\w+ ){0,4}(?:outreach|e-?mails?|messages?|letters?)\b"
+)
+_REPORT = re.compile(r"\b(?:prepare|write|compile|generate|create|deliver|produce|provide|return|in|as) "
+                     r"(?:an? |the )?(?:(?:structured|summary|detailed|final|written|consolidated) ){0,2}reports?\b")
+_RECHECK = re.compile(
+    r"\b(?:re-?check|revisit|check again|second (?:pass|observation)|"
+    r"(?:report|identify|find|track|monitor|show|verify) (?:only |verified |any |the ){0,3}changes?|"
+    r"compare (?:two|both|successive|repeated) observations)\b"
+)
+_COMPLETE = re.compile(r"\b(?:(?:full|whole|entire|complete|exhaustive|untruncated) "
+                       r"(?:collection|catalog(?:ue)?|inventory|dataset|list|table|export|coverage)|"
+                       r"(?:export|retrieve|capture|deliver|return|obtain|output|compile|gather) "
+                       r"(?:the )?(?:all|every|full|whole|complete|entire|exhaustive)|"
+                       r"(?:all|every) (?:eligible |matching |qualifying )?(?:records?|entries|items?|rows?|pages?)|"
+                       r"no (?:omissions|truncation)|without (?:omissions|truncation)|nothing omitted)\b")
+_FIELD_LIST = re.compile(r"\b(?:(?:required |return |show |with |include )?(?:fields|columns)\s*:?|includ(?:e|ing)) "
+                         r"(?:(?:the|their) )?(.+)")
+_RETURN = re.compile(r"(?:^|\band )(?:return|show|provide|give|output|report) (?:me )?(?:their |the )?(.+)")
+_FIELD_END = re.compile(r"(?:,? (?:and )?|\s+)(?:prepare|draft|generate|send|write|recheck|check again|"
+                        r"verify|then|do not|never|for each|per (?:record|row)|from |across )\b")
+_INDEPENDENT = re.compile(r"\bindependent(?:ly)?\b.{0,50}\b(?:sources?|references?|corroborat\w+|citations?)\b")
+_LABEL = re.compile(r"[\w][\w '’/%°()-]{0,79}")
+_MISSING = re.compile(r"(?:none|unconfirmed|unavailable|undetermined|unverified|not applicable|redacted|nan)")
+
+
+def _positive(text, pattern):
+    return any(not _NEGATED.search(text[max(0, match.start()-120):match.start()]) for match in pattern.finditer(text))
+
+
+def field_key(label):
+    # A field identifier can be snake_case in a configured dataset. Preserve
+    # mixed-case measurement suffixes while accepting common plural headings.
+    name = " ".join(label.replace("_", " ").split())
+    folded = normalized(name)
+    mail = _MAIL.fullmatch(folded)
+    if mail:
+        return "public email" if mail[1] else "email"
+    if _CONTACT.fullmatch(folded):
+        return "public contact"
+    if folded in {"names", "name"}:
+        return "name"
+    return " ".join(label_key(part) if len(part) <= 2 or any(c.isupper() for c in part[1:]) else part.casefold()
+                    for part in name.split())
+
+
+def _requested_names(text):
+    """Read bounded column clauses. A count or an output verb is not a field."""
+    for clause in re.split(r"[.!?;\n]\s*|,\s*(?=(?:include|show|return|provide) )", text):
+        clause = clause.strip()
+        fields = _FIELD_LIST.search(clause.casefold())
+        alternative = _RETURN.search(clause.casefold())
+        if fields and not _NEGATED.search(clause[:fields.start()].casefold()):
+            start = fields.start(1)
+        elif alternative and not re.match(COUNT_PATTERN, alternative[1]) and (
+                re.search(r"\b(?:names?|e-?mails?|address(?:es)?)\b|,| and ", alternative[1])):
+            start = alternative.start(1)
+        elif " with " in clause.casefold() and " and " in clause.casefold().split(" with ")[-1]:
+            start = clause.casefold().rindex(" with ") + 6
+        else:
+            continue
+        selected = _FIELD_END.split(clause[start:].casefold(), 1)[0]
+        if clause.casefold().startswith("report ") and " for " in selected:
+            selected = selected.split(" for ", 1)[0]
+        for token in re.split(r", *(?:and )?| and | & ", clause[start:start+len(selected)], flags=re.I):
+            token = re.sub(r"^(?:the|their|its|each|both) ", "", token.strip(), flags=re.I)
+            if (not _LABEL.fullmatch(token) or re.match(COUNT_PATTERN, token.casefold()) or _COMPLETE.search(token.casefold())
+                    or re.search(r"\b(?:sources?|references?|citations?|drafts?|reports?|changes?|pages?)\b",
+                                 token, re.I)):
+                continue
+            yield field_key(token)
+
+
+def _bounds_met(limit, size):
+    return not limit or (not limit.unresolved and limit.minimum <= size
+                         and (limit.maximum is None or size <= limit.maximum))
+
+
+@dataclass(frozen=True)
+class Outputs:
+    fields: frozenset[str]
+    drafts: bool
+    report: bool
+    recheck: bool
+    exhaustive: bool
+    pages: Limit | None
+    sources: Limit | None
+    independent: bool
+
+    def source_gaps(self, urls):
+        missing = []
+        if self.pages and not _bounds_met(self.pages, len({canonical_key(url) for url in urls})):
+            missing.append("source_pages")
+        if self.sources and not _bounds_met(self.sources, len({domain_group(url) for url in urls})):
+            missing.append("source_count")
+        # Listing receipts contain one observation per selected identity.
+        # They do not attest independent lineages for each substantive fact.
+        if self.independent:
+            missing.append("independent_support")
+        return missing
+
+
+def requested_outputs(objective, criteria=()):
+    instructions = list(dict.fromkeys((" ".join(text.split()) for text in (objective, *criteria))))
+    text = ". ".join(normalized(part) for part in instructions)
+    fields = {name for part in instructions for name in _requested_names(part)}
+    if _positive(text, _CONTACT):
+        fields.add("public contact")
+    for match in _MAIL.finditer(text):
+        if match[1] and not _NEGATED.search(text[max(0, match.start()-120):match.start()]):
+            fields.add("public email")
+    # "Return <entity> names" may refer back to a counted subject. Keep
+    # qualifiers such as "legal name" intact when they are not that subject.
+    for key in tuple(fields):
+        if key.endswith(" names"):
+            noun = key.removesuffix(" names")
+            forms = {noun + "s", noun + "es", noun.removesuffix("y") + "ies"}
+            if any(re.search(rf"\b{re.escape(form)}\b", text) for form in forms):
+                fields.remove(key)
+                fields.add("name")
+    # Reuse the same bounds parser, keeping pages separate from origins.
+    pages = (re.sub(r"\bpages?\b", "sources", re.sub(r"\b(?:sources?|references?|citations?)\b", "items", part))
+             for part in map(normalized, instructions) if re.search(r"\bpages?\b", part))
+    return Outputs(frozenset(fields), _positive(text, _DRAFT), _positive(text, _REPORT),
+                   _positive(text, _RECHECK), bool(_COMPLETE.search(text)) or any(
+                       exhaustive_request(re.sub(r"\b(?:for|to) each\b", "", part, flags=re.I)) for part in instructions),
+                   source_limit(pages), source_limit(instructions), _positive(text, _INDEPENDENT))
+
+
+def verified_columns(group, capture):
+    """Do not let model-proposed aliases rename an unrelated observed cell."""
+    example = group["records"][0]["segments"]
+    approved = []
+    labels = {}
+    for row in group["records"]:
+        for cell in row["segments"]:
+            labels.setdefault(normalized(cell["label"]), set()).add(field_key(cell["label"]))
+    for field in capture.fields:
+        if field.position > len(example):
+            continue
+        label = example[field.position - 1]["label"]
+        if not label or field_key(label) != field_key(field.name):
+            continue
+        # map_group uses a folded lookup for repeated headings. A later
+        # heading with different case-sensitive units cannot prove a field.
+        if labels[normalized(label)] == {field_key(label)}:
+            approved.append(field.name)
+    return approved
+
+
+def additional_columns(example, required, selected):
+    """Offer explicitly requested fields when the table provides a single exact heading."""
+    columns = []
+    keys = {field_key(name) for name in selected}
+    for position, cell in enumerate(example, 1):
+        label = cell["label"]
+        name = field_key(label)
+        if (name in keys or not _LABEL.fullmatch(label) or cell.get("truncated")
+                or credential_name(label.replace(" ", "_")) or _SENSITIVE.search(name)):
+            continue
+        if name not in required and not (name == "public email" and required & {"public contact", "email"}):
+            continue
+        if sum(field_key(item["label"]) == name for item in example) == 1:
+            columns.append({"name": label, "position": position})
+            keys.add(name)
+    return columns[:12 - len(selected)]
+
+
+def _suitable(key, value):
+    if isinstance(value, str):
+        text = normalized(value)
+        if not text or _UNKNOWN.search(text) or _MISSING.fullmatch(text) or "redacted" in text:
+            return False
+        if key in {"email", "public email", "public contact"}:
+            return bool(_ADDRESS.fullmatch(value) and ".." not in value and ".@" not in value)
+        return True
+    if key in {"name", "email", "public email", "public contact"}:
+        return False
+    return isinstance(value, int) or isinstance(value, float) and math.isfinite(value)
+
+
+def field_gaps(request, fields, columns):
+    if not request.fields:
+        return False
+    available = set()
+    for name in columns:
+        key = field_key(name)
+        if _suitable(key, fields.get(name)):
+            available.add(key)
+            if key == "public email":
+                available.update(("email", "public contact"))
+    return not request.fields <= available
+
+
+def missing_outputs(objective, criteria, result, memory, *, policy=None, dataset=None):
+    """Check observed projections and authorized contributors, never prose claims."""
+    from .outcomes import backed_by_capture
+    from .report_review import publishable
+
+    request = requested_outputs(objective, criteria)
+    report = result.get("report") or {}
+    rows = result.get("structured_records") or []
+    if not (rows or report or dataset or result.get("directory") or memory.get("structured_capture")):
+        # Standalone writing tasks can produce ordinary text. A per-record
+        # deliverable remains required even if a route returned prose only.
+        count = quantity_request(objective, criteria)
+        if (not count or count.get("unit") == "claims") and requested_operation(objective) != "enumeration":
+            return []
+    missing = []
+    if report:
+        spec = memory["planning"]["specification"]
+        if (spec["objective"] != objective or list(criteria) != spec["success_criteria"]
+                or not publishable(result, memory)):
+            return ["report_integrity"]
+    if request.drafts and (not rows or len(report.get("drafts", ())) != len(rows)):
+        missing.append("drafts")
+    if request.report and not report:
+        missing.append("report")
+    if request.recheck and (not rows or report.get("rechecked") != len(rows) or report.get("pending_rechecks")):
+        missing.append("second_observation")
+    if dataset is not None:
+        missing.extend(dataset.missing)
+        if not rows:
+            return missing
+    capture = memory.get("structured_capture") or {}
+    if request.exhaustive and not result.get("directory") and (
+            not capture.get("exhaustive") or not capture.get("count_quote")
+            or len(capture.get("records", {})) != capture.get("expected_count")):
+        missing.append("inventory_coverage")
+    if not rows:
+        if request.fields:
+            missing.append("required_fields")
+        return missing + request.source_gaps(set())
+    proofs = {key for check in result.get("verification", {}).get("checks", [])
+              if check.get("met") is True for key in check["evidence_ids"]}
+    observations = {source["id"]: source for source in result["evidence"]}
+    receipts = memory.get("capture_receipts", {})
+    urls = set()
+    for row in rows:
+        key = f"capture-{row['step_id']}"
+        source = observations.get(key, {})
+        if key not in proofs or not report and not backed_by_capture(row, source, receipts):
+            return [*missing, "source_binding"]
+        try:
+            if sensitive_url(row["source_url"]):
+                return [*missing, "source_authorization"]
+            url = policy.check(row["source_url"]) if policy else normalize(row["source_url"])
+        except ValueError:
+            return [*missing, "source_authorization"]
+        urls.add(url)
+        if (not report and "required_fields" not in missing
+                and field_gaps(request, row["fields"], row.get("observed_labels", ()))):
+            missing.append("required_fields")
+    return missing + request.source_gaps(urls)
+
+
+def terminal_outputs(task, job, result):
+    """Re-evaluate in the worker's current transaction, ignoring proposed totals."""
+    snapshot = getattr(job, "snapshot", {}) or {}
+    criteria = task.options.get("success_criteria", ())
+    policy = Policy(snapshot["allowed_domains"], snapshot.get("configuration")) if "allowed_domains" in snapshot else None
+    dataset = None
+    if snapshot.get("extraction"):
+        from sqlalchemy.orm import object_session
+        from ..db import Job
+        from .dataset_review import inspect_dataset
+        from .planning import specification
+
+        session = object_session(job) if isinstance(job, Job) else None
+        if not session or task.job_id != job.id:
+            raise ValueError("The extraction receipt requires the owned job transaction")
+        spec = specification(task.objective, criteria, task.options, snapshot["allowed_domains"])
+        dataset = inspect_dataset(session, job, requested_outputs(task.objective, criteria), final=True,
+                                  output=result.get("artifact"), requested_format=spec["output_format"],
+                                  requested_query=task.options.get("dataset_query"))
+    return dataset, missing_outputs(task.objective, criteria, result, task.memory, policy=policy, dataset=dataset)

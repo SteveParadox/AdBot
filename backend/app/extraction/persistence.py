@@ -17,13 +17,24 @@ from ..db import (
     transaction,
 )
 from ..jobs import owned_job
+from ..public_urls import redact_url, sensitive_url
 from .engine import digest
+from .privacy import private_fields
+
+
+def capture_digest(job_id, record_id, schema_id, url, identity, data, status):
+    """Bind the full observed row, including fields excluded from change detection."""
+    return digest([job_id, record_id, schema_id, url, identity, data, status])
 
 
 def issue(job_id, token, source_url, kind, details):
     with transaction() as session:
         owned_job(session, job_id, token)
         run = session.get(ExtractionRun, job_id)
+        if sensitive_url(source_url) or private_fields(details) or kind == "privacy":
+            kind, details = "privacy", {"error": "Private observation omitted"}
+            source_url = redact_url(source_url)
+            run.truncated = True
         # Bound diagnostic growth independently of hostile page repetition.
         if (
             session.scalar(select(func.count()).select_from(ExtractionIssue).where(ExtractionIssue.job_id == job_id))
@@ -33,7 +44,14 @@ def issue(job_id, token, source_url, kind, details):
         run.invalid_count += 1
 
 
-def save_page(job_id, token, source_url, records, truncated=False, *, empty_confirmed=False, scroll_stop=None):
+def save_page(job_id, token, source_url, records, truncated=False, *, empty_confirmed=False, scroll_stop=None,
+              private_count=0):
+    # Recheck the actual payload. An earlier validation result cannot make
+    # a changed field, a retained original or a revised quote safe to publish.
+    blocked_source = sensitive_url(source_url)
+    public = [] if blocked_source else [row for row in records if not private_fields(row)]
+    private_count += max(int(blocked_source), len(records) - len(public))
+    records = public
     with transaction() as session:
         job = owned_job(session, job_id, token, write=True)
         if job.cancel_requested:
@@ -46,9 +64,23 @@ def save_page(job_id, token, source_url, records, truncated=False, *, empty_conf
         if not dataset or dataset.owner != job.owner:
             raise ValueError("Dataset is unavailable")
         run = session.get(ExtractionRun, job_id)
-        fingerprint = digest(
-            [source_url, [(r["identity"], r["content_hash"], r["errors"]) for r in records], empty_confirmed]
-        )
+        if private_count:
+            if run.invalid_count < 1000:
+                session.add(ExtractionIssue(
+                    job_id=job_id, source_url=redact_url(source_url), kind="privacy",
+                    details={"error": "Private observations omitted", "count": private_count},
+                ))
+            run.truncated = True
+            run.invalid_count += private_count
+            if not records:
+                return
+        # Change detection can ignore a field such as a live price. Agent
+        # evidence must still notice that field changing on a repeated page.
+        full_rows = job.job_type == "agent" and snap["definition"].get("ignored_change_fields")
+        fingerprint = digest([
+            source_url, [(r["identity"], digest(r["data"]) if full_rows else r["content_hash"], r["errors"])
+                         for r in records], empty_confirmed,
+        ])
         observed = session.scalar(
             select(ExtractionObservation.id).where(
                 ExtractionObservation.job_id == job_id, ExtractionObservation.fingerprint == fingerprint
@@ -100,13 +132,32 @@ def save_page(job_id, token, source_url, records, truncated=False, *, empty_conf
             select(func.count()).select_from(ExtractedRecord).where(ExtractedRecord.dataset_id == dataset_id)
         )
         scope = dict(job.execution_state.get("agent_record_scope", {}))
+        receipts = dict(job.execution_state.get("agent_record_receipts", {}))
 
-        def remember(row):
+        def remember(row, observed):
             if job.job_type == "agent":
-                if row.id not in scope and len(scope) >= 10000:
+                if row.id not in receipts and max(len(scope), len(receipts)) >= 10000:
                     run.truncated = True
                     return
+                if row.id in receipts and receipts[row.id] is None:
+                    return
+                if scope.get(row.id) == row.content_hash and row.id in receipts:
+                    # Deduplication retains the original row's provenance.
+                    # Keep its first verified observation under this job.
+                    return
                 scope[row.id] = row.content_hash
+                receipts[row.id] = capture_digest(job.id, row.id, snap["schema_id"], source_url,
+                                                  observed["identity"], observed["data"], observed["validation_status"])
+
+        def unresolved(row):
+            if job.job_type == "agent":
+                # A policy may preserve the previous dataset value. The
+                # current job cannot cite it after observing a conflict.
+                run.truncated = True
+                scope.pop(row.id, None)
+                if row.id in receipts or len(receipts) < 10000:
+                    receipts[row.id] = None
+                run.usage = {**run.usage, "unresolved_duplicates": run.usage.get("unresolved_duplicates", 0) + 1}
 
         for result in records:
             result["provenance"] = {**result["provenance"], "schema_id": snap["schema_id"]}
@@ -183,11 +234,15 @@ def save_page(job_id, token, source_url, records, truncated=False, *, empty_conf
                     dataset.version += 1
                     session.add(DataChange(dataset_id=dataset_id, record_id=row.id, kind="rediscovered", details={}))
                 if row.content_hash == result["content_hash"] or options["duplicate_policy"] == "skip":
-                    if row.content_hash == result["content_hash"]:
-                        remember(row)
+                    if (row.content_hash == result["content_hash"] and row.data == result["data"]
+                            and row.validation_status == result["validation_status"]):
+                        remember(row, result)
+                    else:
+                        unresolved(row)
                     run.valid_count += 1
                     continue
                 if options["duplicate_policy"] == "review":
+                    unresolved(row)
                     session.add(
                         DataChange(
                             dataset_id=dataset_id,
@@ -222,7 +277,7 @@ def save_page(job_id, token, source_url, records, truncated=False, *, empty_conf
                 row.revision += 1
                 row.data, row.original, row.content_hash = result["data"], result["original"], result["content_hash"]
                 row.provenance, row.validation_status = result["provenance"], result["validation_status"]
-            remember(row)
+            remember(row, result)
             session.add(DataChange(dataset_id=dataset_id, record_id=row.id, kind=kind, details=details))
             session.add(RecordRevision(record_id=row.id, number=row.revision, data=row.data, provenance=row.provenance))
             session.execute(
@@ -233,7 +288,7 @@ def save_page(job_id, token, source_url, records, truncated=False, *, empty_conf
             run.valid_count += 1
             dataset.version += 1
         if job.job_type == "agent":
-            job.execution_state = {**job.execution_state, "agent_record_scope": scope}
+            job.execution_state = {**job.execution_state, "agent_record_scope": scope, "agent_record_receipts": receipts}
         emit(
             session,
             job_id,
