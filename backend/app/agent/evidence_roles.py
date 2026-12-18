@@ -66,8 +66,31 @@ _RETRACTION = re.compile(
 )
 
 
+# Attach a correction to a statement, not to a product that processes
+# errors. This grammar accepts both active and passive withdrawals, including
+# terse notes without an auxiliary ("earlier entry rescinded").
+_REFERENT = r"(?:line|sentence|statement|description|claim|assertion|listing|entry|information|text|announcement)"
+_DEICTIC = r"(?:the|this|that|our|my|its|above|original|prior|previous|earlier|preceding|last|initial|first)"
+_REFERENCE = rf"(?:{_DEICTIC} ){{0,2}}{_REFERENT}"
+_WITHDRAWN = re.compile(
+    rf"\b(?:(?=^{_REFERENT}\b|(?<=[.!?;:]\s){_REFERENT}\b|{_DEICTIC}\b|{_REFERENT} (?:is|was|has|had)\b)"
+    rf"{_REFERENCE} "
+    r"(?:(?:is|was|remains|proved|has (?:since )?been|had been|should be|must be|can be|to be) )?"
+    r"(?:(?:now|since|formally|officially|entirely|actually) )?"
+    r"(?:wrong|erroneous|incorrect|false|invalid|inaccurate|misleading|no longer (?:correct|valid|current)|"
+    r"rescinded|superseded|disavowed|disregarded|revoked|invalidated|void|ignored|"
+    r"(?:made|issued|entered|posted|published|provided|included) (?:in error|by mistake))|"
+    rf"(?:disregard|ignore|retract|rescind|disavow|withdraw|revoke)s? {_REFERENCE}|"
+    r"(?:it|they|this|these|this (?:offer|item|product|service|model)) "
+    r"(?:is|are|was|were|has|have)(?: (?:all|now|since|been|officially)){0,4} (?:retired|rescinded|superseded)|"
+    r"(?:page|listing|entry|description|text|claim) (?:describes?|refers? to|is about) "
+    r"(?:another|a different|an unrelated) (?:[\w'-]+ ){0,2}[\w'’]+['’]s (?:offering|product|service|item))\b",
+    re.I,
+)
+
+
 def retracted(text):
-    return bool(_RETRACTION.search(text))
+    return bool(_RETRACTION.search(text) or _WITHDRAWN.search(" ".join(text.split())))
 
 
 def relationship(text, subject):
@@ -121,6 +144,16 @@ def secondary_role(text, subject):
             if cue in {"for", "with", "to", "using", "from"} or cue not in requested:
                 return role
     return ""
+
+
+def context_veto(note, subject):
+    """A separate status or note may qualify a claim but never establish it."""
+    if retracted(note):
+        return True
+    # Extra contents and compatibility can be features of the product.
+    # A limitation to a secondary role describes a different offering.
+    return bool(re.search(r"\b(?:only|solely|exclusively|merely|just)\b", note, re.I)
+                and secondary_role(note, subject))
 
 
 def status_only(text):

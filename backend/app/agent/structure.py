@@ -638,6 +638,7 @@ def descriptive_evidence(row):
 def _membership_record(row, entity):
     """Present the same evidence types to direct, installed and paired review."""
     from .classification import _denied, identity_signals, safe_excerpt, same_label
+    from .evidence_roles import context_veto, retracted
 
     name = row["identity"]
     labels = row.get("observed_labels", [])
@@ -652,7 +653,7 @@ def _membership_record(row, entity):
     if description:
         positive, negative, other, ambiguous = identity_signals(record, subject)
         labelled = same_label(category, subject)
-        if (ambiguous or (positive and (negative or other or (category and not labelled)))
+        if (retracted(description) or ambiguous or (positive and (negative or other or (category and not labelled)))
                 or (negative and other) or (labelled and (negative or other))):
             record["classification_conflict"] = True
     # Omitted/context-only columns cannot support a match. They can still
@@ -661,7 +662,7 @@ def _membership_record(row, entity):
         if value == name or column_role(header) not in {"context", "identity"}:
             continue
         note = {"name": name, "description": value, "quote": value}
-        if (not safe_excerpt(value, value) or _denied(value, subject)
+        if (not safe_excerpt(value, value) or _denied(value, subject) or context_veto(value, subject)
                 or any(identity_signals(note, subject))):
             record["classification_conflict"] = True
     return record
