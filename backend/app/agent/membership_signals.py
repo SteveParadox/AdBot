@@ -204,6 +204,22 @@ def _noncurrent(text, subject):
     return stale
 
 
+def recipient_missing(text, subject, audience):
+    """An unsupported recipient cannot disprove an otherwise stated identity.
+
+    Only the initial offer can establish the broader category here. Reject
+    lexical overlap in an incidental clause, an exclusion or a different
+    recipient claim. This check can only defer, never assert membership.
+    """
+    core = _terms(subject.partition(" for ")[0])
+    audience_terms = _terms(audience)
+    text = " ".join(text.casefold().split())
+    if not core or not audience_terms or audience_terms & _terms(text) or has_denial(text):
+        return False
+    primary = re.split(r"[.!?;]|\b(?:about|by|from|for|on|of|to|using|with)\b", text, maxsplit=1)[0]
+    return core <= _terms(primary)
+
+
 def _other_actor(text, subject):
     """Does all the shared evidence concern a user or host of this item?"""
     if _DEPENDENT.search(subject):
@@ -236,6 +252,32 @@ def _needs_detail(text):
             continue
         return True
     return False
+
+
+def principal_offer(text, subject):
+    """Challenge a reference that appears only in a dependent noun phrase.
+
+    The subject of the first assertion can differ from what it is for.
+    A purpose clause or a second independent offer can describe an actual
+    function. Keep the whole text in those cases. A shorter phrase can
+    only dispute an assessment made against the complete observation.
+    """
+    first, *rest = re.split(r"(?<=[.!?;])\s+", text, maxsplit=1)
+    terms = _terms(subject)
+    if rest and (_COOFFER.search(rest[0]) or terms & _terms(rest[0])):
+        return ""
+    link = re.search(r"\bfor (?:use (?:in|on|with) )?", first, re.I)
+    if not link:
+        return ""
+    principal = re.sub(r",\s*[\w'-]+ed$", "", first[:link.start()].rstrip())
+    dependent = first[link.end():].strip(" .;").casefold()
+    if not _terms(principal) or terms & _terms(principal) or not terms & _terms(dependent):
+        return ""
+    if link[0].casefold() == "for " and (
+        len(_forms(dependent)) < 2 or re.match(r"^[\w'-]+ing\b", dependent)
+    ):
+        return ""
+    return principal
 
 
 def supporting_claims(text, subject, other_identity):
@@ -297,13 +339,38 @@ def _conflicting(text, denied, mention, *, direct, secondary):
 _CONDITION = re.compile(r"(?:^| )(without|near) (.+?)(?= (?:without|near|for) |[.!?;,]|$)")
 
 
-def _requirements(subject, suffix):
-    """Only parse explicit, bounded conditions. Never remove them from the request."""
-    target = subject
+def _requirements(objective, subject):
+    """Extract conditions without shortening the subject used for inference."""
+    # A relative pronoun must attach to this occurrence of the subject.
+    # A new question can begin with the same word. Preserve sentence
+    # boundaries here, while retaining standalone recipient fragments.
+    span = re.search(rf"(?<!\w){re.escape(subject)}(?!\w)", objective) if subject else None
+    suffix = objective[span.end():].lstrip(" ,") if span else ""
+    relative = re.match(r"^(?:that|which|who) ([^.!?;\n]+)", suffix)
     fragment = suffix.lstrip(".!?; ")
     if fragment.startswith(("for ", "without ", "near ")):
-        target += " " + re.split(r"[.!?;,]", fragment, maxsplit=1)[0]
-    return tuple((m[1], m[2].strip()) for m in _CONDITION.finditer(target))
+        fragment = re.split(r"[.!?;,]", fragment, maxsplit=1)[0]
+    else:
+        fragment = ""
+    audiences = []
+    for phrase in (subject, fragment):
+        value = (" " + phrase).partition(" for ")[2]
+        if value:
+            audiences.append(re.split(r" (?:without|near) ", value, maxsplit=1)[0])
+    target = (subject + " " + fragment).strip()
+    conditions = tuple((m[1], m[2].strip()) for m in _CONDITION.finditer(target))
+    return tuple(dict.fromkeys(audiences)), relative[1] if relative else "", conditions
+
+
+def _unbounded_distance(text, conditions):
+    # A stated distance supplies no cutoff for a qualitative proximity
+    # requirement. Withhold a positive while allowing independent exclusion.
+    for relation, value in conditions:
+        if relation == "near" and value and len(value) <= 160:
+            location = _noun(value)
+            if any(location.match(text[marker.end():].lstrip()) for marker in _DISTANCE.finditer(text)):
+                return True
+    return False
 
 
 def _required(text, exception):
@@ -338,24 +405,10 @@ class Reading:
 def read(item, subject):
     text = " ".join((item.get("description") or "").casefold().split())
     objective = " ".join((item.get("objective") or "").casefold().split())
-    # A relative pronoun must attach to this occurrence of the subject.
-    # A new question can begin with the same word. Preserve sentence
-    # boundaries here, while retaining standalone recipient fragments.
-    span = re.search(rf"(?<!\w){re.escape(subject.casefold())}(?!\w)", objective) if subject else None
-    suffix = objective[span.end():].lstrip(" ,") if span else ""
-    qualified = subject.partition(" for ")[2]
-    fragment = suffix.lstrip(".!?; ")
-    requested = ""
-    if fragment.startswith(("for ", "without ", "near ")):
-        requested = re.split(r"[.!?;,]", fragment, maxsplit=1)[0].partition("for ")[2]
-    conditions = _requirements(subject, suffix)
-    audiences = tuple(dict.fromkeys(
-        re.split(r" (?:without|near) ", value, maxsplit=1)[0] for value in (qualified, requested) if value
-    ))
-    relative = re.match(r"^(?:that|which|who) ([^.!?;\n]+)", suffix)
-    requirement = relative[1] if relative else ""
+    subject = " ".join(subject.casefold().split())
+    audiences, requirement, conditions = _requirements(objective, subject)
     seen = _terms(text)
-    missing = [value for value in audiences if _terms(value) - seen]
+    missing = [value for value in audiences if value in {"me", "us"} or _terms(value) - seen]
     audience = next(iter(missing or audiences), "")
     missing_scope = bool(requirement or missing or conditions)
     noun = _noun(subject)
@@ -394,13 +447,7 @@ def read(item, subject):
         not value or len(value) > 160 for _, value in conditions
     ):
         incomplete = True
-    # A stated distance supplies no cutoff for a qualitative proximity
-    # requirement. Withhold a positive while allowing independent exclusion.
-    unbounded_distance = any(
-        word == "near" and len(value) <= 160 and
-        any(_noun(value).match(text[marker.end():].lstrip()) for marker in _DISTANCE.finditer(text))
-        for word, value in conditions
-    )
+    unbounded_distance = _unbounded_distance(text, conditions)
     incomplete = incomplete or _noncurrent(text, subject)
     secondary = external or bool(not direct and not incomplete and (role or _other_actor(text, subject)))
     conflict = retracted(text) or _conflicting(text, denied, mention, direct=direct, secondary=secondary)

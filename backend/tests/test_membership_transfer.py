@@ -246,3 +246,86 @@ def test_a_distance_alone_cannot_pin_down_a_qualitative_proximity_requirement():
     row = _request("restaurants near the beach", "We serve dinner at a restaurant 35 km from the beach.")
     result, = evaluate([row], model=IndependentConditions())
     assert result["prediction"] != "match"
+
+
+@pytest.mark.parametrize("subject", ["a contractor to paint doors for me", "somebody to paint doors for us"])
+def test_commissioned_work_requires_a_provider_actor(subject):
+    from app.agent.membership import evaluate
+
+    row = _request(subject, "Send us your dimensions. Our crew prepares, primes and paints the doors.")
+    model = IndependentConditions()
+    result, = evaluate([row], model=model)
+    assert result["prediction"] == "match"
+    assert model.calls[-1][1] == "They perform the work for a customer."
+
+
+def test_self_service_cannot_satisfy_a_commission_by_topic_alone():
+    from app.agent.membership import evaluate
+
+    class ActorCheck(IndependentConditions):
+        def score(self, premise, hypothesis, asset=None):
+            if hypothesis == "They perform the work for a customer.":
+                return (.99, .005, .005)
+            return super().score(premise, hypothesis, asset)
+
+    row = _request("a contractor to paint doors for me", "A kit for people to paint their doors themselves.")
+    assert evaluate([row], model=ActorCheck())[0]["prediction"] != "match"
+
+
+def test_personal_eligibility_is_distinct_from_a_commission():
+    from app.agent.membership import evaluate
+
+    row = _request("season passes for me", "A pass for visitors aged under twenty.")
+    model = IndependentConditions()
+    evaluate([row], model=model)
+    assert model.calls[-1][1] == "This offering is intended for me."
+
+
+def test_uncorroborated_recipient_does_not_disprove_the_declared_base_class():
+    from app.agent.membership import evaluate
+
+    class UnknownRecipient:
+        def score(self, premise, hypothesis, asset=None):
+            if hypothesis.startswith("This offering is intended for"):
+                return (.02, .01, .97) if asset else .01
+            return (.99, .005, .005) if asset else .01
+
+    row = _request("dance lessons for seniors", "Dance lessons held twice a week in the basement.")
+    result, = evaluate([row], model=UnknownRecipient())
+    assert result["prediction"] == "unknown"
+    denied = _request(row["subject"], "Dance lessons. Seniors are not eligible.")
+    assert evaluate([denied], model=UnknownRecipient())[0]["prediction"] == "nonmatch"
+
+
+@pytest.mark.parametrize("subject, description, principal", [
+    ("weather balloon launchers", "Cleaning fluid for weather balloons.", "Cleaning fluid"),
+    ("financial audit services", "A secure terminal, designed for use in audit offices.", "A secure terminal"),
+])
+def test_an_oblique_topic_requires_evidence_about_the_offering(subject, description, principal):
+    from app.agent.membership import evaluate
+
+    class TopicOnly(IndependentConditions):
+        def score(self, premise, hypothesis, asset=None):
+            if premise == principal:
+                self.calls.append((premise, hypothesis))
+                return .01
+            return super().score(premise, hypothesis, asset)
+
+    model = TopicOnly()
+    result, = evaluate([_request(subject, description)], model=model)
+    assert result["prediction"] != "match"
+    assert len(model.calls) == 8
+    assert all(description in query for query in model.calls[:6])
+    assert all(query[0] == principal for query in model.calls[6:])
+
+
+@pytest.mark.parametrize("description", [
+    "A handheld reader for recognizing handwritten notes.",
+    "A roll of labels for notes. We also supply automatic handwriting recognition software.",
+])
+def test_a_function_or_independent_offer_keeps_its_support(description):
+    from app.agent.membership import evaluate
+
+    item = _request("handwritten note recognition software", description)
+    result, = evaluate([item], model=IndependentConditions())
+    assert result["prediction"] == "match"

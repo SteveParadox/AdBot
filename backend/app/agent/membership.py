@@ -10,12 +10,12 @@ from .classification import (
 )
 from .evidence_roles import has_denial, label_needs_review, secondary_role, status_only
 from .membership_calibration import distribution, log_odds, verdict
-from .membership_signals import Reading, read, supporting_claims
+from .membership_signals import Reading, principal_offer, read, recipient_missing, supporting_claims
 from .offline_nli import COUNTER, LocalInference, Unavailable, installed
 from .routing import literal_category, literal_tag, words
 
 
-POLICY_VERSION = "membership-v3.4"
+POLICY_VERSION = "membership-v4"
 
 
 def _result(item, verdict="unknown", evidence="", method="insufficient"):
@@ -161,7 +161,7 @@ def prepare(item):
         return _result(item, method="conflict")
     separate = ""
     if not category and not any(reading.features[k] for k in ("scope_gap", "assertion", "denial", "limited_claim")):
-        separate = supporting_claims(description, subject, other)
+        separate = supporting_claims(description, subject, other) or principal_offer(description, subject)
     return Review(subject, description, reading, False, category, separate)
 
 
@@ -188,7 +188,12 @@ def _scope(model, review):
             checks.append(f"{reading.requirement.capitalize()} {review.subject}.")
         else:
             checks.append(f"They {reading.requirement}.")
-    if reading.audience:
+    # In a request to carry out work for the speaker, verify who does
+    # the work. A direct recipient inquiry tests eligibility instead.
+    commissioned = reading.audience in {"me", "us"} and bool(re.search(r"\bto [\w'-]+ ", review.subject))
+    if commissioned:
+        checks.append("They perform the work for a customer.")
+    elif reading.audience:
         checks.append(f"This offering is intended for {reading.audience}.")
     if not checks or len(checks) > 2:
         return "unknown"
@@ -209,9 +214,11 @@ def _scope(model, review):
     # A description can establish applicability without explicitly naming
     # a beneficiary. Check it from a second angle when there is some
     # evidence of intent. Keep unrelated and contradictory claims out.
-    if reading.audience and support >= .015:
+    if reading.audience and not commissioned and support >= .015:
         against, applicable, _ = model.score(description, f"This can serve {reading.audience}.", COUNTER)
         return "match" if applicable >= .50 and applicable > contradiction and against < .20 else "unknown"
+    if reading.conditions and reading.conditions[0][0] == "near":
+        claim = f"This takes place near {reading.conditions[0][1]}."
     if contradiction < .20 and model.score(description, claim) >= .80:
         return "match"
     return "unknown"
@@ -255,9 +262,11 @@ def signals(model, review):
     audience = "match"
     if features["scope_gap"]:
         audience = _scope(model, review)
+        if audience == "unknown" and recipient_missing(premise, subject, review.reading.audience):
+            features["missing_recipient"] = 1.
     elif review.supporting:
-        # Check the claimed functionality without the competing identity.
-        # These scores can challenge a verdict but never create a positive.
+        # Inspect either a separate functional claim or a primary offer
+        # without an incidental reference. Neither can create a positive.
         features["detail_offering"] = log_odds(model.score(review.supporting, f"This offering is {kind}."))
         features["detail_function"] = log_odds(model.score(review.supporting, f"You can use this as {kind}."))
     category_support = False
