@@ -77,6 +77,17 @@ The [matched interruption controls](paired.jsonl) and [post-repair replay](recov
 
 Both earlier revisions wrote a second internal file after losing the terminal acknowledgement. One file remained accessible to the requesting owner. The other was unreferenced. The repair reused the verified original, left one file and returned 100 correct rows. The overdue failure was intermittent. One measured main attempt returned HTTP 200 with a file. Both measured initial integration attempts returned HTTP 409 with no file, but its [earlier pilot](pilot.jsonl) had also returned 200. The repaired overdue and cancellation cases each returned 409 in both rounds, without files. These are disposable local exports. No external mutation or inferred external idempotency is part of this result.
 
+### Abrupt process exit
+
+The [process-loss protocol](PROCESS.md) and [four observations](restart.jsonl) repeated two conditions without backdating. A disposable worker exited at a real database commit with more than 29 seconds remaining on each 30-second lease. The supervisor checked that the owner could not download the export, started a fresh worker on the same database and waited. Every observed recovery happened after expiry. The measured delay from expiry until the recorded recovery event ranged from 0.197 to 0.481 seconds.
+
+| Exit immediately after | Initial integration | Repair at `3162cc1` |
+|---|---|---|
+| Job claim with a five-second budget | Failed, 409, zero files | Failed, 409, zero files |
+| File receipt with a 120-second budget | Completed, 100 rows, two files, one unreferenced | Completed, 100 rows, one file, original reused |
+
+The file comparison checked filename, inode, modification time and a SHA-256 of the bytes. Each trial had one terminal event and released all active leases and assignments. All other-workspace reads returned 404. Abrupt exit reproduced the duplicate internal file on the initial integration. This single overdue trial on each revision gave no evidence about how often the intermittent timeout would occur.
+
 ## With Redis wakeups enabled
 
 The [Redis protocol](REDIS.md) used one worker and two delivery slots. The [recordings](redis.jsonl) and [summary](redis.summary.json) come from Redis 7.4.12 over a temporary private Unix socket, without published ports or external network interfaces. No notifications were injected. The 16 queued exports must drain from SQL even with an empty wakeup list.
