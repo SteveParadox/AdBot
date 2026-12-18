@@ -235,24 +235,27 @@ def release_lease(session, job_id, token):
 
 
 def recover_expired():
+    from .automation import get_policy
+
     now = time.time()
     with transaction() as session:
-        from .automation import get_policy
-        recovery_limit=get_policy(session).recovery_retries
-        jobs = session.scalars(
-            select(Job).where(Job.status.in_(LEASED), Job.lease_until <= now)
+        expired = session.execute(
+            select(Job.id, Job.lease_token).where(Job.status.in_(LEASED), Job.lease_until <= now)
         ).all()
-        for job in jobs:
-            previous = job.lease_token
+    # A contender can need the browser slot of one expired job and the agent
+    # slot of another. Never carry the first job's locks into the next one.
+    for identifier, previous in expired:
+        with transaction() as session:
             if not session.execute(
                 update(Job)
-                .where(Job.id == job.id, Job.lease_token == previous, Job.lease_until <= now, Job.status.in_(LEASED))
+                .where(Job.id == identifier, Job.lease_token == previous, Job.lease_until <= now, Job.status.in_(LEASED))
                 .values(lease_token=None, lease_until=0)
             ).rowcount:
                 continue
             # An in-flight transaction can commit a receipt or cancellation
             # while the conditional ownership update waits on its row lock.
-            session.refresh(job)
+            job = session.get(Job, identifier)
+            recovery_limit = get_policy(session).recovery_retries
             release_lease(session, job.id, previous)
             # CLICK cannot safely be replayed after an ambiguous crash.
             unsafe = job.job_type == "workflow" and any(
