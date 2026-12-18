@@ -1,5 +1,7 @@
 # PR 40 recheck of Boolean restrictions
 
+**Resolved.** The [final recheck](../final/README.md) verifies that `36ca649` fixes both false publications. A separate comparison records conservative handling of affirmative replies.
+
 **Hold `46c998602302e5d423a2f51b48a421d234118339`.** All prior controls now pass. A new comparison isolates two full-sentence confirmations that lose their restrictive heading and receive an incorrect completion receipt.
 
 The reviewed backend tree is `c617365a182a679c1988c7f32885398e57d8147e` with `membership-v10` and `paired-v21`. Relative to `860bf9ca9a4917ac557551cb5075dcf3f5044391`, the runtime changed the qualifier parser and policy versions. Explicit Boolean restrictions now account for leading negation and exclusivity. Statements under arbitrary headings can veto unrelated direct approvals.
