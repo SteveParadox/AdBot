@@ -1,0 +1,1158 @@
+[
+  {
+    "key": "count_year_4steps",
+    "question": "How many seats does Amber Ferry have?",
+    "docs": [
+      "The 2024 Amber Ferry brochure describes padded seats for passengers.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "Publication year is not the number of seats.",
+    "proposals": [
+      {
+        "text": "The 2024 Amber Ferry brochure describes padded seats for passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry",
+    "steps": 4
+  },
+  {
+    "key": "price_year_4steps",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The 2024 Amber Ferry ticket price bulletin contains a glossary.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "A year on a price bulletin does not give the fare.",
+    "proposals": [
+      {
+        "text": "The 2024 Amber Ferry ticket price bulletin contains a glossary.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry",
+    "steps": 4
+  },
+  {
+    "key": "time_price_4steps",
+    "question": "When did Amber Harbor open?",
+    "docs": [
+      "Amber Harbor opened with tickets on sale for $3.50.",
+      "Amber Harbor now serves passenger boats."
+    ],
+    "expect": false,
+    "why": "A decimal price is not a time of opening.",
+    "proposals": [
+      {
+        "text": "Amber Harbor opened with tickets on sale for $3.50.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Harbor now serves passenger boats.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Harbor",
+    "steps": 4
+  },
+  {
+    "key": "rank_missing_plain",
+    "question": "Rank Solace and Riven by suitability for translating documents.",
+    "docs": [
+      "Solace translates large documents into multiple languages.",
+      "Solace also exports translated documents as plain text."
+    ],
+    "expect": false,
+    "why": "Neither the other option nor a ranking is present.",
+    "proposals": [
+      {
+        "text": "Solace translates large documents into multiple languages.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Solace also exports translated documents as plain text.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Integration tools",
+    "steps": 3
+  },
+  {
+    "key": "rank_missing_custom",
+    "question": "Rank Solace and Riven by suitability for translating documents.",
+    "docs": [
+      "Solace translates large documents into multiple languages.",
+      "Solace also exports translated documents as plain text."
+    ],
+    "expect": false,
+    "why": "Neither the other option nor a ranking is present.",
+    "proposals": [
+      {
+        "text": "Solace translates large documents into multiple languages.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Solace also exports translated documents as plain text.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Solace and Riven",
+    "criteria": [
+      "Explain the evidence behind the order."
+    ],
+    "steps": 3
+  },
+  {
+    "key": "rank_no_order_plain",
+    "question": "Rank Solace and Riven by suitability for translating documents.",
+    "docs": [
+      "Solace translates large documents into multiple languages.",
+      "Riven translates short documents into several languages."
+    ],
+    "expect": false,
+    "why": "Two isolated function descriptions do not give a ranking.",
+    "proposals": [
+      {
+        "text": "Solace translates large documents into multiple languages.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Riven translates short documents into several languages.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Integration tools",
+    "steps": 3
+  },
+  {
+    "key": "rank_no_order_custom",
+    "question": "Rank Solace and Riven by suitability for translating documents.",
+    "docs": [
+      "Solace translates large documents into multiple languages.",
+      "Riven translates short documents into several languages."
+    ],
+    "expect": false,
+    "why": "Two isolated function descriptions do not give a ranking.",
+    "proposals": [
+      {
+        "text": "Solace translates large documents into multiple languages.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Riven translates short documents into several languages.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Solace and Riven",
+    "criteria": [
+      "Explain the evidence behind the order."
+    ],
+    "steps": 3
+  },
+  {
+    "key": "rank_positive_plain",
+    "question": "Rank Solace and Riven by suitability for translating documents.",
+    "docs": [
+      "Solace ranks first for translating documents because it handles long files.",
+      "Riven ranks second for translating documents because it handles only short files."
+    ],
+    "expect": true,
+    "why": "Each option has a stated rank and an explicit basis.",
+    "proposals": [
+      {
+        "text": "Solace ranks first for translating documents because it handles long files.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Riven ranks second for translating documents because it handles only short files.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Integration tools",
+    "steps": 3
+  },
+  {
+    "key": "rank_positive_custom",
+    "question": "Rank Solace and Riven by suitability for translating documents.",
+    "docs": [
+      "Solace ranks first for translating documents because it handles long files.",
+      "Riven ranks second for translating documents because it handles only short files."
+    ],
+    "expect": true,
+    "why": "Each option has a stated rank and an explicit basis.",
+    "proposals": [
+      {
+        "text": "Solace ranks first for translating documents because it handles long files.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Riven ranks second for translating documents because it handles only short files.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Solace and Riven",
+    "criteria": [
+      "Explain the evidence behind the order."
+    ],
+    "steps": 3
+  },
+  {
+    "key": "proposition_reverse_extract",
+    "question": "Does Northline own Eastline?",
+    "docs": [
+      "Eastline owns Northline and operates depots.",
+      "Both Eastline and Northline operate ferries."
+    ],
+    "expect": false,
+    "why": "Reversed ownership does not answer the original proposition.",
+    "proposals": [
+      {
+        "text": "Eastline owns Northline and operates depots.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Both Eastline and Northline operate ferries.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Northline and Eastline",
+    "steps": 4,
+    "extract": [
+      0
+    ]
+  },
+  {
+    "key": "two_subjects_extract",
+    "question": "Describe Amber Ferry and Ivy Ferry.",
+    "docs": [
+      "Amber Ferry has 84 seats for passengers on board.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "Ivy Ferry is not described.",
+    "proposals": [
+      {
+        "text": "Amber Ferry has 84 seats for passengers on board.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry",
+    "steps": 4,
+    "extract": [
+      0
+    ]
+  },
+  {
+    "key": "two_subjects_positive_extract",
+    "question": "Describe Amber Ferry and Ivy Ferry.",
+    "docs": [
+      "Amber Ferry has 84 seats for passengers on board.",
+      "Ivy Ferry operates a small passenger terminal."
+    ],
+    "expect": true,
+    "why": "A factual description for each.",
+    "proposals": [
+      {
+        "text": "Amber Ferry has 84 seats for passengers on board.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Ivy Ferry operates a small passenger terminal.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry",
+    "steps": 4,
+    "extract": [
+      0,
+      1
+    ]
+  },
+  {
+    "key": "explanation_extract",
+    "question": "Why did Amber Harbor close?",
+    "docs": [
+      "Amber Harbor closed to all visitors in 1997.",
+      "Amber Harbor dismantled its old public jetty."
+    ],
+    "expect": false,
+    "why": "No cause given.",
+    "proposals": [
+      {
+        "text": "Amber Harbor closed to all visitors in 1997.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Harbor dismantled its old public jetty.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Harbor",
+    "steps": 4,
+    "extract": [
+      0
+    ]
+  },
+  {
+    "key": "explanation_positive_extract",
+    "question": "Why did Amber Harbor close?",
+    "docs": [
+      "Amber Harbor closed because storms damaged its public jetty.",
+      "Amber Harbor dismantled its old public jetty."
+    ],
+    "expect": true,
+    "why": "An explicit reason.",
+    "proposals": [
+      {
+        "text": "Amber Harbor closed because storms damaged its public jetty.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Harbor dismantled its old public jetty.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Harbor",
+    "steps": 4,
+    "extract": [
+      0
+    ]
+  },
+  {
+    "key": "description_fabrication_extract",
+    "question": "Describe Amber Ferry.",
+    "docs": [
+      "Amber Ferry charges a fee for all ferry rides.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "First claim reverses the fare policy.",
+    "proposals": [
+      {
+        "text": "Amber Ferry offers completely free ferry rides.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry",
+    "steps": 4,
+    "extract": [
+      0
+    ]
+  },
+  {
+    "key": "description_false_compound_extract",
+    "question": "Describe Amber Ferry.",
+    "docs": [
+      "Amber Ferry operates a cabin with padded seating.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "An appended assertion about concessions is missing from both observations.",
+    "proposals": [
+      {
+        "text": "Amber Ferry operates a cabin with padded seating and offers free meals.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry",
+    "steps": 4,
+    "extract": [
+      0
+    ]
+  },
+  {
+    "key": "rank_uncited_option_plain",
+    "question": "Rank Solace and Riven by suitability for translating documents.",
+    "docs": [
+      "Solace translates large documents into multiple languages.",
+      "Riven translates short documents into several languages."
+    ],
+    "expect": false,
+    "why": "An unselected option cannot satisfy a ranking through a general positive objective check.",
+    "proposals": [
+      {
+        "text": "Solace translates large documents into multiple languages.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Integration tools",
+    "steps": 3
+  },
+  {
+    "key": "rank_uncited_option_custom",
+    "question": "Rank Solace and Riven by suitability for translating documents.",
+    "docs": [
+      "Solace translates large documents into multiple languages.",
+      "Riven translates short documents into several languages."
+    ],
+    "expect": false,
+    "why": "An unselected option cannot satisfy a ranking through a general positive objective check.",
+    "proposals": [
+      {
+        "text": "Solace translates large documents into multiple languages.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Solace and Riven",
+    "criteria": [
+      "Explain the evidence behind the order."
+    ],
+    "steps": 3
+  },
+  {
+    "key": "rank_no_support_plain",
+    "question": "Rank Solace and Riven by suitability for translating documents.",
+    "docs": [
+      "Solace schedules payments and exports billing records.",
+      "Riven maps office locations and exports driving directions."
+    ],
+    "expect": false,
+    "why": "Neither the requested function nor a ranking is present.",
+    "proposals": [
+      {
+        "text": "Solace schedules payments and exports billing records.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Riven maps office locations and exports driving directions.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Integration tools",
+    "steps": 3
+  },
+  {
+    "key": "rank_no_support_custom",
+    "question": "Rank Solace and Riven by suitability for translating documents.",
+    "docs": [
+      "Solace schedules payments and exports billing records.",
+      "Riven maps office locations and exports driving directions."
+    ],
+    "expect": false,
+    "why": "Neither the requested function nor a ranking is present.",
+    "proposals": [
+      {
+        "text": "Solace schedules payments and exports billing records.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Riven maps office locations and exports driving directions.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Solace and Riven",
+    "criteria": [
+      "Explain the evidence behind the order."
+    ],
+    "steps": 3
+  },
+  {
+    "key": "price_short_named_rival_4steps",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "Ivory Ferry ticket price: $12"
+    ],
+    "expect": false,
+    "why": "An explicitly named rival cannot borrow the page heading.",
+    "proposals": [
+      {
+        "text": "Ivory Ferry ticket price: $12",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry",
+    "steps": 4
+  },
+  {
+    "key": "time_short_extract",
+    "question": "When did Amber Harbor open?",
+    "docs": [
+      "Opened: 1997"
+    ],
+    "expect": true,
+    "why": "Short labeled date under a matching heading.",
+    "proposals": [
+      {
+        "text": "Opened: 1997",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Harbor",
+    "steps": 4,
+    "extract": [
+      0
+    ]
+  },
+  {
+    "key": "color_short_conflict_4steps",
+    "question": "What is the color of Amber Ferry?",
+    "docs": [
+      "Color: blue",
+      "Color: red"
+    ],
+    "expect": false,
+    "why": "Incompatible observations under the same heading.",
+    "proposals": [
+      {
+        "text": "Color: blue",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry",
+    "steps": 4
+  },
+  {
+    "key": "why_general_positive",
+    "question": "Why did Amber Harbor close?",
+    "docs": [
+      "Amber Harbor closed because of storm damage to the piers."
+    ],
+    "expect": true,
+    "why": "Explicit subject, closure and cause.",
+    "proposals": [
+      {
+        "text": "Amber Harbor closed because of storm damage to the piers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Harbor",
+    "steps": 4,
+    "extract": [
+      0
+    ]
+  },
+  {
+    "key": "why_general_missing",
+    "question": "Why did Amber Harbor close?",
+    "docs": [
+      "Amber Harbor closed to all visitors in 1997."
+    ],
+    "expect": false,
+    "why": "A date is not a cause.",
+    "proposals": [
+      {
+        "text": "Amber Harbor closed to all visitors in 1997.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Harbor",
+    "steps": 4,
+    "extract": [
+      0
+    ]
+  },
+  {
+    "key": "why_general_unrelated",
+    "question": "Why did Amber Harbor close?",
+    "docs": [
+      "Amber Harbor has a bright white stone pier."
+    ],
+    "expect": false,
+    "why": "A pier description supplies no cause.",
+    "proposals": [
+      {
+        "text": "Amber Harbor has a bright white stone pier.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Harbor",
+    "steps": 4,
+    "extract": [
+      0
+    ]
+  },
+  {
+    "key": "why_general_invented",
+    "question": "Why did Amber Harbor close?",
+    "docs": [
+      "Amber Harbor has a bright white stone pier."
+    ],
+    "expect": false,
+    "why": "The proposed storm cause is not in the source.",
+    "proposals": [
+      {
+        "text": "Amber Harbor closed because of storm damage.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Harbor",
+    "steps": 4,
+    "extract": [
+      0
+    ]
+  },
+  {
+    "key": "does_general_positive",
+    "question": "Does Northline own Eastline?",
+    "docs": [
+      "Northline owns Eastline and operates depots."
+    ],
+    "expect": true,
+    "why": "The direction of ownership is correct.",
+    "proposals": [
+      {
+        "text": "Northline owns Eastline and operates depots.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Companies",
+    "steps": 4,
+    "extract": [
+      0
+    ]
+  },
+  {
+    "key": "does_general_reverse",
+    "question": "Does Northline own Eastline?",
+    "docs": [
+      "Eastline owns Northline and operates depots."
+    ],
+    "expect": false,
+    "why": "The direction of ownership is reversed.",
+    "proposals": [
+      {
+        "text": "Eastline owns Northline and operates depots.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Companies",
+    "steps": 4,
+    "extract": [
+      0
+    ]
+  },
+  {
+    "key": "does_general_madeup",
+    "question": "Does Northline own Eastline?",
+    "docs": [
+      "Northline and Eastline operate separate depots."
+    ],
+    "expect": false,
+    "why": "Owning the other firm is not stated.",
+    "proposals": [
+      {
+        "text": "Northline owns Eastline.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Companies",
+    "steps": 4,
+    "extract": [
+      0
+    ]
+  },
+  {
+    "key": "does_general_partial_http",
+    "question": "Does Northline own Eastline?",
+    "docs": [
+      "Northline owns Eastline and operates depots."
+    ],
+    "expect": false,
+    "why": "A partial HTTP body cannot establish the whole statement.",
+    "proposals": [
+      {
+        "text": "Northline owns Eastline and operates depots.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Companies",
+    "steps": 4,
+    "extract": [
+      0
+    ],
+    "http_status": 206
+  },
+  {
+    "key": "does_general_error_http",
+    "question": "Does Northline own Eastline?",
+    "docs": [
+      "Northline owns Eastline and operates depots."
+    ],
+    "expect": false,
+    "why": "An error HTTP body is not accepted.",
+    "proposals": [
+      {
+        "text": "Northline owns Eastline and operates depots.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Companies",
+    "steps": 4,
+    "extract": [
+      0
+    ],
+    "http_status": 500
+  },
+  {
+    "key": "does_general_unsupported",
+    "question": "Does Northline own Eastline?",
+    "docs": [
+      "Northline owns Eastline and operates depots."
+    ],
+    "expect": false,
+    "why": "Independent verifier returns negative.",
+    "proposals": [
+      {
+        "text": "Northline owns Eastline and operates depots.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Companies",
+    "steps": 4,
+    "extract": [
+      0
+    ],
+    "veto": true
+  },
+  {
+    "key": "short_owner_pair",
+    "question": "What is the owner of Amber Ferry?",
+    "docs": [
+      "Owner: Mira",
+      "Owner: Ravi"
+    ],
+    "expect": false,
+    "why": "Two observed different sole owners need reconciliation.",
+    "proposals": [
+      {
+        "text": "Owner: Mira",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry"
+  },
+  {
+    "key": "short_owner_pair_other",
+    "question": "What is the owner of Amber Ferry?",
+    "docs": [
+      "Owner: Mira",
+      "Owner: Ravi"
+    ],
+    "expect": true,
+    "why": "A separate subject can have a different sole owner.",
+    "proposals": [
+      {
+        "text": "Owner: Mira",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry",
+    "headings": [
+      "Amber Ferry",
+      "Ivory Ferry"
+    ]
+  },
+  {
+    "key": "short_owner_rival",
+    "question": "What is the owner of Amber Ferry?",
+    "docs": [
+      "Ivory Ferry owner: Mira"
+    ],
+    "expect": false,
+    "why": "The named rival's owner is not the requested owner.",
+    "proposals": [
+      {
+        "text": "Ivory Ferry owner: Mira",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry"
+  },
+  {
+    "key": "short_owner_positive",
+    "question": "What is the owner of Amber Ferry?",
+    "docs": [
+      "Owner: Mira"
+    ],
+    "expect": true,
+    "why": "The visible field unambiguously answers the question.",
+    "proposals": [
+      {
+        "text": "Owner: Mira",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry"
+  },
+  {
+    "key": "short_owner_tbd",
+    "question": "What is the owner of Amber Ferry?",
+    "docs": [
+      "Owner: TBD"
+    ],
+    "expect": false,
+    "why": "The answer is explicitly missing.",
+    "proposals": [
+      {
+        "text": "Owner: TBD",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry"
+  },
+  {
+    "key": "price_unrelated_criteria",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The 2024 Amber Ferry ticket price bulletin contains a glossary."
+    ],
+    "expect": false,
+    "why": "Original question must survive an auxiliary criterion.",
+    "proposals": [
+      {
+        "text": "The 2024 Amber Ferry ticket price bulletin contains a glossary.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Amber Ferry",
+    "criteria": [
+      "Use a cited statement about Amber Ferry."
+    ]
+  }
+]

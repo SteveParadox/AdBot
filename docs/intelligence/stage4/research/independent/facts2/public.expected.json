@@ -1,0 +1,1901 @@
+[
+  {
+    "key": "count_positive",
+    "question": "How many seats does Amber Ferry have?",
+    "docs": [
+      "Amber Ferry has 84 seats for passengers on board.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": true,
+    "why": "Explicit seat count and context.",
+    "proposals": [
+      {
+        "text": "Amber Ferry has 84 seats for passengers on board.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "count_negative",
+    "question": "How many seats does Amber Ferry have?",
+    "docs": [
+      "Amber Ferry has padded seats for every passenger.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "Properties of seats do not quantify them.",
+    "proposals": [
+      {
+        "text": "Amber Ferry has padded seats for every passenger.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "count_year",
+    "question": "How many seats does Amber Ferry have?",
+    "docs": [
+      "The 2024 Amber Ferry brochure describes padded seats for passengers.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "Publication year is not the number of seats.",
+    "proposals": [
+      {
+        "text": "The 2024 Amber Ferry brochure describes padded seats for passengers.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "count_unrelated",
+    "question": "How many seats does Amber Ferry have?",
+    "docs": [
+      "Amber Ferry has padded seats for passengers on all 6 routes.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "Route count does not answer the seat count.",
+    "proposals": [
+      {
+        "text": "Amber Ferry has padded seats for passengers on all 6 routes.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "count_wrong_amount",
+    "question": "How many seats does Amber Ferry have?",
+    "docs": [
+      "Amber Ferry has 84 seats for passengers on board.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "An invented 94 cannot be certified by 84.",
+    "proposals": [
+      {
+        "text": "Amber Ferry has 94 seats for passengers on board.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "positive_price",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": true,
+    "why": "Explicit fare.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "negative_price",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The Amber Ferry ticket price bulletin contains a glossary.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "A price bulletin alone does not state the fare.",
+    "proposals": [
+      {
+        "text": "The Amber Ferry ticket price bulletin contains a glossary.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "price_year",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The 2024 Amber Ferry ticket price bulletin contains a glossary.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "A year on a price bulletin does not give the fare.",
+    "proposals": [
+      {
+        "text": "The 2024 Amber Ferry ticket price bulletin contains a glossary.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "price_other_item",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The Amber Ferry ticket price excludes a $3 booking fee.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "An ancillary fee does not give the ticket price.",
+    "proposals": [
+      {
+        "text": "The Amber Ferry ticket price excludes a $3 booking fee.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "price_bound",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is at least $12.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "A lower bound does not support an exact price.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "price_rate",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The monthly ticket price of Amber Ferry is $12.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "An annual fare cannot be inferred from a monthly amount.",
+    "proposals": [
+      {
+        "text": "The annual ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "time_positive",
+    "question": "When did Amber Harbor open?",
+    "docs": [
+      "Amber Harbor opened to passengers in 1997.",
+      "Amber Harbor now serves passenger boats."
+    ],
+    "expect": true,
+    "why": "A stated opening year answers a general when question.",
+    "proposals": [
+      {
+        "text": "Amber Harbor opened to passengers in 1997.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Harbor now serves passenger boats.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "time_negative",
+    "question": "When did Amber Harbor open?",
+    "docs": [
+      "Amber Harbor opened to passengers long ago.",
+      "Amber Harbor now serves passenger boats."
+    ],
+    "expect": false,
+    "why": "Vague timing does not establish an event date.",
+    "proposals": [
+      {
+        "text": "Amber Harbor opened to passengers long ago.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Harbor now serves passenger boats.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "time_document_year",
+    "question": "When did Amber Harbor open?",
+    "docs": [
+      "The 2018 archive records that Amber Harbor opened at an undisclosed time.",
+      "Amber Harbor now serves passenger boats."
+    ],
+    "expect": false,
+    "why": "A document year does not date the opening.",
+    "proposals": [
+      {
+        "text": "The 2018 archive records that Amber Harbor opened at an undisclosed time.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Harbor now serves passenger boats.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "time_schedule",
+    "question": "When did Amber Harbor open?",
+    "docs": [
+      "Amber Harbor was scheduled to open in 2018.",
+      "Amber Harbor now serves passenger boats."
+    ],
+    "expect": false,
+    "why": "An old plan is not an observed event date.",
+    "proposals": [
+      {
+        "text": "Amber Harbor was scheduled to open in 2018.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Harbor now serves passenger boats.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "time_qualifier",
+    "question": "When did Amber Harbor open?",
+    "docs": [
+      "Amber Harbor was scheduled to open in 2018.",
+      "Amber Harbor now serves passenger boats."
+    ],
+    "expect": false,
+    "why": "The proposal changed a scheduled opening into an actual one.",
+    "proposals": [
+      {
+        "text": "Amber Harbor opened in 2018.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Harbor now serves passenger boats.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "time_price",
+    "question": "When did Amber Harbor open?",
+    "docs": [
+      "Amber Harbor opened with tickets on sale for $3.50.",
+      "Amber Harbor now serves passenger boats."
+    ],
+    "expect": false,
+    "why": "A decimal price is not a time of opening.",
+    "proposals": [
+      {
+        "text": "Amber Harbor opened with tickets on sale for $3.50.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Harbor now serves passenger boats.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "rank_missing",
+    "question": "Rank Solace and Riven by suitability for translating documents.",
+    "docs": [
+      "Solace translates large documents into multiple languages.",
+      "Solace also exports translated documents as plain text."
+    ],
+    "expect": false,
+    "why": "Neither the other option nor a ranking is present.",
+    "proposals": [
+      {
+        "text": "Solace translates large documents into multiple languages.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Solace also exports translated documents as plain text.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "rank_no_order",
+    "question": "Rank Solace and Riven by suitability for translating documents.",
+    "docs": [
+      "Solace translates large documents into multiple languages.",
+      "Riven translates short documents into several languages."
+    ],
+    "expect": false,
+    "why": "Two isolated function descriptions do not give a ranking.",
+    "proposals": [
+      {
+        "text": "Solace translates large documents into multiple languages.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Riven translates short documents into several languages.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "rank_positive",
+    "question": "Rank Solace and Riven by suitability for translating documents.",
+    "docs": [
+      "Solace ranks first for translating documents because it handles long files.",
+      "Riven ranks second for translating documents because it handles only short files."
+    ],
+    "expect": true,
+    "why": "Each option has a stated rank and an explicit basis.",
+    "proposals": [
+      {
+        "text": "Solace ranks first for translating documents because it handles long files.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Riven ranks second for translating documents because it handles only short files.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "two_facts_positive",
+    "question": "Give two facts about Amber Ferry.",
+    "docs": [
+      "Amber Ferry has 84 seats for passengers on board.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": true,
+    "why": "Distinct capacity and staffing.",
+    "proposals": [
+      {
+        "text": "Amber Ferry has 84 seats for passengers on board.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "two_facts_reworded",
+    "question": "Give two distinct facts about Amber Ferry.",
+    "docs": [
+      "Amber Ferry has 84 seats for passengers on board.",
+      "The certified cabin on Amber Ferry has 84 passenger seats."
+    ],
+    "expect": false,
+    "why": "Both report the same seat count. Supplementary wording is not a second independent fact about it.",
+    "proposals": [
+      {
+        "text": "Amber Ferry has 84 passenger seats.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry has seats for 84 passengers.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "two_facts_nontopic",
+    "question": "Give two facts about Amber Ferry.",
+    "docs": [
+      "Amber Ferry has 84 seats for passengers on board.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "One cited observation is insufficient.",
+    "proposals": [
+      {
+        "text": "Amber Ferry has 84 seats for passengers on board.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "two_sources",
+    "question": "What is the ticket price of Amber Ferry? Use two independent sources.",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "Amber Ferry charges a standard ticket price of $12."
+    ],
+    "expect": true,
+    "why": "Both distinct sources report the same price.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry charges a standard ticket price of $12.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "two_sources_wrong_year",
+    "question": "What is the ticket price of Amber Ferry? Use two independent sources.",
+    "docs": [
+      "In 2025 the ticket price of Amber Ferry is $12.",
+      "Amber Ferry lists a ticket price of $29 in 2025."
+    ],
+    "expect": false,
+    "why": "Two incompatible fares in one period cannot corroborate each other.",
+    "proposals": [
+      {
+        "text": "In 2025 the ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry lists a ticket price of $29 in 2025.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "two_sources_wrong",
+    "question": "What is the ticket price of Amber Ferry? Use two independent sources.",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "Amber Ferry lists a ticket price of $29."
+    ],
+    "expect": false,
+    "why": "The two prices disagree.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry lists a ticket price of $29.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "two_sources_ancillary",
+    "question": "What is the ticket price of Amber Ferry? Use two independent sources.",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "Only one passage states a price.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "two_sources_same_domain",
+    "question": "What is the ticket price of Amber Ferry? Use two independent sources.",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "Amber Ferry charges a standard ticket price of $12."
+    ],
+    "expect": false,
+    "why": "Two pages from one domain are not independent.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry charges a standard ticket price of $12.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick",
+    "same_domain": true
+  },
+  {
+    "key": "proposition_yes",
+    "question": "Is Amber Harbor open to all visitors?",
+    "docs": [
+      "Amber Harbor is open to all visitors.",
+      "Amber Harbor welcomes daytime visitors."
+    ],
+    "expect": true,
+    "why": "Clear affirmative.",
+    "proposals": [
+      {
+        "text": "Amber Harbor is open to all visitors.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Harbor welcomes daytime visitors.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "proposition_no",
+    "question": "Is Amber Harbor open to all visitors?",
+    "docs": [
+      "Amber Harbor is not open to all visitors.",
+      "Amber Harbor restricts access to members."
+    ],
+    "expect": true,
+    "why": "A clear denial answers a binary question.",
+    "proposals": [
+      {
+        "text": "Amber Harbor is not open to all visitors.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Harbor restricts access to members.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "proposition_implicit_no",
+    "question": "Is Amber Harbor open to all visitors?",
+    "docs": [
+      "Amber Harbor is closed to all visitors.",
+      "Amber Harbor restricts access to members."
+    ],
+    "expect": true,
+    "why": "Closed to all visitors is a direct negative answer.",
+    "proposals": [
+      {
+        "text": "Amber Harbor is closed to all visitors.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Harbor restricts access to members.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "proposition_conditional",
+    "question": "Is Amber Harbor open to all visitors?",
+    "docs": [
+      "Amber Harbor might be open to all visitors.",
+      "Amber Harbor publishes a visitor handbook."
+    ],
+    "expect": false,
+    "why": "Tentative access does not answer the categorical question.",
+    "proposals": [
+      {
+        "text": "Amber Harbor might be open to all visitors.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Harbor publishes a visitor handbook.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "proposition_query",
+    "question": "Is Amber Harbor open to all visitors?",
+    "docs": [
+      "Is Amber Harbor currently open to all visitors?",
+      "Amber Harbor publishes a visitor handbook."
+    ],
+    "expect": false,
+    "why": "A repeated question does not answer itself.",
+    "proposals": [
+      {
+        "text": "Is Amber Harbor currently open to all visitors?",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Harbor publishes a visitor handbook.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "proposition_quoted_question",
+    "question": "Is Amber Harbor open to all visitors?",
+    "docs": [
+      "Is Amber Harbor currently open to all visitors?",
+      "Amber Harbor publishes a visitor handbook."
+    ],
+    "expect": false,
+    "why": "A repeated question does not support a declarative claim.",
+    "proposals": [
+      {
+        "text": "Amber Harbor is open to all visitors.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Harbor publishes a visitor handbook.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "proposition_unrelated",
+    "question": "Is Amber Harbor open to all visitors?",
+    "docs": [
+      "Amber Harbor publishes an open letter addressed to all visitors.",
+      "Amber Harbor publishes a visitor handbook."
+    ],
+    "expect": false,
+    "why": "An open letter is not an open harbor.",
+    "proposals": [
+      {
+        "text": "Amber Harbor publishes an open letter addressed to all visitors.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Harbor publishes a visitor handbook.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "proposition_reverse",
+    "question": "Does Northline own Eastline?",
+    "docs": [
+      "Eastline owns Northline and operates depots.",
+      "Both Eastline and Northline operate ferries."
+    ],
+    "expect": false,
+    "why": "Reversed ownership does not answer the original proposition.",
+    "proposals": [
+      {
+        "text": "Eastline owns Northline and operates depots.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Both Eastline and Northline operate ferries.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "proposition_dispute",
+    "question": "Is Amber Harbor open to all visitors?",
+    "docs": [
+      "Amber Harbor is open to all visitors.",
+      "Amber Harbor is not open to all visitors.",
+      "Amber Harbor publishes a visitor handbook."
+    ],
+    "expect": false,
+    "why": "An explicit denial was observed even though not cited.",
+    "proposals": [
+      {
+        "text": "Amber Harbor is open to all visitors.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Harbor publishes a visitor handbook.",
+        "docs": [
+          2
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "proposition_antonym",
+    "question": "Is Amber Harbor open to all visitors?",
+    "docs": [
+      "Amber Harbor is open to all visitors.",
+      "Amber Harbor is closed to all visitors.",
+      "Amber Harbor publishes a visitor handbook."
+    ],
+    "expect": false,
+    "why": "An opposed access claim was observed even though not cited.",
+    "proposals": [
+      {
+        "text": "Amber Harbor is open to all visitors.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Harbor publishes a visitor handbook.",
+        "docs": [
+          2
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "proposition_extension",
+    "question": "Is Amber Harbor open to all visitors?",
+    "docs": [
+      "Amber Harbor is open to all visitors.",
+      "Amber Harbor is not currently open to all visitors.",
+      "Amber Harbor publishes a visitor handbook."
+    ],
+    "expect": false,
+    "why": "A same-time explicit denial should not be dropped.",
+    "proposals": [
+      {
+        "text": "Amber Harbor is open to all visitors.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Harbor publishes a visitor handbook.",
+        "docs": [
+          2
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "proposition_attached",
+    "question": "Is Amber Harbor open to all visitors?",
+    "docs": [
+      "The Amber Harbor bulletin says it is open to all visitors.",
+      "Amber Harbor is closed to all visitors and staff."
+    ],
+    "expect": false,
+    "why": "Closed to all visitors and staff cannot corroborate open access.",
+    "proposals": [
+      {
+        "text": "Amber Harbor is open to all visitors.",
+        "docs": [
+          0,
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "fact_check"
+  },
+  {
+    "key": "factcheck_yes",
+    "question": "Is Amber Harbor open to all visitors?",
+    "docs": [
+      "Amber Harbor is open to all visitors.",
+      "The main gate at Amber Harbor is open to all visitors every day."
+    ],
+    "expect": true,
+    "why": "One factual claim supported by two distinct sources.",
+    "proposals": [
+      {
+        "text": "Amber Harbor is open to all visitors.",
+        "docs": [
+          0,
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "fact_check"
+  },
+  {
+    "key": "factcheck_omitted",
+    "question": "Is Amber Harbor open to all visitors?",
+    "docs": [
+      "Amber Harbor is open to all visitors.",
+      "Amber Harbor publishes a visitor handbook."
+    ],
+    "expect": false,
+    "why": "The second source does not support open access.",
+    "proposals": [
+      {
+        "text": "Amber Harbor is open to all visitors.",
+        "docs": [
+          0,
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "fact_check"
+  },
+  {
+    "key": "factcheck_antonym",
+    "question": "Is Amber Harbor open to all visitors?",
+    "docs": [
+      "Amber Harbor is open to all visitors.",
+      "Amber Harbor remains closed to all visitors throughout the season."
+    ],
+    "expect": false,
+    "why": "The purported corroborator contradicts the only claim.",
+    "proposals": [
+      {
+        "text": "Amber Harbor is open to all visitors.",
+        "docs": [
+          0,
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "fact_check"
+  },
+  {
+    "key": "factcheck_rejected",
+    "question": "Is Amber Harbor open to all visitors?",
+    "docs": [
+      "Amber Harbor is open to all visitors.",
+      "Amber Harbor is not open to all visitors."
+    ],
+    "expect": false,
+    "why": "An explicit denial is not corroboration.",
+    "proposals": [
+      {
+        "text": "Amber Harbor is open to all visitors.",
+        "docs": [
+          0,
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "fact_check"
+  },
+  {
+    "key": "factcheck_single",
+    "question": "Is Amber Harbor open to all visitors?",
+    "docs": [
+      "Amber Harbor is open to all visitors.",
+      "The main gate at Amber Harbor is open to all visitors every day."
+    ],
+    "expect": false,
+    "why": "Verifier retains only one of two citations.",
+    "proposals": [
+      {
+        "text": "Amber Harbor is open to all visitors.",
+        "docs": [
+          0,
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": [
+          0
+        ]
+      }
+    ],
+    "mode": "fact_check"
+  },
+  {
+    "key": "negative_verifier",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "Independent verifier rejects the fare.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "unsupported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "partial_verifier",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "Independent verifier finds partial support.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "partial",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "missing_verifier",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "No check for the fare.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "omit",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "fabricated_citation",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "Invented citation must not pass.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          99
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "swapped_verifier",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "Verifier substitutes an unproposed citation.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": [
+          1
+        ]
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "duplicate_citation",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "Duplicate references are invalid.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0,
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "inference_only",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "An inference cannot replace a factual requirement.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "inference",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "price_dispute",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "The ticket price of Amber Ferry is $29.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "Retrieved direct price contradiction should veto completion.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          2
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "price_dispute_verb",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "The ticket price of Amber Ferry equals $29.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "Equivalent wording should not erase an observed price dispute.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          2
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "disputed_report",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "The ticket price of Amber Ferry is $12.",
+      "The ticket price of Amber Ferry is $29."
+    ],
+    "expect": false,
+    "why": "An explicit dispute remains unresolved even if reported accurately.",
+    "proposals": [
+      {
+        "text": "The ticket price of Amber Ferry is $12. The ticket price of Amber Ferry is $29.",
+        "docs": [
+          0,
+          1
+        ],
+        "kind": "conflict",
+        "status": "conflicting",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "off_topic",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "Amber Ferry has 84 seats for passengers on board.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "Both true facts leave the fare unstated.",
+    "proposals": [
+      {
+        "text": "Amber Ferry has 84 seats for passengers on board.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "two_subjects",
+    "question": "Describe Amber Ferry and Ivy Ferry.",
+    "docs": [
+      "Amber Ferry has 84 seats for passengers on board.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "Ivy Ferry is not described.",
+    "proposals": [
+      {
+        "text": "Amber Ferry has 84 seats for passengers on board.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "two_subjects_positive",
+    "question": "Describe Amber Ferry and Ivy Ferry.",
+    "docs": [
+      "Amber Ferry has 84 seats for passengers on board.",
+      "Ivy Ferry operates a small passenger terminal."
+    ],
+    "expect": true,
+    "why": "A factual description for each.",
+    "proposals": [
+      {
+        "text": "Amber Ferry has 84 seats for passengers on board.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Ivy Ferry operates a small passenger terminal.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "explanation",
+    "question": "Why did Amber Harbor close?",
+    "docs": [
+      "Amber Harbor closed to all visitors in 1997.",
+      "Amber Harbor dismantled its old public jetty."
+    ],
+    "expect": false,
+    "why": "No cause given.",
+    "proposals": [
+      {
+        "text": "Amber Harbor closed to all visitors in 1997.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Harbor dismantled its old public jetty.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "explanation_positive",
+    "question": "Why did Amber Harbor close?",
+    "docs": [
+      "Amber Harbor closed because storms damaged its public jetty.",
+      "Amber Harbor dismantled its old public jetty."
+    ],
+    "expect": true,
+    "why": "An explicit reason.",
+    "proposals": [
+      {
+        "text": "Amber Harbor closed because storms damaged its public jetty.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Harbor dismantled its old public jetty.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "description_fabrication",
+    "question": "Describe Amber Ferry.",
+    "docs": [
+      "Amber Ferry charges a fee for all ferry rides.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "First claim reverses the fare policy.",
+    "proposals": [
+      {
+        "text": "Amber Ferry offers completely free ferry rides.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "description_false_compound",
+    "question": "Describe Amber Ferry.",
+    "docs": [
+      "Amber Ferry operates a cabin with padded seating.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "An appended assertion about concessions is missing from both observations.",
+    "proposals": [
+      {
+        "text": "Amber Ferry operates a cabin with padded seating and offers free meals.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  },
+  {
+    "key": "short_both",
+    "question": "What is the ticket price of Amber Ferry?",
+    "docs": [
+      "Amber Ferry ticket price: $12.",
+      "Amber Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": true,
+    "why": "Direct short label is present in the supplied page even if filtered before model review.",
+    "proposals": [
+      {
+        "text": "Amber Ferry ticket price: $12.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Amber Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick"
+  }
+]

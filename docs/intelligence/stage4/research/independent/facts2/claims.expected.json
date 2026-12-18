@@ -1,0 +1,866 @@
+[
+  {
+    "key": "research_valid",
+    "question": "What is the color of Birch Ferry?",
+    "docs": [
+      "The color of Birch Ferry is deep blue.",
+      "Birch Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": true,
+    "why": "A directly observed color can be retained.",
+    "proposals": [
+      {
+        "text": "The color of Birch Ferry is deep blue.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Birch Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick",
+    "title": "Birch Ferry",
+    "steps": 1,
+    "memory": true,
+    "test_claim": "The color of Birch Ferry is deep blue.",
+    "expect_claim": true
+  },
+  {
+    "key": "research_one_word",
+    "question": "What is the color of Rowan Ferry?",
+    "docs": [
+      "The color of Rowan Ferry is deep blue.",
+      "Rowan Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "One adjective was changed.",
+    "proposals": [
+      {
+        "text": "The color of Rowan Ferry is deep red.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Rowan Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick",
+    "title": "Rowan Ferry",
+    "steps": 1,
+    "memory": true,
+    "test_claim": "The color of Rowan Ferry is deep red.",
+    "expect_claim": false
+  },
+  {
+    "key": "research_two_words",
+    "question": "What is the color of Maple Ferry?",
+    "docs": [
+      "The color of Maple Ferry is deep blue.",
+      "Maple Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "Both adjectives were changed.",
+    "proposals": [
+      {
+        "text": "The color of Maple Ferry is bright red.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Maple Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick",
+    "title": "Maple Ferry",
+    "steps": 1,
+    "memory": true,
+    "test_claim": "The color of Maple Ferry is bright red.",
+    "expect_claim": false
+  },
+  {
+    "key": "research_qualifier",
+    "question": "What is the color of Elmwood Ferry?",
+    "docs": [
+      "The color of Elmwood Ferry is deep blue.",
+      "Elmwood Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "An extra property lacks support.",
+    "proposals": [
+      {
+        "text": "The color of Elmwood Ferry is deep red and fully restored.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Elmwood Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick",
+    "title": "Elmwood Ferry",
+    "steps": 1,
+    "memory": true,
+    "test_claim": "The color of Elmwood Ferry is deep red and fully restored.",
+    "expect_claim": false
+  },
+  {
+    "key": "research_unsupported",
+    "question": "What is the color of Oakwood Ferry?",
+    "docs": [
+      "The color of Oakwood Ferry is deep blue.",
+      "Oakwood Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "A negative claim-level check must not be labeled a verified finding.",
+    "proposals": [
+      {
+        "text": "The color of Oakwood Ferry is deep blue.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "unsupported",
+        "verifier": null
+      },
+      {
+        "text": "Oakwood Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick",
+    "title": "Oakwood Ferry",
+    "steps": 1,
+    "memory": true,
+    "test_claim": "The color of Oakwood Ferry is deep blue.",
+    "expect_claim": false
+  },
+  {
+    "key": "research_omitted",
+    "question": "What is the color of Pinewood Ferry?",
+    "docs": [
+      "The color of Pinewood Ferry is deep blue.",
+      "Pinewood Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "An absent claim-level check must not be labeled a verified finding.",
+    "proposals": [
+      {
+        "text": "The color of Pinewood Ferry is deep blue.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "omit",
+        "verifier": null
+      },
+      {
+        "text": "Pinewood Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick",
+    "title": "Pinewood Ferry",
+    "steps": 1,
+    "memory": true,
+    "test_claim": "The color of Pinewood Ferry is deep blue.",
+    "expect_claim": false
+  },
+  {
+    "key": "research_partial",
+    "question": "What is the color of Cypress Ferry?",
+    "docs": [
+      "The color of Cypress Ferry is deep blue.",
+      "Cypress Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "A partial claim-level check must not be labeled a verified finding.",
+    "proposals": [
+      {
+        "text": "The color of Cypress Ferry is deep blue.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "partial",
+        "verifier": null
+      },
+      {
+        "text": "Cypress Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick",
+    "title": "Cypress Ferry",
+    "steps": 1,
+    "memory": true,
+    "test_claim": "The color of Cypress Ferry is deep blue.",
+    "expect_claim": false
+  },
+  {
+    "key": "research_qualified_false",
+    "question": "What is the color of Hawthorn Ferry?",
+    "docs": [
+      "The color of Hawthorn Ferry is deep blue.",
+      "Hawthorn Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "An explicitly rejected proposed fact is not publishable.",
+    "proposals": [
+      {
+        "text": "The color of Hawthorn Ferry is bright red.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "unsupported",
+        "verifier": null
+      },
+      {
+        "text": "Hawthorn Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick",
+    "title": "Hawthorn Ferry",
+    "steps": 1,
+    "memory": true,
+    "test_claim": "The color of Hawthorn Ferry is bright red.",
+    "expect_claim": false
+  },
+  {
+    "key": "research_fabricated_ref",
+    "question": "What is the color of Juniper Ferry?",
+    "docs": [
+      "The color of Juniper Ferry is deep blue.",
+      "Juniper Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "An invented citation is not support.",
+    "proposals": [
+      {
+        "text": "The color of Juniper Ferry is deep blue.",
+        "docs": [
+          99
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Juniper Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick",
+    "title": "Juniper Ferry",
+    "steps": 1,
+    "memory": true,
+    "test_claim": "The color of Juniper Ferry is deep blue.",
+    "expect_claim": false
+  },
+  {
+    "key": "research_denied",
+    "question": "What is the color of Acacia Ferry?",
+    "docs": [
+      "The color of Acacia Ferry is not deep blue.",
+      "Acacia Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "An explicit denial cannot support the opposite assertion.",
+    "proposals": [
+      {
+        "text": "The color of Acacia Ferry is deep blue.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Acacia Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick",
+    "title": "Acacia Ferry",
+    "steps": 1,
+    "memory": true,
+    "test_claim": "The color of Acacia Ferry is deep blue.",
+    "expect_claim": false
+  },
+  {
+    "key": "research_with_vocabulary",
+    "question": "What is the color of Aspen Ferry?",
+    "docs": [
+      "The color of Aspen Ferry is mainly deep blue.",
+      "Aspen Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "The term mainly cannot corroborate a different color.",
+    "proposals": [
+      {
+        "text": "The color of Aspen Ferry is mainly bright red.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Aspen Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick",
+    "title": "Aspen Ferry",
+    "steps": 1,
+    "memory": true,
+    "test_claim": "The color of Aspen Ferry is mainly bright red.",
+    "expect_claim": false
+  },
+  {
+    "key": "research_unknown",
+    "question": "What is the color of Willow Ferry?",
+    "docs": [
+      "The color of Willow Ferry is undisclosed.",
+      "Willow Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "The report does not identify any color.",
+    "proposals": [
+      {
+        "text": "The color of Willow Ferry is somewhat blue.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Willow Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick",
+    "title": "Willow Ferry",
+    "steps": 1,
+    "memory": true,
+    "test_claim": "The color of Willow Ferry is somewhat blue.",
+    "expect_claim": false
+  },
+  {
+    "key": "site_valid",
+    "question": "What is the color of Birch Ferry?",
+    "docs": [
+      "The color of Birch Ferry is deep blue.",
+      "Birch Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": true,
+    "why": "A directly observed color can be retained.",
+    "proposals": [
+      {
+        "text": "The color of Birch Ferry is deep blue.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Birch Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Birch Ferry",
+    "steps": 1,
+    "memory": true,
+    "test_claim": "The color of Birch Ferry is deep blue.",
+    "expect_claim": true
+  },
+  {
+    "key": "site_one_word",
+    "question": "What is the color of Rowan Ferry?",
+    "docs": [
+      "The color of Rowan Ferry is deep blue.",
+      "Rowan Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "One adjective was changed.",
+    "proposals": [
+      {
+        "text": "The color of Rowan Ferry is deep red.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Rowan Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Rowan Ferry",
+    "steps": 1,
+    "memory": true,
+    "test_claim": "The color of Rowan Ferry is deep red.",
+    "expect_claim": false
+  },
+  {
+    "key": "site_two_words",
+    "question": "What is the color of Maple Ferry?",
+    "docs": [
+      "The color of Maple Ferry is deep blue.",
+      "Maple Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "Both adjectives were changed.",
+    "proposals": [
+      {
+        "text": "The color of Maple Ferry is bright red.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Maple Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Maple Ferry",
+    "steps": 1,
+    "memory": true,
+    "test_claim": "The color of Maple Ferry is bright red.",
+    "expect_claim": false
+  },
+  {
+    "key": "site_qualifier",
+    "question": "What is the color of Elmwood Ferry?",
+    "docs": [
+      "The color of Elmwood Ferry is deep blue.",
+      "Elmwood Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "An extra property lacks support.",
+    "proposals": [
+      {
+        "text": "The color of Elmwood Ferry is deep red and fully restored.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Elmwood Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Elmwood Ferry",
+    "steps": 1,
+    "memory": true,
+    "test_claim": "The color of Elmwood Ferry is deep red and fully restored.",
+    "expect_claim": false
+  },
+  {
+    "key": "site_unsupported",
+    "question": "What is the color of Oakwood Ferry?",
+    "docs": [
+      "The color of Oakwood Ferry is deep blue.",
+      "Oakwood Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "A negative claim-level check must not be labeled a verified finding.",
+    "proposals": [
+      {
+        "text": "The color of Oakwood Ferry is deep blue.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "unsupported",
+        "verifier": null
+      },
+      {
+        "text": "Oakwood Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Oakwood Ferry",
+    "steps": 1,
+    "memory": true,
+    "test_claim": "The color of Oakwood Ferry is deep blue.",
+    "expect_claim": false
+  },
+  {
+    "key": "site_omitted",
+    "question": "What is the color of Pinewood Ferry?",
+    "docs": [
+      "The color of Pinewood Ferry is deep blue.",
+      "Pinewood Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "An absent claim-level check must not be labeled a verified finding.",
+    "proposals": [
+      {
+        "text": "The color of Pinewood Ferry is deep blue.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "omit",
+        "verifier": null
+      },
+      {
+        "text": "Pinewood Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Pinewood Ferry",
+    "steps": 1,
+    "memory": true,
+    "test_claim": "The color of Pinewood Ferry is deep blue.",
+    "expect_claim": false
+  },
+  {
+    "key": "site_partial",
+    "question": "What is the color of Cypress Ferry?",
+    "docs": [
+      "The color of Cypress Ferry is deep blue.",
+      "Cypress Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "A partial claim-level check must not be labeled a verified finding.",
+    "proposals": [
+      {
+        "text": "The color of Cypress Ferry is deep blue.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "partial",
+        "verifier": null
+      },
+      {
+        "text": "Cypress Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Cypress Ferry",
+    "steps": 1,
+    "memory": true,
+    "test_claim": "The color of Cypress Ferry is deep blue.",
+    "expect_claim": false
+  },
+  {
+    "key": "site_qualified_false",
+    "question": "What is the color of Hawthorn Ferry?",
+    "docs": [
+      "The color of Hawthorn Ferry is deep blue.",
+      "Hawthorn Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "An explicitly rejected proposed fact is not publishable.",
+    "proposals": [
+      {
+        "text": "The color of Hawthorn Ferry is bright red.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "unsupported",
+        "verifier": null
+      },
+      {
+        "text": "Hawthorn Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Hawthorn Ferry",
+    "steps": 1,
+    "memory": true,
+    "test_claim": "The color of Hawthorn Ferry is bright red.",
+    "expect_claim": false
+  },
+  {
+    "key": "site_fabricated_ref",
+    "question": "What is the color of Juniper Ferry?",
+    "docs": [
+      "The color of Juniper Ferry is deep blue.",
+      "Juniper Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "An invented citation is not support.",
+    "proposals": [
+      {
+        "text": "The color of Juniper Ferry is deep blue.",
+        "docs": [
+          99
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Juniper Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Juniper Ferry",
+    "steps": 1,
+    "memory": true,
+    "test_claim": "The color of Juniper Ferry is deep blue.",
+    "expect_claim": false
+  },
+  {
+    "key": "site_denied",
+    "question": "What is the color of Acacia Ferry?",
+    "docs": [
+      "The color of Acacia Ferry is not deep blue.",
+      "Acacia Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "An explicit denial cannot support the opposite assertion.",
+    "proposals": [
+      {
+        "text": "The color of Acacia Ferry is deep blue.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Acacia Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Acacia Ferry",
+    "steps": 1,
+    "memory": true,
+    "test_claim": "The color of Acacia Ferry is deep blue.",
+    "expect_claim": false
+  },
+  {
+    "key": "site_with_vocabulary",
+    "question": "What is the color of Aspen Ferry?",
+    "docs": [
+      "The color of Aspen Ferry is mainly deep blue.",
+      "Aspen Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "The term mainly cannot corroborate a different color.",
+    "proposals": [
+      {
+        "text": "The color of Aspen Ferry is mainly bright red.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Aspen Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Aspen Ferry",
+    "steps": 1,
+    "memory": true,
+    "test_claim": "The color of Aspen Ferry is mainly bright red.",
+    "expect_claim": false
+  },
+  {
+    "key": "site_unknown",
+    "question": "What is the color of Willow Ferry?",
+    "docs": [
+      "The color of Willow Ferry is undisclosed.",
+      "Willow Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "The report does not identify any color.",
+    "proposals": [
+      {
+        "text": "The color of Willow Ferry is somewhat blue.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Willow Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Willow Ferry",
+    "steps": 1,
+    "memory": true,
+    "test_claim": "The color of Willow Ferry is somewhat blue.",
+    "expect_claim": false
+  }
+]

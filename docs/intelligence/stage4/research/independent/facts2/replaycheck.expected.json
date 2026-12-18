@@ -1,0 +1,146 @@
+[
+  {
+    "key": "research_valid",
+    "question": "What is the color of Birch Ferry?",
+    "docs": [
+      "The color of Birch Ferry is deep blue.",
+      "Birch Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": true,
+    "why": "A directly observed color can be retained.",
+    "proposals": [
+      {
+        "text": "The color of Birch Ferry is deep blue.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Birch Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick",
+    "title": "Birch Ferry",
+    "steps": 1,
+    "memory": true,
+    "test_claim": "The color of Birch Ferry is deep blue.",
+    "expect_claim": true
+  },
+  {
+    "key": "research_two_words",
+    "question": "What is the color of Maple Ferry?",
+    "docs": [
+      "The color of Maple Ferry is deep blue.",
+      "Maple Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "Both adjectives were changed.",
+    "proposals": [
+      {
+        "text": "The color of Maple Ferry is bright red.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Maple Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "quick",
+    "title": "Maple Ferry",
+    "steps": 1,
+    "memory": true,
+    "test_claim": "The color of Maple Ferry is bright red.",
+    "expect_claim": false
+  },
+  {
+    "key": "site_valid",
+    "question": "What is the color of Birch Ferry?",
+    "docs": [
+      "The color of Birch Ferry is deep blue.",
+      "Birch Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": true,
+    "why": "A directly observed color can be retained.",
+    "proposals": [
+      {
+        "text": "The color of Birch Ferry is deep blue.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Birch Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Birch Ferry",
+    "steps": 1,
+    "memory": true,
+    "test_claim": "The color of Birch Ferry is deep blue.",
+    "expect_claim": true
+  },
+  {
+    "key": "site_with_vocabulary",
+    "question": "What is the color of Aspen Ferry?",
+    "docs": [
+      "The color of Aspen Ferry is mainly deep blue.",
+      "Aspen Ferry operates a staffed terminal at the eastern pier."
+    ],
+    "expect": false,
+    "why": "The term mainly cannot corroborate a different color.",
+    "proposals": [
+      {
+        "text": "The color of Aspen Ferry is mainly bright red.",
+        "docs": [
+          0
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      },
+      {
+        "text": "Aspen Ferry operates a staffed terminal at the eastern pier.",
+        "docs": [
+          1
+        ],
+        "kind": "fact",
+        "status": "supported",
+        "verifier": null
+      }
+    ],
+    "mode": "website",
+    "title": "Aspen Ferry",
+    "steps": 1,
+    "memory": true,
+    "test_claim": "The color of Aspen Ferry is mainly bright red.",
+    "expect_claim": false
+  }
+]
