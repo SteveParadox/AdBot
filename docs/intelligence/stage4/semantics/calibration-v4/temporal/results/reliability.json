@@ -1,0 +1,4127 @@
+{
+  "retired_newdev_comparison": {
+    "older_reference": "e0d4ba46899748af7e03f64b48e8b8b82b8e7f95",
+    "older": {
+      "precision": {
+        "n": 124,
+        "correct": 105,
+        "rate": 0.8467741935483871,
+        "wilson95": [
+          0.7730507471592929,
+          0.8996574712334628
+        ]
+      },
+      "paraphrase_recall": {
+        "n": 44,
+        "correct": 36,
+        "rate": 0.8181818181818182,
+        "wilson95": [
+          0.6803944911281533,
+          0.9048719428437227
+        ]
+      },
+      "recognized_v4_misses": {
+        "n": 11,
+        "correct": 6,
+        "rate": 0.5454545454545454,
+        "wilson95": [
+          0.280091537409322,
+          0.7872872837754024
+        ]
+      }
+    },
+    "v3": {
+      "precision": {
+        "n": 107,
+        "correct": 88,
+        "rate": 0.822429906542056,
+        "wilson95": [
+          0.7392402603548631,
+          0.8832704926984671
+        ]
+      },
+      "paraphrase_recall": {
+        "n": 44,
+        "correct": 27,
+        "rate": 0.6136363636363636,
+        "wilson95": [
+          0.4662357539237828,
+          0.7427879724947443
+        ]
+      },
+      "recognized_v4_misses": {
+        "n": 11,
+        "correct": 0,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.2588329669680317
+        ]
+      }
+    },
+    "v4": {
+      "precision": {
+        "n": 111,
+        "correct": 106,
+        "rate": 0.954954954954955,
+        "wilson95": [
+          0.8988650882440173,
+          0.980608239917851
+        ]
+      },
+      "paraphrase_recall": {
+        "n": 44,
+        "correct": 33,
+        "rate": 0.75,
+        "wilson95": [
+          0.6055943364104086,
+          0.8542578617103511
+        ]
+      },
+      "recognized_v4_misses": {
+        "n": 11,
+        "correct": 0,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.2588329669680317
+        ]
+      }
+    },
+    "v4.1": {
+      "precision": {
+        "n": 111,
+        "correct": 106,
+        "rate": 0.954954954954955,
+        "wilson95": [
+          0.8988650882440173,
+          0.980608239917851
+        ]
+      },
+      "paraphrase_recall": {
+        "n": 44,
+        "correct": 33,
+        "rate": 0.75,
+        "wilson95": [
+          0.6055943364104086,
+          0.8542578617103511
+        ]
+      },
+      "recognized_v4_misses": {
+        "n": 11,
+        "correct": 0,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.2588329669680317
+        ]
+      }
+    }
+  },
+  "shared_estimator_inputs": {
+    "development": {
+      "common_rows": 64,
+      "catalogs": 8,
+      "positive_brier": {
+        "v3": 0.026878056804097748,
+        "v4": 0.026878056804097748,
+        "v4.1": 0.026878056804097748
+      },
+      "latest_minus_first": 0.0,
+      "paired_catalog_bootstrap95": [
+        0.0,
+        0.0
+      ]
+    },
+    "blind": {
+      "common_rows": 276,
+      "catalogs": 21,
+      "positive_brier": {
+        "v3": 0.03829658736505693,
+        "v4": 0.03826706816831121,
+        "v4.1": 0.03826706816831121
+      },
+      "latest_minus_first": -2.951919674572521e-05,
+      "paired_catalog_bootstrap95": [
+        -0.00010099956572504327,
+        0.0
+      ]
+    },
+    "reserve": {
+      "common_rows": 200,
+      "catalogs": 18,
+      "positive_brier": {
+        "v3": 0.053032065495131626,
+        "v4": 0.05403713194437873,
+        "v4.1": 0.05403713194437873
+      },
+      "latest_minus_first": 0.0010050664492470903,
+      "paired_catalog_bootstrap95": [
+        0.0,
+        0.0036547870881712373
+      ]
+    },
+    "newdev": {
+      "common_rows": 278,
+      "catalogs": 18,
+      "positive_brier": {
+        "v3": 0.058670684070949525,
+        "v4": 0.057206816907638014,
+        "v4.1": 0.05720673279148266
+      },
+      "latest_minus_first": -0.0014639512794668906,
+      "paired_catalog_bootstrap95": [
+        -0.008288031877153827,
+        0.00428811174411866
+      ]
+    },
+    "controls": {
+      "common_rows": 52,
+      "catalogs": 1,
+      "positive_brier": {
+        "v3": 0.050352175886410465,
+        "v4": 0.050352175886410465,
+        "v4.1": 0.050352175886410465
+      },
+      "latest_minus_first": 0.0,
+      "paired_catalog_bootstrap95": null
+    },
+    "challenge": {
+      "common_rows": 57,
+      "catalogs": 8,
+      "positive_brier": {
+        "v3": 0.12977161031272277,
+        "v4": 0.12977161031272277,
+        "v4.1": 0.12977161031272277
+      },
+      "latest_minus_first": 0.0,
+      "paired_catalog_bootstrap95": [
+        0.0,
+        0.0
+      ]
+    },
+    "stress": {
+      "common_rows": 52,
+      "catalogs": 8,
+      "positive_brier": {
+        "v3": 0.09428632453067146,
+        "v4": 0.08566000809936594,
+        "v4.1": 0.08566000809936594
+      },
+      "latest_minus_first": -0.008626316431305476,
+      "paired_catalog_bootstrap95": [
+        -0.016675577920808232,
+        -0.001352187946259761
+      ]
+    }
+  },
+  "v3": {
+    "development": {
+      "rows": 96,
+      "errors": 7,
+      "no_shared_content_token_paraphrase_recall": {
+        "n": 8,
+        "correct": 7,
+        "rate": 0.875,
+        "wilson95": [
+          0.5291118177871464,
+          0.9775825085499433
+        ]
+      },
+      "multi_positive": null,
+      "error_routes": {
+        "below_threshold": 1,
+        "high_uncertainty": 1,
+        "joint_support_floor": 3,
+        "positive_estimate": 1,
+        "scope_gap": 1
+      },
+      "missed_paraphrase_routes": {
+        "scope_gap": 1
+      },
+      "model_estimator": {
+        "eligible": 64,
+        "positive_brier": 0.026878056804097755,
+        "positive_reliability": [
+          {
+            "interval": [
+              0.0,
+              0.1
+            ],
+            "mean_estimate": 0.016276580656081386,
+            "actual_positive": {
+              "n": 22,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.14865487460862087
+              ]
+            },
+            "accepted": {
+              "n": 22,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.14865487460862087
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.1,
+              0.3
+            ],
+            "mean_estimate": 0.21698608605129296,
+            "actual_positive": {
+              "n": 6,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                2.7755575615628914e-17,
+                0.3903342879021653
+              ]
+            },
+            "accepted": {
+              "n": 6,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                2.7755575615628914e-17,
+                0.3903342879021653
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.3,
+              0.55
+            ],
+            "mean_estimate": 0.47633686554392174,
+            "actual_positive": {
+              "n": 2,
+              "correct": 1,
+              "rate": 0.5,
+              "wilson95": [
+                0.09453120573423074,
+                0.9054687942657693
+              ]
+            },
+            "accepted": {
+              "n": 2,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.6576197724933469
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.55,
+              0.75
+            ],
+            "mean_estimate": 0.622944556293958,
+            "actual_positive": {
+              "n": 5,
+              "correct": 4,
+              "rate": 0.8,
+              "wilson95": [
+                0.37553462976252533,
+                0.9637758913675698
+              ]
+            },
+            "accepted": {
+              "n": 5,
+              "correct": 4,
+              "rate": 0.8,
+              "wilson95": [
+                0.37553462976252533,
+                0.9637758913675698
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.75,
+              0.9
+            ],
+            "mean_estimate": 0.849245758657707,
+            "actual_positive": {
+              "n": 6,
+              "correct": 6,
+              "rate": 1.0,
+              "wilson95": [
+                0.6096657120978346,
+                1.0
+              ]
+            },
+            "accepted": {
+              "n": 6,
+              "correct": 6,
+              "rate": 1.0,
+              "wilson95": [
+                0.6096657120978346,
+                1.0
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.9,
+              1.0
+            ],
+            "mean_estimate": 0.9694702794892693,
+            "actual_positive": {
+              "n": 23,
+              "correct": 23,
+              "rate": 1.0,
+              "wilson95": [
+                0.8568833815495731,
+                1.0
+              ]
+            },
+            "accepted": {
+              "n": 23,
+              "correct": 23,
+              "rate": 1.0,
+              "wilson95": [
+                0.8568833815495731,
+                1.0
+              ]
+            }
+          }
+        ],
+        "argmax_correct_final_incorrect": 2,
+        "argmax_incorrect_final_correct": 0
+      }
+    },
+    "blind": {
+      "rows": 390,
+      "errors": 22,
+      "no_shared_content_token_paraphrase_recall": {
+        "n": 35,
+        "correct": 28,
+        "rate": 0.8,
+        "wilson95": [
+          0.6410838693433439,
+          0.8995755352620137
+        ]
+      },
+      "multi_positive": {
+        "n": 6,
+        "correct": 6,
+        "rate": 1.0,
+        "wilson95": [
+          0.6096657120978346,
+          1.0
+        ]
+      },
+      "error_routes": {
+        "below_threshold": 3,
+        "conflict": 1,
+        "high_uncertainty": 1,
+        "insufficient": 3,
+        "joint_support_floor": 7,
+        "negative_estimate": 3,
+        "positive_estimate": 4
+      },
+      "missed_paraphrase_routes": {
+        "below_threshold": 1,
+        "joint_support_floor": 5,
+        "negative_estimate": 3
+      },
+      "model_estimator": {
+        "eligible": 283,
+        "positive_brier": 0.0374831106208552,
+        "positive_reliability": [
+          {
+            "interval": [
+              0.0,
+              0.1
+            ],
+            "mean_estimate": 0.015302102828159882,
+            "actual_positive": {
+              "n": 110,
+              "correct": 1,
+              "rate": 0.00909090909090909,
+              "wilson95": [
+                0.0016065753043216016,
+                0.0497056520793305
+              ]
+            },
+            "accepted": {
+              "n": 110,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.033743935298164184
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.1,
+              0.3
+            ],
+            "mean_estimate": 0.19833642536114665,
+            "actual_positive": {
+              "n": 20,
+              "correct": 2,
+              "rate": 0.1,
+              "wilson95": [
+                0.027866481213768224,
+                0.3010336452284873
+              ]
+            },
+            "accepted": {
+              "n": 20,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.16112515805281938
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.3,
+              0.55
+            ],
+            "mean_estimate": 0.40900976324255706,
+            "actual_positive": {
+              "n": 16,
+              "correct": 4,
+              "rate": 0.25,
+              "wilson95": [
+                0.10182067491213048,
+                0.49498316535508774
+              ]
+            },
+            "accepted": {
+              "n": 16,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.1936076805344365
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.55,
+              0.75
+            ],
+            "mean_estimate": 0.6489124624927897,
+            "actual_positive": {
+              "n": 16,
+              "correct": 12,
+              "rate": 0.75,
+              "wilson95": [
+                0.5050168346449122,
+                0.8981793250878696
+              ]
+            },
+            "accepted": {
+              "n": 16,
+              "correct": 14,
+              "rate": 0.875,
+              "wilson95": [
+                0.639771727342413,
+                0.9650225122567595
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.75,
+              0.9
+            ],
+            "mean_estimate": 0.8256198030225245,
+            "actual_positive": {
+              "n": 27,
+              "correct": 27,
+              "rate": 1.0,
+              "wilson95": [
+                0.8754449702581328,
+                0.9999999999999998
+              ]
+            },
+            "accepted": {
+              "n": 27,
+              "correct": 27,
+              "rate": 1.0,
+              "wilson95": [
+                0.8754449702581328,
+                0.9999999999999998
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.9,
+              1.0
+            ],
+            "mean_estimate": 0.9718297136833459,
+            "actual_positive": {
+              "n": 94,
+              "correct": 94,
+              "rate": 1.0,
+              "wilson95": [
+                0.9607379237084551,
+                0.9999999999999999
+              ]
+            },
+            "accepted": {
+              "n": 94,
+              "correct": 94,
+              "rate": 1.0,
+              "wilson95": [
+                0.9607379237084551,
+                0.9999999999999999
+              ]
+            }
+          }
+        ],
+        "argmax_correct_final_incorrect": 4,
+        "argmax_incorrect_final_correct": 6
+      }
+    },
+    "reserve": {
+      "rows": 284,
+      "errors": 21,
+      "no_shared_content_token_paraphrase_recall": {
+        "n": 27,
+        "correct": 23,
+        "rate": 0.8518518518518519,
+        "wilson95": [
+          0.6752131457218702,
+          0.9408407222375568
+        ]
+      },
+      "multi_positive": {
+        "n": 3,
+        "correct": 2,
+        "rate": 0.6666666666666666,
+        "wilson95": [
+          0.2076596008020477,
+          0.9385080552796037
+        ]
+      },
+      "error_routes": {
+        "below_threshold": 1,
+        "conflict": 3,
+        "high_uncertainty": 1,
+        "joint_support_floor": 7,
+        "negative_estimate": 3,
+        "positive_estimate": 3,
+        "scope": 1,
+        "scope_gap": 2
+      },
+      "missed_paraphrase_routes": {
+        "joint_support_floor": 5,
+        "negative_estimate": 2
+      },
+      "model_estimator": {
+        "eligible": 200,
+        "positive_brier": 0.05303206549513161,
+        "positive_reliability": [
+          {
+            "interval": [
+              0.0,
+              0.1
+            ],
+            "mean_estimate": 0.011104812844240301,
+            "actual_positive": {
+              "n": 73,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.0499920079557311
+              ]
+            },
+            "accepted": {
+              "n": 73,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.0499920079557311
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.1,
+              0.3
+            ],
+            "mean_estimate": 0.20322719025590572,
+            "actual_positive": {
+              "n": 16,
+              "correct": 4,
+              "rate": 0.25,
+              "wilson95": [
+                0.10182067491213048,
+                0.49498316535508774
+              ]
+            },
+            "accepted": {
+              "n": 16,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.1936076805344365
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.3,
+              0.55
+            ],
+            "mean_estimate": 0.3795098155766466,
+            "actual_positive": {
+              "n": 9,
+              "correct": 5,
+              "rate": 0.5555555555555556,
+              "wilson95": [
+                0.26665129349549305,
+                0.8112214789023355
+              ]
+            },
+            "accepted": {
+              "n": 9,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.2991450484195441
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.55,
+              0.75
+            ],
+            "mean_estimate": 0.6693168271173452,
+            "actual_positive": {
+              "n": 13,
+              "correct": 9,
+              "rate": 0.6923076923076923,
+              "wilson95": [
+                0.42369343180549035,
+                0.8731929634428948
+              ]
+            },
+            "accepted": {
+              "n": 13,
+              "correct": 11,
+              "rate": 0.8461538461538461,
+              "wilson95": [
+                0.5776536898051745,
+                0.9567418216419186
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.75,
+              0.9
+            ],
+            "mean_estimate": 0.8510866736152938,
+            "actual_positive": {
+              "n": 24,
+              "correct": 24,
+              "rate": 1.0,
+              "wilson95": [
+                0.8620237953250198,
+                1.0
+              ]
+            },
+            "accepted": {
+              "n": 24,
+              "correct": 24,
+              "rate": 1.0,
+              "wilson95": [
+                0.8620237953250198,
+                1.0
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.9,
+              1.0
+            ],
+            "mean_estimate": 0.9702837060570499,
+            "actual_positive": {
+              "n": 65,
+              "correct": 63,
+              "rate": 0.9692307692307692,
+              "wilson95": [
+                0.8945729447642206,
+                0.9915210027635599
+              ]
+            },
+            "accepted": {
+              "n": 65,
+              "correct": 64,
+              "rate": 0.9846153846153847,
+              "wilson95": [
+                0.9178671527044854,
+                0.9972790553979766
+              ]
+            }
+          }
+        ],
+        "argmax_correct_final_incorrect": 2,
+        "argmax_incorrect_final_correct": 3
+      }
+    },
+    "newdev": {
+      "rows": 391,
+      "errors": 99,
+      "no_shared_content_token_paraphrase_recall": {
+        "n": 29,
+        "correct": 18,
+        "rate": 0.6206896551724138,
+        "wilson95": [
+          0.4400254420598852,
+          0.7731197789919015
+        ]
+      },
+      "multi_positive": {
+        "n": 18,
+        "correct": 10,
+        "rate": 0.5555555555555556,
+        "wilson95": [
+          0.33716415642042774,
+          0.7544048187299437
+        ]
+      },
+      "error_routes": {
+        "below_threshold": 3,
+        "conflict": 10,
+        "high_uncertainty": 7,
+        "insufficient": 17,
+        "joint_support_floor": 13,
+        "negative_estimate": 12,
+        "positive_estimate": 19,
+        "related_only": 2,
+        "scope_gap": 16
+      },
+      "missed_paraphrase_routes": {
+        "below_threshold": 1,
+        "conflict": 1,
+        "insufficient": 1,
+        "joint_support_floor": 3,
+        "negative_estimate": 7,
+        "scope_gap": 4
+      },
+      "model_estimator": {
+        "eligible": 294,
+        "positive_brier": 0.08394500173187083,
+        "positive_reliability": [
+          {
+            "interval": [
+              0.0,
+              0.1
+            ],
+            "mean_estimate": 0.020161935978855513,
+            "actual_positive": {
+              "n": 121,
+              "correct": 1,
+              "rate": 0.008264462809917356,
+              "wilson95": [
+                0.0014603733854198359,
+                0.04533064360424888
+              ]
+            },
+            "accepted": {
+              "n": 121,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.03077069794747827
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.1,
+              0.3
+            ],
+            "mean_estimate": 0.2002198201414592,
+            "actual_positive": {
+              "n": 29,
+              "correct": 3,
+              "rate": 0.10344827586206896,
+              "wilson95": [
+                0.03581489135067707,
+                0.26385081090773804
+              ]
+            },
+            "accepted": {
+              "n": 29,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.11696979849974075
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.3,
+              0.55
+            ],
+            "mean_estimate": 0.41153848238885266,
+            "actual_positive": {
+              "n": 17,
+              "correct": 7,
+              "rate": 0.4117647058823529,
+              "wilson95": [
+                0.2161105679021481,
+                0.6399455735700021
+              ]
+            },
+            "accepted": {
+              "n": 17,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.1843181350088518
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.55,
+              0.75
+            ],
+            "mean_estimate": 0.6495233587753777,
+            "actual_positive": {
+              "n": 22,
+              "correct": 10,
+              "rate": 0.45454545454545453,
+              "wilson95": [
+                0.2692029418081331,
+                0.6534020467926505
+              ]
+            },
+            "accepted": {
+              "n": 22,
+              "correct": 16,
+              "rate": 0.7272727272727273,
+              "wilson95": [
+                0.5184826598759762,
+                0.8684923971201053
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.75,
+              0.9
+            ],
+            "mean_estimate": 0.844581097232899,
+            "actual_positive": {
+              "n": 19,
+              "correct": 14,
+              "rate": 0.7368421052631579,
+              "wilson95": [
+                0.5120844910218489,
+                0.8819358765321748
+              ]
+            },
+            "accepted": {
+              "n": 19,
+              "correct": 15,
+              "rate": 0.7894736842105263,
+              "wilson95": [
+                0.5666572155618583,
+                0.9149232336708375
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.9,
+              1.0
+            ],
+            "mean_estimate": 0.9730981866503841,
+            "actual_positive": {
+              "n": 86,
+              "correct": 79,
+              "rate": 0.9186046511627907,
+              "wilson95": [
+                0.8413981733460679,
+                0.9600135684612175
+              ]
+            },
+            "accepted": {
+              "n": 86,
+              "correct": 76,
+              "rate": 0.8837209302325582,
+              "wilson95": [
+                0.7990278882092989,
+                0.9355995417807128
+              ]
+            }
+          }
+        ],
+        "argmax_correct_final_incorrect": 20,
+        "argmax_incorrect_final_correct": 7
+      }
+    },
+    "controls": {
+      "rows": 72,
+      "errors": 0,
+      "no_shared_content_token_paraphrase_recall": {
+        "n": 6,
+        "correct": 6,
+        "rate": 1.0,
+        "wilson95": [
+          0.6096657120978346,
+          1.0
+        ]
+      },
+      "multi_positive": null,
+      "error_routes": {},
+      "missed_paraphrase_routes": {},
+      "model_estimator": {
+        "eligible": 52,
+        "positive_brier": 0.05035217588641048,
+        "positive_reliability": [
+          {
+            "interval": [
+              0.0,
+              0.1
+            ],
+            "mean_estimate": 0.02377232580441773,
+            "actual_positive": {
+              "n": 23,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.14311661845042686
+              ]
+            },
+            "accepted": {
+              "n": 23,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.14311661845042686
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.1,
+              0.3
+            ],
+            "mean_estimate": 0.20080269934442926,
+            "actual_positive": {
+              "n": 9,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.2991450484195441
+              ]
+            },
+            "accepted": {
+              "n": 9,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.2991450484195441
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.3,
+              0.55
+            ],
+            "mean_estimate": 0.4051000719277211,
+            "actual_positive": {
+              "n": 3,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                5.551115123125783e-17,
+                0.5614970317550454
+              ]
+            },
+            "accepted": {
+              "n": 3,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                5.551115123125783e-17,
+                0.5614970317550454
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.55,
+              0.75
+            ],
+            "mean_estimate": 0.6525575912024403,
+            "actual_positive": {
+              "n": 5,
+              "correct": 2,
+              "rate": 0.4,
+              "wilson95": [
+                0.11762077423264783,
+                0.769275718723987
+              ]
+            },
+            "accepted": {
+              "n": 5,
+              "correct": 2,
+              "rate": 0.4,
+              "wilson95": [
+                0.11762077423264783,
+                0.769275718723987
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.75,
+              0.9
+            ],
+            "mean_estimate": 0.8033758839700422,
+            "actual_positive": {
+              "n": 2,
+              "correct": 2,
+              "rate": 1.0,
+              "wilson95": [
+                0.34238022750665303,
+                1.0
+              ]
+            },
+            "accepted": {
+              "n": 2,
+              "correct": 2,
+              "rate": 1.0,
+              "wilson95": [
+                0.34238022750665303,
+                1.0
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.9,
+              1.0
+            ],
+            "mean_estimate": 0.9546017720894886,
+            "actual_positive": {
+              "n": 10,
+              "correct": 10,
+              "rate": 1.0,
+              "wilson95": [
+                0.7224672001371107,
+                0.9999999999999999
+              ]
+            },
+            "accepted": {
+              "n": 10,
+              "correct": 10,
+              "rate": 1.0,
+              "wilson95": [
+                0.7224672001371107,
+                0.9999999999999999
+              ]
+            }
+          }
+        ],
+        "argmax_correct_final_incorrect": 0,
+        "argmax_incorrect_final_correct": 4
+      }
+    },
+    "challenge": {
+      "rows": 64,
+      "errors": 5,
+      "no_shared_content_token_paraphrase_recall": null,
+      "multi_positive": {
+        "n": 6,
+        "correct": 6,
+        "rate": 1.0,
+        "wilson95": [
+          0.6096657120978346,
+          1.0
+        ]
+      },
+      "error_routes": {
+        "below_threshold": 1,
+        "clause_challenge": 3,
+        "joint_support_floor": 1
+      },
+      "missed_paraphrase_routes": {},
+      "model_estimator": {
+        "eligible": 57,
+        "positive_brier": 0.12977161031272277,
+        "positive_reliability": [
+          {
+            "interval": [
+              0.0,
+              0.1
+            ],
+            "mean_estimate": 0.0440799625094715,
+            "actual_positive": {
+              "n": 13,
+              "correct": 1,
+              "rate": 0.07692307692307693,
+              "wilson95": [
+                0.013710421242556586,
+                0.3331395092109959
+              ]
+            },
+            "accepted": {
+              "n": 13,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.22809537235419838
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.1,
+              0.3
+            ],
+            "mean_estimate": 0.14699174929048567,
+            "actual_positive": {
+              "n": 6,
+              "correct": 2,
+              "rate": 0.3333333333333333,
+              "wilson95": [
+                0.09677141110578041,
+                0.700006684861608
+              ]
+            },
+            "accepted": {
+              "n": 6,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                2.7755575615628914e-17,
+                0.3903342879021653
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.3,
+              0.55
+            ],
+            "mean_estimate": 0.3766879003090926,
+            "actual_positive": {
+              "n": 11,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.2588329669680317
+              ]
+            },
+            "accepted": {
+              "n": 11,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.2588329669680317
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.55,
+              0.75
+            ],
+            "mean_estimate": 0.6393598345170192,
+            "actual_positive": {
+              "n": 5,
+              "correct": 2,
+              "rate": 0.4,
+              "wilson95": [
+                0.11762077423264783,
+                0.769275718723987
+              ]
+            },
+            "accepted": {
+              "n": 5,
+              "correct": 2,
+              "rate": 0.4,
+              "wilson95": [
+                0.11762077423264783,
+                0.769275718723987
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.75,
+              0.9
+            ],
+            "mean_estimate": 0.837175338242078,
+            "actual_positive": {
+              "n": 9,
+              "correct": 8,
+              "rate": 0.8888888888888888,
+              "wilson95": [
+                0.5650002944233439,
+                0.9801091123614551
+              ]
+            },
+            "accepted": {
+              "n": 9,
+              "correct": 8,
+              "rate": 0.8888888888888888,
+              "wilson95": [
+                0.5650002944233439,
+                0.9801091123614551
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.9,
+              1.0
+            ],
+            "mean_estimate": 0.9558726655595156,
+            "actual_positive": {
+              "n": 13,
+              "correct": 12,
+              "rate": 0.9230769230769231,
+              "wilson95": [
+                0.6668604907890041,
+                0.9862895787574435
+              ]
+            },
+            "accepted": {
+              "n": 13,
+              "correct": 12,
+              "rate": 0.9230769230769231,
+              "wilson95": [
+                0.6668604907890041,
+                0.9862895787574435
+              ]
+            }
+          }
+        ],
+        "argmax_correct_final_incorrect": 0,
+        "argmax_incorrect_final_correct": 5
+      }
+    },
+    "stress": {
+      "rows": 96,
+      "errors": 31,
+      "no_shared_content_token_paraphrase_recall": null,
+      "multi_positive": {
+        "n": 7,
+        "correct": 4,
+        "rate": 0.5714285714285714,
+        "wilson95": [
+          0.2504583645276572,
+          0.8417801447485302
+        ]
+      },
+      "error_routes": {
+        "below_threshold": 1,
+        "conflict": 3,
+        "insufficient": 13,
+        "joint_support_floor": 3,
+        "negative_estimate": 3,
+        "positive_estimate": 3,
+        "related_only": 3,
+        "scope": 1,
+        "scope_gap": 1
+      },
+      "missed_paraphrase_routes": {},
+      "model_estimator": {
+        "eligible": 57,
+        "positive_brier": 0.1086194995268822,
+        "positive_reliability": [
+          {
+            "interval": [
+              0.0,
+              0.1
+            ],
+            "mean_estimate": 0.02131907581359895,
+            "actual_positive": {
+              "n": 19,
+              "correct": 1,
+              "rate": 0.05263157894736842,
+              "wilson95": [
+                0.009351994062300362,
+                0.24638731166898786
+              ]
+            },
+            "accepted": {
+              "n": 19,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.16817922405261626
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.1,
+              0.3
+            ],
+            "mean_estimate": 0.1739803135172019,
+            "actual_positive": {
+              "n": 5,
+              "correct": 1,
+              "rate": 0.2,
+              "wilson95": [
+                0.03622410863243014,
+                0.6244653702374747
+              ]
+            },
+            "accepted": {
+              "n": 5,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.43448246478317476
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.3,
+              0.55
+            ],
+            "mean_estimate": 0.4120420615794968,
+            "actual_positive": {
+              "n": 5,
+              "correct": 1,
+              "rate": 0.2,
+              "wilson95": [
+                0.03622410863243014,
+                0.6244653702374747
+              ]
+            },
+            "accepted": {
+              "n": 5,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.43448246478317476
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.55,
+              0.75
+            ],
+            "mean_estimate": 0.6701185768641238,
+            "actual_positive": {
+              "n": 3,
+              "correct": 2,
+              "rate": 0.6666666666666666,
+              "wilson95": [
+                0.2076596008020477,
+                0.9385080552796037
+              ]
+            },
+            "accepted": {
+              "n": 3,
+              "correct": 2,
+              "rate": 0.6666666666666666,
+              "wilson95": [
+                0.2076596008020477,
+                0.9385080552796037
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.75,
+              0.9
+            ],
+            "mean_estimate": 0.8188860384146807,
+            "actual_positive": {
+              "n": 5,
+              "correct": 4,
+              "rate": 0.8,
+              "wilson95": [
+                0.37553462976252533,
+                0.9637758913675698
+              ]
+            },
+            "accepted": {
+              "n": 5,
+              "correct": 4,
+              "rate": 0.8,
+              "wilson95": [
+                0.37553462976252533,
+                0.9637758913675698
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.9,
+              1.0
+            ],
+            "mean_estimate": 0.969441172337594,
+            "actual_positive": {
+              "n": 20,
+              "correct": 18,
+              "rate": 0.9,
+              "wilson95": [
+                0.6989663547715128,
+                0.9721335187862319
+              ]
+            },
+            "accepted": {
+              "n": 20,
+              "correct": 20,
+              "rate": 1.0,
+              "wilson95": [
+                0.8388748419471806,
+                1.0
+              ]
+            }
+          }
+        ],
+        "argmax_correct_final_incorrect": 1,
+        "argmax_incorrect_final_correct": 2
+      }
+    }
+  },
+  "v4": {
+    "development": {
+      "rows": 96,
+      "errors": 7,
+      "no_shared_content_token_paraphrase_recall": {
+        "n": 8,
+        "correct": 7,
+        "rate": 0.875,
+        "wilson95": [
+          0.5291118177871464,
+          0.9775825085499433
+        ]
+      },
+      "multi_positive": null,
+      "error_routes": {
+        "below_threshold": 1,
+        "high_uncertainty": 1,
+        "joint_support_floor": 3,
+        "positive_estimate": 1,
+        "scope_gap": 1
+      },
+      "missed_paraphrase_routes": {
+        "scope_gap": 1
+      },
+      "model_estimator": {
+        "eligible": 64,
+        "positive_brier": 0.026878056804097755,
+        "positive_reliability": [
+          {
+            "interval": [
+              0.0,
+              0.1
+            ],
+            "mean_estimate": 0.016276580656081386,
+            "actual_positive": {
+              "n": 22,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.14865487460862087
+              ]
+            },
+            "accepted": {
+              "n": 22,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.14865487460862087
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.1,
+              0.3
+            ],
+            "mean_estimate": 0.21698608605129296,
+            "actual_positive": {
+              "n": 6,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                2.7755575615628914e-17,
+                0.3903342879021653
+              ]
+            },
+            "accepted": {
+              "n": 6,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                2.7755575615628914e-17,
+                0.3903342879021653
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.3,
+              0.55
+            ],
+            "mean_estimate": 0.47633686554392174,
+            "actual_positive": {
+              "n": 2,
+              "correct": 1,
+              "rate": 0.5,
+              "wilson95": [
+                0.09453120573423074,
+                0.9054687942657693
+              ]
+            },
+            "accepted": {
+              "n": 2,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.6576197724933469
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.55,
+              0.75
+            ],
+            "mean_estimate": 0.622944556293958,
+            "actual_positive": {
+              "n": 5,
+              "correct": 4,
+              "rate": 0.8,
+              "wilson95": [
+                0.37553462976252533,
+                0.9637758913675698
+              ]
+            },
+            "accepted": {
+              "n": 5,
+              "correct": 4,
+              "rate": 0.8,
+              "wilson95": [
+                0.37553462976252533,
+                0.9637758913675698
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.75,
+              0.9
+            ],
+            "mean_estimate": 0.849245758657707,
+            "actual_positive": {
+              "n": 6,
+              "correct": 6,
+              "rate": 1.0,
+              "wilson95": [
+                0.6096657120978346,
+                1.0
+              ]
+            },
+            "accepted": {
+              "n": 6,
+              "correct": 6,
+              "rate": 1.0,
+              "wilson95": [
+                0.6096657120978346,
+                1.0
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.9,
+              1.0
+            ],
+            "mean_estimate": 0.9694702794892693,
+            "actual_positive": {
+              "n": 23,
+              "correct": 23,
+              "rate": 1.0,
+              "wilson95": [
+                0.8568833815495731,
+                1.0
+              ]
+            },
+            "accepted": {
+              "n": 23,
+              "correct": 23,
+              "rate": 1.0,
+              "wilson95": [
+                0.8568833815495731,
+                1.0
+              ]
+            }
+          }
+        ],
+        "argmax_correct_final_incorrect": 2,
+        "argmax_incorrect_final_correct": 0
+      }
+    },
+    "blind": {
+      "rows": 390,
+      "errors": 23,
+      "no_shared_content_token_paraphrase_recall": {
+        "n": 35,
+        "correct": 28,
+        "rate": 0.8,
+        "wilson95": [
+          0.6410838693433439,
+          0.8995755352620137
+        ]
+      },
+      "multi_positive": {
+        "n": 6,
+        "correct": 6,
+        "rate": 1.0,
+        "wilson95": [
+          0.6096657120978346,
+          1.0
+        ]
+      },
+      "error_routes": {
+        "below_threshold": 3,
+        "conflict": 1,
+        "high_uncertainty": 1,
+        "insufficient": 4,
+        "joint_support_floor": 7,
+        "negative_estimate": 3,
+        "positive_estimate": 4
+      },
+      "missed_paraphrase_routes": {
+        "below_threshold": 1,
+        "joint_support_floor": 5,
+        "negative_estimate": 3
+      },
+      "model_estimator": {
+        "eligible": 276,
+        "positive_brier": 0.03826706816831118,
+        "positive_reliability": [
+          {
+            "interval": [
+              0.0,
+              0.1
+            ],
+            "mean_estimate": 0.014542403564095705,
+            "actual_positive": {
+              "n": 104,
+              "correct": 1,
+              "rate": 0.009615384615384616,
+              "wilson95": [
+                0.0016993728496512567,
+                0.05246772470794581
+              ]
+            },
+            "accepted": {
+              "n": 104,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.03562135437245191
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.1,
+              0.3
+            ],
+            "mean_estimate": 0.19990643972546965,
+            "actual_positive": {
+              "n": 19,
+              "correct": 2,
+              "rate": 0.10526315789473684,
+              "wilson95": [
+                0.02935856029887013,
+                0.31394082711109006
+              ]
+            },
+            "accepted": {
+              "n": 19,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.16817922405261626
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.3,
+              0.55
+            ],
+            "mean_estimate": 0.40900976324255706,
+            "actual_positive": {
+              "n": 16,
+              "correct": 4,
+              "rate": 0.25,
+              "wilson95": [
+                0.10182067491213048,
+                0.49498316535508774
+              ]
+            },
+            "accepted": {
+              "n": 16,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.1936076805344365
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.55,
+              0.75
+            ],
+            "mean_estimate": 0.6489124624927897,
+            "actual_positive": {
+              "n": 16,
+              "correct": 12,
+              "rate": 0.75,
+              "wilson95": [
+                0.5050168346449122,
+                0.8981793250878696
+              ]
+            },
+            "accepted": {
+              "n": 16,
+              "correct": 14,
+              "rate": 0.875,
+              "wilson95": [
+                0.639771727342413,
+                0.9650225122567595
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.75,
+              0.9
+            ],
+            "mean_estimate": 0.8229179132248087,
+            "actual_positive": {
+              "n": 26,
+              "correct": 26,
+              "rate": 1.0,
+              "wilson95": [
+                0.8712710781407846,
+                1.0
+              ]
+            },
+            "accepted": {
+              "n": 26,
+              "correct": 26,
+              "rate": 1.0,
+              "wilson95": [
+                0.8712710781407846,
+                1.0
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.9,
+              1.0
+            ],
+            "mean_estimate": 0.9715710504023733,
+            "actual_positive": {
+              "n": 95,
+              "correct": 95,
+              "rate": 1.0,
+              "wilson95": [
+                0.9611351464605271,
+                1.0
+              ]
+            },
+            "accepted": {
+              "n": 95,
+              "correct": 95,
+              "rate": 1.0,
+              "wilson95": [
+                0.9611351464605271,
+                1.0
+              ]
+            }
+          }
+        ],
+        "argmax_correct_final_incorrect": 4,
+        "argmax_incorrect_final_correct": 6
+      }
+    },
+    "reserve": {
+      "rows": 284,
+      "errors": 21,
+      "no_shared_content_token_paraphrase_recall": {
+        "n": 27,
+        "correct": 23,
+        "rate": 0.8518518518518519,
+        "wilson95": [
+          0.6752131457218702,
+          0.9408407222375568
+        ]
+      },
+      "multi_positive": {
+        "n": 3,
+        "correct": 2,
+        "rate": 0.6666666666666666,
+        "wilson95": [
+          0.2076596008020477,
+          0.9385080552796037
+        ]
+      },
+      "error_routes": {
+        "below_threshold": 1,
+        "conflict": 3,
+        "high_uncertainty": 1,
+        "joint_support_floor": 7,
+        "negative_estimate": 3,
+        "positive_estimate": 3,
+        "scope": 1,
+        "scope_gap": 2
+      },
+      "missed_paraphrase_routes": {
+        "joint_support_floor": 5,
+        "negative_estimate": 2
+      },
+      "model_estimator": {
+        "eligible": 200,
+        "positive_brier": 0.05403713194437871,
+        "positive_reliability": [
+          {
+            "interval": [
+              0.0,
+              0.1
+            ],
+            "mean_estimate": 0.011104812844240301,
+            "actual_positive": {
+              "n": 73,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.0499920079557311
+              ]
+            },
+            "accepted": {
+              "n": 73,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.0499920079557311
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.1,
+              0.3
+            ],
+            "mean_estimate": 0.20322719025590572,
+            "actual_positive": {
+              "n": 16,
+              "correct": 4,
+              "rate": 0.25,
+              "wilson95": [
+                0.10182067491213048,
+                0.49498316535508774
+              ]
+            },
+            "accepted": {
+              "n": 16,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.1936076805344365
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.3,
+              0.55
+            ],
+            "mean_estimate": 0.3691174290504692,
+            "actual_positive": {
+              "n": 9,
+              "correct": 5,
+              "rate": 0.5555555555555556,
+              "wilson95": [
+                0.26665129349549305,
+                0.8112214789023355
+              ]
+            },
+            "accepted": {
+              "n": 9,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.2991450484195441
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.55,
+              0.75
+            ],
+            "mean_estimate": 0.6665435223025785,
+            "actual_positive": {
+              "n": 14,
+              "correct": 10,
+              "rate": 0.7142857142857143,
+              "wilson95": [
+                0.4535091567010681,
+                0.8827862135542308
+              ]
+            },
+            "accepted": {
+              "n": 14,
+              "correct": 12,
+              "rate": 0.8571428571428571,
+              "wilson95": [
+                0.6005862050302965,
+                0.9599060787285351
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.75,
+              0.9
+            ],
+            "mean_estimate": 0.8527261703507948,
+            "actual_positive": {
+              "n": 22,
+              "correct": 22,
+              "rate": 1.0,
+              "wilson95": [
+                0.8513451253913791,
+                1.0
+              ]
+            },
+            "accepted": {
+              "n": 22,
+              "correct": 22,
+              "rate": 1.0,
+              "wilson95": [
+                0.8513451253913791,
+                1.0
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.9,
+              1.0
+            ],
+            "mean_estimate": 0.9702375919404868,
+            "actual_positive": {
+              "n": 66,
+              "correct": 64,
+              "rate": 0.9696969696969697,
+              "wilson95": [
+                0.8960747808829028,
+                0.9916500898013463
+              ]
+            },
+            "accepted": {
+              "n": 66,
+              "correct": 65,
+              "rate": 0.9848484848484849,
+              "wilson95": [
+                0.9190407973793359,
+                0.9973203594560177
+              ]
+            }
+          }
+        ],
+        "argmax_correct_final_incorrect": 2,
+        "argmax_incorrect_final_correct": 3
+      }
+    },
+    "newdev": {
+      "rows": 391,
+      "errors": 57,
+      "no_shared_content_token_paraphrase_recall": {
+        "n": 29,
+        "correct": 23,
+        "rate": 0.7931034482758621,
+        "wilson95": [
+          0.6160990959613211,
+          0.9015392980215897
+        ]
+      },
+      "multi_positive": {
+        "n": 18,
+        "correct": 15,
+        "rate": 0.8333333333333334,
+        "wilson95": [
+          0.6077796189608428,
+          0.9416342319413856
+        ]
+      },
+      "error_routes": {
+        "below_threshold": 3,
+        "conflict": 8,
+        "high_uncertainty": 7,
+        "insufficient": 11,
+        "joint_support_floor": 10,
+        "missing_recipient": 1,
+        "negative_estimate": 10,
+        "positive_estimate": 5,
+        "scope_gap": 2
+      },
+      "missed_paraphrase_routes": {
+        "below_threshold": 1,
+        "joint_support_floor": 2,
+        "negative_estimate": 8
+      },
+      "model_estimator": {
+        "eligible": 289,
+        "positive_brier": 0.05695245691224353,
+        "positive_reliability": [
+          {
+            "interval": [
+              0.0,
+              0.1
+            ],
+            "mean_estimate": 0.019502752820559324,
+            "actual_positive": {
+              "n": 124,
+              "correct": 1,
+              "rate": 0.008064516129032258,
+              "wilson95": [
+                0.0014250064581251692,
+                0.04426798605447708
+              ]
+            },
+            "accepted": {
+              "n": 124,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.030048615340677695
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.1,
+              0.3
+            ],
+            "mean_estimate": 0.2092199743759819,
+            "actual_positive": {
+              "n": 28,
+              "correct": 5,
+              "rate": 0.17857142857142858,
+              "wilson95": [
+                0.07878501945604277,
+                0.35591424789342946
+              ]
+            },
+            "accepted": {
+              "n": 28,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                1.3877787807814457e-17,
+                0.12064330476584563
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.3,
+              0.55
+            ],
+            "mean_estimate": 0.42503811263221286,
+            "actual_positive": {
+              "n": 18,
+              "correct": 5,
+              "rate": 0.2777777777777778,
+              "wilson95": [
+                0.12499753379553993,
+                0.5087265656029746
+              ]
+            },
+            "accepted": {
+              "n": 18,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.17587922364665765
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.55,
+              0.75
+            ],
+            "mean_estimate": 0.6587110931219823,
+            "actual_positive": {
+              "n": 19,
+              "correct": 12,
+              "rate": 0.631578947368421,
+              "wilson95": [
+                0.41039533164803066,
+                0.8085048725486492
+              ]
+            },
+            "accepted": {
+              "n": 19,
+              "correct": 14,
+              "rate": 0.7368421052631579,
+              "wilson95": [
+                0.5120844910218489,
+                0.8819358765321748
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.75,
+              0.9
+            ],
+            "mean_estimate": 0.8388492528023237,
+            "actual_positive": {
+              "n": 18,
+              "correct": 15,
+              "rate": 0.8333333333333334,
+              "wilson95": [
+                0.6077796189608428,
+                0.9416342319413856
+              ]
+            },
+            "accepted": {
+              "n": 18,
+              "correct": 17,
+              "rate": 0.9444444444444444,
+              "wilson95": [
+                0.7424269921812741,
+                0.990124809021697
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.9,
+              1.0
+            ],
+            "mean_estimate": 0.9739709815052185,
+            "actual_positive": {
+              "n": 82,
+              "correct": 82,
+              "rate": 1.0,
+              "wilson95": [
+                0.9552493763098998,
+                1.0
+              ]
+            },
+            "accepted": {
+              "n": 82,
+              "correct": 80,
+              "rate": 0.975609756097561,
+              "wilson95": [
+                0.9153662160893606,
+                0.9932856296688367
+              ]
+            }
+          }
+        ],
+        "argmax_correct_final_incorrect": 6,
+        "argmax_incorrect_final_correct": 12
+      }
+    },
+    "controls": {
+      "rows": 72,
+      "errors": 0,
+      "no_shared_content_token_paraphrase_recall": {
+        "n": 6,
+        "correct": 6,
+        "rate": 1.0,
+        "wilson95": [
+          0.6096657120978346,
+          1.0
+        ]
+      },
+      "multi_positive": null,
+      "error_routes": {},
+      "missed_paraphrase_routes": {},
+      "model_estimator": {
+        "eligible": 52,
+        "positive_brier": 0.05035217588641048,
+        "positive_reliability": [
+          {
+            "interval": [
+              0.0,
+              0.1
+            ],
+            "mean_estimate": 0.02377232580441773,
+            "actual_positive": {
+              "n": 23,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.14311661845042686
+              ]
+            },
+            "accepted": {
+              "n": 23,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.14311661845042686
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.1,
+              0.3
+            ],
+            "mean_estimate": 0.20080269934442926,
+            "actual_positive": {
+              "n": 9,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.2991450484195441
+              ]
+            },
+            "accepted": {
+              "n": 9,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.2991450484195441
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.3,
+              0.55
+            ],
+            "mean_estimate": 0.4051000719277211,
+            "actual_positive": {
+              "n": 3,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                5.551115123125783e-17,
+                0.5614970317550454
+              ]
+            },
+            "accepted": {
+              "n": 3,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                5.551115123125783e-17,
+                0.5614970317550454
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.55,
+              0.75
+            ],
+            "mean_estimate": 0.6525575912024403,
+            "actual_positive": {
+              "n": 5,
+              "correct": 2,
+              "rate": 0.4,
+              "wilson95": [
+                0.11762077423264783,
+                0.769275718723987
+              ]
+            },
+            "accepted": {
+              "n": 5,
+              "correct": 2,
+              "rate": 0.4,
+              "wilson95": [
+                0.11762077423264783,
+                0.769275718723987
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.75,
+              0.9
+            ],
+            "mean_estimate": 0.8033758839700422,
+            "actual_positive": {
+              "n": 2,
+              "correct": 2,
+              "rate": 1.0,
+              "wilson95": [
+                0.34238022750665303,
+                1.0
+              ]
+            },
+            "accepted": {
+              "n": 2,
+              "correct": 2,
+              "rate": 1.0,
+              "wilson95": [
+                0.34238022750665303,
+                1.0
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.9,
+              1.0
+            ],
+            "mean_estimate": 0.9546017720894886,
+            "actual_positive": {
+              "n": 10,
+              "correct": 10,
+              "rate": 1.0,
+              "wilson95": [
+                0.7224672001371107,
+                0.9999999999999999
+              ]
+            },
+            "accepted": {
+              "n": 10,
+              "correct": 10,
+              "rate": 1.0,
+              "wilson95": [
+                0.7224672001371107,
+                0.9999999999999999
+              ]
+            }
+          }
+        ],
+        "argmax_correct_final_incorrect": 0,
+        "argmax_incorrect_final_correct": 4
+      }
+    },
+    "challenge": {
+      "rows": 64,
+      "errors": 5,
+      "no_shared_content_token_paraphrase_recall": null,
+      "multi_positive": {
+        "n": 6,
+        "correct": 6,
+        "rate": 1.0,
+        "wilson95": [
+          0.6096657120978346,
+          1.0
+        ]
+      },
+      "error_routes": {
+        "below_threshold": 1,
+        "clause_challenge": 3,
+        "joint_support_floor": 1
+      },
+      "missed_paraphrase_routes": {},
+      "model_estimator": {
+        "eligible": 57,
+        "positive_brier": 0.12977161031272277,
+        "positive_reliability": [
+          {
+            "interval": [
+              0.0,
+              0.1
+            ],
+            "mean_estimate": 0.0440799625094715,
+            "actual_positive": {
+              "n": 13,
+              "correct": 1,
+              "rate": 0.07692307692307693,
+              "wilson95": [
+                0.013710421242556586,
+                0.3331395092109959
+              ]
+            },
+            "accepted": {
+              "n": 13,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.22809537235419838
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.1,
+              0.3
+            ],
+            "mean_estimate": 0.14699174929048567,
+            "actual_positive": {
+              "n": 6,
+              "correct": 2,
+              "rate": 0.3333333333333333,
+              "wilson95": [
+                0.09677141110578041,
+                0.700006684861608
+              ]
+            },
+            "accepted": {
+              "n": 6,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                2.7755575615628914e-17,
+                0.3903342879021653
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.3,
+              0.55
+            ],
+            "mean_estimate": 0.3766879003090926,
+            "actual_positive": {
+              "n": 11,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.2588329669680317
+              ]
+            },
+            "accepted": {
+              "n": 11,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.2588329669680317
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.55,
+              0.75
+            ],
+            "mean_estimate": 0.6393598345170192,
+            "actual_positive": {
+              "n": 5,
+              "correct": 2,
+              "rate": 0.4,
+              "wilson95": [
+                0.11762077423264783,
+                0.769275718723987
+              ]
+            },
+            "accepted": {
+              "n": 5,
+              "correct": 2,
+              "rate": 0.4,
+              "wilson95": [
+                0.11762077423264783,
+                0.769275718723987
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.75,
+              0.9
+            ],
+            "mean_estimate": 0.837175338242078,
+            "actual_positive": {
+              "n": 9,
+              "correct": 8,
+              "rate": 0.8888888888888888,
+              "wilson95": [
+                0.5650002944233439,
+                0.9801091123614551
+              ]
+            },
+            "accepted": {
+              "n": 9,
+              "correct": 8,
+              "rate": 0.8888888888888888,
+              "wilson95": [
+                0.5650002944233439,
+                0.9801091123614551
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.9,
+              1.0
+            ],
+            "mean_estimate": 0.9558726655595156,
+            "actual_positive": {
+              "n": 13,
+              "correct": 12,
+              "rate": 0.9230769230769231,
+              "wilson95": [
+                0.6668604907890041,
+                0.9862895787574435
+              ]
+            },
+            "accepted": {
+              "n": 13,
+              "correct": 12,
+              "rate": 0.9230769230769231,
+              "wilson95": [
+                0.6668604907890041,
+                0.9862895787574435
+              ]
+            }
+          }
+        ],
+        "argmax_correct_final_incorrect": 0,
+        "argmax_incorrect_final_correct": 5
+      }
+    },
+    "stress": {
+      "rows": 96,
+      "errors": 21,
+      "no_shared_content_token_paraphrase_recall": null,
+      "multi_positive": {
+        "n": 7,
+        "correct": 5,
+        "rate": 0.7142857142857143,
+        "wilson95": [
+          0.35893445183261935,
+          0.9177810759959433
+        ]
+      },
+      "error_routes": {
+        "conflict": 3,
+        "insufficient": 7,
+        "joint_support_floor": 1,
+        "negative_estimate": 5,
+        "positive_estimate": 2,
+        "related_only": 3
+      },
+      "missed_paraphrase_routes": {},
+      "model_estimator": {
+        "eligible": 55,
+        "positive_brier": 0.08861963417203504,
+        "positive_reliability": [
+          {
+            "interval": [
+              0.0,
+              0.1
+            ],
+            "mean_estimate": 0.014794873565743178,
+            "actual_positive": {
+              "n": 19,
+              "correct": 1,
+              "rate": 0.05263157894736842,
+              "wilson95": [
+                0.009351994062300362,
+                0.24638731166898786
+              ]
+            },
+            "accepted": {
+              "n": 19,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.16817922405261626
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.1,
+              0.3
+            ],
+            "mean_estimate": 0.1971884525716184,
+            "actual_positive": {
+              "n": 5,
+              "correct": 1,
+              "rate": 0.2,
+              "wilson95": [
+                0.03622410863243014,
+                0.6244653702374747
+              ]
+            },
+            "accepted": {
+              "n": 5,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.43448246478317476
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.3,
+              0.55
+            ],
+            "mean_estimate": 0.36822075269022714,
+            "actual_positive": {
+              "n": 4,
+              "correct": 2,
+              "rate": 0.5,
+              "wilson95": [
+                0.15003898915214947,
+                0.8499610108478506
+              ]
+            },
+            "accepted": {
+              "n": 4,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.4898908364545973
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.55,
+              0.75
+            ],
+            "mean_estimate": 0.566847873485235,
+            "actual_positive": {
+              "n": 1,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.7934506856227626
+              ]
+            },
+            "accepted": {
+              "n": 1,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.7934506856227626
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.75,
+              0.9
+            ],
+            "mean_estimate": 0.837761582455893,
+            "actual_positive": {
+              "n": 9,
+              "correct": 8,
+              "rate": 0.8888888888888888,
+              "wilson95": [
+                0.5650002944233439,
+                0.9801091123614551
+              ]
+            },
+            "accepted": {
+              "n": 9,
+              "correct": 9,
+              "rate": 1.0,
+              "wilson95": [
+                0.7008549515804559,
+                1.0
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.9,
+              1.0
+            ],
+            "mean_estimate": 0.9747764212364223,
+            "actual_positive": {
+              "n": 17,
+              "correct": 16,
+              "rate": 0.9411764705882353,
+              "wilson95": [
+                0.7301796936242461,
+                0.9895395990150025
+              ]
+            },
+            "accepted": {
+              "n": 17,
+              "correct": 17,
+              "rate": 1.0,
+              "wilson95": [
+                0.8156818649911483,
+                1.0
+              ]
+            }
+          }
+        ],
+        "argmax_correct_final_incorrect": 0,
+        "argmax_incorrect_final_correct": 2
+      }
+    }
+  },
+  "v4.1": {
+    "development": {
+      "rows": 96,
+      "errors": 7,
+      "no_shared_content_token_paraphrase_recall": {
+        "n": 8,
+        "correct": 7,
+        "rate": 0.875,
+        "wilson95": [
+          0.5291118177871464,
+          0.9775825085499433
+        ]
+      },
+      "multi_positive": null,
+      "error_routes": {
+        "below_threshold": 1,
+        "high_uncertainty": 1,
+        "joint_support_floor": 3,
+        "positive_estimate": 1,
+        "scope_gap": 1
+      },
+      "missed_paraphrase_routes": {
+        "scope_gap": 1
+      },
+      "model_estimator": {
+        "eligible": 64,
+        "positive_brier": 0.026878056804097755,
+        "positive_reliability": [
+          {
+            "interval": [
+              0.0,
+              0.1
+            ],
+            "mean_estimate": 0.016276580656081386,
+            "actual_positive": {
+              "n": 22,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.14865487460862087
+              ]
+            },
+            "accepted": {
+              "n": 22,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.14865487460862087
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.1,
+              0.3
+            ],
+            "mean_estimate": 0.21698608605129296,
+            "actual_positive": {
+              "n": 6,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                2.7755575615628914e-17,
+                0.3903342879021653
+              ]
+            },
+            "accepted": {
+              "n": 6,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                2.7755575615628914e-17,
+                0.3903342879021653
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.3,
+              0.55
+            ],
+            "mean_estimate": 0.47633686554392174,
+            "actual_positive": {
+              "n": 2,
+              "correct": 1,
+              "rate": 0.5,
+              "wilson95": [
+                0.09453120573423074,
+                0.9054687942657693
+              ]
+            },
+            "accepted": {
+              "n": 2,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.6576197724933469
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.55,
+              0.75
+            ],
+            "mean_estimate": 0.622944556293958,
+            "actual_positive": {
+              "n": 5,
+              "correct": 4,
+              "rate": 0.8,
+              "wilson95": [
+                0.37553462976252533,
+                0.9637758913675698
+              ]
+            },
+            "accepted": {
+              "n": 5,
+              "correct": 4,
+              "rate": 0.8,
+              "wilson95": [
+                0.37553462976252533,
+                0.9637758913675698
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.75,
+              0.9
+            ],
+            "mean_estimate": 0.849245758657707,
+            "actual_positive": {
+              "n": 6,
+              "correct": 6,
+              "rate": 1.0,
+              "wilson95": [
+                0.6096657120978346,
+                1.0
+              ]
+            },
+            "accepted": {
+              "n": 6,
+              "correct": 6,
+              "rate": 1.0,
+              "wilson95": [
+                0.6096657120978346,
+                1.0
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.9,
+              1.0
+            ],
+            "mean_estimate": 0.9694702794892693,
+            "actual_positive": {
+              "n": 23,
+              "correct": 23,
+              "rate": 1.0,
+              "wilson95": [
+                0.8568833815495731,
+                1.0
+              ]
+            },
+            "accepted": {
+              "n": 23,
+              "correct": 23,
+              "rate": 1.0,
+              "wilson95": [
+                0.8568833815495731,
+                1.0
+              ]
+            }
+          }
+        ],
+        "argmax_correct_final_incorrect": 2,
+        "argmax_incorrect_final_correct": 0
+      }
+    },
+    "blind": {
+      "rows": 390,
+      "errors": 22,
+      "no_shared_content_token_paraphrase_recall": {
+        "n": 35,
+        "correct": 28,
+        "rate": 0.8,
+        "wilson95": [
+          0.6410838693433439,
+          0.8995755352620137
+        ]
+      },
+      "multi_positive": {
+        "n": 6,
+        "correct": 6,
+        "rate": 1.0,
+        "wilson95": [
+          0.6096657120978346,
+          1.0
+        ]
+      },
+      "error_routes": {
+        "below_threshold": 3,
+        "conflict": 1,
+        "high_uncertainty": 1,
+        "insufficient": 3,
+        "joint_support_floor": 7,
+        "negative_estimate": 3,
+        "positive_estimate": 4
+      },
+      "missed_paraphrase_routes": {
+        "below_threshold": 1,
+        "joint_support_floor": 5,
+        "negative_estimate": 3
+      },
+      "model_estimator": {
+        "eligible": 277,
+        "positive_brier": 0.03812892490644236,
+        "positive_reliability": [
+          {
+            "interval": [
+              0.0,
+              0.1
+            ],
+            "mean_estimate": 0.0144151111805999,
+            "actual_positive": {
+              "n": 105,
+              "correct": 1,
+              "rate": 0.009523809523809525,
+              "wilson95": [
+                0.0016831692328561944,
+                0.0519862586118897
+              ]
+            },
+            "accepted": {
+              "n": 105,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.035294076929109894
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.1,
+              0.3
+            ],
+            "mean_estimate": 0.19990643972546965,
+            "actual_positive": {
+              "n": 19,
+              "correct": 2,
+              "rate": 0.10526315789473684,
+              "wilson95": [
+                0.02935856029887013,
+                0.31394082711109006
+              ]
+            },
+            "accepted": {
+              "n": 19,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.16817922405261626
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.3,
+              0.55
+            ],
+            "mean_estimate": 0.40900976324255706,
+            "actual_positive": {
+              "n": 16,
+              "correct": 4,
+              "rate": 0.25,
+              "wilson95": [
+                0.10182067491213048,
+                0.49498316535508774
+              ]
+            },
+            "accepted": {
+              "n": 16,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.1936076805344365
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.55,
+              0.75
+            ],
+            "mean_estimate": 0.6489124624927897,
+            "actual_positive": {
+              "n": 16,
+              "correct": 12,
+              "rate": 0.75,
+              "wilson95": [
+                0.5050168346449122,
+                0.8981793250878696
+              ]
+            },
+            "accepted": {
+              "n": 16,
+              "correct": 14,
+              "rate": 0.875,
+              "wilson95": [
+                0.639771727342413,
+                0.9650225122567595
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.75,
+              0.9
+            ],
+            "mean_estimate": 0.8229179132248087,
+            "actual_positive": {
+              "n": 26,
+              "correct": 26,
+              "rate": 1.0,
+              "wilson95": [
+                0.8712710781407846,
+                1.0
+              ]
+            },
+            "accepted": {
+              "n": 26,
+              "correct": 26,
+              "rate": 1.0,
+              "wilson95": [
+                0.8712710781407846,
+                1.0
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.9,
+              1.0
+            ],
+            "mean_estimate": 0.9715710504023733,
+            "actual_positive": {
+              "n": 95,
+              "correct": 95,
+              "rate": 1.0,
+              "wilson95": [
+                0.9611351464605271,
+                1.0
+              ]
+            },
+            "accepted": {
+              "n": 95,
+              "correct": 95,
+              "rate": 1.0,
+              "wilson95": [
+                0.9611351464605271,
+                1.0
+              ]
+            }
+          }
+        ],
+        "argmax_correct_final_incorrect": 4,
+        "argmax_incorrect_final_correct": 6
+      }
+    },
+    "reserve": {
+      "rows": 284,
+      "errors": 21,
+      "no_shared_content_token_paraphrase_recall": {
+        "n": 27,
+        "correct": 23,
+        "rate": 0.8518518518518519,
+        "wilson95": [
+          0.6752131457218702,
+          0.9408407222375568
+        ]
+      },
+      "multi_positive": {
+        "n": 3,
+        "correct": 2,
+        "rate": 0.6666666666666666,
+        "wilson95": [
+          0.2076596008020477,
+          0.9385080552796037
+        ]
+      },
+      "error_routes": {
+        "below_threshold": 1,
+        "conflict": 3,
+        "high_uncertainty": 1,
+        "joint_support_floor": 7,
+        "negative_estimate": 3,
+        "positive_estimate": 3,
+        "scope": 1,
+        "scope_gap": 2
+      },
+      "missed_paraphrase_routes": {
+        "joint_support_floor": 5,
+        "negative_estimate": 2
+      },
+      "model_estimator": {
+        "eligible": 200,
+        "positive_brier": 0.05403713194437871,
+        "positive_reliability": [
+          {
+            "interval": [
+              0.0,
+              0.1
+            ],
+            "mean_estimate": 0.011104812844240301,
+            "actual_positive": {
+              "n": 73,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.0499920079557311
+              ]
+            },
+            "accepted": {
+              "n": 73,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.0499920079557311
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.1,
+              0.3
+            ],
+            "mean_estimate": 0.20322719025590572,
+            "actual_positive": {
+              "n": 16,
+              "correct": 4,
+              "rate": 0.25,
+              "wilson95": [
+                0.10182067491213048,
+                0.49498316535508774
+              ]
+            },
+            "accepted": {
+              "n": 16,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.1936076805344365
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.3,
+              0.55
+            ],
+            "mean_estimate": 0.3691174290504692,
+            "actual_positive": {
+              "n": 9,
+              "correct": 5,
+              "rate": 0.5555555555555556,
+              "wilson95": [
+                0.26665129349549305,
+                0.8112214789023355
+              ]
+            },
+            "accepted": {
+              "n": 9,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.2991450484195441
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.55,
+              0.75
+            ],
+            "mean_estimate": 0.6665435223025785,
+            "actual_positive": {
+              "n": 14,
+              "correct": 10,
+              "rate": 0.7142857142857143,
+              "wilson95": [
+                0.4535091567010681,
+                0.8827862135542308
+              ]
+            },
+            "accepted": {
+              "n": 14,
+              "correct": 12,
+              "rate": 0.8571428571428571,
+              "wilson95": [
+                0.6005862050302965,
+                0.9599060787285351
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.75,
+              0.9
+            ],
+            "mean_estimate": 0.8527261703507948,
+            "actual_positive": {
+              "n": 22,
+              "correct": 22,
+              "rate": 1.0,
+              "wilson95": [
+                0.8513451253913791,
+                1.0
+              ]
+            },
+            "accepted": {
+              "n": 22,
+              "correct": 22,
+              "rate": 1.0,
+              "wilson95": [
+                0.8513451253913791,
+                1.0
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.9,
+              1.0
+            ],
+            "mean_estimate": 0.9702375919404868,
+            "actual_positive": {
+              "n": 66,
+              "correct": 64,
+              "rate": 0.9696969696969697,
+              "wilson95": [
+                0.8960747808829028,
+                0.9916500898013463
+              ]
+            },
+            "accepted": {
+              "n": 66,
+              "correct": 65,
+              "rate": 0.9848484848484849,
+              "wilson95": [
+                0.9190407973793359,
+                0.9973203594560177
+              ]
+            }
+          }
+        ],
+        "argmax_correct_final_incorrect": 2,
+        "argmax_incorrect_final_correct": 3
+      }
+    },
+    "newdev": {
+      "rows": 391,
+      "errors": 54,
+      "no_shared_content_token_paraphrase_recall": {
+        "n": 29,
+        "correct": 23,
+        "rate": 0.7931034482758621,
+        "wilson95": [
+          0.6160990959613211,
+          0.9015392980215897
+        ]
+      },
+      "multi_positive": {
+        "n": 18,
+        "correct": 15,
+        "rate": 0.8333333333333334,
+        "wilson95": [
+          0.6077796189608428,
+          0.9416342319413856
+        ]
+      },
+      "error_routes": {
+        "below_threshold": 3,
+        "conflict": 8,
+        "high_uncertainty": 7,
+        "insufficient": 8,
+        "joint_support_floor": 9,
+        "missing_recipient": 1,
+        "negative_estimate": 10,
+        "positive_estimate": 5,
+        "scope_gap": 3
+      },
+      "missed_paraphrase_routes": {
+        "below_threshold": 1,
+        "joint_support_floor": 2,
+        "negative_estimate": 8
+      },
+      "model_estimator": {
+        "eligible": 291,
+        "positive_brier": 0.05866972726832697,
+        "positive_reliability": [
+          {
+            "interval": [
+              0.0,
+              0.1
+            ],
+            "mean_estimate": 0.02016003883674991,
+            "actual_positive": {
+              "n": 124,
+              "correct": 1,
+              "rate": 0.008064516129032258,
+              "wilson95": [
+                0.0014250064581251692,
+                0.04426798605447708
+              ]
+            },
+            "accepted": {
+              "n": 124,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.030048615340677695
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.1,
+              0.3
+            ],
+            "mean_estimate": 0.20919706068770905,
+            "actual_positive": {
+              "n": 29,
+              "correct": 5,
+              "rate": 0.1724137931034483,
+              "wilson95": [
+                0.07597857252891227,
+                0.34548439890195237
+              ]
+            },
+            "accepted": {
+              "n": 29,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.11696979849974075
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.3,
+              0.55
+            ],
+            "mean_estimate": 0.42503811263221286,
+            "actual_positive": {
+              "n": 18,
+              "correct": 5,
+              "rate": 0.2777777777777778,
+              "wilson95": [
+                0.12499753379553993,
+                0.5087265656029746
+              ]
+            },
+            "accepted": {
+              "n": 18,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.17587922364665765
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.55,
+              0.75
+            ],
+            "mean_estimate": 0.6587110931219823,
+            "actual_positive": {
+              "n": 19,
+              "correct": 12,
+              "rate": 0.631578947368421,
+              "wilson95": [
+                0.41039533164803066,
+                0.8085048725486492
+              ]
+            },
+            "accepted": {
+              "n": 19,
+              "correct": 14,
+              "rate": 0.7368421052631579,
+              "wilson95": [
+                0.5120844910218489,
+                0.8819358765321748
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.75,
+              0.9
+            ],
+            "mean_estimate": 0.8341821335045931,
+            "actual_positive": {
+              "n": 19,
+              "correct": 15,
+              "rate": 0.7894736842105263,
+              "wilson95": [
+                0.5666572155618583,
+                0.9149232336708375
+              ]
+            },
+            "accepted": {
+              "n": 19,
+              "correct": 17,
+              "rate": 0.8947368421052632,
+              "wilson95": [
+                0.6860591728889099,
+                0.9706414397011299
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.9,
+              1.0
+            ],
+            "mean_estimate": 0.9739709815052185,
+            "actual_positive": {
+              "n": 82,
+              "correct": 82,
+              "rate": 1.0,
+              "wilson95": [
+                0.9552493763098998,
+                1.0
+              ]
+            },
+            "accepted": {
+              "n": 82,
+              "correct": 80,
+              "rate": 0.975609756097561,
+              "wilson95": [
+                0.9153662160893606,
+                0.9932856296688367
+              ]
+            }
+          }
+        ],
+        "argmax_correct_final_incorrect": 6,
+        "argmax_incorrect_final_correct": 12
+      }
+    },
+    "controls": {
+      "rows": 72,
+      "errors": 0,
+      "no_shared_content_token_paraphrase_recall": {
+        "n": 6,
+        "correct": 6,
+        "rate": 1.0,
+        "wilson95": [
+          0.6096657120978346,
+          1.0
+        ]
+      },
+      "multi_positive": null,
+      "error_routes": {},
+      "missed_paraphrase_routes": {},
+      "model_estimator": {
+        "eligible": 52,
+        "positive_brier": 0.05035217588641048,
+        "positive_reliability": [
+          {
+            "interval": [
+              0.0,
+              0.1
+            ],
+            "mean_estimate": 0.02377232580441773,
+            "actual_positive": {
+              "n": 23,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.14311661845042686
+              ]
+            },
+            "accepted": {
+              "n": 23,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.14311661845042686
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.1,
+              0.3
+            ],
+            "mean_estimate": 0.20080269934442926,
+            "actual_positive": {
+              "n": 9,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.2991450484195441
+              ]
+            },
+            "accepted": {
+              "n": 9,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.2991450484195441
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.3,
+              0.55
+            ],
+            "mean_estimate": 0.4051000719277211,
+            "actual_positive": {
+              "n": 3,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                5.551115123125783e-17,
+                0.5614970317550454
+              ]
+            },
+            "accepted": {
+              "n": 3,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                5.551115123125783e-17,
+                0.5614970317550454
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.55,
+              0.75
+            ],
+            "mean_estimate": 0.6525575912024403,
+            "actual_positive": {
+              "n": 5,
+              "correct": 2,
+              "rate": 0.4,
+              "wilson95": [
+                0.11762077423264783,
+                0.769275718723987
+              ]
+            },
+            "accepted": {
+              "n": 5,
+              "correct": 2,
+              "rate": 0.4,
+              "wilson95": [
+                0.11762077423264783,
+                0.769275718723987
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.75,
+              0.9
+            ],
+            "mean_estimate": 0.8033758839700422,
+            "actual_positive": {
+              "n": 2,
+              "correct": 2,
+              "rate": 1.0,
+              "wilson95": [
+                0.34238022750665303,
+                1.0
+              ]
+            },
+            "accepted": {
+              "n": 2,
+              "correct": 2,
+              "rate": 1.0,
+              "wilson95": [
+                0.34238022750665303,
+                1.0
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.9,
+              1.0
+            ],
+            "mean_estimate": 0.9546017720894886,
+            "actual_positive": {
+              "n": 10,
+              "correct": 10,
+              "rate": 1.0,
+              "wilson95": [
+                0.7224672001371107,
+                0.9999999999999999
+              ]
+            },
+            "accepted": {
+              "n": 10,
+              "correct": 10,
+              "rate": 1.0,
+              "wilson95": [
+                0.7224672001371107,
+                0.9999999999999999
+              ]
+            }
+          }
+        ],
+        "argmax_correct_final_incorrect": 0,
+        "argmax_incorrect_final_correct": 4
+      }
+    },
+    "challenge": {
+      "rows": 64,
+      "errors": 5,
+      "no_shared_content_token_paraphrase_recall": null,
+      "multi_positive": {
+        "n": 6,
+        "correct": 6,
+        "rate": 1.0,
+        "wilson95": [
+          0.6096657120978346,
+          1.0
+        ]
+      },
+      "error_routes": {
+        "below_threshold": 1,
+        "clause_challenge": 3,
+        "joint_support_floor": 1
+      },
+      "missed_paraphrase_routes": {},
+      "model_estimator": {
+        "eligible": 57,
+        "positive_brier": 0.12977161031272277,
+        "positive_reliability": [
+          {
+            "interval": [
+              0.0,
+              0.1
+            ],
+            "mean_estimate": 0.0440799625094715,
+            "actual_positive": {
+              "n": 13,
+              "correct": 1,
+              "rate": 0.07692307692307693,
+              "wilson95": [
+                0.013710421242556586,
+                0.3331395092109959
+              ]
+            },
+            "accepted": {
+              "n": 13,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.22809537235419838
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.1,
+              0.3
+            ],
+            "mean_estimate": 0.14699174929048567,
+            "actual_positive": {
+              "n": 6,
+              "correct": 2,
+              "rate": 0.3333333333333333,
+              "wilson95": [
+                0.09677141110578041,
+                0.700006684861608
+              ]
+            },
+            "accepted": {
+              "n": 6,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                2.7755575615628914e-17,
+                0.3903342879021653
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.3,
+              0.55
+            ],
+            "mean_estimate": 0.3766879003090926,
+            "actual_positive": {
+              "n": 11,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.2588329669680317
+              ]
+            },
+            "accepted": {
+              "n": 11,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.2588329669680317
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.55,
+              0.75
+            ],
+            "mean_estimate": 0.6393598345170192,
+            "actual_positive": {
+              "n": 5,
+              "correct": 2,
+              "rate": 0.4,
+              "wilson95": [
+                0.11762077423264783,
+                0.769275718723987
+              ]
+            },
+            "accepted": {
+              "n": 5,
+              "correct": 2,
+              "rate": 0.4,
+              "wilson95": [
+                0.11762077423264783,
+                0.769275718723987
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.75,
+              0.9
+            ],
+            "mean_estimate": 0.837175338242078,
+            "actual_positive": {
+              "n": 9,
+              "correct": 8,
+              "rate": 0.8888888888888888,
+              "wilson95": [
+                0.5650002944233439,
+                0.9801091123614551
+              ]
+            },
+            "accepted": {
+              "n": 9,
+              "correct": 8,
+              "rate": 0.8888888888888888,
+              "wilson95": [
+                0.5650002944233439,
+                0.9801091123614551
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.9,
+              1.0
+            ],
+            "mean_estimate": 0.9558726655595156,
+            "actual_positive": {
+              "n": 13,
+              "correct": 12,
+              "rate": 0.9230769230769231,
+              "wilson95": [
+                0.6668604907890041,
+                0.9862895787574435
+              ]
+            },
+            "accepted": {
+              "n": 13,
+              "correct": 12,
+              "rate": 0.9230769230769231,
+              "wilson95": [
+                0.6668604907890041,
+                0.9862895787574435
+              ]
+            }
+          }
+        ],
+        "argmax_correct_final_incorrect": 0,
+        "argmax_incorrect_final_correct": 5
+      }
+    },
+    "stress": {
+      "rows": 96,
+      "errors": 21,
+      "no_shared_content_token_paraphrase_recall": null,
+      "multi_positive": {
+        "n": 7,
+        "correct": 5,
+        "rate": 0.7142857142857143,
+        "wilson95": [
+          0.35893445183261935,
+          0.9177810759959433
+        ]
+      },
+      "error_routes": {
+        "conflict": 3,
+        "insufficient": 7,
+        "joint_support_floor": 1,
+        "negative_estimate": 5,
+        "positive_estimate": 2,
+        "related_only": 3
+      },
+      "missed_paraphrase_routes": {},
+      "model_estimator": {
+        "eligible": 55,
+        "positive_brier": 0.08861963417203504,
+        "positive_reliability": [
+          {
+            "interval": [
+              0.0,
+              0.1
+            ],
+            "mean_estimate": 0.014794873565743178,
+            "actual_positive": {
+              "n": 19,
+              "correct": 1,
+              "rate": 0.05263157894736842,
+              "wilson95": [
+                0.009351994062300362,
+                0.24638731166898786
+              ]
+            },
+            "accepted": {
+              "n": 19,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.16817922405261626
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.1,
+              0.3
+            ],
+            "mean_estimate": 0.1971884525716184,
+            "actual_positive": {
+              "n": 5,
+              "correct": 1,
+              "rate": 0.2,
+              "wilson95": [
+                0.03622410863243014,
+                0.6244653702374747
+              ]
+            },
+            "accepted": {
+              "n": 5,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.43448246478317476
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.3,
+              0.55
+            ],
+            "mean_estimate": 0.36822075269022714,
+            "actual_positive": {
+              "n": 4,
+              "correct": 2,
+              "rate": 0.5,
+              "wilson95": [
+                0.15003898915214947,
+                0.8499610108478506
+              ]
+            },
+            "accepted": {
+              "n": 4,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.4898908364545973
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.55,
+              0.75
+            ],
+            "mean_estimate": 0.566847873485235,
+            "actual_positive": {
+              "n": 1,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.7934506856227626
+              ]
+            },
+            "accepted": {
+              "n": 1,
+              "correct": 0,
+              "rate": 0.0,
+              "wilson95": [
+                0.0,
+                0.7934506856227626
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.75,
+              0.9
+            ],
+            "mean_estimate": 0.837761582455893,
+            "actual_positive": {
+              "n": 9,
+              "correct": 8,
+              "rate": 0.8888888888888888,
+              "wilson95": [
+                0.5650002944233439,
+                0.9801091123614551
+              ]
+            },
+            "accepted": {
+              "n": 9,
+              "correct": 9,
+              "rate": 1.0,
+              "wilson95": [
+                0.7008549515804559,
+                1.0
+              ]
+            }
+          },
+          {
+            "interval": [
+              0.9,
+              1.0
+            ],
+            "mean_estimate": 0.9747764212364223,
+            "actual_positive": {
+              "n": 17,
+              "correct": 16,
+              "rate": 0.9411764705882353,
+              "wilson95": [
+                0.7301796936242461,
+                0.9895395990150025
+              ]
+            },
+            "accepted": {
+              "n": 17,
+              "correct": 17,
+              "rate": 1.0,
+              "wilson95": [
+                0.8156818649911483,
+                1.0
+              ]
+            }
+          }
+        ],
+        "argmax_correct_final_incorrect": 0,
+        "argmax_incorrect_final_correct": 2
+      }
+    }
+  }
+}

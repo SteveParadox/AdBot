@@ -1,0 +1,547 @@
+[
+  {
+    "id": "5b8743f24ba44bd9ff0e",
+    "subject": "dry cleaning services",
+    "description": "Garment repair and alteration shop."
+  },
+  {
+    "id": "eb38c2dbd081f693a0e0",
+    "subject": "overnight dog boarding services",
+    "description": "Day boarding only. All dogs must leave by 6 pm and none can stay overnight."
+  },
+  {
+    "id": "37259ce000298d612c50",
+    "subject": "dry cleaning services",
+    "description": "Replacement solvent filters for dry cleaning machines."
+  },
+  {
+    "id": "6d934fbe1838941feab3",
+    "subject": "event registration software",
+    "description": "SDK for building event registration software. Does not include a deployable attendee portal."
+  },
+  {
+    "id": "07b2bbebae6d3dbeaf86",
+    "subject": "event registration software",
+    "description": "Event registration software for conferences and seminars."
+  },
+  {
+    "id": "104367d5f27229aa502d",
+    "subject": "luggage scales",
+    "description": "Electronic baggage scale with tare and peak hold."
+  },
+  {
+    "id": "8de0beb85426609a6318",
+    "subject": "event registration software",
+    "description": "Build better events with a single dashboard."
+  },
+  {
+    "id": "b06db880de574a47458f",
+    "subject": "overnight dog boarding services",
+    "description": "Daycare and overnight dog boarding. Nail trimming by appointment."
+  },
+  {
+    "id": "1f318096696e1841cce3",
+    "subject": "paper shredders",
+    "description": "Cross-cut paper shredder for office use."
+  },
+  {
+    "id": "140280246845cedd1157",
+    "subject": "museum audio guides",
+    "description": "A podcast on the history of museum audio guides."
+  },
+  {
+    "id": "96ec1630c9b9ffd59f7e",
+    "subject": "luggage scales",
+    "description": "Avoid overweight fees by weighing checked bags at home with this handheld device."
+  },
+  {
+    "id": "99616393b4565c48a898",
+    "subject": "rechargeable camping lanterns",
+    "description": "Battery cannot be recharged. This model is a rechargeable camping lantern."
+  },
+  {
+    "id": "3beecd1de1e2bc578039",
+    "subject": "paper shredders",
+    "description": "Protect office privacy every day."
+  },
+  {
+    "id": "2915f0da7e1a3a289ed8",
+    "subject": "overnight dog boarding services",
+    "description": "We board dogs. Pickup hours by arrangement."
+  },
+  {
+    "id": "918b16d86bd0cdb69a45",
+    "subject": "wedding photographers",
+    "description": "Train to become a wedding photographer in six intensive weekend workshops."
+  },
+  {
+    "id": "b832f4988d0e309f1fb6",
+    "subject": "luggage scales",
+    "description": "Compact luggage scale for travel. Reads in pounds and kilos."
+  },
+  {
+    "id": "3f6e735fa75567b2aa3a",
+    "subject": "rechargeable camping lanterns",
+    "description": "Padded sleeve for protecting lanterns on the trail."
+  },
+  {
+    "id": "196a2f1b0c7f1751a3f9",
+    "subject": "dry cleaning services",
+    "description": "Domestic cleaning services for kitchens and bathrooms."
+  },
+  {
+    "id": "2373ed28d9470820687c",
+    "subject": "wedding photographers",
+    "description": "Two wedding photographers for intimate and destination weddings."
+  },
+  {
+    "id": "abfb54c000c4a3d4c22c",
+    "subject": "dry cleaning services",
+    "description": "Business plans and starter packages for opening a dry cleaning shop."
+  },
+  {
+    "id": "61b5528c7a780415d596",
+    "subject": "museum audio guides",
+    "description": "Enhance the visitor experience in your museum."
+  },
+  {
+    "id": "76a08d80036bbf609edc",
+    "subject": "rechargeable camping lanterns",
+    "description": "Hang this light inside your tent to illuminate the entire shelter. Top it up by USB."
+  },
+  {
+    "id": "a1023d658d2d3fc31390",
+    "subject": "event registration software",
+    "description": "An online tool that lets delegates enroll for a symposium and sends an enrollment receipt."
+  },
+  {
+    "id": "12c64cdaa2c4b9057cd6",
+    "subject": "dry cleaning services",
+    "description": "Coin laundry. No dry cleaning services offered."
+  },
+  {
+    "id": "713af57e456e39dbb468",
+    "subject": "overnight dog boarding services",
+    "description": "Leave your pup with our kennel staff for the night or a whole week."
+  },
+  {
+    "id": "9029b77b47aff5a4370f",
+    "subject": "rechargeable camping lanterns",
+    "description": "Power after dark. Built for the outdoors."
+  },
+  {
+    "id": "d2c5796894f3d51abbc0",
+    "subject": "rechargeable camping lanterns",
+    "description": "A battery lamp for overnight campsites, spreading light in all directions. Charges from a wall outlet."
+  },
+  {
+    "id": "59f056c0d4b17ee6d847",
+    "subject": "wedding photographers",
+    "description": "Browse tips from twelve wedding photographers on planning a first look."
+  },
+  {
+    "id": "ba8d95fd0def1408cd22",
+    "subject": "dry cleaning services",
+    "description": "Laundry and dry cleaning services, plus tailoring by appointment."
+  },
+  {
+    "id": "07e039a3b6ea5b06ca8b",
+    "subject": "rechargeable camping lanterns",
+    "description": "Rechargeable bicycle headlamp with a narrow forward beam."
+  },
+  {
+    "id": "514b47d32d20e26b705b",
+    "subject": "wedding photographers",
+    "description": "Wedding video production only. We do not provide still photography."
+  },
+  {
+    "id": "58beeb402845ae2f7d05",
+    "subject": "museum audio guides",
+    "description": "Museum audio guide with separate indoor navigation and ticket purchasing."
+  },
+  {
+    "id": "e943e9546170985f9949",
+    "subject": "paper shredders",
+    "description": "A review of compact paper shredders, with photos of the blades."
+  },
+  {
+    "id": "d2fbeb59af9e000e7c0a",
+    "subject": "museum audio guides",
+    "description": "Collect engagement reports from third-party museum audio guides."
+  },
+  {
+    "id": "ab040c2e22ec31cb568f",
+    "subject": "event registration software",
+    "description": "Attendees register for events within our app. Event registration is unsupported on this app."
+  },
+  {
+    "id": "9144b3f35d0cfc16443b",
+    "subject": "event registration software",
+    "description": "Domain name registration software for hosting firms."
+  },
+  {
+    "id": "547d0e43dde98153ea7b",
+    "subject": "rechargeable camping lanterns",
+    "description": "Rechargeable camp lantern and power bank, with an optional solar panel."
+  },
+  {
+    "id": "596f5395f78e67df9033",
+    "subject": "overnight dog boarding services",
+    "description": "Washable bedding and water bowls for dog boarding kennels."
+  },
+  {
+    "id": "93af7e11f4f5b7d2fc7e",
+    "subject": "paper shredders",
+    "description": "Document disposal equipment for small offices."
+  },
+  {
+    "id": "dd7e27d3e92d49380ae3",
+    "subject": "luggage scales",
+    "description": "Hook it through your suitcase handle, lift, and the LCD shows the weight of your bag."
+  },
+  {
+    "id": "3eb37ac82396c994ca66",
+    "subject": "dry cleaning services",
+    "description": "Our staff clean suits in a nonaqueous solvent, then steam and press each garment."
+  },
+  {
+    "id": "b1c9d550c258e3356bd7",
+    "subject": "luggage scales",
+    "description": "Measures the outside dimensions of a suitcase, not its weight."
+  },
+  {
+    "id": "644c7b402ca59f25d3c1",
+    "subject": "dry cleaning services",
+    "description": "We clean your coats, shirts and suits."
+  },
+  {
+    "id": "e317b4e597d8f8ff789f",
+    "subject": "wedding photographers",
+    "description": "I capture the couple exchanging vows, family portraits and the reception in candid still photographs."
+  },
+  {
+    "id": "e93ce1b47ca7b91564f9",
+    "subject": "museum audio guides",
+    "description": "Hear stories about museum exhibits through headphones while you walk from room to room."
+  },
+  {
+    "id": "198d43ca0a6c4b75dfcb",
+    "subject": "paper shredders",
+    "description": "Feed confidential letters into the slot to reduce them to tiny strips."
+  },
+  {
+    "id": "b54c8fa9993268677658",
+    "subject": "rechargeable camping lanterns",
+    "description": "Replacement globe for our rechargeable camping lanterns."
+  },
+  {
+    "id": "7ed18f76168e0c1944e6",
+    "subject": "museum audio guides",
+    "description": "A spoken tour of museum collections, playable on your own phone."
+  },
+  {
+    "id": "67de68f6ef9a4966ee78",
+    "subject": "museum audio guides",
+    "description": "Illustrated museum guidebook. Printed pages only and no audio."
+  },
+  {
+    "id": "93817e692084b11208c0",
+    "subject": "event registration software",
+    "description": "Event registration, badge printing and session scheduling software."
+  },
+  {
+    "id": "07c0d53dc7a6b53f3d85",
+    "subject": "paper shredders",
+    "description": "Destroys unwanted documents by slicing each sheet into confetti."
+  },
+  {
+    "id": "69751c5af85cc0832776",
+    "subject": "luggage scales",
+    "description": "Replacement straps sold to fit two popular luggage scales."
+  },
+  {
+    "id": "fc9d1f2df06d2836a1aa",
+    "subject": "paper shredders",
+    "description": "Metal waste crusher. Cannot process paper."
+  },
+  {
+    "id": "31fb24ade03ce1cb22a6",
+    "subject": "rechargeable camping lanterns",
+    "description": "A rechargeable camping lantern with a warm mode for reading."
+  },
+  {
+    "id": "26b8dea0c3f05b38958e",
+    "subject": "luggage scales",
+    "description": "A luggage scale that doubles as a portable battery pack."
+  },
+  {
+    "id": "b5f7d2e4b0fa446414a5",
+    "subject": "wedding photographers",
+    "description": "Styling and floral arrangements for weddings."
+  },
+  {
+    "id": "6cd00bc04a029bfe05ae",
+    "subject": "overnight dog boarding services",
+    "description": "Overnight boarding for parrots and finches only."
+  },
+  {
+    "id": "cb9059477b55448e8e9e",
+    "subject": "wedding photographers",
+    "description": "Ceremony coverage for your big day. Packages differ by location."
+  },
+  {
+    "id": "34daed165a64b8915252",
+    "subject": "luggage scales",
+    "description": "Compare airline baggage charges by route and fare class."
+  },
+  {
+    "id": "369a9d727085c61c960d",
+    "subject": "paper shredders",
+    "description": "A recycling bin that fits under desks next to paper shredders."
+  },
+  {
+    "id": "8d98f81e9f6f9b32e705",
+    "subject": "dry cleaning services",
+    "description": "Send us clothes marked dry-clean-only. We treat them without water and deliver them back to you."
+  },
+  {
+    "id": "389669dce2b26a51a09f",
+    "subject": "paper shredders",
+    "description": "Paper shredder with additional slots for credit cards and optical discs."
+  },
+  {
+    "id": "dfcab73f083ae70949f7",
+    "subject": "paper shredders",
+    "description": "Paper shredders evaluated by noise and bin size."
+  },
+  {
+    "id": "4e3cce41fee27b7940b3",
+    "subject": "wedding photographers",
+    "description": "Book us to shoot your marriage ceremony on film and deliver a printed album."
+  },
+  {
+    "id": "f58ad605f167037ecca8",
+    "subject": "overnight dog boarding services",
+    "description": "Small-group overnight dog boarding with a supervised play yard."
+  },
+  {
+    "id": "86b0caba08f0c5fd3177",
+    "subject": "wedding photographers",
+    "description": "Food photographer specializing exclusively in tabletop menus."
+  },
+  {
+    "id": "e10bf62e6618d7724974",
+    "subject": "luggage scales",
+    "description": "Your bag check companion."
+  },
+  {
+    "id": "8c8147a4f9d44368b007",
+    "subject": "rechargeable camping lanterns",
+    "description": "Solar fence marker for gardens."
+  },
+  {
+    "id": "86886282e4c8fcfc150e",
+    "subject": "dry cleaning services",
+    "description": "We offer in-house dry cleaning. We have no dry cleaning service at any location."
+  },
+  {
+    "id": "8495703ed7f4162a777b",
+    "subject": "event registration software",
+    "description": "A plugin that syncs data from your event registration software to your CRM."
+  },
+  {
+    "id": "106b72f2dfde8dbad85a",
+    "subject": "luggage scales",
+    "description": "Our carry-on scale displays the bag weight. The same model cannot weigh a bag."
+  },
+  {
+    "id": "91466674c5e5d2937143",
+    "subject": "museum audio guides",
+    "description": "Disposable headphones for museum audio guides."
+  },
+  {
+    "id": "01fa85f8d396a9c56d19",
+    "subject": "event registration software",
+    "description": "Publish an online sign-up form for an event and manage the list of attendees in the app."
+  },
+  {
+    "id": "3ae439334ee28122fa9b",
+    "subject": "overnight dog boarding services",
+    "description": "Pet care in a warm family setting. Call about availability."
+  },
+  {
+    "id": "6b2d9c438adcd3e9bf28",
+    "subject": "overnight dog boarding services",
+    "description": "Connect an existing dog boarding business to calendar and billing software."
+  },
+  {
+    "id": "4d3055f622e40a0e9cd8",
+    "subject": "luggage scales",
+    "description": "Sync the readings from a Bluetooth luggage scale to a travel log."
+  },
+  {
+    "id": "f62e0dcb8430c3c9ae0d",
+    "subject": "museum audio guides",
+    "description": "Sell museum passes, event admissions and gift certificates."
+  },
+  {
+    "id": "eb7fa39441ccbf4c2b5e",
+    "subject": "overnight dog boarding services",
+    "description": "We look after dogs at our home from evening drop-off through morning pickup."
+  },
+  {
+    "id": "89cbb96e34705c00b5e1",
+    "subject": "overnight dog boarding services",
+    "description": "Dogs may spend the night here. No dogs are allowed to stay past 9 pm."
+  },
+  {
+    "id": "a14a03d74ec663fb1ca5",
+    "subject": "dry cleaning services",
+    "description": "Dry cleaning service with a two-day turnaround."
+  },
+  {
+    "id": "d3c3582add4b417bf2a3",
+    "subject": "event registration software",
+    "description": "Share calendar dates and keep track of your guest count."
+  },
+  {
+    "id": "1312f70c79d9d159ed9c",
+    "subject": "museum audio guides",
+    "description": "A museum audio guide in eight languages with optional captions."
+  },
+  {
+    "id": "401ff29ddf634572951c",
+    "subject": "luggage scales",
+    "description": "A travel writer's guide to choosing a luggage scale."
+  },
+  {
+    "id": "00782ea176b95d7c445d",
+    "subject": "wedding photographers",
+    "description": "Wedding and school portrait photography, including evening reception coverage."
+  },
+  {
+    "id": "f91fefd0c2607bb48307",
+    "subject": "rechargeable camping lanterns",
+    "description": "Campsite lantern available in three colors."
+  },
+  {
+    "id": "f4c309f19e20ecabe3ba",
+    "subject": "wedding photographers",
+    "description": "We make weddings unforgettable."
+  },
+  {
+    "id": "e31a4a2b43c58a9a6b9f",
+    "subject": "overnight dog boarding services",
+    "description": "Dog walking service offering half-hour neighborhood walks at noon."
+  },
+  {
+    "id": "8853b387432370e5b8f6",
+    "subject": "museum audio guides",
+    "description": "Design and author museum audio guides without writing code. Creator license only."
+  },
+  {
+    "id": "34da2cd60185bd7d4a5f",
+    "subject": "paper shredders",
+    "description": "Lubricant sheets for paper shredders."
+  },
+  {
+    "id": "691cc4d5f9969a1618ba",
+    "subject": "luggage scales",
+    "description": "Is your bag within the airline limit? Know before you go."
+  },
+  {
+    "id": "b7855659cd8545e55ecb",
+    "subject": "rechargeable camping lanterns",
+    "description": "Gas camping lantern. No battery and no charging socket."
+  },
+  {
+    "id": "b0f70561f308a6cde2d7",
+    "subject": "wedding photographers",
+    "description": "Wedding photographer offering engagement sessions and full-day bookings."
+  },
+  {
+    "id": "022e300feb8e31f342df",
+    "subject": "event registration software",
+    "description": "Rent soundboards, microphones and lights for events."
+  },
+  {
+    "id": "8e296d931d6cc67b6e7a",
+    "subject": "event registration software",
+    "description": "Seating chart designer for events. Registration is not supported."
+  },
+  {
+    "id": "eb2cea2c75ba724303ee",
+    "subject": "museum audio guides",
+    "description": "Self-guided walking tours with location-triggered narration."
+  },
+  {
+    "id": "4d2a5ff8fc9d1a2624a3",
+    "subject": "dry cleaning services",
+    "description": "We're the local garment care specialists."
+  },
+  {
+    "id": "31.compat0",
+    "subject": "conversational ai platforms",
+    "category": "AI chatbot"
+  },
+  {
+    "id": "31.compat1",
+    "subject": "conversational ai platforms",
+    "category": "Image generator"
+  },
+  {
+    "id": "31.compat2",
+    "subject": "conversational ai platforms",
+    "category": "SEO tool"
+  },
+  {
+    "id": "31.compat3",
+    "subject": "conversational ai platforms",
+    "category": "Audio editor"
+  },
+  {
+    "id": "31.compat4",
+    "subject": "conversational ai platforms",
+    "category": "Video editor"
+  },
+  {
+    "id": "31.compat5",
+    "subject": "conversational ai platforms",
+    "category": "AI"
+  },
+  {
+    "id": "31.compat6",
+    "subject": "conversational ai platforms",
+    "category": "AI chatbot builder"
+  },
+  {
+    "id": "31.compat7",
+    "subject": "conversational ai platforms",
+    "category": "AI chatbot integration"
+  },
+  {
+    "id": "31.compat8",
+    "subject": "conversational ai platforms",
+    "category": "Conversational AI recording system"
+  },
+  {
+    "id": "31.compat9",
+    "subject": "conversational ai platforms",
+    "category": "AI chatbot API"
+  },
+  {
+    "id": "32.compat0",
+    "subject": "predictive ai platforms",
+    "category": "AI chatbot"
+  },
+  {
+    "id": "33.compat0",
+    "subject": "non-conversational ai platforms",
+    "category": "AI chatbot"
+  },
+  {
+    "id": "34.compat0",
+    "subject": "ai recording systems",
+    "category": "AI chatbot"
+  }
+]

@@ -1,0 +1,70 @@
+{
+  "adverse_counts": {
+    "both": 68,
+    "candidate_errors": 99,
+    "either": 112,
+    "fixed": 13,
+    "reference_errors": 81,
+    "regressed": 31
+  },
+  "assessment_counts": {
+    "all": 441,
+    "catalogs": 18,
+    "exact_label": 25,
+    "exact_tag": 25,
+    "literal_objectives": 4,
+    "records": 217,
+    "semantic": 391,
+    "semantic_objectives": 32
+  },
+  "candidate": {
+    "app_tree": "86b7be1dd7d3e7958986b8c7c78695357cfdb517",
+    "attempt": "cand-3853595e-a1",
+    "catalog_percentile_95": [
+      0.6953159803159803,
+      0.8185945280772867
+    ],
+    "primary": {
+      "actual": 0.7573760055680044,
+      "minimum": 0.9,
+      "passed": false
+    },
+    "revision": "3853595e377eab3e09cdc78f741ee476cfa2bc43",
+    "score_sha256": "6c0b32b81fc419e9e118073de532881f519db57e8bf941df5c98d7738659ab0c"
+  },
+  "catalog_draws": 10000,
+  "eligible_for_unseen_gate": false,
+  "external_inference_required_to_regrade": false,
+  "name": "Newdev v1",
+  "paired_macro_f1_delta": -0.07207170570657413,
+  "paired_percentile_95": [
+    -0.12782972545281543,
+    -0.01814843142968143
+  ],
+  "paired_seed": 970121,
+  "reference": {
+    "app_tree": "7715fe01288803f1010b409de4657f2fb066e3bb",
+    "attempt": "ref-e0d4ba46-a1",
+    "catalog_percentile_95": [
+      0.7673571679545944,
+      0.8811192109154757
+    ],
+    "primary": {
+      "actual": 0.8294477112745785,
+      "minimum": 0.9,
+      "passed": false
+    },
+    "revision": "e0d4ba46899748af7e03f64b48e8b8b82b8e7f95",
+    "score_sha256": "bfef479fda44e37b2eca13f2eac85f7f13abd87ece9240974673441d2dee4f5e"
+  },
+  "release_kind": "offline evaluator archive",
+  "sha256": {
+    "original/SHA256SUMS": "5b94c5f1e3d59a18d80d11875b3cb36e00cd53866b943c098427be228e17d95b",
+    "original/comparison-v1/RUNS.sha256": "bd911387b377f60e193f36c7b219af4fd05ef7c7ed82892a9a86cf8a9763df45",
+    "original/comparison-v1/paired.json": "0e2ca27edcbbd8eac0f48b15c4eef564c92ce951045c08b776881eea5a82462b",
+    "original/comparison-v1/plan.json": "5a91cf665f51ffe39aa94f55b1f2b3cb91b3ed27b3bdbb85f70f0b4df2808786",
+    "original/development.manifest.json": "fea817affcd980cac180032744b5f8a8223f78d3322c19af92db710ccc17e2a1",
+    "original/projection.json": "6b6088f6f02f3154269c3d456957a6e85b49b4b915d9cfae3ddc77166426fe62"
+  },
+  "status": "retired post-run diagnostics"
+}

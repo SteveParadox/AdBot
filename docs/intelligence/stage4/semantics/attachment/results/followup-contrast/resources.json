@@ -1,0 +1,73 @@
+{
+  "revision": "24ffd3e2453aaa8f4ad75e83d64160f6e3f9ade0",
+  "policy": "membership-v4.2.1",
+  "review_policy": "paired-v15",
+  "asset": "membership-v1-596d35055680d64f",
+  "ai_provider": "disabled",
+  "inputs": {
+    "contrasts.json": "7fb0901befb14e560b02c3b50e60d4659e3367fb4429e6800de28e3aee9fec8f"
+  },
+  "limits": {
+    "batch_rows": 64,
+    "pairs": 512,
+    "seconds": 180
+  },
+  "feature_schema": [
+    "assertion",
+    "scope_gap",
+    "denial",
+    "limited_claim",
+    "detail",
+    "promotional",
+    "offering",
+    "function",
+    "role_contradiction",
+    "role_entailment",
+    "role_neutral",
+    "reverse_contradiction",
+    "reverse_entailment",
+    "reverse_neutral",
+    "suffix_contradiction",
+    "suffix_entailment",
+    "suffix_neutral",
+    "focus_contradiction",
+    "focus_entailment",
+    "focus_neutral"
+  ],
+  "source_digests": {
+    "classification": "cfb2191975973dab2ade73dbf382d6239aa07bc25c9d9ba931499c8f36068122",
+    "evidence_roles": "f68a6066d570c5d529639a8b9d9cebd27acc9a8adedb03a0108e3952fa2ae94b",
+    "membership": "ec195a7d35b6dcefc11f45a3ed0f96b26a08955539fcb4324af78b380b7d9a5c",
+    "membership_calibration": "906c1b973488307b4763d2ef7c74720d154ac6595d008c74402294432c936f11",
+    "membership_signals": "8ff28e4620c5744cb7355bbed15f13d1f6489516607bb36251b8eec26c1346f3",
+    "offline_nli": "4ea603cf4627c88b162ab25b0090a10599241cb056901f4c2e83f197df7490bf",
+    "routing": "b7fda0f7d25593b4960df27981219c38e77dc630905410039c98fcacf0bb1db6"
+  },
+  "python": "3.12.14",
+  "system": [
+    "Linux",
+    "x86_64"
+  ],
+  "packages": {
+    "numpy": "2.2.6",
+    "onnxruntime": "1.22.1",
+    "tokenizers": "0.22.2"
+  },
+  "batches": [
+    {
+      "panel": "attachment",
+      "start": 0,
+      "rows": 60,
+      "wall_s": 15.361,
+      "cpu_s": 12.379,
+      "process_peak_rss_kib_linux": 888564,
+      "asset": "membership-v1-596d35055680d64f",
+      "pairs": 54,
+      "cache_hits": 0,
+      "tokens": 1163,
+      "cpu_ms": 12243,
+      "elapsed_ms": 15222,
+      "unavailable": 0
+    }
+  ]
+}

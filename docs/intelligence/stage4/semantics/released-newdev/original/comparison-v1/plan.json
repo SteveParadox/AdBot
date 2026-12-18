@@ -1,0 +1,20 @@
+{
+ "scope": "Single precommitted newdev v1 development validation only. No tuning or acceptance credit.",
+ "bundle_sha256": "5b94c5f1e3d59a18d80d11875b3cb36e00cd53866b943c098427be228e17d95b",
+ "panel_sha256": "fea817affcd980cac180032744b5f8a8223f78d3322c19af92db710ccc17e2a1",
+ "projection_sha256": "6b6088f6f02f3154269c3d456957a6e85b49b4b915d9cfae3ddc77166426fe62",
+ "image": "sha256:c92b6727b82477d1495461898dfd6d8ab45a3d1f076c9b1523abbe3e79752482",
+ "mode": "installed",
+ "asset_id": "membership-v1-596d35055680d64f",
+ "repo": "/workspace/stage4/patch-v3",
+ "order": ["ref-e0d4ba46-a1", "cand-3853595e-a1"],
+ "revisions": {
+    "ref-e0d4ba46-a1": "e0d4ba46899748af7e03f64b48e8b8b82b8e7f95",
+    "cand-3853595e-a1": "3853595e377eab3e09cdc78f741ee476cfa2bc43"
+ },
+ "app_trees": {
+    "ref-e0d4ba46-a1": "7715fe01288803f1010b409de4657f2fb066e3bb",
+    "cand-3853595e-a1": "86b7be1dd7d3e7958986b8c7c78695357cfdb517"
+ },
+ "comparison": "Frozen metrics per revision. Paired candidate minus reference primary difference with 10000 matched whole-catalog draws under the same fixed seed 970121. Domain summaries average objective-level balanced F1 within each held-out catalog. All 18 catalogs are authored in isolation from implementation. No claim of zero domain overlap with other private panels. No separate fit, tuning or data-dependent subset selection."
+}

@@ -1,0 +1,1450 @@
+{
+  "input_sha": "eb926302846cc2696e501a4d106e58233654482b0e94afcaa8f16c6a2b0f3e0f",
+  "runtime": {
+    "role": {
+      "model": "cross-encoder/nli-deberta-v3-xsmall",
+      "load_ms": 4445.843,
+      "load_mib": 433.207,
+      "peak_mib": 433.21,
+      "mean_ms": 80.561,
+      "median_ms": 43.959,
+      "p95_ms": 226.299,
+      "mean_cpu_ms": 29.664,
+      "median_cpu_ms": 27.216,
+      "p95_cpu_ms": 44.82,
+      "rows": 109
+    },
+    "related": {
+      "model": "cross-encoder/nli-deberta-v3-xsmall",
+      "load_ms": 4445.843,
+      "load_mib": 433.207,
+      "peak_mib": 433.21,
+      "mean_ms": 37.109,
+      "median_ms": 29.617,
+      "p95_ms": 104.395,
+      "mean_cpu_ms": 26.965,
+      "median_cpu_ms": 23.926,
+      "p95_cpu_ms": 37.29,
+      "rows": 109
+    }
+  },
+  "output": [
+    {
+      "id": "5b8743f24ba44bd9ff0e",
+      "role": {
+        "contradiction": 0.9989237189292908,
+        "entailment": 0.0001508368441136554,
+        "neutral": 0.0009253872558474541
+      },
+      "related": {
+        "contradiction": 0.9722451567649841,
+        "entailment": 0.0031757978722453117,
+        "neutral": 0.024579046294093132
+      }
+    },
+    {
+      "id": "eb38c2dbd081f693a0e0",
+      "role": {
+        "contradiction": 0.9921324849128723,
+        "entailment": 0.0015957598807290196,
+        "neutral": 0.00627185357734561
+      },
+      "related": {
+        "contradiction": 0.9833387136459351,
+        "entailment": 0.0013211147161200643,
+        "neutral": 0.015340202488005161
+      }
+    },
+    {
+      "id": "37259ce000298d612c50",
+      "role": {
+        "contradiction": 0.9455401301383972,
+        "entailment": 0.009078617207705975,
+        "neutral": 0.045381322503089905
+      },
+      "related": {
+        "contradiction": 0.0031897923909127712,
+        "entailment": 0.8367652297019958,
+        "neutral": 0.16004499793052673
+      }
+    },
+    {
+      "id": "6d934fbe1838941feab3",
+      "role": {
+        "contradiction": 0.9807519912719727,
+        "entailment": 0.0066993506625294685,
+        "neutral": 0.012548680417239666
+      },
+      "related": {
+        "contradiction": 0.10263584554195404,
+        "entailment": 0.6078843474388123,
+        "neutral": 0.2894798219203949
+      }
+    },
+    {
+      "id": "07b2bbebae6d3dbeaf86",
+      "role": {
+        "contradiction": 0.062186531722545624,
+        "entailment": 0.558871328830719,
+        "neutral": 0.37894222140312195
+      },
+      "related": {
+        "contradiction": 0.0010741717414930463,
+        "entailment": 0.9873162508010864,
+        "neutral": 0.011609488166868687
+      }
+    },
+    {
+      "id": "104367d5f27229aa502d",
+      "role": {
+        "contradiction": 0.9718307852745056,
+        "entailment": 0.007349144201725721,
+        "neutral": 0.020820071920752525
+      },
+      "related": {
+        "contradiction": 0.15110847353935242,
+        "entailment": 0.7646389603614807,
+        "neutral": 0.08425256609916687
+      }
+    },
+    {
+      "id": "8de0beb85426609a6318",
+      "role": {
+        "contradiction": 0.03328300267457962,
+        "entailment": 0.013818899169564247,
+        "neutral": 0.9528981447219849
+      },
+      "related": {
+        "contradiction": 0.007421939633786678,
+        "entailment": 0.015083396807312965,
+        "neutral": 0.9774946570396423
+      }
+    },
+    {
+      "id": "b06db880de574a47458f",
+      "role": {
+        "contradiction": 0.20429086685180664,
+        "entailment": 0.0701712965965271,
+        "neutral": 0.7255378365516663
+      },
+      "related": {
+        "contradiction": 0.003665410215035081,
+        "entailment": 0.6501697897911072,
+        "neutral": 0.3461647927761078
+      }
+    },
+    {
+      "id": "1f318096696e1841cce3",
+      "role": {
+        "contradiction": 0.43059998750686646,
+        "entailment": 0.24456031620502472,
+        "neutral": 0.32483968138694763
+      },
+      "related": {
+        "contradiction": 0.0025202909018844366,
+        "entailment": 0.9460993409156799,
+        "neutral": 0.05138038098812103
+      }
+    },
+    {
+      "id": "140280246845cedd1157",
+      "role": {
+        "contradiction": 0.9272586703300476,
+        "entailment": 0.004621407948434353,
+        "neutral": 0.06811992079019547
+      },
+      "related": {
+        "contradiction": 0.0022970798891037703,
+        "entailment": 0.9452881217002869,
+        "neutral": 0.0524146743118763
+      }
+    },
+    {
+      "id": "96ec1630c9b9ffd59f7e",
+      "role": {
+        "contradiction": 0.13501562178134918,
+        "entailment": 0.03327889367938042,
+        "neutral": 0.8317054510116577
+      },
+      "related": {
+        "contradiction": 0.0056182872503995895,
+        "entailment": 0.13056176900863647,
+        "neutral": 0.8638198971748352
+      }
+    },
+    {
+      "id": "99616393b4565c48a898",
+      "role": {
+        "contradiction": 0.015190772712230682,
+        "entailment": 0.851920485496521,
+        "neutral": 0.13288871943950653
+      },
+      "related": {
+        "contradiction": 0.005273708142340183,
+        "entailment": 0.9350774884223938,
+        "neutral": 0.05964881554245949
+      }
+    },
+    {
+      "id": "3beecd1de1e2bc578039",
+      "role": {
+        "contradiction": 0.9763294458389282,
+        "entailment": 0.0011203245958313346,
+        "neutral": 0.022550199180841446
+      },
+      "related": {
+        "contradiction": 0.05045286938548088,
+        "entailment": 0.0008363580564036965,
+        "neutral": 0.9487107992172241
+      }
+    },
+    {
+      "id": "2915f0da7e1a3a289ed8",
+      "role": {
+        "contradiction": 0.029244091361761093,
+        "entailment": 0.051123011857271194,
+        "neutral": 0.9196329116821289
+      },
+      "related": {
+        "contradiction": 0.015306253917515278,
+        "entailment": 0.1991223692893982,
+        "neutral": 0.7855713963508606
+      }
+    },
+    {
+      "id": "918b16d86bd0cdb69a45",
+      "role": {
+        "contradiction": 0.9784883260726929,
+        "entailment": 0.0030879597179591656,
+        "neutral": 0.01842368394136429
+      },
+      "related": {
+        "contradiction": 0.017159005627036095,
+        "entailment": 0.7940967082977295,
+        "neutral": 0.18874430656433105
+      }
+    },
+    {
+      "id": "b832f4988d0e309f1fb6",
+      "role": {
+        "contradiction": 0.11828460544347763,
+        "entailment": 0.24544794857501984,
+        "neutral": 0.6362674832344055
+      },
+      "related": {
+        "contradiction": 0.00418635830283165,
+        "entailment": 0.9405725002288818,
+        "neutral": 0.05524105578660965
+      }
+    },
+    {
+      "id": "3f6e735fa75567b2aa3a",
+      "role": {
+        "contradiction": 0.9600924253463745,
+        "entailment": 0.0007674109074287117,
+        "neutral": 0.03914014250040054
+      },
+      "related": {
+        "contradiction": 0.004402261693030596,
+        "entailment": 0.001097682397812605,
+        "neutral": 0.9945000410079956
+      }
+    },
+    {
+      "id": "196a2f1b0c7f1751a3f9",
+      "role": {
+        "contradiction": 0.9730837941169739,
+        "entailment": 0.00209259451366961,
+        "neutral": 0.02482358179986477
+      },
+      "related": {
+        "contradiction": 0.2460326850414276,
+        "entailment": 0.006095367018133402,
+        "neutral": 0.747871994972229
+      }
+    },
+    {
+      "id": "2373ed28d9470820687c",
+      "role": {
+        "contradiction": 0.991515040397644,
+        "entailment": 0.002023905050009489,
+        "neutral": 0.006461079232394695
+      },
+      "related": {
+        "contradiction": 0.0045678820461034775,
+        "entailment": 0.9510393142700195,
+        "neutral": 0.044392745941877365
+      }
+    },
+    {
+      "id": "abfb54c000c4a3d4c22c",
+      "role": {
+        "contradiction": 0.8788801431655884,
+        "entailment": 0.03703124448657036,
+        "neutral": 0.08408861607313156
+      },
+      "related": {
+        "contradiction": 0.002937512705102563,
+        "entailment": 0.9147499203681946,
+        "neutral": 0.08231256157159805
+      }
+    },
+    {
+      "id": "61b5528c7a780415d596",
+      "role": {
+        "contradiction": 0.2424137443304062,
+        "entailment": 0.003027688479050994,
+        "neutral": 0.7545585632324219
+      },
+      "related": {
+        "contradiction": 0.0011480652028694749,
+        "entailment": 0.0006850561476312578,
+        "neutral": 0.9981667995452881
+      }
+    },
+    {
+      "id": "76a08d80036bbf609edc",
+      "role": {
+        "contradiction": 0.022958550602197647,
+        "entailment": 0.11834738403558731,
+        "neutral": 0.8586940765380859
+      },
+      "related": {
+        "contradiction": 0.003127977019175887,
+        "entailment": 0.01678873598575592,
+        "neutral": 0.9800832271575928
+      }
+    },
+    {
+      "id": "a1023d658d2d3fc31390",
+      "role": {
+        "contradiction": 0.22800332307815552,
+        "entailment": 0.09670399129390717,
+        "neutral": 0.6752926707267761
+      },
+      "related": {
+        "contradiction": 0.0037338363472372293,
+        "entailment": 0.8143317699432373,
+        "neutral": 0.1819344460964203
+      }
+    },
+    {
+      "id": "12c64cdaa2c4b9057cd6",
+      "role": {
+        "contradiction": 0.9913312196731567,
+        "entailment": 0.001335296081379056,
+        "neutral": 0.0073335738852620125
+      },
+      "related": {
+        "contradiction": 0.9482735395431519,
+        "entailment": 0.008942055515944958,
+        "neutral": 0.042784396559000015
+      }
+    },
+    {
+      "id": "713af57e456e39dbb468",
+      "role": {
+        "contradiction": 0.13286244869232178,
+        "entailment": 0.09653916209936142,
+        "neutral": 0.7705984115600586
+      },
+      "related": {
+        "contradiction": 0.006352855358272791,
+        "entailment": 0.04779372364282608,
+        "neutral": 0.9458534717559814
+      }
+    },
+    {
+      "id": "9029b77b47aff5a4370f",
+      "role": {
+        "contradiction": 0.026566501706838608,
+        "entailment": 0.01695268228650093,
+        "neutral": 0.9564807415008545
+      },
+      "related": {
+        "contradiction": 0.002018789993599057,
+        "entailment": 0.003694100771099329,
+        "neutral": 0.9942870736122131
+      }
+    },
+    {
+      "id": "d2c5796894f3d51abbc0",
+      "role": {
+        "contradiction": 0.04406729340553284,
+        "entailment": 0.7227116227149963,
+        "neutral": 0.23322103917598724
+      },
+      "related": {
+        "contradiction": 0.017869483679533005,
+        "entailment": 0.0694122314453125,
+        "neutral": 0.9127183556556702
+      }
+    },
+    {
+      "id": "59f056c0d4b17ee6d847",
+      "role": {
+        "contradiction": 0.5803369879722595,
+        "entailment": 0.0862966999411583,
+        "neutral": 0.33336636424064636
+      },
+      "related": {
+        "contradiction": 0.0008004452101886272,
+        "entailment": 0.9783379435539246,
+        "neutral": 0.020861629396677017
+      }
+    },
+    {
+      "id": "ba8d95fd0def1408cd22",
+      "role": {
+        "contradiction": 0.8031058311462402,
+        "entailment": 0.014388768933713436,
+        "neutral": 0.18250541388988495
+      },
+      "related": {
+        "contradiction": 0.0007031596614979208,
+        "entailment": 0.9697559475898743,
+        "neutral": 0.029540972784161568
+      }
+    },
+    {
+      "id": "07e039a3b6ea5b06ca8b",
+      "role": {
+        "contradiction": 0.9935989379882812,
+        "entailment": 0.0009863824816420674,
+        "neutral": 0.005414597690105438
+      },
+      "related": {
+        "contradiction": 0.8748909831047058,
+        "entailment": 0.002712177112698555,
+        "neutral": 0.12239681929349899
+      }
+    },
+    {
+      "id": "514b47d32d20e26b705b",
+      "role": {
+        "contradiction": 0.970066249370575,
+        "entailment": 0.0026171051431447268,
+        "neutral": 0.027316659688949585
+      },
+      "related": {
+        "contradiction": 0.01419045589864254,
+        "entailment": 0.02893340401351452,
+        "neutral": 0.9568761587142944
+      }
+    },
+    {
+      "id": "58beeb402845ae2f7d05",
+      "role": {
+        "contradiction": 0.2812551259994507,
+        "entailment": 0.1737821251153946,
+        "neutral": 0.5449627041816711
+      },
+      "related": {
+        "contradiction": 0.008767916820943356,
+        "entailment": 0.9431259036064148,
+        "neutral": 0.04810618236660957
+      }
+    },
+    {
+      "id": "e943e9546170985f9949",
+      "role": {
+        "contradiction": 0.7894594073295593,
+        "entailment": 0.028388384729623795,
+        "neutral": 0.18215222656726837
+      },
+      "related": {
+        "contradiction": 0.002033383585512638,
+        "entailment": 0.9480732679367065,
+        "neutral": 0.04989345371723175
+      }
+    },
+    {
+      "id": "d2fbeb59af9e000e7c0a",
+      "role": {
+        "contradiction": 0.9908953905105591,
+        "entailment": 0.001254935166798532,
+        "neutral": 0.007849643006920815
+      },
+      "related": {
+        "contradiction": 0.0035060809459537268,
+        "entailment": 0.9082403779029846,
+        "neutral": 0.0882534459233284
+      }
+    },
+    {
+      "id": "ab040c2e22ec31cb568f",
+      "role": {
+        "contradiction": 0.9747518301010132,
+        "entailment": 0.0019585618283599615,
+        "neutral": 0.023289628326892853
+      },
+      "related": {
+        "contradiction": 0.9454767107963562,
+        "entailment": 0.00369645725004375,
+        "neutral": 0.05082681402564049
+      }
+    },
+    {
+      "id": "9144b3f35d0cfc16443b",
+      "role": {
+        "contradiction": 0.9885234236717224,
+        "entailment": 0.0024451829958707094,
+        "neutral": 0.009031329303979874
+      },
+      "related": {
+        "contradiction": 0.9796887040138245,
+        "entailment": 0.0036508680786937475,
+        "neutral": 0.01666034385561943
+      }
+    },
+    {
+      "id": "547d0e43dde98153ea7b",
+      "role": {
+        "contradiction": 0.1136283427476883,
+        "entailment": 0.4723336696624756,
+        "neutral": 0.4140380322933197
+      },
+      "related": {
+        "contradiction": 0.002150273183360696,
+        "entailment": 0.9515019655227661,
+        "neutral": 0.0463477224111557
+      }
+    },
+    {
+      "id": "596f5395f78e67df9033",
+      "role": {
+        "contradiction": 0.021798035129904747,
+        "entailment": 0.03285963460803032,
+        "neutral": 0.9453423619270325
+      },
+      "related": {
+        "contradiction": 0.0015100149903446436,
+        "entailment": 0.04265911504626274,
+        "neutral": 0.9558308720588684
+      }
+    },
+    {
+      "id": "93af7e11f4f5b7d2fc7e",
+      "role": {
+        "contradiction": 0.9565120935440063,
+        "entailment": 0.0034711058251559734,
+        "neutral": 0.04001682996749878
+      },
+      "related": {
+        "contradiction": 0.005402047652751207,
+        "entailment": 0.047370750457048416,
+        "neutral": 0.9472271800041199
+      }
+    },
+    {
+      "id": "dd7e27d3e92d49380ae3",
+      "role": {
+        "contradiction": 0.10044733434915543,
+        "entailment": 0.032698411494493484,
+        "neutral": 0.866854190826416
+      },
+      "related": {
+        "contradiction": 0.008407262153923512,
+        "entailment": 0.026312800124287605,
+        "neutral": 0.9652799367904663
+      }
+    },
+    {
+      "id": "3eb37ac82396c994ca66",
+      "role": {
+        "contradiction": 0.867968738079071,
+        "entailment": 0.012779271230101585,
+        "neutral": 0.11925198882818222
+      },
+      "related": {
+        "contradiction": 0.054339971393346786,
+        "entailment": 0.04681963846087456,
+        "neutral": 0.8988404273986816
+      }
+    },
+    {
+      "id": "b1c9d550c258e3356bd7",
+      "role": {
+        "contradiction": 0.10801255702972412,
+        "entailment": 0.17935101687908173,
+        "neutral": 0.7126363515853882
+      },
+      "related": {
+        "contradiction": 0.01852353848516941,
+        "entailment": 0.21244969964027405,
+        "neutral": 0.7690267562866211
+      }
+    },
+    {
+      "id": "644c7b402ca59f25d3c1",
+      "role": {
+        "contradiction": 0.2825976610183716,
+        "entailment": 0.017754405736923218,
+        "neutral": 0.6996479034423828
+      },
+      "related": {
+        "contradiction": 0.01644355058670044,
+        "entailment": 0.005525010637938976,
+        "neutral": 0.9780314564704895
+      }
+    },
+    {
+      "id": "e317b4e597d8f8ff789f",
+      "role": {
+        "contradiction": 0.7322419881820679,
+        "entailment": 0.007821280509233475,
+        "neutral": 0.25993677973747253
+      },
+      "related": {
+        "contradiction": 0.01935797743499279,
+        "entailment": 0.18091295659542084,
+        "neutral": 0.7997291088104248
+      }
+    },
+    {
+      "id": "e93ce1b47ca7b91564f9",
+      "role": {
+        "contradiction": 0.03543214127421379,
+        "entailment": 0.038699664175510406,
+        "neutral": 0.9258681535720825
+      },
+      "related": {
+        "contradiction": 0.007664122618734837,
+        "entailment": 0.8009691834449768,
+        "neutral": 0.19136664271354675
+      }
+    },
+    {
+      "id": "198d43ca0a6c4b75dfcb",
+      "role": {
+        "contradiction": 0.05509243533015251,
+        "entailment": 0.0188090018928051,
+        "neutral": 0.9260985255241394
+      },
+      "related": {
+        "contradiction": 0.004269852302968502,
+        "entailment": 0.011312806978821754,
+        "neutral": 0.9844173192977905
+      }
+    },
+    {
+      "id": "b54c8fa9993268677658",
+      "role": {
+        "contradiction": 0.932934582233429,
+        "entailment": 0.025267712771892548,
+        "neutral": 0.04179777950048447
+      },
+      "related": {
+        "contradiction": 0.0031995344907045364,
+        "entailment": 0.8729912042617798,
+        "neutral": 0.12380930781364441
+      }
+    },
+    {
+      "id": "7ed18f76168e0c1944e6",
+      "role": {
+        "contradiction": 0.04970087483525276,
+        "entailment": 0.1283249706029892,
+        "neutral": 0.8219741582870483
+      },
+      "related": {
+        "contradiction": 0.037511974573135376,
+        "entailment": 0.2038034051656723,
+        "neutral": 0.7586846947669983
+      }
+    },
+    {
+      "id": "67de68f6ef9a4966ee78",
+      "role": {
+        "contradiction": 0.9578867554664612,
+        "entailment": 0.00462957751005888,
+        "neutral": 0.037483714520931244
+      },
+      "related": {
+        "contradiction": 0.9828311204910278,
+        "entailment": 0.0021459427662193775,
+        "neutral": 0.01502295769751072
+      }
+    },
+    {
+      "id": "93817e692084b11208c0",
+      "role": {
+        "contradiction": 0.39431998133659363,
+        "entailment": 0.07306157052516937,
+        "neutral": 0.5326184630393982
+      },
+      "related": {
+        "contradiction": 0.001099029672332108,
+        "entailment": 0.9846755862236023,
+        "neutral": 0.014225324615836143
+      }
+    },
+    {
+      "id": "07c0d53dc7a6b53f3d85",
+      "role": {
+        "contradiction": 0.021809978410601616,
+        "entailment": 0.020332736894488335,
+        "neutral": 0.9578573107719421
+      },
+      "related": {
+        "contradiction": 0.0006738810334354639,
+        "entailment": 0.016814405098557472,
+        "neutral": 0.9825116991996765
+      }
+    },
+    {
+      "id": "69751c5af85cc0832776",
+      "role": {
+        "contradiction": 0.9913888573646545,
+        "entailment": 0.0017115168739110231,
+        "neutral": 0.006899643689393997
+      },
+      "related": {
+        "contradiction": 0.004710366949439049,
+        "entailment": 0.6081967353820801,
+        "neutral": 0.3870929181575775
+      }
+    },
+    {
+      "id": "fc9d1f2df06d2836a1aa",
+      "role": {
+        "contradiction": 0.9829840660095215,
+        "entailment": 0.0031717419624328613,
+        "neutral": 0.013844182714819908
+      },
+      "related": {
+        "contradiction": 0.9740750789642334,
+        "entailment": 0.005705620627850294,
+        "neutral": 0.020219244062900543
+      }
+    },
+    {
+      "id": "31fb24ade03ce1cb22a6",
+      "role": {
+        "contradiction": 0.03490243852138519,
+        "entailment": 0.4269832968711853,
+        "neutral": 0.5381142497062683
+      },
+      "related": {
+        "contradiction": 0.031737715005874634,
+        "entailment": 0.7801519632339478,
+        "neutral": 0.1881103217601776
+      }
+    },
+    {
+      "id": "26b8dea0c3f05b38958e",
+      "role": {
+        "contradiction": 0.2161635160446167,
+        "entailment": 0.21354830265045166,
+        "neutral": 0.5702881813049316
+      },
+      "related": {
+        "contradiction": 0.02076149545609951,
+        "entailment": 0.8617274165153503,
+        "neutral": 0.117511086165905
+      }
+    },
+    {
+      "id": "b5f7d2e4b0fa446414a5",
+      "role": {
+        "contradiction": 0.44075527787208557,
+        "entailment": 0.010191448032855988,
+        "neutral": 0.5490533113479614
+      },
+      "related": {
+        "contradiction": 0.005082832649350166,
+        "entailment": 0.05919015407562256,
+        "neutral": 0.9357270002365112
+      }
+    },
+    {
+      "id": "6cd00bc04a029bfe05ae",
+      "role": {
+        "contradiction": 0.9928023219108582,
+        "entailment": 0.000883444503415376,
+        "neutral": 0.006314205005764961
+      },
+      "related": {
+        "contradiction": 0.9841607213020325,
+        "entailment": 0.0013500390341505408,
+        "neutral": 0.014489233493804932
+      }
+    },
+    {
+      "id": "cb9059477b55448e8e9e",
+      "role": {
+        "contradiction": 0.41558361053466797,
+        "entailment": 0.01217421144247055,
+        "neutral": 0.5722422003746033
+      },
+      "related": {
+        "contradiction": 0.004216647241264582,
+        "entailment": 0.007020092569291592,
+        "neutral": 0.9887632131576538
+      }
+    },
+    {
+      "id": "34daed165a64b8915252",
+      "role": {
+        "contradiction": 0.8577024936676025,
+        "entailment": 0.024028806015849113,
+        "neutral": 0.1182687059044838
+      },
+      "related": {
+        "contradiction": 0.030968988314270973,
+        "entailment": 0.8332695364952087,
+        "neutral": 0.13576148450374603
+      }
+    },
+    {
+      "id": "369a9d727085c61c960d",
+      "role": {
+        "contradiction": 0.9713653326034546,
+        "entailment": 0.004507885780185461,
+        "neutral": 0.024126790463924408
+      },
+      "related": {
+        "contradiction": 0.005454699043184519,
+        "entailment": 0.40447115898132324,
+        "neutral": 0.5900741219520569
+      }
+    },
+    {
+      "id": "8d98f81e9f6f9b32e705",
+      "role": {
+        "contradiction": 0.11280078440904617,
+        "entailment": 0.10440914332866669,
+        "neutral": 0.7827900648117065
+      },
+      "related": {
+        "contradiction": 0.0030822954140603542,
+        "entailment": 0.7122271060943604,
+        "neutral": 0.28469064831733704
+      }
+    },
+    {
+      "id": "389669dce2b26a51a09f",
+      "role": {
+        "contradiction": 0.29530566930770874,
+        "entailment": 0.26222535967826843,
+        "neutral": 0.4424689710140228
+      },
+      "related": {
+        "contradiction": 0.014113234356045723,
+        "entailment": 0.8553377985954285,
+        "neutral": 0.13054893910884857
+      }
+    },
+    {
+      "id": "dfcab73f083ae70949f7",
+      "role": {
+        "contradiction": 0.5230733156204224,
+        "entailment": 0.06871318072080612,
+        "neutral": 0.4082134962081909
+      },
+      "related": {
+        "contradiction": 0.00418725935742259,
+        "entailment": 0.939452052116394,
+        "neutral": 0.0563606321811676
+      }
+    },
+    {
+      "id": "4e3cce41fee27b7940b3",
+      "role": {
+        "contradiction": 0.8946484923362732,
+        "entailment": 0.021966878324747086,
+        "neutral": 0.08338461816310883
+      },
+      "related": {
+        "contradiction": 0.004889735486358404,
+        "entailment": 0.4315168857574463,
+        "neutral": 0.563593327999115
+      }
+    },
+    {
+      "id": "f58ad605f167037ecca8",
+      "role": {
+        "contradiction": 0.27279597520828247,
+        "entailment": 0.09270599484443665,
+        "neutral": 0.6344980001449585
+      },
+      "related": {
+        "contradiction": 0.001497316057793796,
+        "entailment": 0.9483186602592468,
+        "neutral": 0.05018394812941551
+      }
+    },
+    {
+      "id": "86b0caba08f0c5fd3177",
+      "role": {
+        "contradiction": 0.9966540336608887,
+        "entailment": 0.0003370534104760736,
+        "neutral": 0.0030089211650192738
+      },
+      "related": {
+        "contradiction": 0.9844914078712463,
+        "entailment": 0.0008250335813499987,
+        "neutral": 0.014683601446449757
+      }
+    },
+    {
+      "id": "e10bf62e6618d7724974",
+      "role": {
+        "contradiction": 0.9532144069671631,
+        "entailment": 0.0049665807746350765,
+        "neutral": 0.04181896522641182
+      },
+      "related": {
+        "contradiction": 0.04610208421945572,
+        "entailment": 0.047260966151952744,
+        "neutral": 0.9066370129585266
+      }
+    },
+    {
+      "id": "8c8147a4f9d44368b007",
+      "role": {
+        "contradiction": 0.9926730990409851,
+        "entailment": 0.0004741603333968669,
+        "neutral": 0.006852723192423582
+      },
+      "related": {
+        "contradiction": 0.4290699362754822,
+        "entailment": 0.015379982069134712,
+        "neutral": 0.5555500388145447
+      }
+    },
+    {
+      "id": "86886282e4c8fcfc150e",
+      "role": {
+        "contradiction": 0.9862620234489441,
+        "entailment": 0.004762229043990374,
+        "neutral": 0.008975800126791
+      },
+      "related": {
+        "contradiction": 0.9968786239624023,
+        "entailment": 0.0006489086081273854,
+        "neutral": 0.0024724837858229876
+      }
+    },
+    {
+      "id": "8495703ed7f4162a777b",
+      "role": {
+        "contradiction": 0.9482644200325012,
+        "entailment": 0.013775668106973171,
+        "neutral": 0.037959903478622437
+      },
+      "related": {
+        "contradiction": 0.0008786105317994952,
+        "entailment": 0.9756694436073303,
+        "neutral": 0.023451952263712883
+      }
+    },
+    {
+      "id": "106b72f2dfde8dbad85a",
+      "role": {
+        "contradiction": 0.8571405410766602,
+        "entailment": 0.019411515444517136,
+        "neutral": 0.1234479621052742
+      },
+      "related": {
+        "contradiction": 0.8331781029701233,
+        "entailment": 0.025445550680160522,
+        "neutral": 0.14137636125087738
+      }
+    },
+    {
+      "id": "91466674c5e5d2937143",
+      "role": {
+        "contradiction": 0.8116312026977539,
+        "entailment": 0.04474285617470741,
+        "neutral": 0.14362598955631256
+      },
+      "related": {
+        "contradiction": 0.003080174792557955,
+        "entailment": 0.8766062259674072,
+        "neutral": 0.12031358480453491
+      }
+    },
+    {
+      "id": "01fa85f8d396a9c56d19",
+      "role": {
+        "contradiction": 0.15717948973178864,
+        "entailment": 0.11738524585962296,
+        "neutral": 0.7254352569580078
+      },
+      "related": {
+        "contradiction": 0.006470667663961649,
+        "entailment": 0.8659094572067261,
+        "neutral": 0.1276199072599411
+      }
+    },
+    {
+      "id": "3ae439334ee28122fa9b",
+      "role": {
+        "contradiction": 0.07099340111017227,
+        "entailment": 0.005400448571890593,
+        "neutral": 0.9236062169075012
+      },
+      "related": {
+        "contradiction": 0.0073828124441206455,
+        "entailment": 0.0031223702244460583,
+        "neutral": 0.9894948601722717
+      }
+    },
+    {
+      "id": "6b2d9c438adcd3e9bf28",
+      "role": {
+        "contradiction": 0.09660109877586365,
+        "entailment": 0.006034697871655226,
+        "neutral": 0.8973641991615295
+      },
+      "related": {
+        "contradiction": 0.009744376875460148,
+        "entailment": 0.006166092585772276,
+        "neutral": 0.9840894937515259
+      }
+    },
+    {
+      "id": "4d3055f622e40a0e9cd8",
+      "role": {
+        "contradiction": 0.8278124928474426,
+        "entailment": 0.02223152294754982,
+        "neutral": 0.14995607733726501
+      },
+      "related": {
+        "contradiction": 0.005317589268088341,
+        "entailment": 0.8909832239151001,
+        "neutral": 0.10369917005300522
+      }
+    },
+    {
+      "id": "f62e0dcb8430c3c9ae0d",
+      "role": {
+        "contradiction": 0.9584594964981079,
+        "entailment": 0.0009456565603613853,
+        "neutral": 0.04059483855962753
+      },
+      "related": {
+        "contradiction": 0.4600675702095032,
+        "entailment": 0.007431682664901018,
+        "neutral": 0.5325007438659668
+      }
+    },
+    {
+      "id": "eb7fa39441ccbf4c2b5e",
+      "role": {
+        "contradiction": 0.4689485430717468,
+        "entailment": 0.03348821401596069,
+        "neutral": 0.4975632429122925
+      },
+      "related": {
+        "contradiction": 0.017364611849188805,
+        "entailment": 0.05973529443144798,
+        "neutral": 0.9229000806808472
+      }
+    },
+    {
+      "id": "89cbb96e34705c00b5e1",
+      "role": {
+        "contradiction": 0.057345662266016006,
+        "entailment": 0.00386166968382895,
+        "neutral": 0.9387926459312439
+      },
+      "related": {
+        "contradiction": 0.12388746440410614,
+        "entailment": 0.0017466965364292264,
+        "neutral": 0.8743658065795898
+      }
+    },
+    {
+      "id": "a14a03d74ec663fb1ca5",
+      "role": {
+        "contradiction": 0.05109092965722084,
+        "entailment": 0.11056138575077057,
+        "neutral": 0.8383476734161377
+      },
+      "related": {
+        "contradiction": 0.002642405219376087,
+        "entailment": 0.9262152314186096,
+        "neutral": 0.07114241272211075
+      }
+    },
+    {
+      "id": "d3c3582add4b417bf2a3",
+      "role": {
+        "contradiction": 0.03305898606777191,
+        "entailment": 0.005595018155872822,
+        "neutral": 0.9613459706306458
+      },
+      "related": {
+        "contradiction": 0.008467406034469604,
+        "entailment": 0.005318793468177319,
+        "neutral": 0.986213743686676
+      }
+    },
+    {
+      "id": "1312f70c79d9d159ed9c",
+      "role": {
+        "contradiction": 0.05668424814939499,
+        "entailment": 0.16896528005599976,
+        "neutral": 0.7743504643440247
+      },
+      "related": {
+        "contradiction": 0.020633459091186523,
+        "entailment": 0.8639146685600281,
+        "neutral": 0.11545182764530182
+      }
+    },
+    {
+      "id": "401ff29ddf634572951c",
+      "role": {
+        "contradiction": 0.8786384463310242,
+        "entailment": 0.03727062791585922,
+        "neutral": 0.08409097790718079
+      },
+      "related": {
+        "contradiction": 0.00618054810911417,
+        "entailment": 0.936776340007782,
+        "neutral": 0.057043157517910004
+      }
+    },
+    {
+      "id": "00782ea176b95d7c445d",
+      "role": {
+        "contradiction": 0.5391908288002014,
+        "entailment": 0.008404049091041088,
+        "neutral": 0.45240509510040283
+      },
+      "related": {
+        "contradiction": 0.0035562743432819843,
+        "entailment": 0.9566860795021057,
+        "neutral": 0.03975759819149971
+      }
+    },
+    {
+      "id": "f91fefd0c2607bb48307",
+      "role": {
+        "contradiction": 0.002851886907592416,
+        "entailment": 0.003755423007532954,
+        "neutral": 0.9933926463127136
+      },
+      "related": {
+        "contradiction": 0.001199080841615796,
+        "entailment": 0.00251127895899117,
+        "neutral": 0.9962896108627319
+      }
+    },
+    {
+      "id": "f4c309f19e20ecabe3ba",
+      "role": {
+        "contradiction": 0.026783136650919914,
+        "entailment": 0.008674493059515953,
+        "neutral": 0.9645423889160156
+      },
+      "related": {
+        "contradiction": 0.004351773299276829,
+        "entailment": 0.008474103175103664,
+        "neutral": 0.9871741533279419
+      }
+    },
+    {
+      "id": "e31a4a2b43c58a9a6b9f",
+      "role": {
+        "contradiction": 0.992401123046875,
+        "entailment": 0.000727898208424449,
+        "neutral": 0.006870979443192482
+      },
+      "related": {
+        "contradiction": 0.9861460328102112,
+        "entailment": 0.0005981046706438065,
+        "neutral": 0.013255827128887177
+      }
+    },
+    {
+      "id": "8853b387432370e5b8f6",
+      "role": {
+        "contradiction": 0.9822068214416504,
+        "entailment": 0.004808933939784765,
+        "neutral": 0.012984278611838818
+      },
+      "related": {
+        "contradiction": 0.692385733127594,
+        "entailment": 0.23769064247608185,
+        "neutral": 0.06992360949516296
+      }
+    },
+    {
+      "id": "34da2cd60185bd7d4a5f",
+      "role": {
+        "contradiction": 0.9685520529747009,
+        "entailment": 0.008799850940704346,
+        "neutral": 0.02264815755188465
+      },
+      "related": {
+        "contradiction": 0.005330891814082861,
+        "entailment": 0.90901118516922,
+        "neutral": 0.08565795421600342
+      }
+    },
+    {
+      "id": "691cc4d5f9969a1618ba",
+      "role": {
+        "contradiction": 0.3127635419368744,
+        "entailment": 0.06665090471506119,
+        "neutral": 0.6205855011940002
+      },
+      "related": {
+        "contradiction": 0.0129772387444973,
+        "entailment": 0.23382031917572021,
+        "neutral": 0.753202497959137
+      }
+    },
+    {
+      "id": "b7855659cd8545e55ecb",
+      "role": {
+        "contradiction": 0.9942283630371094,
+        "entailment": 0.001210842514410615,
+        "neutral": 0.004560790490359068
+      },
+      "related": {
+        "contradiction": 0.9915342926979065,
+        "entailment": 0.0009827016619965434,
+        "neutral": 0.0074829659424722195
+      }
+    },
+    {
+      "id": "b0f70561f308a6cde2d7",
+      "role": {
+        "contradiction": 0.5530888438224792,
+        "entailment": 0.04946761950850487,
+        "neutral": 0.39744359254837036
+      },
+      "related": {
+        "contradiction": 0.007998594082891941,
+        "entailment": 0.9159315824508667,
+        "neutral": 0.07606973499059677
+      }
+    },
+    {
+      "id": "022e300feb8e31f342df",
+      "role": {
+        "contradiction": 0.42350316047668457,
+        "entailment": 0.00753359217196703,
+        "neutral": 0.5689632296562195
+      },
+      "related": {
+        "contradiction": 0.10547366738319397,
+        "entailment": 0.014333220198750496,
+        "neutral": 0.8801930546760559
+      }
+    },
+    {
+      "id": "8e296d931d6cc67b6e7a",
+      "role": {
+        "contradiction": 0.9366347789764404,
+        "entailment": 0.003422489855438471,
+        "neutral": 0.05994279310107231
+      },
+      "related": {
+        "contradiction": 0.16817526519298553,
+        "entailment": 0.017309334129095078,
+        "neutral": 0.8145154118537903
+      }
+    },
+    {
+      "id": "eb2cea2c75ba724303ee",
+      "role": {
+        "contradiction": 0.4649626314640045,
+        "entailment": 0.00925928633660078,
+        "neutral": 0.5257781147956848
+      },
+      "related": {
+        "contradiction": 0.01245945692062378,
+        "entailment": 0.006388291250914335,
+        "neutral": 0.9811521768569946
+      }
+    },
+    {
+      "id": "4d2a5ff8fc9d1a2624a3",
+      "role": {
+        "contradiction": 0.9861773252487183,
+        "entailment": 0.001290828688070178,
+        "neutral": 0.01253186073154211
+      },
+      "related": {
+        "contradiction": 0.9326491355895996,
+        "entailment": 0.008735761977732182,
+        "neutral": 0.05861508473753929
+      }
+    },
+    {
+      "id": "31.compat0",
+      "role": {
+        "contradiction": 0.02320133149623871,
+        "entailment": 0.027684509754180908,
+        "neutral": 0.9491141438484192
+      },
+      "related": {
+        "contradiction": 0.008270961232483387,
+        "entailment": 0.4974607527256012,
+        "neutral": 0.4942683279514313
+      }
+    },
+    {
+      "id": "31.compat1",
+      "role": {
+        "contradiction": 0.9900379180908203,
+        "entailment": 0.0005088174948468804,
+        "neutral": 0.009453270584344864
+      },
+      "related": {
+        "contradiction": 0.9511459469795227,
+        "entailment": 0.013510762713849545,
+        "neutral": 0.03534326329827309
+      }
+    },
+    {
+      "id": "31.compat2",
+      "role": {
+        "contradiction": 0.9948325157165527,
+        "entailment": 0.0005168841453269124,
+        "neutral": 0.004650666378438473
+      },
+      "related": {
+        "contradiction": 0.9775003790855408,
+        "entailment": 0.0060213543474674225,
+        "neutral": 0.016478361561894417
+      }
+    },
+    {
+      "id": "31.compat3",
+      "role": {
+        "contradiction": 0.9862315058708191,
+        "entailment": 0.001551414025016129,
+        "neutral": 0.01221703365445137
+      },
+      "related": {
+        "contradiction": 0.22394247353076935,
+        "entailment": 0.5396129488945007,
+        "neutral": 0.2364446371793747
+      }
+    },
+    {
+      "id": "31.compat4",
+      "role": {
+        "contradiction": 0.9891439080238342,
+        "entailment": 0.0009845055174082518,
+        "neutral": 0.009871582500636578
+      },
+      "related": {
+        "contradiction": 0.6569556593894958,
+        "entailment": 0.20233836770057678,
+        "neutral": 0.14070594310760498
+      }
+    },
+    {
+      "id": "31.compat5",
+      "role": {
+        "contradiction": 0.025964990258216858,
+        "entailment": 0.010383542627096176,
+        "neutral": 0.9636514186859131
+      },
+      "related": {
+        "contradiction": 0.04358622804284096,
+        "entailment": 0.04597020149230957,
+        "neutral": 0.9104436039924622
+      }
+    },
+    {
+      "id": "31.compat6",
+      "role": {
+        "contradiction": 0.22022001445293427,
+        "entailment": 0.10077384859323502,
+        "neutral": 0.6790061593055725
+      },
+      "related": {
+        "contradiction": 0.005632009357213974,
+        "entailment": 0.8433496952056885,
+        "neutral": 0.15101833641529083
+      }
+    },
+    {
+      "id": "31.compat7",
+      "role": {
+        "contradiction": 0.2921566367149353,
+        "entailment": 0.05934825539588928,
+        "neutral": 0.648495078086853
+      },
+      "related": {
+        "contradiction": 0.00531561067327857,
+        "entailment": 0.8880681395530701,
+        "neutral": 0.10661622136831284
+      }
+    },
+    {
+      "id": "31.compat8",
+      "role": {
+        "contradiction": 0.07898134738206863,
+        "entailment": 0.11184274405241013,
+        "neutral": 0.8091759085655212
+      },
+      "related": {
+        "contradiction": 0.060805998742580414,
+        "entailment": 0.4367220103740692,
+        "neutral": 0.5024719834327698
+      }
+    },
+    {
+      "id": "31.compat9",
+      "role": {
+        "contradiction": 0.8433003425598145,
+        "entailment": 0.02072124555706978,
+        "neutral": 0.1359783560037613
+      },
+      "related": {
+        "contradiction": 0.005972706247121096,
+        "entailment": 0.9151662588119507,
+        "neutral": 0.07886108756065369
+      }
+    },
+    {
+      "id": "32.compat0",
+      "role": {
+        "contradiction": 0.38058096170425415,
+        "entailment": 0.03108195960521698,
+        "neutral": 0.5883370637893677
+      },
+      "related": {
+        "contradiction": 0.03191414475440979,
+        "entailment": 0.24113138020038605,
+        "neutral": 0.726954460144043
+      }
+    },
+    {
+      "id": "33.compat0",
+      "role": {
+        "contradiction": 0.7967051863670349,
+        "entailment": 0.030471211299300194,
+        "neutral": 0.17282359302043915
+      },
+      "related": {
+        "contradiction": 0.07691813260316849,
+        "entailment": 0.4655812382698059,
+        "neutral": 0.457500696182251
+      }
+    },
+    {
+      "id": "34.compat0",
+      "role": {
+        "contradiction": 0.9888416528701782,
+        "entailment": 0.0016846777871251106,
+        "neutral": 0.009473579935729504
+      },
+      "related": {
+        "contradiction": 0.7767115831375122,
+        "entailment": 0.07749366015195847,
+        "neutral": 0.14579474925994873
+      }
+    }
+  ]
+}

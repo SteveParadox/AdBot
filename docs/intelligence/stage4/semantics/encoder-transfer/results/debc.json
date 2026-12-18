@@ -1,0 +1,23 @@
+{
+  "model": "debc",
+  "projection_sha256": "1db1cafd6b7ee543da0295d880e672cfb1f7463585ba75d82294554d1de61b9e",
+  "results_sha256": "a325a0b540ce302954c06d0132aa248ebf882fcffdd34a2421ad7c6830782d6d",
+  "n": 828,
+  "input_limit": 160,
+  "totals": {
+    "pairs": 1537,
+    "tokens": 45343,
+    "skipped": 0
+  },
+  "versions": {
+    "ort": "1.22.1",
+    "numpy": "2.2.6",
+    "tokenizers": "0.22.2"
+  },
+  "setup_cpu_s": 4.695003304,
+  "cpu_s": 107.154525749,
+  "wall_s": 141.59435126499739,
+  "rss_kib": 837488,
+  "median_us": 129343.0,
+  "p95_us": 334233
+}

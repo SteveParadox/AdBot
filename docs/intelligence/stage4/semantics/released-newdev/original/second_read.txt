@@ -1,0 +1,20 @@
+# Same author's verification by objective against inventory sorted by name.
+# One symbol per objective with +, -, ? for match, nonmatch, unknown.
+air ? + ? + - + - - - -
+animal - - - - ? + - ? + + +
+capital -- -- ?? ++ +- -- +- -+ -+ -- +- ??
+clay +- ?- -- -+ -+ +- -- -- -- -? ++ -+
+clinic ?? -+ -- -? -+ -- +- -+ +- ?- ++ -- +-
+cycles -+ ?? ?? -- +- -- +- -- -- ++ -+ -+
+film ?? -- -+ +- -- ++ +- ++ ?? -- -- -+
+forge -- -- +- ++ +- -+ +- -+ -+ -- -? -- ??
+foundations +- -+ +- -+ ?? -- -- ++ +- -- -- ??
+grow -+ ?- +- ?? ++ -+ -+ -- -- +- -- ++ --
+homepower -- -- -- ?? ?? -+ -+ ++ -- +- +- ++ --
+languages ?- -- -- -+ +- -- -+ ++ +- -- -- -+ -?
+meter ?? ?? -- +- -- -+ -- -- ++ -+ +- ++
+museum -? +- ?- +- -+ -- -- -- -+ ++ +- --
+payroll + - - ? - - + ? + - +
+wayfind ?? -+ -- -- +- -+ -? +- -- -- ++ -- -+
+webdesk -+ ++ -+ +- -- ?? -- -- +- +- -? -+
+workshops ? ? - - + + - - - + +

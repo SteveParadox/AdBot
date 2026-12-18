@@ -1,0 +1,73 @@
+{
+  "revision": "14601773544e1928790d0a20b9065a041706f090",
+  "policy": "membership-v4.1",
+  "review_policy": "paired-v13",
+  "asset": "membership-v1-596d35055680d64f",
+  "ai_provider": "disabled",
+  "inputs": {
+    "contrasts.json": "7fb0901befb14e560b02c3b50e60d4659e3367fb4429e6800de28e3aee9fec8f"
+  },
+  "limits": {
+    "batch_rows": 64,
+    "pairs": 512,
+    "seconds": 180
+  },
+  "feature_schema": [
+    "assertion",
+    "scope_gap",
+    "denial",
+    "limited_claim",
+    "detail",
+    "promotional",
+    "offering",
+    "function",
+    "role_contradiction",
+    "role_entailment",
+    "role_neutral",
+    "reverse_contradiction",
+    "reverse_entailment",
+    "reverse_neutral",
+    "suffix_contradiction",
+    "suffix_entailment",
+    "suffix_neutral",
+    "focus_contradiction",
+    "focus_entailment",
+    "focus_neutral"
+  ],
+  "source_digests": {
+    "classification": "1e47f4a7c95b8091d17f5d6961cf02a11b58f4c7f27f61b6fd6e3ab475ac23b5",
+    "evidence_roles": "6cbae2fd692247d8a067a35c9947c76c078229e9eaa898f553b3054f72e8b305",
+    "membership": "f1e4d96edd4cbd19b25e376e3cad1fa4d36edac3977cc58310ec51b52ed358ce",
+    "membership_calibration": "906c1b973488307b4763d2ef7c74720d154ac6595d008c74402294432c936f11",
+    "membership_signals": "0cf4d4a0cc97a5a44e10b2110018b8a8fb3717f91098de2ff8a98932feb06e2c",
+    "offline_nli": "4ea603cf4627c88b162ab25b0090a10599241cb056901f4c2e83f197df7490bf",
+    "routing": "b7fda0f7d25593b4960df27981219c38e77dc630905410039c98fcacf0bb1db6"
+  },
+  "python": "3.12.14",
+  "system": [
+    "Linux",
+    "x86_64"
+  ],
+  "packages": {
+    "numpy": "2.2.6",
+    "onnxruntime": "1.22.1",
+    "tokenizers": "0.22.2"
+  },
+  "batches": [
+    {
+      "panel": "attachment",
+      "start": 0,
+      "rows": 60,
+      "wall_s": 17.866,
+      "cpu_s": 14.428,
+      "process_peak_rss_kib_linux": 887120,
+      "asset": "membership-v1-596d35055680d64f",
+      "pairs": 66,
+      "cache_hits": 0,
+      "tokens": 1445,
+      "cpu_ms": 14249,
+      "elapsed_ms": 17619,
+      "unavailable": 0
+    }
+  ]
+}

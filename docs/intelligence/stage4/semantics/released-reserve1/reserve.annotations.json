@@ -1,0 +1,1856 @@
+{
+  "028d36b20600ceac0679": {
+    "catalog": "tilling",
+    "task": "1a230811d8735c71",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "c4b126d1852955e42969": {
+    "catalog": "writing-integrity",
+    "task": "d2d0070cbf98cc41",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "1bbf03f170ee396adab6": {
+    "catalog": "warehouse-shift",
+    "task": "9f0934654856f725",
+    "stratum": "different_label",
+    "mode": "exact_label"
+  },
+  "1d7541ffcd221ddd4eeb": {
+    "catalog": "staff-expenses",
+    "task": "2cccb811cda0fe7b",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "b6e4827b5f8022fb649b": {
+    "catalog": "writing-integrity",
+    "task": "c46cefb328f68c25",
+    "stratum": "exact",
+    "mode": "exact_tag"
+  },
+  "5eaf25c7831914aab9f7": {
+    "catalog": "study-abroad",
+    "task": "2a22895f76364a06",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "c2eac684a79ee4513b76": {
+    "catalog": "welded-joints",
+    "task": "1e83a936b59b8f2c",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "e0916be26aecb40a8779": {
+    "catalog": "warehouse-shift",
+    "task": "9f0934654856f725",
+    "stratum": "different_label",
+    "mode": "exact_label"
+  },
+  "746574a9258cd6baae57": {
+    "catalog": "observatory",
+    "task": "4ba69b887be59a2c",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "b86a469bf6d55e7fd7a7": {
+    "catalog": "brand-office",
+    "task": "3486e2da9886e534",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "02b29bd059ebb955fee2": {
+    "catalog": "cold-room",
+    "task": "c77f7c5bb64d2989",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "dae4d6ba0df1721ca405": {
+    "catalog": "staff-expenses",
+    "task": "2cccb811cda0fe7b",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "d964690d1ddd249a878c": {
+    "catalog": "cold-room",
+    "task": "c77f7c5bb64d2989",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "3241ef0d4a24278795a6": {
+    "catalog": "writing-integrity",
+    "task": "d2d0070cbf98cc41",
+    "stratum": "builder",
+    "mode": "semantic"
+  },
+  "03480c2cc6b4caf27195": {
+    "catalog": "staff-expenses",
+    "task": "2cccb811cda0fe7b",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "07929333660c6d12191c": {
+    "catalog": "writing-integrity",
+    "task": "d2d0070cbf98cc41",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "4d812bb275c0ad9dbfa5": {
+    "catalog": "cold-room",
+    "task": "c77f7c5bb64d2989",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "71cf21d9b96f0adc7794": {
+    "catalog": "staff-expenses",
+    "task": "42e1c648d8df9251",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "56ef83e75a12e80a8910": {
+    "catalog": "warehouse-shift",
+    "task": "6d85fe17f6baf418",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "d78cd0a470f102a5c7e7": {
+    "catalog": "welded-joints",
+    "task": "1e83a936b59b8f2c",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "d29f6a70e26f11baf095": {
+    "catalog": "study-abroad",
+    "task": "2a22895f76364a06",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "6f4bf3cda19926d535cb": {
+    "catalog": "tilling",
+    "task": "b218c939f24df297",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "62353ceec4ff8df09dab": {
+    "catalog": "brand-office",
+    "task": "3486e2da9886e534",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "03ba742296b00ef404aa": {
+    "catalog": "writing-integrity",
+    "task": "d2d0070cbf98cc41",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "91d41ccdddc35c55042a": {
+    "catalog": "observatory",
+    "task": "4ba69b887be59a2c",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "43b671ea0b76147bdfab": {
+    "catalog": "film-post",
+    "task": "077f41bcf2cd23de",
+    "stratum": "builder",
+    "mode": "semantic"
+  },
+  "77891aaf13e2ef693343": {
+    "catalog": "tilling",
+    "task": "b218c939f24df297",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "ec0df7f4529b7be43a6c": {
+    "catalog": "study-abroad",
+    "task": "2a22895f76364a06",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "3828520234100b913906": {
+    "catalog": "staff-expenses",
+    "task": "2cccb811cda0fe7b",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "1a5787755545e480a2b6": {
+    "catalog": "cold-room",
+    "task": "601bfe3d9cab7eb9",
+    "stratum": "mention",
+    "mode": "semantic"
+  },
+  "1bcac4bd07c71a42764d": {
+    "catalog": "cuff",
+    "task": "9798f286e3e5e112",
+    "stratum": "scope",
+    "mode": "semantic"
+  },
+  "9d9584936301b23af043": {
+    "catalog": "tilling",
+    "task": "1a230811d8735c71",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "e7c167bba89a4c587902": {
+    "catalog": "cuff",
+    "task": "9798f286e3e5e112",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "8b84b4c29705a777409a": {
+    "catalog": "charger",
+    "task": "930b13139452c0ac",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "df375db562d4571a0e29": {
+    "catalog": "warehouse-shift",
+    "task": "9f0934654856f725",
+    "stratum": "exact",
+    "mode": "exact_label"
+  },
+  "b59fb669f96d4279a2e9": {
+    "catalog": "warehouse-shift",
+    "task": "9f0934654856f725",
+    "stratum": "exact",
+    "mode": "exact_label"
+  },
+  "24b9b74fdb9dccd8cdae": {
+    "catalog": "charger",
+    "task": "930b13139452c0ac",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "7d4d8df62e0b42369fb3": {
+    "catalog": "tilling",
+    "task": "1a230811d8735c71",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "d2c356b800828a335520": {
+    "catalog": "premises",
+    "task": "aa0ffe005b3ffc45",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "b658f682948ddc455471": {
+    "catalog": "staff-expenses",
+    "task": "2cccb811cda0fe7b",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "d2af106653e070a60bae": {
+    "catalog": "writing-integrity",
+    "task": "d2d0070cbf98cc41",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "78745ba73b767fe3ff4b": {
+    "catalog": "tilling",
+    "task": "1a230811d8735c71",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "cc59951a3ce2497ccc21": {
+    "catalog": "charger",
+    "task": "930b13139452c0ac",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "aa775d06d1a385f65736": {
+    "catalog": "tilling",
+    "task": "1a230811d8735c71",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "1c58aa21a5df59706ba8": {
+    "catalog": "welded-joints",
+    "task": "1e83a936b59b8f2c",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "7310cc5909fcd409eddd": {
+    "catalog": "cycle-hire",
+    "task": "3a2379891edb1eb8",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "1a65b41341e0e1ffd346": {
+    "catalog": "reading-interface",
+    "task": "b497bec26ac6b2f7",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "66d10c4a6365adb5ba12": {
+    "catalog": "reading-interface",
+    "task": "b497bec26ac6b2f7",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "d03346319019ddb0c728": {
+    "catalog": "film-post",
+    "task": "077f41bcf2cd23de",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "3e45e4bb87e4676c2e96": {
+    "catalog": "tilling",
+    "task": "1a230811d8735c71",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "e64b318af907e3015a26": {
+    "catalog": "film-post",
+    "task": "077f41bcf2cd23de",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "be62e04489b7b0896ee6": {
+    "catalog": "staff-expenses",
+    "task": "2cccb811cda0fe7b",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "23c1e3fddd0c66df0dc7": {
+    "catalog": "study-abroad",
+    "task": "2a22895f76364a06",
+    "stratum": "scope",
+    "mode": "semantic"
+  },
+  "3f34c4b2be5646012920": {
+    "catalog": "storm-alert",
+    "task": "6385524c415d0298",
+    "stratum": "scope",
+    "mode": "semantic"
+  },
+  "2a30de53b75a67d8558f": {
+    "catalog": "welded-joints",
+    "task": "1e83a936b59b8f2c",
+    "stratum": "conflict",
+    "mode": "semantic"
+  },
+  "9d454dd410cfb1a6d623": {
+    "catalog": "welded-joints",
+    "task": "1e83a936b59b8f2c",
+    "stratum": "builder",
+    "mode": "semantic"
+  },
+  "7647b1b6fbf015692abf": {
+    "catalog": "warehouse-shift",
+    "task": "6d85fe17f6baf418",
+    "stratum": "scope",
+    "mode": "semantic"
+  },
+  "cdec4d0bcabe25c00886": {
+    "catalog": "study-abroad",
+    "task": "2a22895f76364a06",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "8c43fcc0b4a86b64c408": {
+    "catalog": "writing-integrity",
+    "task": "c46cefb328f68c25",
+    "stratum": "exact",
+    "mode": "exact_tag"
+  },
+  "393f4dc6f47c3e1aa589": {
+    "catalog": "staff-expenses",
+    "task": "42e1c648d8df9251",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "9f8602b70f3bc9d4a6fd": {
+    "catalog": "cold-room",
+    "task": "601bfe3d9cab7eb9",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "f17d420e8a1a1c514769": {
+    "catalog": "tilling",
+    "task": "b218c939f24df297",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "58846434898887868601": {
+    "catalog": "tilling",
+    "task": "1a230811d8735c71",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "2945825487dd72e17a3e": {
+    "catalog": "warehouse-shift",
+    "task": "6d85fe17f6baf418",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "0efdaa654deb4f454466": {
+    "catalog": "writing-integrity",
+    "task": "c46cefb328f68c25",
+    "stratum": "different_label",
+    "mode": "exact_tag"
+  },
+  "8cdc954d89eaef35d39a": {
+    "catalog": "warehouse-shift",
+    "task": "6d85fe17f6baf418",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "0499f1ec1b175caac3eb": {
+    "catalog": "brand-office",
+    "task": "3486e2da9886e534",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "ab60403ece62b60a9f23": {
+    "catalog": "storm-alert",
+    "task": "6385524c415d0298",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "9c26b5610f8028164a58": {
+    "catalog": "warehouse-shift",
+    "task": "6d85fe17f6baf418",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "718018c8fddd0908d385": {
+    "catalog": "study-abroad",
+    "task": "2a22895f76364a06",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "7b6b6b4c3f98dfae98e1": {
+    "catalog": "writing-integrity",
+    "task": "c46cefb328f68c25",
+    "stratum": "exact",
+    "mode": "exact_tag"
+  },
+  "66ecab6dfde0e60d99bd": {
+    "catalog": "charger",
+    "task": "930b13139452c0ac",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "bc570d498dfe4701650d": {
+    "catalog": "observatory",
+    "task": "4ba69b887be59a2c",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "0167d5f52147f59c5a5a": {
+    "catalog": "staff-expenses",
+    "task": "2cccb811cda0fe7b",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "e49f67daa57e81063759": {
+    "catalog": "rotor-check",
+    "task": "2b0c4fcc686cc4b0",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "759c08fc81626df52d83": {
+    "catalog": "cleaning-aisle",
+    "task": "37f1ef8f0655f52c",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "7b0febb2285252ffac6a": {
+    "catalog": "staff-expenses",
+    "task": "42e1c648d8df9251",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "1d0fa778e982c91a752b": {
+    "catalog": "writing-integrity",
+    "task": "c46cefb328f68c25",
+    "stratum": "exact",
+    "mode": "exact_tag"
+  },
+  "5647d5fb081a7b5d62c0": {
+    "catalog": "staff-expenses",
+    "task": "2cccb811cda0fe7b",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "fa5f1be0493e1a2b91cb": {
+    "catalog": "cold-room",
+    "task": "c77f7c5bb64d2989",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "3e68c7f45aae93efbfa1": {
+    "catalog": "writing-integrity",
+    "task": "d2d0070cbf98cc41",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "8af82bad866d455b0894": {
+    "catalog": "writing-integrity",
+    "task": "d2d0070cbf98cc41",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "311936d30d409048bf7a": {
+    "catalog": "tilling",
+    "task": "b218c939f24df297",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "6a3eb58792bf8f5c9af4": {
+    "catalog": "cold-room",
+    "task": "c77f7c5bb64d2989",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "f41b0c7e03cf430a4190": {
+    "catalog": "cycle-hire",
+    "task": "3a2379891edb1eb8",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "05c6f1be13ff96b27ba6": {
+    "catalog": "cold-room",
+    "task": "601bfe3d9cab7eb9",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "7ff8497344be2cc06e90": {
+    "catalog": "welded-joints",
+    "task": "1e83a936b59b8f2c",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "8d852cdf6497bc6eddcc": {
+    "catalog": "brand-office",
+    "task": "3486e2da9886e534",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "1d906442904beed5dd25": {
+    "catalog": "cycle-hire",
+    "task": "3a2379891edb1eb8",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "71041a3cc9eb626fabda": {
+    "catalog": "cold-room",
+    "task": "601bfe3d9cab7eb9",
+    "stratum": "scope",
+    "mode": "semantic"
+  },
+  "b7764963c2f4fea1937d": {
+    "catalog": "study-abroad",
+    "task": "2a22895f76364a06",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "60764564015d62577cb0": {
+    "catalog": "tilling",
+    "task": "b218c939f24df297",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "1b4d9870bb9c8e35ab25": {
+    "catalog": "tilling",
+    "task": "b218c939f24df297",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "15eb7e10d6395f6dcbd6": {
+    "catalog": "cuff",
+    "task": "9798f286e3e5e112",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "2e74b4c3e9f6449f7a81": {
+    "catalog": "observatory",
+    "task": "4ba69b887be59a2c",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "7a7d958c25d0c2f9debf": {
+    "catalog": "brand-office",
+    "task": "3486e2da9886e534",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "b998eb48e5a2d5c091f2": {
+    "catalog": "cycle-hire",
+    "task": "3a2379891edb1eb8",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "bc82e8ca8834c55d9bf8": {
+    "catalog": "cold-room",
+    "task": "601bfe3d9cab7eb9",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "693bff00f1a98b18d9b8": {
+    "catalog": "writing-integrity",
+    "task": "c46cefb328f68c25",
+    "stratum": "exact",
+    "mode": "exact_tag"
+  },
+  "f47a5f4670336e281dc1": {
+    "catalog": "warehouse-shift",
+    "task": "9f0934654856f725",
+    "stratum": "different_label",
+    "mode": "exact_label"
+  },
+  "ac153415246c870d8637": {
+    "catalog": "warehouse-shift",
+    "task": "9f0934654856f725",
+    "stratum": "exact",
+    "mode": "exact_label"
+  },
+  "bfd2b09c0e6c97ae8405": {
+    "catalog": "film-post",
+    "task": "077f41bcf2cd23de",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "1ddf5af8eb94c67fdcd5": {
+    "catalog": "warehouse-shift",
+    "task": "9f0934654856f725",
+    "stratum": "exact",
+    "mode": "exact_label"
+  },
+  "aac93e22577c6fda33d0": {
+    "catalog": "cold-room",
+    "task": "c77f7c5bb64d2989",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "27886a20777645f74e3d": {
+    "catalog": "staff-expenses",
+    "task": "42e1c648d8df9251",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "0480b85bd0793a21aa15": {
+    "catalog": "reading-interface",
+    "task": "b497bec26ac6b2f7",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "19afb71fc4bced909da9": {
+    "catalog": "cleaning-aisle",
+    "task": "37f1ef8f0655f52c",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "c1910250bf412d1950af": {
+    "catalog": "staff-expenses",
+    "task": "42e1c648d8df9251",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "fa64f4b2db5d5d0ae78b": {
+    "catalog": "tilling",
+    "task": "1a230811d8735c71",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "ddd50c89fac34acd9e63": {
+    "catalog": "observatory",
+    "task": "4ba69b887be59a2c",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "bc7e2df9aa7f0d944646": {
+    "catalog": "tilling",
+    "task": "1a230811d8735c71",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "76b3d1cf0cd7af73e1db": {
+    "catalog": "staff-expenses",
+    "task": "42e1c648d8df9251",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "7888626ab6c6c3342dc9": {
+    "catalog": "welded-joints",
+    "task": "1e83a936b59b8f2c",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "1cae3bc822fc77bee4a6": {
+    "catalog": "warehouse-shift",
+    "task": "9f0934654856f725",
+    "stratum": "different_label",
+    "mode": "exact_label"
+  },
+  "9c50fbcecceb3144c4a4": {
+    "catalog": "brand-office",
+    "task": "3486e2da9886e534",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "0e2b2b236b23d08d5d85": {
+    "catalog": "cleaning-aisle",
+    "task": "37f1ef8f0655f52c",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "f324b4e8e8276b5745e7": {
+    "catalog": "tilling",
+    "task": "1a230811d8735c71",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "a014fd38670e112dd7dd": {
+    "catalog": "warehouse-shift",
+    "task": "6d85fe17f6baf418",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "4a1afccbac865e56b483": {
+    "catalog": "premises",
+    "task": "aa0ffe005b3ffc45",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "87a8a88b9035d69d05b1": {
+    "catalog": "welded-joints",
+    "task": "1e83a936b59b8f2c",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "128aa1e34f255c3633ed": {
+    "catalog": "welded-joints",
+    "task": "1e83a936b59b8f2c",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "6513fa9d8c883fb2cf8b": {
+    "catalog": "warehouse-shift",
+    "task": "6d85fe17f6baf418",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "9a1b5559a8d259382c0a": {
+    "catalog": "writing-integrity",
+    "task": "d2d0070cbf98cc41",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "188fdfe8f2af33b86862": {
+    "catalog": "rotor-check",
+    "task": "2b0c4fcc686cc4b0",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "fed0de56ff2309c1d194": {
+    "catalog": "tilling",
+    "task": "1a230811d8735c71",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "7c8272813c9b31eb71e1": {
+    "catalog": "staff-expenses",
+    "task": "42e1c648d8df9251",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "a8cd773fca81a27747fc": {
+    "catalog": "storm-alert",
+    "task": "6385524c415d0298",
+    "stratum": "conflict",
+    "mode": "semantic"
+  },
+  "f189b969dd7fe853107e": {
+    "catalog": "warehouse-shift",
+    "task": "9f0934654856f725",
+    "stratum": "exact",
+    "mode": "exact_label"
+  },
+  "0080c22f6782b557f663": {
+    "catalog": "premises",
+    "task": "aa0ffe005b3ffc45",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "78ca96915197dcbf5353": {
+    "catalog": "cycle-hire",
+    "task": "3a2379891edb1eb8",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "6c76b85b4693ba7b4242": {
+    "catalog": "cleaning-aisle",
+    "task": "37f1ef8f0655f52c",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "dbabd96514fd09e6b382": {
+    "catalog": "cleaning-aisle",
+    "task": "37f1ef8f0655f52c",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "dc565214fa8cec9965a8": {
+    "catalog": "tilling",
+    "task": "b218c939f24df297",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "eeb01a591afb247a7467": {
+    "catalog": "observatory",
+    "task": "4ba69b887be59a2c",
+    "stratum": "scope",
+    "mode": "semantic"
+  },
+  "ae12af4bcd054801d2eb": {
+    "catalog": "cold-room",
+    "task": "601bfe3d9cab7eb9",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "21b7e02bd21ff94e6448": {
+    "catalog": "film-post",
+    "task": "077f41bcf2cd23de",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "b7958d6cf9f3827908d8": {
+    "catalog": "rotor-check",
+    "task": "2b0c4fcc686cc4b0",
+    "stratum": "builder",
+    "mode": "semantic"
+  },
+  "c485ff035b2b7fe7038b": {
+    "catalog": "film-post",
+    "task": "077f41bcf2cd23de",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "ffed38c5376b5d26187e": {
+    "catalog": "reading-interface",
+    "task": "b497bec26ac6b2f7",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "d4f7b07baf1ead988cb4": {
+    "catalog": "cold-room",
+    "task": "601bfe3d9cab7eb9",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "06673b0d09b6ff9ed8e0": {
+    "catalog": "study-abroad",
+    "task": "2a22895f76364a06",
+    "stratum": "builder",
+    "mode": "semantic"
+  },
+  "abe1f286f843b5fe3317": {
+    "catalog": "writing-integrity",
+    "task": "d2d0070cbf98cc41",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "b537a34110af8dfed3f8": {
+    "catalog": "cleaning-aisle",
+    "task": "37f1ef8f0655f52c",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "870e41d5ac7065858283": {
+    "catalog": "rotor-check",
+    "task": "2b0c4fcc686cc4b0",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "f081bff08b67ad248750": {
+    "catalog": "tilling",
+    "task": "b218c939f24df297",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "4f49cdd8b164877275f8": {
+    "catalog": "charger",
+    "task": "930b13139452c0ac",
+    "stratum": "record_type",
+    "mode": "semantic"
+  },
+  "9a859d5837a074ed4402": {
+    "catalog": "staff-expenses",
+    "task": "42e1c648d8df9251",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "34f2f2b6edebcebba09e": {
+    "catalog": "rotor-check",
+    "task": "2b0c4fcc686cc4b0",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "302f2b6ed8f331fb54ae": {
+    "catalog": "cycle-hire",
+    "task": "3a2379891edb1eb8",
+    "stratum": "generic_control",
+    "mode": "semantic"
+  },
+  "8e9190038eb56c0c31ce": {
+    "catalog": "film-post",
+    "task": "077f41bcf2cd23de",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "75f47831f5033a703c45": {
+    "catalog": "premises",
+    "task": "aa0ffe005b3ffc45",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "1c94f7813cef1f227176": {
+    "catalog": "storm-alert",
+    "task": "6385524c415d0298",
+    "stratum": "mention",
+    "mode": "semantic"
+  },
+  "64a4adf45416b4a96662": {
+    "catalog": "charger",
+    "task": "930b13139452c0ac",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "628ac2f11506b65cc963": {
+    "catalog": "writing-integrity",
+    "task": "c46cefb328f68c25",
+    "stratum": "different_label",
+    "mode": "exact_tag"
+  },
+  "e52a4d2ebfe284ddcc4f": {
+    "catalog": "warehouse-shift",
+    "task": "6d85fe17f6baf418",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "06f7c027391c874d69fb": {
+    "catalog": "tilling",
+    "task": "1a230811d8735c71",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "26a6c027c4bc9cb5bfee": {
+    "catalog": "brand-office",
+    "task": "3486e2da9886e534",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "6633c409505122456844": {
+    "catalog": "observatory",
+    "task": "4ba69b887be59a2c",
+    "stratum": "builder",
+    "mode": "semantic"
+  },
+  "5dae898ac6cbd74dc1c6": {
+    "catalog": "reading-interface",
+    "task": "b497bec26ac6b2f7",
+    "stratum": "builder",
+    "mode": "semantic"
+  },
+  "9425233bc41397d1421b": {
+    "catalog": "staff-expenses",
+    "task": "2cccb811cda0fe7b",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "66faf4187e847ec6bd4f": {
+    "catalog": "staff-expenses",
+    "task": "2cccb811cda0fe7b",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "63f60dd5b1739d150a6e": {
+    "catalog": "rotor-check",
+    "task": "2b0c4fcc686cc4b0",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "1781a7b0c282beacca61": {
+    "catalog": "reading-interface",
+    "task": "b497bec26ac6b2f7",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "3732543ff06040aaf397": {
+    "catalog": "cuff",
+    "task": "9798f286e3e5e112",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "0e28cc23882ec0cf6ee9": {
+    "catalog": "study-abroad",
+    "task": "2a22895f76364a06",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "55005a01f0d08ea334fc": {
+    "catalog": "staff-expenses",
+    "task": "42e1c648d8df9251",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "7c94a9b1bee1f41eddf3": {
+    "catalog": "cuff",
+    "task": "9798f286e3e5e112",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "020d318c9bb1f69fc39f": {
+    "catalog": "reading-interface",
+    "task": "b497bec26ac6b2f7",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "35d782bf4bfe2ebf86cd": {
+    "catalog": "observatory",
+    "task": "4ba69b887be59a2c",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "7a636f5d299ddffd3a75": {
+    "catalog": "cold-room",
+    "task": "601bfe3d9cab7eb9",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "f45821d3406f4570fd48": {
+    "catalog": "premises",
+    "task": "aa0ffe005b3ffc45",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "2cca9d682dab676c4e28": {
+    "catalog": "rotor-check",
+    "task": "2b0c4fcc686cc4b0",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "15af6572a5679146d8c5": {
+    "catalog": "cleaning-aisle",
+    "task": "37f1ef8f0655f52c",
+    "stratum": "generic_control",
+    "mode": "semantic"
+  },
+  "eead029555d6093f323e": {
+    "catalog": "brand-office",
+    "task": "3486e2da9886e534",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "4f86051c6f18ee53a933": {
+    "catalog": "writing-integrity",
+    "task": "c46cefb328f68c25",
+    "stratum": "different_label",
+    "mode": "exact_tag"
+  },
+  "ce1963047c5cb02799b6": {
+    "catalog": "film-post",
+    "task": "077f41bcf2cd23de",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "9b6711757f1a75e4be27": {
+    "catalog": "tilling",
+    "task": "1a230811d8735c71",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "dfe6bb118db8fda2b169": {
+    "catalog": "charger",
+    "task": "930b13139452c0ac",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "4130f63154e849c64e79": {
+    "catalog": "writing-integrity",
+    "task": "c46cefb328f68c25",
+    "stratum": "exact",
+    "mode": "exact_tag"
+  },
+  "e46a28b8e7d05d984ac8": {
+    "catalog": "cold-room",
+    "task": "c77f7c5bb64d2989",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "859fced653978f70a2c7": {
+    "catalog": "study-abroad",
+    "task": "2a22895f76364a06",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "16dc35ee3e58a94b3329": {
+    "catalog": "premises",
+    "task": "aa0ffe005b3ffc45",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "29947ed43b119f61742a": {
+    "catalog": "cycle-hire",
+    "task": "3a2379891edb1eb8",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "d4dd3d88e5f1665bb78d": {
+    "catalog": "cleaning-aisle",
+    "task": "37f1ef8f0655f52c",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "2d35c633d70874d74133": {
+    "catalog": "premises",
+    "task": "aa0ffe005b3ffc45",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "de077243b0db99ee2352": {
+    "catalog": "observatory",
+    "task": "4ba69b887be59a2c",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "47e3a0fd3a1d854fd44f": {
+    "catalog": "storm-alert",
+    "task": "6385524c415d0298",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "7eb89a94734855b01a93": {
+    "catalog": "cold-room",
+    "task": "c77f7c5bb64d2989",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "aac1ffb3d6a281d50f23": {
+    "catalog": "rotor-check",
+    "task": "2b0c4fcc686cc4b0",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "e8dce83a37abd130edfd": {
+    "catalog": "storm-alert",
+    "task": "6385524c415d0298",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "338fb13e6771c86e1e48": {
+    "catalog": "charger",
+    "task": "930b13139452c0ac",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "5b26ebc619d0a9e87bae": {
+    "catalog": "brand-office",
+    "task": "3486e2da9886e534",
+    "stratum": "conflict",
+    "mode": "semantic"
+  },
+  "1849517884acfe0ac40a": {
+    "catalog": "warehouse-shift",
+    "task": "6d85fe17f6baf418",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "5b8af81f664a79634a55": {
+    "catalog": "cold-room",
+    "task": "601bfe3d9cab7eb9",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "24a8be087e642f1ed06a": {
+    "catalog": "cold-room",
+    "task": "c77f7c5bb64d2989",
+    "stratum": "scope",
+    "mode": "semantic"
+  },
+  "13fc9fad2ddb366e5469": {
+    "catalog": "premises",
+    "task": "aa0ffe005b3ffc45",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "938ad9b50025661d7cc9": {
+    "catalog": "film-post",
+    "task": "077f41bcf2cd23de",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "9c36e14a6816f2a8cf36": {
+    "catalog": "writing-integrity",
+    "task": "c46cefb328f68c25",
+    "stratum": "exact",
+    "mode": "exact_tag"
+  },
+  "a194af1c6fd4ac78fb60": {
+    "catalog": "cuff",
+    "task": "9798f286e3e5e112",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "8c696972c87ab3fa6a9d": {
+    "catalog": "warehouse-shift",
+    "task": "9f0934654856f725",
+    "stratum": "exact",
+    "mode": "exact_label"
+  },
+  "4f41e314a1436e4ecfa1": {
+    "catalog": "tilling",
+    "task": "b218c939f24df297",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "a28facef60b6889370b3": {
+    "catalog": "charger",
+    "task": "930b13139452c0ac",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "8b68c79d19cfb70d5af4": {
+    "catalog": "cuff",
+    "task": "9798f286e3e5e112",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "3a50e9c33e3dc80ba538": {
+    "catalog": "cold-room",
+    "task": "c77f7c5bb64d2989",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "01c1da0adb9eae72d76d": {
+    "catalog": "brand-office",
+    "task": "3486e2da9886e534",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "df7a7afe1c291b4ba44a": {
+    "catalog": "film-post",
+    "task": "077f41bcf2cd23de",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "7d2e4ccdbcbdedd27941": {
+    "catalog": "cycle-hire",
+    "task": "3a2379891edb1eb8",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "011af898f842ecbf4874": {
+    "catalog": "welded-joints",
+    "task": "1e83a936b59b8f2c",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "0ed17de52d4780fe38e2": {
+    "catalog": "storm-alert",
+    "task": "6385524c415d0298",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "3339793a00171c082422": {
+    "catalog": "observatory",
+    "task": "4ba69b887be59a2c",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "b749175ab5890cf348e8": {
+    "catalog": "storm-alert",
+    "task": "6385524c415d0298",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "93e74b637595e952e139": {
+    "catalog": "welded-joints",
+    "task": "1e83a936b59b8f2c",
+    "stratum": "generic_control",
+    "mode": "semantic"
+  },
+  "e4ad2e2a9d2c7007bfb0": {
+    "catalog": "cuff",
+    "task": "9798f286e3e5e112",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "94ad4fbf00e49c76a6be": {
+    "catalog": "reading-interface",
+    "task": "b497bec26ac6b2f7",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "ea3666bc82fbb922e40f": {
+    "catalog": "staff-expenses",
+    "task": "42e1c648d8df9251",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "e82934dc3306db91de7f": {
+    "catalog": "welded-joints",
+    "task": "1e83a936b59b8f2c",
+    "stratum": "mention",
+    "mode": "semantic"
+  },
+  "56ff57d66ddf1b54a39f": {
+    "catalog": "premises",
+    "task": "aa0ffe005b3ffc45",
+    "stratum": "scope",
+    "mode": "semantic"
+  },
+  "50706489051fd8a5c5a2": {
+    "catalog": "rotor-check",
+    "task": "2b0c4fcc686cc4b0",
+    "stratum": "scope",
+    "mode": "semantic"
+  },
+  "455d2544a6dfebdec5a4": {
+    "catalog": "cuff",
+    "task": "9798f286e3e5e112",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "807cd654dd4f7d2f0cbc": {
+    "catalog": "storm-alert",
+    "task": "6385524c415d0298",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "68061bee4916a2320303": {
+    "catalog": "staff-expenses",
+    "task": "42e1c648d8df9251",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "4613d55bff746735ab14": {
+    "catalog": "brand-office",
+    "task": "3486e2da9886e534",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "7be329f81b0c12330625": {
+    "catalog": "premises",
+    "task": "aa0ffe005b3ffc45",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "b1efaf3ec49128573338": {
+    "catalog": "cold-room",
+    "task": "601bfe3d9cab7eb9",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "f15e86b408d6926adf1e": {
+    "catalog": "reading-interface",
+    "task": "b497bec26ac6b2f7",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "472a6c2783493fb529ab": {
+    "catalog": "warehouse-shift",
+    "task": "6d85fe17f6baf418",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "2e2e466b2f4b5ae77221": {
+    "catalog": "staff-expenses",
+    "task": "2cccb811cda0fe7b",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "d550ecece189f6e87f58": {
+    "catalog": "tilling",
+    "task": "b218c939f24df297",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "a2f0d82444e9ed02da8a": {
+    "catalog": "staff-expenses",
+    "task": "42e1c648d8df9251",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "ae7780287509ed3acf88": {
+    "catalog": "writing-integrity",
+    "task": "c46cefb328f68c25",
+    "stratum": "different_label",
+    "mode": "exact_tag"
+  },
+  "a90c4549361dae1c13bb": {
+    "catalog": "cleaning-aisle",
+    "task": "37f1ef8f0655f52c",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "98eb32633f55d716fa3e": {
+    "catalog": "cold-room",
+    "task": "601bfe3d9cab7eb9",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "e534915b55cf323fe96d": {
+    "catalog": "cleaning-aisle",
+    "task": "37f1ef8f0655f52c",
+    "stratum": "misleading_label",
+    "mode": "semantic"
+  },
+  "6671a05c8cb6aa2515cf": {
+    "catalog": "staff-expenses",
+    "task": "2cccb811cda0fe7b",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "2f5951ae90ac6d707b80": {
+    "catalog": "cycle-hire",
+    "task": "3a2379891edb1eb8",
+    "stratum": "mention",
+    "mode": "semantic"
+  },
+  "8ce59d6b1cbca6101a1d": {
+    "catalog": "writing-integrity",
+    "task": "d2d0070cbf98cc41",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "5da3270e2352bd8e72f1": {
+    "catalog": "rotor-check",
+    "task": "2b0c4fcc686cc4b0",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "76f4b9825f319fb64042": {
+    "catalog": "staff-expenses",
+    "task": "42e1c648d8df9251",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "350763bf47fa4afbb979": {
+    "catalog": "film-post",
+    "task": "077f41bcf2cd23de",
+    "stratum": "conflict",
+    "mode": "semantic"
+  },
+  "321f91f582957eac051b": {
+    "catalog": "tilling",
+    "task": "b218c939f24df297",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "b9c7b2786fdd0b96c099": {
+    "catalog": "charger",
+    "task": "930b13139452c0ac",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "c650177901f831774e60": {
+    "catalog": "cold-room",
+    "task": "601bfe3d9cab7eb9",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "a3ca247f5ebd3fc313ae": {
+    "catalog": "tilling",
+    "task": "b218c939f24df297",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "2bb481ac8d6b611bfc49": {
+    "catalog": "cuff",
+    "task": "9798f286e3e5e112",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "b037e781d66cfd21b4e0": {
+    "catalog": "warehouse-shift",
+    "task": "9f0934654856f725",
+    "stratum": "different_label",
+    "mode": "exact_label"
+  },
+  "4818829f35b40eab7098": {
+    "catalog": "cold-room",
+    "task": "c77f7c5bb64d2989",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "64942af2b0c89fd2f888": {
+    "catalog": "charger",
+    "task": "930b13139452c0ac",
+    "stratum": "record_type",
+    "mode": "semantic"
+  },
+  "144556988fbd92e44bfe": {
+    "catalog": "welded-joints",
+    "task": "1e83a936b59b8f2c",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "d4708478c3d4a1d7bca8": {
+    "catalog": "cycle-hire",
+    "task": "3a2379891edb1eb8",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "2ccc113078e13fca10fa": {
+    "catalog": "reading-interface",
+    "task": "b497bec26ac6b2f7",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "9b7b75f24f0a39f9d2fc": {
+    "catalog": "warehouse-shift",
+    "task": "6d85fe17f6baf418",
+    "stratum": "scope",
+    "mode": "semantic"
+  },
+  "1d2236751aeb0197689e": {
+    "catalog": "cold-room",
+    "task": "601bfe3d9cab7eb9",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "ee7c2202e77f9d049c1e": {
+    "catalog": "film-post",
+    "task": "077f41bcf2cd23de",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "61399eb54eb39a85014c": {
+    "catalog": "reading-interface",
+    "task": "b497bec26ac6b2f7",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "2ff1f12dc2941ccac95d": {
+    "catalog": "rotor-check",
+    "task": "2b0c4fcc686cc4b0",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "75836d145dc558bdcc1a": {
+    "catalog": "writing-integrity",
+    "task": "d2d0070cbf98cc41",
+    "stratum": "conflict",
+    "mode": "semantic"
+  },
+  "4585a38ef741a4f879ff": {
+    "catalog": "cold-room",
+    "task": "601bfe3d9cab7eb9",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "9a1e341fcb3785b54f73": {
+    "catalog": "cold-room",
+    "task": "c77f7c5bb64d2989",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "813346023178ce6527a9": {
+    "catalog": "staff-expenses",
+    "task": "2cccb811cda0fe7b",
+    "stratum": "mention",
+    "mode": "semantic"
+  },
+  "6d3f2309ef0525cab2fc": {
+    "catalog": "study-abroad",
+    "task": "2a22895f76364a06",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "67774938dd696732c649": {
+    "catalog": "cold-room",
+    "task": "601bfe3d9cab7eb9",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "bafc6cf29c2c8a6a4ebf": {
+    "catalog": "brand-office",
+    "task": "3486e2da9886e534",
+    "stratum": "mention",
+    "mode": "semantic"
+  },
+  "e5f172cd7106b50c971d": {
+    "catalog": "tilling",
+    "task": "b218c939f24df297",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "6d41985e15c3618dc8d1": {
+    "catalog": "warehouse-shift",
+    "task": "6d85fe17f6baf418",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "e8c5a04be2177522b5a3": {
+    "catalog": "cuff",
+    "task": "9798f286e3e5e112",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "7efb899a2838c898b67e": {
+    "catalog": "reading-interface",
+    "task": "b497bec26ac6b2f7",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "778b61acb4a8ff3f3406": {
+    "catalog": "cold-room",
+    "task": "c77f7c5bb64d2989",
+    "stratum": "mention",
+    "mode": "semantic"
+  },
+  "73cd89a73ed8835b0936": {
+    "catalog": "storm-alert",
+    "task": "6385524c415d0298",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "2ec511f0747bee4eee50": {
+    "catalog": "storm-alert",
+    "task": "6385524c415d0298",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "4cfafffb96cd002655c5": {
+    "catalog": "tilling",
+    "task": "b218c939f24df297",
+    "stratum": "conflict",
+    "mode": "semantic"
+  },
+  "4cd016ec1bb5dde77089": {
+    "catalog": "cycle-hire",
+    "task": "3a2379891edb1eb8",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "5e0a666fccd5de47c217": {
+    "catalog": "charger",
+    "task": "930b13139452c0ac",
+    "stratum": "scope",
+    "mode": "semantic"
+  },
+  "d167b3050e2b5c85dbc7": {
+    "catalog": "tilling",
+    "task": "b218c939f24df297",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "f8f155873ca5627bb832": {
+    "catalog": "cleaning-aisle",
+    "task": "37f1ef8f0655f52c",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "e41675ce51f9199d888c": {
+    "catalog": "staff-expenses",
+    "task": "2cccb811cda0fe7b",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "58c5e4d167510a1ae674": {
+    "catalog": "staff-expenses",
+    "task": "2cccb811cda0fe7b",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "ab9d7f5bc0cd2678f6bd": {
+    "catalog": "writing-integrity",
+    "task": "c46cefb328f68c25",
+    "stratum": "exact",
+    "mode": "exact_tag"
+  },
+  "c31a3b01aeaf7f8177be": {
+    "catalog": "study-abroad",
+    "task": "2a22895f76364a06",
+    "stratum": "mention",
+    "mode": "semantic"
+  },
+  "8f048003bb46ca9a7709": {
+    "catalog": "cycle-hire",
+    "task": "3a2379891edb1eb8",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "dfc25a7ae12853fa3f6b": {
+    "catalog": "writing-integrity",
+    "task": "c46cefb328f68c25",
+    "stratum": "different_label",
+    "mode": "exact_tag"
+  },
+  "124057b5cffd8c099a14": {
+    "catalog": "tilling",
+    "task": "1a230811d8735c71",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "c72a999c5a1f36777f0e": {
+    "catalog": "cold-room",
+    "task": "c77f7c5bb64d2989",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "731b675563c5c5a77f7c": {
+    "catalog": "charger",
+    "task": "930b13139452c0ac",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "8f05eb6714b8b38a2963": {
+    "catalog": "tilling",
+    "task": "b218c939f24df297",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "186fcadc853dc447f123": {
+    "catalog": "cold-room",
+    "task": "601bfe3d9cab7eb9",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "ac8c9876fafcc749415b": {
+    "catalog": "film-post",
+    "task": "077f41bcf2cd23de",
+    "stratum": "generic_control",
+    "mode": "semantic"
+  },
+  "d10866db593a4c62a98f": {
+    "catalog": "brand-office",
+    "task": "3486e2da9886e534",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "d2aa747b48157ff54e28": {
+    "catalog": "cleaning-aisle",
+    "task": "37f1ef8f0655f52c",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "931f60b0aee37117e4b0": {
+    "catalog": "storm-alert",
+    "task": "6385524c415d0298",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "755e85950629eed47e2c": {
+    "catalog": "storm-alert",
+    "task": "6385524c415d0298",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "42b10ad9fbe324bb965e": {
+    "catalog": "warehouse-shift",
+    "task": "9f0934654856f725",
+    "stratum": "exact",
+    "mode": "exact_label"
+  },
+  "b2ea6878098e11c66d7a": {
+    "catalog": "writing-integrity",
+    "task": "d2d0070cbf98cc41",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "888c2855e867235f8513": {
+    "catalog": "observatory",
+    "task": "4ba69b887be59a2c",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "b988d2ead2747da7f909": {
+    "catalog": "rotor-check",
+    "task": "2b0c4fcc686cc4b0",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "81393572c50d171146d3": {
+    "catalog": "staff-expenses",
+    "task": "42e1c648d8df9251",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "f12a6eeb6e0642eac4b7": {
+    "catalog": "writing-integrity",
+    "task": "d2d0070cbf98cc41",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "03c32d91efb2501659a7": {
+    "catalog": "observatory",
+    "task": "4ba69b887be59a2c",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "659c12ec05520ea0516c": {
+    "catalog": "premises",
+    "task": "aa0ffe005b3ffc45",
+    "stratum": "mention",
+    "mode": "semantic"
+  },
+  "c5a04223a2e92d4bf096": {
+    "catalog": "staff-expenses",
+    "task": "42e1c648d8df9251",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "837f4dcbb4034329cb3f": {
+    "catalog": "film-post",
+    "task": "077f41bcf2cd23de",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "34f6eb89f0dc45e1866a": {
+    "catalog": "cold-room",
+    "task": "c77f7c5bb64d2989",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "d5182829b163e8fb604c": {
+    "catalog": "staff-expenses",
+    "task": "2cccb811cda0fe7b",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "a3f55886940324dfc906": {
+    "catalog": "cold-room",
+    "task": "c77f7c5bb64d2989",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "3c9370732111c0b8bc52": {
+    "catalog": "cuff",
+    "task": "9798f286e3e5e112",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "b757f64b85d1f90425e2": {
+    "catalog": "premises",
+    "task": "aa0ffe005b3ffc45",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "2f5afed97bfd02b33f97": {
+    "catalog": "staff-expenses",
+    "task": "42e1c648d8df9251",
+    "stratum": "mention",
+    "mode": "semantic"
+  },
+  "a265b331781ace002869": {
+    "catalog": "tilling",
+    "task": "1a230811d8735c71",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "45085986c72fa806ad66": {
+    "catalog": "cleaning-aisle",
+    "task": "37f1ef8f0655f52c",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "9519665e89847e9de0dc": {
+    "catalog": "tilling",
+    "task": "1a230811d8735c71",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  }
+}

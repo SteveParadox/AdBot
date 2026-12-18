@@ -1,0 +1,70 @@
+{
+  "all": {
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "license": "apache-2.0",
+    "files": {
+      "model_quint8_avx2.onnx": {
+        "path": "onnx/model_quint8_avx2.onnx",
+        "bytes": 23046789,
+        "sha256": "b941bf19f1f1283680f449fa6a7336bb5600bdcd5f84d10ddc5cd72218a0fd21"
+      },
+      "tokenizer.json": {
+        "path": "tokenizer.json",
+        "bytes": 466247,
+        "sha256": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037"
+      }
+    }
+  },
+  "para": {
+    "model": "sentence-transformers/paraphrase-MiniLM-L6-v2",
+    "revision": "c9a2bfebc254878aee8c3aca9e6844d5bbb102d1",
+    "license": "apache-2.0",
+    "files": {
+      "model_quint8_avx2.onnx": {
+        "path": "onnx/model_quint8_avx2.onnx",
+        "bytes": 23046789,
+        "sha256": "7d2e9f4180455601b4ebb64602ba667f551c87f16e791550479346851b6e4787"
+      },
+      "tokenizer.json": {
+        "path": "tokenizer.json",
+        "bytes": 466081,
+        "sha256": "5fd1c882abbd30517dced455a2c9768945ec726b96727927e4959348d9de550b"
+      }
+    }
+  },
+  "mpnet": {
+    "model": "sentence-transformers/all-mpnet-base-v2",
+    "revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130",
+    "license": "apache-2.0",
+    "files": {
+      "model_quint8_avx2.onnx": {
+        "path": "onnx/model_quint8_avx2.onnx",
+        "bytes": 110207323,
+        "sha256": "aa5c27172d77bbd1cbae3628cbac4b26d7c12adabff25d2d4285d0f29159b237"
+      },
+      "tokenizer.json": {
+        "path": "tokenizer.json",
+        "bytes": 466021,
+        "sha256": "b8be2c30ba5dd723a6d5ee26d013da103d5408d92ddcb23747622f9e48f1d842"
+      }
+    }
+  },
+  "bge": {
+    "model": "BAAI/bge-small-en-v1.5",
+    "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+    "license": "mit",
+    "files": {
+      "model.onnx": {
+        "path": "onnx/model.onnx",
+        "bytes": 133093490,
+        "sha256": "828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35"
+      },
+      "tokenizer.json": {
+        "path": "tokenizer.json",
+        "bytes": 711396,
+        "sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66"
+      }
+    }
+  }
+}

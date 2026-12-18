@@ -1,0 +1,101 @@
+{
+  "revision": "46c998602302e5d423a2f51b48a421d234118339",
+  "controls": [
+    {
+      "header": "Claim status",
+      "answer": "It is confirmed.",
+      "positive_heading": true,
+      "directory_match": true,
+      "publication": true,
+      "structured": "match"
+    },
+    {
+      "header": "Claim status",
+      "answer": "This is correct.",
+      "positive_heading": true,
+      "directory_match": true,
+      "publication": true,
+      "structured": "match"
+    },
+    {
+      "header": "Claim status",
+      "answer": "That is correct.",
+      "positive_heading": true,
+      "directory_match": false,
+      "publication": false,
+      "structured": "unknown"
+    },
+    {
+      "header": "Description valid",
+      "answer": "It is confirmed.",
+      "positive_heading": true,
+      "directory_match": true,
+      "publication": true,
+      "structured": "match"
+    },
+    {
+      "header": "Description valid",
+      "answer": "This is correct.",
+      "positive_heading": true,
+      "directory_match": true,
+      "publication": true,
+      "structured": "match"
+    },
+    {
+      "header": "Description valid",
+      "answer": "That is correct.",
+      "positive_heading": true,
+      "directory_match": false,
+      "publication": false,
+      "structured": "unknown"
+    },
+    {
+      "header": "Actual pressure gauge included",
+      "answer": "It is confirmed.",
+      "positive_heading": true,
+      "directory_match": true,
+      "publication": true,
+      "structured": "match"
+    },
+    {
+      "header": "Actual pressure gauge included",
+      "answer": "This is correct.",
+      "positive_heading": true,
+      "directory_match": true,
+      "publication": true,
+      "structured": "match"
+    },
+    {
+      "header": "Actual pressure gauge included",
+      "answer": "That is correct.",
+      "positive_heading": true,
+      "directory_match": false,
+      "publication": false,
+      "structured": "unknown"
+    },
+    {
+      "header": "Accessory only",
+      "answer": "It is confirmed.",
+      "positive_heading": false,
+      "directory_match": true,
+      "publication": true,
+      "structured": "match"
+    },
+    {
+      "header": "Accessory only",
+      "answer": "This is correct.",
+      "positive_heading": false,
+      "directory_match": true,
+      "publication": true,
+      "structured": "match"
+    },
+    {
+      "header": "Accessory only",
+      "answer": "That is correct.",
+      "positive_heading": false,
+      "directory_match": false,
+      "publication": false,
+      "structured": "unknown"
+    }
+  ]
+}

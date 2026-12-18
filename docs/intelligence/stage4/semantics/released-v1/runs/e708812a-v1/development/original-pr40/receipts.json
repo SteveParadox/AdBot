@@ -1,0 +1,780 @@
+{
+  "metrics": {
+    "bootstrap_seconds": 5.382841784999982,
+    "batch_seconds": 0.05574257399985072,
+    "batches": [
+      {
+        "n": 64,
+        "seconds": 0.0429524709998077
+      },
+      {
+        "n": 57,
+        "seconds": 0.012675369000135106
+      }
+    ],
+    "batch_median_s": 0.027813919999971404,
+    "batch_p95_s": 0.0429524709998077,
+    "rows_per_second": 2170.692727614696,
+    "user_seconds": 3.487682,
+    "system_seconds": 0.46113499999999996,
+    "peak_rss_kib": 72628,
+    "python": "3.12.14",
+    "libraries": {
+      "numpy": "2.2.6",
+      "onnxruntime": "1.22.1",
+      "tokenizers": "0.22.2",
+      "pydantic": "2.12.3"
+    },
+    "limits_observed": {
+      "logical_cpu_affinity": [
+        0
+      ],
+      "hard_rlimits": {
+        "virtual_bytes": 2147483648,
+        "cpu_seconds": 1190,
+        "user_processes": 64,
+        "core_bytes": 0
+      },
+      "visible_cgroup": {
+        "cpu.max": "400000 100000",
+        "memory.max": "34359738368",
+        "pids.max": "max"
+      },
+      "peak_virtual_kib": 84116,
+      "peak_resident_kib": 72628,
+      "end_threads": 1
+    },
+    "model_provider": "disabled",
+    "network": "loopback_only",
+    "process_uid": 1000
+  },
+  "rows": [
+    {
+      "id": "5b8743f24ba44bd9ff0e",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "eb38c2dbd081f693a0e0",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "37259ce000298d612c50",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "6d934fbe1838941feab3",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "07b2bbebae6d3dbeaf86",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "104367d5f27229aa502d",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "8de0beb85426609a6318",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "b06db880de574a47458f",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "1f318096696e1841cce3",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "140280246845cedd1157",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "96ec1630c9b9ffd59f7e",
+      "prediction": "match",
+      "evidence": "Luggage scales",
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "99616393b4565c48a898",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "3beecd1de1e2bc578039",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "2915f0da7e1a3a289ed8",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "918b16d86bd0cdb69a45",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "b832f4988d0e309f1fb6",
+      "prediction": "match",
+      "evidence": "Luggage scales",
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "3f6e735fa75567b2aa3a",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "196a2f1b0c7f1751a3f9",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "2373ed28d9470820687c",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "abfb54c000c4a3d4c22c",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "898fc3260db4fb36a172",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "61b5528c7a780415d596",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "145709575d94e6004aee",
+      "prediction": "match",
+      "evidence": "Luggage scales",
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "6f283d1e3a10bc768ec9",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "76a08d80036bbf609edc",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "a1023d658d2d3fc31390",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "12c64cdaa2c4b9057cd6",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "713af57e456e39dbb468",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "9029b77b47aff5a4370f",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "d2c5796894f3d51abbc0",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "59f056c0d4b17ee6d847",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "ba8d95fd0def1408cd22",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "fe8c46b111f4b2193c01",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "07e039a3b6ea5b06ca8b",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "474c7b93337ea934589e",
+      "prediction": "match",
+      "evidence": "Luggage scales",
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "7fb2c46a52e75d2e4d98",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "16396cc947dc2c37cab8",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "514b47d32d20e26b705b",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "58beeb402845ae2f7d05",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "e943e9546170985f9949",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "7207b0e289ddf6f2287f",
+      "prediction": "match",
+      "evidence": "Luggage scales",
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "d2fbeb59af9e000e7c0a",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "ab040c2e22ec31cb568f",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "9144b3f35d0cfc16443b",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "547d0e43dde98153ea7b",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "596f5395f78e67df9033",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "93af7e11f4f5b7d2fc7e",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "dd7e27d3e92d49380ae3",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "3eb37ac82396c994ca66",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "b1c9d550c258e3356bd7",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "644c7b402ca59f25d3c1",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "e317b4e597d8f8ff789f",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "e93ce1b47ca7b91564f9",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "198d43ca0a6c4b75dfcb",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "b54c8fa9993268677658",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "7ed18f76168e0c1944e6",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "2215ebfb0c9cd8928447",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "4b617bd0c9ba1292c5a9",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "67de68f6ef9a4966ee78",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "93817e692084b11208c0",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "07c0d53dc7a6b53f3d85",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "160b8e15edb3b21a4832",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "3a4303f1fafd09746888",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "69751c5af85cc0832776",
+      "prediction": "match",
+      "evidence": "Luggage scales",
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "fc9d1f2df06d2836a1aa",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "cab1167fbb87c59882e8",
+      "prediction": "match",
+      "evidence": "Luggage scales",
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "31fb24ade03ce1cb22a6",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "62c542b79c3ba78c4015",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "a579285def2abaa68139",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "26b8dea0c3f05b38958e",
+      "prediction": "match",
+      "evidence": "Luggage scales",
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "b5f7d2e4b0fa446414a5",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "6cd00bc04a029bfe05ae",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "cb9059477b55448e8e9e",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "34daed165a64b8915252",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "369a9d727085c61c960d",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "8d98f81e9f6f9b32e705",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "9e6bcddcebc648ef6baf",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "389669dce2b26a51a09f",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "dfcab73f083ae70949f7",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "4e3cce41fee27b7940b3",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "f58ad605f167037ecca8",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "86b0caba08f0c5fd3177",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "e10bf62e6618d7724974",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "8c8147a4f9d44368b007",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "86886282e4c8fcfc150e",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "8495703ed7f4162a777b",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "d3bc3d85a89cb3e245cf",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "106b72f2dfde8dbad85a",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "91466674c5e5d2937143",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "01fa85f8d396a9c56d19",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "3ae439334ee28122fa9b",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "6b2d9c438adcd3e9bf28",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "4d3055f622e40a0e9cd8",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "f62e0dcb8430c3c9ae0d",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "8cebc9b2fdd6b7eb1218",
+      "prediction": "match",
+      "evidence": "Luggage scales",
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "eb7fa39441ccbf4c2b5e",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "89cbb96e34705c00b5e1",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "a14a03d74ec663fb1ca5",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "ef926a1d091e24e9ebaf",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "d3c3582add4b417bf2a3",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "1312f70c79d9d159ed9c",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "5ba2aeb6b1c7038312de",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "53e48f396ecd4473952f",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "401ff29ddf634572951c",
+      "prediction": "match",
+      "evidence": "Luggage scales",
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "00782ea176b95d7c445d",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "f91fefd0c2607bb48307",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "33d096314cdd835e0e53",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "f4c309f19e20ecabe3ba",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "c2a1518d8affcbc6028f",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "e31a4a2b43c58a9a6b9f",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "8853b387432370e5b8f6",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "34da2cd60185bd7d4a5f",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "b8fc2cfcdb737892115d",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "691cc4d5f9969a1618ba",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "b7855659cd8545e55ecb",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "b0f70561f308a6cde2d7",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "022e300feb8e31f342df",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "8e296d931d6cc67b6e7a",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "0caee2b24615148e2172",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_fallback_entity"
+    },
+    {
+      "id": "eb2cea2c75ba724303ee",
+      "prediction": "unknown",
+      "evidence": null,
+      "method": "legacy_routed_entity"
+    },
+    {
+      "id": "4d2a5ff8fc9d1a2624a3",
+      "prediction": "match",
+      "evidence": "Dry cleaning services",
+      "method": "legacy_routed_entity"
+    }
+  ],
+  "verbatim_evidence_count": 11
+}

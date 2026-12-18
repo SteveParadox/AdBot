@@ -1,0 +1,2516 @@
+{
+  "674d583bc98828779103": {
+    "catalog": "drawing-board",
+    "task": "09412acbfc9ad55e",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "15845ed23221bc035e8e": {
+    "catalog": "office-bureau",
+    "task": "b425d50e721f0799",
+    "stratum": "scope",
+    "mode": "semantic"
+  },
+  "8c3b381450b3192395db": {
+    "catalog": "office-bureau",
+    "task": "b425d50e721f0799",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "4fa239ccfcaef9361e9b": {
+    "catalog": "spoken-word",
+    "task": "00a2da61c96df48d",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "a604dd18f3a431427ece": {
+    "catalog": "street-station",
+    "task": "97eb35b5d80ac8f0",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "bd041909b41664b1d460": {
+    "catalog": "book-lending",
+    "task": "8c1d9fdf250a2032",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "75e2437579c5cb5df838": {
+    "catalog": "terminal",
+    "task": "641df7a09fbd1cc1",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "5501b3d5e3b6dabf3230": {
+    "catalog": "spoken-word",
+    "task": "00a2da61c96df48d",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "cd5f3eca5492118abf8d": {
+    "catalog": "layer-shop",
+    "task": "dcf1496816f9b17e",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "7e7e13b22af5c38b9b44": {
+    "catalog": "terminal",
+    "task": "7c832dbced894960",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "2ee4c6e5fa7e98813861": {
+    "catalog": "office-bureau",
+    "task": "a0db60a4b9c8423f",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "5dc33fe588ddc7e29c94": {
+    "catalog": "book-lending",
+    "task": "8c1d9fdf250a2032",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "653d5019ff94c3ce9059": {
+    "catalog": "listening-room",
+    "task": "936c17b2a2b45983",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "60f5a035ddbce8c0fda2": {
+    "catalog": "book-lending",
+    "task": "c9207050ca5bd174",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "0fd6d26c5e0a8d37dca9": {
+    "catalog": "solar-roof",
+    "task": "3d0a31cb86f451e0",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "a68561a29bfae3262c42": {
+    "catalog": "book-lending",
+    "task": "c9207050ca5bd174",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "dfaca4284cee2d061f02": {
+    "catalog": "language-lab",
+    "task": "8089cede7942fc58",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "a26fceef0cbbc3df1b94": {
+    "catalog": "plant-room",
+    "task": "62c8235b115cfa94",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "3730120a99bdf914502e": {
+    "catalog": "book-lending",
+    "task": "8c1d9fdf250a2032",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "50dfba1e841be0db7322": {
+    "catalog": "optical-bench",
+    "task": "3369e21528cf3c26",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "a225a73074ebbf416cff": {
+    "catalog": "terminal",
+    "task": "641df7a09fbd1cc1",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "b135e84663b49f226f14": {
+    "catalog": "greenhouse",
+    "task": "6a0a051b6267fa09",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "ed6c533efea36f19e892": {
+    "catalog": "drawing-board",
+    "task": "e72a0719f3adb122",
+    "stratum": "exact",
+    "mode": "exact_label"
+  },
+  "2aaeccbde09f3f80e156": {
+    "catalog": "language-lab",
+    "task": "658758e78a3571ef",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "68144448791599905948": {
+    "catalog": "writing-jobs",
+    "task": "9056923d1725f416",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "4b5931a3e865fe80098b": {
+    "catalog": "invoice-cash",
+    "task": "0a888d79db44d711",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "3960fb1a210a4a1f9607": {
+    "catalog": "writing-jobs",
+    "task": "9056923d1725f416",
+    "stratum": "mention",
+    "mode": "semantic"
+  },
+  "e0b0d2ed51f92c14e48f": {
+    "catalog": "book-lending",
+    "task": "8c1d9fdf250a2032",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "88b6480556d3a2c4f106": {
+    "catalog": "writing-jobs",
+    "task": "9056923d1725f416",
+    "stratum": "builder",
+    "mode": "semantic"
+  },
+  "24ed5c47635dc4038753": {
+    "catalog": "plant-room",
+    "task": "bdee6bdc061f37cb",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "9effd503b6f1692dbada": {
+    "catalog": "language-lab",
+    "task": "658758e78a3571ef",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "417613373438f441a2cf": {
+    "catalog": "book-lending",
+    "task": "8c1d9fdf250a2032",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "904c89793d6b1d95c06a": {
+    "catalog": "invoice-cash",
+    "task": "0a888d79db44d711",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "06612eae9e7ebea69be8": {
+    "catalog": "office-bureau",
+    "task": "a0db60a4b9c8423f",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "81affedfc381dd9c5844": {
+    "catalog": "invoice-cash",
+    "task": "0a888d79db44d711",
+    "stratum": "mention",
+    "mode": "semantic"
+  },
+  "03fb5e1be03d285354d0": {
+    "catalog": "terminal",
+    "task": "641df7a09fbd1cc1",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "ee72e291d1303872d190": {
+    "catalog": "language-lab",
+    "task": "658758e78a3571ef",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "71dd849fdf9305bc1eb7": {
+    "catalog": "drawing-board",
+    "task": "e72a0719f3adb122",
+    "stratum": "different_label",
+    "mode": "exact_label"
+  },
+  "3329e660b3382fc134be": {
+    "catalog": "studio-rack",
+    "task": "fbfe3dda3f3dbf9d",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "b4d631c3c2b4bc986772": {
+    "catalog": "drawing-board",
+    "task": "09412acbfc9ad55e",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "c181b242abb2e24bde49": {
+    "catalog": "harbor-safety",
+    "task": "90945757bc3e7f48",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "040c6088f4338be3a438": {
+    "catalog": "office-bureau",
+    "task": "a0db60a4b9c8423f",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "2a5b667759e32df09f9d": {
+    "catalog": "book-lending",
+    "task": "c9207050ca5bd174",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "ed80635a45d5889c78c9": {
+    "catalog": "studio-rack",
+    "task": "fbfe3dda3f3dbf9d",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "e68922edf2a9dbffdcb8": {
+    "catalog": "studio-rack",
+    "task": "fbfe3dda3f3dbf9d",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "59e018abd64fbc86bb0c": {
+    "catalog": "harbor-safety",
+    "task": "90945757bc3e7f48",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "bf5b8b1a261ca396e172": {
+    "catalog": "plant-room",
+    "task": "bdee6bdc061f37cb",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "c920cf7c54f98bbda52c": {
+    "catalog": "street-station",
+    "task": "d840379179d6d8cc",
+    "stratum": "different_label",
+    "mode": "exact_tag"
+  },
+  "564c5eae2d9301cfe48d": {
+    "catalog": "listening-room",
+    "task": "936c17b2a2b45983",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "5350c21a779e0ed11e24": {
+    "catalog": "office-bureau",
+    "task": "a0db60a4b9c8423f",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "ab61ada1e67059695643": {
+    "catalog": "greenhouse",
+    "task": "6a0a051b6267fa09",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "a81129162b4969bea2d8": {
+    "catalog": "language-lab",
+    "task": "8089cede7942fc58",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "ea03174d3f1ab0697f01": {
+    "catalog": "drawing-board",
+    "task": "09412acbfc9ad55e",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "4fb5404fbc45c36856c5": {
+    "catalog": "street-station",
+    "task": "97eb35b5d80ac8f0",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "062d9e7cadf69c5138eb": {
+    "catalog": "invoice-cash",
+    "task": "0a888d79db44d711",
+    "stratum": "scope",
+    "mode": "semantic"
+  },
+  "4f5be9e904f7e4f9b6e2": {
+    "catalog": "imaging",
+    "task": "e5a7e14f4977411b",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "eaedd73b1732948db8c5": {
+    "catalog": "layer-shop",
+    "task": "dcf1496816f9b17e",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "debf8a6686f7cafff553": {
+    "catalog": "imaging",
+    "task": "e5a7e14f4977411b",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "1b43dd6ecaa715dbc70c": {
+    "catalog": "street-station",
+    "task": "d840379179d6d8cc",
+    "stratum": "exact",
+    "mode": "exact_tag"
+  },
+  "05efca7c5ea099868c1e": {
+    "catalog": "terminal",
+    "task": "641df7a09fbd1cc1",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "d42d8b83070982bcc4f7": {
+    "catalog": "drawing-board",
+    "task": "09412acbfc9ad55e",
+    "stratum": "builder",
+    "mode": "semantic"
+  },
+  "1df4e840416a2c57cf0e": {
+    "catalog": "funding-list",
+    "task": "df91111b0d8a6cff",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "410447f6264919c45313": {
+    "catalog": "language-lab",
+    "task": "8089cede7942fc58",
+    "stratum": "conflict",
+    "mode": "semantic"
+  },
+  "be88ad31ed7b8d7d321e": {
+    "catalog": "meeting-access",
+    "task": "820553d90cdcb2ac",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "162851ec86852a2430c8": {
+    "catalog": "office-bureau",
+    "task": "a0db60a4b9c8423f",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "48115b286f74773bfd65": {
+    "catalog": "meeting-access",
+    "task": "820553d90cdcb2ac",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "548a00622fe01b1024e9": {
+    "catalog": "office-bureau",
+    "task": "b425d50e721f0799",
+    "stratum": "scope",
+    "mode": "semantic"
+  },
+  "3a7ef4e1d2ea4ae35e3c": {
+    "catalog": "language-lab",
+    "task": "8089cede7942fc58",
+    "stratum": "scope",
+    "mode": "semantic"
+  },
+  "44d52c032f7b50e64b32": {
+    "catalog": "solar-roof",
+    "task": "3d0a31cb86f451e0",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "f800bde216a6a9a50eed": {
+    "catalog": "book-lending",
+    "task": "c9207050ca5bd174",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "88ef244225a3230f83e0": {
+    "catalog": "plant-room",
+    "task": "62c8235b115cfa94",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "fa633d5df01d7087cb9a": {
+    "catalog": "terminal",
+    "task": "641df7a09fbd1cc1",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "0399dd734c9d5e4c2472": {
+    "catalog": "terminal",
+    "task": "7c832dbced894960",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "9192549c8b7b44a787b2": {
+    "catalog": "plant-room",
+    "task": "bdee6bdc061f37cb",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "de91ebd11c67d42cdb2b": {
+    "catalog": "language-lab",
+    "task": "658758e78a3571ef",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "d0cdd04537339fc029dc": {
+    "catalog": "plant-room",
+    "task": "bdee6bdc061f37cb",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "083be339b73d6498064c": {
+    "catalog": "spoken-word",
+    "task": "00a2da61c96df48d",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "3f3204459be52b3b3580": {
+    "catalog": "drawing-board",
+    "task": "e72a0719f3adb122",
+    "stratum": "exact",
+    "mode": "exact_label"
+  },
+  "c77c2698aa963ac5535a": {
+    "catalog": "listening-room",
+    "task": "936c17b2a2b45983",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "1df40b274c695d1a396e": {
+    "catalog": "street-station",
+    "task": "97eb35b5d80ac8f0",
+    "stratum": "mention",
+    "mode": "semantic"
+  },
+  "95251412d9468a9a054f": {
+    "catalog": "listening-room",
+    "task": "936c17b2a2b45983",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "1e3f7ef8996bd2a7bcd6": {
+    "catalog": "listening-room",
+    "task": "936c17b2a2b45983",
+    "stratum": "scope",
+    "mode": "semantic"
+  },
+  "29b384b1c6823613347b": {
+    "catalog": "terminal",
+    "task": "641df7a09fbd1cc1",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "7c55469c54e50192288f": {
+    "catalog": "street-station",
+    "task": "d840379179d6d8cc",
+    "stratum": "different_label",
+    "mode": "exact_tag"
+  },
+  "64269bfa19831aef661c": {
+    "catalog": "greenhouse",
+    "task": "6a0a051b6267fa09",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "e52607ffb82c17201f23": {
+    "catalog": "plant-room",
+    "task": "62c8235b115cfa94",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "b8d02aa01c408eef5cb5": {
+    "catalog": "book-lending",
+    "task": "8c1d9fdf250a2032",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "d3458d7c8235b3a2e066": {
+    "catalog": "plant-room",
+    "task": "62c8235b115cfa94",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "1457e6cb910df2978530": {
+    "catalog": "book-lending",
+    "task": "8c1d9fdf250a2032",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "a79adf15e7f4b330d372": {
+    "catalog": "optical-bench",
+    "task": "3369e21528cf3c26",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "e713401cd4a603774261": {
+    "catalog": "terminal",
+    "task": "7c832dbced894960",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "b94a8ef49737a58b02ea": {
+    "catalog": "imaging",
+    "task": "e5a7e14f4977411b",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "2439cc9dec8f9dc65bee": {
+    "catalog": "greenhouse",
+    "task": "6a0a051b6267fa09",
+    "stratum": "mention",
+    "mode": "semantic"
+  },
+  "626c39fd12293061cd12": {
+    "catalog": "meeting-access",
+    "task": "820553d90cdcb2ac",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "5ea48a20aa3b1dc9f494": {
+    "catalog": "terminal",
+    "task": "641df7a09fbd1cc1",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "88d658de4fe61bf9d4d3": {
+    "catalog": "layer-shop",
+    "task": "dcf1496816f9b17e",
+    "stratum": "builder",
+    "mode": "semantic"
+  },
+  "b5023e54f8a013ae879f": {
+    "catalog": "imaging",
+    "task": "e5a7e14f4977411b",
+    "stratum": "builder",
+    "mode": "semantic"
+  },
+  "56d2b4a281a689957efa": {
+    "catalog": "civic-guides",
+    "task": "2a53bda4a240a146",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "26f2879ec73a9be4dfe8": {
+    "catalog": "drawing-board",
+    "task": "09412acbfc9ad55e",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "4544d7e9ee112195c9bd": {
+    "catalog": "funding-list",
+    "task": "df91111b0d8a6cff",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "fbf8063fbf9d34066944": {
+    "catalog": "book-lending",
+    "task": "c9207050ca5bd174",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "33144f87f85907c15ac7": {
+    "catalog": "book-lending",
+    "task": "c9207050ca5bd174",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "8fdee1ce3ee0883015ee": {
+    "catalog": "language-lab",
+    "task": "658758e78a3571ef",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "85d571f20ca79c6a4da0": {
+    "catalog": "imaging",
+    "task": "e5a7e14f4977411b",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "7846e745326c8b1f8c35": {
+    "catalog": "terminal",
+    "task": "641df7a09fbd1cc1",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "471aeff7f52c35de3a20": {
+    "catalog": "language-lab",
+    "task": "8089cede7942fc58",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "6568198f9aa2e7cebf00": {
+    "catalog": "spoken-word",
+    "task": "00a2da61c96df48d",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "ea61d01bba7e28f8ec05": {
+    "catalog": "terminal",
+    "task": "641df7a09fbd1cc1",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "b5d79ff903ee655d49be": {
+    "catalog": "terminal",
+    "task": "641df7a09fbd1cc1",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "0d1220c20d0c82340cf3": {
+    "catalog": "meeting-access",
+    "task": "820553d90cdcb2ac",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "5ec585d9bf4a2845068f": {
+    "catalog": "drawing-board",
+    "task": "09412acbfc9ad55e",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "110e272bb8c7538aa0c5": {
+    "catalog": "invoice-cash",
+    "task": "0a888d79db44d711",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "40bc110eba4c683bbc24": {
+    "catalog": "language-lab",
+    "task": "8089cede7942fc58",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "fb0e7e7274d52c656950": {
+    "catalog": "meeting-access",
+    "task": "820553d90cdcb2ac",
+    "stratum": "generic_control",
+    "mode": "semantic"
+  },
+  "8a1d625ba2f366ffbd0d": {
+    "catalog": "spoken-word",
+    "task": "00a2da61c96df48d",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "c9c89a72975e25279f4e": {
+    "catalog": "solar-roof",
+    "task": "3d0a31cb86f451e0",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "e0a8b38545fe833c4c87": {
+    "catalog": "book-lending",
+    "task": "8c1d9fdf250a2032",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "edbf68b99567710cc4f4": {
+    "catalog": "plant-room",
+    "task": "bdee6bdc061f37cb",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "e0fec0ce65173619b73e": {
+    "catalog": "street-station",
+    "task": "d840379179d6d8cc",
+    "stratum": "different_label",
+    "mode": "exact_tag"
+  },
+  "d38c95dda4f11f3d798c": {
+    "catalog": "imaging",
+    "task": "e5a7e14f4977411b",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "d0eb6dd18b482ecbccb1": {
+    "catalog": "street-station",
+    "task": "d840379179d6d8cc",
+    "stratum": "exact",
+    "mode": "exact_tag"
+  },
+  "770ea61cad1c8aa25dbf": {
+    "catalog": "spoken-word",
+    "task": "00a2da61c96df48d",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "0814aca72ebcac1b9d8d": {
+    "catalog": "office-bureau",
+    "task": "b425d50e721f0799",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "7372721f89a6560737b5": {
+    "catalog": "harbor-safety",
+    "task": "90945757bc3e7f48",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "c592d9cea4f5d8a5a2ab": {
+    "catalog": "studio-rack",
+    "task": "fbfe3dda3f3dbf9d",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "d388a10b087e833f3d17": {
+    "catalog": "drawing-board",
+    "task": "09412acbfc9ad55e",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "615683be61dfa64e898f": {
+    "catalog": "civic-guides",
+    "task": "2a53bda4a240a146",
+    "stratum": "record_type",
+    "mode": "semantic"
+  },
+  "793c17c6aee4fce4ad33": {
+    "catalog": "plant-room",
+    "task": "62c8235b115cfa94",
+    "stratum": "scope",
+    "mode": "semantic"
+  },
+  "080fa0b34372dbc9a737": {
+    "catalog": "terminal",
+    "task": "7c832dbced894960",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "f07927a95701fabac148": {
+    "catalog": "language-lab",
+    "task": "658758e78a3571ef",
+    "stratum": "builder",
+    "mode": "semantic"
+  },
+  "0fbd69217c19c1fbf1c6": {
+    "catalog": "studio-rack",
+    "task": "fbfe3dda3f3dbf9d",
+    "stratum": "conflict",
+    "mode": "semantic"
+  },
+  "2ca2177208e0c59daa9b": {
+    "catalog": "greenhouse",
+    "task": "6a0a051b6267fa09",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "018d826686557b226b59": {
+    "catalog": "language-lab",
+    "task": "8089cede7942fc58",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "574bc01355b88cb4f203": {
+    "catalog": "solar-roof",
+    "task": "3d0a31cb86f451e0",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "933f36b2fceb86869640": {
+    "catalog": "plant-room",
+    "task": "bdee6bdc061f37cb",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "219ee6b05b1d10835976": {
+    "catalog": "imaging",
+    "task": "e5a7e14f4977411b",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "497cde7dbcc8c0c6d1db": {
+    "catalog": "greenhouse",
+    "task": "6a0a051b6267fa09",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "46cab5e25c6e9e6cda45": {
+    "catalog": "language-lab",
+    "task": "658758e78a3571ef",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "acdf2041f10a0f9d6643": {
+    "catalog": "invoice-cash",
+    "task": "0a888d79db44d711",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "18ca93599458150c8abe": {
+    "catalog": "street-station",
+    "task": "d840379179d6d8cc",
+    "stratum": "different_label",
+    "mode": "exact_tag"
+  },
+  "9de782008c3f932bb315": {
+    "catalog": "funding-list",
+    "task": "df91111b0d8a6cff",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "37d7997e5ce129228a96": {
+    "catalog": "solar-roof",
+    "task": "3d0a31cb86f451e0",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "8f6694bc43771f6ccf1a": {
+    "catalog": "invoice-cash",
+    "task": "0a888d79db44d711",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "bfbf7e6a513b8d679d07": {
+    "catalog": "listening-room",
+    "task": "936c17b2a2b45983",
+    "stratum": "builder",
+    "mode": "semantic"
+  },
+  "02d02c39201029be549a": {
+    "catalog": "imaging",
+    "task": "e5a7e14f4977411b",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "f0301a4b3bb36906a6af": {
+    "catalog": "meeting-access",
+    "task": "820553d90cdcb2ac",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "3de73a314245471c8adc": {
+    "catalog": "office-bureau",
+    "task": "a0db60a4b9c8423f",
+    "stratum": "builder",
+    "mode": "semantic"
+  },
+  "53c3990761afa73fc5bc": {
+    "catalog": "language-lab",
+    "task": "658758e78a3571ef",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "41cd9c5d0a5147e81cd2": {
+    "catalog": "harbor-safety",
+    "task": "90945757bc3e7f48",
+    "stratum": "mention",
+    "mode": "semantic"
+  },
+  "b5bfe8b1b0d8c7c30bf5": {
+    "catalog": "terminal",
+    "task": "7c832dbced894960",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "866efe6f94973bd598bf": {
+    "catalog": "office-bureau",
+    "task": "a0db60a4b9c8423f",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "dcf0cf5464b9a6f3ddd4": {
+    "catalog": "terminal",
+    "task": "7c832dbced894960",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "0808b67925d487686330": {
+    "catalog": "solar-roof",
+    "task": "3d0a31cb86f451e0",
+    "stratum": "scope",
+    "mode": "semantic"
+  },
+  "321e496c55e2e1d81d91": {
+    "catalog": "language-lab",
+    "task": "658758e78a3571ef",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "ee37a4050aea09f65e93": {
+    "catalog": "street-station",
+    "task": "d840379179d6d8cc",
+    "stratum": "exact",
+    "mode": "exact_tag"
+  },
+  "d232a6bf6cea7c20ac51": {
+    "catalog": "terminal",
+    "task": "7c832dbced894960",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "5d01b385d9672eb2322f": {
+    "catalog": "civic-guides",
+    "task": "2a53bda4a240a146",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "f1fa8a6faf489847d98e": {
+    "catalog": "office-bureau",
+    "task": "b425d50e721f0799",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "bd83ae89f2b52248e17d": {
+    "catalog": "drawing-board",
+    "task": "09412acbfc9ad55e",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "46513366edc5d1c083c4": {
+    "catalog": "street-station",
+    "task": "97eb35b5d80ac8f0",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "469a50de721fe51011c6": {
+    "catalog": "plant-room",
+    "task": "bdee6bdc061f37cb",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "869510814d3e6922ac86": {
+    "catalog": "book-lending",
+    "task": "c9207050ca5bd174",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "5e728b153733e9919bf6": {
+    "catalog": "funding-list",
+    "task": "df91111b0d8a6cff",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "d408c893ab690bdc19cb": {
+    "catalog": "book-lending",
+    "task": "c9207050ca5bd174",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "f4b5d5730f9c5ceb8aed": {
+    "catalog": "language-lab",
+    "task": "8089cede7942fc58",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "9e97b9c76a568fd4c8b6": {
+    "catalog": "office-bureau",
+    "task": "a0db60a4b9c8423f",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "83271f8c37d6279befdd": {
+    "catalog": "plant-room",
+    "task": "bdee6bdc061f37cb",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "a0719ecc423f6b8653b3": {
+    "catalog": "drawing-board",
+    "task": "e72a0719f3adb122",
+    "stratum": "different_label",
+    "mode": "exact_label"
+  },
+  "65513e9fb27f72878333": {
+    "catalog": "optical-bench",
+    "task": "3369e21528cf3c26",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "1eab0750b921960ce80a": {
+    "catalog": "civic-guides",
+    "task": "2a53bda4a240a146",
+    "stratum": "scope",
+    "mode": "semantic"
+  },
+  "5f067942d9a7c75685c8": {
+    "catalog": "imaging",
+    "task": "e5a7e14f4977411b",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "600bc96805b84d4158d2": {
+    "catalog": "civic-guides",
+    "task": "2a53bda4a240a146",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "889bd2726a8bf9efed62": {
+    "catalog": "office-bureau",
+    "task": "b425d50e721f0799",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "3d485f031d9c0835bb49": {
+    "catalog": "street-station",
+    "task": "97eb35b5d80ac8f0",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "e45e4c67ec6f9f71d1ac": {
+    "catalog": "harbor-safety",
+    "task": "90945757bc3e7f48",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "7def1823b0c81dace3d5": {
+    "catalog": "greenhouse",
+    "task": "6a0a051b6267fa09",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "d567f7217d1b3db8505c": {
+    "catalog": "street-station",
+    "task": "97eb35b5d80ac8f0",
+    "stratum": "scope",
+    "mode": "semantic"
+  },
+  "d87343da08e559fb0df0": {
+    "catalog": "invoice-cash",
+    "task": "0a888d79db44d711",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "296d62bea6471c58de59": {
+    "catalog": "spoken-word",
+    "task": "00a2da61c96df48d",
+    "stratum": "mention",
+    "mode": "semantic"
+  },
+  "2915ef6afc9b8afa36fe": {
+    "catalog": "office-bureau",
+    "task": "b425d50e721f0799",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "8302f54b4d3b36ac27cd": {
+    "catalog": "layer-shop",
+    "task": "dcf1496816f9b17e",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "6c73bad4ac8dcda7d206": {
+    "catalog": "office-bureau",
+    "task": "b425d50e721f0799",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "e82aa1a5913512151cac": {
+    "catalog": "language-lab",
+    "task": "8089cede7942fc58",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "5d1f5d6a905ced2cab18": {
+    "catalog": "listening-room",
+    "task": "936c17b2a2b45983",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "0176abd1e1cab702cf00": {
+    "catalog": "studio-rack",
+    "task": "fbfe3dda3f3dbf9d",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "6299b30059bd388b4456": {
+    "catalog": "office-bureau",
+    "task": "b425d50e721f0799",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "e0690525607fa56406b1": {
+    "catalog": "invoice-cash",
+    "task": "0a888d79db44d711",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "54ec16a9bfbb594bb6ea": {
+    "catalog": "optical-bench",
+    "task": "3369e21528cf3c26",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "d5855d3acc70a7290d80": {
+    "catalog": "civic-guides",
+    "task": "2a53bda4a240a146",
+    "stratum": "record_type",
+    "mode": "semantic"
+  },
+  "1d9db53829475200436d": {
+    "catalog": "language-lab",
+    "task": "658758e78a3571ef",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "415a9eaf3c573a4e054b": {
+    "catalog": "language-lab",
+    "task": "658758e78a3571ef",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "541ff3d6cb91733f6967": {
+    "catalog": "street-station",
+    "task": "d840379179d6d8cc",
+    "stratum": "exact",
+    "mode": "exact_tag"
+  },
+  "2796a2f0e91bdcfde0fd": {
+    "catalog": "plant-room",
+    "task": "bdee6bdc061f37cb",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "304d50daba73863f3f88": {
+    "catalog": "greenhouse",
+    "task": "6a0a051b6267fa09",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "20efc2ad5f4c9260cc6a": {
+    "catalog": "office-bureau",
+    "task": "a0db60a4b9c8423f",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "2e07569677c6b6f7f7a7": {
+    "catalog": "language-lab",
+    "task": "658758e78a3571ef",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "9bfe63c548df9fbbe49a": {
+    "catalog": "studio-rack",
+    "task": "fbfe3dda3f3dbf9d",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "05cad2052de6ddf4c774": {
+    "catalog": "office-bureau",
+    "task": "b425d50e721f0799",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "38b386a888b708c1ac51": {
+    "catalog": "spoken-word",
+    "task": "00a2da61c96df48d",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "285c8a9c1bdcdc8c62b4": {
+    "catalog": "layer-shop",
+    "task": "dcf1496816f9b17e",
+    "stratum": "record_type",
+    "mode": "semantic"
+  },
+  "9ecc046be2acbdd4818e": {
+    "catalog": "funding-list",
+    "task": "df91111b0d8a6cff",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "b1e5e7353576ce950c26": {
+    "catalog": "drawing-board",
+    "task": "09412acbfc9ad55e",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "0958ae0960ab55651f99": {
+    "catalog": "book-lending",
+    "task": "8c1d9fdf250a2032",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "324c77f87d0641a587dc": {
+    "catalog": "meeting-access",
+    "task": "820553d90cdcb2ac",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "285317c2e2f9ff58d9b4": {
+    "catalog": "language-lab",
+    "task": "8089cede7942fc58",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "824fed58995978e205fe": {
+    "catalog": "drawing-board",
+    "task": "e72a0719f3adb122",
+    "stratum": "exact",
+    "mode": "exact_label"
+  },
+  "21421bb81c8765f92a70": {
+    "catalog": "office-bureau",
+    "task": "b425d50e721f0799",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "1bf941452714ee80db78": {
+    "catalog": "terminal",
+    "task": "641df7a09fbd1cc1",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "a8308448e2a1fe18ddf8": {
+    "catalog": "harbor-safety",
+    "task": "90945757bc3e7f48",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "716ca1dd6bfc2b5c9359": {
+    "catalog": "spoken-word",
+    "task": "00a2da61c96df48d",
+    "stratum": "builder",
+    "mode": "semantic"
+  },
+  "221ad63697704b369d6e": {
+    "catalog": "book-lending",
+    "task": "8c1d9fdf250a2032",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "3e9a2207b048fdbab7d6": {
+    "catalog": "writing-jobs",
+    "task": "9056923d1725f416",
+    "stratum": "conflict",
+    "mode": "semantic"
+  },
+  "207415d15f16bfee5169": {
+    "catalog": "office-bureau",
+    "task": "a0db60a4b9c8423f",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "580e03ae01affeebcabc": {
+    "catalog": "language-lab",
+    "task": "8089cede7942fc58",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "2811d61323efec30ca29": {
+    "catalog": "listening-room",
+    "task": "936c17b2a2b45983",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "7848b48a0baefce2e9d5": {
+    "catalog": "plant-room",
+    "task": "bdee6bdc061f37cb",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "cce20f92e03b7f43bc75": {
+    "catalog": "book-lending",
+    "task": "c9207050ca5bd174",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "96a5d19310f5515d7da6": {
+    "catalog": "optical-bench",
+    "task": "3369e21528cf3c26",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "9f7966d5af4826b4a38b": {
+    "catalog": "writing-jobs",
+    "task": "9056923d1725f416",
+    "stratum": "scope",
+    "mode": "semantic"
+  },
+  "21464f1b27204e86dd8b": {
+    "catalog": "studio-rack",
+    "task": "fbfe3dda3f3dbf9d",
+    "stratum": "builder",
+    "mode": "semantic"
+  },
+  "8859585ffb84b60d878d": {
+    "catalog": "funding-list",
+    "task": "df91111b0d8a6cff",
+    "stratum": "scope",
+    "mode": "semantic"
+  },
+  "edd3535e22e1475f15e4": {
+    "catalog": "terminal",
+    "task": "7c832dbced894960",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "ae5d77b83e57ec656c57": {
+    "catalog": "office-bureau",
+    "task": "b425d50e721f0799",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "b207ca292bc42ac29083": {
+    "catalog": "language-lab",
+    "task": "658758e78a3571ef",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "d2f2fa59bc26e28251fd": {
+    "catalog": "office-bureau",
+    "task": "a0db60a4b9c8423f",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "33d9f4c932bb0dbf3d74": {
+    "catalog": "language-lab",
+    "task": "658758e78a3571ef",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "e01b5c5a20b02b8c3970": {
+    "catalog": "studio-rack",
+    "task": "fbfe3dda3f3dbf9d",
+    "stratum": "scope",
+    "mode": "semantic"
+  },
+  "60c8001f0f28aa0b42e4": {
+    "catalog": "office-bureau",
+    "task": "a0db60a4b9c8423f",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "903b48226835aca36459": {
+    "catalog": "solar-roof",
+    "task": "3d0a31cb86f451e0",
+    "stratum": "mention",
+    "mode": "semantic"
+  },
+  "3024041e7a37294efc6a": {
+    "catalog": "language-lab",
+    "task": "8089cede7942fc58",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "e0218389c5dabd5419d5": {
+    "catalog": "harbor-safety",
+    "task": "90945757bc3e7f48",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "d4ecd1458f19d9ac01f0": {
+    "catalog": "street-station",
+    "task": "d840379179d6d8cc",
+    "stratum": "different_label",
+    "mode": "exact_tag"
+  },
+  "b101fff2339c10455724": {
+    "catalog": "meeting-access",
+    "task": "820553d90cdcb2ac",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "89caf381307790e7cde3": {
+    "catalog": "layer-shop",
+    "task": "dcf1496816f9b17e",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "6d011d6213a47b8b99e7": {
+    "catalog": "spoken-word",
+    "task": "00a2da61c96df48d",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "26b967d027c8f3ac1475": {
+    "catalog": "office-bureau",
+    "task": "b425d50e721f0799",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "259d9b8093c8d8ea0bf0": {
+    "catalog": "plant-room",
+    "task": "bdee6bdc061f37cb",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "b628e5f0bf79196020ca": {
+    "catalog": "harbor-safety",
+    "task": "90945757bc3e7f48",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "ac327b47eade42ab9fe3": {
+    "catalog": "plant-room",
+    "task": "62c8235b115cfa94",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "9339806ca966900b5cce": {
+    "catalog": "funding-list",
+    "task": "df91111b0d8a6cff",
+    "stratum": "conflict",
+    "mode": "semantic"
+  },
+  "439914e6ded98c6a0065": {
+    "catalog": "language-lab",
+    "task": "8089cede7942fc58",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "3757ecab455e748a09a9": {
+    "catalog": "street-station",
+    "task": "d840379179d6d8cc",
+    "stratum": "different_label",
+    "mode": "exact_tag"
+  },
+  "c6dd5b254fddd9899b2e": {
+    "catalog": "plant-room",
+    "task": "bdee6bdc061f37cb",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "d48bfc337b6063da8d86": {
+    "catalog": "language-lab",
+    "task": "8089cede7942fc58",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "228bccdc79ae0319a136": {
+    "catalog": "spoken-word",
+    "task": "00a2da61c96df48d",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "6733e8db11a0210e71b1": {
+    "catalog": "civic-guides",
+    "task": "2a53bda4a240a146",
+    "stratum": "record_type",
+    "mode": "semantic"
+  },
+  "b48b5c362e94308aa683": {
+    "catalog": "greenhouse",
+    "task": "6a0a051b6267fa09",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "3001079e9509550f8bcf": {
+    "catalog": "terminal",
+    "task": "7c832dbced894960",
+    "stratum": "scope",
+    "mode": "semantic"
+  },
+  "757286e2429d7fdbd118": {
+    "catalog": "imaging",
+    "task": "e5a7e14f4977411b",
+    "stratum": "conflict",
+    "mode": "semantic"
+  },
+  "ab29a874a989e46e9b45": {
+    "catalog": "terminal",
+    "task": "7c832dbced894960",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "698608ad5f27e85764ac": {
+    "catalog": "language-lab",
+    "task": "8089cede7942fc58",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "cce13c5d1f5d8eab9898": {
+    "catalog": "greenhouse",
+    "task": "6a0a051b6267fa09",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "aab7243680023cd4173c": {
+    "catalog": "harbor-safety",
+    "task": "90945757bc3e7f48",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "a27b500b87465f1b8d76": {
+    "catalog": "optical-bench",
+    "task": "3369e21528cf3c26",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "383685199b33b588ca10": {
+    "catalog": "spoken-word",
+    "task": "00a2da61c96df48d",
+    "stratum": "scope",
+    "mode": "semantic"
+  },
+  "3370ad70fe148ea2a25d": {
+    "catalog": "street-station",
+    "task": "d840379179d6d8cc",
+    "stratum": "exact",
+    "mode": "exact_tag"
+  },
+  "d1edb36b48db0401404d": {
+    "catalog": "optical-bench",
+    "task": "3369e21528cf3c26",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "382778059da4dd9914a8": {
+    "catalog": "plant-room",
+    "task": "62c8235b115cfa94",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "3fdd9ca6727470dfcbe3": {
+    "catalog": "terminal",
+    "task": "641df7a09fbd1cc1",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "37e20400709559653d4d": {
+    "catalog": "terminal",
+    "task": "641df7a09fbd1cc1",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "8eeddd7132be396372c0": {
+    "catalog": "office-bureau",
+    "task": "a0db60a4b9c8423f",
+    "stratum": "conflict",
+    "mode": "semantic"
+  },
+  "cc73ebd46a7468e59747": {
+    "catalog": "meeting-access",
+    "task": "820553d90cdcb2ac",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "e4c640f4ade39db5a26c": {
+    "catalog": "funding-list",
+    "task": "df91111b0d8a6cff",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "f890587419d9190a0cc0": {
+    "catalog": "listening-room",
+    "task": "936c17b2a2b45983",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "feb1308be4c7ef3fce18": {
+    "catalog": "layer-shop",
+    "task": "dcf1496816f9b17e",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "bd6e0c6a7be5a22a1b94": {
+    "catalog": "civic-guides",
+    "task": "2a53bda4a240a146",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "311f120d1bc31ff2569e": {
+    "catalog": "layer-shop",
+    "task": "dcf1496816f9b17e",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "5c69b966f1d3743bb8f9": {
+    "catalog": "street-station",
+    "task": "d840379179d6d8cc",
+    "stratum": "exact",
+    "mode": "exact_tag"
+  },
+  "43dc16c4303463247d23": {
+    "catalog": "layer-shop",
+    "task": "dcf1496816f9b17e",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "89f5dbfae5f17840072a": {
+    "catalog": "book-lending",
+    "task": "8c1d9fdf250a2032",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "d90b6fada418166b8b20": {
+    "catalog": "spoken-word",
+    "task": "00a2da61c96df48d",
+    "stratum": "scope",
+    "mode": "semantic"
+  },
+  "9532a4afb5bebecf1a89": {
+    "catalog": "book-lending",
+    "task": "c9207050ca5bd174",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "1a43e59b6191f898941a": {
+    "catalog": "writing-jobs",
+    "task": "9056923d1725f416",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "8b2b9c9856d61e0941dd": {
+    "catalog": "drawing-board",
+    "task": "e72a0719f3adb122",
+    "stratum": "exact",
+    "mode": "exact_label"
+  },
+  "0a7f9e1cdaa278cd28f0": {
+    "catalog": "book-lending",
+    "task": "c9207050ca5bd174",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "133f09ece9939c188939": {
+    "catalog": "listening-room",
+    "task": "936c17b2a2b45983",
+    "stratum": "generic_control",
+    "mode": "semantic"
+  },
+  "13fc5efb1845cc260773": {
+    "catalog": "drawing-board",
+    "task": "09412acbfc9ad55e",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "d7431002c7167cd9e874": {
+    "catalog": "layer-shop",
+    "task": "dcf1496816f9b17e",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "8204dca7a2bc729d229a": {
+    "catalog": "writing-jobs",
+    "task": "9056923d1725f416",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "04172f7d0a6804fba7ba": {
+    "catalog": "street-station",
+    "task": "97eb35b5d80ac8f0",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "2ab2f883acc9d75966e0": {
+    "catalog": "studio-rack",
+    "task": "fbfe3dda3f3dbf9d",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "ff5c22834bd6798d4657": {
+    "catalog": "office-bureau",
+    "task": "b425d50e721f0799",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "2a8d1f1a7cf3f8eb7b8b": {
+    "catalog": "listening-room",
+    "task": "936c17b2a2b45983",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "4ae52d1ef84f20b38861": {
+    "catalog": "harbor-safety",
+    "task": "90945757bc3e7f48",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "785411f6b5671f74d2e0": {
+    "catalog": "book-lending",
+    "task": "8c1d9fdf250a2032",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "91eaf80df3c3b2b289a2": {
+    "catalog": "street-station",
+    "task": "97eb35b5d80ac8f0",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "e9d1715ef4c896ed485b": {
+    "catalog": "drawing-board",
+    "task": "e72a0719f3adb122",
+    "stratum": "exact",
+    "mode": "exact_label"
+  },
+  "e0d0a3c9082ddf2de72c": {
+    "catalog": "drawing-board",
+    "task": "e72a0719f3adb122",
+    "stratum": "different_label",
+    "mode": "exact_label"
+  },
+  "5bb2422100f5513b3832": {
+    "catalog": "plant-room",
+    "task": "62c8235b115cfa94",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "ae1532f951f3f81889c3": {
+    "catalog": "civic-guides",
+    "task": "2a53bda4a240a146",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "fce70a7bb1703e836a44": {
+    "catalog": "drawing-board",
+    "task": "e72a0719f3adb122",
+    "stratum": "different_label",
+    "mode": "exact_label"
+  },
+  "1cd3e2363a5d58e7ea3f": {
+    "catalog": "solar-roof",
+    "task": "3d0a31cb86f451e0",
+    "stratum": "conflict",
+    "mode": "semantic"
+  },
+  "c7013f08e1915bb6e9d9": {
+    "catalog": "plant-room",
+    "task": "62c8235b115cfa94",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "a9eefb1e449c3b7b2812": {
+    "catalog": "terminal",
+    "task": "7c832dbced894960",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "7ffe91739df60d7e990c": {
+    "catalog": "invoice-cash",
+    "task": "0a888d79db44d711",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "42671a25de9d9a1d75f3": {
+    "catalog": "plant-room",
+    "task": "62c8235b115cfa94",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "a6672d5e251071b247c2": {
+    "catalog": "studio-rack",
+    "task": "fbfe3dda3f3dbf9d",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "656851e69753dba64a87": {
+    "catalog": "drawing-board",
+    "task": "09412acbfc9ad55e",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "529da28eaad34b91b9df": {
+    "catalog": "layer-shop",
+    "task": "dcf1496816f9b17e",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "d5a25d30d145703ad4a0": {
+    "catalog": "imaging",
+    "task": "e5a7e14f4977411b",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "f0e0cdd2c13fdcf7a5ba": {
+    "catalog": "plant-room",
+    "task": "62c8235b115cfa94",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "043fedca54e29635c536": {
+    "catalog": "solar-roof",
+    "task": "3d0a31cb86f451e0",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "374adc51a066cb4da8df": {
+    "catalog": "book-lending",
+    "task": "8c1d9fdf250a2032",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "454bf2fd4a6fe45ea1a9": {
+    "catalog": "invoice-cash",
+    "task": "0a888d79db44d711",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "1a7fc047d6536d759d32": {
+    "catalog": "funding-list",
+    "task": "df91111b0d8a6cff",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "fa7aadc76fbd9e182d8d": {
+    "catalog": "language-lab",
+    "task": "658758e78a3571ef",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "ec6f091c852b74c0e548": {
+    "catalog": "terminal",
+    "task": "7c832dbced894960",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "2eb54bf084056ba2c040": {
+    "catalog": "book-lending",
+    "task": "c9207050ca5bd174",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "fefd7a8369754f8450f1": {
+    "catalog": "plant-room",
+    "task": "62c8235b115cfa94",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "5c0e457c6783bf862d0f": {
+    "catalog": "language-lab",
+    "task": "658758e78a3571ef",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "735c9b014c070d29187c": {
+    "catalog": "language-lab",
+    "task": "8089cede7942fc58",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "5270ca54d93b51b18ccc": {
+    "catalog": "civic-guides",
+    "task": "2a53bda4a240a146",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "b2f8ee3c315ad248e2c9": {
+    "catalog": "writing-jobs",
+    "task": "9056923d1725f416",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "a9a4515fb586ce8427a8": {
+    "catalog": "optical-bench",
+    "task": "3369e21528cf3c26",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "06721cdaacf2d7206c9e": {
+    "catalog": "plant-room",
+    "task": "62c8235b115cfa94",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "b08418053df5ce4e5abe": {
+    "catalog": "plant-room",
+    "task": "bdee6bdc061f37cb",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "1ffdd93efb95caca41b1": {
+    "catalog": "spoken-word",
+    "task": "00a2da61c96df48d",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "7fc6c8df3d12b222c860": {
+    "catalog": "funding-list",
+    "task": "df91111b0d8a6cff",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "1b5dcab84ca2bccbc0ff": {
+    "catalog": "layer-shop",
+    "task": "dcf1496816f9b17e",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "266e831310afb5548b72": {
+    "catalog": "optical-bench",
+    "task": "3369e21528cf3c26",
+    "stratum": "builder",
+    "mode": "semantic"
+  },
+  "17e48ee60833b9b110dc": {
+    "catalog": "imaging",
+    "task": "e5a7e14f4977411b",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "8d08ef87f300b23944e2": {
+    "catalog": "writing-jobs",
+    "task": "9056923d1725f416",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "7688698703db96c48d4a": {
+    "catalog": "terminal",
+    "task": "7c832dbced894960",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "6cab047325eded861fd3": {
+    "catalog": "writing-jobs",
+    "task": "9056923d1725f416",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "cf09979ee761fd172ed6": {
+    "catalog": "imaging",
+    "task": "e5a7e14f4977411b",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "429e39103b87eb82c9c2": {
+    "catalog": "solar-roof",
+    "task": "3d0a31cb86f451e0",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "9e8b07b9899ecc2a1e29": {
+    "catalog": "street-station",
+    "task": "97eb35b5d80ac8f0",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "9c68dce5ec5d0de2ff75": {
+    "catalog": "book-lending",
+    "task": "8c1d9fdf250a2032",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "6ffe172e12d054dbf9bd": {
+    "catalog": "listening-room",
+    "task": "936c17b2a2b45983",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "33084488cd952f42c613": {
+    "catalog": "listening-room",
+    "task": "936c17b2a2b45983",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "76afed9ef6cd9b83bac6": {
+    "catalog": "terminal",
+    "task": "7c832dbced894960",
+    "stratum": "conflict",
+    "mode": "semantic"
+  },
+  "cdd1a2e7c24100cba6aa": {
+    "catalog": "spoken-word",
+    "task": "00a2da61c96df48d",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "8b52c93259bdbde63c68": {
+    "catalog": "terminal",
+    "task": "641df7a09fbd1cc1",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "260bd6694bfe696a867f": {
+    "catalog": "greenhouse",
+    "task": "6a0a051b6267fa09",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "0d286c1037079e9dac3a": {
+    "catalog": "solar-roof",
+    "task": "3d0a31cb86f451e0",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "554a68c8cedc30a4afd8": {
+    "catalog": "studio-rack",
+    "task": "fbfe3dda3f3dbf9d",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "4f5bdca356b612235581": {
+    "catalog": "solar-roof",
+    "task": "3d0a31cb86f451e0",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "81e49cdfc58f08f4dfba": {
+    "catalog": "book-lending",
+    "task": "8c1d9fdf250a2032",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "860c34c2d8e656e8b184": {
+    "catalog": "drawing-board",
+    "task": "e72a0719f3adb122",
+    "stratum": "different_label",
+    "mode": "exact_label"
+  },
+  "4bf3f57926824fe7b0a4": {
+    "catalog": "invoice-cash",
+    "task": "0a888d79db44d711",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "9924f64c2e079c88588b": {
+    "catalog": "funding-list",
+    "task": "df91111b0d8a6cff",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "f9da23ff83dcce5b2b63": {
+    "catalog": "drawing-board",
+    "task": "09412acbfc9ad55e",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "08c607e9a71cfbb595c3": {
+    "catalog": "plant-room",
+    "task": "62c8235b115cfa94",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "df0105bbf8c6c611e01a": {
+    "catalog": "writing-jobs",
+    "task": "9056923d1725f416",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "b469495257449803daf5": {
+    "catalog": "plant-room",
+    "task": "bdee6bdc061f37cb",
+    "stratum": "conflict",
+    "mode": "semantic"
+  },
+  "01b642d483ddd7322dfd": {
+    "catalog": "street-station",
+    "task": "97eb35b5d80ac8f0",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "a5dc3bca958f20e3d9aa": {
+    "catalog": "layer-shop",
+    "task": "dcf1496816f9b17e",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "4fd059e0f42d765fb860": {
+    "catalog": "greenhouse",
+    "task": "6a0a051b6267fa09",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "c1a3a3a3cfa20b31ee5a": {
+    "catalog": "terminal",
+    "task": "641df7a09fbd1cc1",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "21d0436b23555642a703": {
+    "catalog": "optical-bench",
+    "task": "3369e21528cf3c26",
+    "stratum": "integration",
+    "mode": "semantic"
+  },
+  "7b9a0d2cf3e77d9aa0d8": {
+    "catalog": "funding-list",
+    "task": "df91111b0d8a6cff",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "3af9478a33acea9c72b9": {
+    "catalog": "greenhouse",
+    "task": "6a0a051b6267fa09",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "ccb7a2d1fdf8cd91c099": {
+    "catalog": "street-station",
+    "task": "d840379179d6d8cc",
+    "stratum": "exact",
+    "mode": "exact_tag"
+  },
+  "55fe6daa731d75765367": {
+    "catalog": "terminal",
+    "task": "641df7a09fbd1cc1",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "af09db36a785688a339b": {
+    "catalog": "terminal",
+    "task": "7c832dbced894960",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "3cf9b67f47cbd670ce3e": {
+    "catalog": "street-station",
+    "task": "97eb35b5d80ac8f0",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "5f7501c8c420b0a97cb4": {
+    "catalog": "office-bureau",
+    "task": "a0db60a4b9c8423f",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "426de7bbe62e9812fd9a": {
+    "catalog": "meeting-access",
+    "task": "820553d90cdcb2ac",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "74d9cea7686451b0eccf": {
+    "catalog": "plant-room",
+    "task": "62c8235b115cfa94",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "e303d509a41e2407aad6": {
+    "catalog": "street-station",
+    "task": "97eb35b5d80ac8f0",
+    "stratum": "conflict",
+    "mode": "semantic"
+  },
+  "e26a6967d1cf7599cf35": {
+    "catalog": "harbor-safety",
+    "task": "90945757bc3e7f48",
+    "stratum": "conflict",
+    "mode": "semantic"
+  },
+  "0fc482f1fef1143bcbeb": {
+    "catalog": "office-bureau",
+    "task": "b425d50e721f0799",
+    "stratum": "scope",
+    "mode": "semantic"
+  },
+  "51c656414c4432bd35fd": {
+    "catalog": "optical-bench",
+    "task": "3369e21528cf3c26",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "9c8e8398d0137b0f5eef": {
+    "catalog": "street-station",
+    "task": "97eb35b5d80ac8f0",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "bfac29ae40e69f6292c9": {
+    "catalog": "plant-room",
+    "task": "62c8235b115cfa94",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "449e11ad2ebe1877ec86": {
+    "catalog": "imaging",
+    "task": "e5a7e14f4977411b",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "37e7e29cac4b5b125432": {
+    "catalog": "listening-room",
+    "task": "936c17b2a2b45983",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "9ffb73e1ae447bf531e6": {
+    "catalog": "plant-room",
+    "task": "bdee6bdc061f37cb",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "51e62d5bb7e8c81e1c86": {
+    "catalog": "drawing-board",
+    "task": "e72a0719f3adb122",
+    "stratum": "different_label",
+    "mode": "exact_label"
+  },
+  "fc944f5913bfe215261f": {
+    "catalog": "plant-room",
+    "task": "bdee6bdc061f37cb",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "53e172eb439403adac7d": {
+    "catalog": "terminal",
+    "task": "7c832dbced894960",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "4c476bd47ca678ef2dd2": {
+    "catalog": "solar-roof",
+    "task": "3d0a31cb86f451e0",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "b5c4532141e7c2a83f99": {
+    "catalog": "civic-guides",
+    "task": "2a53bda4a240a146",
+    "stratum": "insufficient",
+    "mode": "semantic"
+  },
+  "60ab55ca196ff7c69e24": {
+    "catalog": "imaging",
+    "task": "e5a7e14f4977411b",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "5e83d6840b45e1b66b6b": {
+    "catalog": "book-lending",
+    "task": "c9207050ca5bd174",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "d6b9b33425dfe8989e61": {
+    "catalog": "language-lab",
+    "task": "8089cede7942fc58",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "65ac6b84301a17de5346": {
+    "catalog": "funding-list",
+    "task": "df91111b0d8a6cff",
+    "stratum": "scope",
+    "mode": "semantic"
+  },
+  "ecdbba28836c6f7cfd57": {
+    "catalog": "drawing-board",
+    "task": "e72a0719f3adb122",
+    "stratum": "different_label",
+    "mode": "exact_label"
+  },
+  "0e1ada932b4b1fa0d6f6": {
+    "catalog": "plant-room",
+    "task": "62c8235b115cfa94",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "77053c42142e6832793c": {
+    "catalog": "solar-roof",
+    "task": "3d0a31cb86f451e0",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "8a8863cce315f137db52": {
+    "catalog": "drawing-board",
+    "task": "e72a0719f3adb122",
+    "stratum": "different_label",
+    "mode": "exact_label"
+  },
+  "090e773658d9da5c4cb2": {
+    "catalog": "meeting-access",
+    "task": "820553d90cdcb2ac",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "34ff56e8d6c4b3ebe1c7": {
+    "catalog": "spoken-word",
+    "task": "00a2da61c96df48d",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "dc1608bd5a85cb4d93f8": {
+    "catalog": "writing-jobs",
+    "task": "9056923d1725f416",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "72cec7b44befd7e17aff": {
+    "catalog": "terminal",
+    "task": "7c832dbced894960",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "cc6308ca32ca5ed5a3fd": {
+    "catalog": "street-station",
+    "task": "97eb35b5d80ac8f0",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "5dba5126fad25b50d046": {
+    "catalog": "plant-room",
+    "task": "bdee6bdc061f37cb",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "0ec783aef193eeb42c75": {
+    "catalog": "funding-list",
+    "task": "df91111b0d8a6cff",
+    "stratum": "mention",
+    "mode": "semantic"
+  },
+  "595e220af54f6f3c6cc6": {
+    "catalog": "language-lab",
+    "task": "658758e78a3571ef",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "498415fa23c68dad9349": {
+    "catalog": "office-bureau",
+    "task": "a0db60a4b9c8423f",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "331f501422bc5c169a10": {
+    "catalog": "layer-shop",
+    "task": "dcf1496816f9b17e",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "a8eb2caf4ff42b298d39": {
+    "catalog": "plant-room",
+    "task": "bdee6bdc061f37cb",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "821a8b01a235f42856f6": {
+    "catalog": "invoice-cash",
+    "task": "0a888d79db44d711",
+    "stratum": "conflict",
+    "mode": "semantic"
+  },
+  "4cc09654e786b7a8c449": {
+    "catalog": "drawing-board",
+    "task": "e72a0719f3adb122",
+    "stratum": "exact",
+    "mode": "exact_label"
+  },
+  "6fbab562b78059210d3c": {
+    "catalog": "studio-rack",
+    "task": "fbfe3dda3f3dbf9d",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "a1fce85c533abf066a2a": {
+    "catalog": "civic-guides",
+    "task": "2a53bda4a240a146",
+    "stratum": "exclusion",
+    "mode": "semantic"
+  },
+  "3eb454334ef0f40a89f6": {
+    "catalog": "street-station",
+    "task": "d840379179d6d8cc",
+    "stratum": "different_label",
+    "mode": "exact_tag"
+  },
+  "859740072892268aa90b": {
+    "catalog": "office-bureau",
+    "task": "b425d50e721f0799",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "a0facdf00f3c715eb127": {
+    "catalog": "office-bureau",
+    "task": "a0db60a4b9c8423f",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "43b2ca9f335a79f79c99": {
+    "catalog": "solar-roof",
+    "task": "3d0a31cb86f451e0",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "f281784b7c2cd7d2e98d": {
+    "catalog": "street-station",
+    "task": "d840379179d6d8cc",
+    "stratum": "exact",
+    "mode": "exact_tag"
+  },
+  "2b0baa0247818a9fa47e": {
+    "catalog": "terminal",
+    "task": "641df7a09fbd1cc1",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "ecf7d66fa52f74775a80": {
+    "catalog": "harbor-safety",
+    "task": "90945757bc3e7f48",
+    "stratum": "generic_control",
+    "mode": "semantic"
+  },
+  "5fe1b9bd5cbf8860828f": {
+    "catalog": "plant-room",
+    "task": "62c8235b115cfa94",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "202bbf396fb7d012cf8c": {
+    "catalog": "optical-bench",
+    "task": "3369e21528cf3c26",
+    "stratum": "mention",
+    "mode": "semantic"
+  },
+  "5cf169087133cd5c7f77": {
+    "catalog": "writing-jobs",
+    "task": "9056923d1725f416",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "2e5ac9ab88aa2602cc32": {
+    "catalog": "drawing-board",
+    "task": "09412acbfc9ad55e",
+    "stratum": "paraphrase",
+    "mode": "semantic"
+  },
+  "d5f5a0535ff4d4304fad": {
+    "catalog": "greenhouse",
+    "task": "6a0a051b6267fa09",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "c80a6d83837b7e5ab6fa": {
+    "catalog": "meeting-access",
+    "task": "820553d90cdcb2ac",
+    "stratum": "accessory",
+    "mode": "semantic"
+  },
+  "25f88f827ddfeb208f25": {
+    "catalog": "optical-bench",
+    "task": "3369e21528cf3c26",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "44d9c3a46d5dbe2f0c14": {
+    "catalog": "book-lending",
+    "task": "c9207050ca5bd174",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "76688110bde043f4eff4": {
+    "catalog": "greenhouse",
+    "task": "6a0a051b6267fa09",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "7d49c8f0334c08b9e4ea": {
+    "catalog": "book-lending",
+    "task": "c9207050ca5bd174",
+    "stratum": "ambiguous",
+    "mode": "semantic"
+  },
+  "175d90444904465c357f": {
+    "catalog": "optical-bench",
+    "task": "3369e21528cf3c26",
+    "stratum": "direct",
+    "mode": "semantic"
+  },
+  "8963fe804042330b7f45": {
+    "catalog": "invoice-cash",
+    "task": "0a888d79db44d711",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "23ba167a1f7c669269fd": {
+    "catalog": "street-station",
+    "task": "97eb35b5d80ac8f0",
+    "stratum": "adjacent",
+    "mode": "semantic"
+  },
+  "6c750dd0584143e27907": {
+    "catalog": "writing-jobs",
+    "task": "9056923d1725f416",
+    "stratum": "overlap",
+    "mode": "semantic"
+  },
+  "252307b554efd4fe554c": {
+    "catalog": "spoken-word",
+    "task": "00a2da61c96df48d",
+    "stratum": "conflict",
+    "mode": "semantic"
+  },
+  "817f814c162f3f789b31": {
+    "catalog": "drawing-board",
+    "task": "09412acbfc9ad55e",
+    "stratum": "overlap",
+    "mode": "semantic"
+  }
+}

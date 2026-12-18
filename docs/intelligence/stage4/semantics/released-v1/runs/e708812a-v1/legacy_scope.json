@@ -1,0 +1,128 @@
+{
+  "development": {
+    "main": {
+      "semantic": {
+        "n": 96,
+        "routed": 12,
+        "fallback": 84,
+        "target_type_not_expressible": 11
+      },
+      "exact_label": {
+        "n": 13,
+        "routed": 0,
+        "fallback": 13,
+        "target_type_not_expressible": 0
+      },
+      "exact_tag": {
+        "n": 12,
+        "routed": 0,
+        "fallback": 12,
+        "target_type_not_expressible": 0
+      }
+    },
+    "original-pr40": {
+      "semantic": {
+        "n": 96,
+        "routed": 96,
+        "fallback": 0,
+        "target_type_not_expressible": 11
+      },
+      "exact_label": {
+        "n": 13,
+        "routed": 0,
+        "fallback": 13,
+        "target_type_not_expressible": 0
+      },
+      "exact_tag": {
+        "n": 12,
+        "routed": 0,
+        "fallback": 12,
+        "target_type_not_expressible": 0
+      }
+    }
+  },
+  "controls": {
+    "main": {
+      "semantic": {
+        "n": 72,
+        "routed": 48,
+        "fallback": 24,
+        "target_type_not_expressible": 0
+      },
+      "exact_label": {
+        "n": 0,
+        "routed": 0,
+        "fallback": 0,
+        "target_type_not_expressible": 0
+      },
+      "exact_tag": {
+        "n": 0,
+        "routed": 0,
+        "fallback": 0,
+        "target_type_not_expressible": 0
+      }
+    },
+    "original-pr40": {
+      "semantic": {
+        "n": 72,
+        "routed": 72,
+        "fallback": 0,
+        "target_type_not_expressible": 0
+      },
+      "exact_label": {
+        "n": 0,
+        "routed": 0,
+        "fallback": 0,
+        "target_type_not_expressible": 0
+      },
+      "exact_tag": {
+        "n": 0,
+        "routed": 0,
+        "fallback": 0,
+        "target_type_not_expressible": 0
+      }
+    }
+  },
+  "blind": {
+    "main": {
+      "semantic": {
+        "n": 390,
+        "routed": 0,
+        "fallback": 390,
+        "target_type_not_expressible": 26
+      },
+      "exact_label": {
+        "n": 14,
+        "routed": 0,
+        "fallback": 14,
+        "target_type_not_expressible": 0
+      },
+      "exact_tag": {
+        "n": 15,
+        "routed": 0,
+        "fallback": 15,
+        "target_type_not_expressible": 0
+      }
+    },
+    "original-pr40": {
+      "semantic": {
+        "n": 390,
+        "routed": 390,
+        "fallback": 0,
+        "target_type_not_expressible": 26
+      },
+      "exact_label": {
+        "n": 14,
+        "routed": 0,
+        "fallback": 14,
+        "target_type_not_expressible": 0
+      },
+      "exact_tag": {
+        "n": 15,
+        "routed": 0,
+        "fallback": 15,
+        "target_type_not_expressible": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "panel": "development",
+  "rule": "supplemental_semantic_only",
+  "arms": {
+    "main": {
+      "semantic_errors": 73,
+      "kind": {
+        "missed_decidable_negative": 38,
+        "missed_decidable_positive": 31,
+        "false_positive": 3,
+        "unsupported_positive": 1
+      },
+      "annotation_group": {
+        "adjacent": 9,
+        "exclusion": 8,
+        "accessory": 7,
+        "builder": 4,
+        "direct": 9,
+        "overlap": 7,
+        "mention": 4,
+        "generic_control": 3,
+        "paraphrase": 15,
+        "record_type": 2,
+        "integration": 4,
+        "insufficient": 1
+      },
+      "shared_error_counts": {},
+      "installed_error_methods": {}
+    },
+    "original-pr40": {
+      "semantic_errors": 73,
+      "kind": {
+        "missed_decidable_negative": 39,
+        "missed_decidable_positive": 31,
+        "false_positive": 2,
+        "unsupported_positive": 1
+      },
+      "annotation_group": {
+        "adjacent": 9,
+        "exclusion": 8,
+        "accessory": 7,
+        "builder": 4,
+        "direct": 9,
+        "overlap": 7,
+        "mention": 4,
+        "generic_control": 3,
+        "paraphrase": 15,
+        "record_type": 2,
+        "integration": 4,
+        "insufficient": 1
+      },
+      "shared_error_counts": {},
+      "installed_error_methods": {}
+    },
+    "disabled": {
+      "semantic_errors": 53,
+      "kind": {
+        "missed_decidable_negative": 22,
+        "missed_decidable_positive": 31
+      },
+      "annotation_group": {
+        "adjacent": 9,
+        "exclusion": 8,
+        "direct": 9,
+        "overlap": 7,
+        "generic_control": 3,
+        "paraphrase": 15,
+        "accessory": 1,
+        "builder": 1
+      },
+      "shared_error_counts": {
+        "also_wrong_main": 53,
+        "also_wrong_original_pr": 53,
+        "same_wrong_main": 53,
+        "same_wrong_original_pr": 53
+      },
+      "installed_error_methods": {}
+    },
+    "installed": {
+      "semantic_errors": 7,
+      "kind": {
+        "missed_decidable_positive": 4,
+        "missed_decidable_negative": 3
+      },
+      "annotation_group": {
+        "paraphrase": 3,
+        "accessory": 1,
+        "adjacent": 2,
+        "overlap": 1
+      },
+      "shared_error_counts": {
+        "also_wrong_main": 7,
+        "also_wrong_original_pr": 7,
+        "same_wrong_main": 7,
+        "same_wrong_original_pr": 7,
+        "also_wrong_disabled": 7,
+        "same_wrong_disabled": 7
+      },
+      "installed_error_methods": {
+        "insufficient": 7
+      }
+    }
+  },
+  "installed_vs_disabled": {
+    "decision_changed": 46,
+    "correct_to_incorrect": 0,
+    "incorrect_to_correct": 46,
+    "incorrect_to_incorrect": 0,
+    "new_false_positive": 0,
+    "new_unsupported_negative": 0
+  }
+}

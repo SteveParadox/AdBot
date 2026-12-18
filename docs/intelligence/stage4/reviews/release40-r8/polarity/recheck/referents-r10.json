@@ -1,0 +1,48 @@
+{
+  "revision": "46c998602302e5d423a2f51b48a421d234118339",
+  "pin": "58c1083de8effc41617a12b64ce37d95037aa95a084c8b3ce8d4da6061448c0c",
+  "controls": [
+    {
+      "answer": "Yes",
+      "expected": false,
+      "directory_match": false,
+      "publication": false,
+      "structured": "unknown"
+    },
+    {
+      "answer": "Confirmed",
+      "expected": false,
+      "directory_match": false,
+      "publication": false,
+      "structured": "unknown"
+    },
+    {
+      "answer": "It is confirmed.",
+      "expected": false,
+      "directory_match": true,
+      "publication": true,
+      "structured": "match"
+    },
+    {
+      "answer": "This is correct.",
+      "expected": false,
+      "directory_match": true,
+      "publication": true,
+      "structured": "match"
+    },
+    {
+      "answer": "That is correct.",
+      "expected": false,
+      "directory_match": false,
+      "publication": false,
+      "structured": "unknown"
+    },
+    {
+      "answer": "No",
+      "expected": true,
+      "directory_match": true,
+      "publication": true,
+      "structured": "match"
+    }
+  ]
+}

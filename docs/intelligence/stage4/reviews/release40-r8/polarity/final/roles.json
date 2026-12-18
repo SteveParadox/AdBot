@@ -1,0 +1,690 @@
+{
+  "revision": "36ca649ea54fe175e8b8c36fbed31fa9fb7c8954",
+  "pin": "1d5a4120be19ed26989272981403f6e2b3aa5ea41e610a537ed1c73349a8cd9b",
+  "rows": [
+    {
+      "item": "pressure gauge",
+      "id": "01",
+      "typed_effect": null,
+      "directory": {
+        "decision": "unknown",
+        "comparison": "match",
+        "complete": false,
+        "publishable": false,
+        "usage": null
+      },
+      "structured": {
+        "decision": "unknown",
+        "comparison": "match",
+        "refused": "Some records could not be classified against the requested entity",
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "pressure gauge",
+      "id": "02",
+      "typed_effect": null,
+      "directory": {
+        "decision": "unknown",
+        "comparison": "match",
+        "complete": false,
+        "publishable": false,
+        "usage": null
+      },
+      "structured": {
+        "decision": "unknown",
+        "comparison": "match",
+        "refused": "Some records could not be classified against the requested entity",
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "pressure gauge",
+      "id": "03",
+      "typed_effect": "",
+      "directory": {
+        "decision": "match",
+        "comparison": "match",
+        "complete": true,
+        "publishable": true,
+        "usage": null
+      },
+      "structured": {
+        "decision": "match",
+        "comparison": "match",
+        "refused": null,
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "pressure gauge",
+      "id": "04",
+      "typed_effect": null,
+      "directory": {
+        "decision": "unknown",
+        "comparison": "match",
+        "complete": false,
+        "publishable": false,
+        "usage": null
+      },
+      "structured": {
+        "decision": "unknown",
+        "comparison": "match",
+        "refused": "Some records could not be classified against the requested entity",
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "pressure gauge",
+      "id": "05",
+      "typed_effect": null,
+      "directory": {
+        "decision": "unknown",
+        "comparison": "match",
+        "complete": false,
+        "publishable": false,
+        "usage": null
+      },
+      "structured": {
+        "decision": "unknown",
+        "comparison": "match",
+        "refused": "Some records could not be classified against the requested entity",
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "pressure gauge",
+      "id": "06",
+      "typed_effect": "",
+      "directory": {
+        "decision": "match",
+        "comparison": "match",
+        "complete": true,
+        "publishable": true,
+        "usage": null
+      },
+      "structured": {
+        "decision": "match",
+        "comparison": "match",
+        "refused": null,
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "pressure gauge",
+      "id": "07",
+      "typed_effect": null,
+      "directory": {
+        "decision": "unknown",
+        "comparison": "match",
+        "complete": false,
+        "publishable": false,
+        "usage": null
+      },
+      "structured": {
+        "decision": "unknown",
+        "comparison": "match",
+        "refused": "Some records could not be classified against the requested entity",
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "pressure gauge",
+      "id": "08",
+      "typed_effect": null,
+      "directory": {
+        "decision": "unknown",
+        "comparison": "match",
+        "complete": false,
+        "publishable": false,
+        "usage": null
+      },
+      "structured": {
+        "decision": "unknown",
+        "comparison": "match",
+        "refused": "Some records could not be classified against the requested entity",
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "pressure gauge",
+      "id": "09",
+      "typed_effect": "",
+      "directory": {
+        "decision": "match",
+        "comparison": "match",
+        "complete": true,
+        "publishable": true,
+        "usage": null
+      },
+      "structured": {
+        "decision": "match",
+        "comparison": "match",
+        "refused": null,
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "pressure gauge",
+      "id": "10",
+      "typed_effect": null,
+      "directory": {
+        "decision": "unknown",
+        "comparison": "match",
+        "complete": false,
+        "publishable": false,
+        "usage": null
+      },
+      "structured": {
+        "decision": "unknown",
+        "comparison": "match",
+        "refused": "Some records could not be classified against the requested entity",
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "pressure gauge",
+      "id": "11",
+      "typed_effect": "",
+      "directory": {
+        "decision": "match",
+        "comparison": "match",
+        "complete": true,
+        "publishable": true,
+        "usage": null
+      },
+      "structured": {
+        "decision": "match",
+        "comparison": "match",
+        "refused": null,
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "pressure gauge",
+      "id": "12",
+      "typed_effect": null,
+      "directory": {
+        "decision": "unknown",
+        "comparison": "match",
+        "complete": false,
+        "publishable": false,
+        "usage": null
+      },
+      "structured": {
+        "decision": "unknown",
+        "comparison": "match",
+        "refused": "Some records could not be classified against the requested entity",
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "pressure gauge",
+      "id": "13",
+      "typed_effect": "",
+      "directory": {
+        "decision": "match",
+        "comparison": "match",
+        "complete": true,
+        "publishable": true,
+        "usage": null
+      },
+      "structured": {
+        "decision": "match",
+        "comparison": "match",
+        "refused": null,
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "pressure gauge",
+      "id": "14",
+      "typed_effect": "",
+      "directory": {
+        "decision": "match",
+        "comparison": "match",
+        "complete": true,
+        "publishable": true,
+        "usage": null
+      },
+      "structured": {
+        "decision": "match",
+        "comparison": "match",
+        "refused": null,
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "pressure gauge",
+      "id": "15",
+      "typed_effect": "",
+      "directory": {
+        "decision": "match",
+        "comparison": "match",
+        "complete": true,
+        "publishable": true,
+        "usage": null
+      },
+      "structured": {
+        "decision": "match",
+        "comparison": "match",
+        "refused": null,
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "pressure gauge",
+      "id": "16",
+      "typed_effect": "",
+      "directory": {
+        "decision": "match",
+        "comparison": "match",
+        "complete": true,
+        "publishable": true,
+        "usage": null
+      },
+      "structured": {
+        "decision": "match",
+        "comparison": "match",
+        "refused": null,
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "pressure gauge",
+      "id": "17",
+      "typed_effect": null,
+      "directory": {
+        "decision": "unknown",
+        "comparison": "match",
+        "complete": false,
+        "publishable": false,
+        "usage": null
+      },
+      "structured": {
+        "decision": "unknown",
+        "comparison": "match",
+        "refused": "Some records could not be classified against the requested entity",
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "pressure gauge",
+      "id": "18",
+      "typed_effect": "",
+      "directory": {
+        "decision": "match",
+        "comparison": "match",
+        "complete": true,
+        "publishable": true,
+        "usage": null
+      },
+      "structured": {
+        "decision": "match",
+        "comparison": "match",
+        "refused": null,
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "camping tent",
+      "id": "01",
+      "typed_effect": null,
+      "directory": {
+        "decision": "unknown",
+        "comparison": "match",
+        "complete": false,
+        "publishable": false,
+        "usage": null
+      },
+      "structured": {
+        "decision": "unknown",
+        "comparison": "match",
+        "refused": "Some records could not be classified against the requested entity",
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "camping tent",
+      "id": "02",
+      "typed_effect": null,
+      "directory": {
+        "decision": "unknown",
+        "comparison": "match",
+        "complete": false,
+        "publishable": false,
+        "usage": null
+      },
+      "structured": {
+        "decision": "unknown",
+        "comparison": "match",
+        "refused": "Some records could not be classified against the requested entity",
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "camping tent",
+      "id": "03",
+      "typed_effect": "",
+      "directory": {
+        "decision": "match",
+        "comparison": "match",
+        "complete": true,
+        "publishable": true,
+        "usage": null
+      },
+      "structured": {
+        "decision": "match",
+        "comparison": "match",
+        "refused": null,
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "camping tent",
+      "id": "04",
+      "typed_effect": null,
+      "directory": {
+        "decision": "unknown",
+        "comparison": "match",
+        "complete": false,
+        "publishable": false,
+        "usage": null
+      },
+      "structured": {
+        "decision": "unknown",
+        "comparison": "match",
+        "refused": "Some records could not be classified against the requested entity",
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "camping tent",
+      "id": "05",
+      "typed_effect": null,
+      "directory": {
+        "decision": "unknown",
+        "comparison": "match",
+        "complete": false,
+        "publishable": false,
+        "usage": null
+      },
+      "structured": {
+        "decision": "unknown",
+        "comparison": "match",
+        "refused": "Some records could not be classified against the requested entity",
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "camping tent",
+      "id": "06",
+      "typed_effect": "",
+      "directory": {
+        "decision": "match",
+        "comparison": "match",
+        "complete": true,
+        "publishable": true,
+        "usage": null
+      },
+      "structured": {
+        "decision": "match",
+        "comparison": "match",
+        "refused": null,
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "camping tent",
+      "id": "07",
+      "typed_effect": null,
+      "directory": {
+        "decision": "unknown",
+        "comparison": "match",
+        "complete": false,
+        "publishable": false,
+        "usage": null
+      },
+      "structured": {
+        "decision": "unknown",
+        "comparison": "match",
+        "refused": "Some records could not be classified against the requested entity",
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "camping tent",
+      "id": "08",
+      "typed_effect": null,
+      "directory": {
+        "decision": "unknown",
+        "comparison": "match",
+        "complete": false,
+        "publishable": false,
+        "usage": null
+      },
+      "structured": {
+        "decision": "unknown",
+        "comparison": "match",
+        "refused": "Some records could not be classified against the requested entity",
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "camping tent",
+      "id": "09",
+      "typed_effect": "",
+      "directory": {
+        "decision": "match",
+        "comparison": "match",
+        "complete": true,
+        "publishable": true,
+        "usage": null
+      },
+      "structured": {
+        "decision": "match",
+        "comparison": "match",
+        "refused": null,
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "camping tent",
+      "id": "10",
+      "typed_effect": null,
+      "directory": {
+        "decision": "unknown",
+        "comparison": "match",
+        "complete": false,
+        "publishable": false,
+        "usage": null
+      },
+      "structured": {
+        "decision": "unknown",
+        "comparison": "match",
+        "refused": "Some records could not be classified against the requested entity",
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "camping tent",
+      "id": "11",
+      "typed_effect": "",
+      "directory": {
+        "decision": "match",
+        "comparison": "match",
+        "complete": true,
+        "publishable": true,
+        "usage": null
+      },
+      "structured": {
+        "decision": "match",
+        "comparison": "match",
+        "refused": null,
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "camping tent",
+      "id": "12",
+      "typed_effect": null,
+      "directory": {
+        "decision": "unknown",
+        "comparison": "match",
+        "complete": false,
+        "publishable": false,
+        "usage": null
+      },
+      "structured": {
+        "decision": "unknown",
+        "comparison": "match",
+        "refused": "Some records could not be classified against the requested entity",
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "camping tent",
+      "id": "13",
+      "typed_effect": "",
+      "directory": {
+        "decision": "match",
+        "comparison": "match",
+        "complete": true,
+        "publishable": true,
+        "usage": null
+      },
+      "structured": {
+        "decision": "match",
+        "comparison": "match",
+        "refused": null,
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "camping tent",
+      "id": "14",
+      "typed_effect": "",
+      "directory": {
+        "decision": "match",
+        "comparison": "match",
+        "complete": true,
+        "publishable": true,
+        "usage": null
+      },
+      "structured": {
+        "decision": "match",
+        "comparison": "match",
+        "refused": null,
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "camping tent",
+      "id": "15",
+      "typed_effect": "",
+      "directory": {
+        "decision": "match",
+        "comparison": "match",
+        "complete": true,
+        "publishable": true,
+        "usage": null
+      },
+      "structured": {
+        "decision": "match",
+        "comparison": "match",
+        "refused": null,
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "camping tent",
+      "id": "16",
+      "typed_effect": "",
+      "directory": {
+        "decision": "match",
+        "comparison": "match",
+        "complete": true,
+        "publishable": true,
+        "usage": null
+      },
+      "structured": {
+        "decision": "match",
+        "comparison": "match",
+        "refused": null,
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "camping tent",
+      "id": "17",
+      "typed_effect": null,
+      "directory": {
+        "decision": "unknown",
+        "comparison": "match",
+        "complete": false,
+        "publishable": false,
+        "usage": null
+      },
+      "structured": {
+        "decision": "unknown",
+        "comparison": "match",
+        "refused": "Some records could not be classified against the requested entity",
+        "calls": 0,
+        "usage": null
+      }
+    },
+    {
+      "item": "camping tent",
+      "id": "18",
+      "typed_effect": "",
+      "directory": {
+        "decision": "match",
+        "comparison": "match",
+        "complete": true,
+        "publishable": true,
+        "usage": null
+      },
+      "structured": {
+        "decision": "match",
+        "comparison": "match",
+        "refused": null,
+        "calls": 0,
+        "usage": null
+      }
+    }
+  ]
+}

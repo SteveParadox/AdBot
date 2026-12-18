@@ -1,0 +1,232 @@
+{"id": "bd73c3f49c447a5d696e", "role": "nominal", "np": "Combined conversational AI platform", "assertion": "Combined conversational AI platform and predictive AI platform.", "head": "platform", "multi": true, "distinct": 1}
+{"id": "41429b04b60561798431"}
+{"id": "cc53d4f066702b8edd35", "role": "nominal", "np": "conversational AI platform", "assertion": "A conversational AI platform with two-way dialogue.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "6bb56801b60fb6304e1d"}
+{"id": "ef0dab39a97761958a1a", "role": "nominal", "np": "AI platform", "assertion": "AI platform for automatic video color grading.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "a146899db38e1210cd30", "role": "nominal", "np": "conversational AI platform", "assertion": "A conversational AI platform with two-way dialogue.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "a73a41b3002b965eab7f"}
+{"id": "7d3aac79e5d2b8c9f32f"}
+{"id": "44685db86d751f6b9b30", "role": "nominal", "np": "Non-conversational AI platform", "assertion": "Non-conversational AI platform for cropping product images.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "ff76e6f0899d7ca199cf", "role": "nominal", "np": "non-conversational search portal", "assertion": "A non-conversational search portal that returns ranked hyperlinks rather than replying in dialogue.", "head": "portal", "multi": false, "distinct": 1}
+{"id": "cf36cf1ae16bc90f0075", "role": "nominal", "np": "Combined conversational AI platform", "assertion": "Combined conversational AI platform and predictive AI platform.", "head": "platform", "multi": true, "distinct": 1}
+{"id": "ccf8c61e52dd9cd203ae"}
+{"id": "8200c8d9d91beaf76794"}
+{"id": "827be196d6fef251a97c", "role": "nominal", "np": "hosted system", "assertion": "A hosted system that uses artificial intelligence to carry on a two-way dialogue with visitors and remember earlier turns.", "head": "system", "multi": false, "distinct": 1}
+{"id": "dd86b2a5bd201e5f9653", "role": "nominal", "np": "conversational AI platform", "assertion": "A conversational AI platform with two-way dialogue.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "00fa599d8901379abc1f", "role": "nominal", "np": "AI platform", "assertion": "AI platform for the modern workplace.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "ae94e6ccd75562f48db9", "role": "nominal", "np": "Combined conversational AI platform", "assertion": "Combined conversational AI platform and predictive AI platform.", "head": "platform", "multi": true, "distinct": 1}
+{"id": "02f0177f12d133c68371", "role": "nominal", "np": "hosted system", "assertion": "A hosted system that uses artificial intelligence to carry on a two-way dialogue with visitors and remember earlier turns.", "head": "system", "multi": false, "distinct": 1}
+{"id": "52a10778014965a50c81", "role": "nominal", "np": "Conversational AI platform", "assertion": "Conversational AI platform for multilingual customer support.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "3a2df725d0f5c0a31970", "role": "nominal", "np": "Non-conversational AI platform", "assertion": "Non-conversational AI platform for cropping product images.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "c62ebd56daca7d8eb4a6"}
+{"id": "be6c36cc0b1169e7eeab", "role": "nominal", "np": "Non-conversational AI platform", "assertion": "Non-conversational AI platform for cropping product images.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "be90708937d2bf5f5f4e", "role": "nominal", "np": "non-conversational search portal", "assertion": "A non-conversational search portal that returns ranked hyperlinks rather than replying in dialogue.", "head": "portal", "multi": false, "distinct": 1}
+{"id": "4211314f36c5de19b912", "role": "nominal", "np": "Online system", "assertion": "Online system that generates sales forecasts with machine learning models from last year's transactions.", "head": "system", "multi": false, "distinct": 1}
+{"id": "dbf202643ecd448f4ffb", "role": "nominal", "np": "software development toolkit", "assertion": "A software development toolkit for building conversational AI platforms.", "head": "toolkit", "multi": false, "distinct": 1}
+{"id": "0c71b067a1e9205093f4"}
+{"id": "f696f53555121a79ea1a", "role": "nominal", "np": "Predictive AI platform", "assertion": "Predictive AI platform that estimates demand from historical orders.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "10be1a697a0045fa931b", "role": "nominal", "np": "Conversational AI platform", "assertion": "Conversational AI platform handling natural language chats for mobile apps and websites.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "e40730058177929bb92c"}
+{"id": "7df74980323c2d4af2ef", "role": "nominal", "np": "Conversational AI platform", "assertion": "Conversational AI platform handling natural language chats for mobile apps and websites.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "aa004264b90d22d89470", "role": "nominal", "np": "AI platform", "assertion": "AI platform for the modern workplace.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "ab1fb49aa571ae3aed3b"}
+{"id": "fd3af247c1c71ecefb34", "role": "nominal", "np": "AI recording system", "assertion": "AI recording system for participants in online conversations.", "head": "system", "multi": false, "distinct": 1}
+{"id": "4a24e311261c0e6797ac"}
+{"id": "a0897638ede0add9e639", "role": "nominal", "np": "non-conversational search portal", "assertion": "A non-conversational search portal that returns ranked hyperlinks rather than replying in dialogue.", "head": "portal", "multi": false, "distinct": 1}
+{"id": "9d9444a720db9823b2b8"}
+{"id": "4e134d1c247a3950a5a1", "role": "nominal", "np": "software development toolkit", "assertion": "A software development toolkit for building conversational AI platforms.", "head": "toolkit", "multi": false, "distinct": 1}
+{"id": "476b68692c7368545da8", "role": "nominal", "np": "Conversational AI platform", "assertion": "Conversational AI platform for multilingual customer support.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "0db256c12d5b3039834c"}
+{"id": "9a4e0f1ee2bb21aa5071"}
+{"id": "6f2aa11ff9894b6f3140"}
+{"id": "706efb25649d6a08c42f"}
+{"id": "198c9e2d764318cb6c65", "role": "nominal", "np": "AI recording system", "assertion": "AI recording system for participants in online conversations.", "head": "system", "multi": false, "distinct": 1}
+{"id": "379609f8dacf64e15539", "role": "nominal", "np": "AI platform", "assertion": "AI platform for automatic video color grading.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "5393702ee05cdd76145b"}
+{"id": "bc146184f6f83f79f3fc", "role": "nominal", "np": "Predictive AI platform", "assertion": "Predictive AI platform.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "fbdbd2be0812cfb97189"}
+{"id": "81846c19a76b206a3364", "role": "nominal", "np": "review newsletter", "assertion": "A review newsletter comparing conversational AI platforms.", "head": "newsletter", "multi": false, "distinct": 1}
+{"id": "f79b132571929147b4f2"}
+{"id": "bf715526a9572f9cb991"}
+{"id": "940885a64813d5c3e2ec", "role": "nominal", "np": "review newsletter", "assertion": "A review newsletter comparing conversational AI platforms.", "head": "newsletter", "multi": false, "distinct": 1}
+{"id": "cd97803b78d575e6f877", "role": "nominal", "np": "Predictive AI platform", "assertion": "Predictive AI platform that estimates demand from historical orders.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "3129e7ae6186a9d37103"}
+{"id": "08c0ac9c9903f3f3f0db", "role": "nominal", "np": "software development toolkit", "assertion": "A software development toolkit for building conversational AI platforms.", "head": "toolkit", "multi": false, "distinct": 1}
+{"id": "9d1d98675a8c2831c2c6", "role": "nominal", "np": "Predictive AI platform", "assertion": "Predictive AI platform that estimates demand from historical orders.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "2a1de49a25ebc03f071c", "role": "nominal", "np": "hosted system", "assertion": "A hosted system that uses artificial intelligence to carry on a two-way dialogue with visitors and remember earlier turns.", "head": "system", "multi": false, "distinct": 1}
+{"id": "a1e90ae646a24f25c284", "role": "nominal", "np": "Conversational AI platform", "assertion": "Conversational AI platform for multilingual customer support.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "e7fcfe581c6c77b94051"}
+{"id": "f11006e51a88862baefe"}
+{"id": "f8050d3cc30ca65cac16", "role": "nominal", "np": "Online system", "assertion": "Online system that generates sales forecasts with machine learning models from last year's transactions.", "head": "system", "multi": false, "distinct": 1}
+{"id": "076ace990519bad8b7ab", "role": "nominal", "np": "Online system", "assertion": "Online system that generates sales forecasts with machine learning models from last year's transactions.", "head": "system", "multi": false, "distinct": 1}
+{"id": "d413522f652332aadcf7", "role": "nominal", "np": "AI platform", "assertion": "AI platform for the modern workplace.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "74c78c87e355402d0a44"}
+{"id": "f301b062f8c333630773"}
+{"id": "c9378135ebe427403d67"}
+{"id": "ea03225109ea42d5178b", "role": "nominal", "np": "AI platform", "assertion": "AI platform for automatic video color grading.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "52b0380a0d30fee07f3c", "role": "nominal", "np": "Predictive AI platform", "assertion": "Predictive AI platform.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "a3e6d1bbad8d19d50191", "role": "nominal", "np": "Conversational AI platform", "assertion": "Conversational AI platform handling natural language chats for mobile apps and websites.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "ac79ddc91c6008072f29", "role": "nominal", "np": "review newsletter", "assertion": "A review newsletter comparing conversational AI platforms.", "head": "newsletter", "multi": false, "distinct": 1}
+{"id": "645c162052ab89a5de8e"}
+{"id": "d919c159a9ba8ef5a01d", "role": "nominal", "np": "AI recording system", "assertion": "AI recording system for participants in online conversations.", "head": "system", "multi": false, "distinct": 1}
+{"id": "895a8a8e695095bf340d", "role": "nominal", "np": "Predictive AI platform", "assertion": "Predictive AI platform.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "dc458318bbfd1b6db5ec4c", "role": "identity", "np": "smoke alarm", "assertion": "Lumen is a smoke alarm.", "head": "alarm", "multi": false, "distinct": 1}
+{"id": "bdd3b35b573c0522e4aa0e", "role": "identity", "np": "smoke alarm", "assertion": "Lumen is a smoke alarm.", "head": "alarm", "multi": false, "distinct": 1}
+{"id": "2d6efa55546dbc6d61465d", "role": "identity", "np": "manually operated extinguishing unit", "assertion": "Cascade is a manually operated extinguishing unit.", "head": "unit", "multi": false, "distinct": 1}
+{"id": "77587cd1658eba4011656b", "role": "identity", "np": "manually operated extinguishing unit", "assertion": "Cascade is a manually operated extinguishing unit.", "head": "unit", "multi": false, "distinct": 1}
+{"id": "5d5cebe032966d767ecc06", "role": "identity", "np": "maintenance planner", "assertion": "Orchid is a maintenance planner.", "head": "planner", "multi": false, "distinct": 1}
+{"id": "2359dcb90d3e2cfce7fdff", "role": "identity", "np": "maintenance planner", "assertion": "Orchid is a maintenance planner.", "head": "planner", "multi": false, "distinct": 1}
+{"id": "e47c918ddaf4a5035cabeb", "role": "identity", "np": "fire detection system", "assertion": "Dome is a fire detection system and a fire suppression system.", "head": "system", "multi": true, "distinct": 1}
+{"id": "bffc952ad36a07b6e800db", "role": "identity", "np": "fire detection system", "assertion": "Dome is a fire detection system and a fire suppression system.", "head": "system", "multi": true, "distinct": 1}
+{"id": "fb01da26dd0f90b9d1ae7d", "role": "identity", "np": "language agency", "assertion": "Quill is a language agency.", "head": "agency", "multi": false, "distinct": 1}
+{"id": "e80217d46f90694626ae23", "role": "identity", "np": "language agency", "assertion": "Quill is a language agency.", "head": "agency", "multi": false, "distinct": 1}
+{"id": "59ff292535bb8e2f03aad4", "role": "identity", "np": "human transcription service", "assertion": "River is a human transcription service.", "head": "service", "multi": false, "distinct": 1}
+{"id": "8b81790c5e0f4c4a50f9b3", "role": "identity", "np": "human transcription service", "assertion": "River is a human transcription service.", "head": "service", "multi": false, "distinct": 1}
+{"id": "ab7fb122f345ed451997d4", "role": "identity", "np": "staff scheduling application", "assertion": "Ensemble is a staff scheduling application.", "head": "application", "multi": false, "distinct": 1}
+{"id": "0610263e47431beee6e6d0", "role": "identity", "np": "staff scheduling application", "assertion": "Ensemble is a staff scheduling application.", "head": "application", "multi": false, "distinct": 1}
+{"id": "21b1d6691f45107fdee8c9", "role": "identity", "np": "publishing company", "assertion": "Zinc is a publishing company.", "head": "company", "multi": false, "distinct": 2}
+{"id": "037cd21e54ab1e7c54febb", "role": "identity", "np": "publishing company", "assertion": "Zinc is a publishing company.", "head": "company", "multi": false, "distinct": 2}
+{"id": "1c6b85e594bf098046c93f", "role": "identity", "np": "battery-powered controller", "assertion": "Drip is a battery-powered controller with tubing, valves and a tank.", "head": "controller", "multi": false, "distinct": 1}
+{"id": "daa7f714820e87aa4a9944", "role": "identity", "np": "battery-powered controller", "assertion": "Drip is a battery-powered controller with tubing, valves and a tank.", "head": "controller", "multi": false, "distinct": 1}
+{"id": "b5272ca1b21a4724672eb3", "role": "identity", "np": "soil moisture monitor", "assertion": "Probe is a soil moisture monitor.", "head": "monitor", "multi": false, "distinct": 1}
+{"id": "61df31ecbe71aa1e36f4b3", "role": "identity", "np": "soil moisture monitor", "assertion": "Probe is a soil moisture monitor.", "head": "monitor", "multi": false, "distinct": 1}
+{"id": "91e59f55eab8a62ce6f977", "role": "identity", "np": "online gardening journal", "assertion": "Sage is an online gardening journal.", "head": "journal", "multi": false, "distinct": 1}
+{"id": "4a486591e9658ae20d54d6", "role": "identity", "np": "online gardening journal", "assertion": "Sage is an online gardening journal.", "head": "journal", "multi": false, "distinct": 1}
+{"id": "5fe0e15f10469067031547", "role": "identity", "np": "plant care package", "assertion": "March is a plant care package.", "head": "package", "multi": false, "distinct": 1}
+{"id": "1a694c1777dfce72e9d99d", "role": "identity", "np": "plant care package", "assertion": "March is a plant care package.", "head": "package", "multi": false, "distinct": 1}
+{"id": "085e58bab046dfc3b72fcc", "role": "identity", "np": "billing application", "assertion": "Ink is a billing application.", "head": "application", "multi": false, "distinct": 2}
+{"id": "4555f3b12e351d93db1f41", "role": "identity", "np": "billing application", "assertion": "Ink is a billing application.", "head": "application", "multi": false, "distinct": 2}
+{"id": "2556a3e372d08fc346d038", "role": "identity", "np": "online checkout application", "assertion": "Purse is an online checkout application.", "head": "application", "multi": false, "distinct": 1}
+{"id": "8485ac9ee8687aca5ed50f", "role": "identity", "np": "online checkout application", "assertion": "Purse is an online checkout application.", "head": "application", "multi": false, "distinct": 1}
+{"id": "cec6e951e1e4427232a485", "role": "identity", "np": "storage application", "assertion": "Tally is a storage application for accounting offices.", "head": "application", "multi": false, "distinct": 1}
+{"id": "275218dfb05cbac3e09e22", "role": "identity", "np": "storage application", "assertion": "Tally is a storage application for accounting offices.", "head": "application", "multi": false, "distinct": 1}
+{"id": "61f34bb470f325839309a6", "role": "identity", "np": "accounting suite", "assertion": "Slate is an accounting suite.", "head": "suite", "multi": false, "distinct": 2}
+{"id": "61bae97b523e2cc8d055ba", "role": "identity", "np": "accounting suite", "assertion": "Slate is an accounting suite.", "head": "suite", "multi": false, "distinct": 2}
+{"id": "4d312f4aa61fb80844f4d5", "role": "identity", "np": "parcel tracking platform", "assertion": "Port is a parcel tracking platform.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "ce835bca4d80a71e58e7af", "role": "identity", "np": "parcel tracking platform", "assertion": "Port is a parcel tracking platform.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "b9bd9e3f906847703908a2", "role": "identity", "np": "application", "assertion": "Via is an application for dispatchers.", "head": "application", "multi": false, "distinct": 1}
+{"id": "290f47105bea61e6b40e26", "role": "identity", "np": "application", "assertion": "Via is an application for dispatchers.", "head": "application", "multi": false, "distinct": 1}
+{"id": "486d1877d91838a1b1c1da", "role": "identity", "np": "label printer", "assertion": "Stone is a label printer.", "head": "printer", "multi": false, "distinct": 2}
+{"id": "0dec2030366279b443c425", "role": "identity", "np": "label printer", "assertion": "Stone is a label printer.", "head": "printer", "multi": false, "distinct": 2}
+{"id": "1152dbab345f5b836f434e", "role": "identity", "np": "logistics suite", "assertion": "Swift is a logistics suite.", "head": "suite", "multi": false, "distinct": 1}
+{"id": "251008e3d2dfedf63fd7b6", "role": "identity", "np": "logistics suite", "assertion": "Swift is a logistics suite.", "head": "suite", "multi": false, "distinct": 1}
+{"id": "d68eff626c2ff7a1055ca9", "role": "identity", "np": "print shop", "assertion": "Frame is a print shop.", "head": "shop", "multi": false, "distinct": 1}
+{"id": "7fe663b90cab9d90e9c740", "role": "identity", "np": "print shop", "assertion": "Frame is a print shop.", "head": "shop", "multi": false, "distinct": 1}
+{"id": "5661f65c28abdd30d5bd2f", "role": "identity", "np": "digital retouching studio", "assertion": "Dust is a digital retouching studio.", "head": "studio", "multi": false, "distinct": 1}
+{"id": "f7d6cf7ab3d32fdd338dca", "role": "identity", "np": "digital retouching studio", "assertion": "Dust is a digital retouching studio.", "head": "studio", "multi": false, "distinct": 1}
+{"id": "49ad01fc26c6c34495dfd7", "role": "identity", "np": "file transfer", "assertion": "Cloud is a file transfer portal for photographers.", "head": "transfer", "multi": false, "distinct": 1}
+{"id": "5e9a528e3cf8cfc4c58d5c", "role": "identity", "np": "file transfer", "assertion": "Cloud is a file transfer portal for photographers.", "head": "transfer", "multi": false, "distinct": 1}
+{"id": "1513293739ea4cea0271c4", "role": "identity", "np": "imaging studio", "assertion": "Lens is an imaging studio.", "head": "studio", "multi": false, "distinct": 3}
+{"id": "f63ef3a8084dc056e8fe8e", "role": "identity", "np": "imaging studio", "assertion": "Lens is an imaging studio.", "head": "studio", "multi": false, "distinct": 3}
+{"id": "d0af7045c3db7f7958abf0", "role": "identity", "np": "document preparation application", "assertion": "Plume is a document preparation application.", "head": "application", "multi": false, "distinct": 2}
+{"id": "c7dd7c3485a7403f109885", "role": "identity", "np": "document preparation application", "assertion": "Plume is a document preparation application.", "head": "application", "multi": false, "distinct": 2}
+{"id": "a71b24cfde1f8e8e352dd4", "role": "identity", "np": "searchable collection", "assertion": "Case is a searchable collection of statutes and court judgments.", "head": "collection", "multi": false, "distinct": 1}
+{"id": "560ce3933305d131ca95f5", "role": "identity", "np": "searchable collection", "assertion": "Case is a searchable collection of statutes and court judgments.", "head": "collection", "multi": false, "distinct": 1}
+{"id": "83b0d424ae82cd37e89d86", "role": "identity", "np": "scheduling tool", "assertion": "Folio is a scheduling tool for lawyers.", "head": "tool", "multi": false, "distinct": 1}
+{"id": "8f5e7e39b8287a2be6848f", "role": "identity", "np": "scheduling tool", "assertion": "Folio is a scheduling tool for lawyers.", "head": "tool", "multi": false, "distinct": 1}
+{"id": "94472fbaedb2f8d9de481d", "role": "identity", "np": "legal information product", "assertion": "Clerk is a legal information product.", "head": "product", "multi": false, "distinct": 1}
+{"id": "a3887b276e6f14c548e9a9", "role": "identity", "np": "legal information product", "assertion": "Clerk is a legal information product.", "head": "product", "multi": false, "distinct": 1}
+{"id": "934bb4dad91d17cf3db6de", "role": "identity", "np": "bureau", "assertion": "Cash is a bureau at the railway station.", "head": "bureau", "multi": false, "distinct": 1}
+{"id": "f1faf6129c2adf293bcfe6", "role": "identity", "np": "bureau", "assertion": "Cash is a bureau at the railway station.", "head": "bureau", "multi": false, "distinct": 1}
+{"id": "67ed0f0feec845aef30224", "role": "identity", "np": "exchange rate monitoring tool", "assertion": "Ticker is an exchange rate monitoring tool.", "head": "tool", "multi": false, "distinct": 1}
+{"id": "b276239acca1ecc2320e3c", "role": "identity", "np": "exchange rate monitoring tool", "assertion": "Ticker is an exchange rate monitoring tool.", "head": "tool", "multi": false, "distinct": 1}
+{"id": "f9445f9d34a1776f440869", "role": "identity", "np": "receipt organizer", "assertion": "Balance is a receipt organizer for travelers.", "head": "organizer", "multi": false, "distinct": 1}
+{"id": "0b1e50fe3605e46959b4b0", "role": "identity", "np": "receipt organizer", "assertion": "Balance is a receipt organizer for travelers.", "head": "organizer", "multi": false, "distinct": 1}
+{"id": "23c51fee1d824afb3578d1", "role": "identity", "np": "financial services package", "assertion": "Coin is a financial services package.", "head": "package", "multi": false, "distinct": 2}
+{"id": "848eb74e1f17c80c2991c2", "role": "identity", "np": "financial services package", "assertion": "Coin is a financial services package.", "head": "package", "multi": false, "distinct": 2}
+{"id": "0a262866f84349131d6ae1ed"}
+{"id": "2ec82a9107ce4c43448dde4e"}
+{"id": "93cb17541bf7969b58448974"}
+{"id": "f1bd40b45c4819a053a9f176"}
+{"id": "9a58218f46b5c8db527d20e3", "role": "nominal", "np": "room", "assertion": "A room for silent study.", "head": "room", "multi": false, "distinct": 1}
+{"id": "3bd13bbdd9fad3abf5ca5210", "role": "nominal", "np": "room", "assertion": "A room for silent study.", "head": "room", "multi": false, "distinct": 1}
+{"id": "52c8db8bc5344a9075a630ce"}
+{"id": "d32e93e5f2d89e8e7b684b4f"}
+{"id": "97e0e86b974f38c197cfc4ac", "role": "nominal", "np": "map", "assertion": "A map of libraries showing the wait for desk space, study booths and private conference rooms.", "head": "map", "multi": false, "distinct": 1}
+{"id": "daf13ca59baa0dd4b89b73db", "role": "nominal", "np": "map", "assertion": "A map of libraries showing the wait for desk space, study booths and private conference rooms.", "head": "map", "multi": false, "distinct": 1}
+{"id": "ce5a888981d40ee536127ab3"}
+{"id": "bdf078063dfa1754bf5df988"}
+{"id": "9e018959ee1286c46a063824"}
+{"id": "fba28d86c2a6aa303ba9c744"}
+{"id": "694edab919f9e70f01969de4"}
+{"id": "e87701a684cb6813fba184e9"}
+{"id": "14a5de2df91b36db55b4f4ff"}
+{"id": "e8eb6231dedb41a1b6221c90"}
+{"id": "300fa03012eef6e1d0d8eb57", "role": "nominal", "np": "Fabric delivery", "assertion": "Fabric delivery for people taking upholstery courses and for furniture restorers who collect from customers.", "head": "delivery", "multi": false, "distinct": 1}
+{"id": "425619600029cfb58cf33b11", "role": "nominal", "np": "Fabric delivery", "assertion": "Fabric delivery for people taking upholstery courses and for furniture restorers who collect from customers.", "head": "delivery", "multi": false, "distinct": 1}
+{"id": "81e4d07909b952504fefbfdd", "role": "nominal", "np": "Repairs", "assertion": "Repairs and refinishing for heirloom furniture.", "head": "repair", "multi": true, "distinct": 1}
+{"id": "5668962cf13db04a1a7d765c", "role": "nominal", "np": "Repairs", "assertion": "Repairs and refinishing for heirloom furniture.", "head": "repair", "multi": true, "distinct": 1}
+{"id": "da313a54abe20a51ed804068", "role": "nominal", "np": "Woodwork", "assertion": "Woodwork and textile classes at our workshop.", "head": "woodwork", "multi": true, "distinct": 1}
+{"id": "bbd03cd331899e93cc69528e", "role": "nominal", "np": "Woodwork", "assertion": "Woodwork and textile classes at our workshop.", "head": "woodwork", "multi": true, "distinct": 1}
+{"id": "e0df829a4dc578eb90f6e630", "role": "nominal", "np": "Ethernet switch", "assertion": "An Ethernet switch in a weatherproof enclosure.", "head": "switch", "multi": false, "distinct": 2}
+{"id": "fd043d80fe78b6a0fa2030e2", "role": "nominal", "np": "Ethernet switch", "assertion": "An Ethernet switch in a weatherproof enclosure.", "head": "switch", "multi": false, "distinct": 2}
+{"id": "9d2b644f378dd923008e73c3"}
+{"id": "4ffa44ea1412e5460bd0f933"}
+{"id": "9b9d3b171783a05d3046ad82", "role": "nominal", "np": "Indoor wireless access point", "assertion": "Indoor wireless access point with a four-port switch.", "head": "point", "multi": false, "distinct": 1}
+{"id": "3ea95625bb129fb3d40d646d", "role": "nominal", "np": "Indoor wireless access point", "assertion": "Indoor wireless access point with a four-port switch.", "head": "point", "multi": false, "distinct": 1}
+{"id": "b6685edbef32abb27d604b36", "role": "nominal", "np": "Outdoor-rated network switch", "assertion": "Outdoor-rated network switch.", "head": "switch", "multi": false, "distinct": 1}
+{"id": "c58acba2651f34f5a440d7cc", "role": "nominal", "np": "Outdoor-rated network switch", "assertion": "Outdoor-rated network switch.", "head": "switch", "multi": false, "distinct": 1}
+{"id": "bdefe616c05390c11ba50fcb", "role": "nominal", "np": "replacement ceiling bracket", "assertion": "A replacement ceiling bracket for wireless access points, supplied with screws and a fitting guide.", "head": "bracket", "multi": false, "distinct": 1}
+{"id": "ab3e585a8c37b4054f6c8cd2", "role": "nominal", "np": "replacement ceiling bracket", "assertion": "A replacement ceiling bracket for wireless access points, supplied with screws and a fitting guide.", "head": "bracket", "multi": false, "distinct": 1}
+{"id": "24793c427db9d48e0bec0bcf", "role": "offer", "np": "eight-port switches", "assertion": "We offer eight-port switches and wireless access points.", "head": "switch", "multi": true, "distinct": 1}
+{"id": "d00be51b27f48735065a69bb", "role": "offer", "np": "eight-port switches", "assertion": "We offer eight-port switches and wireless access points.", "head": "switch", "multi": true, "distinct": 1}
+{"id": "e1b3c4eb637714c5d2f0d0cf"}
+{"id": "053d04258c0da0f122d0bd40"}
+{"id": "338d91b89361b2aaef8b6ca4", "role": "nominal", "np": "foot-passenger ship sails", "assertion": "Our foot-passenger ship sails at night.", "head": "sail", "multi": false, "distinct": 1}
+{"id": "2d02179038ea480bff9b9484", "role": "nominal", "np": "foot-passenger ship sails", "assertion": "Our foot-passenger ship sails at night.", "head": "sail", "multi": false, "distinct": 1}
+{"id": "f78fee9e25d268961dc41cf4"}
+{"id": "2c0b62a08a2c77c50f1a1f03"}
+{"id": "d36ad1405ca43fc67b40a8bd", "role": "nominal", "np": "Insurance", "assertion": "Insurance for cars carried aboard ferries.", "head": "insurance", "multi": false, "distinct": 1}
+{"id": "aa90b09e534c4094de612649", "role": "nominal", "np": "Insurance", "assertion": "Insurance for cars carried aboard ferries.", "head": "insurance", "multi": false, "distinct": 1}
+{"id": "544057861c51933cf918cea5", "role": "nominal", "np": "passenger ferry", "assertion": "A passenger ferry with overnight sailings and space for cars.", "head": "ferry", "multi": false, "distinct": 1}
+{"id": "76681d73318c70131aa5871c", "role": "nominal", "np": "passenger ferry", "assertion": "A passenger ferry with overnight sailings and space for cars.", "head": "ferry", "multi": false, "distinct": 1}
+{"id": "6a81d1e8eb41aadd1469ea10", "role": "nominal", "np": "Passenger boats", "assertion": "Passenger boats with overnight cabins for the evening crossing.", "head": "boat", "multi": false, "distinct": 1}
+{"id": "a8614b50958baac21afa4bdc", "role": "nominal", "np": "Passenger boats", "assertion": "Passenger boats with overnight cabins for the evening crossing.", "head": "boat", "multi": false, "distinct": 1}
+{"id": "87ef6a1be3a2a4cdb935d7a1", "role": "nominal", "np": "Roll", "assertion": "Roll straight from the street to a reserved wheelchair spot in the auditorium.", "head": "roll", "multi": false, "distinct": 1}
+{"id": "cda803b29d79b8a8e3e69d09", "role": "nominal", "np": "Roll", "assertion": "Roll straight from the street to a reserved wheelchair spot in the auditorium.", "head": "roll", "multi": false, "distinct": 1}
+{"id": "5ae5a945de4e7f0039463227"}
+{"id": "c7e4474be59ad25ea833d712"}
+{"id": "26893f0738a21560d10f56fe", "role": "nominal", "np": "theater", "assertion": "A theater with a step-free route to wheelchair seating.", "head": "theater", "multi": false, "distinct": 2}
+{"id": "b843f5d98bf9b26a6d2846a0", "role": "nominal", "np": "theater", "assertion": "A theater with a step-free route to wheelchair seating.", "head": "theater", "multi": false, "distinct": 2}
+{"id": "2e1924bd753bf0d175c719bf", "role": "offer", "np": "interpreting headsets", "assertion": "We sell interpreting headsets to venues and run accessibility audits for theaters.", "head": "headset", "multi": false, "distinct": 1}
+{"id": "fcc1eebcbb61f1277b5f6c84", "role": "offer", "np": "interpreting headsets", "assertion": "We sell interpreting headsets to venues and run accessibility audits for theaters.", "head": "headset", "multi": false, "distinct": 1}
+{"id": "8ce1ea6ccc7bbd2f7df09748", "role": "nominal", "np": "Contact", "assertion": "Contact the box office for current access information.", "head": "contact", "multi": false, "distinct": 1}
+{"id": "af92aa68d4d1b1e3c7bb0b89", "role": "nominal", "np": "Contact", "assertion": "Contact the box office for current access information.", "head": "contact", "multi": false, "distinct": 1}
+{"id": "f07ac461b9e91022d69a81b2"}
+{"id": "33c9d91dbddd8a4efca78d1d"}
+{"id": "b8f6f468950544d486cc400f"}
+{"id": "48c08021799c7fe126fd6cb7"}
+{"id": "8609415a177a15ef0a39de6f"}
+{"id": "eeba6a8c8e2002df3aef0373"}
+{"id": "873dc61d40082f0ad53b809e"}
+{"id": "d10454018569c16a076cb651"}
+{"id": "9ac750510170ac7ff8c1c138"}
+{"id": "76596585bebcaa8080b8b9ab"}
+{"id": "f613ff9e8a237dee805dd84d", "role": "nominal", "np": "Contact", "assertion": "Contact a librarian for the list of searchable fields.", "head": "contact", "multi": false, "distinct": 1}
+{"id": "e6c8f7f32982775ee5cdf52a", "role": "nominal", "np": "Contact", "assertion": "Contact a librarian for the list of searchable fields.", "head": "contact", "multi": false, "distinct": 1}
+{"id": "c0976a47b90dfebf5157f328"}
+{"id": "10e809570ee99a91b937fbd0"}
+{"id": "f5e56e1cbb3d3248ff7a34f4"}
+{"id": "ad68fedf2b9727516c1a1f95"}
+{"id": "fa7e280b98b33c31b7685c58"}
+{"id": "fd847183348dfa6b10808f54"}
+{"id": "d113da20fdd78c00a05e2c5b", "role": "offer", "np": "cameras", "assertion": "We sell cameras that record at night.", "head": "camera", "multi": false, "distinct": 1}
+{"id": "6f4b4efcb55ea69be598f772", "role": "offer", "np": "cameras", "assertion": "We sell cameras that record at night.", "head": "camera", "multi": false, "distinct": 1}
+{"id": "1f049da6d9ebd5935ef52d4b", "role": "nominal", "np": "Plastic cases", "assertion": "Plastic cases for wildlife cameras and brackets to mount motion detectors on trees.", "head": "case", "multi": false, "distinct": 1}
+{"id": "ffe5caf07430082770546b62", "role": "nominal", "np": "Plastic cases", "assertion": "Plastic cases for wildlife cameras and brackets to mount motion detectors on trees.", "head": "case", "multi": false, "distinct": 1}
+{"id": "fa4ca82aa9f65c41bdd8f78e", "role": "nominal", "np": "Digital wildlife camera", "assertion": "Digital wildlife camera with a built-in motion sensor.", "head": "camera", "multi": false, "distinct": 1}
+{"id": "741198939fa9af929d902323", "role": "nominal", "np": "Digital wildlife camera", "assertion": "Digital wildlife camera with a built-in motion sensor.", "head": "camera", "multi": false, "distinct": 1}
+{"id": "31bdc8843de5ed306a36714d"}
+{"id": "b419e0ee8393e814c10ad20f"}
+{"id": "d50c32c937f5c66f9167c5be"}
+{"id": "8117aca7faf3691f8b33b818"}
+{"id": "ffeeaeb2b52f5bb6d4d7711f"}
+{"id": "39bfdd67fbb860061a6ad3e2"}
+{"id": "ef1c12345da1e0a049201ecc"}
+{"id": "5e9e515eefdfc5303abba609"}
+{"id": "70833ee2779718b7104a2adc", "role": "nominal", "np": "holder", "assertion": "A holder for notes beside the keyboard, designed for typists transcribing handwriting and people using recognition software.", "head": "holder", "multi": false, "distinct": 1}
+{"id": "c30f499c3045cab143a1e7e3", "role": "nominal", "np": "holder", "assertion": "A holder for notes beside the keyboard, designed for typists transcribing handwriting and people using recognition software.", "head": "holder", "multi": false, "distinct": 1}
+{"id": "9980ad17a5890145d545abfe", "role": "nominal", "np": "Handwriting transcription", "assertion": "Handwriting transcription for researchers and students.", "head": "transcription", "multi": false, "distinct": 1}
+{"id": "5a997064d510a8c46bed3e8b", "role": "nominal", "np": "Handwriting transcription", "assertion": "Handwriting transcription for researchers and students.", "head": "transcription", "multi": false, "distinct": 1}
+{"id": "18e9ed369bc8cb399a896787"}
+{"id": "fabca3a6e3ea2f687096f581"}

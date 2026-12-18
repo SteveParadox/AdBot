@@ -1,0 +1,188 @@
+{
+  "tag": "r11",
+  "source_trees": {
+    "36ca649ea54fe175e8b8c36fbed31fa9fb7c8954": {
+      "backend": "a071d8d7ebf4528af3c818672a870fee6e77cb25",
+      "frontend": "33721a24285569ebccb725316cdc5d1c2bec5dea",
+      "scripts": "6cc4520abd509d1dda18907488223f811eb47014"
+    },
+    "45b28065f701af4d9eb592a4153b4f12e2a0caa3": {
+      "backend": "a071d8d7ebf4528af3c818672a870fee6e77cb25",
+      "frontend": "33721a24285569ebccb725316cdc5d1c2bec5dea",
+      "scripts": "6cc4520abd509d1dda18907488223f811eb47014"
+    },
+    "ff02191853056399a96a5e8b033ed2bd6a4c2821": {
+      "backend": "b3e395c3c5e3398fd16e5732854a083c1b3587ac",
+      "frontend": "33721a24285569ebccb725316cdc5d1c2bec5dea",
+      "scripts": "feee5caa6f662e5258f42e02076907c2fd012347"
+    }
+  },
+  "calls": {
+    "r11-lint": {
+      "rc": 0,
+      "sha": "36ca649ea54fe175e8b8c36fbed31fa9fb7c8954",
+      "at": "2026-12-18T04:53:01+00:00",
+      "elapsed_s": 0.241,
+      "max_rss_kib": 29108,
+      "user_s": 0.283,
+      "system_s": 0.042
+    },
+    "r11-deps": {
+      "rc": 0,
+      "sha": "36ca649ea54fe175e8b8c36fbed31fa9fb7c8954",
+      "at": "2026-12-18T04:53:02+00:00",
+      "elapsed_s": 1.59,
+      "max_rss_kib": 31292,
+      "user_s": 0.765,
+      "system_s": 0.177
+    },
+    "r11-unit": {
+      "rc": 0,
+      "sha": "36ca649ea54fe175e8b8c36fbed31fa9fb7c8954",
+      "at": "2026-12-18T04:53:04+00:00",
+      "elapsed_s": 11.962,
+      "max_rss_kib": 147984,
+      "user_s": 8.553,
+      "system_s": 3.359,
+      "passed": 82
+    },
+    "r11-build": {
+      "rc": 0,
+      "sha": "36ca649ea54fe175e8b8c36fbed31fa9fb7c8954",
+      "at": "2026-12-18T04:53:16+00:00",
+      "elapsed_s": 28.933,
+      "max_rss_kib": 687232,
+      "user_s": 22.26,
+      "system_s": 2.809
+    },
+    "r11-migration": {
+      "rc": 0,
+      "sha": "36ca649ea54fe175e8b8c36fbed31fa9fb7c8954",
+      "at": "2026-12-18T04:53:45+00:00",
+      "elapsed_s": 2.72,
+      "max_rss_kib": 64424,
+      "user_s": 1.109,
+      "system_s": 0.158
+    },
+    "r11-schema": {
+      "rc": 0,
+      "sha": "36ca649ea54fe175e8b8c36fbed31fa9fb7c8954",
+      "at": "2026-12-18T04:53:48+00:00",
+      "elapsed_s": 2.119,
+      "max_rss_kib": 63652,
+      "user_s": 0.937,
+      "system_s": 0.108
+    },
+    "r11-backend": {
+      "rc": 0,
+      "sha": "36ca649ea54fe175e8b8c36fbed31fa9fb7c8954",
+      "at": "2026-12-18T04:53:50+00:00",
+      "elapsed_s": 377.442,
+      "max_rss_kib": 781076,
+      "user_s": 191.523,
+      "system_s": 21.324,
+      "passed": 2067,
+      "pytest_seconds": 368.098,
+      "outcomes": {
+        "passed": 2067,
+        "skipped": 4
+      }
+    },
+    "r11-gym": {
+      "rc": 0,
+      "sha": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+      "at": "2026-12-18T05:01:02+00:00",
+      "elapsed_s": 308.85,
+      "max_rss_kib": 991180,
+      "user_s": 194.509,
+      "system_s": 57.228
+    },
+    "r11-gym-verify": {
+      "rc": 0,
+      "sha": "ff02191853056399a96a5e8b033ed2bd6a4c2821",
+      "at": "2026-12-18T05:06:11+00:00",
+      "elapsed_s": 1.718,
+      "max_rss_kib": 25856,
+      "user_s": 0.478,
+      "system_s": 0.089
+    },
+    "r11-browser-restricted": {
+      "rc": 0,
+      "sha": "45b28065f701af4d9eb592a4153b4f12e2a0caa3",
+      "at": "2026-12-18T05:07:30+00:00",
+      "elapsed_s": 232.416,
+      "max_rss_kib": 401808,
+      "user_s": 263.864,
+      "system_s": 38.548,
+      "passed": 5,
+      "pytest_seconds": 225.388,
+      "outcomes": {
+        "passed": 5
+      }
+    },
+    "r11-e2e": {
+      "rc": 1,
+      "sha": "45b28065f701af4d9eb592a4153b4f12e2a0caa3",
+      "at": "2026-12-18T05:11:31+00:00",
+      "elapsed_s": 0.679,
+      "max_rss_kib": 44968,
+      "user_s": 0.258,
+      "system_s": 0.179
+    },
+    "r11-native": {
+      "rc": 0,
+      "sha": "36ca649ea54fe175e8b8c36fbed31fa9fb7c8954",
+      "at": "2026-12-18T05:01:20+00:00",
+      "elapsed_s": 700.134,
+      "max_rss_kib": 1067252,
+      "user_s": 524.137,
+      "system_s": 16.297
+    },
+    "r11b-e2e": {
+      "rc": 0,
+      "sha": "45b28065f701af4d9eb592a4153b4f12e2a0caa3",
+      "at": "2026-12-18T05:11:44+00:00",
+      "elapsed_s": 222.221,
+      "max_rss_kib": 322388,
+      "user_s": 195.567,
+      "system_s": 59.302,
+      "passed": 30
+    },
+    "r11-browser": {
+      "rc": 0,
+      "sha": "45b28065f701af4d9eb592a4153b4f12e2a0caa3",
+      "at": "2026-12-18T05:15:29+00:00",
+      "elapsed_s": 1814.774,
+      "max_rss_kib": 1364096,
+      "user_s": 1219.273,
+      "system_s": 301.432,
+      "passed": 263,
+      "pytest_seconds": 1804.883,
+      "outcomes": {
+        "passed": 263
+      }
+    }
+  },
+  "services": {
+    "revision": "36ca649ea54fe175e8b8c36fbed31fa9fb7c8954",
+    "migrate-pg": {
+      "rc": 0,
+      "elapsed_s": 1.956
+    },
+    "check-pg": {
+      "rc": 0,
+      "elapsed_s": 3.278
+    },
+    "pg-redis": {
+      "rc": 0,
+      "elapsed_s": 32.238,
+      "passed": 37,
+      "deselected": 0
+    }
+  },
+  "checks": {
+    "r11-backend.jsonl": "8d075cb7671e80f3c96586641daa3f75b4f67fc260b2cc8cb5ac5377c7c9e4a7",
+    "r11-browser-restricted.jsonl": "18a2b177c010e5d4433bb6198305f9eede2f31df54bebd3c61873d43e5581de3",
+    "r11-browser.jsonl": "567cf44b246d99c245fce3afd48f4d3f546bb540b9aa884e6ee2bfe2dd152b8d"
+  }
+}

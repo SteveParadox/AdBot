@@ -1,0 +1,3422 @@
+[
+  {
+    "id": "028d36b20600ceac0679",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the rotary tillers in the same farm machinery catalog.",
+    "subject": "rotary tillers",
+    "name": "Tine Pair",
+    "description": "Two replacement tines for small rotary tillers.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "c4b126d1852955e42969",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Identify every plagiarism detection tool for student papers.",
+    "subject": "plagiarism detection tool",
+    "name": "Footnote",
+    "description": "Creates bibliography entries in five citation styles.",
+    "label": "Software",
+    "tags": [
+      "academic references"
+    ],
+    "truth": "nonmatch"
+  },
+  {
+    "id": "1bbf03f170ee396adab6",
+    "domain": "Employment listings",
+    "operation": "exact_label",
+    "objective": "Which listings have the exact shift label \"Nights\"?",
+    "subject": "Nights",
+    "name": "Depot Office",
+    "description": "Temporary warehouse job with both night and afternoon shifts available. Choose your preferred fixed shift.",
+    "label": "Multiple shifts",
+    "tags": [
+      "temporary"
+    ],
+    "requested_label": "Nights",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "1d7541ffcd221ddd4eeb",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which catalog products provide employee expense reimbursement software?",
+    "subject": "employee expense reimbursement software",
+    "name": "Paid Back",
+    "description": "Employee expense reimbursement software for companies.",
+    "label": "Finance",
+    "truth": "match"
+  },
+  {
+    "id": "b6e4827b5f8022fb649b",
+    "domain": "Education",
+    "operation": "exact_tag",
+    "objective": "Collect every entry with the exact tag \"academic integrity\".",
+    "subject": "academic integrity",
+    "name": "Policy Pages",
+    "description": "Download our school's policy on cheating and academic misconduct.",
+    "label": "Guides",
+    "tags": [
+      "academic integrity"
+    ],
+    "requested_label": "academic integrity",
+    "truth": "match"
+  },
+  {
+    "id": "5eaf25c7831914aab9f7",
+    "domain": "Scholarships",
+    "operation": "semantic",
+    "objective": "Find scholarships for engineering students studying abroad.",
+    "subject": "scholarships for engineering students studying abroad",
+    "name": "Bridges Fellowship",
+    "description": "Engineering majors completing part of their degree in another country can receive a nonrepayable study award.",
+    "truth": "match"
+  },
+  {
+    "id": "c2eac684a79ee4513b76",
+    "domain": "Manufacturing",
+    "operation": "semantic",
+    "objective": "For the factory modernization project give me a list of robotic welding cells.",
+    "subject": "robotic welding cells",
+    "name": "Forge Yard",
+    "description": "Robotic welding cell with part fixtures and safety enclosure.",
+    "truth": "match"
+  },
+  {
+    "id": "e0916be26aecb40a8779",
+    "domain": "Employment listings",
+    "operation": "exact_label",
+    "objective": "Which listings have the exact shift label \"Nights\"?",
+    "subject": "Nights",
+    "name": "Morning Sort",
+    "description": "Temporary warehouse packer. Day shifts only.",
+    "label": "Days",
+    "tags": [
+      "Nights"
+    ],
+    "requested_label": "Nights",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "746574a9258cd6baae57",
+    "domain": "Scientific instruments",
+    "operation": "semantic",
+    "objective": "List the reflecting telescopes for astronomical observations.",
+    "subject": "reflecting telescopes",
+    "name": "Night Tower",
+    "description": "Reflecting telescope for amateur astronomy, supplied with mount and finder.",
+    "truth": "match"
+  },
+  {
+    "id": "b86a469bf6d55e7fd7a7",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers of trademark registration services.",
+    "subject": "trademark registration services",
+    "name": "Paper Edge",
+    "description": "Graphic designers developing logos and package artwork.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "02b29bd059ebb955fee2",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "I need refrigerated warehousing services for food products.",
+    "subject": "refrigerated warehousing services",
+    "name": "Coastal Chain",
+    "description": "Refrigerated warehousing and refrigerated road freight services for food products.",
+    "truth": "match"
+  },
+  {
+    "id": "dae4d6ba0df1721ca405",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which catalog products provide employee expense reimbursement software?",
+    "subject": "employee expense reimbursement software",
+    "name": "Journey Desk",
+    "description": "Online system for arranging train tickets and accommodation on behalf of traveling employees.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "d964690d1ddd249a878c",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "I need refrigerated warehousing services for food products.",
+    "subject": "refrigerated warehousing services",
+    "name": "Station Seven",
+    "description": "Refrigerated warehousing services for fresh produce.",
+    "truth": "match"
+  },
+  {
+    "id": "3241ef0d4a24278795a6",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Identify every plagiarism detection tool for student papers.",
+    "subject": "plagiarism detection tool",
+    "name": "Compare Works",
+    "description": "Foundation libraries for creating your own plagiarism detection tool.",
+    "label": "Programming",
+    "tags": [
+      "developer"
+    ],
+    "truth": "nonmatch"
+  },
+  {
+    "id": "03480c2cc6b4caf27195",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which catalog products provide employee expense reimbursement software?",
+    "subject": "employee expense reimbursement software",
+    "name": "LinkBooks",
+    "description": "Sends results from your employee expense reimbursement software into the general ledger.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "07929333660c6d12191c",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Identify every plagiarism detection tool for student papers.",
+    "subject": "plagiarism detection tool",
+    "name": "Policy Pages",
+    "description": "Download our school's policy on cheating and academic misconduct.",
+    "label": "Guides",
+    "tags": [
+      "academic integrity"
+    ],
+    "truth": "nonmatch"
+  },
+  {
+    "id": "4d812bb275c0ad9dbfa5",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "I need refrigerated warehousing services for food products.",
+    "subject": "refrigerated warehousing services",
+    "name": "Four Walls",
+    "description": "Installs cooling equipment in food warehouses.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "71cf21d9b96f0adc7794",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which products provide business travel booking software?",
+    "subject": "business travel booking software",
+    "name": "SlipDesk",
+    "description": "Staff photograph their receipts, managers approve claims and the application repays the employee by bank transfer.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "56ef83e75a12e80a8910",
+    "domain": "Employment listings",
+    "operation": "semantic",
+    "objective": "List the temporary night-shift warehouse jobs available here.",
+    "subject": "temporary night-shift warehouse jobs",
+    "name": "Airport Runner",
+    "description": "Temporary job cleaning aircraft overnight.",
+    "label": "Nights",
+    "tags": [
+      "temporary"
+    ],
+    "truth": "nonmatch"
+  },
+  {
+    "id": "d78cd0a470f102a5c7e7",
+    "domain": "Manufacturing",
+    "operation": "semantic",
+    "objective": "For the factory modernization project give me a list of robotic welding cells.",
+    "subject": "robotic welding cells",
+    "name": "Tint Window",
+    "description": "Replacement viewing panel for a robotic welding cell.",
+    "label": "Robotic welding cells",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "d29f6a70e26f11baf095",
+    "domain": "Scholarships",
+    "operation": "semantic",
+    "objective": "Find scholarships for engineering students studying abroad.",
+    "subject": "scholarships for engineering students studying abroad",
+    "name": "Mobility Grant",
+    "description": "Funds an overseas academic term for university students enrolled in a mechanical engineering degree.",
+    "truth": "match"
+  },
+  {
+    "id": "6f4bf3cda19926d535cb",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the seed drills in this farm machinery catalog.",
+    "subject": "seed drills",
+    "name": "Turnwell",
+    "description": "Powered rotating tines break up and mix the soil before planting.",
+    "label": "Field equipment",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "62353ceec4ff8df09dab",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers of trademark registration services.",
+    "subject": "trademark registration services",
+    "name": "Line House",
+    "description": "Our specialists apply to register a brand name as a trade mark on behalf of clients and manage the filing.",
+    "truth": "match"
+  },
+  {
+    "id": "03ba742296b00ef404aa",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Identify every plagiarism detection tool for student papers.",
+    "subject": "plagiarism detection tool",
+    "name": "Sentence Coach",
+    "description": "Grammar correction for student papers. This tool does not check for plagiarism.",
+    "label": "Writing",
+    "tags": [
+      "academic integrity"
+    ],
+    "truth": "nonmatch"
+  },
+  {
+    "id": "91d41ccdddc35c55042a",
+    "domain": "Scientific instruments",
+    "operation": "semantic",
+    "objective": "List the reflecting telescopes for astronomical observations.",
+    "subject": "reflecting telescopes",
+    "name": "Ash Newtonian",
+    "description": "A Newtonian instrument with a parabolic main mirror for observing galaxies.",
+    "truth": "match"
+  },
+  {
+    "id": "43b671ea0b76147bdfab",
+    "domain": "Creative software",
+    "operation": "semantic",
+    "objective": "List every nonlinear video editor described below.",
+    "subject": "nonlinear video editor",
+    "name": "Timeline API",
+    "description": "Software toolkit for developers implementing nonlinear video editors.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "77891aaf13e2ef693343",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the seed drills in this farm machinery catalog.",
+    "subject": "seed drills",
+    "name": "Sowing Mate",
+    "description": "A planter for medium-sized farms. Seed placement details available on request.",
+    "truth": "unknown"
+  },
+  {
+    "id": "ec0df7f4529b7be43a6c",
+    "domain": "Scholarships",
+    "operation": "semantic",
+    "objective": "Find scholarships for engineering students studying abroad.",
+    "subject": "scholarships for engineering students studying abroad",
+    "name": "Student Workshop",
+    "description": "Engineering scholarship. No information is available about funding study outside the country.",
+    "truth": "unknown"
+  },
+  {
+    "id": "3828520234100b913906",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which catalog products provide employee expense reimbursement software?",
+    "subject": "employee expense reimbursement software",
+    "name": "Fare Rate",
+    "description": "Tool that compares corporate hotel prices. It cannot make reservations.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "1a5787755545e480a2b6",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Identify all refrigerated road freight services for food products.",
+    "subject": "refrigerated road freight services",
+    "name": "TempFile",
+    "description": "Pricing study of refrigerated warehousing and freight services.",
+    "label": "Industry news",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "1bcac4bd07c71a42764d",
+    "domain": "Medical equipment",
+    "operation": "semantic",
+    "objective": "Make a list of automatic blood pressure monitors for home use.",
+    "subject": "automatic blood pressure monitors",
+    "name": "Hall Station",
+    "description": "Automatic blood pressure monitor intended only for staffed public-health kiosks.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "9d9584936301b23af043",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the rotary tillers in the same farm machinery catalog.",
+    "subject": "rotary tillers",
+    "name": "West Spindle",
+    "description": "A farm implement that cultivates fields by churning the earth with a revolving shaft of blades.",
+    "truth": "match"
+  },
+  {
+    "id": "e7c167bba89a4c587902",
+    "domain": "Medical equipment",
+    "operation": "semantic",
+    "objective": "Make a list of automatic blood pressure monitors for home use.",
+    "subject": "automatic blood pressure monitors",
+    "name": "Quick Pressure",
+    "description": "Portable blood pressure monitor suitable for home use. Operating method not stated.",
+    "truth": "unknown"
+  },
+  {
+    "id": "8b84b4c29705a777409a",
+    "domain": "Consumer electronics",
+    "operation": "semantic",
+    "objective": "Identify the wireless charging pads for phones offered here.",
+    "subject": "wireless charging pads for phones",
+    "name": "Slide Free",
+    "description": "Silicone sleeve for a wireless phone charging pad.",
+    "label": "Charging",
+    "tags": [
+      "accessories"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "df375db562d4571a0e29",
+    "domain": "Employment listings",
+    "operation": "exact_label",
+    "objective": "Which listings have the exact shift label \"Nights\"?",
+    "subject": "Nights",
+    "name": "Loader",
+    "description": "Seasonal vacancy in our warehouse unloading lorries from midnight until dawn. The role ends in January.",
+    "label": "Nights",
+    "tags": [
+      "seasonal"
+    ],
+    "requested_label": "Nights",
+    "truth": "match"
+  },
+  {
+    "id": "b59fb669f96d4279a2e9",
+    "domain": "Employment listings",
+    "operation": "exact_label",
+    "objective": "Which listings have the exact shift label \"Nights\"?",
+    "subject": "Nights",
+    "name": "Storehouse Stocker",
+    "description": "Temporary night-shift job stocking racks in a warehouse.",
+    "label": "Nights",
+    "tags": [
+      "stocking"
+    ],
+    "requested_label": "Nights",
+    "truth": "match"
+  },
+  {
+    "id": "24b9b74fdb9dccd8cdae",
+    "domain": "Consumer electronics",
+    "operation": "semantic",
+    "objective": "Identify the wireless charging pads for phones offered here.",
+    "subject": "wireless charging pads for phones",
+    "name": "Bench Round",
+    "description": "Wireless charging pad for phones. Fits on a nightstand.",
+    "label": "Chargers",
+    "tags": [
+      "mobile"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "match"
+  },
+  {
+    "id": "7d4d8df62e0b42369fb3",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the rotary tillers in the same farm machinery catalog.",
+    "subject": "rotary tillers",
+    "name": "Scatter Wide",
+    "description": "Broadcast spreader. Scatters seeds on the surface without placing them in rows.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "d2c356b800828a335520",
+    "domain": "Housing operations",
+    "operation": "semantic",
+    "objective": "Find residential property management services for landlords.",
+    "subject": "residential property management services",
+    "name": "Green Keys",
+    "description": "Residential property management for landlords as well as a separate home sales division.",
+    "truth": "match"
+  },
+  {
+    "id": "b658f682948ddc455471",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which catalog products provide employee expense reimbursement software?",
+    "subject": "employee expense reimbursement software",
+    "name": "Trip Admin",
+    "description": "Business expense management software. Ask which steps it handles after recording expenses.",
+    "truth": "unknown"
+  },
+  {
+    "id": "d2af106653e070a60bae",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Identify every plagiarism detection tool for student papers.",
+    "subject": "plagiarism detection tool",
+    "name": "Writing Bench",
+    "description": "Learn with confidence in our all-in-one classroom tool.",
+    "label": "Classroom",
+    "tags": [
+      "academic integrity"
+    ],
+    "truth": "unknown"
+  },
+  {
+    "id": "78745ba73b767fe3ff4b",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the rotary tillers in the same farm machinery catalog.",
+    "subject": "rotary tillers",
+    "name": "West Roll",
+    "description": "Spare metering wheel for a seed drill.",
+    "label": "Seed drills",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "cc59951a3ce2497ccc21",
+    "domain": "Consumer electronics",
+    "operation": "semantic",
+    "objective": "Identify the wireless charging pads for phones offered here.",
+    "subject": "wireless charging pads for phones",
+    "name": "Loop Flat",
+    "description": "Wireless charging pad. Check the device compatibility list before ordering.",
+    "label": "Charging",
+    "tags": [
+      "battery"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "unknown"
+  },
+  {
+    "id": "aa775d06d1a385f65736",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the rotary tillers in the same farm machinery catalog.",
+    "subject": "rotary tillers",
+    "name": "Terrace Hitch",
+    "description": "Seed drill for sowing oats and barley.",
+    "label": "Crop equipment",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "1c58aa21a5df59706ba8",
+    "domain": "Manufacturing",
+    "operation": "semantic",
+    "objective": "For the factory modernization project give me a list of robotic welding cells.",
+    "subject": "robotic welding cells",
+    "name": "Red Frame",
+    "description": "Preassembled robotic welding cell for metal furniture production.",
+    "truth": "match"
+  },
+  {
+    "id": "7310cc5909fcd409eddd",
+    "domain": "Urban transport",
+    "operation": "semantic",
+    "objective": "Which listings are bike sharing services?",
+    "subject": "bike sharing services",
+    "name": "Hill Cycle Pool",
+    "description": "Bicycle sharing service open to commuters and visitors.",
+    "truth": "match"
+  },
+  {
+    "id": "1a65b41341e0e1ffd346",
+    "domain": "Digital accessibility",
+    "operation": "semantic",
+    "objective": "Gather all screen reader software for blind users.",
+    "subject": "screen reader software",
+    "name": "Screen Lantern",
+    "description": "Screen reader software for blind computer users.",
+    "truth": "match"
+  },
+  {
+    "id": "66d10c4a6365adb5ba12",
+    "domain": "Digital accessibility",
+    "operation": "semantic",
+    "objective": "Gather all screen reader software for blind users.",
+    "subject": "screen reader software",
+    "name": "Poppy",
+    "description": "Accessible computing without compromise.",
+    "truth": "unknown"
+  },
+  {
+    "id": "d03346319019ddb0c728",
+    "domain": "Creative software",
+    "operation": "semantic",
+    "objective": "List every nonlinear video editor described below.",
+    "subject": "nonlinear video editor",
+    "name": "Fast Frame",
+    "description": "Nonlinear video editor with motion graphics and color grading tools.",
+    "truth": "match"
+  },
+  {
+    "id": "3e45e4bb87e4676c2e96",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the rotary tillers in the same farm machinery catalog.",
+    "subject": "rotary tillers",
+    "name": "Meadow Pack",
+    "description": "Rear-mounted rotary tiller.",
+    "truth": "match"
+  },
+  {
+    "id": "e64b318af907e3015a26",
+    "domain": "Creative software",
+    "operation": "semantic",
+    "objective": "List every nonlinear video editor described below.",
+    "subject": "nonlinear video editor",
+    "name": "Read Reel",
+    "description": "Video player with no editing capability.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "be62e04489b7b0896ee6",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which catalog products provide employee expense reimbursement software?",
+    "subject": "employee expense reimbursement software",
+    "name": "Route Book",
+    "description": "Business travel booking software for large organizations.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "23c1e3fddd0c66df0dc7",
+    "domain": "Scholarships",
+    "operation": "semantic",
+    "objective": "Find scholarships for engineering students studying abroad.",
+    "subject": "scholarships for engineering students studying abroad",
+    "name": "Campus Anchor",
+    "description": "Scholarship for engineering students. All study must take place at the university's home campus and overseas study is excluded.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "3f34c4b2be5646012920",
+    "domain": "Environmental monitoring",
+    "operation": "semantic",
+    "objective": "Find flood early warning systems that alert residents.",
+    "subject": "flood early warning systems",
+    "name": "Responder Feed",
+    "description": "Flood early warning service limited to professional emergency crews. No public notifications.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "2a30de53b75a67d8558f",
+    "domain": "Manufacturing",
+    "operation": "semantic",
+    "objective": "For the factory modernization project give me a list of robotic welding cells.",
+    "subject": "robotic welding cells",
+    "name": "Enclosure 8",
+    "description": "This is a complete robotic welding cell. Delivery specification excludes both the robot and any equipment capable of welding.",
+    "truth": "unknown"
+  },
+  {
+    "id": "9d454dd410cfb1a6d623",
+    "domain": "Manufacturing",
+    "operation": "semantic",
+    "objective": "For the factory modernization project give me a list of robotic welding cells.",
+    "subject": "robotic welding cells",
+    "name": "Orbit Arm",
+    "description": "General-purpose industrial arm for integrators building robotic welding cells. No welding equipment included.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "7647b1b6fbf015692abf",
+    "domain": "Employment listings",
+    "operation": "semantic",
+    "objective": "List the temporary night-shift warehouse jobs available here.",
+    "subject": "temporary night-shift warehouse jobs",
+    "name": "Morning Sort",
+    "description": "Temporary warehouse packer. Day shifts only.",
+    "label": "Days",
+    "tags": [
+      "Nights"
+    ],
+    "truth": "nonmatch"
+  },
+  {
+    "id": "cdec4d0bcabe25c00886",
+    "domain": "Scholarships",
+    "operation": "semantic",
+    "objective": "Find scholarships for engineering students studying abroad.",
+    "subject": "scholarships for engineering students studying abroad",
+    "name": "Music Routes",
+    "description": "Scholarships for studying abroad reserved for students in classical vocal performance degrees.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "8c43fcc0b4a86b64c408",
+    "domain": "Education",
+    "operation": "exact_tag",
+    "objective": "Collect every entry with the exact tag \"academic integrity\".",
+    "subject": "academic integrity",
+    "name": "Shadow Checker",
+    "description": "Includes plagiarism detection for assignments. Feature matrix says it has no capability to find copied passages.",
+    "label": "Assessment",
+    "tags": [
+      "academic integrity"
+    ],
+    "requested_label": "academic integrity",
+    "truth": "match"
+  },
+  {
+    "id": "393f4dc6f47c3e1aa589",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which products provide business travel booking software?",
+    "subject": "business travel booking software",
+    "name": "Passage Planner",
+    "description": "Company staff use the portal to reserve flights and hotel rooms for work trips.",
+    "truth": "match"
+  },
+  {
+    "id": "9f8602b70f3bc9d4a6fd",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Identify all refrigerated road freight services for food products.",
+    "subject": "refrigerated road freight services",
+    "name": "Coastal Chain",
+    "description": "Refrigerated warehousing and refrigerated road freight services for food products.",
+    "truth": "match"
+  },
+  {
+    "id": "f17d420e8a1a1c514769",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the seed drills in this farm machinery catalog.",
+    "subject": "seed drills",
+    "name": "Planting Pass",
+    "description": "Rotary tiller and seed drill combined in a single pass.",
+    "truth": "match"
+  },
+  {
+    "id": "58846434898887868601",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the rotary tillers in the same farm machinery catalog.",
+    "subject": "rotary tillers",
+    "name": "Planting Pass",
+    "description": "Rotary tiller and seed drill combined in a single pass.",
+    "truth": "match"
+  },
+  {
+    "id": "2945825487dd72e17a3e",
+    "domain": "Employment listings",
+    "operation": "semantic",
+    "objective": "List the temporary night-shift warehouse jobs available here.",
+    "subject": "temporary night-shift warehouse jobs",
+    "name": "Return Room",
+    "description": "Join the distribution center for a two-month contract sorting returned parcels from 11 pm to 6 am.",
+    "label": "Overnight",
+    "tags": [
+      "temporary"
+    ],
+    "truth": "match"
+  },
+  {
+    "id": "0efdaa654deb4f454466",
+    "domain": "Education",
+    "operation": "exact_tag",
+    "objective": "Collect every entry with the exact tag \"academic integrity\".",
+    "subject": "academic integrity",
+    "name": "Trace Pages",
+    "description": "Checks student essays against online and previously submitted work, highlighting copied sections without attribution.",
+    "label": "Writing",
+    "tags": [
+      "academic integrity check"
+    ],
+    "requested_label": "academic integrity",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "8cdc954d89eaef35d39a",
+    "domain": "Employment listings",
+    "operation": "semantic",
+    "objective": "List the temporary night-shift warehouse jobs available here.",
+    "subject": "temporary night-shift warehouse jobs",
+    "name": "Depot Office",
+    "description": "Temporary warehouse job with both night and afternoon shifts available. Choose your preferred fixed shift.",
+    "label": "Multiple shifts",
+    "tags": [
+      "temporary"
+    ],
+    "truth": "match"
+  },
+  {
+    "id": "0499f1ec1b175caac3eb",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers of trademark registration services.",
+    "subject": "trademark registration services",
+    "name": "Harbor Marks",
+    "description": "Trademark registration services for new businesses.",
+    "truth": "match"
+  },
+  {
+    "id": "ab60403ece62b60a9f23",
+    "domain": "Environmental monitoring",
+    "operation": "semantic",
+    "objective": "Find flood early warning systems that alert residents.",
+    "subject": "flood early warning systems",
+    "name": "Water Line",
+    "description": "River level data logger. Does not send warnings or alerts.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "9c26b5610f8028164a58",
+    "domain": "Employment listings",
+    "operation": "semantic",
+    "objective": "List the temporary night-shift warehouse jobs available here.",
+    "subject": "temporary night-shift warehouse jobs",
+    "name": "Loader",
+    "description": "Seasonal vacancy in our warehouse unloading lorries from midnight until dawn. The role ends in January.",
+    "label": "Nights",
+    "tags": [
+      "seasonal"
+    ],
+    "truth": "match"
+  },
+  {
+    "id": "718018c8fddd0908d385",
+    "domain": "Scholarships",
+    "operation": "semantic",
+    "objective": "Find scholarships for engineering students studying abroad.",
+    "subject": "scholarships for engineering students studying abroad",
+    "name": "Horizon Study",
+    "description": "Awards for international education. Application details coming soon.",
+    "truth": "unknown"
+  },
+  {
+    "id": "7b6b6b4c3f98dfae98e1",
+    "domain": "Education",
+    "operation": "exact_tag",
+    "objective": "Collect every entry with the exact tag \"academic integrity\".",
+    "subject": "academic integrity",
+    "name": "Sentence Coach",
+    "description": "Grammar correction for student papers. This tool does not check for plagiarism.",
+    "label": "Writing",
+    "tags": [
+      "academic integrity"
+    ],
+    "requested_label": "academic integrity",
+    "truth": "match"
+  },
+  {
+    "id": "66ecab6dfde0e60d99bd",
+    "domain": "Consumer electronics",
+    "operation": "semantic",
+    "objective": "Identify the wireless charging pads for phones offered here.",
+    "subject": "wireless charging pads for phones",
+    "name": "Bright Dock",
+    "description": "Wireless phone charging pad with a woven finish.",
+    "label": "Phone accessories",
+    "tags": [
+      "pads"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "match"
+  },
+  {
+    "id": "bc570d498dfe4701650d",
+    "domain": "Scientific instruments",
+    "operation": "semantic",
+    "objective": "List the reflecting telescopes for astronomical observations.",
+    "subject": "reflecting telescopes",
+    "name": "Sky Store",
+    "description": "Explore the planets in vivid detail.",
+    "label": "Astronomy",
+    "truth": "unknown"
+  },
+  {
+    "id": "0167d5f52147f59c5a5a",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which catalog products provide employee expense reimbursement software?",
+    "subject": "employee expense reimbursement software",
+    "name": "Mission Fare",
+    "description": "Corporate travel booking software with company policy checks.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "e49f67daa57e81063759",
+    "domain": "Renewable energy",
+    "operation": "semantic",
+    "objective": "Which firms offer wind turbine blade inspection services?",
+    "subject": "wind turbine blade inspection services",
+    "name": "Field Visit",
+    "description": "Annual inspections for wind power sites. Scope agreed before each visit.",
+    "truth": "unknown"
+  },
+  {
+    "id": "759c08fc81626df52d83",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Does the equipment list contain any industrial floor scrubbers? Give me the full list.",
+    "subject": "industrial floor scrubbers",
+    "name": "Fresh Deck",
+    "description": "Walk-behind floor washing machine for warehouses with two rotating scrub brushes.",
+    "label": "Janitorial",
+    "truth": "match"
+  },
+  {
+    "id": "7b0febb2285252ffac6a",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which products provide business travel booking software?",
+    "subject": "business travel booking software",
+    "name": "Journey Desk",
+    "description": "Online system for arranging train tickets and accommodation on behalf of traveling employees.",
+    "truth": "match"
+  },
+  {
+    "id": "1d0fa778e982c91a752b",
+    "domain": "Education",
+    "operation": "exact_tag",
+    "objective": "Collect every entry with the exact tag \"academic integrity\".",
+    "subject": "academic integrity",
+    "name": "Writing Bench",
+    "description": "Learn with confidence in our all-in-one classroom tool.",
+    "label": "Classroom",
+    "tags": [
+      "academic integrity"
+    ],
+    "requested_label": "academic integrity",
+    "truth": "match"
+  },
+  {
+    "id": "5647d5fb081a7b5d62c0",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which catalog products provide employee expense reimbursement software?",
+    "subject": "employee expense reimbursement software",
+    "name": "Memo Trail",
+    "description": "A platform to help staff plan business trips.",
+    "truth": "unknown"
+  },
+  {
+    "id": "fa5f1be0493e1a2b91cb",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "I need refrigerated warehousing services for food products.",
+    "subject": "refrigerated warehousing services",
+    "name": "Pack Train",
+    "description": "Moves chilled food by rail only, with no road freight service.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "3e68c7f45aae93efbfa1",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Identify every plagiarism detection tool for student papers.",
+    "subject": "plagiarism detection tool",
+    "name": "Red String",
+    "description": "Plagiarism checker for school assignments.",
+    "label": "Originality",
+    "tags": [
+      "academic integrity"
+    ],
+    "truth": "match"
+  },
+  {
+    "id": "8af82bad866d455b0894",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Identify every plagiarism detection tool for student papers.",
+    "subject": "plagiarism detection tool",
+    "name": "Submit Hook",
+    "description": "Connects your learning management site to an external plagiarism detection tool.",
+    "label": "Extensions",
+    "tags": [
+      "academic integrity"
+    ],
+    "truth": "nonmatch"
+  },
+  {
+    "id": "311936d30d409048bf7a",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the seed drills in this farm machinery catalog.",
+    "subject": "seed drills",
+    "name": "Hillside 14",
+    "description": "Tractor-drawn seed drill with fourteen openers.",
+    "truth": "match"
+  },
+  {
+    "id": "6a3eb58792bf8f5c9af4",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "I need refrigerated warehousing services for food products.",
+    "subject": "refrigerated warehousing services",
+    "name": "Ice Cellar",
+    "description": "We keep your dairy products chilled in our distribution depot until you need the pallets released.",
+    "truth": "match"
+  },
+  {
+    "id": "f41b0c7e03cf430a4190",
+    "domain": "Urban transport",
+    "operation": "semantic",
+    "objective": "Which listings are bike sharing services?",
+    "subject": "bike sharing services",
+    "name": "Hop Around",
+    "description": "Unlock one of our public bicycles by the minute, ride to your destination and leave it in another city dock.",
+    "truth": "match"
+  },
+  {
+    "id": "05c6f1be13ff96b27ba6",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Identify all refrigerated road freight services for food products.",
+    "subject": "refrigerated road freight services",
+    "name": "Cedar Convoy",
+    "description": "Refrigerated trucking service for food wholesalers.",
+    "truth": "match"
+  },
+  {
+    "id": "7ff8497344be2cc06e90",
+    "domain": "Manufacturing",
+    "operation": "semantic",
+    "objective": "For the factory modernization project give me a list of robotic welding cells.",
+    "subject": "robotic welding cells",
+    "name": "Service House",
+    "description": "Production automation developed around your needs.",
+    "truth": "unknown"
+  },
+  {
+    "id": "8d852cdf6497bc6eddcc",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers of trademark registration services.",
+    "subject": "trademark registration services",
+    "name": "Name Check",
+    "description": "Trademark availability searches only. We do not register marks.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "1d906442904beed5dd25",
+    "domain": "Urban transport",
+    "operation": "semantic",
+    "objective": "Which listings are bike sharing services?",
+    "subject": "bike sharing services",
+    "name": "Go Scooter",
+    "description": "Shared electric scooters. We have no bicycles.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "71041a3cc9eb626fabda",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Identify all refrigerated road freight services for food products.",
+    "subject": "refrigerated road freight services",
+    "name": "Secure Medicine",
+    "description": "Refrigerated warehouses and road transport exclusively for pharmaceutical packages. No food handling.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "b7764963c2f4fea1937d",
+    "domain": "Scholarships",
+    "operation": "semantic",
+    "objective": "Find scholarships for engineering students studying abroad.",
+    "subject": "scholarships for engineering students studying abroad",
+    "name": "Return Ticket",
+    "description": "Exchange loans for engineering students studying abroad. Repayment is mandatory. No grants are offered.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "60764564015d62577cb0",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the seed drills in this farm machinery catalog.",
+    "subject": "seed drills",
+    "name": "Terrace Hitch",
+    "description": "Seed drill for sowing oats and barley.",
+    "label": "Crop equipment",
+    "truth": "match"
+  },
+  {
+    "id": "1b4d9870bb9c8e35ab25",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the seed drills in this farm machinery catalog.",
+    "subject": "seed drills",
+    "name": "Scatter Wide",
+    "description": "Broadcast spreader. Scatters seeds on the surface without placing them in rows.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "15eb7e10d6395f6dcbd6",
+    "domain": "Medical equipment",
+    "operation": "semantic",
+    "objective": "Make a list of automatic blood pressure monitors for home use.",
+    "subject": "automatic blood pressure monitors",
+    "name": "Rhythm and Pressure",
+    "description": "Fully automatic home blood pressure monitor that also displays pulse rate.",
+    "truth": "match"
+  },
+  {
+    "id": "2e74b4c3e9f6449f7a81",
+    "domain": "Scientific instruments",
+    "operation": "semantic",
+    "objective": "List the reflecting telescopes for astronomical observations.",
+    "subject": "reflecting telescopes",
+    "name": "Dark Arc",
+    "description": "Primary mirror sold alone for fitting to a reflecting telescope.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "7a7d958c25d0c2f9debf",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers of trademark registration services.",
+    "subject": "trademark registration services",
+    "name": "Ink Practice",
+    "description": "Trade mark registration service with an initial search.",
+    "truth": "match"
+  },
+  {
+    "id": "b998eb48e5a2d5c091f2",
+    "domain": "Urban transport",
+    "operation": "semantic",
+    "objective": "Which listings are bike sharing services?",
+    "subject": "bike sharing services",
+    "name": "Wheel Network",
+    "description": "Travel more easily across the city.",
+    "truth": "unknown"
+  },
+  {
+    "id": "bc82e8ca8834c55d9bf8",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Identify all refrigerated road freight services for food products.",
+    "subject": "refrigerated road freight services",
+    "name": "Site One",
+    "description": "Food warehouse storage available. Temperature options depend on location.",
+    "truth": "unknown"
+  },
+  {
+    "id": "693bff00f1a98b18d9b8",
+    "domain": "Education",
+    "operation": "exact_tag",
+    "objective": "Collect every entry with the exact tag \"academic integrity\".",
+    "subject": "academic integrity",
+    "name": "Essay Ledger",
+    "description": "Software that flags uncredited passages in coursework by looking for matching text in source articles.",
+    "label": "Assessment",
+    "tags": [
+      "writing",
+      "academic integrity"
+    ],
+    "requested_label": "academic integrity",
+    "truth": "match"
+  },
+  {
+    "id": "f47a5f4670336e281dc1",
+    "domain": "Employment listings",
+    "operation": "exact_label",
+    "objective": "Which listings have the exact shift label \"Nights\"?",
+    "subject": "Nights",
+    "name": "Parcels Operator",
+    "description": "Temporary warehouse work. Shifts change each week and will be announced later.",
+    "label": "Variable",
+    "tags": [
+      "warehouse"
+    ],
+    "requested_label": "Nights",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "ac153415246c870d8637",
+    "domain": "Employment listings",
+    "operation": "exact_label",
+    "objective": "Which listings have the exact shift label \"Nights\"?",
+    "subject": "Nights",
+    "name": "Airport Runner",
+    "description": "Temporary job cleaning aircraft overnight.",
+    "label": "Nights",
+    "tags": [
+      "temporary"
+    ],
+    "requested_label": "Nights",
+    "truth": "match"
+  },
+  {
+    "id": "bfd2b09c0e6c97ae8405",
+    "domain": "Creative software",
+    "operation": "semantic",
+    "objective": "List every nonlinear video editor described below.",
+    "subject": "nonlinear video editor",
+    "name": "Render Pot",
+    "description": "Video format conversion service for delivery to broadcast stations.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "1ddf5af8eb94c67fdcd5",
+    "domain": "Employment listings",
+    "operation": "exact_label",
+    "objective": "Which listings have the exact shift label \"Nights\"?",
+    "subject": "Nights",
+    "name": "District Depot",
+    "description": "Warehouse vacancy for overnight work. Contract duration to be agreed.",
+    "label": "Nights",
+    "tags": [
+      "warehouse"
+    ],
+    "requested_label": "Nights",
+    "truth": "match"
+  },
+  {
+    "id": "aac93e22577c6fda33d0",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "I need refrigerated warehousing services for food products.",
+    "subject": "refrigerated warehousing services",
+    "name": "Site One",
+    "description": "Food warehouse storage available. Temperature options depend on location.",
+    "truth": "unknown"
+  },
+  {
+    "id": "27886a20777645f74e3d",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which products provide business travel booking software?",
+    "subject": "business travel booking software",
+    "name": "Mission Fare",
+    "description": "Corporate travel booking software with company policy checks.",
+    "truth": "match"
+  },
+  {
+    "id": "0480b85bd0793a21aa15",
+    "domain": "Digital accessibility",
+    "operation": "semantic",
+    "objective": "Gather all screen reader software for blind users.",
+    "subject": "screen reader software",
+    "name": "Quiet Keys",
+    "description": "Announce the current window, menus and cursor position to people who cannot see the screen, with optional Braille display output.",
+    "truth": "match"
+  },
+  {
+    "id": "19afb71fc4bced909da9",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Does the equipment list contain any industrial floor scrubbers? Give me the full list.",
+    "subject": "industrial floor scrubbers",
+    "name": "Bench Dispatch",
+    "description": "Integrates the location logs of rented floor scrubbers into facilities software.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "c1910250bf412d1950af",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which products provide business travel booking software?",
+    "subject": "business travel booking software",
+    "name": "Trip Admin",
+    "description": "Business expense management software. Ask which steps it handles after recording expenses.",
+    "truth": "unknown"
+  },
+  {
+    "id": "fa64f4b2db5d5d0ae78b",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the rotary tillers in the same farm machinery catalog.",
+    "subject": "rotary tillers",
+    "name": "Root Ready",
+    "description": "Soil cultivation unit. Drive system yet to be specified.",
+    "truth": "unknown"
+  },
+  {
+    "id": "ddd50c89fac34acd9e63",
+    "domain": "Scientific instruments",
+    "operation": "semantic",
+    "objective": "List the reflecting telescopes for astronomical observations.",
+    "subject": "reflecting telescopes",
+    "name": "Observer Duo",
+    "description": "A reflecting astronomical telescope paired with a wide-field camera.",
+    "truth": "match"
+  },
+  {
+    "id": "bc7e2df9aa7f0d944646",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the rotary tillers in the same farm machinery catalog.",
+    "subject": "rotary tillers",
+    "name": "Perch",
+    "description": "This implement opens narrow slots in the field and places seed along each row under the soil surface.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "76b3d1cf0cd7af73e1db",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which products provide business travel booking software?",
+    "subject": "business travel booking software",
+    "name": "Route Kit",
+    "description": "Tracks employees' travel costs, without reimbursement. Other travel features vary by region.",
+    "truth": "unknown"
+  },
+  {
+    "id": "7888626ab6c6c3342dc9",
+    "domain": "Manufacturing",
+    "operation": "semantic",
+    "objective": "For the factory modernization project give me a list of robotic welding cells.",
+    "subject": "robotic welding cells",
+    "name": "Hand Welder",
+    "description": "Portable welding equipment operated by hand.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "1cae3bc822fc77bee4a6",
+    "domain": "Employment listings",
+    "operation": "exact_label",
+    "objective": "Which listings have the exact shift label \"Nights\"?",
+    "subject": "Nights",
+    "name": "Work Finder",
+    "description": "A recruitment service specializing in temporary night-shift warehouse jobs.",
+    "label": "Recruitment",
+    "tags": [
+      "staffing"
+    ],
+    "requested_label": "Nights",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "9c50fbcecceb3144c4a4",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers of trademark registration services.",
+    "subject": "trademark registration services",
+    "name": "Web Lease",
+    "description": "Domain registration and website hosting for small companies.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "0e2b2b236b23d08d5d85",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Does the equipment list contain any industrial floor scrubbers? Give me the full list.",
+    "subject": "industrial floor scrubbers",
+    "name": "Yardbird",
+    "description": "Drive it down the factory aisle. Powered brushes wash the concrete floor and a suction bar collects the dirty water.",
+    "truth": "match"
+  },
+  {
+    "id": "f324b4e8e8276b5745e7",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the rotary tillers in the same farm machinery catalog.",
+    "subject": "rotary tillers",
+    "name": "Bale Way",
+    "description": "Collects cut hay and compresses it into rectangular bales.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "a014fd38670e112dd7dd",
+    "domain": "Employment listings",
+    "operation": "semantic",
+    "objective": "List the temporary night-shift warehouse jobs available here.",
+    "subject": "temporary night-shift warehouse jobs",
+    "name": "Work Finder",
+    "description": "A recruitment service specializing in temporary night-shift warehouse jobs.",
+    "label": "Recruitment",
+    "tags": [
+      "staffing"
+    ],
+    "truth": "nonmatch"
+  },
+  {
+    "id": "4a1afccbac865e56b483",
+    "domain": "Housing operations",
+    "operation": "semantic",
+    "objective": "Find residential property management services for landlords.",
+    "subject": "residential property management services",
+    "name": "Rent Roll",
+    "description": "Software that landlords use to manage their own residential properties. No management staff provided.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "87a8a88b9035d69d05b1",
+    "domain": "Manufacturing",
+    "operation": "semantic",
+    "objective": "For the factory modernization project give me a list of robotic welding cells.",
+    "subject": "robotic welding cells",
+    "name": "Plug Line",
+    "description": "Modular robotic assembly station. Available operations depend on tooling.",
+    "truth": "unknown"
+  },
+  {
+    "id": "128aa1e34f255c3633ed",
+    "domain": "Manufacturing",
+    "operation": "semantic",
+    "objective": "For the factory modernization project give me a list of robotic welding cells.",
+    "subject": "robotic welding cells",
+    "name": "Seam Seven",
+    "description": "Turnkey assembly unit includes a programmable arm that welds brackets, a guarded work area and a loading table.",
+    "truth": "match"
+  },
+  {
+    "id": "6513fa9d8c883fb2cf8b",
+    "domain": "Employment listings",
+    "operation": "semantic",
+    "objective": "List the temporary night-shift warehouse jobs available here.",
+    "subject": "temporary night-shift warehouse jobs",
+    "name": "Parcels Operator",
+    "description": "Temporary warehouse work. Shifts change each week and will be announced later.",
+    "label": "Variable",
+    "tags": [
+      "warehouse"
+    ],
+    "truth": "unknown"
+  },
+  {
+    "id": "9a1b5559a8d259382c0a",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Identify every plagiarism detection tool for student papers.",
+    "subject": "plagiarism detection tool",
+    "name": "Field Grade",
+    "description": "Essay marking system with a plagiarism detector for student work.",
+    "label": "Academic integrity",
+    "tags": [
+      "grading"
+    ],
+    "truth": "match"
+  },
+  {
+    "id": "188fdfe8f2af33b86862",
+    "domain": "Renewable energy",
+    "operation": "semantic",
+    "objective": "Which firms offer wind turbine blade inspection services?",
+    "subject": "wind turbine blade inspection services",
+    "name": "Edge Patch",
+    "description": "Repairs blade defects on wind turbines using reports supplied by clients. We do not perform inspections.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "fed0de56ff2309c1d194",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the rotary tillers in the same farm machinery catalog.",
+    "subject": "rotary tillers",
+    "name": "Sowing Mate",
+    "description": "A planter for medium-sized farms. Seed placement details available on request.",
+    "truth": "unknown"
+  },
+  {
+    "id": "7c8272813c9b31eb71e1",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which products provide business travel booking software?",
+    "subject": "business travel booking software",
+    "name": "Motorway Cloud",
+    "description": "A single suite for employee expense reimbursement and business travel booking.",
+    "truth": "match"
+  },
+  {
+    "id": "a8cd773fca81a27747fc",
+    "domain": "Environmental monitoring",
+    "operation": "semantic",
+    "objective": "Find flood early warning systems that alert residents.",
+    "subject": "flood early warning systems",
+    "name": "Lakeside Pager",
+    "description": "Flood warnings are sent directly to residents. The current service description states that residents cannot receive its alerts.",
+    "truth": "unknown"
+  },
+  {
+    "id": "f189b969dd7fe853107e",
+    "domain": "Employment listings",
+    "operation": "exact_label",
+    "objective": "Which listings have the exact shift label \"Nights\"?",
+    "subject": "Nights",
+    "name": "Returns Lead",
+    "description": "Permanent warehouse supervisor position on the night shift.",
+    "label": "Nights",
+    "tags": [
+      "permanent"
+    ],
+    "requested_label": "Nights",
+    "truth": "match"
+  },
+  {
+    "id": "0080c22f6782b557f663",
+    "domain": "Housing operations",
+    "operation": "semantic",
+    "objective": "Find residential property management services for landlords.",
+    "subject": "residential property management services",
+    "name": "Garden Terrace",
+    "description": "Residential property management services for landlords of apartments and houses.",
+    "truth": "match"
+  },
+  {
+    "id": "78ca96915197dcbf5353",
+    "domain": "Urban transport",
+    "operation": "semantic",
+    "objective": "Which listings are bike sharing services?",
+    "subject": "bike sharing services",
+    "name": "Free Stand",
+    "description": "Subscribers can borrow a bicycle from any city rack and return it to a different rack after their trip.",
+    "truth": "match"
+  },
+  {
+    "id": "6c76b85b4693ba7b4242",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Does the equipment list contain any industrial floor scrubbers? Give me the full list.",
+    "subject": "industrial floor scrubbers",
+    "name": "Pavement Sun",
+    "description": "Dry sweeper for factory floors. It has no scrubbing or washing mode.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "dbabd96514fd09e6b382",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Does the equipment list contain any industrial floor scrubbers? Give me the full list.",
+    "subject": "industrial floor scrubbers",
+    "name": "Old Mill 7",
+    "description": "New in our cleaning range. Demonstrations available.",
+    "truth": "unknown"
+  },
+  {
+    "id": "dc565214fa8cec9965a8",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the seed drills in this farm machinery catalog.",
+    "subject": "seed drills",
+    "name": "Tine Pair",
+    "description": "Two replacement tines for small rotary tillers.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "eeb01a591afb247a7467",
+    "domain": "Scientific instruments",
+    "operation": "semantic",
+    "objective": "List the reflecting telescopes for astronomical observations.",
+    "subject": "reflecting telescopes",
+    "name": "Lake Spotter",
+    "description": "Mirror-based telescope for fixed daytime terrestrial viewing only. No astronomical use.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "ae12af4bcd054801d2eb",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Identify all refrigerated road freight services for food products.",
+    "subject": "refrigerated road freight services",
+    "name": "Ice Cellar",
+    "description": "We keep your dairy products chilled in our distribution depot until you need the pallets released.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "21b7e02bd21ff94e6448",
+    "domain": "Creative software",
+    "operation": "semantic",
+    "objective": "List every nonlinear video editor described below.",
+    "subject": "nonlinear video editor",
+    "name": "Bright Finish",
+    "description": "Post-production software for professional video teams.",
+    "truth": "unknown"
+  },
+  {
+    "id": "b7958d6cf9f3827908d8",
+    "domain": "Renewable energy",
+    "operation": "semantic",
+    "objective": "Which firms offer wind turbine blade inspection services?",
+    "subject": "wind turbine blade inspection services",
+    "name": "Air Shift",
+    "description": "Instructor-led course to set up a wind turbine blade inspection business.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "c485ff035b2b7fe7038b",
+    "domain": "Creative software",
+    "operation": "semantic",
+    "objective": "List every nonlinear video editor described below.",
+    "subject": "nonlinear video editor",
+    "name": "Cedar Suite",
+    "description": "Non-linear video editing software for independent studios.",
+    "truth": "match"
+  },
+  {
+    "id": "ffed38c5376b5d26187e",
+    "domain": "Digital accessibility",
+    "operation": "semantic",
+    "objective": "Gather all screen reader software for blind users.",
+    "subject": "screen reader software",
+    "name": "Note Bridge",
+    "description": "Makes shortcuts from a single note-taking app available to an existing screen reader.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "d4f7b07baf1ead988cb4",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Identify all refrigerated road freight services for food products.",
+    "subject": "refrigerated road freight services",
+    "name": "Four Walls",
+    "description": "Installs cooling equipment in food warehouses.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "06673b0d09b6ff9ed8e0",
+    "domain": "Scholarships",
+    "operation": "semantic",
+    "objective": "Find scholarships for engineering students studying abroad.",
+    "subject": "scholarships for engineering students studying abroad",
+    "name": "Alumni Fund Desk",
+    "description": "Consulting services for departments setting up overseas scholarships for engineering students.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "abe1f286f843b5fe3317",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Identify every plagiarism detection tool for student papers.",
+    "subject": "plagiarism detection tool",
+    "name": "Originality Hub",
+    "description": "Assessment assistance for schools. Ask which kinds of originality checks are included.",
+    "label": "Education",
+    "tags": [
+      "plagiarism"
+    ],
+    "truth": "unknown"
+  },
+  {
+    "id": "b537a34110af8dfed3f8",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Does the equipment list contain any industrial floor scrubbers? Give me the full list.",
+    "subject": "industrial floor scrubbers",
+    "name": "Cargo Bay 12",
+    "description": "Industrial floor sweeper and scrubber with selectable wet wash.",
+    "truth": "match"
+  },
+  {
+    "id": "870e41d5ac7065858283",
+    "domain": "Renewable energy",
+    "operation": "semantic",
+    "objective": "Which firms offer wind turbine blade inspection services?",
+    "subject": "wind turbine blade inspection services",
+    "name": "Turbine Crew",
+    "description": "Specialist services for turbine operators worldwide.",
+    "truth": "unknown"
+  },
+  {
+    "id": "f081bff08b67ad248750",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the seed drills in this farm machinery catalog.",
+    "subject": "seed drills",
+    "name": "Paddock Line",
+    "description": "Meters grain into evenly spaced rows at a chosen depth and closes the furrows as it moves.",
+    "truth": "match"
+  },
+  {
+    "id": "4f49cdd8b164877275f8",
+    "domain": "Consumer electronics",
+    "operation": "semantic",
+    "objective": "Identify the wireless charging pads for phones offered here.",
+    "subject": "wireless charging pads for phones",
+    "name": "Charging Lesson",
+    "description": "Guide to choosing wireless charging pads for phones.",
+    "label": "Instructions",
+    "tags": [
+      "phone"
+    ],
+    "target_type": "products",
+    "record_type": "guides",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "9a859d5837a074ed4402",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which products provide business travel booking software?",
+    "subject": "business travel booking software",
+    "name": "Route Book",
+    "description": "Business travel booking software for large organizations.",
+    "truth": "match"
+  },
+  {
+    "id": "34f2f2b6edebcebba09e",
+    "domain": "Renewable energy",
+    "operation": "semantic",
+    "objective": "Which firms offer wind turbine blade inspection services?",
+    "subject": "wind turbine blade inspection services",
+    "name": "Shore Flight",
+    "description": "Offshore wind turbine blade inspection services, with photo reports.",
+    "truth": "match"
+  },
+  {
+    "id": "302f2b6ed8f331fb54ae",
+    "domain": "Urban transport",
+    "operation": "semantic",
+    "objective": "Which listings are bike sharing services?",
+    "subject": "bike sharing services",
+    "name": "Train Share",
+    "description": "A service for sharing rail ticket costs with other passengers.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "8e9190038eb56c0c31ce",
+    "domain": "Creative software",
+    "operation": "semantic",
+    "objective": "List every nonlinear video editor described below.",
+    "subject": "nonlinear video editor",
+    "name": "Edit Strand",
+    "description": "Nonlinear video editor for documentaries and news programs.",
+    "truth": "match"
+  },
+  {
+    "id": "75f47831f5033a703c45",
+    "domain": "Housing operations",
+    "operation": "semantic",
+    "objective": "Find residential property management services for landlords.",
+    "subject": "residential property management services",
+    "name": "Porch Steward",
+    "description": "Full-service management of residential properties for private landlords.",
+    "truth": "match"
+  },
+  {
+    "id": "1c94f7813cef1f227176",
+    "domain": "Environmental monitoring",
+    "operation": "semantic",
+    "objective": "Find flood early warning systems that alert residents.",
+    "subject": "flood early warning systems",
+    "name": "After Rain",
+    "description": "Annual report documenting how a flood early warning system performed.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "64a4adf45416b4a96662",
+    "domain": "Consumer electronics",
+    "operation": "semantic",
+    "objective": "Identify the wireless charging pads for phones offered here.",
+    "subject": "wireless charging pads for phones",
+    "name": "Soft Surface",
+    "description": "New possibilities for the connected desk.",
+    "label": "Phone accessories",
+    "tags": [
+      "gifts"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "unknown"
+  },
+  {
+    "id": "628ac2f11506b65cc963",
+    "domain": "Education",
+    "operation": "exact_tag",
+    "objective": "Collect every entry with the exact tag \"academic integrity\".",
+    "subject": "academic integrity",
+    "name": "Footnote",
+    "description": "Creates bibliography entries in five citation styles.",
+    "label": "Software",
+    "tags": [
+      "academic references"
+    ],
+    "requested_label": "academic integrity",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "e52a4d2ebfe284ddcc4f",
+    "domain": "Employment listings",
+    "operation": "semantic",
+    "objective": "List the temporary night-shift warehouse jobs available here.",
+    "subject": "temporary night-shift warehouse jobs",
+    "name": "Record Checker",
+    "description": "Temporary warehouse role scheduled from 8 am to 4 pm. All night duties are explicitly excluded.",
+    "label": "Nights",
+    "tags": [
+      "day shift"
+    ],
+    "truth": "nonmatch"
+  },
+  {
+    "id": "06f7c027391c874d69fb",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the rotary tillers in the same farm machinery catalog.",
+    "subject": "rotary tillers",
+    "name": "Paddock Line",
+    "description": "Meters grain into evenly spaced rows at a chosen depth and closes the furrows as it moves.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "26a6c027c4bc9cb5bfee",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers of trademark registration services.",
+    "subject": "trademark registration services",
+    "name": "Brand Connector",
+    "description": "File transfer interface for lawyers who provide trademark registration services.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "6633c409505122456844",
+    "domain": "Scientific instruments",
+    "operation": "semantic",
+    "objective": "List the reflecting telescopes for astronomical observations.",
+    "subject": "reflecting telescopes",
+    "name": "Blueprints 200",
+    "description": "Plans for building a reflecting telescope in your workshop.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "5dae898ac6cbd74dc1c6",
+    "domain": "Digital accessibility",
+    "operation": "semantic",
+    "objective": "Gather all screen reader software for blind users.",
+    "subject": "screen reader software",
+    "name": "Announce Kit",
+    "description": "Library for programmers developing screen reader software.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "9425233bc41397d1421b",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which catalog products provide employee expense reimbursement software?",
+    "subject": "employee expense reimbursement software",
+    "name": "Motorway Cloud",
+    "description": "A single suite for employee expense reimbursement and business travel booking.",
+    "truth": "match"
+  },
+  {
+    "id": "66faf4187e847ec6bd4f",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which catalog products provide employee expense reimbursement software?",
+    "subject": "employee expense reimbursement software",
+    "name": "Paid Today",
+    "description": "Pays invoices from suppliers.",
+    "label": "Accounts payable",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "63f60dd5b1739d150a6e",
+    "domain": "Renewable energy",
+    "operation": "semantic",
+    "objective": "Which firms offer wind turbine blade inspection services?",
+    "subject": "wind turbine blade inspection services",
+    "name": "Blade Maintenance Bureau",
+    "description": "Provides wind turbine blade inspections and separate repair services.",
+    "label": "Engineering",
+    "truth": "match"
+  },
+  {
+    "id": "1781a7b0c282beacca61",
+    "domain": "Digital accessibility",
+    "operation": "semantic",
+    "objective": "Gather all screen reader software for blind users.",
+    "subject": "screen reader software",
+    "name": "Photo Text",
+    "description": "Scans printed labels to plain text. Does not read the device's screen.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "3732543ff06040aaf397",
+    "domain": "Medical equipment",
+    "operation": "semantic",
+    "objective": "Make a list of automatic blood pressure monitors for home use.",
+    "subject": "automatic blood pressure monitors",
+    "name": "Den Wrist",
+    "description": "An automatic blood pressure monitor for use at home or on a trip.",
+    "truth": "match"
+  },
+  {
+    "id": "0e28cc23882ec0cf6ee9",
+    "domain": "Scholarships",
+    "operation": "semantic",
+    "objective": "Find scholarships for engineering students studying abroad.",
+    "subject": "scholarships for engineering students studying abroad",
+    "name": "Atlas Semester",
+    "description": "Scholarships for science and engineering students pursuing coursework abroad.",
+    "truth": "match"
+  },
+  {
+    "id": "55005a01f0d08ea334fc",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which products provide business travel booking software?",
+    "subject": "business travel booking software",
+    "name": "LinkBooks",
+    "description": "Sends results from your employee expense reimbursement software into the general ledger.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "7c94a9b1bee1f41eddf3",
+    "domain": "Medical equipment",
+    "operation": "semantic",
+    "objective": "Make a list of automatic blood pressure monitors for home use.",
+    "subject": "automatic blood pressure monitors",
+    "name": "Reader File",
+    "description": "Import and plot readings from your automatic blood pressure monitor using this mobile app.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "020d318c9bb1f69fc39f",
+    "domain": "Digital accessibility",
+    "operation": "semantic",
+    "objective": "Gather all screen reader software for blind users.",
+    "subject": "screen reader software",
+    "name": "Big Icons",
+    "description": "Magnifies text and changes contrast. No speech or Braille output.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "35d782bf4bfe2ebf86cd",
+    "domain": "Scientific instruments",
+    "operation": "semantic",
+    "objective": "List the reflecting telescopes for astronomical observations.",
+    "subject": "reflecting telescopes",
+    "name": "Night Slot",
+    "description": "Software for pointing and scheduling observations on compatible reflecting telescopes.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "7a636f5d299ddffd3a75",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Identify all refrigerated road freight services for food products.",
+    "subject": "refrigerated road freight services",
+    "name": "Station Seven",
+    "description": "Refrigerated warehousing services for fresh produce.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "f45821d3406f4570fd48",
+    "domain": "Housing operations",
+    "operation": "semantic",
+    "objective": "Find residential property management services for landlords.",
+    "subject": "residential property management services",
+    "name": "Listing Crew",
+    "description": "We advertise rental homes and introduce tenants. We never manage the property after letting.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "2cca9d682dab676c4e28",
+    "domain": "Renewable energy",
+    "operation": "semantic",
+    "objective": "Which firms offer wind turbine blade inspection services?",
+    "subject": "wind turbine blade inspection services",
+    "name": "Storm Line",
+    "description": "Wind turbine blade inspection service for owners of onshore wind farms.",
+    "truth": "match"
+  },
+  {
+    "id": "15af6572a5679146d8c5",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Does the equipment list contain any industrial floor scrubbers? Give me the full list.",
+    "subject": "industrial floor scrubbers",
+    "name": "Flex Drum",
+    "description": "Industrial exhaust gas scrubber for removing contaminants from factory air.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "eead029555d6093f323e",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers of trademark registration services.",
+    "subject": "trademark registration services",
+    "name": "Brand Rights Team",
+    "description": "Trademark registration and copyright advisory services.",
+    "truth": "match"
+  },
+  {
+    "id": "4f86051c6f18ee53a933",
+    "domain": "Education",
+    "operation": "exact_tag",
+    "objective": "Collect every entry with the exact tag \"academic integrity\".",
+    "subject": "academic integrity",
+    "name": "Field Grade",
+    "description": "Essay marking system with a plagiarism detector for student work.",
+    "label": "Academic integrity",
+    "tags": [
+      "grading"
+    ],
+    "requested_label": "academic integrity",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "ce1963047c5cb02799b6",
+    "domain": "Creative software",
+    "operation": "semantic",
+    "objective": "List every nonlinear video editor described below.",
+    "subject": "nonlinear video editor",
+    "name": "Slate Shift",
+    "description": "Put video clips on a timeline, reorder scenes at will and trim any shot without changing the original files.",
+    "truth": "match"
+  },
+  {
+    "id": "9b6711757f1a75e4be27",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the rotary tillers in the same farm machinery catalog.",
+    "subject": "rotary tillers",
+    "name": "Spring Step",
+    "description": "Described as a grain seed drill. The specification denies any seed dispensing function for this implement.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "dfe6bb118db8fda2b169",
+    "domain": "Consumer electronics",
+    "operation": "semantic",
+    "objective": "Identify the wireless charging pads for phones offered here.",
+    "subject": "wireless charging pads for phones",
+    "name": "Table Mat",
+    "description": "Nonpowered pad to rest phones on. Wireless charging is not included.",
+    "label": "Charging pads",
+    "tags": [
+      "desks"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "4130f63154e849c64e79",
+    "domain": "Education",
+    "operation": "exact_tag",
+    "objective": "Collect every entry with the exact tag \"academic integrity\".",
+    "subject": "academic integrity",
+    "name": "Cobalt Essays",
+    "description": "Plagiarism detection tool for student papers.",
+    "label": "Writing",
+    "tags": [
+      "academic integrity"
+    ],
+    "requested_label": "academic integrity",
+    "truth": "match"
+  },
+  {
+    "id": "e46a28b8e7d05d984ac8",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "I need refrigerated warehousing services for food products.",
+    "subject": "refrigerated warehousing services",
+    "name": "Dairy Run",
+    "description": "Send your cheese and milk by our chilled trucks to supermarkets across the region.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "859fced653978f70a2c7",
+    "domain": "Scholarships",
+    "operation": "semantic",
+    "objective": "Find scholarships for engineering students studying abroad.",
+    "subject": "scholarships for engineering students studying abroad",
+    "name": "Gateway Exchange",
+    "description": "Scholarships for engineering students spending a semester studying abroad.",
+    "truth": "match"
+  },
+  {
+    "id": "16dc35ee3e58a94b3329",
+    "domain": "Housing operations",
+    "operation": "semantic",
+    "objective": "Find residential property management services for landlords.",
+    "subject": "residential property management services",
+    "name": "Portal Line",
+    "description": "Calendar connector for third-party property management services.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "29947ed43b119f61742a",
+    "domain": "Urban transport",
+    "operation": "semantic",
+    "objective": "Which listings are bike sharing services?",
+    "subject": "bike sharing services",
+    "name": "Town Wheel",
+    "description": "Bike sharing service with stations near all the main interchanges.",
+    "truth": "match"
+  },
+  {
+    "id": "d4dd3d88e5f1665bb78d",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Does the equipment list contain any industrial floor scrubbers? Give me the full list.",
+    "subject": "industrial floor scrubbers",
+    "name": "Ice Green 160",
+    "description": "Set of replacement bristles for commercial and industrial floor scrubbers.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "2d35c633d70874d74133",
+    "domain": "Housing operations",
+    "operation": "semantic",
+    "objective": "Find residential property management services for landlords.",
+    "subject": "residential property management services",
+    "name": "Tenant Desk",
+    "description": "We manage rented homes on owners' behalf, collecting rent, arranging repairs and responding to tenants.",
+    "truth": "match"
+  },
+  {
+    "id": "de077243b0db99ee2352",
+    "domain": "Scientific instruments",
+    "operation": "semantic",
+    "objective": "List the reflecting telescopes for astronomical observations.",
+    "subject": "reflecting telescopes",
+    "name": "Deep Sky Six",
+    "description": "An astronomical telescope that collects starlight with a curved primary mirror instead of a front lens.",
+    "truth": "match"
+  },
+  {
+    "id": "47e3a0fd3a1d854fd44f",
+    "domain": "Environmental monitoring",
+    "operation": "semantic",
+    "objective": "Find flood early warning systems that alert residents.",
+    "subject": "flood early warning systems",
+    "name": "Storm Base",
+    "description": "River flood forecasting and alert system. Alert recipients vary by deployment.",
+    "truth": "unknown"
+  },
+  {
+    "id": "7eb89a94734855b01a93",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "I need refrigerated warehousing services for food products.",
+    "subject": "refrigerated warehousing services",
+    "name": "Kitchen Reserve",
+    "description": "Commercial refrigerated storage of food in our warehouse.",
+    "label": "Storage",
+    "truth": "match"
+  },
+  {
+    "id": "aac1ffb3d6a281d50f23",
+    "domain": "Renewable energy",
+    "operation": "semantic",
+    "objective": "Which firms offer wind turbine blade inspection services?",
+    "subject": "wind turbine blade inspection services",
+    "name": "Rotor Data",
+    "description": "Imports reports from third-party wind turbine blade inspection services.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "e8dce83a37abd130edfd",
+    "domain": "Environmental monitoring",
+    "operation": "semantic",
+    "objective": "Find flood early warning systems that alert residents.",
+    "subject": "flood early warning systems",
+    "name": "Stream Notice",
+    "description": "River gauges trigger text messages to nearby households before water is expected to reach homes.",
+    "truth": "match"
+  },
+  {
+    "id": "338fb13e6771c86e1e48",
+    "domain": "Consumer electronics",
+    "operation": "semantic",
+    "objective": "Identify the wireless charging pads for phones offered here.",
+    "subject": "wireless charging pads for phones",
+    "name": "Side Table Tile",
+    "description": "Set your smartphone down on this flat mat to recharge it by induction without plugging a cable into the phone.",
+    "label": "Phone power",
+    "tags": [
+      "energy"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "match"
+  },
+  {
+    "id": "5b26ebc619d0a9e87bae",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers of trademark registration services.",
+    "subject": "trademark registration services",
+    "name": "First Stamp",
+    "description": "Trademark applications are filed by our team on your behalf. Our service terms also state that we cannot submit any trademark applications for clients.",
+    "truth": "unknown"
+  },
+  {
+    "id": "1849517884acfe0ac40a",
+    "domain": "Employment listings",
+    "operation": "semantic",
+    "objective": "List the temporary night-shift warehouse jobs available here.",
+    "subject": "temporary night-shift warehouse jobs",
+    "name": "Picking Assistant",
+    "description": "Temporary night-shift warehouse job available for six weeks.",
+    "label": "Nights",
+    "tags": [
+      "logistics"
+    ],
+    "truth": "match"
+  },
+  {
+    "id": "5b8af81f664a79634a55",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Identify all refrigerated road freight services for food products.",
+    "subject": "refrigerated road freight services",
+    "name": "Dairy Run",
+    "description": "Send your cheese and milk by our chilled trucks to supermarkets across the region.",
+    "truth": "match"
+  },
+  {
+    "id": "24a8be087e642f1ed06a",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "I need refrigerated warehousing services for food products.",
+    "subject": "refrigerated warehousing services",
+    "name": "Secure Medicine",
+    "description": "Refrigerated warehouses and road transport exclusively for pharmaceutical packages. No food handling.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "13fc9fad2ddb366e5469",
+    "domain": "Housing operations",
+    "operation": "semantic",
+    "objective": "Find residential property management services for landlords.",
+    "subject": "residential property management services",
+    "name": "Doorwork",
+    "description": "Assistance to property owners. Agreement determines the services provided.",
+    "truth": "unknown"
+  },
+  {
+    "id": "938ad9b50025661d7cc9",
+    "domain": "Creative software",
+    "operation": "semantic",
+    "objective": "List every nonlinear video editor described below.",
+    "subject": "nonlinear video editor",
+    "name": "Sync Translate",
+    "description": "Sends captions from a nonlinear video editor to translation software.",
+    "label": "Tools",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "9c36e14a6816f2a8cf36",
+    "domain": "Education",
+    "operation": "exact_tag",
+    "objective": "Collect every entry with the exact tag \"academic integrity\".",
+    "subject": "academic integrity",
+    "name": "Submit Hook",
+    "description": "Connects your learning management site to an external plagiarism detection tool.",
+    "label": "Extensions",
+    "tags": [
+      "academic integrity"
+    ],
+    "requested_label": "academic integrity",
+    "truth": "match"
+  },
+  {
+    "id": "a194af1c6fd4ac78fb60",
+    "domain": "Medical equipment",
+    "operation": "semantic",
+    "objective": "Make a list of automatic blood pressure monitors for home use.",
+    "subject": "automatic blood pressure monitors",
+    "name": "House Button",
+    "description": "Wrap it around your arm at home and press Start. The cuff inflates itself and the screen shows systolic and diastolic readings.",
+    "truth": "match"
+  },
+  {
+    "id": "8c696972c87ab3fa6a9d",
+    "domain": "Employment listings",
+    "operation": "exact_label",
+    "objective": "Which listings have the exact shift label \"Nights\"?",
+    "subject": "Nights",
+    "name": "Record Checker",
+    "description": "Temporary warehouse role scheduled from 8 am to 4 pm. All night duties are explicitly excluded.",
+    "label": "Nights",
+    "tags": [
+      "day shift"
+    ],
+    "requested_label": "Nights",
+    "truth": "match"
+  },
+  {
+    "id": "4f41e314a1436e4ecfa1",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the seed drills in this farm machinery catalog.",
+    "subject": "seed drills",
+    "name": "Windrow Red",
+    "description": "A rotary tiller for narrow orchard rows.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "a28facef60b6889370b3",
+    "domain": "Consumer electronics",
+    "operation": "semantic",
+    "objective": "Identify the wireless charging pads for phones offered here.",
+    "subject": "wireless charging pads for phones",
+    "name": "Spark Type",
+    "description": "Wired USB cable for charging smartphones.",
+    "label": "Accessories",
+    "tags": [
+      "mobile"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "8b68c79d19cfb70d5af4",
+    "domain": "Medical equipment",
+    "operation": "semantic",
+    "objective": "Make a list of automatic blood pressure monitors for home use.",
+    "subject": "automatic blood pressure monitors",
+    "name": "Spotlight",
+    "description": "Finger monitor displaying blood oxygen saturation and pulse rate.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "3a50e9c33e3dc80ba538",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "I need refrigerated warehousing services for food products.",
+    "subject": "refrigerated warehousing services",
+    "name": "Quick Miles",
+    "description": "Hire us to move your food consignments. Vehicle configurations vary.",
+    "truth": "unknown"
+  },
+  {
+    "id": "01c1da0adb9eae72d76d",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers of trademark registration services.",
+    "subject": "trademark registration services",
+    "name": "Symbols Counsel",
+    "description": "Professional assistance with intellectual property. Ask for our filing services list.",
+    "truth": "unknown"
+  },
+  {
+    "id": "df7a7afe1c291b4ba44a",
+    "domain": "Creative software",
+    "operation": "semantic",
+    "objective": "List every nonlinear video editor described below.",
+    "subject": "nonlinear video editor",
+    "name": "Cue Box",
+    "description": "Desktop app for editing movies through random access to every clip and nondestructive changes to the cut.",
+    "truth": "match"
+  },
+  {
+    "id": "7d2e4ccdbcbdedd27941",
+    "domain": "Urban transport",
+    "operation": "semantic",
+    "objective": "Which listings are bike sharing services?",
+    "subject": "bike sharing services",
+    "name": "Towpath Lock",
+    "description": "Replacement locking unit for a bike sharing station.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "011af898f842ecbf4874",
+    "domain": "Manufacturing",
+    "operation": "semantic",
+    "objective": "For the factory modernization project give me a list of robotic welding cells.",
+    "subject": "robotic welding cells",
+    "name": "Line Lock",
+    "description": "Robotic welding cell with integrated vision inspection of the finished joint.",
+    "truth": "match"
+  },
+  {
+    "id": "0ed17de52d4780fe38e2",
+    "domain": "Environmental monitoring",
+    "operation": "semantic",
+    "objective": "Find flood early warning systems that alert residents.",
+    "subject": "flood early warning systems",
+    "name": "Waterside",
+    "description": "Flood early warning for residents plus a separate dashboard for emergency crews.",
+    "truth": "match"
+  },
+  {
+    "id": "3339793a00171c082422",
+    "domain": "Scientific instruments",
+    "operation": "semantic",
+    "objective": "List the reflecting telescopes for astronomical observations.",
+    "subject": "reflecting telescopes",
+    "name": "Spire",
+    "description": "A refracting telescope for stargazing. Uses only lenses to focus the image.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "b749175ab5890cf348e8",
+    "domain": "Environmental monitoring",
+    "operation": "semantic",
+    "objective": "Find flood early warning systems that alert residents.",
+    "subject": "flood early warning systems",
+    "name": "Valley Bell",
+    "description": "Predicts when rising water could inundate streets, then sounds local public sirens while there is time to leave.",
+    "truth": "match"
+  },
+  {
+    "id": "93e74b637595e952e139",
+    "domain": "Manufacturing",
+    "operation": "semantic",
+    "objective": "For the factory modernization project give me a list of robotic welding cells.",
+    "subject": "robotic welding cells",
+    "name": "Tin Stack",
+    "description": "A robotic palletizing cell dedicated to stacking cardboard cartons.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "e4ad2e2a9d2c7007bfb0",
+    "domain": "Medical equipment",
+    "operation": "semantic",
+    "objective": "Make a list of automatic blood pressure monitors for home use.",
+    "subject": "automatic blood pressure monitors",
+    "name": "Loop 35",
+    "description": "Wide replacement cuff for home automatic blood pressure monitors. No monitor included.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "94ad4fbf00e49c76a6be",
+    "domain": "Digital accessibility",
+    "operation": "semantic",
+    "objective": "Gather all screen reader software for blind users.",
+    "subject": "screen reader software",
+    "name": "Reader Voice",
+    "description": "Software that reads documents aloud. Details about navigating other applications are unavailable.",
+    "truth": "unknown"
+  },
+  {
+    "id": "ea3666bc82fbb922e40f",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which products provide business travel booking software?",
+    "subject": "business travel booking software",
+    "name": "Staff Receipts",
+    "description": "Business software for reimbursing employee expenses.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "e82934dc3306db91de7f",
+    "domain": "Manufacturing",
+    "operation": "semantic",
+    "objective": "For the factory modernization project give me a list of robotic welding cells.",
+    "subject": "robotic welding cells",
+    "name": "Shift Skills",
+    "description": "Operator training for robotic welding cells.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "56ff57d66ddf1b54a39f",
+    "domain": "Housing operations",
+    "operation": "semantic",
+    "objective": "Find residential property management services for landlords.",
+    "subject": "residential property management services",
+    "name": "Foundry Offices",
+    "description": "Commercial property management for retail premises only. We do not manage homes.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "50706489051fd8a5c5a2",
+    "domain": "Renewable energy",
+    "operation": "semantic",
+    "objective": "Which firms offer wind turbine blade inspection services?",
+    "subject": "wind turbine blade inspection services",
+    "name": "Lower Tower",
+    "description": "Wind turbine gearbox inspection services. We inspect gearboxes only.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "455d2544a6dfebdec5a4",
+    "domain": "Medical equipment",
+    "operation": "semantic",
+    "objective": "Make a list of automatic blood pressure monitors for home use.",
+    "subject": "automatic blood pressure monitors",
+    "name": "Wren BP",
+    "description": "Automatic blood pressure monitor for home use. Includes a cuff for adults.",
+    "truth": "match"
+  },
+  {
+    "id": "807cd654dd4f7d2f0cbc",
+    "domain": "Environmental monitoring",
+    "operation": "semantic",
+    "objective": "Find flood early warning systems that alert residents.",
+    "subject": "flood early warning systems",
+    "name": "Borough Link",
+    "description": "Stay informed about your local environment.",
+    "truth": "unknown"
+  },
+  {
+    "id": "68061bee4916a2320303",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which products provide business travel booking software?",
+    "subject": "business travel booking software",
+    "name": "Paid Back",
+    "description": "Employee expense reimbursement software for companies.",
+    "label": "Finance",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "4613d55bff746735ab14",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers of trademark registration services.",
+    "subject": "trademark registration services",
+    "name": "Seal Office",
+    "description": "We prepare and file your application with the trademark office, then track it through registration.",
+    "truth": "match"
+  },
+  {
+    "id": "7be329f81b0c12330625",
+    "domain": "Housing operations",
+    "operation": "semantic",
+    "objective": "Find residential property management services for landlords.",
+    "subject": "residential property management services",
+    "name": "Gold Gables",
+    "description": "Residential real estate professionals.",
+    "truth": "unknown"
+  },
+  {
+    "id": "b1efaf3ec49128573338",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Identify all refrigerated road freight services for food products.",
+    "subject": "refrigerated road freight services",
+    "name": "Quick Miles",
+    "description": "Hire us to move your food consignments. Vehicle configurations vary.",
+    "truth": "unknown"
+  },
+  {
+    "id": "f15e86b408d6926adf1e",
+    "domain": "Digital accessibility",
+    "operation": "semantic",
+    "objective": "Gather all screen reader software for blind users.",
+    "subject": "screen reader software",
+    "name": "Speech Lane",
+    "description": "Mobile screen reader for people who are blind.",
+    "truth": "match"
+  },
+  {
+    "id": "472a6c2783493fb529ab",
+    "domain": "Employment listings",
+    "operation": "semantic",
+    "objective": "List the temporary night-shift warehouse jobs available here.",
+    "subject": "temporary night-shift warehouse jobs",
+    "name": "Storehouse Stocker",
+    "description": "Temporary night-shift job stocking racks in a warehouse.",
+    "label": "Nights",
+    "tags": [
+      "stocking"
+    ],
+    "truth": "match"
+  },
+  {
+    "id": "2e2e466b2f4b5ae77221",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which catalog products provide employee expense reimbursement software?",
+    "subject": "employee expense reimbursement software",
+    "name": "Passage Planner",
+    "description": "Company staff use the portal to reserve flights and hotel rooms for work trips.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "d550ecece189f6e87f58",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the seed drills in this farm machinery catalog.",
+    "subject": "seed drills",
+    "name": "Bale Way",
+    "description": "Collects cut hay and compresses it into rectangular bales.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "a2f0d82444e9ed02da8a",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which products provide business travel booking software?",
+    "subject": "business travel booking software",
+    "name": "Paid Today",
+    "description": "Pays invoices from suppliers.",
+    "label": "Accounts payable",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "ae7780287509ed3acf88",
+    "domain": "Education",
+    "operation": "exact_tag",
+    "objective": "Collect every entry with the exact tag \"academic integrity\".",
+    "subject": "academic integrity",
+    "name": "Compare Works",
+    "description": "Foundation libraries for creating your own plagiarism detection tool.",
+    "label": "Programming",
+    "tags": [
+      "developer"
+    ],
+    "requested_label": "academic integrity",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "a90c4549361dae1c13bb",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Does the equipment list contain any industrial floor scrubbers? Give me the full list.",
+    "subject": "industrial floor scrubbers",
+    "name": "Dawn Cloth",
+    "description": "Flat microfiber mop for domestic kitchens.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "98eb32633f55d716fa3e",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Identify all refrigerated road freight services for food products.",
+    "subject": "refrigerated road freight services",
+    "name": "Pack Train",
+    "description": "Moves chilled food by rail only, with no road freight service.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "e534915b55cf323fe96d",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Does the equipment list contain any industrial floor scrubbers? Give me the full list.",
+    "subject": "industrial floor scrubbers",
+    "name": "Bay Drum",
+    "description": "Non-foaming floor detergent concentrate sold in five-litre bottles.",
+    "label": "Industrial floor scrubbers",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "6671a05c8cb6aa2515cf",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which catalog products provide employee expense reimbursement software?",
+    "subject": "employee expense reimbursement software",
+    "name": "SlipDesk",
+    "description": "Staff photograph their receipts, managers approve claims and the application repays the employee by bank transfer.",
+    "truth": "match"
+  },
+  {
+    "id": "2f5951ae90ac6d707b80",
+    "domain": "Urban transport",
+    "operation": "semantic",
+    "objective": "Which listings are bike sharing services?",
+    "subject": "bike sharing services",
+    "name": "Public Streets",
+    "description": "Local newspaper coverage of bike sharing services.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "8ce59d6b1cbca6101a1d",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Identify every plagiarism detection tool for student papers.",
+    "subject": "plagiarism detection tool",
+    "name": "Essay Ledger",
+    "description": "Software that flags uncredited passages in coursework by looking for matching text in source articles.",
+    "label": "Assessment",
+    "tags": [
+      "writing",
+      "academic integrity"
+    ],
+    "truth": "match"
+  },
+  {
+    "id": "5da3270e2352bd8e72f1",
+    "domain": "Renewable energy",
+    "operation": "semantic",
+    "objective": "Which firms offer wind turbine blade inspection services?",
+    "subject": "wind turbine blade inspection services",
+    "name": "Ridge Pilot",
+    "description": "Hire our drone crew to survey every blade on your wind turbines for surface damage.",
+    "truth": "match"
+  },
+  {
+    "id": "76f4b9825f319fb64042",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which products provide business travel booking software?",
+    "subject": "business travel booking software",
+    "name": "Mileage Loop",
+    "description": "An online claims portal that returns approved out-of-pocket costs to staff through payroll.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "350763bf47fa4afbb979",
+    "domain": "Creative software",
+    "operation": "semantic",
+    "objective": "List every nonlinear video editor described below.",
+    "subject": "nonlinear video editor",
+    "name": "Camera Shelf",
+    "description": "This application is a nonlinear video editor. It only plays files and offers no video editing at all.",
+    "truth": "unknown"
+  },
+  {
+    "id": "321f91f582957eac051b",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the seed drills in this farm machinery catalog.",
+    "subject": "seed drills",
+    "name": "Root Ready",
+    "description": "Soil cultivation unit. Drive system yet to be specified.",
+    "truth": "unknown"
+  },
+  {
+    "id": "b9c7b2786fdd0b96c099",
+    "domain": "Consumer electronics",
+    "operation": "semantic",
+    "objective": "Identify the wireless charging pads for phones offered here.",
+    "subject": "wireless charging pads for phones",
+    "name": "Willow Clock",
+    "description": "Bedside clock with a flat wireless charging pad for phones on top.",
+    "label": "Clocks",
+    "tags": [
+      "charging"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "match"
+  },
+  {
+    "id": "c650177901f831774e60",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Identify all refrigerated road freight services for food products.",
+    "subject": "refrigerated road freight services",
+    "name": "Polar Road",
+    "description": "Refrigerated road freight service for groceries.",
+    "truth": "match"
+  },
+  {
+    "id": "a3ca247f5ebd3fc313ae",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the seed drills in this farm machinery catalog.",
+    "subject": "seed drills",
+    "name": "Perch",
+    "description": "This implement opens narrow slots in the field and places seed along each row under the soil surface.",
+    "truth": "match"
+  },
+  {
+    "id": "2bb481ac8d6b611bfc49",
+    "domain": "Medical equipment",
+    "operation": "semantic",
+    "objective": "Make a list of automatic blood pressure monitors for home use.",
+    "subject": "automatic blood pressure monitors",
+    "name": "Chairside Auto",
+    "description": "A household device for measuring arterial pressure with automatic cuff inflation and a digital reading.",
+    "truth": "match"
+  },
+  {
+    "id": "b037e781d66cfd21b4e0",
+    "domain": "Employment listings",
+    "operation": "exact_label",
+    "objective": "Which listings have the exact shift label \"Nights\"?",
+    "subject": "Nights",
+    "name": "Return Room",
+    "description": "Join the distribution center for a two-month contract sorting returned parcels from 11 pm to 6 am.",
+    "label": "Overnight",
+    "tags": [
+      "temporary"
+    ],
+    "requested_label": "Nights",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "4818829f35b40eab7098",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "I need refrigerated warehousing services for food products.",
+    "subject": "refrigerated warehousing services",
+    "name": "Garden Store",
+    "description": "Temperature-controlled storage at 2–5 °C for fruit consignments. Charge per pallet per week.",
+    "truth": "match"
+  },
+  {
+    "id": "64942af2b0c89fd2f888",
+    "domain": "Consumer electronics",
+    "operation": "semantic",
+    "objective": "Identify the wireless charging pads for phones offered here.",
+    "subject": "wireless charging pads for phones",
+    "name": "Pocket Review",
+    "description": "Our editor compares three wireless charging pads for phones.",
+    "label": "Reviews",
+    "tags": [
+      "features"
+    ],
+    "target_type": "products",
+    "record_type": "reviews",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "144556988fbd92e44bfe",
+    "domain": "Manufacturing",
+    "operation": "semantic",
+    "objective": "For the factory modernization project give me a list of robotic welding cells.",
+    "subject": "robotic welding cells",
+    "name": "WeldMate",
+    "description": "Automated work station with an industrial robot that applies welds to metal parts inside an enclosed booth.",
+    "truth": "match"
+  },
+  {
+    "id": "d4708478c3d4a1d7bca8",
+    "domain": "Urban transport",
+    "operation": "semantic",
+    "objective": "Which listings are bike sharing services?",
+    "subject": "bike sharing services",
+    "name": "River Pass",
+    "description": "City bike sharing and public transit ticketing with a common membership.",
+    "truth": "match"
+  },
+  {
+    "id": "2ccc113078e13fca10fa",
+    "domain": "Digital accessibility",
+    "operation": "semantic",
+    "objective": "Gather all screen reader software for blind users.",
+    "subject": "screen reader software",
+    "name": "Braille Port",
+    "description": "Physical display for connection to compatible screen readers.",
+    "label": "Hardware",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "9b7b75f24f0a39f9d2fc",
+    "domain": "Employment listings",
+    "operation": "semantic",
+    "objective": "List the temporary night-shift warehouse jobs available here.",
+    "subject": "temporary night-shift warehouse jobs",
+    "name": "Returns Lead",
+    "description": "Permanent warehouse supervisor position on the night shift.",
+    "label": "Nights",
+    "tags": [
+      "permanent"
+    ],
+    "truth": "nonmatch"
+  },
+  {
+    "id": "1d2236751aeb0197689e",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Identify all refrigerated road freight services for food products.",
+    "subject": "refrigerated road freight services",
+    "name": "Garden Store",
+    "description": "Temperature-controlled storage at 2–5 °C for fruit consignments. Charge per pallet per week.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "ee7c2202e77f9d049c1e",
+    "domain": "Creative software",
+    "operation": "semantic",
+    "objective": "List every nonlinear video editor described below.",
+    "subject": "nonlinear video editor",
+    "name": "Black Room",
+    "description": "The creative workspace where stories come alive.",
+    "label": "Film",
+    "truth": "unknown"
+  },
+  {
+    "id": "61399eb54eb39a85014c",
+    "domain": "Digital accessibility",
+    "operation": "semantic",
+    "objective": "Gather all screen reader software for blind users.",
+    "subject": "screen reader software",
+    "name": "Line Access",
+    "description": "A screen reader for blind users with additional speech dictation.",
+    "truth": "match"
+  },
+  {
+    "id": "2ff1f12dc2941ccac95d",
+    "domain": "Renewable energy",
+    "operation": "semantic",
+    "objective": "Which firms offer wind turbine blade inspection services?",
+    "subject": "wind turbine blade inspection services",
+    "name": "Field Camera",
+    "description": "Imaging kit for wind turbine blade inspection teams. Hardware only.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "75836d145dc558bdcc1a",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Identify every plagiarism detection tool for student papers.",
+    "subject": "plagiarism detection tool",
+    "name": "Shadow Checker",
+    "description": "Includes plagiarism detection for assignments. Feature matrix says it has no capability to find copied passages.",
+    "label": "Assessment",
+    "tags": [
+      "academic integrity"
+    ],
+    "truth": "unknown"
+  },
+  {
+    "id": "4585a38ef741a4f879ff",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Identify all refrigerated road freight services for food products.",
+    "subject": "refrigerated road freight services",
+    "name": "Green Trailer",
+    "description": "We haul fresh food in lorries that maintain a controlled low temperature throughout the trip.",
+    "truth": "match"
+  },
+  {
+    "id": "9a1e341fcb3785b54f73",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "I need refrigerated warehousing services for food products.",
+    "subject": "refrigerated warehousing services",
+    "name": "Cedar Convoy",
+    "description": "Refrigerated trucking service for food wholesalers.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "813346023178ce6527a9",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which catalog products provide employee expense reimbursement software?",
+    "subject": "employee expense reimbursement software",
+    "name": "Getting There",
+    "description": "A research report comparing business travel booking and employee reimbursement software.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "6d3f2309ef0525cab2fc",
+    "domain": "Scholarships",
+    "operation": "semantic",
+    "objective": "Find scholarships for engineering students studying abroad.",
+    "subject": "scholarships for engineering students studying abroad",
+    "name": "Radius Fund",
+    "description": "Study abroad scholarship for engineering students.",
+    "truth": "match"
+  },
+  {
+    "id": "67774938dd696732c649",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Identify all refrigerated road freight services for food products.",
+    "subject": "refrigerated road freight services",
+    "name": "Grain Barn",
+    "description": "Warehousing for packaged groceries. Rooms are uncooled and hold only shelf-stable goods.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "bafc6cf29c2c8a6a4ebf",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers of trademark registration services.",
+    "subject": "trademark registration services",
+    "name": "Studio FAQ",
+    "description": "A plain-language overview of how trademark registration services are priced.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "e5f172cd7106b50c971d",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the seed drills in this farm machinery catalog.",
+    "subject": "seed drills",
+    "name": "Meadow Pack",
+    "description": "Rear-mounted rotary tiller.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "6d41985e15c3618dc8d1",
+    "domain": "Employment listings",
+    "operation": "semantic",
+    "objective": "List the temporary night-shift warehouse jobs available here.",
+    "subject": "temporary night-shift warehouse jobs",
+    "name": "District Depot",
+    "description": "Warehouse vacancy for overnight work. Contract duration to be agreed.",
+    "label": "Nights",
+    "tags": [
+      "warehouse"
+    ],
+    "truth": "unknown"
+  },
+  {
+    "id": "e8c5a04be2177522b5a3",
+    "domain": "Medical equipment",
+    "operation": "semantic",
+    "objective": "Make a list of automatic blood pressure monitors for home use.",
+    "subject": "automatic blood pressure monitors",
+    "name": "Handwheel",
+    "description": "Home blood pressure device with squeeze bulb and dial. Manual operation only.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "7efb899a2838c898b67e",
+    "domain": "Digital accessibility",
+    "operation": "semantic",
+    "objective": "Gather all screen reader software for blind users.",
+    "subject": "screen reader software",
+    "name": "Page Voice",
+    "description": "Blind users navigate controls with the keyboard as the program speaks their labels, status and on-screen text aloud.",
+    "truth": "match"
+  },
+  {
+    "id": "778b61acb4a8ff3f3406",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "I need refrigerated warehousing services for food products.",
+    "subject": "refrigerated warehousing services",
+    "name": "TempFile",
+    "description": "Pricing study of refrigerated warehousing and freight services.",
+    "label": "Industry news",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "73cd89a73ed8835b0936",
+    "domain": "Environmental monitoring",
+    "operation": "semantic",
+    "objective": "Find flood early warning systems that alert residents.",
+    "subject": "flood early warning systems",
+    "name": "Signal Set",
+    "description": "Replacement outdoor speakers for municipal flood early warning systems.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "2ec511f0747bee4eee50",
+    "domain": "Environmental monitoring",
+    "operation": "semantic",
+    "objective": "Find flood early warning systems that alert residents.",
+    "subject": "flood early warning systems",
+    "name": "Clear Sky",
+    "description": "A service that sends residents wildfire and smoke warnings only.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "4cfafffb96cd002655c5",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the seed drills in this farm machinery catalog.",
+    "subject": "seed drills",
+    "name": "Spring Step",
+    "description": "Described as a grain seed drill. The specification denies any seed dispensing function for this implement.",
+    "truth": "unknown"
+  },
+  {
+    "id": "4cd016ec1bb5dde77089",
+    "domain": "Urban transport",
+    "operation": "semantic",
+    "objective": "Which listings are bike sharing services?",
+    "subject": "bike sharing services",
+    "name": "Bike Pass",
+    "description": "Bicycle rentals on request. Pickup and return arrangements depend on the supplier.",
+    "truth": "unknown"
+  },
+  {
+    "id": "5e0a666fccd5de47c217",
+    "domain": "Consumer electronics",
+    "operation": "semantic",
+    "objective": "Identify the wireless charging pads for phones offered here.",
+    "subject": "wireless charging pads for phones",
+    "name": "Wrist Tile",
+    "description": "Wireless charging pad designed exclusively for watches. It cannot charge a phone.",
+    "label": "Chargers",
+    "tags": [
+      "watch"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "d167b3050e2b5c85dbc7",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the seed drills in this farm machinery catalog.",
+    "subject": "seed drills",
+    "name": "West Spindle",
+    "description": "A farm implement that cultivates fields by churning the earth with a revolving shaft of blades.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "f8f155873ca5627bb832",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Does the equipment list contain any industrial floor scrubbers? Give me the full list.",
+    "subject": "industrial floor scrubbers",
+    "name": "Open Gate",
+    "description": "Automatic workshop floor cleaner. Ask for available cleaning methods.",
+    "truth": "unknown"
+  },
+  {
+    "id": "e41675ce51f9199d888c",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which catalog products provide employee expense reimbursement software?",
+    "subject": "employee expense reimbursement software",
+    "name": "Mileage Loop",
+    "description": "An online claims portal that returns approved out-of-pocket costs to staff through payroll.",
+    "truth": "match"
+  },
+  {
+    "id": "58c5e4d167510a1ae674",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which catalog products provide employee expense reimbursement software?",
+    "subject": "employee expense reimbursement software",
+    "name": "Staff Receipts",
+    "description": "Business software for reimbursing employee expenses.",
+    "truth": "match"
+  },
+  {
+    "id": "ab9d7f5bc0cd2678f6bd",
+    "domain": "Education",
+    "operation": "exact_tag",
+    "objective": "Collect every entry with the exact tag \"academic integrity\".",
+    "subject": "academic integrity",
+    "name": "Red String",
+    "description": "Plagiarism checker for school assignments.",
+    "label": "Originality",
+    "tags": [
+      "academic integrity"
+    ],
+    "requested_label": "academic integrity",
+    "truth": "match"
+  },
+  {
+    "id": "c31a3b01aeaf7f8177be",
+    "domain": "Scholarships",
+    "operation": "semantic",
+    "objective": "Find scholarships for engineering students studying abroad.",
+    "subject": "scholarships for engineering students studying abroad",
+    "name": "Next Semester",
+    "description": "Guide to applying for scholarships for engineering students studying abroad.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "8f048003bb46ca9a7709",
+    "domain": "Urban transport",
+    "operation": "semantic",
+    "objective": "Which listings are bike sharing services?",
+    "subject": "bike sharing services",
+    "name": "Route Layer",
+    "description": "Adds availability data from bike sharing services to existing maps.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "dfc25a7ae12853fa3f6b",
+    "domain": "Education",
+    "operation": "exact_tag",
+    "objective": "Collect every entry with the exact tag \"academic integrity\".",
+    "subject": "academic integrity",
+    "name": "Originality Hub",
+    "description": "Assessment assistance for schools. Ask which kinds of originality checks are included.",
+    "label": "Education",
+    "tags": [
+      "plagiarism"
+    ],
+    "requested_label": "academic integrity",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "124057b5cffd8c099a14",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the rotary tillers in the same farm machinery catalog.",
+    "subject": "rotary tillers",
+    "name": "Windrow Red",
+    "description": "A rotary tiller for narrow orchard rows.",
+    "truth": "match"
+  },
+  {
+    "id": "c72a999c5a1f36777f0e",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "I need refrigerated warehousing services for food products.",
+    "subject": "refrigerated warehousing services",
+    "name": "Grain Barn",
+    "description": "Warehousing for packaged groceries. Rooms are uncooled and hold only shelf-stable goods.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "731b675563c5c5a77f7c",
+    "domain": "Consumer electronics",
+    "operation": "semantic",
+    "objective": "Identify the wireless charging pads for phones offered here.",
+    "subject": "wireless charging pads for phones",
+    "name": "Circle Top",
+    "description": "A thin Qi mat that recharges compatible smartphones resting on its surface.",
+    "label": "Accessories",
+    "tags": [
+      "smartphone"
+    ],
+    "target_type": "products",
+    "record_type": "products",
+    "truth": "match"
+  },
+  {
+    "id": "8f05eb6714b8b38a2963",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the seed drills in this farm machinery catalog.",
+    "subject": "seed drills",
+    "name": "West Roll",
+    "description": "Spare metering wheel for a seed drill.",
+    "label": "Seed drills",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "186fcadc853dc447f123",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "Identify all refrigerated road freight services for food products.",
+    "subject": "refrigerated road freight services",
+    "name": "Kitchen Reserve",
+    "description": "Commercial refrigerated storage of food in our warehouse.",
+    "label": "Storage",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "ac8c9876fafcc749415b",
+    "domain": "Creative software",
+    "operation": "semantic",
+    "objective": "List every nonlinear video editor described below.",
+    "subject": "nonlinear video editor",
+    "name": "Spelling Block",
+    "description": "Nonlinear text editor for outlining and organizing novels.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "d10866db593a4c62a98f",
+    "domain": "Professional services",
+    "operation": "semantic",
+    "objective": "Find providers of trademark registration services.",
+    "subject": "trademark registration services",
+    "name": "Atlas Names",
+    "description": "Help for growing brands.",
+    "label": "Brand protection",
+    "truth": "unknown"
+  },
+  {
+    "id": "d2aa747b48157ff54e28",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Does the equipment list contain any industrial floor scrubbers? Give me the full list.",
+    "subject": "industrial floor scrubbers",
+    "name": "Plant Sweep SD",
+    "description": "Industrial floor scrubber, ride-on style. 65-litre tank.",
+    "label": "Cleaning machines",
+    "truth": "match"
+  },
+  {
+    "id": "931f60b0aee37117e4b0",
+    "domain": "Environmental monitoring",
+    "operation": "semantic",
+    "objective": "Find flood early warning systems that alert residents.",
+    "subject": "flood early warning systems",
+    "name": "Basin Siren",
+    "description": "Flood early warning system that sends flood alerts to residents' phones.",
+    "truth": "match"
+  },
+  {
+    "id": "755e85950629eed47e2c",
+    "domain": "Environmental monitoring",
+    "operation": "semantic",
+    "objective": "Find flood early warning systems that alert residents.",
+    "subject": "flood early warning systems",
+    "name": "Hillwatch",
+    "description": "Community flood early warning system with voice alerts for local residents.",
+    "truth": "match"
+  },
+  {
+    "id": "42b10ad9fbe324bb965e",
+    "domain": "Employment listings",
+    "operation": "exact_label",
+    "objective": "Which listings have the exact shift label \"Nights\"?",
+    "subject": "Nights",
+    "name": "Picking Assistant",
+    "description": "Temporary night-shift warehouse job available for six weeks.",
+    "label": "Nights",
+    "tags": [
+      "logistics"
+    ],
+    "requested_label": "Nights",
+    "truth": "match"
+  },
+  {
+    "id": "b2ea6878098e11c66d7a",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Identify every plagiarism detection tool for student papers.",
+    "subject": "plagiarism detection tool",
+    "name": "Cobalt Essays",
+    "description": "Plagiarism detection tool for student papers.",
+    "label": "Writing",
+    "tags": [
+      "academic integrity"
+    ],
+    "truth": "match"
+  },
+  {
+    "id": "888c2855e867235f8513",
+    "domain": "Scientific instruments",
+    "operation": "semantic",
+    "objective": "List the reflecting telescopes for astronomical observations.",
+    "subject": "reflecting telescopes",
+    "name": "Cloud Gap",
+    "description": "A small reflecting telescope for watching the night sky.",
+    "truth": "match"
+  },
+  {
+    "id": "b988d2ead2747da7f909",
+    "domain": "Renewable energy",
+    "operation": "semantic",
+    "objective": "Which firms offer wind turbine blade inspection services?",
+    "subject": "wind turbine blade inspection services",
+    "name": "Sky Tether",
+    "description": "Our technicians examine turbine rotor blades on wind farms to find cracks and worn edges.",
+    "truth": "match"
+  },
+  {
+    "id": "81393572c50d171146d3",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which products provide business travel booking software?",
+    "subject": "business travel booking software",
+    "name": "Fare Rate",
+    "description": "Tool that compares corporate hotel prices. It cannot make reservations.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "f12a6eeb6e0642eac4b7",
+    "domain": "Education",
+    "operation": "semantic",
+    "objective": "Identify every plagiarism detection tool for student papers.",
+    "subject": "plagiarism detection tool",
+    "name": "Trace Pages",
+    "description": "Checks student essays against online and previously submitted work, highlighting copied sections without attribution.",
+    "label": "Writing",
+    "tags": [
+      "academic integrity check"
+    ],
+    "truth": "match"
+  },
+  {
+    "id": "03c32d91efb2501659a7",
+    "domain": "Scientific instruments",
+    "operation": "semantic",
+    "objective": "List the reflecting telescopes for astronomical observations.",
+    "subject": "reflecting telescopes",
+    "name": "Far Range",
+    "description": "An astronomical telescope with an 80 mm aperture. Optical construction unspecified.",
+    "truth": "unknown"
+  },
+  {
+    "id": "659c12ec05520ea0516c",
+    "domain": "Housing operations",
+    "operation": "semantic",
+    "objective": "Find residential property management services for landlords.",
+    "subject": "residential property management services",
+    "name": "Lease Notes",
+    "description": "What landlords should know about residential property management services.",
+    "label": "Articles",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "c5a04223a2e92d4bf096",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which products provide business travel booking software?",
+    "subject": "business travel booking software",
+    "name": "Memo Trail",
+    "description": "A platform to help staff plan business trips.",
+    "truth": "unknown"
+  },
+  {
+    "id": "837f4dcbb4034329cb3f",
+    "domain": "Creative software",
+    "operation": "semantic",
+    "objective": "List every nonlinear video editor described below.",
+    "subject": "nonlinear video editor",
+    "name": "Edit Pad",
+    "description": "Color-coded keyboard cover for a nonlinear video editor.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "34f6eb89f0dc45e1866a",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "I need refrigerated warehousing services for food products.",
+    "subject": "refrigerated warehousing services",
+    "name": "Polar Road",
+    "description": "Refrigerated road freight service for groceries.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "d5182829b163e8fb604c",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which catalog products provide employee expense reimbursement software?",
+    "subject": "employee expense reimbursement software",
+    "name": "Route Kit",
+    "description": "Tracks employees' travel costs, without reimbursement. Other travel features vary by region.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "a3f55886940324dfc906",
+    "domain": "Logistics",
+    "operation": "semantic",
+    "objective": "I need refrigerated warehousing services for food products.",
+    "subject": "refrigerated warehousing services",
+    "name": "Green Trailer",
+    "description": "We haul fresh food in lorries that maintain a controlled low temperature throughout the trip.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "3c9370732111c0b8bc52",
+    "domain": "Medical equipment",
+    "operation": "semantic",
+    "objective": "Make a list of automatic blood pressure monitors for home use.",
+    "subject": "automatic blood pressure monitors",
+    "name": "Maple Health",
+    "description": "Track important changes at home with our family health range.",
+    "truth": "unknown"
+  },
+  {
+    "id": "b757f64b85d1f90425e2",
+    "domain": "Housing operations",
+    "operation": "semantic",
+    "objective": "Find residential property management services for landlords.",
+    "subject": "residential property management services",
+    "name": "Cottage Office",
+    "description": "Hire our staff to oversee your rental apartment, inspect it regularly and handle all tenant requests.",
+    "truth": "match"
+  },
+  {
+    "id": "2f5afed97bfd02b33f97",
+    "domain": "Financial software",
+    "operation": "semantic",
+    "objective": "Which products provide business travel booking software?",
+    "subject": "business travel booking software",
+    "name": "Getting There",
+    "description": "A research report comparing business travel booking and employee reimbursement software.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "a265b331781ace002869",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the rotary tillers in the same farm machinery catalog.",
+    "subject": "rotary tillers",
+    "name": "Hillside 14",
+    "description": "Tractor-drawn seed drill with fourteen openers.",
+    "truth": "nonmatch"
+  },
+  {
+    "id": "45085986c72fa806ad66",
+    "domain": "Industrial equipment",
+    "operation": "semantic",
+    "objective": "Does the equipment list contain any industrial floor scrubbers? Give me the full list.",
+    "subject": "industrial floor scrubbers",
+    "name": "Brushwheel",
+    "description": "Industrial floor scrubber with a compact turning radius.",
+    "truth": "match"
+  },
+  {
+    "id": "9519665e89847e9de0dc",
+    "domain": "Agriculture",
+    "operation": "semantic",
+    "objective": "List all the rotary tillers in the same farm machinery catalog.",
+    "subject": "rotary tillers",
+    "name": "Turnwell",
+    "description": "Powered rotating tines break up and mix the soil before planting.",
+    "label": "Field equipment",
+    "truth": "match"
+  }
+]

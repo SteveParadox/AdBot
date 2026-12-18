@@ -1,0 +1,22 @@
+{
+  "model": "para",
+  "projection_sha256": "20a1538cc82898fb7bfdd3cf6751a0bba9a16c0d63153fb4850702f42cb4b462",
+  "n": 1041,
+  "max_tokens": 160,
+  "totals": {
+    "texts": 2685,
+    "tokens": 39068,
+    "cache_hits": 2520
+  },
+  "init_cpu_s": 0.335488467,
+  "wall_s": 20.492787141000008,
+  "cpu_s": 13.003882139,
+  "rss_kib": 129172,
+  "median_us": 10372,
+  "p95_us": 52637,
+  "versions": {
+    "numpy": "2.2.6",
+    "ort": "1.22.1",
+    "tokenizers": "0.22.2"
+  }
+}

@@ -1,0 +1,65 @@
+#!/bin/bash
+umask 077
+set -euo pipefail
+echo '9589891bce357615ac0956d66f3b4f73a2d8d7797c9a7f4fc00e0d5750e3cef0  runner.sha256' | sha256sum --check --quiet
+echo '84898ad8164aadbc80298134be6fdd7abcf682b85f08b42db8aa4ef19c30d286  reserve.manifest.json' | sha256sum --check --quiet
+sha256sum --check --quiet runner.sha256
+for file in requirements.txt requirements-semantic.txt; do git -C /workspace/stage4/patch40 show e0d4ba46899748af7e03f64b48e8b8b82b8e7f95:backend/$file | cmp - image/$file; done
+for rev in ff02191853056399a96a5e8b033ed2bd6a4c2821 e11e8fc4a064bcb6bb59eb1e77e997b00daf2f95 e708812abf6cf1393eac58b0d316d991ead17bce e0d4ba46899748af7e03f64b48e8b8b82b8e7f95; do git -C /workspace/stage4/patch40 rev-parse "$rev:backend/app"; done
+docker_local(){ env -u DOCKER_HOST -u DOCKER_CONTEXT -u DOCKER_TLS -u DOCKER_TLS_VERIFY -u DOCKER_CERT_PATH docker --host=unix:///var/run/docker.sock "$@"; }
+docker_local image inspect sha256:c92b6727b82477d1495461898dfd6d8ab45a3d1f076c9b1523abbe3e79752482 --format='{{.Id}} {{.Size}}'
+(cd /workspace/stage4/nli/share/adbot/membership-v1-596d35055680d64f && find . -type f -print0 | sort -z | xargs -0 sha256sum)
+df -h .
+test ! -e runs/first-reserve-e0d4ba46
+
+python3 -B - <<'PY'
+from grade import open_panel,project,digest
+from pathlib import Path
+from evaluate_limited import ASSETS, ASSET_ID, sha
+import json
+p,a=open_panel('reserve','84898ad8164aadbc80298134be6fdd7abcf682b85f08b42db8aa4ef19c30d286')
+assert (len(p),len({r['name'] for r in p}),len({r['objective'] for r in p}),len({r['domain'] for r in p}))==(309,236,23,18)
+assets=Path('/workspace/stage4/nli/share/adbot/membership-v1-596d35055680d64f')
+assert ASSET_ID == assets.name
+assert all(sha(assets / k) == h for k,h in ASSETS.items())
+print("expected projection",digest(json.dumps(project(p),ensure_ascii=False,separators=(",",":")).encode()))
+PY
+output=runs/first-reserve-e0d4ba46
+mkdir -m 0700 "$output"
+log="$output/attempts.tsv"
+printf 'utc\tpanel\tarm\tsha\tmode\tstatus\n' > "$log"
+record(){
+ printf '%s\treserve\t%s\t%s\t%s\t%s\n' "$(date -u '+%FT%TZ')" "$1" "$2" "$3" "$4" >> "$log"
+}
+arm(){
+ local name=$1
+ local revision=$2
+ local mode=$3
+ test ! -e "$output/$name"
+ test ! -e "$output/$name.stdout"
+ test ! -e "$output/$name.stderr"
+ echo '9589891bce357615ac0956d66f3b4f73a2d8d7797c9a7f4fc00e0d5750e3cef0  runner.sha256' | sha256sum --check --quiet
+ echo '84898ad8164aadbc80298134be6fdd7abcf682b85f08b42db8aa4ef19c30d286  reserve.manifest.json' | sha256sum --check --quiet
+ sha256sum --check --quiet runner.sha256
+ record "$name" "$revision" "$mode" START
+ if python3 -B evaluate_limited.py reserve "$revision" "$mode" --repo /workspace/stage4/patch40 --out "$output/$name" \
+   --image sha256:c92b6727b82477d1495461898dfd6d8ab45a3d1f076c9b1523abbe3e79752482 --asset-dir /workspace/stage4/nli/share/adbot/membership-v1-596d35055680d64f \
+   --worker-sha256 6ebc6ee2b1031e8d9c8befd823579004ee7e0b5dca7bb109c8879f2154c9abca --evaluator-sha256 327a34df87a0781d7ee2367bd17c9572ba6e2f69be4e7c1e0cdd0dd9ae6fedb0 > "$output/$name.stdout" 2> "$output/$name.stderr"; then
+   record "$name" "$revision" "$mode" COMPLETE
+   echo "$name completed"
+ else
+   record "$name" "$revision" "$mode" FAILED
+   echo "$name failed, check safe status"
+   hit=1
+ fi
+}
+hit=0
+arm main ff02191853056399a96a5e8b033ed2bd6a4c2821 legacy
+arm original-pr40 e11e8fc4a064bcb6bb59eb1e77e997b00daf2f95 legacy
+arm predecessor e708812abf6cf1393eac58b0d316d991ead17bce installed
+arm disabled e0d4ba46899748af7e03f64b48e8b8b82b8e7f95 disabled
+arm installed e0d4ba46899748af7e03f64b48e8b8b82b8e7f95 installed
+if [[ $hit == 0 ]]; then
+ python3 -B audit_results.py "$output/main" "$output/original-pr40" "$output/predecessor" "$output/disabled" "$output/installed" --out "$output/comparison.json"
+fi
+exit "$hit"

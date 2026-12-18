@@ -1,0 +1,294 @@
+# Industrial equipment | cleaning-aisle
+? semantic | Does the equipment list contain any [industrial floor scrubbers]? Give me the full list.
+D | Plant Sweep SD | Industrial floor scrubber, ride-on style. 65-litre tank. | Cleaning machines
+P | Yardbird | Drive it down the factory aisle. Powered brushes wash the concrete floor and a suction bar collects the dirty water.
+P | Fresh Deck | Walk-behind floor washing machine for warehouses with two rotating scrub brushes. | Janitorial
+O | Cargo Bay 12 | Industrial floor sweeper and scrubber with selectable wet wash.
+D | Brushwheel | Industrial floor scrubber with a compact turning radius.
+A | Ice Green 160 | Set of replacement bristles for commercial and industrial floor scrubbers.
+L | Bay Drum | Non-foaming floor detergent concentrate sold in five-litre bottles. | Industrial floor scrubbers
+X | Pavement Sun | Dry sweeper for factory floors. It has no scrubbing or washing mode.
+G | Flex Drum | Industrial exhaust gas scrubber for removing contaminants from factory air.
+N | Dawn Cloth | Flat microfiber mop for domestic kitchens.
+I | Bench Dispatch | Integrates the location logs of rented floor scrubbers into facilities software.
+U | Old Mill 7 | New in our cleaning range. Demonstrations available.
+V | Open Gate | Automatic workshop floor cleaner. Ask for available cleaning methods.
+
+# Agriculture | tilling
+? semantic | List all the [seed drills] in this farm machinery catalog.
+? semantic | List all the [rotary tillers] in the same farm machinery catalog.
+DN | Hillside 14 | Tractor-drawn seed drill with fourteen openers.
+PN | Paddock Line | Meters grain into evenly spaced rows at a chosen depth and closes the furrows as it moves.
+PN | Perch | This implement opens narrow slots in the field and places seed along each row under the soil surface.
+DN | Terrace Hitch | Seed drill for sowing oats and barley. | Crop equipment
+OO | Planting Pass | Rotary tiller and seed drill combined in a single pass.
+ND | Windrow Red | A rotary tiller for narrow orchard rows.
+NP | Turnwell | Powered rotating tines break up and mix the soil before planting. | Field equipment
+NP | West Spindle | A farm implement that cultivates fields by churning the earth with a revolving shaft of blades.
+ND | Meadow Pack | Rear-mounted rotary tiller.
+AN | West Roll | Spare metering wheel for a seed drill. | Seed drills
+NA | Tine Pair | Two replacement tines for small rotary tillers.
+XN | Scatter Wide | Broadcast spreader. Scatters seeds on the surface without placing them in rows.
+NN | Bale Way | Collects cut hay and compresses it into rectangular bales.
+VU | Sowing Mate | A planter for medium-sized farms. Seed placement details available on request.
+UV | Root Ready | Soil cultivation unit. Drive system yet to be specified.
+CN | Spring Step | Described as a grain seed drill. The specification denies any seed dispensing function for this implement.
+
+# Medical equipment | cuff
+? semantic | Make a list of [automatic blood pressure monitors] for home use.
+D | Wren BP | Automatic blood pressure monitor for home use. Includes a cuff for adults.
+P | House Button | Wrap it around your arm at home and press Start. The cuff inflates itself and the screen shows systolic and diastolic readings.
+P | Chairside Auto | A household device for measuring arterial pressure with automatic cuff inflation and a digital reading.
+O | Rhythm and Pressure | Fully automatic home blood pressure monitor that also displays pulse rate.
+D | Den Wrist | An automatic blood pressure monitor for use at home or on a trip.
+A | Loop 35 | Wide replacement cuff for home automatic blood pressure monitors. No monitor included.
+S | Hall Station | Automatic blood pressure monitor intended only for staffed public-health kiosks.
+X | Handwheel | Home blood pressure device with squeeze bulb and dial. Manual operation only.
+I | Reader File | Import and plot readings from your automatic blood pressure monitor using this mobile app.
+N | Spotlight | Finger monitor displaying blood oxygen saturation and pulse rate.
+U | Maple Health | Track important changes at home with our family health range.
+V | Quick Pressure | Portable blood pressure monitor suitable for home use. Operating method not stated.
+
+# Education | writing-integrity
+? semantic | Identify every [plagiarism detection tool] for student papers.
+? exact_tag | Collect every entry with the exact tag "[academic integrity]".
+DE | Cobalt Essays | Plagiarism detection tool for student papers. | Writing | academic integrity
+PW | Trace Pages | Checks student essays against online and previously submitted work, highlighting copied sections without attribution. | Writing | academic integrity check
+PE | Essay Ledger | Software that flags uncredited passages in coursework by looking for matching text in source articles. | Assessment | writing; academic integrity
+OW | Field Grade | Essay marking system with a plagiarism detector for student work. | Academic integrity | grading
+DE | Red String | Plagiarism checker for school assignments. | Originality | academic integrity
+IE | Submit Hook | Connects your learning management site to an external plagiarism detection tool. | Extensions | academic integrity
+BW | Compare Works | Foundation libraries for creating your own plagiarism detection tool. | Programming | developer
+XE | Sentence Coach | Grammar correction for student papers. This tool does not check for plagiarism. | Writing | academic integrity
+NE | Policy Pages | Download our school's policy on cheating and academic misconduct. | Guides | academic integrity
+NW | Footnote | Creates bibliography entries in five citation styles. | Software | academic references
+VW | Originality Hub | Assessment assistance for schools. Ask which kinds of originality checks are included. | Education | plagiarism
+UE | Writing Bench | Learn with confidence in our all-in-one classroom tool. | Classroom | academic integrity
+CE | Shadow Checker | Includes plagiarism detection for assignments. Feature matrix says it has no capability to find copied passages. | Assessment | academic integrity
+
+# Financial software | staff-expenses
+? semantic | Which catalog products provide [employee expense reimbursement software]?
+? semantic | Which products provide [business travel booking software]?
+DN | Paid Back | Employee expense reimbursement software for companies. | Finance
+PN | SlipDesk | Staff photograph their receipts, managers approve claims and the application repays the employee by bank transfer.
+PN | Mileage Loop | An online claims portal that returns approved out-of-pocket costs to staff through payroll.
+DN | Staff Receipts | Business software for reimbursing employee expenses.
+OO | Motorway Cloud | A single suite for employee expense reimbursement and business travel booking.
+ND | Route Book | Business travel booking software for large organizations.
+NP | Passage Planner | Company staff use the portal to reserve flights and hotel rooms for work trips.
+NP | Journey Desk | Online system for arranging train tickets and accommodation on behalf of traveling employees.
+ND | Mission Fare | Corporate travel booking software with company policy checks.
+IN | LinkBooks | Sends results from your employee expense reimbursement software into the general ledger.
+NX | Fare Rate | Tool that compares corporate hotel prices. It cannot make reservations.
+NN | Paid Today | Pays invoices from suppliers. | Accounts payable
+MM | Getting There | A research report comparing business travel booking and employee reimbursement software.
+VU | Trip Admin | Business expense management software. Ask which steps it handles after recording expenses.
+UV | Memo Trail | A platform to help staff plan business trips.
+XU | Route Kit | Tracks employees' travel costs, without reimbursement. Other travel features vary by region.
+
+# Environmental monitoring | storm-alert
+? semantic | Find [flood early warning systems] that alert residents.
+D | Basin Siren | Flood early warning system that sends flood alerts to residents' phones.
+P | Stream Notice | River gauges trigger text messages to nearby households before water is expected to reach homes.
+P | Valley Bell | Predicts when rising water could inundate streets, then sounds local public sirens while there is time to leave.
+O | Waterside | Flood early warning for residents plus a separate dashboard for emergency crews.
+D | Hillwatch | Community flood early warning system with voice alerts for local residents.
+S | Responder Feed | Flood early warning service limited to professional emergency crews. No public notifications.
+X | Water Line | River level data logger. Does not send warnings or alerts.
+M | After Rain | Annual report documenting how a flood early warning system performed.
+A | Signal Set | Replacement outdoor speakers for municipal flood early warning systems.
+N | Clear Sky | A service that sends residents wildfire and smoke warnings only.
+U | Borough Link | Stay informed about your local environment.
+V | Storm Base | River flood forecasting and alert system. Alert recipients vary by deployment.
+C | Lakeside Pager | Flood warnings are sent directly to residents. The current service description states that residents cannot receive its alerts.
+
+# Scientific instruments | observatory
+? semantic | List the [reflecting telescopes] for astronomical observations.
+D | Night Tower | Reflecting telescope for amateur astronomy, supplied with mount and finder.
+P | Deep Sky Six | An astronomical telescope that collects starlight with a curved primary mirror instead of a front lens.
+P | Ash Newtonian | A Newtonian instrument with a parabolic main mirror for observing galaxies.
+D | Cloud Gap | A small reflecting telescope for watching the night sky.
+O | Observer Duo | A reflecting astronomical telescope paired with a wide-field camera.
+A | Dark Arc | Primary mirror sold alone for fitting to a reflecting telescope.
+N | Spire | A refracting telescope for stargazing. Uses only lenses to focus the image.
+B | Blueprints 200 | Plans for building a reflecting telescope in your workshop.
+I | Night Slot | Software for pointing and scheduling observations on compatible reflecting telescopes.
+S | Lake Spotter | Mirror-based telescope for fixed daytime terrestrial viewing only. No astronomical use.
+U | Sky Store | Explore the planets in vivid detail. | Astronomy
+V | Far Range | An astronomical telescope with an 80 mm aperture. Optical construction unspecified.
+
+# Logistics | cold-room
+? semantic | I need [refrigerated warehousing services] for food products.
+? semantic | Identify all [refrigerated road freight services] for food products.
+DN | Station Seven | Refrigerated warehousing services for fresh produce.
+PN | Ice Cellar | We keep your dairy products chilled in our distribution depot until you need the pallets released.
+PN | Garden Store | Temperature-controlled storage at 2–5 °C for fruit consignments. Charge per pallet per week.
+DN | Kitchen Reserve | Commercial refrigerated storage of food in our warehouse. | Storage
+OO | Coastal Chain | Refrigerated warehousing and refrigerated road freight services for food products.
+ND | Polar Road | Refrigerated road freight service for groceries.
+NP | Dairy Run | Send your cheese and milk by our chilled trucks to supermarkets across the region.
+NP | Green Trailer | We haul fresh food in lorries that maintain a controlled low temperature throughout the trip.
+ND | Cedar Convoy | Refrigerated trucking service for food wholesalers.
+NN | Four Walls | Installs cooling equipment in food warehouses.
+SS | Secure Medicine | Refrigerated warehouses and road transport exclusively for pharmaceutical packages. No food handling.
+NX | Pack Train | Moves chilled food by rail only, with no road freight service.
+XN | Grain Barn | Warehousing for packaged groceries. Rooms are uncooled and hold only shelf-stable goods.
+MM | TempFile | Pricing study of refrigerated warehousing and freight services. | Industry news
+VU | Site One | Food warehouse storage available. Temperature options depend on location.
+UV | Quick Miles | Hire us to move your food consignments. Vehicle configurations vary.
+
+# Manufacturing | welded-joints
+? semantic | For the factory modernization project give me a list of [robotic welding cells].
+D | Forge Yard | Robotic welding cell with part fixtures and safety enclosure.
+P | WeldMate | Automated work station with an industrial robot that applies welds to metal parts inside an enclosed booth.
+P | Seam Seven | Turnkey assembly unit includes a programmable arm that welds brackets, a guarded work area and a loading table.
+O | Line Lock | Robotic welding cell with integrated vision inspection of the finished joint.
+D | Red Frame | Preassembled robotic welding cell for metal furniture production.
+A | Tint Window | Replacement viewing panel for a robotic welding cell. | Robotic welding cells
+B | Orbit Arm | General-purpose industrial arm for integrators building robotic welding cells. No welding equipment included.
+N | Hand Welder | Portable welding equipment operated by hand.
+G | Tin Stack | A robotic palletizing cell dedicated to stacking cardboard cartons.
+M | Shift Skills | Operator training for robotic welding cells.
+U | Service House | Production automation developed around your needs.
+V | Plug Line | Modular robotic assembly station. Available operations depend on tooling.
+C | Enclosure 8 | This is a complete robotic welding cell. Delivery specification excludes both the robot and any equipment capable of welding.
+
+# Renewable energy | rotor-check
+? semantic | Which firms offer [wind turbine blade inspection services]?
+D | Shore Flight | Offshore wind turbine blade inspection services, with photo reports.
+P | Sky Tether | Our technicians examine turbine rotor blades on wind farms to find cracks and worn edges.
+P | Ridge Pilot | Hire our drone crew to survey every blade on your wind turbines for surface damage.
+O | Blade Maintenance Bureau | Provides wind turbine blade inspections and separate repair services. | Engineering
+D | Storm Line | Wind turbine blade inspection service for owners of onshore wind farms.
+A | Field Camera | Imaging kit for wind turbine blade inspection teams. Hardware only.
+S | Lower Tower | Wind turbine gearbox inspection services. We inspect gearboxes only.
+X | Edge Patch | Repairs blade defects on wind turbines using reports supplied by clients. We do not perform inspections.
+B | Air Shift | Instructor-led course to set up a wind turbine blade inspection business.
+I | Rotor Data | Imports reports from third-party wind turbine blade inspection services.
+V | Field Visit | Annual inspections for wind power sites. Scope agreed before each visit.
+U | Turbine Crew | Specialist services for turbine operators worldwide.
+
+# Consumer electronics | charger
+? semantic | Identify the [wireless charging pads for phones] offered here. | products
+D | Bench Round | Wireless charging pad for phones. Fits on a nightstand. | Chargers | mobile | products
+P | Side Table Tile | Set your smartphone down on this flat mat to recharge it by induction without plugging a cable into the phone. | Phone power | energy | products
+P | Circle Top | A thin Qi mat that recharges compatible smartphones resting on its surface. | Accessories | smartphone | products
+D | Bright Dock | Wireless phone charging pad with a woven finish. | Phone accessories | pads | products
+O | Willow Clock | Bedside clock with a flat wireless charging pad for phones on top. | Clocks | charging | products
+T | Pocket Review | Our editor compares three wireless charging pads for phones. | Reviews | features | reviews
+T | Charging Lesson | Guide to choosing wireless charging pads for phones. | Instructions | phone | guides
+A | Slide Free | Silicone sleeve for a wireless phone charging pad. | Charging | accessories | products
+S | Wrist Tile | Wireless charging pad designed exclusively for watches. It cannot charge a phone. | Chargers | watch | products
+N | Spark Type | Wired USB cable for charging smartphones. | Accessories | mobile | products
+X | Table Mat | Nonpowered pad to rest phones on. Wireless charging is not included. | Charging pads | desks | products
+U | Soft Surface | New possibilities for the connected desk. | Phone accessories | gifts | products
+V | Loop Flat | Wireless charging pad. Check the device compatibility list before ordering. | Charging | battery | products
+
+# Professional services | brand-office
+? semantic | Find providers of [trademark registration services].
+D | Harbor Marks | Trademark registration services for new businesses.
+P | Seal Office | We prepare and file your application with the trademark office, then track it through registration.
+O | Brand Rights Team | Trademark registration and copyright advisory services.
+P | Line House | Our specialists apply to register a brand name as a trade mark on behalf of clients and manage the filing.
+D | Ink Practice | Trade mark registration service with an initial search.
+X | Name Check | Trademark availability searches only. We do not register marks.
+N | Web Lease | Domain registration and website hosting for small companies.
+I | Brand Connector | File transfer interface for lawyers who provide trademark registration services.
+M | Studio FAQ | A plain-language overview of how trademark registration services are priced.
+N | Paper Edge | Graphic designers developing logos and package artwork.
+U | Atlas Names | Help for growing brands. | Brand protection
+V | Symbols Counsel | Professional assistance with intellectual property. Ask for our filing services list.
+C | First Stamp | Trademark applications are filed by our team on your behalf. Our service terms also state that we cannot submit any trademark applications for clients.
+
+# Scholarships | study-abroad
+? semantic | Find [scholarships for engineering students studying abroad].
+D | Gateway Exchange | Scholarships for engineering students spending a semester studying abroad.
+P | Bridges Fellowship | Engineering majors completing part of their degree in another country can receive a nonrepayable study award.
+P | Mobility Grant | Funds an overseas academic term for university students enrolled in a mechanical engineering degree.
+O | Atlas Semester | Scholarships for science and engineering students pursuing coursework abroad.
+D | Radius Fund | Study abroad scholarship for engineering students.
+S | Campus Anchor | Scholarship for engineering students. All study must take place at the university's home campus and overseas study is excluded.
+N | Music Routes | Scholarships for studying abroad reserved for students in classical vocal performance degrees.
+X | Return Ticket | Exchange loans for engineering students studying abroad. Repayment is mandatory. No grants are offered.
+M | Next Semester | Guide to applying for scholarships for engineering students studying abroad.
+B | Alumni Fund Desk | Consulting services for departments setting up overseas scholarships for engineering students.
+U | Horizon Study | Awards for international education. Application details coming soon.
+V | Student Workshop | Engineering scholarship. No information is available about funding study outside the country.
+
+# Employment listings | warehouse-shift
+? semantic | List the [temporary night-shift warehouse jobs] available here.
+? exact_label | Which listings have the exact shift label "[Nights]"?
+DE | Picking Assistant | Temporary night-shift warehouse job available for six weeks. | Nights | logistics
+PW | Return Room | Join the distribution center for a two-month contract sorting returned parcels from 11 pm to 6 am. | Overnight | temporary
+PE | Loader | Seasonal vacancy in our warehouse unloading lorries from midnight until dawn. The role ends in January. | Nights | seasonal
+OW | Depot Office | Temporary warehouse job with both night and afternoon shifts available. Choose your preferred fixed shift. | Multiple shifts | temporary
+DE | Storehouse Stocker | Temporary night-shift job stocking racks in a warehouse. | Nights | stocking
+SW | Morning Sort | Temporary warehouse packer. Day shifts only. | Days | Nights
+SE | Returns Lead | Permanent warehouse supervisor position on the night shift. | Nights | permanent
+NE | Airport Runner | Temporary job cleaning aircraft overnight. | Nights | temporary
+NW | Work Finder | A recruitment service specializing in temporary night-shift warehouse jobs. | Recruitment | staffing
+XE | Record Checker | Temporary warehouse role scheduled from 8 am to 4 pm. All night duties are explicitly excluded. | Nights | day shift
+VW | Parcels Operator | Temporary warehouse work. Shifts change each week and will be announced later. | Variable | warehouse
+UE | District Depot | Warehouse vacancy for overnight work. Contract duration to be agreed. | Nights | warehouse
+
+# Creative software | film-post
+? semantic | List every [nonlinear video editor] described below.
+D | Edit Strand | Nonlinear video editor for documentaries and news programs.
+P | Slate Shift | Put video clips on a timeline, reorder scenes at will and trim any shot without changing the original files.
+P | Cue Box | Desktop app for editing movies through random access to every clip and nondestructive changes to the cut.
+D | Cedar Suite | Non-linear video editing software for independent studios.
+O | Fast Frame | Nonlinear video editor with motion graphics and color grading tools.
+A | Edit Pad | Color-coded keyboard cover for a nonlinear video editor.
+N | Render Pot | Video format conversion service for delivery to broadcast stations.
+G | Spelling Block | Nonlinear text editor for outlining and organizing novels.
+I | Sync Translate | Sends captions from a nonlinear video editor to translation software. | Tools
+B | Timeline API | Software toolkit for developers implementing nonlinear video editors.
+X | Read Reel | Video player with no editing capability.
+V | Bright Finish | Post-production software for professional video teams.
+U | Black Room | The creative workspace where stories come alive. | Film
+C | Camera Shelf | This application is a nonlinear video editor. It only plays files and offers no video editing at all.
+
+# Urban transport | cycle-hire
+? semantic | Which listings are [bike sharing services]?
+D | Town Wheel | Bike sharing service with stations near all the main interchanges.
+P | Hop Around | Unlock one of our public bicycles by the minute, ride to your destination and leave it in another city dock.
+P | Free Stand | Subscribers can borrow a bicycle from any city rack and return it to a different rack after their trip.
+O | River Pass | City bike sharing and public transit ticketing with a common membership.
+D | Hill Cycle Pool | Bicycle sharing service open to commuters and visitors.
+A | Towpath Lock | Replacement locking unit for a bike sharing station.
+X | Go Scooter | Shared electric scooters. We have no bicycles.
+I | Route Layer | Adds availability data from bike sharing services to existing maps.
+M | Public Streets | Local newspaper coverage of bike sharing services.
+G | Train Share | A service for sharing rail ticket costs with other passengers.
+U | Wheel Network | Travel more easily across the city.
+V | Bike Pass | Bicycle rentals on request. Pickup and return arrangements depend on the supplier.
+
+# Digital accessibility | reading-interface
+? semantic | Gather all [screen reader software] for blind users.
+D | Screen Lantern | Screen reader software for blind computer users.
+P | Page Voice | Blind users navigate controls with the keyboard as the program speaks their labels, status and on-screen text aloud.
+P | Quiet Keys | Announce the current window, menus and cursor position to people who cannot see the screen, with optional Braille display output.
+O | Line Access | A screen reader for blind users with additional speech dictation.
+D | Speech Lane | Mobile screen reader for people who are blind.
+N | Big Icons | Magnifies text and changes contrast. No speech or Braille output.
+A | Braille Port | Physical display for connection to compatible screen readers. | Hardware
+B | Announce Kit | Library for programmers developing screen reader software.
+X | Photo Text | Scans printed labels to plain text. Does not read the device's screen.
+I | Note Bridge | Makes shortcuts from a single note-taking app available to an existing screen reader.
+V | Reader Voice | Software that reads documents aloud. Details about navigating other applications are unavailable.
+U | Poppy | Accessible computing without compromise.
+
+# Housing operations | premises
+? semantic | Find [residential property management services] for landlords.
+D | Garden Terrace | Residential property management services for landlords of apartments and houses.
+P | Tenant Desk | We manage rented homes on owners' behalf, collecting rent, arranging repairs and responding to tenants.
+P | Cottage Office | Hire our staff to oversee your rental apartment, inspect it regularly and handle all tenant requests.
+O | Green Keys | Residential property management for landlords as well as a separate home sales division.
+D | Porch Steward | Full-service management of residential properties for private landlords.
+S | Foundry Offices | Commercial property management for retail premises only. We do not manage homes.
+N | Rent Roll | Software that landlords use to manage their own residential properties. No management staff provided.
+M | Lease Notes | What landlords should know about residential property management services. | Articles
+X | Listing Crew | We advertise rental homes and introduce tenants. We never manage the property after letting.
+I | Portal Line | Calendar connector for third-party property management services.
+V | Doorwork | Assistance to property owners. Agreement determines the services provided.
+U | Gold Gables | Residential real estate professionals.

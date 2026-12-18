@@ -1,0 +1,50 @@
+{
+  "modernlarge": {
+    "assessments": 558,
+    "model_inputs": 558,
+    "tokens": 14725,
+    "cpu_s": 66.798,
+    "wall_s": 68.65,
+    "process_peak_rss_kib_linux": 563520
+  },
+  "gte": {
+    "assessments": 558,
+    "model_inputs": 558,
+    "tokens": 12282,
+    "cpu_s": 20.768,
+    "wall_s": 20.859,
+    "process_peak_rss_kib_linux": 563520
+  },
+  "bge": {
+    "assessments": 558,
+    "model_inputs": 464,
+    "tokens": 7396,
+    "cpu_s": 7.698,
+    "wall_s": 7.768,
+    "process_peak_rss_kib_linux": 563520
+  },
+  "mp": {
+    "assessments": 558,
+    "model_inputs": 464,
+    "tokens": 7100,
+    "cpu_s": 10.199,
+    "wall_s": 10.292,
+    "process_peak_rss_kib_linux": 563520
+  },
+  "bgem": {
+    "assessments": 558,
+    "model_inputs": 558,
+    "tokens": 17376,
+    "cpu_s": 73.767,
+    "wall_s": 82.129,
+    "process_peak_rss_kib_linux": 1230904
+  },
+  "debv2": {
+    "assessments": 558,
+    "model_inputs": 558,
+    "tokens": 13951,
+    "cpu_s": 67.762,
+    "wall_s": 96.897,
+    "process_peak_rss_kib_linux": 1568112
+  }
+}

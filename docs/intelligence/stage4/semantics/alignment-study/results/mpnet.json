@@ -1,0 +1,22 @@
+{
+  "model": "mpnet",
+  "projection_sha256": "20a1538cc82898fb7bfdd3cf6751a0bba9a16c0d63153fb4850702f42cb4b462",
+  "n": 1041,
+  "max_tokens": 160,
+  "totals": {
+    "texts": 2685,
+    "tokens": 39068,
+    "cache_hits": 2520
+  },
+  "init_cpu_s": 1.7982314620000002,
+  "wall_s": 133.93440954499965,
+  "cpu_s": 79.933112393,
+  "rss_kib": 380104,
+  "median_us": 72345,
+  "p95_us": 323194,
+  "versions": {
+    "numpy": "2.2.6",
+    "ort": "1.22.1",
+    "tokenizers": "0.22.2"
+  }
+}

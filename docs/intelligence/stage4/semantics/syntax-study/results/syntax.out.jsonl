@@ -1,0 +1,1161 @@
+{"id": "5b8743f24ba44bd9ff0e", "role": "nominal", "np": "Garment repair and alteration shop", "assertion": "Garment repair and alteration shop.", "head": "shop", "multi": false, "distinct": 1}
+{"id": "eb38c2dbd081f693a0e0"}
+{"id": "37259ce000298d612c50", "role": "nominal", "np": "Replacement solvent filters", "assertion": "Replacement solvent filters for dry cleaning machines.", "head": "filter", "multi": false, "distinct": 1}
+{"id": "6d934fbe1838941feab3", "role": "nominal", "np": "SDK", "assertion": "SDK for building event registration software.", "head": "sdk", "multi": false, "distinct": 1}
+{"id": "07b2bbebae6d3dbeaf86", "role": "nominal", "np": "Event registration software", "assertion": "Event registration software for conferences and seminars.", "head": "software", "multi": false, "distinct": 1}
+{"id": "104367d5f27229aa502d", "role": "nominal", "np": "Electronic baggage scale", "assertion": "Electronic baggage scale with tare and peak hold.", "head": "scale", "multi": false, "distinct": 1}
+{"id": "8de0beb85426609a6318"}
+{"id": "b06db880de574a47458f", "role": "nominal", "np": "Daycare", "assertion": "Daycare and overnight dog boarding.", "head": "daycare", "multi": true, "distinct": 2}
+{"id": "1f318096696e1841cce3", "role": "nominal", "np": "Cross-cut paper shredder", "assertion": "Cross-cut paper shredder for office use.", "head": "shredder", "multi": false, "distinct": 1}
+{"id": "140280246845cedd1157", "role": "nominal", "np": "podcast", "assertion": "A podcast on the history of museum audio guides.", "head": "podcast", "multi": false, "distinct": 1}
+{"id": "96ec1630c9b9ffd59f7e"}
+{"id": "99616393b4565c48a898"}
+{"id": "3beecd1de1e2bc578039"}
+{"id": "2915f0da7e1a3a289ed8", "role": "nominal", "np": "Pickup hours", "assertion": "Pickup hours by arrangement.", "head": "hour", "multi": false, "distinct": 1}
+{"id": "918b16d86bd0cdb69a45"}
+{"id": "b832f4988d0e309f1fb6", "role": "nominal", "np": "Compact luggage scale", "assertion": "Compact luggage scale for travel.", "head": "scale", "multi": false, "distinct": 2}
+{"id": "3f6e735fa75567b2aa3a"}
+{"id": "196a2f1b0c7f1751a3f9", "role": "nominal", "np": "Domestic cleaning services", "assertion": "Domestic cleaning services for kitchens and bathrooms.", "head": "service", "multi": false, "distinct": 1}
+{"id": "2373ed28d9470820687c", "role": "nominal", "np": "Two wedding photographers", "assertion": "Two wedding photographers for intimate and destination weddings.", "head": "photographer", "multi": false, "distinct": 1}
+{"id": "abfb54c000c4a3d4c22c", "role": "nominal", "np": "Business plans", "assertion": "Business plans and starter packages for opening a dry cleaning shop.", "head": "plan", "multi": true, "distinct": 1}
+{"id": "61b5528c7a780415d596"}
+{"id": "76a08d80036bbf609edc"}
+{"id": "a1023d658d2d3fc31390", "role": "nominal", "np": "online tool", "assertion": "An online tool that lets delegates enroll for a symposium and sends an enrollment receipt.", "head": "tool", "multi": false, "distinct": 1}
+{"id": "12c64cdaa2c4b9057cd6", "role": "nominal", "np": "Coin laundry", "assertion": "Coin laundry.", "head": "laundry", "multi": false, "distinct": 1}
+{"id": "713af57e456e39dbb468"}
+{"id": "9029b77b47aff5a4370f", "role": "nominal", "np": "Power", "assertion": "Power after dark.", "head": "power", "multi": false, "distinct": 1}
+{"id": "d2c5796894f3d51abbc0", "role": "nominal", "np": "battery lamp", "assertion": "A battery lamp for overnight campsites, spreading light in all directions.", "head": "lamp", "multi": false, "distinct": 2}
+{"id": "59f056c0d4b17ee6d847"}
+{"id": "ba8d95fd0def1408cd22", "role": "nominal", "np": "Laundry and dry cleaning services", "assertion": "Laundry and dry cleaning services, plus tailoring by appointment.", "head": "service", "multi": true, "distinct": 1}
+{"id": "07e039a3b6ea5b06ca8b", "role": "nominal", "np": "Rechargeable bicycle headlamp", "assertion": "Rechargeable bicycle headlamp with a narrow forward beam.", "head": "headlamp", "multi": false, "distinct": 1}
+{"id": "514b47d32d20e26b705b"}
+{"id": "58beeb402845ae2f7d05", "role": "nominal", "np": "Museum audio guide", "assertion": "Museum audio guide with separate indoor navigation and ticket purchasing.", "head": "guide", "multi": false, "distinct": 1}
+{"id": "e943e9546170985f9949", "role": "nominal", "np": "review", "assertion": "A review of compact paper shredders, with photos of the blades.", "head": "review", "multi": false, "distinct": 1}
+{"id": "d2fbeb59af9e000e7c0a"}
+{"id": "ab040c2e22ec31cb568f"}
+{"id": "9144b3f35d0cfc16443b"}
+{"id": "547d0e43dde98153ea7b", "role": "nominal", "np": "Rechargeable camp lantern and power bank", "assertion": "Rechargeable camp lantern and power bank, with an optional solar panel.", "head": "bank", "multi": false, "distinct": 1}
+{"id": "596f5395f78e67df9033", "role": "nominal", "np": "Washable bedding and water bowls", "assertion": "Washable bedding and water bowls for dog boarding kennels.", "head": "bowl", "multi": false, "distinct": 1}
+{"id": "93af7e11f4f5b7d2fc7e", "role": "nominal", "np": "Document disposal equipment", "assertion": "Document disposal equipment for small offices.", "head": "equipment", "multi": false, "distinct": 1}
+{"id": "dd7e27d3e92d49380ae3"}
+{"id": "3eb37ac82396c994ca66"}
+{"id": "b1c9d550c258e3356bd7"}
+{"id": "644c7b402ca59f25d3c1"}
+{"id": "e317b4e597d8f8ff789f"}
+{"id": "e93ce1b47ca7b91564f9"}
+{"id": "198d43ca0a6c4b75dfcb"}
+{"id": "b54c8fa9993268677658", "role": "nominal", "np": "Replacement globe", "assertion": "Replacement globe for our rechargeable camping lanterns.", "head": "globe", "multi": false, "distinct": 1}
+{"id": "7ed18f76168e0c1944e6", "role": "nominal", "np": "spoken tour", "assertion": "A spoken tour of museum collections, playable on your own phone.", "head": "tour", "multi": false, "distinct": 1}
+{"id": "67de68f6ef9a4966ee78", "role": "nominal", "np": "Illustrated museum guidebook", "assertion": "Illustrated museum guidebook.", "head": "guidebook", "multi": false, "distinct": 1}
+{"id": "93817e692084b11208c0", "role": "nominal", "np": "Event registration", "assertion": "Event registration, badge printing and session scheduling software.", "head": "registration", "multi": false, "distinct": 1}
+{"id": "07c0d53dc7a6b53f3d85"}
+{"id": "69751c5af85cc0832776"}
+{"id": "fc9d1f2df06d2836a1aa", "role": "nominal", "np": "Metal waste crusher", "assertion": "Metal waste crusher.", "head": "crusher", "multi": false, "distinct": 1}
+{"id": "31fb24ade03ce1cb22a6", "role": "nominal", "np": "rechargeable camping lantern", "assertion": "A rechargeable camping lantern with a warm mode for reading.", "head": "lantern", "multi": false, "distinct": 1}
+{"id": "26b8dea0c3f05b38958e", "role": "nominal", "np": "luggage scale", "assertion": "A luggage scale that doubles as a portable battery pack.", "head": "scale", "multi": false, "distinct": 1}
+{"id": "b5f7d2e4b0fa446414a5", "role": "nominal", "np": "Styling", "assertion": "Styling and floral arrangements for weddings.", "head": "styling", "multi": true, "distinct": 1}
+{"id": "6cd00bc04a029bfe05ae"}
+{"id": "cb9059477b55448e8e9e", "role": "nominal", "np": "Ceremony coverage", "assertion": "Ceremony coverage for your big day.", "head": "coverage", "multi": false, "distinct": 1}
+{"id": "34daed165a64b8915252"}
+{"id": "369a9d727085c61c960d", "role": "nominal", "np": "recycling bin", "assertion": "A recycling bin that fits under desks next to paper shredders.", "head": "bin", "multi": false, "distinct": 1}
+{"id": "8d98f81e9f6f9b32e705"}
+{"id": "389669dce2b26a51a09f", "role": "nominal", "np": "Paper shredder", "assertion": "Paper shredder with additional slots for credit cards and optical discs.", "head": "shredder", "multi": false, "distinct": 1}
+{"id": "dfcab73f083ae70949f7", "role": "nominal", "np": "Paper shredders", "assertion": "Paper shredders evaluated by noise and bin size.", "head": "shredder", "multi": false, "distinct": 1}
+{"id": "4e3cce41fee27b7940b3"}
+{"id": "f58ad605f167037ecca8", "role": "nominal", "np": "Small-group overnight dog boarding", "assertion": "Small-group overnight dog boarding with a supervised play yard.", "head": "boarding", "multi": false, "distinct": 1}
+{"id": "86b0caba08f0c5fd3177", "role": "nominal", "np": "Food photographer", "assertion": "Food photographer specializing exclusively in tabletop menus.", "head": "photographer", "multi": false, "distinct": 1}
+{"id": "e10bf62e6618d7724974"}
+{"id": "8c8147a4f9d44368b007", "role": "nominal", "np": "Solar fence marker", "assertion": "Solar fence marker for gardens.", "head": "marker", "multi": false, "distinct": 1}
+{"id": "86886282e4c8fcfc150e"}
+{"id": "8495703ed7f4162a777b", "role": "nominal", "np": "plugin", "assertion": "A plugin that syncs data from your event registration software to your CRM.", "head": "plugin", "multi": false, "distinct": 1}
+{"id": "106b72f2dfde8dbad85a", "role": "nominal", "np": "carry-on scale displays", "assertion": "Our carry-on scale displays the bag weight.", "head": "display", "multi": false, "distinct": 1}
+{"id": "91466674c5e5d2937143", "role": "nominal", "np": "Disposable headphones", "assertion": "Disposable headphones for museum audio guides.", "head": "headphone", "multi": false, "distinct": 1}
+{"id": "01fa85f8d396a9c56d19"}
+{"id": "3ae439334ee28122fa9b", "role": "nominal", "np": "Pet care", "assertion": "Pet care in a warm family setting.", "head": "care", "multi": false, "distinct": 1}
+{"id": "6b2d9c438adcd3e9bf28"}
+{"id": "4d3055f622e40a0e9cd8", "role": "nominal", "np": "Sync", "assertion": "Sync the readings from a Bluetooth luggage scale to a travel log.", "head": "sync", "multi": false, "distinct": 1}
+{"id": "f62e0dcb8430c3c9ae0d", "role": "nominal", "np": "Sell museum passes", "assertion": "Sell museum passes, event admissions and gift certificates.", "head": "pass", "multi": true, "distinct": 1}
+{"id": "eb7fa39441ccbf4c2b5e"}
+{"id": "89cbb96e34705c00b5e1"}
+{"id": "a14a03d74ec663fb1ca5", "role": "nominal", "np": "Dry cleaning service", "assertion": "Dry cleaning service with a two-day turnaround.", "head": "service", "multi": false, "distinct": 1}
+{"id": "d3c3582add4b417bf2a3"}
+{"id": "1312f70c79d9d159ed9c", "role": "nominal", "np": "museum audio guide", "assertion": "A museum audio guide in eight languages with optional captions.", "head": "guide", "multi": false, "distinct": 1}
+{"id": "401ff29ddf634572951c", "role": "nominal", "np": "travel writer's guide", "assertion": "A travel writer's guide to choosing a luggage scale.", "head": "guide", "multi": false, "distinct": 1}
+{"id": "00782ea176b95d7c445d", "role": "nominal", "np": "Wedding and school portrait photography", "assertion": "Wedding and school portrait photography, including evening reception coverage.", "head": "photography", "multi": false, "distinct": 1}
+{"id": "f91fefd0c2607bb48307", "role": "nominal", "np": "Campsite lantern", "assertion": "Campsite lantern available in three colors.", "head": "lantern", "multi": false, "distinct": 1}
+{"id": "f4c309f19e20ecabe3ba"}
+{"id": "e31a4a2b43c58a9a6b9f", "role": "nominal", "np": "Dog", "assertion": "Dog walking service offering half-hour neighborhood walks at noon.", "head": "dog", "multi": false, "distinct": 1}
+{"id": "8853b387432370e5b8f6"}
+{"id": "34da2cd60185bd7d4a5f", "role": "nominal", "np": "Lubricant sheets", "assertion": "Lubricant sheets for paper shredders.", "head": "sheet", "multi": false, "distinct": 1}
+{"id": "691cc4d5f9969a1618ba"}
+{"id": "b7855659cd8545e55ecb", "role": "nominal", "np": "Gas camping lantern", "assertion": "Gas camping lantern.", "head": "lantern", "multi": false, "distinct": 1}
+{"id": "b0f70561f308a6cde2d7"}
+{"id": "022e300feb8e31f342df", "role": "nominal", "np": "Rent soundboards", "assertion": "Rent soundboards, microphones and lights for events.", "head": "soundboard", "multi": true, "distinct": 1}
+{"id": "8e296d931d6cc67b6e7a"}
+{"id": "eb2cea2c75ba724303ee", "role": "nominal", "np": "Self-guided walking tours", "assertion": "Self-guided walking tours with location-triggered narration.", "head": "tour", "multi": false, "distinct": 1}
+{"id": "4d2a5ff8fc9d1a2624a3", "role": "identity", "np": "local garment care specialists", "assertion": "We're the local garment care specialists.", "head": "specialist", "multi": false, "distinct": 1}
+{"id": "674d583bc98828779103", "role": "nominal", "np": "Pressure-sensitive drawing tablet", "assertion": "Pressure-sensitive drawing tablet for use with vector graphics editors.", "head": "tablet", "multi": false, "distinct": 1}
+{"id": "15845ed23221bc035e8e", "role": "nominal", "np": "plugin", "assertion": "A plugin linking tax return preparation services to cloud bookkeeping programs.", "head": "plugin", "multi": false, "distinct": 1}
+{"id": "8c3b381450b3192395db"}
+{"id": "4fa239ccfcaef9361e9b", "role": "nominal", "np": "Translation", "assertion": "Translation and editing of written conference proceedings.", "head": "translation", "multi": true, "distinct": 1}
+{"id": "a604dd18f3a431427ece", "role": "nominal", "np": "Outdoor air quality monitor", "assertion": "Outdoor air quality monitor for city streets.", "head": "monitor", "multi": false, "distinct": 1}
+{"id": "bd041909b41664b1d460"}
+{"id": "75e2437579c5cb5df838"}
+{"id": "5501b3d5e3b6dabf3230", "role": "nominal", "np": "Simultaneous interpreting services", "assertion": "Simultaneous interpreting services for conferences in six language pairs.", "head": "service", "multi": false, "distinct": 1}
+{"id": "cd5f3eca5492118abf8d", "role": "nominal", "np": "Commercial 3D printer", "assertion": "Commercial 3D printer.", "head": "printer", "multi": false, "distinct": 2}
+{"id": "7e7e13b22af5c38b9b44"}
+{"id": "2ee4c6e5fa7e98813861"}
+{"id": "5dc33fe588ddc7e29c94", "role": "nominal", "np": "Interlibrary loan services", "assertion": "Interlibrary loan services covering printed monographs.", "head": "service", "multi": false, "distinct": 1}
+{"id": "653d5019ff94c3ce9059"}
+{"id": "60f5a035ddbce8c0fda2"}
+{"id": "0fd6d26c5e0a8d37dca9", "role": "nominal", "np": "Residential solar inverter", "assertion": "Residential solar inverter for single-family homes.", "head": "inverter", "multi": false, "distinct": 1}
+{"id": "a68561a29bfae3262c42"}
+{"id": "dfaca4284cee2d061f02", "role": "nominal", "np": "Spanish flash-card game", "assertion": "A Spanish flash-card game.", "head": "game", "multi": false, "distinct": 1}
+{"id": "a26fceef0cbbc3df1b94", "role": "nominal", "np": "Two functions", "assertion": "Two functions in one cabinet.", "head": "function", "multi": false, "distinct": 2}
+{"id": "3730120a99bdf914502e", "role": "nominal", "np": "Sync files", "assertion": "Sync files supplied by rare book digitization services to your digital library.", "head": "file", "multi": false, "distinct": 1}
+{"id": "50dfba1e841be0db7322", "role": "nominal", "np": "Optical measurement system", "assertion": "Optical measurement system.", "head": "system", "multi": false, "distinct": 1}
+{"id": "a225a73074ebbf416cff", "role": "nominal", "np": "Warehouse", "assertion": "Warehouse loading dock scheduling system and freight tracking software in a single dashboard.", "head": "warehouse", "multi": false, "distinct": 1}
+{"id": "b135e84663b49f226f14"}
+{"id": "2aaeccbde09f3f80e156"}
+{"id": "68144448791599905948"}
+{"id": "4b5931a3e865fe80098b"}
+{"id": "3960fb1a210a4a1f9607"}
+{"id": "e0b0d2ed51f92c14e48f", "role": "nominal", "np": "Digitization service", "assertion": "Digitization service for rare books and manuscripts.", "head": "service", "multi": false, "distinct": 1}
+{"id": "88b6480556d3a2c4f106", "role": "nominal", "np": "Career training", "assertion": "Career training for people seeking fully remote technical writer jobs.", "head": "training", "multi": false, "distinct": 1}
+{"id": "24ed5c47635dc4038753"}
+{"id": "9effd503b6f1692dbada", "role": "nominal", "np": "app", "assertion": "An app that teaches Italian in personal sessions and corrects your pronunciation as you practise.", "head": "app", "multi": false, "distinct": 1}
+{"id": "417613373438f441a2cf"}
+{"id": "904c89793d6b1d95c06a"}
+{"id": "06612eae9e7ebea69be8"}
+{"id": "81affedfc381dd9c5844"}
+{"id": "03fb5e1be03d285354d0", "role": "nominal", "np": "Ocean freight shipment tracking software", "assertion": "Ocean freight shipment tracking software with real-time vessel positions for each shipment.", "head": "software", "multi": false, "distinct": 1}
+{"id": "ee72e291d1303872d190", "role": "nominal", "np": "Language tutoring app", "assertion": "Language tutoring app with personal lessons and a built-in language proficiency test that places learners by level.", "head": "app", "multi": true, "distinct": 1}
+{"id": "3329e660b3382fc134be", "role": "nominal", "np": "Real-time pitch-correction plug-in", "assertion": "Real-time pitch-correction plug-in for singers.", "head": "in", "multi": false, "distinct": 1}
+{"id": "b4d631c3c2b4bc986772", "role": "nominal", "np": "Graphics software", "assertion": "Graphics software with support for importing SVG files.", "head": "software", "multi": false, "distinct": 1}
+{"id": "c181b242abb2e24bde49", "role": "nominal", "np": "CO2 inflatable life jacket", "assertion": "CO2 inflatable life jacket for use on sailboats.", "head": "jacket", "multi": false, "distinct": 1}
+{"id": "040c6088f4338be3a438"}
+{"id": "2a5b667759e32df09f9d", "role": "nominal", "np": "Interlibrary loan service", "assertion": "Interlibrary loan service for registered readers.", "head": "service", "multi": false, "distinct": 1}
+{"id": "ed80635a45d5889c78c9"}
+{"id": "e68922edf2a9dbffdcb8"}
+{"id": "59e018abd64fbc86bb0c", "role": "nominal", "np": "buoyancy vest", "assertion": "A buoyancy vest worn over clothing that fills with air when you pull its inflation cord.", "head": "vest", "multi": false, "distinct": 1}
+{"id": "bf5b8b1a261ca396e172", "role": "nominal", "np": "Two functions", "assertion": "Two functions in one cabinet.", "head": "function", "multi": false, "distinct": 2}
+{"id": "564c5eae2d9301cfe48d", "role": "nominal", "np": "Rediscover silence", "assertion": "Rediscover silence with our new personal audio range.", "head": "silence", "multi": false, "distinct": 1}
+{"id": "5350c21a779e0ed11e24", "role": "nominal", "np": "Tax return preparation services", "assertion": "Tax return preparation services for owner-managed businesses.", "head": "service", "multi": false, "distinct": 1}
+{"id": "ab61ada1e67059695643", "role": "nominal", "np": "Irrigation tubing", "assertion": "Irrigation tubing with pressure-compensating emitters.", "head": "tubing", "multi": false, "distinct": 1}
+{"id": "a81129162b4969bea2d8"}
+{"id": "ea03174d3f1ab0697f01"}
+{"id": "4fb5404fbc45c36856c5"}
+{"id": "062d9e7cadf69c5138eb"}
+{"id": "4f5be9e904f7e4f9b6e2", "role": "nominal", "np": "Mobile imaging solution", "assertion": "Mobile imaging solution.", "head": "solution", "multi": false, "distinct": 1}
+{"id": "eaedd73b1732948db8c5", "role": "nominal", "np": "Cover", "assertion": "Cover for the build platform of a metal 3D printer.", "head": "cover", "multi": false, "distinct": 1}
+{"id": "debf8a6686f7cafff553", "role": "nominal", "np": "Archive interface", "assertion": "Archive interface for importing images produced by portable ultrasound scanners.", "head": "interface", "multi": false, "distinct": 1}
+{"id": "05efca7c5ea099868c1e"}
+{"id": "d42d8b83070982bcc4f7", "role": "nominal", "np": "rendering library", "assertion": "A rendering library for teams building their own vector graphics editors.", "head": "library", "multi": false, "distinct": 1}
+{"id": "1df4e840416a2c57cf0e"}
+{"id": "410447f6264919c45313"}
+{"id": "be88ad31ed7b8d7d321e"}
+{"id": "162851ec86852a2430c8", "role": "nominal", "np": "Local assistance", "assertion": "Local assistance with your annual tax obligations.", "head": "assistance", "multi": false, "distinct": 1}
+{"id": "48115b286f74773bfd65", "role": "nominal", "np": "Inclusive services", "assertion": "Inclusive services for meetings with large audiences.", "head": "service", "multi": false, "distinct": 1}
+{"id": "548a00622fe01b1024e9", "role": "nominal", "np": "Time tracking software", "assertion": "Time tracking software for employees.", "head": "software", "multi": false, "distinct": 1}
+{"id": "3a7ef4e1d2ea4ae35e3c", "role": "nominal", "np": "Proficiency exams", "assertion": "Proficiency exams in a local school hall.", "head": "exam", "multi": false, "distinct": 1}
+{"id": "44d52c032f7b50e64b32", "role": "nominal", "np": "Converts electricity", "assertion": "Converts electricity from domestic PV arrays into mains-frequency AC for homes.", "head": "electricity", "multi": false, "distinct": 1}
+{"id": "f800bde216a6a9a50eed", "role": "nominal", "np": "One-to-one help", "assertion": "One-to-one help learning how to search library catalogs.", "head": "help", "multi": false, "distinct": 1}
+{"id": "88ef244225a3230f83e0"}
+{"id": "fa633d5df01d7087cb9a"}
+{"id": "0399dd734c9d5e4c2472"}
+{"id": "9192549c8b7b44a787b2", "role": "nominal", "np": "motorized unit", "assertion": "A motorized unit for evacuating gases from industrial vessels until the pressure inside is well below atmospheric.", "head": "unit", "multi": false, "distinct": 1}
+{"id": "de91ebd11c67d42cdb2b", "role": "nominal", "np": "Private language tutoring app", "assertion": "Private language tutoring app.", "head": "app", "multi": false, "distinct": 1}
+{"id": "d0cdd04537339fc029dc", "role": "nominal", "np": "One-litre bottle", "assertion": "One-litre bottle of lubricant for industrial vacuum pumps.", "head": "bottle", "multi": false, "distinct": 1}
+{"id": "083be339b73d6498064c"}
+{"id": "c77c2698aa963ac5535a", "role": "nominal", "np": "Noise-reducing headphones", "assertion": "Noise-reducing headphones.", "head": "headphone", "multi": false, "distinct": 2}
+{"id": "1df40b274c695d1a396e", "role": "nominal", "np": "archive", "assertion": "An archive of city council reports on outdoor air quality monitors.", "head": "archive", "multi": false, "distinct": 1}
+{"id": "95251412d9468a9a054f"}
+{"id": "1e3f7ef8996bd2a7bcd6"}
+{"id": "29b384b1c6823613347b"}
+{"id": "64269bfa19831aef661c"}
+{"id": "e52607ffb82c17201f23", "role": "nominal", "np": "Revision", "assertion": "Revision two.", "head": "revision", "multi": false, "distinct": 2}
+{"id": "b8d02aa01c408eef5cb5", "role": "nominal", "np": "Reusable padded shipping envelopes", "assertion": "Reusable padded shipping envelopes for the interlibrary loan service.", "head": "envelope", "multi": false, "distinct": 1}
+{"id": "d3458d7c8235b3a2e066"}
+{"id": "1457e6cb910df2978530"}
+{"id": "a79adf15e7f4b330d372", "role": "nominal", "np": "mass spectrometer", "assertion": "A mass spectrometer that separates ion signals by mass-to-charge ratio.", "head": "spectrometer", "multi": false, "distinct": 1}
+{"id": "e713401cd4a603774261", "role": "nominal", "np": "Freight shipment tracking software", "assertion": "Freight shipment tracking software for tracking loaded railcars in transit.", "head": "software", "multi": false, "distinct": 1}
+{"id": "b94a8ef49737a58b02ea", "role": "nominal", "np": "portable diagnostic ultrasound scanner", "assertion": "A portable diagnostic ultrasound scanner with an integrated display.", "head": "scanner", "multi": false, "distinct": 1}
+{"id": "2439cc9dec8f9dc65bee"}
+{"id": "626c39fd12293061cd12", "role": "nominal", "np": "Captioning services", "assertion": "Captioning services for meeting video.", "head": "service", "multi": false, "distinct": 1}
+{"id": "5ea48a20aa3b1dc9f494"}
+{"id": "88d658de4fe61bf9d4d3", "role": "nominal", "np": "Print head assembly", "assertion": "Print head assembly for manufacturers building metal 3D printers.", "head": "assembly", "multi": false, "distinct": 1}
+{"id": "b5023e54f8a013ae879f", "role": "nominal", "np": "Signal processing board", "assertion": "Signal processing board for manufacturers building new portable ultrasound scanners.", "head": "board", "multi": false, "distinct": 1}
+{"id": "56d2b4a281a689957efa", "role": "nominal", "np": "Guide", "assertion": "Guide to starting a community garden and a neighborhood composting program.", "head": "guide", "multi": false, "distinct": 1}
+{"id": "26f2879ec73a9be4dfe8"}
+{"id": "4544d7e9ee112195c9bd", "role": "nominal", "np": "Need-based scholarship", "assertion": "Need-based scholarship covering both tuition fees and books for university undergraduates who meet an academic minimum.", "head": "scholarship", "multi": false, "distinct": 1}
+{"id": "fbf8063fbf9d34066944", "role": "nominal", "np": "Digitization service", "assertion": "Digitization service for rare books and manuscripts.", "head": "service", "multi": false, "distinct": 1}
+{"id": "33144f87f85907c15ac7"}
+{"id": "8fdee1ce3ee0883015ee"}
+{"id": "85d571f20ca79c6a4da0"}
+{"id": "7846e745326c8b1f8c35", "role": "nominal", "np": "Self-service appointment creation", "assertion": "Self-service appointment creation.", "head": "creation", "multi": false, "distinct": 1}
+{"id": "471aeff7f52c35de3a20"}
+{"id": "6568198f9aa2e7cebf00", "role": "nominal", "np": "Written translation", "assertion": "Written translation and simultaneous interpreting services for in-person conferences.", "head": "translation", "multi": true, "distinct": 1}
+{"id": "ea61d01bba7e28f8ec05", "role": "nominal", "np": "Connectors", "assertion": "Connectors for linking freight shipment tracking software to customer service tools.", "head": "connector", "multi": false, "distinct": 1}
+{"id": "b5d79ff903ee655d49be", "role": "nominal", "np": "Warehouse", "assertion": "Warehouse loading dock scheduling software with a daily time grid.", "head": "warehouse", "multi": false, "distinct": 1}
+{"id": "0d1220c20d0c82340cf3", "role": "nominal", "np": "Pass session IDs", "assertion": "Pass session IDs to another company's live captioning service from your meeting calendar.", "head": "id", "multi": false, "distinct": 1}
+{"id": "5ec585d9bf4a2845068f", "role": "nominal", "np": "Vector graphics editor", "assertion": "Vector graphics editor with gradients and path operations.", "head": "editor", "multi": false, "distinct": 1}
+{"id": "110e272bb8c7538aa0c5"}
+{"id": "40bc110eba4c683bbc24", "role": "nominal", "np": "Details", "assertion": "Details about booking and lesson delivery available upon request.", "head": "detail", "multi": false, "distinct": 1}
+{"id": "fb0e7e7274d52c656950", "role": "nominal", "np": "meeting timer", "assertion": "A meeting timer with a countdown for each speaker.", "head": "timer", "multi": false, "distinct": 1}
+{"id": "8a1d625ba2f366ffbd0d"}
+{"id": "c9c89a72975e25279f4e", "role": "nominal", "np": "new standard", "assertion": "A new standard for your home energy system.", "head": "standard", "multi": false, "distinct": 1}
+{"id": "e0a8b38545fe833c4c87"}
+{"id": "edbf68b99567710cc4f4", "role": "nominal", "np": "tiny car tire compressor", "assertion": "A tiny car tire compressor for personal use.", "head": "compressor", "multi": false, "distinct": 1}
+{"id": "d38c95dda4f11f3d798c"}
+{"id": "770ea61cad1c8aa25dbf"}
+{"id": "0814aca72ebcac1b9d8d", "role": "nominal", "np": "Outsourced payroll processing services", "assertion": "Outsourced payroll processing services and preparation of individual and company tax returns.", "head": "service", "multi": true, "distinct": 1}
+{"id": "7372721f89a6560737b5", "role": "nominal", "np": "Spare inflation cartridge", "assertion": "Spare inflation cartridge for an inflatable life jacket.", "head": "cartridge", "multi": false, "distinct": 1}
+{"id": "c592d9cea4f5d8a5a2ab", "role": "nominal", "np": "Insert", "assertion": "Insert this effect in your DAW to bring out-of-tune singing back to the intended musical notes.", "head": "insert", "multi": false, "distinct": 1}
+{"id": "d388a10b087e833f3d17"}
+{"id": "615683be61dfa64e898f", "role": "nominal", "np": "review", "assertion": "A review of guides to starting a neighborhood composting program.", "head": "review", "multi": false, "distinct": 1}
+{"id": "793c17c6aee4fce4ad33", "role": "nominal", "np": "tiny car tire compressor", "assertion": "A tiny car tire compressor for personal use.", "head": "compressor", "multi": false, "distinct": 1}
+{"id": "080fa0b34372dbc9a737", "role": "nominal", "np": "Web application", "assertion": "Web application for following individual consignments from pickup through delivery, with status alerts for shippers.", "head": "application", "multi": false, "distinct": 1}
+{"id": "f07927a95701fabac148"}
+{"id": "0fbd69217c19c1fbf1c6", "role": "nominal", "np": "Automatic pitch correction", "assertion": "Automatic pitch correction for vocal tracks included in this plugin.", "head": "correction", "multi": false, "distinct": 1}
+{"id": "2ca2177208e0c59daa9b", "role": "nominal", "np": "Manual irrigation switchboard", "assertion": "Manual irrigation switchboard.", "head": "switchboard", "multi": false, "distinct": 1}
+{"id": "018d826686557b226b59"}
+{"id": "574bc01355b88cb4f203"}
+{"id": "933f36b2fceb86869640", "role": "nominal", "np": "Industrial air compressor", "assertion": "Industrial air compressor with a separate refrigerated dryer.", "head": "compressor", "multi": false, "distinct": 1}
+{"id": "219ee6b05b1d10835976"}
+{"id": "497cde7dbcc8c0c6d1db", "role": "nominal", "np": "Control", "assertion": "Control and monitoring panel for precision agriculture.", "head": "control", "multi": true, "distinct": 1}
+{"id": "46cab5e25c6e9e6cda45", "role": "nominal", "np": "Smartphone language proficiency testing app", "assertion": "Smartphone language proficiency testing app for hiring teams.", "head": "app", "multi": false, "distinct": 1}
+{"id": "acdf2041f10a0f9d6643"}
+{"id": "9de782008c3f932bb315"}
+{"id": "37d7997e5ce129228a96"}
+{"id": "8f6694bc43771f6ccf1a", "role": "nominal", "np": "Working-capital loans", "assertion": "Working-capital loans secured by invoices.", "head": "loan", "multi": false, "distinct": 1}
+{"id": "bfbf7e6a513b8d679d07", "role": "nominal", "np": "Power-saving chipset", "assertion": "Power-saving chipset for building active noise cancelling headphones.", "head": "chipset", "multi": false, "distinct": 1}
+{"id": "02d02c39201029be549a", "role": "nominal", "np": "Hand-carried sonography unit", "assertion": "Hand-carried sonography unit for bedside examinations.", "head": "unit", "multi": false, "distinct": 1}
+{"id": "f0301a4b3bb36906a6af", "role": "nominal", "np": "Meeting transcripts", "assertion": "Meeting transcripts sent after the session ends.", "head": "transcript", "multi": false, "distinct": 1}
+{"id": "3de73a314245471c8adc", "role": "nominal", "np": "short training course", "assertion": "A short training course for accountants establishing a tax preparation practice.", "head": "course", "multi": false, "distinct": 1}
+{"id": "53c3990761afa73fc5bc", "role": "nominal", "np": "Details", "assertion": "Details about booking and lesson delivery available upon request.", "head": "detail", "multi": false, "distinct": 1}
+{"id": "41cd9c5d0a5147e81cd2", "role": "nominal", "np": "Pocket guide", "assertion": "Pocket guide to servicing inflatable life jackets.", "head": "guide", "multi": false, "distinct": 1}
+{"id": "b5bfe8b1b0d8c7c30bf5", "role": "nominal", "np": "Connectors", "assertion": "Connectors for linking freight shipment tracking software to customer service tools.", "head": "connector", "multi": false, "distinct": 1}
+{"id": "866efe6f94973bd598bf"}
+{"id": "dcf0cf5464b9a6f3ddd4", "role": "nominal", "np": "Outdoor digital signs", "assertion": "Outdoor digital signs used with loading dock scheduling systems.", "head": "sign", "multi": false, "distinct": 2}
+{"id": "0808b67925d487686330"}
+{"id": "321e496c55e2e1d81d91", "role": "nominal", "np": "Proficiency exams", "assertion": "Proficiency exams in a local school hall.", "head": "exam", "multi": false, "distinct": 1}
+{"id": "d232a6bf6cea7c20ac51", "role": "nominal", "np": "modern approach", "assertion": "A modern approach to arranging visits at distribution centers.", "head": "approach", "multi": false, "distinct": 1}
+{"id": "5d01b385d9672eb2322f", "role": "nominal", "np": "Guide", "assertion": "Guide to municipal refuse collection fees.", "head": "guide", "multi": false, "distinct": 1}
+{"id": "f1fa8a6faf489847d98e", "role": "nominal", "np": "Tax return preparation services", "assertion": "Tax return preparation services for owner-managed businesses.", "head": "service", "multi": false, "distinct": 1}
+{"id": "bd83ae89f2b52248e17d", "role": "nominal", "np": "Creative workspace", "assertion": "Creative workspace for artists and illustrators.", "head": "workspace", "multi": false, "distinct": 1}
+{"id": "46513366edc5d1c083c4", "role": "nominal", "np": "Import data", "assertion": "Import data from outdoor air quality monitors into a traffic model.", "head": "datum", "multi": false, "distinct": 1}
+{"id": "469a50de721fe51011c6", "role": "nominal", "np": "Revision", "assertion": "Revision two.", "head": "revision", "multi": false, "distinct": 2}
+{"id": "869510814d3e6922ac86"}
+{"id": "5e728b153733e9919bf6"}
+{"id": "d408c893ab690bdc19cb", "role": "nominal", "np": "Rare book digitization services", "assertion": "Rare book digitization services, including conservation-safe page capture.", "head": "service", "multi": false, "distinct": 1}
+{"id": "f4b5d5730f9c5ceb8aed", "role": "nominal", "np": "Language proficiency testing app", "assertion": "Language proficiency testing app.", "head": "app", "multi": false, "distinct": 1}
+{"id": "9e97b9c76a568fd4c8b6", "role": "nominal", "np": "Full-service payroll processing", "assertion": "Full-service payroll processing for hospitality businesses.", "head": "processing", "multi": false, "distinct": 1}
+{"id": "83271f8c37d6279befdd"}
+{"id": "65513e9fb27f72878333", "role": "nominal", "np": "Spectrum analyzer", "assertion": "Spectrum analyzer.", "head": "analyzer", "multi": false, "distinct": 2}
+{"id": "1eab0750b921960ce80a", "role": "nominal", "np": "Guide", "assertion": "Guide to composting scraps indoors in one household using a countertop bin.", "head": "guide", "multi": false, "distinct": 1}
+{"id": "5f067942d9a7c75685c8", "role": "nominal", "np": "Portable X-ray machine", "assertion": "Portable X-ray machine for bedside radiographs.", "head": "machine", "multi": false, "distinct": 1}
+{"id": "600bc96805b84d4158d2"}
+{"id": "889bd2726a8bf9efed62"}
+{"id": "3d485f031d9c0835bb49", "role": "nominal", "np": "Outdoor air quality", "assertion": "Outdoor air quality and noise monitor for construction sites.", "head": "quality", "multi": true, "distinct": 1}
+{"id": "e45e4c67ec6f9f71d1ac", "role": "nominal", "np": "inflatable rescue raft", "assertion": "An inflatable rescue raft for up to four passengers.", "head": "raft", "multi": false, "distinct": 1}
+{"id": "7def1823b0c81dace3d5", "role": "nominal", "np": "Automatic irrigation controller", "assertion": "Automatic irrigation controller for orchards, with an outdoor enclosure.", "head": "controller", "multi": false, "distinct": 1}
+{"id": "d567f7217d1b3db8505c"}
+{"id": "d87343da08e559fb0df0", "role": "nominal", "np": "Online marketplace", "assertion": "Online marketplace where smaller companies sell unpaid invoices to investors for immediate cash, minus a discount.", "head": "marketplace", "multi": false, "distinct": 1}
+{"id": "296d62bea6471c58de59", "role": "nominal", "np": "Editorial service", "assertion": "Editorial service for publications about simultaneous interpreting.", "head": "service", "multi": false, "distinct": 1}
+{"id": "2915ef6afc9b8afa36fe", "role": "nominal", "np": "Individual income tax return preparation service", "assertion": "Individual income tax return preparation service for self-employed clients.", "head": "service", "multi": false, "distinct": 1}
+{"id": "8302f54b4d3b36ac27cd", "role": "nominal", "np": "Toolpath exporter", "assertion": "Toolpath exporter for industrial metal 3D printers.", "head": "exporter", "multi": false, "distinct": 1}
+{"id": "6c73bad4ac8dcda7d206", "role": "nominal", "np": "Administration", "assertion": "Administration of employee records and pay-related paperwork.", "head": "administration", "multi": false, "distinct": 1}
+{"id": "e82aa1a5913512151cac"}
+{"id": "5d1f5d6a905ced2cab18", "role": "nominal", "np": "Wireless stereo headset", "assertion": "Wireless stereo headset with two full-size earcups and electronic suppression of external sound for the listener.", "head": "headset", "multi": false, "distinct": 1}
+{"id": "0176abd1e1cab702cf00"}
+{"id": "6299b30059bd388b4456", "role": "nominal", "np": "Full-service payroll processing", "assertion": "Full-service payroll processing for hospitality businesses.", "head": "processing", "multi": false, "distinct": 1}
+{"id": "e0690525607fa56406b1"}
+{"id": "54ec16a9bfbb594bb6ea", "role": "nominal", "np": "USB optical spectrometer", "assertion": "USB optical spectrometer for teaching laboratories.", "head": "spectrometer", "multi": false, "distinct": 1}
+{"id": "d5855d3acc70a7290d80", "role": "nominal", "np": "news article", "assertion": "A news article reporting on a neighborhood composting program launched last week.", "head": "article", "multi": false, "distinct": 1}
+{"id": "1d9db53829475200436d"}
+{"id": "415a9eaf3c573a4e054b"}
+{"id": "2796a2f0e91bdcfde0fd"}
+{"id": "304d50daba73863f3f88"}
+{"id": "20efc2ad5f4c9260cc6a", "role": "nominal", "np": "plugin", "assertion": "A plugin linking tax return preparation services to cloud bookkeeping programs.", "head": "plugin", "multi": false, "distinct": 1}
+{"id": "2e07569677c6b6f7f7a7", "role": "nominal", "np": "Spanish flash-card game", "assertion": "A Spanish flash-card game.", "head": "game", "multi": false, "distinct": 1}
+{"id": "9bfe63c548df9fbbe49a"}
+{"id": "05cad2052de6ddf4c774", "role": "nominal", "np": "Local assistance", "assertion": "Local assistance with your annual tax obligations.", "head": "assistance", "multi": false, "distinct": 1}
+{"id": "38b386a888b708c1ac51"}
+{"id": "285c8a9c1bdcdc8c62b4", "role": "nominal", "np": "' reviews", "assertion": "Readers' reviews of the latest metal 3D printers.", "head": "review", "multi": false, "distinct": 1}
+{"id": "9ecc046be2acbdd4818e", "role": "nominal", "np": "tuition loan", "assertion": "A tuition loan for students with financial need.", "head": "loan", "multi": false, "distinct": 2}
+{"id": "b1e5e7353576ce950c26", "role": "nominal", "np": "browser-based vector graphics editor", "assertion": "A browser-based vector graphics editor for designing icons.", "head": "editor", "multi": false, "distinct": 1}
+{"id": "0958ae0960ab55651f99", "role": "nominal", "np": "Interlibrary loans", "assertion": "Interlibrary loans and on-demand digitization services for rare books in our special collections.", "head": "loan", "multi": true, "distinct": 1}
+{"id": "324c77f87d0641a587dc"}
+{"id": "285317c2e2f9ff58d9b4"}
+{"id": "21421bb81c8765f92a70"}
+{"id": "1bf941452714ee80db78"}
+{"id": "a8308448e2a1fe18ddf8", "role": "nominal", "np": "Personal flotation vest, adult sizes", "assertion": "Personal flotation vest, adult sizes.", "head": "size", "multi": false, "distinct": 1}
+{"id": "716ca1dd6bfc2b5c9359", "role": "nominal", "np": "Training course", "assertion": "Training course for aspiring simultaneous conference interpreters, including on-site practice.", "head": "course", "multi": false, "distinct": 1}
+{"id": "221ad63697704b369d6e", "role": "nominal", "np": "Interlibrary loan service", "assertion": "Interlibrary loan service for registered readers.", "head": "service", "multi": false, "distinct": 1}
+{"id": "3e9a2207b048fdbab7d6"}
+{"id": "207415d15f16bfee5169", "role": "nominal", "np": "Individual income tax return preparation service", "assertion": "Individual income tax return preparation service for self-employed clients.", "head": "service", "multi": false, "distinct": 1}
+{"id": "580e03ae01affeebcabc"}
+{"id": "2811d61323efec30ca29"}
+{"id": "7848b48a0baefce2e9d5"}
+{"id": "cce20f92e03b7f43bc75", "role": "nominal", "np": "Sync files", "assertion": "Sync files supplied by rare book digitization services to your digital library.", "head": "file", "multi": false, "distinct": 1}
+{"id": "96a5d19310f5515d7da6", "role": "nominal", "np": "Measures", "assertion": "Measures the distribution of light intensity across the visible spectrum.", "head": "measure", "multi": false, "distinct": 2}
+{"id": "9f7966d5af4826b4a38b", "role": "nominal", "np": "Technical writer job", "assertion": "Technical writer job requiring office attendance every Wednesday.", "head": "job", "multi": false, "distinct": 2}
+{"id": "21464f1b27204e86dd8b", "role": "nominal", "np": "Development framework", "assertion": "Development framework for creating vocal pitch correction plugins.", "head": "framework", "multi": false, "distinct": 1}
+{"id": "8859585ffb84b60d878d", "role": "nominal", "np": "Need-based tuition scholarships", "assertion": "Need-based tuition scholarships exclusively for postgraduate students.", "head": "scholarship", "multi": false, "distinct": 1}
+{"id": "edd3535e22e1475f15e4", "role": "nominal", "np": "Warehouse", "assertion": "Warehouse loading dock scheduling software with a daily time grid.", "head": "warehouse", "multi": false, "distinct": 1}
+{"id": "ae5d77b83e57ec656c57"}
+{"id": "b207ca292bc42ac29083"}
+{"id": "d2f2fa59bc26e28251fd", "role": "nominal", "np": "Outsourced payroll processing services", "assertion": "Outsourced payroll processing services and preparation of individual and company tax returns.", "head": "service", "multi": true, "distinct": 1}
+{"id": "33d9f4c932bb0dbf3d74"}
+{"id": "e01b5c5a20b02b8c3970"}
+{"id": "60c8001f0f28aa0b42e4", "role": "nominal", "np": "Administration", "assertion": "Administration of employee records and pay-related paperwork.", "head": "administration", "multi": false, "distinct": 1}
+{"id": "903b48226835aca36459", "role": "nominal", "np": "Review", "assertion": "Review of maintenance costs for residential solar inverters.", "head": "review", "multi": false, "distinct": 1}
+{"id": "3024041e7a37294efc6a", "role": "nominal", "np": "Language tutoring app", "assertion": "Language tutoring app with personal lessons and a built-in language proficiency test that places learners by level.", "head": "app", "multi": true, "distinct": 1}
+{"id": "e0218389c5dabd5419d5", "role": "nominal", "np": "inflatable lifejacket", "assertion": "An inflatable lifejacket for coastal boating.", "head": "lifejacket", "multi": false, "distinct": 1}
+{"id": "b101fff2339c10455724"}
+{"id": "89caf381307790e7cde3", "role": "nominal", "np": "Metal 3D printer", "assertion": "Metal 3D printer producing custom industrial parts.", "head": "printer", "multi": false, "distinct": 1}
+{"id": "6d011d6213a47b8b99e7", "role": "nominal", "np": "Live conference caption writers", "assertion": "Live conference caption writers.", "head": "writer", "multi": false, "distinct": 1}
+{"id": "26b967d027c8f3ac1475"}
+{"id": "259d9b8093c8d8ea0bf0", "role": "nominal", "np": "Rotary screw air compressor", "assertion": "Rotary screw air compressor for industrial plants with multiple pneumatic tools.", "head": "compressor", "multi": false, "distinct": 1}
+{"id": "b628e5f0bf79196020ca", "role": "nominal", "np": "Inflatable life jacket", "assertion": "Inflatable life jacket with integrated deck harness.", "head": "jacket", "multi": false, "distinct": 1}
+{"id": "ac327b47eade42ab9fe3"}
+{"id": "9339806ca966900b5cce"}
+{"id": "439914e6ded98c6a0065"}
+{"id": "c6dd5b254fddd9899b2e"}
+{"id": "d48bfc337b6063da8d86", "role": "nominal", "np": "Private language tutoring app", "assertion": "Private language tutoring app.", "head": "app", "multi": false, "distinct": 1}
+{"id": "228bccdc79ae0319a136", "role": "nominal", "np": "Interpreters", "assertion": "Interpreters for conferences in nine languages.", "head": "interpreter", "multi": false, "distinct": 1}
+{"id": "6733e8db11a0210e71b1", "role": "nominal", "np": "Bins", "assertion": "Bins and hand tools for starting a neighborhood composting program.", "head": "bin", "multi": true, "distinct": 1}
+{"id": "b48b5c362e94308aa683", "role": "nominal", "np": "Switches", "assertion": "Switches the sprinkler lines on at sunrise and stops them after a duration you choose.", "head": "switch", "multi": true, "distinct": 1}
+{"id": "3001079e9509550f8bcf"}
+{"id": "757286e2429d7fdbd118"}
+{"id": "ab29a874a989e46e9b45"}
+{"id": "698608ad5f27e85764ac", "role": "nominal", "np": "Language tutoring app", "assertion": "Language tutoring app for learners of Swedish and Finnish.", "head": "app", "multi": false, "distinct": 1}
+{"id": "cce13c5d1f5d8eab9898", "role": "nominal", "np": "Connector", "assertion": "Connector for importing watering logs from third-party irrigation controllers.", "head": "connector", "multi": false, "distinct": 1}
+{"id": "aab7243680023cd4173c", "role": "nominal", "np": "Foam life jacket", "assertion": "Foam life jacket.", "head": "jacket", "multi": false, "distinct": 1}
+{"id": "a27b500b87465f1b8d76"}
+{"id": "383685199b33b588ca10"}
+{"id": "d1edb36b48db0401404d", "role": "nominal", "np": "microscope", "assertion": "A microscope with a built-in optical spectrometer to measure the spectrum of light from small samples.", "head": "microscope", "multi": false, "distinct": 1}
+{"id": "382778059da4dd9914a8", "role": "nominal", "np": "motorized unit", "assertion": "A motorized unit for evacuating gases from industrial vessels until the pressure inside is well below atmospheric.", "head": "unit", "multi": false, "distinct": 1}
+{"id": "3fdd9ca6727470dfcbe3", "role": "nominal", "np": "Outdoor digital signs", "assertion": "Outdoor digital signs used with loading dock scheduling systems.", "head": "sign", "multi": false, "distinct": 2}
+{"id": "37e20400709559653d4d"}
+{"id": "8eeddd7132be396372c0"}
+{"id": "cc73ebd46a7468e59747"}
+{"id": "e4c640f4ade39db5a26c", "role": "nominal", "np": "Need-based tuition scholarship", "assertion": "Need-based tuition scholarship for undergraduate students.", "head": "scholarship", "multi": false, "distinct": 1}
+{"id": "f890587419d9190a0cc0"}
+{"id": "feb1308be4c7ef3fce18", "role": "nominal", "np": "Machine", "assertion": "Machine that builds three-dimensional steel components by depositing metal in successive layers from a digital file.", "head": "machine", "multi": false, "distinct": 1}
+{"id": "bd6e0c6a7be5a22a1b94", "role": "nominal", "np": "practical guide", "assertion": "A practical guide to starting a neighborhood composting program.", "head": "guide", "multi": false, "distinct": 1}
+{"id": "311f120d1bc31ff2569e"}
+{"id": "43dc16c4303463247d23", "role": "nominal", "np": "compact metal 3D printer", "assertion": "A compact metal 3D printer with a removable build plate.", "head": "printer", "multi": false, "distinct": 1}
+{"id": "89f5dbfae5f17840072a", "role": "nominal", "np": "Rare book digitization services", "assertion": "Rare book digitization services, including conservation-safe page capture.", "head": "service", "multi": false, "distinct": 1}
+{"id": "d90b6fada418166b8b20", "role": "nominal", "np": "Consecutive interpreting service", "assertion": "Consecutive interpreting service for conferences.", "head": "service", "multi": false, "distinct": 1}
+{"id": "9532a4afb5bebecf1a89"}
+{"id": "1a43e59b6191f898941a", "role": "identity", "np": "fully remote technical writer role", "assertion": "This is a fully remote technical writer role.", "head": "role", "multi": false, "distinct": 1}
+{"id": "0a7f9e1cdaa278cd28f0"}
+{"id": "133f09ece9939c188939", "role": "nominal", "np": "Desktop noise generator", "assertion": "Desktop noise generator that plays background sound to mask chatter.", "head": "generator", "multi": false, "distinct": 1}
+{"id": "13fc5efb1845cc260773", "role": "nominal", "np": "Software", "assertion": "Software for changing the nodes, strokes and fills in SVG drawings.", "head": "software", "multi": false, "distinct": 1}
+{"id": "d7431002c7167cd9e874"}
+{"id": "8204dca7a2bc729d229a", "role": "nominal", "np": "Technical writer", "assertion": "Technical writer needed for an industrial software firm.", "head": "writer", "multi": false, "distinct": 2}
+{"id": "04172f7d0a6804fba7ba", "role": "nominal", "np": "Solar outdoor air quality monitor", "assertion": "Solar outdoor air quality monitor with a public display.", "head": "monitor", "multi": false, "distinct": 1}
+{"id": "2ab2f883acc9d75966e0", "role": "nominal", "np": "preset bundle", "assertion": "A preset bundle for the Even Note vocal pitch correction plugin.", "head": "bundle", "multi": false, "distinct": 1}
+{"id": "ff5c22834bd6798d4657"}
+{"id": "2a8d1f1a7cf3f8eb7b8b", "role": "nominal", "np": "Headphones", "assertion": "Headphones with active noise cancellation and a switchable transparency mode.", "head": "headphone", "multi": false, "distinct": 1}
+{"id": "4ae52d1ef84f20b38861"}
+{"id": "785411f6b5671f74d2e0"}
+{"id": "91eaf80df3c3b2b289a2"}
+{"id": "5bb2422100f5513b3832", "role": "nominal", "np": "Factory air-quality meter", "assertion": "Factory air-quality meter.", "head": "meter", "multi": false, "distinct": 1}
+{"id": "ae1532f951f3f81889c3"}
+{"id": "1cd3e2363a5d58e7ea3f"}
+{"id": "c7013f08e1915bb6e9d9", "role": "nominal", "np": "Oil-free industrial vacuum pump", "assertion": "Oil-free industrial vacuum pump for packaging machinery.", "head": "pump", "multi": false, "distinct": 1}
+{"id": "a9eefb1e449c3b7b2812"}
+{"id": "7ffe91739df60d7e990c"}
+{"id": "42671a25de9d9a1d75f3", "role": "nominal", "np": "Rotary screw air compressor", "assertion": "Rotary screw air compressor for industrial plants with multiple pneumatic tools.", "head": "compressor", "multi": false, "distinct": 1}
+{"id": "a6672d5e251071b247c2"}
+{"id": "656851e69753dba64a87", "role": "nominal", "np": "package", "assertion": "A package of downloadable vector icons for presentations.", "head": "package", "multi": false, "distinct": 1}
+{"id": "529da28eaad34b91b9df", "role": "nominal", "np": "Industrial system", "assertion": "Industrial system for additive manufacturing of finished titanium parts directly from CAD models.", "head": "system", "multi": false, "distinct": 1}
+{"id": "d5a25d30d145703ad4a0", "role": "nominal", "np": "Diagnostic ultrasound scanner", "assertion": "Diagnostic ultrasound scanner for clinical use.", "head": "scanner", "multi": false, "distinct": 2}
+{"id": "f0e0cdd2c13fdcf7a5ba", "role": "nominal", "np": "Air compressor replacement pistons", "assertion": "Air compressor replacement pistons and seals, sold as a set.", "head": "piston", "multi": true, "distinct": 1}
+{"id": "043fedca54e29635c536"}
+{"id": "374adc51a066cb4da8df"}
+{"id": "454bf2fd4a6fe45ea1a9"}
+{"id": "1a7fc047d6536d759d32", "role": "nominal", "np": "Need-based undergraduate tuition scholarships", "assertion": "Need-based undergraduate tuition scholarships available to first-year college students.", "head": "scholarship", "multi": false, "distinct": 1}
+{"id": "fa7aadc76fbd9e182d8d", "role": "nominal", "np": "Language tutoring app", "assertion": "Language tutoring app for learners of Swedish and Finnish.", "head": "app", "multi": false, "distinct": 1}
+{"id": "ec6f091c852b74c0e548", "role": "nominal", "np": "Ocean freight shipment tracking software", "assertion": "Ocean freight shipment tracking software with real-time vessel positions for each shipment.", "head": "software", "multi": false, "distinct": 1}
+{"id": "2eb54bf084056ba2c040", "role": "nominal", "np": "Interlibrary loans", "assertion": "Interlibrary loans and on-demand digitization services for rare books in our special collections.", "head": "loan", "multi": true, "distinct": 1}
+{"id": "fefd7a8369754f8450f1"}
+{"id": "5c0e457c6783bf862d0f", "role": "nominal", "np": "Language proficiency testing app", "assertion": "Language proficiency testing app.", "head": "app", "multi": false, "distinct": 1}
+{"id": "735c9b014c070d29187c", "role": "nominal", "np": "Smartphone language proficiency testing app", "assertion": "Smartphone language proficiency testing app for hiring teams.", "head": "app", "multi": false, "distinct": 1}
+{"id": "5270ca54d93b51b18ccc"}
+{"id": "b2f8ee3c315ad248e2c9", "role": "nominal", "np": "Fully remote technical writer job", "assertion": "Fully remote technical writer job for an API provider.", "head": "job", "multi": false, "distinct": 1}
+{"id": "a9a4515fb586ce8427a8", "role": "nominal", "np": "Separates", "assertion": "Separates incoming light by wavelength and records how much power is present at each wavelength.", "head": "separate", "multi": true, "distinct": 1}
+{"id": "06721cdaacf2d7206c9e"}
+{"id": "b08418053df5ce4e5abe", "role": "nominal", "np": "Piston machine", "assertion": "Piston machine for extracting air from packaging chambers to produce near-vacuum conditions in a food plant.", "head": "machine", "multi": false, "distinct": 1}
+{"id": "1ffdd93efb95caca41b1", "role": "nominal", "np": "Multilingual conference support", "assertion": "Multilingual conference support for busy organizers.", "head": "support", "multi": false, "distinct": 1}
+{"id": "7fc6c8df3d12b222c860", "role": "nominal", "np": "Undergraduate tuition scholarships", "assertion": "Undergraduate tuition scholarships based on examination ranking alone, regardless of income.", "head": "scholarship", "multi": false, "distinct": 1}
+{"id": "1b5dcab84ca2bccbc0ff", "role": "nominal", "np": "Additive manufacturing machine", "assertion": "Additive manufacturing machine making solid aluminum parts one layer at a time.", "head": "machine", "multi": false, "distinct": 1}
+{"id": "266e831310afb5548b72", "role": "nominal", "np": "Diffraction grating", "assertion": "Diffraction grating supplied to engineers building optical spectrometers.", "head": "grating", "multi": false, "distinct": 1}
+{"id": "17e48ee60833b9b110dc"}
+{"id": "8d08ef87f300b23944e2", "role": "nominal", "np": "fully remote editorial vacancy", "assertion": "A fully remote editorial vacancy.", "head": "vacancy", "multi": false, "distinct": 2}
+{"id": "7688698703db96c48d4a", "role": "nominal", "np": "Self-service appointment creation", "assertion": "Self-service appointment creation.", "head": "creation", "multi": false, "distinct": 1}
+{"id": "6cab047325eded861fd3", "role": "nominal", "np": "Technical writer", "assertion": "Technical writer based at our plant.", "head": "writer", "multi": false, "distinct": 1}
+{"id": "cf09979ee761fd172ed6", "role": "nominal", "np": "Portable ultrasound scanner", "assertion": "Portable ultrasound scanner.", "head": "scanner", "multi": false, "distinct": 1}
+{"id": "429e39103b87eb82c9c2", "role": "nominal", "np": "Solar inverter and battery charger", "assertion": "Solar inverter and battery charger for residential installations.", "head": "charger", "multi": false, "distinct": 1}
+{"id": "9e8b07b9899ecc2a1e29"}
+{"id": "9c68dce5ec5d0de2ff75"}
+{"id": "6ffe172e12d054dbf9bd", "role": "nominal", "np": "Foldable active noise-canceling headphones", "assertion": "Foldable active noise-canceling headphones with detachable cable.", "head": "headphone", "multi": false, "distinct": 1}
+{"id": "33084488cd952f42c613", "role": "nominal", "np": "Acoustic panels", "assertion": "Acoustic panels that absorb reflections in a recording space.", "head": "panel", "multi": false, "distinct": 1}
+{"id": "76afed9ef6cd9b83bac6"}
+{"id": "cdd1a2e7c24100cba6aa", "role": "nominal", "np": "Conference simultaneous interpreter service", "assertion": "Conference simultaneous interpreter service.", "head": "service", "multi": false, "distinct": 2}
+{"id": "8b52c93259bdbde63c68", "role": "nominal", "np": "Web application", "assertion": "Web application for following individual consignments from pickup through delivery, with status alerts for shippers.", "head": "application", "multi": false, "distinct": 1}
+{"id": "260bd6694bfe696a867f"}
+{"id": "0d286c1037079e9dac3a", "role": "nominal", "np": "Residential solar inverter", "assertion": "Residential solar inverter.", "head": "inverter", "multi": false, "distinct": 1}
+{"id": "554a68c8cedc30a4afd8", "role": "nominal", "np": "plugin", "assertion": "A plugin that moves flat and sharp notes in a recorded vocal onto the nearest key of a chosen scale.", "head": "plugin", "multi": false, "distinct": 1}
+{"id": "4f5bdca356b612235581", "role": "nominal", "np": "Home wind turbine inverter", "assertion": "Home wind turbine inverter.", "head": "inverter", "multi": false, "distinct": 1}
+{"id": "81e49cdfc58f08f4dfba", "role": "nominal", "np": "One-to-one help", "assertion": "One-to-one help learning how to search library catalogs.", "head": "help", "multi": false, "distinct": 1}
+{"id": "4bf3f57926824fe7b0a4", "role": "nominal", "np": "Platform", "assertion": "Platform for financing invoices.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "9924f64c2e079c88588b", "role": "nominal", "np": "University tuition scholarship", "assertion": "University tuition scholarship for undergraduates.", "head": "scholarship", "multi": false, "distinct": 1}
+{"id": "f9da23ff83dcce5b2b63"}
+{"id": "08c607e9a71cfbb595c3"}
+{"id": "df0105bbf8c6c611e01a", "role": "nominal", "np": "Fully remote software test engineer", "assertion": "Fully remote software test engineer.", "head": "engineer", "multi": false, "distinct": 2}
+{"id": "b469495257449803daf5"}
+{"id": "01b642d483ddd7322dfd", "role": "nominal", "np": "Air quality monitor", "assertion": "Air quality monitor.", "head": "monitor", "multi": false, "distinct": 1}
+{"id": "a5dc3bca958f20e3d9aa", "role": "nominal", "np": "Combined metal 3D printer", "assertion": "Combined metal 3D printer and milling station.", "head": "printer", "multi": true, "distinct": 1}
+{"id": "4fd059e0f42d765fb860"}
+{"id": "c1a3a3a3cfa20b31ee5a", "role": "nominal", "np": "modern approach", "assertion": "A modern approach to arranging visits at distribution centers.", "head": "approach", "multi": false, "distinct": 1}
+{"id": "21d0436b23555642a703", "role": "nominal", "np": "driver", "assertion": "A driver that enables another application to connect to compatible optical spectrometers.", "head": "driver", "multi": false, "distinct": 1}
+{"id": "7b9a0d2cf3e77d9aa0d8", "role": "nominal", "np": "Undergraduate scholarship", "assertion": "Undergraduate scholarship based on financial need.", "head": "scholarship", "multi": false, "distinct": 1}
+{"id": "3af9478a33acea9c72b9", "role": "nominal", "np": "Mounting bracket", "assertion": "Mounting bracket for all Cielo automatic irrigation controllers.", "head": "bracket", "multi": false, "distinct": 1}
+{"id": "55fe6daa731d75765367", "role": "nominal", "np": "Freight shipment tracking software", "assertion": "Freight shipment tracking software for tracking loaded railcars in transit.", "head": "software", "multi": false, "distinct": 1}
+{"id": "af09db36a785688a339b"}
+{"id": "3cf9b67f47cbd670ce3e", "role": "nominal", "np": "Replacement rain cover", "assertion": "Replacement rain cover for an outdoor air quality monitor.", "head": "cover", "multi": false, "distinct": 1}
+{"id": "5f7501c8c420b0a97cb4", "role": "nominal", "np": "Time tracking software", "assertion": "Time tracking software for employees.", "head": "software", "multi": false, "distinct": 1}
+{"id": "426de7bbe62e9812fd9a"}
+{"id": "74d9cea7686451b0eccf", "role": "nominal", "np": "Piston machine", "assertion": "Piston machine for extracting air from packaging chambers to produce near-vacuum conditions in a food plant.", "head": "machine", "multi": false, "distinct": 1}
+{"id": "e303d509a41e2407aad6"}
+{"id": "e26a6967d1cf7599cf35", "role": "identity", "np": "inflatable life jacket", "assertion": "The Coaster Slim is an inflatable life jacket.", "head": "jacket", "multi": false, "distinct": 1}
+{"id": "0fc482f1fef1143bcbeb", "role": "nominal", "np": "short training course", "assertion": "A short training course for accountants establishing a tax preparation practice.", "head": "course", "multi": false, "distinct": 1}
+{"id": "51c656414c4432bd35fd", "role": "nominal", "np": "calibration lamp", "assertion": "A calibration lamp for optical spectrometers.", "head": "lamp", "multi": false, "distinct": 1}
+{"id": "9c8e8398d0137b0f5eef"}
+{"id": "bfac29ae40e69f6292c9"}
+{"id": "449e11ad2ebe1877ec86", "role": "nominal", "np": "Handheld ultrasonic cleaner", "assertion": "Handheld ultrasonic cleaner for spectacles and other small objects.", "head": "cleaner", "multi": false, "distinct": 1}
+{"id": "37e7e29cac4b5b125432"}
+{"id": "9ffb73e1ae447bf531e6", "role": "nominal", "np": "Air compressor replacement pistons", "assertion": "Air compressor replacement pistons and seals, sold as a set.", "head": "piston", "multi": true, "distinct": 1}
+{"id": "fc944f5913bfe215261f", "role": "nominal", "np": "Oil-free industrial vacuum pump", "assertion": "Oil-free industrial vacuum pump for packaging machinery.", "head": "pump", "multi": false, "distinct": 1}
+{"id": "53e172eb439403adac7d"}
+{"id": "4c476bd47ca678ef2dd2", "role": "nominal", "np": "Wall bracket", "assertion": "Wall bracket for residential solar inverters.", "head": "bracket", "multi": false, "distinct": 1}
+{"id": "b5c4532141e7c2a83f99"}
+{"id": "60ab55ca196ff7c69e24"}
+{"id": "5e83d6840b45e1b66b6b", "role": "nominal", "np": "Interlibrary loan services", "assertion": "Interlibrary loan services covering printed monographs.", "head": "service", "multi": false, "distinct": 1}
+{"id": "d6b9b33425dfe8989e61", "role": "nominal", "np": "app", "assertion": "An app that teaches Italian in personal sessions and corrects your pronunciation as you practise.", "head": "app", "multi": false, "distinct": 1}
+{"id": "65ac6b84301a17de5346"}
+{"id": "0e1ada932b4b1fa0d6f6", "role": "nominal", "np": "One-litre bottle", "assertion": "One-litre bottle of lubricant for industrial vacuum pumps.", "head": "bottle", "multi": false, "distinct": 1}
+{"id": "77053c42142e6832793c", "role": "nominal", "np": "Home solar panels", "assertion": "Home solar panels that convert sunlight into DC power.", "head": "panel", "multi": false, "distinct": 1}
+{"id": "090e773658d9da5c4cb2"}
+{"id": "34ff56e8d6c4b3ebe1c7", "role": "nominal", "np": "Rent headsets", "assertion": "Rent headsets and portable soundproof booths for conferences using simultaneous interpretation.", "head": "headset", "multi": true, "distinct": 1}
+{"id": "dc1608bd5a85cb4d93f8"}
+{"id": "72cec7b44befd7e17aff", "role": "nominal", "np": "Warehouse", "assertion": "Warehouse loading dock scheduling system and freight tracking software in a single dashboard.", "head": "warehouse", "multi": false, "distinct": 1}
+{"id": "cc6308ca32ca5ed5a3fd", "role": "nominal", "np": "Mount", "assertion": "Mount this sensor on a lamp post to track ambient air pollution throughout the day.", "head": "mount", "multi": false, "distinct": 1}
+{"id": "5dba5126fad25b50d046", "role": "nominal", "np": "Factory air-quality meter", "assertion": "Factory air-quality meter.", "head": "meter", "multi": false, "distinct": 1}
+{"id": "0ec783aef193eeb42c75", "role": "nominal", "np": "subscription database", "assertion": "A subscription database of need-based tuition scholarships.", "head": "database", "multi": false, "distinct": 1}
+{"id": "595e220af54f6f3c6cc6"}
+{"id": "498415fa23c68dad9349"}
+{"id": "331f501422bc5c169a10", "role": "nominal", "np": "CNC mill machines", "assertion": "CNC mill machines a workpiece by cutting stock away.", "head": "machine", "multi": false, "distinct": 1}
+{"id": "a8eb2caf4ff42b298d39"}
+{"id": "821a8b01a235f42856f6"}
+{"id": "6fbab562b78059210d3c", "role": "nominal", "np": "Vocal pitch analyzer", "assertion": "Vocal pitch analyzer.", "head": "analyzer", "multi": false, "distinct": 1}
+{"id": "a1fce85c533abf066a2a", "role": "nominal", "np": "maintenance guide", "assertion": "A maintenance guide for existing community compost sites.", "head": "guide", "multi": false, "distinct": 1}
+{"id": "859740072892268aa90b"}
+{"id": "a0facdf00f3c715eb127"}
+{"id": "43b2ca9f335a79f79c99", "role": "nominal", "np": "box", "assertion": "A box for home photovoltaic systems that turns the panels' direct current into alternating current.", "head": "box", "multi": false, "distinct": 1}
+{"id": "2b0baa0247818a9fa47e"}
+{"id": "ecf7d66fa52f74775a80"}
+{"id": "5fe1b9bd5cbf8860828f", "role": "nominal", "np": "Industrial air compressor", "assertion": "Industrial air compressor with a separate refrigerated dryer.", "head": "compressor", "multi": false, "distinct": 1}
+{"id": "202bbf396fb7d012cf8c", "role": "nominal", "np": "printed handbook", "assertion": "A printed handbook on the practical use of optical spectrometers.", "head": "handbook", "multi": false, "distinct": 1}
+{"id": "5cf169087133cd5c7f77", "role": "nominal", "np": "Fully remote job writing lifestyle advertisements", "assertion": "Fully remote job writing lifestyle advertisements and product slogans.", "head": "advertisement", "multi": true, "distinct": 1}
+{"id": "2e5ac9ab88aa2602cc32"}
+{"id": "d5f5a0535ff4d4304fad", "role": "nominal", "np": "Weather-aware automatic irrigation controller", "assertion": "Weather-aware automatic irrigation controller.", "head": "controller", "multi": false, "distinct": 1}
+{"id": "c80a6d83837b7e5ab6fa", "role": "nominal", "np": "Tablet stand", "assertion": "Tablet stand for displaying live meeting captions near a conference table.", "head": "stand", "multi": false, "distinct": 1}
+{"id": "25f88f827ddfeb208f25"}
+{"id": "44d9c3a46d5dbe2f0c14", "role": "nominal", "np": "Reusable padded shipping envelopes", "assertion": "Reusable padded shipping envelopes for the interlibrary loan service.", "head": "envelope", "multi": false, "distinct": 1}
+{"id": "76688110bde043f4eff4"}
+{"id": "7d49c8f0334c08b9e4ea"}
+{"id": "175d90444904465c357f", "role": "nominal", "np": "Optical spectrometer", "assertion": "Optical spectrometer covering the visible and near-infrared ranges.", "head": "spectrometer", "multi": false, "distinct": 1}
+{"id": "8963fe804042330b7f45"}
+{"id": "23ba167a1f7c669269fd", "role": "nominal", "np": "Portable air purifier", "assertion": "Portable air purifier.", "head": "purifier", "multi": false, "distinct": 1}
+{"id": "6c750dd0584143e27907", "role": "nominal", "np": "Fully remote position", "assertion": "Fully remote position splitting time between technical writing for our help center and editing release notes.", "head": "position", "multi": false, "distinct": 1}
+{"id": "252307b554efd4fe554c"}
+{"id": "817f814c162f3f789b31", "role": "nominal", "np": "Raster painting software", "assertion": "Raster painting software that also includes a full vector graphics editor.", "head": "software", "multi": false, "distinct": 1}
+{"id": "028d36b20600ceac0679", "role": "nominal", "np": "Two replacement tines", "assertion": "Two replacement tines for small rotary tillers.", "head": "tine", "multi": false, "distinct": 1}
+{"id": "c4b126d1852955e42969"}
+{"id": "1d7541ffcd221ddd4eeb", "role": "nominal", "np": "Employee expense reimbursement software", "assertion": "Employee expense reimbursement software for companies.", "head": "software", "multi": false, "distinct": 1}
+{"id": "5eaf25c7831914aab9f7"}
+{"id": "c2eac684a79ee4513b76", "role": "nominal", "np": "Robotic welding cell", "assertion": "Robotic welding cell with part fixtures and safety enclosure.", "head": "cell", "multi": false, "distinct": 1}
+{"id": "746574a9258cd6baae57"}
+{"id": "b86a469bf6d55e7fd7a7"}
+{"id": "02b29bd059ebb955fee2", "role": "nominal", "np": "Refrigerated warehousing", "assertion": "Refrigerated warehousing and refrigerated road freight services for food products.", "head": "warehousing", "multi": true, "distinct": 1}
+{"id": "dae4d6ba0df1721ca405", "role": "nominal", "np": "Online system", "assertion": "Online system for arranging train tickets and accommodation on behalf of traveling employees.", "head": "system", "multi": false, "distinct": 1}
+{"id": "d964690d1ddd249a878c", "role": "nominal", "np": "Refrigerated warehousing services", "assertion": "Refrigerated warehousing services for fresh produce.", "head": "service", "multi": false, "distinct": 1}
+{"id": "3241ef0d4a24278795a6", "role": "nominal", "np": "Foundation libraries", "assertion": "Foundation libraries for creating your own plagiarism detection tool.", "head": "library", "multi": false, "distinct": 1}
+{"id": "03480c2cc6b4caf27195"}
+{"id": "07929333660c6d12191c"}
+{"id": "4d812bb275c0ad9dbfa5", "role": "nominal", "np": "Installs", "assertion": "Installs cooling equipment in food warehouses.", "head": "install", "multi": false, "distinct": 1}
+{"id": "71cf21d9b96f0adc7794"}
+{"id": "56ef83e75a12e80a8910", "role": "nominal", "np": "Temporary job cleaning aircraft", "assertion": "Temporary job cleaning aircraft overnight.", "head": "aircraft", "multi": false, "distinct": 1}
+{"id": "d78cd0a470f102a5c7e7", "role": "nominal", "np": "Replacement viewing panel", "assertion": "Replacement viewing panel for a robotic welding cell.", "head": "panel", "multi": false, "distinct": 1}
+{"id": "d29f6a70e26f11baf095"}
+{"id": "6f4bf3cda19926d535cb"}
+{"id": "62353ceec4ff8df09dab"}
+{"id": "03ba742296b00ef404aa", "role": "nominal", "np": "Grammar correction", "assertion": "Grammar correction for student papers.", "head": "correction", "multi": false, "distinct": 1}
+{"id": "91d41ccdddc35c55042a", "role": "nominal", "np": "Newtonian instrument", "assertion": "A Newtonian instrument with a parabolic main mirror for observing galaxies.", "head": "instrument", "multi": false, "distinct": 1}
+{"id": "43b671ea0b76147bdfab", "role": "nominal", "np": "Software toolkit", "assertion": "Software toolkit for developers implementing nonlinear video editors.", "head": "toolkit", "multi": false, "distinct": 1}
+{"id": "77891aaf13e2ef693343", "role": "nominal", "np": "planter", "assertion": "A planter for medium-sized farms.", "head": "planter", "multi": false, "distinct": 1}
+{"id": "ec0df7f4529b7be43a6c", "role": "nominal", "np": "Engineering scholarship", "assertion": "Engineering scholarship.", "head": "scholarship", "multi": false, "distinct": 1}
+{"id": "3828520234100b913906", "role": "nominal", "np": "Tool", "assertion": "Tool that compares corporate hotel prices.", "head": "tool", "multi": false, "distinct": 1}
+{"id": "1a5787755545e480a2b6", "role": "nominal", "np": "Pricing study", "assertion": "Pricing study of refrigerated warehousing and freight services.", "head": "study", "multi": false, "distinct": 1}
+{"id": "1bcac4bd07c71a42764d"}
+{"id": "9d9584936301b23af043", "role": "nominal", "np": "farm implement", "assertion": "A farm implement that cultivates fields by churning the earth with a revolving shaft of blades.", "head": "implement", "multi": false, "distinct": 1}
+{"id": "e7c167bba89a4c587902", "role": "nominal", "np": "Portable blood pressure monitor", "assertion": "Portable blood pressure monitor suitable for home use.", "head": "monitor", "multi": false, "distinct": 1}
+{"id": "8b84b4c29705a777409a"}
+{"id": "24b9b74fdb9dccd8cdae", "role": "nominal", "np": "Wireless", "assertion": "Wireless charging pad for phones.", "head": "wireless", "multi": false, "distinct": 2}
+{"id": "7d4d8df62e0b42369fb3", "role": "nominal", "np": "Broadcast spreader", "assertion": "Broadcast spreader.", "head": "spreader", "multi": false, "distinct": 1}
+{"id": "d2c356b800828a335520", "role": "nominal", "np": "Residential property management", "assertion": "Residential property management for landlords as well as a separate home sales division.", "head": "management", "multi": true, "distinct": 1}
+{"id": "b658f682948ddc455471", "role": "nominal", "np": "Business expense management software", "assertion": "Business expense management software.", "head": "software", "multi": false, "distinct": 1}
+{"id": "d2af106653e070a60bae"}
+{"id": "78745ba73b767fe3ff4b", "role": "nominal", "np": "Spare metering wheel", "assertion": "Spare metering wheel for a seed drill.", "head": "wheel", "multi": false, "distinct": 1}
+{"id": "cc59951a3ce2497ccc21", "role": "nominal", "np": "Wireless", "assertion": "Wireless charging pad.", "head": "wireless", "multi": false, "distinct": 1}
+{"id": "aa775d06d1a385f65736", "role": "nominal", "np": "Seed drill", "assertion": "Seed drill for sowing oats and barley.", "head": "drill", "multi": false, "distinct": 1}
+{"id": "1c58aa21a5df59706ba8", "role": "nominal", "np": "Preassembled robotic welding cell", "assertion": "Preassembled robotic welding cell for metal furniture production.", "head": "cell", "multi": false, "distinct": 1}
+{"id": "7310cc5909fcd409eddd", "role": "nominal", "np": "Bicycle sharing service", "assertion": "Bicycle sharing service open to commuters and visitors.", "head": "service", "multi": false, "distinct": 1}
+{"id": "1a65b41341e0e1ffd346", "role": "nominal", "np": "Screen reader software", "assertion": "Screen reader software for blind computer users.", "head": "software", "multi": false, "distinct": 1}
+{"id": "66d10c4a6365adb5ba12"}
+{"id": "d03346319019ddb0c728", "role": "nominal", "np": "Nonlinear video editor", "assertion": "Nonlinear video editor with motion graphics and color grading tools.", "head": "editor", "multi": false, "distinct": 1}
+{"id": "3e45e4bb87e4676c2e96", "role": "nominal", "np": "Rear-mounted rotary tiller", "assertion": "Rear-mounted rotary tiller.", "head": "tiller", "multi": false, "distinct": 1}
+{"id": "e64b318af907e3015a26"}
+{"id": "be62e04489b7b0896ee6", "role": "nominal", "np": "Business travel booking software", "assertion": "Business travel booking software for large organizations.", "head": "software", "multi": false, "distinct": 1}
+{"id": "23c1e3fddd0c66df0dc7", "role": "nominal", "np": "Scholarship", "assertion": "Scholarship for engineering students.", "head": "scholarship", "multi": false, "distinct": 1}
+{"id": "3f34c4b2be5646012920", "role": "nominal", "np": "Flood early warning service", "assertion": "Flood early warning service limited to professional emergency crews.", "head": "service", "multi": false, "distinct": 1}
+{"id": "2a30de53b75a67d8558f", "role": "identity", "np": "complete robotic welding cell", "assertion": "This is a complete robotic welding cell.", "head": "cell", "multi": false, "distinct": 1}
+{"id": "9d454dd410cfb1a6d623", "role": "nominal", "np": "General-purpose industrial arm", "assertion": "General-purpose industrial arm for integrators building robotic welding cells.", "head": "arm", "multi": false, "distinct": 1}
+{"id": "7647b1b6fbf015692abf", "role": "nominal", "np": "Temporary warehouse packer", "assertion": "Temporary warehouse packer.", "head": "packer", "multi": false, "distinct": 1}
+{"id": "cdec4d0bcabe25c00886", "role": "nominal", "np": "Scholarships", "assertion": "Scholarships for studying abroad reserved for students in classical vocal performance degrees.", "head": "scholarship", "multi": false, "distinct": 1}
+{"id": "393f4dc6f47c3e1aa589"}
+{"id": "9f8602b70f3bc9d4a6fd", "role": "nominal", "np": "Refrigerated warehousing", "assertion": "Refrigerated warehousing and refrigerated road freight services for food products.", "head": "warehousing", "multi": true, "distinct": 1}
+{"id": "f17d420e8a1a1c514769", "role": "nominal", "np": "Rotary tiller and seed drill", "assertion": "Rotary tiller and seed drill combined in a single pass.", "head": "drill", "multi": false, "distinct": 1}
+{"id": "58846434898887868601", "role": "nominal", "np": "Rotary tiller and seed drill", "assertion": "Rotary tiller and seed drill combined in a single pass.", "head": "drill", "multi": false, "distinct": 1}
+{"id": "2945825487dd72e17a3e"}
+{"id": "8cdc954d89eaef35d39a", "role": "nominal", "np": "Temporary warehouse job", "assertion": "Temporary warehouse job with both night and afternoon shifts available.", "head": "job", "multi": false, "distinct": 1}
+{"id": "0499f1ec1b175caac3eb", "role": "nominal", "np": "Trademark registration services", "assertion": "Trademark registration services for new businesses.", "head": "service", "multi": false, "distinct": 1}
+{"id": "ab60403ece62b60a9f23", "role": "nominal", "np": "River level data logger", "assertion": "River level data logger.", "head": "logger", "multi": false, "distinct": 1}
+{"id": "9c26b5610f8028164a58", "role": "nominal", "np": "Seasonal vacancy", "assertion": "Seasonal vacancy in our warehouse unloading lorries from midnight until dawn.", "head": "vacancy", "multi": false, "distinct": 1}
+{"id": "718018c8fddd0908d385", "role": "nominal", "np": "Awards", "assertion": "Awards for international education.", "head": "award", "multi": false, "distinct": 1}
+{"id": "66ecab6dfde0e60d99bd", "role": "nominal", "np": "Wireless phone charging pad", "assertion": "Wireless phone charging pad with a woven finish.", "head": "pad", "multi": false, "distinct": 1}
+{"id": "bc570d498dfe4701650d"}
+{"id": "0167d5f52147f59c5a5a", "role": "nominal", "np": "Corporate travel booking software", "assertion": "Corporate travel booking software with company policy checks.", "head": "software", "multi": false, "distinct": 1}
+{"id": "e49f67daa57e81063759", "role": "nominal", "np": "Annual inspections", "assertion": "Annual inspections for wind power sites.", "head": "inspection", "multi": false, "distinct": 1}
+{"id": "759c08fc81626df52d83", "role": "nominal", "np": "Walk-behind floor washing machine", "assertion": "Walk-behind floor washing machine for warehouses with two rotating scrub brushes.", "head": "machine", "multi": false, "distinct": 1}
+{"id": "7b0febb2285252ffac6a", "role": "nominal", "np": "Online system", "assertion": "Online system for arranging train tickets and accommodation on behalf of traveling employees.", "head": "system", "multi": false, "distinct": 1}
+{"id": "5647d5fb081a7b5d62c0", "role": "nominal", "np": "platform", "assertion": "A platform to help staff plan business trips.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "fa5f1be0493e1a2b91cb"}
+{"id": "3e68c7f45aae93efbfa1", "role": "nominal", "np": "Plagiarism checker", "assertion": "Plagiarism checker for school assignments.", "head": "checker", "multi": false, "distinct": 1}
+{"id": "8af82bad866d455b0894"}
+{"id": "311936d30d409048bf7a", "role": "nominal", "np": "Tractor-drawn seed drill", "assertion": "Tractor-drawn seed drill with fourteen openers.", "head": "drill", "multi": false, "distinct": 1}
+{"id": "6a3eb58792bf8f5c9af4"}
+{"id": "f41b0c7e03cf430a4190"}
+{"id": "05c6f1be13ff96b27ba6", "role": "nominal", "np": "Refrigerated trucking service", "assertion": "Refrigerated trucking service for food wholesalers.", "head": "service", "multi": false, "distinct": 1}
+{"id": "7ff8497344be2cc06e90"}
+{"id": "8d852cdf6497bc6eddcc"}
+{"id": "1d906442904beed5dd25", "role": "nominal", "np": "Shared electric scooters", "assertion": "Shared electric scooters.", "head": "scooter", "multi": false, "distinct": 1}
+{"id": "71041a3cc9eb626fabda", "role": "nominal", "np": "Refrigerated warehouses", "assertion": "Refrigerated warehouses and road transport exclusively for pharmaceutical packages.", "head": "warehouse", "multi": true, "distinct": 1}
+{"id": "b7764963c2f4fea1937d", "role": "nominal", "np": "Exchange loans", "assertion": "Exchange loans for engineering students studying abroad.", "head": "loan", "multi": false, "distinct": 1}
+{"id": "60764564015d62577cb0", "role": "nominal", "np": "Seed drill", "assertion": "Seed drill for sowing oats and barley.", "head": "drill", "multi": false, "distinct": 1}
+{"id": "1b4d9870bb9c8e35ab25", "role": "nominal", "np": "Broadcast spreader", "assertion": "Broadcast spreader.", "head": "spreader", "multi": false, "distinct": 1}
+{"id": "15eb7e10d6395f6dcbd6", "role": "nominal", "np": "Fully automatic home blood pressure monitor", "assertion": "Fully automatic home blood pressure monitor that also displays pulse rate.", "head": "monitor", "multi": false, "distinct": 1}
+{"id": "2e74b4c3e9f6449f7a81", "role": "nominal", "np": "Primary mirror", "assertion": "Primary mirror sold alone for fitting to a reflecting telescope.", "head": "mirror", "multi": false, "distinct": 1}
+{"id": "7a7d958c25d0c2f9debf"}
+{"id": "b998eb48e5a2d5c091f2"}
+{"id": "bc82e8ca8834c55d9bf8"}
+{"id": "bfd2b09c0e6c97ae8405", "role": "nominal", "np": "Video format conversion service", "assertion": "Video format conversion service for delivery to broadcast stations.", "head": "service", "multi": false, "distinct": 1}
+{"id": "aac93e22577c6fda33d0"}
+{"id": "27886a20777645f74e3d", "role": "nominal", "np": "Corporate travel booking software", "assertion": "Corporate travel booking software with company policy checks.", "head": "software", "multi": false, "distinct": 1}
+{"id": "0480b85bd0793a21aa15"}
+{"id": "19afb71fc4bced909da9"}
+{"id": "c1910250bf412d1950af", "role": "nominal", "np": "Business expense management software", "assertion": "Business expense management software.", "head": "software", "multi": false, "distinct": 1}
+{"id": "fa64f4b2db5d5d0ae78b", "role": "nominal", "np": "Soil cultivation unit", "assertion": "Soil cultivation unit.", "head": "unit", "multi": false, "distinct": 1}
+{"id": "ddd50c89fac34acd9e63", "role": "nominal", "np": "reflecting astronomical telescope", "assertion": "A reflecting astronomical telescope paired with a wide-field camera.", "head": "telescope", "multi": false, "distinct": 1}
+{"id": "bc7e2df9aa7f0d944646"}
+{"id": "76b3d1cf0cd7af73e1db"}
+{"id": "7888626ab6c6c3342dc9", "role": "nominal", "np": "Portable welding equipment", "assertion": "Portable welding equipment operated by hand.", "head": "equipment", "multi": false, "distinct": 1}
+{"id": "9c50fbcecceb3144c4a4", "role": "nominal", "np": "Domain", "assertion": "Domain registration and website hosting for small companies.", "head": "domain", "multi": false, "distinct": 1}
+{"id": "0e2b2b236b23d08d5d85"}
+{"id": "f324b4e8e8276b5745e7"}
+{"id": "a014fd38670e112dd7dd", "role": "nominal", "np": "recruitment service", "assertion": "A recruitment service specializing in temporary night-shift warehouse jobs.", "head": "service", "multi": false, "distinct": 1}
+{"id": "4a1afccbac865e56b483", "role": "nominal", "np": "Software", "assertion": "Software that landlords use to manage their own residential properties.", "head": "software", "multi": false, "distinct": 1}
+{"id": "87a8a88b9035d69d05b1", "role": "nominal", "np": "Modular robotic assembly station", "assertion": "Modular robotic assembly station.", "head": "station", "multi": false, "distinct": 1}
+{"id": "128aa1e34f255c3633ed"}
+{"id": "6513fa9d8c883fb2cf8b", "role": "nominal", "np": "Temporary warehouse work", "assertion": "Temporary warehouse work.", "head": "work", "multi": false, "distinct": 1}
+{"id": "9a1b5559a8d259382c0a", "role": "nominal", "np": "Essay", "assertion": "Essay marking system with a plagiarism detector for student work.", "head": "essay", "multi": false, "distinct": 1}
+{"id": "188fdfe8f2af33b86862"}
+{"id": "fed0de56ff2309c1d194", "role": "nominal", "np": "planter", "assertion": "A planter for medium-sized farms.", "head": "planter", "multi": false, "distinct": 1}
+{"id": "7c8272813c9b31eb71e1", "role": "nominal", "np": "single suite", "assertion": "A single suite for employee expense reimbursement and business travel booking.", "head": "suite", "multi": false, "distinct": 1}
+{"id": "a8cd773fca81a27747fc"}
+{"id": "0080c22f6782b557f663", "role": "nominal", "np": "Residential property management services", "assertion": "Residential property management services for landlords of apartments and houses.", "head": "service", "multi": false, "distinct": 1}
+{"id": "78ca96915197dcbf5353"}
+{"id": "6c76b85b4693ba7b4242", "role": "nominal", "np": "Dry sweeper", "assertion": "Dry sweeper for factory floors.", "head": "sweeper", "multi": false, "distinct": 1}
+{"id": "dbabd96514fd09e6b382", "role": "nominal", "np": "Demonstrations", "assertion": "Demonstrations available.", "head": "demonstration", "multi": false, "distinct": 1}
+{"id": "dc565214fa8cec9965a8", "role": "nominal", "np": "Two replacement tines", "assertion": "Two replacement tines for small rotary tillers.", "head": "tine", "multi": false, "distinct": 1}
+{"id": "eeb01a591afb247a7467"}
+{"id": "ae12af4bcd054801d2eb"}
+{"id": "21b7e02bd21ff94e6448", "role": "nominal", "np": "Post-production software", "assertion": "Post-production software for professional video teams.", "head": "software", "multi": false, "distinct": 1}
+{"id": "b7958d6cf9f3827908d8", "role": "nominal", "np": "Instructor-led course", "assertion": "Instructor-led course to set up a wind turbine blade inspection business.", "head": "course", "multi": false, "distinct": 1}
+{"id": "c485ff035b2b7fe7038b", "role": "nominal", "np": "Non-linear video editing software", "assertion": "Non-linear video editing software for independent studios.", "head": "software", "multi": false, "distinct": 1}
+{"id": "ffed38c5376b5d26187e"}
+{"id": "d4f7b07baf1ead988cb4", "role": "nominal", "np": "Installs", "assertion": "Installs cooling equipment in food warehouses.", "head": "install", "multi": false, "distinct": 1}
+{"id": "06673b0d09b6ff9ed8e0", "role": "nominal", "np": "Consulting services", "assertion": "Consulting services for departments setting up overseas scholarships for engineering students.", "head": "service", "multi": false, "distinct": 1}
+{"id": "abe1f286f843b5fe3317", "role": "nominal", "np": "Assessment assistance", "assertion": "Assessment assistance for schools.", "head": "assistance", "multi": false, "distinct": 1}
+{"id": "b537a34110af8dfed3f8", "role": "nominal", "np": "Industrial floor sweeper", "assertion": "Industrial floor sweeper and scrubber with selectable wet wash.", "head": "sweeper", "multi": true, "distinct": 1}
+{"id": "870e41d5ac7065858283", "role": "nominal", "np": "Specialist services", "assertion": "Specialist services for turbine operators worldwide.", "head": "service", "multi": false, "distinct": 1}
+{"id": "f081bff08b67ad248750", "role": "nominal", "np": "Meters grain", "assertion": "Meters grain into evenly spaced rows at a chosen depth and closes the furrows as it moves.", "head": "grain", "multi": true, "distinct": 1}
+{"id": "4f49cdd8b164877275f8", "role": "nominal", "np": "Guide", "assertion": "Guide to choosing wireless charging pads for phones.", "head": "guide", "multi": false, "distinct": 1}
+{"id": "9a859d5837a074ed4402", "role": "nominal", "np": "Business travel booking software", "assertion": "Business travel booking software for large organizations.", "head": "software", "multi": false, "distinct": 1}
+{"id": "34f2f2b6edebcebba09e", "role": "nominal", "np": "Offshore wind turbine blade inspection services", "assertion": "Offshore wind turbine blade inspection services, with photo reports.", "head": "service", "multi": false, "distinct": 1}
+{"id": "302f2b6ed8f331fb54ae", "role": "nominal", "np": "service", "assertion": "A service for sharing rail ticket costs with other passengers.", "head": "service", "multi": false, "distinct": 1}
+{"id": "8e9190038eb56c0c31ce", "role": "nominal", "np": "Nonlinear video editor", "assertion": "Nonlinear video editor for documentaries and news programs.", "head": "editor", "multi": false, "distinct": 1}
+{"id": "75f47831f5033a703c45", "role": "nominal", "np": "Full-service management", "assertion": "Full-service management of residential properties for private landlords.", "head": "management", "multi": false, "distinct": 1}
+{"id": "1c94f7813cef1f227176"}
+{"id": "64a4adf45416b4a96662", "role": "nominal", "np": "New possibilities", "assertion": "New possibilities for the connected desk.", "head": "possibility", "multi": false, "distinct": 1}
+{"id": "e52a4d2ebfe284ddcc4f", "role": "nominal", "np": "Temporary warehouse role", "assertion": "Temporary warehouse role scheduled from 8 am to 4 pm.", "head": "role", "multi": false, "distinct": 1}
+{"id": "06f7c027391c874d69fb", "role": "nominal", "np": "Meters grain", "assertion": "Meters grain into evenly spaced rows at a chosen depth and closes the furrows as it moves.", "head": "grain", "multi": true, "distinct": 1}
+{"id": "26a6c027c4bc9cb5bfee"}
+{"id": "6633c409505122456844", "role": "nominal", "np": "Plans", "assertion": "Plans for building a reflecting telescope in your workshop.", "head": "plan", "multi": false, "distinct": 1}
+{"id": "5dae898ac6cbd74dc1c6", "role": "nominal", "np": "Library", "assertion": "Library for programmers developing screen reader software.", "head": "library", "multi": false, "distinct": 1}
+{"id": "9425233bc41397d1421b", "role": "nominal", "np": "single suite", "assertion": "A single suite for employee expense reimbursement and business travel booking.", "head": "suite", "multi": false, "distinct": 1}
+{"id": "66faf4187e847ec6bd4f"}
+{"id": "63f60dd5b1739d150a6e"}
+{"id": "1781a7b0c282beacca61"}
+{"id": "3732543ff06040aaf397", "role": "nominal", "np": "automatic blood pressure monitor", "assertion": "An automatic blood pressure monitor for use at home or on a trip.", "head": "monitor", "multi": false, "distinct": 1}
+{"id": "0e28cc23882ec0cf6ee9", "role": "nominal", "np": "Scholarships", "assertion": "Scholarships for science and engineering students pursuing coursework abroad.", "head": "scholarship", "multi": false, "distinct": 1}
+{"id": "55005a01f0d08ea334fc"}
+{"id": "7c94a9b1bee1f41eddf3", "role": "nominal", "np": "Import and plot readings", "assertion": "Import and plot readings from your automatic blood pressure monitor using this mobile app.", "head": "reading", "multi": false, "distinct": 1}
+{"id": "020d318c9bb1f69fc39f"}
+{"id": "35d782bf4bfe2ebf86cd", "role": "nominal", "np": "Software", "assertion": "Software for pointing and scheduling observations on compatible reflecting telescopes.", "head": "software", "multi": false, "distinct": 1}
+{"id": "7a636f5d299ddffd3a75", "role": "nominal", "np": "Refrigerated warehousing services", "assertion": "Refrigerated warehousing services for fresh produce.", "head": "service", "multi": false, "distinct": 1}
+{"id": "f45821d3406f4570fd48"}
+{"id": "2cca9d682dab676c4e28", "role": "nominal", "np": "Wind turbine blade inspection service", "assertion": "Wind turbine blade inspection service for owners of onshore wind farms.", "head": "service", "multi": false, "distinct": 1}
+{"id": "15af6572a5679146d8c5", "role": "nominal", "np": "Industrial exhaust gas scrubber", "assertion": "Industrial exhaust gas scrubber for removing contaminants from factory air.", "head": "scrubber", "multi": false, "distinct": 1}
+{"id": "eead029555d6093f323e", "role": "nominal", "np": "Trademark registration and copyright advisory services", "assertion": "Trademark registration and copyright advisory services.", "head": "service", "multi": false, "distinct": 1}
+{"id": "ce1963047c5cb02799b6"}
+{"id": "9b6711757f1a75e4be27"}
+{"id": "dfe6bb118db8fda2b169", "role": "nominal", "np": "Nonpowered pad", "assertion": "Nonpowered pad to rest phones on.", "head": "pad", "multi": false, "distinct": 1}
+{"id": "e46a28b8e7d05d984ac8"}
+{"id": "859fced653978f70a2c7", "role": "nominal", "np": "Scholarships", "assertion": "Scholarships for engineering students spending a semester studying abroad.", "head": "scholarship", "multi": false, "distinct": 1}
+{"id": "16dc35ee3e58a94b3329", "role": "nominal", "np": "Calendar connector", "assertion": "Calendar connector for third-party property management services.", "head": "connector", "multi": false, "distinct": 1}
+{"id": "29947ed43b119f61742a"}
+{"id": "d4dd3d88e5f1665bb78d"}
+{"id": "2d35c633d70874d74133"}
+{"id": "de077243b0db99ee2352", "role": "nominal", "np": "astronomical telescope", "assertion": "An astronomical telescope that collects starlight with a curved primary mirror instead of a front lens.", "head": "telescope", "multi": false, "distinct": 1}
+{"id": "47e3a0fd3a1d854fd44f", "role": "nominal", "np": "River flood forecasting and alert system", "assertion": "River flood forecasting and alert system.", "head": "system", "multi": false, "distinct": 1}
+{"id": "7eb89a94734855b01a93", "role": "nominal", "np": "Commercial refrigerated storage", "assertion": "Commercial refrigerated storage of food in our warehouse.", "head": "storage", "multi": false, "distinct": 1}
+{"id": "aac1ffb3d6a281d50f23"}
+{"id": "e8dce83a37abd130edfd"}
+{"id": "338fb13e6771c86e1e48"}
+{"id": "5b26ebc619d0a9e87bae"}
+{"id": "1849517884acfe0ac40a", "role": "nominal", "np": "Temporary night-shift warehouse job", "assertion": "Temporary night-shift warehouse job available for six weeks.", "head": "job", "multi": false, "distinct": 1}
+{"id": "5b8af81f664a79634a55"}
+{"id": "24a8be087e642f1ed06a", "role": "nominal", "np": "Refrigerated warehouses", "assertion": "Refrigerated warehouses and road transport exclusively for pharmaceutical packages.", "head": "warehouse", "multi": true, "distinct": 1}
+{"id": "13fc9fad2ddb366e5469", "role": "nominal", "np": "Assistance", "assertion": "Assistance to property owners.", "head": "assistance", "multi": false, "distinct": 1}
+{"id": "938ad9b50025661d7cc9"}
+{"id": "a194af1c6fd4ac78fb60"}
+{"id": "4f41e314a1436e4ecfa1", "role": "nominal", "np": "rotary tiller", "assertion": "A rotary tiller for narrow orchard rows.", "head": "tiller", "multi": false, "distinct": 1}
+{"id": "a28facef60b6889370b3", "role": "nominal", "np": "Wired USB cable", "assertion": "Wired USB cable for charging smartphones.", "head": "cable", "multi": false, "distinct": 1}
+{"id": "8b68c79d19cfb70d5af4", "role": "nominal", "np": "Finger monitor", "assertion": "Finger monitor displaying blood oxygen saturation and pulse rate.", "head": "monitor", "multi": false, "distinct": 1}
+{"id": "3a50e9c33e3dc80ba538"}
+{"id": "01c1da0adb9eae72d76d", "role": "nominal", "np": "Professional assistance", "assertion": "Professional assistance with intellectual property.", "head": "assistance", "multi": false, "distinct": 1}
+{"id": "df7a7afe1c291b4ba44a", "role": "nominal", "np": "Desktop app", "assertion": "Desktop app for editing movies through random access to every clip and nondestructive changes to the cut.", "head": "app", "multi": false, "distinct": 1}
+{"id": "7d2e4ccdbcbdedd27941", "role": "nominal", "np": "Replacement locking unit", "assertion": "Replacement locking unit for a bike sharing station.", "head": "unit", "multi": false, "distinct": 1}
+{"id": "011af898f842ecbf4874", "role": "nominal", "np": "Robotic welding cell", "assertion": "Robotic welding cell with integrated vision inspection of the finished joint.", "head": "cell", "multi": false, "distinct": 1}
+{"id": "0ed17de52d4780fe38e2"}
+{"id": "3339793a00171c082422", "role": "nominal", "np": "refracting telescope", "assertion": "A refracting telescope for stargazing.", "head": "telescope", "multi": false, "distinct": 1}
+{"id": "b749175ab5890cf348e8"}
+{"id": "93e74b637595e952e139", "role": "nominal", "np": "robotic palletizing cell", "assertion": "A robotic palletizing cell dedicated to stacking cardboard cartons.", "head": "cell", "multi": false, "distinct": 1}
+{"id": "e4ad2e2a9d2c7007bfb0", "role": "nominal", "np": "Wide replacement cuff", "assertion": "Wide replacement cuff for home automatic blood pressure monitors.", "head": "cuff", "multi": false, "distinct": 1}
+{"id": "94ad4fbf00e49c76a6be", "role": "nominal", "np": "Software", "assertion": "Software that reads documents aloud.", "head": "software", "multi": false, "distinct": 1}
+{"id": "ea3666bc82fbb922e40f", "role": "nominal", "np": "Business software", "assertion": "Business software for reimbursing employee expenses.", "head": "software", "multi": false, "distinct": 1}
+{"id": "e82934dc3306db91de7f", "role": "nominal", "np": "Operator training", "assertion": "Operator training for robotic welding cells.", "head": "training", "multi": false, "distinct": 1}
+{"id": "56ff57d66ddf1b54a39f"}
+{"id": "50706489051fd8a5c5a2", "role": "nominal", "np": "Wind turbine gearbox inspection services", "assertion": "Wind turbine gearbox inspection services.", "head": "service", "multi": false, "distinct": 1}
+{"id": "455d2544a6dfebdec5a4", "role": "nominal", "np": "Automatic blood pressure monitor", "assertion": "Automatic blood pressure monitor for home use.", "head": "monitor", "multi": false, "distinct": 1}
+{"id": "807cd654dd4f7d2f0cbc"}
+{"id": "68061bee4916a2320303", "role": "nominal", "np": "Employee expense reimbursement software", "assertion": "Employee expense reimbursement software for companies.", "head": "software", "multi": false, "distinct": 1}
+{"id": "4613d55bff746735ab14"}
+{"id": "7be329f81b0c12330625", "role": "nominal", "np": "Residential real estate professionals", "assertion": "Residential real estate professionals.", "head": "professional", "multi": false, "distinct": 1}
+{"id": "b1efaf3ec49128573338"}
+{"id": "f15e86b408d6926adf1e", "role": "nominal", "np": "Mobile screen reader", "assertion": "Mobile screen reader for people who are blind.", "head": "reader", "multi": false, "distinct": 1}
+{"id": "472a6c2783493fb529ab", "role": "nominal", "np": "Temporary night-shift job stocking racks", "assertion": "Temporary night-shift job stocking racks in a warehouse.", "head": "rack", "multi": false, "distinct": 1}
+{"id": "2e2e466b2f4b5ae77221"}
+{"id": "d550ecece189f6e87f58"}
+{"id": "a2f0d82444e9ed02da8a"}
+{"id": "a90c4549361dae1c13bb"}
+{"id": "98eb32633f55d716fa3e"}
+{"id": "e534915b55cf323fe96d", "role": "nominal", "np": "Non-foaming floor detergent concentrate", "assertion": "Non-foaming floor detergent concentrate sold in five-litre bottles.", "head": "concentrate", "multi": false, "distinct": 1}
+{"id": "6671a05c8cb6aa2515cf"}
+{"id": "2f5951ae90ac6d707b80", "role": "nominal", "np": "Local newspaper coverage", "assertion": "Local newspaper coverage of bike sharing services.", "head": "coverage", "multi": false, "distinct": 1}
+{"id": "8ce59d6b1cbca6101a1d", "role": "nominal", "np": "Software", "assertion": "Software that flags uncredited passages in coursework by looking for matching text in source articles.", "head": "software", "multi": false, "distinct": 1}
+{"id": "5da3270e2352bd8e72f1"}
+{"id": "76f4b9825f319fb64042", "role": "nominal", "np": "online claims portal", "assertion": "An online claims portal that returns approved out-of-pocket costs to staff through payroll.", "head": "portal", "multi": false, "distinct": 1}
+{"id": "350763bf47fa4afbb979"}
+{"id": "321f91f582957eac051b", "role": "nominal", "np": "Soil cultivation unit", "assertion": "Soil cultivation unit.", "head": "unit", "multi": false, "distinct": 1}
+{"id": "b9c7b2786fdd0b96c099", "role": "nominal", "np": "Bedside clock", "assertion": "Bedside clock with a flat wireless charging pad for phones on top.", "head": "clock", "multi": false, "distinct": 1}
+{"id": "c650177901f831774e60", "role": "nominal", "np": "Refrigerated road freight service", "assertion": "Refrigerated road freight service for groceries.", "head": "service", "multi": false, "distinct": 1}
+{"id": "a3ca247f5ebd3fc313ae"}
+{"id": "2bb481ac8d6b611bfc49", "role": "nominal", "np": "household device", "assertion": "A household device for measuring arterial pressure with automatic cuff inflation and a digital reading.", "head": "device", "multi": false, "distinct": 1}
+{"id": "4818829f35b40eab7098", "role": "nominal", "np": "Temperature-controlled storage", "assertion": "Temperature-controlled storage at 2–5 °C for fruit consignments.", "head": "storage", "multi": false, "distinct": 2}
+{"id": "64942af2b0c89fd2f888"}
+{"id": "144556988fbd92e44bfe", "role": "nominal", "np": "Automated work station", "assertion": "Automated work station with an industrial robot that applies welds to metal parts inside an enclosed booth.", "head": "station", "multi": false, "distinct": 1}
+{"id": "d4708478c3d4a1d7bca8", "role": "nominal", "np": "City bike sharing", "assertion": "City bike sharing and public transit ticketing with a common membership.", "head": "sharing", "multi": true, "distinct": 1}
+{"id": "2ccc113078e13fca10fa", "role": "nominal", "np": "Physical display", "assertion": "Physical display for connection to compatible screen readers.", "head": "display", "multi": false, "distinct": 1}
+{"id": "9b7b75f24f0a39f9d2fc", "role": "nominal", "np": "Permanent warehouse supervisor position", "assertion": "Permanent warehouse supervisor position on the night shift.", "head": "position", "multi": false, "distinct": 1}
+{"id": "1d2236751aeb0197689e", "role": "nominal", "np": "Temperature-controlled storage", "assertion": "Temperature-controlled storage at 2–5 °C for fruit consignments.", "head": "storage", "multi": false, "distinct": 2}
+{"id": "ee7c2202e77f9d049c1e", "role": "nominal", "np": "creative workspace", "assertion": "The creative workspace where stories come alive.", "head": "workspace", "multi": false, "distinct": 1}
+{"id": "61399eb54eb39a85014c", "role": "nominal", "np": "screen reader", "assertion": "A screen reader for blind users with additional speech dictation.", "head": "reader", "multi": false, "distinct": 1}
+{"id": "2ff1f12dc2941ccac95d", "role": "nominal", "np": "Imaging kit", "assertion": "Imaging kit for wind turbine blade inspection teams.", "head": "kit", "multi": false, "distinct": 1}
+{"id": "75836d145dc558bdcc1a"}
+{"id": "4585a38ef741a4f879ff"}
+{"id": "9a1e341fcb3785b54f73", "role": "nominal", "np": "Refrigerated trucking service", "assertion": "Refrigerated trucking service for food wholesalers.", "head": "service", "multi": false, "distinct": 1}
+{"id": "813346023178ce6527a9", "role": "nominal", "np": "research report", "assertion": "A research report comparing business travel booking and employee reimbursement software.", "head": "report", "multi": false, "distinct": 1}
+{"id": "6d3f2309ef0525cab2fc"}
+{"id": "67774938dd696732c649"}
+{"id": "bafc6cf29c2c8a6a4ebf", "role": "nominal", "np": "plain-language overview", "assertion": "A plain-language overview of how trademark registration services are priced.", "head": "overview", "multi": false, "distinct": 1}
+{"id": "e5f172cd7106b50c971d", "role": "nominal", "np": "Rear-mounted rotary tiller", "assertion": "Rear-mounted rotary tiller.", "head": "tiller", "multi": false, "distinct": 1}
+{"id": "6d41985e15c3618dc8d1", "role": "nominal", "np": "Warehouse vacancy", "assertion": "Warehouse vacancy for overnight work.", "head": "vacancy", "multi": false, "distinct": 1}
+{"id": "e8c5a04be2177522b5a3", "role": "nominal", "np": "Home blood pressure device", "assertion": "Home blood pressure device with squeeze bulb and dial.", "head": "device", "multi": false, "distinct": 1}
+{"id": "7efb899a2838c898b67e"}
+{"id": "778b61acb4a8ff3f3406", "role": "nominal", "np": "Pricing study", "assertion": "Pricing study of refrigerated warehousing and freight services.", "head": "study", "multi": false, "distinct": 1}
+{"id": "73cd89a73ed8835b0936", "role": "nominal", "np": "Replacement outdoor speakers", "assertion": "Replacement outdoor speakers for municipal flood early warning systems.", "head": "speaker", "multi": false, "distinct": 1}
+{"id": "2ec511f0747bee4eee50"}
+{"id": "4cfafffb96cd002655c5"}
+{"id": "4cd016ec1bb5dde77089", "role": "nominal", "np": "Bicycle rentals", "assertion": "Bicycle rentals on request.", "head": "rental", "multi": false, "distinct": 1}
+{"id": "5e0a666fccd5de47c217", "role": "nominal", "np": "Wireless", "assertion": "Wireless charging pad designed exclusively for watches.", "head": "wireless", "multi": false, "distinct": 1}
+{"id": "d167b3050e2b5c85dbc7", "role": "nominal", "np": "farm implement", "assertion": "A farm implement that cultivates fields by churning the earth with a revolving shaft of blades.", "head": "implement", "multi": false, "distinct": 1}
+{"id": "f8f155873ca5627bb832", "role": "nominal", "np": "Automatic workshop floor cleaner", "assertion": "Automatic workshop floor cleaner.", "head": "cleaner", "multi": false, "distinct": 1}
+{"id": "e41675ce51f9199d888c", "role": "nominal", "np": "online claims portal", "assertion": "An online claims portal that returns approved out-of-pocket costs to staff through payroll.", "head": "portal", "multi": false, "distinct": 1}
+{"id": "58c5e4d167510a1ae674", "role": "nominal", "np": "Business software", "assertion": "Business software for reimbursing employee expenses.", "head": "software", "multi": false, "distinct": 1}
+{"id": "c31a3b01aeaf7f8177be", "role": "nominal", "np": "Guide", "assertion": "Guide to applying for scholarships for engineering students studying abroad.", "head": "guide", "multi": false, "distinct": 1}
+{"id": "8f048003bb46ca9a7709"}
+{"id": "124057b5cffd8c099a14", "role": "nominal", "np": "rotary tiller", "assertion": "A rotary tiller for narrow orchard rows.", "head": "tiller", "multi": false, "distinct": 1}
+{"id": "c72a999c5a1f36777f0e"}
+{"id": "731b675563c5c5a77f7c", "role": "nominal", "np": "thin Qi mat", "assertion": "A thin Qi mat that recharges compatible smartphones resting on its surface.", "head": "mat", "multi": false, "distinct": 1}
+{"id": "8f05eb6714b8b38a2963", "role": "nominal", "np": "Spare metering wheel", "assertion": "Spare metering wheel for a seed drill.", "head": "wheel", "multi": false, "distinct": 1}
+{"id": "186fcadc853dc447f123", "role": "nominal", "np": "Commercial refrigerated storage", "assertion": "Commercial refrigerated storage of food in our warehouse.", "head": "storage", "multi": false, "distinct": 1}
+{"id": "ac8c9876fafcc749415b", "role": "nominal", "np": "Nonlinear text editor", "assertion": "Nonlinear text editor for outlining and organizing novels.", "head": "editor", "multi": false, "distinct": 1}
+{"id": "d10866db593a4c62a98f"}
+{"id": "d2aa747b48157ff54e28", "role": "nominal", "np": "Industrial floor scrubber", "assertion": "Industrial floor scrubber, ride-on style.", "head": "scrubber", "multi": false, "distinct": 2}
+{"id": "931f60b0aee37117e4b0", "role": "nominal", "np": "Flood early warning system", "assertion": "Flood early warning system that sends flood alerts to residents' phones.", "head": "system", "multi": false, "distinct": 1}
+{"id": "755e85950629eed47e2c", "role": "nominal", "np": "Community flood early warning system", "assertion": "Community flood early warning system with voice alerts for local residents.", "head": "system", "multi": false, "distinct": 1}
+{"id": "b2ea6878098e11c66d7a", "role": "nominal", "np": "Plagiarism detection tool", "assertion": "Plagiarism detection tool for student papers.", "head": "tool", "multi": false, "distinct": 1}
+{"id": "888c2855e867235f8513", "role": "nominal", "np": "small reflecting telescope", "assertion": "A small reflecting telescope for watching the night sky.", "head": "telescope", "multi": false, "distinct": 1}
+{"id": "b988d2ead2747da7f909"}
+{"id": "81393572c50d171146d3", "role": "nominal", "np": "Tool", "assertion": "Tool that compares corporate hotel prices.", "head": "tool", "multi": false, "distinct": 1}
+{"id": "f12a6eeb6e0642eac4b7"}
+{"id": "03c32d91efb2501659a7", "role": "nominal", "np": "astronomical telescope", "assertion": "An astronomical telescope with an 80 mm aperture.", "head": "telescope", "multi": false, "distinct": 1}
+{"id": "659c12ec05520ea0516c"}
+{"id": "c5a04223a2e92d4bf096", "role": "nominal", "np": "platform", "assertion": "A platform to help staff plan business trips.", "head": "platform", "multi": false, "distinct": 1}
+{"id": "837f4dcbb4034329cb3f", "role": "nominal", "np": "Color-coded keyboard cover", "assertion": "Color-coded keyboard cover for a nonlinear video editor.", "head": "cover", "multi": false, "distinct": 1}
+{"id": "34f6eb89f0dc45e1866a", "role": "nominal", "np": "Refrigerated road freight service", "assertion": "Refrigerated road freight service for groceries.", "head": "service", "multi": false, "distinct": 1}
+{"id": "d5182829b163e8fb604c"}
+{"id": "a3f55886940324dfc906"}
+{"id": "3c9370732111c0b8bc52"}
+{"id": "b757f64b85d1f90425e2"}
+{"id": "2f5afed97bfd02b33f97", "role": "nominal", "np": "research report", "assertion": "A research report comparing business travel booking and employee reimbursement software.", "head": "report", "multi": false, "distinct": 1}
+{"id": "a265b331781ace002869", "role": "nominal", "np": "Tractor-drawn seed drill", "assertion": "Tractor-drawn seed drill with fourteen openers.", "head": "drill", "multi": false, "distinct": 1}
+{"id": "45085986c72fa806ad66", "role": "nominal", "np": "Industrial floor scrubber", "assertion": "Industrial floor scrubber with a compact turning radius.", "head": "scrubber", "multi": false, "distinct": 1}
+{"id": "9519665e89847e9de0dc"}
+{"id": "00c13f9965e866cecb7f5bc7"}
+{"id": "00dc20a3de87f21ee54364eb", "role": "nominal", "np": "Cycle outings", "assertion": "Cycle outings near the station.", "head": "outing", "multi": false, "distinct": 1}
+{"id": "01251536c2577235edebff11"}
+{"id": "013b985e4b0d5767993c0aca"}
+{"id": "0247b797a9e8bc1f2d4f07cc", "role": "nominal", "np": "damage waiver", "assertion": "A damage waiver for self-guided bicycle rentals by the station.", "head": "waiver", "multi": false, "distinct": 1}
+{"id": "043b471f97b02d112b50cf36", "role": "offer", "np": "hand-painted tableware", "assertion": "We sell hand-painted tableware at the farmers market.", "head": "tableware", "multi": false, "distinct": 1}
+{"id": "0448a811b58ba0ab4c49ec38"}
+{"id": "04c523c9e687b2ad5e0c4a0f"}
+{"id": "054b1f37ae37f214b7b593ce"}
+{"id": "07334c4f0024810d950f205a"}
+{"id": "0794d3469c6e02ef38ea1cdb"}
+{"id": "08acbc370075306f60af3fd1"}
+{"id": "08b205780aaaa6b861eb93ea"}
+{"id": "08c9387635f70765c98d6c98", "role": "nominal", "np": "automatic irrigation controller", "assertion": "An automatic irrigation controller for four sprinkler zones.", "head": "controller", "multi": false, "distinct": 1}
+{"id": "08d661a1690ec1503b7850de"}
+{"id": "099ed11ace578f107fef3afc"}
+{"id": "0a4a6b1f1199fb8fd1ccb1b4", "role": "nominal", "np": "international film localization studio", "assertion": "An international film localization studio working in more than thirty languages.", "head": "studio", "multi": false, "distinct": 1}
+{"id": "0ab3205acb1e716f3a43be4e"}
+{"id": "0b1c703a70303c70c9c08f3a"}
+{"id": "0c16927e322b7602d73abf59", "role": "nominal", "np": "Mail-order replacement earphone cushions", "assertion": "Mail-order replacement earphone cushions for hearing tests and plastic occluders for eye exams.", "head": "cushion", "multi": false, "distinct": 1}
+{"id": "0c4bf316f1c8c8de6956ecfc", "role": "nominal", "np": "Small grants", "assertion": "Small grants for buying pottery equipment.", "head": "grant", "multi": false, "distinct": 1}
+{"id": "0c72a305260e9eb459fe1e66"}
+{"id": "0dbefb7448ff65e845f819bc"}
+{"id": "0e0807e138de80ebdd98f80f", "role": "nominal", "np": "automatic irrigation controller", "assertion": "An automatic irrigation controller for four sprinkler zones.", "head": "controller", "multi": false, "distinct": 1}
+{"id": "0fad475013736680f15803c3"}
+{"id": "102e91cb7d30bb4671cdb608"}
+{"id": "106f1b50d7836ec2a8f47a37"}
+{"id": "1140260c9826ed20941a49b7", "role": "nominal", "np": "easy website builder", "assertion": "An easy website builder for people who prefer to do it themselves.", "head": "builder", "multi": false, "distinct": 1}
+{"id": "11738057ac27c2c34e9f832e", "role": "nominal", "np": "damage waiver", "assertion": "A damage waiver for self-guided bicycle rentals by the station.", "head": "waiver", "multi": false, "distinct": 1}
+{"id": "118f37901f2cf1ebc6c3b500", "role": "nominal", "np": "online course", "assertion": "An online course for accountants who advise small businesses on invoice factoring.", "head": "course", "multi": false, "distinct": 1}
+{"id": "137d9bfc50ef372e23dbee0e", "role": "nominal", "np": "Fully remote payroll job", "assertion": "Fully remote payroll job with a small hotel group.", "head": "job", "multi": false, "distinct": 1}
+{"id": "1451f7459cdf2b9b78d3f4b5"}
+{"id": "1455d333f5c64ecc9f011d5d", "role": "nominal", "np": "self-service website builder", "assertion": "A self-service website builder with optional live coaching.", "head": "builder", "multi": false, "distinct": 1}
+{"id": "14e3f469f2fb58d461263fe9"}
+{"id": "152b1fbfe332715446d4a1bd"}
+{"id": "15b204ace339be59779a013f", "role": "nominal", "np": "Spanish lessons", "assertion": "Spanish lessons exclusively for children aged six to twelve.", "head": "lesson", "multi": false, "distinct": 1}
+{"id": "1607b24e702fee5d4fad00f0"}
+{"id": "16406340e71b2b4915c71409"}
+{"id": "16843836d196e21d461bce1a"}
+{"id": "16b1e06cdabc7e9f3f869699", "role": "nominal", "np": "local outpatient center", "assertion": "Your local outpatient center for sensory health.", "head": "center", "multi": false, "distinct": 1}
+{"id": "1832990c5dec7be31176bbcc"}
+{"id": "1bc4c1181fe2f7db17909bd8"}
+{"id": "1c1bcd3a3bb558b094fe65dc", "role": "nominal", "np": "Technical and business document translation", "assertion": "Technical and business document translation in over twenty languages.", "head": "translation", "multi": false, "distinct": 1}
+{"id": "1d9ca00eeea70b8042e13a03"}
+{"id": "1dd9114dd1d3c76fcb492d4a"}
+{"id": "1e20fa975c74c207645ee965"}
+{"id": "1e3e0f992ccde36228fbd783"}
+{"id": "1fb81d7aef87d2dd259e27e5", "role": "nominal", "np": "empty steel enclosure", "assertion": "An empty steel enclosure for manufacturers building home battery storage systems.", "head": "enclosure", "multi": false, "distinct": 1}
+{"id": "1fea352246cf30e144ae4c97", "role": "nominal", "np": "Freshly baked bread", "assertion": "Freshly baked bread and a rotating selection of soups.", "head": "bread", "multi": true, "distinct": 1}
+{"id": "204bb33a85c3c19ccee059c8", "role": "offer", "np": "lock", "assertion": "We supply a lock and a route leaflet.", "head": "lock", "multi": true, "distinct": 1}
+{"id": "21f848251d21f3e85212ce93"}
+{"id": "223656e79990c149952b517d"}
+{"id": "229560bdb4c9621e9e48b2e0"}
+{"id": "24482bd039cf7496e09ef903", "role": "nominal", "np": "Portable electronic test equipment", "assertion": "Portable electronic test equipment for a repair desk or field bag.", "head": "equipment", "multi": false, "distinct": 1}
+{"id": "247a775ef3290c95a2b0be50", "role": "nominal", "np": "Business equipment", "assertion": "Business equipment leasing for workshops, labs and print shops.", "head": "equipment", "multi": false, "distinct": 1}
+{"id": "24b4888d6da3c82881a810c9", "role": "nominal", "np": "Portable electronic test equipment", "assertion": "Portable electronic test equipment for a repair desk or field bag.", "head": "equipment", "multi": false, "distinct": 1}
+{"id": "24cd3913d0f003ae613ae897", "role": "nominal", "np": "introduction", "assertion": "An introduction to woodworking for complete beginners.", "head": "introduction", "multi": false, "distinct": 1}
+{"id": "26269acf5119387f6c64d2e2"}
+{"id": "26414dcf2dc986770cf250cd"}
+{"id": "26ac4a80ab6e8302f9766d82", "role": "nominal", "np": "online file transfer tool", "assertion": "An online file transfer tool for post-production houses.", "head": "tool", "multi": false, "distinct": 1}
+{"id": "26dd09720b8f126b2461f7e3"}
+{"id": "27488cadf480a6606ed636f1"}
+{"id": "27ad20631d714b3621f2d858"}
+{"id": "285fb0296a3d24f61260b3f8"}
+{"id": "2909f02770e5d80bdf1dd4cd", "role": "nominal", "np": "Freshly baked bread", "assertion": "Freshly baked bread and a rotating selection of soups.", "head": "bread", "multi": true, "distinct": 1}
+{"id": "29172b89cc5b9fccba380e34"}
+{"id": "293b88bf15f314f4083d6701", "role": "nominal", "np": "One robotic workstation", "assertion": "One robotic workstation for two tasks.", "head": "workstation", "multi": false, "distinct": 1}
+{"id": "296545752614b329b568e4ff"}
+{"id": "29736fc74c0063c408bfd6ee", "role": "nominal", "np": "photograph restoration service repairs scratches", "assertion": "Our photograph restoration service repairs scratches, tears and faded colors.", "head": "scratch", "multi": true, "distinct": 1}
+{"id": "298d016c94d5515eb46b3260", "role": "nominal", "np": "fiber laser cutter", "assertion": "A fiber laser cutter for sheet metal with an automatic pallet changer.", "head": "cutter", "multi": false, "distinct": 1}
+{"id": "2b812757d404b391c4ebab6f"}
+{"id": "2c5b77d825aa209e373bbe25"}
+{"id": "2d52a5c90c74f98def2ac2fd", "role": "nominal", "np": "Book", "assertion": "Book a house call for your cat with one of our veterinary surgeons on weekday afternoons.", "head": "book", "multi": false, "distinct": 1}
+{"id": "2d82b25124a3fe119ba5293a"}
+{"id": "2e6c1dd855956850e1922266"}
+{"id": "2f5e44e785da379066fa763a"}
+{"id": "305e5a23a9ca75b90a7805ac", "role": "nominal", "np": "Book", "assertion": "Book a private massage or skin care treatment at the waterfront spa.", "head": "book", "multi": false, "distinct": 1}
+{"id": "30b03fc71f5b77a57e209702"}
+{"id": "30e6a4e67f8e943dc7f8cba5"}
+{"id": "316fb3528087261445dfaa1f", "role": "nominal", "np": "Protective glass", "assertion": "Protective glass for robotic welders.", "head": "glass", "multi": false, "distinct": 1}
+{"id": "316ff431c7140e3281302297"}
+{"id": "31ccbb9872deeb3551e9f33b"}
+{"id": "35c9f04058aa296f8f4bc583"}
+{"id": "36f340f1b964859458a6bbb8"}
+{"id": "37e71c7c2418969dcfb0309d", "role": "nominal", "np": "enclosed robotic arc welder", "assertion": "An enclosed robotic arc welder for repetitive production runs on mild steel.", "head": "welder", "multi": false, "distinct": 1}
+{"id": "38d7b319e84daab06d7f3abd", "role": "nominal", "np": "set", "assertion": "A set of video lessons on how to use a website builder to create your own portfolio.", "head": "set", "multi": false, "distinct": 1}
+{"id": "39832da79a7d31f0c9be8aa0"}
+{"id": "39ad56e48eb68968c67ad145"}
+{"id": "3a09a68a778a3c7cd13c4e23", "role": "nominal", "np": "set", "assertion": "A set of three blue cardboard photograph storage boxes in graduated sizes.", "head": "set", "multi": false, "distinct": 1}
+{"id": "3a144db29fbdc26f833b3409"}
+{"id": "3a216ae1381058610923ba40", "role": "nominal", "np": "review monitor", "assertion": "A review monitor with a safe area overlay, built for use in video subtitling studios.", "head": "monitor", "multi": false, "distinct": 1}
+{"id": "3b82a02b570870a7331943f4"}
+{"id": "3b8aa641d182fe160a0df7be"}
+{"id": "3c087c756c138af77dccf0dd", "role": "nominal", "np": "self-service website builder", "assertion": "A self-service website builder with optional live coaching.", "head": "builder", "multi": false, "distinct": 1}
+{"id": "3c21d018dbed33d306cc7480", "role": "nominal", "np": "Weekly Spanish classes", "assertion": "Weekly Spanish classes for adults, from first words through advanced conversation.", "head": "class", "multi": false, "distinct": 1}
+{"id": "3d4caa8942441ad071255a6c"}
+{"id": "3e795f2b5eab27d63a485ae7", "role": "nominal", "np": "ceramics residency", "assertion": "A ceramics residency open to local artists.", "head": "residency", "multi": false, "distinct": 1}
+{"id": "3e8429175b6b610826b57118"}
+{"id": "3f37e27b0251cd37d5a0c612", "role": "nominal", "np": "subscription", "assertion": "A subscription to boundary data that plugs into popular interactive map builders.", "head": "subscription", "multi": false, "distinct": 1}
+{"id": "40a1b87edf1c84cb8819983d"}
+{"id": "4106d1d709d27fc3106c0b1b"}
+{"id": "412dead19b74608784556b0b"}
+{"id": "413d03238e6db89bfca9b9c7", "role": "nominal", "np": "stock library", "assertion": "A stock library of icons and photos licensed to agencies that offer website design services.", "head": "library", "multi": false, "distinct": 1}
+{"id": "4149b189f2a75b8a0d7c8cce", "role": "nominal", "np": "online course", "assertion": "An online course for accountants who advise small businesses on invoice factoring.", "head": "course", "multi": false, "distinct": 1}
+{"id": "42021575f158954005c306cd"}
+{"id": "427ca4ce2653090dfd130fd8"}
+{"id": "42a1b0e27991c401b9ca8ed0"}
+{"id": "42f817cf2e510db6d57f0ce9", "role": "nominal", "np": "international film localization studio", "assertion": "An international film localization studio working in more than thirty languages.", "head": "studio", "multi": false, "distinct": 1}
+{"id": "434505dc2ec1d90453538521", "role": "offer", "np": "live interpreting", "assertion": "We offer live interpreting on phone calls.", "head": "interpreting", "multi": false, "distinct": 1}
+{"id": "437367b317e7fc6f7c3731fe", "role": "nominal", "np": "Reusable crates", "assertion": "Reusable crates for transporting harvested apples and pears.", "head": "crate", "multi": false, "distinct": 1}
+{"id": "44070d506411b5f1bef9ada7"}
+{"id": "44ecb96d90da7de576e903c2"}
+{"id": "461545286990eee08a12699b", "role": "nominal", "np": "Record assets", "assertion": "Record assets and calculate depreciation with this accounting app.", "head": "asset", "multi": true, "distinct": 1}
+{"id": "4629953c10f419d66043b834"}
+{"id": "46de193420e4186b7ce8d796", "role": "offer", "np": "finished site", "assertion": "We deliver the finished site under a fixed-price contract.", "head": "site", "multi": false, "distinct": 1}
+{"id": "48047c13d88cb02f6a1de73f", "role": "nominal", "np": "veterinary practice", "assertion": "A veterinary practice specializing in care for cats.", "head": "practice", "multi": false, "distinct": 1}
+{"id": "48b81b4a5f26e785be880596", "role": "nominal", "np": "Household energy solutions", "assertion": "Household energy solutions designed to help you save.", "head": "solution", "multi": false, "distinct": 1}
+{"id": "48e27f1ad1462bcc5c844afc", "role": "nominal", "np": "Flash cards", "assertion": "Flash cards to use in adult Spanish classes.", "head": "card", "multi": false, "distinct": 1}
+{"id": "4954ef8c20711d33935dd7ad"}
+{"id": "4b5d40c53f825c5cbefcda0a"}
+{"id": "4c00f68b26d84c060b258776"}
+{"id": "4e57a5079aa7ed2a975fe7b5", "role": "nominal", "np": "software library", "assertion": "A software library for developers who want to build apps with turn-by-turn driving directions.", "head": "library", "multi": false, "distinct": 1}
+{"id": "4f03ce937b0b3e7bd075eb93"}
+{"id": "50b99b7ce462b3933aaa51cd", "role": "offer", "np": "invoice factoring", "assertion": "We offer invoice factoring to small companies.", "head": "factoring", "multi": false, "distinct": 1}
+{"id": "523b6bd4c71d9d8f32d7aae1"}
+{"id": "5293d8cccde184fe45066c5a"}
+{"id": "52a661a2c996b034a97904f4", "role": "offer", "np": "rooftop solar panel installation", "assertion": "We offer rooftop solar panel installation for homes.", "head": "installation", "multi": false, "distinct": 2}
+{"id": "53075ac82cf17f61011d5d84"}
+{"id": "54ab3e36d5d72a04c71a08eb", "role": "nominal", "np": "weekend woodworking course", "assertion": "A weekend woodworking course for beginners.", "head": "course", "multi": false, "distinct": 1}
+{"id": "550f9ffa20cad6e9d07e4ef0"}
+{"id": "578e0e0d28b9f8a67a93d590", "role": "offer", "np": "office plants", "assertion": "We deliver office plants and replace them at the end of every season.", "head": "plant", "multi": false, "distinct": 1}
+{"id": "57a5513d8389e80a954cb4aa", "role": "nominal", "np": "two-channel storage oscilloscope", "assertion": "A two-channel storage oscilloscope with a 7-inch display and adjustable trigger.", "head": "oscilloscope", "multi": false, "distinct": 1}
+{"id": "598b2052c3b9f59be09cf1ec", "role": "offer", "np": "live interpreting", "assertion": "We offer live interpreting on phone calls.", "head": "interpreting", "multi": false, "distinct": 1}
+{"id": "5a2b7730ecc8aaf0a40058d1"}
+{"id": "5a8347622a5853c2c20176ec", "role": "nominal", "np": "fiber laser cutter", "assertion": "A fiber laser cutter for sheet metal with an automatic pallet changer.", "head": "cutter", "multi": false, "distinct": 1}
+{"id": "5b9f4a1fd7e65b6c0f68bb7e"}
+{"id": "5c4eca524fe60b1d1a4a9c27"}
+{"id": "5c7ffbc82830201e80b98b20", "role": "nominal", "np": "Process payroll", "assertion": "Process payroll remotely on Monday and Friday.", "head": "payroll", "multi": false, "distinct": 1}
+{"id": "5d5d9344ea7e28d6476e6cb5"}
+{"id": "5d9f45894b42180f41aeed34", "role": "nominal", "np": "Household energy solutions", "assertion": "Household energy solutions designed to help you save.", "head": "solution", "multi": false, "distinct": 1}
+{"id": "5e5366bc63a77d763fa3e3e9", "role": "nominal", "np": "Rent banquet tables", "assertion": "Rent banquet tables for a wedding reception or trade show.", "head": "table", "multi": false, "distinct": 1}
+{"id": "5f42b52d49079d5b9887ae8d", "role": "nominal", "np": "lockable steel box", "assertion": "A lockable steel box with a removable cash tray.", "head": "box", "multi": false, "distinct": 1}
+{"id": "5f57ccb70f11438d68f7456c"}
+{"id": "5f98052c4e3311d405ad224d", "role": "nominal", "np": "Fully remote sales role", "assertion": "Fully remote sales role selling payroll software to human resources departments.", "head": "role", "multi": false, "distinct": 1}
+{"id": "600548c013733d3437aec3e0"}
+{"id": "6033434505598e8986b614c3", "role": "nominal", "np": "Luggage lockers", "assertion": "Luggage lockers beside the station ticket office.", "head": "locker", "multi": false, "distinct": 1}
+{"id": "622cdff790e85ef90416ada9", "role": "nominal", "np": "boxed set", "assertion": "A boxed set of chisels supplied to courses in woodworking for beginners on weekends.", "head": "set", "multi": false, "distinct": 1}
+{"id": "63dc8d573dc1d7373f15dd6a"}
+{"id": "64498acb5cd5e24bc60711d1"}
+{"id": "64528cd8658578a79772d4aa"}
+{"id": "646d5e3b2b642860d6d85f52"}
+{"id": "6473e83e0e7afbc5993ab01b", "role": "nominal", "np": "Book", "assertion": "Book a private massage or skin care treatment at the waterfront spa.", "head": "book", "multi": false, "distinct": 1}
+{"id": "647b26855bfeeb689c732e4d", "role": "nominal", "np": "Website creation", "assertion": "Website creation for independent businesses.", "head": "creation", "multi": false, "distinct": 2}
+{"id": "65ad62cd66c24dbaf151cb18", "role": "nominal", "np": "driving navigation app", "assertion": "A driving navigation app for long trips and short errands alike.", "head": "app", "multi": false, "distinct": 1}
+{"id": "6672cde7d77ecc4489d3234b", "role": "nominal", "np": "Commercial funding options", "assertion": "Commercial funding options.", "head": "option", "multi": false, "distinct": 1}
+{"id": "6793c022a7bfaa746b569815"}
+{"id": "6a0ab3ce82d40a166be74eaf", "role": "nominal", "np": "Business equipment", "assertion": "Business equipment leasing for workshops, labs and print shops.", "head": "equipment", "multi": false, "distinct": 1}
+{"id": "6a32ae0d61f227d7a4095b51"}
+{"id": "6a86d36d8aefc5f6335844c3", "role": "offer", "np": "video subtitling services", "assertion": "We offer video subtitling services for documentaries and festival trailers.", "head": "service", "multi": false, "distinct": 1}
+{"id": "6b05c42ab6cc2f26fae89c94", "role": "nominal", "np": "Small grants", "assertion": "Small grants for buying pottery equipment.", "head": "grant", "multi": false, "distinct": 1}
+{"id": "6c2293f98e3767c331e9bd89", "role": "nominal", "np": "public talks", "assertion": "Our public talks on making pots begin this fall.", "head": "talk", "multi": false, "distinct": 1}
+{"id": "6e800b221efd706afd8c067e", "role": "nominal", "np": "Flash cards", "assertion": "Flash cards to use in adult Spanish classes.", "head": "card", "multi": false, "distinct": 1}
+{"id": "6ed6e4765f1cdb8186e80b13"}
+{"id": "6f0587a12fbbb95f0804086f", "role": "nominal", "np": "Small-group lessons", "assertion": "Small-group lessons in Castilian Spanish for learners aged 18 and up.", "head": "lesson", "multi": false, "distinct": 1}
+{"id": "7002e20784a14603fd62160b", "role": "nominal", "np": "Small-group lessons", "assertion": "Small-group lessons in Castilian Spanish for learners aged 18 and up.", "head": "lesson", "multi": false, "distinct": 1}
+{"id": "700f705801ea37c30c237722"}
+{"id": "703c67b7e44a4a4ef65f7d59"}
+{"id": "74176e6bae6b94842b7c3c80"}
+{"id": "76f757b4471dbfd871070834"}
+{"id": "7707fc2cbdb69e18ce8996a4"}
+{"id": "77832881dc68f88e89acfc0a"}
+{"id": "780076efdae401bd70365f0c"}
+{"id": "795ac9817fafa9033993cfb4"}
+{"id": "7ab2d8a591115892073e83e0"}
+{"id": "7bf4c134dda632a8c79f7038"}
+{"id": "7c77b9f70701e6ecff947b95"}
+{"id": "7d25ed75fc9c7349c31968b7"}
+{"id": "7d96684dd8181bba9c4b508d"}
+{"id": "7e9f018e0a6d8fa7e9f6c011"}
+{"id": "7f2d89cdaa27da51349088b5"}
+{"id": "7f93f4818d3f5f3a6ce84c06", "role": "offer", "np": "grants", "assertion": "We provide grants for potters.", "head": "grant", "multi": false, "distinct": 1}
+{"id": "7f9999471c664a0a9ada363c"}
+{"id": "7fa00a226a628afccbb263ed"}
+{"id": "7fde9ac88de368fd95228998", "role": "nominal", "np": "local outpatient center", "assertion": "Your local outpatient center for sensory health.", "head": "center", "multi": false, "distinct": 1}
+{"id": "8057852cc34059f09faf9263", "role": "nominal", "np": "waterproof mortar mix", "assertion": "A waterproof mortar mix for contractors carrying out foundation repairs on houses.", "head": "mix", "multi": false, "distinct": 1}
+{"id": "82829f50ce63084f75eef802"}
+{"id": "82f4ffa297723336a64b54d3"}
+{"id": "83761592707be28765098f21"}
+{"id": "837ae08e08327923d2d1f1b4", "role": "nominal", "np": "Radon testing", "assertion": "Radon testing and reporting by a team of certified technicians.", "head": "testing", "multi": true, "distinct": 1}
+{"id": "83c3d3aec33c370591d1e60d"}
+{"id": "847c88fc81a9b347737aad6a"}
+{"id": "84d81c6787ab41b69a027c5f", "role": "offer", "np": "signed report", "assertion": "We provide a signed report.", "head": "report", "multi": false, "distinct": 1}
+{"id": "84f12849f22c88362ba4dd80", "role": "nominal", "np": "printed circuit troubleshooting guide", "assertion": "A printed circuit troubleshooting guide with a chapter comparing oscilloscopes at different price points.", "head": "guide", "multi": false, "distinct": 1}
+{"id": "851c2ade83393669a41c9b73"}
+{"id": "8577261d9408620d889c9074"}
+{"id": "879df3a4a0e3d9dcbc938161"}
+{"id": "882ff75e3372e8471f83d7b2", "role": "nominal", "np": "browser tool", "assertion": "A browser tool for creating interactive maps from spreadsheets.", "head": "tool", "multi": false, "distinct": 1}
+{"id": "887c2d9c4e71a239b652de52"}
+{"id": "89b1e9e636513c65fa26bca8"}
+{"id": "8a33d55b96f128c844de0d98"}
+{"id": "8b284d5abf07a86c79b6ed6a"}
+{"id": "8b9e77ce2e05d35a1f76cb69"}
+{"id": "8bd9732cb676f498dbaff314", "role": "nominal", "np": "self-paced tutorial", "assertion": "A self-paced tutorial on building interactive maps with free design software.", "head": "tutorial", "multi": false, "distinct": 1}
+{"id": "8c59243db5f2b823d01e4048"}
+{"id": "8c81334edc6cff40fb5a2d40", "role": "offer", "np": "finished site", "assertion": "We deliver the finished site under a fixed-price contract.", "head": "site", "multi": false, "distinct": 1}
+{"id": "8ccff8e2e75869d57a75a7a9"}
+{"id": "8d04062339226814a63f4f1f"}
+{"id": "8d793fba9395415083c969fc"}
+{"id": "8dc4f982a6debd5599247d37"}
+{"id": "8e2573020f1fcbbeeeac9bae"}
+{"id": "8f0a0a9bfa958c2a996d8ffc"}
+{"id": "912df0f3a8083771a33cc3c3", "role": "nominal", "np": "Desktop organizers", "assertion": "Desktop organizers with seven compartments and a sliding pencil tray.", "head": "organizer", "multi": false, "distinct": 1}
+{"id": "913463c37d202ceb4909c3ae", "role": "nominal", "np": "Compute employee pay", "assertion": "Compute employee pay, deduct taxes and issue pay slips.", "head": "pay", "multi": true, "distinct": 1}
+{"id": "936db30e911381bc6720eda4", "role": "nominal", "np": "waterproof mortar mix", "assertion": "A waterproof mortar mix for contractors carrying out foundation repairs on houses.", "head": "mix", "multi": false, "distinct": 1}
+{"id": "93a7c0bb9bd01b608c4931d3", "role": "nominal", "np": "software library", "assertion": "A software library for developers who want to build apps with turn-by-turn driving directions.", "head": "library", "multi": false, "distinct": 1}
+{"id": "93f3abd013afed28b0ce0ed1", "role": "nominal", "np": "Adjustable shelving", "assertion": "Adjustable shelving for stockrooms, sold in bays of four shelves.", "head": "shelving", "multi": false, "distinct": 1}
+{"id": "941c3787ddc8e262c7f4ef63"}
+{"id": "945ebbba93f46f362fad3716", "role": "offer", "np": "bicycles", "assertion": "We rent bicycles and lead group bike tours.", "head": "bicycle", "multi": false, "distinct": 1}
+{"id": "9510aa05499c3b2a025e35c5"}
+{"id": "95aa7c7951e8bc63d595217d", "role": "offer", "np": "restoration", "assertion": "We offer restoration of photographs as well as a mail-order range of acid-free photo storage boxes.", "head": "restoration", "multi": true, "distinct": 1}
+{"id": "95c014269db863f9d9ef8031", "role": "nominal", "np": "Attach", "assertion": "Attach the included probes to see a live graph of voltage against time on this instrument's screen.", "head": "attach", "multi": false, "distinct": 1}
+{"id": "962d2f0be7d7cc905c138e89"}
+{"id": "985952d559ea9ad2b545ecea"}
+{"id": "98feb97ff04ec94b442e680c", "role": "nominal", "np": "Foundation repairs", "assertion": "Foundation repairs and other building services for property owners.", "head": "repair", "multi": true, "distinct": 1}
+{"id": "99a3dcfa895455436d9ce095", "role": "nominal", "np": "practical course", "assertion": "A practical course in preparing pasta and seasonal vegetables.", "head": "course", "multi": false, "distinct": 1}
+{"id": "99f414bd203369d974f51938", "role": "nominal", "np": "Smarter decisions", "assertion": "Smarter decisions about water for every crop.", "head": "decision", "multi": false, "distinct": 1}
+{"id": "9a2526a401aaf7392fb22035", "role": "nominal", "np": "Actors", "assertion": "Actors in our studio record a new soundtrack in the target language to replace the original dialogue in your film, matching each character's lip movements.", "head": "actor", "multi": false, "distinct": 1}
+{"id": "9a9e86cc0c63ae1995518b85"}
+{"id": "9d58a981a4a2cb6aa2736b64", "role": "nominal", "np": "Smarter decisions", "assertion": "Smarter decisions about water for every crop.", "head": "decision", "multi": false, "distinct": 1}
+{"id": "9dc0a3f01e96a26f7fc5ea8b"}
+{"id": "9e2eeed9b96cadf12410c501", "role": "nominal", "np": "Record assets", "assertion": "Record assets and calculate depreciation with this accounting app.", "head": "asset", "multi": true, "distinct": 1}
+{"id": "9f2df119dbc78eabe974d549", "role": "nominal", "np": "Adjustable shelving", "assertion": "Adjustable shelving for stockrooms, sold in bays of four shelves.", "head": "shelving", "multi": false, "distinct": 1}
+{"id": "9f3d95a5e341200312fba3e9", "role": "nominal", "np": "Foundation repairs", "assertion": "Foundation repairs and other building services for property owners.", "head": "repair", "multi": true, "distinct": 1}
+{"id": "9f9323d6a8bd0f0d65781b56"}
+{"id": "9fdc7aa85e0564104f4f2241"}
+{"id": "9ff72bfa9e692e00d96b405e", "role": "nominal", "np": "enclosed robotic arc welder", "assertion": "An enclosed robotic arc welder for repetitive production runs on mild steel.", "head": "welder", "multi": false, "distinct": 1}
+{"id": "a02ad3f625d6d46bce667ac5", "role": "offer", "np": "office plants", "assertion": "We deliver office plants and replace them at the end of every season.", "head": "plant", "multi": false, "distinct": 1}
+{"id": "a1125f2882e695a65ea9a9c6"}
+{"id": "a1ace7006d5027913af4458e", "role": "nominal", "np": "Location technology", "assertion": "Location technology for the road ahead.", "head": "technology", "multi": false, "distinct": 1}
+{"id": "a1c6586ad449220137a7e91b", "role": "nominal", "np": "Subscription software", "assertion": "Subscription software for teams managing fully remote payroll jobs.", "head": "software", "multi": false, "distinct": 1}
+{"id": "a2264e7c04f7668ed0241b2d", "role": "nominal", "np": "Book", "assertion": "Book a visit at our optometry practice.", "head": "book", "multi": false, "distinct": 1}
+{"id": "a344f49b910f7bb1d9175cf4", "role": "nominal", "np": "lockable steel box", "assertion": "A lockable steel box with a removable cash tray.", "head": "box", "multi": false, "distinct": 1}
+{"id": "a40a44b2cc36ae7e8f5b72a4"}
+{"id": "a475dff7687fb568d7acb8f6", "role": "nominal", "np": "rugged soil moisture sensor", "assertion": "A rugged soil moisture sensor with a reading you can check on the LCD.", "head": "sensor", "multi": false, "distinct": 1}
+{"id": "a4c966ef31ab98431466c24f"}
+{"id": "a8333c4bfcf93f6531a88c93", "role": "nominal", "np": "summer ceramics residency", "assertion": "A summer ceramics residency with accommodation in a shared cottage.", "head": "residency", "multi": false, "distinct": 1}
+{"id": "a8575701055b6fef0cd37e14"}
+{"id": "a95e61205229bd31ad82965e", "role": "nominal", "np": "Replacement trays", "assertion": "Replacement trays for radon measuring devices used by home testing services.", "head": "tray", "multi": false, "distinct": 1}
+{"id": "a98840179f3a836509c49550", "role": "nominal", "np": "Build interactive maps", "assertion": "Build interactive maps with our drag-and-drop editor.", "head": "map", "multi": false, "distinct": 1}
+{"id": "ac676b237c4698c1b4f067bc"}
+{"id": "ad8f7ba74dfd8d76ee828889", "role": "nominal", "np": "empty steel enclosure", "assertion": "An empty steel enclosure for manufacturers building home battery storage systems.", "head": "enclosure", "multi": false, "distinct": 1}
+{"id": "adaa61f9c0aa40714e45b997"}
+{"id": "ae112e07117224706066c982"}
+{"id": "ae2b04c296d2a4bc40200ea5", "role": "nominal", "np": "driving navigation app", "assertion": "A driving navigation app for long trips and short errands alike.", "head": "app", "multi": false, "distinct": 1}
+{"id": "b00e18925e30840220e65d83"}
+{"id": "b0677273ad73f4cdc8caad3f"}
+{"id": "b0943c2450bc1bab6b243a41"}
+{"id": "b159401f3bc368b7e8032679"}
+{"id": "b2157ea4f53a3ce1cbe5c3cc", "role": "offer", "np": "hand-painted tableware", "assertion": "We sell hand-painted tableware at the farmers market.", "head": "tableware", "multi": false, "distinct": 1}
+{"id": "b24efc03e3599c11ccde233b"}
+{"id": "b284e096f53b363072b252f9"}
+{"id": "b38dc4ed54263833d0c6f60c"}
+{"id": "b38f717408af8ce93d8584ff", "role": "nominal", "np": "Next-day delivery", "assertion": "Next-day delivery for small packages throughout the city.", "head": "delivery", "multi": false, "distinct": 1}
+{"id": "b43cf5558bf169073daab025", "role": "offer", "np": "restoration", "assertion": "We offer restoration of photographs as well as a mail-order range of acid-free photo storage boxes.", "head": "restoration", "multi": true, "distinct": 1}
+{"id": "b543852ab3153d96e2c3ae00"}
+{"id": "b5df617ac424b694bdc9faeb", "role": "nominal", "np": "online directory", "assertion": "An online directory comparing the prices of services that test homes for radon.", "head": "directory", "multi": false, "distinct": 2}
+{"id": "b5f4e3679231509bd6d4745d"}
+{"id": "b6443c7e02f0f2dfc08a5141", "role": "nominal", "np": "Rent banquet tables", "assertion": "Rent banquet tables for a wedding reception or trade show.", "head": "table", "multi": false, "distinct": 1}
+{"id": "b64dc9c4fb95761acca8a448"}
+{"id": "b780798b175cb39af4c56fd2"}
+{"id": "b7c033389e3324dcc980f065"}
+{"id": "b90d950dde7f477be9e09a38"}
+{"id": "b9e4515843d81686a6c864c7", "role": "nominal", "np": "Home construction specialists", "assertion": "Home construction specialists available in four counties.", "head": "specialist", "multi": false, "distinct": 2}
+{"id": "b9fd3959429ac67c1482fbbb"}
+{"id": "bb0de3207859968c5c1f8435"}
+{"id": "bcae8df8b86f9deb6efd370a"}
+{"id": "bd1547a14884ca16155fbfb7", "role": "offer", "np": "rooftop solar panel installation", "assertion": "We offer rooftop solar panel installation for homes.", "head": "installation", "multi": false, "distinct": 2}
+{"id": "bd574561efb3012fdac5079f"}
+{"id": "bfef3a142c871f308c04d8e1", "role": "nominal", "np": "Website creation", "assertion": "Website creation for independent businesses.", "head": "creation", "multi": false, "distinct": 2}
+{"id": "c0557485ee95edcb4df2d0b9"}
+{"id": "c08993db01628248cad57d47"}
+{"id": "c14dcc156d1876aeacc06658"}
+{"id": "c14e537ccda8d76a27403275"}
+{"id": "c1b83822a659ad553d708e78", "role": "nominal", "np": "Replacement solenoid valve", "assertion": "Replacement solenoid valve for automatic irrigation controllers.", "head": "valve", "multi": false, "distinct": 2}
+{"id": "c2d9c65c9c5e13df902a5ded"}
+{"id": "c2e86058098a69e67f9868a9"}
+{"id": "c2f1e87cb35b59d5fc8e8408", "role": "nominal", "np": "review monitor", "assertion": "A review monitor with a safe area overlay, built for use in video subtitling studios.", "head": "monitor", "multi": false, "distinct": 1}
+{"id": "c3b8f77cfb8a76324bd5de74", "role": "nominal", "np": "easy website builder", "assertion": "An easy website builder for people who prefer to do it themselves.", "head": "builder", "multi": false, "distinct": 1}
+{"id": "c43e4533a5f0ad1cbb5bded1"}
+{"id": "c49b97ba049672d51b000a04", "role": "nominal", "np": "browser tool", "assertion": "A browser tool for creating interactive maps from spreadsheets.", "head": "tool", "multi": false, "distinct": 1}
+{"id": "c4d67aa7a542b45ffcdb2fa5"}
+{"id": "c54785e66eeb56023842e3dd"}
+{"id": "c5c781c0069a11794e6ddaea", "role": "nominal", "np": "summer ceramics residency", "assertion": "A summer ceramics residency with accommodation in a shared cottage.", "head": "residency", "multi": false, "distinct": 1}
+{"id": "c67900cd9106f9f5363ca1d0"}
+{"id": "c6fb453a809ecd49d1645019", "role": "nominal", "np": "Protective glass", "assertion": "Protective glass for robotic welders.", "head": "glass", "multi": false, "distinct": 1}
+{"id": "c70954359ffcf8e3bd43e239"}
+{"id": "c764f1c0ff2d7bb327464f58", "role": "nominal", "np": "self-paced tutorial", "assertion": "A self-paced tutorial on building interactive maps with free design software.", "head": "tutorial", "multi": false, "distinct": 1}
+{"id": "c768d482b4c1a93530f2bdab"}
+{"id": "c76ce2c317c877348e51dea9", "role": "nominal", "np": "Home construction specialists", "assertion": "Home construction specialists available in four counties.", "head": "specialist", "multi": false, "distinct": 2}
+{"id": "c80dc17dbb90820b86935084"}
+{"id": "c8360b685b0e6249311c1ff6", "role": "nominal", "np": "rugged soil moisture sensor", "assertion": "A rugged soil moisture sensor with a reading you can check on the LCD.", "head": "sensor", "multi": false, "distinct": 1}
+{"id": "c84f1c20cf2544e5e2258576", "role": "nominal", "np": "set", "assertion": "A set of video lessons on how to use a website builder to create your own portfolio.", "head": "set", "multi": false, "distinct": 1}
+{"id": "c858d439e671eb68898d39b4", "role": "nominal", "np": "Desktop organizers", "assertion": "Desktop organizers with seven compartments and a sliding pencil tray.", "head": "organizer", "multi": false, "distinct": 1}
+{"id": "c8af573171c0e31f55019c8a"}
+{"id": "c94d8bb36520994cadf8d304"}
+{"id": "c9b3352bf40facd9dd0941e2", "role": "nominal", "np": "Cycle outings", "assertion": "Cycle outings near the station.", "head": "outing", "multi": false, "distinct": 1}
+{"id": "ca756845373255cc7a2631c1"}
+{"id": "cd210916525a3ef336a3c6c9", "role": "nominal", "np": "pocket digital multimeter", "assertion": "A pocket digital multimeter with manual ranging and an audible continuity check.", "head": "multimeter", "multi": true, "distinct": 1}
+{"id": "cd5143f3cecb233e65f6d477"}
+{"id": "cd801434a81472bed90a12a8", "role": "nominal", "np": "ceramics residency", "assertion": "A ceramics residency open to local artists.", "head": "residency", "multi": false, "distinct": 1}
+{"id": "cdf69edfb1a5f0d20a121fce"}
+{"id": "ce41e4d63147176295ff1923", "role": "nominal", "np": "Spanish lessons", "assertion": "Spanish lessons exclusively for children aged six to twelve.", "head": "lesson", "multi": false, "distinct": 1}
+{"id": "ce6a9c61c3d8b2890fe28868"}
+{"id": "ceb2d40734afe539df0abe64"}
+{"id": "cf7067e2b18a02f10a84746f", "role": "nominal", "np": "One robotic workstation", "assertion": "One robotic workstation for two tasks.", "head": "workstation", "multi": false, "distinct": 1}
+{"id": "d0a2a8a1a45e91f14b6295bf"}
+{"id": "d16d2148b86c4cffeffc2c5a"}
+{"id": "d20f6018a0b78496c768e01f", "role": "nominal", "np": "Professional indoor air quality assessments", "assertion": "Professional indoor air quality assessments for houses and apartments.", "head": "assessment", "multi": false, "distinct": 1}
+{"id": "d2484f09112f2de15ff88066"}
+{"id": "d2a2b3fc32df98d6c99f3af3", "role": "nominal", "np": "Reusable crates", "assertion": "Reusable crates for transporting harvested apples and pears.", "head": "crate", "multi": false, "distinct": 1}
+{"id": "d2ee4375d188f576ba4532fe"}
+{"id": "d452fc2f90fea7354b5c6eb4", "role": "nominal", "np": "Mail-order replacement earphone cushions", "assertion": "Mail-order replacement earphone cushions for hearing tests and plastic occluders for eye exams.", "head": "cushion", "multi": false, "distinct": 1}
+{"id": "d494c85411aa7bfb6b972cb6", "role": "offer", "np": "grants", "assertion": "We provide grants for potters.", "head": "grant", "multi": false, "distinct": 1}
+{"id": "d4bebe8718c44b4d60a51e9d"}
+{"id": "d52655a177c76a2ec9b8bb7a"}
+{"id": "d5803785dfd942a2bc273e05"}
+{"id": "d5cbd1c830c35626f6cd6ebd", "role": "nominal", "np": "Spanish classes", "assertion": "Spanish classes taught in small groups at our neighborhood school.", "head": "class", "multi": false, "distinct": 1}
+{"id": "d63f912e6eb5cb8e430767bc"}
+{"id": "d75fbb5fe5c3de56c994354a"}
+{"id": "d943941a5a161b9f3fd4d4a1", "role": "nominal", "np": "Attach", "assertion": "Attach the included probes to see a live graph of voltage against time on this instrument's screen.", "head": "attach", "multi": false, "distinct": 1}
+{"id": "d96d9ca493df865d2e3eb9c6"}
+{"id": "da168e0576e00f05b7837994"}
+{"id": "dae540a4acd94034ea958d40", "role": "nominal", "np": "Actors", "assertion": "Actors in our studio record a new soundtrack in the target language to replace the original dialogue in your film, matching each character's lip movements.", "head": "actor", "multi": false, "distinct": 1}
+{"id": "db7205641bc818268c5f2890"}
+{"id": "dbe1f3ef511e5c362d975a0e"}
+{"id": "dc9de515f7a72e709f5e6dcd"}
+{"id": "dce1345914e3f0ed02956bb0"}
+{"id": "dd4702056e83dd40975461bc", "role": "nominal", "np": "printed circuit troubleshooting guide", "assertion": "A printed circuit troubleshooting guide with a chapter comparing oscilloscopes at different price points.", "head": "guide", "multi": false, "distinct": 1}
+{"id": "dd58b4c4a76f26099fa1a334", "role": "nominal", "np": "stock library", "assertion": "A stock library of icons and photos licensed to agencies that offer website design services.", "head": "library", "multi": false, "distinct": 1}
+{"id": "dda627eb83ecfaa385ed8430", "role": "nominal", "np": "webinar", "assertion": "A webinar for tutors on marketing weekend woodworking classes for beginners.", "head": "webinar", "multi": false, "distinct": 1}
+{"id": "de09e23b1d93906eb531d501", "role": "nominal", "np": "Book", "assertion": "Book a visit at our optometry practice.", "head": "book", "multi": false, "distinct": 1}
+{"id": "de46d32521049bfd911108d6"}
+{"id": "df7ddf60bdcbeabb9d022749", "role": "offer", "np": "lock", "assertion": "We supply a lock and a route leaflet.", "head": "lock", "multi": true, "distinct": 1}
+{"id": "dfae9cb7a8db954893f5cb55"}
+{"id": "dfcc90c2f0e5fa43c6e72781", "role": "offer", "np": "video subtitling services", "assertion": "We offer video subtitling services for documentaries and festival trailers.", "head": "service", "multi": false, "distinct": 1}
+{"id": "e14d8bfd79e6dd1a4bc5f452", "role": "nominal", "np": "public talks", "assertion": "Our public talks on making pots begin this fall.", "head": "talk", "multi": false, "distinct": 1}
+{"id": "e16159617a2c1adf16d2ff1d", "role": "nominal", "np": "subscription", "assertion": "A subscription to boundary data that plugs into popular interactive map builders.", "head": "subscription", "multi": false, "distinct": 1}
+{"id": "e2385ca530092b448c6027e4"}
+{"id": "e28bab5427467c30dc7b1226", "role": "nominal", "np": "set", "assertion": "A set of three blue cardboard photograph storage boxes in graduated sizes.", "head": "set", "multi": false, "distinct": 1}
+{"id": "e2aeaf830e05383045117041"}
+{"id": "e2b13b4fd55c7d6038903de1", "role": "nominal", "np": "Commercial funding options", "assertion": "Commercial funding options.", "head": "option", "multi": false, "distinct": 1}
+{"id": "e361d31864c90884e8d2a774"}
+{"id": "e4337d67fc5d96f5ccfb7445", "role": "nominal", "np": "two-channel storage oscilloscope", "assertion": "A two-channel storage oscilloscope with a 7-inch display and adjustable trigger.", "head": "oscilloscope", "multi": false, "distinct": 1}
+{"id": "e4f429cb36535bf27b5e5df6"}
+{"id": "e6c2d77f1716cdf31464c3ad", "role": "nominal", "np": "Luggage lockers", "assertion": "Luggage lockers beside the station ticket office.", "head": "locker", "multi": false, "distinct": 1}
+{"id": "e841a7e8b58421e82ddbed05"}
+{"id": "e88c59fd17862dd06b43dde5", "role": "offer", "np": "bicycles", "assertion": "We rent bicycles and lead group bike tours.", "head": "bicycle", "multi": false, "distinct": 1}
+{"id": "e8964bd16a8622de81baf0b3", "role": "nominal", "np": "Technical and business document translation", "assertion": "Technical and business document translation in over twenty languages.", "head": "translation", "multi": false, "distinct": 1}
+{"id": "e91cc888501eab69488eb352"}
+{"id": "e95872c231b83d335268cc16"}
+{"id": "e9922ee30b29581d93449a12"}
+{"id": "e9b09852893bec15d6f67f7f", "role": "offer", "np": "signed report", "assertion": "We provide a signed report.", "head": "report", "multi": false, "distinct": 1}
+{"id": "ec03227bda34d4ba43961694", "role": "offer", "np": "full foundation repair service", "assertion": "Along with residential structural inspections, we offer a full foundation repair service for houses.", "head": "service", "multi": false, "distinct": 1}
+{"id": "ec34a557608e07a209edb00f"}
+{"id": "ec38f8607672ac4120d12100"}
+{"id": "ed45518596338773907e5d5e"}
+{"id": "ed6312a55d4877c066a8e1fe", "role": "nominal", "np": "Build interactive maps", "assertion": "Build interactive maps with our drag-and-drop editor.", "head": "map", "multi": false, "distinct": 1}
+{"id": "ef5c1b2fa7dd9b7298ef396c", "role": "nominal", "np": "Location technology", "assertion": "Location technology for the road ahead.", "head": "technology", "multi": false, "distinct": 1}
+{"id": "efde8173e6967e280dd2bc16", "role": "nominal", "np": "pocket digital multimeter", "assertion": "A pocket digital multimeter with manual ranging and an audible continuity check.", "head": "multimeter", "multi": true, "distinct": 1}
+{"id": "f03266d2ef9a7c3ad5b86de1"}
+{"id": "f31588cf48cca82fa289a1f1", "role": "nominal", "np": "mounting bracket", "assertion": "A mounting bracket for installers fitting solar panels to residential roofs.", "head": "bracket", "multi": false, "distinct": 1}
+{"id": "f32c090a515d75d6cb71cc0f", "role": "nominal", "np": "photograph restoration service repairs scratches", "assertion": "Our photograph restoration service repairs scratches, tears and faded colors.", "head": "scratch", "multi": true, "distinct": 1}
+{"id": "f3511773bbdf528d16c9ddf3"}
+{"id": "f3ce5ea2f279eae2b55f3783"}
+{"id": "f4ba77ae7d7d9d585d577a5f", "role": "nominal", "np": "Spanish classes", "assertion": "Spanish classes taught in small groups at our neighborhood school.", "head": "class", "multi": false, "distinct": 1}
+{"id": "f51aa44caf4243105bdcf79b"}
+{"id": "f5fe00d08d7a1ab1295eb38b"}
+{"id": "f7447bebcb074a97a9cc6bca", "role": "nominal", "np": "Replacement solenoid valve", "assertion": "Replacement solenoid valve for automatic irrigation controllers.", "head": "valve", "multi": false, "distinct": 2}
+{"id": "f856a51bb143e96ea09ada98"}
+{"id": "f8acfe4123103c693087095c", "role": "nominal", "np": "mounting bracket", "assertion": "A mounting bracket for installers fitting solar panels to residential roofs.", "head": "bracket", "multi": false, "distinct": 1}
+{"id": "f8e09a6753747542b5596ac0"}
+{"id": "f9b4218694872fa4bf02ee16", "role": "nominal", "np": "online file transfer tool", "assertion": "An online file transfer tool for post-production houses.", "head": "tool", "multi": false, "distinct": 1}
+{"id": "fb0f9031db9e0f2af814ee9b", "role": "offer", "np": "full foundation repair service", "assertion": "Along with residential structural inspections, we offer a full foundation repair service for houses.", "head": "service", "multi": false, "distinct": 1}
+{"id": "fd312dff1d44f190c5973b3d"}
+{"id": "fdda76426cc416be8e0b656b"}
+{"id": "fe1a84b5098ec64c750d4e50", "role": "nominal", "np": "Weekly Spanish classes", "assertion": "Weekly Spanish classes for adults, from first words through advanced conversation.", "head": "class", "multi": false, "distinct": 1}
+{"id": "fe58b29bcd46529d52b4e0ea"}
+{"id": "ff3d63bf9287b4b0b738549c", "role": "nominal", "np": "Mobile veterinary practice", "assertion": "Mobile veterinary practice.", "head": "practice", "multi": false, "distinct": 1}
+{"id": "ffacab75e3dbfa1075fa92aa"}
+{"id": "ffb0fc4ba7dce3ce82f80bb4"}
+{"id": "ffd10721b8d7a1070bb89509", "role": "offer", "np": "invoice factoring", "assertion": "We offer invoice factoring to small companies.", "head": "factoring", "multi": false, "distinct": 1}

@@ -1,0 +1,73 @@
+{
+  "revision": "11015f2ed3d9f0a63a1f1e7f185f7372a018a094",
+  "policy": "membership-v4.2",
+  "review_policy": "paired-v14",
+  "asset": "membership-v1-596d35055680d64f",
+  "ai_provider": "disabled",
+  "inputs": {
+    "contrasts.json": "7fb0901befb14e560b02c3b50e60d4659e3367fb4429e6800de28e3aee9fec8f"
+  },
+  "limits": {
+    "batch_rows": 64,
+    "pairs": 512,
+    "seconds": 180
+  },
+  "feature_schema": [
+    "assertion",
+    "scope_gap",
+    "denial",
+    "limited_claim",
+    "detail",
+    "promotional",
+    "offering",
+    "function",
+    "role_contradiction",
+    "role_entailment",
+    "role_neutral",
+    "reverse_contradiction",
+    "reverse_entailment",
+    "reverse_neutral",
+    "suffix_contradiction",
+    "suffix_entailment",
+    "suffix_neutral",
+    "focus_contradiction",
+    "focus_entailment",
+    "focus_neutral"
+  ],
+  "source_digests": {
+    "classification": "b070f8296462bbf4af46e97cf073f70416d39971add010f4397b40ebf2352f0e",
+    "evidence_roles": "fde90a6e4eb599463d06279858491f518cda3876a20cb6f3384420f1607ac868",
+    "membership": "8be15610b5caffd03608187020307713e146c05fadd793b3ca1274556f2e24ac",
+    "membership_calibration": "906c1b973488307b4763d2ef7c74720d154ac6595d008c74402294432c936f11",
+    "membership_signals": "9bf5b99bf9ab74f88d5185265ba4b8b0c4dc4b50e4cb80f3e30e4713c218c4dd",
+    "offline_nli": "4ea603cf4627c88b162ab25b0090a10599241cb056901f4c2e83f197df7490bf",
+    "routing": "b7fda0f7d25593b4960df27981219c38e77dc630905410039c98fcacf0bb1db6"
+  },
+  "python": "3.12.14",
+  "system": [
+    "Linux",
+    "x86_64"
+  ],
+  "packages": {
+    "numpy": "2.2.6",
+    "onnxruntime": "1.22.1",
+    "tokenizers": "0.22.2"
+  },
+  "batches": [
+    {
+      "panel": "attachment",
+      "start": 0,
+      "rows": 60,
+      "wall_s": 20.409,
+      "cpu_s": 15.159,
+      "process_peak_rss_kib_linux": 869856,
+      "asset": "membership-v1-596d35055680d64f",
+      "pairs": 60,
+      "cache_hits": 0,
+      "tokens": 1299,
+      "cpu_ms": 15000,
+      "elapsed_ms": 20213,
+      "unavailable": 0
+    }
+  ]
+}
