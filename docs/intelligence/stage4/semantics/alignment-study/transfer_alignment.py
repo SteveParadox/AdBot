@@ -146,7 +146,7 @@ def folds(rows, active, level):
         if not test.any():
             continue
         seen[test] += 1
-        base = fit(historical[prior[old]], y[prior], FIELDS.index("detail")).round(9)
+        base = fit(historical[prior[old]], y[prior & old], FIELDS.index("detail")).round(9)
         if level == "full" and not np.allclose(
             base, np.array([*policy._WEIGHTS.values(), policy._BIAS]), rtol=0, atol=1e-8
         ):
@@ -285,6 +285,7 @@ def main(source, assets, output):
             failures = assessment["failures"]
             if name == "control":
                 original = predictions
+                manifest.setdefault("reference", {})[level] = predictions
             else:
                 for panel in ("challenge", "training"):
                     quantities = (
@@ -320,6 +321,7 @@ def main(source, assets, output):
         if all(not grades[k][name]["failures"] for k in grades)
     ]
     manifest["runtime_order"] = [r["id"] for r in rows]
+    manifest["labels"] = [r["truth"] for r in rows]
     for name, data in (("transfer", grades), ("manifest", manifest)):
         with (output / (name + ".json")).open("x") as dest:
             print(json.dumps(data, separators=(",", ":"), allow_nan=False), file=dest)
