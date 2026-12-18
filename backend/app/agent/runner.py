@@ -1160,7 +1160,10 @@ class AgentRunner(Runner):
                     and "may have modified external state" not in str(exc)):
                 # Do not spend another model request after a terminal model or
                 # budget failure. Literal excerpts remain explicitly unverified.
-                if not isinstance(exc, (ModelError, ModelBudgetExceeded)) and self.deadline - time.time() > 8:
+                # A revoked or rejected single-field proposal has no smaller
+                # claim to verify. Keep only the observed source excerpts.
+                if (not getattr(self, "reviewed_field", None)
+                        and not isinstance(exc, (ModelError, ModelBudgetExceeded)) and self.deadline - time.time() > 8):
                     await self.verify_research_partial()
                 if not self.memory.get("research_partial"):
                     from .progress import source_partial
@@ -1324,6 +1327,7 @@ class AgentRunner(Runner):
             checked_destination = None
             decision_origin = "deterministic"
             reviewed_mapping = None
+            self.reviewed_field = None
             deterministic = False
             opener_key = None
             reassessing_blocker = False
@@ -1378,6 +1382,8 @@ class AgentRunner(Runner):
                         decision = decision or await self.research_decision(observation, final=final)
                         if decision is None and self.informational_mode:
                             decision = await self.informational_decision(observation, final=final)
+                        if self.reviewed_field:
+                            decision_origin = "reviewed_field_skill"
                         if (final and decision is None and not self.memory["planning"].get("complex_plan")
                                 and not observation.get("dialogs")):
                             # No further observation can enter verification in
@@ -1667,7 +1673,11 @@ class AgentRunner(Runner):
                 # Mark in-flight before any interaction, for ambiguity detection.
                 def mark_executing():
                     with transaction() as session:
-                        job = owned_job(session, self.id, self.token, write=reviewed_mapping is not None)
+                        job = owned_job(session, self.id, self.token,
+                                        write=reviewed_mapping is not None or self.reviewed_field is not None)
+                        if self.reviewed_field and not self.reviewed_field.recheck(
+                                session, job, self, decision=decision, observation=observation):
+                            raise ValueError("The reviewed field selection or its source changed")
                         if reviewed_mapping:
                             reviewed_mapping.recheck(session, job, self.objective, self.memory, observation,
                                                      controller.observer.structural_groups, decision)
@@ -1786,6 +1796,8 @@ class AgentRunner(Runner):
                 outcome["decision_origin"] = ("search_discovery" if scoped_search or opener_key is not None else decision_origin)
                 if reviewed_mapping:
                     outcome["mapping_version"] = reviewed_mapping.version
+                if self.reviewed_field:
+                    outcome["lookup_version"] = self.reviewed_field.version
                 if research and after is not observation:
                     # A post-navigation excerpt belongs to the action's step,
                     # whose pre-action observation may have a different URL.
@@ -2223,10 +2235,17 @@ class AgentRunner(Runner):
         signature = [row["id"] for row in evidence]
         if evidence and signature != self.memory.get("informational_evidence"):
             # Field values often have units and identifiers that must not be
-            # paraphrased. Let the model select observations, never author them.
+            # paraphrased. Select observations without authoring new values.
             # The usual independent verifier and local checks still run.
             excerpts = lookup_excerpts(evidence, self.objective) if getattr(self, "factual_lookup", False) else []
-            if excerpts:
+            selection = None
+            if excerpts and getattr(self, "options", {}).get("memory_enabled"):
+                from ..cognition.skills.field_runtime import propose
+
+                self.reviewed_field = await database_call(propose, self, observation, excerpts)
+                if self.reviewed_field:
+                    selection = ExcerptSelection(numbers=[self.reviewed_field.index])
+            if excerpts and selection is None:
                 selection = await self.ask_model("synthesize", {
                     "objective": self.objective, "success_criteria": self.verification_criteria(),
                     "excerpts": [{"number": i, "url": row["url"], "source_title": row.get("source_title", ""),
@@ -2236,6 +2255,7 @@ class AgentRunner(Runner):
                                     "Check the subject and source. Prefer specific rows or labeled facts to descriptions. "
                                     "Return their numbers in answer order, or [] if facts are missing or inconsistent.",
                 }, ExcerptSelection)
+            if selection is not None:
                 draft = selection.draft(excerpts)
             else:
                 draft = await self.ask_model("synthesize", {
