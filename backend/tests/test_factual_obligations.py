@@ -90,3 +90,17 @@ def test_reordered_terms_in_duplicate_citations_do_not_add_facts():
     question = "Give two facts about the Yukon library."
     claims, rows = fixture("The Yukon library has a workshop.", "A workshop is at the Yukon library.")
     assert coverage_gaps(question, [], claims, rows) == ["fact_count"]
+
+
+@pytest.mark.parametrize(("question", "answer", "covered"), [
+    ("What is the price of the Lattice trellis?", "The Lattice trellis has a $7 installation fee.", False),
+    ("What is the price of the Lattice trellis?", "The Lattice trellis is $59.", True),
+    ("How much does the Lattice trellis cost?", "The price of the Lattice trellis is $61.", True),
+    ("When does Hawthorne Gallery close?", "Hawthorne Gallery does not close on Sundays.", False),
+    ("When does Hawthorne Gallery close?", "Hawthorne Gallery closes daily at 6 pm.", True),
+    ("Who designed the Mellor monument?", "Y. Flynn did not design the Mellor monument.", False),
+    ("Who designed the Mellor monument?", "D. Holt designed the Mellor monument.", True),
+])
+def test_the_answer_must_bind_the_dimension_and_assert_the_requested_event(question, answer, covered):
+    claims, rows = fixture(answer)
+    assert (not coverage_gaps(question, [], claims, rows)) is covered

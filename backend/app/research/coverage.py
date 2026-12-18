@@ -11,7 +11,7 @@ import re
 from .integrity import MONEY, NUMBER, quantities
 from .ranking import TOKEN, domain_group, supporting_lineages
 from .requirements import fact_limits, facets, normalized, source_limit, terms
-from .statements import statements
+from .statements import NEGATION, statements
 
 
 _TIME = re.compile(
@@ -26,7 +26,7 @@ _TIME = re.compile(
 _CONDITION = re.compile(r"\b(?:if|once|upon|after|before|during|whenever|when|until)\b", re.I)
 _FIELD = re.compile(r"^[^:]{1,60}:\s+\S")
 _UNKNOWN = re.compile(r"\b(?:unknown|unconfirmed|unspecified|not (?:yet )?(?:available|known|confirmed|stated|given|specified))\b", re.I)
-_PRICE = terms("price")
+_PRICE = terms("price cost")
 _FREE = terms("free")
 _WEAK = terms("only also both latest current currently use used very all some now report according here")
 _MAX_REQUIREMENTS = 32
@@ -40,17 +40,24 @@ class Part:
     temporal: bool
     condition: bool
     values: frozenset
+    currency_label: frozenset[str] | None
+    negative: bool
+
+    def about(self, facet, context):
+        requested_denial = "not" in facet.subject or "not" in facet.predicate
+        return facet.subject <= (self.words | context) and self.negative == requested_denial
 
     def answers(self, facet, context):
-        if not facet.subject <= (self.words | context) or not facet.predicate <= self.words:
+        if not self.about(facet, context) or not (facet.predicate - _PRICE) <= self.words:
             return False
         if facet.temporal and not (self.temporal or facet.conditional and self.condition):
             return False
-        if facet.numeric and not self.values:
-            return False
-        if _PRICE <= facet.predicate and not (self.values or _FREE <= self.words):
-            return False
-        return True
+        if facet.predicate & _PRICE:
+            # Currency elsewhere in a sentence could be an ancillary fee.
+            # Accept a bare amount only if its label is the requested subject.
+            bare = self.currency_label is not None and self.currency_label <= facet.subject
+            return _FREE <= self.words or bool(self.values and (bare or self.words & _PRICE))
+        return not facet.numeric or bool(self.values)
 
 
 def _parts(text):
@@ -59,10 +66,11 @@ def _parts(text):
             continue
         values = frozenset(quantities(part)) if NUMBER.search(part) else frozenset()
         money = any(unit.split("/")[0] in MONEY for unit, _ in values)
-        words = terms(part) | (_PRICE if money else set())
+        words = terms(part)
         if words:
             yield Part(words, tuple(TOKEN.findall(normalized(part))), bool(_TIME.search(part)),
-                       bool(_CONDITION.search(part)), values)
+                       bool(_CONDITION.search(part)), values, terms(NUMBER.sub(" ", part)) if money else None,
+                       bool(NEGATION.search(part)))
 
 
 def _context(row):
@@ -218,13 +226,13 @@ def _witnesses(facet, pairs, *, corroborate):
     for proposals, citations in pairs:
         for key, context, parts in citations:
             for proposal in proposals:
-                if not facet.subject <= proposal.words | context:
+                if not proposal.about(facet, context):
                     continue
                 direct = proposal.answers(facet, context)
                 if not direct and not corroborate:
                     continue
                 for part in parts:
-                    if not facet.subject <= part.words | context:
+                    if not part.about(facet, context):
                         continue
                     overlap = (proposal.words & part.words) - facet.subject - facet.predicate - _WEAK
                     if not overlap:
