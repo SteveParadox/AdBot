@@ -108,5 +108,29 @@
         "missed_valid": 1
       }
     }
+  },
+  "regression_checks": {
+    "before": {
+      "revision": "e522677aeef9838d43cce9cf86eee2ea73a55ad8",
+      "test_attributed_measurements.py": {
+        "cases": 33,
+        "passed": 16
+      },
+      "test_qualified_measurements.py": {
+        "cases": 17,
+        "passed": 7
+      }
+    },
+    "after": {
+      "revision": "b33f69c7e7781cbb6713f3ac37c9fb9b53bc2cb4",
+      "test_attributed_measurements.py": {
+        "cases": 33,
+        "passed": 33
+      },
+      "test_qualified_measurements.py": {
+        "cases": 17,
+        "passed": 17
+      }
+    }
   }
 }
