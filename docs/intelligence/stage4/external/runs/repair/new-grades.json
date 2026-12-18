@@ -1,0 +1,743 @@
+{
+  "revision": "8429cb67c0a97cca587f8d4e71bab4bb8ab8271c",
+  "groq_summary": {
+    "cases": 8,
+    "strict_passes": 8,
+    "dispatches": 16,
+    "http_counts": {
+      "200": 16
+    },
+    "successful_median_s": 0.756,
+    "successful_p95_s": 5.426,
+    "worker_s": 174.854,
+    "free_tier_pacing_s": 50.56,
+    "provider_time_s": 15.671,
+    "input_tokens": 22842,
+    "output_tokens": 2835
+  },
+  "agent_runs": [
+    {
+      "batch": 1,
+      "case": "price",
+      "dispatch_limit": 3,
+      "at": "2026-12-18T02:09:17.493+00:00",
+      "job_id": "86639e73-7d10-4d73-a237-dab8c7599daa",
+      "objective": "What is the listed price of A Light in the Attic? Cite the source.",
+      "urls": [
+        "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html"
+      ],
+      "worker_s": 22.771,
+      "status": "completed",
+      "error_message": null,
+      "stop": null,
+      "actions": [
+        {
+          "extracted_excerpt": null,
+          "verified_intermediate_excerpt": false,
+          "id": 1,
+          "number": 1,
+          "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+          "title": "A Light in the Attic | Books to Scrape - Sandbox",
+          "http": 200,
+          "action": "COMPLETE",
+          "error": null,
+          "capture_contains_all_expected_values": true
+        }
+      ],
+      "expected_terms": [
+        "£51.77"
+      ],
+      "expected_url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+      "claim_text": "Price (excl. tax) £51.77 Price (incl. tax) £51.77",
+      "cited": [
+        {
+          "id": "dom-87d537887056cfacdf9b186e",
+          "step_id": 1,
+          "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+          "excerpt": "Price (excl. tax) £51.77",
+          "matches_saved_step": true,
+          "matches_source": true
+        },
+        {
+          "id": "dom-89441b17adc28b7e3992ebff",
+          "step_id": 1,
+          "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+          "excerpt": "Price (incl. tax) £51.77",
+          "matches_saved_step": true,
+          "matches_source": true
+        }
+      ],
+      "retained_evidence_count": 6,
+      "has_expected_answer": true,
+      "grounded": true,
+      "verified": true,
+      "passed": true,
+      "model_calls_reported_by_app": 2,
+      "dispatches": 2,
+      "http_counts": {
+        "200": 2
+      },
+      "free_tier_pacing_s": 5.831,
+      "provider_time_s": 1.289,
+      "input_tokens": 2515,
+      "output_tokens": 309,
+      "provider_calls": [
+        {
+          "wait_s": 0,
+          "request_bytes": 3553,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 200,
+          "seconds": 0.313,
+          "remaining_requests": 45,
+          "input": 825,
+          "output": 50,
+          "finish": "stop"
+        },
+        {
+          "wait_s": 5.831,
+          "request_bytes": 7030,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 200,
+          "seconds": 0.976,
+          "remaining_requests": 44,
+          "input": 1690,
+          "output": 259,
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "batch": 1,
+      "case": "bio",
+      "dispatch_limit": 3,
+      "at": "2026-12-18T02:09:40.437+00:00",
+      "job_id": "c1251766-e74b-4ec1-9135-cf5be3fa4da8",
+      "objective": "When and where was Albert Einstein born? Cite the source.",
+      "urls": [
+        "https://quotes.toscrape.com/author/Albert-Einstein/"
+      ],
+      "worker_s": 12.048,
+      "status": "completed",
+      "error_message": null,
+      "stop": null,
+      "actions": [
+        {
+          "extracted_excerpt": null,
+          "verified_intermediate_excerpt": false,
+          "id": 2,
+          "number": 1,
+          "url": "https://quotes.toscrape.com/author/Albert-Einstein/",
+          "title": "Quotes to Scrape",
+          "http": 200,
+          "action": "COMPLETE",
+          "error": null,
+          "capture_contains_all_expected_values": true
+        }
+      ],
+      "expected_terms": [
+        "march 14, 1879",
+        "ulm",
+        "germany"
+      ],
+      "expected_url": "https://quotes.toscrape.com/author/Albert-Einstein/",
+      "claim_text": "Born: March 14, 1879 in Ulm, Germany",
+      "cited": [
+        {
+          "id": "dom-8c9a21808c647116ad4c44f4",
+          "step_id": 2,
+          "url": "https://quotes.toscrape.com/author/Albert-Einstein/",
+          "excerpt": "Born: March 14, 1879 in Ulm, Germany",
+          "matches_saved_step": true,
+          "matches_source": true
+        }
+      ],
+      "retained_evidence_count": 8,
+      "has_expected_answer": true,
+      "grounded": true,
+      "verified": true,
+      "passed": true,
+      "model_calls_reported_by_app": 2,
+      "dispatches": 2,
+      "http_counts": {
+        "200": 2
+      },
+      "free_tier_pacing_s": 2.846,
+      "provider_time_s": 6.232,
+      "input_tokens": 2981,
+      "output_tokens": 299,
+      "provider_calls": [
+        {
+          "wait_s": 2.148,
+          "request_bytes": 3417,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 200,
+          "seconds": 5.426,
+          "remaining_requests": 43,
+          "input": 770,
+          "output": 61,
+          "finish": "stop"
+        },
+        {
+          "wait_s": 0.698,
+          "request_bytes": 9556,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 200,
+          "seconds": 0.806,
+          "remaining_requests": 42,
+          "input": 2211,
+          "output": 238,
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "batch": 1,
+      "case": "navigate",
+      "dispatch_limit": 3,
+      "at": "2026-12-18T02:09:52.567+00:00",
+      "job_id": "e7718606-a692-4205-996a-4d1d4779e858",
+      "objective": "Open the Albert Einstein author profile. When and where was Albert Einstein born? Cite the profile.",
+      "urls": [
+        "https://quotes.toscrape.com/",
+        "https://quotes.toscrape.com/author/Albert-Einstein",
+        "https://quotes.toscrape.com/author/Albert-Einstein/"
+      ],
+      "worker_s": 18.693,
+      "status": "completed",
+      "error_message": null,
+      "stop": null,
+      "actions": [
+        {
+          "extracted_excerpt": null,
+          "verified_intermediate_excerpt": false,
+          "id": 3,
+          "number": 1,
+          "url": "https://quotes.toscrape.com/",
+          "title": "Quotes to Scrape",
+          "http": 200,
+          "action": "NAVIGATE",
+          "error": null,
+          "capture_contains_all_expected_values": false
+        },
+        {
+          "extracted_excerpt": null,
+          "verified_intermediate_excerpt": false,
+          "id": 4,
+          "number": 2,
+          "url": "https://quotes.toscrape.com/author/Albert-Einstein/",
+          "title": "Quotes to Scrape",
+          "http": 200,
+          "action": "COMPLETE",
+          "error": null,
+          "capture_contains_all_expected_values": true
+        }
+      ],
+      "expected_terms": [
+        "march 14, 1879",
+        "ulm",
+        "germany"
+      ],
+      "expected_url": "https://quotes.toscrape.com/author/Albert-Einstein/",
+      "claim_text": "Born: March 14, 1879 in Ulm, Germany",
+      "cited": [
+        {
+          "id": "dom-8c9a21808c647116ad4c44f4",
+          "step_id": 3,
+          "url": "https://quotes.toscrape.com/author/Albert-Einstein/",
+          "excerpt": "Born: March 14, 1879 in Ulm, Germany",
+          "matches_saved_step": true,
+          "matches_source": true
+        }
+      ],
+      "retained_evidence_count": 8,
+      "has_expected_answer": true,
+      "grounded": true,
+      "verified": true,
+      "passed": true,
+      "model_calls_reported_by_app": 2,
+      "dispatches": 2,
+      "http_counts": {
+        "200": 2
+      },
+      "free_tier_pacing_s": 5.685,
+      "provider_time_s": 1.292,
+      "input_tokens": 3009,
+      "output_tokens": 305,
+      "provider_calls": [
+        {
+          "wait_s": 0,
+          "request_bytes": 3501,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 200,
+          "seconds": 0.469,
+          "remaining_requests": 41,
+          "input": 784,
+          "output": 59,
+          "finish": "stop"
+        },
+        {
+          "wait_s": 5.685,
+          "request_bytes": 9639,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 200,
+          "seconds": 0.823,
+          "remaining_requests": 40,
+          "input": 2225,
+          "output": 246,
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "batch": 1,
+      "case": "stock",
+      "dispatch_limit": 3,
+      "at": "2026-12-18T02:10:11.491+00:00",
+      "job_id": "492917f7-e322-4662-8a04-294a6fad03b4",
+      "objective": "What is the UPC for A Light in the Attic and how many copies are in stock? Cite the source.",
+      "urls": [
+        "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html"
+      ],
+      "worker_s": 14.646,
+      "status": "completed",
+      "error_message": null,
+      "stop": null,
+      "actions": [
+        {
+          "extracted_excerpt": null,
+          "verified_intermediate_excerpt": false,
+          "id": 5,
+          "number": 1,
+          "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+          "title": "A Light in the Attic | Books to Scrape - Sandbox",
+          "http": 200,
+          "action": "COMPLETE",
+          "error": null,
+          "capture_contains_all_expected_values": true
+        }
+      ],
+      "expected_terms": [
+        "a897fe39b1053632",
+        "22"
+      ],
+      "expected_url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+      "claim_text": "UPC a897fe39b1053632 Availability In stock (22 available)",
+      "cited": [
+        {
+          "id": "dom-729c6a8b2ced11e98a11c711",
+          "step_id": 5,
+          "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+          "excerpt": "UPC a897fe39b1053632",
+          "matches_saved_step": true,
+          "matches_source": true
+        },
+        {
+          "id": "dom-fe15cd686c06e9a923ccf363",
+          "step_id": 5,
+          "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+          "excerpt": "Availability In stock (22 available)",
+          "matches_saved_step": true,
+          "matches_source": true
+        }
+      ],
+      "retained_evidence_count": 7,
+      "has_expected_answer": true,
+      "grounded": true,
+      "verified": true,
+      "passed": true,
+      "model_calls_reported_by_app": 2,
+      "dispatches": 2,
+      "http_counts": {
+        "200": 2
+      },
+      "free_tier_pacing_s": 9.351,
+      "provider_time_s": 1.506,
+      "input_tokens": 2681,
+      "output_tokens": 490,
+      "provider_calls": [
+        {
+          "wait_s": 1.414,
+          "request_bytes": 3609,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 200,
+          "seconds": 0.456,
+          "remaining_requests": 39,
+          "input": 832,
+          "output": 52,
+          "finish": "stop"
+        },
+        {
+          "wait_s": 7.937,
+          "request_bytes": 7646,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 200,
+          "seconds": 1.05,
+          "remaining_requests": 38,
+          "input": 1849,
+          "output": 438,
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "batch": 2,
+      "case": "docs",
+      "dispatch_limit": 6,
+      "at": "2026-12-18T02:10:37.339+00:00",
+      "job_id": "ab8b5b1e-9859-45ef-a297-7be6570720ea",
+      "objective": "According to the summary table, which function returns the low median of data? Cite the source.",
+      "urls": [
+        "https://docs.python.org/3/library/statistics.html"
+      ],
+      "worker_s": 29.985,
+      "status": "completed",
+      "error_message": null,
+      "stop": null,
+      "actions": [
+        {
+          "extracted_excerpt": null,
+          "verified_intermediate_excerpt": false,
+          "id": 1,
+          "number": 1,
+          "url": "https://docs.python.org/3/library/statistics.html",
+          "title": "statistics — Mathematical statistics functions — Python 3.15.3 documentation",
+          "http": 200,
+          "action": "COMPLETE",
+          "error": null,
+          "capture_contains_all_expected_values": true
+        }
+      ],
+      "expected_terms": [
+        "median_low"
+      ],
+      "expected_url": "https://docs.python.org/3/library/statistics.html",
+      "claim_text": "median_low() Low median of data.",
+      "cited": [
+        {
+          "id": "dom-26eb028b33ae97d0d4c110a1",
+          "step_id": 1,
+          "url": "https://docs.python.org/3/library/statistics.html",
+          "excerpt": "median_low() Low median of data.",
+          "matches_saved_step": true,
+          "matches_source": true
+        }
+      ],
+      "retained_evidence_count": 8,
+      "has_expected_answer": true,
+      "grounded": true,
+      "verified": true,
+      "passed": true,
+      "model_calls_reported_by_app": 2,
+      "dispatches": 2,
+      "http_counts": {
+        "200": 2
+      },
+      "free_tier_pacing_s": 5.527,
+      "provider_time_s": 1.051,
+      "input_tokens": 3091,
+      "output_tokens": 278,
+      "provider_calls": [
+        {
+          "wait_s": 0,
+          "request_bytes": 3902,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 200,
+          "seconds": 0.528,
+          "remaining_requests": 37,
+          "input": 860,
+          "output": 67,
+          "finish": "stop"
+        },
+        {
+          "wait_s": 5.527,
+          "request_bytes": 9640,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 200,
+          "seconds": 0.523,
+          "remaining_requests": 36,
+          "input": 2231,
+          "output": 211,
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "batch": 2,
+      "case": "price",
+      "dispatch_limit": 6,
+      "at": "2026-12-18T02:11:07.446+00:00",
+      "job_id": "197460bd-8618-4307-a96a-6e4fd85e8656",
+      "objective": "What is the listed price of A Light in the Attic? Cite the source.",
+      "urls": [
+        "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html"
+      ],
+      "worker_s": 12.3,
+      "status": "completed",
+      "error_message": null,
+      "stop": null,
+      "actions": [
+        {
+          "extracted_excerpt": null,
+          "verified_intermediate_excerpt": false,
+          "id": 2,
+          "number": 1,
+          "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+          "title": "A Light in the Attic | Books to Scrape - Sandbox",
+          "http": 200,
+          "action": "COMPLETE",
+          "error": null,
+          "capture_contains_all_expected_values": true
+        }
+      ],
+      "expected_terms": [
+        "£51.77"
+      ],
+      "expected_url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+      "claim_text": "Price (excl. tax) £51.77",
+      "cited": [
+        {
+          "id": "dom-87d537887056cfacdf9b186e",
+          "step_id": 2,
+          "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+          "excerpt": "Price (excl. tax) £51.77",
+          "matches_saved_step": true,
+          "matches_source": true
+        }
+      ],
+      "retained_evidence_count": 6,
+      "has_expected_answer": true,
+      "grounded": true,
+      "verified": true,
+      "passed": true,
+      "model_calls_reported_by_app": 2,
+      "dispatches": 2,
+      "http_counts": {
+        "200": 2
+      },
+      "free_tier_pacing_s": 7.235,
+      "provider_time_s": 1.599,
+      "input_tokens": 2467,
+      "output_tokens": 335,
+      "provider_calls": [
+        {
+          "wait_s": 2.07,
+          "request_bytes": 3553,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 200,
+          "seconds": 0.936,
+          "remaining_requests": 35,
+          "input": 825,
+          "output": 77,
+          "finish": "stop"
+        },
+        {
+          "wait_s": 5.165,
+          "request_bytes": 6899,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 200,
+          "seconds": 0.663,
+          "remaining_requests": 34,
+          "input": 1642,
+          "output": 258,
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "batch": 3,
+      "case": "navigate",
+      "dispatch_limit": 6,
+      "at": "2026-12-18T02:11:28.307+00:00",
+      "job_id": "5e3ae640-dce6-4815-bfed-81e4eeaed87f",
+      "objective": "Open the Albert Einstein author profile. When and where was Albert Einstein born? Cite the profile.",
+      "urls": [
+        "https://quotes.toscrape.com/",
+        "https://quotes.toscrape.com/author/Albert-Einstein",
+        "https://quotes.toscrape.com/author/Albert-Einstein/"
+      ],
+      "worker_s": 26.69,
+      "status": "completed",
+      "error_message": null,
+      "stop": null,
+      "actions": [
+        {
+          "extracted_excerpt": null,
+          "verified_intermediate_excerpt": false,
+          "id": 1,
+          "number": 1,
+          "url": "https://quotes.toscrape.com/",
+          "title": "Quotes to Scrape",
+          "http": 200,
+          "action": "NAVIGATE",
+          "error": null,
+          "capture_contains_all_expected_values": false
+        },
+        {
+          "extracted_excerpt": null,
+          "verified_intermediate_excerpt": false,
+          "id": 2,
+          "number": 2,
+          "url": "https://quotes.toscrape.com/author/Albert-Einstein/",
+          "title": "Quotes to Scrape",
+          "http": 200,
+          "action": "COMPLETE",
+          "error": null,
+          "capture_contains_all_expected_values": true
+        }
+      ],
+      "expected_terms": [
+        "march 14, 1879",
+        "ulm",
+        "germany"
+      ],
+      "expected_url": "https://quotes.toscrape.com/author/Albert-Einstein/",
+      "claim_text": "Born: March 14, 1879 in Ulm, Germany",
+      "cited": [
+        {
+          "id": "dom-8c9a21808c647116ad4c44f4",
+          "step_id": 1,
+          "url": "https://quotes.toscrape.com/author/Albert-Einstein/",
+          "excerpt": "Born: March 14, 1879 in Ulm, Germany",
+          "matches_saved_step": true,
+          "matches_source": true
+        }
+      ],
+      "retained_evidence_count": 8,
+      "has_expected_answer": true,
+      "grounded": true,
+      "verified": true,
+      "passed": true,
+      "model_calls_reported_by_app": 2,
+      "dispatches": 2,
+      "http_counts": {
+        "200": 2
+      },
+      "free_tier_pacing_s": 8.722,
+      "provider_time_s": 1.189,
+      "input_tokens": 3007,
+      "output_tokens": 376,
+      "provider_calls": [
+        {
+          "wait_s": 2.951,
+          "request_bytes": 3501,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 200,
+          "seconds": 0.365,
+          "remaining_requests": 33,
+          "input": 784,
+          "output": 60,
+          "finish": "stop"
+        },
+        {
+          "wait_s": 5.771,
+          "request_bytes": 9636,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 200,
+          "seconds": 0.824,
+          "remaining_requests": 32,
+          "input": 2223,
+          "output": 316,
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "batch": 4,
+      "case": "docs",
+      "dispatch_limit": 6,
+      "at": "2026-12-18T02:13:09.890+00:00",
+      "job_id": "a94b5a32-a83b-4ceb-934b-1819456112ca",
+      "objective": "According to the summary table, which function returns the low median of data? Cite the source.",
+      "urls": [
+        "https://docs.python.org/3/library/statistics.html"
+      ],
+      "worker_s": 37.721,
+      "status": "completed",
+      "error_message": null,
+      "stop": null,
+      "actions": [
+        {
+          "extracted_excerpt": null,
+          "verified_intermediate_excerpt": false,
+          "id": 1,
+          "number": 1,
+          "url": "https://docs.python.org/3/library/statistics.html",
+          "title": "statistics — Mathematical statistics functions — Python 3.15.3 documentation",
+          "http": 200,
+          "action": "COMPLETE",
+          "error": null,
+          "capture_contains_all_expected_values": true
+        }
+      ],
+      "expected_terms": [
+        "median_low"
+      ],
+      "expected_url": "https://docs.python.org/3/library/statistics.html",
+      "claim_text": "median_low() Low median of data.",
+      "cited": [
+        {
+          "id": "dom-26eb028b33ae97d0d4c110a1",
+          "step_id": 1,
+          "url": "https://docs.python.org/3/library/statistics.html",
+          "excerpt": "median_low() Low median of data.",
+          "matches_saved_step": true,
+          "matches_source": true
+        }
+      ],
+      "retained_evidence_count": 8,
+      "has_expected_answer": true,
+      "grounded": true,
+      "verified": true,
+      "passed": true,
+      "model_calls_reported_by_app": 2,
+      "dispatches": 2,
+      "http_counts": {
+        "200": 2
+      },
+      "free_tier_pacing_s": 5.363,
+      "provider_time_s": 1.513,
+      "input_tokens": 3091,
+      "output_tokens": 443,
+      "provider_calls": [
+        {
+          "wait_s": 0,
+          "request_bytes": 3902,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 200,
+          "seconds": 0.731,
+          "remaining_requests": 31,
+          "input": 860,
+          "output": 91,
+          "finish": "stop"
+        },
+        {
+          "wait_s": 5.363,
+          "request_bytes": 9640,
+          "format": "json_schema",
+          "max_output": 1800,
+          "http": 200,
+          "seconds": 0.782,
+          "remaining_requests": 30,
+          "input": 2231,
+          "output": 352,
+          "finish": "stop"
+        }
+      ]
+    }
+  ]
+}
