@@ -8,7 +8,7 @@ import subprocess
 
 
 HERE = Path(__file__).resolve().parent
-SIZES = {"delivery": 23, "handoff": 20, "coordination": 8, "retention": 29}
+SIZES = {"delivery": 23, "handoff": 20, "coordination": 8, "retention": 29, "review_cycle": 8}
 
 
 def require(value, path):
