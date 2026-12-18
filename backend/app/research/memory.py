@@ -4,7 +4,8 @@ import re
 from decimal import Decimal
 
 from .evidence import country_from
-from .shopping import price_ceiling, price_revision, requirements
+from .offer_costs import pricing
+from .shopping import price_revision, requirements
 from .shopping_request import purchase_request
 from .search import terms
 
@@ -92,10 +93,17 @@ def relevant_turns(text, history):
 
 def user_slots(text, country):
     slots = {}
-    requested, budget = price_ceiling(text, country)
-    if requested:
+    terms = pricing(text, country)
+    if terms.requested:
+        budget = terms.upper
         slots["budget"] = [budget.currency, format(budget.value, "f")] if budget else None
         slots["budget_strict"] = budget.strict if budget else None
+        if not price_revision(text):
+            floor = terms.lower
+            slots["budget_floor"] = [floor.currency, format(floor.value, "f"), floor.strict] if floor else None
+            slots["budget_combined"] = terms.combined or None
+    if terms.freight:
+        slots["freight"] = terms.freight
     for key, op, target in requirements(text):
         slots.setdefault(key, []).append([op, format(target, "f")])
     for key, regex in (("gpu", GPU), ("category", CATEGORY), ("condition", CONDITION), ("workload", WORKLOAD)):
@@ -107,7 +115,7 @@ def user_slots(text, country):
         if re.search(rf"\b(?:remove|drop|ignore|no|without) (?:the |my )?{name}(?: (?:limit|requirement|constraint))?\b", text, re.I):
             slots[key] = None
             if key == "budget":
-                slots["budget_strict"] = None
+                slots.update(budget_strict=None, budget_floor=None, budget_combined=None)
     return slots
 
 
@@ -118,7 +126,12 @@ def constraint_text(slots):
     if slots.get("budget"):
         currency, limit = slots["budget"]
         relation = "under" if slots.get("budget_strict") else "budget"
-        parts.append(f"{relation} {currency} {limit}")
+        price = f"{relation} {currency} {limit}"
+        if floor := slots.get("budget_floor"):
+            price = f"{'above' if floor[2] else 'at least'} {floor[0]} {floor[1]} and {price}"
+        parts.append(price + (" in total" if slots.get("budget_combined") else ""))
+    if slots.get("freight"):
+        parts.append("with free shipping" if slots["freight"] == "free" else "including shipping")
     for key in ("RAM", "VRAM", "Storage"):
         for op, target in slots.get(key) or []:
             phrase = {"min": "at least", "max": "up to", "exact": "exactly"}[op]
@@ -209,8 +222,8 @@ def build_context(question, history, intent, mode):
     prior_country = old.get("country") if old else anchor.get("country")
     if prior_country and country != prior_country and "budget" not in updates:
         # Do not silently apply an old market's price limit to a new market.
-        slots.pop("budget", None)
-        slots.pop("budget_strict", None)
+        for key in ("budget", "budget_strict", "budget_floor", "budget_combined"):
+            slots.pop(key, None)
     for key, value in updates.items():
         if value is None:
             slots.pop(key, None)

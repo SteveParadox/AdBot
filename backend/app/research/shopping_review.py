@@ -1,15 +1,14 @@
 """Independent purchase evidence checks at initial ranking, resume and publication."""
 
 from collections import defaultdict
-from decimal import Decimal
 import json
 import re
 
 from .coverage import fact_audit
 from .evidence import _offer_url, citation_markdown, claim_supported, market_hint, rank_products, valid_reference
-from .graph import Observations, reconcile
-from .integrity import NUMBER
-from .measurement_frame import field_measurement
+from .graph import reconcile
+from .offer_costs import selected_total
+from .offer_observations import offer_conflicts, volatile
 from .ranking import supporting_lineages
 from .requirements import source_limit
 from .shopping import norm
@@ -51,6 +50,8 @@ def _bound(product, evidence, sources, country):
     # Expiry can redact volatile data. It cannot change an observed value or
     # promote an unknown market into an explicitly deliverable destination.
     redacted = product["offer_freshness"] == "stale_or_unknown"
+    if product.get("shipping_rate") != (None if redacted else offer.get("shippingRate")):
+        return False
     if any(product[k] != (None if redacted else offer.get(field))
            for k, field in (("price", "price"), ("currency", "priceCurrency"), ("availability", "availability"))):
         return False
@@ -65,6 +66,8 @@ def bound_inventory(products, evidence, sources, country, maximum):
     """Reject mismatches before a recovered or copied card can become a new witness."""
     try:
         return (isinstance(products, list) and len(products) <= maximum
+                and (not products or all(r.get("offer_observation", {}).get("volatile_fields") is True
+                                         for r in evidence.values() if r["kind"] == "quote" and volatile(r["quote"])))
                 and len({p["evidence_id"] for p in products}) == len(products)
                 and all(_bound(p, evidence, sources, country) for p in products))
     except (KeyError, TypeError, AttributeError, ValueError, RecursionError):
@@ -89,45 +92,24 @@ def _mentions(fact, product):
                if len(name) >= 2 and any(c.isalpha() for c in name))
 
 
-def _price_conflicts(products, evidence):
-    """Compare direct present-tense price statements only within the same page.
-
-    Different sellers can legitimately quote different amounts. The shared
-    measurement index also keeps currency, rate, qualifiers and negation.
-    Uncited observations can veto a claim but can never supply missing support.
-    """
-    pages = defaultdict(list)
-    for item in products:
-        amount = field_measurement(item["name"], "price", (item["currency"], Decimal(item["price"])))
-        if amount:
-            pages[item["source_id"]].append((item["evidence_id"], amount))
-    quotes = defaultdict(dict)
-    for identifier, row in evidence.items():
-        if row["source_id"] in pages and row["kind"] == "quote" and NUMBER.search(row["quote"]):
-            quotes[row["source_id"]][identifier] = row
-    conflicts = {}
-    for source, excerpts in quotes.items():
-        observations = Observations(excerpts)
-        for offer, amount in pages[source]:
-            if contrary := observations.contrary_measurement(amount):
-                conflicts[offer] = sorted(contrary)
-    return conflicts
-
-
 def reconcile_offers(claims, evidence, sources, products):
     """Keep disputed quotations as excerpts before rendering or learning from them."""
     cited = {i for claim in claims for i in claim["evidence"]}
-    priced = [p for p in products if p["price"] and p["evidence_id"] in evidence]
-    conflicts = {offer: ids for offer, ids in _price_conflicts(priced, evidence).items()
-                 if offer in cited or cited.intersection(ids)}
-    if not conflicts:
+    opposed = defaultdict(set)
+    issues = []
+    for offer, fields in offer_conflicts(products, evidence).items():
+        for kind, ids in fields.items():
+            if offer in cited or cited.intersection(ids):
+                opposed[offer].update(ids)
+                for key in ids:
+                    opposed[key].add(key)
+                issues.append({"reason": "offer_" + kind, "evidence": [offer, *ids]})
+    if not issues:
         return reconcile(claims, evidence, sources)
-
-    opposed = {i for ids in conflicts.values() for i in ids}
     pending = []
     demoted = 0
     for claim in claims:
-        references = {quote for i in claim["evidence"] for quote in conflicts.get(i, [i]) if quote in opposed}
+        references = {quote for i in claim["evidence"] for quote in opposed.get(i, ())}
         if not references or claim["kind"] == "excerpt":
             pending.append(claim)
             continue
@@ -136,18 +118,19 @@ def reconcile_offers(claims, evidence, sources, products):
             pending.append({"kind": "excerpt", "text": evidence[key]["quote"], "evidence": [key]})
 
     checked, graph, disputed, contextual = reconcile(pending, evidence, sources)
-    for offer, ids in conflicts.items():
-        graph["conflicts"].append({"reason": "offer_price", "evidence": [offer, *ids]})
-        source = evidence[offer]["source_id"]
+    for issue in issues:
+        graph["conflicts"].append(issue)
+        ids = issue["evidence"]
+        source = evidence[ids[0]]["source_id"]
         graph["publications"][source] = sources[source].get("published_at")
-        graph["observations"].update(dict.fromkeys([offer, *ids], source))
+        graph["observations"].update(dict.fromkeys(ids, source))
     return checked, graph, disputed + demoted, contextual
 
 
 def reviewed_offers(request, products, evidence):
     """Apply the same evidence standard to early stopping and final verification."""
     eligible = [p for p in products if request.eligible(p)]
-    conflicts = _price_conflicts(eligible, evidence)
+    conflicts = offer_conflicts(eligible, evidence)
     return [p for p in eligible if p["evidence_id"] not in conflicts], conflicts
 
 
@@ -189,7 +172,9 @@ def objective_checks(question, products, claims, evidence, sources):
             "unit": request.unit, "minimum": request.minimum, "maximum": request.maximum,
             "verified": len(selected), "shortfall": max(request.minimum - len(selected), 0),
             "evidence_ids": [p["evidence_id"] for p in selected],
-            "price_conflicts": conflicts,
+            "selected_total": selected_total(selected),
+            "price_conflicts": {key: fields["price"] for key, fields in conflicts.items() if "price" in fields},
+            "offer_conflicts": conflicts,
         },
     }
 
@@ -210,7 +195,7 @@ def current_review(runner):
         return False
     claims = result["claims"]
     disputed = {i for conflict in result["evidence_graph"]["conflicts"]
-                if conflict["reason"] == "offer_price" for i in conflict["evidence"]}
+                if conflict["reason"].startswith("offer_") for i in conflict["evidence"]}
     for claim in claims:
         ids = claim["evidence"]
         if not isinstance(ids, list) or not 1 <= len(ids) <= 4 or len(set(ids)) != len(ids):
@@ -226,7 +211,7 @@ def current_review(runner):
     return (expected == result["evidence_graph"]["objective_checks"]
             and verdict["shopping"] == expected["shopping"]
             and verdict["fact_requirements"] == expected["fact_requirements"]
-            and (not expected["shopping"]["price_conflicts"] or verdict["outcome"] == "unresolved")
+            and (not expected["shopping"]["offer_conflicts"] or verdict["outcome"] == "unresolved")
             and (not result["evidence_graph"]["conflicts"] or not verdict["complete"])
             and set(expected["missing"]) <= set(verdict["missing"])
             and not (verdict["complete"] and verdict["missing"]))

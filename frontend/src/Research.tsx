@@ -7,6 +7,7 @@ import remarkGfm from "remark-gfm";
 import { api, ApiError, type Collection, type Event } from "./api";
 import { subscribeEventStream, type StreamState } from "./useEventStream";
 import { ResearchSummary, ClaimReview, type ResearchChecks } from "./ResearchChecks";
+import { conflictLabel, offerReview, priceLimits, type Product } from "./offerReview";
 import "./research.css";
 
 const ROOT = "/research/v1";
@@ -24,15 +25,6 @@ type Source = {
   metadata?: { document_type?: string; page_count?: number; pages_examined?: number; extraction_truncated?: boolean; pages_with_text?: number[]; publication_provenance?: { status: string; observations: [string, string][] } };
 };
 type Evidence = { id: string; source_id: string; quote: string; location: string; retrieved_at: number; page?: number };
-type SuitabilityCheck = { requirement: string; observed: string | null; status: "met" | "not_met" | "unknown" };
-type Product = {
-  name: string; brand: string; model: string; retailer: string; price: string | null; currency: string | null;
-  availability: string | null; source_id: string; evidence_id: string; last_verified: number;
-  variant: Record<string, string>; specifications: Record<string, string>; within_budget: boolean | null;
-  geographic_match: string; warranty: string | null; shipping: string | null; review_summary: Record<string, string>;
-  extraction_method?: string; comparison_group?: string | null; comparable_sources?: number; budget_requested?: boolean;
-  suitability?: { status: "met" | "not_met" | "unknown" | "not_requested"; requirements: SuitabilityCheck[]; workload_hints: SuitabilityCheck[]; score: number };
-};
 type ResearchSubquestion = {
   id: string; question: string; status: "covered" | "partial" | "missing" | "conflicting";
   evidence: string[]; searches: number; used_in_answer: boolean;
@@ -100,38 +92,86 @@ function idempotencyHeaders(slot: {current: PendingMutation | null}, body: strin
   return {"Idempotency-Key": slot.current.key};
 }
 
-function ProductResults({ products, sources }: { products: Product[]; sources: Source[] }) {
+type ProductProps = {
+  products: Product[]; sources: Pick<Source, "id" | "retrieved_at" | "url">[];
+  result: ResearchChecks; confirmed: boolean;
+};
+
+function OfferPrice({ product, selected, disputed }: {product: Product; selected: boolean; disputed: boolean}) {
+  if (product.offer_freshness === "stale_or_unknown") return <>Price unavailable</>;
+  if (disputed) return <>Price disputed</>;
+  const cost = product.purchase_cost;
+  const price = product.price && product.currency ? product.currency + " " + product.price : "Price unverified";
+  return <>
+    {price}
+    {cost && (cost.amount == null || cost.status === "unknown" ? <small>Cost unverified</small> :
+      cost.freight != null && <small>+ {cost.currency} {cost.freight} delivery<br/>Total {cost.currency} {cost.amount}</small>)}
+    {selected && product.budget_requested && !cost?.combined && (
+      <small>Within budget{cost && <><br/>{priceLimits(cost)}</>}</small>
+    )}
+    {!selected && (cost?.status === "not_met" ? <small>Cost criteria unmet</small> :
+      product.within_budget === false ? <small>Above budget</small> :
+      product.budget_requested && !cost && product.within_budget == null ? <small>Budget fit unverified</small> : null)}
+  </>;
+}
+
+export function ProductResults({products, sources, result, confirmed}: ProductProps) {
   if (!products.length) return null;
   const labels: Record<string, string> = {domain_hint: "Country domain", currency_hint: "Local currency", explicit: "Ships to market"};
+  const {selection, rows} = offerReview(products, sources, result, confirmed);
+  const total = selection?.selected_total;
   return <section className="research-products" aria-label="Product comparison">
     <h4>Product comparison</h4>
-    <div className="research-table"><table>
-      <thead><tr><th>Product</th><th>Retailer</th><th>Price</th><th>Availability</th><th>Requirement fit</th><th>Verified</th></tr></thead>
-      <tbody>{products.map((product, index) => <tr key={product.evidence_id}>
-        <th scope="row"><SourceLink href={sources.find(s => s.id === product.source_id)?.url || ""}>{index + 1}. {product.name}</SourceLink>
-          <small>{[product.model, ...Object.values(product.variant)].filter(Boolean).join(" · ")}</small>
-        </th>
-        <td>{product.retailer}<small>{labels[product.geographic_match] || ""}</small></td>
-        <td>{product.price ? `${product.currency} ${product.price}` : "Unverified"}
-          {product.within_budget != null ? <small>{product.within_budget ? "Within budget" : "Above budget"}</small> :
-            product.budget_requested ? <small>Budget fit unverified</small> : null}</td>
-        <td>{product.availability || "Unverified"}</td>
-        <td>{product.suitability?.status === "met" ? "Observed requirements met" : product.suitability?.status === "not_met" ? "Does not meet requirements" : product.suitability?.status === "unknown" ? "Specifications incomplete" : "No explicit specification constraints"}
-          {(product.comparable_sources || 0) > 1 && <small>Matching identifier/configuration at {product.comparable_sources} retailer domains</small>}</td>
-        <td>{readDate(product.last_verified)}</td>
-      </tr>)}</tbody>
+    {selection ? <div className="research-selection">
+      <span><strong>{selection.verified} {selection.verified === 1 ? selection.unit.slice(0, -1) : selection.unit} selected</strong>
+        {" · "}Minimum {selection.minimum}{selection.maximum != null && <> · Maximum {selection.maximum}</>}
+        {selection.shortfall > 0 && <strong className="research-disputed"> · {selection.shortfall} more needed</strong>}
+      </span>
+      {total && <span>{selection.shortfall ? "Partial subtotal" : "Selected subtotal"}{" "}
+        <strong>{total.currency} {total.amount}</strong> · Order limit {priceLimits(total)}</span>}
+    </div> : <p className="research-partial">Selection unverified. Listings show retailer observations only.</p>}
+    <div className="research-table" role="group" aria-label="Offer table, scroll horizontally" tabIndex={0}><table>
+      <thead><tr>{["Product", "Listed price", "Review", "Reported availability", "Retailer", "Observed"].map(title =>
+        <th key={title} scope="col">{title}</th>)}</tr></thead>
+      <tbody>{rows.map(({product, disputes, selected}, index) => {
+        const stale = product.offer_freshness === "stale_or_unknown";
+        const fit = product.suitability?.status;
+        return <tr key={product.evidence_id + index}>
+          <th scope="row"><SourceLink href={sources.find(s => s.id === product.source_id)?.url || ""}>{index + 1}. {product.name}</SourceLink>
+            <small>{[product.model, ...Object.entries(product.variant).filter(([key]) =>
+              key !== "condition" || !disputes.length).map(([, value]) => value)].filter(Boolean).join(" · ")}</small>
+            {disputes.map((issue, i) => <span className="research-disputed" key={i}>{conflictLabel(issue.reason)}</span>)}
+          </th>
+          <td><OfferPrice product={product} selected={selected} disputed={disputes.some(d => d.reason === "offer_price")}/></td>
+          <td>{disputes.length ? "Excluded from count" : stale ? "Observation expired or unavailable" :
+            selected ? <><strong>Selected at review</strong>{fit === "met" && <small>Observed requirements met</small>}</> :
+            fit === "not_met" ? "Requirements unmet" : fit === "unknown" ? "Specifications incomplete" :
+            selection ? "Outside selection" : "Unverified"}
+            {(product.comparable_sources || 0) > 1 && <small>Matching identifier/configuration at {product.comparable_sources} retailer domains</small>}</td>
+          <td>{stale ? "Unknown" : disputes.some(d => d.reason === "offer_availability") ? "Disputed" : product.availability || "Unknown"}</td>
+          <td>{product.retailer}<small>{labels[product.geographic_match] || ""}</small></td>
+          <td>{readDate(product.offer_observed_at ?? product.last_verified)}</td>
+        </tr>;
+      })}</tbody>
     </table></div>
-    <p>Prices are retailer observations, not guaranteed checkout totals. Different currencies are not directly compared. Workload hints are not compatibility or performance guarantees.</p>
-    <ul className="research-product-cards">{products.map(p => <li key={p.evidence_id}>
-      <details><summary>{p.name}</summary>
-        <dl>{Object.entries({ Brand: p.brand, Model: p.model, Condition: p.variant.condition, Extraction: p.extraction_method === "dom" ? "Observed product page" : p.extraction_method === "json-ld" ? "Retailer structured metadata" : undefined, Warranty: p.warranty, Shipping: p.shipping,
-          Rating: p.review_summary.ratingValue, Reviews: p.review_summary.reviewCount || p.review_summary.ratingCount,
-          ...p.specifications }).filter(([, value]) => value).map(([label, value]) =>
+    <p>Prices and availability reflect the retailer’s listing at observation time. Confirm checkout terms with the seller. Compare amounts only within the same currency.</p>
+    <ul className="research-product-cards">{rows.map(({product: p, disputes, selected}, index) =>
+      <li key={p.evidence_id + index}><details>
+        <summary>{index + 1}. {p.name}{disputes.length > 0 && " · Disputed"}</summary>
+        <p>{disputes.length ? "Disputed retailer data. Check the opposing passages under Sources and evidence." : "Retailer data"}</p>
+        <dl>{Object.entries({ Brand: p.brand, Model: p.model, Condition: p.variant.condition,
+          Extraction: p.extraction_method === "dom" ? "Observed product page" : p.extraction_method === "json-ld" ? "Retailer structured metadata" : undefined,
+          Warranty: p.warranty, Rating: p.review_summary.ratingValue, Reviews: p.review_summary.reviewCount || p.review_summary.ratingCount,
+          ...(p.offer_freshness !== "stale_or_unknown" && { Shipping: p.shipping,
+            "Listed price": p.price && p.currency && p.currency + " " + p.price, "Reported availability": p.availability }),
+        }).filter(([, value]) => value).map(([label, value]) =>
           <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-        {!!p.suitability?.requirements.length && <ul>{p.suitability.requirements.map((check, i) => <li key={i}>{check.requirement}: {check.observed || "Not established"} ({check.status.replace("_", " ")})</li>)}</ul>}
-        {!!p.suitability?.workload_hints.length && <><p>Workload heuristics:</p><ul>{p.suitability.workload_hints.map((check, i) => <li key={i}>{check.requirement}: {check.observed || "Not established"} ({check.status.replace("_", " ")})</li>)}</ul></>}
-      </details>
-    </li>)}</ul>
+        {!!Object.keys(p.specifications).length && <><p>Retailer specifications</p>
+          <dl>{Object.entries(p.specifications).map(([label, value]) =>
+            <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></>}
+        {!!p.suitability?.requirements.length && <ul>{p.suitability.requirements.map((check, i) => <li key={i}>{check.requirement} · {check.observed || "Not established"}{selected && " (" + check.status.replace("_", " ") + ")"}</li>)}</ul>}
+        {!!p.suitability?.workload_hints.length && <><p>Workload estimates</p><ul>{p.suitability.workload_hints.map((check, i) => <li key={i}>{check.requirement} · {check.observed || "Not established"}{selected && " (" + check.status.replace("_", " ") + ")"}</li>)}</ul></>}
+      </details></li>)}</ul>
   </section>;
 }
 
@@ -193,7 +233,8 @@ function Answer({ task, token, onRetry, retryDisabled }: {task: Task; token: str
           {" · "}{q.searches} targeted {q.searches === 1 ? "query" : "queries"}</p>
       </li>)}</ul>
     </details>}
-    <ProductResults products={products} sources={sources} />
+    <ProductResults products={products} sources={sources} result={task.result}
+      confirmed={task.status === "completed" && task.mode === "shopping"} />
     {!!sources.length && <details className="research-sources" onToggle={event => setOpen(event.currentTarget.open)}>
       <summary>Sources and evidence ({sources.length})</summary>
       {evidenceError && <p role="alert">{evidenceError}</p>}

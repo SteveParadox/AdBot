@@ -282,10 +282,16 @@ def product_fields(product, origin="json-ld"):
     specs = product.get("additionalProperty", [])
     if isinstance(specs, dict):
         specs = [specs]
-    result["specs"] = {
-        clean(spec.get("name"), 80): clean(spec.get("value"), 160)
-        for spec in (specs[:16] if isinstance(specs, list) else []) if isinstance(spec, dict) and clean(spec.get("name"), 80)
-    }
+    result["specs"] = {}
+    for spec in specs[:16] if isinstance(specs, list) else []:
+        if not isinstance(spec, dict) or not (key := clean(spec.get("name"), 80)):
+            continue
+        value, unit = clean(spec.get("value"), 160), clean(spec.get("unitText"), 24)
+        if unit and re.fullmatch(r"\d+(?:\.\d+)?", value):
+            value = f"{value} {unit}"
+        if key in result["specs"] and result["specs"][key] != value:
+            value = ""  # Conflicting fields cannot be resolved by document order.
+        result["specs"][key] = value
     offers = product.get("offers") or []
     if isinstance(offers, dict):
         offers = offers.get("offers", []) if offers.get("@type") == "AggregateOffer" else [offers]
@@ -305,6 +311,16 @@ def product_fields(product, origin="json-ld"):
             item["shipping"] = clean(shipping.get("name") or shipping.get("description"), 160)
             region = shipping.get("shippingDestination")
             item["country"] = clean(region.get("addressCountry"), 2).upper() if isinstance(region, dict) else ""
+            rate = shipping.get("shippingRate")
+            if isinstance(rate, dict):
+                # A tiered, location-dependent or variable rate is not a fixed charge.
+                limited = (any(k in rate for k in ("minValue", "maxValue", "eligibleTransactionVolume"))
+                           or any(k in shipping for k in ("doesNotShip", "eligibleTransactionVolume"))
+                           or isinstance(region, dict) and any(k in region for k in ("addressRegion", "postalCode")))
+                item["shippingRate"] = {
+                    "value": "" if limited else clean(rate.get("value"), 40),
+                    "currency": clean(rate.get("currency"), 10).upper(),
+                }
         result["offers"].append(item)
     return result
 
