@@ -21,6 +21,7 @@ _NOT_CURRENT = signals._pattern(
     r"was|were|pending|under (?:development|discussion)|coming|to be (?:decided|confirmed|agreed)"
 )
 _INDEFINITE = re.compile(r"an? (?:[\w'’-]+ ){1,5}is ")
+_RELATIVE = re.compile(r" (?:that|which|who|whose|i|my|we|our|you|your|they|their|he|his|she|her) ")
 
 
 def _roots(text):
@@ -73,6 +74,12 @@ def _distinct_proposal(item, subject, reading, parts, requested):
         # Do not spend another pair of checks to reach the same outcome.
         if negative_only and reading.pending:
             return None
+        if negative_only and (relative := _RELATIVE.search(subject)):
+            # A stated head with a missing relative clause can be the
+            # right offer. Neither direction is justified by the gap.
+            head = _roots(subject[:relative.start()])
+            if head and head <= terms:
+                return None
         return now, (statement if terms & sought else present), negative_only
     return None
 

@@ -50,7 +50,12 @@ def preparations(backend, root):
     codes = {}
     for panel, item, _ in release(root):
         decision = m.prepare(item)
-        code = digest(asdict(decision) if is_dataclass(decision) else decision)
+        payload = asdict(decision) if is_dataclass(decision) else decision
+        # An older review has no confirmation restriction. Include the
+        # newly introduced veto only for reviews that actually request it.
+        if payload.get("confirmation_only") is False:
+            del payload["confirmation_only"]
+        code = digest(payload)
         key = panel + "/" + item["id"]
         assert key not in codes
         codes[key] = code
