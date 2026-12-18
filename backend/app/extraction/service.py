@@ -9,9 +9,10 @@ from ..concurrency import database_call
 from ..db import Dataset, ExtractionSchema, ExtractionRun, transaction
 from ..jobs import owned_job
 from ..public_urls import redact_url, sensitive_url
-from .engine import capture, digest, process_record
+from .engine import capture, digest, normalize_record
 from .persistence import issue, save_page
 from .privacy import PrivateObservation, private_text, public_evidence, require_public
+from .schemas import SchemaDefinition
 
 
 def snapshot(session, job, dataset_id):
@@ -205,10 +206,15 @@ async def _capture_windows(runner, page, definition, options, required, limited=
     source = page.url
     if sensitive_url(source):
         raise PrivateObservation()
+    # Own one validated schema for the whole capture, including recycled
+    # windows. DOM and model projections cannot change the normalizer.
+    schema = SchemaDefinition.model_validate(definition)
+    definition = schema.model_dump()
     container = options.get("scroll_container")
     surface = page.locator(container) if container and scrolls else None
     seen = set()
-    ai = options["ai_fallback"] or any(rule["method"] == "ai" for rule in definition["fields"].values())
+    enrichable = [name for name, rule in schema.fields.items() if options["ai_fallback"] or rule.method == "ai"]
+    ai = bool(enrichable)
     for index in range(steps + 1):
         await runner.gate.wait()
         clicked = False
@@ -293,15 +299,14 @@ async def _capture_windows(runner, page, definition, options, required, limited=
                                     {"error": "Record exceeds transfer budget"})
                 continue
             try:
-                pending = [k for k, rule in definition["fields"].items()
-                           if raw.get(k) in (None, "") and (options["ai_fallback"] or rule["method"] == "ai")]
+                pending = [name for name in enrichable if raw.get(name) in (None, "")]
                 if pending:
                     raw = await enrich(runner, definition, raw, observed_text, options)
                     # A remaining gap after withholding evidence must not
                     # establish an exhaustive inventory or trigger removals.
                     if any(raw.get(k) in (None, "") for k in pending) and private_text(observed_text):
                         masked_gap = True
-                results.append(process_record(raw, definition, source))
+                results.append(normalize_record(raw, schema, source))
             except PrivateObservation:
                 private_count += 1
         reason = None
