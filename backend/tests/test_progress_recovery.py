@@ -121,7 +121,40 @@ def test_read_record_is_bounded_redacted_reusable_only_when_fresh_and_cannot_gra
     for target in [link, URL + "unavailable", "https://outside.invalid/path", URL + "start"]:
         memory["discovery_frontier"] = {target: {"score": 30, "url": target}}
         assert runner.discovery_alternative(page) is None
-    memory["discovery_frontier"] = {URL + "allowed": {"score": 30, "url": URL + "allowed"}}
+    memory["visited_urls"] = [page["url"]]
+    memory["discovery_frontier"] = {URL + "allowed": {"score": 30, "url": URL + "allowed",
+                                                    "observed_on": URL + "unvisited"}}
+    assert runner.discovery_alternative(page) is None
+    memory["discovery_frontier"][URL + "allowed"]["observed_on"] = page["url"]
     assert runner.discovery_alternative(page).url == URL + "allowed"
     runner.factual_destination = "Explicit source"
     assert runner.discovery_alternative(page) is None
+
+
+def test_response_error_content_cannot_supply_fresh_links_to_recover_a_missing_source():
+    runner = AgentRunner.__new__(AgentRunner)
+    runner.memory, runner.factual_lookup = task(), True
+    runner.objective = runner.memory["planning"]["specification"]["objective"]
+    runner.policy = Policy(["equipment.test"])
+    link = {"name": "Cedar Run Depth", "role": "link", "href": URL + "detail", "actionable": True}
+    page = {"url": URL, "elements": [link], "http_status": 404}
+    runner.remember_discovery(page)
+    assert runner.discovery_alternative(page) is None
+    runner.remember_discovery({**page, "http_status": 200})
+    assert runner.discovery_alternative(page).url == link["href"]
+
+
+@pytest.mark.parametrize("condition", ["only", "according", "denial", "dependent"])
+def test_no_automatic_transfer_for_source_limited_questions(condition):
+    memory = task()
+    spec = memory["planning"]["specification"]
+    if condition == "only":
+        spec["constraints"] = ["only use the survey page"]
+    if condition == "according":
+        spec["objective"] = "According to the survey, what is the depth of Cedar Run?"
+    if condition == "denial":
+        spec["constraints"] = ["never open an additional source"]
+    if condition == "dependent":
+        spec["success_criteria"] = ["Answer according to the written survey"]
+    record_read(memory, 1, URL + "start", {"http_status": 404})
+    assert not read_issue(memory, {}, 2, 2)
