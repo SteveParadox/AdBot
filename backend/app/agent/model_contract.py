@@ -178,6 +178,18 @@ def _blocked(value):
     }
 
 
+def _possible_charge(value, depth=0):
+    """Only explicit zero counters can rule out spend in a usage record."""
+    if type(value) is int:
+        return value != 0
+    # Unknown structure or unexpectedly deep details cannot prove a refund.
+    if depth >= 4 or not isinstance(value, (dict, tuple)):
+        return True
+    # The metadata recovery parser keeps repeated keys in an ordered tuple.
+    items = value.items() if isinstance(value, dict) else value
+    return any(_possible_charge(counter, depth + 1) for _, counter in items)
+
+
 def _generated(value):
     for item in chain((value,), _fields(value, "error")):
         if any(code in ("tool_use_failed", "json_validate_failed") for code in _fields(item, "code")):
@@ -189,12 +201,15 @@ def _generated(value):
         # refund. They cannot supply a reported cost or prove a capability.
         if any(isinstance(choices, list) and choices for choices in _fields(item, "choices")):
             return True
-        if any(any(_fields(message, "content")) for message in _fields(item, "message")):
+        if any(_fields(item, "tool_calls", "function_call")):
             return True
-        native = _fields(item, "prompt_eval_count", "eval_count")
-        compatible = (count for usage in _fields(item, "usage")
-                      for count in _fields(usage, "prompt_tokens", "completion_tokens", "total_tokens"))
-        if any(type(count) is not int or count != 0 for count in chain(native, compatible)):
+        if any(any(_fields(message, "content", "tool_calls", "function_call", "thinking",
+                            "reasoning", "reasoning_content")) for message in _fields(item, "message")):
+            return True
+        direct = _fields(item, "prompt_eval_count", "eval_count", "input_tokens", "output_tokens",
+                         "prompt_tokens", "completion_tokens", "total_tokens")
+        usage = _fields(item, "usage", "usageMetadata", "usage_metadata")
+        if any(_possible_charge(value) for value in chain(direct, (entry for entry in usage if entry is not None))):
             return True
     return False
 
