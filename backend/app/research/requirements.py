@@ -8,6 +8,7 @@ import re
 from unicodedata import normalize
 
 from ..agent.cardinality import COUNT_PATTERN, SOURCE_MODIFIERS, count_limits
+from .integrity import NUMBER, quantities
 from .ranking import TOKEN
 
 
@@ -35,10 +36,11 @@ _STOP = frozenset((
     "this these those where who what when how if s"
 ).split())
 _LEAD = re.compile(
-    r"^(?:please )?(?:(?:verify|confirm|determine|tell me|find|give(?: me)?|show|identify|provide|report)"
+    r"^(?:please )?(?:(?:verify|confirm|determine|check|tell me|find|give(?: me)?|show|identify|provide|report|"
+    r"calculate|review|examine|investigate)"
     r"(?: the)? )?"
 )
-_QUESTION = r"(?:what|which|where|who|when|how (?:many|much|long))"
+_QUESTION = r"(?:what|which|where|who|when|how (?:many|much|long|soon))"
 _AUX = r"(?:is|are|do|does|did|was|were|will|have|has|can)"
 _SPLIT = re.compile(
     rf"(?<=[.!?;])\s+|(?:, ?| (?:and|also|as well as|then) )(?=(?:and )?(?:{_QUESTION}|why|{_AUX})\b)"
@@ -49,12 +51,13 @@ _TEMPORAL = re.compile(r"\b(?:day|date|time|year|month)s?\b")
 _WIDE = re.compile(r"\b(?:best|better|good|recommend(?:ed)?|suitable|top|compare|comparison|versus|vs)\b")
 _COMPARE = re.compile(r"\b(?:compare|comparison|differences? between|versus|vs|differ from|stack up against)\b", re.I)
 _BINARY = re.compile(
-    rf"^(?:{_AUX}|(?:check|verify|confirm|determine|find out|tell me) (?:whether|if|that)) (.+)"
+    rf"^(?:(?P<aux>{_AUX})|(?:check|verify|confirm|determine|find out|tell me) (?:whether|if|that)) (?P<body>.+)"
 )
 _DESCRIPTION = re.compile(r"^(?:describe|outline|summari[sz]e|explain|tell me (?:more )?about|research) (.+)")
 _SUMMARY = r"(?:(?:main|key|core|general|brief|notable|important) )?(?:overview|summary|description|features?|characteristics?|details?|facts?|information)"
 _ACTIVITY = r"(?:operations?|functions?|activities|capabilities|purpose)"
 _ANTECEDENT = re.compile(r"^(?:it|its|they|their|that|this|these|those)\b")
+_OUTPUT = re.compile(r"^(?:an? )?(?:prompts?|template|draft|example|report|summary|response|answer|evidence|links?)\b")
 
 
 def normalized(value):
@@ -63,7 +66,7 @@ def normalized(value):
 
 def _stem(word):
     # English inflections for matching questions and observed predicates.
-    if len(word) > 4 and word.endswith("ies"):
+    if len(word) > 4 and word.endswith(("ies", "ied")):
         return word[:-3] + "y"
     if len(word) >= 4 and word.endswith("s") and not word.endswith(("us", "is", "ss")):
         word = word[:-1]
@@ -87,7 +90,8 @@ def _clean(text):
         if match["count"] or match["modifiers"] or match[0] != match["unit"] or match["unit"].endswith("s"):
             return " "
         return match[0]
-    text = re.sub(r"\b(?:and )?(?:cite (?:the )?source|with source evidence)\b", "", normalized(text))
+    text = re.sub(r"^(?:please )?(?:(?:can|could|will|would) you (?:please )?)?", "", normalized(text))
+    text = re.sub(r"\b(?:and )?(?:cite (?:the )?source|with source evidence)\b", "", text)
     text = _SOURCE.sub(remove, text)
     return " ".join(text.split())
 
@@ -136,6 +140,8 @@ def citation_qualifier(instructions):
     text = normalized(instructions[0])
     first = next((hit.start() for hit in _SOURCE.finditer(text) if hit["count"]), len(text))
     prefix = text[:first]
+    if re.fullmatch(r"(?:an? |the )?(?:list|inventory|collection|set|table) of", _LEAD.sub("", prefix).strip()):
+        return False
     return bool(facets(prefix) or _FACT.search(prefix))
 
 
@@ -165,6 +171,8 @@ class Facet:
     numeric: bool = False
     kind: str = "detail"
     order: tuple[str, ...] = ()
+    auxiliary: str = ""
+    amounts: frozenset = frozenset()
 
 
 def _facet(subject, label, question):
@@ -173,36 +181,48 @@ def _facet(subject, label, question):
             return Facet(subject, frozenset())
         if re.fullmatch(_ACTIVITY, label):
             return Facet(subject, frozenset(), kind="activity")
-    when = question == "when"
+        if label == "definition":
+            return Facet(subject, frozenset(), kind="definition")
+    when = question in {"when", "how soon"}
     temporal = when or bool(_TEMPORAL.search(label))
     if temporal:
         label = _TEMPORAL.sub("", label)
-    return Facet(subject, terms(label), temporal, when, question in {"how many", "how much"})
+    return Facet(subject, terms(label), temporal, when, question in {"how many", "how much"},
+                 kind="location" if question == "where" else "detail")
 
 
-def _scope(phrase, previous, kind="detail"):
+def _scope(phrase, previous, kind="detail", auxiliary=""):
     subject = terms(phrase)
     ref = _ANTECEDENT.match(phrase)
     if ref:
         subject = terms(phrase[ref.end():]) | previous
     order = ()
+    amounts = frozenset()
     if kind == "proposition":
         order = proposition(TOKEN.findall(phrase))
         subject -= {"not", "never"}
+        if NUMBER.search(phrase):
+            amounts = frozenset(quantities(phrase))
     if not subject or (ref and not previous) or (kind == "proposition" and len(subject) < 2):
         return Facet(frozenset(), frozenset(), kind="unresolved")
-    return Facet(subject, frozenset(), kind=kind, order=order)
+    return Facet(subject, frozenset(), kind=kind, order=order, auxiliary=auxiliary, amounts=amounts)
 
 
 def _broad(clause, previous):
     """Recover subjects in requests that do not name a single answer field."""
     text = clause.strip(" .!?,;").removeprefix("please ")
+    if text.startswith("do not "):
+        return []  # An instruction limiting behavior is not a factual claim.
     if match := _BINARY.match(text):
-        return [_scope(match[1], previous, "proposition")]
+        return [_scope(match["body"], previous, "proposition", match["aux"] or "")]
     if match := re.fullmatch(r"(?:explain |tell me |determine )?why(?: (.*))?", text):
         return [_scope(match[1] or "", previous, "reason")]
-    if match := re.fullmatch(r"how (?:does|do) (.+) (?:work|operate|function)", text):
+    if match := re.fullmatch(r"(?:explain )?how (?:(?:does|do) )?(.+) (?:work|operate|function)s?", text):
         return [_scope(match[1], previous, "activity")]
+    if match := re.fullmatch(r"what (?:can|does) (.+) do", text):
+        return [_scope(match[1], previous, "activity")]
+    if match := re.fullmatch(rf"what (?:is|are) (.+)['’]s {_SUMMARY}", text):
+        return [_scope(match[1], previous)]
     description = _DESCRIPTION.match(text)
     phrase = description[1] if description else _LEAD.sub("", text)
     phrase = re.sub(r"^(?:a|an|the) ", "", phrase)
@@ -223,11 +243,15 @@ def _parse(clause, previous):
     text = _LEAD.sub("", clause).strip(" .!?,;")
     lead = re.match(rf"^({_QUESTION})\b *", text)
     question = lead[1] if lead else ""
-    if _WIDE.search(text) or (not lead and text == clause.strip(" .!?,;")):
+    if _WIDE.search(text):
         return []
+    if not lead and text == clause.strip(" .!?,;"):
+        # A syntactically explicit question with no recognized answer
+        # field still needs grounded topical evidence.
+        return [_scope(text, previous)] if clause.endswith("?") else []
     body = re.sub(rf"^(?:{_AUX} )?(?:the )?", "", text[lead.end():] if lead else text)
     if not body or body.startswith(("that ", "whether ")):
-        return []
+        return [_scope("", previous)] if clause.endswith("?") else []
     # Explicit shared subject. Require each coordinated attribute.
     pair = re.match(r"(.+?) (?:of|for) (.+)$", body)
     if pair and question not in {"where", "when"}:
@@ -237,12 +261,12 @@ def _parse(clause, previous):
     if _REFERENCE.search(body) and previous:
         return [_facet(previous, body, question)]
     if not lead:
-        return []
+        return [] if _OUTPUT.match(body) else [_scope(body, previous)]
     if question in {"what", "who", "which"}:
         verb = re.match(r"^(?P<verb>\w+(?:s|ed)) (?:the )?(?P<subject>.+)", body)
         if verb and not re.match(rf"^{question} {_AUX} ", text):
             return [_facet(terms(verb["subject"]), verb["verb"], question)]
-    if (question in {"where", "when", "how much", "how long"} or
+    if (question in {"where", "when", "how much", "how long", "how soon"} or
             re.match(rf"^{question} (?:do|does|did) ", text) or _TEMPORAL.search(body)):
         remaining = re.sub(rf"\b{_AUX}\b", "", body)
         entity, _, event = remaining.rpartition(" ")

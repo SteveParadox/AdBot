@@ -6,6 +6,7 @@ topic is necessary for completion, never sufficient evidence of entailment.
 """
 from collections import defaultdict
 from dataclasses import dataclass
+from functools import cached_property
 import re
 
 from .integrity import MONEY, NUMBER, quantities
@@ -25,9 +26,13 @@ _TIME = re.compile(
 )
 _CONDITION = re.compile(r"\b(?:if|once|upon|after|before|during|whenever|when|until)\b", re.I)
 _REASON = re.compile(r"\b(?:because|due to|owing to|caused by|as a result of|on account of)\s+\w", re.I)
-_TENTATIVE = re.compile(r"\b(?:if|unless|might|could|subject to|possibly|potentially|pending|proposed|may(?= [a-z]))\b", re.I)
+_TENTATIVE = re.compile(r"\b(?:if|unless|might|could|subject to|possibly|potentially|pending|proposed|"
+                        r"may(?= [a-z])|plans? to|planned to|expected to|hopes? to|used to|formerly|previously)\b", re.I)
+_WHERE = re.compile(r"(?i:\b(?:at|in|near|from|on|inside|within|outside|across)\s+(?:the\s+)?)"
+                    r"([A-Z][^\W\d_]+(?:[- ][A-Z][^\W\d_]+){0,4}|"
+                    r"(?i:(?:north|south|east|west)(?:east|west)?(?:ern)?\s+[^\W\d_]+))")
 _FIELD = re.compile(r"^[^:]{1,60}:\s+\S")
-_UNKNOWN = re.compile(r"\b(?:unknown|unconfirmed|unspecified|not (?:yet )?(?:available|known|confirmed|stated|given|specified))\b", re.I)
+_UNKNOWN = re.compile(r"\b(?:unknown|unconfirmed|unspecified|not (?:yet )?(?:known|confirmed|stated|given|specified))\b", re.I)
 _PRICE = terms("price cost")
 _FREE = terms("free")
 _ACTIVITIES = terms("function activity purpose operations capability")
@@ -47,13 +52,13 @@ class Part:
     negative: bool
     reason: bool
     tentative: bool
+    location: bool
 
     def about(self, facet, context):
         if facet.kind == "unresolved" or not facet.subject <= self.words | context:
             return False
         if facet.kind == "proposition":
-            observed = iter(proposition(self.identity))
-            return not self.tentative and all(word in observed for word in facet.order)
+            return self.asserts(facet)
         requested_denial = "not" in facet.subject or "not" in facet.predicate
         return self.negative == requested_denial
 
@@ -64,6 +69,10 @@ class Part:
             return False
         if facet.kind == "activity" and not self.activity(facet.subject):
             return False
+        if facet.kind == "definition" and not (self.activity(facet.subject) or {"is", "are"} & set(self.identity)):
+            return False
+        if facet.kind == "location" and not self.location:
+            return False
         if facet.temporal and not (self.temporal or facet.conditional and self.condition):
             return False
         if facet.predicate & _PRICE:
@@ -72,6 +81,26 @@ class Part:
             bare = self.currency_label is not None and self.currency_label <= facet.subject
             return _FREE <= self.words or bool(self.values and (bare or self.words & _PRICE))
         return not facet.numeric or bool(self.values)
+
+    @cached_property
+    def ordered(self):
+        return proposition(self.identity)
+
+    def asserts(self, facet):
+        """Reject altered units, tense, actors and merely hypothetical answers."""
+        if self.tentative or not facet.amounts <= self.values:
+            return False
+        words = set(self.identity)
+        if facet.auxiliary in {"is", "are", "do", "does", "can", "has", "have"} and words & {"will", "was", "were"}:
+            return False
+        if facet.auxiliary in {"is", "are", "was", "were", "will"} and facet.auxiliary not in words:
+            return False
+        if facet.auxiliary in {"did", "do", "does"}:
+            # An intervening predicate can turn an action into a noun phrase.
+            content = " ".join(w for w in self.ordered if w not in _WEAK or w in facet.subject)
+            return " " + " ".join(facet.order) + " " in " " + content + " "
+        observed = iter(self.ordered)
+        return all(word in observed for word in facet.order)
 
     def activity(self, subject):
         """Require an action, not a bare description of the subject's appearance."""
@@ -96,7 +125,9 @@ def _parts(text):
         if words:
             yield Part(words, tuple(TOKEN.findall(normalized(part))), bool(_TIME.search(part)),
                        bool(_CONDITION.search(part)), values, terms(NUMBER.sub(" ", part)) if money else None,
-                       bool(NEGATION.search(part)), bool(_REASON.search(part)), bool(_TENTATIVE.search(part)))
+                       bool(NEGATION.search(part) or re.search(r"\b(?:never|no longer)\b", part, re.I)),
+                       bool(_REASON.search(part)), bool(_TENTATIVE.search(part)),
+                       any(not _TIME.search(m[1]) for m in _WHERE.finditer(part)))
 
 
 def _context(row):
@@ -292,7 +323,7 @@ def _comparison_witness(facet, distinctive, part, context, row):
             return False
         # A leading noun may repeat the heading's head without its modifiers.
         # A conflicting modifier in the sentence cannot borrow that heading.
-        words = proposition(part.identity)
+        words = part.ordered
         if not words or words[0] not in distinctive:
             return False
         context = terms(row.get("heading") or row.get("source_title") or "")

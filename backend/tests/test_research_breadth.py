@@ -31,6 +31,22 @@ from test_research_objective import answer, engine
     ("Is the hill trail open?", "Is the hill trail open?", False),
     ("Is it open?", "The east station is open.", False),
     ("Why?", "The measurement is outside the expected range.", False),
+    ("Please report the current depreciation rate.", "Equipment depreciation is tracked.", False),
+    ("Could you please describe the archive?", "The archive houses rare manuscripts.", True),
+    ("Can you summarize the county finances?", "The county purchased bicycles.", False),
+    ("Why was the factory closed?", "The factory was closed due to contamination.", True),
+    ("Explain how the cutter works.", "The cutter uses a vibrating blade.", True),
+    ("Does the scale record changes?", "The scale will record changes next month.", False),
+    ("Does the scale record changes?", "The scale does not currently record changes.", True),
+    ("Does the scale record changes?", "The scale stores a record of changes.", False),
+    ("Did the cabinet ratify the order?", "The cabinet ratified the order.", True),
+    ("Is the licence available?", "The licence is not available.", True),
+    ("Does the ticket cost $6?", "The ticket costs £6.", False),
+    ("Does the ticket cost $6?", "The ticket costs $6 per hour.", False),
+    ("Does the ticket cost $6 per hour?", "The ticket costs $6 per hour.", True),
+    ("Where was the oven built?", "The oven was built in New York.", True),
+    ("Where was the oven built?", "The oven was built in the northern suburbs.", True),
+    ("Where was the oven built?", "The oven was built in April.", False),
 ])
 def test_an_optimistic_verifier_cannot_waive_the_requested_subject_or_relation(request_text, statement, covered):
     claims, evidence = fixture(statement)
