@@ -4,6 +4,7 @@ import argparse
 import asyncio
 from contextlib import asynccontextmanager, contextmanager
 from datetime import datetime, timezone
+from decimal import Decimal
 from html import escape
 import json
 import logging
@@ -150,13 +151,16 @@ def project(task, case, counts):
         record = json.loads(witness["quote"])
         offer = record["offer"]
         given = case.listings[source]
-        anchored = (item["source_id"] == witness["source_id"] and item["url"] == URLS[source]
-                    and item["name"] == record["product"] == given.name
-                    and item["model"] == record["model"] == given.model
-                    and item["retailer"] == offer["seller"] == given.seller
-                    and item["price"] == offer.get("price") == given.amount
-                    and item["currency"] == offer.get("priceCurrency") == given.currency)
+        fields_match = (item["source_id"] == witness["source_id"] and item["url"] == URLS[source]
+                        and item["name"] == record["product"] == given.name
+                        and item["model"] == record["model"] == given.model
+                        and item["retailer"] == offer["seller"] == given.seller
+                        and item["price"] is not None and item["price"] == offer.get("price")
+                        and item["currency"] == offer.get("priceCurrency") == given.currency)
+        anchored = fields_match and Decimal(item["price"]) == Decimal(given.amount)
         products.append({"source": source, "cited": ref in receipt.get("evidence_ids", []),
+                         "bound_text": fields_match and item["price"] == given.amount,
+                         "input_amount": given.amount, "evidence_amount": offer.get("price"),
                          "bound": anchored, "amount": item["price"], "unit": item["currency"],
                          "condition": item["variant"].get("condition"), "stock": item["availability"],
                          "budget": item["within_budget"], "fit": item["suitability"]["status"]})
