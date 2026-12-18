@@ -60,7 +60,7 @@ READ_RESEARCH = r"""(query) => {
        !(titles[0].compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING)) return '';
    const name=label(titles[0]).replace(/\s+/g,' ');
    const title=document.title.replace(/\s+/g,' ').trim();
-   if (!name || !title.startsWith(name) || !/^(?:$|\s*[-–—|·:»])/.test(title.slice(name.length))) return '';
+   if (!name || (title && (!title.startsWith(name) || !/^(?:$|\s*[-–—|·:»])/.test(title.slice(name.length))))) return '';
    const fields = new Set();
    for (const row of table.rows) {
      const [key,value]=row.cells;
@@ -92,7 +92,18 @@ READ_RESEARCH = r"""(query) => {
      if (!section || (section[1] && ![...table.rows].some(row=>
          label(row.cells[0]).toLowerCase().startsWith(section[1].toLowerCase()+' ')))) owner='';
    }
-   return {table_label:left,table_value:right,table_owner:owner};
+   // Keep an explicit column heading distinct from the local value.
+   // Null means an ambiguous mapping, not a headerless table.
+   let header='';
+   if (table.tHead || table.rows[0]?.matches(':has(th[scope=col])')) {
+     const columns=table.tHead?.rows || table.rows;
+     const band=columns[0];
+     header=(!table.tHead || columns.length===1) && band && band.cells.length===2 &&
+         [...band.cells].every(c=>c.matches('th') && c.colSpan===1 && c.rowSpan===1 &&
+            c.getClientRects().length && getComputedStyle(c).visibility==='visible') ?
+         label(band.cells[1]).replace(/\s+/g,' ') || null : null;
+   } else if (!owner && (table.caption || table.matches('[aria-label],[aria-labelledby]'))) header=null;
+   return {table_label:left,table_value:right,table_owner:owner,table_header:header};
  };
  const snippets = new Map();
  const wanted = new Set(query);
@@ -162,7 +173,7 @@ READ_RESEARCH = r"""(query) => {
        const owned = subjectCard && !start && node.matches('p') &&
          node.closest('article,li,[role=listitem]') === subjectCard &&
          node === subjectCard.querySelector('p') && item?.item_name === heading;
-       const field = row && !start && !item ? cells(node, heading, excerpt) : null;
+       const field = row && !item ? (!start && cells(node, heading, excerpt) || {table_header:null}) : null;
        remember(heading, excerpt, row, `root:${ri}/block:${scanned}/offset:${start}`, 'rendered_dom',
          owned ? {...item, record_subject:heading} : field || item);
      }
@@ -426,7 +437,7 @@ def capture_evidence(observation, store, step_id, entities, criteria, *, max_rec
                       "entities": chunk["entities"], "heading": chunk["heading"],
                       "source_title": observation.get("title", ""),
                       **{key: chunk[key] for key in ("ranked_item", "collection_item", "item_name", "rank", "row",
-                                                    "record_subject", *CELL_CONTEXT) if key in chunk},
+                                                    "record_subject", "table_header", *CELL_CONTEXT) if key in chunk},
                       "retrieved_at": time.time(), "content_fingerprint": hashlib.sha256(quote.encode()).hexdigest(),
                       "location": chunk.get("location", chunk.get("heading", "")),
                       "extraction_method": chunk.get("method", "rendered_dom"),

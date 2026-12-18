@@ -19,6 +19,8 @@ def observed_context(row):
     keys = FIELD_CONTEXT
     if any(key in row for key in CELL_CONTEXT):
         keys += CELL_CONTEXT
+    if "table_header" in row:
+        keys += ("table_header",)
     return tuple(row.get(k) for k in keys)
 
 

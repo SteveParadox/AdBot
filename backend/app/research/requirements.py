@@ -176,6 +176,7 @@ class Facet:
     amounts: frozenset = frozenset()
     status: tuple = ()
     parent: frozenset[str] = frozenset()
+    subject_order: tuple[str, ...] = ()
 
 
 def _facet(subject, label, question, auxiliary=""):
@@ -288,7 +289,8 @@ def _parse(clause, previous):
     if pair and question not in {"where", "when"}:
         subject = terms(pair[2]) or previous
         fields = re.split(r" and |, (?:and )?", pair[1])
-        return [_facet(subject, label, question) for label in fields]
+        return [_facet(subject, label, question) if _REFERENCE.search(pair[2]) else
+                _with_name(_facet(subject, label, question), pair[2]) for label in fields]
     if _REFERENCE.search(body) and previous:
         return [_facet(previous, body, question)]
     if not lead:
@@ -305,6 +307,12 @@ def _parse(clause, previous):
         auxiliary = re.match(rf"^{question} ({_AUX})\b", text)
         return [_facet(terms(_TEMPORAL.sub("", entity)), event, question, auxiliary[1] if auxiliary else "")]
     return [_facet(terms(body), "", question)]
+
+
+def _with_name(facet, phrase):
+    from dataclasses import replace
+
+    return replace(facet, subject_order=tuple(TOKEN.findall(phrase.removeprefix("the "))))
 
 
 def facets(instruction, *, context=()):

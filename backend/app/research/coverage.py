@@ -185,6 +185,10 @@ def _context(row):
     # A short visible label/value pair can omit its subject. The label
     # and answer still have to occur in the body. Never transfer a title
     # to unrelated prose, or infer a subject from a URL or query hint.
+    if "table_header" in row or "table_owner" in row:
+        # An absent or rejected table owner must not regain authority
+        # through a neighboring heading or the page title.
+        return frozenset()
     if (row.get("extraction_method") == "rendered_dom" and len(row["quote"]) <= 320
             and (row.get("row") or _FIELD.match(row["quote"]))):
         return terms(row.get("heading") or row.get("source_title") or "")

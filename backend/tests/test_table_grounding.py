@@ -73,8 +73,34 @@ def test_documented_callable_directly_denotes_the_result(name, value, expected):
 
 def test_table_cell_context_changes_the_provenance_receipt():
     row = observed("Serial", "L88")
+    assert provenance(row) != provenance(dict(row, table_header="Output"))
     for field in ("table_owner", "table_label", "table_value"):
         assert provenance(row) != provenance(dict(row, **{field: ""}))
+
+
+@pytest.mark.parametrize("field", [
+    dict(table_owner="", heading="Maple Beacon"),
+    dict(table_owner="Maple Beacon XL", source_title="Maple Beacon XL"),
+    dict(table_owner="Beacon Maple", source_title="Beacon Maple"),
+    dict(table_label="Price (Elm Beacon)"), dict(table_label="Price (deprecated)"),
+])
+def test_inherited_heading_and_unrelated_qualifiers_cannot_establish_ownership(field):
+    assert not covered("What is the price of Maple Beacon?", {**observed("Price", "$17"), **field})
+
+
+def test_interpret_a_column_by_its_declared_role():
+    question = "Which routine produces the area of a circle?"
+    field = observed("area(radius)", "Area of a circle.", owner="")
+    assert covered(question, dict(field, table_header="Return value"))
+    for header in ("Argument", "Parameters", "Does not return", None):
+        assert not covered(question, dict(field, table_header=header))
+
+
+def test_explicit_foreign_count_is_not_a_quantity_of_the_primary_record():
+    goal = "What is the cost of Maple Beacon? How many items are in reserve?"
+    cost = observed("Cost", "$17")
+    assert covered(goal, cost, observed("Status", "In reserve (8 available)"))
+    assert not covered(goal, cost, observed("Orchid Beacon availability", "In reserve (8 available)"))
 
 
 @pytest.mark.browser
