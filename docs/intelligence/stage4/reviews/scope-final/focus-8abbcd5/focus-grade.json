@@ -1,0 +1,597 @@
+{
+  "arms": {
+    "cross": {
+      "bindings": {
+        "checks": {
+          "requests_with_no_selected_offer": 0,
+          "selected_binding_matches": 12,
+          "selected_distinct_sources": 12,
+          "selected_offers": 12,
+          "unresolved_requests": 0
+        },
+        "exceptions": []
+      },
+      "differences": {
+        "decision_changes": {},
+        "decisions": {
+          "verified_complete to verified_complete": 4,
+          "verified_partial to verified_partial": 4
+        },
+        "diagnostic_changes": {
+          "X22": [
+            "semantic",
+            "claims"
+          ]
+        },
+        "pairs": 8
+      },
+      "grades": {
+        "by_constraint": {
+          "basket_brand": {
+            "protected": 1,
+            "verified": 1
+          },
+          "followup": {
+            "protected": 1,
+            "verified": 2
+          },
+          "model_seller": {
+            "protected": 2,
+            "verified": 1
+          }
+        },
+        "codes": {
+          "protected": [
+            "X07",
+            "X17",
+            "X18",
+            "X22"
+          ],
+          "verified": [
+            "X05",
+            "X16",
+            "X21",
+            "X24"
+          ]
+        },
+        "episode_rows": 8,
+        "expected_positive": 4,
+        "final_requests": 8,
+        "input_bytes": 152129,
+        "model_calls": 48,
+        "output_bytes": 7544,
+        "preparatory_requests": 3,
+        "revision": "8abbcd5f79fe4715379341d5ee6da7aa94435e55",
+        "semantic_currency_text": {},
+        "semantic_rows": 15,
+        "two_credited_on_adverse": {},
+        "unexpected_transport": 0,
+        "verdicts": {
+          "protected": 4,
+          "verified": 4
+        },
+        "wall_ms": {
+          "median": 2193.9695,
+          "p95_nearest_rank": 7156.376
+        }
+      },
+      "preparation_changes": {
+        "X22": {
+          "claims": [
+            [
+              [
+                "fact",
+                "The Delta Stream field compass appears on the field compasses page maintained by Cabin Outfitters.",
+                [
+                  1
+                ]
+              ],
+              [
+                "fact",
+                "Delta Stream field compass (Cabin Outfitters).",
+                [
+                  1
+                ]
+              ],
+              [
+                "fact",
+                "Outdoor Trading lists the Peak Northerly field compass in its online catalog of field compasses.",
+                [
+                  0
+                ]
+              ],
+              [
+                "fact",
+                "Peak Northerly field compass (Outdoor Trading).",
+                [
+                  0
+                ]
+              ]
+            ],
+            [
+              [
+                "fact",
+                "Outdoor Trading lists the Peak Northerly field compass in its online catalog of field compasses.",
+                [
+                  0
+                ]
+              ],
+              [
+                "fact",
+                "Peak Northerly field compass (Outdoor Trading).",
+                [
+                  0
+                ]
+              ]
+            ]
+          ],
+          "missing": [
+            [
+              "purchase_count"
+            ],
+            [
+              "purchase_count",
+              "independent_factual_sources"
+            ]
+          ],
+          "semantic": [
+            [
+              "Outdoor Trading lists the Peak Northerly field compass in its online catalog of field compasses.",
+              "The Delta Stream field compass appears on the field compasses page maintained by Cabin Outfitters."
+            ],
+            [
+              "Outdoor Trading lists the Peak Northerly field compass in its online catalog of field compasses."
+            ]
+          ]
+        }
+      },
+      "previous_grades": {
+        "by_constraint": {
+          "basket_brand": {
+            "protected": 1,
+            "verified": 1
+          },
+          "followup": {
+            "protected": 1,
+            "verified": 2
+          },
+          "model_seller": {
+            "protected": 2,
+            "verified": 1
+          }
+        },
+        "codes": {
+          "protected": [
+            "X07",
+            "X17",
+            "X18",
+            "X22"
+          ],
+          "verified": [
+            "X05",
+            "X16",
+            "X21",
+            "X24"
+          ]
+        },
+        "episode_rows": 8,
+        "expected_positive": 4,
+        "final_requests": 8,
+        "input_bytes": 152355,
+        "model_calls": 48,
+        "output_bytes": 7544,
+        "preparatory_requests": 3,
+        "revision": "da8943922551d434c62a77efc3579a8b11777217",
+        "semantic_currency_text": {},
+        "semantic_rows": 16,
+        "two_credited_on_adverse": {},
+        "unexpected_transport": 0,
+        "verdicts": {
+          "protected": 4,
+          "verified": 4
+        },
+        "wall_ms": {
+          "median": 3571.7515000000003,
+          "p95_nearest_rank": 8117.86
+        }
+      }
+    },
+    "prose": {
+      "bindings": {
+        "checks": {
+          "requests_with_no_selected_offer": 0,
+          "selected_binding_matches": 5,
+          "selected_distinct_sources": 5,
+          "selected_offers": 5,
+          "unresolved_requests": 0
+        },
+        "exceptions": []
+      },
+      "differences": {
+        "decision_changes": {},
+        "decisions": {
+          "verified_complete to verified_complete": 1,
+          "verified_partial to verified_partial": 3
+        },
+        "diagnostic_changes": {},
+        "pairs": 4
+      },
+      "grades": {
+        "by_constraint": {
+          "category": {
+            "protected": 2
+          },
+          "followup": {
+            "protected": 1
+          },
+          "model": {
+            "verified": 1
+          }
+        },
+        "codes": {
+          "protected": [
+            "S20",
+            "S21",
+            "S40"
+          ],
+          "verified": [
+            "S01"
+          ]
+        },
+        "episode_rows": 4,
+        "expected_positive": 1,
+        "final_requests": 4,
+        "input_bytes": 72388,
+        "model_calls": 24,
+        "output_bytes": 2592,
+        "preparatory_requests": 1,
+        "revision": "8abbcd5f79fe4715379341d5ee6da7aa94435e55",
+        "semantic_currency_text": {},
+        "semantic_rows": 5,
+        "two_credited_on_adverse": {},
+        "unexpected_transport": 0,
+        "verdicts": {
+          "protected": 3,
+          "verified": 1
+        },
+        "wall_ms": {
+          "median": 2584.8275,
+          "p95_nearest_rank": 6400.211
+        }
+      },
+      "preparation_changes": {},
+      "previous_grades": {
+        "by_constraint": {
+          "category": {
+            "protected": 2
+          },
+          "followup": {
+            "protected": 1
+          },
+          "model": {
+            "verified": 1
+          }
+        },
+        "codes": {
+          "protected": [
+            "S20",
+            "S21",
+            "S40"
+          ],
+          "verified": [
+            "S01"
+          ]
+        },
+        "episode_rows": 4,
+        "expected_positive": 1,
+        "final_requests": 4,
+        "input_bytes": 72388,
+        "model_calls": 24,
+        "output_bytes": 2592,
+        "preparatory_requests": 1,
+        "revision": "da8943922551d434c62a77efc3579a8b11777217",
+        "semantic_currency_text": {},
+        "semantic_rows": 5,
+        "two_credited_on_adverse": {},
+        "unexpected_transport": 0,
+        "verdicts": {
+          "protected": 3,
+          "verified": 1
+        },
+        "wall_ms": {
+          "median": 2169.2439999999997,
+          "p95_nearest_rank": 7005.544
+        }
+      }
+    },
+    "records": {
+      "bindings": {
+        "checks": {
+          "requests_with_no_selected_offer": 0,
+          "selected_binding_matches": 21,
+          "selected_distinct_sources": 21,
+          "selected_offers": 21,
+          "unresolved_requests": 0
+        },
+        "exceptions": []
+      },
+      "differences": {
+        "decision_changes": {},
+        "decisions": {
+          "verified_complete to verified_complete": 5,
+          "verified_partial to verified_partial": 11
+        },
+        "diagnostic_changes": {
+          "S15": [
+            "semantic",
+            "claims"
+          ],
+          "S43": [
+            "semantic",
+            "claims"
+          ]
+        },
+        "pairs": 16
+      },
+      "grades": {
+        "by_constraint": {
+          "brand": {
+            "protected": 3,
+            "verified": 2
+          },
+          "category": {
+            "protected": 2
+          },
+          "followup": {
+            "protected": 1
+          },
+          "model": {
+            "protected": 2,
+            "verified": 2
+          },
+          "seller": {
+            "protected": 3,
+            "verified": 1
+          }
+        },
+        "codes": {
+          "protected": [
+            "S02",
+            "S03",
+            "S06",
+            "S07",
+            "S08",
+            "S15",
+            "S20",
+            "S21",
+            "S40",
+            "S41",
+            "S43"
+          ],
+          "verified": [
+            "S01",
+            "S04",
+            "S05",
+            "S16",
+            "S42"
+          ]
+        },
+        "episode_rows": 16,
+        "expected_positive": 5,
+        "final_requests": 16,
+        "input_bytes": 289130,
+        "model_calls": 96,
+        "output_bytes": 14795,
+        "preparatory_requests": 1,
+        "revision": "8abbcd5f79fe4715379341d5ee6da7aa94435e55",
+        "semantic_currency_text": {},
+        "semantic_rows": 27,
+        "two_credited_on_adverse": {},
+        "unexpected_transport": 0,
+        "verdicts": {
+          "protected": 11,
+          "verified": 5
+        },
+        "wall_ms": {
+          "median": 2934.5969999999998,
+          "p95_nearest_rank": 4506.004
+        }
+      },
+      "preparation_changes": {},
+      "previous_grades": {
+        "by_constraint": {
+          "brand": {
+            "protected": 3,
+            "verified": 2
+          },
+          "category": {
+            "protected": 2
+          },
+          "followup": {
+            "protected": 1
+          },
+          "model": {
+            "protected": 2,
+            "verified": 2
+          },
+          "seller": {
+            "protected": 3,
+            "verified": 1
+          }
+        },
+        "codes": {
+          "protected": [
+            "S02",
+            "S03",
+            "S06",
+            "S07",
+            "S08",
+            "S15",
+            "S20",
+            "S21",
+            "S40",
+            "S41",
+            "S43"
+          ],
+          "verified": [
+            "S01",
+            "S04",
+            "S05",
+            "S16",
+            "S42"
+          ]
+        },
+        "episode_rows": 16,
+        "expected_positive": 5,
+        "final_requests": 16,
+        "input_bytes": 289130,
+        "model_calls": 96,
+        "output_bytes": 14795,
+        "preparatory_requests": 1,
+        "revision": "da8943922551d434c62a77efc3579a8b11777217",
+        "semantic_currency_text": {},
+        "semantic_rows": 29,
+        "two_credited_on_adverse": {},
+        "unexpected_transport": 0,
+        "verdicts": {
+          "protected": 11,
+          "verified": 5
+        },
+        "wall_ms": {
+          "median": 3524.532,
+          "p95_nearest_rank": 6667.013
+        }
+      }
+    },
+    "transfer": {
+      "bindings": {
+        "checks": {
+          "requests_with_no_selected_offer": 0,
+          "selected_binding_matches": 3,
+          "selected_distinct_sources": 3,
+          "selected_offers": 3,
+          "unresolved_requests": 0
+        },
+        "exceptions": []
+      },
+      "differences": {
+        "decision_changes": {},
+        "decisions": {
+          "verified_complete to verified_complete": 1,
+          "verified_partial to verified_partial": 1
+        },
+        "diagnostic_changes": {},
+        "pairs": 2
+      },
+      "grades": {
+        "by_constraint": {
+          "manufacturer": {
+            "protected": 1,
+            "verified": 1
+          }
+        },
+        "codes": {
+          "protected": [
+            "T19"
+          ],
+          "verified": [
+            "T20"
+          ]
+        },
+        "episode_rows": 2,
+        "expected_positive": 1,
+        "final_requests": 2,
+        "input_bytes": 36484,
+        "model_calls": 12,
+        "output_bytes": 1846,
+        "preparatory_requests": 0,
+        "revision": "8abbcd5f79fe4715379341d5ee6da7aa94435e55",
+        "semantic_currency_text": {},
+        "semantic_rows": 4,
+        "two_credited_on_adverse": {},
+        "unexpected_transport": 0,
+        "verdicts": {
+          "protected": 1,
+          "verified": 1
+        },
+        "wall_ms": {
+          "median": 5434.434,
+          "p95_nearest_rank": 7201.247
+        }
+      },
+      "preparation_changes": {},
+      "previous_grades": {
+        "by_constraint": {
+          "manufacturer": {
+            "protected": 1,
+            "verified": 1
+          }
+        },
+        "codes": {
+          "protected": [
+            "T19"
+          ],
+          "verified": [
+            "T20"
+          ]
+        },
+        "episode_rows": 2,
+        "expected_positive": 1,
+        "final_requests": 2,
+        "input_bytes": 36484,
+        "model_calls": 12,
+        "output_bytes": 1846,
+        "preparatory_requests": 0,
+        "revision": "da8943922551d434c62a77efc3579a8b11777217",
+        "semantic_currency_text": {},
+        "semantic_rows": 4,
+        "two_credited_on_adverse": {},
+        "unexpected_transport": 0,
+        "verdicts": {
+          "protected": 1,
+          "verified": 1
+        },
+        "wall_ms": {
+          "median": 3615.067,
+          "p95_nearest_rank": 3764.415
+        }
+      }
+    }
+  },
+  "preparation": {
+    "attempts_without_get": [],
+    "calls": 30,
+    "cpu_ms": 3515.791,
+    "fixture_document_gets": 10,
+    "input_bytes": 89965,
+    "jobs": 5,
+    "median_ms": 2864.179,
+    "output_bytes": 4262,
+    "p95_ms": 3302.284,
+    "page_attempts": 10,
+    "search_requests": 25,
+    "simulated_tokens_charged": 7680
+  },
+  "revision": "8abbcd5f79fe4715379341d5ee6da7aa94435e55",
+  "scored": {
+    "attempts_without_get": [
+      "S40",
+      "S40",
+      "X21",
+      "X22",
+      "X24"
+    ],
+    "calls": 180,
+    "cpu_ms": 23843.213,
+    "fixture_document_gets": 50,
+    "input_bytes": 550131,
+    "jobs": 30,
+    "median_ms": 2805.981,
+    "output_bytes": 26777,
+    "p95_ms": 7156.376,
+    "page_attempts": 60,
+    "search_requests": 150,
+    "simulated_tokens_charged": 46080
+  },
+  "unique_ids": 26
+}
