@@ -21,7 +21,7 @@ from .qualifiers import qualified_text
 from .routing import literal_category, literal_tag, words
 
 
-POLICY_VERSION = "membership-v11"
+POLICY_VERSION = "membership-v12"
 
 
 def _result(item, verdict="unknown", evidence="", method="insufficient"):
