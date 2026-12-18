@@ -229,50 +229,115 @@ def retain(spec, memory):
     return {"records": count, "required": spec.count}
 
 
+def _check_history(session, job_id, spec, captures, policy):
+    """Read all witness steps in stable order under the owning job lock."""
+    if not 1 <= len(captures) <= 40:
+        raise ValueError("Invalid report source history")
+    ids = {c["step_id"] for c in captures}
+    if len(ids) != len(captures):
+        raise ValueError("Duplicate report source step")
+    ids.update(c["recheck_step"] for c in captures if c["recheck_step"])
+    if any(type(key) is not int or not 0 < key <= 2**31 - 1 for key in ids):
+        raise ValueError("Invalid report source step")
+    # A dropped, adverse capture is just as consequential as a changed
+    # affirmative row. Query the worker's immutable action history too.
+    succeeded = session.scalars(select(AgentStep.id).where(
+        AgentStep.job_id == job_id, AgentStep.status == "succeeded",
+        AgentStep.decision["decision"].as_string() == "CAPTURE_RECORDS",
+    ).order_by(AgentStep.id).limit(41).with_for_update(read=True))
+    if not set(succeeded) <= {c["step_id"] for c in captures}:
+        raise ValueError("A prior capture was removed from the report")
+    snapshots = {step.id: step for step in session.scalars(select(AgentStep).where(
+        AgentStep.job_id == job_id, AgentStep.id.in_(ids)).order_by(AgentStep.id).with_for_update(read=True)
+        .execution_options(populate_existing=True))}
+    for batch in captures:
+        step = snapshots.get(batch["step_id"])
+        projection = {key: value for key, value in batch.items()
+                      if key not in {"step_id", "url", "digest", "projection", "recheck_step"}}
+        if batch["recheck_step"]:
+            navigation = snapshots.get(batch["recheck_step"])
+            if (not navigation or navigation.status != "succeeded" or navigation.id >= batch["step_id"]
+                    or (navigation.decision or {}).get("decision") != "NAVIGATE"
+                    or navigation.decision.get("url") != batch["url"]
+                    or (navigation.outcome or {}).get("after_url") != batch["url"]):
+                raise ValueError("The recheck has no durable navigation receipt")
+        choice = (step.decision or {}).get("capture") if step else None
+        if (not step or step.status not in {"succeeded", "interrupted"}
+                or (step.decision or {}).get("decision") != "CAPTURE_RECORDS" or not _valid_page(step.observation)
+                or not choice or choice.get("group") != batch["group"]
+                or choice.get("identity") != batch["positions"][spec.identity] + 1
+                or choice.get("fields") != [{"name": name, "position": batch["positions"][name] + 1}
+                                            for name in spec.columns]
+                or policy.check(step.observation["url"]) != batch["url"]
+                or digest(projection) != batch["projection"]
+                or step.observation.get("report_groups", {}).get(str(batch["group"])) != batch["projection"]):
+            raise ValueError("A table no longer matches the durable observed step")
+
+
 def reconcile(runner):
     """Bind restored projections to the original job's independent step records."""
     spec = compile_report(runner.objective, runner.options)
     if not spec:
         raise ValueError("No valid report contract for the captured rows")
-    captures = runner.memory.get("report_capture") or []
-    ids = {c["step_id"] for c in captures}
-    if len(ids) != len(captures) or len(ids) > 40:
-        raise ValueError("Invalid report source history")
-    ids.update(c["recheck_step"] for c in captures if c["recheck_step"])
     with transaction() as session:
         owned_job(session, runner.id, runner.token)
-        # A dropped, adverse capture is just as consequential as a changed
-        # affirmative row. Query the worker's immutable action history too.
-        succeeded = session.scalars(select(AgentStep.id).where(
-            AgentStep.job_id == runner.id, AgentStep.status == "succeeded",
-            AgentStep.decision["decision"].as_string() == "CAPTURE_RECORDS",
-        ).limit(41))
-        if not set(succeeded) <= {c["step_id"] for c in captures}:
-            raise ValueError("A prior capture was removed from the report")
-        snapshots = {step.id: step for step in session.scalars(select(AgentStep).where(
-            AgentStep.job_id == runner.id, AgentStep.id.in_(ids)))}
-        for batch in captures:
-            step = snapshots.get(batch["step_id"])
-            projection = {key: value for key, value in batch.items()
-                          if key not in {"step_id", "url", "digest", "projection", "recheck_step"}}
-            if batch["recheck_step"]:
-                navigation = snapshots.get(batch["recheck_step"])
-                if (not navigation or navigation.status != "succeeded" or navigation.id >= batch["step_id"]
-                        or (navigation.decision or {}).get("decision") != "NAVIGATE"
-                        or navigation.decision.get("url") != batch["url"]
-                        or (navigation.outcome or {}).get("after_url") != batch["url"]):
-                    raise ValueError("The recheck has no durable navigation receipt")
-            choice = (step.decision or {}).get("capture") if step else None
-            if (not step or step.status not in {"succeeded", "interrupted"}
-                    or (step.decision or {}).get("decision") != "CAPTURE_RECORDS" or not _valid_page(step.observation)
-                    or not choice or choice.get("group") != batch["group"]
-                    or choice.get("identity") != batch["positions"][spec.identity] + 1
-                    or choice.get("fields") != [{"name": name, "position": batch["positions"][name] + 1}
-                                                for name in spec.columns]
-                    or runner.policy.check(step.observation["url"]) != batch["url"]
-                    or digest(projection) != batch["projection"]
-                    or step.observation["report_groups"].get(str(batch["group"])) != batch["projection"]):
-                raise ValueError("A table no longer matches the durable observed step")
+        _check_history(session, runner.id, spec, runner.memory.get("report_capture") or [], runner.policy)
+
+
+def _current(session, job, task, complete):
+    memory = task.memory
+    plan = memory.get("planning") or {}
+    partial = memory.get("research_partial") or {}
+    if ("report_capture" not in memory and plan.get("route") != "report"
+            and (memory.get("execution_route") or {}).get("name") != "report" and "report" not in partial):
+        return True
+    if not complete and not partial and not memory.get("report_capture"):
+        # A blocked site can fail before any table is captured.
+        return not memory.get("quantity_review", {}).get("verified_count")
+    from ..security import Policy
+    from .claim_review import completion_digest
+    from .outcomes import backed_by_capture
+
+    spec = compile_report(task.objective, task.options, bool(job.snapshot.get("extraction")))
+    original = plan["specification"]
+    if (not spec or task.job_id != job.id or task.objective != original["objective"]
+            or list(task.options.get("success_criteria", ())) != original["success_criteria"]):
+        return False
+    policy = Policy(job.snapshot["allowed_domains"], job.snapshot.get("configuration"))
+    _check_history(session, job.id, spec, memory["report_capture"], policy)
+    if complete:
+        last = session.scalar(select(AgentStep).where(AgentStep.job_id == job.id)
+                              .order_by(AgentStep.number.desc()).limit(1).with_for_update(read=True)
+                              .execution_options(populate_existing=True))
+        return bool(not partial and last and last.status == "succeeded" and last.decision.get("decision") == "COMPLETE"
+                    and completion_digest(last.outcome) == memory.get("completion_digest"))
+    # Failed attempts have no completion receipt. Recompute the exact partial,
+    # including contrary records, the empty draft list and unresolved checks.
+    rebuilt = dict(memory)
+    retain(spec, rebuilt)
+    if (digest(partial) != digest(rebuilt["research_partial"])
+            or digest(memory.get("quantity_review")) != digest(rebuilt["quantity_review"])):
+        return False
+    sources = {entry["step_id"]: entry for entry in partial["evidence"]}
+    return all(backed_by_capture(row, sources[row["step_id"]], memory["capture_receipts"])
+               for row in partial["structured_records"])
+
+
+def confirm_delivery(session, job, task, *, complete):
+    """Final worker transaction, after the policy, site, task and lease locks."""
+    try:
+        if _current(session, job, task, complete):
+            return True
+    except (AttributeError, IndexError, KeyError, TypeError, ValueError, OverflowError):
+        pass
+    # Keep the durable action history for audit. Do not present an invalid
+    # cached row, its quotation or a pending draft as recoverable progress.
+    task.result = {}
+    retained = dict(task.memory) if isinstance(task.memory, dict) else {}
+    for key in ("quantity_review", "research_partial", "completion_digest"):
+        retained.pop(key, None)
+    task.memory = {**retained, "evidence": []}
+    return False
 
 
 def complete(runner, spec, page):
