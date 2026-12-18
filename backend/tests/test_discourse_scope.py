@@ -231,3 +231,23 @@ def test_restriction_to_a_different_offer_stays_a_veto(restriction):
     text = f"We supply door closers. {restriction}"
     decision, = evaluate([item("door closers", text)], model=Supporter())
     assert decision["prediction"] != "match"
+
+
+@pytest.mark.parametrize("intro", [
+    "Readers recommend this business. We post new profiles on Mondays.",
+    "Next in our collection. The magazine goes on sale in October.",
+    "This page belongs to the district guide.",
+])
+def test_proposal_check_uses_the_assertion_rather_than_the_surrounding_copy(intro):
+    claim = "Our on-site transcription service accepts urgent bookings."
+    row = item("on-site transcription services", f"{intro} {claim} A special issue is planned for later.")
+    review = prepare(row)
+    assert isinstance(review, Review) and not review.exclusion_only
+    assert review.evidence == row["description"]
+    assert review.supporting == claim
+
+
+def test_the_record_name_cannot_stand_in_for_a_present_offer():
+    row = item("electronics repairs", "Meet Ace Electronics Repairs. We sell workwear. A short update is planned for June.")
+    row["name"] = "Ace Electronics Repairs"
+    assert evaluate([row], model=Supporter())[0]["prediction"] != "match"
