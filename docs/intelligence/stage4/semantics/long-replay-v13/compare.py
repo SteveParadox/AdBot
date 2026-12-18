@@ -93,6 +93,32 @@ def supplemental():
     return scores
 
 
+def native():
+    """Cost and decisions of the optional post-hoc controls. Never load the application."""
+    probe = runpy.run_path(str(HERE / "native_probe.py"))
+    inputs = list(probe["inputs"]())
+    expected = sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
+    check(expected == "cfc8fd9b95b1981d4dbbf297c2d28e066a54e25e39263139a608bd2a15521282", "frozen inputs")
+    counts = {}
+    for label in ("r12", "r13"):
+        record = read(HERE / f"native-{label}.json")
+        check(record["input_sha256"] == expected, "matching inputs")
+        rows = record["responses"]
+        check([r["id"] for r in rows] == [r["id"] for r in inputs], "row identity")
+        policy = "membership-v" + label[1:]
+        check(record["policy"] == policy and probe["BASELINES"][policy] == record["revision"], "application")
+        usage = record["usage"]
+        check(usage["asset"] == "membership-v1-f7a8bc7dd0922b01" and usage["pairs"] + usage["cache_hits"] <= 432,
+              "native probe budget")
+        groups = {"require_uncertainty": rows[:10], "direct_controls": rows[10:16],
+                  "unsubstantiated": rows[16:35], "supported": rows[35:]}
+        counts[label] = {"usage": usage}
+        for key, subset in groups.items():
+            counts[label][key] = {tag: sum(r["prediction"] == tag for r in subset)
+                                  for tag in ("match", "nonmatch", "unknown")}
+    return counts
+
+
 def compare(work):
     changed = worker()
     prior = work / "prior"
@@ -114,7 +140,7 @@ def compare(work):
             "by_method": OLD["strata"](cases, "method"), "by_stratum": OLD["strata"](cases, "stratum"),
             "runtime": {**timing, "batch_median_seconds": median(timing["batch_seconds"])},
         }
-    return {"changed_artifacts_from_v12": changed, "applications": rows, "supplemental": supplemental(),
+    return {"changed_artifacts_from_v12": changed, "applications": rows, "supplemental": supplemental(), "native": native(),
             "versus": {label: {
                 "decisions": OLD["differences"](old[0][0], v13[0][0]),
                 "semantic_f1": OLD["bootstrap"](old[0][2]["by_task"], v13[0][2]["by_task"]),
