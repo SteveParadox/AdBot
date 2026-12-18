@@ -54,7 +54,9 @@ async def inspect(case, arm):
         assert conversation is None or conversation == first
         fresh, second = await turn(app, case.initial or case.question)
         assert first != second
-        return {"arm": arm, "fresh_conversation": True, "original": original, "repeat": fresh,
+        # The common writer prints the original worker's three progress fields.
+        progress = {k: original[k] for k in ("status", "outcome", "credited")}
+        return {**progress, "arm": arm, "fresh_conversation": True, "original": original, "repeat": fresh,
                 **({"preparation": initial} if initial else {})}
 
 
