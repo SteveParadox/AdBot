@@ -26,7 +26,7 @@ _NEEDS_DETAIL = _pattern(
     r"to be (?:discussed|decided|agreed|determined|specified|confirmed)|"
     r"could|might|may be|plans? to|expected to|soon|in (?:the )?future|when available|pending|(?:up)?on request|"
     r"would be|subject to (?:approval|completion|conversion)|"
-    r"under development|upcoming|pre-?order|(?:starts?|begins?|opens?|launch(?:es)?|available|due) next"
+    r"under (?:development|discussion)|upcoming|pre-?order|(?:starts?|begins?|opens?|launch(?:es)?|available|due) next"
 )
 # The capability itself may depend on unverified work even when the
 # description never names the class. Distinguish this from a present
@@ -45,13 +45,14 @@ _PROMOTIONAL = _pattern(
 )
 _CONTRARY = _pattern(
     r"neither|forbids?|denies|disallows?|ineligible|disabled|unavailable|excluded|disregarded|rather than|"
-    r"instead|without|not permitted|exclusive(?:ly)?|roadmap|except|nowhere|restricted to"
+    r"instead|without|not permitted|exclusive(?:ly)?|roadmap|except|nowhere|restricted to|rules? out|precludes?|prohibits?"
 )
 _ATTRIBUTED = _pattern(
     r"states?|says?|described|claims?|same|policy|sheet|specifications?|description|accompanying|"
     r"mandates?|forbids?|mandatory|denies|contract|notice|according to|explicitly|requirement"
 )
 _INCOMPATIBLE = _pattern(r"mandatory|restricted|permanently|conflicts?|instead|incompatible")
+_RESTRICTION = _pattern(r"requires?|must|only|exclusively|solely")
 _EXCLUSIVE = _pattern(r"only|solely|exclusively|exclusive|restricted to|limited to|reserved for")
 _COOFFER = _pattern(
     r"combin(?:es?|ed)(?: [^.!?;]{1,80} with)?|includes?|including|additional|also|plus|built.in|as well as|"
@@ -89,19 +90,22 @@ _PRESENT = _pattern(r"now|at present|currently|current|today")
 _DISTANCE = _pattern(r"(?:(?:kilo)?met(?:er|re)s?|miles?|km|mi|yds?|yards?)(?: away)? from")
 _IRREALIS = _pattern(r"may|might|will|would|if|unless|could|planned|proposed|used to|pending")
 _TRANSFER = _pattern(r"(?:for|to|by|from|with) (?:[\w'-]+ ){1,5}who(?:se|m)?")
+_HOST = re.compile(r"\b(?:on|in|inside|into|through) (?:[\w'-]+ ){0,3}[\w-]+['’]s$")
 _ACCOMPANIMENT = re.compile(
     r"^(?P<primary>[\w'-]+(?: [\w'-]+){0,4}) with (?:an?|the)(?: [\w'-]+){0,3}$"
 )
 _COMBINATION = re.compile(r"^\s+(?:(?:are|is|both) )?(?:combined|included|together)\b")
 _NOT_SUPPLIED = _pattern(
     r"(?:no|without) (?:[\w'-]+ ){1,5}(?:supplied|included|provided)|"
-    r"(?:not|never) (?:supplied|included|provided)|sold separately"
+    r"(?:not|never) (?:supplied|included|provided|include|supply|provide)|sold separately"
 )
+_OWN_DENIAL = re.compile(r"^(?:we|it|this) (?:(?:do|does) not|(?:do|does)n['’]t|never)\s")
+_CLAUSES = re.compile(r"(?<=[.!?;])\s+|\s+(?:but|however|although)\s+", re.I)
 _MATERIAL = _pattern(r"only|instead|on your own|by (?:the )?(?:customer|client|user)|rather than|[,;] (?:but )?not")
 _SELF_SERVICE = _pattern(r"(?:their|your|his|her|one['’]s) own|(?:your|them)selves|yourself")
 _NEGATED_OBJECT = re.compile(
     r"\b(?:not|no|without|excludes?|excluding|instead of|rather than|no longer|"
-    r"(?:never|not|\w+n['’]t) (?:include|offer|supply|provide|sell))"
+    r"(?:never|not|no longer|\w+n['’]t) (?:include|offer|supply|provide|sell))"
     r"(?: (?:an?|the|any|actual|our|such)){0,2}$"
 )
 _WITHDRAWAL = re.compile(
@@ -129,6 +133,8 @@ _CONNECTIVE = frozenset(
 def _stem(word):
     if word.endswith("ies") and len(word) > 4:
         return word[:-3] + "y"
+    if word.endswith(("sses", "xes", "ches", "shes", "zes")):
+        return word[:-2]
     if word.endswith("s") and not word.endswith(("ss", "us", "is")) and len(word) > 3:
         return word[:-1]
     return word
@@ -168,7 +174,7 @@ def _topic_only(text, audience):
         return False
     references = list(_noun(audience).finditer(text))
     return bool(references and all(re.search(
-        r"\b(?:about|concerning|regarding|pertaining to|"
+        r"\b(?:about|concerning|regarding|pertaining to|studying|researching|documenting|"
         r"(?:study|studies|history|analysis|portrayals?|investigation|documentation|research|accounts?) (?:on|of|into))"
         r"(?: the)?\s*$", text[:hit.start()],
     ) for hit in references))
@@ -296,6 +302,50 @@ def principal_offer(text, subject):
     return principal
 
 
+def dependent_offer(text, subject):
+    """Which stated provider or item would remain without a contextual link?
+
+    Retain purpose clauses, coordinated offers and subsequent claims about
+    the target. The proposed phrase only challenges weak whole-text support.
+    """
+    first, *rest = re.split(r"(?<=[.!?;])\s+", text, maxsplit=1)
+    terms = _terms(subject)
+    if (not terms & _terms(first) or _noun(subject).search(first)
+            or (rest and terms & _terms(rest[0]))):
+        return ""
+    if rest:
+        # "Customers also buy ..." describes a buyer, not a second offer.
+        details = re.sub(r"(?<=\w )also (?=(?:buy|purchase)\b)", "", rest[0], flags=re.I)
+        if _COOFFER.search(details) and (
+            not _CURRENT_OFFER.search(first) or re.search(r"\b(?:also|we|it|this|they)\b", details, re.I)
+        ):
+            return ""
+    for link in re.finditer(r"\b(?:for|in|from|[\w'-]{3,}ing)\b", first, re.I):
+        principal = first[:link.start()].rstrip()
+        lead = words(principal)
+        if (not 2 <= len(lead) <= 8 or lead[-1] in _CONNECTIVE
+                or re.search(r"[,;:]|\b(?:who|which|that|by|and|using|to)\b", principal, re.I)):
+            continue
+        prefix = _terms(principal)
+        role = link[0].casefold()
+        tail = first[link.end():]
+        if role.endswith("ing"):
+            # A role described by a participle and its object can differ
+            # from the role named in that object.
+            complement = re.split(r"[,;:]|\b(?:by|from|with|for|to|and)\b", tail, maxsplit=1, flags=re.I)[0]
+            if (role not in terms and not _CURRENT_OFFER.search(principal)
+                    and terms & (_terms(complement) - prefix)):
+                return principal
+        elif (_CURRENT_OFFER.search(principal) and _stem(lead[-1]) == _stem(words(subject)[-1])
+              and terms - _terms(text)):
+            return principal
+        elif (not terms & prefix and terms & _terms(tail)
+              and not re.match(r"^\s*[\w'-]+ing\b", tail, re.I)
+              and not re.search(r"[,;:]|\b(?:to|that|who|which|or|and)\b", re.split(r"\bfor\b", tail, flags=re.I)[0], re.I)):
+            return principal
+    return ""
+
+
 def supporting_claims(text, subject, other_identity):
     """Isolate the evidence explaining how a different product could qualify.
 
@@ -339,6 +389,23 @@ _REVERSAL = _pattern(
 )
 
 
+def _changed_offer(first, second):
+    """Do two clauses share a modifier rather than the withdrawn offering?"""
+    prior = re.fullmatch(r"(?:we|they|it|this) (?:no longer [\w'-]+|stopped \w+ing) ([\w' -]+)[.!;]?", first)
+    active = re.match(
+        r"^([\w' -]+?) (?:remains?|(?:is|are) (?:still|currently)) (?:available|offered|provided|sold)\b",
+        second,
+    )
+    if not prior or not active or has_denial(second) or _IRREALIS.search(second):
+        return False
+    before, now = words(prior[1]), words(active[1])
+    if not before or not now:
+        return False
+    shared = _terms(prior[1]) & _terms(active[1])
+    heads = {_stem(before[-1]), _stem(now[-1])}
+    return bool(shared and not shared & heads)
+
+
 def _separate_condition(text, subject):
     """Test the scope of an adjunct, leaving the entire premise visible to review.
 
@@ -363,17 +430,33 @@ def _separate_condition(text, subject):
     return True
 
 
-def _conflicting(text, denied, mention, *, direct, secondary, subject=""):
-    parts = re.split(r"(?<=[.!?;])\s+|\s+(?:but|however|although)\s+", text, maxsplit=1, flags=re.I)
+def _conflicting(text, denied, mention, *, direct, secondary, subject="", audiences=()):
+    parts = _CLAUSES.split(text, maxsplit=1)
     if len(parts) < 2:
         return False
     first, second = parts
     if _REVERSAL.search(second):
         return True
     incompatible = _INCOMPATIBLE.search(second)
-    if _ATTRIBUTED.search(second) and (denied or incompatible):
+    if _ATTRIBUTED.search(second) and (denied or incompatible or _RESTRICTION.search(second)):
         return True
+    pair = not _CLAUSES.search(second)
+    if pair and not mention and _changed_offer(first, second):
+        core = _terms(subject.partition(" for ")[0])
+        if core & _terms(second) and not core & _terms(first):
+            return False
     if denied and _separate_condition(text, subject):
+        return False
+    if pair and not direct and any(
+        _topic_only(first, group) and _excludes_audience(second, group) for group in audiences
+    ):
+        return False
+    if (pair and mention and mention.end() <= len(first) and secondary and not direct
+            and _OWN_DENIAL.match(second) and not _COOFFER.search(second)):
+        return False
+    if (pair and mention and mention.end() <= len(first) and "no longer" in first
+            and _NEGATED_OBJECT.search(first[:mention.start()].strip())
+            and _CURRENT_OFFER.search(second) and not _terms(subject) & _terms(second)):
         return False
     if mention and incompatible and denied:
         return True
@@ -385,7 +468,7 @@ def _conflicting(text, denied, mention, *, direct, secondary, subject=""):
     if (mention and not secondary and repeated & _terms(mention[0])
             and has_denial(second) and _EXCLUSIVE.search(second)):
         return True
-    if secondary and not direct and _NOT_SUPPLIED.search(second):
+    if pair and secondary and not direct and _NOT_SUPPLIED.search(second):
         # An accessory fitting a separate object and an explicit exclusion
         # of that object reinforce one another.
         return False
@@ -459,6 +542,58 @@ class Reading:
     features: dict[str, float]
 
 
+_DEFERRED = _pattern(
+    r"plans? to (?:begin|start|launch|offer|introduce)|"
+    r"will (?:begin|start|open|launch|offer|introduce)\b[^.!?;]{0,80}\bnot (?:yet available|available yet)"
+)
+_INQUIRY = _pattern(r"ask (?:us )?(?:about|for)|available (?:up)?on request")
+_CLAIM = _pattern(r"(?:is|are) open for")
+
+
+def separate_activity(description, subject, reading):
+    """Find a concrete offer that can refute, never confirm, an uncertain one.
+
+    An independent detail inquiry, future offer or narrow exclusion is
+    different from contradictory descriptions of the same capability.
+    Keep the original uncertainty for every other purpose.
+    """
+    text = " ".join(description.casefold().split())
+    clauses = _CLAUSES.split(description)
+    if (len(clauses) != 2 or reading.features["assertion"] or "?" in text or has_denial(subject)
+            or reading.conditions or reading.requirement or len(reading.audience) > 160
+            or _PREREQUISITE.search(text) or _REVERSAL.search(text)):
+        return ""
+    first, second = (" ".join(clause.casefold().split()) for clause in clauses)
+    if retracted(re.sub(r"\bnot (?:yet available|available yet)\b", "", text)):
+        return ""
+    if _changed_offer(first, second) and not _noun(subject).search(text):
+        return clauses[1]
+    if (has_denial(first) or _needs_detail(first) or _IRREALIS.search(first)
+            or status_only(first) or retracted(first) or _DATED.search(first)):
+        return ""
+    if (_DEFERRED.search(second) and not _terms(first) & _terms(second)
+            and not re.match(r"^(?:it|they|those|this|that|these)\b", second)
+            and (_CURRENT_OFFER.search(first) or re.match(r"^(?:our|we) ", first))):
+        return clauses[0]
+    if retracted(second) or _noun(subject).search(first):
+        return ""
+    if (re.fullmatch(r"[\w' -]+ (?:is|are) (?:expressly |explicitly |specifically )?excluded[.!;]?", second)
+            and not _ATTRIBUTED.search(second.replace("explicitly ", ""))
+            and not _terms(first) & _terms(second)):
+        return clauses[0]
+    # An object of a denied action can be the modifier of a different
+    # object in the preceding assertion ("labels" vs "label stock").
+    denied = re.fullmatch(r"(?:never|do not) ([\w'-]+) (?:the )?([\w'-]+)[.!;]?", second)
+    if denied and first.startswith("we ") and denied[1] not in words(first):
+        if _stem(denied[2]) in {_stem(w) for w in words(first)[2:-1]}:
+            return clauses[0]
+    if (not reading.conflict and _INQUIRY.search(second)
+            and (_CLAIM.search(first) or _CURRENT_OFFER.search(first)) and not _PROMOTIONAL.search(first)
+            and not _terms(text) & _terms(f"{subject} {reading.audience}")):
+        return clauses[0]
+    return ""
+
+
 def read(item, subject):
     text = " ".join((item.get("description") or "").casefold().split())
     objective = " ".join((item.get("objective") or "").casefold().split())
@@ -482,7 +617,7 @@ def read(item, subject):
     coupled = _ACCOMPANIMENT.fullmatch(relation)
     if coupled and not role:
         relation = coupled["primary"]
-    external = bool(_OTHER.search(relation) or _TRANSFER.search(lead.rsplit(",", 1)[-1]))
+    external = bool(_OTHER.search(relation) or _HOST.search(relation) or _TRANSFER.search(lead.rsplit(",", 1)[-1]))
     tail = text[mention.end():] if mention else ""
     has_boundary = re.match(
         r"$|[.,;:!?]|\s+(?:for|with|that|which|and|or|from|by|to|in|as|including|combined|included|together|"
@@ -498,8 +633,13 @@ def read(item, subject):
     conditional = "if" in text and _conditional_identity(text, subject)
     incomplete = bool(conditional or _PREREQUISITE.search(text) or "?" in text or status_only(text) or _needs_detail(text)
                       or len(missing) > 1 or any(_topic_only(text, value) for value in audiences))
-    if not direct and (missing_scope or _terms(subject) - seen) and _UNANSWERED.search(text):
-        incomplete = True
+    inquiry = _UNANSWERED.search(text)
+    if inquiry:
+        if not direct and (missing_scope or _terms(subject) - seen):
+            incomplete = True
+        if mention and inquiry.end() <= mention.start():
+            incomplete = True
+            external = False
     if len(conditions) + bool(requirement) + bool(audience) > 2 or any(
         not value or len(value) > 160 for _, value in conditions
     ):
@@ -509,7 +649,9 @@ def read(item, subject):
     incomplete = incomplete or availability == "unresolved"
     pending = availability == "pending"
     secondary = external or bool(not direct and not incomplete and (role or _other_actor(text, subject)))
-    conflict = retracted(text) or _conflicting(text, denied, mention, direct=direct, secondary=secondary, subject=subject)
+    conflict = retracted(text) or _conflicting(
+        text, denied, mention, direct=direct, secondary=secondary, subject=subject, audiences=audiences,
+    )
     weak = bool(_PROMOTIONAL.search(lead if direct else text))
     explicit = bool(direct and offer and not denied and not role and
                     lead[:offer.start()].strip() in {"", "a", "an", "we", "this", "the"} and
