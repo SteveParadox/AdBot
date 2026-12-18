@@ -10,6 +10,7 @@ import re
 
 from .comparison import comparison_number_supported
 from .integrity import MONEY, NUMBER, PERIOD, quantities, quoted_support, table_statements
+from .operands import depends_on_operands, disputed_inputs, price_identity, price_label
 from .ranking import supporting_lineages
 from .statements import NEGATION, OUTCOMES, anchors, canonical_status, named, property_value, statements, subject_supported
 
@@ -77,13 +78,14 @@ def _statements(text):
                       re.findall(r"\w+|#", (prefix + " # " + sentence[match.end() :]).casefold()))
         if 3 <= len(frame) <= 48:
             yield ("different_value", frame, unit, period), value
-            if (unit.partition("/")[0] in MONEY and "price" in frame and
-                    not set(frame) & {"and", "by", "than", "from", "to", "between"}):
-                # Align active and possessive price labels without mixing
-                # periods, prices for different items or comparison roles.
-                labels = tuple(sorted(w for w in frame if w not in {"the", "a", "is", "of", "charges", "#"}))
-                if len(labels) >= 2:
+            if unit.partition("/")[0] in MONEY:
+                if labels := price_label(frame):
                     yield ("different_value", "price", labels, unit, period), value
+                # A leading time clause can leave a separator after its
+                # date is bound, e.g. "In 2023, the price of ...".
+                lead = prefix.lstrip(" ,") if period else prefix
+                if identity := price_identity(lead, sentence[match.end():], unit):
+                    yield ("different_value", "stated_price", identity, unit, period), value
 
 
 class Observations:
@@ -222,6 +224,8 @@ def reconcile(claims, evidence, sources):
     observations = Observations(evidence)
     conflicts = {}
     parsed = {}
+    operand_cache = {}
+    excerpts = {key: row["quote"] for key, row in evidence.items() if row.get("kind") != "structured"}
     resolved, nodes, seen = [], [], set()
     disputed = context_only = 0
 
@@ -269,6 +273,9 @@ def reconcile(claims, evidence, sources):
         opposing = {}
         if claim["kind"] == "fact":
             opposing = observations.contrary(claim["text"])
+            if (not opposing and len(evidence) > 2 and all(key in excerpts for key in ids)
+                    and depends_on_operands(claim["text"], ids, excerpts)):
+                opposing = disputed_inputs(ids, excerpts, observations.contrary, operand_cache)
             if not opposing:
                 citations = ((i, evidence[i]["quote"]) for i in ids if evidence[i].get("kind") != "structured")
                 for part in cited_measurements(claim["text"], citations, parsed):

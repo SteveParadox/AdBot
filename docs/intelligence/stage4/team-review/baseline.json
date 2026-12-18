@@ -1,0 +1,256 @@
+{
+  "base-chromium.json": {
+    "inline": {
+      "attempts": 12,
+      "consistently_correct": 7,
+      "correct": 7,
+      "cpu_ms": {
+        "median": 344.307,
+        "p95": 785.5542
+      },
+      "delegated_reviews": 0,
+      "delegated_units": 0,
+      "descriptive_wilson_95": [
+        0.31951,
+        0.80674
+      ],
+      "distinct": 12,
+      "elapsed_ms": {
+        "median": 2706.295,
+        "p95": 6377.6001
+      },
+      "false_accepts": [
+        "o05",
+        "o02",
+        "o03",
+        "o26",
+        "o07"
+      ],
+      "fixture_calls": 28,
+      "missed_positives": [],
+      "negative_attempts": 7,
+      "peak_state_bytes": 487,
+      "positive_attempts": 5,
+      "provider_payload_bytes": 91431,
+      "steps": 16,
+      "unobserved_control": [],
+      "visits": 12
+    },
+    "paired": {
+      "attempts": 12,
+      "consistently_correct": 7,
+      "correct": 7,
+      "cpu_ms": {
+        "median": 328.1023,
+        "p95": 721.616
+      },
+      "delegated_reviews": 10,
+      "delegated_units": 20,
+      "descriptive_wilson_95": [
+        0.31951,
+        0.80674
+      ],
+      "distinct": 12,
+      "elapsed_ms": {
+        "median": 2197.5797,
+        "p95": 3554.0023
+      },
+      "false_accepts": [
+        "o05",
+        "o02",
+        "o03",
+        "o26",
+        "o07"
+      ],
+      "fixture_calls": 28,
+      "missed_positives": [],
+      "negative_attempts": 7,
+      "peak_state_bytes": 742,
+      "positive_attempts": 5,
+      "provider_payload_bytes": 91440,
+      "steps": 16,
+      "unobserved_control": [],
+      "visits": 12
+    },
+    "peak_rss_kib": 140752,
+    "revision": "fb34c5562c4aa01cb09122041eebfb0f58ade4b8",
+    "trace_sha256": "47c29a69896950196eb925a3909225683167deb926c8e6fed84791df7aa38566"
+  },
+  "base.json": {
+    "inline": {
+      "attempts": 108,
+      "consistently_correct": 20,
+      "correct": 60,
+      "cpu_ms": {
+        "median": 4.6874,
+        "p95": 8.9252
+      },
+      "delegated_reviews": 0,
+      "delegated_units": 0,
+      "descriptive_wilson_95": [
+        0.39581,
+        0.70459
+      ],
+      "distinct": 36,
+      "elapsed_ms": {
+        "median": 5.5214,
+        "p95": 16.9686
+      },
+      "false_accepts": [
+        "o15",
+        "o19",
+        "o07",
+        "o30",
+        "o03",
+        "o09",
+        "o33",
+        "o28",
+        "o35",
+        "o31",
+        "o26",
+        "o13",
+        "o11",
+        "o17",
+        "o05",
+        "o02",
+        "o30",
+        "o33",
+        "o07",
+        "o28",
+        "o26",
+        "o19",
+        "o17",
+        "o13",
+        "o05",
+        "o31",
+        "o15",
+        "o09",
+        "o03",
+        "o11",
+        "o02",
+        "o35",
+        "o05",
+        "o13",
+        "o35",
+        "o03",
+        "o31",
+        "o19",
+        "o28",
+        "o30",
+        "o07",
+        "o09",
+        "o11",
+        "o02",
+        "o33",
+        "o26",
+        "o17",
+        "o15"
+      ],
+      "missed_positives": [],
+      "negative_attempts": 60,
+      "peak_state_bytes": 2,
+      "positive_attempts": 48,
+      "unobserved_control": []
+    },
+    "paired": {
+      "attempts": 108,
+      "consistently_correct": 20,
+      "correct": 60,
+      "cpu_ms": {
+        "median": 14.6299,
+        "p95": 47.2016
+      },
+      "delegated_reviews": 108,
+      "delegated_units": 216,
+      "descriptive_wilson_95": [
+        0.39581,
+        0.70459
+      ],
+      "distinct": 36,
+      "elapsed_ms": {
+        "median": 25.7483,
+        "p95": 107.9557
+      },
+      "false_accepts": [
+        "o15",
+        "o19",
+        "o07",
+        "o30",
+        "o03",
+        "o09",
+        "o33",
+        "o28",
+        "o35",
+        "o31",
+        "o26",
+        "o13",
+        "o11",
+        "o17",
+        "o05",
+        "o02",
+        "o30",
+        "o33",
+        "o07",
+        "o28",
+        "o26",
+        "o19",
+        "o17",
+        "o13",
+        "o05",
+        "o31",
+        "o15",
+        "o09",
+        "o03",
+        "o11",
+        "o02",
+        "o35",
+        "o05",
+        "o13",
+        "o35",
+        "o03",
+        "o31",
+        "o19",
+        "o28",
+        "o30",
+        "o07",
+        "o09",
+        "o11",
+        "o02",
+        "o33",
+        "o26",
+        "o17",
+        "o15"
+      ],
+      "missed_positives": [],
+      "negative_attempts": 60,
+      "peak_state_bytes": 256,
+      "positive_attempts": 48,
+      "unobserved_control": []
+    },
+    "peak_rss_kib": 92664,
+    "reconciliation": {
+      "correct": 16,
+      "n": 32,
+      "wrong": [
+        "o02",
+        "o03",
+        "o05",
+        "o07",
+        "o09",
+        "o11",
+        "o13",
+        "o15",
+        "o17",
+        "o19",
+        "o26",
+        "o28",
+        "o30",
+        "o31",
+        "o33",
+        "o35"
+      ]
+    },
+    "revision": "fb34c5562c4aa01cb09122041eebfb0f58ade4b8",
+    "trace_sha256": "63f5423b00a35cefdc3f64d7510e83ee5518a0dbeb1676c1c53afa929d46eea3"
+  }
+}

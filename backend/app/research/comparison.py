@@ -36,10 +36,17 @@ def _operand(quote):
     return set(_words(part)), unit, Fraction(value)
 
 
+def relative_comparison(claim):
+    """Distinguish two-sided relationships from thresholds on a single amount."""
+    relation = RELATION.search(claim)
+    if relation and not re.match(r"\s*[$£€₦+\d-]", claim[relation.end():]):
+        return relation
+
+
 def comparison_number_supported(claim, quotes, subjects=()):
     """Check ordered comparisons and exact changes against attributable operands."""
-    relation = RELATION.search(claim)
-    if not relation or re.match(r"\s*[$£€₦+\d-]", claim[relation.end():]):
+    relation = relative_comparison(claim)
+    if not relation:
         return numerical_support(claim, quotes)
     literal = " ".join(claim.split()).rstrip(".")
     if any(literal == " ".join(quote.split()).rstrip(".") for quote in quotes):
