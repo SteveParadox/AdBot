@@ -278,3 +278,15 @@ def test_failure_to_verify_an_apparent_offer_is_not_an_exclusion(claim):
     result, = evaluate([row], model=model)
     assert result["prediction"] == "unknown" and not result["evidence"]
     assert len(model.calls) == 8
+
+
+@pytest.mark.parametrize("target,claim", [
+    ("radio kits I can assemble myself", "You can assemble our radio kits yourself or use our workshop."),
+    ("courses my staff can attend", "Your staff can attend the course on site."),
+    ("conference rooms we can use", "Our conference rooms can be used by any visitor."),
+    ("ink blends that I mix by hand", "You can mix the ink blends with gum in small batches."),
+])
+def test_unsupported_relative_clause_cannot_convert_a_head_mention_to_an_exclusion(target, claim):
+    row = item(target, claim + " A new edition is planned for September.")
+    check = prepare(row)
+    assert not isinstance(check, Review) and check["prediction"] == "unknown"
