@@ -1,5 +1,6 @@
 """Cancel requests around real local ledger commits. Every outbound request is mocked."""
 import asyncio
+import threading
 
 import httpx
 import pytest
@@ -202,6 +203,51 @@ async def test_cancellation_waiting_for_task_lock_cannot_admit_later(controlled,
     assert done == {request} and not calls and shared(config) == (0, 0)
     with transaction() as session:
         assert session.get(AgentTask, runner.id).model_calls == 0
+
+
+@pytest.mark.parametrize("managed", [True, False])
+async def test_native_sql_can_drain_beyond_the_caller_cleanup_budget(monkeypatch, managed):
+    entered, drained, deliver = asyncio.Event(), asyncio.Event(), threading.Event()
+    execute = provider_quota.reserve
+    close = concurrency.IOExecutor.close
+    loop = asyncio.get_running_loop()
+    commits = []
+
+    def held(*args):
+        receipt = execute(*args)
+        commits.append(receipt)
+        loop.call_soon_threadsafe(entered.set)
+        assert deliver.wait(5)
+        return receipt
+
+    async def observe_close(pool):
+        await close(pool)
+        drained.set()
+
+    monkeypatch.setattr(model_accounting, "_CLEANUP_SECONDS", 0.03)
+    monkeypatch.setattr(provider_quota, "reserve", held)
+    monkeypatch.setattr(concurrency.IOExecutor, "close", observe_close)
+    executor = concurrency.IOExecutor(1) if managed else None
+    binding = concurrency.active_io.set(executor)
+    request = asyncio.create_task(model_accounting.reserve_shared("controlled", 23, 0, 0))
+    try:
+        await asyncio.wait_for(entered.wait(), 3)
+        await cancel_twice(request)
+        done, _ = await asyncio.wait([request], timeout=0.7)
+        assert not drained.is_set()
+    finally:
+        deliver.set()
+        concurrency.active_io.reset(binding)
+        if executor is not None:
+            await executor.close()
+        await asyncio.gather(request, return_exceptions=True)
+        await asyncio.wait_for(drained.wait(), 3)
+    assert done == {request} and request.cancelled() and len(commits) == 1
+    from app.db import ProviderQuota
+
+    with transaction() as session:
+        row = session.get(ProviderQuota, "controlled")
+        assert (row.requests, row.tokens) == (1, 23)
 
 
 async def test_two_settlement_waiters_cannot_replay_or_change_the_first_receipt():
