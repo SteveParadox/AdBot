@@ -27,13 +27,15 @@ _ALIASES = {"cost": "price", "costs": "price", "weighs": "weight", "weighed": "w
 _NOUN = r"(?:price|cost|weight|mass|height|width|depth|length|elevation|altitude)"
 _FIELD = re.compile(rf"(?:(\w+) )?({_NOUN})(?: \(({FIELD_RATE})\))?")
 _NAME = r"[\w'.+#&()/,-]+(?: [\w'.+#&()/,-]+){0,11}"
+POSSESSION = re.compile(rf"(?P<owner>{_NAME}) (?P<verb>has|have|had) (?:an? )?"
+                        r"(?P<label>[\w-]+(?: [\w-]+){0,3}) of")
 _OF = re.compile(rf"(?:(\w+) )?({_NOUN}) of ({_NAME}) (is|was)")
 _NAMED = re.compile(rf"({_NAME}?)(?:'s)? (?:({'|'.join(_FREQUENCY)}|current) )?({_NOUN}) (is|was)")
 _PRICED = re.compile(rf"({_NAME}) (is|was) priced at")
 _DIRECT = re.compile(rf"({_NAME}) ([a-z]+)")
 _ARTICLE = re.compile(r"^(?:the|an?) ")
 _CORRECTION = re.compile(r"^(?:correction|erratum|update):\s*")
-_ADVERB = re.compile(r"\b(?:currently|now) (?=(?:costs|weighs|is|priced at)\b)")
+_ADVERB = re.compile(r"\b(?:currently|now) (?=(?:costs|weighs|is|priced at|has|have)\b)")
 
 
 def normalized(text):
@@ -46,6 +48,7 @@ def denied_frame(prefix, suffix, unit):
         return None
     lead = normalized(prefix)
     positive = re.sub(r"\bdoes not (cost|weigh)$", r"\1s", lead)
+    positive = re.sub(r"\b(?:does|do) not have (?=(?:an? )?(?:[\w-]+ ){1,4}of$)", "has ", positive)
     positive = re.sub(r"\b(is|was|are|were) not(?= priced at$|$)", r"\1", positive)
     if positive != lead:
         return frame(positive, suffix, unit)
@@ -104,6 +107,13 @@ def frame(prefix, suffix, unit):
         scope = scope[rate.end():].strip()
     if match := _PRICED.fullmatch(lead):
         who, attribute, past = match[1], "price", match[2] == "was"
+    elif match := POSSESSION.fullmatch(lead):
+        # A property must be stated explicitly. A discount, delivery fee
+        # or unrelated attribute cannot establish the purchase price.
+        if not (field := _FIELD.fullmatch(match["label"])):
+            return None
+        who = match["owner"]
+        attribute, past = _label(field[2], field[1], interval), match["verb"] == "had"
     elif match := _OF.fullmatch(_ARTICLE.sub("", lead)):
         who, attribute, past = match[3], _label(match[2], match[1], interval), match[4] == "was"
     elif match := _NAMED.fullmatch(lead):
