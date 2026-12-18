@@ -2481,7 +2481,8 @@ class AgentRunner(Runner):
             concepts(self.objective) <= concepts(title)
             for title in [observation.get("title", ""), *observation.get("headings", [])[:1]]
         )
-        if title_supported and capture_evidence(observation, store, step_id, entities, criteria,
+        discovery = list(dict.fromkeys((self.objective, *criteria)))
+        if title_supported and capture_evidence(observation, store, step_id, entities, discovery,
                             max_records=settings().agent_max_evidence_records):
             from .answer_scope import observed_coverage
             self.memory["research_coverage"] = observed_coverage(

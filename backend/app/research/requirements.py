@@ -227,6 +227,13 @@ def _broad(clause, previous):
         return []  # An instruction limiting behavior is not a factual claim.
     if match := _BINARY.match(text):
         return [_scope(match["body"], previous, "proposition", match["aux"] or "")]
+    if re.fullmatch(r"(?:explain|provide|give) (?:the )?(?:evidence|reasons?|basis|justification) "
+                    r"(?:for|behind) (?:the )?(?:ranking|order|recommendation)", text):
+        return [Facet(frozenset(), frozenset(), kind="reason")]
+    if match := re.fullmatch(rf"(?:research |identify |find )?which \w+ ((?!{_AUX}\b)\w+(?:s|ed) .+)", text):
+        # The answer supplies the name. The stated operation and object
+        # must appear in the selected assertion and its own evidence.
+        return [_scope(match[1], previous)]
     if match := re.fullmatch(r"(?:explain |tell me |determine )?why(?: (.*))?", text):
         return [_scope(match[1] or "", previous, "reason")]
     if match := re.fullmatch(r"(?:explain )?how (?:(?:does|do) )?(.+) (?:work|operate|function)s?", text):
@@ -302,7 +309,7 @@ def facets(instruction, *, context=()):
     result = []
     for part in _SPLIT.split(_clean(instruction)):
         for facet in _parse(part.removeprefix("and "), subject):
-            if facet.subject or facet.predicate or facet.temporal or facet.kind == "unresolved":
+            if facet.subject or facet.predicate or facet.temporal or facet.kind in {"unresolved", "reason"}:
                 result.append(facet)
                 subject = facet.subject or subject
     return list(dict.fromkeys(result))
